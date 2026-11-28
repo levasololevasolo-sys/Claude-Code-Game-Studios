@@ -134,7 +134,10 @@ func _run() -> void:
 	_ok(ok, "she dies")
 	await _frames(30)
 	await _shot("boss-kikimora-dead.png")
-	_ok(_boss.line != "" and _boss.line_t > 0.0, "death line: %s" % _boss.line)
+	# She kneels for her finisher (BossFinisher): the kneel line shows, and the
+	# scene clears line_t when it starts (boss_finisher.gd), its defeat line ends it.
+	var dl := _boss.finisher.defeat_line if _boss.finisher else _boss.line
+	_ok(dl != "" and _boss.line != "" and (_boss.line_t > 0.0 or _boss.finisher != null), "death line: %s (kneel line: %s)" % [dl, _boss.line])
 	var left := 0
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if not (e as Enemy).dead:
