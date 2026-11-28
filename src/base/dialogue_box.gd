@@ -34,6 +34,10 @@ var speaker_colour: Color = Color("#FFC94A")
 var portrait: Texture2D
 var input: ChoiceInput
 var _label: Label
+## True when the painted parchment box is drawn (dark ink then).
+var _paper: bool = false
+const INK: Color = Color("#2b1a10")
+const INK_DIM: Color = Color("#6b5638")
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -46,7 +50,12 @@ func _ready() -> void:
 	_label.size = Vector2(BOX.size.x - 80 - _text_dx(), 130 if options.is_empty() else 80)
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label.add_theme_font_size_override("font_size", 34)
-	_label.add_theme_color_override("font_color", Color("#F2EAD8"))
+	# painted parchment (approved art): dark ink; loaded here, not in _draw
+	_paper = UiArt.style("dialogue_box") != null
+	UiArt.style("portrait_frame")
+	UiArt.style("button_normal")
+	UiArt.style("button_hover")
+	_label.add_theme_color_override("font_color", INK if _paper else Color("#F2EAD8"))
 	_label.text = text
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_label)
@@ -111,9 +120,13 @@ func close() -> void:
 
 func _draw() -> void:
 	var font: Font = ThemeDB.fallback_font
-	draw_rect(BOX, Color("#21170F", 0.93))
-	draw_rect(BOX, Color("#B3262E"), false, 4.0)
-	draw_rect(BOX.grow(-8), Color("#E9DFC9", 0.5), false, 1.5)
+	var dim := Color("#A99C86")
+	if _paper and UiArt.draw_panel(self, BOX, "dialogue_box"):
+		dim = INK_DIM
+	else:
+		draw_rect(BOX, Color("#21170F", 0.93))
+		draw_rect(BOX, Color("#B3262E"), false, 4.0)
+		draw_rect(BOX.grow(-8), Color("#E9DFC9", 0.5), false, 1.5)
 	if portrait:
 		var pr := PORTRAIT
 		draw_rect(pr.grow(4), Color("#120D12"))
@@ -121,17 +134,22 @@ func _draw() -> void:
 		var ts := portrait.get_size()
 		var sw := ts.y * pr.size.x / pr.size.y
 		draw_texture_rect_region(portrait, pr, Rect2((ts.x - sw) * 0.5, 0.0, sw, ts.y))
-		draw_rect(pr, Color("#B3262E"), false, 4.0)
-		draw_rect(pr.grow(-7), Color("#E9DFC9", 0.45), false, 1.5)
+		if not UiArt.draw_panel(self, pr.grow(14), "portrait_frame"):
+			draw_rect(pr, Color("#B3262E"), false, 4.0)
+			draw_rect(pr.grow(-7), Color("#E9DFC9", 0.45), false, 1.5)
+	# the name sits on the parchment's dark header tab: light either way
+	draw_string_outline(font, BOX.position + Vector2(40 + _text_dx(), 62), speaker, HORIZONTAL_ALIGNMENT_LEFT, -1, 36, 6, Color(0.08, 0.05, 0.03))
 	draw_string(font, BOX.position + Vector2(40 + _text_dx(), 62), speaker, HORIZONTAL_ALIGNMENT_LEFT, -1, 36, speaker_colour)
 	if options.is_empty():
-		draw_string(font, BOX.position + Vector2(0, BOX.size.y - 22), "Enter / E / A — дальше", HORIZONTAL_ALIGNMENT_RIGHT, BOX.size.x - 40, 22, Color("#A99C86"))
+		draw_string(font, BOX.position + Vector2(0, BOX.size.y - (46.0 if _paper else 22.0)), "Enter / E / A — дальше", HORIZONTAL_ALIGNMENT_RIGHT, BOX.size.x - (110.0 if _paper else 40.0), 22, dim)
 		return
 	var rects := option_rects()
 	for i in options.size():
 		var r: Rect2 = rects[i]
 		var on := i == selected
-		draw_rect(r, Color("#3A2616") if on else Color("#21170F"))
-		draw_rect(r, Color("#FFC94A") if on else Color("#A99C86", 0.6), false, 3.0 if on else 1.5)
+		if not UiArt.draw_panel(self, r, "button_hover" if on else "button_normal"):
+			draw_rect(r, Color("#3A2616") if on else Color("#21170F"))
+			draw_rect(r, Color("#FFC94A") if on else Color("#A99C86", 0.6), false, 3.0 if on else 1.5)
+		draw_string_outline(font, r.position + Vector2(0, 38), options[i], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 28, 5, Color(0.08, 0.05, 0.03))
 		draw_string(font, r.position + Vector2(0, 38), options[i], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 28, Color("#F2EAD8"))
-	draw_string(font, BOX.position + Vector2(0, BOX.size.y - 14), "← → выбрать · Enter / E / A — решить", HORIZONTAL_ALIGNMENT_RIGHT, BOX.size.x - 40, 20, Color("#A99C86"))
+	draw_string(font, BOX.position + Vector2(0, BOX.size.y - 14), "← → выбрать · Enter / E / A — решить", HORIZONTAL_ALIGNMENT_RIGHT, BOX.size.x - 40, 20, dim)

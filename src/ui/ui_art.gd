@@ -41,6 +41,7 @@ static func style(name: String, scale: float = 0.5, pad: float = 0.0) -> StyleBo
 		sb.texture_margin_top = float(m[1])
 		sb.texture_margin_right = float(m[2])
 		sb.texture_margin_bottom = float(m[3])
+		sb.draw_center = name != "portrait_frame"  # a frame around a picture
 		sb.content_margin_left = float(m[0]) * scale + pad
 		sb.content_margin_right = float(m[2]) * scale + pad
 		sb.content_margin_top = float(m[1]) * scale * 0.6 + pad

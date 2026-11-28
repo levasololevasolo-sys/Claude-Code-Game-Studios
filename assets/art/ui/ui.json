@@ -65,6 +65,32 @@
    39
   ]
  },
+ "dialogue_box": {
+  "file": "res://assets/art/ui/dialogue_box.webp",
+  "size": [
+   900,
+   317
+  ],
+  "margin": [
+   70,
+   70,
+   70,
+   60
+  ]
+ },
+ "portrait_frame": {
+  "file": "res://assets/art/ui/portrait_frame.webp",
+  "size": [
+   256,
+   242
+  ],
+  "margin": [
+   44,
+   44,
+   44,
+   44
+  ]
+ },
  "check_on": {
   "file": "res://assets/art/ui/check_on.webp",
   "size": [
