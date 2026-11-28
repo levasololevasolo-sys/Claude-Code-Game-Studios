@@ -446,6 +446,16 @@ func _draw() -> void:
 	# replaces the sky, palisade and houses below; they stay as the fallback.
 	if not has_backdrop_art():
 		_draw_yard(g, w)
+	else:
+		# Review r2 D21: the painted near layer's cobbles and grass are the
+		# floor the hero walks on (visuals.json "base", near layer tex_y), so no
+		# flat board strip over them: only dark earth below the painted strip,
+		# feathered so the art's edge never shows as a line.
+		var lip := float(Tune.table("base").get("floor_art_lip", 34))
+		for k in 6:
+			draw_rect(Rect2(-400, g + lip + k * 4.0, w + 800, 4.0), Color("#120c0a", 0.25 + 0.12 * k))
+		draw_rect(Rect2(-400, g + lip + 24.0, w + 800, 400), Color("#120c0a"))
+		return
 	# boards
 	draw_rect(Rect2(-400, g, w + 800, 400), Color("#2A1A12"))
 	var bx := -400.0
