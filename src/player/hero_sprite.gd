@@ -52,6 +52,10 @@ var _hurt_t: float = 0.0
 var _flash_t: float = 0.0
 var _scale: float = 0.5
 var _origin: Vector2 = Vector2.ZERO
+## Outline + warm back light above the darkness (fix-plan P1-2 (1): the hero is
+## the most readable thing on screen). visuals.json "hero_rim" overrides RIM.
+var _rim: Sprite2D
+const RIM: Dictionary = { "col": "#0e0a08", "alpha": 0.95, "width": 5.0, "back": "#ffd9a0", "back_alpha": 0.5 }
 
 
 func _ready() -> void:
@@ -69,10 +73,36 @@ func _ready() -> void:
 	_sprite.offset = -Vector2(float(origin[0]), float(origin[1]))
 	_sprite.scale = Vector2.ONE * _scale
 	_light.position = (AMULET_PX - Vector2(float(origin[0]), float(origin[1]))) * _scale
+	_make_rim()
 	if player:
 		player.hurt_taken.connect(_on_hurt)
 		player.parry_succeeded.connect(_on_parry_succeeded)
 	_show("idle")
+
+
+## The rim copy of the sprite (enemy_rim.gdshader), drawn just above the darkness.
+func _make_rim() -> void:
+	if not ResourceLoader.exists(EnemySprite.RIM_SHADER):
+		return
+	var cfg := RIM.duplicate()
+	cfg.merge(Tune.table("visuals").get("hero_rim", {}) if Tune.table("visuals").get("hero_rim") is Dictionary else {}, true)
+	_rim = Sprite2D.new()
+	_rim.name = "Rim"
+	_rim.centered = false
+	_rim.offset = _sprite.offset
+	_rim.scale = _sprite.scale
+	_rim.z_as_relative = false
+	_rim.z_index = Darkness.Z + 1
+	var m := ShaderMaterial.new()
+	m.shader = load(EnemySprite.RIM_SHADER) as Shader
+	m.set_shader_parameter("rim_col", Color(String(cfg.col)))
+	m.set_shader_parameter("rim_alpha", float(cfg.alpha))
+	m.set_shader_parameter("width", float(cfg.width))
+	m.set_shader_parameter("back_col", Color(String(cfg.back)))
+	m.set_shader_parameter("back_alpha", float(cfg.back_alpha))
+	_rim.material = m
+	_rim.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	add_child(_rim)
 
 
 ## Parsed hero_sheets.json ({cell, origin, height_px, anims{name: frames, cols, rows, fps, loop}}).
@@ -182,6 +212,12 @@ func _process(dt: float) -> void:
 		_frame_f += adt * float(a.fps) * rate
 		var fi := int(_frame_f)
 		_sprite.frame = fi % n if bool(a.loop) else mini(fi, n - 1)
+	if _rim:
+		if _rim.texture != _sprite.texture:
+			_rim.texture = _sprite.texture
+			_rim.hframes = _sprite.hframes
+			_rim.vframes = _sprite.vframes
+		_rim.frame = _sprite.frame
 	var squash := 1.0 - player.land * 0.18
 	scale = Vector2(float(player.face) * (2.0 - squash), squash)
 	var blink := player.inv > 0.0 and player.dash_t <= 0.0 and not player.dead and int(player.inv * 20.0) % 2 == 0
