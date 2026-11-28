@@ -102,11 +102,18 @@ RIGS = {
         'heldN': {'piece': 2, 'pivot': (0.5, 0.5)},
     },
     'likho': {
-        'sheet': S('char_boss_likho'), 'head': {'piece': 0, 'pivot': (0.55, 0.6)},
-        'torso': {'piece': 3, 'neck': (0.3, 0.32), 'hip': (0.55, 0.85)},
-        'armN': whole(4, bot=(0.5, 0.95)), 'armF': whole(5, bot=(0.5, 0.95)),
-        'legN': seg(7, 9, up_bot=(0.5, 0.7), lo_bot=(0.5, 0.9)), 'legF': seg(8, 10, up_bot=(0.5, 0.7), lo_bot=(0.5, 0.9)),
-        'heldN': {'piece': 6, 'pivot': (0.5, 0.8), 'turn': np.pi},
+        # profile part sheet (developer report 2026-11-28: the cut-out from the
+        # front view walked like a frog with splayed legs)
+        'sheet': ('hero_profile', 'boss_likho_profile'), 'head': {'piece': 0, 'pivot': (0.5, 0.86), 'k': 1.0},
+        'torso': {'piece': 6, 'neck': (0.6, 0.06), 'hip': (0.58, 0.5), 'over': (0.0, 0.0, 0.7, 0.32)},
+        'armN': seg(1, 4, up_top=(0.5, 0.12), up_bot=(0.45, 0.92), lo_top=(0.1, 0.35), lo_bot=(0.62, 0.45)),
+        'armF': seg(2, 5, up_top=(0.5, 0.12), up_bot=(0.45, 0.92), lo_top=(0.1, 0.35), lo_bot=(0.62, 0.45)),
+        'legN': seg(7, 10, up_top=(0.5, 0.06), up_bot=(0.5, 0.95), lo_top=(0.5, 0.05), lo_bot=(0.5, 0.97)),
+        'legF': seg(8, 9, up_top=(0.5, 0.06), up_bot=(0.5, 0.95), lo_top=(0.5, 0.05), lo_bot=(0.5, 0.97)),
+        'footN': {'piece': 11, 'pivot': (0.28, 0.12)}, 'footF': {'piece': 12, 'pivot': (0.28, 0.12)},
+        'profile_feet': False,
+        'neck_at': (0.18, -1.5), 'sh': ((0.04, -1.3), (0.24, -1.32)), 'hips': ((0.02, -0.02), (0.16, -0.04)),
+        'heldN': {'piece': 3, 'pivot': (0.5, 0.78), 'turn': np.pi / 2},
     },
     'morena': {
         'sheet': S('char_boss_morena'), 'head': {'piece': 0, 'pivot': (0.5, 0.35)},

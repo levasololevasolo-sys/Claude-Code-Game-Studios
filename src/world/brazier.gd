@@ -9,10 +9,19 @@ const GROUP: StringName = &"braziers"
 var lit: bool = false
 var world: World
 var _t: float = 0.0
+## The cold embers' glint, drawn over the darkness so an unlit fire can be
+## found; the bowl and the fire stay BEHIND the hero (developer report
+## 2026-11-28: the fire was drawn in front of him).
+var _glint: Node2D
 
 func _ready() -> void:
 	add_to_group(GROUP)
-	z_index = Darkness.Z + 1
+	z_index = -1
+	_glint = Node2D.new()
+	_glint.z_as_relative = false
+	_glint.z_index = Darkness.Z + 1
+	_glint.draw.connect(_draw_glint)
+	add_child(_glint)
 	Events.flare_fired.connect(_on_flare)
 
 func _exit_tree() -> void:
@@ -38,6 +47,14 @@ func _process(dt: float) -> void:
 	_t += dt
 	if lit:
 		queue_redraw()
+	elif _glint:
+		_glint.queue_redraw()
+
+func _draw_glint() -> void:
+	if lit:
+		return
+	for i in 3:
+		_glint.draw_circle(Vector2(-8 + i * 8, -31), 2.0, Color(1.0, 0.45, 0.15, 0.25 + 0.2 * sin(_t * 3.0 + i)))
 
 func _draw() -> void:
 	# bowl on three legs

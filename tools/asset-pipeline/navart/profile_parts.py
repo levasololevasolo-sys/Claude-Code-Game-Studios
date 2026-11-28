@@ -54,14 +54,31 @@ def pieces(im):
     return [im.crop(bx) for bx in boxes]
 
 
+def tight_pieces(im):
+    """Pieces that lie close (boss part sheets): solid cores without dilation,
+    each cut with its own soft edge only. Scan order (top-left first pixel)."""
+    arr = np.asarray(im)
+    core = arr[..., 3] > 200
+    lab, n = ndimage.label(core)
+    out = []
+    for i, sl in enumerate(ndimage.find_objects(lab)):
+        if sl is None or int((lab[sl] == i + 1).sum()) < 2000:
+            continue
+        own = ndimage.binary_dilation(lab == i + 1, iterations=4)
+        y0, y1 = max(0, sl[0].start - 6), sl[0].stop + 6
+        x0, x1 = max(0, sl[1].start - 6), sl[1].stop + 6
+        a = arr[y0:y1, x0:x1].copy()
+        a[..., 3] = np.where(own[y0:y1, x0:x1], a[..., 3], 0)
+        out.append(Image.fromarray(a, 'RGBA'))
+    return out
+
+
 def main():
     src = sys.argv[1] if len(sys.argv) > 1 else SRC
     os.makedirs(OUT, exist_ok=True)
     for f in sorted(glob.glob(os.path.join(src, 'nav_*.png'))):
         name = os.path.basename(f)[4:-4]  # grip_zhdan
-        if name.startswith('boss_'):
-            continue
-        ps = pieces(key(Image.open(f)))
+        ps = (tight_pieces if name.startswith('boss_') else pieces)(key(Image.open(f)))
         for i, p in enumerate(ps):
             p.save(os.path.join(OUT, '%s_%d.webp' % (name, i)), lossless=True)
         print(name, len(ps), [p.size for p in ps])

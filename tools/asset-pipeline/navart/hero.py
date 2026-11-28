@@ -55,7 +55,6 @@ LOOKS = {
         'cape': {'piece': 3, 'anchor': (0.55, 0.05), 'at': (-0.3, 0.05), 'k': 1.0, 'turn': 0.12},
     },
     'peasant': {
-        'profile': 'peasant',
         'sheet': ('skins', 'skin_1_peasant'), 'head': {'piece': 0, 'pivot': (0.55, 0.88)},
         'torso': {'piece': 2, 'neck': (0.5, 0.03), 'hip': (0.5, 0.7)},
         'armN': whole(4, 0.45, bot=(0.5, 0.8)), 'armF': whole(5, 0.45, bot=(0.5, 0.8)),
@@ -63,7 +62,6 @@ LOOKS = {
         'footN': foot(10), 'footF': foot(11),
     },
     'hunter': {
-        'profile': 'hunter',
         'sheet': ('skins', 'skin_2_hunter'), 'head': {'piece': 0, 'pivot': (0.55, 0.9)},
         'torso': {'piece': 6, 'neck': (0.5, 0.03), 'hip': (0.5, 0.8)},
         'armN': seg(1, 7, lo_bot=(0.5, 0.72)), 'armF': seg(2, 8, lo_bot=(0.5, 0.72)),
@@ -71,14 +69,12 @@ LOOKS = {
         'cape': {'piece': 3, 'anchor': (0.55, 0.45), 'at': (-0.1, 0.35)},
     },
     'druzhinnik': {
-        'profile': 'druzhinnik',
         'sheet': ('skins', 'skin_3_druzhinnik'), 'scale': 1.1, 'head': {'piece': 0, 'pivot': (0.55, 0.9)},
         'torso': {'piece': 3, 'neck': (0.5, 0.03), 'hip': (0.5, 0.75)},
         'armN': whole(2, bot=(0.5, 0.82)), 'armF': whole(4, bot=(0.5, 0.82)),
         'legN': seg(6, 8, lo_bot=(0.45, 0.82)), 'legF': seg(7, 9, lo_bot=(0.45, 0.82)),
     },
     'bogatyr': {
-        'profile': 'bogatyr',
         'sheet': ('skins', 'skin_4_bogatyr'), 'head': {'piece': 0, 'pivot': (0.6, 0.9)},
         'torso': {'piece': 4, 'neck': (0.5, 0.03), 'hip': (0.5, 0.72)},
         'armN': seg(1, 5), 'armF': seg(2, 6), 'handN': hand(8), 'handF': hand(9),
@@ -86,7 +82,6 @@ LOOKS = {
         'cape': {'piece': 7, 'anchor': (0.45, 0.04), 'at': (-0.15, 0.2)},
     },
     'volkhv': {
-        'profile': 'volkhv',
         'sheet': ('skins', 'skin_5_volkhv'), 'head': {'piece': 0, 'pivot': (0.55, 0.9)},
         'torso': {'piece': 6, 'neck': (0.5, 0.03), 'hip': (0.5, 0.62)},
         'armN': seg(1, 3), 'armF': seg(2, 4), 'handN': hand(7), 'handF': hand(8),
@@ -94,7 +89,6 @@ LOOKS = {
         'cape': {'piece': 12, 'anchor': (0.5, 0.04), 'at': (-0.15, 0.2)},
     },
     'morena': {
-        'profile': 'morena',
         'sheet': ('skins', 'skin_6_morena'), 'head': {'piece': 0, 'pivot': (0.55, 0.9)},
         'torso': {'piece': 2, 'neck': (0.5, 0.03), 'hip': (0.5, 0.85)},
         'armN': seg(1, 5, lo_bot=(0.5, 0.72)), 'armF': seg(3, 6, lo_bot=(0.5, 0.72)),
@@ -102,7 +96,6 @@ LOOKS = {
         'cape': {'piece': 7, 'anchor': (0.45, 0.04), 'at': (-0.15, 0.2)},
     },
     'navi': {
-        'profile': 'navi',
         'sheet': ('skins', 'skin_7_navi'), 'head': {'piece': 0, 'pivot': (0.55, 0.9)},
         'torso': {'piece': 2, 'neck': (0.5, 0.03), 'hip': (0.5, 0.82)},
         'armN': seg(1, 6, lo_bot=(0.5, 0.72)), 'armF': seg(3, 7, lo_bot=(0.5, 0.72)),
