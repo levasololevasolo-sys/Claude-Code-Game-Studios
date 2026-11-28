@@ -1,0 +1,127 @@
+## Boss finisher check (src/enemies/boss_finisher.gd, assets/data/finishers.json).
+## For each lair boss (or `--boss=<id>`): builds its lair on its tier, a real
+## (not scripted) hero beats the boss down through its last phase (the weakness
+## hint shows), the boss kneels instead of vanishing, the hero walks up, the
+## «[E] Добить» prompt shows, the driver presses the real interact action, and
+## the scene plays: title, prop, strike, burst, defeat line. Checks the hero is
+## held during the scene and gets control back after, the boss is gone, and no
+## finisher is left busy. Saves <out_dir>/fin-<id>-hint.png, -kneel.png,
+## -prop.png, -strike.png, -burst.png, -end.png and finisher-check-log.txt.
+## Started by world.gd with `-- --finisher-check=<dir>`.
+extends Node
+
+const TIERS: Dictionary = { "kikimora": 1, "likho": 2, "morena": 3, "gorynych": 4, "koschei": 5 }
+
+var out_dir: String = "user://finisher_check"
+var _w: World
+var _fails: int = 0
+var _lines: PackedStringArray = []
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_w = get_parent() as World
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	_run.call_deferred()
+
+func _note(s: String) -> void:
+	print("[finisher-check] ", s)
+	_lines.append(s)
+
+func _ok(cond: bool, what: String) -> void:
+	if not cond:
+		_fails += 1
+	_note(("OK   " if cond else "FAIL ") + what)
+
+func _shot(file: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(out_dir.path_join(file))
+	_note("screenshot %s" % file)
+
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().physics_frame
+
+func _wait(cond: Callable, max_frames: int) -> bool:
+	for i in max_frames:
+		if cond.call():
+			return true
+		await get_tree().physics_frame
+	return cond.call()
+
+func _run() -> void:
+	var ids: Array = TIERS.keys()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--boss="):
+			ids = [a.trim_prefix("--boss=")]
+	for id: String in ids:
+		await _one(id)
+	_note("DONE: %d failed checks" % _fails)
+	var f := FileAccess.open(out_dir.path_join("finisher-check-log.txt"), FileAccess.WRITE)
+	f.store_string("\n".join(_lines) + "\n")
+	f.close()
+	get_tree().quit(1 if _fails > 0 else 0)
+
+func _one(id: String) -> void:
+	_note("--- %s" % id)
+	_w.tier = int(TIERS.get(id, 1))
+	var lw := Tune.f("lair_room_w")
+	var layout := { "w": lw, "plats": LairBoss.arena_plats(id), "packs": [], "portal": false, "lair": true }
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1
+	_w.start_room(layout, rng)
+	await _frames(3)
+	var p := _w.player
+	p.scripted = false
+	p.hp = 500.0
+	var boss := LairBoss.make(id)
+	boss.title = String(Tune.row("locations", str(_w.tier)).get("boss_name", id))
+	_w.spawn_enemy(boss, Vector2(lw * 0.6, Tune.f("ground_y")), 0, false, 777)
+	p.position = Vector2(boss.position.x - 520.0, Tune.f("ground_y"))
+	_w.cam.reset_smoothing()
+	await _frames(30)
+	# Down through the phases to the last one (the weakness hint shows).
+	for frac: float in [0.45, 0.15]:
+		p.hp = 500.0
+		p.inv = 99.0
+		boss.hurt(Hit.make(Hit.Kind.STRIKE, boss.hp - boss.max_hp * frac, boss.position.x, 0.0))
+		await _frames(20)
+	_ok(boss.phase >= 3, "%s: last phase %d (hp %d/%d)" % [id, boss.phase, boss.hp, boss.max_hp])
+	var hint := _w.get_children().any(func(c: Node) -> bool: return c is BossFinisher.FinisherHint)
+	_ok(hint, "%s: weakness hint over the hero" % id)
+	await _shot("fin-%s-hint.png" % id)
+	await _frames(90)
+	boss.hurt(Hit.make(Hit.Kind.STRIKE, boss.hp + 10.0, boss.position.x, 0.0))
+	await _frames(40)
+	var fin := boss.finisher
+	_ok(fin != null and is_instance_valid(boss) and boss.dead, "%s: kneels (not gone) at 0 hp" % id)
+	if fin == null:
+		return
+	_ok(BossFinisher.busy(get_tree()), "%s: lair not cleared while kneeling" % id)
+	_ok(not fin.near and fin.state == "wait", "%s: far hero, no prompt, waits" % id)
+	await _frames(200)
+	_ok(fin.state == "wait" and is_instance_valid(boss), "%s: still kneels after 3 s with a real hero away" % id)
+	p.position = Vector2(boss.position.x - 150.0, Tune.f("ground_y"))
+	p.velocity = Vector2.ZERO
+	await _frames(10)
+	_ok(fin.near, "%s: prompt «%s» near her" % [id, fin.row.get("prompt", "")])
+	await _shot("fin-%s-kneel.png" % id)
+	Input.action_press(&"interact")
+	await _frames(1)
+	Input.action_release(&"interact")
+	await _frames(1)
+	_ok(fin.state == "play" and p.scripted, "%s: interact starts the scene, hero held" % id)
+	var beats: Dictionary = fin.row.get("beats", {})
+	var shots := [["prop", float(beats.get("prop", 0.5)) + 0.45], ["strike", float(beats.get("strike", 2.0)) + 0.08],
+		["burst", float(beats.get("burst", 2.2)) + 0.5], ["end", float(beats.get("end", 5.0)) - 0.4]]
+	var fw: WeakRef = weakref(fin)
+	for s: Array in shots:
+		var at := float(s[1])
+		await _wait(func() -> bool: return fw.get_ref() == null or (fw.get_ref() as BossFinisher).t >= at, 900)
+		if fw.get_ref() != null:
+			await _shot("fin-%s-%s.png" % [id, s[0]])
+	var gone := await _wait(func() -> bool: return fw.get_ref() == null, 900)
+	_ok(gone, "%s: the scene ends" % id)
+	await _frames(3)
+	_ok(not p.scripted and p.fake.is_empty(), "%s: control back to the player" % id)
+	_ok(not is_instance_valid(boss), "%s: boss body gone" % id)
+	_ok(not BossFinisher.busy(get_tree()), "%s: no finisher left busy" % id)

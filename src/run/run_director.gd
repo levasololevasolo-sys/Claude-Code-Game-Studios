@@ -338,7 +338,8 @@ func _physics_process(dt: float) -> void:
 		return
 	match phase:
 		"fight":
-			if alive_enemies() == 0:
+			# A kneeling boss waits for its finisher (BossFinisher) before the lair is cleared.
+			if alive_enemies() == 0 and not BossFinisher.busy(get_tree()):
 				_clear_t -= dt
 				if _clear_t <= 0.0:
 					_on_cleared()
