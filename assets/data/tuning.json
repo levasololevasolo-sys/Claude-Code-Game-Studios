@@ -249,6 +249,7 @@
   "lair_hearts": 1,
   "lair_room_w": 2200,
   "haven_room_w": 1700,
+  "haven_fire_h": 110,
   "door_gap": 190,
   "door_reach": 60,
   "orb_gap": 150,

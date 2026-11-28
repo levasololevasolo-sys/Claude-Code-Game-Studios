@@ -2,6 +2,8 @@
 class_name Room
 extends Node2D
 
+const FIRE_ART: String = "res://assets/art/props/campfire_lit.webp"
+
 var layout: Dictionary = {}
 ## Location look (locations.json "look", art-bible §4.1): colours, parallax
 ## factors par_far / par_mid, props "ruins" (swamp), "forest" or "frost". {} = swamp colours.
@@ -13,8 +15,14 @@ func _c(key: String, def: String) -> Color:
 	return Color(String(look.get(key, def)))
 
 ## Builds collision for the layout.
+## Painted haven campfire (tools/asset-pipeline/navart/props.py), null = shapes.
+var _fire: Texture2D
+var _fire_t: float = 0.0
+
 func build(l: Dictionary) -> void:
 	layout = l
+	if bool(l.get("haven", false)) and ResourceLoader.exists(FIRE_ART):
+		_fire = load(FIRE_ART) as Texture2D  # here, not in _draw (would stay blank)
 	var ground := Tune.f("ground_y")
 	var w: float = l.w
 	_solid(Rect2(-200, ground, w + 400, 400))
@@ -58,6 +66,11 @@ func _solid(r: Rect2) -> void:
 	body.add_child(shape)
 	add_child(body)
 
+func _process(dt: float) -> void:
+	if _fire:
+		_fire_t += dt
+		queue_redraw()
+
 func _draw() -> void:
 	if layout.is_empty() or bool(layout.get("base", false)):
 		# The base draws its own yard (src/base/base.gd).
@@ -68,8 +81,18 @@ func _draw() -> void:
 	if bool(layout.get("portal", true)):
 		draw_rect(Rect2(w - 30, ground - 160, 60, 160), Color("#3d2f4f"))
 		draw_rect(Rect2(w - 22, ground - 150, 44, 150), Color("#8a6dd1", 0.6))
-	if bool(layout.get("haven", false)):
-		# Haven campfire (placeholder).
+	if bool(layout.get("haven", false)) and _fire:
+		# Haven campfire: the painted fire, breathing light around it.
+		var c := Vector2(w * 0.4, ground)
+		var fl := 0.5 + 0.3 * sin(_fire_t * 7.0) + 0.2 * sin(_fire_t * 13.0 + 1.0)
+		draw_circle(c + Vector2(0, -40), 170, Color("#ffb35c", 0.05 + 0.03 * fl))
+		draw_circle(c + Vector2(0, -40), 90, Color("#ffc070", 0.06 + 0.04 * fl))
+		var fh := Tune.f("haven_fire_h")
+		var fw := _fire.get_width() * fh / _fire.get_height()
+		var sy := 1.0 + 0.03 * fl
+		draw_texture_rect(_fire, Rect2(c.x - fw * 0.5, c.y - fh * sy + 6.0, fw, fh * sy), false)
+	elif bool(layout.get("haven", false)):
+		# Haven campfire (no art: shapes).
 		var c := Vector2(w * 0.4, ground)
 		draw_rect(Rect2(c.x - 40, c.y - 10, 80, 10), Color("#5b4026"))
 		for k in 3:

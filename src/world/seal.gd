@@ -14,6 +14,8 @@ extends Node2D
 
 signal opened(seal: Seal)
 
+const LEVER_ART: String = "res://assets/art/props/lever_%s.webp"
+
 var world: World
 ## Seal kind id (artifacts.json seal, e.g. "moroc").
 var kind: String = ""
@@ -35,6 +37,8 @@ var hint_t: float = 0.0
 ## Seconds since the opening effect started (-1 = none).
 var anim: float = -1.0
 var _t: float = 0.0
+## Painted lever of a barrier seal (props.py lever_up / lever_down), {} = sign only.
+var _lever: Dictionary = {}
 var _bar: StaticBody2D
 var _bridge: StaticBody2D
 var _pull_from: Vector2 = Vector2.ZERO
@@ -42,6 +46,10 @@ var _built: int = 0
 
 func _ready() -> void:
 	z_index = -2
+	for k: String in ["up", "down"]:  # loaded here, not in _draw (would stay blank)
+		var pth := LEVER_ART % k
+		if ResourceLoader.exists(pth):
+			_lever[k] = load(pth) as Texture2D
 	if not x_cells.is_empty():
 		_bar = StaticBody2D.new()
 		_bar.collision_layer = 1
@@ -223,9 +231,15 @@ func _draw() -> void:
 		draw_line(hp + Vector2(0, -8), hp + Vector2(0, -24), c.darkened(0.3), 5.0)
 		if anim >= 0.0 and world and world.player:
 			draw_line(world.player.position - position + Vector2(0, -40), hp + Vector2(0, 8), Color("#b89a6a"), 3.0)
+	# A barrier seal stands as a lever: up while shut, thrown when open.
+	var lever: Texture2D = _lever.get("down" if is_open else "up") as Texture2D
+	if lever and not x_cells.is_empty() and mode != "pull":
+		var lh := 64.0
+		var lw := lever.get_width() * lh / lever.get_height()
+		draw_texture_rect(lever, Rect2(-lw * 0.5, -lh + 4.0, lw, lh), false)
 	# The seal mark on the floor (Z): a glowing sign.
 	var a := 0.35 if not Artifacts.can_open(meta, tbl, kind) else 0.75
-	var s := Vector2(0, -50)
+	var s := Vector2(0, -50 if lever == null or x_cells.is_empty() else -84)
 	draw_colored_polygon(PackedVector2Array([s + Vector2(0, -14), s + Vector2(10, 0), s + Vector2(0, 14), s + Vector2(-10, 0)]), Color(c, a * (0.6 + 0.4 * pulse)))
 	if near:
 		var txt := prompt()
