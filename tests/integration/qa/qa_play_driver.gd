@@ -219,7 +219,8 @@ func _physics_process(_dt: float) -> void:
 	_checks(p)
 	match d.phase:
 		"fight":
-			_fight(p)
+			if not _finish_boss(p):
+				_fight(p)
 		"reward":
 			_release_all()
 			if d.orb:
@@ -232,6 +233,28 @@ func _physics_process(_dt: float) -> void:
 			_base(p)
 		"dead", "summary":
 			_release_all()
+
+## A lair boss kneeling at 0 hp waits for «[E] Добить» (BossFinisher) before the
+## lair counts as cleared: walk up to it and press interact. True while one waits.
+func _finish_boss(p: Player) -> bool:
+	for n: Node in get_tree().get_nodes_in_group(BossFinisher.GROUP):
+		var fin := n as BossFinisher
+		if fin == null or fin.state != "wait":
+			continue
+		if not _counts.has("finisher_seen_%d" % fin.get_instance_id()):
+			_counts["finisher_seen_%d" % fin.get_instance_id()] = 1
+			_note("FINISHER waiting: %s at x %d, hero x %d" % [fin.boss.boss_id if fin.boss else "?", fin.position.x, p.position.x])
+		var bx := fin.boss.position.x if fin.boss and is_instance_valid(fin.boss) else fin.position.x
+		if fin.near:
+			_release_all()
+			if _frame % 20 == 0:
+				_tap(KEY_E)
+		else:
+			_walk_to(p, bx)
+			if _frame % 40 == 0 and fin.boss and fin.boss.ground() < p.position.y - 80.0:
+				_tap(KEY_SPACE)
+		return true
+	return false
 
 ## Class names of what sits on the world's canvas layers (heartbeat).
 func _ui_names() -> String:
