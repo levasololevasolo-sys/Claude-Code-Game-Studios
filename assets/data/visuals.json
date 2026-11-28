@@ -16,6 +16,13 @@
     "samples": 12, "span": 0.55, "alpha": 0.85, "col_mix": 0.8, "col": "#fff2cc", "blend": "mix", "lead": 0.35,
     "inner": { "blade": 0.45, "hammer": 0.55, "spear": 0.6, "staff": 0.2, "sickles": 0.35 }
   },
+  "hero_rim": {
+    "_note": "art review 2026-11-28: the warm back light read as a pale sticker halo; the master style has a dark ink outline only",
+    "col": "#0e0a08",
+    "alpha": 0.95,
+    "width": 4.0,
+    "back_alpha": 0.0
+  },
   "enemy_rim": {
     "col": "#120d12",
     "alpha": 0.8,
