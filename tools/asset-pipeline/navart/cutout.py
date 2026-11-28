@@ -273,3 +273,24 @@ def render(char, pose, skip=()):
         img = big.crop((P, P - dy, P + img.size[0], P - dy + img.size[1]))
         hand, amu = (hand[0], hand[1] + dy), (amu[0], amu[1] + dy)
     return img, [round(float(hand[0]), 1), round(float(hand[1]), 1)], [round(float(amu[0]), 1), round(float(amu[1]), 1)]
+
+
+FIST_R = 17.0  # cell px: the near fist and a bit of the wrist
+
+
+def render_fist(char, pose):
+    """The near fist alone (RGBA cell, like render): the pixels the near arm adds
+    to the frame within FIST_R of the fist. The game draws it over the weapon,
+    so the grip sits in the hand, not in front of it."""
+    full, hand, _ = render(char, pose)
+    bare, _, _ = render(char, pose, skip=('armN',))
+    a = np.asarray(full).astype(np.int16)
+    b = np.asarray(bare).astype(np.int16)
+    arm = (np.abs(a - b).max(axis=2) > 10)
+    h, w = arm.shape
+    yy, xx = np.mgrid[0:h, 0:w]
+    d = np.hypot(xx - hand[0], yy - hand[1])
+    k = np.clip((FIST_R + 3.0 - d) / 3.0, 0.0, 1.0) * arm
+    out = np.asarray(full).astype(np.float32).copy()
+    out[..., 3] *= k
+    return Image.fromarray(out.astype(np.uint8), 'RGBA')

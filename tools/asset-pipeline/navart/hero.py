@@ -4,6 +4,7 @@ hero_drawn format (tools/asset-pipeline/hero2d/build_sheets.py):
 
     python3 tools/asset-pipeline/navart/hero.py              # all looks -> assets/art/sprites/hero_drawn/
     python3 tools/asset-pipeline/navart/hero.py --preview DIR  # one contact sheet per look
+    python3 tools/asset-pipeline/navart/hero.py --fists       # only the near-fist overlay sheets
 
 Armour tiers 1-5 (HeroSprite "t%d") are LOOKS[1..5]; the other skins go to
 t6.. for the wardrobe (SKIN_DIRS). Deterministic.
@@ -43,7 +44,7 @@ LOOKS = {
         'torso': {'piece': 1, 'neck': (0.45, 0.04), 'hip': (0.5, 0.5)},
         'armN': whole(2, top=(0.5, 0.1)), 'armF': whole(3, top=(0.5, 0.1)), 'handN': hand(6, 0.12), 'handF': hand(7, 0.12),
         'legN': whole(8, 0.45, (0.5, 0.05), (0.45, 0.82)), 'legF': whole(9, 0.45, (0.5, 0.05), (0.45, 0.82)),
-        'cape': {'piece': 4, 'anchor': (0.55, 0.27), 'at': (0.06, -0.62), 'front': 0.16},
+        'cape': {'piece': 4, 'anchor': (0.55, 0.27), 'at': (0.03, -0.4), 'front': 0.2},  # the bear head sits ON the head (report 2026-11-28)
     },
     'peasant': {
         'sheet': ('skins', 'skin_1_peasant'), 'head': {'piece': 0, 'pivot': (0.55, 0.88)},
@@ -97,6 +98,7 @@ LOOKS = {
 # armour tier -> look (1 Павший .. 5 Богатырь); the rest are wardrobe skins
 TIER_LOOK = {1: 'zhdan', 2: 'hunter', 3: 'druzhinnik', 4: 'bogatyr', 5: 'morena', 6: 'peasant', 7: 'volkhv', 8: 'navi'}
 _chars = {}
+HEIGHT_PX = 241
 
 
 def char(tier):
@@ -114,9 +116,37 @@ build_sheets.render = render
 build_sheets.to_px = cutout.to_px
 
 
+def _fist_job(args):
+    tier, anim, i = args
+    return tier, anim, i, cutout.render_fist(char(tier), ANIMS[anim][0][i])
+
+
+def build_fists(tiers, anims, out):
+    """hero_<anim>_fist.png per look: the near fist over the weapon (HeroSprite)."""
+    from multiprocessing import Pool
+    from PIL import Image
+    jobs = [(t, a, i) for t in tiers for a in anims for i in range(len(ANIMS[a][0]))]
+    res = {}
+    with Pool(os.cpu_count() or 2) as pool:
+        for t, a, i, im in pool.imap_unordered(_fist_job, jobs, chunksize=2):
+            res[(t, a, i)] = im
+    cw, chh = build_sheets.CELL
+    for a in anims:
+        n = len(ANIMS[a][0])
+        cols, rows = build_sheets.grid(n)
+        for t in tiers:
+            sheet = Image.new('RGBA', (cw * cols, chh * rows), (0, 0, 0, 0))
+            for i in range(n):
+                sheet.paste(res[(t, a, i)], ((i % cols) * cw, (i // cols) * chh))
+            sheet.save(os.path.join(out, 't%d' % t, 'hero_%s_fist.png' % a), optimize=True)
+
+
 def main():
     args = sys.argv[1:]
     out = build_sheets.OUT
+    if args and args[0] == '--fists':
+        build_fists(tuple(TIER_LOOK), list(ANIMS), out)
+        return
     if args and args[0] == '--preview':
         d = args[1]
         anims = args[2:] or ['idle', 'run', 'strike_1', 'jump', 'death']
@@ -128,9 +158,13 @@ def main():
         print(json.dumps({k: v for k, v in meta.items() if k != 'anims'}))
         return
     meta, res = build_sheets.build(build_sheets.TIERS, list(ANIMS), out)
+    # The body keeps its on-screen size: measured before the bear hood was set
+    # down onto the head (it used to stand 11 px higher and set the height).
+    meta['height_px'] = HEIGHT_PX
     with open(os.path.join(out, 'hero_drawn_sheets.json'), 'w') as f:
         json.dump(meta, f, indent=1)
     build_sheets.build((6, 7, 8), list(ANIMS), out)
+    build_fists(tuple(TIER_LOOK), list(ANIMS), out)
     ev = os.path.join(REPO, 'production', 'qa', 'evidence')
     build_sheets.contact(res, 1, list(ANIMS), os.path.join(ev, 'hero-drawn-anims.png'))
     build_sheets.contact(res, 5, list(ANIMS), os.path.join(ev, 'hero-drawn-anims-t5.png'))

@@ -2,6 +2,7 @@
   "_note": "First-run lessons (review P0-10): one at a time on the HUD, each done by doing it. {key} = the current binding (Settings). Read by TutorialRules / TutorialHint.",
   "step_timeout": 25.0,
   "done_show": 0.9,
+  "hint_y": 210,
   "steps": [
     { "id": "jump", "action": "jump", "text": "{key} — прыжок", "done": ["jump"] },
     { "id": "strike", "action": "strike", "text": "{key} — удар", "done": ["swing"] },

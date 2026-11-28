@@ -29,7 +29,7 @@
   },
   "likho": {
     "name": "Лихо Одноглазое", "script": "res://src/enemies/likho_boss.gd",
-    "w": 110, "h": 250, "hp": 470, "weight": 6, "embers": 40,
+    "w": 110, "h": 250, "hp": 520, "weight": 6, "embers": 40,
     "color": "#3a3d4e", "bark": "#5a4a3a", "eye": "#ff8a3d", "rage_eye": "#ff4a2a", "lid": "#1b1d28",
     "dmg": 17, "rest": 1.1, "contact_mult": 0.8, "lunge_contact_mult": 1.3,
     "walk_speed": 60, "walk_keep": 300,

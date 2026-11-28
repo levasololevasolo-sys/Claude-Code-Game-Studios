@@ -108,7 +108,6 @@ func _draw_art() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	_draw_windup_outline(PackedVector2Array([Vector2(-w / 2, 0), Vector2(-w / 2, -h), Vector2(w / 2, -h), Vector2(w / 2, 0)]))
 	_draw_overlay()
-	draw_string(ThemeDB.fallback_font, Vector2(-80, -h - 34), "Навий витязь", HORIZONTAL_ALIGNMENT_CENTER, 160, 18, Color("#ff8a8a"))
 
 func _draw() -> void:
 	_draw_windup_glow()
@@ -134,4 +133,3 @@ func _draw() -> void:
 	var eye := 4.0 if st == "wind" else 2.5
 	_draw_eyes(Vector2(4, -h * 0.88), Vector2(14, -h * 0.88), eye, face)
 	_draw_overlay()
-	draw_string(ThemeDB.fallback_font, Vector2(-80, -h - 34), "Навий витязь", HORIZONTAL_ALIGNMENT_CENTER, 160, 18, Color("#ff8a8a"))
