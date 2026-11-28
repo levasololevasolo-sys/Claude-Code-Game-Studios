@@ -2,7 +2,7 @@
 ## club, amulet sign, HUD bars, loot line). Starts the normal run flow, takes the
 ## start offer, lets the hero stand in the first room, then kills the nearest
 ## pack so embers drop. Saves <out_dir>/look-start.png, look-hero.png (the hero
-## cropped and scaled x3), look-hud.png (the top-left HUD x2), look-loot.png and
+## cropped and scaled x3), look-hud.png (the top-left HUD x2), look-swing-0/1.png (the weapon smear mid-swing x2), look-dissolve.png (an enemy burning away x2), look-break-fill/open.png (the Надлом bar on a knight), look-loot.png and
 ## look-god-gift.png (the lair god screen with one god) and look-check-log.txt. Started by world.gd with `-- --look-check=<dir>`; run it
 ## with `--fresh --save=user://look_save.json`.
 extends Node
@@ -70,11 +70,67 @@ func _run() -> void:
 	var at := p.get_global_transform_with_canvas().origin
 	_save(_crop(img, Rect2(at - Vector2(110, 190), Vector2(220, 230)), 3), "look-hero.png")
 	_save(_crop(img, Rect2(0, 0, 760, 330), 2), "look-hud.png")
+	# the weapon smear mid-swing (fix-plan P2-6)
+	Engine.time_scale = 0.03
+	var hidden: Array[Node2D] = []
+	for e: Node2D in get_tree().get_nodes_in_group("enemies"):
+		if e.visible:
+			e.visible = false
+			hidden.append(e)
+	p.fake = { "strike": true }
+	await _frames(1)
+	p.fake = {}
+	for i in 2:
+		# shot 0 at half the swing, shot 1 near its end
+		for f in 300:
+			if p.atk_t < p.atk_dur * (0.55 - 0.3 * i):
+				break
+			await _frames(1)
+		_note("swing atk_t %.3f / %.3f" % [p.atk_t, p.atk_dur])
+		img = await _img()
+		at = p.get_global_transform_with_canvas().origin
+		_save(_crop(img, Rect2(at - Vector2(160, 200), Vector2(320, 260)), 2), "look-swing-%d.png" % i)
+	# Надлом (overhaul plan Б-1): a knight next to the hero, meter half full, then broken.
+	var kn := Knight.new()
+	_w.spawn_enemy(kn, p.position + Vector2(160, 0), 990, true, 7)
+	await _frames(2)
+	kn.add_break(0.55)
+	await _frames(3)
+	img = await _img()
+	var kp := kn.get_global_transform_with_canvas().origin
+	_save(_crop(img, Rect2(kp - Vector2(140, 230), Vector2(280, 260)), 2), "look-break-fill.png")
+	kn.add_break(0.5)
+	_note("knight broken %s, mult %.2f" % [kn.break_meter().broken(), kn.break_meter().mult()])
+	await _frames(3)
+	img = await _img()
+	_save(_crop(img, Rect2(kp - Vector2(140, 230), Vector2(280, 260)), 2), "look-break-open.png")
+	kn.remove_from_group("enemies")
+	kn.queue_free()
+	Engine.time_scale = 1.0
+	for e in hidden:
+		if is_instance_valid(e):
+			e.visible = true
+	await _frames(30)
 	# kill the pack so the loot line moves
 	p.inv = 30.0
+	var victim: Enemy = null
+	Engine.time_scale = 0.05
 	for e: Enemy in get_tree().get_nodes_in_group("enemies"):
 		if not e.dead:
+			if victim == null or e.position.distance_to(p.position) < victim.position.distance_to(p.position):
+				victim = e
 			e.hurt(Hit.make(Hit.Kind.STRIKE, 1.0e6, e.position.x, 0.0))
+	# the death dissolve half way (fix-plan P2-6)
+	for f in 400:
+		if victim == null or not is_instance_valid(victim) or victim.dissolve_t >= Tune.f("death_dissolve") * 0.45:
+			break
+		await _frames(1)
+	if victim and is_instance_valid(victim):
+		_note("dissolve t %.3f" % victim.dissolve_t)
+		img = await _img()
+		var vp := victim.get_global_transform_with_canvas().origin
+		_save(_crop(img, Rect2(vp - Vector2(160, 200), Vector2(320, 260)), 2), "look-dissolve.png")
+	Engine.time_scale = 1.0
 	await _frames(20)
 	p.fake = { "move_right": true }
 	await _frames(90)

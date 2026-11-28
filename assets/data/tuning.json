@@ -434,6 +434,18 @@
   "shield_regrow": 4,
   "shield_break_mult": 2,
   "death_blast_delay": 0.8,
+  "_note_break": "Надлом (overhaul plan Б-1, src/combat/break_meter.gd): fill per hit kind (parry, wall slam, ground slam, flying limb, Flare at power >= flare_strong_at, plain strike, other shots, a nick on a tough limb); a full meter breaks the enemy for broken_time s (damage x broken_mult, stagger s). It drains at decay/s after idle_delay s without hits. Killing a broken enemy = Добивание: finish_inv s of i-frames, finish_charge amulet charge, finish_heal hp. kinds = ordinary kinds that carry it besides bosses and elites.",
+  "break": {
+    "parry": 0.35, "wall": 0.2, "slam": 0.15, "limb": 0.25, "flare_strong": 0.4,
+    "flare": 0.15, "flare_strong_at": 1.5, "strike": 0.02, "projectile": 0.05, "nick": 0.1,
+    "broken_time": 2.0, "broken_mult": 1.5, "stagger": 0.6,
+    "idle_delay": 3.0, "decay": 0.1,
+    "finish_inv": 0.6, "finish_charge": 40.0, "finish_heal": 5.0,
+    "kinds": ["knight"]
+  },
+  "_note_dissolve": "Death dissolve (fix-plan P2-6, src/enemies/enemy.gd _dead_tick, assets/shaders/death_dissolve.gdshader): seconds an ordinary enemy burns away after death; 0 = removed at once. Bosses keep their own death.",
+  "death_dissolve": 0.55,
+  "death_dissolve_edge": "#ffb35a",
   "death_blast_r": 140,
   "death_blast_dmg": 20,
   "call_count": 2,

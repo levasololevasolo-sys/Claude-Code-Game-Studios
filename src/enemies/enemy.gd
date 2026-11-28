@@ -186,10 +186,87 @@ func setup() -> void:
 func _after_hurt(_hit: Hit) -> void:
 	pass
 
-## Hook called every tick while dead. Default: the body is removed.
-func _dead_tick(_dt: float) -> void:
+var _brk: BreakMeter
+var _brk_checked: bool = false
+
+## The Надлом meter (overhaul plan Б-1), or null when this enemy has none
+## (BreakMeter.carries: bosses, elites, listed kinds). Made on first use, after
+## setup() gave the elite mark.
+func break_meter() -> BreakMeter:
+	if not _brk_checked:
+		_brk_checked = true
+		if BreakMeter.carries(boss, mark, kind_id, Tune.data):
+			_brk = BreakMeter.make(Tune.data)
+	return _brk
+
+## Adds Надлом fill; a full meter goes to on_break() when this enemy has one
+## (a boss's fairy-tale finisher takes over), else breaks it: stagger and
+## «Надлом!». Returns true when the meter filled.
+func add_break(x: float) -> bool:
+	var bm := break_meter()
+	if bm == null or dead or not bm.add(x):
+		return false
+	if has_method("on_break") and bool(call("on_break")):
+		return true
+	bm.open()
+	stun = maxf(stun, float(bm.cfg.stagger) * (Tune.f("boss_stun_mult") if boss else 1.0))
+	_mark().say("Надлом!", Tune.f("limb_word_time"))
+	Audio.play_at(&"ward_break", position)
+	queue_redraw()
+	return true
+
+## Hook called every tick while dead. Default: the body burns away in
+## `death_dissolve` s (fix-plan P2-6), then is removed. It leaves the
+## "enemies" group at once, so rooms count as cleared on the killing blow.
+func _dead_tick(dt: float) -> void:
 	remove_from_group("enemies")
-	queue_free()
+	var dur := Tune.f("death_dissolve") if Tune.data.has("death_dissolve") else 0.0
+	if dissolve_t < 0.0:
+		if dur <= 0.0 or not ResourceLoader.exists(DISSOLVE_SHADER):
+			queue_free()
+			return
+		_start_dissolve()
+	dissolve_t += dt
+	if _numbers_layer:
+		_numbers_layer.queue_redraw()
+	(material as ShaderMaterial).set_shader_parameter("progress", dissolve_k(dissolve_t, dur))
+	if dissolve_t >= dur:
+		queue_free()
+
+const DISSOLVE_SHADER: String = "res://assets/shaders/death_dissolve.gdshader"
+## Seconds since the death dissolve began; < 0 = not started.
+var dissolve_t: float = -1.0
+var _numbers_layer: Node2D
+
+## Dissolve progress 0..1 after `t` of `dur` s (eased in: the body holds a
+## moment, then burns fast). Pure.
+static func dissolve_k(t: float, dur: float) -> float:
+	if dur <= 0.0:
+		return 1.0
+	var k := clampf(t / dur, 0.0, 1.0)
+	return k * k * (3.0 - 2.0 * k)
+
+## Puts the dissolve material on this node; every drawing child without its own
+## material uses it (the rim copy and shader looks keep theirs and are hidden).
+func _start_dissolve() -> void:
+	dissolve_t = 0.0
+	var m := ShaderMaterial.new()
+	m.shader = load(DISSOLVE_SHADER) as Shader
+	m.set_shader_parameter("edge_col", Color(String(Tune.data.get("death_dissolve_edge", "#ffb35a"))))
+	material = m
+	for n in find_children("*", "CanvasItem", true, false):
+		var ci := n as CanvasItem
+		if ci.material == null:
+			ci.use_parent_material = true
+		else:
+			ci.visible = false
+	# The damage numbers move to a layer of their own the dissolve leaves alone.
+	var nl := Node2D.new()
+	nl.name = "Numbers"
+	nl.material = CanvasItemMaterial.new()
+	nl.draw.connect(func() -> void: draw_numbers(nl))
+	add_child(nl)
+	_numbers_layer = nl
 
 ## True while the kind is telegraphing an attack (wind-up glow, GDD amulet-and-flare).
 func is_winding() -> bool:
@@ -346,6 +423,9 @@ func hurt(hit: Hit) -> float:
 	var view := hit_view()
 	var ctx := status_ctx()
 	var dmg := DamageRules.final(hit, view, Tune.data)
+	var bm := break_meter()
+	if bm:
+		dmg *= bm.mult()
 	if ice_copy and FrostRules.copy_breaks(hit.kind, hit.finisher):
 		dmg = maxf(dmg, hp + tina + ward)
 	# Limb zones (limb-zones §3.2-3.3, F2): the cutting hit is re-checked here, so a
@@ -393,9 +473,13 @@ func hurt(hit: Hit) -> float:
 	_after_hurt(hit)
 	if asleep:
 		_wake_my_pack()
+	if bm and hp > 0.0 and dmg > 0.0:
+		add_break(bm.fill_for(hit.kind, float(hit.mods.get("flare_power", 1.0)), bool(hit.mods.get("limb_part", false))))
 	if hp <= 0.0 and not dead:
 		hp = 0.0
 		dead = true
+		if bm and bm.broken():
+			Events.break_finished.emit(self)
 		if limb == "":
 			_death_variant(hit)
 		_status_death(status_ctx())
@@ -489,7 +573,12 @@ func _count_limb_hit(limb: String) -> bool:
 ## A precise hit that did not cut yet (tough kinds, elites): blood and «Надруб n/N».
 func _nick(n: int) -> void:
 	status.add_fx("burst", Tune.f("status_fx_time"))
-	_mark().say("Надруб %d/%d" % [n, LimbRules.hits_needed(limb_row(), mark != "", Tune.data)], Tune.f("limb_word_time") * 0.6)
+	var bm := break_meter()
+	if bm:
+		# Надлом takes over the «Надруб n/N» count (overhaul plan Б-1).
+		add_break(float(bm.cfg.nick))
+	else:
+		_mark().say("Надруб %d/%d" % [n, LimbRules.hits_needed(limb_row(), mark != "", Tune.data)], Tune.f("limb_word_time") * 0.6)
 	Audio.play_at(&"limb_sever", position, -1, 1.3)
 
 ## The hero parried this enemy's melee blow (GDD parry §3.3). Ordinary enemies
@@ -501,6 +590,9 @@ func parried(from_x: float) -> String:
 	if dead:
 		return ""
 	var s := ParryRules.stun_for(boss, Tune.data)
+	var bm := break_meter()
+	if bm:
+		add_break(float(bm.cfg.parry))
 	if boss:
 		stun = maxf(stun, s)
 		return "stun"
@@ -641,6 +733,8 @@ func _physics_process(dt: float) -> void:
 		return
 	if world:
 		dt *= world.time_mult()
+	if _brk and not dead:
+		_brk.tick(dt)
 	anim += dt
 	flash -= dt
 	alert = maxf(0.0, alert - dt)
@@ -817,10 +911,11 @@ func _draw_windup_outline(points: PackedVector2Array) -> void:
 func _draw_overlay() -> void:
 	draw_set_transform(Vector2.ZERO)
 	var font: Font = ThemeDB.fallback_font
-	var life := Tune.f("damage_number_time")
 	if hp < max_hp:
 		draw_rect(Rect2(-22, -h - 18, 44, 5), Color(0, 0, 0, 0.6))
 		draw_rect(Rect2(-22, -h - 18, 44 * maxf(hp, 0.0) / maxf(max_hp, 1.0), 5), Color("#e05a4a"))
+	if _brk and not dead and (_brk.fill > 0.0 or _brk.broken()):
+		_draw_break_bar()
 	if mark != "":
 		_draw_mark(font)
 	if tina > 0.0:
@@ -851,11 +946,32 @@ func _draw_overlay() -> void:
 	if show_state:
 		draw_string(font, Vector2(-30, -h - 52), "%s %.2f" % ["zz" if asleep else st, t], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.8, 1, 0.9))
 	_draw_status(font)
+	if dissolve_t < 0.0:
+		draw_numbers(self)
+
+## The Надлом bar under the hp bar: gold fill, white and pulsing while broken.
+func _draw_break_bar() -> void:
+	var r := Rect2(-30, -h - 11, 60, 5)
+	draw_rect(r.grow(1.5), Color(0, 0, 0, 0.8))
+	if _brk.broken():
+		var k := _brk.broken_t / maxf(float(_brk.cfg.broken_time), 0.01)
+		draw_rect(Rect2(r.position, Vector2(r.size.x * k, r.size.y)), Color(1, 1, 1, 0.75 + 0.25 * sin(anim * 18.0)))
+		var font: Font = ThemeDB.fallback_font
+		draw_string_outline(font, Vector2(-40, -h + 8), "НАДЛОМ", HORIZONTAL_ALIGNMENT_CENTER, 80, 16, 4, Color(0, 0, 0, 0.9))
+		draw_string(font, Vector2(-40, -h + 8), "НАДЛОМ", HORIZONTAL_ALIGNMENT_CENTER, 80, 16, Color("#fff3c4"))
+	else:
+		draw_rect(Rect2(r.position, Vector2(r.size.x * _brk.fill, r.size.y)), Color("#f0c24a"))
+
+## Draws the floating damage numbers on `ci` (this enemy, or the number layer
+## that outlives the death dissolve, so the killing blow's number stays whole).
+func draw_numbers(ci: CanvasItem) -> void:
+	var font: Font = ThemeDB.fallback_font
+	var life := Tune.f("damage_number_time")
 	for i in numbers.size():
 		var n: Dictionary = numbers[i]
 		var stack := float(numbers.size() - 1 - i) * 18.0  # older numbers sit higher
-		draw_string_outline(font, Vector2(n.x - 8, -h - 26 - stack - (life - n.t) * 60.0), str(n.v), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 4, Color(0.1, 0.05, 0.0, n.t / life))
-		draw_string(font, Vector2(n.x - 8, -h - 26 - stack - (life - n.t) * 60.0), str(n.v), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1, 0.9, 0.5, n.t / life))
+		ci.draw_string_outline(font, Vector2(n.x - 8, -h - 26 - stack - (life - n.t) * 60.0), str(n.v), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 4, Color(0.1, 0.05, 0.0, n.t / life))
+		ci.draw_string(font, Vector2(n.x - 8, -h - 26 - stack - (life - n.t) * 60.0), str(n.v), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1, 0.9, 0.5, n.t / life))
 
 ## Adds `v` to the floating numbers: within `window` s of the newest one it is
 ## summed into it (fast hits read as one number, review P1-2), else a new one.

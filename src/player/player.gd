@@ -207,6 +207,7 @@ func _ready() -> void:
 	if weapon == null:
 		weapon = Weapon.make("blade")
 	Events.enemy_killed.connect(_on_enemy_killed)
+	Events.break_finished.connect(_on_break_finished)
 	powers = GodPowers.new()
 	powers.hero = self
 	add_child(powers)
@@ -224,6 +225,9 @@ func _ready() -> void:
 		# under it, or the club hid behind the body (developer report 2026-11-28).
 		if not visual.get("bakes_weapon"):
 			visual.show_behind_parent = true
+	var smear := WeaponSmear.new()
+	smear.hero = self
+	add_child(smear)
 	var reticle := AimReticle.new()
 	reticle.hero = self
 	add_child(reticle)
@@ -1032,6 +1036,18 @@ func _gain_hit(f: float) -> void:
 		return
 	amulet.add_hit(f * (build.value("kindling", "charge", 1.0) if build else 1.0), weapon.charge())
 
+## Добивание (overhaul plan Б-1): killing a broken enemy gives i-frames,
+## amulet charge and a light shard (heal). Numbers: tuning.json "break".
+func _on_break_finished(_enemy: Node2D) -> void:
+	if not is_inside_tree() or dead:
+		return
+	var b: Dictionary = BreakMeter.make(Tune.data).cfg
+	inv = maxf(inv, float(b.finish_inv))
+	if amulet:
+		amulet.add_flat(float(b.finish_charge))
+	hp = minf(Tune.f("player_hp"), hp + Difficulty.heal(float(b.finish_heal)))
+	Audio.play_at(&"amulet_ready", position)
+
 func _on_enemy_killed(enemy: Node2D, hit: RefCounted) -> void:
 	if amulet and amulet.kill_charge() > 0.0 and flare_t <= 0.0:
 		amulet.add_flat(amulet.kill_charge())
@@ -1399,10 +1415,30 @@ func _draw_weapon_sprite(art: Dictionary, at: Vector2, dir: Vector2, length: flo
 	draw_texture(art.tex as Texture2D, -(art.grip as Vector2), tint)
 	draw_set_transform(Vector2.ZERO)
 
-func _draw_blade() -> void:
-	var hand := Vector2(8.0 * face, -34.0)
+## Grip point of the weapon in local space (the rig's hand when it has one).
+func weapon_hand() -> Vector2:
 	if visual != null and visual.has_method("hand_point"):
-		hand = visual.call("hand_point")
+		return visual.call("hand_point")
+	return Vector2(8.0 * face, -34.0)
+
+## Directions of the weapon over the last `span` of the swing, newest first,
+## `n` samples (WeaponSmear). Empty when not swinging.
+func swing_dirs(n: int, span: float) -> Array:
+	if atk_t <= 0.0 or weapon == null:
+		return []
+	var k := clampf(1.0 - atk_t / atk_dur, 0.0, 1.0)
+	var saved := atk_t
+	var out: Array = []
+	for i in n:
+		var kk := maxf(0.0, k - span * float(i) / float(maxi(n - 1, 1)))
+		atk_t = atk_dur * (1.0 - kk)
+		var aa := _blade_angle()
+		out.append(Vector2(cos(aa) * face, sin(aa)))
+	atk_t = saved
+	return out
+
+func _draw_blade() -> void:
+	var hand := weapon_hand()
 	var a := _blade_angle()
 	var dir := Vector2(cos(a) * face, sin(a))
 	var body := weapon.body_id()
@@ -1410,19 +1446,6 @@ func _draw_blade() -> void:
 	if body == "spear" and atk_t > 0.0 and atk_dir == "side":
 		hand += Vector2(face * 22.0 * sin(clampf(1.0 - atk_t / atk_dur, 0.0, 1.0) * PI), 0)
 	var tip := weapon.colour().lerp(BLADE, 0.45)
-	if atk_t > 0.0:
-		var steps := 8
-		var k := clampf(1.0 - atk_t / atk_dur, 0.0, 1.0)
-		for i in steps:
-			var kk := maxf(0.0, k - i * 0.04)
-			var saved := atk_t
-			atk_t = atk_dur * (1.0 - kk)
-			var aa := _blade_angle()
-			atk_t = saved
-			var dd := Vector2(cos(aa) * face, sin(aa))
-			draw_line(hand + dd * 14.0, hand + dd * length, Color(weapon.colour().lerp(Color(1, 0.95, 0.8), 0.5), 0.28 - i * 0.03), 10.0 - i)
-			if body == "staff" or weapon.mech() == "both_sides":
-				draw_line(hand - dd * 14.0, hand - dd * length * 0.5, Color(1, 0.95, 0.8, 0.2 - i * 0.02), 8.0 - i)
 	var art := weapon_art("stick" if weapon.id == "stick" else body)
 	if not art.is_empty():
 		var tint := Color.WHITE if weapon.id == "stick" or weapon.rarity() == "c" else Color.WHITE.lerp(weapon.colour(), 0.3)

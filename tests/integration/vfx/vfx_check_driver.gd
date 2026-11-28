@@ -1,6 +1,7 @@
 ## Scripted game-feel VFX check (design/art/vfx-spec.md §7). Real room, real
 ## hero, real enemies and hits:
-## 1. a grid of every hit material + parry + hero hurt -> vfx-hits.png;
+## 1. a grid of every hit material + parry + hero hurt -> vfx-hits.png, the parry
+##    shock wave -> vfx-parry-wave.png;
 ## 2. six consecutive frames of a blood hit and a metal spark hit -> vfx-strip.png;
 ## 3. emerge, wake and death -> vfx-spawn.png;
 ## 4. the hero walking through grass by a lamp in each location -> vfx-world-swamp/forest/frost.png;
@@ -142,6 +143,19 @@ func _hits_grid() -> void:
 	await _frames(40)
 	_ok(v.norm.splats() > 0, "blood left floor splats: %d" % v.norm.splats())
 	_w.request_hitstop(0.0)
+	# Parry shock wave through the post layer (fix-plan P2-6), a third of its life in.
+	var post := get_tree().get_first_node_in_group(PostFx.GROUP) as PostFx
+	_ok(post != null, "post layer is there for the parry wave")
+	if post:
+		v._on_parry(null, "parry")
+		# The wave runs in real time (0.35 s): software GL is too slow to catch
+		# it, so the check stretches its life before the shot.
+		post._wave_dur = 30.0
+		post._wave_left = 20.0
+		await _frames(3)
+		_ok(post._wave_left > 0.0, "parry wave running (%.3f s left)" % post._wave_left)
+		await _shot("vfx-parry-wave.png")
+		post._wave_left = 0.0
 
 ## Image rect (in a screenshot of `size`) around a world point.
 func _screen_rect(world_at: Vector2, size: Vector2i) -> Rect2i:

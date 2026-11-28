@@ -34,7 +34,7 @@ func muzzle() -> Vector2:
 
 ## Live spears now (drops freed and broken ones).
 func live_spears() -> int:
-	spears.assign(spears.filter(func(s: BranchSpear) -> bool: return is_instance_valid(s) and s.life > 0.0))
+	spears.assign(spears.filter(func(s: Variant) -> bool: return is_instance_valid(s) and (s as BranchSpear).life > 0.0))
 	return spears.size()
 
 func _solids() -> Array:

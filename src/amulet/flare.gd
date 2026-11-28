@@ -206,6 +206,7 @@ func _strike(e: Enemy, from_x: float, kb: float) -> void:
 	var k := kb * FlareElement.kb_mult(element, b) * (Tune.f("boss_flare_kb_mult") if e.boss else 1.0)
 	var hit := Hit.make(Hit.Kind.FLARE, dmg, from_x, k)
 	hit.source = hero
+	hit.mods["flare_power"] = power
 	FlareElement.apply(element, hit, power, Tune.data, b)
 	var dealt := e.hurt(hit)
 	struck.emit(e, dealt, hit)
