@@ -16,8 +16,8 @@ Writes into assets/art/sprites/hero_drawn/t<N>/:
 - hero_<anim>_fist.png: the fist over the weapon (the pixels round the grip,
   rod cut out);
 and updates hero_drawn_fists.json "grip"["t<N>"][anim] = [[x, y, angle], ...]
-(cell px; angle in radians, 0 = forward, + = down, pointing to the rod's far
-end from the body). Deterministic.
+(cell px; angle in radians, 0 = forward, + = down, pointing to the rod's
+upper end). Deterministic.
 """
 import json
 import os
@@ -34,6 +34,8 @@ CELL = (320, 288)
 ORIGIN = (160.0, 270.5)
 HEIGHT_PX = 241
 FIST_R = 20.0
+# Figure height of an anim against the idle stance (a run crouches a little).
+ANIM_H = {'run': 0.97, 'roll': 0.6, 'dash': 0.9, 'jump': 1.0, 'fall': 1.0, 'death': 0.7}
 
 
 def key_sheet(im):
@@ -41,12 +43,18 @@ def key_sheet(im):
     a = np.asarray(im.convert('RGB')).astype(np.float32)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     mag = np.minimum(r, b) - g
-    alpha = np.clip((150.0 - mag) / 70.0, 0.0, 1.0)
+    alpha = np.clip((110.0 - mag) / 50.0, 0.0, 1.0)
     spill = np.clip(mag - 40.0, 0, None) * (1.0 - alpha)
     r = np.clip(r - spill * 0.6, 0, 255)
     b = np.clip(b - spill * 0.6, 0, 255)
     cyan = (np.minimum(g, b) - r > 90) & (g > 150) & (b > 150)
     cyan = ndimage.binary_opening(cyan, iterations=1)
+    # the rod's soft edge and glow: any clearly cyan-tinted pixel next to the
+    # rod goes too, so no blue-grey ghost of the rod is left behind
+    tint = (np.minimum(g, b) - r > 35) & (b > 70)
+    near = ndimage.binary_dilation(cyan, iterations=6)
+    cyan_all = cyan | (tint & near)
+    alpha = np.where(ndimage.binary_dilation(cyan_all, iterations=1), 0.0, alpha)
     out = np.dstack([r, g, b, alpha * 255.0])
     return out, cyan
 
@@ -79,11 +87,10 @@ def rod_grip(cyan, body_alpha):
     else:
         mid = 0.0
     grip = c + d * mid
-    # point at the rod end farther from the body's centre
-    by, bx = np.where(body_alpha > 128)
-    body = np.array([bx.mean(), by.mean()]) if len(bx) else grip
+    # the weapon's head is the upper end: the hero holds it up, as in the
+    # master style (a club on the shoulder or upright in the fist)
     e1, e2 = c + d * order[0], c + d * order[-1]
-    tip = e1 if np.hypot(*(e1 - body)) > np.hypot(*(e2 - body)) else e2
+    tip = e1 if e1[1] < e2[1] else e2
     v = tip - grip
     return float(grip[0]), float(grip[1]), float(np.arctan2(v[1], v[0]))
 
@@ -99,28 +106,52 @@ def body_x(alpha):
     return float(np.median(cols)) if len(cols) else alpha.shape[1] / 2
 
 
-def scale_for(tier):
+ANIM_FPS = {'idle': (6, True), 'run': (12, True), 'jump': (10, False), 'fall': (10, True), 'death': (10, False), 'hurt': (12, False)}
+
+
+def save_anim(tier, anim, k, n, cols, rows, grips):
+    """hero_drawn_frames.json "t<N>": the scale per anim and the anim rows
+    HeroSprite lays over hero_drawn_sheets.json (frames, cols, rows, fps, loop,
+    hand = the grip points)."""
     f = os.path.join(OUT, 'hero_drawn_frames.json')
     d = json.load(open(f)) if os.path.exists(f) else {}
-    return d.get('t%d' % tier, {}).get('scale')
-
-
-def save_scale(tier, k):
-    f = os.path.join(OUT, 'hero_drawn_frames.json')
-    d = json.load(open(f)) if os.path.exists(f) else {'_note': 'frames.py: px scale of each look\'s generated sheets (idle height -> height_px).'}
-    d.setdefault('t%d' % tier, {})['scale'] = k
+    d['_note'] = 'frames.py: whole-frame sheets of a look. anims: rows laid over hero_drawn_sheets.json by HeroSprite.tier_meta; scale: sheet px -> cell px.'
+    t = d.setdefault('t%d' % tier, {})
+    if not isinstance(t.get('scale'), dict):
+        t['scale'] = {}
+    t['scale'][anim] = round(k, 5)
+    fps, loop = ANIM_FPS.get(anim, (12, False))
+    hand = [[g[0], g[1]] if g else [160.0, 170.0] for g in grips]
+    t.setdefault('anims', {})[anim] = {'frames': n, 'cols': cols, 'rows': rows, 'fps': fps, 'loop': loop, 'hand': hand}
     json.dump(d, open(f, 'w'), indent=1)
+
+
+def match_colours(arr, tier):
+    """Brings a sheet's colours to the look's idle sheet in place (mean and
+    spread per channel over the opaque pixels): the generator draws each sheet
+    with its own grade, and a red-skinned run beside a tan idle reads as two
+    heroes."""
+    ref = os.path.join(OUT, 't%d' % tier, 'hero_idle.png')
+    if not os.path.exists(ref):
+        return
+    r = np.asarray(Image.open(ref).convert('RGBA')).astype(np.float32)
+    rm = r[..., 3] > 200
+    m = arr[..., 3] > 200
+    for c in range(3):
+        a, b = arr[..., c][m], r[..., c][rm]
+        arr[..., c] = np.clip((arr[..., c] - a.mean()) / max(a.std(), 1e-3) * b.std() + b.mean(), 0, 255)
 
 
 def build(tier, anim, sheet, n=None):
     arr, cyan = key_sheet(Image.open(sheet))
     sl = figures(arr[..., 3], n)
-    k = scale_for(tier)
-    if k is None or anim == 'idle':
-        hs = [np.where(arr[s][..., 3].max(1) > 128)[0] for s in sl]
-        h = float(np.median([r.max() - r.min() for r in hs if len(r)]))
-        k = HEIGHT_PX / h
-        save_scale(tier, k)
+    # every sheet is scaled on its own (the generator draws each at its own
+    # size): its median figure height -> height_px times the anim's stance
+    hs = [np.where(arr[s][..., 3].max(1) > 128)[0] for s in sl]
+    h = float(np.median([r.max() - r.min() for r in hs if len(r)]))
+    k = HEIGHT_PX * ANIM_H.get(anim, 1.0) / h
+    if anim != 'idle':
+        match_colours(arr, tier)
     cols = min(len(sl), 8)
     rows = (len(sl) + cols - 1) // cols
     big = Image.new('RGBA', (CELL[0] * cols, CELL[1] * rows))
@@ -130,7 +161,6 @@ def build(tier, anim, sheet, n=None):
         fa = arr[s].copy()
         fc = cyan[s]
         g = rod_grip(fc, fa[..., 3])
-        fa[..., 3] = np.where(ndimage.binary_dilation(fc, iterations=2), 0, fa[..., 3])
         im = Image.fromarray(np.clip(fa, 0, 255).astype(np.uint8), 'RGBA')
         a = fa[..., 3]
         rows_ = np.where(a.max(1) > 128)[0]
@@ -160,7 +190,8 @@ def build(tier, anim, sheet, n=None):
     fj = os.path.join(OUT, 'hero_drawn_fists.json')
     meta = json.load(open(fj)) if os.path.exists(fj) else {}
     meta.setdefault('grip', {}).setdefault('t%d' % tier, {})[anim] = grips
-    json.dump(meta, open(fj, 'w'), indent=1)
+    json.dump(meta, open(fj, 'w'))
+    save_anim(tier, anim, k, len(sl), cols, rows, grips)
     return big, grips, cols, rows
 
 

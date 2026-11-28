@@ -43,6 +43,8 @@ var tier: int = 1
 var _part_tiers: Dictionary = {}
 
 var _meta: Dictionary = {}
+## hero_sheets metadata as loaded, before the look's whole-frame overrides.
+var _base_meta: Dictionary = {}
 var _tex: Dictionary = {}
 var _sprite: Sprite2D
 var _light: PointLight2D
@@ -64,10 +66,11 @@ const RIM: Dictionary = { "col": "#0e0a08", "alpha": 0.95, "width": 5.0, "back":
 
 
 func _ready() -> void:
-	_meta = load_meta(sheets_json)
+	_base_meta = load_meta(sheets_json)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--hero-tier="):
 			tier = clampi(int(a.trim_prefix("--hero-tier=")), 1, 5)
+	_meta = tier_meta(_base_meta, _frames_rows(), tier)
 	_sprite = $Sprite
 	_light = $AmuletLight
 	var zoom := Tune.f("camera_zoom") if Tune.data.has("camera_zoom") else 1.0
@@ -189,6 +192,7 @@ func set_all_tiers(t: int) -> void:
 	if not sheet_dir.contains("%d") or clampi(t, 1, top) == tier:
 		return
 	tier = clampi(t, 1, top)
+	_meta = tier_meta(_base_meta, _frames_rows(), tier)
 	_tex.clear()
 	_fist_tex.clear()
 	if _fist:
@@ -211,6 +215,51 @@ func hand_point() -> Vector2:
 
 
 static var _fist_dirs: Dictionary = {}
+static var _grips: Dictionary = {}
+static var _frames: Dictionary = {}
+
+## hero_drawn_frames.json next to the sheets json ({} when absent), cached.
+func _frames_rows() -> Dictionary:
+	if _frames.is_empty():
+		var path := sheets_json.get_base_dir().path_join("hero_drawn_frames.json")
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+		_frames = d if d is Dictionary else { "_none": true }
+	return _frames
+
+## `base` with the anims of look `t` that come from whole-frame sheets
+## (frames.py: frames, cols, rows, fps, loop, hand) laid over it. Pure.
+static func tier_meta(base: Dictionary, frames: Dictionary, t: int) -> Dictionary:
+	var over: Dictionary = (frames.get("t%d" % t, {}) as Dictionary).get("anims", {})
+	if over.is_empty():
+		return base
+	var out := base.duplicate(true)
+	var anims: Dictionary = out.get("anims", {})
+	for k: String in over:
+		var a: Dictionary = (anims.get(k, {}) as Dictionary).duplicate(true)
+		a.merge(over[k], true)
+		a.erase("amulet")  # measured on the old frames
+		if (over[k] as Dictionary).has("amulet"):
+			a["amulet"] = over[k].amulet
+		anims[k] = a
+	out["anims"] = anims
+	return out
+
+## Weapon angle held in the fist of the shown frame (or of progress `k` of the
+## current move when k >= 0), radians facing right, 0 forward, + down, from the
+## cyan rod of a whole-frame sheet (hero_drawn_fists.json "grip"); NAN without.
+func grip_angle(k: float = -1.0) -> float:
+	if _grips.is_empty():
+		var path := sheets_json.get_base_dir().path_join("hero_drawn_fists.json")
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+		_grips = (d as Dictionary).get("grip", {}) if d is Dictionary else { "_none": true }
+	if k < 0.0:
+		_sync_progress()
+	var rows: Array = (_grips.get("t%d" % tier, {}) as Dictionary).get(_cur, [])
+	if rows.is_empty() or _sprite == null:
+		return NAN
+	var i := frame_for_progress(k, rows.size()) if k >= 0.0 else clampi(_sprite.frame, 0, rows.size() - 1)
+	var row: Variant = rows[i]
+	return float((row as Array)[2]) if row is Array else NAN
 
 ## Near-forearm angle at the fist (radians, facing right, y down) of the shown
 ## frame, or of progress `k` of the current move when k >= 0; NAN without data

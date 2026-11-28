@@ -1,0 +1,35 @@
+{
+ "_note": "frames.py: whole-frame sheets of a look. anims: rows laid over hero_drawn_sheets.json by HeroSprite.tier_meta; scale: sheet px -> cell px.",
+ "t1": {
+  "anims": {
+   "idle": {
+    "frames": 4,
+    "cols": 4,
+    "rows": 1,
+    "fps": 6,
+    "loop": true,
+    "hand": [
+     [
+      131.9,
+      162.5
+     ],
+     [
+      131.9,
+      162.5
+     ],
+     [
+      132.3,
+      157.1
+     ],
+     [
+      132.0,
+      163.5
+     ]
+    ]
+   }
+  },
+  "scale": {
+   "idle": 0.38684
+  }
+ }
+}

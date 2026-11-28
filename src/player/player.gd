@@ -1409,6 +1409,11 @@ const GRIP_WRIST: Dictionary = {
 func _grip_angle(k: float = -1.0) -> float:
 	if visual == null or not visual.has_method("hand_dir") or weapon == null:
 		return NAN
+	if atk_t <= 0.0 and visual.has_method("grip_angle"):
+		# whole-frame sheets: the drawn fist's rod gives the angle itself
+		var held := float(visual.call("grip_angle", k))
+		if not is_nan(held):
+			return held
 	var g: Dictionary = GRIP_WRIST.get(weapon.body_id(), GRIP_WRIST.blade)
 	var wrist := float(g.get("rest", 0.0))
 	if atk_t > 0.0:
