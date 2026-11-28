@@ -23,6 +23,7 @@ var selected: int = 0
 var input: ChoiceInput
 
 func _ready() -> void:
+	UiArt.style("panel_card")  # load the card frame now, not in _draw
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	size = Vector2(1920, 1080)
 	input = ChoiceInput.make(Tune.f("screen_input_lock"))

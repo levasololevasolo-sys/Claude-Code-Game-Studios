@@ -39,6 +39,14 @@ func _ready() -> void:
 	modulate = Color(String(spec.get("dress_mod", "#ffffff")))
 	if lr != null:
 		place_breakables()
+		# load every texture now, not in _draw (a texture first loaded in _draw
+		# stays blank on the compatibility renderer)
+		var loc := String(spec.get("dress", ""))
+		for row: Dictionary in pieces(loc, "cave" if int(room.get("band", 0)) > 0 else "surface"):
+			_texture(String(row.get("file", "")))
+		for k in BREAK_KINDS:
+			_texture(_break_path(k, false))
+			_texture(_break_path(k, true))
 	if not Events.hero_acted.is_connected(_on_hero_acted):
 		Events.hero_acted.connect(_on_hero_acted)
 	queue_redraw()

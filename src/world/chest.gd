@@ -35,7 +35,20 @@ func open() -> void:
 ## vault) or gold (secret pocket), closed or open; null when missing.
 func art() -> Texture2D:
 	var p := "res://assets/art/props/chest_%s_%s.webp" % ["iron" if vault else ("gold" if rich else "plain"), "open" if is_open else "closed"]
-	return load(p) as Texture2D if ResourceLoader.exists(p) else null
+	if not _art.has(p):
+		_art[p] = load(p) as Texture2D if ResourceLoader.exists(p) else null
+	return _art[p]
+
+static var _art: Dictionary = {}
+
+func _enter_tree() -> void:
+	# load every look now, not in _draw (a texture first loaded in _draw stays
+	# blank on the compatibility renderer)
+	for k in ["iron", "gold", "plain"]:
+		for st in ["open", "closed"]:
+			var p := "res://assets/art/props/chest_%s_%s.webp" % [k, st]
+			if not _art.has(p):
+				_art[p] = load(p) as Texture2D if ResourceLoader.exists(p) else null
 
 func _draw() -> void:
 	var gold := Color("#9fe0ff") if vault else (Color("#e8c060") if rich else Color("#b08a4a"))

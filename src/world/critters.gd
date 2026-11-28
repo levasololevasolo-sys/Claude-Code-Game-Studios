@@ -63,6 +63,8 @@ func place() -> void:
 		var y := float(run[2]) * c
 		if String(sp.kind) == "flyer":
 			y -= 50.0 + Room._h(hs, 14) * 70.0
+		for f: Variant in (sp.get("idle", []) as Array) + (sp.get("move", []) as Array):
+			_texture(String(f))  # now, not in _draw (would stay blank)
 		items.append({ "name": name, "kind": String(sp.kind), "h": float(sp.h), "pos": Vector2(x, y), "home": Vector2(x, y),
 			"face": 1.0 if Room._h(hs, 15) < 0.5 else -1.0, "state": "idle", "t": Room._h(hs, 16) * 3.0, "f": 0,
 			"a": 1.0, "vel": Vector2.ZERO })

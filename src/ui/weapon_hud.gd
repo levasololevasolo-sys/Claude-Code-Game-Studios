@@ -7,9 +7,29 @@ extends Control
 
 var hero: Player
 
-const W: float = 420.0
+const W: float = 490.0
+const ICONS: String = "res://assets/art/icons/weapons/weapon_icons.json"
+static var _icons: Dictionary = {}
+
+## Painted icon of weapon `id` (tools/asset-pipeline/navart/icons.py), null when none.
+static func icon(id: String) -> Texture2D:
+	if _icons.is_empty():
+		var d: Variant = null
+		if FileAccess.file_exists(ICONS):
+			d = JSON.parse_string(FileAccess.get_file_as_string(ICONS))
+		_icons = d if d is Dictionary else { "_": true }
+	var p := String(_icons.get(id, ""))
+	return load(p) as Texture2D if p != "" and ResourceLoader.exists(p) else null
+
+## Icons of the current weapons, loaded outside _draw (a texture first loaded
+## inside _draw stays blank on the compatibility renderer).
+var _wi: Texture2D
+var _si: Texture2D
 
 func _process(_dt: float) -> void:
+	if hero and is_instance_valid(hero):
+		_wi = icon(hero.weapon.id) if hero.weapon else null
+		_si = icon(hero.sub.id) if hero.sub else null
 	queue_redraw()
 
 func _draw() -> void:
@@ -20,6 +40,8 @@ func _draw() -> void:
 	var w := hero.weapon
 	draw_string(font, Vector2(12, 30), "J", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 1, 1, 0.5))
 	if w:
+		if _wi:
+			draw_texture_rect(_wi, Rect2(W - 64, 4, 56, 56), false)
 		draw_string(font, Vector2(40, 30), w.title(), HORIZONTAL_ALIGNMENT_LEFT, 300, 22, w.colour() if w.q < 3 else Color("#ffd27a"))
 		WeaponDrop.draw_stars(self, Vector2(40, 46), w.q, 8.0)
 		draw_string(font, Vector2(110, 54), String(w.body().get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 1, 1, 0.55))
@@ -28,6 +50,8 @@ func _draw() -> void:
 	if s == null:
 		draw_string(font, Vector2(40, 92), "доп. оружия нет", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 1, 1, 0.4))
 		return
+	if _si:
+		draw_texture_rect(_si, Rect2(W - 64, 68, 56, 56), false)
 	draw_string(font, Vector2(40, 92), s.title(), HORIZONTAL_ALIGNMENT_LEFT, 260, 20, s.colour() if s.q < 3 else Color("#ffd27a"))
 	WeaponDrop.draw_stars(self, Vector2(310, 86), s.q, 7.0)
 	var k := clampf(1.0 - hero.sub_cd / maxf(s.cooldown(), 0.01), 0.0, 1.0)

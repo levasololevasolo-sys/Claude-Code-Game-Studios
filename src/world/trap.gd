@@ -14,7 +14,13 @@ var t: float = 0.0
 var offset: float = 0.0
 var _hit: bool = false
 
+var _art_low: Texture2D
+var _art_high: Texture2D
+
 func _ready() -> void:
+	# loaded here, not in _draw (a texture first loaded in _draw stays blank)
+	_art_low = spike_art(false)
+	_art_high = spike_art(true)
 	t = Tune.f("trap_idle") - offset
 	if kind == "thorns":
 		phase = "active"
@@ -72,7 +78,9 @@ func _tile(tex: Texture2D, hgt: float) -> void:
 		draw_texture_rect(tex, Rect2(i * step - 2.0, -hgt + 4.0, step + 4.0, hgt), false)
 
 func _draw() -> void:
-	var art := spike_art(kind == "thorns" or phase == "active") if kind != "log" else null
+	var art: Texture2D = null
+	if kind != "log":
+		art = _art_high if kind == "thorns" or phase == "active" else _art_low
 	if art:
 		var hgt := float((Tune.data.get("level", {}) as Dictionary).get("spike_art_h", 34.0))
 		if kind == "spikes" and phase != "active":
