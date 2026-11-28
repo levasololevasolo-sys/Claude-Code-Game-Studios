@@ -96,7 +96,7 @@ func close() -> void:
 	queue_free()
 
 func _paint(ci: CanvasItem) -> void:
-	var font := ThemeDB.fallback_font
+	var font := UiFont.get_font()
 	ci.draw_string(font, Vector2(0, 130), "Сборка", HORIZONTAL_ALIGNMENT_CENTER, 1920, 56, Color("#f0e2c0"))
 	var y := Y0
 	var rh := ROW_H

@@ -95,7 +95,7 @@ static func stat_lines(level: String, t: Dictionary) -> PackedStringArray:
 	return out
 
 func _draw() -> void:
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = UiFont.get_font()
 	var t := Difficulty.table()
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.03, 0.04, 0.92))
 	draw_string(font, Vector2(0, 150), "Какой будет твоя сказка?", HORIZONTAL_ALIGNMENT_CENTER, size.x, 52, Color("#f0e2c0"))

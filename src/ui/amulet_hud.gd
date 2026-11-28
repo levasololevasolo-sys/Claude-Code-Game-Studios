@@ -62,7 +62,7 @@ func _draw() -> void:
 	if amulet.is_ready():
 		core = Color(OVER if amulet.is_over() else FILL, 0.55 + 0.35 * sin(_t * (14.0 if amulet.is_over() else 6.0)))
 	draw_circle(o, RADIUS - WIDTH, core)
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = UiFont.get_font()
 	if amulet.is_ready():  # review P0-12: a full ring calls out, with its key
 		var k := 0.5 + 0.5 * sin(_t * 6.0)
 		draw_arc(o, RADIUS + WIDTH + 4.0 + 6.0 * k, 0.0, TAU, 64, Color(FILL, 0.25 + 0.35 * k), 4.0)

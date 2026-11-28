@@ -91,7 +91,7 @@ func _draw() -> void:
 	var rooms: Array = level.rooms
 	# Band labels on the full map.
 	if full:
-		var font := ThemeDB.fallback_font
+		var font := UiFont.get_font()
 		draw_string(font, Vector2(0, 70), "Карта уровня", HORIZONTAL_ALIGNMENT_CENTER, 1920, 44, Color("#f0e2c0"))
 		var band_top := [1000000.0, 1000000.0, 1000000.0]
 		for r: Dictionary in rooms:
@@ -115,7 +115,7 @@ func _draw() -> void:
 			draw_rect(rect, Color(col.lightened(0.35), 1.0), false, 1.5)
 		else:
 			draw_rect(rect, Color(0.8, 0.8, 0.75, 0.7), false, 1.5)
-			draw_string(ThemeDB.fallback_font, rect.get_center() + Vector2(-px * 0.25, px * 0.3), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, int(maxf(10.0, px * 0.9)), Color(0.9, 0.9, 0.85, 0.85))
+			draw_string(UiFont.get_font(), rect.get_center() + Vector2(-px * 0.25, px * 0.3), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, int(maxf(10.0, px * 0.9)), Color(0.9, 0.9, 0.85, 0.85))
 		if map.closed.has(int(r.i)):
 			draw_line(rect.position, rect.end, Color(0.55, 0.55, 0.55, 0.9), 2.0)
 			draw_line(Vector2(rect.position.x, rect.end.y), Vector2(rect.end.x, rect.position.y), Color(0.55, 0.55, 0.55, 0.9), 2.0)
@@ -133,7 +133,7 @@ func _draw() -> void:
 	if full:
 		_legend()
 	else:  # the way to the whole map, under the frame (review r2 D7)
-		var font := ThemeDB.fallback_font
+		var font := UiFont.get_font()
 		draw_string_outline(font, Vector2(0, size.y + 24), "M — вся карта", HORIZONTAL_ALIGNMENT_RIGHT, size.x, 18, 4, Color(0, 0, 0, 0.85))
 		draw_string(font, Vector2(0, size.y + 24), "M — вся карта", HORIZONTAL_ALIGNMENT_RIGHT, size.x, 18, Color(0.85, 0.82, 0.72, 0.8))
 
@@ -158,7 +158,7 @@ func _icon(kind: String, p: Vector2, s: float, grey: bool, info: Dictionary) -> 
 			draw_circle(p, s * 0.3, Color("#2a0808"))
 
 func _legend() -> void:
-	var font := ThemeDB.fallback_font
+	var font := UiFont.get_font()
 	var chests := 0
 	var passes := 0
 	for ic: Dictionary in map.icons():

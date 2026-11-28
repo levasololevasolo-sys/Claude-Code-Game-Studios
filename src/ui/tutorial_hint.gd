@@ -69,7 +69,7 @@ func _process(dt: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	var font := ThemeDB.fallback_font
+	var font := UiFont.get_font()
 	var txt := ""
 	var col := Color("#f4e6c8")
 	if _done_t > 0.0:

@@ -91,7 +91,7 @@ static func heading(ids: Array[String], choose_title: String) -> Dictionary:
 		"hint": "Выбранный бог даст выбор своих рун · ← → / крестовина или 1–%d · Enter / E / A / щелчок" % ids.size() }
 
 func _draw() -> void:
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = UiFont.get_font()
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.03, 0.04, 0.85))
 	var hd := heading(gods, title)
 	draw_string(font, Vector2(0, 160), String(hd.title), HORIZONTAL_ALIGNMENT_CENTER, size.x, 48, Color("#f0e2c0"))

@@ -102,7 +102,7 @@ func lines() -> PackedStringArray:
 	return out
 
 func _draw() -> void:
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = UiFont.get_font()
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.02, 0.03, 0.92))
 	var outcome := String(OUTCOME.get(summary.get("outcome", "dead"), "Конец забега"))
 	draw_string(font, Vector2(0, 170), outcome, HORIZONTAL_ALIGNMENT_CENTER, size.x, 72, Color("#e8c48a"))

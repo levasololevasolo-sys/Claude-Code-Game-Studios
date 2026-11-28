@@ -35,7 +35,7 @@ func _process(_dt: float) -> void:
 func _draw() -> void:
 	if hero == null or not is_instance_valid(hero):
 		return
-	var font := ThemeDB.fallback_font
+	var font := UiFont.get_font()
 	draw_rect(Rect2(0, 0, W, 118), Color(0.03, 0.05, 0.06, 0.72))
 	var w := hero.weapon
 	key_cap(self, font, Vector2(8, 10), "J")
