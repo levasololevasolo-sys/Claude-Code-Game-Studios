@@ -169,6 +169,7 @@ func _run() -> void:
 	_check(on_floor == total, "every walker stands on its own floor (%d of %d)" % [on_floor, total])
 	await _shot("level2-room-1.png")
 	_check(not fl.map.shows_lair(), "the lair is not on the map at the start")
+	await _lore_check(_w.player)
 	# Section 1 up to its shrine.
 	var sec0: Array = []
 	for r: Dictionary in lv.rooms:
@@ -267,3 +268,26 @@ func _finish() -> void:
 	f.close()
 	get_tree().paused = false
 	get_tree().quit(1 if _fail > 0 else 0)
+
+## fix-plan P1-14: the level holds unread lore letters on a floor; reading one
+## marks it said. The hero is put back where he stood.
+func _lore_check(p: Player) -> void:
+	var props: Array = _w.get_children().filter(func(c: Node) -> bool: return c is LoreProp)
+	_check(props.size() == mini(int(Tune.f("lore_per_level")), 4), "the level holds %d lore letter(s)" % props.size())
+	if props.is_empty():
+		return
+	var lp: LoreProp = props[0]
+	_check(absf(_w.level_room.floor_below(lp.position - Vector2(0, 10)) - lp.position.y) < 2.0, "the letter stands on a floor")
+	var keep := p.position
+	p.position = lp.position + Vector2(-60, -4)
+	p.velocity = Vector2.ZERO
+	_w.cam.reset_smoothing()
+	await _frames(6)
+	lp.open()
+	_check(get_node("/root/Game").meta.story.said.has(String(lp.line.id)), "read letter %s is said" % lp.line.id)
+	await _frames(6)
+	await _shot("lore-letter.png")
+	p.position = keep
+	p.velocity = Vector2.ZERO
+	_w.cam.reset_smoothing()
+	await _frames(4)

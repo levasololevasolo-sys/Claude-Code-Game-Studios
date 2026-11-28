@@ -79,6 +79,16 @@ func _draw() -> void:
 	if near:
 		_draw_card(font)
 
+static var _item_lines: Dictionary = {}
+
+## The lore line of weapon kind `id` (dialogue.json item_lines), "" when none.
+static func item_line(id: String) -> String:
+	if _item_lines.is_empty():
+		_item_lines["_"] = ""
+		for l: Dictionary in Tune.table("dialogue").get("item_lines", []):
+			_item_lines[String(l.id)] = String(l.get("ru", ""))
+	return String(_item_lines.get(id, ""))
+
 func _draw_card(font: Font) -> void:
 	var cur := held()
 	var x0 := -CARD_W / 2.0
@@ -124,3 +134,8 @@ func _draw_card(font: Font) -> void:
 		tip += " · нужен " + String((Tune.table("gods").get(need, {}) as Dictionary).get("name", need))
 		tcol = Color("#ff7a6a")
 	draw_string(font, Vector2(x0 + 12, top + 200), tip, HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 24, 12, tcol)
+	# fix-plan P1-14: the weapon's line of lore (dialogue.json item_lines) under the card.
+	var lore := item_line(weapon.id)
+	if lore != "":
+		draw_rect(Rect2(x0, top + 220, CARD_W, 26), Color(0.04, 0.06, 0.07, 0.9))
+		draw_string(font, Vector2(x0 + 12, top + 238), "«%s»" % lore, HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 24, 12, Color("#c8b890"))

@@ -211,6 +211,12 @@ func _open_menu(kind: String) -> void:
 		ps0.closed.connect(func() -> void: screen = null)
 		_show(ps0)
 		return
+	if kind == "codex":
+		var cx := CodexScreen.new()
+		cx.meta = meta
+		cx.closed.connect(func() -> void: screen = null)
+		_show(cx)
+		return
 	if kind == "gods":
 		var ps := ProphetScreen.new()
 		ps.meta = meta
@@ -272,9 +278,15 @@ func _open_menu(kind: String) -> void:
 			var base := Tune.table("base")
 			var ids: Array = (base.amulets as Dictionary).keys()
 			scr.title = "Ведунья Сова — Обереги"
-			scr.rows_fn = func() -> Array: return _amulet_rows(base, ids)
+			scr.rows_fn = func() -> Array:
+				var r := _amulet_rows(base, ids)
+				r.append({ "text": "Летопись Нави", "sub": "боги, нечисть, места, грамоты и нити, что ты нашёл", "enabled": true })
+				return r
 			scr.pick_fn = func(i: int) -> void:
-				if ShopRules.take_amulet(meta, ids[i], base):
+				if i >= ids.size():
+					scr.close()
+					_open_menu.call_deferred("codex")
+				elif ShopRules.take_amulet(meta, ids[i], base):
 					_changed()
 		"kapishe":
 			var base := Tune.table("base")

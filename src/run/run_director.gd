@@ -230,6 +230,7 @@ func enter_room() -> void:
 			layout["portal"] = false
 	flow = null
 	world.start_room(layout, rng)
+	StoryRules.note_place(game.meta, String((Tune.table("dialogue").get("locations", {}) as Dictionary).get(str(run.tier), "")))
 	world.player.hp = run.hp
 	world.player.died.connect(_on_died)
 	# GDD difficulty F5: Нить Мокоши tokens left this run.
@@ -263,6 +264,7 @@ func _enter_level(rng: RandomNumberGenerator) -> void:
 	if not (level.get("knight", {}) as Dictionary).is_empty():
 		knight_tier = run.tier
 	world.start_level(level, rng)
+	StoryRules.note_place(game.meta, String((Tune.table("dialogue").get("locations", {}) as Dictionary).get(str(run.tier), "")))
 	flow = LevelFlow.new()
 	world.add_child(flow)
 	flow.setup(world)
@@ -888,6 +890,7 @@ func _on_enemy_killed(enemy: Node2D, _hit: RefCounted) -> void:
 		return
 	var e := enemy as Enemy
 	run.kills += 1
+	StoryRules.note_kill(game.meta, String(_loc().get("boss", "boss")) if e.boss else e.kind_id)
 	if _late_offer != "" and run.kills >= int(Tune.f("first_run_offer_kills")):
 		_give_late_offer.call_deferred()
 	var res_id := String(_loc().get("res", "gears"))

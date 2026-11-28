@@ -224,3 +224,42 @@ static func death_pull_line(pool: Array, location: String, killer: String, turn:
 			plain.append(l)
 	var pick: Array = by_killer if not by_killer.is_empty() else (by_loc if not by_loc.is_empty() else plain)
 	return pick[posmod(turn, pick.size())] if not pick.is_empty() else {}
+
+# ---------------- found lore and the codex (fix-plan P1-14) ----------------
+
+## Unread lore lines (dialogue.json lore_lines) of `location` whose `when`
+## (title_min / title_max) holds for armor title `title`, in file order.
+static func lore_pool(lines: Array, location: String, said: Dictionary, title: int) -> Array:
+	var out: Array = []
+	for l: Dictionary in lines:
+		if String(l.get("location", "")) != location or said.has(String(l.id)):
+			continue
+		var w: Dictionary = l.get("when", {})
+		if title < int(w.get("title_min", -1)) or (w.has("title_max") and title > int(w.title_max)):
+			continue
+		out.append(l)
+	return out
+
+## A lore line was read: it is said (never offered again) and in the codex.
+static func note_lore(meta: MetaState, id: String) -> void:
+	meta.story.said[id] = true
+
+## An enemy of `kind` was killed: counted for the codex (story.met).
+static func note_kill(meta: MetaState, kind: String) -> void:
+	var met: Dictionary = meta.story.get("met", {})
+	met[kind] = int(met.get(kind, 0)) + 1
+	meta.story["met"] = met
+
+## The hero entered location `location`: it opens in the codex.
+static func note_place(meta: MetaState, location: String) -> void:
+	var pl: Dictionary = meta.story.get("places", {})
+	pl[location] = true
+	meta.story["places"] = pl
+
+## A death in `location` pulls the next thread of it (k = 1..max_k) into the codex.
+static func note_thread(meta: MetaState, location: String, max_k: int) -> int:
+	var th: Dictionary = meta.story.get("threads", {})
+	var k := mini(int(th.get(location, 0)) + 1, max_k)
+	th[location] = k
+	meta.story["threads"] = th
+	return k

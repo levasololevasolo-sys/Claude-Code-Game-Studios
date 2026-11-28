@@ -146,7 +146,23 @@ func _run() -> void:
 	var amulets: Array = (Tune.table("base").amulets as Dictionary).keys()
 	(b.screen as ShopScreen).pick(amulets.find("beam"))
 	_check(game.meta.lantern == "beam" and game.meta.lanterns.has("beam") and int(game.meta.res.cores) == 19, "Луч bought and worn at Сова")
-	(b.screen as ShopScreen).close()
+	# fix-plan P1-14: «Летопись Нави» behind Сова's last row.
+	StoryRules.note_kill(game.meta, "bat")
+	StoryRules.note_kill(game.meta, "crawler")
+	StoryRules.note_place(game.meta, "swamp")
+	StoryRules.note_thread(game.meta, "swamp", 3)
+	(b.screen as ShopScreen).pick(amulets.size())
+	ok = await _wait(func() -> bool: return b.screen is CodexScreen, 30)
+	_check(ok, "Сова opens «Летопись Нави»")
+	if ok:
+		var cx := b.screen as CodexScreen
+		cx.show_tab(CodexScreen.TABS.find("foes"))
+		await _frames(4)
+		await _shot("base-codex-foes.png")
+		cx.show_tab(CodexScreen.TABS.find("threads"))
+		await _frames(4)
+		await _shot("base-codex-threads.png")
+		cx.close()
 	await _frames(3)
 	# Потап
 	await _walk_to(_station_x("potap"))

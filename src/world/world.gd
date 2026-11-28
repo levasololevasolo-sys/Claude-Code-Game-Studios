@@ -557,6 +557,33 @@ func level_flow() -> LevelFlow:
 			return c
 	return null
 
+## Found lore (fix-plan P1-14): up to lore_per_level unread letters of this
+## location (StoryRules.lore_pool), each in its own room off the entry and the
+## lair gate, on a standing cell near the room centre. Own RNG (seeded from the
+## level's), so the level's other draws stay as they were.
+func _spawn_lore(level: Dictionary, lr: LevelRoom, meta: MetaState, lseed: int) -> void:
+	var dlg := Tune.table("dialogue")
+	var loc := String((dlg.get("locations", {}) as Dictionary).get(str(tier), ""))
+	var pool := StoryRules.lore_pool(dlg.get("lore_lines", []), loc, meta.story.said, DialogueRules.title_of(meta.armor))
+	if pool.is_empty():
+		return
+	var r := RandomNumberGenerator.new()
+	r.seed = lseed ^ 0x51AB
+	var rooms: Array = []
+	for i in (level.rooms as Array).size():
+		var rr: Dictionary = level.rooms[i]
+		if not String(rr.kind) in ["entry", "lairgate", "secret", "link"] and int(rr.get("sec", 0)) > 0:
+			rooms.append(i)
+	var n := mini(int(Tune.f("lore_per_level")), mini(pool.size(), rooms.size()))
+	for j in n:
+		var ri: int = rooms.pop_at(r.randi_range(0, rooms.size() - 1))
+		var c := lr.stand_near(lr.cell_of(lr.room_rect(ri).get_center()), ri)
+		var lp := LoreProp.new()
+		lp.world = self
+		lp.line = pool[j]
+		lp.position = lr.cell_floor(c)
+		add_child(lp)
+
 ## Opens the pause menu (above every game screen).
 func open_pause() -> PauseMenu:
 	var pm := PauseMenu.new()
@@ -745,6 +772,8 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 			se.hook = Vector2((o.x + 0.5) * lr.cell, (o.y + 0.5) * lr.cell)
 			se.land = lr.cell_floor(lr.stand_near(o, int(sl.room)))
 		add_child(se)
+	if meta:
+		_spawn_lore(level, lr, meta, rng.seed)
 	var nt := 0
 	for r: Rect2 in lr.merged_rects("^"):
 		var trap := Trap.new()

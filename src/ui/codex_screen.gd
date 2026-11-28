@@ -1,0 +1,197 @@
+## «Летопись Нави» (fix-plan P1-14, Hades-style codex) at Ведунья Сова: five
+## pages — Боги, Нечисть, Места, Грамоты, Нити. An entry opens when the save
+## has met it (story.gods_seen, story.met, story.places, read lore lines,
+## story.threads); a closed one shows «???». ←/→ (Q/E, bumpers) turn the page,
+## ↑/↓ (d-pad) pick an entry, Esc / pad B close. Display only. 1920x1080 layout.
+class_name CodexScreen
+extends Control
+
+signal closed
+
+const TABS: Array[String] = ["gods", "foes", "places", "letters", "threads"]
+const TAB_NAME: Dictionary = { "gods": "Боги", "foes": "Нечисть", "places": "Места", "letters": "Грамоты", "threads": "Нити" }
+const LIST_X: float = 220.0
+const LIST_W: float = 520.0
+const TOP: float = 250.0
+const ROW_H: float = 44.0
+const ROWS: int = 16
+const C_GOLD: Color = Color("#FFC94A")
+const C_LINEN: Color = Color("#F2EAD8")
+const C_DIM: Color = Color("#8a7f6c")
+
+var meta: MetaState
+var tab: int = 0
+var sel: int = 0
+var top_i: int = 0
+var entries: Array[Dictionary] = []
+
+## Entries of page `tab_id` for `meta`: [{title, text, known}]. Reads the data
+## tables (gods, enemies, locations, dialogue); pure on meta.
+static func page(tab_id: String, meta: MetaState) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var st := meta.story
+	var dlg := Tune.table("dialogue")
+	match tab_id:
+		"gods":
+			var g: Dictionary = Tune.table("gods")
+			for id: String in g:
+				if id.begins_with("_") or not g[id] is Dictionary:
+					continue
+				var known: bool = (st.get("gods_seen", {}) as Dictionary).has(id)
+				out.append({ "title": String(g[id].get("name", id)), "known": known,
+					"text": String(g[id].get("tip", "")) + ("\nСлово: %s" % g[id].word if g[id].has("word") else "") })
+		"foes":
+			var e: Dictionary = Tune.table("enemies")
+			var met: Dictionary = st.get("met", {})
+			var kb: Dictionary = st.get("killed_by_count", {})
+			for id: String in e:
+				if id.begins_with("_") or not e[id] is Dictionary or id in ["statue", "kostnik"]:
+					continue
+				var n := int(met.get(id, 0))
+				out.append({ "title": String(e[id].get("name", id)), "known": n > 0,
+					"text": "Повержено: %d\nСколько раз убивал тебя: %d" % [n, int(kb.get(id, 0))] })
+			var locs: Dictionary = Tune.table("locations")
+			for t: String in locs:
+				if not locs[t] is Dictionary:
+					continue
+				var b := String(locs[t].get("boss", ""))
+				var n := int(met.get(b, 0))
+				out.append({ "title": String(locs[t].get("boss_name", b)), "known": n > 0,
+					"text": "Хозяин места «%s».\nПовержен: %d\nПобед над тобой: %d" % [locs[t].get("name", t), n, int((st.get("deaths_by", {}) as Dictionary).get(b, 0))] })
+		"places":
+			var locs: Dictionary = Tune.table("locations")
+			var keys: Dictionary = dlg.get("locations", {})
+			for t: String in locs:
+				if not locs[t] is Dictionary:
+					continue
+				var key := String(keys.get(t, ""))
+				var known: bool = (st.get("places", {}) as Dictionary).has(key)
+				var res := String(locs[t].get("res_name", ""))
+				out.append({ "title": String(locs[t].get("name", t)), "known": known,
+					"text": "Хозяин: %s\nДобыча: %s" % [locs[t].get("boss_name", "?"), res] })
+		"letters":
+			for l: Dictionary in dlg.get("lore_lines", []):
+				var known: bool = (st.said as Dictionary).has(String(l.id))
+				out.append({ "title": "Грамота: " + _place_name(String(l.get("location", "")), dlg), "known": known, "text": String(l.get("ru", "")) })
+		"threads":
+			var th: Dictionary = st.get("threads", {})
+			for l: Dictionary in dlg.get("thread_lines", []):
+				var loc := String(l.get("location", ""))
+				var known := int(th.get(loc, 0)) >= int(l.get("k", 1))
+				var ru: Variant = l.get("ru", "")
+				out.append({ "title": "Нить: %s, %d" % [_place_name(loc, dlg), int(l.get("k", 1))], "known": known,
+					"text": "\n\n".join(PackedStringArray(ru)) if ru is Array else String(ru) })
+	return out
+
+## «Топь Кикиморы» for dialogue location key "swamp".
+static func _place_name(key: String, dlg: Dictionary) -> String:
+	var keys: Dictionary = dlg.get("locations", {})
+	for t: String in keys:
+		if String(keys[t]) == key:
+			return String((Tune.table("locations").get(t, {}) as Dictionary).get("name", key))
+	return key
+
+## Opened / all entries of a page (the tab counter).
+static func counts(list: Array[Dictionary]) -> Vector2i:
+	var n := 0
+	for e: Dictionary in list:
+		if e.known:
+			n += 1
+	return Vector2i(n, list.size())
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	size = Vector2(1920, 1080)
+	get_tree().paused = true
+	show_tab(0)
+
+## Shows page `i` (wraps), first entry selected.
+func show_tab(i: int) -> void:
+	tab = posmod(i, TABS.size())
+	entries = page(TABS[tab], meta) if meta else []
+	sel = 0
+	top_i = 0
+	queue_redraw()
+
+func _move(d: int) -> void:
+	if entries.is_empty():
+		return
+	sel = clampi(sel + d, 0, entries.size() - 1)
+	top_i = ShopScreen.scroll_top(sel, top_i, entries.size(), ROWS)
+	queue_redraw()
+
+func _unhandled_input(ev: InputEvent) -> void:
+	var k := ev as InputEventKey
+	if k and k.pressed:
+		var code := k.keycode if k.keycode != KEY_NONE else k.physical_keycode
+		match code:
+			KEY_ESCAPE:
+				close()
+			KEY_LEFT, KEY_Q, KEY_A:
+				show_tab(tab - 1)
+			KEY_RIGHT, KEY_E, KEY_D:
+				show_tab(tab + 1)
+			KEY_UP, KEY_W:
+				_move(-1)
+			KEY_DOWN, KEY_S:
+				_move(1)
+			_:
+				return
+		get_viewport().set_input_as_handled()
+		return
+	var b := ev as InputEventJoypadButton
+	if b and b.pressed:
+		match b.button_index:
+			JOY_BUTTON_B, JOY_BUTTON_START:
+				close()
+			JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_DPAD_LEFT:
+				show_tab(tab - 1)
+			JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_DPAD_RIGHT:
+				show_tab(tab + 1)
+			JOY_BUTTON_DPAD_UP:
+				_move(-1)
+			JOY_BUTTON_DPAD_DOWN:
+				_move(1)
+			_:
+				return
+		get_viewport().set_input_as_handled()
+
+## Closes and unpauses.
+func close() -> void:
+	get_tree().paused = false
+	closed.emit()
+	queue_free()
+
+func _draw() -> void:
+	var font := ThemeDB.fallback_font
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.025, 0.02, 0.96))
+	draw_rect(Rect2(160, 70, 1600, 940), Color("#B3262E"), false, 4.0)
+	draw_string(font, Vector2(0, 140), "Летопись Нави", HORIZONTAL_ALIGNMENT_CENTER, size.x, 56, C_GOLD)
+	var x := 260.0
+	for i in TABS.size():
+		var lst := page(TABS[i], meta) if meta else ([] as Array[Dictionary])
+		var c := counts(lst)
+		var label := "%s %d/%d" % [TAB_NAME[TABS[i]], c.x, c.y]
+		var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x + 40
+		var r := Rect2(x, 170, w, 48)
+		if i == tab:
+			draw_rect(r, Color(1.0, 0.79, 0.29, 0.16))
+			draw_rect(r, C_GOLD, false, 2.0)
+		draw_string(font, r.position + Vector2(20, 34), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, C_LINEN if i == tab else C_DIM)
+		x += w + 16
+	for i in range(top_i, mini(entries.size(), top_i + ROWS)):
+		var e: Dictionary = entries[i]
+		var y := TOP + 20 + (i - top_i) * ROW_H
+		if i == sel:
+			draw_rect(Rect2(LIST_X, y - 30, LIST_W, ROW_H - 4), Color(1.0, 0.79, 0.29, 0.14))
+		draw_string(font, Vector2(LIST_X + 14, y), String(e.title) if e.known else "???", HORIZONTAL_ALIGNMENT_LEFT, LIST_W - 28, 26, C_LINEN if e.known else C_DIM)
+	if top_i + ROWS < entries.size():
+		draw_string(font, Vector2(LIST_X + 14, TOP + 20 + ROWS * ROW_H), "▼ ещё %d" % (entries.size() - top_i - ROWS), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, C_GOLD)
+	if sel < entries.size():
+		var e: Dictionary = entries[sel]
+		var dx := LIST_X + LIST_W + 60
+		draw_rect(Rect2(dx - 30, TOP - 20, 1700 - dx, 700), Color(0.09, 0.07, 0.05, 0.9))
+		draw_string(font, Vector2(dx, TOP + 30), String(e.title) if e.known else "???", HORIZONTAL_ALIGNMENT_LEFT, 1640 - dx, 36, C_GOLD if e.known else C_DIM)
+		var body := String(e.text) if e.known else "Ещё не встречено. Нить приведёт."
+		draw_multiline_string(font, Vector2(dx, TOP + 90), body, HORIZONTAL_ALIGNMENT_LEFT, 1640 - dx, 28, -1, C_LINEN if e.known else C_DIM)
+	draw_string(font, Vector2(0, 1040), "←→ / Q E — страница · ↑↓ — запись · Esc — закрыть", HORIZONTAL_ALIGNMENT_CENTER, size.x, 24, C_DIM)
