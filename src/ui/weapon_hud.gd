@@ -1,7 +1,7 @@
 ## HUD panel of the hero's two weapon slots (GDD weapons-and-loot §3.5 «В HUD»,
 ## §6 HUD): main weapon name in its rarity colour with the affix prefix and
-## ★☆☆ stars; secondary weapon with stars, a cooldown bar, its key and the god
-## whose status it carries (bog slota Udar, edge case 8). Drawn in 1080p screen px.
+## ★☆☆ stars; secondary weapon with stars, a cooldown bar and its key. The god
+## whose status it carries (edge case 8) moved to the pause «Сборка» page (P1-11). Drawn in 1080p screen px.
 class_name WeaponHud
 extends Control
 
@@ -36,7 +36,7 @@ func _draw() -> void:
 	if hero == null or not is_instance_valid(hero):
 		return
 	var font := ThemeDB.fallback_font
-	draw_rect(Rect2(0, 0, W, 132), Color(0.03, 0.05, 0.06, 0.72))
+	draw_rect(Rect2(0, 0, W, 118), Color(0.03, 0.05, 0.06, 0.72))
 	var w := hero.weapon
 	draw_string(font, Vector2(12, 30), "J", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 1, 1, 0.5))
 	if w:
@@ -57,6 +57,3 @@ func _draw() -> void:
 	var k := clampf(1.0 - hero.sub_cd / maxf(s.cooldown(), 0.01), 0.0, 1.0)
 	draw_rect(Rect2(40, 102, 360, 8), Color(1, 1, 1, 0.15))
 	draw_rect(Rect2(40, 102, 360 * k, 8), Color("#ffd27a") if k >= 1.0 else Color(0.8, 0.8, 0.8, 0.7))
-	var g := hero.build.slot_god("strike") if hero.build else ""
-	var gname := String((Tune.table("gods").get(g, {}) as Dictionary).get("name", "")) if g != "" and g != "rod" else "нет"
-	draw_string(font, Vector2(40, 127), "состояние: бог слота Удар (%s)" % gname, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Enemy.god_colour(g) if gname != "нет" else Color(1, 1, 1, 0.45))

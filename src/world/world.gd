@@ -73,6 +73,8 @@ var sub_arm: Weapon
 var weapon_hud: WeaponHud
 ## The painted health / shield bars (HUD).
 var hero_bars: HeroBars
+## Embers and resources of the run under the health bar (fix-plan P1-11).
+var run_hud: RunHud
 ## The HUD layer (health, ring, weapons); hidden while a story scene plays (review P0-10).
 var hud_layer: CanvasLayer
 ## The story scene playing now (the prologue), null when none.
@@ -103,6 +105,8 @@ const HUD_RING_POS: Vector2 = Vector2(28, 24)
 const HUD_WEAPON_POS: Vector2 = Vector2(360, 30)
 ## Health bar, under the amulet ring and the weapon panel (1080p px).
 const HUD_BARS_POS: Vector2 = Vector2(30, 172)
+## Run loot line (RunHud) under the health and shield bars.
+const HUD_RUN_POS: Vector2 = Vector2(36, 250)
 ## Debug text shown (F3 toggles; kept across rooms). `--debug-hud` starts with it on.
 static var debug_hud: bool = false
 ## Current camera look-ahead, world px (visual-upgrade-plan §2.7).
@@ -477,6 +481,10 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	weapon_hud.hero = player
 	weapon_hud.position = HUD_WEAPON_POS
 	layer.add_child(weapon_hud)
+	run_hud = RunHud.new()
+	run_hud.get_run = func() -> RunState: return director.run if director and director.phase != "base" else null
+	run_hud.position = HUD_RUN_POS
+	layer.add_child(run_hud)
 	add_child(layer)
 	hud_layer = layer
 	darkness = Darkness.new()
@@ -555,6 +563,15 @@ func open_pause() -> PauseMenu:
 	var fl := level_flow()
 	if fl:
 		pm.on_map = func() -> void: fl.open_full_map.call_deferred()
+	if director and director.run and player and is_instance_valid(player):
+		pm.make_build_page = func() -> BuildPage:
+			var bp := BuildPage.new()
+			bp.build = player.build
+			bp.weapon = player.weapon
+			bp.sub = player.sub
+			bp.amulet_id = amulet_id
+			bp.run = director.run
+			return bp
 	pm.quit_to_base.connect(func() -> void:
 		if director and director.run:
 			director.finish("quit"))

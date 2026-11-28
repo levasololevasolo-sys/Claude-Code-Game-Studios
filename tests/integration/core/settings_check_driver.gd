@@ -88,6 +88,29 @@ func _run() -> void:
 		return
 	await _frames(10)
 	await _shot("pause-menu.png")
+	# «Сборка» page (fix-plan P1-11) and the loot line with a «+N» pop.
+	var bp := pm.open_build()
+	_check(bp != null and not pm._box.visible, "«Сборка» opens over the buttons")
+	await _frames(10)
+	await _shot("pause-build.png")
+	if bp:
+		bp.close()
+	await _frames(3)
+	_check(pm.build_page == null and pm._box.visible, "«Назад» returns to the buttons")
+	pm.close()
+	await _frames(3)
+	_check(_w.run_hud != null and _w.run_hud._entries.size() >= 1, "loot line shows the embers")
+	_w.director.run.embers += 7
+	_w.director.run.add_res(String(_w.director._loc().get("res", "gears")), 2)
+	await _frames(2)
+	_check(_w.run_hud._pops.size() >= 2, "both rises pop «+N» (%s)" % str(_w.run_hud._pops))
+	await _shot("hud-loot-pop.png")
+	await _key(KEY_ESCAPE)
+	await _frames(5)
+	pm = _find(PauseMenu) as PauseMenu
+	if pm == null:
+		_finish()
+		return
 	pm.ask_quit()
 	await _frames(5)
 	_check(pm.confirm_box != null and pm.can_quit, "«На заставу» asks first")

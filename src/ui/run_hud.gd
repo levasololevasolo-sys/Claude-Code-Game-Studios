@@ -1,0 +1,109 @@
+## HUD line of the run's loot under the health bar (fix-plan P1-11, design/ux/hud.md):
+## «Угли N» and each location resource («Шестерни N», «Сердца N»), with a «+N»
+## that rises and fades when a value grows. Display only: reads the RunState the
+## injected `get_run` returns (null in the base: nothing is drawn). 1080p px.
+class_name RunHud
+extends Control
+
+## Seconds a «+N» stays up.
+const POP_TIME: float = 1.3
+## Gap between two entries, px.
+const GAP: float = 34.0
+const FONT: int = 22
+const EMBER_COL: Color = Color("#ff9a4a")
+const RES_COL: Color = Color("#d8cfb4")
+
+## Returns the current RunState (or null). Injected by World.
+var get_run: Callable
+## Last seen value of each entry key (the first sight of a key does not pop).
+var _last: Dictionary = {}
+## Active pops: {key, n, t}.
+var _pops: Array[Dictionary] = []
+var _entries: Array[Dictionary] = []
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+## Entries to show: embers first, then the resources by id (pure, but for res names).
+static func entries(embers: int, res: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = [{ "key": "embers", "label": "Угли", "n": embers }]
+	var keys: Array = res.keys()
+	keys.sort()
+	for k: String in keys:
+		if int(res[k]) <= 0:
+			continue
+		var nm := RunDirector.res_name(k)
+		out.append({ "key": k, "label": nm.substr(0, 1).to_upper() + nm.substr(1), "n": int(res[k]) })
+	return out
+
+## Rises since `last` (key -> int): [{key, n}] for every entry that grew. With
+## `last` empty (the first frame of a run) nothing counts; after that a new key
+## rose from 0. Pure.
+static func rises(last: Dictionary, now: Array[Dictionary]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if last.is_empty():
+		return out
+	for e: Dictionary in now:
+		var was := int(last.get(e.key, 0))
+		if int(e.n) > was:
+			out.append({ "key": e.key, "n": int(e.n) - was })
+	return out
+
+## Adds a rise to `pops`: merges into a live pop of the same key (sum, timer
+## restarts). Pure on its arguments.
+static func add_pop(pops: Array[Dictionary], key: String, n: int) -> void:
+	for p: Dictionary in pops:
+		if p.key == key:
+			p.n = int(p.n) + n
+			p.t = 0.0
+			return
+	pops.append({ "key": key, "n": n, "t": 0.0 })
+
+func _process(dt: float) -> void:
+	var run: RunState = get_run.call() if get_run.is_valid() else null
+	if run == null:
+		_entries = []
+		_last.clear()
+		_pops.clear()
+		queue_redraw()
+		return
+	_entries = entries(run.embers, run.res)
+	for r: Dictionary in rises(_last, _entries):
+		add_pop(_pops, String(r.key), int(r.n))
+	for e: Dictionary in _entries:
+		_last[e.key] = int(e.n)
+	for i in range(_pops.size() - 1, -1, -1):
+		_pops[i].t = float(_pops[i].t) + dt
+		if float(_pops[i].t) >= POP_TIME:
+			_pops.remove_at(i)
+	queue_redraw()
+
+func _draw() -> void:
+	if _entries.is_empty():
+		return
+	var font := ThemeDB.fallback_font
+	var x := 0.0
+	var xs: Dictionary = {}
+	for e: Dictionary in _entries:
+		var col := EMBER_COL if e.key == "embers" else RES_COL
+		var txt := "%s %d" % [e.label, int(e.n)]
+		var w := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT).x
+		# a small diamond token before the text
+		var c := Vector2(x + 8, 18)
+		draw_colored_polygon(PackedVector2Array([c + Vector2(0, -8), c + Vector2(7, 0), c + Vector2(0, 8), c + Vector2(-7, 0)]), col)
+		draw_string_outline(font, Vector2(x + 22, 26), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT, 5, Color(0, 0, 0, 0.85))
+		draw_string(font, Vector2(x + 22, 26), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT, col)
+		xs[e.key] = x + 22 + w
+		x += 22 + w + GAP
+	for p: Dictionary in _pops:
+		if not xs.has(p.key):
+			continue
+		var k := float(p.t) / POP_TIME
+		var a := clampf(1.6 - k * 1.6, 0.0, 1.0)
+		var s := "+%d" % int(p.n)
+		var pw := font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT - 2).x
+		var pos := Vector2(float(xs[p.key]) - pw, 2 - 16 * k)  # rises above its number
+		var col := Color("#ffd27a") if p.key == "embers" else Color("#f0e6c8")
+		col.a = a
+		draw_string_outline(font, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT - 2, 5, Color(0, 0, 0, 0.85 * a))
+		draw_string(font, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT - 2, col)

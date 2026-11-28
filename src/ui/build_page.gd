@@ -1,0 +1,120 @@
+## «Сборка» page of the pause menu (fix-plan P1-11, Hades-style boon list): the
+## three combat slots with rune, level and god sign; properties, unions and the
+## legend; both weapons; the amulet (Flare shape); which god's state the
+## secondary weapon carries (moved here from the weapon HUD); the run's loot.
+## Display only: built from the injected build, hero weapons and RunState.
+## Esc / pad B / «Назад» close it. 1920x1080 layout.
+class_name BuildPage
+extends Control
+
+signal closed
+
+var build: RunBuild
+var weapon: Weapon
+var sub: Weapon
+var amulet_id: String = ""
+var run: RunState
+var _rows: Array[Dictionary] = []
+var _back: Button
+
+const X0: float = 460.0
+const Y0: float = 200.0
+const ROW_H: float = 62.0
+
+## Rows of the page: {head: bool, god, label, text, sub, colour}. Reads only the
+## data tables (gods, amulets); pure on its arguments otherwise.
+static func rows(b: RunBuild, w: Weapon, s: Weapon, amulet: String, r: RunState) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var gods: Dictionary = Tune.table("gods")
+	out.append({ "head": true, "text": "Руны" })
+	for slot: String in RunBuild.COMBAT_SLOTS:
+		var id: String = b.slots.get(slot, "") if b else ""
+		var lab := String(RunBuild.SLOT_LABEL[slot])
+		if id == "":
+			out.append({ "god": "", "label": lab, "text": "—", "sub": "пусто", "colour": Color(1, 1, 1, 0.4) })
+			continue
+		var row := b.row(id)
+		var g := String(row.get("god", ""))
+		out.append({ "god": g, "label": lab, "text": "%s %s" % [row.get("name", id), "●".repeat(b.level(id)) + "○".repeat(RunBuild.MAX_LEVEL - b.level(id))],
+			"sub": String(row.get("desc", "")), "colour": Enemy.god_colour(g) })
+	if b:
+		for id: String in b.passives + b.duos + b.legends:
+			var row := b.row(id)
+			var g := String(row.get("god", ""))
+			out.append({ "god": g, "label": String(RunBuild.SLOT_LABEL.get(b.slot_of(id), "")), "text": String(row.get("name", id)),
+				"sub": String(row.get("desc", "")), "colour": Enemy.god_colour(g) if g != "" else Color("#ffd27a") })
+	out.append({ "head": true, "text": "Снаряжение" })
+	if w:
+		out.append({ "god": "", "label": "Оружие", "text": "%s %s" % [w.title(), w.stars()], "sub": String(w.body().get("name", "")), "colour": w.colour() })
+	var sg := b.slot_god("strike") if b else ""
+	var gname := String((gods.get(sg, {}) as Dictionary).get("name", "")) if sg != "" and sg != "rod" else ""
+	if s:
+		out.append({ "god": "", "label": "Доп.", "text": "%s %s" % [s.title(), s.stars()],
+			"sub": "несёт состояние бога слота Удар: %s" % (gname if gname != "" else "нет"), "colour": s.colour() })
+	else:
+		out.append({ "god": "", "label": "Доп.", "text": "нет", "sub": "", "colour": Color(1, 1, 1, 0.4) })
+	var am: Dictionary = Tune.table("amulets").get(amulet, {}) if amulet != "" else {}
+	if not am.is_empty():
+		out.append({ "god": "", "label": "Оберег", "text": String(am.get("name", amulet)), "sub": "форма Вспышки", "colour": Color("#e0c27a") })
+	if r:
+		out.append({ "head": true, "text": "Добыча забега" })
+		var parts: PackedStringArray = []
+		for e: Dictionary in RunHud.entries(r.embers, r.res):
+			parts.append("%s %d" % [e.label, int(e.n)])
+		out.append({ "god": "", "label": "", "text": "   ".join(parts), "sub": "убито врагов: %d" % r.kills, "colour": Color("#ff9a4a") })
+	return out
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	size = Vector2(1920, 1080)
+	_rows = rows(build, weapon, sub, amulet_id, run)
+	var bg := ColorRect.new()
+	bg.color = Color(0.02, 0.03, 0.04, 1.0)  # covers the pause title
+	bg.size = size
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bg)
+	bg.draw.connect(_paint.bind(bg))
+	_back = Button.new()
+	_back.text = "Назад"
+	_back.custom_minimum_size = Vector2(300, 64)
+	_back.position = Vector2(810, 960)
+	_back.pressed.connect(close)
+	add_child(_back)
+	_back.grab_focus.call_deferred()
+
+func _unhandled_input(ev: InputEvent) -> void:
+	var back := PauseMenu.is_open_event(ev)
+	if ev is InputEventJoypadButton and (ev as InputEventJoypadButton).pressed and (ev as InputEventJoypadButton).button_index == JOY_BUTTON_B:
+		back = true
+	if back:
+		get_viewport().set_input_as_handled()
+		close()
+
+## Closes the page (the pause buttons show again).
+func close() -> void:
+	closed.emit()
+	queue_free()
+
+func _paint(ci: CanvasItem) -> void:
+	var font := ThemeDB.fallback_font
+	ci.draw_string(font, Vector2(0, 130), "Сборка", HORIZONTAL_ALIGNMENT_CENTER, 1920, 56, Color("#f0e2c0"))
+	var y := Y0
+	var rh := ROW_H
+	if _rows.size() * ROW_H > 920.0 - Y0:  # a big build: rows close up
+		rh = maxf(40.0, (920.0 - Y0) / _rows.size())
+	for r: Dictionary in _rows:
+		if r.get("head", false):
+			y += 14
+			ci.draw_string(font, Vector2(X0, y + 26), String(r.text), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(0.75, 0.72, 0.62))
+			ci.draw_line(Vector2(X0, y + 36), Vector2(X0 + 1000, y + 36), Color(1, 1, 1, 0.15), 2)
+			y += 46
+			continue
+		var col: Color = r.colour
+		var g := String(r.god)
+		if g != "":
+			GodGlyph.draw(ci, g, Vector2(X0 + 22, y + 24), 18, col)
+		ci.draw_string(font, Vector2(X0 + 56, y + 24), String(r.label), HORIZONTAL_ALIGNMENT_LEFT, 150, 22, Color(1, 1, 1, 0.55))
+		ci.draw_string(font, Vector2(X0 + 210, y + 24), String(r.text), HORIZONTAL_ALIGNMENT_LEFT, 790, 26, col)
+		if String(r.sub) != "":
+			ci.draw_string(font, Vector2(X0 + 210, y + 50), String(r.sub), HORIZONTAL_ALIGNMENT_LEFT, 790, 18, Color(1, 1, 1, 0.6))
+		y += rh

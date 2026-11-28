@@ -1,5 +1,5 @@
 ## Pause menu (design/ux/settings.md, first functional cut): Продолжить /
-## Настройки / На заставу. Esc / pad Start opens it (World) and closes it;
+## (Карта) / (Сборка, fix-plan P1-11) / Настройки / На заставу. Esc / pad Start opens it (World) and closes it;
 ## arrows / d-pad / stick move the focus, Enter / pad A press. Pauses the tree.
 ## «На заставу» asks first («Забег будет потерян. Угли сохранятся.», developer
 ## decision 2026-11-27), then ends the run with outcome "quit" (economy-and-meta
@@ -21,6 +21,13 @@ var _box: VBoxContainer
 var _buttons: Array[Button] = []
 ## Opens the full level map (graph-mode levels, level-structure §3.6); invalid = no «Карта».
 var on_map: Callable
+## Builds the «Сборка» page of the run (invalid = no «Сборка» button).
+var make_build_page: Callable
+## The open «Сборка» page (null when the buttons show).
+var build_page: BuildPage
+var _settings_btn: Button
+var _build_btn: Button
+var _quit_btn: Button
 ## The «are you sure» panel of «На заставу» (null until asked).
 var confirm_box: VBoxContainer
 
@@ -71,8 +78,11 @@ func _ready() -> void:
 		_add("Карта", func() -> void:
 			close()
 			on_map.call())
-	_add("Настройки", open_settings)
+	if make_build_page.is_valid():
+		_build_btn = _add("Сборка", open_build)
+	_settings_btn = _add("Настройки", open_settings)
 	var q := _add("На заставу", ask_quit)
+	_quit_btn = q
 	q.disabled = not can_quit
 	if not can_quit:
 		q.tooltip_text = "Вы уже в заставе"
@@ -96,7 +106,7 @@ func _add(text: String, cb: Callable) -> Button:
 	return b
 
 func _unhandled_input(ev: InputEvent) -> void:
-	if settings_screen == null and is_open_event(ev):
+	if settings_screen == null and build_page == null and is_open_event(ev):
 		get_viewport().set_input_as_handled()
 		if confirm_box:
 			cancel_quit()
@@ -136,7 +146,7 @@ func cancel_quit() -> void:
 		confirm_box.queue_free()
 		confirm_box = null
 	_box.visible = true
-	_buttons[2].grab_focus()
+	_quit_btn.grab_focus()
 
 ## Closes the menu and unpauses.
 func close() -> void:
@@ -151,9 +161,22 @@ func open_settings() -> SettingsScreen:
 	settings_screen.closed.connect(func() -> void:
 		settings_screen = null
 		_box.visible = true
-		_buttons[1].grab_focus())
+		_settings_btn.grab_focus())
 	add_child(settings_screen)
 	return settings_screen
+
+## Shows the «Сборка» page over the buttons; closing it returns here.
+func open_build() -> BuildPage:
+	if not make_build_page.is_valid():
+		return null
+	build_page = make_build_page.call()
+	_box.visible = false
+	build_page.closed.connect(func() -> void:
+		build_page = null
+		_box.visible = true
+		_build_btn.grab_focus())
+	add_child(build_page)
+	return build_page
 
 func _quit() -> void:
 	if not can_quit:
