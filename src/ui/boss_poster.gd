@@ -98,7 +98,7 @@ func _draw_poster() -> void:
 			plaque = Rect2(at + Vector2(float(q[0]), float(q[1])), Vector2(float(q[2]), float(q[3])))
 	else:
 		_canvas.draw_rect(plaque.grow(30), Color(0.85, 0.72, 0.5, a))
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = UiFont.get_font()
 	var w := plaque.size.x
 	_canvas.draw_string(font, plaque.position + Vector2(0, 46), title, HORIZONTAL_ALIGNMENT_CENTER, w, 48, Color(NAME_COL, a))
 	_canvas.draw_string(font, plaque.position + Vector2(0, 84), String(row.get("nick", "")), HORIZONTAL_ALIGNMENT_CENTER, w, 24, Color(NICK_COL, a))

@@ -100,7 +100,7 @@ func _process(dt: float) -> void:
 func _draw() -> void:
 	if _entries.is_empty():
 		return
-	var font := ThemeDB.fallback_font
+	var font := UiFont.get_font()
 	var x := 0.0
 	var xs: Dictionary = {}
 	for e: Dictionary in _entries:

@@ -62,7 +62,7 @@ func card(i: int) -> Rect2:
 	return Rect2(x0 + (i % COLS) * (cw + gap), y0 + row * (ch + gap), cw, ch)
 
 func _draw() -> void:
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = UiFont.get_font()
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.02, 0.03, 0.94))
 	draw_string(font, Vector2(0, 120), title, HORIZONTAL_ALIGNMENT_CENTER, size.x, 64, Color("#e8c48a"))
 	draw_string(font, Vector2(0, 180), subtitle, HORIZONTAL_ALIGNMENT_CENTER, size.x, 24, Color(0.78, 0.76, 0.7))

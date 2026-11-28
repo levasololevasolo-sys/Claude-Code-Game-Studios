@@ -82,3 +82,8 @@ func test_every_amulet_has_a_painted_medallion() -> void:
 
 func test_ui_font_is_present() -> void:
 	assert_bool(ResourceLoader.exists(UiFont.PATH)).is_true()
+
+# Review r2 D17: the charge meter has one name whatever amulet is worn.
+func test_meter_text_names_the_flare_not_the_amulet() -> void:
+	assert_str(AmuletHud.meter_text(20.0)).is_equal("Вспышка 20%")
+	assert_str(AmuletHud.meter_text(134.6)).is_equal("Вспышка 135%")

@@ -11,6 +11,10 @@ const FILL := Color("#ffd27a")
 const OVER := Color("#ff8a3c")
 const EMPTY := Color(1, 1, 1, 0.12)
 const MARK := Color(1, 1, 1, 0.9)
+## Radius of the Flare-shape badge at the ring's foot, px.
+const BADGE_R: float = 17.0
+## The meter's one name, whatever amulet is worn (review r2 D17).
+const METER_NAME: String = "Вспышка"
 
 ## The hero's amulet (null = draw nothing).
 var amulet: Amulet
@@ -62,17 +66,28 @@ func _draw() -> void:
 	if amulet.is_ready():
 		core = Color(OVER if amulet.is_over() else FILL, 0.55 + 0.35 * sin(_t * (14.0 if amulet.is_over() else 6.0)))
 	draw_circle(o, RADIUS - WIDTH, core)
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = UiFont.get_font()
 	if amulet.is_ready():  # review P0-12: a full ring calls out, with its key
 		var k := 0.5 + 0.5 * sin(_t * 6.0)
 		draw_arc(o, RADIUS + WIDTH + 4.0 + 6.0 * k, 0.0, TAU, 64, Color(FILL, 0.25 + 0.35 * k), 4.0)
+	# Review r2 D17: the worn amulet's own medallion fills the core in full
+	# colour (it was dimmed and read as a generic meter), with the Flare shape
+	# of that amulet on a small badge at the ring's foot, so ring / beam / wave /
+	# knot differ at a glance. The amulet's name lives in pause → Сборка.
 	if _icon:
-		var ir := RADIUS - WIDTH + 2.0
+		var ir := RADIUS - WIDTH + 6.0
 		draw_texture_rect(_icon, Rect2(o - Vector2(ir, ir), Vector2(ir, ir) * 2.0), false,
-			Color.WHITE if amulet.is_ready() else Color(0.78, 0.74, 0.7))
+			Color.WHITE if amulet.is_ready() else Color(0.95, 0.92, 0.88))
 	else:
-		_draw_icon(o, amulet.id, Color.WHITE)
-	draw_string(font, o + Vector2(RADIUS + WIDTH + 12, 10), "%s  %d%%" % [amulet.display_name(), roundi(c)],
+		_draw_icon(o, amulet.id, Color.WHITE, RADIUS - WIDTH - 12.0)
+	var bc := o + Vector2(RADIUS * 0.72, RADIUS * 0.72)
+	draw_circle(bc, BADGE_R, Color(0.08, 0.06, 0.05, 0.92))
+	draw_arc(bc, BADGE_R, 0.0, TAU, 32, FILL, 2.5)
+	_draw_icon(bc, amulet.id, FILL, BADGE_R - 6.0)
+	# The meter has one name in every amulet: it charges the Flare (not «Коло
+	# 20%» with one amulet and «Луч 20%» with another).
+	draw_string_outline(font, o + Vector2(RADIUS + WIDTH + 12, 10), meter_text(c), HORIZONTAL_ALIGNMENT_LEFT, -1, 27, 5, Color(0.1, 0.05, 0.0))
+	draw_string(font, o + Vector2(RADIUS + WIDTH + 12, 10), meter_text(c),
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 27, Color.WHITE)
 	if amulet.is_ready():
 		draw_string_outline(font, o + Vector2(RADIUS + WIDTH + 12, 44), "%s — Вспышка" % _flare_key(), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 5, Color(0.1, 0.05, 0.0))
@@ -86,20 +101,24 @@ func _flare_key() -> String:
 	var dev := "pad" if not Input.get_connected_joypads().is_empty() else "kbm"
 	return GameSettings.label_of(String(st.call("code_at", "flare", dev, 0)))
 
-## The shape of the amulet's Flare in the core (replaces the letter glyph):
+## Text beside the ring: the one name of the meter and its charge. Pure.
+static func meter_text(charge: float) -> String:
+	return "%s %d%%" % [METER_NAME, roundi(charge)]
+
+## The shape of the amulet's Flare, radius `r` (replaces the letter glyph):
 ## ring = a circle, beam = a ray, wave = an arc, knot = a twisted loop.
-func _draw_icon(o: Vector2, shape: String, c: Color) -> void:
-	var r := RADIUS - WIDTH - 12.0
+func _draw_icon(o: Vector2, shape: String, c: Color, r: float) -> void:
+	var k := clampf(r / 26.0, 0.4, 1.0)  # line widths and the arrow head follow the size
 	match shape:
 		"beam":
-			draw_line(o - Vector2(r, 0), o + Vector2(r, 0), c, 5.0)
-			draw_colored_polygon(PackedVector2Array([o + Vector2(r + 6, 0), o + Vector2(r - 8, -9), o + Vector2(r - 8, 9)]), c)
+			draw_line(o - Vector2(r, 0), o + Vector2(r - 4.0 * k, 0), c, 5.0 * k)
+			draw_colored_polygon(PackedVector2Array([o + Vector2(r + 6 * k, 0), o + Vector2(r - 8 * k, -9 * k), o + Vector2(r - 8 * k, 9 * k)]), c)
 		"wave":
-			draw_arc(o + Vector2(-r * 0.6, r * 0.5), r, -PI * 0.45, PI * 0.05, 24, c, 4.0)
-			draw_arc(o + Vector2(-r * 1.0, r * 0.5), r * 1.4, -PI * 0.38, 0.0, 24, Color(c, 0.6), 3.0)
+			draw_arc(o + Vector2(-r * 0.6, r * 0.5), r, -PI * 0.45, PI * 0.05, 24, c, 4.0 * k)
+			draw_arc(o + Vector2(-r * 1.0, r * 0.5), r * 1.4, -PI * 0.38, 0.0, 24, Color(c, 0.6), 3.0 * k)
 		"knot":
-			draw_arc(o + Vector2(-r * 0.4, 0), r * 0.5, 0.0, TAU, 24, c, 3.5)
-			draw_arc(o + Vector2(r * 0.4, 0), r * 0.5, 0.0, TAU, 24, c, 3.5)
+			draw_arc(o + Vector2(-r * 0.4, 0), r * 0.5, 0.0, TAU, 24, c, 3.5 * k)
+			draw_arc(o + Vector2(r * 0.4, 0), r * 0.5, 0.0, TAU, 24, c, 3.5 * k)
 		_:
-			draw_arc(o, r, 0.0, TAU, 32, c, 4.0)
-			draw_circle(o, 4.0, c)
+			draw_arc(o, r, 0.0, TAU, 32, c, 4.0 * k)
+			draw_circle(o, 4.0 * k, c)

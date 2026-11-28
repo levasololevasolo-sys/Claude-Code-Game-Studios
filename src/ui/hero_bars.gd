@@ -53,7 +53,7 @@ func _draw() -> void:
 		return
 	var cap := Tune.f("player_hp")
 	var k := frac(hero.hp, cap)
-	var font := ThemeDB.fallback_font
+	var font := UiFont.get_font()
 	var h := 30.0
 	if _hp_tex:
 		h = _bar(_hp_tex, 0.0, k, frac(_shown, cap))
