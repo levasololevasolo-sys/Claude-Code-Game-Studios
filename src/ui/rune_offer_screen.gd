@@ -12,7 +12,7 @@ signal chosen(id: String)
 
 const CARD: Vector2 = Vector2(400, 560)
 const GAP: float = 36.0
-const TOP: float = 250.0
+const TOP: float = 272.0
 
 ## Build that receives the rune (injected).
 var build: RunBuild
@@ -209,7 +209,13 @@ func _draw() -> void:
 	var rects := card_rects()
 	for i in ids.size():
 		var r: Rect2 = rects[i]
-		_draw_card(font, Rect2(r.position - Vector2(0, 16.0 if i == selected else 0.0), CARD), ids[i], i)
+		_draw_card(font, r, ids[i], i)
+		# the slot label stays on one line for every card (review r2 D12: the
+		# lifted card's label ran into the hint line)
+		var g := _card_god(ids[i])
+		var slot := "forge" if mode == "forge" else build.slot_of(ids[i])
+		draw_string(font, r.position + Vector2(0, -16), "%d · %s" % [i + 1, "Перековка" if mode == "forge" else RunBuild.SLOT_LABEL.get(slot, slot)],
+			HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 26, Enemy.god_colour(g))
 
 func _draw_card(font: Font, r: Rect2, id: String, i: int) -> void:
 	var row := _row(id)
@@ -217,13 +223,12 @@ func _draw_card(font: Font, r: Rect2, id: String, i: int) -> void:
 	var col := Enemy.god_colour(g)
 	var slot := "forge" if mode == "forge" else build.slot_of(id)
 	if UiArt.draw_panel(self, r, "panel_card", Color(1, 1, 1, 1) if i == selected else Color(0.78, 0.78, 0.78)):
-		if i == selected:
-			draw_rect(r.grow(-14.0), Color(col, 0.9), false, 4.0)
+		if i == selected:  # a glow round the painted frame, not a box inside it
+			draw_rect(r.grow(5.0), Color(col, 0.9), false, 4.0)
 	else:
 		draw_rect(r, Color(0.07, 0.09, 0.1, 0.96))
 		draw_rect(r, col if i == selected else Color(col, 0.55), false, 6.0 if i == selected else 3.0)
 	draw_rect(Rect2(r.position + Vector2(14, 14), Vector2(r.size.x - 28, 40)), Color(col, 0.25))
-	draw_string(font, r.position + Vector2(0, -14), "%d · %s" % [i + 1, "Перековка" if mode == "forge" else RunBuild.SLOT_LABEL.get(slot, slot)], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 26, col)
 	var gr := row.get("gods", [g]) as Array
 	var dy := 0.0
 	if mode == "forge":
