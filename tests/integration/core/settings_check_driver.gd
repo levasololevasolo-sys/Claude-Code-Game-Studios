@@ -76,7 +76,10 @@ func _run() -> void:
 				n.call("take", 0)
 				break
 		await _frames(30)
-	_check(Difficulty.current == "bylina", "check runs at «Былина» (no choice screen under a check flag)")
+	# A new save runs at «Былина»; a reused --save keeps the level this check set
+	# last time («Навь»), so the expectation follows the save.
+	var want := Difficulty.normalize(String(game.meta.difficulty), Difficulty.table())
+	_check(Difficulty.current == want, "check runs at the save's level «%s» (no choice screen under a check flag)" % want)
 	_check(_find(DifficultyChoiceScreen) == null, "no difficulty choice under a check flag")
 	_note("before Esc: phase %s, paused %s, can_pause %s, focus %s" % [_w.director.phase, get_tree().paused, _w.can_pause(), get_viewport().gui_get_focus_owner()])
 	await _key(KEY_ESCAPE)
