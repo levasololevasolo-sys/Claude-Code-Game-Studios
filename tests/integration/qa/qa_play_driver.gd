@@ -635,6 +635,8 @@ func _level_goal(fl: LevelFlow, lr: LevelRoom) -> Dictionary:
 			_trail_pick[fi] = rng.randi_range(0, (f.gates as Array).size() - 1)
 		var g: Dictionary = f.gates[int(_trail_pick[fi])]
 		return { "name": "gate %d of fork %d" % [int(_trail_pick[fi]) + 1, fi + 1], "pos": lr.room_rect(int((g.rooms as Array)[0])).get_center() }
+	if fl.spring_node and not fl.spring_node.taken:
+		return { "name": "spring before the lair", "pos": fl.spring_node.position }
 	return { "name": "lair door", "pos": fl.lair_pos, "use": true }
 
 ## Writes the log so far (also every 10 s of wall frames: a hung run keeps its trail).

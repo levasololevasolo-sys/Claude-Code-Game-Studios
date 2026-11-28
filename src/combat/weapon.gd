@@ -139,7 +139,7 @@ func colour() -> Color:
 func card_stats() -> Dictionary:
 	var tune := _t("tune")
 	if kind == SUB:
-		var hits := 2.0 if String(affix_row().get("twice", "")) != "" or affix == "s_twice" else 1.0
+		var hits := 2.0 if affix_row().has("twice") or affix == "s_twice" else 1.0
 		return { "dmg": sub_dmg() * float(row().get("count", 1)) * hits, "speed": 1.0 / maxf(cooldown(), 0.01), "reach": 0.0 }
 	var mults: Array = body().get("mult", [1.0])
 	var tm := times()
