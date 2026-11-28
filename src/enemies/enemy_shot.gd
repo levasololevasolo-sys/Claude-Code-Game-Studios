@@ -72,7 +72,7 @@ func step(dt: float) -> void:
 		return
 	if near and p.inv <= 0.0 and p.dash_t <= 0.0:
 		var hit := Hit.make(Hit.Kind.PROJECTILE, dmg, position.x, 0.0)
-		hit.source = source
+		hit.source = source if is_instance_valid(source) else null  # the shooter may be dead by now
 		p.hurt(hit)
 		life = 0.0
 		return
@@ -115,7 +115,7 @@ func _hit_enemies() -> void:
 			continue
 		if e.hurt_rect().grow(r).has_point(position):
 			var hit := Hit.make(Hit.Kind.PROJECTILE, dmg, position.x - signf(vel.x), Tune.f("parry_reflect_kb"))
-			hit.source = source
+			hit.source = source if is_instance_valid(source) else null  # the shooter may be dead by now
 			e.hurt(hit)
 			var left := int(get_meta(&"pierce", 1)) - 1
 			if left > 0:

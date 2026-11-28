@@ -83,7 +83,7 @@ func _hit_enemies() -> void:
 			continue
 		if e.hurt_rect().grow(r).has_point(position):
 			var hit := Hit.make(Hit.Kind.PROJECTILE, dmg, position.x - signf(vel.x), Tune.f("parry_reflect_kb"))
-			hit.source = source
+			hit.source = source if is_instance_valid(source) else null  # the shooter may be dead by now
 			e.hurt(hit)
 			var s := ForestRules.deflect_stun(e is Suchkovik, deflect_stun)
 			if s > 0.0 and not e.dead:
