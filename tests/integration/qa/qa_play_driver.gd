@@ -103,11 +103,21 @@ func _ready() -> void:
 	if nav_on and not FileAccess.file_exists("/tmp/reach_sim"):
 		OS.execute("bash", ["-c", "gcc -O2 -o /tmp/reach_sim %s -lm" % ProjectSettings.globalize_path("res://tools/qa/reach_sim.c")])
 
+## Game frame the hero entered the current lair (-1 outside one).
+var _lair_frame: int = -1
+
 func _on_run_note(t: String) -> void:
 	_log.append("  [run] " + t)
+	if t.begins_with("enter lair"):
+		_lair_frame = _game_frames
+	elif t.begins_with("hero died") and _lair_frame >= 0 and d.run:
+		_note("PROGRESS lair lost after %.0f s (tier %d)" % [(_game_frames - _lair_frame) / 60.0, d.run.tier])
+		_lair_frame = -1
 	if t.begins_with("boss ") and t.contains(" killed"):
 		_boss_kills.append(t.get_slice(" ", 1))
-		_note("PROGRESS boss %s down (tier %d)" % [t.get_slice(" ", 1), d.run.tier if d.run else 0])
+		var hp_now := world.player.hp if world and world.player else -1.0
+		_note("PROGRESS boss %s down (tier %d) after %.0f s, hero hp %d" % [t.get_slice(" ", 1), d.run.tier if d.run else 0, (_game_frames - _lair_frame) / 60.0 if _lair_frame >= 0 else -1.0, hp_now])
+		_lair_frame = -1
 		_shot("boss-%02d-%s.png" % [_boss_kills.size(), t.get_slice(" ", 1)])
 	elif t.begins_with("win:"):
 		_wins += 1
