@@ -47,7 +47,7 @@ def run(n=8):
         fN, pN = foot(p)
         fF, pF = foot(p + np.pi)
         hip = (0.12, -1.60 - 0.07 * abs(np.sin(p)))
-        out.append(dict(hip=hip, lean=0.26, fN=fN, pN=pN, fF=fF, pF=pF, tilt=-0.12,
+        out.append(dict(hip=hip, lean=0.26 + 0.025 * np.sin(2 * p), sway=0.11 * np.cos(p), fN=fN, pN=pN, fF=fF, pF=pF, tilt=-0.12,
                         hN=(0.2 - 0.32 * np.cos(p), -1.95 + 0.06 * np.sin(p)), eN=(-0.7, 0.6),
                         hF=(0.75 + 0.55 * np.cos(p), -2.15 - 0.25 * np.cos(p)), eF=(-0.9, 0.3),
                         drag=(-0.7, -0.2 + 0.08 * np.sin(2 * p))))

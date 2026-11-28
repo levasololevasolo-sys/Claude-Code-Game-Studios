@@ -19,6 +19,7 @@ import sys
 
 import numpy as np
 from PIL import Image
+from scipy import ndimage
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
@@ -27,6 +28,7 @@ from rig import (AMU, BASE_POSE, FIST, HIP_F, HIP_N, NECK, SH_F, SH_N, SHIN, THI
                  ik, rot)
 
 SRC = os.path.join(REPO, 'assets', 'art', 'navart')
+PROFILE = os.path.join(SRC, 'hero_profile')  # profile_parts.py
 PX = 100.0  # render px per unit (2x the 50 px/unit cell)
 CELL = (320, 288)
 _cache = {}
@@ -35,7 +37,9 @@ _cache = {}
 def piece(group, sheet, i):
     k = (group, sheet, i)
     if k not in _cache:
-        _cache[k] = Image.open(os.path.join(SRC, group, sheet, '%02d.webp' % i)).convert('RGBA')
+        f = (os.path.join(SRC, group, '%s_%d.webp' % (sheet, i)) if group == 'hero_profile'
+             else os.path.join(SRC, group, sheet, '%02d.webp' % i))
+        _cache[k] = Image.open(f).convert('RGBA')
     return _cache[k]
 
 
@@ -154,6 +158,94 @@ def profile_boot(lo, cfg):
     return shin, foot
 
 
+def profile_piece(kind, look, i):
+    """A cut profile part (profile_parts.py) or None."""
+    f = os.path.join(PROFILE, '%s_%s_%d.webp' % (kind, look, i))
+    k = ('profile', f)
+    if k not in _cache:
+        _cache[k] = Image.open(f).convert('RGBA') if os.path.exists(f) else None
+    return _cache[k]
+
+
+def _crop_alpha(im):
+    bb = im.getchannel('A').point(lambda v: 255 if v > 30 else 0).getbbox()
+    return im.crop(bb) if bb else im
+
+
+def grip_hand(src, width, fill):
+    """(open, filled) Parts of a gripping fist from the profile sheet (forearm
+    to the left, fist to the right, a through hole for the handle): cut at the
+    wrist, scaled so the fist is `width` px across, turned to point down (the
+    rigid-part convention), pivot = the hole (the grip point)."""
+    im = _crop_alpha(src)
+    a = np.asarray(im)[..., 3] > 60
+    solid = ndimage.binary_fill_holes(a)
+    hole = solid & ~a
+    lab, n = ndimage.label(hole)
+    if n:
+        sizes = ndimage.sum(hole, lab, range(1, n + 1))
+        hole = lab == (int(np.argmax(sizes)) + 1)
+    ys, xs = np.where(hole)
+    cy, cx = (float(ys.mean()), float(xs.mean())) if len(xs) else (im.height * 0.55, im.width * 0.75)
+    col = solid[:, int(cx)]
+    rows = np.where(col)[0]
+    fh = float(rows.max() - rows.min() + 1) if len(rows) else im.height * 0.6
+    x0 = int(max(0, cx - 1.0 * fh))
+    im = im.crop((x0, 0, im.width, im.height))
+    hole = hole[:, x0:]
+    cx -= x0
+    arr = np.asarray(im).astype(np.float32)
+    filled = arr.copy()
+    if hole.any():  # a shadowed inside of the fist where no handle shows
+        ring = ndimage.binary_dilation(hole, iterations=6) & ~hole & (arr[..., 3] > 200)
+        base = arr[ring][:, :3].mean(axis=0) if ring.any() else np.array([90.0, 60.0, 45.0])
+        soft = ndimage.gaussian_filter(hole.astype(np.float32), 1.2)
+        for c in range(3):
+            filled[..., c] = filled[..., c] * (1 - soft) + base[c] * 0.42 * soft
+        filled[..., 3] = np.maximum(filled[..., 3], soft * 255)
+    k = width / fh
+    out = []
+    for arr_ in (arr, filled):
+        img = Image.fromarray(arr_.astype(np.uint8), 'RGBA')
+        img = img.resize((max(1, round(img.width * k)), max(1, round(img.height * k))), Image.LANCZOS)
+        H = img.height
+        img = img.rotate(-90, expand=True, resample=Image.BICUBIC)
+        piv = np.array([H - 1 - cy * k, cx * k])
+        out.append(Part(img, piv, piv + (0, 100.0)))
+    return out
+
+
+def cut_at_wrist(lo, feather=6):
+    """The forearm Part with everything below its wrist (lo.b) faded out, and
+    its width at the wrist, px."""
+    a = np.asarray(lo.im).astype(np.float32).copy()
+    h = a.shape[0]
+    wy = int(lo.b[1])
+    keep = np.clip((wy + feather - np.arange(h)) / feather, 0, 1)
+    a[..., 3] *= keep[:, None]
+    row = np.asarray(lo.im)[max(0, min(h - 1, wy - 8)), :, 3] > 60
+    xs = np.where(row)[0]
+    w = float(xs.max() - xs.min() + 1) if len(xs) else lo.im.width * 0.5
+    return Part(Image.fromarray(a.astype(np.uint8), 'RGBA'), lo.a, lo.b), w
+
+
+FIST_W = 0.36  # units: the gripping fist across (knuckles to heel of the hand)
+FOOT_L = 0.62  # units: a profile boot heel to toe, for looks without a foot piece
+ANKLE_H = 0.11  # units: the ankle over the sole (poses put feet at y -0.11)
+
+
+def profile_foot(src, width, ankle_px):
+    """The boot of the profile sheet below its fur cuff, `width` px long,
+    pivot on the ankle (over the back third, `ankle_px` over the sole)."""
+    im = _crop_alpha(src)
+    top = int(im.height * 0.4)
+    im = _crop_alpha(im.crop((0, top, im.width, im.height)))
+    k = width / im.width
+    im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
+    piv = np.array([im.width * 0.3, max(0.0, im.height - ankle_px)])
+    return Part(im, piv, piv + (0, 100.0))
+
+
 class Char:
     """A biped built from a sheet config (see hero.py CHARS)."""
 
@@ -195,6 +287,22 @@ class Char:
             if c:
                 im = P(c['piece'])
                 self.held[side] = Part(im, _pt(im, c['pivot']), _pt(im, c['pivot']) + (0, 100.0))
+        # Profile parts (developer report 2026-11-28): boots stepping along the
+        # ground and fists that wrap the grip, from the generated sheets.
+        look = cfg.get('profile')
+        self.grips = {}
+        self._grip_src = {}
+        if look:
+            for i, side in enumerate('NF'):
+                gp = profile_piece('grip', look, i)
+                if gp is not None:
+                    up, lo = self.limbs['arm' + side]
+                    if 'hand' + side not in self.hands:
+                        lo, _ = cut_at_wrist(lo)
+                        self.limbs['arm' + side] = (up, lo)
+                    else:
+                        self.hands.pop('hand' + side)
+                    self._grip_src[side] = gp
         h = cfg['head']
         im = P(h['piece'])
         if h.get('hair_dark'):  # hair darker than a fur hood, so the hood's edge reads
@@ -203,6 +311,30 @@ class Char:
         t = cfg['torso']
         im = P(t['piece'])
         self.torso = Part(im, _pt(im, t['hip']), _pt(im, t['neck']))
+        # The pelvis (belt and apron) cut off the chest so it swings with the
+        # stride while the chest counters it (developer report 2026-11-28: the
+        # belt looked wooden).
+        self.pelvis = None
+        pc = cfg.get('pelvis')
+        if pc:
+            pim = P(pc['piece'])
+            self.pelvis = Part(pim, _pt(pim, pc['hip']), _pt(pim, pc['hip']) + (0, 100.0))
+        if t.get('belt'):
+            by = int(im.height * t['belt'])
+            hip = _pt(im, t['hip'])
+            pel = im.crop((0, by, im.width, im.height))
+            self.pelvis = Part(pel, hip - (0, by), hip - (0, by) + (0, 100.0))
+            ch = np.asarray(im).astype(np.float32).copy()
+            cut = by + int(im.height * 0.05)
+            ch[cut:, :, 3] = 0
+            self.torso = Part(Image.fromarray(ch.astype(np.uint8), 'RGBA'), self.torso.a, self.torso.b)
+        self.mantle = None
+        mc = cfg.get('mantle')
+        if mc:
+            mi = profile_piece(mc['kind'], mc['look'], mc['i'])
+            if mi is not None:
+                mi = _crop_alpha(mi)
+                self.mantle = (Part(mi, _pt(mi, mc['anchor']), _pt(mi, mc['anchor']) + (0, 100.0)), mc)
         self.cape = None
         if cfg.get('cape'):
             c = cfg['cape']
@@ -212,6 +344,15 @@ class Char:
         up, lo = self.limbs['legN']
         leg_px = np.hypot(*(up.b - up.a)) + np.hypot(*(lo.b - lo.a))
         self.g = (THIGH + SHIN) / leg_px * PX * cfg.get('scale', 1.0)
+        for side, gp in self._grip_src.items():  # FIST_W units across, any look
+            self.grips[side] = grip_hand(gp, FIST_W * cfg.get('fist_w', 1.0) * PX / self.g, side == 'F')
+        if look:  # profile boots, sole on the ground under the ankle
+            for i, side in enumerate('NF'):
+                bt = profile_piece('feet', look, i)
+                old = self.feet.get('foot' + side)
+                if bt is not None:
+                    w = old.im.width if old is not None else FOOT_L * PX / self.g
+                    self.feet['foot' + side] = profile_foot(bt, w * cfg.get('boot_w', 1.0), ANKLE_H * PX / self.g)
 
     def joints(self, pose):
         p = dict(BASE_POSE)
@@ -223,10 +364,15 @@ class Char:
         def T(v):
             return hip + rot(np.asarray(v, float), lean)
         J = {'hip': hip, 'lean': lean, 'tilt': p['tilt'], 'drag': p['drag'], 'p': p}
-        J['neck'] = T((NECK[0], NECK[1] - 0.035 * b))
-        J['shN'] = T((SH_N[0] - 0.02 * b, SH_N[1] - 0.04 * b))
-        J['shF'] = T((SH_F[0] + 0.01 * b, SH_F[1] - 0.04 * b))
-        J['hipN'], J['hipF'] = T(HIP_N), T(HIP_F)
+        # a look drawn in true profile sets its own shoulders and hips (both
+        # sides near the body's midline, legs out of the pelvis)
+        neck0 = self.cfg.get('neck_at', NECK)
+        shn, shf = self.cfg.get('sh', (SH_N, SH_F))
+        hipn, hipf = self.cfg.get('hips', (HIP_N, HIP_F))
+        J['neck'] = T((neck0[0], neck0[1] - 0.035 * b))
+        J['shN'] = T((shn[0] - 0.02 * b, shn[1] - 0.04 * b))
+        J['shF'] = T((shf[0] + 0.01 * b, shf[1] - 0.04 * b))
+        J['hipN'], J['hipF'] = T(hipn), T(hipf)
         J['amulet'] = T((AMU[0], AMU[1] - 0.03 * b))
         for side in 'NF':
             up, lo = self.limbs['leg' + side]
@@ -254,7 +400,7 @@ class Char:
             dx, dy = J['drag']
             ang = J['lean'] * 0.6 - 0.18 * dx + c.get('turn', 0.0)
             at = J['neck'] + rot(np.asarray(c.get('at', (0.0, 0.0)), float), J['lean'])
-            place_rigid(cv, part, at, ang, g)
+            place_rigid(cv, part, at, ang, g * c.get('k', 1.0))
             if c.get('front'):  # the hood over the head: drawn again after it
                 im = part.im
                 fy = int(im.height * c['front'])
@@ -273,6 +419,11 @@ class Char:
             up, lo = self.limbs['arm' + side]
             place(cv, up, J['sh' + side], J['el' + side], g)
             place(cv, lo, J['el' + side], J['wr' + side], g)
+            gk = self.grips.get(side)
+            if gk:
+                d = J['fdir' + side]
+                part = gk[0] if (side == 'N' and 'fill' in skip) else gk[1]
+                place_rigid(cv, part, J['fist' + side], np.arctan2(d[1], d[0]) - np.pi / 2, g)
             hk = self.hands.get('hand' + side)
             if hk:
                 d = J['fdir' + side]
@@ -293,18 +444,36 @@ class Char:
         arm('F')
         leg('F')
         leg('N')
-        place(cv, self.torso, J['hip'], J['neck'], g, stretch=(0.92, 1.08))
+        sway = float(p.get('sway', 0.0))
+        neck = J['hip'] + rot(J['neck'] - J['hip'], -0.35 * sway)
+        tk = self.cfg['torso'].get('k', 1.0)
+        place(cv, self.torso, J['hip'], neck, g * tk, stretch=(0.92, 1.08))
+        torso_at = (neck, g * tk)
+        if self.pelvis:
+            pk = self.cfg.get('pelvis', {})
+            place_rigid(cv, self.pelvis, J['hip'] + rot(np.asarray(pk.get('at', (0.0, 0.0)), float), J['lean']),
+                        J['lean'] * 0.7 + sway, g * pk.get('k', 1.0))
         over = J['fistN'][1] < J['shN'][1] - 0.55
         if over:
             arm('N')
         if 'head' not in skip:
-            place_rigid(cv, self.head, J['neck'], J['lean'] * 0.5 + p['tilt'] + self.cfg['head'].get('turn', 0.0), g)
+            place_rigid(cv, self.head, J['neck'], J['lean'] * 0.5 + p['tilt'] + self.cfg['head'].get('turn', 0.0),
+                        g * self.cfg['head'].get('k', 1.0))
         if shoulder and 'armN' not in skip:
             place_rigid(cv, shoulder[0], shoulder[1], shoulder[2], g)
         if cape_front and 'head' not in skip:
             place_rigid(cv, cape_front[0], cape_front[1], cape_front[2], g)
         if not over:
             arm('N')
+        ov = self.cfg['torso'].get('over')
+        if ov and 'armN' not in skip:  # the pelt on the near shoulder, over the arm
+            if not hasattr(self, '_torso_over'):
+                self._torso_over = Part(feather_rect(self.torso.im, ov, 0.05), self.torso.a, self.torso.b)
+            place(cv, self._torso_over, J['hip'], torso_at[0], torso_at[1], stretch=(0.92, 1.08))
+        if self.mantle and 'armN' not in skip:
+            m, c = self.mantle
+            place_rigid(cv, m, J['shN'] + rot(np.asarray(c.get('at', (0.0, 0.0)), float), J['lean']),
+                        J['lean'] + c.get('turn', 0.0) - 0.35 * sway, g * c.get('scale', 1.0))
         return cv, J
 
 
@@ -341,6 +510,13 @@ def render(char, pose, skip=()):
                 dy = int(round(to_px((0.0, 0.0))[1] + P - ys.max() - 1))
         img = big.crop((P, P - dy, P + img.size[0], P - dy + img.size[1]))
         hand, amu = (hand[0], hand[1] + dy), (amu[0], amu[1] + dy)
+    grow = float(char.cfg.get('grow', 1.0))
+    if grow != 1.0:  # the whole figure scaled about its ground point (a look drawn smaller)
+        ox, oy = to_px((0.0, 0.0))
+        inv = 1.0 / grow
+        img = img.transform(img.size, Image.AFFINE, (inv, 0, ox - ox * inv, 0, inv, oy - oy * inv), resample=Image.BICUBIC)
+        hand = (ox + (hand[0] - ox) * grow, oy + (hand[1] - oy) * grow)
+        amu = (ox + (amu[0] - ox) * grow, oy + (amu[1] - oy) * grow)
     return img, [round(float(hand[0]), 1), round(float(hand[1]), 1)], [round(float(amu[0]), 1), round(float(amu[1]), 1)]
 
 
@@ -351,7 +527,7 @@ def render_fist(char, pose):
     """The near fist alone (RGBA cell, like render): the pixels the near arm adds
     to the frame within FIST_R of the fist. The game draws it over the weapon,
     so the grip sits in the hand, not in front of it."""
-    full, hand, _ = render(char, pose)
+    full, hand, _ = render(char, pose, skip=('fill',))  # the grip hole open
     bare, _, _ = render(char, pose, skip=('armN',))
     a = np.asarray(full).astype(np.int16)
     b = np.asarray(bare).astype(np.int16)
@@ -359,7 +535,8 @@ def render_fist(char, pose):
     h, w = arm.shape
     yy, xx = np.mgrid[0:h, 0:w]
     d = np.hypot(xx - hand[0], yy - hand[1])
-    k = np.clip((FIST_R + 3.0 - d) / 3.0, 0.0, 1.0) * arm
+    r = FIST_R * float(char.cfg.get('grow', 1.0))
+    k = np.clip((r + 3.0 - d) / 3.0, 0.0, 1.0) * arm
     out = np.asarray(full).astype(np.float32).copy()
     out[..., 3] *= k
     return Image.fromarray(out.astype(np.uint8), 'RGBA')

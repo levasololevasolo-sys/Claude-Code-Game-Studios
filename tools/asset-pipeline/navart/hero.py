@@ -40,16 +40,22 @@ def foot(i):
 
 LOOKS = {
     'zhdan': {
-        # hair darkened so the bear hood's edge reads; a patch of the pelt over
-        # the near shoulder (developer report 2026-11-28)
-        'sheet': ('chars', 'char_hero_zhdan'), 'head': {'piece': 0, 'pivot': (0.55, 0.86), 'hair_dark': 0.7},
-        'torso': {'piece': 1, 'neck': (0.45, 0.04), 'hip': (0.5, 0.5)},
-        'armN': whole(2, top=(0.5, 0.1)), 'armF': whole(3, top=(0.5, 0.1)), 'handN': hand(6, 0.12), 'handF': hand(7, 0.12),
-        'legN': whole(8, 0.45, (0.5, 0.05), (0.45, 0.82)), 'legF': whole(9, 0.45, (0.5, 0.05), (0.45, 0.82)),
-        'cape': {'piece': 4, 'anchor': (0.55, 0.27), 'at': (0.03, -0.4), 'front': 0.2,
-                 'shoulder': (0.3, 0.28, 0.62, 0.46)},  # the bear head sits ON the head (report 2026-11-28)
+        # true-profile kit (developer report 2026-11-28: the pelt hung behind
+        # him, the belt was wooden, the legs grew out of his back): the pelt is
+        # worn on the shoulders, the pelvis swings, both hips under the belt.
+        'profile': 'zhdan', 'profile_feet': False, 'grow': 1.14,
+        'sheet': ('hero_profile', 'kit_zhdan'), 'head': {'piece': 0, 'pivot': (0.5, 0.74), 'k': 0.78},
+        'torso': {'piece': 1, 'neck': (0.66, 0.08), 'hip': (0.62, 0.97), 'k': 1.0, 'over': (0.0, 0.0, 0.56, 0.5)},
+        'pelvis': {'piece': 2, 'hip': (0.52, 0.1), 'at': (0.0, 0.02), 'k': 0.95},
+        'armN': seg(4, 5, up_top=(0.6, 0.12), up_bot=(0.42, 0.9), lo_top=(0.55, 0.1), lo_bot=(0.45, 0.95)),
+        'armF': seg(6, 7, up_top=(0.6, 0.12), up_bot=(0.42, 0.9), lo_top=(0.55, 0.1), lo_bot=(0.45, 0.95)),
+        'legN': seg(8, 9, up_top=(0.45, 0.08), up_bot=(0.5, 0.92), lo_top=(0.5, 0.12), lo_bot=(0.5, 0.98)),
+        'legF': seg(10, 11, up_top=(0.45, 0.08), up_bot=(0.5, 0.92), lo_top=(0.5, 0.12), lo_bot=(0.5, 0.98)),
+        'neck_at': (0.16, -1.5), 'sh': ((0.02, -1.28), (0.22, -1.3)), 'hips': ((0.02, -0.02), (0.14, -0.04)),
+        'cape': {'piece': 3, 'anchor': (0.55, 0.05), 'at': (-0.3, 0.05), 'k': 1.0, 'turn': 0.12},
     },
     'peasant': {
+        'profile': 'peasant',
         'sheet': ('skins', 'skin_1_peasant'), 'head': {'piece': 0, 'pivot': (0.55, 0.88)},
         'torso': {'piece': 2, 'neck': (0.5, 0.03), 'hip': (0.5, 0.7)},
         'armN': whole(4, 0.45, bot=(0.5, 0.8)), 'armF': whole(5, 0.45, bot=(0.5, 0.8)),
@@ -57,6 +63,7 @@ LOOKS = {
         'footN': foot(10), 'footF': foot(11),
     },
     'hunter': {
+        'profile': 'hunter',
         'sheet': ('skins', 'skin_2_hunter'), 'head': {'piece': 0, 'pivot': (0.55, 0.9)},
         'torso': {'piece': 6, 'neck': (0.5, 0.03), 'hip': (0.5, 0.8)},
         'armN': seg(1, 7, lo_bot=(0.5, 0.72)), 'armF': seg(2, 8, lo_bot=(0.5, 0.72)),
@@ -64,12 +71,14 @@ LOOKS = {
         'cape': {'piece': 3, 'anchor': (0.55, 0.45), 'at': (-0.1, 0.35)},
     },
     'druzhinnik': {
+        'profile': 'druzhinnik',
         'sheet': ('skins', 'skin_3_druzhinnik'), 'scale': 1.1, 'head': {'piece': 0, 'pivot': (0.55, 0.9)},
         'torso': {'piece': 3, 'neck': (0.5, 0.03), 'hip': (0.5, 0.75)},
         'armN': whole(2, bot=(0.5, 0.82)), 'armF': whole(4, bot=(0.5, 0.82)),
         'legN': seg(6, 8, lo_bot=(0.45, 0.82)), 'legF': seg(7, 9, lo_bot=(0.45, 0.82)),
     },
     'bogatyr': {
+        'profile': 'bogatyr',
         'sheet': ('skins', 'skin_4_bogatyr'), 'head': {'piece': 0, 'pivot': (0.6, 0.9)},
         'torso': {'piece': 4, 'neck': (0.5, 0.03), 'hip': (0.5, 0.72)},
         'armN': seg(1, 5), 'armF': seg(2, 6), 'handN': hand(8), 'handF': hand(9),
@@ -77,6 +86,7 @@ LOOKS = {
         'cape': {'piece': 7, 'anchor': (0.45, 0.04), 'at': (-0.15, 0.2)},
     },
     'volkhv': {
+        'profile': 'volkhv',
         'sheet': ('skins', 'skin_5_volkhv'), 'head': {'piece': 0, 'pivot': (0.55, 0.9)},
         'torso': {'piece': 6, 'neck': (0.5, 0.03), 'hip': (0.5, 0.62)},
         'armN': seg(1, 3), 'armF': seg(2, 4), 'handN': hand(7), 'handF': hand(8),
@@ -84,6 +94,7 @@ LOOKS = {
         'cape': {'piece': 12, 'anchor': (0.5, 0.04), 'at': (-0.15, 0.2)},
     },
     'morena': {
+        'profile': 'morena',
         'sheet': ('skins', 'skin_6_morena'), 'head': {'piece': 0, 'pivot': (0.55, 0.9)},
         'torso': {'piece': 2, 'neck': (0.5, 0.03), 'hip': (0.5, 0.85)},
         'armN': seg(1, 5, lo_bot=(0.5, 0.72)), 'armF': seg(3, 6, lo_bot=(0.5, 0.72)),
@@ -91,6 +102,7 @@ LOOKS = {
         'cape': {'piece': 7, 'anchor': (0.45, 0.04), 'at': (-0.15, 0.2)},
     },
     'navi': {
+        'profile': 'navi',
         'sheet': ('skins', 'skin_7_navi'), 'head': {'piece': 0, 'pivot': (0.55, 0.9)},
         'torso': {'piece': 2, 'neck': (0.5, 0.03), 'hip': (0.5, 0.82)},
         'armN': seg(1, 6, lo_bot=(0.5, 0.72)), 'armF': seg(3, 7, lo_bot=(0.5, 0.72)),
