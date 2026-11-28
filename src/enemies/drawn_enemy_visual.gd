@@ -247,6 +247,9 @@ func _process(dt: float) -> void:
 	var k := -1.0
 	if bloat and bloat.death_t >= 0.0:
 		k = clampf(1.0 - bloat.death_t / maxf(enemy.stat("death_fuse"), 0.001), 0.0, 1.0)
+	elif enemy.dead and enemy is LairBoss and (enemy as LairBoss).death_k() >= 0.0:
+		# Kneeling boss (BossFinisher): the finisher drives the death sheet.
+		k = (enemy as LairBoss).death_k()
 	elif String(pick.k_stat) != "" and enemy.stats.has(String(pick.k_stat)):
 		k = clampf(1.0 - enemy.t / maxf(enemy.stat(String(pick.k_stat)), 0.001), 0.0, 1.0)
 	var a: Dictionary = anims.get(anim, {})

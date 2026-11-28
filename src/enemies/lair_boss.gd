@@ -57,6 +57,12 @@ var ng_row: Dictionary = {}
 var _water_tick: float = 0.0
 var _death_done: bool = false
 var _linger: float = 0.0
+## The finisher scene while she kneels (BossFinisher), null when off or done.
+var finisher: BossFinisher
+## False skips the kneel and the finisher (she dies at once, the old way).
+var finisher_on: bool = true
+## True once the finisher scene ended: the body goes at once.
+var finisher_over: bool = false
 var _fx: Node2D
 var _ui: Node2D
 
@@ -260,7 +266,23 @@ func _dead_tick(dt: float) -> void:
 					c.queue_free()
 			world.request_hitstop(stat("death_hitstop"))
 			world.add_shake(stat("death_shake"))
-		say(story_line("defeat"), stat("death_linger"))
+		if finisher_on:
+			finisher = BossFinisher.start_for(self)
+		if finisher:
+			var fr := finisher.row
+			say(String(fr.get("kneel_line", "")), float(fr.get("kneel_line_time", 3.0)))
+		else:
+			say(story_line("defeat"), stat("death_linger"))
+	if finisher and is_instance_valid(finisher) and not finisher.is_done():
+		# Kneeling (BossFinisher): the body holds the finisher's death progress.
+		line_t -= dt
+		_linger = finisher.death_k * stat("death_linger")
+		modulate.a = finisher.boss_alpha
+		_redraw_fx()
+		return
+	if finisher_over:
+		queue_free()
+		return
 	_linger += dt
 	line_t -= dt
 	_redraw_fx()
@@ -360,7 +382,37 @@ func _rest(extra: float) -> void:
 	st = "idle"
 	t = (stat("rest") + extra) / fast()
 
+## Death sheet progress the skin shows (DrawnEnemyVisual): the finisher's
+## while she kneels, -1 = the sheet plays on its own.
+func death_k() -> float:
+	if finisher and is_instance_valid(finisher) and not finisher.is_done():
+		return finisher.death_k
+	return -1.0
+
+## Full Надлом on the boss (plan Б-1, БС-4; called by the break meter): in
+## her last phase she falls to her knees at once through the normal death
+## path (rewards, kill events) and the finisher opens; true then. Earlier
+## phases return false and the meter gives its usual «надломлен».
+func on_break() -> bool:
+	if dead or not finisher_on or phase < last_phase():
+		return false
+	var h := Hit.make(Hit.Kind.STRIKE, hp + 1.0, position.x - float(face), 0.0)
+	h.source = hero()
+	hurt(h)
+	return dead
+
+## The last phase number: 1 + the phase marks of her row.
+func last_phase() -> int:
+	return 1 + (stats.get("phase_marks", []) as Array).size()
+
+## The finisher scene ended (BossFinisher._finish()): the body goes.
+func on_finisher_done() -> void:
+	finisher_over = true
+	finisher = null
+
 func _enter_rage() -> void:
+	if phase >= 3 and finisher_on:
+		BossFinisher.show_hint(self)
 	st = "roar"
 	t = stat("roar_time")
 	vel.x = 0.0
@@ -649,6 +701,12 @@ func _draw_ui() -> void:
 			_ui.draw_line(Vector2(mx, at.y - 2), Vector2(mx, at.y + 10), Color.WHITE, 2.0)
 		_ui.draw_string_outline(font, at + Vector2(-bw / 2.0, -6), title, HORIZONTAL_ALIGNMENT_CENTER, bw, 18, 4, Color.BLACK)
 		_ui.draw_string(font, at + Vector2(-bw / 2.0, -6), title, HORIZONTAL_ALIGNMENT_CENTER, bw, 18, Color("#e8dcb8"))
+		# БС-4: in the last phase her folk weakness shows under the bar.
+		if finisher_on and phase >= last_phase():
+			var weak := "Слабость: " + String(BossFinisher.row_for(Tune.table(BossFinisher.TABLE), boss_id).get("title", "")).to_lower()
+			var wa := 0.75 + 0.25 * sin(anim * 4.0)
+			_ui.draw_string_outline(font, at + Vector2(-bw, 30), weak, HORIZONTAL_ALIGNMENT_CENTER, bw * 2.0, 16, 4, Color(0, 0, 0, wa))
+			_ui.draw_string(font, at + Vector2(-bw, 30), weak, HORIZONTAL_ALIGNMENT_CENTER, bw * 2.0, 16, Color(1.0, 0.85, 0.45, wa))
 	if line_t > 0.0 and line != "":
 		var a := clampf(line_t * 2.0, 0.0, 1.0)
 		var lp := at + Vector2(-360, -34)

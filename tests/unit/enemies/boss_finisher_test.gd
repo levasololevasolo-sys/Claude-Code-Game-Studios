@@ -1,0 +1,124 @@
+## Boss finishers (src/enemies/boss_finisher.gd, assets/data/finishers.json):
+## row merge, beat order, letterbox, kneel/death progress, body fade, and that
+## every lair boss has its own finisher with a known style.
+extends GdUnitTestSuite
+
+const STYLES: Array[String] = ["moonstone", "stake", "effigy", "heads", "needle"]
+const BOSSES: Array[String] = ["kikimora", "likho", "morena", "gorynych", "koschei"]
+
+static func tbl() -> Dictionary:
+	return {
+		"defaults": { "reach": 190, "kneel_k": 0.4, "prompt": "[E] Добить" },
+		"kikimora": { "style": "moonstone", "title": "Куриный бог", "reach": 150, "beats": { "prop": 0.5, "strike": 2.0, "burst": 2.2, "end": 5.0 } },
+	}
+
+func test_row_for_own_row_overrides_defaults() -> void:
+	var r := BossFinisher.row_for(tbl(), "kikimora")
+	assert_float(float(r.reach)).is_equal(150.0)
+	assert_float(float(r.kneel_k)).is_equal(0.4)
+	assert_str(String(r.style)).is_equal("moonstone")
+	assert_str(String(r.id)).is_equal("kikimora")
+
+func test_row_for_unknown_boss_gets_generic_style() -> void:
+	var r := BossFinisher.row_for(tbl(), "nobody")
+	assert_str(String(r.style)).is_equal("generic")
+	assert_bool((r.beats as Dictionary).has("end")).is_true()
+	assert_str(String(r.prompt)).is_equal("[E] Добить")
+
+func test_row_for_does_not_change_the_table() -> void:
+	var t := tbl()
+	var r := BossFinisher.row_for(t, "kikimora")
+	r.reach = 1
+	assert_float(float(t.kikimora.reach)).is_equal(150.0)
+
+func test_beats_crossed_in_time_order() -> void:
+	var beats := { "end": 5.0, "strike": 2.0, "prop": 0.5, "burst": 2.2 }
+	assert_array(BossFinisher.beats_crossed(beats, 0.0, 2.1)).is_equal(["prop", "strike"])
+	assert_array(BossFinisher.beats_crossed(beats, 2.1, 6.0)).is_equal(["burst", "end"])
+
+func test_beats_crossed_fires_each_beat_once() -> void:
+	var beats := { "strike": 1.0 }
+	assert_array(BossFinisher.beats_crossed(beats, 0.0, 1.0)).is_equal(["strike"])
+	assert_array(BossFinisher.beats_crossed(beats, 1.0, 1.5)).is_empty()
+
+func test_bar_k_slides_in_and_out() -> void:
+	assert_float(BossFinisher.bar_k(0.0, 0.4, 5.0)).is_equal(0.0)
+	assert_float(BossFinisher.bar_k(0.2, 0.4, 5.0)).is_equal_approx(0.5, 0.001)
+	assert_float(BossFinisher.bar_k(3.0, 0.4, 5.0)).is_equal(1.0)
+	assert_float(BossFinisher.bar_k(5.2, 0.4, 5.0)).is_equal_approx(0.5, 0.001)
+	assert_float(BossFinisher.bar_k(6.0, 0.4, 5.0)).is_equal(0.0)
+
+func test_death_progress_holds_the_kneel_until_the_burst() -> void:
+	assert_float(BossFinisher.death_progress(0.0, 2.0, 1.0, 0.4)).is_equal(0.4)
+	assert_float(BossFinisher.death_progress(2.0, 2.0, 1.0, 0.4)).is_equal(0.4)
+	assert_float(BossFinisher.death_progress(2.5, 2.0, 1.0, 0.4)).is_equal_approx(0.7, 0.001)
+	assert_float(BossFinisher.death_progress(9.0, 2.0, 1.0, 0.4)).is_equal(1.0)
+
+func test_body_alpha_fades_after_the_burst() -> void:
+	assert_float(BossFinisher.body_alpha(1.0, 2.0, 1.0)).is_equal(1.0)
+	assert_float(BossFinisher.body_alpha(2.5, 2.0, 1.0)).is_equal_approx(0.5, 0.001)
+	assert_float(BossFinisher.body_alpha(4.0, 2.0, 1.0)).is_equal(0.0)
+
+func test_every_lair_boss_has_its_own_finisher() -> void:
+	var t := Tune.table("finishers")
+	var styles: Array[String] = []
+	for id in BOSSES:
+		var r := BossFinisher.row_for(t, id)
+		assert_str(String(r.style)).is_not_equal("generic")
+		assert_bool(STYLES.has(String(r.style))).is_true()
+		assert_bool(styles.has(String(r.style))).is_false()
+		styles.append(String(r.style))
+		var b: Dictionary = r.beats
+		assert_bool(b.has("strike") and b.has("burst") and b.has("end")).is_true()
+		assert_float(float(b.strike)).is_less(float(b.burst))
+		assert_float(float(b.burst)).is_less(float(b.end))
+		assert_str(String(r.title)).is_not_empty()
+		assert_str(String(r.hint)).is_not_empty()
+
+func test_finisher_sfx_ids_exist_in_the_sound_table() -> void:
+	var sounds: Dictionary = Tune.table("audio").get("sounds", {})
+	var t := Tune.table("finishers")
+	for id in BOSSES:
+		for k: String in (t[id].sfx as Dictionary):
+			assert_bool(sounds.has(String(t[id].sfx[k]))).override_failure_message("%s sfx %s" % [id, t[id].sfx[k]]).is_true()
+
+func test_busy_is_false_without_a_tree() -> void:
+	assert_bool(BossFinisher.busy(null)).is_false()
+
+func _boss() -> LairBoss:
+	var e := LairBoss.new()
+	e.boss_id = "kikimora"
+	e.beaten_before = 0
+	e.clears = 0
+	e.tier = 1
+	e.room_w = 2200.0
+	e.rng = RandomNumberGenerator.new()
+	e.rng.seed = 7
+	e.position = Vector2(1300, 640)
+	e.setup()
+	return auto_free(e)
+
+func test_on_break_before_the_last_phase_does_nothing() -> void:
+	var b := _boss()
+	b.hurt(Hit.make(Hit.Kind.STRIKE, b.max_hp * 0.6, b.position.x - 10.0, 0.0))
+	assert_int(b.phase).is_less(b.last_phase())
+	assert_bool(b.on_break()).is_false()
+	assert_bool(b.dead).is_false()
+
+func test_on_break_in_the_last_phase_kneels_her() -> void:
+	var b := _boss()
+	b.hurt(Hit.make(Hit.Kind.STRIKE, b.max_hp * 0.85, b.position.x - 10.0, 0.0))
+	assert_int(b.phase).is_equal(b.last_phase())
+	assert_bool(b.on_break()).is_true()
+	assert_bool(b.dead).is_true()
+
+func test_on_break_with_finishers_off_does_nothing() -> void:
+	var b := _boss()
+	b.finisher_on = false
+	b.hurt(Hit.make(Hit.Kind.STRIKE, b.max_hp * 0.85, b.position.x - 10.0, 0.0))
+	assert_bool(b.on_break()).is_false()
+
+func test_zoom_eases_in_and_back_out() -> void:
+	assert_float(BossFinisher.zoom_at(0.0, 1.5, 0.6, 5.0, 0.4)).is_equal(1.0)
+	assert_float(BossFinisher.zoom_at(2.0, 1.5, 0.6, 5.0, 0.4)).is_equal(1.5)
+	assert_float(BossFinisher.zoom_at(5.4, 1.5, 0.6, 5.0, 0.4)).is_equal(1.0)

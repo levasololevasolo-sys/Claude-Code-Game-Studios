@@ -88,7 +88,7 @@ var first_run: bool = false
 var hero_armor: Dictionary = {}
 
 ## Flags that start the old single-room checks instead of a run.
-const LEGACY_FLAGS: Array[String] = ["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--bestiary-check=", "--frost-check=", "--vfx-check="]
+const LEGACY_FLAGS: Array[String] = ["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--finisher-check=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--bestiary-check=", "--frost-check=", "--vfx-check="]
 
 ## Camera framing offset in world units (prototype px): the hero sits below centre.
 const CAM_OFFSET: Vector2 = Vector2(0, -120)
@@ -199,6 +199,10 @@ func _ready() -> void:
 			var wc: Node = (load("res://tests/integration/loot/weapon_check_driver.gd") as GDScript).new()
 			wc.set("out_dir", a.trim_prefix("--weapon-check="))
 			add_child(wc)
+		elif a.begins_with("--finisher-check="):
+			var fnc: Node = (load("res://tests/integration/enemies/finisher_check_driver.gd") as GDScript).new()
+			fnc.set("out_dir", a.trim_prefix("--finisher-check="))
+			add_child(fnc)
 		elif a.begins_with("--boss-check="):
 			var bc: Node = (load("res://tests/integration/enemies/boss_check_driver.gd") as GDScript).new()
 			bc.set("out_dir", a.trim_prefix("--boss-check="))
