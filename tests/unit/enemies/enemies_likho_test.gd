@@ -79,9 +79,11 @@ func test_woe_zones_count_per_phase_and_inside_the_room() -> void:
 	for x in xs:
 		assert_float(x).is_between(60.0, 2140.0)
 	var e := _boss()
-	assert_float(e.per_phase("woe_n")).is_equal(3.0)
+	var wn: Array = row().woe_n
+	assert_float(e.per_phase("woe_n")).is_equal(float(wn[0]))
 	e.phase = 2
-	assert_float(e.per_phase("woe_n")).is_equal(5.0)
+	assert_float(e.per_phase("woe_n")).is_equal(float(wn[-1]))
+	assert_float(float(wn[-1])).is_greater(float(wn[0]))
 
 func test_rage_below_half_and_darkness_cycle() -> void:
 	var e := _boss()
