@@ -72,9 +72,16 @@ func _ready() -> void:
 # ---------------- tabs ----------------
 
 func _controls_tab() -> Control:
+	# Scrolls with the focus: every row and «Сбросить управление» stay reachable
+	# at any window size (review P1-10).
+	var sc := ScrollContainer.new()
+	sc.name = "controls"
+	sc.follow_focus = true
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	var v := VBoxContainer.new()
-	v.name = "controls"
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_theme_constant_override("separation", 10)
+	sc.add_child(v)
 	var grid := GridContainer.new()
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 24)
@@ -107,7 +114,7 @@ func _controls_tab() -> Control:
 	status.add_theme_color_override("font_color", Color("#e0c27a"))
 	row.add_child(status)
 	v.add_child(row)
-	return v
+	return sc
 
 func _sound_tab() -> Control:
 	var grid := GridContainer.new()
