@@ -15,6 +15,8 @@ const RES_COL: Color = Color("#d8cfb4")
 
 ## Returns the current RunState (or null). Injected by World.
 var get_run: Callable
+## Returns the embers banked at home (MetaState.embers), or -1. Injected by World.
+var get_bank: Callable
 ## Last seen value of each entry key (the first sight of a key does not pop).
 var _last: Dictionary = {}
 ## Active pops: {key, n, t}.
@@ -24,17 +26,28 @@ var _entries: Array[Dictionary] = []
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-## Entries to show: embers first, then the resources by id (pure, but for res names).
-static func entries(embers: int, res: Dictionary) -> Array[Dictionary]:
-	var out: Array[Dictionary] = [{ "key": "embers", "label": "Угли", "n": embers }]
+## Entries to show: embers first (with the home bank when `bank` >= 0), then
+## the resources by id. `always` is the current location's resource, shown even
+## at 0 so the player sees what this place yields (developer report 2026-11-28:
+## one lone «Угли 0» read as "only one resource"). Pure, but for res names.
+static func entries(embers: int, res: Dictionary, bank: int = -1, always: String = "") -> Array[Dictionary]:
+	var out: Array[Dictionary] = [{ "key": "embers", "label": "Угли", "n": embers,
+		"note": ("в запасе %d" % bank) if bank >= 0 else "" }]
 	var keys: Array = res.keys()
+	if always != "" and not keys.has(always):
+		keys.append(always)
 	keys.sort()
 	for k: String in keys:
-		if int(res[k]) <= 0:
+		if int(res.get(k, 0)) <= 0 and k != always:
 			continue
 		var nm := RunDirector.res_name(k)
-		out.append({ "key": k, "label": nm.substr(0, 1).to_upper() + nm.substr(1), "n": int(res[k]) })
+		out.append({ "key": k, "label": nm.substr(0, 1).to_upper() + nm.substr(1), "n": int(res.get(k, 0)) })
 	return out
+
+## Resource id the location of tier `tier` yields (locations.json "res"), "" if none.
+static func loc_res(tier: int) -> String:
+	var row: Variant = Tune.table("locations").get(str(tier), {})
+	return String((row as Dictionary).get("res", "")) if row is Dictionary else ""
 
 ## Rises since `last` (key -> int): [{key, n}] for every entry that grew. With
 ## `last` empty (the first frame of a run) nothing counts; after that a new key
@@ -67,7 +80,8 @@ func _process(dt: float) -> void:
 		_pops.clear()
 		queue_redraw()
 		return
-	_entries = entries(run.embers, run.res)
+	var bank: int = int(get_bank.call()) if get_bank.is_valid() else -1
+	_entries = entries(run.embers, run.res, bank, loc_res(run.tier))
 	for r: Dictionary in rises(_last, _entries):
 		add_pop(_pops, String(r.key), int(r.n))
 	for e: Dictionary in _entries:
@@ -94,6 +108,12 @@ func _draw() -> void:
 		draw_string_outline(font, Vector2(x + 22, 26), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT, 5, Color(0, 0, 0, 0.85))
 		draw_string(font, Vector2(x + 22, 26), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT, col)
 		xs[e.key] = x + 22 + w
+		var note := String(e.get("note", ""))
+		if note != "":
+			var nx := x + 22 + w + 10
+			draw_string_outline(font, Vector2(nx, 26), note, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT - 4, 5, Color(0, 0, 0, 0.85))
+			draw_string(font, Vector2(nx, 26), note, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT - 4, Color(col, 0.6))
+			w += 10 + font.get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT - 4).x
 		x += 22 + w + GAP
 	for p: Dictionary in _pops:
 		if not xs.has(p.key):

@@ -43,7 +43,7 @@ LOOKS = {
         'torso': {'piece': 1, 'neck': (0.45, 0.04), 'hip': (0.5, 0.5)},
         'armN': whole(2, top=(0.5, 0.1)), 'armF': whole(3, top=(0.5, 0.1)), 'handN': hand(6, 0.12), 'handF': hand(7, 0.12),
         'legN': whole(8, 0.45, (0.5, 0.05), (0.45, 0.82)), 'legF': whole(9, 0.45, (0.5, 0.05), (0.45, 0.82)),
-        'cape': {'piece': 4, 'anchor': (0.55, 0.27), 'at': (0.1, -0.9), 'front': 0.3},
+        'cape': {'piece': 4, 'anchor': (0.55, 0.27), 'at': (0.06, -0.62), 'front': 0.16},
     },
     'peasant': {
         'sheet': ('skins', 'skin_1_peasant'), 'head': {'piece': 0, 'pivot': (0.55, 0.88)},

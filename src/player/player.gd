@@ -220,6 +220,10 @@ func _ready() -> void:
 		add_child(visual)
 		if visual.has_method("set_weapon_sprite"):
 			visual.call("set_weapon_sprite", null)
+		# The weapon is drawn by this node (_draw_blade): the hero sprite goes
+		# under it, or the club hid behind the body (developer report 2026-11-28).
+		if not visual.get("bakes_weapon"):
+			visual.show_behind_parent = true
 	var reticle := AimReticle.new()
 	reticle.hero = self
 	add_child(reticle)
@@ -1341,7 +1345,7 @@ const PARRY_BLADE: Dictionary = {
 }
 
 ## Rest angle of the weapon per body, radians (0 = forward, +down, -up).
-const IDLE_ANGLE: Dictionary = { "spear": -1.3, "staff": -1.25, "hammer": -1.0 }
+const IDLE_ANGLE: Dictionary = { "spear": -1.3, "staff": -1.25, "hammer": -1.0, "blade": 0.7 }
 
 func _blade_angle() -> float:
 	var pp := parry_pose()

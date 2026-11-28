@@ -20,6 +20,7 @@ var rng: RunRng = null
 var meta_before: Dictionary = {}
 
 func _ready() -> void:
+	UiFont.apply()
 	var fresh := false
 	for a in OS.get_cmdline_user_args():
 		if a == "--fresh":

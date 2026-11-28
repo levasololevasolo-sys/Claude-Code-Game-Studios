@@ -36,6 +36,10 @@ Game="*res://src/core/game.gd"
 Audio="*res://src/core/audio.gd"
 Settings="*res://src/core/settings.gd"
 
+[gui]
+
+theme/custom_font="res://assets/fonts/philosopher/Philosopher-Bold.ttf"
+
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg")

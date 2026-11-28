@@ -45,7 +45,7 @@ static func rows(b: RunBuild, w: Weapon, s: Weapon, amulet: String, r: RunState)
 				"sub": String(row.get("desc", "")), "colour": Enemy.god_colour(g) if g != "" else Color("#ffd27a") })
 	out.append({ "head": true, "text": "Снаряжение" })
 	if w:
-		out.append({ "god": "", "label": "Оружие", "text": "%s %s" % [w.title(), w.stars()], "sub": String(w.body().get("name", "")), "colour": w.colour() })
+		out.append({ "god": "", "label": "Оружие", "text": "%s %s" % [w.title(), w.stars()], "sub": String(w.row().get("kind_name", w.body().get("name", ""))), "colour": w.colour() })
 	var sg := b.slot_god("strike") if b else ""
 	var gname := String((gods.get(sg, {}) as Dictionary).get("name", "")) if sg != "" and sg != "rod" else ""
 	if s:

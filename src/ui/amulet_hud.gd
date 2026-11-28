@@ -15,11 +15,29 @@ const MARK := Color(1, 1, 1, 0.9)
 ## The hero's amulet (null = draw nothing).
 var amulet: Amulet
 var _t: float = 0.0
+## Painted medallion of the current amulet (tools/asset-pipeline/icons/amulets.py),
+## loaded here and not in _draw (a texture first loaded in _draw stays blank).
+var _icon: Texture2D
+var _icon_id: String = ""
+
+## Path of the painted medallion of amulet `id` (pure).
+static func icon_path(id: String) -> String:
+	return "res://assets/art/icons/amulets/amulet_%s.png" % id
+
+func _ready() -> void:
+	_sync_icon()
+
+func _sync_icon() -> void:
+	if amulet and amulet.id != _icon_id:
+		_icon_id = amulet.id
+		var p := icon_path(_icon_id)
+		_icon = load(p) as Texture2D if ResourceLoader.exists(p) else null
 
 func _process(dt: float) -> void:
 	_t += dt
 	if amulet:
 		amulet.tick(dt)
+		_sync_icon()
 	queue_redraw()
 
 func _draw() -> void:
@@ -48,7 +66,12 @@ func _draw() -> void:
 	if amulet.is_ready():  # review P0-12: a full ring calls out, with its key
 		var k := 0.5 + 0.5 * sin(_t * 6.0)
 		draw_arc(o, RADIUS + WIDTH + 4.0 + 6.0 * k, 0.0, TAU, 64, Color(FILL, 0.25 + 0.35 * k), 4.0)
-	_draw_icon(o, amulet.id, Color.WHITE)
+	if _icon:
+		var ir := RADIUS - WIDTH + 2.0
+		draw_texture_rect(_icon, Rect2(o - Vector2(ir, ir), Vector2(ir, ir) * 2.0), false,
+			Color.WHITE if amulet.is_ready() else Color(0.78, 0.74, 0.7))
+	else:
+		_draw_icon(o, amulet.id, Color.WHITE)
 	draw_string(font, o + Vector2(RADIUS + WIDTH + 12, 10), "%s  %d%%" % [amulet.display_name(), roundi(c)],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 27, Color.WHITE)
 	if amulet.is_ready():

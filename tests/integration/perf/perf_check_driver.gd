@@ -14,7 +14,29 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_w = get_parent() as World
 	DirAccess.make_dir_recursive_absolute(out_dir)
+	_banner()
 	_run.call_deferred()
+
+var _keep_alive: bool = false
+
+func _process(_dt: float) -> void:
+	if _keep_alive and _w.player and is_instance_valid(_w.player):
+		_w.player.hp = Tune.f("player_hp")
+
+## A plain notice over the game: this window is a measurement, it hides parts of
+## the scene on purpose and closes by itself (the developer took it for the game).
+func _banner() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 120
+	var l := Label.new()
+	l.text = "ЗАМЕР FPS — это не игра. Части сцены нарочно прячутся. Окно закроется само."
+	l.add_theme_font_size_override("font_size", 30)
+	l.add_theme_color_override("font_color", Color("#ffd27a"))
+	l.add_theme_color_override("font_outline_color", Color.BLACK)
+	l.add_theme_constant_override("outline_size", 8)
+	l.position = Vector2(40, 1010)
+	layer.add_child(l)
+	add_child(layer)
 
 func _note(s: String) -> void:
 	print("[perf-check] ", s)
@@ -109,7 +131,7 @@ func _run() -> void:
 		await get_tree().process_frame
 	await _frames(30)
 	var p := _w.player
-	p.hp = 1000000.0
+	_keep_alive = true  # hp topped up to the real 100 each frame (no 1000000/100 bar)
 	p.scripted = true
 	p.fake = { "move_right": true }
 	await _frames(60)

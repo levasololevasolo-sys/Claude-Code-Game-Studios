@@ -1,7 +1,7 @@
 ## HUD health bar of the hero (design/ux/hud.md §2 «Здоровье»): the painted
 ## log bar (approved art, tools/asset-pipeline/navart/ui.py), lit up to the
-## hero's health, with "84/100" inside; the blue shield bar under it while
-## the hero has a shield. Display only: reads the injected Player. Falls back
+## hero's health, with "84/100" inside; the blue shield bar under it (empty
+## and dim while the hero has no shield). Display only: reads the injected Player. Falls back
 ## to plain bars when the art is missing. Laid out in 1080p screen px.
 class_name HeroBars
 extends Control
@@ -33,11 +33,11 @@ func _process(dt: float) -> void:
 		_shown = hp if _shown < 0.0 or hp > _shown else move_toward(_shown, hp, Tune.f("player_hp") * dt * 1.5)
 	queue_redraw()
 
-func _bar(tex: Texture2D, y: float, k: float, ghost: float) -> float:
+func _bar(tex: Texture2D, y: float, k: float, ghost: float, empty: Color = Color(0.32, 0.3, 0.3, 0.95)) -> float:
 	var h := tex.get_height() * W / tex.get_width()
 	var r := Rect2(0, y, W, h)
 	var tw := float(tex.get_width())
-	draw_texture_rect(tex, r, false, Color(0.32, 0.3, 0.3, 0.95))
+	draw_texture_rect(tex, r, false, empty)
 	if ghost > k:  # the part just lost, pale, draining
 		var gx := FILL_X0 + (FILL_X1 - FILL_X0) * ghost
 		draw_texture_rect_region(tex, Rect2(0, y, W * gx, h), Rect2(0, 0, tw * gx, tex.get_height()), Color(1.6, 1.4, 1.3, 0.55))
@@ -65,9 +65,17 @@ func _draw() -> void:
 	var col := Color("#ffd0c0") if not low else Color(1, 0.5 + 0.5 * absf(sin(Time.get_ticks_msec() * 0.006)), 0.5)
 	draw_string_outline(font, Vector2(0, h * 0.5 + 8), txt, HORIZONTAL_ALIGNMENT_RIGHT, W * FILL_X1 - 10, 22, 5, Color(0.1, 0.03, 0.02))
 	draw_string(font, Vector2(0, h * 0.5 + 8), txt, HORIZONTAL_ALIGNMENT_RIGHT, W * FILL_X1 - 10, 22, col)
-	if hero.shield > 0.0:
-		var sk := frac(hero.shield, cap)
-		if _sh_tex:
-			_bar(_sh_tex, h - 4.0, sk, sk)
-		else:
-			draw_rect(Rect2(0, h + 2, W * sk, 10), Color("#3a7ee0"))
+	# The shield bar is always there (empty when the hero has none), so the HUD
+	# shows its two bars from the start (developer report 2026-11-28).
+	var sk := frac(hero.shield, cap)
+	var sy := h - 4.0
+	var sh := 14.0
+	if _sh_tex:
+		sh = _bar(_sh_tex, sy, sk, sk, Color(0.16, 0.16, 0.18, 0.9))
+	else:
+		draw_rect(Rect2(0, sy + 6, W, 10), Color(0.05, 0.08, 0.12, 0.8))
+		draw_rect(Rect2(0, sy + 6, W * sk, 10), Color("#3a7ee0"))
+	var stxt := ("Щит %d" % int(ceil(hero.shield))) if hero.shield > 0.0 else "Щит"
+	var scol := Color("#bcd8ff") if hero.shield > 0.0 else Color(0.75, 0.8, 0.9, 0.55)
+	draw_string_outline(font, Vector2(0, sy + sh * 0.5 + 7), stxt, HORIZONTAL_ALIGNMENT_RIGHT, W * FILL_X1 - 10, 18, 5, Color(0.02, 0.04, 0.08))
+	draw_string(font, Vector2(0, sy + sh * 0.5 + 7), stxt, HORIZONTAL_ALIGNMENT_RIGHT, W * FILL_X1 - 10, 18, scol)

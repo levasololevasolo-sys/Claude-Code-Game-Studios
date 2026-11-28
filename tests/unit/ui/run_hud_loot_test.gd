@@ -12,6 +12,20 @@ func test_entries_embers_first_then_resources_skipping_zero() -> void:
 	assert_int(int(e[0].n)).is_equal(12)
 	assert_str(String(e[1].key)).is_equal("gears")
 
+func test_entries_show_bank_and_the_location_resource_at_zero() -> void:
+	# Arrange: nothing picked up yet, 340 embers at home, the Swamp yields gears
+	var res := {}
+	# Act
+	var e := RunHud.entries(0, res, 340, "gears")
+	# Assert
+	assert_int(e.size()).is_equal(2)
+	assert_str(String(e[0].note)).is_equal("в запасе 340")
+	assert_str(String(e[1].key)).is_equal("gears")
+	assert_int(int(e[1].n)).is_equal(0)
+
+func test_loc_res_reads_the_location_table() -> void:
+	assert_str(RunHud.loc_res(1)).is_equal(String(Tune.table("locations")["1"].res))
+
 func test_rises_counts_growth_and_a_new_resource_from_zero() -> void:
 	# Arrange
 	var last := { "embers": 5 }
@@ -59,3 +73,12 @@ func test_build_rows_list_slots_weapon_state_and_loot() -> void:
 	assert_str(all).contains("Коло")
 	assert_str(all).contains("Угли 4")
 	assert_int(rows.filter(func(x: Dictionary) -> bool: return x.get("head", false)).size()).is_equal(3)
+
+func test_every_amulet_has_a_painted_medallion() -> void:
+	for id: String in Tune.table("amulets"):
+		if id.begins_with("_"):
+			continue
+		assert_bool(ResourceLoader.exists(AmuletHud.icon_path(id))).override_failure_message(id).is_true()
+
+func test_ui_font_is_present() -> void:
+	assert_bool(ResourceLoader.exists(UiFont.PATH)).is_true()

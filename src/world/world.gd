@@ -106,7 +106,7 @@ const HUD_WEAPON_POS: Vector2 = Vector2(360, 30)
 ## Health bar, under the amulet ring and the weapon panel (1080p px).
 const HUD_BARS_POS: Vector2 = Vector2(30, 172)
 ## Run loot line (RunHud) under the health and shield bars.
-const HUD_RUN_POS: Vector2 = Vector2(36, 250)
+const HUD_RUN_POS: Vector2 = Vector2(36, 266)
 ## Debug text shown (F3 toggles; kept across rooms). `--debug-hud` starts with it on.
 static var debug_hud: bool = false
 ## Current camera look-ahead, world px (visual-upgrade-plan §2.7).
@@ -266,6 +266,10 @@ func _ready() -> void:
 			var mc: Node = (load("res://tests/integration/core/menu_check_driver.gd") as GDScript).new()
 			mc.set("out_dir", a.trim_prefix("--menu-check="))
 			add_child(mc)
+		elif a.begins_with("--look-check="):
+			var lkc: Node = (load("res://tests/integration/visual/look_check_driver.gd") as GDScript).new()
+			lkc.set("out_dir", a.trim_prefix("--look-check="))
+			add_child(lkc)
 		elif a.begins_with("--settings-check="):
 			var stc: Node = (load("res://tests/integration/core/settings_check_driver.gd") as GDScript).new()
 			stc.set("out_dir", a.trim_prefix("--settings-check="))
@@ -483,6 +487,7 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	layer.add_child(weapon_hud)
 	run_hud = RunHud.new()
 	run_hud.get_run = func() -> RunState: return director.run if director and director.phase != "base" else null
+	run_hud.get_bank = func() -> int: return int(get_node("/root/Game").meta.embers) if has_node("/root/Game") else -1
 	run_hud.position = HUD_RUN_POS
 	layer.add_child(run_hud)
 	add_child(layer)

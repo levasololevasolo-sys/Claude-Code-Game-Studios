@@ -1,6 +1,6 @@
 {
   "_note": "Main weapons, weapons-and-loot §3.3 (22 kinds + stick). dmg/spd/reach multiply the body. rar c/r/e/l. price {} = run-only (drops only); no_drop = never drops (stick). mech = per-weapon mechanic id read by Player (WeaponMech); its numbers sit next to it. Resource keys as the bank: gears (болотное железо), bronze (живица), pearls (иней-камень), cores (сердца); a priced kind is bought at Потап (ShopRules.buy_weapon) and only then drops.",
-  "stick": { "name": "Дрын", "body": "blade", "rar": "c", "price": {}, "no_drop": true, "free": true, "dmg": 0.75, "spd": 1.0, "reach": 0.9, "mech": "", "tip": "палка: та же серия, слабее и короче" },
+  "stick": { "name": "Дрын", "body": "blade", "kind_name": "Дубина", "rar": "c", "price": {}, "no_drop": true, "free": true, "dmg": 0.75, "spd": 1.0, "reach": 0.9, "mech": "", "tip": "палка: та же серия, слабее и короче" },
   "blade": { "name": "Меч-кладенец", "body": "blade", "rar": "c", "price": { "gears": 8 }, "dmg": 1.0, "spd": 1.0, "reach": 1.0, "mech": "", "tip": "серия из трёх, 3-й сильнейший" },
   "ringsword": { "name": "Звонкий меч", "body": "blade", "rar": "c", "price": {}, "dmg": 0.95, "spd": 1.0, "reach": 1.0, "mech": "ring", "charge_mult": 2.0, "tip": "оберег заряжается вдвое быстрее" },
   "ragesword": { "name": "Ярый меч", "body": "blade", "rar": "r", "price": {}, "dmg": 1.0, "spd": 1.0, "reach": 1.0, "mech": "rage", "per_hit": 0.04, "cap": 0.6, "tip": "каждый удар +4% урона (до +60%); сброс, когда теряешь здоровье" },

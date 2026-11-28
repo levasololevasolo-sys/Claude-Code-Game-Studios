@@ -44,7 +44,7 @@ func _draw() -> void:
 			draw_texture_rect(_wi, Rect2(W - 64, 4, 56, 56), false)
 		draw_string(font, Vector2(40, 30), w.title(), HORIZONTAL_ALIGNMENT_LEFT, 300, 22, w.colour() if w.q < 3 else Color("#ffd27a"))
 		WeaponDrop.draw_stars(self, Vector2(40, 46), w.q, 8.0)
-		draw_string(font, Vector2(110, 54), String(w.body().get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 1, 1, 0.55))
+		draw_string(font, Vector2(110, 54), String(w.row().get("kind_name", w.body().get("name", ""))), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 1, 1, 0.55))
 	var s := hero.sub
 	draw_string(font, Vector2(12, 92), "U", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 1, 1, 0.5))
 	if s == null:
