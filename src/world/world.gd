@@ -71,6 +71,8 @@ var director: RunDirector
 var arm: Weapon
 var sub_arm: Weapon
 var weapon_hud: WeaponHud
+## The painted health / shield bars (HUD).
+var hero_bars: HeroBars
 ## True in the first run of a save (meta.runs == 0): the amulet charge caps at
 ## c_cap_first_run (amulet-and-flare §3.10, AC 3). Set by RunDirector; false in
 ## the legacy check modes (BUG-0001).
@@ -95,6 +97,8 @@ const HUD_MARGIN: Vector2 = Vector2(24, 190)
 const HUD_RING_POS: Vector2 = Vector2(28, 24)
 ## Top-left of the weapon panel (weapons-and-loot §6 HUD), next to the amulet, 1080p screen px.
 const HUD_WEAPON_POS: Vector2 = Vector2(360, 30)
+## Health bar, under the amulet ring and the weapon panel (1080p px).
+const HUD_BARS_POS: Vector2 = Vector2(30, 172)
 ## Debug text shown (F3 toggles; kept across rooms). `--debug-hud` starts with it on.
 static var debug_hud: bool = false
 ## Current camera look-ahead, world px (visual-upgrade-plan §2.7).
@@ -457,6 +461,10 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	amulet_hud.amulet = player.amulet
 	amulet_hud.position = HUD_RING_POS
 	layer.add_child(amulet_hud)
+	hero_bars = HeroBars.new()
+	hero_bars.hero = player
+	hero_bars.position = HUD_BARS_POS
+	layer.add_child(hero_bars)
 	weapon_hud = WeaponHud.new()
 	weapon_hud.hero = player
 	weapon_hud.position = HUD_WEAPON_POS

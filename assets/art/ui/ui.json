@@ -91,6 +91,32 @@
    44
   ]
  },
+ "bar_hp": {
+  "file": "res://assets/art/ui/bar_hp.webp",
+  "size": [
+   480,
+   61
+  ],
+  "margin": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "bar_shield": {
+  "file": "res://assets/art/ui/bar_shield.webp",
+  "size": [
+   480,
+   64
+  ],
+  "margin": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
  "check_on": {
   "file": "res://assets/art/ui/check_on.webp",
   "size": [

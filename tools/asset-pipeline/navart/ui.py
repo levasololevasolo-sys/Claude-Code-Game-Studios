@@ -6,7 +6,7 @@ Writes assets/art/ui/<name>.webp and assets/art/ui/ui.json {name: {file,
 margin: [left, top, right, bottom] px of the nine-patch}} read by UiArt
 (src/ui/ui_art.gd): panel_big (window frame), panel_card (card frame),
 button_normal / _hover / _pressed (the three plaques of the menu sheet),
-check_on / check_off, dialogue_box (parchment), portrait_frame. Deterministic.
+check_on / check_off, dialogue_box (parchment), portrait_frame, bar_hp / bar_shield (HeroBars). Deterministic.
 """
 import json
 import os
@@ -67,6 +67,10 @@ def main():
     put('dialogue_box', box, (70, 70, 70, 60))
     frame, _ = fit_w(load('ui_panels', 8), 256)
     put('portrait_frame', frame, (44, 44, 44, 44))
+    bars = rows(load('ui_panels', 5))
+    for name, im in zip(('bar_hp', 'bar_shield'), bars):
+        im, _ = fit_w(im, 480)
+        put(name, im, (0, 0, 0, 0))
     for name, i in (('check_on', 7), ('check_off', 8)):
         im = load('ui_menus', i).resize((40, 40), Image.LANCZOS)
         put(name, im, (0, 0, 0, 0))
