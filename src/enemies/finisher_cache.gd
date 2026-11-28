@@ -25,6 +25,10 @@ var _tex: Dictionary = {}
 var _anim: float = 0.0
 ## Seconds since the take (the item flies to the hero's hand).
 var _fly_t: float = 99.0
+## Seconds the marker still pulses fast (BossFinisher asked without the weapon).
+var _ping_t: float = 0.0
+var _glow: Node2D
+var _ui: Node2D
 
 # ---------------- pure rules (tests/unit/enemies/boss_finisher_test.gd) ----------------
 
@@ -80,10 +84,25 @@ func _ready() -> void:
 	_world = get_parent() as World
 	add_to_group(GROUP)
 	add_to_group(&"vfx_lights")
-	z_index = Darkness.Z + 1
+	# The cache is part of the room: under the darkness like a chest (z 0);
+	# only its fire and the marker/prompt go over it.
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_glow = Node2D.new()
+	_glow.z_as_relative = false
+	_glow.z_index = Darkness.Z + 6
+	var m := CanvasItemMaterial.new()
+	m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_glow.material = m
+	_glow.draw.connect(_draw_glow)
+	add_child(_glow)
+	_ui = Node2D.new()
+	_ui.z_as_relative = false
+	_ui.z_index = Darkness.Z + 2
+	_ui.draw.connect(_draw_ui)
+	add_child(_ui)
 	# Load the art now: a texture first loaded in _draw stays blank on the
 	# compatibility renderer (see Chest).
-	for k in ["base", "base_open", "item"]:
+	for k in ["base", "base_open", "item", "extra"]:
 		_texture(k)
 
 func _hero() -> Player:
@@ -92,6 +111,7 @@ func _hero() -> Player:
 func _physics_process(dt: float) -> void:
 	_anim += dt
 	_fly_t += dt
+	_ping_t = maxf(0.0, _ping_t - dt)
 	if boss == null or not is_instance_valid(boss):
 		# The boss is gone (finisher over, or the room left): the cache goes too.
 		queue_free()
@@ -101,15 +121,27 @@ func _physics_process(dt: float) -> void:
 	if near and not p.scripted and Input.is_action_just_pressed(&"interact"):
 		take()
 	queue_redraw()
+	_glow.queue_redraw()
+	_ui.queue_redraw()
 
-## Light of the cache through the darkness (fire caches glow brighter).
+## The boss was asked for its finisher without the weapon: the marker pulses.
+func ping() -> void:
+	_ping_t = 1.6
+
+## Drawn height of the hero, world px (the measure of the cache's sizes).
+func _hh() -> float:
+	var p := _hero()
+	return p.drawn_height() if p else 107.0
+
+## Light of the cache through the darkness: only a fire cache gives light.
 func light_spots() -> Array[Vector4]:
 	var out: Array[Vector4] = []
-	var lr := float(cfg.get("light_r", 150.0))
-	var la := float(cfg.get("light_a", 0.55))
-	if wanted() and not taken:
-		la = minf(1.0, la + 0.25 + 0.15 * sin(_anim * 4.0))
-	out.append(Vector4(position.x, position.y - float(cfg.get("base_h", 120.0)) * 0.5, lr, la))
+	var la := float(cfg.get("light_a", 0.0))
+	if la > 0.0:
+		var fl := 0.9 + 0.1 * sin(_anim * 9.0)
+		out.append(Vector4(position.x + float(cfg.get("light_dx", 0.0)), position.y - _hh() * 0.3, _hh() * float(cfg.get("light_k", 1.6)) * fl, la))
+	if taken and String(cfg.get("kind", "")) == "chest" and _fly_t < 1.2:
+		out.append(Vector4(position.x, position.y - _hh() * 0.3, _hh() * 0.8, 0.4 * (1.0 - _fly_t / 1.2)))
 	return out
 
 # ---------------- drawing ----------------
@@ -122,60 +154,74 @@ func _texture(key: String) -> Texture2D:
 	_tex[key] = tx
 	return tx
 
-func _sprite(key: String, at: Vector2, hgt: float, rot: float = 0.0, a: float = 1.0) -> bool:
+## Draws `key` with its bottom centre at `at` (local), `hgt` px tall, or false.
+func _sprite(key: String, at: Vector2, hgt: float, rot: float = 0.0, a: float = 1.0, flip: bool = false) -> bool:
 	var tx := _texture(key)
 	if tx == null or hgt <= 0.0:
 		return false
 	var s := hgt / maxf(float(tx.get_height()), 1.0)
 	var sz := Vector2(tx.get_width(), tx.get_height()) * s
-	draw_set_transform(at, rot, Vector2.ONE)
-	draw_texture_rect(tx, Rect2(Vector2(-sz.x / 2.0, -sz.y / 2.0), sz), false, Color(1, 1, 1, a))
+	draw_set_transform(at, rot, Vector2(-1.0 if flip else 1.0, 1.0))
+	draw_texture_rect(tx, Rect2(Vector2(-sz.x / 2.0, -sz.y), sz), false, Color(1, 1, 1, a))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	return true
 
 func _draw() -> void:
-	var base_h := float(cfg.get("base_h", 120.0))
-	var glow := Color(String(cfg.get("glow", "#ffd27a")))
-	var call := wanted() and not taken
-	var pulse := 0.5 + 0.5 * sin(_anim * 4.0)
-	# Glow under the cache: steady, stronger while the boss calls for it.
-	draw_set_transform(Vector2(0, -4), 0.0, Vector2(1.0, 0.25))
-	draw_circle(Vector2.ZERO, 90.0 + (30.0 * pulse if call else 0.0), Color(glow, 0.18 + (0.22 * pulse if call else 0.0)))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var hh := _hh()
+	var flip := boss != null and is_instance_valid(boss) and boss.position.x < position.x
+	# A second piece beside the cache (Морена's ritual fire next to her effigy).
+	if cfg.has("extra"):
+		var ex: Array = cfg.get("extra_at", [hh * 0.5, 0])
+		_sprite("extra", Vector2(float(ex[0]), float(ex[1])), hh * float(cfg.get("extra_h_k", 0.6)))
 	# The base (chest, fire, reeds); an effigy cache is all item, gone once taken.
 	var base_key := "base_open" if taken and _texture("base_open") != null else "base"
+	var base_h := hh * float(cfg.get("base_h_k", 0.6))
 	if not (taken and bool(cfg.get("base_is_item", false))):
-		if not _sprite(base_key, Vector2(0, -base_h / 2.0), base_h):
-			draw_rect(Rect2(-40, -base_h * 0.5, 80, base_h * 0.5), Color("#5a4630"))
-	# The item in its place, or flying to the hero's hand.
-	var off: Array = cfg.get("item_off", [0, -base_h * 0.6])
-	var at := Vector2(float(off[0]), float(off[1]))
-	var ih := float(cfg.get("item_h", 60.0))
+		_sprite(base_key, Vector2.ZERO, base_h, 0.0, 1.0, flip and bool(cfg.get("flip", false)))
+	var off: Array = cfg.get("item_at", [0, -0.5])
+	var at := Vector2(float(off[0]) * hh, float(off[1]) * hh)
+	var ih := hh * float(cfg.get("item_h_k", 0.15))
 	var rot := deg_to_rad(float(cfg.get("item_rot", 0.0)))
-	var fly := float(cfg.get("fly", 0.45))
 	if not taken:
-		# A chest hides its item until it is opened.
+		# In its place (a chest keeps it inside until opened).
 		if not bool(cfg.get("base_is_item", false)) and String(cfg.get("kind", "")) != "chest":
-			var bob := Vector2(0, 3.0 * sin(_anim * 2.0)) if bool(cfg.get("bob", false)) else Vector2.ZERO
-			if not _sprite("item", at + bob, ih, rot):
-				draw_circle(at, ih * 0.3, glow)
-	elif _fly_t < fly:
+			var sway := deg_to_rad(4.0) * sin(_anim * 1.7) if bool(cfg.get("sway", false)) else 0.0
+			_sprite("item", at + Vector2(0, ih * 0.5), ih, rot + sway)
+	elif _fly_t < 0.35:
+		# Into the hero's fist, quickly, then out of sight (he carries it).
 		var p := _hero()
-		var k := clampf(_fly_t / fly, 0.0, 1.0)
-		var to := (p.position + Vector2(0, -Player.H * 0.8) - position) if p else at
-		var from := at
-		if String(cfg.get("kind", "")) == "chest":
-			# Out of the open chest first, then to the hand.
-			from = Vector2(0, -base_h * 0.4)
-		var pos := from.lerp(to, k) + Vector2(0, -80.0 * sin(k * PI))
-		_sprite("item", pos, ih * lerpf(1.0, 0.7, k), lerpf(rot, 0.0, k))
-		draw_circle(pos, 14.0 + 10.0 * (1.0 - k), Color(glow, 0.5 * (1.0 - k)))
-	# A marker over the cache while the boss calls for it.
+		var k := clampf(_fly_t / 0.35, 0.0, 1.0)
+		var from := Vector2(0, -base_h * 0.45) if String(cfg.get("kind", "")) == "chest" else at
+		var to := (p.position + p.weapon_hand() - position) if p else from
+		var pos := from.lerp(to, k * k) + Vector2(0, -hh * 0.15 * sin(k * PI))
+		_sprite("item", pos + Vector2(0, ih * 0.5), ih * lerpf(1.0, 0.8, k), lerpf(rot, 0.0, k))
+
+## Fire of a fire cache, and the open chest's spill of light (additive).
+func _draw_glow() -> void:
+	var hh := _hh()
+	var d := Atmosphere.dot()
+	var fl := 0.85 + 0.15 * sin(_anim * 13.0) + 0.05 * sin(_anim * 29.0)
+	if float(cfg.get("light_a", 0.0)) > 0.0:
+		var c := Color(String(cfg.get("glow", "#ff9a3a")))
+		var f := Vector2(float(cfg.get("light_dx", 0.0)), -hh * 0.22)
+		var r := hh * 0.22 * fl
+		_glow.draw_texture_rect(d, Rect2(position + f - Vector2(r, r), Vector2(r, r) * 2.0), false, Color(c, 0.22))
+	if taken and String(cfg.get("kind", "")) == "chest" and _fly_t < 1.0:
+		var k := 1.0 - _fly_t
+		var r2 := hh * 0.25
+		_glow.draw_texture_rect(d, Rect2(position + Vector2(0, -hh * 0.35) - Vector2(r2, r2), Vector2(r2, r2) * 2.0), false, Color(Color(String(cfg.get("glow", "#e8c070"))), 0.35 * k))
+
+## The marker while the boss calls for its weapon, and the prompt.
+func _draw_ui() -> void:
+	var hh := _hh()
 	var font: Font = ThemeDB.fallback_font
-	var top := Vector2(0, -base_h - 30.0 - 6.0 * pulse)
-	if call:
-		draw_colored_polygon(PackedVector2Array([top + Vector2(-10, -14), top + Vector2(10, -14), top + Vector2(0, 0)]), Color(glow, 0.7 + 0.3 * pulse))
+	var top := position + Vector2(0, -hh * float(cfg.get("base_h_k", 0.6)) - 26.0)
+	var pulse := 0.5 + 0.5 * sin(_anim * (9.0 if _ping_t > 0.0 else 4.0))
+	if wanted() and not taken:
+		var a := 0.45 + 0.35 * pulse + (0.2 if _ping_t > 0.0 else 0.0)
+		var tp := top + Vector2(0, -6.0 * pulse)
+		_ui.draw_colored_polygon(PackedVector2Array([tp + Vector2(-7, -10), tp + Vector2(7, -10), tp]), Color(1.0, 0.86, 0.55, a))
 	if near:
 		var txt := String(cfg.get("prompt", "[E] Взять"))
-		draw_string_outline(font, top + Vector2(-200, -26), txt, HORIZONTAL_ALIGNMENT_CENTER, 400, 24, 6, Color(0, 0, 0, 0.95))
-		draw_string(font, top + Vector2(-200, -26), txt, HORIZONTAL_ALIGNMENT_CENTER, 400, 24, Color(1.0, 0.9, 0.6))
+		_ui.draw_string_outline(font, top + Vector2(-200, -22), txt, HORIZONTAL_ALIGNMENT_CENTER, 400, 22, 6, Color(0, 0, 0, 0.95))
+		_ui.draw_string(font, top + Vector2(-200, -22), txt, HORIZONTAL_ALIGNMENT_CENTER, 400, 22, Color(1.0, 0.9, 0.6))

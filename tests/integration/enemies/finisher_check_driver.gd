@@ -162,6 +162,7 @@ func _one(id: String) -> void:
 	_ok(gone, "%s: the scene ends" % id)
 	await _frames(3)
 	_ok(not p.scripted and p.fake.is_empty(), "%s: control back to the player" % id)
+	_ok(p.held_prop.is_empty(), "%s: the hero lets go of the prop, sword back" % id)
 	_ok(p.inv > 0.0, "%s: the finisher's Добивание reward (i-frames %.2f s)" % [id, p.inv])
 	_ok(not is_instance_valid(boss), "%s: boss body gone" % id)
 	_ok(not BossFinisher.busy(get_tree()), "%s: no finisher left busy" % id)

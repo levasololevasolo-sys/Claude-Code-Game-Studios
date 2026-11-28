@@ -1479,6 +1479,27 @@ func _draw_weapon_sprite(art: Dictionary, at: Vector2, dir: Vector2, length: flo
 	draw_texture(art.tex as Texture2D, -(art.grip as Vector2), tint)
 	draw_set_transform(Vector2.ZERO)
 
+## A finisher prop held in the weapon hand instead of the weapon (BossFinisher):
+## {tex: Texture2D, grip: Vector2 (texels), tip: float (texels along +x from the
+## grip), len: float (world px the tip spans), rest: float (rad, 0 = forward,
+## +down), swing: bool (follow the weapon swing)}. {} = the weapon.
+var held_prop: Dictionary = {}
+
+## Drawn height of the hero in world px (the visual's height_px over the camera
+## zoom), Player.H without a visual.
+func drawn_height() -> float:
+	var hp: Variant = visual.get("height_px") if visual != null else null
+	if hp == null:
+		return H
+	return float(hp) / (Tune.f("camera_zoom") if Tune.data.has("camera_zoom") else 1.0)
+
+## The held finisher prop on the weapon hand (see held_prop).
+func _draw_held() -> void:
+	var a := float(held_prop.get("rest", 0.0))
+	if bool(held_prop.get("swing", false)) and atk_t > 0.0 and weapon != null:
+		a = _blade_angle()
+	_draw_weapon_sprite(held_prop, weapon_hand(), Vector2(cos(a) * face, sin(a)), float(held_prop.get("len", 20.0)), held_prop.get("tint", Color.WHITE))
+
 ## Grip point of the weapon in local space (the rig's hand when it has one).
 func weapon_hand() -> Vector2:
 	if visual != null and visual.has_method("hand_point"):
@@ -1488,7 +1509,7 @@ func weapon_hand() -> Vector2:
 ## Directions of the weapon over the last `span` of the swing, newest first,
 ## `n` samples (WeaponSmear). Empty when not swinging.
 func swing_dirs(n: int, span: float) -> Array:
-	if atk_t <= 0.0 or weapon == null:
+	if atk_t <= 0.0 or weapon == null or not held_prop.is_empty():
 		return []
 	var k := clampf(1.0 - atk_t / atk_dur, 0.0, 1.0)
 	var saved := atk_t
@@ -1502,6 +1523,9 @@ func swing_dirs(n: int, span: float) -> Array:
 	return out
 
 func _draw_blade() -> void:
+	if not held_prop.is_empty():
+		_draw_held()
+		return
 	var hand := weapon_hand()
 	var a := _blade_angle()
 	var dir := Vector2(cos(a) * face, sin(a))
