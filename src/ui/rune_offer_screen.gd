@@ -114,8 +114,83 @@ func take(i: int) -> void:
 	queue_free()
 
 ## The numbers of rune `row` at `level` (0 = not taken yet, shown at level 1;
-## else «N → M» for the next level), labelled by rune_nums.json `cfg`. Pure.
-static func nums_line(row: Dictionary, level: int, cfg: Dictionary) -> String:
+## else «N → M» for the next level), in game words from rune_nums.json `cfg`
+## (review r2 D22: «горение 3 с», «урон +50%», not «сила 1»). `tune` gives the
+## status times (tuning.json <status>_time); `id` picks per-rune overrides.
+## Without cfg.formats the old «label N» form is used. Pure.
+static func nums_line(row: Dictionary, level: int, cfg: Dictionary, tune: Dictionary = {}, id: String = "") -> String:
+	if not cfg.has("formats"):
+		return _labels_line(row, level, cfg)
+	var formats: Dictionary = cfg.get("formats", {})
+	var per_rune: Dictionary = (cfg.get("rune", {}) as Dictionary).get(id, {})
+	var out: PackedStringArray = []
+	for f: String in row:
+		if out.size() >= int(cfg.get("max", 2)):
+			break
+		var v: Variant = row[f]
+		if not v is Array or (v as Array).is_empty():
+			continue
+		var spec: Dictionary = per_rune.get(f, formats.get(f, {}))
+		var k := 1.0
+		if f == "amount" and per_rune.get(f) == null:
+			var st := String(row.get("status", ""))
+			var by_status: Dictionary = (cfg.get("status", {}) as Dictionary).get(st, {})
+			if not by_status.is_empty():
+				spec = by_status
+				if bool(spec.get("time", false)):
+					k = float(tune.get(st + "_time", 0.0))
+					if k <= 0.0:
+						continue  # no time known: a bare number says nothing
+		if spec.is_empty():
+			continue
+		var a: Array = v
+		if level <= 0 and is_zero_approx(float(a[0])):
+			continue  # «0» on a new rune says nothing
+		var as_ := String(spec.get("as", "plain"))
+		var cur := _value_text(float(a[clampi(level - 1, 0, a.size() - 1)]) * k, as_)
+		var txt := cur
+		if level > 0 and level < a.size():
+			var nxt := _value_text(float(a[level]) * k, as_)
+			if nxt != cur:
+				txt = "%s → %s" % [cur, nxt]
+		out.append(String(spec.get("fmt", "{v}")).replace("{v}", txt))
+	return ", ".join(out)
+
+## Level text of a card: «ур. 1» for a new rune (what taking it gives),
+## «ур. L → L+1» for a rune already held at level L, matching the run summary's
+## «ур. N» (review r2 D22). Pure.
+static func level_text(level: int, max_level: int = 3) -> String:
+	if level <= 0:
+		return "ур. 1"
+	if level >= max_level:
+		return "ур. %d" % level
+	return "ур. %d → %d" % [level, level + 1]
+
+## One number in the words of mode `as_` (see rune_nums.json _note). Pure.
+static func _value_text(v: float, as_: String) -> String:
+	match as_:
+		"plain_plus":
+			return "+" + _num(v)
+		"ceil":
+			return str(ceili(v))
+		"pct":
+			return "%+d%%" % roundi((v - 1.0) * 100.0)
+		"pct_raw":
+			return "%d%%" % roundi(v)
+		"share":
+			return "%d%%" % roundi(v * 100.0)
+		"share_plus":
+			return "+%d%%" % roundi(v * 100.0)
+		"less":
+			return "−%d%%" % roundi((1.0 - v) * 100.0)
+		"x":
+			return "×" + _num(v)
+		"sec":
+			return _num(v) + " с"
+	return _num(v)
+
+## The old «label N» number line (rune_nums.json labels only). Pure.
+static func _labels_line(row: Dictionary, level: int, cfg: Dictionary) -> String:
 	var labels: Dictionary = cfg.get("labels", {})
 	var out: PackedStringArray = []
 	for f: String in row:
@@ -139,6 +214,18 @@ static func nums_line(row: Dictionary, level: int, cfg: Dictionary) -> String:
 static func _num(v: Variant) -> String:
 	var f := float(v)
 	return str(int(f)) if is_equal_approx(f, roundf(f)) else ("%.2f" % f).rstrip("0")
+
+## The small line over a card's name (review r2 D26: the title already names
+## the giving god, so a card of that god does not repeat it): the gods of a
+## Union or of another god, then the level (`level` -1 = none, forge). `name_of`
+## maps a god id to its name. Pure.
+static func card_head(gods: Array, title_god: String, card_mode: String, level: int, name_of: Callable) -> String:
+	var parts: PackedStringArray = []
+	if card_mode != "forge" and (gods.size() > 1 or (gods.size() == 1 and String(gods[0]) != title_god)):
+		parts.append(" + ".join(PackedStringArray(gods.map(func(x: Variant) -> String: return String(name_of.call(String(x)))))))
+	if level >= 0:
+		parts.append(level_text(level, RunBuild.MAX_LEVEL))
+	return " · ".join(parts)
 
 ## Text of the "what happens to the slot" line of a card.
 func replace_line(id: String) -> String:
@@ -192,7 +279,7 @@ func _card_god(id: String) -> String:
 	return String(gs[0]) if not gs.is_empty() else "rod"
 
 func _draw() -> void:
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = UiFont.get_font()
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.03, 0.04, 0.82))
 	var title := "Дар бога: %s — выбери руну" % _god_name(god) if god != "" else "Выбери руну"
 	if mode == "surica":
@@ -201,7 +288,8 @@ func _draw() -> void:
 		title = "Горн Сварога — перекуй своё оружие"
 	if voice_text != "":
 		var vc := Enemy.god_colour(voice_god)
-		draw_string(font, Vector2(0, 58), _god_name(voice_god), HORIZONTAL_ALIGNMENT_CENTER, size.x, 24, Color(vc, 0.9))
+		if voice_god != god:  # D26: the title names the giving god already
+			draw_string(font, Vector2(0, 58), _god_name(voice_god), HORIZONTAL_ALIGNMENT_CENTER, size.x, 24, Color(vc, 0.9))
 		draw_string_outline(font, Vector2(0, 98), "«%s»" % voice_text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 32, 6, Color(0, 0, 0, 0.8))
 		draw_string(font, Vector2(0, 98), "«%s»" % voice_text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 32, vc.lerp(Color("#f4ecd8"), 0.55))
 	draw_string(font, Vector2(0, 150), title, HORIZONTAL_ALIGNMENT_CENTER, size.x, 48, Color("#f0e2c0"))
@@ -246,12 +334,12 @@ func _draw_card(font: Font, r: Rect2, id: String, i: int) -> void:
 		for k in gr.size():
 			var gc := r.position + Vector2(r.size.x / 2.0 + (k - (gr.size() - 1) / 2.0) * 120.0, 150)
 			GodGlyph.draw(self, String(gr[k]), gc, 52.0, Enemy.god_colour(String(gr[k])))
-	var gods_txt := " + ".join(PackedStringArray(gr.map(func(x: Variant) -> String: return _god_name(String(x)))))
-	draw_string(font, r.position + Vector2(0, 240 + dy), gods_txt, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 24, Color(col, 0.9))
+	draw_string(font, r.position + Vector2(0, 240 + dy), card_head(gr, god, mode, build.level(id) if mode != "forge" else -1, _god_name),
+		HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 24, Color(col, 0.9))
 	draw_string(font, r.position + Vector2(0, 290 + dy * 0.8), String(row.get("name", id)), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 34, Color("#f4ecd8"))
 	draw_multiline_string(font, r.position + Vector2(24, 345 + dy * 0.6), String(row.get("desc", "")), HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 48, 24, 4, Color(0.85, 0.85, 0.8))
 	if mode != "forge":  # review P1-4: the numbers, and what the next level gives
-		var nl := nums_line(row, build.level(id), _nums_cfg)
+		var nl := nums_line(row, build.level(id), _nums_cfg, Tune.data, id)
 		if nl != "":
 			draw_string(font, r.position + Vector2(16, r.size.y - (98 if not (build.price(id) if mode == "take" else {}).is_empty() else 68)), nl, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 32, 22, Color("#ffe6a0"))
 	var pr := build.price(id) if mode == "take" else {}
