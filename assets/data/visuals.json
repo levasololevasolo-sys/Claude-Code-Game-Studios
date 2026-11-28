@@ -1,6 +1,11 @@
 {
   "_note": "Presentation of each location style (design/art/visual-upgrade-plan.md §2, art-bible §4.2, §6). Keyed by locations.json look.props ('ruins' = swamp) plus 'base'. Visual only: nothing here touches collision or gameplay. layers = Parallax2D background layers back to front: scale = scroll_scale.x (vertical parallax is softer), kind = procedural placeholder painter, col = base colour, fog = 0..1 mix toward the fog colour (atmospheric perspective), tex = optional res:// image that replaces the placeholder (kind stays as the fallback if the file is missing; tex_scale = its scale, it repeats every width x tex_scale px; tex_y = its top relative to ground_y; tex_mod = tint). The swamp uses the Blender renders of tools/asset-pipeline/blender/build_swamp_bg.py (rendered at 1.5x, so tex_scale 0.6667). enemy_rim = the outline / back light drawn on pre-rendered enemies above the darkness so they read in the dark. terrain = ground and platform colours; dark_tint = colour the darkness multiplies toward (plan §2.9 CanvasModulate); post = vignette / grading / glow / grain, hero_glow = alpha of the warm additive light around the hero; particles = ambient CPUParticles2D around the camera; camera = look-ahead and vertical dead zone. tex_up = px of the image's top rows stretched upward (no visible top edge). ambient = optional CanvasModulate colour (the light level 2D lights add to). Тёмный бор, Царство Морены and the base Застава use build_location_bg.py renders (WebP); the base draws its old procedural yard only when its images are missing (src/base/base.gd). The approved art drop (tools/asset-pipeline/navart: prepare.py keys and cuts it, layout.py makes the layers) fills far / mid / near with tex_list variants (1672x941, tex_scale 0.85, left edges feathered over tex_overlap px). terrain.tiles = a location of assets/art/backgrounds/tiles.json (tools/asset-pipeline/navart/tiles.py): painted rims (top.webp at tiles_top_scale) and one-way platforms (plat.webp at tiles_plat_scale) replace the procedural ones.",
-  "layer_grade": { "_note": "А-2 quiet background, loud fighters: painted backdrop layers (Backdrop._grade, layer_grade.gdshader): sat 1 = as painted, contrast 1 = as painted, toward pivot grey.", "sat": 0.7, "contrast": 0.6, "pivot": 0.3 },
+  "layer_grade": {
+    "_note": "А-2 quiet background, loud fighters: painted backdrop layers (Backdrop._grade, layer_grade.gdshader): sat 1 = as painted, contrast 1 = as painted, toward pivot grey. Owner 2026-11-28: the swamp must look like the master style image (moonlit blue-violet, readable), so the grade was eased from sat 0.7 / contrast 0.6.",
+    "sat": 0.92,
+    "contrast": 0.85,
+    "pivot": 0.3
+  },
   "camera": {
     "look_ahead": 140,
     "look_time": 0.4,
@@ -9,12 +14,27 @@
   },
   "parry_wave": {
     "_note": "Parry shock wave in the post layer (src/world/post_fx.gd shockwave, post_fx.gdshader): dur s (real time), radius and width as shares of the screen height, amp = how far the ring bends the picture (screen uv).",
-    "dur": 0.35, "radius": 0.32, "width": 0.05, "amp": 0.018
+    "dur": 0.35,
+    "radius": 0.32,
+    "width": 0.05,
+    "amp": 0.018
   },
   "smear": {
     "_note": "WeaponSmear (src/vfx/weapon_smear.gd): light arc behind a swinging weapon (blend mix or add), above the darkness; lead = alpha share on the weapon itself so it reads through. samples along the last span (0..1) of the swing; alpha at the weapon, fading to 0 at the tail; col mixed into the weapon colour by col_mix; inner = where the ribbon starts, share of the drawn reach per weapon body.",
-    "samples": 12, "span": 0.55, "alpha": 0.85, "col_mix": 0.8, "col": "#fff2cc", "blend": "mix", "lead": 0.35,
-    "inner": { "blade": 0.45, "hammer": 0.55, "spear": 0.6, "staff": 0.2, "sickles": 0.35 }
+    "samples": 12,
+    "span": 0.55,
+    "alpha": 0.85,
+    "col_mix": 0.8,
+    "col": "#fff2cc",
+    "blend": "mix",
+    "lead": 0.35,
+    "inner": {
+      "blade": 0.45,
+      "hammer": 0.55,
+      "spear": 0.6,
+      "staff": 0.2,
+      "sickles": 0.35
+    }
   },
   "hero_rim": {
     "_note": "art review 2026-11-28: the warm back light read as a pale sticker halo; the master style has a dark ink outline only",
@@ -208,14 +228,14 @@
     "ambient": "#e8edf6"
   },
   "ruins": {
-    "fog": "#5e7a62",
+    "fog": "#7c80b8",
     "layers": [
       {
         "kind": "sky",
         "scale": 0.12,
-        "top": "#2b4034",
-        "bottom": "#3e5a4a",
-        "moon": false,
+        "top": "#1a1d4a",
+        "bottom": "#3d4486",
+        "moon": true,
         "stars": 20,
         "tex_scale": 0.85,
         "tex_y": -760,
@@ -230,8 +250,8 @@
       {
         "kind": "fog",
         "scale": 0.25,
-        "col": "#6e8f76",
-        "alpha": 0.12,
+        "col": "#8c90c8",
+        "alpha": 0.15,
         "bands": [
           [
             -60,
@@ -264,15 +284,15 @@
       {
         "kind": "rays",
         "scale": 0.4,
-        "col": "#c8e0a0",
+        "col": "#d8d4ff",
         "alpha": 0.07,
         "n": 2
       },
       {
         "kind": "fog",
         "scale": 0.5,
-        "col": "#6e8f76",
-        "alpha": 0.1,
+        "col": "#8c90c8",
+        "alpha": 0.13,
         "bands": [
           [
             -10,
@@ -301,27 +321,27 @@
       }
     ],
     "terrain": {
-      "body": "#26302a",
-      "body_bottom": "#0e1512",
+      "body": "#262a40",
+      "body_bottom": "#0f1124",
       "rim": "#4d5f3a",
       "rim_light": "#7d9a5a",
-      "plat": "#4a4a38",
-      "plat_bottom": "#1e231c",
+      "plat": "#4a4652",
+      "plat_bottom": "#1c1b2a",
       "plat_rim": "#6d8a4a",
       "hang": "#3f5a32",
-      "solid": "#2a3530",
+      "solid": "#2a2d44",
       "grain": 0.24,
       "streak": 0.2,
       "tiles": "swamp",
       "tiles_top_scale": 0.6,
       "tiles_plat_scale": 0.5
     },
-    "dark_tint": "#26392b",
+    "dark_tint": "#1c1d3e",
     "post": {
       "vignette": 0.3,
-      "vignette_col": "#08120d",
-      "shadow": "#163828",
-      "light": "#e8f0a0",
+      "vignette_col": "#0a0a1e",
+      "shadow": "#1e1f4a",
+      "light": "#f0e8ff",
       "sat": 0.9,
       "glow_thr": 0.6,
       "glow": 0.8,
@@ -371,8 +391,8 @@
         "kind": "mist",
         "amount": 10,
         "life": 11.0,
-        "col": "#6e8a72",
-        "alpha": 0.13,
+        "col": "#9a9cd4",
+        "alpha": 0.16,
         "size": [
           3.5,
           6.0
@@ -388,7 +408,7 @@
         "low": true
       }
     ],
-    "ambient": "#dce6dc"
+    "ambient": "#e0dcff"
   },
   "frost": {
     "fog": "#e6eef5",
