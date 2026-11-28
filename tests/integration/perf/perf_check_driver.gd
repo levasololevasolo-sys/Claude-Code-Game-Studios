@@ -13,6 +13,9 @@ var _lines: PackedStringArray = []
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_w = get_parent() as World
+	# Windows paths from the .bat (%CD%\...) come with backslashes: the log and
+	# shots landed in the project root, and the second run overwrote the first
+	out_dir = out_dir.replace("\\", "/")
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	DirAccess.remove_absolute(out_dir.path_join("perf-check-log.txt"))
 	# no frame cap: VSync held the developer's runs at 144, and at 60 later on

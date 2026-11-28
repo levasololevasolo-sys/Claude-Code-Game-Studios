@@ -185,7 +185,7 @@ func _show(key: String) -> void:
 
 
 func _process(dt: float) -> void:
-	if enemy == null or _meta.is_empty():
+	if enemy == null or _meta.is_empty() or enemy.dormant:
 		return
 	var anims: Dictionary = _meta.get("anims", {})
 	var states: Dictionary = _meta.get("states", {})
