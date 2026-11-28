@@ -32,9 +32,12 @@ var voice_god: String = ""
 var voice_text: String = ""
 ## Keyboard / gamepad / mouse reader with the confirm lockout (BUG-0002, BUG-0003).
 var input: ChoiceInput
+## rune_nums.json (labels of the number line).
+var _nums_cfg: Dictionary = {}
 
 func _ready() -> void:
 	UiArt.style("panel_card")  # load the card frame now, not in _draw
+	_nums_cfg = Tune.table("rune_nums")
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	size = Vector2(1920, 1080)
 	input = ChoiceInput.make(Tune.f("screen_input_lock"))
@@ -109,6 +112,33 @@ func take(i: int) -> void:
 	get_tree().paused = false
 	chosen.emit(id)
 	queue_free()
+
+## The numbers of rune `row` at `level` (0 = not taken yet, shown at level 1;
+## else «N → M» for the next level), labelled by rune_nums.json `cfg`. Pure.
+static func nums_line(row: Dictionary, level: int, cfg: Dictionary) -> String:
+	var labels: Dictionary = cfg.get("labels", {})
+	var out: PackedStringArray = []
+	for f: String in row:
+		if out.size() >= int(cfg.get("max", 2)):
+			break
+		var v: Variant = row[f]
+		if not labels.has(f) or not v is Array or (v as Array).is_empty():
+			continue
+		var a: Array = v
+		var cur := _num(a[clampi(level - 1, 0, a.size() - 1)])
+		if level <= 0 and is_zero_approx(float(a[0])):
+			continue  # «0» on a new rune says nothing
+		if level <= 0:
+			out.append("%s %s" % [labels[f], cur])
+		elif level < a.size():
+			out.append("%s %s → %s" % [labels[f], cur, _num(a[level])])
+		else:
+			out.append("%s %s" % [labels[f], cur])
+	return ", ".join(out)
+
+static func _num(v: Variant) -> String:
+	var f := float(v)
+	return str(int(f)) if is_equal_approx(f, roundf(f)) else ("%.2f" % f).rstrip("0")
 
 ## Text of the "what happens to the slot" line of a card.
 func replace_line(id: String) -> String:
@@ -193,7 +223,7 @@ func _draw_card(font: Font, r: Rect2, id: String, i: int) -> void:
 		draw_rect(r, Color(0.07, 0.09, 0.1, 0.96))
 		draw_rect(r, col if i == selected else Color(col, 0.55), false, 6.0 if i == selected else 3.0)
 	draw_rect(Rect2(r.position + Vector2(14, 14), Vector2(r.size.x - 28, 40)), Color(col, 0.25))
-	draw_string(font, r.position + Vector2(0, 34), "%d · %s" % [i + 1, "Перековка" if mode == "forge" else RunBuild.SLOT_LABEL.get(slot, slot)], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 26, col)
+	draw_string(font, r.position + Vector2(0, -14), "%d · %s" % [i + 1, "Перековка" if mode == "forge" else RunBuild.SLOT_LABEL.get(slot, slot)], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 26, col)
 	var gr := row.get("gods", [g]) as Array
 	var dy := 0.0
 	if mode == "forge":
@@ -215,10 +245,18 @@ func _draw_card(font: Font, r: Rect2, id: String, i: int) -> void:
 	draw_string(font, r.position + Vector2(0, 240 + dy), gods_txt, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 24, Color(col, 0.9))
 	draw_string(font, r.position + Vector2(0, 290 + dy * 0.8), String(row.get("name", id)), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 34, Color("#f4ecd8"))
 	draw_multiline_string(font, r.position + Vector2(24, 345 + dy * 0.6), String(row.get("desc", "")), HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 48, 24, 4, Color(0.85, 0.85, 0.8))
+	if mode != "forge":  # review P1-4: the numbers, and what the next level gives
+		var nl := nums_line(row, build.level(id), _nums_cfg)
+		if nl != "":
+			draw_string(font, r.position + Vector2(16, r.size.y - (98 if not (build.price(id) if mode == "take" else {}).is_empty() else 68)), nl, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 32, 22, Color("#ffe6a0"))
 	var pr := build.price(id) if mode == "take" else {}
 	if not pr.is_empty():
 		draw_string(font, r.position + Vector2(0, r.size.y - 64), "Цена: " + price_text(pr), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 22, Color("#ff6a6a"))
 	var line := replace_line(id)
 	var lc := Color("#ffb070") if line.begins_with("Заменит") or line.begins_with("Уровень") else Color(0.7, 0.8, 0.7)
-	draw_string(font, r.position + Vector2(0, r.size.y - 30), line, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 24, lc)
+	# long «Заменит: …» lines shrink to fit the card (review P1-4)
+	var fs := 24
+	while fs > 15 and font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > r.size.x - 24:
+		fs -= 1
+	draw_string(font, r.position + Vector2(0, r.size.y - 30), line, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, fs, lc)
 

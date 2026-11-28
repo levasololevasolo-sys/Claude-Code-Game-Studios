@@ -1,0 +1,11 @@
+{
+  "_note": "Number line of rune cards (review P1-4): label of each per-level array field of runes.json, shown as «label N» on a new rune or «label N → M» on a level-up. Fields not listed are not shown. max = most fields per card.",
+  "max": 2,
+  "labels": {
+    "amount": "сила", "jumps": "прыжков молнии", "heal": "лечение", "k": "множитель ×", "power": "мощь",
+    "mult": "множитель ×", "dmg": "урон", "dash_dmg": "урон рывка", "shield": "щит", "cd": "перезарядка, с",
+    "charge": "заряд", "reach": "дальность", "wisps": "огоньков", "bites": "укусов", "heat": "жар",
+    "wave": "волна", "ring": "кольцо", "orbit": "огоньков вокруг", "links": "связей", "boom": "взрыв",
+    "keep": "держит, с", "sun_time": "солнце, с", "loot": "добычи", "swing": "скорость удара ×", "kb": "отброс"
+  }
+}
