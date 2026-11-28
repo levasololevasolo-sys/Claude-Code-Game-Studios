@@ -48,7 +48,7 @@ static func is_open_event(ev: InputEvent) -> bool:
 static func make_theme() -> Theme:
 	var th := Theme.new()
 	th.default_font_size = 30
-	th.default_font = ThemeDB.fallback_font
+	th.default_font = UiFont.get_font()
 	UiArt.skin(th)
 	return th
 
@@ -92,9 +92,12 @@ func _ready() -> void:
 	hint.add_theme_font_size_override("font_size", 22)
 	hint.add_theme_color_override("font_color", Color(0.7, 0.7, 0.65))
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.position = Vector2(0, 760)
-	hint.size = Vector2(1920, 40)
-	add_child(hint)
+	# Review r2 D27: the hint sits under the last button (in the column, after
+	# a gap), not at a fixed y that a 4th or 5th button runs into.
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 14)
+	_box.add_child(gap)
+	_box.add_child(hint)
 	_buttons[0].grab_focus.call_deferred()
 
 func _add(text: String, cb: Callable) -> Button:
