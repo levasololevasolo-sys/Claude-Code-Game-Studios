@@ -496,7 +496,7 @@ func _level(p: Player) -> void:
 		return
 	var e := _nearest(p)
 	var hero_room := lr.room_at(p.position - Vector2(0, 20))
-	var near := e != null and absf(e.position.y - p.position.y) < 220.0 and (e.center().distance_to(p.position) < 420.0
+	var near := e != null and absf(e.position.y - p.position.y) < (330.0 if e.flies else 220.0) and (e.center().distance_to(p.position) < 420.0
 		or (lr.room_at(e.position) == hero_room and e.center().distance_to(p.position) < 900.0))
 	if near:
 		# per enemy: no damage taken for 25 s of fighting it -> struck down (logged)
