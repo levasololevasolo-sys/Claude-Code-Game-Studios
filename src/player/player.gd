@@ -54,6 +54,8 @@ var dead: bool = false
 var revives: int = 0
 var face: int = 1
 var coyote_t: float = 0.0
+## Jumps left in the air (fix-plan P1-15 double jump); refilled on landing.
+var air_jumps_left: int = 0
 var jump_buf: float = 0.0
 var atk_buf: float = 0.0
 ## Dash pressed while it could not start (cooldown, a dash running): it starts
@@ -365,6 +367,12 @@ func _step(dt: float) -> void:
 				coyote_t = 0.0
 				jump_buf = 0.0
 				Events.hero_acted.emit(&"jump", 1.0)
+			elif air_jumps_left > 0 and not bog:
+				# double jump (fix-plan P1-15): a slightly lower second jump
+				velocity.y = -Tune.f("jump_speed") * Tune.f("air_jump_mult")
+				air_jumps_left -= 1
+				jump_buf = 0.0
+				Events.hero_acted.emit(&"jump", 0.8)
 	_update_aim()
 	_update_attack(dt, on_floor)
 	_update_sub(dt)
@@ -376,6 +384,7 @@ func _step(dt: float) -> void:
 	on_floor = is_on_floor()
 	if on_floor:
 		coyote_t = Tune.f("coyote")
+		air_jumps_left = int(Tune.f("air_jumps"))
 		if not was_on_floor:
 			land = clampf(fall_v / Tune.f("land_ref_speed"), 0.2, 1.0)
 			Events.hero_acted.emit(&"land", land)
@@ -466,7 +475,14 @@ func _update_attack(dt: float, on_floor: bool) -> void:
 				hit_set.clear()
 		var k := 1.0 - atk_t / atk_dur
 		if atk_dir == "down":
-			velocity.y = maxf(velocity.y, Tune.f("down_fall") * k)
+			match String(_body().get("down", "pogo")):
+				"dive":  # spear: 45° forward dive
+					velocity.y = maxf(velocity.y, Tune.f("dive_speed") * k)
+					velocity.x = face * Tune.f("dive_speed") * k
+				"slam":  # hammer: falls hard, the landing slams
+					velocity.y = maxf(velocity.y, Tune.f("down_fall") * Tune.f("slam_fall") * k)
+				_:
+					velocity.y = maxf(velocity.y, Tune.f("down_fall") * k)
 		var win: Array = b.win
 		if (k > win[0] and k < win[1]) or (atk_dir == "down" and k > win[0]):
 			_strike_hits()
@@ -562,16 +578,32 @@ func strike_rects() -> Array[Rect2]:
 func back_strike() -> bool:
 	return build != null and build.slot_god("strike") == "svyatovit"
 
+## Hit box of a strike up or down (fix-plan P1-15) at feet `at`, facing `f`,
+## vertical reach `vr`, for the body's `mode`: up default / poke (narrow, ×1.3
+## tall) / sweep (wide); down pogo (under) / dive (forward-down 45°) / slam
+## (wide under). Pure.
+static func vertical_box(dir: String, mode: String, at: Vector2, f: int, vr: float) -> Rect2:
+	if dir == "up":
+		match mode:
+			"poke":
+				return Rect2(at.x - 22.0 + f * 20.0, at.y - H - vr * 1.3, 44.0, H + vr * 1.3 + 4.0)
+			"sweep":
+				return Rect2(at.x - 90.0 + f * 20.0, at.y - H - vr * 0.8, 180.0, H + vr * 0.8 + 4.0)
+		return Rect2(at.x - 40.0 + f * 26.0, at.y - H - vr, 80.0, H + vr + 4.0)
+	match mode:
+		"dive":
+			return Rect2(at.x if f > 0 else at.x - vr - 30.0, at.y - 30.0, vr + 30.0, vr + 30.0)
+		"slam":
+			return Rect2(at.x - 70.0, at.y - 20.0, 140.0, vr * 0.7 + 20.0)
+	return Rect2(at.x - 40.0, at.y - 20.0, 80.0, vr + 20.0)
+
 ## The strike's hit rectangle in world space, for the current direction and the
 ## body's box (side, spear line, hammer high, staff 200° arc).
 func strike_rect() -> Rect2:
 	var reach := strike_reach()
 	var vr := reach * 0.9 + 20.0
-	match atk_dir:
-		"up":
-			return Rect2(position.x - 40.0 + face * 26.0, position.y - H - vr, 80.0, H + vr + 4.0)
-		"down":
-			return Rect2(position.x - 40.0, position.y - 20.0, 80.0, vr + 20.0)
+	if atk_dir != "side":
+		return vertical_box(atk_dir, String(_body().get(atk_dir, "")), position, face, vr)
 	var x0 := position.x if face > 0 else position.x - reach - 12.0
 	match String(_body().get("box", "side")):
 		"line":
@@ -647,8 +679,10 @@ func _strike_hits() -> void:
 			e.launch(Tune.f("launch_speed") * lm)
 			if weapon.mech() == "juggle":
 				e.set_meta(&"juggled", true)
-		if atk_dir == "down":
-			velocity.y = -Tune.f("pogo_speed") * (float(weapon.row().get("pogo", 1.0)) if weapon.mech() == "down_boost" else 1.0)
+		if atk_dir == "down" and String(b.get("down", "pogo")) != "slam":
+			# the hammer does not bounce: it keeps falling into its slam
+			var pk := Tune.f("dive_pogo") if String(b.get("down", "")) == "dive" else 1.0
+			velocity.y = -Tune.f("pogo_speed") * pk * (float(weapon.row().get("pogo", 1.0)) if weapon.mech() == "down_boost" else 1.0)
 			atk_t = 0.0
 			Events.hero_acted.emit(&"pogo", 1.0)
 		if world:

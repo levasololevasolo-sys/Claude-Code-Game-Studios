@@ -356,12 +356,69 @@ func _roll_log() -> void:
 		seen.append("%s:%s:q%d:%s" % [d.kind, d.id, d.q, d.affix])
 	_note("12 rolls on a new save: %s; pity %s" % [", ".join(seen), pity])
 
+## fix-plan P1-15: the double jump climbs higher than one jump; the spear's
+## down strike dives forward, the hammer's falls without a bounce.
+func _moves_check() -> void:
+	_clear()
+	_set_build("")
+	await _frames(2)
+	var p: Player = _w.player
+	p.equip(Weapon.make("blade"))
+	_place()
+	await _frames(3)
+	var y0 := p.position.y
+	await _frames(1, { "jump": true })
+	var top1 := y0
+	for i in 60:
+		await _frames(1, { "jump": true })
+		top1 = minf(top1, p.position.y)
+	await _frames(40)
+	_place()
+	await _frames(3)
+	await _frames(1, { "jump": true })
+	for i in 18:
+		await _frames(1, { "jump": true })
+	await _frames(1)
+	var top2 := y0
+	await _frames(1, { "jump": true })
+	var shot := false
+	for i in 60:
+		await _frames(1, { "jump": true })
+		top2 = minf(top2, p.position.y)
+		if not shot and p.velocity.y > -40.0:
+			shot = true
+			await _shot("move-double-jump.png")
+	_ok(y0 - top2 > (y0 - top1) * 1.4, "double jump climbs higher: %.0f px vs %.0f px" % [y0 - top2, y0 - top1])
+	await _frames(40)
+	for body: Array in [["spear", "dive"], ["hammer", "slam"]]:
+		_place()
+		p.equip(Weapon.make(String(body[0])))
+		await _frames(3)
+		await _frames(1, { "jump": true })
+		for i in 14:
+			await _frames(1, { "jump": true })
+		var x0 := p.position.x
+		await _frames(1, { "move_down": true, "strike": true })
+		var shot2 := false
+		for i in 12:
+			await _frames(1, { "move_down": true })
+			if not shot2 and i == 5:
+				shot2 = true
+				await _shot("move-down-%s.png" % body[1])
+		var dx := p.position.x - x0
+		if body[1] == "dive":
+			_ok(dx > 30.0, "spear down strike dives forward: %.0f px" % dx)
+		else:
+			_ok(absf(dx) < 30.0 and p.velocity.y >= 0.0, "hammer down strike falls straight: dx %.0f, vy %.0f" % [dx, p.velocity.y])
+		await _frames(60)
+
 func _run() -> void:
 	await _frames(10)
 	await _main_check()
 	await _mech_probes()
 	await _sub_check()
 	await _drop_check()
+	await _moves_check()
 	_roll_log()
 	_note("DONE: %d failed checks" % _fails)
 	var f := FileAccess.open(out_dir.path_join("weapon-check-log.txt"), FileAccess.WRITE)
