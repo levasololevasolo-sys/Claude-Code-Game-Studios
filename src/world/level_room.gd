@@ -88,6 +88,10 @@ func build_level(l: Dictionary) -> void:
 			dec.room = room
 			dec.spec = bspec
 			add_child(dec)
+			var cr := Critters.new()
+			cr.decor = dec
+			cr.spec = bspec
+			add_child(cr)
 
 ## Rectangles (world px) covering every cell of `chars`, rows merged vertically.
 func merged_rects(chars: String) -> Array:

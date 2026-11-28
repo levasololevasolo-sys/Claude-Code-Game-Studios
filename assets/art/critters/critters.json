@@ -1,0 +1,182 @@
+{
+ "_note": "Level critters (tools/asset-pipeline/navart/ambient.py), read by Critters. Art faces right.",
+ "species": {
+  "frog": {
+   "kind": "ground",
+   "h": 16,
+   "idle": [
+    "res://assets/art/critters/frog_00.webp",
+    "res://assets/art/critters/frog_01.webp"
+   ],
+   "move": [
+    "res://assets/art/critters/frog_02.webp"
+   ]
+  },
+  "heron": {
+   "kind": "bird",
+   "h": 44,
+   "idle": [
+    "res://assets/art/critters/heron_04.webp",
+    "res://assets/art/critters/heron_05.webp",
+    "res://assets/art/critters/heron_07.webp"
+   ],
+   "move": [
+    "res://assets/art/critters/heron_06.webp"
+   ]
+  },
+  "dragonfly": {
+   "kind": "flyer",
+   "h": 12,
+   "idle": [
+    "res://assets/art/critters/dragonfly_08.webp",
+    "res://assets/art/critters/dragonfly_09.webp"
+   ],
+   "move": [
+    "res://assets/art/critters/dragonfly_08.webp",
+    "res://assets/art/critters/dragonfly_09.webp"
+   ]
+  },
+  "crow": {
+   "kind": "bird",
+   "h": 20,
+   "idle": [
+    "res://assets/art/critters/crow_00.webp",
+    "res://assets/art/critters/crow_01.webp"
+   ],
+   "move": [
+    "res://assets/art/critters/crow_02.webp",
+    "res://assets/art/critters/crow_03.webp"
+   ]
+  },
+  "hare": {
+   "kind": "ground",
+   "h": 24,
+   "idle": [
+    "res://assets/art/critters/hare_10.webp",
+    "res://assets/art/critters/hare_11.webp"
+   ],
+   "move": [
+    "res://assets/art/critters/hare_12.webp",
+    "res://assets/art/critters/hare_13.webp"
+   ]
+  },
+  "squirrel": {
+   "kind": "ground",
+   "h": 18,
+   "idle": [
+    "res://assets/art/critters/squirrel_08.webp"
+   ],
+   "move": [
+    "res://assets/art/critters/squirrel_09.webp"
+   ]
+  },
+  "moth": {
+   "kind": "flyer",
+   "h": 12,
+   "idle": [
+    "res://assets/art/critters/moth_14.webp",
+    "res://assets/art/critters/moth_15.webp",
+    "res://assets/art/critters/moth_16.webp"
+   ],
+   "move": [
+    "res://assets/art/critters/moth_14.webp",
+    "res://assets/art/critters/moth_15.webp",
+    "res://assets/art/critters/moth_16.webp"
+   ]
+  },
+  "stoat": {
+   "kind": "ground",
+   "h": 16,
+   "idle": [
+    "res://assets/art/critters/stoat_24.webp",
+    "res://assets/art/critters/stoat_25.webp"
+   ],
+   "move": [
+    "res://assets/art/critters/stoat_26.webp",
+    "res://assets/art/critters/stoat_27.webp"
+   ]
+  },
+  "snow_owl": {
+   "kind": "bird",
+   "h": 26,
+   "idle": [
+    "res://assets/art/critters/snow_owl_20.webp"
+   ],
+   "move": [
+    "res://assets/art/critters/snow_owl_21.webp",
+    "res://assets/art/critters/snow_owl_22.webp",
+    "res://assets/art/critters/snow_owl_23.webp"
+   ]
+  },
+  "rat": {
+   "kind": "ground",
+   "h": 11,
+   "idle": [
+    "res://assets/art/critters/rat_24.webp"
+   ],
+   "move": [
+    "res://assets/art/critters/rat_24.webp",
+    "res://assets/art/critters/rat_25.webp",
+    "res://assets/art/critters/rat_26.webp",
+    "res://assets/art/critters/rat_27.webp"
+   ]
+  },
+  "beetle": {
+   "kind": "ground",
+   "h": 10,
+   "idle": [
+    "res://assets/art/critters/beetle_28.webp"
+   ],
+   "move": [
+    "res://assets/art/critters/beetle_28.webp",
+    "res://assets/art/critters/beetle_29.webp",
+    "res://assets/art/critters/beetle_30.webp",
+    "res://assets/art/critters/beetle_31.webp"
+   ]
+  }
+ },
+ "swamp": {
+  "surface": [
+   "frog",
+   "heron",
+   "dragonfly"
+  ],
+  "cave": [
+   "rat",
+   "beetle"
+  ]
+ },
+ "forest": {
+  "surface": [
+   "crow",
+   "hare",
+   "squirrel",
+   "moth"
+  ],
+  "cave": [
+   "rat",
+   "beetle",
+   "moth"
+  ]
+ },
+ "frost": {
+  "surface": [
+   "stoat",
+   "snow_owl",
+   "crow"
+  ],
+  "cave": [
+   "rat",
+   "beetle"
+  ]
+ },
+ "hub": {
+  "surface": [
+   "crow",
+   "squirrel"
+  ],
+  "cave": [
+   "rat"
+  ]
+ }
+}

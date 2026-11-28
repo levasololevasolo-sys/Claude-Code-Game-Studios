@@ -44,7 +44,10 @@
     ],
     "dress_mod": "#e6e6e6",
     "break_chance": 0.3,
-    "break_h": 40
+    "break_h": 40,
+    "critter_chance": 0.4,
+    "critter_flee": 150,
+    "critter_speed": 220
   },
   "forest": {
     "cave_back": "#16140f",
@@ -90,7 +93,10 @@
     ],
     "dress_mod": "#e6e6e6",
     "break_chance": 0.3,
-    "break_h": 40
+    "break_h": 40,
+    "critter_chance": 0.4,
+    "critter_flee": 150,
+    "critter_speed": 220
   },
   "frost": {
     "cave_back": "#141a24",
@@ -136,6 +142,9 @@
     ],
     "dress_mod": "#e6e6e6",
     "break_chance": 0.3,
-    "break_h": 40
+    "break_h": 40,
+    "critter_chance": 0.4,
+    "critter_flee": 150,
+    "critter_speed": 220
   }
 }
