@@ -1,6 +1,8 @@
 ## A secret-pocket trap (GDD room-generation-and-doors §3.10): spikes rise from
 ## the floor, a log drops from the ceiling. Cycle idle -> warn (>= 0.5 s: glow)
 ## -> active (hurts the hero in its strip) -> idle. Numbers in tuning (trap_*).
+## M1 Б-5: the active strip hurts walking enemies too (×trap_enemy_mult, a WALL
+## hit, so it fills Надлом): knock them into the spikes.
 class_name Trap
 extends Node2D
 
@@ -17,6 +19,8 @@ var t: float = 0.0
 ## Seconds into the cycle at start (traps of one pocket are out of step).
 var offset: float = 0.0
 var _hit: bool = false
+## Enemy instance id -> seconds until this trap may hurt it again.
+var _foe_cd: Dictionary = {}
 
 var _art_low: Texture2D
 var _art_high: Texture2D
@@ -53,8 +57,35 @@ func step(dt: float) -> String:
 				t += Tune.f("trap_idle")
 	return phase
 
+## True when a body at (x, y) with half width `half_w` stands in the strip
+## [left, left + strip_w] and at most `reach` above its floor `floor_y`. Pure.
+static func in_strip(x: float, y: float, half_w: float, left: float, strip_w: float, floor_y: float, reach: float) -> bool:
+	return x > left - half_w and x < left + strip_w + half_w and y > floor_y - reach and y <= floor_y + 4.0
+
+## Walking enemies in the active strip take the trap's hit (Б-5).
+func _hurt_foes(dt: float) -> void:
+	for k: int in _foe_cd.keys():
+		_foe_cd[k] = float(_foe_cd[k]) - dt
+	if phase != "active" or world == null:
+		return
+	var reach := 50.0 if kind == "spikes" else 150.0
+	var base := Tune.f("trap_dmg") if kind != "log" else Tune.f("log_dmg")
+	if kind == "thorns":
+		base = float((Tune.data.get("level", {}) as Dictionary).get("thorn_dmg", 10))
+	var cd := float((Tune.data.get("level", {}) as Dictionary).get("thorn_cd", 0.6)) if kind == "thorns" else Tune.f("trap_active") + 0.05
+	for e: Enemy in get_tree().get_nodes_in_group("enemies"):
+		if e.dead or e.flies or e.boss or float(_foe_cd.get(e.get_instance_id(), 0.0)) > 0.0:
+			continue
+		if not in_strip(e.position.x, e.position.y, e.w / 2.0, position.x, width, position.y, reach):
+			continue
+		_foe_cd[e.get_instance_id()] = cd
+		var h := Hit.make(Hit.Kind.WALL, base * Tune.f("trap_enemy_mult"), position.x + width / 2.0, 0.0)
+		h.source = self
+		e.hurt(h)
+
 func _physics_process(dt: float) -> void:
 	step(dt)
+	_hurt_foes(dt)
 	var p := world.player if world else null
 	if phase == "active" and not _hit and p and is_instance_valid(p) and not p.dead:
 		var reach := 50.0 if kind == "spikes" else 150.0

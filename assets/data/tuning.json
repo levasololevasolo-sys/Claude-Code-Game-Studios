@@ -410,6 +410,7 @@
   "trap_active": 0.5,
   "trap_dmg": 12,
   "log_dmg": 16,
+  "trap_enemy_mult": 1.5,
   "knight_chest_embers": 40,
   "knight_chest_res": 8,
   "knight_chest_heal": 20,
