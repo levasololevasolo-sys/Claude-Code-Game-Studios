@@ -25,6 +25,10 @@ var seed_k: PackedFloat32Array = []
 var a: PackedFloat32Array = []
 var av: PackedFloat32Array = []
 var front: PackedByteArray = []
+## Tuft indices sorted by x and their x (fix-plan P1-17): the tick and the draw
+## walk only the tufts inside the view, found by binary search.
+var _order: PackedInt32Array = []
+var _sx: PackedFloat32Array = []
 var _front_node: Node2D
 var _t: float = 0.0
 
@@ -79,19 +83,37 @@ func build(layout: Dictionary, ground: float) -> void:
 				av.append(0.0)
 				front.append(1 if fr else 0)
 			cx += lerpf(float(ev[0]), float(ev[1]), Room._h(k, 15))
+	_index()
+
+## Sorts the tufts by x for in_view().
+func _index() -> void:
+	var ids: Array = range(x.size())
+	ids.sort_custom(func(i: int, j: int) -> bool: return x[i] < x[j])
+	_order = PackedInt32Array(ids)
+	_sx.resize(_order.size())
+	for k in _order.size():
+		_sx[k] = x[_order[k]]
+
+## Tuft indices whose x lies in [x0, x1] (any y). Pure on the built arrays.
+func in_view(x0: float, x1: float) -> PackedInt32Array:
+	if _order.size() != x.size():
+		_index()
+	var lo := _sx.bsearch(x0, true)
+	var hi := _sx.bsearch(x1, false)
+	return _order.slice(lo, hi)
 
 ## A strike through `r` whips the tufts inside it towards `face`.
 func slash(r: Rect2, face: int) -> void:
 	var rr := r.grow(18.0)
 	var s := float(spec.get("slash", 7.0))
-	for i in x.size():
+	for i in in_view(rr.position.x, rr.end.x):
 		if rr.has_point(Vector2(x[i], y[i] - 4.0)):
 			av[i] += face * s * (0.6 + 0.4 * seed_k[i])
 
 func _process(dt: float) -> void:
 	var t0 := Time.get_ticks_usec()
 	_tick(dt)
-	Vfx.cost_us += Time.get_ticks_usec() - t0
+	Vfx.add_cost("grass_tick", Time.get_ticks_usec() - t0)
 
 func _tick(dt: float) -> void:
 	var fx := get_parent() as Vfx
@@ -102,7 +124,7 @@ func _tick(dt: float) -> void:
 	var damp := float(spec.get("damp", 5.0))
 	var push := float(spec.get("push", 0.9))
 	var wind := float(spec.get("wind", 0.05))
-	for i in x.size():
+	for i in in_view(view.position.x, view.end.x):
 		var tx := x[i]
 		if not view.has_point(Vector2(tx, y[i])):
 			continue
@@ -125,7 +147,7 @@ func _draw() -> void:
 func _draw_set(fr: bool, on: CanvasItem) -> void:
 	var t0 := Time.get_ticks_usec()
 	_draw_tufts(fr, on)
-	Vfx.cost_us += Time.get_ticks_usec() - t0
+	Vfx.add_cost("grass_draw", Time.get_ticks_usec() - t0)
 
 func _draw_tufts(fr: bool, on: CanvasItem) -> void:
 	var cols: Array = spec.get("col", ["#24392f", "#4d5f3a"])
@@ -142,7 +164,7 @@ func _draw_tufts(fr: bool, on: CanvasItem) -> void:
 	var pcs := PackedColorArray()
 	var idx := PackedInt32Array()
 	var heads: Array = []
-	for i in x.size():
+	for i in in_view(view.position.x, view.end.x):
 		if (front[i] == 1) != fr or not view.has_point(Vector2(x[i], y[i])):
 			continue
 		var n := nb[i]

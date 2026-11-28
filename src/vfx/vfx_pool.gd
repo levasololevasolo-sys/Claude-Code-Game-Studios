@@ -36,6 +36,10 @@ var lenk: PackedFloat32Array = []
 var flags: PackedInt32Array = []
 var _next: int = 0
 var _alive: int = 0
+## Dense list of the live slots (fix-plan P1-17): step() and VfxLayer walk only
+## these, not the whole `cap`. `_at[i]` = index of slot i in `live`, -1 = free.
+var live: PackedInt32Array = []
+var _at: PackedInt32Array = []
 var _splats: Array[int] = []
 
 func _init(p_cap: int, p_splat_cap: int = 0) -> void:
@@ -58,6 +62,8 @@ func _init(p_cap: int, p_splat_cap: int = 0) -> void:
 	spin.resize(cap)
 	lenk.resize(cap)
 	flags.resize(cap)
+	_at.resize(cap)
+	_at.fill(-1)
 
 ## Live particles right now.
 func alive() -> int:
@@ -73,6 +79,8 @@ func add(p_shape: int, p: Vector2, v: Vector2, p_life: float, p_size: float, c: 
 	var i := _free_slot()
 	if life[i] <= 0.0:
 		_alive += 1
+		_at[i] = live.size()
+		live.append(i)
 	elif shape[i] == Shape.SPLAT:
 		_splats.erase(i)
 	shape[i] = p_shape
@@ -113,18 +121,33 @@ func _track_splat(i: int) -> void:
 		if life[old] > 0.0:
 			life[old] = 0.0
 			_alive -= 1
+			_unlist(old)
 	if splat_cap == 0:
 		_splats.erase(i)
 		life[i] = 0.0
 		_alive -= 1
+		_unlist(i)
+
+## Drops slot i from the live list (swap with the last).
+func _unlist(i: int) -> void:
+	var j := _at[i]
+	if j < 0:
+		return
+	var last := live[live.size() - 1]
+	live[j] = last
+	_at[last] = j
+	live.resize(live.size() - 1)
+	_at[i] = -1
 
 ## Moves every live particle by dt: gravity, drag, spin, floor contact, ageing.
 func step(dt: float) -> void:
 	if _alive <= 0:
 		return
-	for i in cap:
-		if life[i] <= 0.0:
+	# backwards: a kill swaps the last live slot into this place
+	for li in range(live.size() - 1, -1, -1):
+		if li >= live.size():
 			continue
+		var i := live[li]
 		life[i] -= dt
 		if life[i] <= 0.0:
 			_kill(i)
@@ -168,6 +191,7 @@ func _to_splat(i: int, p: Vector2, v: Vector2) -> void:
 func _kill(i: int) -> void:
 	life[i] = 0.0
 	_alive -= 1
+	_unlist(i)
 	if shape[i] == Shape.SPLAT:
 		_splats.erase(i)
 
@@ -181,3 +205,5 @@ func clear() -> void:
 		life[i] = 0.0
 	_alive = 0
 	_splats.clear()
+	live.resize(0)
+	_at.fill(-1)

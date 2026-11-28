@@ -222,6 +222,7 @@ func _perf() -> void:
 		await _frames(10)
 		var t0 := Time.get_ticks_usec()
 		Vfx.cost_us = 0
+		Vfx.cost_parts = {}
 		var proc := 0.0
 		var peak := 0
 		for f in PERF_FRAMES:
@@ -240,6 +241,10 @@ func _perf() -> void:
 		if lv == VfxRules.LEVEL_HIGH:
 			res["own"] = own
 		_note("perf level %s: VFX own CPU %.3f ms/frame (tick + draw calls)" % [VfxRules.LEVEL_NAMES[lv] if lv >= 0 else "узел выключен", own])
+		var parts: PackedStringArray = []
+		for pk: String in Vfx.cost_parts:
+			parts.append("%s %.3f" % [pk, float(Vfx.cost_parts[pk]) / 1000.0 / PERF_FRAMES])
+		_note("  parts ms/frame: " + ", ".join(parts))
 		_note("perf level %s: frame %.2f ms avg, process %.2f ms avg, peak particles %d, fps monitor %.0f" %
 			[VfxRules.LEVEL_NAMES[lv] if lv >= 0 else "VFX узел выключен", ms, proc / PERF_FRAMES * 1000.0, peak, Performance.get_monitor(Performance.TIME_FPS)])
 	GameSettings.particles_level = VfxRules.LEVEL_HIGH

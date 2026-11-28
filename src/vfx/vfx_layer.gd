@@ -14,6 +14,15 @@ var _view: Rect2 = Rect2(-1e6, -1e6, 2e6, 2e6)
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 
+var _had: bool = false
+
+## Redraws while particles live, plus once after the last one died (to clear).
+func tick_redraw() -> void:
+	var has := pool != null and pool.alive() > 0
+	if has or _had:
+		queue_redraw()
+	_had = has
+
 ## Sets the world rect to draw (camera view plus a margin).
 func set_view(r: Rect2) -> void:
 	_view = r
@@ -21,15 +30,13 @@ func set_view(r: Rect2) -> void:
 func _draw() -> void:
 	var t0 := Time.get_ticks_usec()
 	_draw_pool()
-	Vfx.cost_us += Time.get_ticks_usec() - t0
+	Vfx.add_cost("layers", Time.get_ticks_usec() - t0)
 
 func _draw_pool() -> void:
 	if pool == null or pool.alive() <= 0:
 		return
 	var P := VfxPool.Shape
-	for i in pool.cap:
-		if pool.life[i] <= 0.0:
-			continue
+	for i in pool.live:
 		var p := pool.pos[i]
 		if not _view.has_point(p):
 			continue
@@ -59,7 +66,7 @@ func _draw_pool() -> void:
 				if pool.shape[i] == P.EMBER:
 					draw_circle(p, maxf(s * 0.35, 0.8), Color(c, c.a * fade))
 			P.RING:
-				draw_arc(p, s, 0.0, TAU, 40, Color(c, c.a * (1.0 - k)), maxf(1.0, 5.0 * (1.0 - k)), false)
+				draw_arc(p, s, 0.0, TAU, 16, Color(c, c.a * (1.0 - k)), maxf(1.0, 5.0 * (1.0 - k)), false)
 			P.SPLAT:
 				var al := c.a * (1.0 - k * k)
 				draw_set_transform(p, 0.0, Vector2(1.0, 0.28))
@@ -68,5 +75,5 @@ func _draw_pool() -> void:
 				draw_set_transform(Vector2.ZERO)
 			P.RIPPLE:
 				draw_set_transform(p, 0.0, Vector2(1.0, 0.25))
-				draw_arc(Vector2.ZERO, s, 0.0, TAU, 28, Color(c, c.a * (1.0 - k)), 3.0, false)
+				draw_arc(Vector2.ZERO, s, 0.0, TAU, 14, Color(c, c.a * (1.0 - k)), 3.0, false)
 				draw_set_transform(Vector2.ZERO)

@@ -51,6 +51,13 @@ var fixed_dt: float = 0.0
 ## Microseconds of CPU spent by the VFX (tick and drawing of every VFX node)
 ## since the last reset; the --vfx-check budget reads it.
 static var cost_us: int = 0
+## The same cost split by part (tick, grass_tick, grass_draw, layers): what to cut first.
+static var cost_parts: Dictionary = {}
+
+## Adds `us` to the total and to part `k`.
+static func add_cost(k: String, us: int) -> void:
+	cost_us += us
+	cost_parts[k] = int(cost_parts.get(k, 0)) + us
 
 func _ready() -> void:
 	if data.is_empty():
@@ -325,7 +332,7 @@ func _on_hero_acted(action: StringName, _power: float) -> void:
 func _process(dt: float) -> void:
 	var t0 := Time.get_ticks_usec()
 	_tick(dt)
-	cost_us += Time.get_ticks_usec() - t0
+	add_cost("tick", Time.get_ticks_usec() - t0)
 
 func _tick(dt: float) -> void:
 	if fixed_dt > 0.0:
@@ -350,7 +357,7 @@ func _tick(dt: float) -> void:
 		if lamps:
 			lamps.view = view
 	for l in _layers:
-		l.queue_redraw()
+		l.tick_redraw()
 	_tick_hero(dt)
 	_tick_gust(dt)
 	if grass and world:
