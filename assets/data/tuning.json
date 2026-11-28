@@ -373,12 +373,13 @@
     "roots_time": 0.6,
     "cam_fall_lead": 120,
     "cam_fall_speed": 600,
-    "minimap_px_per_module": 10,
+    "minimap_px_per_module": 20, "_minimap_px_per_module": "review r2 D7: at 10 px a module the minimap showed 2-3 specks; 20 shows the rooms around the hero",
     "minimap_size": [
       320,
       180
     ],
     "minimap_alpha": 0.85,
+    "cam_room_margin": 120, "_cam_room_margin": "review r2 D2: the camera holds the current room, plus this many px left and right so a hero at a door is never at the screen edge",
     "map_hold_time": 0.4,
     "bog_speed_mult": 0.6,
     "bog_jump_cells": 2, "spring_heal": 0.3, "_spring_heal": "the spring before the lair (lairgate H, level-structure §3.1) heals this share of max hp once per level; it was scenery until the bot review 2026-11-28 found heroes entering the lair at a median 34 of 100 hp",

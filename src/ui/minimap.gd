@@ -132,6 +132,10 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), FRAME, false, 3.0 if not full else 0.0)
 	if full:
 		_legend()
+	else:  # the way to the whole map, under the frame (review r2 D7)
+		var font := ThemeDB.fallback_font
+		draw_string_outline(font, Vector2(0, size.y + 24), "M — вся карта", HORIZONTAL_ALIGNMENT_RIGHT, size.x, 18, 4, Color(0, 0, 0, 0.85))
+		draw_string(font, Vector2(0, size.y + 24), "M — вся карта", HORIZONTAL_ALIGNMENT_RIGHT, size.x, 18, Color(0.85, 0.82, 0.72, 0.8))
 
 func _icon(kind: String, p: Vector2, s: float, grey: bool, info: Dictionary) -> void:
 	match kind:
