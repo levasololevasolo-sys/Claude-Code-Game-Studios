@@ -42,7 +42,9 @@
       70,
       140
     ],
-    "dress_mod": "#e6e6e6"
+    "dress_mod": "#e6e6e6",
+    "break_chance": 0.3,
+    "break_h": 40
   },
   "forest": {
     "cave_back": "#16140f",
@@ -86,7 +88,9 @@
       70,
       140
     ],
-    "dress_mod": "#e6e6e6"
+    "dress_mod": "#e6e6e6",
+    "break_chance": 0.3,
+    "break_h": 40
   },
   "frost": {
     "cave_back": "#141a24",
@@ -130,6 +134,8 @@
       70,
       140
     ],
-    "dress_mod": "#e6e6e6"
+    "dress_mod": "#e6e6e6",
+    "break_chance": 0.3,
+    "break_h": 40
   }
 }

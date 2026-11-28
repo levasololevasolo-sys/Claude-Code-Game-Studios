@@ -3,7 +3,9 @@
 ## room's open floor runs, behind the hero and the terrain rim. Picks and
 ## places are a hash of the room, so a seed always dresses the same.
 ## Surface rooms take the location's "surface" pieces, underground rooms
-## (band > 0) the "cave" ones. Visual only: no collision.
+## (band > 0) the "cave" ones. Visual only: no collision. Some floor runs also
+## get a breakable (crate, pot, barrel): a hero swing through it smashes
+## it (painted broken piece, a wood burst); nothing drops, no collision.
 class_name LevelDecor
 extends Node2D
 
@@ -16,6 +18,9 @@ var room: Dictionary = {}
 ## level_backdrop.json block: dress (location), dress_every (cells per piece),
 ## dress_h ([min, max] px tall), dress_mod (tint).
 var spec: Dictionary = {}
+## Breakables: [kind, rect (world px), broken] per piece.
+var breakables: Array = []
+const BREAK_KINDS: Array[String] = ["crate", "pot", "barrel"]
 
 ## The dress rows of `loc` / `kind` ("surface" | "cave"), [] when missing.
 static func pieces(loc: String, kind: String) -> Array:
@@ -32,7 +37,60 @@ static func _texture(path: String) -> Texture2D:
 func _ready() -> void:
 	z_index = -2
 	modulate = Color(String(spec.get("dress_mod", "#ffffff")))
+	if lr != null:
+		place_breakables()
+	if not Events.hero_acted.is_connected(_on_hero_acted):
+		Events.hero_acted.connect(_on_hero_acted)
 	queue_redraw()
+
+## Puts at most one breakable on each floor run of 4+ cells, by the room hash
+## and spec "break_chance" (0..1), "break_h" px tall.
+func place_breakables() -> void:
+	breakables.clear()
+	var chance := float(spec.get("break_chance", 0.3))
+	var h := float(spec.get("break_h", 40.0))
+	var s := int(room.get("i", 0)) * 6151 + 29
+	for run: Array in floor_runs():
+		var n := int(run[1]) - int(run[0])
+		var hs := s + int(run[0]) * 53 + int(run[2]) * 71
+		if n < 4 or Room._h(hs, 7) >= chance:
+			continue
+		var kind: String = BREAK_KINDS[int(Room._h(hs, 8) * BREAK_KINDS.size()) % BREAK_KINDS.size()]
+		var tex := _texture(_break_path(kind, false))
+		if tex == null:
+			continue
+		var w := tex.get_width() * h / tex.get_height()
+		var cx := (float(run[0]) + 1.0 + Room._h(hs, 9) * (n - 2)) * lr.cell
+		breakables.append([kind, Rect2(cx - w * 0.5, float(run[2]) * lr.cell - h, w, h), false])
+
+static func _break_path(kind: String, broken: bool) -> String:
+	return "res://assets/art/props/break_%s_%s.webp" % [kind, "broken" if broken else "whole"]
+
+## Smashes every whole breakable touching one of `rects`; returns how many.
+func smash(rects: Array) -> int:
+	var made := 0
+	for b: Array in breakables:
+		if bool(b[2]):
+			continue
+		for r: Rect2 in rects:
+			if r.intersects(b[1]):
+				b[2] = true
+				made += 1
+				var w := lr.get_parent() as World if lr else null
+				if w and w.atmosphere and w.atmosphere.vfx:
+					var rc: Rect2 = b[1]
+					w.atmosphere.vfx.hit_fx("wood", rc.get_center(), Vector2.UP, true, rc.end.y)
+				break
+	if made > 0:
+		queue_redraw()
+	return made
+
+func _on_hero_acted(action: StringName, _power: float) -> void:
+	if action != &"swing" or breakables.is_empty() or lr == null:
+		return
+	var w := lr.get_parent() as World
+	if w and w.player and is_instance_valid(w.player):
+		smash(w.player.strike_rects())
 
 ## Floor runs of the room: [x0 cell, x1 cell, y cell of the floor] where the
 ## two cells above are open air.
@@ -86,3 +144,13 @@ func _draw() -> void:
 			if flip:
 				rect = Rect2(rect.position + Vector2(rect.size.x, 0), Vector2(-rect.size.x, rect.size.y))
 			draw_texture_rect(tex, rect, false)
+	for b: Array in breakables:
+		var bt := _texture(_break_path(String(b[0]), bool(b[2])))
+		if bt == null:
+			continue
+		var r: Rect2 = b[1]
+		if bool(b[2]):  # the broken piece keeps the height ratio, sits on the floor
+			var bh := r.size.y * float(bt.get_height()) / float(_texture(_break_path(String(b[0]), false)).get_height())
+			var bw := bt.get_width() * bh / bt.get_height()
+			r = Rect2(r.get_center().x - bw * 0.5, r.end.y - bh, bw, bh)
+		draw_texture_rect(bt, Rect2(r.position + Vector2(0, 4), r.size), false)

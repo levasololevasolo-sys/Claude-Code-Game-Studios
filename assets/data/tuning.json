@@ -360,6 +360,7 @@
     "bog_jump_cells": 2,
     "thorn_dmg": 10,
     "thorn_cd": 0.6,
+    "spike_art_h": 34,
     "fall_out_time": 3.0,
     "member_gap": 70
   },

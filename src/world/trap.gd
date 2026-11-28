@@ -58,7 +58,29 @@ func _physics_process(dt: float) -> void:
 			p.hurt(Hit.make(Hit.Kind.CONTACT, Tune.f("trap_dmg") if kind == "spikes" else Tune.f("log_dmg"), position.x + width / 2.0, 0.0))
 	queue_redraw()
 
+## Painted spikes ("low" sunk, "high" raised), null when missing.
+static func spike_art(high: bool) -> Texture2D:
+	var p := "res://assets/art/props/spikes_%s.webp" % ("high" if high else "low")
+	return load(p) as Texture2D if ResourceLoader.exists(p) else null
+
+## Tiles `tex` along the strip, `hgt` px tall, its base on the floor.
+func _tile(tex: Texture2D, hgt: float) -> void:
+	var w := tex.get_width() * hgt / tex.get_height()
+	var n := maxi(1, int(round(width / w)))
+	var step := width / n
+	for i in n:
+		draw_texture_rect(tex, Rect2(i * step - 2.0, -hgt + 4.0, step + 4.0, hgt), false)
+
 func _draw() -> void:
+	var art := spike_art(kind == "thorns" or phase == "active") if kind != "log" else null
+	if art:
+		var hgt := float((Tune.data.get("level", {}) as Dictionary).get("spike_art_h", 34.0))
+		if kind == "spikes" and phase != "active":
+			hgt *= 0.6
+		_tile(art, hgt)
+		if kind == "spikes" and phase == "warn":
+			draw_rect(Rect2(0, -4, width, 4), Color(1.0, 0.85, 0.3, 0.5 + 0.4 * sin(t * 30.0)))
+		return
 	if kind == "thorns":
 		var n := int(width / 14.0)
 		for i in n:
