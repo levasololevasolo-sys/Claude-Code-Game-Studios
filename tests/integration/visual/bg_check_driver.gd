@@ -4,7 +4,7 @@
 ## far end and in underground rooms of both depth bands, and saves one strip per
 ## location: bg-<tier>-surface.png (4 spots left to right) and
 ## bg-<tier>-under.png (4 underground spots). Started by world.gd with
-## `-- --bg-check=<dir>`; run with `--fresh --save=user://bg_save.json`.
+## `-- --bg-check=<dir>` (`--bg-tiers=4,5` picks other locations); run with `--fresh --save=user://bg_save.json`.
 extends Node
 
 var out_dir: String = "user://bg_check"
@@ -79,7 +79,11 @@ func _run() -> void:
 	if _d.screen is RuneOfferScreen:
 		(_d.screen as RuneOfferScreen).take(0)
 	await _frames(20)
-	for tier in [1, 2, 3]:
+	var tiers: Array = [1, 2, 3]
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--bg-tiers="):  # e.g. --bg-tiers=4,5
+			tiers = Array(a.trim_prefix("--bg-tiers=").split(",")).map(func(t: String) -> int: return int(t))
+	for tier: int in tiers:
 		if tier > 1:
 			_d.run.tier = tier
 			_d.run.room_k = 1

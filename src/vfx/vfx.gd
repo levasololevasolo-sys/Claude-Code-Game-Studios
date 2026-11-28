@@ -52,6 +52,9 @@ static var cost_us: int = 0
 func _ready() -> void:
 	if data.is_empty():
 		data = Tune.table("vfx")
+	# styles without their own block (bridge, koschei) borrow one (style_alias)
+	if style != "base" and not (data.get("world", {}) as Dictionary).has(style):
+		style = String((data.get("style_alias", {}) as Dictionary).get(style, "ruins"))
 	rng.seed = 7741
 	norm = VfxPool.new(int(data.get("cap_norm", 700)), int(data.get("splat_cap", 48)))
 	norm.splat_life = float(data.get("splat_life", 2.2))

@@ -39,6 +39,8 @@ PLACES = {
     'forest': {'surface': ['crow', 'hare', 'squirrel', 'moth'], 'cave': ['rat', 'beetle', 'moth']},
     'frost': {'surface': ['stoat', 'snow_owl', 'crow'], 'cave': ['rat', 'beetle']},
     'hub': {'surface': ['crow', 'squirrel'], 'cave': ['rat']},
+    'bridge': {'surface': ['crow', 'rat', 'beetle'], 'cave': ['rat', 'beetle']},
+    'koschei': {'surface': ['crow', 'rat', 'moth'], 'cave': ['rat', 'beetle']},
 }
 SIDE = 160
 

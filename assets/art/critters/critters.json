@@ -178,5 +178,27 @@
   "cave": [
    "rat"
   ]
+ },
+ "bridge": {
+  "surface": [
+   "crow",
+   "rat",
+   "beetle"
+  ],
+  "cave": [
+   "rat",
+   "beetle"
+  ]
+ },
+ "koschei": {
+  "surface": [
+   "crow",
+   "rat",
+   "moth"
+  ],
+  "cave": [
+   "rat",
+   "beetle"
+  ]
  }
 }

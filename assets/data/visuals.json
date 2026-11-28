@@ -671,5 +671,367 @@
       }
     ],
     "ambient": "#e4d8c8"
+  },
+  "bridge": {
+    "fog": "#7a4a3e",
+    "layers": [
+      {
+        "kind": "sky",
+        "scale": 0.12,
+        "top": "#2b4034",
+        "bottom": "#3e5a4a",
+        "moon": false,
+        "stars": 20,
+        "tex_scale": 0.85,
+        "tex_y": -760,
+        "tex_mod": "#ffffff",
+        "tex_up": 1600,
+        "tex_list": [
+          "res://assets/art/backgrounds/bridge/far_1.webp",
+          "res://assets/art/backgrounds/bridge/far_2.webp"
+        ],
+        "tex_overlap": 160
+      },
+      {
+        "kind": "fog",
+        "scale": 0.25,
+        "col": "#7a4a3e",
+        "alpha": 0.12,
+        "bands": [
+          [
+            -60,
+            90
+          ]
+        ]
+      },
+      {
+        "kind": "dead",
+        "scale": 0.35,
+        "col": "#1a2b23",
+        "fog": 0.3,
+        "gap": 300,
+        "h": [
+          380,
+          620
+        ],
+        "reeds": true,
+        "tex_scale": 0.85,
+        "tex_y": -760,
+        "tex_mod": "#ffffff",
+        "tex_up": 1600,
+        "tex_list": [
+          "res://assets/art/backgrounds/bridge/mid_1.webp",
+          "res://assets/art/backgrounds/bridge/mid_2.webp"
+        ],
+        "tex_overlap": 160
+      },
+      {
+        "kind": "rays",
+        "scale": 0.4,
+        "col": "#c8e0a0",
+        "alpha": 0.07,
+        "n": 2
+      },
+      {
+        "kind": "fog",
+        "scale": 0.5,
+        "col": "#7a4a3e",
+        "alpha": 0.1,
+        "bands": [
+          [
+            -10,
+            60
+          ]
+        ]
+      },
+      {
+        "kind": "trunks",
+        "scale": 0.6,
+        "col": "#121e19",
+        "fog": 0.15,
+        "gap": 620,
+        "rim": "#6e8a78",
+        "crooked": true,
+        "tex_scale": 0.85,
+        "tex_y": -760,
+        "tex_mod": "#ffffff",
+        "tex_up": 1600,
+        "tex_list": [
+          "res://assets/art/backgrounds/bridge/near_1.webp",
+          "res://assets/art/backgrounds/bridge/near_2.webp"
+        ],
+        "tex_overlap": 160
+      }
+    ],
+    "terrain": {
+      "body": "#26302a",
+      "body_bottom": "#0e1512",
+      "rim": "#5a4a3a",
+      "rim_light": "#b08a5a",
+      "plat": "#4a4a38",
+      "plat_bottom": "#1e231c",
+      "plat_rim": "#6d8a4a",
+      "hang": "#4a3a2a",
+      "solid": "#2a3530",
+      "grain": 0.24,
+      "streak": 0.2,
+      "tiles": "bridge",
+      "tiles_top_scale": 0.6,
+      "tiles_plat_scale": 0.5
+    },
+    "dark_tint": "#6a4040",
+    "post": {
+      "vignette": 0.3,
+      "vignette_col": "#08120d",
+      "shadow": "#3a1a14",
+      "light": "#ffc890",
+      "sat": 0.9,
+      "glow_thr": 0.6,
+      "glow": 0.8,
+      "grain": 0.035,
+      "hero_glow": 0.1
+    },
+    "particles": [
+      {
+        "kind": "firefly",
+        "amount": 14,
+        "life": 6.0,
+        "col": "#ff9a3c",
+        "size": [
+          0.05,
+          0.1
+        ],
+        "vel": [
+          6,
+          20
+        ],
+        "gravity": [
+          0,
+          -4
+        ],
+        "add": true
+      },
+      {
+        "kind": "spore",
+        "amount": 50,
+        "life": 5.0,
+        "col": "#ff9a3c",
+        "size": [
+          0.04,
+          0.09
+        ],
+        "vel": [
+          4,
+          16
+        ],
+        "gravity": [
+          0,
+          -6
+        ],
+        "add": true
+      },
+      {
+        "kind": "mist",
+        "amount": 10,
+        "life": 11.0,
+        "col": "#7a5048",
+        "alpha": 0.13,
+        "size": [
+          3.5,
+          6.0
+        ],
+        "vel": [
+          4,
+          10
+        ],
+        "gravity": [
+          3,
+          0
+        ],
+        "low": true
+      }
+    ],
+    "ambient": "#e8dcd6"
+  },
+  "koschei": {
+    "fog": "#4a3e6a",
+    "layers": [
+      {
+        "kind": "sky",
+        "scale": 0.12,
+        "top": "#2b4034",
+        "bottom": "#3e5a4a",
+        "moon": false,
+        "stars": 20,
+        "tex_scale": 0.85,
+        "tex_y": -760,
+        "tex_mod": "#ffffff",
+        "tex_up": 1600,
+        "tex_list": [
+          "res://assets/art/backgrounds/koschei/far_1.webp",
+          "res://assets/art/backgrounds/koschei/far_2.webp"
+        ],
+        "tex_overlap": 160
+      },
+      {
+        "kind": "fog",
+        "scale": 0.25,
+        "col": "#4a3e6a",
+        "alpha": 0.12,
+        "bands": [
+          [
+            -60,
+            90
+          ]
+        ]
+      },
+      {
+        "kind": "dead",
+        "scale": 0.35,
+        "col": "#1a2b23",
+        "fog": 0.3,
+        "gap": 300,
+        "h": [
+          380,
+          620
+        ],
+        "reeds": true,
+        "tex_scale": 0.85,
+        "tex_y": -760,
+        "tex_mod": "#ffffff",
+        "tex_up": 1600,
+        "tex_list": [
+          "res://assets/art/backgrounds/koschei/mid_1.webp",
+          "res://assets/art/backgrounds/koschei/mid_2.webp"
+        ],
+        "tex_overlap": 160
+      },
+      {
+        "kind": "rays",
+        "scale": 0.4,
+        "col": "#c8e0a0",
+        "alpha": 0.07,
+        "n": 2
+      },
+      {
+        "kind": "fog",
+        "scale": 0.5,
+        "col": "#4a3e6a",
+        "alpha": 0.1,
+        "bands": [
+          [
+            -10,
+            60
+          ]
+        ]
+      },
+      {
+        "kind": "trunks",
+        "scale": 0.6,
+        "col": "#121e19",
+        "fog": 0.15,
+        "gap": 620,
+        "rim": "#6e8a78",
+        "crooked": true,
+        "tex_scale": 0.85,
+        "tex_y": -760,
+        "tex_mod": "#ffffff",
+        "tex_up": 1600,
+        "tex_list": [
+          "res://assets/art/backgrounds/koschei/near_1.webp",
+          "res://assets/art/backgrounds/koschei/near_2.webp"
+        ],
+        "tex_overlap": 160
+      }
+    ],
+    "terrain": {
+      "body": "#26302a",
+      "body_bottom": "#0e1512",
+      "rim": "#4a3a5a",
+      "rim_light": "#8a7aaa",
+      "plat": "#4a4a38",
+      "plat_bottom": "#1e231c",
+      "plat_rim": "#6d8a4a",
+      "hang": "#3a2a4a",
+      "solid": "#2a3530",
+      "grain": 0.24,
+      "streak": 0.2,
+      "tiles": "koschei",
+      "tiles_top_scale": 0.6,
+      "tiles_plat_scale": 0.5
+    },
+    "dark_tint": "#4a3a68",
+    "post": {
+      "vignette": 0.3,
+      "vignette_col": "#08120d",
+      "shadow": "#1a1230",
+      "light": "#c8a0ff",
+      "sat": 0.9,
+      "glow_thr": 0.6,
+      "glow": 0.8,
+      "grain": 0.035,
+      "hero_glow": 0.1
+    },
+    "particles": [
+      {
+        "kind": "firefly",
+        "amount": 14,
+        "life": 6.0,
+        "col": "#9fe36b",
+        "size": [
+          0.05,
+          0.1
+        ],
+        "vel": [
+          6,
+          20
+        ],
+        "gravity": [
+          0,
+          -4
+        ],
+        "add": true
+      },
+      {
+        "kind": "spore",
+        "amount": 50,
+        "life": 5.0,
+        "col": "#9fe36b",
+        "size": [
+          0.04,
+          0.09
+        ],
+        "vel": [
+          4,
+          16
+        ],
+        "gravity": [
+          0,
+          -6
+        ],
+        "add": true
+      },
+      {
+        "kind": "mist",
+        "amount": 10,
+        "life": 11.0,
+        "col": "#5a4a7a",
+        "alpha": 0.13,
+        "size": [
+          3.5,
+          6.0
+        ],
+        "vel": [
+          4,
+          10
+        ],
+        "gravity": [
+          3,
+          0
+        ],
+        "low": true
+      }
+    ],
+    "ambient": "#d6d0e6"
   }
 }

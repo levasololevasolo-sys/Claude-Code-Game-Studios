@@ -40,6 +40,12 @@ LOCS = {
     'hub': {'far': ['bg_hub_1far', 'bg_hub_1far_b'], 'mid': ['bg_hub_2mid', 'bg_hub_2mid_b', 'bg_hub_2mid_c'],
             'near': ['bg_hub_3near', 'bg_hub_3near_b', 'bg_hub_3near_c'],
             'cave_far': 'bg_hub_cave_1far', 'cave_mid': 'bg_hub_cave_2mid'},
+    'bridge': {'far': ['bg_bridge_1far', 'bg_bridge_1far_b'], 'mid': ['bg_bridge_2mid', 'bg_bridge_2mid_b'],
+               'near': ['bg_bridge_3near', 'bg_bridge_3near_b'],
+               'cave_far': 'bg_bridge_cave_1far', 'cave_mid': 'bg_bridge_cave_2mid'},
+    'koschei': {'far': ['bg_koschei_1far', 'bg_koschei_1far_b'], 'mid': ['bg_koschei_2mid', 'bg_koschei_2mid_b'],
+                'near': ['bg_koschei_3near', 'bg_koschei_3near_b'],
+                'cave_far': 'bg_koschei_cave_1far', 'cave_mid': 'bg_koschei_cave_2mid'},
 }
 
 
@@ -83,8 +89,12 @@ def opaque(a):
 
 
 def main():
+    import sys
+    only = set(sys.argv[1:])  # optional location names: rebuild just those
     n = 0
     for loc, spec in LOCS.items():
+        if only and loc not in only:
+            continue
         for layer in ('far', 'mid', 'near'):
             for i, name in enumerate(spec[layer]):
                 a = load(name)

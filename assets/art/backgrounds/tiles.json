@@ -66,5 +66,39 @@
   ],
   "plat_cap": 81,
   "plat_surface": 28
+ },
+ "bridge": {
+  "earth": [
+   314,
+   54
+  ],
+  "top": [
+   335,
+   68
+  ],
+  "top_surface": 29,
+  "plat": [
+   246,
+   71
+  ],
+  "plat_cap": 54,
+  "plat_surface": 10
+ },
+ "koschei": {
+  "earth": [
+   246,
+   45
+  ],
+  "top": [
+   262,
+   79
+  ],
+  "top_surface": 23,
+  "plat": [
+   158,
+   38
+  ],
+  "plat_cap": 35,
+  "plat_surface": 9
  }
 }

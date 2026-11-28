@@ -143,7 +143,7 @@
     ],
     "darkness": 0.78,
     "look": {
-      "sky": "#0c1418",
+      "sky": "#1a0e0c",
       "far": "#16232a",
       "mid": "#16232a",
       "near": "#1f2b2a",
@@ -154,7 +154,7 @@
       "accent": "#b6e36b",
       "par_far": 0.0,
       "par_mid": 0.0,
-      "props": "ruins"
+      "props": "bridge"
     },
     "stub": true
   },
@@ -176,7 +176,7 @@
     ],
     "darkness": 0.78,
     "look": {
-      "sky": "#0c1418",
+      "sky": "#120c1c",
       "far": "#16232a",
       "mid": "#16232a",
       "near": "#1f2b2a",
@@ -187,7 +187,7 @@
       "accent": "#b6e36b",
       "par_far": 0.0,
       "par_mid": 0.0,
-      "props": "ruins"
+      "props": "koschei"
     },
     "stub": true
   }

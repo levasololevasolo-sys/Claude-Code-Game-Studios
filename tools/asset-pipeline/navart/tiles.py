@@ -33,6 +33,8 @@ LOCS = {
     'forest': {'sheet': 'tiles_forest', 'ground': 1, 'top': 0.34, 'plat': 14},
     'frost': {'sheet': 'tiles_frost', 'ground': 0, 'top': 0.40, 'plat': 13},
     'hub': {'sheet': 'tiles_hub', 'ground': 0, 'top': 0.36, 'plat': 13},
+    'bridge': {'sheet': 'tiles_bridge', 'ground': 1, 'top': 0.34, 'plat': 11},
+    'koschei': {'sheet': 'tiles_koschei', 'ground': 1, 'top': 0.42, 'plat': 10},
 }
 EDGE = 10
 

@@ -28,13 +28,20 @@ SHEETS = {
               'cave': ['dress_frost_cave_crypt']},
     'hub': {'surface': ['dress_hub_village_life', 'dress_hub_crafts', 'dress_hub_animals_npcspots',
                         'dress_hub_protective'], 'cave': ['dress_hub_cave_cellars']},
+    'bridge': {'surface': ['dress_bridge'], 'cave': ['dress_bridge']},
+    'koschei': {'surface': ['dress_koschei'], 'cave': ['dress_koschei']},
 }
 
 
 def main():
-    meta = {}
+    import sys
+    only = set(sys.argv[1:])  # optional location names: rebuild just those
+    path = os.path.join(OUT, 'dress.json')
+    meta = json.load(open(path)) if only and os.path.exists(path) else {}
     n = 0
     for loc, kinds in SHEETS.items():
+        if only and loc not in only:
+            continue
         meta[loc] = {}
         d = os.path.join(OUT, loc)
         os.makedirs(d, exist_ok=True)
