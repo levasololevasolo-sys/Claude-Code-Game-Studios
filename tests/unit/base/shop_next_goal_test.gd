@@ -16,4 +16,7 @@ func test_rich_bank_can_buy_now() -> void:
 func test_empty_bank_names_what_is_missing() -> void:
 	var m := MetaState.new()
 	m.embers = 0
-	assert_str(ShopRules.next_goal(m, _cfg())).contains("не хватает")
+	var goal := ShopRules.next_goal(m, _cfg())
+	assert_str(goal).contains("Не хватает")
+	# review r2 D3: the stock and the price are named, not a bare shortfall
+	assert_str(goal).contains("есть 0 из ")

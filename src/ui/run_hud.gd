@@ -1,7 +1,9 @@
 ## HUD line of the run's loot under the health bar (fix-plan P1-11, design/ux/hud.md):
 ## «Угли N» and each location resource («Шестерни N», «Сердца N»), with a «+N»
 ## that rises and fades when a value grows. Display only: reads the RunState the
-## injected `get_run` returns (null in the base: nothing is drawn). 1080p px.
+## injected `get_run` returns; in the base (null run) it shows the home bank
+## from `get_meta` instead (review r2 D4: the bank vanished where it is spent).
+## 1080p px.
 class_name RunHud
 extends Control
 
@@ -17,6 +19,8 @@ const RES_COL: Color = Color("#d8cfb4")
 var get_run: Callable
 ## Returns the embers banked at home (MetaState.embers), or -1. Injected by World.
 var get_bank: Callable
+## Returns the MetaState (home bank) or null. Injected by World.
+var get_meta_state: Callable
 ## Last seen value of each entry key (the first sight of a key does not pop).
 var _last: Dictionary = {}
 ## Active pops: {key, n, t}.
@@ -75,7 +79,8 @@ static func add_pop(pops: Array[Dictionary], key: String, n: int) -> void:
 func _process(dt: float) -> void:
 	var run: RunState = get_run.call() if get_run.is_valid() else null
 	if run == null:
-		_entries = []
+		var meta: MetaState = get_meta_state.call() if get_meta_state.is_valid() else null
+		_entries = entries(meta.embers, meta.res) if meta else []
 		_last.clear()
 		_pops.clear()
 		queue_redraw()

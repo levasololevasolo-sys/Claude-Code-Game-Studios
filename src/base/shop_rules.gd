@@ -68,18 +68,27 @@ static func armor_block(meta: MetaState, slot: String, cfg: Dictionary) -> Strin
 	var need := t - int(cfg.get("even_gap", 2))
 	for s: String in cfg.slots:
 		if int(meta.armor.get(s, 0)) < need:
-			return "Сначала доведи «%s» до яруса %d" % [String(cfg.slots[s].name), need]
+			return "Сначала нужен ярус %d для части «%s»" % [need, String(cfg.slots[s].name)]
 	var miss := missing(meta, armor_price(slot, t, cfg))
 	if not miss.is_empty():
-		var parts: PackedStringArray = []
-		for k: String in miss:
-			parts.append("%s %d" % ["угли" if k == "embers" else RunDirector.res_name(k), int(miss[k])])
-		return "Не хватает: " + ", ".join(parts)
+		return "Не хватает: " + have_need_text(meta, armor_price(slot, t, cfg), miss)
 	return ""
+
+## "угли: есть 49 из 150, болотное железо: есть 11 из 12" for the lacking
+## parts `miss` of `cost` (review r2 D3: a bare shortfall "железо 1" read as
+## "I have 1 ore").
+static func have_need_text(meta: MetaState, cost: Dictionary, miss: Dictionary) -> String:
+	var parts: PackedStringArray = []
+	var res: Dictionary = cost.get("res", {})
+	for k: String in miss:
+		var have := meta.embers if k == "embers" else int(meta.res.get(k, 0))
+		var need := int(cost.get("embers", 0)) if k == "embers" else int(res.get(k, 0))
+		parts.append("%s: есть %d из %d" % ["угли" if k == "embers" else RunDirector.res_name(k), have, need])
+	return ", ".join(parts)
 
 ## The nearest armor goal for the run summary (review P0-8): "Можно купить у
 ## Потапа: Шлем, ярус 2" when a tier is affordable now, else the one that
-## lacks the least embers: "До «Шлем», ярус 2 не хватает: угли 40". "" when
+## lacks the least embers: "Цель у Потапа: Шлем, ярус 2. Не хватает: угли: есть 10 из 50". "" when
 ## all is bought. Pure on `meta` and `cfg`.
 static func next_goal(meta: MetaState, cfg: Dictionary) -> String:
 	var best := ""
@@ -98,7 +107,7 @@ static func next_goal(meta: MetaState, cfg: Dictionary) -> String:
 		var gap := int(miss.get("embers", 0)) * 4 + (miss.size() - (1 if miss.has("embers") else 0)) * 50
 		if gap < best_gap:
 			best_gap = gap
-			best = "До «%s», ярус %d %s" % [name, t, block.to_lower()]
+			best = "Цель у Потапа: %s, ярус %d. %s" % [name, t, block]
 	return best
 
 ## Buys the next tier of `slot`; false when armor_block() says no.

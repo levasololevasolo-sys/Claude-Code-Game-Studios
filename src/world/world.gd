@@ -503,6 +503,7 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	run_hud = RunHud.new()
 	run_hud.get_run = func() -> RunState: return director.run if director and director.phase != "base" else null
 	run_hud.get_bank = func() -> int: return int(get_node("/root/Game").meta.embers) if has_node("/root/Game") else -1
+	run_hud.get_meta_state = func() -> MetaState: return get_node("/root/Game").meta if has_node("/root/Game") else null
 	run_hud.position = HUD_RUN_POS
 	layer.add_child(run_hud)
 	add_child(layer)
@@ -859,8 +860,24 @@ func show_screen(scr: Control, layer_index: int = 20) -> void:
 	layer.layer = layer_index
 	layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	layer.add_child(scr)
+	layer.add_to_group("modal_screens")
 	add_child(layer)
-	scr.tree_exited.connect(layer.queue_free)
+	scr.tree_exited.connect(func() -> void:
+		layer.remove_from_group("modal_screens")
+		layer.queue_free()
+		_sync_hud())
+	_sync_hud()
+
+## The HUD hides under a cutscene and under modal screens (review r2 D20: it
+## read through the dim of the summary and the rune cards).
+func _sync_hud() -> void:
+	if hud_layer == null or not is_instance_valid(hud_layer) or not is_inside_tree():
+		return
+	var modal := false
+	for n in get_tree().get_nodes_in_group("modal_screens"):
+		if is_instance_valid(n) and not n.is_queued_for_deletion():
+			modal = true
+	hud_layer.visible = not modal and not (is_instance_valid(scene_node) and scene_node.is_inside_tree())
 
 ## Adds an enemy to the room: injects world, tier and walls, seeds its random
 ## stream, and puts it to sleep in pack `pack_id` (-1 = no pack) if `sleeping`.
@@ -914,8 +931,7 @@ func add_ring(at: Vector2, r: float) -> void:
 	rings.append({ "p": at, "r": r, "t": 0.0 })
 
 func _physics_process(dt: float) -> void:
-	if hud_layer and is_instance_valid(hud_layer):
-		hud_layer.visible = not (is_instance_valid(scene_node) and scene_node.is_inside_tree())
+	_sync_hud()
 	hitstop = maxf(0.0, hitstop - dt)
 	slow_t = maxf(0.0, slow_t - dt)
 	if slow_t <= 0.0:

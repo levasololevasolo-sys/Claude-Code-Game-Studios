@@ -11,7 +11,8 @@ extends Control
 signal closed
 
 ## The «новый забег» button, local px (mouse hit test and hover highlight).
-const BUTTON: Rect2 = Rect2(Vector2(710, 960), Vector2(500, 60))
+## Wide enough for the whole hint line at size 28 (review r2 D8: it clipped).
+const BUTTON: Rect2 = Rect2(Vector2(500, 960), Vector2(920, 60))
 const OUTCOME: Dictionary = { "dead": "Пал", "home": "Вернулся с добычей", "win": "Победа", "quit": "Ушёл" }
 
 ## Game.end_run() result.
@@ -75,8 +76,9 @@ func lines() -> PackedStringArray:
 	if String(run.get("killed_by", "")) != "":
 		var how := String(run.get("killed_how", ""))
 		out.append("Кто убил: " + String(run.killed_by) + (" (%s)" % how if how != "" else ""))
-	out.append("Комнат пройдено: %d   Убито врагов: %d   Хозяев: %d" % [int(run.get("rooms_cleared", 0)), int(run.get("kills", 0)), int(run.get("bosses", 0))])
-	if build:
+	out.append("Комнат зачищено: %d   Убито врагов: %d   Хозяев логова повержено: %d" % [int(run.get("rooms_cleared", 0)), int(run.get("kills", 0)), int(run.get("bosses", 0))])
+	if build and not build.held().is_empty():
+		out.append("Дары богов в этом забеге:")  # review r2 D24: the rows had no heading
 		for id in build.held():
 			var lvl := build.level(id)
 			out.append("  %s — %s%s" % [RunBuild.SLOT_LABEL.get(build.slot_of(id), ""), build.row(id).get("name", id), " (ур. %d)" % lvl if lvl > 0 else ""])
@@ -86,7 +88,7 @@ func lines() -> PackedStringArray:
 		res_txt.append("%s %d" % [RunDirector.res_name(k), int(res[k])])
 	out.append("Добыча забега: угли %d   %s" % [int(run.get("embers", 0)), ", ".join(res_txt)])
 	if int(summary.get("embers_lost", 0)) > 0:
-		out.append("Потеряно в Нави: угли %d (в банк — %d)" % [int(summary.embers_lost), int(summary.get("embers_banked", 0))])
+		out.append("Угли забега: %d потеряно в Нави, %d донесено в банк" % [int(summary.embers_lost), int(summary.get("embers_banked", 0))])
 	var b0: Dictionary = summary.get("bank_before", {})
 	var b1: Dictionary = summary.get("bank_after", {})
 	out.append("Банк углей: %d → %d   (забегов всего: %d)" % [int(b0.get("embers", 0)), int(b1.get("embers", 0)), int(b1.get("runs", 0))])

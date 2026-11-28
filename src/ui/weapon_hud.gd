@@ -7,7 +7,7 @@ extends Control
 
 var hero: Player
 
-const W: float = 490.0
+const W: float = 420.0
 const ICONS: String = "res://assets/art/icons/weapons/weapon_icons.json"
 static var _icons: Dictionary = {}
 
@@ -38,22 +38,31 @@ func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	draw_rect(Rect2(0, 0, W, 118), Color(0.03, 0.05, 0.06, 0.72))
 	var w := hero.weapon
-	draw_string(font, Vector2(12, 30), "J", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 1, 1, 0.5))
+	key_cap(self, font, Vector2(8, 10), "J")
 	if w:
 		if _wi:
 			draw_texture_rect(_wi, Rect2(W - 64, 4, 56, 56), false)
-		draw_string(font, Vector2(40, 30), w.title(), HORIZONTAL_ALIGNMENT_LEFT, 300, 22, w.colour() if w.q < 3 else Color("#ffd27a"))
+		draw_string(font, Vector2(40, 30), w.title(), HORIZONTAL_ALIGNMENT_LEFT, 300, 26, w.colour() if w.q < 3 else Color("#ffd27a"))
 		WeaponDrop.draw_stars(self, Vector2(40, 46), w.q, 8.0)
-		draw_string(font, Vector2(110, 54), String(w.row().get("kind_name", w.body().get("name", ""))), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 1, 1, 0.55))
+		draw_string(font, Vector2(110, 54), String(w.row().get("kind_name", w.body().get("name", ""))), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.92, 0.9, 0.84, 0.85))
 	var s := hero.sub
-	draw_string(font, Vector2(12, 92), "U", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 1, 1, 0.5))
+	key_cap(self, font, Vector2(8, 72), "U")
 	if s == null:
-		draw_string(font, Vector2(40, 92), "доп. оружия нет", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 1, 1, 0.4))
+		draw_string(font, Vector2(40, 92), "доп. оружия нет", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.92, 0.9, 0.84, 0.7))
 		return
 	if _si:
 		draw_texture_rect(_si, Rect2(W - 64, 68, 56, 56), false)
-	draw_string(font, Vector2(40, 92), s.title(), HORIZONTAL_ALIGNMENT_LEFT, 260, 20, s.colour() if s.q < 3 else Color("#ffd27a"))
+	draw_string(font, Vector2(40, 92), s.title(), HORIZONTAL_ALIGNMENT_LEFT, 260, 24, s.colour() if s.q < 3 else Color("#ffd27a"))
 	WeaponDrop.draw_stars(self, Vector2(310, 86), s.q, 7.0)
 	var k := clampf(1.0 - hero.sub_cd / maxf(s.cooldown(), 0.01), 0.0, 1.0)
 	draw_rect(Rect2(40, 102, 360, 8), Color(1, 1, 1, 0.15))
 	draw_rect(Rect2(40, 102, 360 * k, 8), Color("#ffd27a") if k >= 1.0 else Color(0.8, 0.8, 0.8, 0.7))
+
+## A key drawn as a small key cap at `pos` (top left), so «I» or «J» never read
+## as a bare stroke (review r2 D11). Static: other HUD pieces reuse it.
+static func key_cap(ci: CanvasItem, font: Font, pos: Vector2, key: String, fs: int = 18) -> void:
+	var w := maxf(26.0, font.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 12.0)
+	var r := Rect2(pos, Vector2(w, 26))
+	ci.draw_rect(r, Color(0.9, 0.86, 0.76, 0.16))
+	ci.draw_rect(r, Color(0.9, 0.86, 0.76, 0.75), false, 2.0)
+	ci.draw_string(font, Vector2(pos.x, pos.y + 19), key, HORIZONTAL_ALIGNMENT_CENTER, w, fs, Color(1, 0.97, 0.9))

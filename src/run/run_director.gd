@@ -796,6 +796,8 @@ func _on_died(hit: Hit) -> void:
 	else:
 		run.killed_by = "неизвестно"
 	run.killed_how = blow_text(hit)
+	if src is Enemy and String((src as Enemy).stats.get("role", "")) == "living_bomb" and hit:
+		run.killed_how = "взрыв, %d урона" % int(ceil(hit.dmg))  # review r2 D18
 	run.hp = 0.0
 	for e in world.get_tree().get_nodes_in_group("enemies"):
 		if e is LairBoss:
