@@ -79,11 +79,23 @@ func take(i: int) -> void:
 	chosen.emit(gods[i])
 	queue_free()
 
+## Title and hint of the screen. With one god there is nothing to choose (the
+## first run opens only Купала): it reads as a gift, not a «1 of 1» choice
+## (QA bot report 2026-11-28). Pure.
+static func heading(ids: Array[String], choose_title: String) -> Dictionary:
+	if ids.size() == 1:
+		var nm := String((Tune.table("gods").get(ids[0], {}) as Dictionary).get("name", ids[0]))
+		return { "title": "Хозяин повержен — %s дарит руну" % nm,
+			"hint": "Новые боги откроются в следующих забегах · Enter / E / A / щелчок — принять дар" }
+	return { "title": choose_title,
+		"hint": "Выбранный бог даст выбор своих рун · ← → / крестовина или 1–%d · Enter / E / A / щелчок" % ids.size() }
+
 func _draw() -> void:
 	var font: Font = ThemeDB.fallback_font
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.03, 0.04, 0.85))
-	draw_string(font, Vector2(0, 160), title, HORIZONTAL_ALIGNMENT_CENTER, size.x, 48, Color("#f0e2c0"))
-	draw_string(font, Vector2(0, 215), "Выбранный бог даст выбор своих рун · ← → / крестовина или 1–%d · Enter / E / A / щелчок" % gods.size(), HORIZONTAL_ALIGNMENT_CENTER, size.x, 24, Color(0.7, 0.7, 0.65))
+	var hd := heading(gods, title)
+	draw_string(font, Vector2(0, 160), String(hd.title), HORIZONTAL_ALIGNMENT_CENTER, size.x, 48, Color("#f0e2c0"))
+	draw_string(font, Vector2(0, 215), String(hd.hint), HORIZONTAL_ALIGNMENT_CENTER, size.x, 24, Color(0.7, 0.7, 0.65))
 	var rects := card_rects()
 	for i in gods.size():
 		var g := gods[i]
@@ -96,7 +108,8 @@ func _draw() -> void:
 		else:
 			draw_rect(r, Color(0.07, 0.09, 0.1, 0.96))
 			draw_rect(r, col if i == selected else Color(col, 0.55), false, 6.0 if i == selected else 3.0)
-		draw_string(font, r.position + Vector2(0, 46), "%d" % (i + 1), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 28, col)
+		if gods.size() > 1:
+			draw_string(font, r.position + Vector2(0, 46), "%d" % (i + 1), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 28, col)
 		if not GodGlyph.draw_portrait(self, g, r.position + Vector2(r.size.x / 2.0, 180), 108.0):
 			GodGlyph.draw(self, g, r.position + Vector2(r.size.x / 2.0, 190), 80.0, col)
 		draw_string(font, r.position + Vector2(0, 340), String(row.get("name", g)), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 44, Color("#f4ecd8"))

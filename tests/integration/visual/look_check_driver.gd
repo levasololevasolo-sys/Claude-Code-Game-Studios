@@ -3,7 +3,7 @@
 ## start offer, lets the hero stand in the first room, then kills the nearest
 ## pack so embers drop. Saves <out_dir>/look-start.png, look-hero.png (the hero
 ## cropped and scaled x3), look-hud.png (the top-left HUD x2), look-loot.png and
-## look-check-log.txt. Started by world.gd with `-- --look-check=<dir>`; run it
+## look-god-gift.png (the lair god screen with one god) and look-check-log.txt. Started by world.gd with `-- --look-check=<dir>`; run it
 ## with `--fresh --save=user://look_save.json`.
 extends Node
 
@@ -83,6 +83,14 @@ func _run() -> void:
 	img = await _img()
 	_save(img, "look-loot.png")
 	_save(_crop(img, Rect2(0, 0, 760, 330), 2), "look-hud-loot.png")
+	# the lair god screen with one open god (first run): a gift, not «1 of 1»
+	var gc := GodChoiceScreen.new()
+	var one: Array[String] = ["kupala"]
+	gc.gods = one
+	_w.hud_layer.add_child(gc)
+	await _frames(10)
+	_save(await _img(), "look-god-gift.png")
+	gc.queue_free()
 	var f := FileAccess.open(out_dir.path_join("look-check-log.txt"), FileAccess.WRITE)
 	f.store_string("\n".join(_log) + "\n")
 	f.close()
