@@ -56,7 +56,7 @@
     "arena_plats": [[220, 500, 200], [560, 400, 180], [1560, 400, 180], [1880, 500, 200], [1040, 330, 160]]
   },
   "morena": {
-    "name": "Морена", "script": "res://src/enemies/morena_boss.gd",
+    "name": "Морена", "pillar_art": "res://assets/art/dress/frost/cave_06.webp", "script": "res://src/enemies/morena_boss.gd",
     "w": 96, "h": 230, "hp": 640, "weight": 6, "embers": 40,
     "color": "#2b2a4a", "robe_edge": "#7c93ad", "face": "#e8eef5", "crown": "#8fd3f5", "eye": "#a3206f", "rage_eye": "#ff2f7a", "sickle": "#e4ecf2",
     "dmg": 19, "rest": 1.05, "contact_mult": 0.8, "lunge_contact_mult": 1.3,
@@ -85,5 +85,5 @@
     "arena_plats": [[240, 500, 200], [600, 410, 170], [1430, 410, 170], [1760, 500, 200]]
   },
   "gorynych": {"base": "likho", "summons": [["zmeyonysh", "letavets"], ["polkan", "zmeyonysh", "letavets"]], "name": "Змей Горыныч", "hp": 780, "eye": "#ffb03a", "rage_eye": "#ff4a1a", "color": "#3f4a2a", "lines": {"intro_first": "Три головы, Ждан. А ты один. Считать умеешь?", "intro_repeat": "Опять на мой мост. Мост держит только меня.", "rage": "Змей Горыныч в ярости", "death_first": "Мост... отпускаю. Иди к Кощею, если не страшно.", "death_repeat": "Голов меньше не станет. Я вернусь.", "hero_death": "Огонь Смородины не гаснет."}},
-  "koschei": {"base": "morena", "summons": [["bone_warrior", "vran"], ["bone_warrior", "bone_archer", "vran"]], "name": "Кощей Бессмертный", "hp": 860, "eye": "#7dff6a", "rage_eye": "#b4ff3a", "color": "#2a1e30", "lines": {"intro_first": "Пришёл за моей смертью? Её тут нет, Ждан.", "intro_repeat": "Снова ты. Смерть моя крепко спрятана.", "rage": "Кощей в ярости", "death_first": "Игла... Кто тебе сказал про иглу?", "death_repeat": "Я бессмертен. Это ненадолго.", "hero_death": "Ещё одна кость в мою казну."}}
+  "koschei": {"base": "morena", "pillar_art": "res://assets/art/dress/koschei/surface_05.webp", "summons": [["bone_warrior", "vran"], ["bone_warrior", "bone_archer", "vran"]], "name": "Кощей Бессмертный", "hp": 860, "eye": "#7dff6a", "rage_eye": "#b4ff3a", "color": "#2a1e30", "lines": {"intro_first": "Пришёл за моей смертью? Её тут нет, Ждан.", "intro_repeat": "Снова ты. Смерть моя крепко спрятана.", "rage": "Кощей в ярости", "death_first": "Игла... Кто тебе сказал про иглу?", "death_repeat": "Я бессмертен. Это ненадолго.", "hero_death": "Ещё одна кость в мою казну."}}
 }

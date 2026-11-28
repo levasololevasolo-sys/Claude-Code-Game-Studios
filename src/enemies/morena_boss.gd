@@ -71,6 +71,11 @@ static func spear_xs(hx: float, offsets: Array, room_w: float, edge: float) -> A
 func _load_stats() -> void:
 	super()
 	flies = true
+	var pa := String(stats.get("pillar_art", ""))
+	_pillar_tex = load(pa) as Texture2D if pa != "" and ResourceLoader.exists(pa) else null  # not in _draw
+
+## Painted pillar (bosses.json pillar_art), null = the drawn ice shape.
+var _pillar_tex: Texture2D
 
 func _behave(dt: float) -> void:
 	if not introduced:
@@ -435,6 +440,10 @@ func _draw_fx() -> void:
 	for x in pillars:
 		var pw := stat("pillar_w") / 2.0
 		var ph := stat("pillar_h")
+		if _pillar_tex:
+			var tw := _pillar_tex.get_width() * ph / _pillar_tex.get_height()
+			_fx.draw_texture_rect(_pillar_tex, Rect2(x - tw * 0.5, ground - ph + 4.0, tw, ph), false)
+			continue
 		var poly := PackedVector2Array([Vector2(x - pw, ground), Vector2(x - pw * 0.8, ground - ph * 0.8), Vector2(x - pw * 0.2, ground - ph),
 			Vector2(x + pw * 0.5, ground - ph * 0.85), Vector2(x + pw, ground)])
 		_fx.draw_colored_polygon(poly, Color(Color("#5f86b0"), 0.92))

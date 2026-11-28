@@ -12,6 +12,11 @@ func _load_stats() -> void:
 	weight = Tune.f("dummy_weight")
 	kb_scale = Tune.f("dummy_knockback_mult")
 	drag = Tune.f("dummy_drag")
+	var art := String(Tune.data.get("dummy_art", ""))
+	_art = load(art) as Texture2D if art != "" and ResourceLoader.exists(art) else null  # not in _draw
+
+## Painted scarecrow (tuning dummy_art), null = the drawn straw shape.
+var _art: Texture2D
 
 ## The dummy stands still.
 func _behave(_dt: float) -> void:
@@ -22,6 +27,12 @@ func _after_hurt(_hit: Hit) -> void:
 		hp = max_hp
 
 func _draw() -> void:
+	if _art:
+		var ah := h * 1.15
+		var aw := _art.get_width() * ah / _art.get_height()
+		draw_texture_rect(_art, Rect2(-aw * 0.5, -ah + 4.0, aw, ah), false, Color.WHITE if flash <= 0.0 else Color(2.2, 2.2, 2.2))
+		_draw_overlay()
+		return
 	var c := Color("#c9a45a") if flash <= 0.0 else Color.WHITE
 	draw_line(Vector2(0, 0), Vector2(0, -h), Color("#5b4026"), 5.0)
 	draw_line(Vector2(-22, -h * 0.68), Vector2(22, -h * 0.68), Color("#5b4026"), 4.0)

@@ -4,7 +4,10 @@
 ## walks up with his lantern, the hero presses interact on «[E] Пропустить», the
 ## old man walks into the fog and stops at the middle, the blow, the chain goes,
 ## the Змей rises, the fall, the thread, the title — then the Навь start.
-## Staging is placeholder shapes over a plain room (the art team replaces it).
+## Staged on the Калинов мост look (locations.json 4: backdrop, deck tiles), with
+## the painted chain-gate, the carved head post, the old man (NPC art "prorok")
+## and Змей Горыныч's sheet rising dark out of the fire; shapes only where the
+## art is missing.
 ## Spoken parts are StoryScene steps from assets/data/scenes.json "prologue".
 ## Deviation (noted for the designer): step 1.13, the short unwinnable fight with
 ## the Змей, is a scripted beat here (shake, fire, silhouette), not a fight.
@@ -39,6 +42,12 @@ var _old_say_t: float = 0.0
 var _passed: bool = false
 var _done: bool = false
 var _row: Dictionary = {}
+## Painted pieces (loaded in _ready: a texture first loaded in _draw stays blank).
+var _tower: Texture2D
+var _post: Texture2D
+var _serp: Texture2D
+var _serp_cell: Vector2 = Vector2.ZERO
+var _old: NpcSprite
 
 ## True when this machine saw the prologue through once (the skip is offered).
 static func skip_allowed() -> bool:
@@ -56,7 +65,19 @@ static func _remember_done() -> void:
 
 func _ready() -> void:
 	_row = Tune.table("scenes").get("prologue", {})
-	world.start_room({ "w": float(_row.get("layout_w", 2600)), "plats": [], "packs": [], "portal": false, "haven": true })
+	world.start_room({ "w": float(_row.get("layout_w", 2600)), "plats": [], "packs": [], "portal": false,
+		"look_tier": int(_row.get("look_tier", 4)) })
+	_tower = _tex(String(_row.get("tower_art", "")))
+	_post = _tex(String(_row.get("post_art", "")))
+	_serp = _tex("res://assets/art/sprites/enemies_drawn/gorynych/gorynych_idle.png")
+	var gm: Dictionary = (DrawnEnemyVisual.registry().get("kinds", {}) as Dictionary).get("gorynych", {})
+	var cell: Array = gm.get("cell", [0, 0])
+	_serp_cell = Vector2(float(cell[0]), float(cell[1]))
+	if NpcSprite.has_art("prorok"):
+		_old = NpcSprite.new()
+		_old.npc = "prorok"
+		_old.visible = false
+		add_child(_old)
 	world.player.position.x = float(_row.get("guard_x", 1250))
 	# Above the room's backdrop, under the hero.
 	world.move_child.call_deferred(self, world.room.get_index() + 1)
@@ -95,6 +116,9 @@ func _play() -> void:
 	world.add_shake(Tune.f("prologue_shake") * 1.5)
 	await _speak("after", true)
 	_finish()
+
+static func _tex(path: String) -> Texture2D:
+	return load(path) as Texture2D if path != "" and ResourceLoader.exists(path) else null
 
 ## Plays the spoken part `part` of the scene data.
 func _speak(part: String, black: bool = false) -> void:
@@ -142,6 +166,10 @@ func _physics_process(dt: float) -> void:
 		p.position.x = clampf(p.position.x, float(_row.get("hero_min_x", 520)), float(_row.get("hero_max_x", 1700)))
 	if old_visible:
 		old_x = move_toward(old_x, old_target, Tune.f("prologue_old_speed") * dt)
+	if _old:
+		_old.visible = old_visible
+		_old.position = Vector2(old_x, Tune.f("ground_y"))
+		_old.face = 1.0 if old_target >= old_x else -1.0
 	if stage == "ask":
 		_ask_t += dt
 		if Input.is_action_just_pressed(&"interact"):
@@ -159,39 +187,55 @@ func _draw() -> void:
 	var w := float(_row.get("layout_w", 2600))
 	var font: Font = ThemeDB.fallback_font
 	var tm := Time.get_ticks_msec() / 1000.0
-	# night sky and the river of fire under the bridge
-	draw_rect(Rect2(-600, g - 1300, w + 1200, 1300), Color("#0B1020", 0.9))
-	draw_rect(Rect2(-600, g + 40, w + 1200, 500), Color("#3A0E06"))
-	for i in 18:
+	var painted := _tower != null
+	# night sky and the river of fire under the bridge (the bridge look paints them)
+	if not painted:
+		draw_rect(Rect2(-600, g - 1300, w + 1200, 1300), Color("#0B1020", 0.9))
+		draw_rect(Rect2(-600, g + 40, w + 1200, 500), Color("#3A0E06"))
+	for i in (0 if painted else 18):
 		var fx := -400.0 + i * 180.0
 		draw_circle(Vector2(fx + sin(tm + i) * 30.0, g + 140 + (i % 3) * 40), 60 + (i % 4) * 10, Color("#FF6A1A", 0.18 + 0.1 * fire))
 	# the bridge deck with posts and a broken span once it cracks
 	var mid := float(_row.get("old_mid_x", 2150))
-	draw_rect(Rect2(-600, g - 6, w + 1200, 34), Color("#4A3020"))
-	var x := -600.0
+	if not painted:
+		draw_rect(Rect2(-600, g - 6, w + 1200, 34), Color("#4A3020"))
+	var x := -600.0 if not painted else w + 600.0
 	while x < w + 600:
 		draw_line(Vector2(x, g - 6), Vector2(x, g + 28), Color("#2A1A10"), 3.0)
 		draw_line(Vector2(x, g - 70), Vector2(x, g - 6), Color("#5B3A24"), 6.0)
 		x += 90.0
-	draw_line(Vector2(-600, g - 64), Vector2(w + 600, g - 64), Color("#6B4A2E"), 5.0)
+	if not painted:
+		draw_line(Vector2(-600, g - 64), Vector2(w + 600, g - 64), Color("#6B4A2E"), 5.0)
 	if crack > 0.0:
 		var cx := lerpf(mid, world.player.position.x + 40.0, crack)
 		draw_polyline(PackedVector2Array([Vector2(mid, g), Vector2((mid + cx) / 2.0, g + 10), Vector2(cx, g - 2)]), Color("#FFB040"), 4.0)
 	# chain tower with its lantern and the big shadow on it
 	var tx := float(_row.get("tower_x", 260))
-	draw_rect(Rect2(tx - 70, g - 520, 140, 520), Color("#2E2218"))
-	draw_colored_polygon(PackedVector2Array([Vector2(tx - 95, g - 520), Vector2(tx, g - 640), Vector2(tx + 95, g - 520)]), Color("#3B2A1C"))
-	draw_circle(Vector2(tx + 40, g - 450), 46, Color("#FFB040", 0.18))
-	draw_circle(Vector2(tx + 40, g - 450), 12, Color("#FFC870"))
-	draw_rect(Rect2(tx - 40, g - 480, 46, 90), Color("#140E0A"))
+	if _tower:
+		var th := float(_row.get("tower_h", 420))
+		var tw := _tower.get_width() * th / _tower.get_height()
+		draw_texture_rect(_tower, Rect2(tx - tw * 0.5, g - th + 8.0, tw, th), false)
+		draw_circle(Vector2(tx - tw * 0.4, g - th * 0.62), 60, Color("#FFB040", 0.1 + 0.04 * sin(tm * 3.0)))
+		draw_circle(Vector2(tx + tw * 0.4, g - th * 0.62), 60, Color("#FFB040", 0.1 + 0.04 * sin(tm * 3.0 + 1.0)))
+	else:
+		draw_rect(Rect2(tx - 70, g - 520, 140, 520), Color("#2E2218"))
+		draw_colored_polygon(PackedVector2Array([Vector2(tx - 95, g - 520), Vector2(tx, g - 640), Vector2(tx + 95, g - 520)]), Color("#3B2A1C"))
+		draw_circle(Vector2(tx + 40, g - 450), 46, Color("#FFB040", 0.18))
+		draw_circle(Vector2(tx + 40, g - 450), 12, Color("#FFC870"))
+		draw_rect(Rect2(tx - 40, g - 480, 46, 90), Color("#140E0A"))
 	if stage in ["watch", "meet", "ask", "pass", "walk"]:
 		draw_line(Vector2(tx + 70, g - 300), Vector2(mid, g + 30), Color("#6E6A62"), 5.0)
 	# the post with a carved face
 	var px := float(_row.get("post_x", 1400))
-	draw_rect(Rect2(px - 22, g - 210, 44, 210), Color("#5B3A24"))
-	draw_circle(Vector2(px, g - 170), 16, Color("#3A2616"))
-	draw_circle(Vector2(px - 6, g - 174), 3, Color("#FFC870", 0.6))
-	draw_circle(Vector2(px + 6, g - 174), 3, Color("#FFC870", 0.6))
+	if _post:
+		var ph := float(_row.get("post_h", 170))
+		var pw := _post.get_width() * ph / _post.get_height()
+		draw_texture_rect(_post, Rect2(px - pw * 0.5, g - ph + 6.0, pw, ph), false)
+	else:
+		draw_rect(Rect2(px - 22, g - 210, 44, 210), Color("#5B3A24"))
+		draw_circle(Vector2(px, g - 170), 16, Color("#3A2616"))
+		draw_circle(Vector2(px - 6, g - 174), 3, Color("#FFC870", 0.6))
+		draw_circle(Vector2(px + 6, g - 174), 3, Color("#FFC870", 0.6))
 	# fog to the right, the white figure far away for a second
 	for i in 10:
 		draw_rect(Rect2(1800 + i * 90, g - 600, 90, 640), Color("#AFC0C8", 0.04 + i * 0.03))
@@ -200,18 +244,28 @@ func _draw() -> void:
 	# the old man: round, stooped, coat too big, staff, beard, clay lantern
 	if old_visible:
 		var o := Vector2(old_x, g)
-		draw_colored_polygon(PackedVector2Array([o + Vector2(-34, 0), o + Vector2(-30, -70), o + Vector2(-10, -100), o + Vector2(20, -96), o + Vector2(34, -60), o + Vector2(30, 0)]), Color("#6A5440"))
-		draw_circle(o + Vector2(12, -108), 18, Color("#D8C4A0"))
-		draw_colored_polygon(PackedVector2Array([o + Vector2(0, -102), o + Vector2(24, -102), o + Vector2(14, -70)]), Color("#E8E2D4"))
-		draw_line(o + Vector2(40, -90), o + Vector2(46, 0), Color("#8A6F48"), 5.0)
-		var lamp := o + Vector2(-44, -50)
-		draw_circle(lamp, 40, Color("#FFB040", 0.16))
-		draw_circle(lamp, 10, Color("#FFC870"))
+		if _old:  # the painted old man stands there; only his clay lantern glow and words
+			draw_circle(o + Vector2(-30, -60), 70, Color("#FFB040", 0.1))
+		if not _old:
+			draw_colored_polygon(PackedVector2Array([o + Vector2(-34, 0), o + Vector2(-30, -70), o + Vector2(-10, -100), o + Vector2(20, -96), o + Vector2(34, -60), o + Vector2(30, 0)]), Color("#6A5440"))
+			draw_circle(o + Vector2(12, -108), 18, Color("#D8C4A0"))
+			draw_colored_polygon(PackedVector2Array([o + Vector2(0, -102), o + Vector2(24, -102), o + Vector2(14, -70)]), Color("#E8E2D4"))
+			draw_line(o + Vector2(40, -90), o + Vector2(46, 0), Color("#8A6F48"), 5.0)
+			var lamp := o + Vector2(-44, -50)
+			draw_circle(lamp, 40, Color("#FFB040", 0.16))
+			draw_circle(lamp, 10, Color("#FFC870"))
 		if _old_say_t > 0.0 and _old_say != "":
 			draw_string_outline(font, o + Vector2(-300, -150), "«%s»" % _old_say, HORIZONTAL_ALIGNMENT_CENTER, 600, 24, 6, Color.BLACK)
 			draw_string(font, o + Vector2(-300, -150), "«%s»" % _old_say, HORIZONTAL_ALIGNMENT_CENTER, 600, 24, Color("#E8DCC0"))
 	# the Змей: three heads rising out of the fire at the middle
-	if serpent > 0.0:
+	if serpent > 0.0 and _serp and _serp_cell.x > 0.0:
+		# Змей Горыныч rises out of the fire, dark against it, eyes lit by the glow
+		var sh := float(_row.get("serpent_h", 520))
+		var sw := _serp_cell.x * sh / _serp_cell.y
+		var top := g + 40.0 - serpent * sh
+		var col := Color(0.35 + 0.25 * fire, 0.2, 0.16, 0.95)
+		draw_texture_rect_region(_serp, Rect2(mid - sw * 0.5, top, -sw, sh), Rect2(Vector2.ZERO, _serp_cell), col)
+	elif serpent > 0.0:
 		for k in 3:
 			var hx := mid - 180.0 + k * 180.0
 			var top := g + 60.0 - serpent * (380.0 + k % 2 * 80.0)

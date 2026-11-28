@@ -1,0 +1,7 @@
+base exit 0
+[base-check] DONE: 0 failed checks
+limb exit 0
+[limb-check] DONE: 0 failed checks
+boss exit 0
+[boss-check] DONE: 0 failed checks
+enemy exit 0

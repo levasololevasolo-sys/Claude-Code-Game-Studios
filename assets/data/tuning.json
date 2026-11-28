@@ -61,6 +61,7 @@
   "shake_decay": 30,
   "ring_time": 0.35,
   "dummy_drag": 0.02,
+  "dummy_art": "res://assets/art/dress/frost/surface_02.webp",
   "dummy_knockback_mult": 0.6,
   "dummy_w": 40,
   "dummy_h": 70,

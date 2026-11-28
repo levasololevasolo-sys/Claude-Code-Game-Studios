@@ -351,8 +351,9 @@ func start_room(layout: Dictionary = {}, p_rng: RandomNumberGenerator = null) ->
 		# Legacy check modes only (the run passes its layout): old layout without the
 		# BUG-0004 safe start zone, so their recorded logs (--demo) stay comparable.
 		layout = RoomGen.generate(rng, room_k, tier, Tune.data, false)
-	# Location look (art-bible §4.1, locations.json "look" / "darkness").
-	var loc: Dictionary = Tune.table("locations").get(str(tier), {})
+	# Location look (art-bible §4.1, locations.json "look" / "darkness");
+	# layout "look_tier" borrows another location's look (the prologue's bridge).
+	var loc: Dictionary = Tune.table("locations").get(str(int(layout.get("look_tier", tier))), {})
 	room = Room.new()
 	room.look = loc.get("look", {})
 	var vis := visuals_for(layout, room.look)
