@@ -25,3 +25,7 @@ signal hero_acted(action: StringName, power: float)
 ## the first-run lessons listen). `enemy` is an Enemy.
 @warning_ignore("unused_signal")
 signal limb_cut(enemy: Node2D, limb: String)
+
+## A broken (Надлом) enemy was killed: the Добивание (overhaul plan Б-1).
+@warning_ignore("unused_signal")
+signal break_finished(enemy: Node2D)

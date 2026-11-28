@@ -186,6 +186,35 @@ func setup() -> void:
 func _after_hurt(_hit: Hit) -> void:
 	pass
 
+var _brk: BreakMeter
+var _brk_checked: bool = false
+
+## The Надлом meter (overhaul plan Б-1), or null when this enemy has none
+## (BreakMeter.carries: bosses, elites, listed kinds). Made on first use, after
+## setup() gave the elite mark.
+func break_meter() -> BreakMeter:
+	if not _brk_checked:
+		_brk_checked = true
+		if BreakMeter.carries(boss, mark, kind_id, Tune.data):
+			_brk = BreakMeter.make(Tune.data)
+	return _brk
+
+## Adds Надлом fill; a full meter goes to on_break() when this enemy has one
+## (a boss's fairy-tale finisher takes over), else breaks it: stagger and
+## «Надлом!». Returns true when the meter filled.
+func add_break(x: float) -> bool:
+	var bm := break_meter()
+	if bm == null or dead or not bm.add(x):
+		return false
+	if has_method("on_break") and bool(call("on_break")):
+		return true
+	bm.open()
+	stun = maxf(stun, float(bm.cfg.stagger) * (Tune.f("boss_stun_mult") if boss else 1.0))
+	_mark().say("Надлом!", Tune.f("limb_word_time"))
+	Audio.play_at(&"ward_break", position)
+	queue_redraw()
+	return true
+
 ## Hook called every tick while dead. Default: the body burns away in
 ## `death_dissolve` s (fix-plan P2-6), then is removed. It leaves the
 ## "enemies" group at once, so rooms count as cleared on the killing blow.
@@ -394,6 +423,9 @@ func hurt(hit: Hit) -> float:
 	var view := hit_view()
 	var ctx := status_ctx()
 	var dmg := DamageRules.final(hit, view, Tune.data)
+	var bm := break_meter()
+	if bm:
+		dmg *= bm.mult()
 	if ice_copy and FrostRules.copy_breaks(hit.kind, hit.finisher):
 		dmg = maxf(dmg, hp + tina + ward)
 	# Limb zones (limb-zones §3.2-3.3, F2): the cutting hit is re-checked here, so a
@@ -441,9 +473,13 @@ func hurt(hit: Hit) -> float:
 	_after_hurt(hit)
 	if asleep:
 		_wake_my_pack()
+	if bm and hp > 0.0 and dmg > 0.0:
+		add_break(bm.fill_for(hit.kind, float(hit.mods.get("flare_power", 1.0)), bool(hit.mods.get("limb_part", false))))
 	if hp <= 0.0 and not dead:
 		hp = 0.0
 		dead = true
+		if bm and bm.broken():
+			Events.break_finished.emit(self)
 		if limb == "":
 			_death_variant(hit)
 		_status_death(status_ctx())
@@ -537,7 +573,12 @@ func _count_limb_hit(limb: String) -> bool:
 ## A precise hit that did not cut yet (tough kinds, elites): blood and «Надруб n/N».
 func _nick(n: int) -> void:
 	status.add_fx("burst", Tune.f("status_fx_time"))
-	_mark().say("Надруб %d/%d" % [n, LimbRules.hits_needed(limb_row(), mark != "", Tune.data)], Tune.f("limb_word_time") * 0.6)
+	var bm := break_meter()
+	if bm:
+		# Надлом takes over the «Надруб n/N» count (overhaul plan Б-1).
+		add_break(float(bm.cfg.nick))
+	else:
+		_mark().say("Надруб %d/%d" % [n, LimbRules.hits_needed(limb_row(), mark != "", Tune.data)], Tune.f("limb_word_time") * 0.6)
 	Audio.play_at(&"limb_sever", position, -1, 1.3)
 
 ## The hero parried this enemy's melee blow (GDD parry §3.3). Ordinary enemies
@@ -549,6 +590,9 @@ func parried(from_x: float) -> String:
 	if dead:
 		return ""
 	var s := ParryRules.stun_for(boss, Tune.data)
+	var bm := break_meter()
+	if bm:
+		add_break(float(bm.cfg.parry))
 	if boss:
 		stun = maxf(stun, s)
 		return "stun"
@@ -689,6 +733,8 @@ func _physics_process(dt: float) -> void:
 		return
 	if world:
 		dt *= world.time_mult()
+	if _brk and not dead:
+		_brk.tick(dt)
 	anim += dt
 	flash -= dt
 	alert = maxf(0.0, alert - dt)
@@ -868,6 +914,8 @@ func _draw_overlay() -> void:
 	if hp < max_hp:
 		draw_rect(Rect2(-22, -h - 18, 44, 5), Color(0, 0, 0, 0.6))
 		draw_rect(Rect2(-22, -h - 18, 44 * maxf(hp, 0.0) / maxf(max_hp, 1.0), 5), Color("#e05a4a"))
+	if _brk and not dead and (_brk.fill > 0.0 or _brk.broken()):
+		_draw_break_bar()
 	if mark != "":
 		_draw_mark(font)
 	if tina > 0.0:
@@ -900,6 +948,19 @@ func _draw_overlay() -> void:
 	_draw_status(font)
 	if dissolve_t < 0.0:
 		draw_numbers(self)
+
+## The Надлом bar under the hp bar: gold fill, white and pulsing while broken.
+func _draw_break_bar() -> void:
+	var r := Rect2(-30, -h - 11, 60, 5)
+	draw_rect(r.grow(1.5), Color(0, 0, 0, 0.8))
+	if _brk.broken():
+		var k := _brk.broken_t / maxf(float(_brk.cfg.broken_time), 0.01)
+		draw_rect(Rect2(r.position, Vector2(r.size.x * k, r.size.y)), Color(1, 1, 1, 0.75 + 0.25 * sin(anim * 18.0)))
+		var font: Font = ThemeDB.fallback_font
+		draw_string_outline(font, Vector2(-40, -h + 8), "НАДЛОМ", HORIZONTAL_ALIGNMENT_CENTER, 80, 16, 4, Color(0, 0, 0, 0.9))
+		draw_string(font, Vector2(-40, -h + 8), "НАДЛОМ", HORIZONTAL_ALIGNMENT_CENTER, 80, 16, Color("#fff3c4"))
+	else:
+		draw_rect(Rect2(r.position, Vector2(r.size.x * _brk.fill, r.size.y)), Color("#f0c24a"))
 
 ## Draws the floating damage numbers on `ci` (this enemy, or the number layer
 ## that outlives the death dissolve, so the killing blow's number stays whole).

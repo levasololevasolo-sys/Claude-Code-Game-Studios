@@ -106,6 +106,7 @@ func _hit_others() -> void:
 		hit_list.append(e)
 		var h := Hit.make(Hit.Kind.PROJECTILE, dmg, position.x - signf(vel.x), kb)
 		h.source = source
+		h.mods["limb_part"] = true
 		e.hurt(h)
 		if stun > 0.0 and not e.boss:
 			e.stun = maxf(e.stun, stun)

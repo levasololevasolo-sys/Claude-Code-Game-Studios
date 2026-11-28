@@ -207,6 +207,7 @@ func _ready() -> void:
 	if weapon == null:
 		weapon = Weapon.make("blade")
 	Events.enemy_killed.connect(_on_enemy_killed)
+	Events.break_finished.connect(_on_break_finished)
 	powers = GodPowers.new()
 	powers.hero = self
 	add_child(powers)
@@ -1034,6 +1035,18 @@ func _gain_hit(f: float) -> void:
 	if flare_t > 0.0 or amulet == null:
 		return
 	amulet.add_hit(f * (build.value("kindling", "charge", 1.0) if build else 1.0), weapon.charge())
+
+## Добивание (overhaul plan Б-1): killing a broken enemy gives i-frames,
+## amulet charge and a light shard (heal). Numbers: tuning.json "break".
+func _on_break_finished(_enemy: Node2D) -> void:
+	if not is_inside_tree() or dead:
+		return
+	var b: Dictionary = BreakMeter.make(Tune.data).cfg
+	inv = maxf(inv, float(b.finish_inv))
+	if amulet:
+		amulet.add_flat(float(b.finish_charge))
+	hp = minf(Tune.f("player_hp"), hp + Difficulty.heal(float(b.finish_heal)))
+	Audio.play_at(&"amulet_ready", position)
 
 func _on_enemy_killed(enemy: Node2D, hit: RefCounted) -> void:
 	if amulet and amulet.kill_charge() > 0.0 and flare_t <= 0.0:
