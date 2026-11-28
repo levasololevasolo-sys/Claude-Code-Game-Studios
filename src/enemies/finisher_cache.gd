@@ -84,12 +84,14 @@ func _ready() -> void:
 	_world = get_parent() as World
 	add_to_group(GROUP)
 	add_to_group(&"vfx_lights")
-	# The cache is part of the room: under the darkness like a chest (z 0);
-	# only its fire and the marker/prompt go over it.
+	# The cache is part of the room, behind the hero (z -1, under the darkness):
+	# a hero at the fire stands in front of it, never inside the flames (user
+	# report 2026-11-28). Its fire glow stays behind him too, lit through the
+	# darkness by light_spots(); only the marker and prompt go over it.
+	z_index = -1
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_glow = Node2D.new()
-	_glow.z_as_relative = false
-	_glow.z_index = Darkness.Z + 6
+	_glow.z_index = 0
 	var m := CanvasItemMaterial.new()
 	m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	_glow.material = m
