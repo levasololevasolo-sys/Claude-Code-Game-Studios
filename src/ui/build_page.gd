@@ -15,6 +15,8 @@ var sub: Weapon
 var amulet_id: String = ""
 var run: RunState
 var _rows: Array[Dictionary] = []
+## Loaded row icons by path (the amulet medallion).
+var _icons: Dictionary = {}
 var _back: Button
 
 const X0: float = 460.0
@@ -55,7 +57,9 @@ static func rows(b: RunBuild, w: Weapon, s: Weapon, amulet: String, r: RunState)
 		out.append({ "god": "", "label": "Доп.", "text": "нет", "sub": "", "colour": Color(1, 1, 1, 0.4) })
 	var am: Dictionary = Tune.table("amulets").get(amulet, {}) if amulet != "" else {}
 	if not am.is_empty():
-		out.append({ "god": "", "label": "Оберег", "text": String(am.get("name", amulet)), "sub": "форма Вспышки", "colour": Color("#e0c27a") })
+		# review r2 D17: the same painted medallion as on the HUD ring, by its name
+		out.append({ "god": "", "label": "Оберег", "text": String(am.get("name", amulet)), "sub": "форма Вспышки · знак в круге заряда",
+			"colour": Color("#e0c27a"), "icon": AmuletHud.icon_path(amulet) })
 	if r:
 		out.append({ "head": true, "text": "Добыча забега" })
 		var parts: PackedStringArray = []
@@ -68,6 +72,10 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	size = Vector2(1920, 1080)
 	_rows = rows(build, weapon, sub, amulet_id, run)
+	for r: Dictionary in _rows:  # textures load here, not in the draw callback
+		var ip := String(r.get("icon", ""))
+		if ip != "" and ResourceLoader.exists(ip):
+			_icons[ip] = load(ip)
 	var bg := ColorRect.new()
 	bg.color = Color(0.02, 0.03, 0.04, 1.0)  # covers the pause title
 	bg.size = size
@@ -113,6 +121,9 @@ func _paint(ci: CanvasItem) -> void:
 		var g := String(r.god)
 		if g != "":
 			GodGlyph.draw(ci, g, Vector2(X0 + 22, y + 24), 18, col)
+		var tex: Texture2D = _icons.get(String(r.get("icon", "")))
+		if tex:
+			ci.draw_texture_rect(tex, Rect2(Vector2(X0 - 4, y - 4), Vector2(52, 52)), false)
 		ci.draw_string(font, Vector2(X0 + 56, y + 24), String(r.label), HORIZONTAL_ALIGNMENT_LEFT, 150, 22, Color(1, 1, 1, 0.55))
 		ci.draw_string(font, Vector2(X0 + 210, y + 24), String(r.text), HORIZONTAL_ALIGNMENT_LEFT, 790, 26, col)
 		if String(r.sub) != "":
