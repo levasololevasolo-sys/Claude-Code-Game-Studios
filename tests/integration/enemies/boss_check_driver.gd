@@ -63,6 +63,19 @@ func _fight(cond: Callable, max_frames: int, blow: float = BLOW) -> bool:
 	p.fake = {}
 	return is_instance_valid(_boss) and cond.call()
 
+## БС-3: the lubok poster is up, she holds still under it, then it goes.
+func _poster_check(id: String) -> void:
+	await _frames(40)
+	var bp: BossPoster = null
+	for c in _boss.get_children():
+		if c is BossPoster:
+			bp = c
+	_ok(bp != null and bp.tex != null and _boss.poster_t > 0.0 and _boss.attack_log.is_empty(), "poster of %s up, she waits (%.1f s left)" % [id, _boss.poster_t])
+	await _shot("boss-%s-poster.png" % id)
+	var pid := bp.get_instance_id() if bp else 0
+	await _fight(func() -> bool: return _boss.poster_t <= 0.0 and not is_instance_id_valid(pid), 400, 0.0)
+	_ok(not is_instance_id_valid(pid), "poster of %s gone" % id)
+
 func _run() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--boss="):
@@ -84,6 +97,7 @@ func _run() -> void:
 	p.hp = 500.0
 	_boss = LairBoss.new()
 	_boss.title = String(Tune.row("locations", "1").get("boss_name", "Кикимора Болотная"))
+	_boss.poster_on = true  # БС-3
 	_w.spawn_enemy(_boss, Vector2(lw * 0.6, Tune.f("ground_y")), 0, true, 12345)
 	await _frames(3)
 	_ok(_boss.asleep and _boss.max_hp == float(Tune.row("bosses", "kikimora").hp), "she sleeps, hp %d" % _boss.max_hp)
@@ -93,6 +107,7 @@ func _run() -> void:
 	_ok(ok, "intro line: %s" % _boss.line)
 	await _frames(20)
 	await _shot("boss-kikimora-intro.png")
+	await _poster_check("kikimora")
 	# The pendulums' warning: her wind-up glow, then glowing columns over the hero.
 	ok = await _fight(func() -> bool: return _boss.hazards.any(func(hz: Dictionary) -> bool: return hz.kind == "pend" and float(hz.t) > 0.5), 1800, 0.0)
 	await _shot("boss-kikimora-attack.png")
@@ -159,6 +174,7 @@ func _run_likho(id: String = "likho") -> void:
 	p.hp = 500.0
 	_boss = LairBoss.make(id)
 	_boss.title = String(Tune.row("locations", "2" if id == "likho" else "4").get("boss_name", "Лихо Одноглазое"))
+	_boss.poster_on = true  # БС-3
 	_w.spawn_enemy(_boss, Vector2(lw * 0.6, Tune.f("ground_y")), 0, true, 4242)
 	await _frames(3)
 	var lk := _boss as LikhoBoss
@@ -169,6 +185,7 @@ func _run_likho(id: String = "likho") -> void:
 	_ok(ok and (_boss.line == String(row.lines.intro_first) or id != "likho" and _boss.line != ""), "intro line: %s" % _boss.line)
 	await _frames(20)
 	await _shot("boss-%s-intro.png" % id)
+	await _poster_check(id)
 	ok = await _fight(func() -> bool: return _boss.st == "gaze", 2400, 0.0)
 	_ok(ok, "gaze beam tracks: %s" % [_boss.attack_log])
 	await _frames(25)
@@ -282,6 +299,7 @@ func _run_morena(id: String = "morena") -> void:
 	p.hp = 500.0
 	_boss = LairBoss.make(id)
 	_boss.title = String(Tune.row("locations", "3" if id == "morena" else "5").get("boss_name", "Морена"))
+	_boss.poster_on = true  # БС-3
 	_w.spawn_enemy(_boss, Vector2(lw * 0.6, Tune.f("ground_y")), 0, true, 4343)
 	await _frames(3)
 	var mb := _boss as MorenaBoss
@@ -292,6 +310,7 @@ func _run_morena(id: String = "morena") -> void:
 	_ok(ok and (_boss.line == String(row.lines.intro_first) and _boss.line.contains("Ждан") or id != "morena" and _boss.line != ""), "intro line: %s" % _boss.line)
 	await _frames(20)
 	await _shot("boss-%s-intro.png" % id)
+	await _poster_check(id)
 	ok = await _fight(func() -> bool: return _boss.st == "breath", 2400, 0.0)
 	_ok(ok, "frost breath: %s" % [_boss.attack_log])
 	ok = await _fight(func() -> bool: return _boss.hazards.any(func(hz: Dictionary) -> bool: return hz.kind == "spear"), 2400, 0.0)

@@ -240,6 +240,7 @@ func enter_room() -> void:
 	if run.stage == "lair":
 		var boss := LairBoss.make(String(_loc().get("boss", LairBoss.FALLBACK_ID)))
 		boss.title = String(_loc().get("boss_name", "Хозяин"))
+		boss.poster_on = true
 		world.spawn_enemy(boss, Vector2(layout.w * 0.6, Tune.f("ground_y")), 0, true, rng.randi())
 	phase = "fight"
 	_clear_t = Tune.f("clear_delay")

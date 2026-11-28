@@ -78,9 +78,8 @@ func _load_stats() -> void:
 var _pillar_tex: Texture2D
 
 func _behave(dt: float) -> void:
-	if not introduced:
-		introduced = true
-		say(story_line("intro"))
+	if intro_hold(dt):
+		return
 	think(dt, hero_pos())
 	_redraw_fx()
 

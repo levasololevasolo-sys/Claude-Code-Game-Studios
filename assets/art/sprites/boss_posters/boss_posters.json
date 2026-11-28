@@ -1,0 +1,13 @@
+{
+ "_note": "Boss posters (tools/asset-pipeline/navart/posters.py): poster size and the plaque rect the text goes in, px.",
+ "size": [
+  1280,
+  640
+ ],
+ "plaque": [
+  484,
+  302,
+  712,
+  206
+ ]
+}

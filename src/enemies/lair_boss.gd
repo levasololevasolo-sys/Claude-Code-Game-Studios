@@ -63,6 +63,10 @@ var finisher: BossFinisher
 var finisher_on: bool = true
 ## True once the finisher scene ended: the body goes at once.
 var finisher_over: bool = false
+## БС-3: true shows the lubok poster when she wakes (RunDirector sets it for
+## the real lair); she holds still for poster_t s while it shows.
+var poster_on: bool = false
+var poster_t: float = 0.0
 var _fx: Node2D
 var _ui: Node2D
 
@@ -230,12 +234,26 @@ func contact_damage() -> float:
 	return stat("dmg") * (stat("lunge_contact_mult") if st == "lunge" else stat("contact_mult"))
 
 func _behave(dt: float) -> void:
-	if not introduced:
-		introduced = true
-		say(story_line("intro"))
+	if intro_hold(dt):
+		return
 	think(dt, hero_pos())
 	_water_on_hero(dt)
 	_redraw_fx()
+
+## The wake: the intro line, and (poster_on) the lubok poster (БС-3). True while
+## she holds still under the poster: the caller skips her thinking this tick.
+func intro_hold(dt: float) -> bool:
+	if not introduced:
+		introduced = true
+		say(story_line("intro"))
+		if poster_on and BossPoster.show_for(self) != null:
+			poster_t = Tune.f("boss_poster_time")
+	if poster_t <= 0.0:
+		return false
+	poster_t -= dt
+	vel.x = 0.0
+	_redraw_fx()
+	return true
 
 func _after_hurt(_hit: Hit) -> void:
 	if hp <= 0.0:
