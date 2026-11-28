@@ -94,6 +94,26 @@ static func stat_lines(level: String, t: Dictionary) -> PackedStringArray:
 		out.append("Все числа как задумано")
 	return out
 
+## The full list of a card (review r2 D23: «Былина» had one line while its
+## neighbours had five): every multiplier in words on every card, so the
+## three cards share one layout. «как задумано» marks the designed value. Pure.
+static func card_lines(level: String, t: Dictionary) -> PackedStringArray:
+	var out: PackedStringArray = []
+	var names := { "enemy_dmg": "Урон врагов", "enemy_hp": "Здоровье врагов", "heal": "Лечение",
+		"embers": "Угли", "windup": "Замах врагов" }
+	for k: String in names:
+		var v := Difficulty.value(level, k, t)
+		var pct := roundi(absf(v - 1.0) * 100.0)
+		var txt := "как задумано"
+		if pct > 0 and k == "windup":
+			txt = ("дольше на %d%%" if v > 1.0 else "быстрее на %d%%") % pct
+		elif pct > 0:
+			txt = ("+%d%%" if v > 1.0 else "−%d%%") % pct
+		out.append("%s: %s" % [names[k], txt])
+	var rv := Difficulty.revives_for(level, t)
+	out.append("Нить Мокоши: %s" % ("%d за забег" % rv if rv > 0 else "нет"))
+	return out
+
 func _draw() -> void:
 	var font: Font = UiFont.get_font()
 	var t := Difficulty.table()
@@ -112,7 +132,8 @@ func _draw() -> void:
 		draw_string(font, r.position + Vector2(0, 46), "%d" % (i + 1), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 28, col)
 		draw_string(font, r.position + Vector2(0, 120), String(row.get("name", id)), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 54, Color("#f4ecd8"))
 		draw_multiline_string(font, r.position + Vector2(30, 190), String(row.get("desc", "")), HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 60, 24, -1, Color(0.82, 0.82, 0.76))
-		var y := 450.0
-		for line in stat_lines(id, t):
-			draw_string(font, r.position + Vector2(0, y), line, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 24, col)
-			y += 34.0
+		var y := 390.0
+		for line in card_lines(id, t):
+			var same := line.ends_with("как задумано") or line.ends_with(": нет")
+			draw_string(font, r.position + Vector2(0, y), line, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 24, Color(0.72, 0.72, 0.66) if same else col)
+			y += 36.0
