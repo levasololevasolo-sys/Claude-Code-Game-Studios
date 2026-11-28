@@ -2,7 +2,7 @@
 ## club, amulet sign, HUD bars, loot line). Starts the normal run flow, takes the
 ## start offer, lets the hero stand in the first room, then kills the nearest
 ## pack so embers drop. Saves <out_dir>/look-start.png, look-hero.png (the hero
-## cropped and scaled x3), look-hud.png (the top-left HUD x2), look-swing-0/1.png (the weapon smear mid-swing x2), look-dissolve.png (an enemy burning away x2), look-break-fill/open.png (the Надлом bar on a knight), look-console.png (the dev console), look-loot.png and
+## cropped and scaled x3), look-hud.png (the top-left HUD x2), look-swing-0/1.png (the weapon smear mid-swing x2), look-dissolve.png (an enemy burning away x2), look-break-fill/open.png (the Надлом bar on a knight), look-console.png (the dev console), look-nav-dark/lit.png (a Навья creature out of and in the light, a fire), look-loot.png and
 ## look-god-gift.png (the lair god screen with one god) and look-check-log.txt. Started by world.gd with `-- --look-check=<dir>`; run it
 ## with `--fresh --save=user://look_save.json`.
 extends Node
@@ -119,6 +119,35 @@ func _run() -> void:
 		img = await _img()
 		_save(_crop(img, Rect2(0, 0, 1920, 360), 1), "look-console.png")
 		dc.toggle()
+	# «Явь и Навь» (overhaul plan Б-4, У-15): a Навий Студёный дух out of the light, a cold fire.
+	Engine.time_scale = 1.0
+	var was_first := _w.first_run
+	_w.first_run = false
+	var nv := EnemyRoster.make("jelly")  # a flyer: it stays where it is put
+	_w.spawn_enemy(nv, p.position + Vector2(760, -140), 991, true, 9)
+	var bz := Brazier.new()
+	bz.world = _w
+	bz.position = Vector2(p.position.x - 220.0, p.position.y)
+	_w.add_child(bz)
+	await _frames(40)
+	var hp0 := nv.hp
+	nv.hurt(Hit.make(Hit.Kind.FLARE, 10.0, p.position.x, 0.0))
+	_note("nav dark: revealed %s, nav_k %.2f, 10 dmg took %.1f (light_r %.0f, dist %.0f, reveal_t %.1f)" % [nv.revealed(), nv.nav_k, hp0 - nv.hp, _w.darkness.light_r, nv.center().distance_to(p.position), _w.nav_light.reveal_t])
+	img = await _img()
+	_save(img, "look-nav-dark.png")
+	bz.light()
+	_w.nav_light.reveal_t = 30.0
+	await _frames(40)
+	hp0 = nv.hp
+	nv.hurt(Hit.make(Hit.Kind.FLARE, 10.0, p.position.x, 0.0))
+	_note("nav lit: revealed %s, nav_k %.2f, 10 dmg took %.1f, fire lit %s" % [nv.revealed(), nv.nav_k, hp0 - nv.hp, bz.lit])
+	img = await _img()
+	_save(img, "look-nav-lit.png")
+	_w.nav_light.reveal_t = 0.0
+	nv.remove_from_group("enemies")
+	nv.queue_free()
+	bz.queue_free()
+	_w.first_run = was_first
 	Engine.time_scale = 1.0
 	for e in hidden:
 		if is_instance_valid(e):

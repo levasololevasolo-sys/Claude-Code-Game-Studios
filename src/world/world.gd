@@ -59,6 +59,8 @@ var flash: float = 0.0
 var slow: float = 1.0
 var slow_t: float = 0.0
 var darkness: Darkness
+## Extra lights and the Flare reveal of «Явь и Навь» (overhaul plan Б-4).
+var nav_light: NavLight
 var amulet_hud: AmuletHud
 ## The hero's runes for this run; kept across rooms (gods-and-runes §3.2).
 var build: RunBuild
@@ -507,6 +509,9 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	darkness.ash_level = Ash.dark()  # Пепел «Навь темнее»
 	darkness.tint = Color(String(vis.get("dark_tint", "#00000000")))
 	add_child(darkness)
+	nav_light = NavLight.new()
+	nav_light.world = self
+	add_child(nav_light)
 	atmosphere = Atmosphere.new()
 	atmosphere.world = self
 	atmosphere.vis = vis
@@ -527,7 +532,7 @@ func _clear_room() -> void:
 		if c is Room or c is Player or c is Enemy or c is EnemyShot or c is Camera2D or c is CanvasLayer \
 				or c is Flare or c is Darkness or c is Door or c is RewardOrb or c is WeaponDrop or c is HeroShot \
 				or c is Chest or c is Trap or c is FireTrail or c is KnightReward or c is Atmosphere or c is ArtSlice \
-				or c is LevelFlow or c is Seal or c is BreakableWall:
+				or c is LevelFlow or c is Seal or c is BreakableWall or c is NavLight or c is Brazier:
 			if c is Enemy:
 				c.remove_from_group("enemies")
 			c.queue_free()
@@ -798,6 +803,7 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 		trap.position = Vector2(r.position.x, r.end.y)
 		add_child(trap)
 		nt += 1
+	_spawn_braziers(level, lr)
 	var start := lr.cell_floor(Vector2i(2, 2))
 	for m: Dictionary in level.marks:
 		if String(m.ch) == "P":
@@ -805,6 +811,30 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 	_add_hero(loc, vis, start, Rect2i(0, 0, int(lr.cols * lr.cell), int(lr.rows * lr.cell)))
 	# Darkness grows with depth (level-structure §3.8 item 4) — LevelFlow updates it per band.
 	cam.reset_smoothing()
+
+## Room kinds that get fires (overhaul plan У-15): the fighting rooms.
+const BRAZIER_ROOMS: Array[String] = ["arena", "hall", "gauntlet"]
+
+## Stands nav_light.braziers_per_room cold fires in each fighting room, on the
+## floor nearest the room's middle; a Flare lights them (Brazier).
+func _spawn_braziers(level: Dictionary, lr: LevelRoom) -> void:
+	var n := int((Tune.data.get("nav_light", {}) as Dictionary).get("braziers_per_room", 1))
+	if n <= 0:
+		return
+	for ri in (level.rooms as Array).size():
+		var room_d: Dictionary = level.rooms[ri]
+		if not BRAZIER_ROOMS.has(String(room_d.get("kind", ""))):
+			continue
+		var rc := lr.room_rect(ri)
+		for k in n:
+			var o := Vector2i(int((rc.position.x + rc.size.x * float(k + 1) / float(n + 1)) / lr.cell), int(rc.get_center().y / lr.cell))
+			var c := lr.stand_near(o, ri)
+			if c == o and lr.solid(c):
+				continue
+			var bz := Brazier.new()
+			bz.world = self
+			bz.position = lr.cell_floor(c)
+			add_child(bz)
 
 ## Opens the rune offer of `god` (§3.4). `wide` = «Широкий выбор» (4 cards).
 ## `opts` go to RuneOffer.build_offer (duos_open, legend_open).

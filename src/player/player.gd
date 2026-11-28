@@ -1248,6 +1248,8 @@ func reflect_shot(s: EnemyShot) -> bool:
 	var alive := shooter != null and is_instance_valid(shooter) and not shooter.dead
 	var v := ParryRules.reflect_velocity(s.position, s.vel, alive, shooter.center() if alive else Vector2.ZERO, Tune.data)
 	s.reflect(v, ParryRules.reflect_damage(s.dmg, Tune.data), self)
+	if world and world.nav_light:
+		world.nav_light.spark(s.position)
 	_parry_fx_common()
 	parry_succeeded.emit(shooter if alive else null, "reflect")
 	queue_redraw()
@@ -1286,6 +1288,9 @@ func _tick_frost(dt: float) -> void:
 
 func _parry_success(e: Enemy) -> void:
 	var res := e.parried(position.x)
+	# Отражённый свет (overhaul plan Б-10): the clash strikes a short light.
+	if world and world.nav_light:
+		world.nav_light.spark(position + Vector2(face * 30.0, -H * 0.62))
 	_parry_fx_common()
 	parry_succeeded.emit(e, res)
 	queue_redraw()

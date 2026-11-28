@@ -186,6 +186,25 @@ func setup() -> void:
 func _after_hurt(_hit: Hit) -> void:
 	pass
 
+## 0 = shown in full, 1 = the dim silhouette of an unrevealed Навь.
+var nav_k: float = 0.0
+
+## A Навья creature (enemies.json "nav"), outside the first run (overhaul plan Б-4).
+func is_nav() -> bool:
+	return bool(stats.get("nav", false)) and world != null and not world.first_run and world.nav_light != null
+
+## True unless this is a Навья creature outside every light (NavLight.revealed).
+func revealed() -> bool:
+	return not is_nav() or world.nav_light.revealed(center())
+
+## Fades the body toward the silhouette colour outside light (telegraph and eyes
+## are drawn above the darkness, so they stay readable).
+func _nav_look(dt: float) -> void:
+	var c: Dictionary = world.nav_light.cfg
+	nav_k = move_toward(nav_k, 0.0 if revealed() else 1.0, float(c.fade) * dt)
+	var sil := Color(String(c.silhouette))
+	modulate = Color.WHITE.lerp(Color(sil, float(c.silhouette_a)), nav_k)
+
 var _brk: BreakMeter
 var _brk_checked: bool = false
 
@@ -426,12 +445,15 @@ func hurt(hit: Hit) -> float:
 	var bm := break_meter()
 	if bm:
 		dmg *= bm.mult()
+	var shown := revealed()
+	if not shown:
+		dmg *= float(world.nav_light.cfg.dark_mult)
 	if ice_copy and FrostRules.copy_breaks(hit.kind, hit.finisher):
 		dmg = maxf(dmg, hp + tina + ward)
 	# Limb zones (limb-zones §3.2-3.3, F2): the cutting hit is re-checked here, so a
 	# part is never cut twice; a plain hit keeps its damage.
 	# Only the head is cut by a strike (§3.3); the arm only by a parry (parried()).
-	var limb := hit.limb if hit.kind == Hit.Kind.STRIKE and hit.limb == LimbRules.HEAD and limbs_on() and LimbRules.can_cut(hit.limb, limb_row(), arm_off, head_off) else ""
+	var limb := hit.limb if shown and hit.kind == Hit.Kind.STRIKE and hit.limb == LimbRules.HEAD and limbs_on() and LimbRules.can_cut(hit.limb, limb_row(), arm_off, head_off) else ""
 	var nick := 0
 	if limb != "" and not _count_limb_hit(limb):
 		nick = int(limb_hits[limb])
@@ -591,6 +613,9 @@ func _nick(n: int) -> void:
 func parried(from_x: float) -> String:
 	if dead:
 		return ""
+	# Unrevealed Навь slips through a parry in the dark (overhaul plan Б-4).
+	if not revealed():
+		return "dark"
 	var s := ParryRules.stun_for(boss, Tune.data)
 	var bm := break_meter()
 	if bm:
@@ -737,6 +762,8 @@ func _physics_process(dt: float) -> void:
 		dt *= world.time_mult()
 	if _brk and not dead:
 		_brk.tick(dt)
+	if is_nav():
+		_nav_look(dt)
 	anim += dt
 	flash -= dt
 	alert = maxf(0.0, alert - dt)

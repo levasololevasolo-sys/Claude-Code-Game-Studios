@@ -443,6 +443,12 @@
     "finish_inv": 0.6, "finish_charge": 40.0, "finish_heal": 5.0,
     "kinds": ["knight"]
   },
+  "_note_nav_light": "«Явь и Навь» (overhaul plan Б-4, Б-10, У-15; src/amulet/nav_light.gd, src/world/brazier.gd): enemies.json nav creatures outside light take dark_mult damage, lose no limbs and a parry does not catch them; a Flare reveals the room for reveal_time s; a parry in the dark strikes a spark of spark_r px for spark_time s; a brazier lit by a Flare within brazier_reach px keeps a brazier_r px light; unrevealed they fade to the silhouette colour at silhouette_a (fade = blend speed /s). braziers_per_room: fires stood in each combat room of a graph level (first run too).",
+  "nav_light": {
+    "dark_mult": 0.5, "reveal_time": 4.0, "spark_r": 160.0, "spark_time": 1.2,
+    "brazier_r": 230.0, "brazier_reach": 420.0, "silhouette": "#4a5872", "silhouette_a": 0.55, "fade": 6.0,
+    "braziers_per_room": 1
+  },
   "_note_dissolve": "Death dissolve (fix-plan P2-6, src/enemies/enemy.gd _dead_tick, assets/shaders/death_dissolve.gdshader): seconds an ordinary enemy burns away after death; 0 = removed at once. Bosses keep their own death.",
   "death_dissolve": 0.55,
   "death_dissolve_edge": "#ffb35a",

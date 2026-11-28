@@ -1,0 +1,62 @@
+## Костёр / лучина (overhaul plan У-15): a dark fire bowl in a room. A Flare
+## within light_r lights it; then it keeps a circle of light (NavLight) for the
+## rest of the room: fighting at the fire is a tactic against the Навь.
+class_name Brazier
+extends Node2D
+
+const GROUP: StringName = &"braziers"
+
+var lit: bool = false
+var world: World
+var _t: float = 0.0
+
+func _ready() -> void:
+	add_to_group(GROUP)
+	z_index = Darkness.Z + 1
+	Events.flare_fired.connect(_on_flare)
+
+func _exit_tree() -> void:
+	if Events.flare_fired.is_connected(_on_flare):
+		Events.flare_fired.disconnect(_on_flare)
+
+func _on_flare(_shape: String, _power: float) -> void:
+	if lit or world == null or world.player == null or not is_instance_valid(world.player):
+		return
+	var reach := float((Tune.data.get("nav_light", {}) as Dictionary).get("brazier_reach", 420.0))
+	if world.player.position.distance_to(position) <= reach * 1.2:
+		light()
+
+## Lights the fire (also by the dev console and checks).
+func light() -> void:
+	if lit:
+		return
+	lit = true
+	Audio.play_at(&"amulet_ready", position)
+	queue_redraw()
+
+func _process(dt: float) -> void:
+	_t += dt
+	if lit:
+		queue_redraw()
+
+func _draw() -> void:
+	# bowl on three legs
+	var wood := Color("#3a2a1c")
+	draw_line(Vector2(-14, 0), Vector2(-6, -22), wood, 4.0)
+	draw_line(Vector2(14, 0), Vector2(6, -22), wood, 4.0)
+	draw_line(Vector2(0, 0), Vector2(0, -22), wood, 4.0)
+	draw_rect(Rect2(-18, -30, 36, 9), Color("#2a2622"))
+	draw_rect(Rect2(-18, -30, 36, 9), Color("#6a5a48"), false, 2.0)
+	if not lit:
+		# cold embers that hint «light me»
+		for i in 3:
+			draw_circle(Vector2(-8 + i * 8, -31), 2.5, Color(1.0, 0.45, 0.15, 0.35 + 0.25 * sin(_t * 3.0 + i)))
+		return
+	for i in 5:
+		var ph := fmod(_t * 1.7 + i * 0.37, 1.0)
+		var x := -10.0 + i * 5.0 + sin(_t * 6.0 + i) * 2.0
+		var hgt := 26.0 + 10.0 * sin(_t * 5.0 + i * 1.3)
+		var c := Color(1.0, 0.55 + 0.35 * (1.0 - ph), 0.15, 0.9 - 0.5 * ph)
+		draw_primitive(PackedVector2Array([Vector2(x - 6, -30), Vector2(x + 6, -30), Vector2(x, -30 - hgt * (1.0 - ph * 0.4))]),
+			PackedColorArray([c, c, Color(1, 0.95, 0.6, 0.0)]), PackedVector2Array())
+	draw_circle(Vector2(0, -34), 22.0, Color(1.0, 0.6, 0.2, 0.12))
