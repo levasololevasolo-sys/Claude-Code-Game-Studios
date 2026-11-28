@@ -436,7 +436,8 @@ func _draw_figure(cv: CanvasItem, c: Color, alpha: float, state: String, tm: flo
 func _draw_fx() -> void:
 	var ground := ground()
 	var ice := Color(String(stats.crown))
-	var threat := Color(String(stats.rage_eye)) if phase >= 2 else Color(String(stats.eye))
+	# fix-plan P1-2 (2): one threat colour from the settings, never the biome's
+	var threat := GameSettings.threat()
 	for x in pillars:
 		var pw := stat("pillar_w") / 2.0
 		var ph := stat("pillar_h")
@@ -459,8 +460,10 @@ func _draw_fx() -> void:
 			pts.append(o + Vector2.from_angle(ang) * len)
 		if st == "breath_w":
 			var k := 1.0 - clampf(t / maxf(stat("breath_wind"), 0.01), 0.0, 1.0)
-			_fx.draw_colored_polygon(pts, Color(threat, 0.06 + 0.12 * k))
-			_fx.draw_polyline(pts + PackedVector2Array([o]), Color(threat, 0.4 + 0.5 * k), 2.0)
+			var th := LairBoss.threat_col(t)
+			_fx.draw_colored_polygon(pts, Color(th, LairBoss.zone_fill(k)))
+			_fx.draw_polyline(pts + PackedVector2Array([o]), Color(0.03, 0.0, 0.0, 0.9), 7.0)
+			_fx.draw_polyline(pts + PackedVector2Array([o]), th, 4.0)
 		else:
 			_fx.draw_colored_polygon(pts, Color(Color("#e8f6ff"), 0.55))
 			for i in 7:
@@ -470,14 +473,16 @@ func _draw_fx() -> void:
 			_fx.draw_polyline(pts + PackedVector2Array([o]), Color(ice, 0.9), 2.0)
 	if not dead and (st == "dive_w" or st == "dive"):
 		var k2 := 1.0 if st == "dive" else 1.0 - clampf(t / maxf(stat("dive_wind"), 0.01), 0.0, 1.0)
-		_fx.draw_colored_polygon(Room._oval(Vector2(dive_x, ground - 2.0), 40.0 + 30.0 * k2, 9.0), Color(threat, 0.25 + 0.45 * k2))
-		_fx.draw_arc(Vector2(dive_x, ground - 2.0), 46.0 + 30.0 * k2, PI, TAU, 16, Color(threat, 0.8), 3.0)
+		_fx.draw_colored_polygon(Room._oval(Vector2(dive_x, ground - 2.0), 40.0 + 30.0 * k2, 9.0), Color(threat, LairBoss.zone_fill(k2)))
+		_fx.draw_arc(Vector2(dive_x, ground - 2.0), 46.0 + 30.0 * k2, PI, TAU, 16, Color(0.03, 0.0, 0.0, 0.9), 7.0)
+		_fx.draw_arc(Vector2(dive_x, ground - 2.0), 46.0 + 30.0 * k2, PI, TAU, 16, LairBoss.threat_col(t if st == "dive_w" else 0.0), 4.0)
 	if not dead and (st == "scythe_w" or st == "scythe"):
 		var cc := position + Vector2(0, -h * 0.5)
 		var r := stat("scythe_r")
 		var a0 := -PI / 2.0 if face > 0 else PI / 2.0
 		if st == "scythe_w":
-			_fx.draw_arc(cc, r, a0, a0 + PI * face, 24, Color(threat, 0.65), 3.0)
+			_fx.draw_arc(cc, r, a0, a0 + PI * face, 24, Color(0.03, 0.0, 0.0, 0.9), 7.0)
+			_fx.draw_arc(cc, r, a0, a0 + PI * face, 24, LairBoss.threat_col(t), 4.0)
 		else:
 			_fx.draw_arc(cc, r, a0, a0 + PI * face, 24, Color("#f3f8ff"), 14.0)
 			_fx.draw_arc(cc, r - 10.0, a0, a0 + PI * face, 24, Color(ice, 0.8), 6.0)
@@ -494,9 +499,9 @@ func _draw_fx() -> void:
 					continue
 				if tt < warn:
 					var k3 := tt / warn
-					_fx.draw_colored_polygon(Room._oval(Vector2(hx, ground - 2.0), sw * (0.5 + 0.6 * k3), 7.0), Color(threat, 0.25 + 0.55 * k3))
+					_fx.draw_colored_polygon(Room._oval(Vector2(hx, ground - 2.0), sw * (0.5 + 0.6 * k3), 7.0), Color(LairBoss.threat_col(warn - tt), LairBoss.zone_fill(k3) + 0.3))
 					_fx.draw_colored_polygon(PackedVector2Array([Vector2(hx - 10.0, top), Vector2(hx, top + 46.0), Vector2(hx + 10.0, top)]), Color(ice, 0.5 + 0.5 * k3))
-					_fx.draw_line(Vector2(hx, top + 50.0), Vector2(hx, ground), Color(threat, 0.12 + 0.2 * k3), 2.0)
+					_fx.draw_line(Vector2(hx, top + 50.0), Vector2(hx, ground), Color(threat, 0.3 + 0.4 * k3), 3.0)
 				else:
 					var k4 := clampf((tt - warn) / float(hz.get("act", stat("spear_act"))), 0.0, 1.0)
 					var tip := lerpf(top + 46.0, ground, minf(k4 * 2.5, 1.0))
@@ -512,4 +517,7 @@ func _draw_fx() -> void:
 					_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 				var cc2 := Vector2(hx, float(hz.y) - h * 0.5)
 				var r2 := stat("scythe_r") * stat("mirror_r_k")
-				_fx.draw_arc(cc2, r2, 0.0, TAU, 32, Color(threat, 0.3 + 0.5 * k5) if not hz.hit else Color("#f3f8ff"), 3.0 if not hz.hit else 12.0)
+				if not hz.hit:
+					_fx.draw_circle(cc2, r2, Color(threat, LairBoss.zone_fill(k5) * 0.5))
+					_fx.draw_arc(cc2, r2, 0.0, TAU, 32, Color(0.03, 0.0, 0.0, 0.9), 7.0)
+				_fx.draw_arc(cc2, r2, 0.0, TAU, 32, LairBoss.threat_col(float(hz.warn) - float(hz.t)) if not hz.hit else Color("#f3f8ff"), 4.0 if not hz.hit else 12.0)

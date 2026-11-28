@@ -810,7 +810,7 @@ func _draw_windup_outline(points: PackedVector2Array) -> void:
 	var closed := points.duplicate()
 	closed.append(points[0])
 	draw_polyline(closed, Color(0.05, 0.0, 0.0, 0.9), 7.0)  # dark edge first: reads on any ground
-	draw_polyline(closed, Color(1.0, 0.95, 0.9) if t <= Tune.f("windup_blink") else Color(1.0, 0.25, 0.15), 4.0)
+	draw_polyline(closed, Color(1.0, 0.95, 0.9) if t <= Tune.f("windup_blink") else GameSettings.threat(), 5.0)
 
 ## Draws the hp bar, the "!" sign, the state name and the damage numbers.
 ## Call from _draw() with the transform reset.

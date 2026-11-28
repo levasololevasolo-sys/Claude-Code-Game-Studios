@@ -168,7 +168,34 @@ func _screen_tab() -> Control:
 	ob.item_selected.connect(func(i: int) -> void: set_particles(ob.get_item_id(i)))
 	row.add_child(ob)
 	v.add_child(row)
+	# «Цвет телеграфов» (fix-plan P1-2): the colour of every enemy wind-up
+	var trow := HBoxContainer.new()
+	trow.add_theme_constant_override("separation", 24)
+	var tlab := Label.new()
+	tlab.text = "Цвет угрозы (замахи врагов)"
+	trow.add_child(tlab)
+	var tb := OptionButton.new()
+	tb.name = "threat"
+	for i in GameSettings.THREAT_NAMES.size():
+		tb.add_item(GameSettings.THREAT_NAMES[i], i)
+	tb.select(int(settings.threat_col) if settings else 0)
+	tb.item_selected.connect(func(i: int) -> void: set_threat(i))
+	trow.add_child(tb)
+	var sw := ColorRect.new()
+	sw.name = "threat_swatch"
+	sw.custom_minimum_size = Vector2(48, 32)
+	sw.color = GameSettings.THREATS[int(settings.threat_col) if settings else 0]
+	tb.item_selected.connect(func(i: int) -> void: sw.color = GameSettings.THREATS[i])
+	trow.add_child(sw)
+	v.add_child(trow)
 	return v
+
+## Sets the threat colour index, applies and saves.
+func set_threat(i: int) -> void:
+	if settings:
+		settings.threat_col = clampi(i, 0, GameSettings.THREATS.size() - 1)
+		settings.apply()
+		settings.save()
 
 func _difficulty_tab() -> Control:
 	var v := VBoxContainer.new()
