@@ -313,7 +313,13 @@ func _on_parry(_e: Enemy, _result: String) -> void:
 	var p := world.player if world else null
 	if p == null:
 		return
-	parry_fx(p.position + Vector2(p.face * 30.0, -Player.H * 0.62), Vector2(p.face, 0.0))
+	var at := p.position + Vector2(p.face * 30.0, -Player.H * 0.62)
+	parry_fx(at, Vector2(p.face, 0.0))
+	# Screen shock wave from the clash (fix-plan P2-6), through the post layer.
+	var post := get_tree().get_first_node_in_group(PostFx.GROUP) as PostFx
+	if post:
+		var sp: Vector2 = (p.get_parent() as CanvasItem).get_global_transform_with_canvas() * at
+		post.shockwave(sp / get_viewport().get_visible_rect().size)
 
 func _on_hero_hurt(_amount: float, hit: Hit) -> void:
 	var p := world.player if world else null

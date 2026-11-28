@@ -10,6 +10,16 @@ uniform vec4 roots : source_color = vec4(0.29, 0.24, 0.15, 1.0);
 uniform bool use_tex = false;
 uniform sampler2D earth_tex : repeat_enable, filter_linear_mipmap;
 uniform float tex_scale = 1.0;
+// Fade into the void away from open space (LevelArt.void_depth): void_tex holds
+// cells of depth / void_cap per grid cell; full earth up to void_near cells,
+// void_col from void_far on.
+uniform bool void_on = false;
+uniform sampler2D void_tex : filter_linear, repeat_disable;
+uniform vec2 grid_px = vec2(1.0);
+uniform float void_cap = 8.0;
+uniform float void_near = 1.2;
+uniform float void_far = 4.0;
+uniform vec4 void_col : source_color = vec4(0.02, 0.03, 0.04, 1.0);
 
 varying vec2 wpos;
 
@@ -59,5 +69,9 @@ void fragment() {
 		float rt = abs(vnoise(vec2(wpos.x * 0.02, wpos.y * 0.004)) - 0.5);
 		col = mix(col, roots.rgb, smoothstep(0.02, 0.0, rt) * 0.5 * smoothstep(0.35, 0.8, n));
 		COLOR = vec4(col, COLOR.a);
+	}
+	if (void_on) {
+		float dep = texture(void_tex, wpos / grid_px).r * void_cap;
+		COLOR.rgb = mix(COLOR.rgb, void_col.rgb, smoothstep(void_near, void_far, dep));
 	}
 }

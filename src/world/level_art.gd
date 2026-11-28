@@ -21,6 +21,59 @@ func _ready() -> void:
 	super._ready()
 	if mode == "fill" and not earth.is_empty():
 		material = earth_material(earth)
+		if lr != null:
+			_set_void(material as ShaderMaterial)
+
+## Cells counted by void_depth(); deeper rock is all void colour.
+const VOID_CAP: int = 8
+
+## Depth of every grid cell into the rock, in cells (0 = open, 1 = rock face
+## next to open space, capped at `cap`), row-major. 8-neighbour BFS from the
+## open cells; `is_solid` takes a Vector2i. Pure, for the earth fade below.
+static func void_depth(cols: int, rows: int, is_solid: Callable, cap: int = VOID_CAP) -> PackedByteArray:
+	var d := PackedByteArray()
+	d.resize(cols * rows)
+	d.fill(cap)
+	var q: Array[Vector2i] = []
+	for y in rows:
+		for x in cols:
+			if not bool(is_solid.call(Vector2i(x, y))):
+				d[y * cols + x] = 0
+				q.append(Vector2i(x, y))
+	var head := 0
+	while head < q.size():
+		var c: Vector2i = q[head]
+		head += 1
+		var nd := d[c.y * cols + c.x] + 1
+		if nd >= cap:
+			continue
+		for oy in range(-1, 2):
+			for ox in range(-1, 2):
+				var n := c + Vector2i(ox, oy)
+				if n.x < 0 or n.y < 0 or n.x >= cols or n.y >= rows:
+					continue
+				if d[n.y * cols + n.x] > nd:
+					d[n.y * cols + n.x] = nd
+					q.append(n)
+	return d
+
+## Rock far from any room fades into the location's dark (QA: the camera
+## showed a wall of the earth tile around short rooms). Data: earth_void_col,
+## earth_void_near / earth_void_far (cells) in level_backdrop.json.
+func _set_void(m: ShaderMaterial) -> void:
+	if lr.cols <= 0 or lr.rows <= 0:
+		return
+	var d := void_depth(lr.cols, lr.rows, lr.solid)
+	for i in d.size():
+		d[i] = int(d[i] * 255 / VOID_CAP)
+	var img := Image.create_from_data(lr.cols, lr.rows, false, Image.FORMAT_R8, d)
+	m.set_shader_parameter("void_on", true)
+	m.set_shader_parameter("void_tex", ImageTexture.create_from_image(img))
+	m.set_shader_parameter("grid_px", Vector2(lr.cols * lr.cell, lr.rows * lr.cell))
+	m.set_shader_parameter("void_cap", float(VOID_CAP))
+	m.set_shader_parameter("void_near", float(earth.get("earth_void_near", 1.2)))
+	m.set_shader_parameter("void_far", float(earth.get("earth_void_far", 4.0)))
+	m.set_shader_parameter("void_col", Color(String(earth.get("earth_void_col", "#06080a"))))
 
 const EARTH_SHADER: String = "res://assets/shaders/earth_fill.gdshader"
 

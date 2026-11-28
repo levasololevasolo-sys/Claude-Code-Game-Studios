@@ -16,6 +16,13 @@ uniform float vignette = 0.3;
 uniform float vignette_soft = 0.45;
 uniform vec4 vignette_col : source_color = vec4(0.03, 0.04, 0.08, 1.0);
 uniform float grain = 0.035;
+// Parry shock wave (fix-plan P2-6): a ring from wave_center (screen uv) that
+// bends the picture outward. wave_t 0..1 = its life; < 0 = off.
+uniform vec2 wave_center = vec2(0.5);
+uniform float wave_t = -1.0;
+uniform float wave_r = 0.3;
+uniform float wave_w = 0.05;
+uniform float wave_amp = 0.02;
 
 float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
 
@@ -26,7 +33,17 @@ vec3 bright(vec2 uv) {
 
 void fragment() {
 	vec2 uv = SCREEN_UV;
+	float ring = 0.0;
+	if (wave_t >= 0.0 && wave_t < 1.0) {
+		vec2 asp = vec2(SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x, 1.0);
+		vec2 d = (uv - wave_center) / asp;
+		float dist = length(d);
+		float band = 1.0 - smoothstep(0.0, wave_w, abs(dist - wave_t * wave_r));
+		ring = band * (1.0 - wave_t);
+		uv -= d / max(dist, 0.0001) * asp * ring * wave_amp;
+	}
 	vec3 c = texture(screen_tex, uv).rgb;
+	c += vec3(ring * 0.12);
 	// Bloom: two rings of 8 taps; only what is above the threshold spreads.
 	vec3 b = vec3(0.0);
 	for (int i = 0; i < 8; i++) {
