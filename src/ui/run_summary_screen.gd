@@ -61,7 +61,8 @@ func lines() -> PackedStringArray:
 	out.append("Где: " + where)
 	out.append("Сложность: " + Difficulty.name_of(String(summary.get("difficulty", Difficulty.DEFAULT)), Difficulty.table()))
 	if String(run.get("killed_by", "")) != "":
-		out.append("Кто убил: " + String(run.killed_by))
+		var how := String(run.get("killed_how", ""))
+		out.append("Кто убил: " + String(run.killed_by) + (" (%s)" % how if how != "" else ""))
 	out.append("Комнат пройдено: %d   Убито врагов: %d   Хозяев: %d" % [int(run.get("rooms_cleared", 0)), int(run.get("kills", 0)), int(run.get("bosses", 0))])
 	if build:
 		for id in build.held():

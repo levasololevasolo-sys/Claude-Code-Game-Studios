@@ -21,7 +21,7 @@
  "ambient_memory": 3,
  "lines": [
   {"id": "dolya_first_death", "npc": "dolya", "text": "DLG_DOLYA_FIRST_DEATH", "ru": "Встал. Голый, как из бани, зато живой. Это нить тебя дёрнула назад.", "priority": 100, "once": true, "chorus": false, "when": {"event": "first_death"}, "after": [], "sets": []},
-  {"id": "dolya_chain_2", "npc": "dolya", "text": "DLG_DOLYA_CHAIN_2", "ru": "Руны не ищи. Нить тащит только тебя. Чужая сила сгорает по дороге.", "priority": 100, "once": true, "chorus": false, "when": {"event": "runs", "n_min": 2}, "after": [], "sets": []},
+  {"id": "dolya_chain_2", "npc": "dolya", "text": "DLG_DOLYA_CHAIN_2", "ru": "Руны не ищи. Нить тащит только тебя. Чужая сила сгорает по дороге.", "priority": 100, "once": true, "chorus": false, "when": {"event": "runs", "n_min": 2}, "after": ["dolya_first_death"], "sets": []},
   {"id": "dolya_chain_3", "npc": "dolya", "text": "DLG_DOLYA_CHAIN_3", "ru": "Был мост через огненную реку. По нему мёртвые уходили. Теперь его нет.", "priority": 100, "once": true, "chorus": false, "when": {"event": "runs", "n_min": 3}, "after": ["dolya_chain_2"], "sets": []},
   {"id": "dolya_chain_4", "npc": "dolya", "text": "DLG_DOLYA_CHAIN_4", "ru": "Смерть зовут Морена. Ходит она только по мосту. Мост рухнул, и она застряла у нас.", "priority": 100, "once": true, "chorus": false, "when": {"event": "runs", "n_min": 4}, "after": ["dolya_chain_3"], "sets": []},
   {"id": "dolya_chain_5", "npc": "dolya", "text": "DLG_DOLYA_CHAIN_5", "ru": "Навь течёт, как вода. Тропы за ночь размывает. Дорогу не запоминай, запоминай себя.", "priority": 100, "once": true, "chorus": false, "when": {"event": "runs", "n_min": 5}, "after": ["dolya_chain_4"], "sets": []},

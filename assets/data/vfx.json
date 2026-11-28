@@ -97,6 +97,7 @@
     { "shape": "drop", "layer": "norm", "n": 9, "col": ["#b3262e", "#8a1a22"], "speed": [160, 380], "spread": 40, "up": 30, "life": [0.8, 1.2], "size": [2.0, 3.8], "grav": 1100, "drag": 0.6, "splat": true },
     { "shape": "flash", "layer": "add", "n": 1, "col": ["#ff8070", "#ff8070"], "speed": [0, 0], "life": [0.09, 0.09], "size": [40, 40], "size_end": 1.5, "always": true }
   ],
+  "low_hp_vignette": {"below": 0.3, "alpha": 0.3, "rate": 1.1},
   "hurt_vignette": { "col": "#b3262e", "time": 0.32, "alpha": 0.42, "width": 0.16 },
   "wake": [
     { "shape": "flash", "layer": "add", "n": 1, "col": ["#ffffff", "#ffffff"], "speed": [0, 0], "life": [0.35, 0.35], "size": [6, 6], "size_end": 3.2, "eye": true, "always": true },

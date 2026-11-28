@@ -25,6 +25,7 @@ static func build_offer(god: String, b: RunBuild, rng: RandomNumberGenerator, tu
 	return out
 
 ## Untaken slot runes and passives of `god`, sorted (deterministic before shuffle).
+## Rows with "implemented": false stay out (review P0-4).
 ## `embers` = what the hero can pay: a rune whose price asks more is left out
 ## (Затмение, gods-expansion §3.8).
 static func _pool(b: RunBuild, god: String, embers: int = 1 << 30) -> Array[String]:
@@ -33,6 +34,8 @@ static func _pool(b: RunBuild, god: String, embers: int = 1 << 30) -> Array[Stri
 		if id.begins_with("_"):
 			continue
 		var r := b.row(id)
+		if not bool(r.get("implemented", true)):  # no code behind it yet: never offered
+			continue
 		if String(r.get("god", "")) == god and String(r.get("slot", "")) in ["strike", "dash", "flare", "passive"] \
 				and not b.has(id) and int(b.price(id).get("embers", 0)) <= embers:
 			out.append(id)

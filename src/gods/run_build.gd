@@ -205,7 +205,7 @@ func available_duos() -> Array[String]:
 	var out: Array[String] = []
 	for id: String in table:
 		var r := row(id)
-		if id.begins_with("_") or String(r.get("slot", "")) != "duo" or has(id):
+		if id.begins_with("_") or String(r.get("slot", "")) != "duo" or has(id) or not bool(r.get("implemented", true)):
 			continue
 		var gs: Array = r.get("gods", [])
 		if gs.size() == 2 and String(gs[0]) in mine and String(gs[1]) in mine:

@@ -687,9 +687,31 @@ func _move(dt: float) -> void:
 	_check_slams(at_wall)
 	kb *= pow(drag, dt)
 
-## Touch damage (GDD §3.1): only awake, not stunned enemies with contact > 0.
+## States in which the body only moves, waits or winds up: touching the
+## hero there costs contact × tuning contact_idle_mult (fair deaths, review
+## P0-2: a body is not an attack; charges, bites, dives and lunges still hurt).
+const PASSIVE_TOUCH: Array[String] = ["walk", "idle", "run", "hover", "stand", "recover", "approach",
+	"guard", "hide", "gone", "under", "hang", "appear", "land", "stuck", "crouch"]
+
+## True when the enemy's centre is on screen, at least shoot_view_margin px
+## inside the edge (review P0-2: nobody fires from beyond the frame). Out of a
+## world (unit tests) it is always true.
+func in_view() -> bool:
+	if world == null or not is_inside_tree():
+		return true
+	var r := get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect()
+	return r.grow(-Tune.f("shoot_view_margin")).has_point(center())
+
+## True when touching this enemy now is not an attack (pure on `st`).
+func passive_touch() -> bool:
+	return st in PASSIVE_TOUCH or is_winding()
+
+## Touch damage (GDD §3.1): only awake, not stunned enemies with contact > 0;
+## a passive body (passive_touch) deals contact × contact_idle_mult.
 func _touch_hero() -> void:
 	var c := contact_damage()
+	if passive_touch():
+		c *= Tune.f("contact_idle_mult")
 	var p := hero()
 	if c <= 0.0 or p == null or p.dead:
 		return

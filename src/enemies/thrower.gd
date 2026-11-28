@@ -87,7 +87,7 @@ func think(dt: float, hp_pos: Vector2) -> void:
 				st = "shove"
 				t = stat("shove_wind")
 				vel.x = 0.0
-			elif cd <= 0.0 and adx < stat("fire_range") and (adx >= stat("flee_range") or stuck):
+			elif cd <= 0.0 and adx < stat("fire_range") and in_view() and (adx >= stat("flee_range") or stuck):
 				st = "aim"
 				t = stat("aim")
 				vel.x = 0.0

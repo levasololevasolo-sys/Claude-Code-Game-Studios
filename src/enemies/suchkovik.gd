@@ -93,7 +93,7 @@ func think(dt: float, hp_pos: Vector2) -> void:
 			st = "stand"
 			if dx != 0.0:
 				face = 1 if dx > 0.0 else -1
-			if cd <= 0.0 and ForestRules.in_line(dx, hp_pos.y - position.y, stat("fire_range"), stat("range_y")) \
+			if cd <= 0.0 and in_view() and ForestRules.in_line(dx, hp_pos.y - position.y, stat("fire_range"), stat("range_y")) \
 					and ForestRules.can_throw(live_spears(), int(stat("spear_max"))):
 				st = "wind"
 				t = stat("wind")

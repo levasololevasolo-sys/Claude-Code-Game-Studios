@@ -707,6 +707,15 @@ func _on_revived() -> void:
 	_say("Нить Мокоши удержала тебя на этом свете")
 	_note("revive: token spent (%d used)" % run.revives_used)
 
+## Words for the killing blow of the run summary: "выстрел, 14 урона" (pure).
+static func blow_text(hit: Hit) -> String:
+	if hit == null:
+		return ""
+	var what: String = {Hit.Kind.STRIKE: "удар", Hit.Kind.SLAM: "удар сверху", Hit.Kind.PROJECTILE: "выстрел",
+		Hit.Kind.CONTACT: "касание", Hit.Kind.WALL: "удар о стену", Hit.Kind.TICK: "яд или огонь",
+		Hit.Kind.STATUS: "яд или огонь"}.get(hit.kind, "удар")
+	return "%s, %d урона" % [what, int(ceil(hit.dmg))]
+
 func _on_died(hit: Hit) -> void:
 	var src: Node = hit.source if hit and is_instance_valid(hit.source) else null
 	if src is Enemy:
@@ -714,6 +723,7 @@ func _on_died(hit: Hit) -> void:
 		run.killer_id = String(_loc().get("boss", "boss")) if (src as Enemy).boss else (src as Enemy).kind_id
 	else:
 		run.killed_by = "неизвестно"
+	run.killed_how = blow_text(hit)
 	run.hp = 0.0
 	for e in world.get_tree().get_nodes_in_group("enemies"):
 		if e is LairBoss:

@@ -51,8 +51,15 @@ static func record_run(meta: MetaState, outcome: String, run: Dictionary, bosses
 	if outcome == "dead":
 		var killer := String(run.get("killer_id", ""))
 		ev.append({ "event": "death", "location": loc, "killer": killer })
-		if meta.runs == 1:
+		# first_death = the first death ever, counted in story.deaths (runs also
+		# grows on a quit through the pause menu, review P0-5). Older saves
+		# without the counter: a veteran (runs > 1) has died before.
+		var deaths := int(st.get("deaths", -1))
+		if deaths < 0:
+			deaths = 0 if meta.runs <= 1 else 1
+		if deaths == 0:
 			ev.append({ "event": "first_death" })
+		st["deaths"] = deaths + 1
 		if killer != "":
 			var boss_ids: Array = []
 			for id: String in Tune.table("locations"):

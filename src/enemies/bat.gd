@@ -34,7 +34,7 @@ func think(dt: float, hp_pos: Vector2) -> void:
 			vel.y = clampf(vel.y, -stat("hover_max_y"), stat("hover_max_y"))
 			face = int(signf(dx)) if dx != 0.0 else 1
 			cd -= dt
-			if cd <= 0.0:
+			if cd <= 0.0 and in_view():
 				var spit := tier >= int(stat("spit_tier")) and rng.randf() < stat("spit_chance")
 				st = "spitwind" if spit else "wind"
 				t = stat("wind")

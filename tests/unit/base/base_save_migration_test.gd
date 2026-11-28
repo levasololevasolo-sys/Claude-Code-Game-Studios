@@ -40,3 +40,15 @@ func test_record_run_counts_enemy_deaths_and_makes_events() -> void:
 	assert_array(names).contains(["death", "first_death", "killed_by"])
 	assert_int(int(m.story.killed_by_count.crawler)).is_equal(1)
 	assert_str(String(ev[0].location)).is_equal("swamp")
+
+## Review P0-5: a run left through the pause menu raises runs, yet the first
+## real death still opens with Доля's first-death line.
+func test_first_death_after_a_quit_still_counts_as_first() -> void:
+	var m := MetaState.new()
+	m.story["deaths"] = 0  # a fresh save after one quit run
+	m.runs = 2
+	var ev := DialogueRules.record_run(m, "dead", { "tier": 1, "killer_id": "crawler" }, {}, { "locations": { "1": "swamp" } })
+	var names: Array = ev.map(func(e: Dictionary) -> String: return String(e.event))
+	assert_array(names).contains(["first_death"])
+	var ev2 := DialogueRules.record_run(m, "dead", { "tier": 1, "killer_id": "crawler" }, {}, { "locations": { "1": "swamp" } })
+	assert_array(ev2.map(func(e: Dictionary) -> String: return String(e.event))).not_contains(["first_death"])

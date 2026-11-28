@@ -34,6 +34,9 @@ var paint: VfxSprites
 var paint_floor: VfxSprites
 var _vig: Control
 var _vig_t: float = 0.0
+## Low health edge pulse (vfx.json low_hp_vignette): strength 0..1 and clock.
+var _low_k: float = 0.0
+var _low_t: float = 0.0
 var _step_t: float = 0.0
 var _ripple_t: float = 0.0
 var _gust_wait: float = 3.0
@@ -355,6 +358,13 @@ func _tick(dt: float) -> void:
 	if _vig_t > 0.0:
 		_vig_t = maxf(0.0, _vig_t - dt)
 		_vig.queue_redraw()
+	var lowk := 0.0
+	if world and world.player and is_instance_valid(world.player) and not world.player.dead:
+		lowk = low_hp_k(world.player.hp, Tune.f("player_hp"), float((data.get("low_hp_vignette", {}) as Dictionary).get("below", 0.3)))
+	if lowk > 0.0 or _low_k > 0.0:
+		_low_t += dt
+		_vig.queue_redraw()
+	_low_k = lowk
 
 func _actors() -> Array:
 	var out: Array = []
@@ -446,12 +456,26 @@ func _make_vignette() -> void:
 	cl.add_child(_vig)
 	add_child(cl)
 
+## Strength 0..1 of the low health pulse: 0 at or above `below` of the cap,
+## rising to 1 at zero health (pure, tested).
+static func low_hp_k(hp: float, cap: float, below: float) -> float:
+	var f := hp / maxf(cap, 0.001)
+	if f >= below or below <= 0.0:
+		return 0.0
+	return clampf(1.0 - f / below, 0.0, 1.0) * 0.6 + 0.4
+
 func _draw_vignette() -> void:
 	var vs: Dictionary = data.get("hurt_vignette", {})
 	var t0 := float(vs.get("time", 0.3))
-	if _vig_t <= 0.0 or t0 <= 0.0:
+	var a := 0.0
+	if _vig_t > 0.0 and t0 > 0.0:
+		a = float(vs.get("alpha", 0.4)) * (_vig_t / t0)
+	if _low_k > 0.0:  # slow heartbeat at low health (hud.md §2), under the hurt flash
+		var lv: Dictionary = data.get("low_hp_vignette", {})
+		var beat := 0.5 + 0.5 * sin(_low_t * TAU * float(lv.get("rate", 1.1)))
+		a = maxf(a, float(lv.get("alpha", 0.3)) * _low_k * (0.55 + 0.45 * beat))
+	if a <= 0.0:
 		return
-	var a := float(vs.get("alpha", 0.4)) * (_vig_t / t0)
 	if not GameSettings.flash_on:
 		a *= Tune.f("flash_off_mult")
 	var c := Color(String(vs.get("col", "#b3262e")), a)

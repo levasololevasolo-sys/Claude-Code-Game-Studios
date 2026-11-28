@@ -461,6 +461,8 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	amulet_hud.amulet = player.amulet
 	amulet_hud.position = HUD_RING_POS
 	layer.add_child(amulet_hud)
+	var warn := OffscreenWarn.new()  # arrows for wind-ups beyond the frame
+	layer.add_child(warn)
 	hero_bars = HeroBars.new()
 	hero_bars.hero = player
 	hero_bars.position = HUD_BARS_POS

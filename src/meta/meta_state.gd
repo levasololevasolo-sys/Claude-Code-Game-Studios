@@ -61,7 +61,7 @@ static func story_defaults() -> Dictionary:
 		"visits": 0, "last": {}, "ambient_recent": [],
 		"gods_seen": {}, "duos_seen": {}, "weapons_found": 0, "needles": 0, "death_streak": 0,
 		"embers_spent": 0, "embers_spent_total": 0, "wins_no_needle": 0, "pending": [],
-		"god_seen": {}, "god_recent": [], "history": [] }
+		"god_seen": {}, "god_recent": [], "history": [], "deaths": 0 }
 
 func to_dict() -> Dictionary:
 	var d := extra.duplicate(true)
@@ -119,6 +119,8 @@ static func from_dict(d: Dictionary) -> MetaState:
 	var st: Dictionary = story_defaults()
 	if d.get("story") is Dictionary:
 		st.merge((d.story as Dictionary).duplicate(true), true)
+		if not (d.story as Dictionary).has("deaths"):
+			st["deaths"] = -1  # a save from before the counter: DialogueRules infers it
 	st.visits = int(st.visits)
 	for k: String in ["weapons_found", "needles", "death_streak", "embers_spent", "embers_spent_total", "wins_no_needle"]:
 		st[k] = int(st[k])

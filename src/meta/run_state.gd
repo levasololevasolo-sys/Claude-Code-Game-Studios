@@ -29,6 +29,8 @@ var rooms_cleared: int = 0
 var kills: int = 0
 var bosses: int = 0
 var killed_by: String = ""
+## How the last blow landed, e.g. "выстрел, 14 урона" (run summary), "" = unknown.
+var killed_how: String = ""
 ## Id of the killer (enemy kind, or the location's boss id) for the dialogue events.
 var killer_id: String = ""
 var rng_states: Dictionary = {}
@@ -49,7 +51,7 @@ var forge_tiers: Array = []
 
 const FIELDS: Array[String] = ["run_seed", "tier", "room_k", "stage", "hp", "max_hp", "charge", "amulet",
 	"build", "embers", "res", "since_god", "gap_need", "reward", "rooms_cleared", "kills", "bosses",
-	"killed_by", "killer_id", "rng_states", "arm", "sub", "arms_auto", "story_ev", "needle", "revives_used", "forge_tiers"]
+	"killed_by", "killed_how", "killer_id", "rng_states", "arm", "sub", "arms_auto", "story_ev", "needle", "revives_used", "forge_tiers"]
 
 func to_dict() -> Dictionary:
 	var d := {}

@@ -89,7 +89,7 @@ func think(dt: float, hp_pos: Vector2) -> void:
 			st = "walk"
 			var kd := FrostRules.keep_dir(absf(dx), stat("keep_min"), stat("keep_max"))
 			vel.x = signf(dx) * (stat("speed") if kd > 0 else -stat("back_speed")) if kd != 0 else 0.0
-			if cd <= 0.0 and absf(dx) < stat("fire_range") and absf(hp_pos.y - position.y) < stat("range_y"):
+			if cd <= 0.0 and in_view() and absf(dx) < stat("fire_range") and absf(hp_pos.y - position.y) < stat("range_y"):
 				st = "cast"
 				t = stat("cast")
 				vel.x = 0.0

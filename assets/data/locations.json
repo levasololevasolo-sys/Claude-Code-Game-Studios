@@ -37,7 +37,7 @@
       "balvan": 1,
       "crawler": 1,
       "shishiga": 1,
-      "thrower": 2,
+      "thrower": 3,
       "bloat": 2,
       "bognitsa": 3,
       "vodyanitsa": 3
@@ -78,7 +78,7 @@
     "intro": {
       "ringer": 1,
       "rootling": 1,
-      "sentry": 2,
+      "sentry": 3,
       "bat": 2,
       "suchkovik": 3,
       "lesavka": 3
