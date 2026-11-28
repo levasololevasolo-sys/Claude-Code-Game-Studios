@@ -6,6 +6,11 @@
     "drag_up": 80,
     "drag_down": 40
   },
+  "smear": {
+    "_note": "WeaponSmear (src/vfx/weapon_smear.gd): light arc behind a swinging weapon (blend mix or add), above the darkness; lead = alpha share on the weapon itself so it reads through. samples along the last span (0..1) of the swing; alpha at the weapon, fading to 0 at the tail; col mixed into the weapon colour by col_mix; inner = where the ribbon starts, share of the drawn reach per weapon body.",
+    "samples": 12, "span": 0.55, "alpha": 0.85, "col_mix": 0.8, "col": "#fff2cc", "blend": "mix", "lead": 0.35,
+    "inner": { "blade": 0.45, "hammer": 0.55, "spear": 0.6, "staff": 0.2, "sickles": 0.35 }
+  },
   "enemy_rim": {
     "col": "#120d12",
     "alpha": 0.8,
