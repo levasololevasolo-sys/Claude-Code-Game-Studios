@@ -1,5 +1,5 @@
 {
-	"_note": "Boss finishers (src/enemies/boss_finisher.gd). At 0 hp a lair boss kneels (death sheet held at kneel_k) and waits; the hero walks up (reach px) and presses interact (a scripted hero starts it on its own). The scene then runs on real time: bars slide in (bars_in), the hero stands stand_dx px from the boss's edge (w/2 + stand_dx), the camera zooms ×zoom over zoom_in s, the HUD hides, the screen takes the boss's colour grade (grade at grade_a), `title` shows, the boss row's `beats` fire at their times (s): prop = the folk weapon of the boss's weakness appears, strike = the blow (hero swing, hitstop, shake, flash, sfx), burst = the boss comes apart (style particles, death sheet runs kneel_k -> 1, fade), end = bars out, the defeat line, control back. Interact after skip_after s jumps to `end`. hint = a line over the hero when the boss enters its last phase (phase 3, below the last phase mark). Colours are the style's particles. Lore: design/narrative/boss-finishers.md. Each blow flashes an impact frame (impact_time s). auto_wait = s a scripted hero (bot, check) waits before it starts the scene on its own. Plan З-8: the music bus goes silent over hush_in s on the first blow, stays silent to `end` + hush_hold s, comes back over hush_out s. Plan Б-1/БС-4: LairBoss.on_break() (full Надлом in the boss's last phase) kneels her at once.",
+	"_note": "Boss finishers (src/enemies/boss_finisher.gd). At 0 hp a lair boss kneels (death sheet held at kneel_k) and waits; the hero walks up (reach px) and presses interact (a scripted hero starts it on its own). The scene then runs on real time: bars slide in (bars_in), the hero stands stand_dx px from the boss's edge (w/2 + stand_dx), the camera zooms ×zoom over zoom_in s, the HUD hides, the screen takes the boss's colour grade (grade at grade_a), `title` shows, the boss row's `beats` fire at their times (s): prop = the folk weapon of the boss's weakness appears, strike = the blow (hero swing, hitstop, shake, flash, sfx), burst = the boss comes apart (style particles, death sheet runs kneel_k -> 1, fade), end = bars out, the defeat line, control back. Interact after skip_after s jumps to `end`. hint = a line over the hero when the boss enters its last phase (phase 3, below the last phase mark). Colours are the style's particles. Lore: design/narrative/boss-finishers.md. Each blow flashes an impact frame (impact_time s). auto_wait = s a scripted hero (bot, check) waits before it starts the scene on its own. Plan З-8: the music bus goes silent over hush_in s on the first blow, stays silent to `end` + hush_hold s, comes back over hush_out s. Plan Б-1/БС-4: LairBoss.on_break() (full Надлом in the boss's last phase) kneels her at once. Plan Б-1 (logic of the blow): each boss row has a `cache` = where its folk weapon lies in the arena (src/enemies/finisher_cache.gd): x_k of the room width (kept margin px from the walls), base art base_h px tall (base_open after the take), the item at item_off (px from the cache foot) item_h px tall turned item_rot degrees, reach px, prompt, take_line (over the hero), need (shown over the kneeling boss while the hero has no weapon), glow colour, light_r/light_a. base_is_item: the base itself is taken (Морена's effigy). Without the weapon «[E] Добить» does not start; a scripted hero takes it on its own.",
 	"defaults": {
 		"reach": 190,
 		"stand_dx": 90,
@@ -28,8 +28,9 @@
 		"title": "Куриный бог",
 		"sub": "Камень с дырой: сквозь него кикимора видна как есть",
 		"kneel_line": "Не смотри... через камень не смотри...",
-		"hint": "В кармане холодеет куриный бог. Кикимора его боится.",
+		"hint": "Куриный бог висит на камыше у воды. Возьми его: сквозь дыру кикимора видна как есть.",
 		"prop": "res://assets/art/fx/finishers/kikimora_stone.png",
+		"slime": "res://assets/art/fx/finishers/kikimora_slime.png",
 		"beats": {
 			"prop": 0.5,
 			"strike": 2.1,
@@ -51,14 +52,35 @@
 		"flash": 0.8,
 		"shake": 16,
 		"hitstop": 0.18,
-		"grade": "#2a5a3a"
+		"grade": "#2a5a3a",
+		"cache": {
+			"kind": "reeds",
+			"x_k": 0.15,
+			"base": "res://assets/art/fx/finishers/kikimora_reeds.png",
+			"base_h": 170,
+			"item": "res://assets/art/fx/finishers/kikimora_stone.png",
+			"item_off": [
+				-14,
+				-118
+			],
+			"item_h": 62,
+			"item_rot": 0,
+			"bob": true,
+			"reach": 120,
+			"prompt": "[E] Снять куриный бог",
+			"take_line": "Камень с дырой. Холодный, как вода в омуте.",
+			"need": "Нужен куриный бог: он висит на камыше",
+			"glow": "#dfe9ff",
+			"light_r": 150,
+			"light_a": 0.5
+		}
 	},
 	"likho": {
 		"style": "stake",
 		"title": "Кол в око",
 		"sub": "Одноглазое Лихо слепнет от калёного осинового кола",
 		"kneel_line": "Не вижу... не вижу тебя...",
-		"hint": "Осиновый кол тлеет в углях. Лихо видит одним глазом.",
+		"hint": "Осиновый кол калится в углях костра. Вынь его: Лихо видит одним глазом.",
 		"prop": "res://assets/art/fx/finishers/likho_stake.png",
 		"beats": {
 			"prop": 0.5,
@@ -82,14 +104,35 @@
 		"shake": 20,
 		"hitstop": 0.22,
 		"grade": "#5a2a10",
-		"eye_drop": 0.1
+		"eye_drop": 0.1,
+		"cache": {
+			"kind": "fire",
+			"x_k": 0.15,
+			"base": "res://assets/art/props/campfire_lit.webp",
+			"base_h": 120,
+			"item": "res://assets/art/fx/finishers/likho_stake.png",
+			"item_off": [
+				10,
+				-70
+			],
+			"item_h": 34,
+			"item_rot": -28,
+			"reach": 120,
+			"prompt": "[E] Вынуть кол из углей",
+			"take_line": "Кол раскалён докрасна. Осина, как в сказке.",
+			"need": "Нужен калёный кол: он в костре",
+			"glow": "#ff8a3d",
+			"light_r": 240,
+			"light_a": 0.75,
+			"sfx": "fire_whoosh"
+		}
 	},
 	"morena": {
 		"style": "effigy",
 		"title": "Проводы зимы",
 		"sub": "Чучело Марены горит, и снег уходит водой",
 		"kneel_line": "Весна... не пускай её...",
-		"hint": "Зима уходит, когда горит её чучело. Береги огонь.",
+		"hint": "Зиму провожают огнём. Возьми соломенное чучело Марены и сожги его перед ней.",
 		"prop": "res://assets/art/fx/finishers/morena_effigy.png",
 		"prop_burn": "res://assets/art/fx/finishers/morena_effigy_burn.png",
 		"sprouts": "res://assets/art/fx/finishers/morena_sprouts.png",
@@ -114,14 +157,34 @@
 		"flash": 0.9,
 		"shake": 14,
 		"hitstop": 0.16,
-		"grade": "#2a4a7a"
+		"grade": "#2a4a7a",
+		"cache": {
+			"kind": "effigy",
+			"x_k": 0.15,
+			"base": "res://assets/art/fx/finishers/morena_effigy.png",
+			"base_h": 150,
+			"base_is_item": true,
+			"item": "res://assets/art/fx/finishers/morena_effigy.png",
+			"item_off": [
+				0,
+				-75
+			],
+			"item_h": 150,
+			"reach": 120,
+			"prompt": "[E] Взять чучело",
+			"take_line": "Соломенная Марена. Её жгут, чтобы пришла весна.",
+			"need": "Нужно чучело Марены: оно стоит в снегу",
+			"glow": "#ffe08a",
+			"light_r": 150,
+			"light_a": 0.5
+		}
 	},
 	"gorynych": {
 		"style": "heads",
 		"title": "Три головы, три удара",
 		"sub": "Рубить и сразу прижигать, иначе отрастут",
 		"kneel_line": "Не руби... отрастут... всё равно отрастут...",
-		"hint": "Голова отрастёт, если шею не прижечь. Держи огонь рядом.",
+		"hint": "Голова отрастёт, если шею не прижечь. Факел горит в костре.",
 		"prop": "res://assets/art/fx/finishers/gorynych_torch.png",
 		"head": "res://assets/art/fx/finishers/gorynych_head.png",
 		"beats": {
@@ -147,16 +210,37 @@
 		"flash": 0.85,
 		"shake": 18,
 		"hitstop": 0.12,
-		"grade": "#6a3a10"
+		"grade": "#6a3a10",
+		"cache": {
+			"kind": "fire",
+			"x_k": 0.15,
+			"base": "res://assets/art/props/campfire_lit.webp",
+			"base_h": 120,
+			"item": "res://assets/art/fx/finishers/gorynych_torch.png",
+			"item_off": [
+				18,
+				-80
+			],
+			"item_h": 90,
+			"item_rot": 18,
+			"reach": 120,
+			"prompt": "[E] Взять факел",
+			"take_line": "Факел. Рубить и сразу прижигать.",
+			"need": "Нужен факел: он в костре",
+			"glow": "#ff9a3a",
+			"light_r": 240,
+			"light_a": 0.75,
+			"sfx": "fire_whoosh"
+		}
 	},
 	"koschei": {
 		"style": "needle",
 		"title": "Смерть в игле",
 		"sub": "Игла в яйце, яйцо в утке... Игла ломается",
 		"kneel_line": "Не трожь... то, что в яйце...",
-		"hint": "Его смерть в игле, игла в яйце. Яйцо у тебя за пазухой.",
-		"prop": "res://assets/art/fx/finishers/koschei_egg.png",
-		"needle": "res://assets/art/fx/finishers/koschei_needle.png",
+		"hint": "Его смерть в игле, игла в яйце, яйцо в железном сундуке. Открой сундук.",
+		"prop": "res://assets/art/fx/finishers/koschei_egg_whole.png",
+		"needle": "res://assets/art/fx/finishers/koschei_needle_whole.png",
 		"dust": "res://assets/art/fx/finishers/koschei_dust.png",
 		"beats": {
 			"prop": 0.5,
@@ -182,6 +266,28 @@
 		"shake": 22,
 		"hitstop": 0.25,
 		"grade": "#3a2050",
-		"kneel_k": 0.3
+		"kneel_k": 0.3,
+		"egg_cracked": "res://assets/art/fx/finishers/koschei_egg.png",
+		"cache": {
+			"kind": "chest",
+			"x_k": 0.15,
+			"base": "res://assets/art/props/chest_iron_closed.webp",
+			"base_open": "res://assets/art/props/chest_iron_open.webp",
+			"base_h": 110,
+			"item": "res://assets/art/fx/finishers/koschei_egg_whole.png",
+			"item_off": [
+				0,
+				-60
+			],
+			"item_h": 54,
+			"reach": 120,
+			"prompt": "[E] Открыть сундук",
+			"take_line": "Яйцо. Тёплое. Внутри что-то светится.",
+			"need": "Нужно яйцо: оно в железном сундуке",
+			"glow": "#ffe08a",
+			"light_r": 170,
+			"light_a": 0.55,
+			"sfx": "chest_open"
+		}
 	}
 }

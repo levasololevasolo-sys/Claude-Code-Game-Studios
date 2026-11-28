@@ -172,6 +172,13 @@ static func show_hint(b: LairBoss) -> void:
 func is_done() -> bool:
 	return state == "done"
 
+## True when the hero holds the folk weapon (the boss's cache was opened, or
+## the boss has no cache).
+func has_item() -> bool:
+	if boss == null or not is_instance_valid(boss):
+		return true
+	return boss.cache == null or not is_instance_valid(boss.cache) or boss.cache.taken
+
 # ---------------- node ----------------
 
 func _ready() -> void:
@@ -184,6 +191,11 @@ func _ready() -> void:
 	_boss_pos = boss.position if boss else Vector2.ZERO
 	if boss:
 		defeat_line = boss.story_line("defeat")
+	# Load the art now: a texture first loaded in _draw stays blank on the
+	# compatibility renderer (see Chest).
+	for k: String in row:
+		if row[k] is String and String(row[k]).begins_with("res://"):
+			_texture(k)
 	_layer = CanvasLayer.new()
 	_layer.layer = 15
 	add_child(_layer)
@@ -219,10 +231,16 @@ func _tick_wait(dt: float) -> void:
 	if _rng.randf() < dt * 6.0:
 		_spawn(_boss_pos + Vector2(_rng.randf_range(-40, 40), -_rng.randf_range(20, 120)), Vector2(0, -30), 1.2, _col(0), 3.0, 0.0, "dot")
 	if p.scripted:
+		# A bot or a check fetches the weapon on its own.
+		if not has_item():
+			boss.cache.take()
 		if near or wait_t >= float(row.get("auto_wait", 3.0)):
 			begin()
 	elif near and Input.is_action_just_pressed(&"interact"):
-		begin()
+		if has_item():
+			begin()
+		else:
+			Audio.play(&"ui_error_clank")
 
 ## Starts the scene: the hero is held (scripted, empty input, invulnerable).
 func begin() -> void:
@@ -244,6 +262,10 @@ func begin() -> void:
 		# The HUD hides while a scene node is in the tree (World._physics_process).
 		_scene_prev = _world.scene_node
 		_world.scene_node = self
+		# Lines floating over the hero (the hint, the cache's take line) leave the scene.
+		for c in _world.get_children():
+			if c is FinisherHint:
+				c.queue_free()
 	if boss:
 		boss.line_t = 0.0
 	Audio.play(&"ui_confirm_gold")
@@ -517,9 +539,10 @@ func _draw() -> void:
 		draw_circle(top + Vector2(0, -8), 10.0 + 4.0 * pulse, Color(_col(0), 0.35 * pulse))
 		draw_circle(top + Vector2(0, -8), 5.0, Color(1, 0.95, 0.8, 0.9))
 		if near:
-			var txt := String(row.get("prompt", "[E] Добить"))
-			draw_string_outline(font, top + Vector2(-160, -26), txt, HORIZONTAL_ALIGNMENT_CENTER, 320, 28, 7, Color(0, 0, 0, 0.95))
-			draw_string(font, top + Vector2(-160, -26), txt, HORIZONTAL_ALIGNMENT_CENTER, 320, 28, Color(1.0, 0.9, 0.6))
+			var ok := has_item()
+			var txt := String(row.get("prompt", "[E] Добить")) if ok else String((row.get("cache", {}) as Dictionary).get("need", "Нужно оружие"))
+			draw_string_outline(font, top + Vector2(-260, -26), txt, HORIZONTAL_ALIGNMENT_CENTER, 520, 28, 7, Color(0, 0, 0, 0.95))
+			draw_string(font, top + Vector2(-260, -26), txt, HORIZONTAL_ALIGNMENT_CENTER, 520, 28, Color(1.0, 0.9, 0.6) if ok else Color(0.8, 0.85, 1.0))
 	else:
 		_draw_style()
 	for pt: Dictionary in parts:
@@ -557,7 +580,7 @@ func _draw_style() -> void:
 			if t >= prop_t and t < end:
 				var rise := clampf((t - prop_t) / 0.5, 0.0, 1.0)
 				var at := hand + Vector2(0, -40.0 * rise)
-				if not _sprite("prop", at + Vector2(0, 30), 64.0):
+				if not _sprite("prop", at + Vector2(0, 50), 100.0):
 					draw_circle(at, 22.0, Color("#8c8f96"))
 					draw_circle(at, 8.0, Color(0.85, 0.9, 1.0, 0.6 + 0.4 * rise))
 					draw_line(at + Vector2(0, -22), hand, Color("#b0302a"), 3.0)
@@ -582,6 +605,9 @@ func _draw_style() -> void:
 				draw_circle(Vector2.ZERO, 40.0 + 110.0 * k2, Color(_col(1), 0.7 * fade))
 				draw_arc(Vector2.ZERO, 120.0 + 420.0 * k2, 0.0, TAU, 48, Color(_col(3), 0.45 * (1.0 - k2)), 8.0)
 				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+				# The slime splash she comes apart into, sinking back into the bog.
+				var sink := clampf((t - burst - 0.5) / 1.5, 0.0, 1.0)
+				_sprite("slime", Vector2(_boss_pos.x, gy + 8.0), 150.0 * minf(1.0, k2 * 3.0) * (1.0 - 0.7 * sink), 0.0, fade * (1.0 - 0.5 * sink), flip)
 		"stake":
 			if t >= prop_t and t < burst + 1.4:
 				var k := clampf((t - prop_t) / 0.4, 0.0, 1.0)
@@ -616,11 +642,13 @@ func _draw_style() -> void:
 				draw_circle(e, 30.0 * k3, Color(1, 0.95, 0.8, 0.9 * k3))
 		"effigy":
 			if t >= prop_t and t < end - 0.3:
+				# The hero carries the effigy from the cache and plants it before her.
 				var rise := clampf((t - prop_t) / 0.7, 0.0, 1.0)
-				var at := Vector2(_boss_pos.x - _side() * 10.0, gy + 160.0 * (1.0 - rise))
+				rise = rise * rise * (3.0 - 2.0 * rise)
+				var at := (hand + Vector2(0, 70)).lerp(Vector2(_boss_pos.x - _side() * 10.0, gy), rise)
 				var burning := t >= strike
 				var a := clampf((end - 0.3 - t) / 1.5, 0.0, 1.0) if burning else 1.0
-				if not _sprite("prop_burn" if burning else "prop", at, 240.0, 0.0, a, flip):
+				if not _sprite("prop_burn" if burning else "prop", at, lerpf(150.0, 240.0, rise), 0.0, a, flip):
 					draw_line(at, at + Vector2(0, -230), Color("#8a6f48", a), 8.0)
 					draw_line(at + Vector2(-60, -170), at + Vector2(60, -170), Color("#8a6f48", a), 6.0)
 					draw_colored_polygon(PackedVector2Array([at + Vector2(-50, -40), at + Vector2(50, -40), at + Vector2(24, -170), at + Vector2(-24, -170)]), Color(0.92, 0.9, 0.82, a))
@@ -685,8 +713,10 @@ func _draw_style() -> void:
 						draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 				else:
 					var k7 := clampf((t - crack) / 0.5, 0.0, 1.0)
+					# The egg cracks in the hand and the needle rises out of it.
+					_sprite("egg_cracked", at + Vector2(0, 26), 52.0, 0.0, 1.0 - 0.6 * k7)
 					var nd := at + Vector2(0, -40.0 * k7)
-					if not _sprite("needle", nd + Vector2(0, 40), 80.0, 0.0, 1.0):
+					if not _sprite("needle", nd + Vector2(7, 0), 16.0, -PI / 2.0, 1.0):
 						draw_line(nd + Vector2(0, 36), nd + Vector2(0, -36), _col(0), 3.0)
 					draw_circle(nd, 16.0 + 6.0 * sin(_anim * 12.0), Color(_col(1), 0.35))
 			if t >= strike and t < end:

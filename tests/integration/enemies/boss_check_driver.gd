@@ -194,7 +194,10 @@ func _run_likho(id: String = "likho") -> void:
 	_ok(ok, "Лихо dies")
 	await _frames(30)
 	await _shot("boss-%s-dead.png" % id)
-	_ok((_boss.line == String(row.lines.death_first) or id != "likho" and id != "morena" and _boss.line != "") and _boss.line_t > 0.0, "death line: %s" % _boss.line)
+	# The boss kneels for its finisher (BossFinisher): it says the kneel line now and
+	# the finisher shows the defeat line at the end of the scene.
+	var dl := _boss.finisher.defeat_line if _boss.finisher else _boss.line
+	_ok((dl == String(row.lines.death_first) or id != "likho" and id != "morena" and dl != "") and _boss.line != "" and (_boss.line_t > 0.0 or _boss.finisher != null), "death line: %s (kneel line: %s)" % [dl, _boss.line])
 	var left := 0
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if not (e as Enemy).dead:
@@ -321,7 +324,10 @@ func _run_morena(id: String = "morena") -> void:
 	_ok(ok, "Морена dies")
 	await _frames(30)
 	await _shot("boss-%s-dead.png" % id)
-	_ok((_boss.line == String(row.lines.death_first) or id != "likho" and id != "morena" and _boss.line != "") and _boss.line_t > 0.0, "death line: %s" % _boss.line)
+	# The boss kneels for its finisher (BossFinisher): it says the kneel line now and
+	# the finisher shows the defeat line at the end of the scene.
+	var dl := _boss.finisher.defeat_line if _boss.finisher else _boss.line
+	_ok((dl == String(row.lines.death_first) or id != "likho" and id != "morena" and dl != "") and _boss.line != "" and (_boss.line_t > 0.0 or _boss.finisher != null), "death line: %s (kneel line: %s)" % [dl, _boss.line])
 	var left := 0
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if not (e as Enemy).dead:

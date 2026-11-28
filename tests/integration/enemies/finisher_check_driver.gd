@@ -49,6 +49,13 @@ func _wait(cond: Callable, max_frames: int) -> bool:
 		await get_tree().physics_frame
 	return cond.call()
 
+## One press of the real interact action.
+func _press() -> void:
+	Input.action_press(&"interact")
+	await _frames(1)
+	Input.action_release(&"interact")
+	await _frames(1)
+
 func _run() -> void:
 	var ids: Array = TIERS.keys()
 	for a in OS.get_cmdline_user_args():
@@ -110,8 +117,30 @@ func _one(id: String) -> void:
 	_ok(not fin.near and fin.state == "wait", "%s: far hero, no prompt, waits" % id)
 	await _frames(200)
 	_ok(fin.state == "wait" and is_instance_valid(boss), "%s: still kneels after 3 s with a real hero away" % id)
+	# Plan Б-1: without the folk weapon from the arena's cache she cannot be finished.
+	var cache := boss.cache
+	_ok(cache != null and is_instance_valid(cache) and not cache.taken, "%s: the weapon waits in its cache at x %d" % [id, cache.position.x if cache else -1])
 	p.position = Vector2(boss.position.x - 150.0, Tune.f("ground_y"))
 	p.velocity = Vector2.ZERO
+	await _frames(10)
+	await _press()
+	_ok(fin.near and fin.state == "wait" and not fin.has_item(), "%s: no weapon, no finisher («%s»)" % [id, (fin.row.get("cache", {}) as Dictionary).get("need", "")])
+	await _shot("fin-%s-need.png" % id)
+	if cache:
+		p.position = Vector2(cache.position.x + 50.0, Tune.f("ground_y"))
+		p.velocity = Vector2.ZERO
+		_w.cam.reset_smoothing()
+		await _frames(20)
+		_ok(cache.near, "%s: prompt «%s» at the cache" % [id, cache.cfg.get("prompt", "")])
+		await _shot("fin-%s-cache.png" % id)
+		await _press()
+		_ok(cache.taken and fin.has_item(), "%s: the hero takes the weapon" % id)
+		await _frames(12)
+		await _shot("fin-%s-take.png" % id)
+		await _frames(40)
+	p.position = Vector2(boss.position.x - 150.0, Tune.f("ground_y"))
+	p.velocity = Vector2.ZERO
+	_w.cam.reset_smoothing()
 	await _frames(10)
 	_ok(fin.near, "%s: prompt «%s» near her" % [id, fin.row.get("prompt", "")])
 	await _shot("fin-%s-kneel.png" % id)
