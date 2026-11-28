@@ -96,17 +96,25 @@ func any_save() -> bool:
 
 ## Slot to continue: the last used one if it has a save, else the first with one (0 = none).
 func continue_slot() -> int:
-	if last >= 1 and not (summary_of.call(last) as Dictionary).is_empty():
+	if last >= 1 and playable(summary_of.call(last)):
 		return last
 	for i in range(1, SaveSlots.SLOTS + 1):
-		if not (summary_of.call(i) as Dictionary).is_empty():
+		if playable(summary_of.call(i)):
 			return i
 	return 0
+
+## A slot summary that «Продолжить» may load (not empty, newer or broken).
+static func playable(s: Dictionary) -> bool:
+	return not s.is_empty() and not s.has("foreign") and not s.has("broken")
 
 ## One line about a slot: «Слот 2 · 12 забегов · угли 340 · Былина» or «Слот 2 · Пусто».
 static func slot_line(i: int, s: Dictionary) -> String:
 	if s.is_empty():
 		return "Слот %d · Пусто" % i
+	if bool(s.get("foreign", false)):
+		return "Слот %d · из новой версии игры (не трогаем)" % i
+	if bool(s.get("broken", false)):
+		return "Слот %d · повреждён" % i
 	var diff := String(s.get("difficulty", ""))
 	var levels: Dictionary = Difficulty.table().get("levels", {})
 	var dname := String((levels.get(diff, {}) as Dictionary).get("name", "")) if diff != "" else ""

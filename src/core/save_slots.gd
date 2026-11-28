@@ -20,9 +20,11 @@ static func slot_summary(i: int) -> Dictionary:
 	var path := slot_path(i)
 	if not FileAccess.file_exists(path):
 		return {}
-	var d := SaveFile.read(path)
+	var d := SaveFile.read(path, false)
+	if bool(d.get("_foreign", false)):
+		return { "foreign": true }
 	if not d.get("meta") is Dictionary:
-		return {}
+		return { "broken": true }
 	var m := MetaState.from_dict(d.meta)
 	return { "runs": m.runs, "wins": m.wins, "embers": m.embers, "difficulty": m.difficulty,
 		"run_on": d.get("run") is Dictionary }

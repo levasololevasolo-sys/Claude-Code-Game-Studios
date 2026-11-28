@@ -1,6 +1,9 @@
 ## The save file (ADR-0003 § File): one versioned JSON, written to a temp file
-## and renamed over the real one. A missing, broken or newer file reads as
-## defaults with a warning; a broken file is kept as save.bad.json.
+## and renamed over the real one; the previous file is kept as <name>.bak.json.
+## A broken file is moved aside as <name>.bad.<time>.json and the backup is
+## read instead. A file from a newer game version reads as {"_foreign": true}:
+## the game then never writes over it (review P1-5). Before the first upgrade
+## of an older file a copy is kept as <name>.v<N>.json.
 class_name SaveFile
 extends RefCounted
 
@@ -26,6 +29,8 @@ static func write(path: String, data: Dictionary) -> bool:
 		return false
 	var a := ProjectSettings.globalize_path(tmp)
 	var b := ProjectSettings.globalize_path(path)
+	if FileAccess.file_exists(path):
+		DirAccess.copy_absolute(b, ProjectSettings.globalize_path(bak_path(path)))
 	var err := DirAccess.rename_absolute(a, b)
 	if err != OK and FileAccess.file_exists(path):
 		# Rename over an existing file is not verified on every platform: drop it and retry.
@@ -35,23 +40,41 @@ static func write(path: String, data: Dictionary) -> bool:
 		push_error("SaveFile: rename failed (%s)" % error_string(err))
 	return err == OK
 
-## Reads `path`: {version, meta, run} or {} when there is nothing usable.
-static func read(path: String) -> Dictionary:
-	var src := path
+## Backup of `path`: the file as it was before the last write.
+static func bak_path(path: String) -> String:
+	return path.get_basename() + ".bak.json"
+
+## Parses one file: its Dictionary, or null when it is missing or broken.
+static func _parse(src: String) -> Variant:
 	if not FileAccess.file_exists(src):
-		src = path.get_basename() + ".tmp"
-		if not FileAccess.file_exists(src):
-			return {}
+		return null
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(src))
-	if not parsed is Dictionary:
-		push_warning("SaveFile: %s is broken, kept as save.bad.json" % src)
-		DirAccess.rename_absolute(ProjectSettings.globalize_path(src),
-			ProjectSettings.globalize_path(path.get_base_dir().path_join("save.bad.json")))
+	return parsed if parsed is Dictionary else null
+
+## Reads `path`: {version, meta, run}; {} when there is nothing usable;
+## {"_foreign": true, "version": N} for a file of a newer game. With
+## `side_effects` false (the menu's slot list) nothing is moved or copied.
+static func read(path: String, side_effects: bool = true) -> Dictionary:
+	var parsed: Variant = _parse(path)
+	if parsed == null and FileAccess.file_exists(path):
+		var bad := path.get_basename() + ".bad.%d.json" % int(Time.get_unix_time_from_system())
+		push_warning("SaveFile: %s is broken, reading the backup%s" % [path, (", kept as " + bad.get_file()) if side_effects else ""])
+		if side_effects:
+			DirAccess.rename_absolute(ProjectSettings.globalize_path(path), ProjectSettings.globalize_path(bad))
+	for alt in [bak_path(path), path.get_basename() + ".tmp"]:
+		if parsed == null:
+			parsed = _parse(alt)
+	if parsed == null:
 		return {}
 	var d: Dictionary = parsed
-	if int(d.get("version", 0)) > VERSION:
-		push_warning("SaveFile: %s is from a newer version, using defaults" % src)
-		return {}
+	var v := int(d.get("version", 0))
+	if v > VERSION:
+		push_warning("SaveFile: %s is from a newer version %d, not touching it" % [path, v])
+		return { "_foreign": true, "version": v }
+	if v < VERSION and side_effects and FileAccess.file_exists(path):
+		var keep := path.get_basename() + ".v%d.json" % v
+		if not FileAccess.file_exists(keep):
+			DirAccess.copy_absolute(ProjectSettings.globalize_path(path), ProjectSettings.globalize_path(keep))
 	return migrate(d)
 
 ## Brings an older file up to VERSION, one step per version. 1 -> 2 fills the

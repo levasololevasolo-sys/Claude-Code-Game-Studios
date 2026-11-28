@@ -9,6 +9,8 @@ extends Node
 signal saved(path: String, ok: bool)
 
 var save_path: String = "user://save.json"
+## The slot holds a save of a newer game version: never written (review P1-5).
+var save_locked: bool = false
 ## True when --save= named the file (checks): no slots, no main menu.
 var save_from_args: bool = false
 var meta: MetaState = MetaState.new()
@@ -49,6 +51,7 @@ func use_slot(i: int, new_game: bool) -> void:
 ## Reads the save file into meta and run (missing/broken -> defaults).
 func load_save() -> void:
 	var d := SaveFile.read(save_path)
+	save_locked = bool(d.get("_foreign", false))
 	meta = MetaState.from_dict(d.get("meta", {}) if d.get("meta") is Dictionary else {})
 	# A save that won before artifacts existed gets them now (artifacts-and-secrets).
 	Artifacts.grant_if_cleared(meta, Tune.table("artifacts"))
@@ -73,6 +76,10 @@ func _sync_difficulty() -> void:
 ## Writes meta and the run snapshot (with stream states). Points of writing:
 ## haven entry, end of run (ADR-0003); never mid-room.
 func write_save() -> bool:
+	if save_locked:
+		push_warning("Game: the save is from a newer version of the game; not writing over it")
+		saved.emit(save_path, false)
+		return false
 	if run and rng:
 		run.rng_states = rng.save_states()
 	var ok := SaveFile.write(save_path, { "meta": meta.to_dict(), "run": run.to_dict() if run else null })
