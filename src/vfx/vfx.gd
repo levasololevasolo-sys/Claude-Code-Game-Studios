@@ -29,6 +29,9 @@ var addp: VfxPool
 var grass: VfxGrass
 var lamps: VfxLamps
 var _layers: Array[VfxLayer] = []
+## Painted splashes over the actors, painted floor marks under them.
+var paint: VfxSprites
+var paint_floor: VfxSprites
 var _vig: Control
 var _vig_t: float = 0.0
 var _step_t: float = 0.0
@@ -64,6 +67,16 @@ func _ready() -> void:
 			l.material = m
 		add_child(l)
 		_layers.append(l)
+	var ps: Dictionary = data.get("painted", {})
+	paint_floor = VfxSprites.new()
+	paint_floor.spec = ps
+	paint_floor.z_index = int(ps.get("floor_z", -1))
+	add_child(paint_floor)
+	paint = VfxSprites.new()
+	paint.spec = ps
+	paint.floor_layer = paint_floor
+	paint.z_index = Z_NORM + 1
+	add_child(paint)
 	_emerge_on = bool(data.get("emerge_in_other_checks", false)) or not _other_check()
 	var w: Dictionary = (data.get("world", {}) as Dictionary).get(style, {})
 	var layout: Dictionary = world.room.layout if world and world.room else {}
@@ -165,23 +178,31 @@ static func _shape_of(s: String) -> int:
 ## The hit burst of `material` at `at` along `dir` (vfx-spec §3.1).
 func hit_fx(material: String, at: Vector2, dir: Vector2, heavy: bool, floor_y: float) -> int:
 	var m: Dictionary = (data.get("materials", {}) as Dictionary).get(material, {})
+	if paint and level() > 0:
+		paint.hit(material, at, dir, heavy)
 	return emit_specs(m.get("hit", []), at, dir, heavy, { "floor_y": floor_y })
 
 ## Death burst of `material` plus the Nav-mist / ember dissolve over `body`.
 func death_fx(material: String, at: Vector2, dir: Vector2, body: Rect2, body_col: Color, floor_y: float) -> int:
 	var m: Dictionary = (data.get("materials", {}) as Dictionary).get(material, {})
 	var ctx := { "floor_y": floor_y, "body": body, "body_col": body_col, "extra": float(data.get("death_mult", 1.6)) }
+	if paint and level() > 0:
+		paint.death(material, at, floor_y, body.size.x)
 	var made := emit_specs(m.get("death", []), at, dir, true, ctx)
 	ctx.extra = maxf(1.0, body.size.x * body.size.y / 2600.0)
 	return made + emit_specs(data.get("dissolve", []), at, Vector2.UP, false, ctx)
 
 ## The parry burst and shock ring at `at`, sparks flying along `dir`.
 func parry_fx(at: Vector2, dir: Vector2) -> int:
+	if paint and level() > 0:
+		paint.parry(at, dir)
 	return emit_specs(data.get("parry", []), at, dir, false, {})
 
 ## The hero's own blood and the red edge flash.
 func hero_hurt_fx(at: Vector2, dir: Vector2, floor_y: float) -> int:
 	_vig_t = float((data.get("hurt_vignette", {}) as Dictionary).get("time", 0.3))
+	if paint and level() > 0:
+		paint.hero_hurt(at, dir)
 	return emit_specs(data.get("hero_hurt", []), at, dir, false, { "floor_y": floor_y })
 
 ## Rise from the ground (or fade in, flyers) with the location's burst.
@@ -309,6 +330,9 @@ func _tick(dt: float) -> void:
 	norm.step(dt * k)
 	_tick_risers(dt * k)
 	addp.step(dt * k)
+	if paint:
+		paint.step(dt * k)
+		paint_floor.step(dt * k)
 	var cam := get_viewport().get_camera_2d()
 	if cam:
 		var half := get_viewport_rect().size / (2.0 * cam.zoom.x)

@@ -1,5 +1,6 @@
 {
   "_note": "Game-feel VFX (design/art/vfx-spec.md). Colours from art-bible §4; sizes px, speeds px/s, times s, spread/up in degrees. An emitter spec: shape (drop streak shard mist flash ring ember ripple), layer (norm = under the darkness, add = additive, self-lit), n, col [a, b] (random mix), col_end, speed, spread, up (bias towards up), life, size, size_end (multiplier), grav, drag (fraction of speed lost per s), splat (drop leaves a floor splat), bounce, len (streak length in s of travel / shard aspect), area (body / feet), dir_up (fly up, not along the hit), eye (at the eyes), always (emitted even at «выкл»).",
+  "painted": {"_note": "Painted splashes / floor marks (VfxSprites): hit_px long side of a hit splash (x1.5 heavy), pool_k x body width (min pool_min), times in s, cap live effects per layer, floor_z z of the floor marks.", "hit_px": 44, "hit_time": 0.32, "pool_k": 1.5, "pool_min": 48, "pool_time": 7.0, "puff_time": 0.5, "parry_px": 64, "parry_time": 0.22, "cap": 40, "floor_z": -1},
   "default_material": "flesh",
   "kind_material": { "dummy": "wood", "kikimora": "undead", "likho": "flesh", "morena": "ice", "boss": "undead" },
   "levels": { "2": 1.0, "1": 0.4, "0": 0.0 },

@@ -1,0 +1,98 @@
+{
+ "_note": "Painted hit / death effects (tools/asset-pipeline/navart/fx.py), read by VfxSprites.",
+ "hit": {
+  "flesh": [
+   "res://assets/art/fx/painted/blood_red_06.webp",
+   "res://assets/art/fx/painted/blood_red_08.webp",
+   "res://assets/art/fx/painted/blood_red_09.webp",
+   "res://assets/art/fx/painted/blood_red_10.webp",
+   "res://assets/art/fx/painted/blood_red_11.webp",
+   "res://assets/art/fx/painted/blood_red_12.webp"
+  ],
+  "undead": [
+   "res://assets/art/fx/painted/blood_green_03.webp",
+   "res://assets/art/fx/painted/blood_green_05.webp",
+   "res://assets/art/fx/painted/blood_green_06.webp",
+   "res://assets/art/fx/painted/blood_green_07.webp",
+   "res://assets/art/fx/painted/blood_green_08.webp"
+  ],
+  "bone": [
+   "res://assets/art/fx/painted/bones_10.webp",
+   "res://assets/art/fx/painted/bones_12.webp",
+   "res://assets/art/fx/painted/bones_16.webp"
+  ],
+  "wood": [
+   "res://assets/art/fx/painted/sparks_18.webp",
+   "res://assets/art/fx/painted/sparks_19.webp",
+   "res://assets/art/fx/painted/sparks_20.webp",
+   "res://assets/art/fx/painted/sparks_22.webp"
+  ],
+  "ice": [
+   "res://assets/art/fx/painted/sparks_23.webp",
+   "res://assets/art/fx/painted/sparks_24.webp",
+   "res://assets/art/fx/painted/sparks_28.webp",
+   "res://assets/art/fx/painted/sparks_29.webp"
+  ],
+  "metal": [
+   "res://assets/art/fx/painted/sparks_00.webp",
+   "res://assets/art/fx/painted/sparks_01.webp",
+   "res://assets/art/fx/painted/sparks_02.webp",
+   "res://assets/art/fx/painted/sparks_03.webp",
+   "res://assets/art/fx/painted/sparks_04.webp",
+   "res://assets/art/fx/painted/sparks_05.webp"
+  ]
+ },
+ "pool": {
+  "flesh": [
+   "res://assets/art/fx/painted/blood_pools_00.webp",
+   "res://assets/art/fx/painted/blood_pools_01.webp",
+   "res://assets/art/fx/painted/blood_pools_02.webp",
+   "res://assets/art/fx/painted/blood_pools_03.webp",
+   "res://assets/art/fx/painted/blood_pools_04.webp"
+  ],
+  "undead": [
+   "res://assets/art/fx/painted/blood_green_18.webp",
+   "res://assets/art/fx/painted/blood_green_19.webp",
+   "res://assets/art/fx/painted/blood_green_20.webp",
+   "res://assets/art/fx/painted/blood_green_21.webp",
+   "res://assets/art/fx/painted/blood_green_22.webp",
+   "res://assets/art/fx/painted/blood_green_23.webp"
+  ],
+  "bone": [
+   "res://assets/art/fx/painted/bones_27.webp",
+   "res://assets/art/fx/painted/bones_28.webp",
+   "res://assets/art/fx/painted/bones_29.webp",
+   "res://assets/art/fx/painted/bones_30.webp",
+   "res://assets/art/fx/painted/bones_31.webp"
+  ],
+  "ice": [
+   "res://assets/art/fx/painted/spirit_death_12.webp"
+  ]
+ },
+ "puff": {
+  "bone": [
+   "res://assets/art/fx/painted/bones_17.webp",
+   "res://assets/art/fx/painted/bones_20.webp"
+  ],
+  "ice": [
+   "res://assets/art/fx/painted/spirit_death_05.webp"
+  ],
+  "wood": [
+   "res://assets/art/fx/painted/slashes_18.webp",
+   "res://assets/art/fx/painted/slashes_19.webp",
+   "res://assets/art/fx/painted/slashes_20.webp"
+  ]
+ },
+ "parry": [
+  "res://assets/art/fx/painted/sparks_06.webp",
+  "res://assets/art/fx/painted/sparks_07.webp",
+  "res://assets/art/fx/painted/sparks_08.webp",
+  "res://assets/art/fx/painted/sparks_09.webp",
+  "res://assets/art/fx/painted/sparks_10.webp"
+ ],
+ "hero_hurt": [
+  "res://assets/art/fx/painted/blood_red_08.webp",
+  "res://assets/art/fx/painted/blood_red_10.webp",
+  "res://assets/art/fx/painted/blood_red_12.webp"
+ ]
+}
