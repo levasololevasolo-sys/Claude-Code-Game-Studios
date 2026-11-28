@@ -22,6 +22,7 @@ func _ready() -> void:
 	rules = TutorialRules.make(data)
 	_done_show = float(data.get("done_show", 0.9))
 	Events.hero_acted.connect(func(a: StringName, _p: float) -> void: _act(String(a)))
+	Events.limb_cut.connect(func(_e: Node2D, l: String) -> void: _act("sever_" + l))
 	Events.flare_fired.connect(func(_s: String, _p: float) -> void: _act("flare"))
 
 func _full() -> bool:

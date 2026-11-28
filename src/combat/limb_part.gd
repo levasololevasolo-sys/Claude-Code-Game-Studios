@@ -19,6 +19,8 @@ var ang: float = 0.0
 var life: float = 2.5
 ## Damage to other enemies, before nothing (already scaled by the caller). 0 = harmless.
 var dmg: float = 0.0
+## Stun the head gives each enemy it strikes, s (bosses are not stunned).
+var stun: float = 0.0
 ## Knockback of that hit, px/s.
 var kb: float = 0.0
 ## Hit radius of the projectile, px.
@@ -105,6 +107,11 @@ func _hit_others() -> void:
 		var h := Hit.make(Hit.Kind.PROJECTILE, dmg, position.x - signf(vel.x), kb)
 		h.source = source
 		e.hurt(h)
+		if stun > 0.0 and not e.boss:
+			e.stun = maxf(e.stun, stun)
+		if world:
+			world.add_ring(e.center(), 40.0)
+			world.add_shake(Tune.f("limb_shake") * 0.5)
 
 func _draw() -> void:
 	var fade := clampf(life / 0.5, 0.0, 1.0)
@@ -116,7 +123,8 @@ func _draw() -> void:
 		else:
 			draw_circle(p, 2.5, Color(0.55, 0.04, 0.08, k))
 	if tex != null:
-		draw_set_transform(Vector2.ZERO, ang, tex_scale)
+		# the cut part reads bigger than on the body (review P0-11: «a few pixels»)
+		draw_set_transform(Vector2.ZERO, ang, tex_scale * (Tune.f("limb_part_scale") if limb == "head" else 1.0))
 		draw_texture(tex, -tex_pivot, Color(1, 1, 1, fade))
 	draw_set_transform(Vector2.ZERO, ang)
 	if tex == null and poly.size() >= 3:

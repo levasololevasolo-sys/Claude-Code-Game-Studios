@@ -15,7 +15,7 @@ OK   down-air on the head outside an attack: plain [11.0]
 OK   down-air on the head during its attack: head off, damage [22.0]
 OK   it lives on headless: hp 7.0 / 40.0
 screenshot limb-head.png
-OK   the flying head hurts another enemy: [18.0]
+OK   the flying head hurts another enemy: [26.0]
 screenshot limb-death.png
 OK   two wolf deaths, plain and with the head: ["", "head"]
 DONE: 0 failed checks

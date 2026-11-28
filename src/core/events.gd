@@ -21,3 +21,7 @@ signal rune_taken(id: String, slot: String, replaced: String)
 ## landing weight 0.2-1), &"pogo", &"ground_slam".
 @warning_ignore("unused_signal")
 signal hero_acted(action: StringName, power: float)
+## An enemy lost `limb` ("arm" / "head") to the hero's blow (limb-zones §3;
+## the first-run lessons listen). `enemy` is an Enemy.
+@warning_ignore("unused_signal")
+signal limb_cut(enemy: Node2D, limb: String)

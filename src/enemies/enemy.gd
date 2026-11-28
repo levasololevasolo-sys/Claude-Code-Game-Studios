@@ -475,7 +475,11 @@ func _cut(limb: String, from_x: float) -> void:
 	if world:
 		world.request_hitstop(Tune.f("limb_hitstop"))
 		world.add_shake(Tune.f("limb_shake"))
+		if limb == LimbRules.HEAD:  # the signature moment: a beat of slow time and a flash
+			world.request_slow(Tune.f("limb_head_slow"), Tune.f("limb_head_slow_t"))
+			world.add_flash(Tune.f("limb_head_flash"))
 	limb_severed.emit(self, limb)
+	Events.limb_cut.emit(self, limb)
 
 ## Counts one precise hit on `limb` (§3.6); true when this one cuts it.
 func _count_limb_hit(limb: String) -> bool:
@@ -584,7 +588,11 @@ func _spawn_part(limb: String, row: Dictionary, away: int) -> LimbPart:
 		part.position = position + Vector2((float(hs[0]) + float(hs[1])) * 0.5 * w * face, -float(hs[3]) * h + rr)
 		part.vel = LimbRules.part_velocity(away, Tune.f("limb_head_speed"), Tune.f("limb_head_up"))
 		part.spin = 7.0 * away
-		part.dmg = Tune.f("limb_head_dmg") * dmg_mult()
+		# The head is the hero's weapon now: its damage scales with the location
+		# tier, not with the difficulty's enemy_dmg (that one is for blows on the
+		# hero; review P0-11 / BUG-A).
+		part.dmg = Tune.f("limb_head_dmg") * tier_mult(tier, Tune.f("tier_dmg"))
+		part.stun = Tune.f("limb_head_stun")
 		part.kb = Tune.f("limb_part_kb")
 	if world:
 		world.add_child(part)
