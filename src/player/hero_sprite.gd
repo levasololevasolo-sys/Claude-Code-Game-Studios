@@ -55,6 +55,11 @@ var _origin: Vector2 = Vector2.ZERO
 ## Outline + warm back light above the darkness (fix-plan P1-2 (1): the hero is
 ## the most readable thing on screen). visuals.json "hero_rim" overrides RIM.
 var _rim: Sprite2D
+## The near fist drawn over the weapon (hero_<anim>_fist.png, navart/hero.py
+## render_fist): a child of the Player, in front of its weapon drawing, so the
+## grip sits in the hand (developer report 2026-11-28). Null without sheets.
+var _fist: Sprite2D
+var _fist_tex: Dictionary = {}
 const RIM: Dictionary = { "col": "#0e0a08", "alpha": 0.95, "width": 5.0, "back": "#ffd9a0", "back_alpha": 0.5 }
 
 
@@ -74,6 +79,7 @@ func _ready() -> void:
 	_sprite.scale = Vector2.ONE * _scale
 	_light.position = (AMULET_PX - Vector2(float(origin[0]), float(origin[1]))) * _scale
 	_make_rim()
+	_make_fist()
 	if player:
 		player.hurt_taken.connect(_on_hurt)
 		player.parry_succeeded.connect(_on_parry_succeeded)
@@ -103,6 +109,49 @@ func _make_rim() -> void:
 	_rim.material = m
 	_rim.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	add_child(_rim)
+
+
+## The fist overlay, when the sheets have one and the Player draws the weapon.
+func _make_fist() -> void:
+	if bakes_weapon or player == null or _fist_texture("idle") == null:
+		return
+	_fist = Sprite2D.new()
+	_fist.name = "HeroFist"
+	_fist.centered = false
+	_fist.offset = _sprite.offset
+	_fist.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	player.add_child.call_deferred(_fist)
+
+
+func _fist_texture(anim_name: String) -> Texture2D:
+	if not _fist_tex.has(anim_name):
+		var dir := sheet_dir % tier if sheet_dir.contains("%d") else sheet_dir
+		var path := dir + "hero_%s_fist.png" % anim_name
+		_fist_tex[anim_name] = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	return _fist_tex[anim_name]
+
+
+## Keeps the fist overlay on this sprite's frame, transform and tint.
+func _sync_fist() -> void:
+	if _fist == null or not is_instance_valid(_fist):
+		return
+	var tex := _fist_texture(_cur)
+	_fist.visible = tex != null and visible and player.weapon != null and not player.dead
+	if not _fist.visible:
+		return
+	if _fist.texture != tex:
+		_fist.texture = tex
+		_fist.hframes = _sprite.hframes
+		_fist.vframes = _sprite.vframes
+	_fist.frame = _sprite.frame
+	_fist.transform = transform * _sprite.transform
+	_fist.modulate = modulate
+	_fist.self_modulate = _sprite.self_modulate
+
+
+func _exit_tree() -> void:
+	if _fist and is_instance_valid(_fist):
+		_fist.queue_free()
 
 
 ## Parsed hero_sheets.json ({cell, origin, height_px, anims{name: frames, cols, rows, fps, loop}}).
@@ -140,10 +189,15 @@ func set_tier(part: String, t: int) -> void:
 
 ## Every part in tier `t` (QA lineup); no-op for single-tier sheets.
 func set_all_tiers(t: int) -> void:
-	if not sheet_dir.contains("%d") or clampi(t, 1, 5) == tier:
+	# 1..5 armour tiers; 6..8 wardrobe skins when their sheets exist.
+	var top := 8 if sheet_dir.contains("%d") and DirAccess.dir_exists_absolute(sheet_dir % 8) else 5
+	if not sheet_dir.contains("%d") or clampi(t, 1, top) == tier:
 		return
-	tier = clampi(t, 1, 5)
+	tier = clampi(t, 1, top)
 	_tex.clear()
+	_fist_tex.clear()
+	if _fist:
+		_fist.texture = null
 	var keep := _cur
 	_cur = ""
 	if _sprite and keep != "":
@@ -154,10 +208,31 @@ func set_all_tiers(t: int) -> void:
 ## frame; the fixed old anchor when the sheets carry no hand points.
 func hand_point() -> Vector2:
 	var face: float = float(player.face) if player else 1.0
+	_sync_progress()
 	if _sprite == null or _cur == "" or not _meta.anims[_cur].has("hand"):
 		return Vector2(8.0 * face, -34.0)
 	var hp: Array = _meta.anims[_cur].hand[clampi(_sprite.frame, 0, _meta.anims[_cur].hand.size() - 1)]
 	return transform * ((Vector2(float(hp[0]), float(hp[1])) - _origin) * _scale)
+
+
+## Brings a progress-driven move (strike, roll, parry) to the Player's state
+## now: the weapon is drawn from the Player's tick, which can run several times
+## between two _process calls, and a stale frame put the grip far from the fist
+## (developer report 2026-11-28: «меч не в руке»).
+func _sync_progress() -> void:
+	if player == null or _sprite == null or _meta.is_empty():
+		return
+	var pick := HeroVisual.choose(HeroVisual.state_of(player), _hurt_t)
+	if float(pick.k) < 0.0:
+		return
+	var anim_name := String(pick.anim)
+	if anim_name == "parry":
+		anim_name = parry_anim(player.weapon.body_id() if player.weapon else "", _meta.get("anims", {}))
+	_show(anim_name)
+	_sprite.frame = frame_for_progress(float(pick.k), int(_meta.anims[_cur].frames))
+	if _rim:
+		_rim.frame = _sprite.frame
+	_sync_fist()
 
 
 func _texture(anim_name: String) -> CanvasTexture:
@@ -228,6 +303,7 @@ func _process(dt: float) -> void:
 	if a.has("amulet"):
 		var ap: Array = a.amulet[_sprite.frame]
 		_light.position = (Vector2(float(ap[0]), float(ap[1])) - _origin) * _scale
+	_sync_fist()
 	_light.energy = (0.9 + 0.8 * fill) * light_k
 	_light.texture_scale = (2.2 + 1.2 * fill) * (0.6 if light_k < 1.0 else 1.0)
 

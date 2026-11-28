@@ -175,7 +175,8 @@ func _maybe_tutorial() -> void:
 	_tut_layer.layer = PostFx.LAYER + 2
 	var hint := TutorialHint.new()
 	hint.world = world
-	hint.position = Vector2(960, 860)
+	# Top centre, under the weapon panel: at 860 it lay over the hero (bot QA 2026-11-28).
+	hint.position = Vector2(960, float(Tune.table("tutorial").get("hint_y", 210)))
 	hint.finished.connect(func() -> void:
 		game.meta.story.flags["tutorial_done"] = true
 		_note("tutorial done")

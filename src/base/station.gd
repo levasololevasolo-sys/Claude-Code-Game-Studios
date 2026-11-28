@@ -74,7 +74,7 @@ func _process(dt: float) -> void:
 ## Name plate and the E key (drawn by _tag, above the darkness).
 func _draw_tag() -> void:
 	var font := ThemeDB.fallback_font
-	var h := float(row.get("h", 160))
+	var h := top_h()
 	var label := String(row.get("name", ""))
 	var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
 	_tag.draw_rect(Rect2(-w / 2.0 - 14, -h - 100, w + 28, 40), Color(0.06, 0.04, 0.03, 0.72))
@@ -86,11 +86,17 @@ func _draw_tag() -> void:
 		_tag.draw_rect(b, C_GOLD, false, 2.5)
 		_tag.draw_string(font, b.position + Vector2(0, 30), "E", HORIZONTAL_ALIGNMENT_CENTER, b.size.x, 28, C_GOLD)
 
+## Height the plate and the drawing are laid from: the drawn NPC's own height
+## when it has art (bot QA 2026-11-28: plates hung at base.json heights, far
+## above small figures such as Доля), else base.json `h`.
+func top_h() -> float:
+	if sprite and NpcSprite.height_of(id()) > 0.0:
+		return NpcSprite.height_of(id()) - 40.0
+	return float(row.get("h", 160))
+
 func _draw() -> void:
 	var font: Font = ThemeDB.fallback_font
-	var h := float(row.get("h", 160))
-	if sprite:
-		h = NpcSprite.height_of(id()) - 40.0
+	var h := top_h()
 	var body := Color(String(row.get("body", "#5B3A24")))
 	var trim := Color(String(row.get("trim", "#C8902E")))
 	var warm := Color("#FF9A3C")
