@@ -203,3 +203,24 @@ static func _greater(a: Array, b: Array) -> bool:
 		if a[i] != b[i]:
 			return a[i] > b[i]
 	return false
+
+# ---------------- death as a scene (fix-plan P1-13) ----------------
+
+## Доля's line for the red thread: of `pool` (dialogue.json death_pull_lines),
+## the lines naming `killer` if any, else those of `location`, else the plain
+## ones; `turn` (runs so far) rotates among them. {} when the pool is empty.
+static func death_pull_line(pool: Array, location: String, killer: String, turn: int) -> Dictionary:
+	var by_killer: Array = []
+	var by_loc: Array = []
+	var plain: Array = []
+	for l: Dictionary in pool:
+		if l.has("killer"):
+			if String(l.killer) == killer:
+				by_killer.append(l)
+		elif l.has("location"):
+			if String(l.location) == location:
+				by_loc.append(l)
+		else:
+			plain.append(l)
+	var pick: Array = by_killer if not by_killer.is_empty() else (by_loc if not by_loc.is_empty() else plain)
+	return pick[posmod(turn, pick.size())] if not pick.is_empty() else {}

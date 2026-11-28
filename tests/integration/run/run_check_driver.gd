@@ -145,6 +145,14 @@ func _run() -> void:
 	var hit := Hit.make(Hit.Kind.CONTACT, 1.0e5, killer.position.x, 0.0)
 	hit.source = killer
 	p2.hurt(hit)
+	await _frames(2)
+	p2.velocity = Vector2.ZERO
+	p2.position.x = _w.cam.get_screen_center_position().x  # the 1e5 blow throws him off screen
+	var pull := _find_pull()
+	_check(pull != null and pull.line != "", "the red thread pulls the hero: «%s»" % (pull.line if pull else ""))
+	await get_tree().create_timer(1.7).timeout
+	_note("death pull: hero %s vis %s a %.2f cam %s" % [p2.global_position, p2.visual.position if p2.visual else Vector2.ZERO, p2.visual.modulate.a if p2.visual else -1.0, _w.cam.get_screen_center_position()])
+	await _shot("death-pull.png")
 	ok = await _wait(func() -> bool: return _d.screen is RunSummaryScreen, 400)
 	_check(ok, "summary after death")
 	await _frames(3)
@@ -177,3 +185,9 @@ func _distinct(a: Array) -> bool:
 	for x: Variant in a:
 		seen[x] = true
 	return seen.size() == a.size()
+
+func _find_pull() -> DeathPull:
+	for c in _w.get_children():
+		if c is DeathPull:
+			return c
+	return null

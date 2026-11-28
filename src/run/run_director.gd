@@ -784,7 +784,23 @@ func _on_died(hit: Hit) -> void:
 			(e as LairBoss).on_hero_died()
 	phase = "dead"
 	_dead_t = Tune.f("death_summary_delay")
+	_death_pull()
 	_note("hero died in %s %d, killed by %s" % [run.stage, run.room_k, run.killed_by])
+
+## Death as a scene (fix-plan P1-13): Доля's red thread lifts the hero while
+## her line shows; the summary follows after death_summary_delay.
+func _death_pull() -> void:
+	if world.player == null or not is_instance_valid(world.player):
+		return
+	var dlg: Dictionary = Tune.table("dialogue")
+	var loc := String((dlg.get("locations", {}) as Dictionary).get(str(run.tier), ""))
+	var l := StoryRules.death_pull_line(dlg.get("death_pull_lines", []), loc, run.killer_id, game.meta.runs)
+	var dp := DeathPull.new()
+	dp.hero = world.player
+	dp.line = String(l.get("ru", ""))
+	dp.time = Tune.f("death_pull_time")
+	dp.lift = Tune.f("death_pull_lift")
+	world.add_child(dp)
 
 ## The run is won: the first win plays StoryScene "first_win" (a text sequence),
 ## then endRun with outcome "win".
