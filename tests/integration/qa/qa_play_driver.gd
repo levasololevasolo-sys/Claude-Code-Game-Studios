@@ -164,6 +164,7 @@ func _on_room(stage: String, k: int) -> void:
 	_room_frame = _game_frames
 	_room_name = "%s t%d k%d" % [stage, d.run.tier if d.run else 0, k]
 	_assist_done = false
+	_trail_pick.clear()  # a new level has its own forks (a stale pick indexed past them)
 	_clear_seen_frame = -1
 	_door_pick = -1
 	_target = null
