@@ -72,6 +72,7 @@ func set_difficulty(id: String) -> void:
 
 func _sync_difficulty() -> void:
 	Difficulty.current = Difficulty.normalize(meta.difficulty, Difficulty.table())
+	Ash.vows = (meta.story.get("vows", {}) as Dictionary).duplicate()
 
 ## Writes meta and the run snapshot (with stream states). Points of writing:
 ## haven entry, end of run (ADR-0003); never mid-room.
@@ -102,7 +103,7 @@ func start_run(run_seed: int) -> RunState:
 func end_run(outcome: String) -> Dictionary:
 	var before := meta_before if not meta_before.is_empty() else meta.to_dict()
 	var summary := { "outcome": outcome, "run": run.to_dict() if run else {}, "bank_before": before,
-		"difficulty": Difficulty.current }
+		"difficulty": Difficulty.current, "ash": Ash.points() }
 	if run:
 		# fix-plan P1-6: death and quit cost a share of the embers; Род's offerings add.
 		var base := Tune.table("base")

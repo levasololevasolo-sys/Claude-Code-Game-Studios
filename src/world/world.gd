@@ -490,6 +490,7 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	darkness = Darkness.new()
 	darkness.world = self
 	darkness.base = float(loc.get("darkness", -1.0))
+	darkness.ash_level = Ash.dark()  # Пепел «Навь темнее»
 	darkness.tint = Color(String(vis.get("dark_tint", "#00000000")))
 	add_child(darkness)
 	atmosphere = Atmosphere.new()

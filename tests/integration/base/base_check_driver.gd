@@ -203,6 +203,33 @@ func _run() -> void:
 		await _frames(4)
 		await _shot("base-ofenya-trade.png")
 		(b.screen as ShopScreen).close()
+	# fix-plan P1-9: Пепел vows at the Пророк.
+	game.meta.wins = 2
+	b._open_menu("prophet")
+	ok = await _wait(func() -> bool: return b.screen is ShopScreen, 30)
+	_check(ok, "the Пророк opens the Пепел list")
+	if ok:
+		var pr := b.screen as ShopScreen
+		var vids := Ash.order(Ash.table())
+		pr.pick(1 + vids.find("hp"))
+		pr.pick(1 + vids.find("hp"))
+		pr.pick(1 + vids.find("haven"))
+		_check(int(game.meta.story.ash) == 4 and Ash.mult("enemy_hp") > 1.39 and Ash.mult("haven_heal") == 0.0, "vows taken: Пепел %d, hp ×%.2f" % [int(game.meta.story.ash), Ash.mult("enemy_hp")])
+		pr.pick(1 + vids.find("dark"))
+		pr.pick(1 + vids.find("dark"))
+		_check(int(game.meta.story.ash) == 6, "cap 6 after 2 wins: Пепел %d" % int(game.meta.story.ash))
+		pr.pick(1 + vids.find("dmg"))
+		_check(int(game.meta.story.ash) == 6 and pr.status != "", "the cap refuses a 7th point: «%s»" % pr.status)
+		pr.sel = 1 + vids.find("dmg")
+		pr.queue_redraw()
+		await _frames(4)
+		await _shot("base-prophet-ash.png")
+		pr.close()
+		await _frames(3)
+		game.meta.story.vows = {}
+		game.meta.story.ash = 0
+		Ash.vows = {}
+		game.meta.wins = 0
 	shop = null
 	await _frames(5)
 	var vis: HeroVisual = _w.player.visual as HeroVisual

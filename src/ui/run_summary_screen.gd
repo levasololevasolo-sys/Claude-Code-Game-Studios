@@ -70,7 +70,8 @@ func lines() -> PackedStringArray:
 	var loc: Dictionary = Tune.table("locations").get(str(int(run.get("tier", 1))), {})
 	var where := "%s, %s" % [loc.get("name", "?"), "логово" if run.get("stage") == "lair" else ("привал" if run.get("stage") == "haven" else "комната %d" % int(run.get("room_k", 1)))]
 	out.append("Где: " + where)
-	out.append("Сложность: " + Difficulty.name_of(String(summary.get("difficulty", Difficulty.DEFAULT)), Difficulty.table()))
+	out.append("Сложность: " + Difficulty.name_of(String(summary.get("difficulty", Difficulty.DEFAULT)), Difficulty.table())
+		+ ("   Пепел %d" % int(summary.ash) if int(summary.get("ash", 0)) > 0 else ""))
 	if String(run.get("killed_by", "")) != "":
 		var how := String(run.get("killed_how", ""))
 		out.append("Кто убил: " + String(run.killed_by) + (" (%s)" % how if how != "" else ""))

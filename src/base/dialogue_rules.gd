@@ -77,6 +77,7 @@ static func record_run(meta: MetaState, outcome: String, run: Dictionary, bosses
 		ev.append({ "event": "return_home", "location": loc })
 	elif outcome == "win":
 		meta.wins += 1
+		st["ash_best"] = maxi(int(st.get("ash_best", 0)), int(st.get("ash", 0)))  # Пепел of this win
 		ev.append({ "event": "win", "n": meta.wins })
 	for b: String in meta.bosses:
 		if int(meta.bosses[b]) > int(bosses_before.get(b, 0)):

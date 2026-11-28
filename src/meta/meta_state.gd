@@ -33,7 +33,8 @@ var lantern: String = "ring"
 ## fresh (events of the last run), visits, last (repeat line -> visit), ambient_recent;
 ## story wiring (StoryRules): gods_seen, duos_seen, weapons_found, needles,
 ## death_streak, embers_spent (+_total), wins_no_needle, pending (base events for
-## the next visit), god_seen / god_recent (god lines), history (last runs).
+## the next visit), god_seen / god_recent (god lines), history (last runs);
+## Пепел (Ash): vows (id -> rank), ash (their points), ash_best (most points won with).
 var story: Dictionary = story_defaults()
 ## Difficulty level id (GDD difficulty): "" on a new save until the player
 ## picks it (reads as «Былина»); old saves migrate to "bylina".
@@ -62,7 +63,8 @@ static func story_defaults() -> Dictionary:
 		"visits": 0, "last": {}, "ambient_recent": [],
 		"gods_seen": {}, "duos_seen": {}, "weapons_found": 0, "needles": 0, "death_streak": 0,
 		"embers_spent": 0, "embers_spent_total": 0, "wins_no_needle": 0, "pending": [],
-		"god_seen": {}, "god_recent": [], "history": [], "deaths": 0 }
+		"god_seen": {}, "god_recent": [], "history": [], "deaths": 0,
+		"vows": {}, "ash": 0, "ash_best": 0 }
 
 func to_dict() -> Dictionary:
 	var d := extra.duplicate(true)

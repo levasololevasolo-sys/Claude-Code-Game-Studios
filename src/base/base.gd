@@ -193,6 +193,25 @@ func _bank() -> String:
 
 func _open_menu(kind: String) -> void:
 	if kind == "prophet":
+		# fix-plan P1-9: the Пророк keeps the Пепел vows; his gods list is row 0.
+		var at := Ash.table()
+		var vids := Ash.order(at)
+		var ps0 := ShopScreen.new()
+		ps0.bank_fn = func() -> String: return _ash_line(at)
+		ps0.title = "Пророк — Пепел и боги"
+		ps0.rows_fn = func() -> Array: return _ash_rows(at, vids)
+		ps0.pick_fn = func(i: int) -> void:
+			if i == 0:
+				ps0.close()
+				_open_menu.call_deferred("gods")
+				return
+			Ash.pick(meta, vids[i - 1], at)
+			Ash.vows = (meta.story.get("vows", {}) as Dictionary).duplicate()
+			_changed()
+		ps0.closed.connect(func() -> void: screen = null)
+		_show(ps0)
+		return
+	if kind == "gods":
 		var ps := ProphetScreen.new()
 		ps.meta = meta
 		ps.min_on = int(Tune.f("gods_min_on"))
@@ -380,6 +399,26 @@ func _offering_row(off: Dictionary) -> Dictionary:
 	sub += (" → +%d%%" % roundi(nb * 100.0)) if nb > b else " (предел; дальше — только честь)"
 	sub += " · подношений %d · угли %d" % [n, p]
 	return { "text": String(off.get("name", "Подношение Роду")), "sub": sub, "enabled": meta.embers >= p, "note": "" if meta.embers >= p else "Не хватает углей" }
+
+## «Пепел 4 из 6 · углей ×1.4» for the Пророк's bank line.
+func _ash_line(at: Dictionary) -> String:
+	var v: Dictionary = meta.story.get("vows", {})
+	return "Пепел %d из %d · угли в забеге ×%.1f · лучшая победа: Пепел %d" % [Ash.points_of(v, at), Ash.cap(meta.wins, at),
+		Ash.embers_of(v, at), int(meta.story.get("ash_best", 0))]
+
+func _ash_rows(at: Dictionary, vids: Array[String]) -> Array:
+	var v: Dictionary = meta.story.get("vows", {})
+	var out: Array = [{ "text": "Боги забега", "sub": "призвать или отпустить богов", "enabled": true }]
+	for id in vids:
+		var row: Dictionary = (at.vows as Dictionary)[id]
+		var r := int(v.get(id, 0))
+		var mx := int(row.get("max", 1))
+		var nxt := Ash.next_rank(v, id, meta.wins, at)
+		var marks := "●".repeat(r) + "○".repeat(mx - r)
+		var hint := " · выбрать — снять" if nxt == 0 and r > 0 else (" · выбрать — ступень %d" % nxt if nxt > 0 else "")
+		out.append({ "text": "%s  %s" % [row.get("name", id), marks], "sub": "%s · вес %d%s" % [row.get("desc", ""), int(row.get("weight", 1)), hint],
+			"enabled": nxt > 0 or r > 0, "note": "Пепел исчерпан: победите ещё раз" })
+	return out
 
 func _changed() -> void:
 	if meta.embers < _embers:

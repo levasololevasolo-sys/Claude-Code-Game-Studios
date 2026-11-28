@@ -257,7 +257,9 @@ func _enter_level(rng: RandomNumberGenerator) -> void:
 	var lib_id := String(_loc().get("lib", "swamp"))
 	var lib := LevelGen.library(lib_id)
 	var lseed := level_seed_override if level_seed_override >= 0 else LevelGen.level_seed(run.run_seed, run.tier)
-	level = LevelGen.build(lseed, run.tier, lib, LevelGen.with_seals(LevelGen.tuning_for(Tune.data), Tune.table("artifacts"), run.tier), opts)
+	var lt := LevelGen.tuning_for(Tune.data)
+	lt["elite_chance"] = float(lt.get("elite_chance", 0.18)) * Ash.mult("elite")  # Пепел «Отборная стая»
+	level = LevelGen.build(lseed, run.tier, lib, LevelGen.with_seals(lt, Tune.table("artifacts"), run.tier), opts)
 	if not (level.get("knight", {}) as Dictionary).is_empty():
 		knight_tier = run.tier
 	world.start_level(level, rng)
@@ -374,7 +376,7 @@ func room_opts() -> Dictionary:
 	return { "knight": knight,
 		"elites_ok": run.tier >= int(Tune.f("elite_from_tier")) and game.meta.bosses_beaten() > 0,
 		"secret_ok": not (run.tier == 1 and run.room_k == 1) and "cache" in types,
-		"loc": String(_loc().get("lib", "swamp")) }
+		"loc": String(_loc().get("lib", "swamp")), "elite_mult": Ash.mult("elite") }
 
 ## A chest was opened (§3.13): ordinary 18 embers, 3 resource, drop_from("chest");
 ## secret pocket 40 embers, 6 resource, drop_from("cache"), 50% heal 20.
@@ -741,7 +743,7 @@ func enter_door(i: int) -> void:
 ## Haven (§3.16, economy-and-meta §3.7): heal haven_heal of max hp, save, doors.
 func _enter_haven() -> void:
 	var p := world.player
-	var add := roundf(Difficulty.heal(run.max_hp * Tune.f("haven_heal")))
+	var add := roundf(Difficulty.heal(run.max_hp * Tune.f("haven_heal")) * Ash.mult("haven_heal"))
 	p.hp = minf(run.max_hp, p.hp + add)
 	run.hp = p.hp
 	_save_build()

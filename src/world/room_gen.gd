@@ -221,7 +221,7 @@ static func chunk_room(rng: RandomNumberGenerator, k: int, tier: int, t: Diction
 			for j in (out.packs[pi] as Array).size():
 				if out.elites.size() >= cap:
 					break
-				if out.elites.size() < force or (bool(opts.get("elites_ok", false)) and rng.randf() < float(t.get("elite_chance", 0.18)) * 0.5):
+				if out.elites.size() < force or (bool(opts.get("elites_ok", false)) and rng.randf() < float(t.get("elite_chance", 0.18)) * 0.5 * float(opts.get("elite_mult", 1.0))):
 					out.elites.append([pi, j])
 	# Knight (§3.6): on the K mark of the widest arena, else its centre.
 	if bool(opts.get("knight", false)) and not arenas.is_empty():

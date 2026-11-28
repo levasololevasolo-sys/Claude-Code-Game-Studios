@@ -163,7 +163,7 @@ func setup() -> void:
 		rng.randomize()
 	_load_stats()
 	# GDD difficulty F1/F2: hp and wind-ups of the level (identity at «Былина»).
-	stats = Difficulty.scale_windups(stats, Difficulty.current, Difficulty.table())
+	stats = Difficulty.scale_windups(stats, Difficulty.current, Difficulty.table(), Ash.mult("windup"))
 	max_hp *= tier_mult(tier, Tune.f("tier_hp")) * Difficulty.f("enemy_hp")
 	if mark != "":
 		max_hp *= Tune.f("elite_hp")

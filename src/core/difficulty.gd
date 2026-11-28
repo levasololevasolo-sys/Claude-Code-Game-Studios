@@ -4,7 +4,8 @@
 ## revive) asks this class, never a literal. Levels live in
 ## assets/data/difficulty.json; a missing level or key reads as identity (1.0,
 ## 0 revives), so «Былина» is exactly the game before difficulty existed.
-## Separate from Пепел (economy-and-meta): both multiply.
+## Separate from Пепел (economy-and-meta, src/core/ash.gd): both multiply; the
+## current-level helpers (f, heal, embers_mult) include it.
 ## `current` is set by the Game autoload from MetaState.difficulty.
 class_name Difficulty
 extends RefCounted
@@ -39,9 +40,9 @@ static func value(level: String, key: String, t: Dictionary) -> float:
 	var row: Dictionary = levels.get(normalize(level, t), {})
 	return float(row.get(key, 0.0 if key in ZERO_KEYS else 1.0))
 
-## Value of `key` at the current level.
+## Value of `key` at the current level, times the Пепел vows (Ash).
 static func f(key: String) -> float:
-	return value(current, key, table())
+	return value(current, key, table()) * Ash.mult(key)
 
 ## Display name of `level` («Былина»).
 static func name_of(level: String, t: Dictionary) -> String:
@@ -52,17 +53,17 @@ static func name_of(level: String, t: Dictionary) -> String:
 static func heal_for(amount: float, level: String, t: Dictionary) -> float:
 	return amount * value(level, "heal", t)
 
-## Heal at the current level.
+## Heal at the current level (and the Пепел vow «Скупая вода»).
 static func heal(amount: float) -> float:
-	return heal_for(amount, current, table())
+	return heal_for(amount, current, table()) * Ash.mult("heal")
 
 ## Embers multiplier: tuning embers_mult × level embers (F4).
 static func embers_mult_for(base_mult: float, level: String, t: Dictionary) -> float:
 	return base_mult * value(level, "embers", t)
 
-## Embers multiplier at the current level.
+## Embers multiplier at the current level, times the Пепел bonus.
 static func embers_mult() -> float:
-	return embers_mult_for(Tune.f("embers_mult"), current, table())
+	return embers_mult_for(Tune.f("embers_mult"), current, table()) * Ash.embers()
 
 ## Revive tokens of one run at `level` (F5).
 static func revives_for(level: String, t: Dictionary) -> int:
@@ -81,8 +82,9 @@ static func is_windup_key(key: String, t: Dictionary) -> bool:
 
 ## Copy of an enemy stats row with every wind-up key × windup (F2). The input
 ## row is never changed (it is the shared Tune row). Identity returns `stats`.
-static func scale_windups(stats: Dictionary, level: String, t: Dictionary) -> Dictionary:
-	var m := value(level, "windup", t)
+## `extra` multiplies on top (the Пепел vow «Быстрый замах»).
+static func scale_windups(stats: Dictionary, level: String, t: Dictionary, extra: float = 1.0) -> Dictionary:
+	var m := value(level, "windup", t) * extra
 	if is_equal_approx(m, 1.0):
 		return stats
 	var out := stats.duplicate(true)

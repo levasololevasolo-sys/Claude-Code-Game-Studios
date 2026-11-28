@@ -1,0 +1,16 @@
+{
+  "_note": "Пепел (fix-plan P1-9, economy-and-meta §3.9): vows the Пророк offers after the first win. A vow has ranks 1..max; each rank costs `weight` Ash points and applies its effects: a multiplier key gets × (1 + per_rank × rank) (−1 per rank on a 1-rank vow = ×0), `dark` adds darkness steps (AmuletRules F5 ash_dark each). Points taken together may not exceed cap = min(cap_max, cap_per_win × wins). Embers in the run × (1 + embers_per_point × points). Read only through src/core/ash.gd.",
+  "cap_per_win": 3,
+  "cap_max": 14,
+  "embers_per_point": 0.1,
+  "order": ["hp", "dmg", "swift", "elite", "heal", "haven", "dark"],
+  "vows": {
+    "hp":    { "name": "Живучая нечисть", "desc": "здоровье врагов +20% за ступень", "max": 3, "weight": 1, "effects": { "enemy_hp": 0.2 } },
+    "dmg":   { "name": "Тяжёлая рука", "desc": "урон врагов по герою +15% за ступень", "max": 3, "weight": 1, "effects": { "enemy_dmg": 0.15 } },
+    "swift": { "name": "Быстрый замах", "desc": "замах врагов короче на 8% за ступень", "max": 2, "weight": 1, "effects": { "windup": -0.08 } },
+    "elite": { "name": "Отборная стая", "desc": "сильные враги (элита) встречаются вдвое чаще за ступень", "max": 2, "weight": 1, "effects": { "elite": 1.0 } },
+    "heal":  { "name": "Скупая вода", "desc": "всё лечение слабее на 25% за ступень", "max": 2, "weight": 1, "effects": { "heal": -0.25 } },
+    "haven": { "name": "Холодный привал", "desc": "на привале после хозяина не лечат", "max": 1, "weight": 2, "effects": { "haven_heal": -1.0 } },
+    "dark":  { "name": "Навь темнее", "desc": "тьма гуще на ступень (свет оберега важнее)", "max": 2, "weight": 1, "effects": { "dark": 1 } }
+  }
+}
