@@ -304,6 +304,9 @@ func _finish() -> void:
 		p.fake = _saved.get("fake", {})
 		p.inv = 0.6
 	finished.emit(boss)
+	# The finisher is the boss's Добивание (plan Б-1): the hero gets its reward.
+	if boss and is_instance_valid(boss) and p:
+		Events.break_finished.emit(boss)
 	if boss and is_instance_valid(boss):
 		boss.on_finisher_done()
 	queue_free()

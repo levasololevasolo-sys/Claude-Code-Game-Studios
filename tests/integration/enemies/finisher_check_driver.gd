@@ -5,7 +5,8 @@
 ## «[E] Добить» prompt shows, the driver presses the real interact action, and
 ## the scene plays: title, prop, strike, burst, defeat line. Checks the hero is
 ## held during the scene and gets control back after, the boss is gone, and no
-## finisher is left busy. Saves <out_dir>/fin-<id>-hint.png, -kneel.png,
+## finisher is left busy. Лихо is knelt by a full Надлом (plan Б-1) instead of
+## a last blow. Saves <out_dir>/fin-<id>-hint.png, -kneel.png,
 ## -prop.png, -strike.png, -burst.png, -end.png and finisher-check-log.txt.
 ## Started by world.gd with `-- --finisher-check=<dir>`.
 extends Node
@@ -90,7 +91,16 @@ func _one(id: String) -> void:
 	_ok(hint, "%s: weakness hint over the hero" % id)
 	await _shot("fin-%s-hint.png" % id)
 	await _frames(90)
-	boss.hurt(Hit.make(Hit.Kind.STRIKE, boss.hp + 10.0, boss.position.x, 0.0))
+	if id == "likho":
+		# Plan Б-1/БС-4: a full Надлом in the last phase kneels her (no final blow).
+		var filled := false
+		for i in 40:
+			if boss.dead:
+				break
+			filled = boss.add_break(0.35) or filled
+		_ok(filled and boss.dead, "%s: full Надлом in the last phase kneels her (hp %d)" % [id, boss.hp])
+	else:
+		boss.hurt(Hit.make(Hit.Kind.STRIKE, boss.hp + 10.0, boss.position.x, 0.0))
 	await _frames(40)
 	var fin := boss.finisher
 	_ok(fin != null and is_instance_valid(boss) and boss.dead, "%s: kneels (not gone) at 0 hp" % id)
@@ -123,5 +133,6 @@ func _one(id: String) -> void:
 	_ok(gone, "%s: the scene ends" % id)
 	await _frames(3)
 	_ok(not p.scripted and p.fake.is_empty(), "%s: control back to the player" % id)
+	_ok(p.inv > 0.0, "%s: the finisher's Добивание reward (i-frames %.2f s)" % [id, p.inv])
 	_ok(not is_instance_valid(boss), "%s: boss body gone" % id)
 	_ok(not BossFinisher.busy(get_tree()), "%s: no finisher left busy" % id)

@@ -15,12 +15,14 @@ screenshot fin-kikimora-burst.png
 screenshot fin-kikimora-end.png
 OK   kikimora: the scene ends
 OK   kikimora: control back to the player
+OK   kikimora: the finisher's Добивание reward (i-frames 0.55 s)
 OK   kikimora: boss body gone
 OK   kikimora: no finisher left busy
 --- likho
 OK   likho: last phase 3 (hp 109/729)
 OK   likho: weakness hint over the hero
 screenshot fin-likho-hint.png
+OK   likho: full Надлом in the last phase kneels her (hp 0)
 OK   likho: kneels (not gone) at 0 hp
 OK   likho: lair not cleared while kneeling
 OK   likho: far hero, no prompt, waits
@@ -34,6 +36,7 @@ screenshot fin-likho-burst.png
 screenshot fin-likho-end.png
 OK   likho: the scene ends
 OK   likho: control back to the player
+OK   likho: the finisher's Добивание reward (i-frames 0.55 s)
 OK   likho: boss body gone
 OK   likho: no finisher left busy
 --- morena
@@ -53,6 +56,7 @@ screenshot fin-morena-burst.png
 screenshot fin-morena-end.png
 OK   morena: the scene ends
 OK   morena: control back to the player
+OK   morena: the finisher's Добивание reward (i-frames 0.55 s)
 OK   morena: boss body gone
 OK   morena: no finisher left busy
 --- gorynych
@@ -72,6 +76,7 @@ screenshot fin-gorynych-burst.png
 screenshot fin-gorynych-end.png
 OK   gorynych: the scene ends
 OK   gorynych: control back to the player
+OK   gorynych: the finisher's Добивание reward (i-frames 0.55 s)
 OK   gorynych: boss body gone
 OK   gorynych: no finisher left busy
 --- koschei
@@ -91,6 +96,7 @@ screenshot fin-koschei-burst.png
 screenshot fin-koschei-end.png
 OK   koschei: the scene ends
 OK   koschei: control back to the player
+OK   koschei: the finisher's Добивание reward (i-frames 0.55 s)
 OK   koschei: boss body gone
 OK   koschei: no finisher left busy
 DONE: 0 failed checks
