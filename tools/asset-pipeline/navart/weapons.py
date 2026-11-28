@@ -21,12 +21,12 @@ SRC = os.path.join(REPO, 'assets', 'art', 'navart', 'weapons')
 OUT = os.path.join(REPO, 'assets', 'art', 'sprites', 'weapons_drawn')
 # family -> (sheet, piece, grip share from the butt, flip so the head is right)
 FAMILY = {
-    'stick': ('weapons_main_1', 0, 0.12, False),
+    'stick': ('weapons_main_1', 0, 0.21, False),  # mid-handle: the fist wraps it (report 2026-11-28)
     'blade': ('weapons_main_2', 0, 0.16, False),
     'spear': ('weapons_main_2', 6, 0.3, False),
-    'hammer': ('weapons_main_2', 9, 0.1, False),
+    'hammer': ('weapons_main_2', 9, 0.24, False),
     'staff': ('../chars/hero_weapons', 7, 0.38, False),
-    'sickles': ('weapons_main_2', 3, 0.14, False),
+    'sickles': ('weapons_main_2', 3, 0.16, False),
 }
 
 

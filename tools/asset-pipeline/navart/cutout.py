@@ -99,6 +99,61 @@ def place_rigid(canvas, part, j0, ang, g):
                  stretch=(1.0, 1.0))
 
 
+def darken_hair(im, k):
+    """Dark-brown pixels (hair, beard) darkened by `k` (0..1); skin and the
+    lighter fur keep their colour."""
+    a = np.asarray(im).astype(np.float32)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    lum = (0.3 * r + 0.59 * g + 0.11 * b) / 255.0
+    hair = np.clip((0.42 - lum) / 0.1, 0, 1) * (r >= b)
+    a[..., :3] *= (1.0 - k * hair)[..., None]
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA')
+
+
+def feather_rect(im, rect, f=0.06):
+    """`im` kept only inside rect (x0, y0, x1, y1 fractions), soft-edged."""
+    a = np.asarray(im).astype(np.float32).copy()
+    h, w = a.shape[:2]
+    x = np.arange(w) / w
+    y = np.arange(h) / h
+    kx = np.clip(np.minimum(x - rect[0], rect[2] - x) / f, 0, 1)
+    ky = np.clip(np.minimum(y - rect[1], rect[3] - y) / f, 0, 1)
+    a[..., 3] *= ky[:, None] * kx[None, :]
+    return Image.fromarray(a.astype(np.uint8), 'RGBA')
+
+
+def profile_boot(lo, cfg):
+    """(shin without its boot, the boot turned to profile): the boot below the
+    ankle is cut off the lower leg, stretched forward from the heel (`long`,
+    toe to +x, the facing side) and flattened (`flat`), pivot on the ankle, so
+    the foot steps along the ground and pitches with the pose (pN / pF)."""
+    im = lo.im
+    w, h = im.size
+    ay = float(lo.b[1])
+    cut = int(max(0, ay - h * float(cfg.get('above', 0.05))))
+    a = np.asarray(im).astype(np.float32)
+    boot = Image.fromarray(a[cut:].astype(np.uint8), 'RGBA')
+    ba = np.asarray(boot)[..., 3]
+    cols = np.where(ba.max(axis=0) > 60)[0]
+    rows = np.where(ba.max(axis=1) > 60)[0]
+    if len(cols) < 2 or len(rows) < 2:
+        return lo, None
+    x0, x1 = int(cols.min()), int(cols.max()) + 1
+    boot = boot.crop((x0, 0, x1, int(rows.max()) + 1))
+    long_k, flat_k = float(cfg.get('long', 1.45)), float(cfg.get('flat', 0.9))
+    bw, bh = boot.size
+    prof = boot.resize((max(1, round(bw * long_k)), max(1, round(bh * flat_k))), Image.LANCZOS)
+    heel = float(cfg.get('heel', 0.32))  # the ankle over the back third of the boot
+    pivot = (prof.width * heel, (ay - cut) * flat_k)
+    foot = Part(prof, pivot, (pivot[0], pivot[1] + 100.0))
+    # the shin keeps its boot top under the foot's cut (a soft 4 px seam)
+    feather = 4
+    keep = np.clip((cut + feather - np.arange(h)) / feather, 0, 1)
+    a[..., 3] *= keep[:, None]
+    shin = Part(Image.fromarray(a.astype(np.uint8), 'RGBA'), lo.a, lo.b)
+    return shin, foot
+
+
 class Char:
     """A biped built from a sheet config (see hero.py CHARS)."""
 
@@ -127,6 +182,13 @@ class Char:
             if c:
                 im = P(c['piece'])
                 self.feet[k] = Part(im, _pt(im, c['pivot']), _pt(im, c['pivot']) + (0, 100.0))
+        # Front-facing boots read as a crab walk (developer report 2026-11-28):
+        # looks without separate feet get profile boots cut from the shin.
+        for side in 'NF':
+            if 'foot' + side not in self.feet and cfg.get('profile_feet', True):
+                lo, foot = profile_boot(self.limbs['leg' + side][1], cfg.get('boot', {}))
+                self.limbs['leg' + side] = (self.limbs['leg' + side][0], lo)
+                self.feet['foot' + side] = foot
         self.held = {}
         for side in 'NF':
             c = cfg.get('held' + side)
@@ -135,6 +197,8 @@ class Char:
                 self.held[side] = Part(im, _pt(im, c['pivot']), _pt(im, c['pivot']) + (0, 100.0))
         h = cfg['head']
         im = P(h['piece'])
+        if h.get('hair_dark'):  # hair darker than a fur hood, so the hood's edge reads
+            im = darken_hair(im, h['hair_dark'])
         self.head = Part(im, _pt(im, h['pivot']), _pt(im, h['pivot']) - (0, 100.0))
         t = cfg['torso']
         im = P(t['piece'])
@@ -184,6 +248,7 @@ class Char:
         cv = Image.new('RGBA', (int((X1 - X0) * PX), int((Y1 - Y0) * PX)), (0, 0, 0, 0))
         g = self.g
         cape_front = None
+        shoulder = None
         if self.cape:
             part, c = self.cape
             dx, dy = J['drag']
@@ -198,6 +263,8 @@ class Char:
                 ramp = np.clip((fy - np.arange(fy)) / 18.0, 0, 1)
                 ta[..., 3] *= ramp[:, None]
                 cape_front = (Part(Image.fromarray(ta.astype(np.uint8), 'RGBA'), part.a, part.b), at, ang)
+            if c.get('shoulder'):  # a patch of the pelt laid over the near shoulder
+                shoulder = (Part(feather_rect(part.im, c['shoulder']), part.a, part.b), at, ang)
 
         def arm(side):
             held = self.cfg.get('held' + side)
@@ -232,6 +299,8 @@ class Char:
             arm('N')
         if 'head' not in skip:
             place_rigid(cv, self.head, J['neck'], J['lean'] * 0.5 + p['tilt'] + self.cfg['head'].get('turn', 0.0), g)
+        if shoulder and 'armN' not in skip:
+            place_rigid(cv, shoulder[0], shoulder[1], shoulder[2], g)
         if cape_front and 'head' not in skip:
             place_rigid(cv, cape_front[0], cape_front[1], cape_front[2], g)
         if not over:
@@ -294,3 +363,13 @@ def render_fist(char, pose):
     out = np.asarray(full).astype(np.float32).copy()
     out[..., 3] *= k
     return Image.fromarray(out.astype(np.uint8), 'RGBA')
+
+
+def fist_dir(char, pose):
+    """Direction of the near forearm at the fist (radians, cell space, y down),
+    after the pose's whole-body rotation: the game lays the weapon across it."""
+    J = char.joints(pose)
+    d = J['fdirN']
+    p = dict(BASE_POSE)
+    p.update(pose)
+    return round(float(np.arctan2(d[1], d[0]) - np.radians(p['rot'] or 0.0)), 3)

@@ -79,7 +79,6 @@ func _ready() -> void:
 	_sprite.scale = Vector2.ONE * _scale
 	_light.position = (AMULET_PX - Vector2(float(origin[0]), float(origin[1]))) * _scale
 	_make_rim()
-	_make_fist()
 	if player:
 		player.hurt_taken.connect(_on_hurt)
 		player.parry_succeeded.connect(_on_parry_succeeded)
@@ -111,16 +110,17 @@ func _make_rim() -> void:
 	add_child(_rim)
 
 
-## The fist overlay, when the sheets have one and the Player draws the weapon.
-func _make_fist() -> void:
-	if bakes_weapon or player == null or _fist_texture("idle") == null:
-		return
+## The fist overlay, when the sheets have one and the Player draws the weapon;
+## the Player adds it as its own child (in front of its weapon drawing).
+func make_fist() -> Sprite2D:
+	if bakes_weapon or player == null or _sprite == null or _fist_texture("idle") == null:
+		return null
 	_fist = Sprite2D.new()
 	_fist.name = "HeroFist"
 	_fist.centered = false
 	_fist.offset = _sprite.offset
 	_fist.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	player.add_child.call_deferred(_fist)
+	return _fist
 
 
 func _fist_texture(anim_name: String) -> Texture2D:
@@ -147,11 +147,6 @@ func _sync_fist() -> void:
 	_fist.transform = transform * _sprite.transform
 	_fist.modulate = modulate
 	_fist.self_modulate = _sprite.self_modulate
-
-
-func _exit_tree() -> void:
-	if _fist and is_instance_valid(_fist):
-		_fist.queue_free()
 
 
 ## Parsed hero_sheets.json ({cell, origin, height_px, anims{name: frames, cols, rows, fps, loop}}).
@@ -213,6 +208,25 @@ func hand_point() -> Vector2:
 		return Vector2(8.0 * face, -34.0)
 	var hp: Array = _meta.anims[_cur].hand[clampi(_sprite.frame, 0, _meta.anims[_cur].hand.size() - 1)]
 	return transform * ((Vector2(float(hp[0]), float(hp[1])) - _origin) * _scale)
+
+
+static var _fist_dirs: Dictionary = {}
+
+## Near-forearm angle at the fist (radians, facing right, y down) of the shown
+## frame, or of progress `k` of the current move when k >= 0; NAN without data
+## (hero_drawn_fists.json). The Player lays the weapon across it.
+func hand_dir(k: float = -1.0) -> float:
+	if _fist_dirs.is_empty():
+		var path := sheets_json.get_base_dir().path_join("hero_drawn_fists.json")
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+		_fist_dirs = (d as Dictionary).get("dirs", {}) if d is Dictionary else { "_none": true }
+	if k < 0.0:
+		_sync_progress()
+	var rows: Array = (_fist_dirs.get("t%d" % tier, {}) as Dictionary).get(_cur, [])
+	if rows.is_empty() or _sprite == null:
+		return NAN
+	var i := frame_for_progress(k, rows.size()) if k >= 0.0 else clampi(_sprite.frame, 0, rows.size() - 1)
+	return float(rows[i])
 
 
 ## Brings a progress-driven move (strike, roll, parry) to the Player's state

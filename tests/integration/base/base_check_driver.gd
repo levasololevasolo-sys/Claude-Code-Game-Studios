@@ -95,9 +95,15 @@ func _run() -> void:
 	_w.cam.limit_left = -200
 	_w.cam.reset_smoothing()
 	await _frames(6)
+	# a map of the yard, zoomed OUT on purpose: figures look small here only
 	await _shot("base-overview.png")
 	_w.cam.zoom = zoom
 	_w.cam.limit_left = 0
+	# the same yard as the player sees it: Доля, Баюн, Чур at play zoom
+	await _walk_to((_station_x("dolya") + _station_x("bayun")) / 2.0)
+	_w.cam.reset_smoothing()
+	await _frames(20)
+	await _shot("base-play.png")
 	# Доля
 	await _walk_to(_station_x("dolya"))
 	_check(b.nearest() != null and b.nearest().id() == "dolya", "hero stands at Доля")
@@ -248,8 +254,7 @@ func _run() -> void:
 		game.meta.wins = 0
 	shop = null
 	await _frames(5)
-	var vis: HeroVisual = _w.player.visual as HeroVisual
-	_check(int(vis.tiers.get("helmet", 0)) == 5 and int(vis.tiers.get("torso_armor", 0)) == 5, "hero look: helmet %s, torso %s" % [vis.tiers.get("helmet"), vis.tiers.get("torso_armor")])
+	_check(_look_tier() == 5, "hero look: tier %d" % _look_tier())
 	_w.player.position.x = _station_x("potap") - 260.0
 	_w.player.face = 1
 	_w.cam.zoom = Vector2.ONE * 2.2
@@ -266,10 +271,19 @@ func _run() -> void:
 	ok = await _wait(func() -> bool: return _d.run != null and _d.screen is RuneOfferScreen, 300)
 	_check(ok, "the gate starts a new run")
 	await _frames(3)
-	var v2: HeroVisual = _w.player.visual as HeroVisual
-	_check(int(v2.tiers.get("helmet", 0)) == 5 and _w.amulet_id == "beam", "new run: armored hero (helmet %s), amulet %s" % [v2.tiers.get("helmet"), _w.amulet_id])
+	_check(_look_tier() == 5 and _w.amulet_id == "beam", "new run: armored hero (tier %d), amulet %s" % [_look_tier(), _w.amulet_id])
 	_note("DONE: %d failed checks" % _fail)
 	var f := FileAccess.open(out_dir.path_join("base-check-log.txt"), FileAccess.WRITE)
 	f.store_string("\n".join(_log) + "\n")
 	f.close()
 	get_tree().quit(1 if _fail > 0 else 0)
+
+## Armour look shown: the drawn hero's whole-body tier, or the rig's helmet and
+## torso tier (both must agree), 0 when unknown.
+func _look_tier() -> int:
+	var vis: Node = _w.player.visual
+	if vis is HeroVisual:
+		var hv := vis as HeroVisual
+		var h := int(hv.tiers.get("helmet", 0))
+		return h if h == int(hv.tiers.get("torso_armor", 0)) else 0
+	return int(vis.get("tier")) if vis and vis.get("tier") != null else 0

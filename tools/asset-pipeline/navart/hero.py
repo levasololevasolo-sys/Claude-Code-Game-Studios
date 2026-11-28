@@ -40,11 +40,14 @@ def foot(i):
 
 LOOKS = {
     'zhdan': {
-        'sheet': ('chars', 'char_hero_zhdan'), 'head': {'piece': 0, 'pivot': (0.55, 0.86)},
+        # hair darkened so the bear hood's edge reads; a patch of the pelt over
+        # the near shoulder (developer report 2026-11-28)
+        'sheet': ('chars', 'char_hero_zhdan'), 'head': {'piece': 0, 'pivot': (0.55, 0.86), 'hair_dark': 0.7},
         'torso': {'piece': 1, 'neck': (0.45, 0.04), 'hip': (0.5, 0.5)},
         'armN': whole(2, top=(0.5, 0.1)), 'armF': whole(3, top=(0.5, 0.1)), 'handN': hand(6, 0.12), 'handF': hand(7, 0.12),
         'legN': whole(8, 0.45, (0.5, 0.05), (0.45, 0.82)), 'legF': whole(9, 0.45, (0.5, 0.05), (0.45, 0.82)),
-        'cape': {'piece': 4, 'anchor': (0.55, 0.27), 'at': (0.03, -0.4), 'front': 0.2},  # the bear head sits ON the head (report 2026-11-28)
+        'cape': {'piece': 4, 'anchor': (0.55, 0.27), 'at': (0.03, -0.4), 'front': 0.2,
+                 'shoulder': (0.3, 0.28, 0.62, 0.46)},  # the bear head sits ON the head (report 2026-11-28)
     },
     'peasant': {
         'sheet': ('skins', 'skin_1_peasant'), 'head': {'piece': 0, 'pivot': (0.55, 0.88)},
@@ -118,7 +121,8 @@ build_sheets.to_px = cutout.to_px
 
 def _fist_job(args):
     tier, anim, i = args
-    return tier, anim, i, cutout.render_fist(char(tier), ANIMS[anim][0][i])
+    pose = ANIMS[anim][0][i]
+    return tier, anim, i, cutout.render_fist(char(tier), pose), cutout.fist_dir(char(tier), pose)
 
 
 def build_fists(tiers, anims, out):
@@ -128,8 +132,9 @@ def build_fists(tiers, anims, out):
     jobs = [(t, a, i) for t in tiers for a in anims for i in range(len(ANIMS[a][0]))]
     res = {}
     with Pool(os.cpu_count() or 2) as pool:
-        for t, a, i, im in pool.imap_unordered(_fist_job, jobs, chunksize=2):
-            res[(t, a, i)] = im
+        for t, a, i, im, ang in pool.imap_unordered(_fist_job, jobs, chunksize=2):
+            res[(t, a, i)] = (im, ang)
+    dirs = {}
     cw, chh = build_sheets.CELL
     for a in anims:
         n = len(ANIMS[a][0])
@@ -137,8 +142,13 @@ def build_fists(tiers, anims, out):
         for t in tiers:
             sheet = Image.new('RGBA', (cw * cols, chh * rows), (0, 0, 0, 0))
             for i in range(n):
-                sheet.paste(res[(t, a, i)], ((i % cols) * cw, (i // cols) * chh))
+                sheet.paste(res[(t, a, i)][0], ((i % cols) * cw, (i // cols) * chh))
             sheet.save(os.path.join(out, 't%d' % t, 'hero_%s_fist.png' % a), optimize=True)
+            dirs.setdefault('t%d' % t, {})[a] = [res[(t, a, i)][1] for i in range(n)]
+    # per look, per animation, per frame: the near forearm's angle at the fist
+    with open(os.path.join(out, 'hero_drawn_fists.json'), 'w') as f:
+        json.dump({'_note': 'Near-forearm angle at the fist per frame (radians, cell space, y down, facing right); '
+                   'the weapon is laid across it (HeroSprite.hand_dir). navart/hero.py build_fists.', 'dirs': dirs}, f)
 
 
 def main():

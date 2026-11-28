@@ -31,7 +31,8 @@ func test_hero_art_flag_picks_the_sprite_scene() -> void:
 	assert_str(Player.visual_scene_path(PackedStringArray([]))).is_equal(Player.DRAWN_SCENE)
 	assert_str(Player.visual_scene_path(PackedStringArray(["--hero-art=drawn"]))).is_equal(Player.DRAWN_SCENE)
 	assert_str(Player.visual_scene_path(PackedStringArray(["--hero-shots=/tmp", "--hero-art=drawn"]))).is_equal(Player.DRAWN_SCENE)
-	assert_str(Player.visual_scene_path(PackedStringArray(["--base-check=/tmp"]))).is_equal(Player.VISUAL_SCENE)
+	# The base check shows the game's own hero (bot QA 2026-11-28).
+	assert_str(Player.visual_scene_path(PackedStringArray(["--base-check=/tmp"]))).is_equal(Player.DRAWN_SCENE)
 	assert_str(Player.visual_scene_path(PackedStringArray(["--hero-art=rig"]))).is_equal(Player.VISUAL_SCENE)
 
 func test_every_chosen_animation_has_a_sheet() -> void:

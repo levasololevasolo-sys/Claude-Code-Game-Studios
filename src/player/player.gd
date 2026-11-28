@@ -170,8 +170,9 @@ const SPRITE_SCENE: String = "res://scenes/hero/hero_sprite.tscn"
 const DRAWN_SCENE: String = "res://scenes/hero/hero_drawn.tscn"
 
 ## Check modes that inspect the cutout rig itself (HeroVisual tiers, rig poses):
-## they get the rig unless `--hero-art=` is given explicitly.
-const RIG_MODES: Array[String] = ["--hero-shots=", "--base-check="]
+## they get the rig unless `--hero-art=` is given explicitly. The base check shows
+## the hero the game shows (bot QA 2026-11-28: the old rig read as a tiny hero).
+const RIG_MODES: Array[String] = ["--hero-shots="]
 
 ## The hero visual scene: the project setting navi/art/hero_art ("drawn" =
 ## hand-drawn hero sheets, the default; "sprite" = pre-rendered 3D hero; "rig" =
@@ -225,6 +226,10 @@ func _ready() -> void:
 		# under it, or the club hid behind the body (developer report 2026-11-28).
 		if not visual.get("bakes_weapon"):
 			visual.show_behind_parent = true
+		# the near fist over the weapon grip (HeroSprite, report 2026-11-28)
+		var fist: Node = visual.call("make_fist") if visual.has_method("make_fist") else null
+		if fist:
+			add_child(fist)
 	var smear := WeaponSmear.new()
 	smear.hero = self
 	add_child(smear)
@@ -1384,14 +1389,46 @@ const PARRY_BLADE: Dictionary = {
 	"staff": [-1.05, -1.3, 0.4], "sickles": [-1.0, -1.3, 0.4],
 }
 
-## Rest angle of the weapon per body, radians (0 = forward, +down, -up).
+## Rest angle of the weapon per body, radians (0 = forward, +down, -up), for
+## visuals without forearm data (the rig).
 const IDLE_ANGLE: Dictionary = { "spear": -1.3, "staff": -1.25, "hammer": -1.0, "blade": 0.7 }
+## The drawn hero lays the weapon ACROSS the fist: forearm angle - PI/2 plus a
+## wrist turn per body (developer report 2026-11-28: the club hung along the leg
+## out of an empty fist). `rest` at rest and on the move; side swings of the
+## short bodies turn the wrist from `swing0` to `swing1` over the move.
+const GRIP_WRIST: Dictionary = {
+	"blade": { "rest": 0.35, "swing0": 0.2, "swing1": 1.3 },
+	"hammer": { "rest": -0.25, "swing0": 0.0, "swing1": 1.4 },
+	"sickles": { "rest": 0.45, "swing0": 0.2, "swing1": 1.3 },
+	"spear": { "rest": -0.75 },
+	"staff": { "rest": -0.7 },
+}
+
+## Weapon angle across the drawn fist (facing right), NAN when the visual has
+## no forearm data or the body has no grip row for this moment.
+func _grip_angle(k: float = -1.0) -> float:
+	if visual == null or not visual.has_method("hand_dir") or weapon == null:
+		return NAN
+	var g: Dictionary = GRIP_WRIST.get(weapon.body_id(), GRIP_WRIST.blade)
+	var wrist := float(g.get("rest", 0.0))
+	if atk_t > 0.0:
+		if atk_dir != "side" or not g.has("swing0"):
+			return NAN
+		wrist = lerpf(float(g.swing0), float(g.swing1), clampf(1.0 - atk_t / atk_dur, 0.0, 1.0))
+	var fa := float(visual.call("hand_dir", k))
+	if is_nan(fa):
+		return NAN
+	return fa - PI / 2.0 + wrist
 
 func _blade_angle() -> float:
 	var pp := parry_pose()
 	if pp != "":
 		var row: Array = PARRY_BLADE.get(weapon.body_id(), PARRY_BLADE.blade)
 		return float(row[["parry", "parry_hit", "parry_open"].find(pp)])
+	if not (dash_t > 0.0 and rolling):
+		var ga := _grip_angle(clampf(1.0 - atk_t / atk_dur, 0.0, 1.0) if atk_t > 0.0 else -1.0)
+		if not is_nan(ga):
+			return ga
 	if atk_t <= 0.0:
 		if dash_t > 0.0 and rolling:
 			return 2.2
@@ -1429,7 +1466,10 @@ static func weapon_art(key: String) -> Dictionary:
 	if _weapon_tex[key] == null:
 		return {}
 	var g: Array = row.get("grip", [0, 0])
-	return { "tex": _weapon_tex[key], "grip": Vector2(float(g[0]), float(g[1])), "tip": float(row.get("tip_px", 1.0)) }
+	# Scale by the whole length (87 % of it spans `length`), so moving the grip
+	# into the middle of the handle does not grow the weapon.
+	var whole := float(row.get("tip_px", 1.0)) + float(row.get("back_px", 0.0))
+	return { "tex": _weapon_tex[key], "grip": Vector2(float(g[0]), float(g[1])), "tip": whole * 0.87 }
 
 ## One weapon sprite: the grip on at, along dir, the tip length px away
 ## (mirrored across the blade line when facing left).

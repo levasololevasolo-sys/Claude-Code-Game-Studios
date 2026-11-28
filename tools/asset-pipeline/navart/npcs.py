@@ -4,7 +4,9 @@ start-and-settle), written over assets/art/sprites/npc_drawn/<npc>/ keeping
 npc_drawn.json (cell, origin, frame counts); portraits (512 px busts) are the
 top of the figure, calm and a warmer "warm" one.
 
-    python3 tools/asset-pipeline/navart/npcs.py
+    python3 tools/asset-pipeline/navart/npcs.py [npc ...]
+
+Кот Баюн sits (char_npc_kot_bayun_sit, made by bayun_sit.py).
 
 The Prophet (prorok) has no painted sheet and keeps the npc2d art. Deterministic.
 """
@@ -23,7 +25,7 @@ REG = os.path.join(OUT, 'npc_drawn.json')
 # npc -> (sheet, bust share of the figure's height)
 NPCS = {
     'sova': ('char_npc_sova', 0.42), 'potap': ('char_npc_potap', 0.42), 'ofenya': ('char_npc_ofenya', 0.42),
-    'chur': ('char_npc_chur', 0.5), 'bayun': ('char_npc_kot_bayun', 0.7), 'dolya': ('char_npc_dolya', 0.38),
+    'chur': ('char_npc_chur', 0.5), 'bayun': ('char_npc_kot_bayun_sit', 0.5), 'dolya': ('char_npc_dolya', 0.38),
     'prorok': ('char_npc_prorok', 0.4, 3),
 }
 # a third value: the sheet's own painted portrait piece, used instead of a bust crop
@@ -85,8 +87,12 @@ def portrait(fig, share, warm):
 
 
 def main():
+    import sys
+    only = sys.argv[1:]  # npc ids to rebuild; all when empty
     reg = json.load(open(REG))
     for name, spec in NPCS.items():
+        if only and name not in only:
+            continue
         sheet, share = spec[0], spec[1]
         row = reg['npcs'].get(name)
         if not row:

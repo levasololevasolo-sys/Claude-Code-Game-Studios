@@ -2,11 +2,11 @@
  "_note": "Drawn hero weapon bodies (tools/asset-pipeline/enemies2d/weapons.py): the sprite lies along +x from grip; tip_px / back_px = forward / rear length in sprite px (player.gd scales them to reach). Painted bodies from the approved art: tools/asset-pipeline/navart/weapons.py.",
  "stick": {
   "grip": [
-   17.4,
+   30.4,
    25.0
   ],
-  "tip_px": 127.6,
-  "back_px": 17.4,
+  "tip_px": 114.6,
+  "back_px": 30.4,
   "file": "stick.png"
  },
  "blade": {
@@ -29,11 +29,11 @@
  },
  "hammer": {
   "grip": [
-   18.8,
-   41.5
+   45.1,
+   42.0
   ],
-  "tip_px": 169.2,
-  "back_px": 18.8,
+  "tip_px": 142.9,
+  "back_px": 45.1,
   "file": "hammer.png"
  },
  "staff": {
@@ -47,11 +47,11 @@
  },
  "sickles": {
   "grip": [
-   15.1,
+   17.3,
    15.0
   ],
-  "tip_px": 92.9,
-  "back_px": 15.1,
+  "tip_px": 90.7,
+  "back_px": 17.3,
   "file": "sickles.png"
  }
 }
