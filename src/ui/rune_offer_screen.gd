@@ -185,9 +185,13 @@ func _draw_card(font: Font, r: Rect2, id: String, i: int) -> void:
 	var g := _card_god(id)
 	var col := Enemy.god_colour(g)
 	var slot := "forge" if mode == "forge" else build.slot_of(id)
-	draw_rect(r, Color(0.07, 0.09, 0.1, 0.96))
-	draw_rect(r, col if i == selected else Color(col, 0.55), false, 6.0 if i == selected else 3.0)
-	draw_rect(Rect2(r.position, Vector2(r.size.x, 48)), Color(col, 0.25))
+	if UiArt.draw_panel(self, r, "panel_card", Color(1, 1, 1, 1) if i == selected else Color(0.78, 0.78, 0.78)):
+		if i == selected:
+			draw_rect(r.grow(-14.0), Color(col, 0.9), false, 4.0)
+	else:
+		draw_rect(r, Color(0.07, 0.09, 0.1, 0.96))
+		draw_rect(r, col if i == selected else Color(col, 0.55), false, 6.0 if i == selected else 3.0)
+	draw_rect(Rect2(r.position + Vector2(14, 14), Vector2(r.size.x - 28, 40)), Color(col, 0.25))
 	draw_string(font, r.position + Vector2(0, 34), "%d · %s" % [i + 1, "Перековка" if mode == "forge" else RunBuild.SLOT_LABEL.get(slot, slot)], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 26, col)
 	var gr := row.get("gods", [g]) as Array
 	var dy := 0.0

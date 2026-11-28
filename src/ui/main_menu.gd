@@ -34,6 +34,30 @@ func _ready() -> void:
 	bg.color = Color(0.02, 0.03, 0.04, 1.0)
 	bg.size = size
 	add_child(bg)
+	# the painted village behind the menu (approved art), dimmed for the text
+	for path: String in ["res://assets/art/backgrounds/hub/far_1.webp", "res://assets/art/backgrounds/hub/mid_1.webp"]:
+		if ResourceLoader.exists(path):
+			var pic := TextureRect.new()
+			pic.texture = load(path) as Texture2D
+			pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+			pic.size = size
+			pic.modulate = Color(0.5, 0.5, 0.55)
+			pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			add_child(pic)
+	var grad := Gradient.new()
+	grad.set_color(0, Color(0.02, 0.03, 0.04, 0.85))
+	grad.set_color(1, Color(0.02, 0.03, 0.04, 0.1))
+	var gt := GradientTexture2D.new()
+	gt.gradient = grad
+	gt.width = 64
+	gt.height = 8
+	var left := TextureRect.new()
+	left.texture = gt
+	left.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	left.size = Vector2(size.x * 0.6, size.y)
+	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(left)
 	var logo := Label.new()
 	logo.text = "Н А В Ь"
 	logo.add_theme_font_size_override("font_size", 140)

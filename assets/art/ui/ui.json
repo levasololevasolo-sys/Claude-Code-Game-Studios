@@ -1,0 +1,94 @@
+{
+ "_note": "Menu skin (tools/asset-pipeline/navart/ui.py): nine-patch margins in px of each texture.",
+ "panel_big": {
+  "file": "res://assets/art/ui/panel_big.webp",
+  "size": [
+   640,
+   306
+  ],
+  "margin": [
+   60,
+   56,
+   60,
+   56
+  ]
+ },
+ "panel_card": {
+  "file": "res://assets/art/ui/panel_card.webp",
+  "size": [
+   400,
+   221
+  ],
+  "margin": [
+   44,
+   44,
+   44,
+   44
+  ]
+ },
+ "button_normal": {
+  "file": "res://assets/art/ui/button_normal.webp",
+  "size": [
+   360,
+   92
+  ],
+  "margin": [
+   52,
+   39,
+   52,
+   39
+  ]
+ },
+ "button_hover": {
+  "file": "res://assets/art/ui/button_hover.webp",
+  "size": [
+   360,
+   94
+  ],
+  "margin": [
+   52,
+   39,
+   52,
+   39
+  ]
+ },
+ "button_pressed": {
+  "file": "res://assets/art/ui/button_pressed.webp",
+  "size": [
+   360,
+   93
+  ],
+  "margin": [
+   52,
+   39,
+   52,
+   39
+  ]
+ },
+ "check_on": {
+  "file": "res://assets/art/ui/check_on.webp",
+  "size": [
+   40,
+   40
+  ],
+  "margin": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "check_off": {
+  "file": "res://assets/art/ui/check_off.webp",
+  "size": [
+   40,
+   40
+  ],
+  "margin": [
+   0,
+   0,
+   0,
+   0
+  ]
+ }
+}

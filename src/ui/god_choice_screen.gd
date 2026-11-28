@@ -89,8 +89,12 @@ func _draw() -> void:
 		var row: Dictionary = Tune.table("gods").get(g, {})
 		var col := Enemy.god_colour(g)
 		var r := Rect2((rects[i] as Rect2).position - Vector2(0, 16.0 if i == selected else 0.0), CARD)
-		draw_rect(r, Color(0.07, 0.09, 0.1, 0.96))
-		draw_rect(r, col if i == selected else Color(col, 0.55), false, 6.0 if i == selected else 3.0)
+		if UiArt.draw_panel(self, r, "panel_card", Color(1, 1, 1, 1) if i == selected else Color(0.78, 0.78, 0.78)):
+			if i == selected:
+				draw_rect(r.grow(-14.0), Color(col, 0.9), false, 4.0)
+		else:
+			draw_rect(r, Color(0.07, 0.09, 0.1, 0.96))
+			draw_rect(r, col if i == selected else Color(col, 0.55), false, 6.0 if i == selected else 3.0)
 		draw_string(font, r.position + Vector2(0, 46), "%d" % (i + 1), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 28, col)
 		if not GodGlyph.draw_portrait(self, g, r.position + Vector2(r.size.x / 2.0, 180), 108.0):
 			GodGlyph.draw(self, g, r.position + Vector2(r.size.x / 2.0, 190), 80.0, col)

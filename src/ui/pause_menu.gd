@@ -41,6 +41,7 @@ static func is_open_event(ev: InputEvent) -> bool:
 static func make_theme() -> Theme:
 	var th := Theme.new()
 	th.default_font_size = 30
+	UiArt.skin(th)
 	return th
 
 func _ready() -> void:
