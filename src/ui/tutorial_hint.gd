@@ -18,12 +18,18 @@ var _sent: bool = false
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	process_mode = Node.PROCESS_MODE_ALWAYS  # to hide itself under a pausing screen
 	var data: Dictionary = Tune.table("tutorial")
 	rules = TutorialRules.make(data)
 	_done_show = float(data.get("done_show", 0.9))
 	Events.hero_acted.connect(func(a: StringName, _p: float) -> void: _act(String(a)))
 	Events.limb_cut.connect(func(_e: Node2D, l: String) -> void: _act("sever_" + l))
 	Events.flare_fired.connect(func(_s: String, _p: float) -> void: _act("flare"))
+
+## Whether the lesson line may show: no modal screen open, not paused, not at
+## the base or between rooms. Pure.
+static func shown(screen: Variant, phase: String, paused: bool) -> bool:
+	return screen == null and not paused and not phase in ["base", "busy", "dead"]
 
 func _full() -> bool:
 	return hero != null and is_instance_valid(hero) and hero.amulet != null and hero.amulet.charge >= hero.amulet.cap * 0.99
@@ -48,6 +54,12 @@ func _process(dt: float) -> void:
 	if p != hero and p != null and is_instance_valid(p):
 		hero = p
 		hero.parry_started.connect(func() -> void: _act("parry"))
+	# a modal screen (rune offer, summary, shop) or the base hides the lesson
+	# (QA: «I в миг удара врага — парирование» hung over the base and «Пал»)
+	visible = shown(world.director.screen if world and world.director else null,
+		String(world.director.phase) if world and world.director else "", get_tree().paused)
+	if get_tree().paused:
+		return
 	_done_t = maxf(0.0, _done_t - dt)
 	rules.tick(dt, _full())
 	if rules.finished() and _done_t <= 0.0 and not _sent:
