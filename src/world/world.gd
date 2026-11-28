@@ -122,6 +122,11 @@ func _ready() -> void:
 	# Hit-feel clocks tick before the hero and the enemies (Player sets -1).
 	process_physics_priority = -2
 	InputSetup.register()
+	# Developer console (overhaul plan Т-9): debug builds only, ` opens it.
+	if OS.is_debug_build():
+		var dc := DevConsole.new()
+		dc.world = self
+		add_child(dc)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--seed="):
 			seed_value = int(a.trim_prefix("--seed="))
@@ -513,7 +518,7 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 ## Frees everything of the current room (room, hero, enemies, props, HUD layers).
 func _clear_room() -> void:
 	for c in get_children():
-		if c.name == "FpsLayer":
+		if c.name == "FpsLayer" or c is DevConsole:
 			continue
 		if c is Room or c is Player or c is Enemy or c is EnemyShot or c is Camera2D or c is CanvasLayer \
 				or c is Flare or c is Darkness or c is Door or c is RewardOrb or c is WeaponDrop or c is HeroShot \

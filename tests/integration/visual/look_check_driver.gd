@@ -2,7 +2,7 @@
 ## club, amulet sign, HUD bars, loot line). Starts the normal run flow, takes the
 ## start offer, lets the hero stand in the first room, then kills the nearest
 ## pack so embers drop. Saves <out_dir>/look-start.png, look-hero.png (the hero
-## cropped and scaled x3), look-hud.png (the top-left HUD x2), look-swing-0/1.png (the weapon smear mid-swing x2), look-dissolve.png (an enemy burning away x2), look-break-fill/open.png (the Надлом bar on a knight), look-loot.png and
+## cropped and scaled x3), look-hud.png (the top-left HUD x2), look-swing-0/1.png (the weapon smear mid-swing x2), look-dissolve.png (an enemy burning away x2), look-break-fill/open.png (the Надлом bar on a knight), look-console.png (the dev console), look-loot.png and
 ## look-god-gift.png (the lair god screen with one god) and look-check-log.txt. Started by world.gd with `-- --look-check=<dir>`; run it
 ## with `--fresh --save=user://look_save.json`.
 extends Node
@@ -106,6 +106,19 @@ func _run() -> void:
 	_save(_crop(img, Rect2(kp - Vector2(140, 230), Vector2(280, 260)), 2), "look-break-open.png")
 	kn.remove_from_group("enemies")
 	kn.queue_free()
+	# Developer console (overhaul plan Т-9), debug builds only.
+	var dc: DevConsole = null
+	for c in _w.get_children():
+		if c is DevConsole:
+			dc = c
+	if dc:
+		dc.toggle()
+		for line in ["help", "hp", "charge 50"]:
+			dc._on_submit(line)
+		await _frames(3)
+		img = await _img()
+		_save(_crop(img, Rect2(0, 0, 1920, 360), 1), "look-console.png")
+		dc.toggle()
 	Engine.time_scale = 1.0
 	for e in hidden:
 		if is_instance_valid(e):
