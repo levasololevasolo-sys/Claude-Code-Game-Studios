@@ -122,3 +122,37 @@ func test_zoom_eases_in_and_back_out() -> void:
 	assert_float(BossFinisher.zoom_at(0.0, 1.5, 0.6, 5.0, 0.4)).is_equal(1.0)
 	assert_float(BossFinisher.zoom_at(2.0, 1.5, 0.6, 5.0, 0.4)).is_equal(1.5)
 	assert_float(BossFinisher.zoom_at(5.4, 1.5, 0.6, 5.0, 0.4)).is_equal(1.0)
+
+func test_cache_x_is_a_share_of_the_room_inside_the_margin() -> void:
+	assert_float(FinisherCache.cache_x(2000.0, 0.1, 140.0)).is_equal(200.0)
+	assert_float(FinisherCache.cache_x(2000.0, 0.0, 140.0)).is_equal(140.0)
+	assert_float(FinisherCache.cache_x(2000.0, 1.0, 140.0)).is_equal(1860.0)
+
+func test_in_reach_checks_distance_and_floor() -> void:
+	assert_bool(FinisherCache.in_reach(Vector2(300, 640), Vector2(200, 640), 120.0)).is_true()
+	assert_bool(FinisherCache.in_reach(Vector2(330, 640), Vector2(200, 640), 120.0)).is_false()
+	assert_bool(FinisherCache.in_reach(Vector2(200, 400), Vector2(200, 640), 120.0)).is_false()
+
+func test_every_lair_boss_has_a_cache_with_its_weapon() -> void:
+	var t := Tune.table("finishers")
+	for id in BOSSES:
+		var c: Dictionary = BossFinisher.row_for(t, id).get("cache", {})
+		assert_bool(c.is_empty()).override_failure_message("%s has no cache" % id).is_false()
+		for k: String in ["base", "item", "prompt", "need", "take_line"]:
+			assert_str(String(c.get(k, ""))).override_failure_message("%s cache.%s" % [id, k]).is_not_empty()
+		for k: String in ["base", "base_open", "item"]:
+			if c.has(k):
+				assert_bool(ResourceLoader.exists(String(c[k]))).override_failure_message("%s cache.%s %s" % [id, k, c[k]]).is_true()
+		var x := float(c.get("x_k", 0.12))
+		assert_float(x).is_between(0.0, 1.0)
+
+func test_finisher_waits_for_the_weapon_from_the_cache() -> void:
+	var b := _boss()
+	var f: BossFinisher = auto_free(BossFinisher.new())
+	f.boss = b
+	assert_bool(f.has_item()).is_true()
+	var c: FinisherCache = auto_free(FinisherCache.new())
+	b.cache = c
+	assert_bool(f.has_item()).is_false()
+	c.taken = true
+	assert_bool(f.has_item()).is_true()

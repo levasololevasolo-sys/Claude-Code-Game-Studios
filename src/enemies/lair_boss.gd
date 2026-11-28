@@ -67,6 +67,8 @@ var finisher_over: bool = false
 ## the real lair); she holds still for poster_t s while it shows.
 var poster_on: bool = false
 var poster_t: float = 0.0
+## The cache in the arena with the finisher's folk weapon (FinisherCache), or null.
+var cache: FinisherCache
 var _fx: Node2D
 var _ui: Node2D
 
@@ -225,6 +227,12 @@ func _ready() -> void:
 	_ui.z_index = Darkness.Z + 2
 	_ui.draw.connect(_draw_ui)
 	add_child(_ui)
+	_place_cache.call_deferred()
+
+## Puts the finisher's cache into the arena (once, after the boss is placed).
+func _place_cache() -> void:
+	if cache == null and is_inside_tree():
+		cache = FinisherCache.place_for(self)
 
 func is_winding() -> bool:
 	return not dead and (st.ends_with("_w") or st == "roar")
