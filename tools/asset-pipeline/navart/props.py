@@ -27,7 +27,10 @@ BREAK_PIECES = {'crate': (0, 1), 'pot': (2, 3), 'barrel': (6, 7), 'basket': (8, 
 TRAP_PIECES = {'spikes_low': 9, 'spikes_high': 10}
 KIND_SHOT = {'thrower': 'mud', 'bat': 'glob', 'suchkovik': 'arrow', 'snezhnitsa': 'ice_needle', 'karachun': 'ice_shard',
              'jelly': 'ice_shard', 'kikimora': 'glob', 'likho': 'dark', 'morena': 'wind', 'mara': 'dark',
-             'vodyanitsa': 'wind'}
+             'vodyanitsa': 'wind',
+             # reskins of locations 4-5 (enemies.py SKINS)
+             'zmeyonysh': 'fire', 'letavets': 'fire', 'ognevitsa': 'fire', 'gorynych': 'fire',
+             'bone_archer': 'arrow', 'vran': 'dark', 'statue': 'dark', 'koschei': 'dark'}
 
 
 def load(group, sheet, i):

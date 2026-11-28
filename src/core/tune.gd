@@ -35,6 +35,9 @@ func f(key: String) -> float:
 func get_value(key: String) -> Variant:
 	return data.get(key)
 
+## Tables whose rows may be reskins of another row ("base", see resolve_bases).
+const BASE_TABLES: Array[String] = ["enemies", "bosses", "limb_zones"]
+
 ## Returns every row of assets/data/<table_name>.json: {id: {...}}. Keys starting
 ## with "_" (notes) are kept; callers skip them. Read once, then cached.
 func table(table_name: String) -> Dictionary:
@@ -44,8 +47,24 @@ func table(table_name: String) -> Dictionary:
 		if not parsed is Dictionary:
 			push_error("Tune: could not read table %s" % path)
 			parsed = {}
-		_tables[table_name] = parsed
+		_tables[table_name] = resolve_bases(parsed) if table_name in BASE_TABLES else parsed
 	return _tables[table_name]
+
+## Rows with "base": "<id>" get every field of that row of the same table that
+## they do not set themselves (a reskin: new look and name, the base's rules).
+## One level deep; an unknown base leaves the row as it is. Pure (tested).
+## Example: {"a": {"hp": 3, "w": 1}, "b": {"base": "a", "hp": 5}} -> b = {"base": "a", "hp": 5, "w": 1}.
+static func resolve_bases(t: Dictionary) -> Dictionary:
+	for id: Variant in t:
+		var r: Variant = t[id]
+		if not r is Dictionary or not (r as Dictionary).get("base") is String:
+			continue
+		var b: Variant = t.get(String((r as Dictionary).base), null)
+		if b is Dictionary and not (b as Dictionary).has("base"):
+			var m: Dictionary = (b as Dictionary).duplicate(true)
+			m.merge(r as Dictionary, true)
+			t[id] = m
+	return t
 
 ## Returns one row of a table by id, or {} with an error when it is missing.
 func row(table_name: String, id: String) -> Dictionary:

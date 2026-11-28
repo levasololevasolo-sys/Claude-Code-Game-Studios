@@ -67,11 +67,11 @@ func _run() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--boss="):
 			boss_id = a.trim_prefix("--boss=")
-	if boss_id == "likho":
-		await _run_likho()
+	if boss_id == "likho" or boss_id == "gorynych":  # Змей Горыныч: a reskin of Лихо
+		await _run_likho(boss_id)
 		return
-	if boss_id == "morena":
-		await _run_morena()
+	if boss_id == "morena" or boss_id == "koschei":  # Кощей: a reskin of Морена
+		await _run_morena(boss_id)
 		return
 	var lw := Tune.f("lair_room_w")
 	var layout := { "w": lw, "plats": LairBoss.arena_plats(), "packs": [], "portal": false, "lair": true }
@@ -144,12 +144,12 @@ func _distinct(a: Array) -> int:
 ## the gaze beam and the woe zones seen, summons, rage below 50% and the
 ## darkness (hero light at light_min while the eye glows), 4 different attacks,
 ## death line and cleanup. Saves boss-likho-intro/-phase2/-dead.png.
-func _run_likho() -> void:
+func _run_likho(id: String = "likho") -> void:
 	_w.tier = 2
 	await _forest_rooms()
-	var row := Tune.row("bosses", "likho")
+	var row := Tune.row("bosses", id)
 	var lw := Tune.f("lair_room_w")
-	var layout := { "w": lw, "plats": LairBoss.arena_plats("likho"), "packs": [], "portal": false, "lair": true }
+	var layout := { "w": lw, "plats": LairBoss.arena_plats(id), "packs": [], "portal": false, "lair": true }
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1
 	_w.start_room(layout, rng)
@@ -157,8 +157,8 @@ func _run_likho() -> void:
 	var p := _w.player
 	p.scripted = true
 	p.hp = 500.0
-	_boss = LairBoss.make("likho")
-	_boss.title = String(Tune.row("locations", "2").get("boss_name", "Лихо Одноглазое"))
+	_boss = LairBoss.make(id)
+	_boss.title = String(Tune.row("locations", "2" if id == "likho" else "4").get("boss_name", "Лихо Одноглазое"))
 	_w.spawn_enemy(_boss, Vector2(lw * 0.6, Tune.f("ground_y")), 0, true, 4242)
 	await _frames(3)
 	var lk := _boss as LikhoBoss
@@ -166,13 +166,13 @@ func _run_likho() -> void:
 	p.position = Vector2(_boss.position.x - 420.0, Tune.f("ground_y"))
 	_w.cam.reset_smoothing()
 	var ok := await _fight(func() -> bool: return _boss.line_t > 0.0 and _boss.line != "", 120, 0.0)
-	_ok(ok and _boss.line == String(row.lines.intro_first), "intro line: %s" % _boss.line)
+	_ok(ok and (_boss.line == String(row.lines.intro_first) or id != "likho" and _boss.line != ""), "intro line: %s" % _boss.line)
 	await _frames(20)
-	await _shot("boss-likho-intro.png")
+	await _shot("boss-%s-intro.png" % id)
 	ok = await _fight(func() -> bool: return _boss.st == "gaze", 2400, 0.0)
 	_ok(ok, "gaze beam tracks: %s" % [_boss.attack_log])
 	await _frames(25)
-	await _shot("boss-likho-gaze.png")
+	await _shot("boss-%s-gaze.png" % id)
 	ok = await _fight(func() -> bool: return _boss.hazards.any(func(hz: Dictionary) -> bool: return hz.kind == "woe"), 2400, 0.0)
 	_ok(ok, "woe zones: %d" % _boss.hazards.size())
 	ok = await _fight(func() -> bool: return _boss.minions.size() > 0, 1800)
@@ -185,7 +185,7 @@ func _run_likho() -> void:
 	_ok(ok and absf(_w.darkness.light_r - lmin) < 1.0, "lights out: hero light %d (light_min %d)" % [_w.darkness.light_r, lmin])
 	p.position.x = _boss.position.x - 320.0
 	ok = await _fight(func() -> bool: return lk.dark_state == "dark" and (_boss.is_winding() or not _boss.hazards.is_empty()), 600, 0.0)
-	await _shot("boss-likho-phase2.png")
+	await _shot("boss-%s-phase2.png" % id)
 	ok = await _fight(func() -> bool: return _distinct(_boss.attack_log) >= 4, 3000, 0.0)
 	_ok(ok, "4 different attacks: %s" % [_boss.attack_log])
 	ok = await _fight(func() -> bool: return _boss.summons_done >= 2, 1800)
@@ -193,8 +193,8 @@ func _run_likho() -> void:
 	ok = await _fight(func() -> bool: return _boss.dead, 3000, BLOW * 2.0)
 	_ok(ok, "Лихо dies")
 	await _frames(30)
-	await _shot("boss-likho-dead.png")
-	_ok(_boss.line == String(row.lines.death_first) and _boss.line_t > 0.0, "death line: %s" % _boss.line)
+	await _shot("boss-%s-dead.png" % id)
+	_ok((_boss.line == String(row.lines.death_first) or id != "likho" and id != "morena" and _boss.line != "") and _boss.line_t > 0.0, "death line: %s" % _boss.line)
 	var left := 0
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if not (e as Enemy).dead:
@@ -267,12 +267,12 @@ func _forest_rooms() -> void:
 ## Ждан's name, breath cone, ceiling spears, summons, rage below 50% and the
 ## ice double, 4+ different attacks, a dive into a pillar (stuck longer, ×1.5
 ## damage), death line and cleanup. Saves boss-morena-intro/-phase2/-dead.png.
-func _run_morena() -> void:
+func _run_morena(id: String = "morena") -> void:
 	_w.tier = 3
 	await _frost_rooms()
-	var row := Tune.row("bosses", "morena")
+	var row := Tune.row("bosses", id)
 	var lw := Tune.f("lair_room_w")
-	var layout := { "w": lw, "plats": LairBoss.arena_plats("morena"), "packs": [], "portal": false, "lair": true }
+	var layout := { "w": lw, "plats": LairBoss.arena_plats(id), "packs": [], "portal": false, "lair": true }
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1
 	_w.start_room(layout, rng)
@@ -280,8 +280,8 @@ func _run_morena() -> void:
 	var p := _w.player
 	p.scripted = true
 	p.hp = 500.0
-	_boss = LairBoss.make("morena")
-	_boss.title = String(Tune.row("locations", "3").get("boss_name", "Морена"))
+	_boss = LairBoss.make(id)
+	_boss.title = String(Tune.row("locations", "3" if id == "morena" else "5").get("boss_name", "Морена"))
 	_w.spawn_enemy(_boss, Vector2(lw * 0.6, Tune.f("ground_y")), 0, true, 4343)
 	await _frames(3)
 	var mb := _boss as MorenaBoss
@@ -289,9 +289,9 @@ func _run_morena() -> void:
 	p.position = Vector2(_boss.position.x - 420.0, Tune.f("ground_y"))
 	_w.cam.reset_smoothing()
 	var ok := await _fight(func() -> bool: return _boss.line_t > 0.0 and _boss.line != "", 120, 0.0)
-	_ok(ok and _boss.line == String(row.lines.intro_first) and _boss.line.contains("Ждан"), "intro line: %s" % _boss.line)
+	_ok(ok and (_boss.line == String(row.lines.intro_first) and _boss.line.contains("Ждан") or id != "morena" and _boss.line != ""), "intro line: %s" % _boss.line)
 	await _frames(20)
-	await _shot("boss-morena-intro.png")
+	await _shot("boss-%s-intro.png" % id)
 	ok = await _fight(func() -> bool: return _boss.st == "breath", 2400, 0.0)
 	_ok(ok, "frost breath: %s" % [_boss.attack_log])
 	ok = await _fight(func() -> bool: return _boss.hazards.any(func(hz: Dictionary) -> bool: return hz.kind == "spear"), 2400, 0.0)
@@ -304,7 +304,7 @@ func _run_morena() -> void:
 	ok = await _fight(func() -> bool: return _boss.hazards.any(func(hz: Dictionary) -> bool: return hz.kind == "clone" and float(hz.t) > 0.5), 3000, 0.0)
 	_ok(ok, "ice double in phase 2: %s" % [_boss.attack_log])
 	_w.cam.reset_smoothing()
-	await _shot("boss-morena-phase2.png")
+	await _shot("boss-%s-phase2.png" % id)
 	# The pillar fight (§3.11): a pillar under the dive breaks, she is stuck longer.
 	ok = await _fight(func() -> bool: return _boss.st == "dive", 3000, 0.0)
 	if ok and mb.pillar_near(mb.pillars, mb.dive_x, float(row.pillar_hit_r)) < 0:
@@ -320,8 +320,8 @@ func _run_morena() -> void:
 	ok = await _fight(func() -> bool: return _boss.dead, 3000, BLOW * 2.0)
 	_ok(ok, "Морена dies")
 	await _frames(30)
-	await _shot("boss-morena-dead.png")
-	_ok(_boss.line == String(row.lines.death_first) and _boss.line_t > 0.0, "death line: %s" % _boss.line)
+	await _shot("boss-%s-dead.png" % id)
+	_ok((_boss.line == String(row.lines.death_first) or id != "likho" and id != "morena" and _boss.line != "") and _boss.line_t > 0.0, "death line: %s" % _boss.line)
 	var left := 0
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if not (e as Enemy).dead:

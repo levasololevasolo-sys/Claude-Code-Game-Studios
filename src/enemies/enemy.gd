@@ -23,6 +23,9 @@ signal limb_severed(enemy: Enemy, limb: String)
 
 ## Key of the kind in the enemy table.
 var kind_id: String = ""
+## Reskin id (EnemyRoster.make of an enemies.json row with "base"): the base
+## script runs under this id, with this row's stats and look. "" = none.
+var skin_id: String = ""
 ## The kind's row of enemies.json. Set before setup() to inject a test fixture;
 ## left empty, setup() reads Tune.row("enemies", kind_id).
 var stats: Dictionary = {}
@@ -222,6 +225,9 @@ func stat(key: String) -> float:
 
 ## Copies the common fields of the row (w, h, hp, weight, flies, shield).
 func _apply_row() -> void:
+	if skin_id != "" and kind_id != skin_id:
+		kind_id = skin_id
+		stats = {}
 	if stats.is_empty():
 		stats = Tune.row("enemies", kind_id)
 	w = stat("w")

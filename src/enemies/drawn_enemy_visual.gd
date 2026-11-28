@@ -37,6 +37,8 @@ var _last_flash: float = 0.0
 var _prev_st: String = ""
 ## One-shot animation playing after a state (the thrower's throw), "" = none.
 var _oneshot: String = ""
+## Script kind behind `kind` (a reskin's base; else `kind` itself).
+var _base: String = ""
 ## Boss intro one-shot (registry "intro") already started.
 var _intro_done: bool = false
 
@@ -111,6 +113,7 @@ static func choose(states: Dictionary, anims: Dictionary, st: String, dead: bool
 
 func _ready() -> void:
 	_meta = (registry().get("kinds", {}) as Dictionary).get(kind, {})
+	_base = EnemyRoster.base_of(kind, Tune.table("enemies"))
 	_sprite = Sprite2D.new()
 	_sprite.centered = false
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -233,7 +236,7 @@ func _process(dt: float) -> void:
 		_rim_mat.set_shader_parameter("fade", 0.0 if enemy.dead else 1.0)
 	modulate = Color(2.2, 2.2, 2.2) if enemy.flash > 0.0 else Color.WHITE
 	_ice_look()
-	if kind == "vodyanitsa":
+	if _base == "vodyanitsa":
 		queue_redraw()
 
 
@@ -299,7 +302,7 @@ func _advance(dt: float, a: Dictionary, k: float) -> bool:
 
 ## Song reach ring of the Водяница (the code-drawn telegraph of the ward song).
 func _draw() -> void:
-	if enemy == null or kind != "vodyanitsa" or enemy.st != "song" or enemy.dead:
+	if enemy == null or _base != "vodyanitsa" or enemy.st != "song" or enemy.dead:
 		return
 	var ring := Color(String(enemy.stats.get("ring", "#b6e36b")))
 	var k := 1.0 - clampf(enemy.t / maxf(enemy.stat("song"), 0.01), 0.0, 1.0)

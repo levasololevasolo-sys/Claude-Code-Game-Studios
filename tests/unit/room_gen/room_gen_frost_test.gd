@@ -36,10 +36,10 @@ func test_frost_roster_per_gdd_3_3_and_one_flyer_kind() -> void:
 	assert_array(ros.roster).contains_exactly(["wolf", "karachun", "jelly", "snezhnitsa", "sosulnik", "mara"])
 	assert_array(ros.late).is_empty()
 
-func test_location_3_is_live_and_light_and_4_is_still_a_stub() -> void:
+func test_location_3_is_live_and_light_and_4_is_live_too() -> void:
 	var l := _locs()
 	assert_bool(bool(l["3"].get("stub", false))).is_false()
 	assert_str(String(l["3"].boss)).is_equal("morena")
 	assert_str(String(l["3"].look.props)).is_equal("frost")
 	assert_float(float(l["3"].darkness)).is_less(float(l["2"].darkness))
-	assert_bool(bool(l["4"].get("stub", false))).is_true()
+	assert_bool(bool(l["4"].get("stub", false))).is_false()

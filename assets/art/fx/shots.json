@@ -10,5 +10,13 @@
  "likho": "res://assets/art/fx/shots/dark.webp",
  "morena": "res://assets/art/fx/shots/wind.webp",
  "mara": "res://assets/art/fx/shots/dark.webp",
- "vodyanitsa": "res://assets/art/fx/shots/wind.webp"
+ "vodyanitsa": "res://assets/art/fx/shots/wind.webp",
+ "zmeyonysh": "res://assets/art/fx/shots/fire.webp",
+ "letavets": "res://assets/art/fx/shots/fire.webp",
+ "ognevitsa": "res://assets/art/fx/shots/fire.webp",
+ "gorynych": "res://assets/art/fx/shots/fire.webp",
+ "bone_archer": "res://assets/art/fx/shots/arrow.webp",
+ "vran": "res://assets/art/fx/shots/dark.webp",
+ "statue": "res://assets/art/fx/shots/dark.webp",
+ "koschei": "res://assets/art/fx/shots/dark.webp"
 }

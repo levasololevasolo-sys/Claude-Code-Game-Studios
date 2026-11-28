@@ -128,20 +128,20 @@
   "4": {
     "name": "Калинов мост",
     "boss": "gorynych",
-    "boss_name": "Змей Горыныч (заглушка)",
+    "boss_name": "Змей Горыныч",
     "res": "gears",
     "res_name": "болотное железо",
     "lib": "swamp",
     "roster": [
-      "crawler",
-      "thrower",
-      "sentry",
-      "bat"
+      "polkan",
+      "anchutka",
+      "shulikun",
+      "zmeyonysh",
+      "letavets",
+      "ognevitsa"
     ],
-    "late": [
-      "bloat"
-    ],
-    "darkness": 0.78,
+    "late": [],
+    "darkness": 0.7,
     "look": {
       "sky": "#1a0e0c",
       "far": "#16232a",
@@ -156,25 +156,33 @@
       "par_mid": 0.0,
       "props": "bridge"
     },
-    "stub": true
+    "intro": {
+      "polkan": 1,
+      "anchutka": 1,
+      "shulikun": 1,
+      "zmeyonysh": 2,
+      "letavets": 2,
+      "ognevitsa": 3
+    },
+    "beaten": "повержен"
   },
   "5": {
     "name": "Кощеево царство",
     "boss": "koschei",
-    "boss_name": "Кощей (заглушка)",
+    "boss_name": "Кощей Бессмертный",
     "res": "pearls",
     "res_name": "иней-камень",
     "lib": "swamp",
     "roster": [
-      "crawler",
-      "thrower",
-      "sentry",
-      "bat"
+      "bone_warrior",
+      "kostnik",
+      "bone_archer",
+      "vran",
+      "kladovik",
+      "statue"
     ],
-    "late": [
-      "bloat"
-    ],
-    "darkness": 0.78,
+    "late": [],
+    "darkness": 0.8,
     "look": {
       "sky": "#120c1c",
       "far": "#16232a",
@@ -189,6 +197,14 @@
       "par_mid": 0.0,
       "props": "koschei"
     },
-    "stub": true
+    "intro": {
+      "bone_warrior": 1,
+      "kostnik": 1,
+      "bone_archer": 1,
+      "vran": 2,
+      "kladovik": 2,
+      "statue": 3
+    },
+    "beaten": "повержен"
   }
 }

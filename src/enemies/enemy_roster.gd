@@ -28,12 +28,23 @@ const KINDS: Dictionary = {
 	"lesavka": preload("res://src/enemies/lesavka.gd"),
 }
 
-## New, not yet set up enemy of `kind` (null for an unknown kind).
+## New, not yet set up enemy of `kind` (null for an unknown kind). A reskin
+## (enemies.json row with "base") is the base kind's script under its own id.
 static func make(kind: String) -> Enemy:
-	if not KINDS.has(kind):
+	var b := base_of(kind, Tune.table("enemies"))
+	if not KINDS.has(b):
 		push_error("EnemyRoster: unknown kind '%s'" % kind)
 		return null
-	return (KINDS[kind] as GDScript).new() as Enemy
+	var e := (KINDS[b] as GDScript).new() as Enemy
+	if b != kind:
+		e.skin_id = kind
+		e.kind_id = kind
+	return e
+
+## Script kind of `kind`: its row's "base" when set, else itself (pure).
+static func base_of(kind: String, table: Dictionary) -> String:
+	var row: Variant = table.get(kind, {})
+	return String((row as Dictionary).get("base", kind)) if row is Dictionary else kind
 
 ## Roster of location `tier` (enemies-and-elites §3.3): {roster, late, intro}
 ## from locations.json, falling back to tuning swamp_roster / swamp_late.

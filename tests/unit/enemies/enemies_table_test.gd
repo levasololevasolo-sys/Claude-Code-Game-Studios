@@ -5,8 +5,9 @@ extends GdUnitTestSuite
 const PATH := "res://assets/data/enemies.json"
 const COMMON: Array[String] = ["name", "role", "w", "h", "hp", "flies", "weight", "embers", "contact", "color", "eye"]
 
+## The table as Tune serves it: reskin rows ("base") filled from their base.
 func _table() -> Dictionary:
-	return JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	return (load("res://src/core/tune.gd") as GDScript).resolve_bases(JSON.parse_string(FileAccess.get_file_as_string(PATH)))
 
 func test_every_row_has_common_fields() -> void:
 	var t := _table()
@@ -26,7 +27,7 @@ func test_four_kinds_exist_with_gdd_hp() -> void:
 func test_every_row_has_a_script_in_roster() -> void:
 	for id: String in _table():
 		if not id.begins_with("_"):
-			assert_bool(EnemyRoster.KINDS.has(id)).is_true()
+			assert_bool(EnemyRoster.KINDS.has(EnemyRoster.base_of(id, _table()))).override_failure_message(id).is_true()
 
 func test_tune_row_returns_the_same_row() -> void:
 	assert_dict(Tune.row("enemies", "bat")).is_equal(_table().bat)

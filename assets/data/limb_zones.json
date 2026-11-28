@@ -339,5 +339,15 @@
       0.2,
       0.75
     ]
-  }
+  },
+  "zmeyonysh": {"base": "thrower"},
+  "polkan": {"base": "crawler"},
+  "ognevitsa": {"base": "vodyanitsa"},
+  "anchutka": {"base": "shishiga"},
+  "shulikun": {"base": "balvan"},
+  "bone_warrior": {"base": "sentry"},
+  "bone_archer": {"base": "thrower"},
+  "kladovik": {"base": "ringer"},
+  "statue": {"base": "karachun"},
+  "kostnik": {"base": "rootling"}
 }

@@ -60,6 +60,28 @@ KINDS = {
     'morena': {'sheet': 'char_boss_morena', 'head': 0, 'arm': 2},
 }
 
+# Reskins of locations 4-5 (art pass 2, sheets 182-195): name -> spec as in
+# KINDS plus 'base', the kind whose rules (script, stats, registry: cell,
+# origin, anims, states, fx) the skin runs on. Written to the registry file
+# named by 'reg'; sheets under OUT/<name>/ like any kind.
+SKINS = {
+    'zmeyonysh': {'base': 'thrower', 'reg': 'bridge', 'sheet': 'char_en_bridge_zmeyonysh', 'head': 0, 'arm': 5},
+    'letavets': {'base': 'bat', 'reg': 'bridge', 'sheet': 'char_en_bridge_letavets', 'head': 2, 'arm': None, 'fly': True},
+    'polkan': {'base': 'crawler', 'reg': 'bridge', 'sheet': 'char_en_bridge_polkan', 'head': 0, 'arm': 2, 'quad': True},
+    'ognevitsa': {'base': 'vodyanitsa', 'reg': 'bridge', 'sheet': 'char_en_bridge_ognevitsa', 'head': 1, 'arm': 3},
+    'anchutka': {'base': 'shishiga', 'reg': 'bridge', 'sheet': 'char_en_bridge_anchutka', 'head': 0, 'arm': 2},
+    'shulikun': {'base': 'balvan', 'reg': 'bridge', 'sheet': 'char_en_bridge_shulikun', 'head': 0, 'arm': 3, 'puppet': True},
+    'bone_warrior': {'base': 'sentry', 'reg': 'koschei', 'sheet': 'char_en_koschei_bone_warrior', 'head': 0, 'arm': 4},
+    'bone_archer': {'base': 'thrower', 'reg': 'koschei', 'sheet': 'char_en_koschei_bone_archer', 'head': 0, 'arm': 4},
+    'vran': {'base': 'bat', 'reg': 'koschei', 'sheet': 'char_en_koschei_vran', 'head': 0, 'arm': None, 'fly': True},
+    'kladovik': {'base': 'ringer', 'reg': 'koschei', 'sheet': 'char_en_koschei_kladovik', 'head': 0, 'arm': 4},
+    'statue': {'base': 'karachun', 'reg': 'koschei', 'sheet': 'char_en_koschei_statue', 'head': 0, 'arm': 4},
+    'kostnik': {'base': 'rootling', 'reg': 'koschei', 'sheet': 'char_en_koschei_kostnik', 'head': 0, 'arm': 2},
+    'gorynych': {'base': 'likho', 'reg': 'bridge', 'sheet': 'char_boss_zmey_gorynych', 'head': 0, 'arm': None, 'body': 5,
+                 'cell_w': 640},
+    'koschei': {'base': 'morena', 'reg': 'koschei', 'sheet': 'char_boss_koschei', 'head': 0, 'arm': 5},
+}
+
 WIND = ('windup', 'aim', 'inflate', 'call', 'whistle', 'song', 'shake', 'summon', 'block', 'poke_wind', 'roar',
         'mirror_w', 'stuck')
 STRIKE = ('attack', 'throw', 'lunge', 'charge', 'poke', 'spit', 'slam', 'leap', 'gaze', 'woe', 'wave', 'pend',
@@ -152,7 +174,7 @@ class Kind:
             a = a.crop(bbox_a(a))
             self.arm = a.resize((max(1, round(a.width * k)), max(1, round(a.height * k))), Image.LANCZOS)
         self.rig = None
-        if name in enemy_rig.RIGS and not spec.get('puppet'):
+        if name in enemy_rig.RIGS and not spec.get('puppet') and 'base' not in spec:
             self.rig = enemy_rig.Rig(name)
             self.rig_h = min(old_h, self.origin[1] * 0.98)
         self.hummock = None
@@ -163,7 +185,8 @@ class Kind:
             self.hummock = m.resize((round(m.width * km), round(m.height * km)), Image.LANCZOS)
 
     def old_height(self):
-        p = os.path.join(OUT, self.name, '%s_idle.png' % self.name)
+        b = self.spec.get('base', self.name)
+        p = os.path.join(OUT, b, '%s_idle.png' % b)
         if not os.path.exists(p):
             return self.origin[1] * 0.9
         im = Image.open(p).convert('RGBA').crop((0, 0, self.cell[0], self.cell[1]))
@@ -298,6 +321,60 @@ def registries():
         yield p, json.load(open(p))
 
 
+def skins(only, preview):
+    """Builds the SKINS: registry rows copied from their base (part files
+    renamed, fx files copied) into enemies_drawn_<reg>.json, sheets from the
+    skin's art."""
+    import copy
+    import shutil
+    base_meta = {}
+    for _, reg in registries():
+        base_meta.update(reg['kinds'])
+    regs = {}
+    done = []
+    for name, spec in SKINS.items():
+        if only and name not in only:
+            continue
+        b = spec['base']
+        meta = copy.deepcopy(base_meta[b])
+        for part in (meta.get('parts') or {}).values():
+            part['file'] = part['file'].replace(b + '_', name + '_', 1)
+        d = os.path.join(OUT, name)
+        os.makedirs(d, exist_ok=True)
+        for fx in (meta.get('fx') or {}).values():
+            src = os.path.join(OUT, b, fx['file'])
+            if os.path.exists(src):
+                shutil.copyfile(src, os.path.join(d, fx['file']))
+        if spec.get('cell_w', 0) > meta['cell'][0]:  # a wide body (the dragon) gets a wider cell
+            meta['origin'][0] = round(meta['origin'][0] + (spec['cell_w'] - meta['cell'][0]) / 2, 1)
+            meta['cell'][0] = spec['cell_w']
+        kd = Kind(name, spec, meta)
+        if preview:
+            os.makedirs(preview, exist_ok=True)
+            anims = list(meta['anims'])
+            img = Image.new('RGBA', (kd.cell[0] * 8, kd.cell[1] * len(anims)), (60, 70, 64, 255))
+            for r, a in enumerate(anims):
+                n = meta['anims'][a]['frames']
+                for i in range(min(n, 8)):
+                    img.alpha_composite(kd.frame(a, i, n), (i * kd.cell[0], r * kd.cell[1]))
+            img.save(os.path.join(preview, name + '.png'))
+        else:
+            kd.sheets(d)
+        meta['base'] = b
+        regs.setdefault(spec['reg'], {})[name] = meta
+        done.append(name)
+    if not preview:
+        for r, kinds in regs.items():
+            path = os.path.join(OUT, 'enemies_drawn_%s.json' % r)
+            reg = json.load(open(path)) if os.path.exists(path) else {
+                '_note': 'Reskins of location %s (tools/asset-pipeline/navart/enemies.py SKINS): each row is its '
+                         'base kind\'s registry with the approved art pass 2.' % r, 'kinds': {}}
+            reg['kinds'].update(kinds)
+            with open(path, 'w') as f:
+                json.dump(reg, f, indent=1, ensure_ascii=False)
+    return done
+
+
 def main():
     args = sys.argv[1:]
     preview = None
@@ -330,6 +407,7 @@ def main():
                 if 'navart' not in reg['_note'] else ''
             with open(path, 'w') as f:
                 json.dump(reg, f, indent=1, ensure_ascii=False)
+    done += skins({a for a in only if a in SKINS} if only else set(), preview) if not only or only & set(SKINS) else []
     print('enemies:', ' '.join(done))
 
 
