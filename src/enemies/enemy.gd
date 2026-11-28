@@ -603,8 +603,41 @@ func _spawn_part(limb: String, row: Dictionary, away: int) -> LimbPart:
 
 # ---------------- tick ----------------
 
+## Seconds between wake checks of a dormant enemy.
+const DOZE_STEP: float = 0.2
+## True while the enemy sleeps off screen with nothing going on: its tick only
+## checks for waking every DOZE_STEP s and it is not redrawn (perf, p95 spikes
+## on the developer's PC: a whole level's packs ticked every frame).
+var dormant: bool = false
+var _doze_t: float = 0.0
+
+## Whether the enemy is inside the visible screen plus a margin.
+func _on_screen() -> bool:
+	if not is_inside_tree():
+		return true
+	var r := get_viewport().get_visible_rect().grow(Tune.f("doze_margin") if Tune.data.has("doze_margin") else 260.0)
+	return r.has_point(get_global_transform_with_canvas().origin)
+
+## Advances the dormant state; true = skip this tick.
+func _doze(dt: float) -> bool:
+	if not asleep or dead or flash > 0.0 or stun > 0.0 or not numbers.is_empty() \
+			or not (flies or on_ground()) or _on_screen():
+		dormant = false
+		return false
+	dormant = true
+	_doze_t += dt
+	if _doze_t < DOZE_STEP:
+		return true
+	_doze_t = 0.0
+	if should_wake(hero_pos() - position, hp, max_hp, Tune.f("aggro_range"), Tune.f("aggro_range_y")) and hero():
+		dormant = false
+		return false
+	return true
+
 func _physics_process(dt: float) -> void:
 	if world and world.hitstop > 0.0:
+		return
+	if _doze(dt):
 		return
 	if world:
 		dt *= world.time_mult()
@@ -777,7 +810,7 @@ func _draw_windup_outline(points: PackedVector2Array) -> void:
 	var closed := points.duplicate()
 	closed.append(points[0])
 	draw_polyline(closed, Color(0.05, 0.0, 0.0, 0.9), 7.0)  # dark edge first: reads on any ground
-	draw_polyline(closed, Color(1.0, 0.95, 0.9) if t <= Tune.f("windup_blink") else Color(1.0, 0.25, 0.15), 4.0)
+	draw_polyline(closed, Color(1.0, 0.95, 0.9) if t <= Tune.f("windup_blink") else GameSettings.threat(), 5.0)
 
 ## Draws the hp bar, the "!" sign, the state name and the damage numbers.
 ## Call from _draw() with the transform reset.

@@ -157,6 +157,29 @@ func _make_rim() -> void:
 	add_child(_rim)
 
 
+## Rim colours while winding up (fix-plan P1-2 (3)): the threat colour of the
+## settings, thick and opaque; white in the last windup_blink s. Pure.
+static func threat_rim(winding: bool, last: bool, threat: Color, rest: Color, rest_alpha: float, rest_w: float) -> Dictionary:
+	if not winding:
+		return { "col": rest, "alpha": rest_alpha, "width": rest_w }
+	return { "col": Color(1.0, 0.97, 0.92) if last else threat, "alpha": 1.0, "width": rest_w * 1.8 }
+
+var _rim_rest: Dictionary = {}
+var _rim_was: String = ""
+
+func _threat_rim(winding: bool, last: bool) -> void:
+	if _rim_rest.is_empty():
+		_rim_rest = { "col": _rim_mat.get_shader_parameter("rim_col"), "alpha": _rim_mat.get_shader_parameter("rim_alpha"),
+			"width": _rim_mat.get_shader_parameter("width") }
+	var key := "%s%s%d" % [winding, last, GameSettings.threat_index]
+	if key == _rim_was:
+		return
+	_rim_was = key
+	var r := threat_rim(winding, last, GameSettings.threat(), _rim_rest.col, float(_rim_rest.alpha), float(_rim_rest.width))
+	_rim_mat.set_shader_parameter("rim_col", r.col)
+	_rim_mat.set_shader_parameter("rim_alpha", r.alpha)
+	_rim_mat.set_shader_parameter("width", r.width)
+
 func _exit_tree() -> void:
 	if enemy and is_instance_valid(enemy):
 		enemy.art_skin = false
@@ -185,7 +208,7 @@ func _show(key: String) -> void:
 
 
 func _process(dt: float) -> void:
-	if enemy == null or _meta.is_empty():
+	if enemy == null or _meta.is_empty() or enemy.dormant:
 		return
 	var anims: Dictionary = _meta.get("anims", {})
 	var states: Dictionary = _meta.get("states", {})
@@ -234,6 +257,7 @@ func _process(dt: float) -> void:
 	if _rim:
 		_rim.frame = _sprite.frame
 		_rim_mat.set_shader_parameter("fade", 0.0 if enemy.dead else 1.0)
+		_threat_rim(enemy.is_winding() and not enemy.dead, enemy.t <= Tune.f("windup_blink"))
 	modulate = windup_tint(enemy.flash > 0.0, enemy.is_winding(), enemy.t, Tune.f("windup_blink"))
 	_ice_look()
 	if _base == "vodyanitsa":

@@ -36,6 +36,18 @@ func _ready() -> void:
 		sprite.npc = id()
 		sprite.lit = float(Tune.table("base").get("npc_lit", 0.55))
 		add_child(sprite)
+	# the name and the E key on their own unshaded node above the darkness
+	# (QA 2026-11-28: «Пряха Доля», «Кот Баюн» read half-transparent)
+	_tag = Node2D.new()
+	_tag.z_as_relative = false
+	_tag.z_index = Darkness.Z + 1
+	var m := CanvasItemMaterial.new()
+	m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	_tag.material = m
+	_tag.draw.connect(_draw_tag)
+	add_child(_tag)
+
+var _tag: Node2D
 
 ## The NPC talks (dialogue box open) or stops talking and reacts.
 func set_talking(on: bool) -> void:
@@ -56,6 +68,23 @@ func _process(dt: float) -> void:
 	if sprite:
 		sprite.face = face
 	queue_redraw()
+	if _tag:
+		_tag.queue_redraw()
+
+## Name plate and the E key (drawn by _tag, above the darkness).
+func _draw_tag() -> void:
+	var font := ThemeDB.fallback_font
+	var h := float(row.get("h", 160))
+	var label := String(row.get("name", ""))
+	var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
+	_tag.draw_rect(Rect2(-w / 2.0 - 14, -h - 100, w + 28, 40), Color(0.06, 0.04, 0.03, 0.72))
+	_tag.draw_string_outline(font, Vector2(-200, -h - 70), label, HORIZONTAL_ALIGNMENT_CENTER, 400, 28, 6, Color(0.06, 0.04, 0.03))
+	_tag.draw_string(font, Vector2(-200, -h - 70), label, HORIZONTAL_ALIGNMENT_CENTER, 400, 28, C_LINEN)
+	if near:
+		var b := Rect2(-22, -h - 150 if spark else -h - 120 - 26, 44, 40)
+		_tag.draw_rect(b, Color("#21170F", 0.95))
+		_tag.draw_rect(b, C_GOLD, false, 2.5)
+		_tag.draw_string(font, b.position + Vector2(0, 30), "E", HORIZONTAL_ALIGNMENT_CENTER, b.size.x, 28, C_GOLD)
 
 func _draw() -> void:
 	var font: Font = ThemeDB.fallback_font
@@ -148,17 +177,10 @@ func _draw() -> void:
 				for k in cols.size():
 					var a := _t * 0.8 + k * TAU / maxf(cols.size(), 1.0)
 					draw_circle(eye + Vector2(cos(a) * 48, sin(a) * 18), 5, Color(cols[k], 0.85))
-	var label := String(row.get("name", ""))
-	draw_string(font, Vector2(-200, -h - 70), label, HORIZONTAL_ALIGNMENT_CENTER, 400, 26, C_LINEN)
 	if spark:
 		var sp := Vector2(0, -h - 112 + sin(_t * 4.0) * 5.0)
 		draw_circle(sp, 14, Color(C_GOLD, 0.25))
 		draw_colored_polygon(PackedVector2Array([sp + Vector2(0, -12), sp + Vector2(4, -4), sp + Vector2(12, 0), sp + Vector2(4, 4), sp + Vector2(0, 12), sp + Vector2(-4, 4), sp + Vector2(-12, 0), sp + Vector2(-4, -4)]), C_GOLD)
-	if near:
-		var b := Rect2(-22, -h - 150 if spark else -h - 120, 44, 40)
-		draw_rect(b, Color("#21170F", 0.9))
-		draw_rect(b, C_GOLD, false, 2.5)
-		draw_string(font, b.position + Vector2(0, 30), "E", HORIZONTAL_ALIGNMENT_CENTER, b.size.x, 28, C_GOLD)
 
 func _box(r: Rect2, c: Color) -> void:
 	draw_rect(r.grow(3), C_LINE)

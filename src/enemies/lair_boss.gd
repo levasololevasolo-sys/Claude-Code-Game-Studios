@@ -589,7 +589,8 @@ func _draw_fx() -> void:
 			"clod":
 				var p: Vector2 = hz.p
 				var r := stat("throw_r")
-				_fx.draw_circle(p, r * 2.2, Color(eye, 0.25))
+				_fx.draw_circle(p, r * 2.2, Color(GameSettings.threat(), 0.3))
+				_fx.draw_arc(p, r * 2.2, 0.0, TAU, 24, GameSettings.threat(), 3.0)
 				_fx.draw_circle(p, r, Color("#4a3b26"))
 				var s := float(hz.spin)
 				_fx.draw_line(p + Vector2(cos(s), sin(s)) * r, p - Vector2(cos(s), sin(s)) * r, Color("#7d9a5f"), 3.0)
@@ -601,10 +602,15 @@ func _draw_fx() -> void:
 				if float(hz.t) < 0.0:
 					continue
 				if float(hz.t) < warn:
+					# fix-plan P1-2 (2): the settings' threat colour, fill 0.15 -> 0.5
+					# over the warning, an opaque 4 px edge, white in the last blink
 					var k := float(hz.t) / warn
-					_fx.draw_rect(Rect2(px - hw, top, hw * 2.0, ground - top), Color(eye, 0.08 + 0.17 * k))
-					_fx.draw_line(Vector2(px, top), Vector2(px, ground), Color(eye, 0.4 + 0.5 * k), 2.0)
-					_fx.draw_circle(Vector2(px, ground - 6.0), 10.0 + 8.0 * k, Color(eye, 0.5))
+					var th := threat_col(warn - float(hz.t))
+					var zr := Rect2(px - hw, top, hw * 2.0, ground - top)
+					_fx.draw_rect(zr, Color(th, zone_fill(k)))
+					_fx.draw_rect(zr, Color(0.03, 0.0, 0.0, 0.9), false, 7.0)
+					_fx.draw_rect(zr, th, false, 4.0)
+					_fx.draw_circle(Vector2(px, ground - 6.0), 10.0 + 8.0 * k, Color(th, 0.8))
 				else:
 					var k2 := clampf((float(hz.t) - warn) / float(hz.get("act", stat("pend_act"))), 0.0, 1.0)
 					var by := lerpf(top, ground - 30.0, minf(k2 * 2.0, 1.0))
@@ -614,11 +620,21 @@ func _draw_fx() -> void:
 				var wx := float(hz.x)
 				var wh := float(hz.get("h", stat("wave_h")))
 				if float(hz.get("wait", 0.0)) > 0.0:
-					_fx.draw_circle(Vector2(wx, ground - 8.0), 8.0, Color(eye, 0.5))
+					var th2 := threat_col(float(hz.wait))
+					_fx.draw_circle(Vector2(wx, ground - 8.0), 12.0, Color(0.03, 0.0, 0.0, 0.9))
+					_fx.draw_circle(Vector2(wx, ground - 8.0), 9.0, th2)
 					continue
 				_fx.draw_colored_polygon(PackedVector2Array([Vector2(wx - stat("wave_w") * int(hz.dir), ground), Vector2(wx, ground - wh),
 					Vector2(wx + stat("wave_w") * 0.6 * int(hz.dir), ground)]), Color(0.3, 0.5, 0.3, 0.9))
 				_fx.draw_circle(Vector2(wx, ground - wh), 6.0, Color(eye, 0.8))
+
+## Danger-zone fill alpha at warning progress k (0..1): 0.15 -> 0.5. Pure.
+static func zone_fill(k: float) -> float:
+	return lerpf(0.15, 0.5, clampf(k, 0.0, 1.0))
+
+## The threat colour, white in the last windup_blink s before the blow (`left`).
+static func threat_col(left: float) -> Color:
+	return Color(1.0, 0.97, 0.92) if left <= Tune.f("windup_blink") else GameSettings.threat()
 
 ## Floating line and the wide boss bar, above the darkness.
 func _draw_ui() -> void:

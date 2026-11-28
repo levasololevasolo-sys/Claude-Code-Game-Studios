@@ -1,0 +1,86 @@
+OK   run starts with a rune offer
+  rune taken: stribog_p (offer ["stribog_p", "stribog_f", "stribog_s"])
+OK   room 1: 2 enemies, no doors while they live
+OK   all 2 enemies sleep on entry (0 awake 5 frames after entry, hero at x 160)
+  cleared room 1 -> reward { "type": "heal", "god": "" } at x 1910 (room w 2560)
+OK   reward appears at the right edge (x 1910 of 2560)
+  doors (since_god 1, gap_need 1): Руна: Жива, Руна: Велес, Добыча: угли и ресурс
+OK   doors open after the reward: 3
+OK   god door shows its god: Руна: Жива
+OK   god door shows its god: Руна: Велес
+screenshot run-door-fork.png
+  enter door 0: Руна: Жива
+  enter room tier 1 room 2 (w 3840, packs 2), reward { "type": "god", "god": "zhiva" }, hp 100
+OK   room 2: 6 enemies, no doors while they live
+OK   all 6 enemies sleep on entry (0 awake 5 frames after entry, hero at x 160)
+  cleared room 2 -> reward { "type": "god", "god": "zhiva" } at x 3190 (room w 3840)
+OK   reward appears at the right edge (x 3190 of 3840)
+  god voice zhiva: Дыши. Это не просьба.
+  rune taken: zhiva_f (offer ["zhiva_f", "zhiva_s", "zhiva_d"])
+  doors (since_god 0, gap_need 1): Добыча: угли и ресурс, Живой родник, Оружие
+OK   doors open after the reward: 3
+  enter door 0: Добыча: угли и ресурс
+  enter room tier 1 room 3 (w 4480, packs 3), reward { "type": "loot", "god": "" }, hp 100
+OK   room 3: 10 enemies, no doors while they live
+OK   all 10 enemies sleep on entry (0 awake 5 frames after entry, hero at x 160)
+  knight killed at x 1920: reward stones laid
+  cleared room 3 -> reward { "type": "loot", "god": "" } at x 3830 (room w 4480)
+OK   reward appears at the right edge (x 3830 of 4480)
+  doors (since_god 1, gap_need 1): Руна: Стрибог, Руна: Купала, Руна: Жива
+OK   doors open after the reward: 3
+OK   god door shows its god: Руна: Стрибог
+OK   god door shows its god: Руна: Купала
+OK   god door shows its god: Руна: Жива
+  enter door 0: Руна: Стрибог
+  enter room tier 1 room 4 (w 5120, packs 3), reward { "type": "god", "god": "stribog" }, hp 100
+OK   room 4: 12 enemies, no doors while they live
+OK   all 12 enemies sleep on entry (0 awake 5 frames after entry, hero at x 160)
+  cleared room 4 -> reward { "type": "god", "god": "stribog" } at x 4470 (room w 5120)
+OK   reward appears at the right edge (x 4470 of 5120)
+  god voice stribog: Я везде, где ты не стоишь.
+  rune taken: stribog_s (offer ["stribog_s", "stribog_d", "stribog_f"])
+  doors (since_god 0, gap_need 1): Логово: Кикимора Болотная
+OK   doors open after the reward: 1
+  enter door 0: Логово: Кикимора Болотная
+  enter lair tier 1 room 4 (w 2200, packs 0), reward {  }, hp 100
+OK   lair 4: 1 enemies, no doors while they live
+OK   all 1 enemies sleep on entry (0 awake 5 frames after entry, hero at x 160)
+  arms drop (boss): arm ringsword ★☆☆ [], pity { "e": 1, "l": 1 }
+  boss kikimora killed: +40 embers
+  cleared lair 4 -> reward { "type": "lair", "god": "" } at x 1550 (room w 2200)
+OK   reward appears at the right edge (x 1550 of 2200)
+  lair gods offered: ["stribog", "veles", "zhiva"]
+OK   lair reward = 3 different gods ["stribog", "veles", "zhiva"]
+screenshot run-god-choice.png
+  lair god chosen: stribog (of ["stribog", "veles", "zhiva"])
+  god voice stribog: В Бору мне тесно. Расчищай.
+  rune taken: stribog_d (offer ["stribog_d", "stribog_f", "edge"])
+  doors (since_god 0, gap_need 2): Привал
+OK   doors open after the reward: 1
+  enter door 0: Привал
+  enter haven tier 1 room 4 (w 1700, packs 0), reward {  }, hp 100
+  haven: healed +40 to 100, save written true to user://rc.json
+  doors (since_god 0, gap_need 2): Дальше: Тёмный бор, На заставу с добычей (E дважды)
+OK   reached the haven after 5 rooms
+screenshot run-haven.png
+OK   save holds the run at the haven (seed 185792757, version 4)
+OK   saved run matches: embers 159, runes { "dash": "stribog_d", "flare": "zhiva_f", "strike": "stribog_s" }
+  enter door 0: Дальше: Тёмный бор
+  enter room tier 2 room 1 (w 2560, packs 1), reward { "type": "loot", "god": "" }, hp 100
+OK   went on to tier 2 room 1
+  hero died in room 1, killed by Лешачонок
+  run ended (dead): Где: Тёмный бор, комната 1 | Сложность: Былина | Кто убил: Лешачонок (касание, 100000 урона) | Комнат пройдено: 5   Убито врагов: 31   Хозяев: 1 |   Удар — Удар Стрибога (ур. 1) |   Рывок — Вихрь (ур. 1) |   Вспышка — Живая вода (ур. 1) |   Свойство — Попутный ветер (ур. 1) | Добыча забега: угли 159   болотное железо 23, сердца 1 | Потеряно в Нави: угли 48 (в банк — 111) | Банк углей: 0 → 111   (забегов всего: 2) | До «Голова», ярус 1 не хватает: угли 39
+OK   summary after death
+screenshot run-summary.png
+OK   summary names the killer: Лешачонок
+OK   death banks death_keep of the embers: 0 + 111 of 159 = 111
+OK   save after death: run null, meta embers 111.0, runs 2.0
+  enter base: visit 1, lines ["dolya", "potap", "sova", "bayun", "chur", "ofenya", "prorok"], save true
+OK   after the summary the hero is at the base
+  gate: new run
+  new run seed 52718034, finished runs 2, gods open ["dazhbog", "kupala", "mokosh", "perun", "stribog", "veles", "yarilo", "zhiva"], door types ["god", "loot", "heal", "rod", "arms", "surica"]
+  enter room tier 1 room 1 (w 2560, packs 1), reward { "type": "arms", "god": "" }, hp 100
+  start offer: stribog
+  god voice stribog: Не оглядывайся. Там уже никого.
+OK   new run started (seed 52718034), its start offer is open
+DONE: 0 failed checks

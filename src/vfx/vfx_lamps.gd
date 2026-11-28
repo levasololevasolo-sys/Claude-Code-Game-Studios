@@ -124,10 +124,18 @@ func _draw() -> void:
 					draw_rect(Rect2(cxp - 2, p.y - ph - chh, 4, chh), Color("#d8ccb0"))
 					_flame_shape(Vector2(cxp, p.y - ph - chh), 3.0, 8.0 * (f + 0.1 * sin(_t * 17.0 + j)), col, core, i + j)
 
+## A flame as plain triangles (draw_primitive): draw_colored_polygon triangulates
+## and failed on short flames ("Invalid polygon data", 4613 errors in 10 min).
 func _flame_shape(base: Vector2, w: float, hgt: float, col: Color, core: Color, i: int) -> void:
+	hgt = maxf(hgt, w * 0.6)
 	var sway := sin(_t * 9.0 + i) * w * 0.3
-	draw_colored_polygon(PackedVector2Array([base + Vector2(-w, 0), base + Vector2(sway, -hgt), base + Vector2(w, 0), base + Vector2(0, w * 0.5)]), col)
-	draw_colored_polygon(PackedVector2Array([base + Vector2(-w * 0.45, 0), base + Vector2(sway * 0.6, -hgt * 0.55), base + Vector2(w * 0.45, 0)]), core)
+	var l := base + Vector2(-w, 0)
+	var r := base + Vector2(w, 0)
+	var cs := PackedColorArray([col, col, col])
+	draw_primitive(PackedVector2Array([l, base + Vector2(sway, -hgt), r]), cs, PackedVector2Array())
+	draw_primitive(PackedVector2Array([l, r, base + Vector2(0, w * 0.5)]), cs, PackedVector2Array())
+	draw_primitive(PackedVector2Array([base + Vector2(-w * 0.45, 0), base + Vector2(sway * 0.6, -hgt * 0.55), base + Vector2(w * 0.45, 0)]),
+		PackedColorArray([core, core, core]), PackedVector2Array())
 
 func _draw_glow() -> void:
 	var col := Color(String(spec.get("col", "#ff9a3c")))

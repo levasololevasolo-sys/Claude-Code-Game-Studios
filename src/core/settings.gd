@@ -35,6 +35,15 @@ static var shake_on: bool = true
 static var flash_on: bool = true
 ## «Частицы» level: 2 много, 1 мало, 0 выкл (VfxRules; Vfx and Atmosphere read it).
 static var particles_level: int = 2
+## «Цвет телеграфов» (fix-plan P1-2): one threat colour for every enemy wind-up
+## and boss danger zone, never a biome colour. Index into THREATS.
+static var threat_index: int = 0
+const THREATS: Array[Color] = [Color("#ff3a2a"), Color("#ff2bd6"), Color("#22d8ff"), Color("#ffe14a")]
+const THREAT_NAMES: Array[String] = ["Красный", "Пурпурный", "Голубой", "Жёлтый"]
+
+## The current threat colour (pure on threat_index).
+static func threat() -> Color:
+	return THREATS[clampi(threat_index, 0, THREATS.size() - 1)]
 
 var path: String = DEFAULT_PATH
 var bindings: Dictionary = {}
@@ -43,6 +52,7 @@ var volumes: Dictionary = {}
 var shake: bool = true
 var flash: bool = true
 var particles: int = 2
+var threat_col: int = 0
 
 func _init() -> void:
 	reset_all()
@@ -228,6 +238,7 @@ func to_config() -> ConfigFile:
 	cfg.set_value("screen", "shake", shake)
 	cfg.set_value("screen", "flash", flash)
 	cfg.set_value("screen", "particles", particles)
+	cfg.set_value("screen", "threat", threat_col)
 	return cfg
 
 ## Reads a ConfigFile over the defaults: missing or malformed values keep the
@@ -252,6 +263,7 @@ func from_config(cfg: ConfigFile) -> void:
 	shake = bool(cfg.get_value("screen", "shake", true))
 	flash = bool(cfg.get_value("screen", "flash", true))
 	particles = VfxRules.clamp_level(int(cfg.get_value("screen", "particles", 2)))
+	threat_col = clampi(int(cfg.get_value("screen", "threat", 0)), 0, THREATS.size() - 1)
 
 ## Loads `p`; a missing or broken file leaves the defaults. True when read.
 func load_file(p: String) -> bool:
@@ -282,6 +294,7 @@ func apply() -> void:
 	shake_on = shake
 	flash_on = flash
 	particles_level = particles
+	threat_index = threat_col
 	changed.emit()
 
 ## Replaces the key, mouse, pad-button and trigger events of every action; stick motions stay.

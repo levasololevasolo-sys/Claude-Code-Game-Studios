@@ -127,3 +127,23 @@ func test_default_bindings_have_no_conflicts() -> void:
 				var c := s.code_at(a, dev, i)
 				if c != "":
 					assert_dict(s.find_conflict(a, i, c)).is_empty()
+
+func test_threat_colour_round_trips_and_applies() -> void:
+	# Arrange
+	var s: GameSettings = auto_free(GameSettings.new())
+	s.threat_col = 2
+	# Act
+	var back: GameSettings = auto_free(GameSettings.new())
+	back.from_config(s.to_config())
+	back.apply()
+	# Assert
+	assert_int(back.threat_col).is_equal(2)
+	assert_object(GameSettings.threat()).is_equal(GameSettings.THREATS[2])
+	GameSettings.threat_index = 0
+
+func test_threat_colour_out_of_range_is_clamped() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("screen", "threat", 99)
+	var s: GameSettings = auto_free(GameSettings.new())
+	s.from_config(cfg)
+	assert_int(s.threat_col).is_equal(GameSettings.THREATS.size() - 1)

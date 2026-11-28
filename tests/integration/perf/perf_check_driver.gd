@@ -13,11 +13,23 @@ var _lines: PackedStringArray = []
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_w = get_parent() as World
+	# Windows paths from the .bat (%CD%\...) come with backslashes: the log and
+	# shots landed in the project root, and the second run overwrote the first
+	out_dir = out_dir.replace("\\", "/")
 	DirAccess.make_dir_recursive_absolute(out_dir)
+	DirAccess.remove_absolute(out_dir.path_join("perf-check-log.txt"))
+	# no frame cap: VSync held the developer's runs at 144, and at 60 later on
+	_uncap()
 	_banner()
 	_run.call_deferred()
 
 var _keep_alive: bool = false
+
+func _uncap() -> void:
+	Engine.max_fps = 0
+	OS.low_processor_usage_mode = false
+	if DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 
 func _process(_dt: float) -> void:
 	if _keep_alive and _w.player and is_instance_valid(_w.player):
@@ -38,9 +50,17 @@ func _banner() -> void:
 	layer.add_child(l)
 	add_child(layer)
 
+## Prints a line and appends it to perf-check-log.txt at once, so a run that is
+## stopped or crashes still leaves its log (the developer's runs left none).
 func _note(s: String) -> void:
 	print("[perf-check] ", s)
 	_lines.append(s)
+	var path := out_dir.path_join("perf-check-log.txt")
+	var f := FileAccess.open(path, FileAccess.READ_WRITE if FileAccess.file_exists(path) else FileAccess.WRITE)
+	if f:
+		f.seek_end()
+		f.store_line(s)
+		f.close()
 
 func _frames(n: int) -> void:
 	for i in n:
@@ -48,6 +68,7 @@ func _frames(n: int) -> void:
 
 ## Average wall frame, process and physics time (ms) and draw calls over FRAMES.
 func _measure(label: String) -> Dictionary:
+	_uncap()
 	await _frames(10)
 	var t0 := Time.get_ticks_usec()
 	var proc := 0.0
@@ -136,7 +157,7 @@ func _run() -> void:
 	p.fake = { "move_right": true }
 	await _frames(60)
 	p.fake = {}
-	await _frames(30)
+	await _frames(90)  # warm-up: shader compiles inflate the first measure
 	await _shot("perf-start.png")
 	var off := ""
 	for a in OS.get_cmdline_user_args():
@@ -209,9 +230,12 @@ func _run() -> void:
 				s[0].visible = s[1]
 				s[0].process_mode = s[2]
 	# every direct child of the world and of the room, one at a time
+	# one by one: the VFX parts always; the world's other children (every enemy
+	# of a 70-room level among them) only with --perf-full
+	var full := OS.get_cmdline_user_args().has("--perf-full")
 	var each: Array = []
 	for c in _w.get_children():
-		if c is CanvasItem and c != _w.room:
+		if full and c is CanvasItem and c != _w.room:
 			each.append(c)
 	if _w.atmosphere and _w.atmosphere.vfx:
 		for c in _w.atmosphere.vfx.get_children():
@@ -221,7 +245,8 @@ func _run() -> void:
 			each.append(_w.atmosphere.vfx.grass.get_child(0))
 	if OS.get_cmdline_user_args().has("--perf-short"):
 		each = each.slice(-8)
-	if _w.room:
+	# every room child one by one took 9+ minutes on a 70-room level: opt-in only
+	if _w.room and full:
 		for c in _w.room.get_children():
 			if c is CanvasItem:
 				each.append(c)
@@ -241,8 +266,5 @@ func _run() -> void:
 		if c is CanvasLayer:
 			_note("canvas layer %s (layer %d) children %d" % [c.name, c.layer, c.get_child_count()])
 	await _shot("perf-end.png")
-	var f := FileAccess.open(out_dir.path_join("perf-check-log.txt"), FileAccess.WRITE)
-	f.store_string("\n".join(_lines) + "\n")
-	f.close()
 	_note("DONE")
 	get_tree().quit()

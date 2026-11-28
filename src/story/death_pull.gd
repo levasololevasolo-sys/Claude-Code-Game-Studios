@@ -43,13 +43,18 @@ static func lift_at(t: float, total: float, p_lift: float) -> float:
 
 func _process(dt: float) -> void:
 	_t += dt
+	# gone before the summary (QA: the line hung over «Пал» and the base)
+	if _t >= time + 0.4:
+		queue_free()
+		return
+	if _label:
+		_label.modulate.a = clampf((_t - 0.4) / 0.4, 0.0, 1.0) * clampf((time + 0.4 - _t) / 0.4, 0.0, 1.0)
 	if hero == null or not is_instance_valid(hero) or hero.visual == null:
 		return
 	var up := lift_at(_t, time, lift)
 	hero.visual.position.y = _vis_y - up
 	var fade := clampf((_t / time - 0.7) / 0.3, 0.0, 1.0)
 	hero.visual.modulate.a = 1.0 - fade
-	_label.modulate.a = clampf((_t - 0.4) / 0.4, 0.0, 1.0)
 	queue_redraw()
 
 func _draw() -> void:
