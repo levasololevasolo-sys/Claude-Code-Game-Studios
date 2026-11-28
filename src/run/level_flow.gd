@@ -16,6 +16,8 @@ signal gate_entered(fork: int, trail: int)
 signal fork_entered(fork: int)
 ## The hero pressed interact at the lair door.
 signal lair_used
+## The hero touched the spring before the lair (level-structure §3.1 «родник»).
+signal spring_used
 
 var world: World
 var lr: LevelRoom
@@ -26,6 +28,8 @@ var forks: Array = []
 ## Per shrine: {room, pos, node, rooms (that must be clear)}.
 var shrines: Array = []
 var lair_door: Door
+## The spring (родник) on the lairgate's H, null when the room has none.
+var spring_node: Shrine
 var lair_pos: Vector2 = Vector2.ZERO
 var minimap: Minimap
 var cur_room: int = -1
@@ -109,6 +113,7 @@ func setup(p_world: World) -> void:
 			spring.spring = true
 			spring.position = lr.cell_floor(m.c)
 			add_child(spring)
+			spring_node = spring
 	lair_door = Door.new()
 	lair_door.info = { "type": "lair", "god": "", "arg": String((Tune.table("locations").get(str(world.tier), {}) as Dictionary).get("boss_name", "")) }
 	lair_door.position = lair_pos
@@ -272,6 +277,11 @@ func _physics_process(dt: float) -> void:
 			(s.node as Shrine).blocked = alive > 0
 			if alive == 0:
 				shrine_reached.emit(si)
+	# The spring before the lair heals once (it used to be scenery: bot review 2026-11-28).
+	if spring_node and not spring_node.taken and spring_near(p.position, spring_node.position, Tune.f("door_reach")):
+		spring_node.taken = true
+		spring_node.queue_redraw()
+		spring_used.emit()
 	# Lair door.
 	var near := absf(p.position.x - lair_pos.x) < Tune.f("door_reach") and absf(p.position.y - lair_pos.y) < 120.0
 	if near != lair_door.near:
@@ -301,6 +311,10 @@ func open_full_map() -> Minimap:
 	world.show_screen(_full, 45)
 	_full.tree_exited.connect(func() -> void: _full = null)
 	return _full
+
+## True when feet at `p` touch a spring / shrine standing at `at` (pure, tested).
+static func spring_near(p: Vector2, at: Vector2, reach: float) -> bool:
+	return absf(p.x - at.x) < reach and absf(p.y - at.y) < 120.0
 
 ## A reward shrine / spring marker: an idol with a glow and the promised sign.
 class Shrine:

@@ -496,7 +496,7 @@ func _level(p: Player) -> void:
 		return
 	var e := _nearest(p)
 	var hero_room := lr.room_at(p.position - Vector2(0, 20))
-	var near := e != null and absf(e.position.y - p.position.y) < 220.0 and (e.center().distance_to(p.position) < 420.0
+	var near := e != null and absf(e.position.y - p.position.y) < (330.0 if e.flies else 220.0) and (e.center().distance_to(p.position) < 420.0
 		or (lr.room_at(e.position) == hero_room and e.center().distance_to(p.position) < 900.0))
 	if near:
 		# per enemy: no damage taken for 25 s of fighting it -> struck down (logged)
@@ -635,6 +635,8 @@ func _level_goal(fl: LevelFlow, lr: LevelRoom) -> Dictionary:
 			_trail_pick[fi] = rng.randi_range(0, (f.gates as Array).size() - 1)
 		var g: Dictionary = f.gates[int(_trail_pick[fi])]
 		return { "name": "gate %d of fork %d" % [int(_trail_pick[fi]) + 1, fi + 1], "pos": lr.room_rect(int((g.rooms as Array)[0])).get_center() }
+	if fl.spring_node and not fl.spring_node.taken:
+		return { "name": "spring before the lair", "pos": fl.spring_node.position }
 	return { "name": "lair door", "pos": fl.lair_pos, "use": true }
 
 ## Writes the log so far (also every 10 s of wall frames: a hung run keeps its trail).

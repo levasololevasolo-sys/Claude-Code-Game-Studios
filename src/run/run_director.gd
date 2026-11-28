@@ -274,6 +274,7 @@ func _enter_level(rng: RandomNumberGenerator) -> void:
 		if not flow.gates_set(fi):
 			_set_fork(fi))
 	flow.lair_used.connect(_on_lair_door)
+	flow.spring_used.connect(_on_spring)
 	flow.set_shrine_info(0, run.reward)
 	world.player.hp = run.hp
 	world.player.died.connect(_on_died)
@@ -312,6 +313,18 @@ func _on_shrine(s: int) -> void:
 	phase = "busy"
 	_note("shrine %d reached: reward %s" % [s + 1, run.reward])
 	_collect()
+
+## The spring before the lair: heals spring_heal of max hp once per level.
+func _on_spring() -> void:
+	var p := world.player
+	var add := spring_heal(run.max_hp, p.hp, float((Tune.data.get("level", {}) as Dictionary).get("spring_heal", 0.3)))
+	p.hp = minf(run.max_hp, p.hp + add)
+	_say("Живой родник: +%d здоровья" % int(add))
+	_note("spring before the lair: +%d to %d" % [int(add), roundi(p.hp)])
+
+## Health the spring gives: frac of max hp (difficulty heal applied), at most the missing part. Pure (tested).
+static func spring_heal(max_hp: float, hp: float, frac: float) -> float:
+	return minf(maxf(0.0, max_hp - hp), roundf(Difficulty.heal(max_hp * frac)))
 
 func _on_lair_door() -> void:
 	if phase != "level":
