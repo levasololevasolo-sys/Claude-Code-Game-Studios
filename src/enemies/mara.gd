@@ -45,7 +45,7 @@ func watch(allies: Array) -> void:
 
 ## Live copies now (dead or freed ones are dropped).
 func live_copies() -> int:
-	copies.assign(copies.filter(func(c: Enemy) -> bool: return is_instance_valid(c) and not c.dead))
+	copies.assign(copies.filter(func(c: Variant) -> bool: return is_instance_valid(c) and not (c as Enemy).dead))
 	return copies.size()
 
 ## An ally died: its body is queued when it can be raised (FrostRules.can_raise).

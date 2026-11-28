@@ -80,6 +80,12 @@ static func _num(v: Variant) -> Variant:
 	return int(v) if v is float and v == floorf(v) and absf(v) < 9.0e15 else v
 
 ## Missing fields keep their defaults (old saves load).
+## `v` held to 0..`top`; NaN or inf gives `fallback`. Pure (tested).
+static func clamp_hp(v: float, top: float, fallback: float) -> float:
+	if is_nan(v) or is_inf(v):
+		return fallback
+	return clampf(v, 0.0, top)
+
 static func from_dict(d: Dictionary) -> RunState:
 	var r := RunState.new()
 	for f in FIELDS:
@@ -99,6 +105,10 @@ static func from_dict(d: Dictionary) -> RunState:
 			r.set(f, plain(v))
 		elif cur is Array and v is Array:
 			r.set(f, plain(v))
+	# A save written by a test driver (hp 1e6, review 2026-11-28) or a damaged
+	# file never gives the hero more than the game's own maximum, nor NaN.
+	r.max_hp = clamp_hp(r.max_hp, Tune.f("player_hp"), Tune.f("player_hp"))
+	r.hp = clamp_hp(r.hp, r.max_hp, r.max_hp)
 	var clean := {}
 	for k: String in r.res:
 		clean[k] = int(r.res[k])

@@ -59,6 +59,18 @@ var _goal_set_frame: int = 0
 var _trail_pick: Dictionary = {}
 ## --qa-mash: tap J every 9 frames even while a screen is open (a player mashing attack).
 var mash: bool = false
+## --qa-god: the hero's hp is topped up every frame (finds progression bugs past
+## balance walls; damage still lands, so hurt paths run). Logged in the summary.
+var god: bool = false
+## --qa-nav: walk the graph levels with QaNav (jump physics path finder) instead of
+## "walk toward x"; NAV_ASSIST only after 40 s without progress or with no path.
+var nav_on: bool = false
+var nav: QaNav = null
+var _nav_level: int = -1
+var _nav_fail_spots: Array = []
+var _max_tier: int = 0
+var _boss_kills: Array[String] = []
+var _wins: int = 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -68,6 +80,10 @@ func _ready() -> void:
 			out_dir = a.trim_prefix("--qa-out=")
 		elif a.begins_with("--seed="):
 			s = int(a.trim_prefix("--seed="))
+		elif a == "--qa-nav":
+			nav_on = true
+		elif a == "--qa-god":
+			god = true
 		elif a == "--qa-mash":
 			mash = true
 		elif a.begins_with("--qa-seconds="):
@@ -81,9 +97,27 @@ func _ready() -> void:
 		_note("FATAL no RunDirector: the default game did not start run mode")
 		_finish()
 		return
-	d.noted.connect(func(t: String) -> void: _log.append("  [run] " + t))
+	d.noted.connect(_on_run_note)
 	d.room_started.connect(_on_room)
-	_note("qa play seed %d, %d s of game time" % [s, int(game_seconds)])
+	_note("qa play seed %d, %d s of game time, god %s, nav %s" % [s, int(game_seconds), god, nav_on])
+	if nav_on and not FileAccess.file_exists("/tmp/reach_sim"):
+		OS.execute("bash", ["-c", "gcc -O2 -o /tmp/reach_sim %s -lm" % ProjectSettings.globalize_path("res://tools/qa/reach_sim.c")])
+
+func _on_run_note(t: String) -> void:
+	_log.append("  [run] " + t)
+	if t.begins_with("boss ") and t.contains(" killed"):
+		_boss_kills.append(t.get_slice(" ", 1))
+		_note("PROGRESS boss %s down (tier %d)" % [t.get_slice(" ", 1), d.run.tier if d.run else 0])
+		_shot("boss-%02d-%s.png" % [_boss_kills.size(), t.get_slice(" ", 1)])
+	elif t.begins_with("win:"):
+		_wins += 1
+		_note("PROGRESS WIN #%d" % _wins)
+	elif t.begins_with("enter level tier "):
+		var tr := int(t.get_slice(" ", 3))
+		if tr > _max_tier:
+			_max_tier = tr
+			_note("PROGRESS reached tier %d" % tr)
+			_shot("tier-%d.png" % tr)
 
 func _note(t: String) -> void:
 	_log.append("[%6.1fs] %s" % [_game_frames / 60.0, t])
@@ -179,6 +213,8 @@ func _physics_process(_dt: float) -> void:
 	var p := world.player
 	if p == null or not is_instance_valid(p):
 		return
+	if god and p.hp > 0.0:
+		p.hp = maxf(p.hp, (d.run.max_hp if d.run else Tune.f("player_hp")))
 	_checks(p)
 	match d.phase:
 		"fight":
@@ -422,7 +458,8 @@ func _checks(p: Player) -> void:
 			_last_x = p.position.x
 			_last_x_frame = _game_frames
 		elif _game_frames - _last_x_frame >= 600:
-			_anomaly("STUCK", "hero x %d did not move 10 s in %s phase %s (held %s, vx %.0f, on_floor %s)" % [p.position.x, _room_name, d.phase, _held, p.velocity.x, p.is_on_floor()])
+			_anomaly("STUCK", "hero x %d did not move 10 s in %s phase %s (held %s, vx %.0f, on_floor %s)%s" % [p.position.x, _room_name, d.phase, _held, p.velocity.x, p.is_on_floor(),
+				(" nav node %s edge %s phase %s path %s plans %d goal %s" % [nav.node_of(p), nav.edge, nav.phase, nav.path, nav.plans, nav.goal_key]) if nav_on and nav else ""])
 			_last_x_frame = _game_frames
 	else:
 		_last_x_frame = _game_frames
@@ -486,6 +523,9 @@ func _level(p: Player) -> void:
 		_note("level goal: %s at (%d,%d)" % [_goal_name, (goal.pos as Vector2).x, (goal.pos as Vector2).y])
 	_goal = goal.pos
 	var dist := p.position.distance_to(_goal)
+	if nav_on and _nav_ready(lr):
+		_level_nav(p, goal, dist)
+		return
 	if dist < _goal_best - 40.0:
 		_goal_best = dist
 		if _game_frames - _goal_set_frame > 120:  # only a goal held 2 s counts as progress
@@ -508,6 +548,65 @@ func _level(p: Player) -> void:
 	if bool(goal.get("use", false)) and dist < 90.0 and _frame % 30 == 0:
 		_release_all()
 		_tap(KEY_E)
+
+## Builds the path graph once per level (QaNav over tools/qa/reach_sim).
+func _nav_ready(lr: LevelRoom) -> bool:
+	if _nav_level != lr.get_instance_id():
+		_nav_level = lr.get_instance_id()
+		nav = QaNav.new()
+		var t0 := Time.get_ticks_msec()
+		var okb := nav.build(lr, "/tmp/reach_sim", Tune.data, out_dir)
+		_note("NAV graph: %s, %d nodes, %d ms" % [okb, nav.nodes.size(), Time.get_ticks_msec() - t0])
+	return nav != null and nav.ok
+
+## Graph level move with the path finder: hold what QaNav says; press E at a "use"
+## goal; after 40 s without getting closer, or when no path exists, log NAV_FAIL
+## (with a screenshot of the spot) and NAV_ASSIST the hero to the goal.
+func _level_nav(p: Player, goal: Dictionary, dist: float) -> void:
+	var gpos := goal.pos as Vector2
+	var gname := String(goal.name)
+	var rx := 1
+	if gname.begins_with("enemy"):
+		rx = 4
+	elif gname.begins_with("gate") or gname.begins_with("fork"):
+		rx = 3
+	var goals := nav.goal_nodes(gpos, rx, 2 if not gname.begins_with("enemy") else 4)
+	var r := nav.step(p, goals, gname, 1.0 / 60.0)
+	for c: int in [KEY_A, KEY_D, KEY_S, KEY_SPACE]:
+		_hold(c, bool((r.hold as Dictionary).get(c, false)))
+	for c: int in r.taps:
+		_tap(c)
+	if dist < _goal_best - 40.0:
+		_goal_best = dist
+		_goal_frame = _game_frames
+	var stall := _game_frames - _goal_frame > 2400
+	if String(r.state) == "nopath" or stall:
+		_goal_frame = _game_frames
+		_goal_best = INF
+		_counts["nav_fail"] = int(_counts.get("nav_fail", 0)) + 1
+		_anomaly("NAV_FAIL", "%s: %s to %s at (%d,%d), hero (%d,%d) cell %s, bans %d" % [_room_name, "no path" if String(r.state) == "nopath" else "40 s no progress",
+			gname, gpos.x, gpos.y, p.position.x, p.position.y, nav.node_of(p), nav.bans])
+		_nav_fail_spots.append([d.run.tier if d.run else 0, int(d.level.get("seed", 0)), roundi(p.position.x), roundi(p.position.y), gname])
+		var to := gpos
+		var lr := world.level_room
+		var ri := lr.room_at(to - Vector2(0, 20))
+		if ri >= 0:
+			to = lr.cell_floor(lr.stand_near(lr.cell_of(to - Vector2(0, 20)), ri))
+		_counts["nav_assist"] = int(_counts.get("nav_assist", 0)) + 1
+		_note("NAV_ASSIST to %s: hero (%d,%d) -> (%d,%d)" % [gname, p.position.x, p.position.y, to.x, to.y])
+		p.global_position = to
+		p.velocity = Vector2.ZERO
+		nav.reset()
+		_release_all()
+		return
+	if bool(goal.get("use", false)) and dist < 90.0 and _frame % 30 == 0:
+		_release_all()
+		_tap(KEY_E)
+	elif String(r.state) == "arrived":
+		# the last few px: shrines and the lair door take the hero within door_reach
+		var dxa := gpos.x - p.position.x
+		_hold(KEY_D, dxa > 20.0)
+		_hold(KEY_A, dxa < -20.0)
 
 ## {name, pos, use (press interact there)} of the level objective now.
 func _level_goal(fl: LevelFlow, lr: LevelRoom) -> Dictionary:
@@ -549,6 +648,8 @@ func _finish() -> void:
 		return
 	_done = true
 	_release_all()
+	_note("NAV fail spots %s" % [_nav_fail_spots])
+	_note("PROGRESS SUMMARY god %s max tier %d, bosses %s, wins %d" % [god, _max_tier, _boss_kills, _wins])
 	_note("END rooms entered %d, deaths %d, runs %d, anomalies %s" % [_rooms, _deaths, _runs, _counts])
 	if d and d.run:
 		_note("last run: seed %d tier %d stage %s room %d hp %s embers %d kills %d" % [d.run.run_seed, d.run.tier, d.run.stage, d.run.room_k, d.run.hp, d.run.embers, d.run.kills])
