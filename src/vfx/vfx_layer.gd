@@ -59,7 +59,11 @@ func _draw_pool() -> void:
 				var asp := pool.lenk[i]
 				var fx := Vector2(cos(a), sin(a)) * s * asp
 				var fy := Vector2(-sin(a), cos(a)) * s * 0.6
-				draw_colored_polygon(PackedVector2Array([p + fx, p + fy, p - fx, p - fy * 0.5]), c)
+				# two triangles, no triangulation: a shrunk shard is degenerate
+				# and draw_colored_polygon logged "Invalid polygon data"
+				var cs := PackedColorArray([c, c, c])
+				draw_primitive(PackedVector2Array([p + fx, p + fy, p - fx]), cs, PackedVector2Array())
+				draw_primitive(PackedVector2Array([p + fx, p - fx, p - fy * 0.5]), cs, PackedVector2Array())
 			P.MIST, P.FLASH, P.EMBER:
 				var fade := 1.0 - k if pool.shape[i] != P.MIST else sin(k * PI)
 				draw_texture_rect(soft, Rect2(p - Vector2(s, s), Vector2(s, s) * 2.0), false, Color(c, c.a * fade))

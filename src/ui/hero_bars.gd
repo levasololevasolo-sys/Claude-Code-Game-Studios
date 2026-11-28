@@ -60,7 +60,7 @@ func _draw() -> void:
 	else:
 		draw_rect(Rect2(0, 0, W, h), Color(0.1, 0.05, 0.05, 0.8))
 		draw_rect(Rect2(0, 0, W * k, h), Color("#c0282e"))
-	var txt := "%d/%d" % [int(ceil(hero.hp)), int(cap)]
+	var txt := "%d/%d" % [int(ceil(minf(hero.hp, cap))), int(cap)]  # a test driver's 1e6 never shows
 	var low := k < 0.25
 	var col := Color("#ffd0c0") if not low else Color(1, 0.5 + 0.5 * absf(sin(Time.get_ticks_msec() * 0.006)), 0.5)
 	draw_string_outline(font, Vector2(0, h * 0.5 + 8), txt, HORIZONTAL_ALIGNMENT_RIGHT, W * FILL_X1 - 10, 22, 5, Color(0.1, 0.03, 0.02))
