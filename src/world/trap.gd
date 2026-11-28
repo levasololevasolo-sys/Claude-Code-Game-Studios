@@ -6,6 +6,10 @@ extends Node2D
 
 var world: World
 var kind: String = "spikes"
+
+## Player-facing name of the trap (the run summary's «killed by»).
+func title() -> String:
+	return { "thorns": "Терновник", "spikes": "Колья", "log": "Бревно" }.get(kind, "Ловушка")
 ## Strip width px; position = left end on the floor.
 var width: float = 80.0
 var phase: String = "idle"
@@ -59,9 +63,13 @@ func _physics_process(dt: float) -> void:
 			_hit = true
 			if kind == "thorns":
 				t = float((Tune.data.get("level", {}) as Dictionary).get("thorn_cd", 0.6))
-				p.hurt(Hit.make(Hit.Kind.CONTACT, float((Tune.data.get("level", {}) as Dictionary).get("thorn_dmg", 10)), position.x + width / 2.0, 0.0))
+				var th := Hit.make(Hit.Kind.CONTACT, float((Tune.data.get("level", {}) as Dictionary).get("thorn_dmg", 10)), position.x + width / 2.0, 0.0)
+				th.source = self
+				p.hurt(th)
 				return
-			p.hurt(Hit.make(Hit.Kind.CONTACT, Tune.f("trap_dmg") if kind == "spikes" else Tune.f("log_dmg"), position.x + width / 2.0, 0.0))
+			var h := Hit.make(Hit.Kind.CONTACT, Tune.f("trap_dmg") if kind == "spikes" else Tune.f("log_dmg"), position.x + width / 2.0, 0.0)
+			h.source = self
+			p.hurt(h)
 	queue_redraw()
 
 ## Painted spikes ("low" sunk, "high" raised), null when missing.

@@ -116,7 +116,7 @@
       "tiles_top_scale": 0.6,
       "tiles_plat_scale": 0.5
     },
-    "dark_tint": "#3b5280",
+    "dark_tint": "#202d46",
     "post": {
       "vignette": 0.32,
       "vignette_col": "#070a14",
@@ -299,7 +299,7 @@
       "tiles_top_scale": 0.6,
       "tiles_plat_scale": 0.5
     },
-    "dark_tint": "#45684f",
+    "dark_tint": "#26392b",
     "post": {
       "vignette": 0.3,
       "vignette_col": "#08120d",
@@ -477,7 +477,7 @@
       "tiles_top_scale": 0.6,
       "tiles_plat_scale": 0.5
     },
-    "dark_tint": "#21517f",
+    "dark_tint": "#122d46",
     "post": {
       "vignette": 0.25,
       "vignette_col": "#2a3a58",
@@ -618,7 +618,7 @@
       }
     ],
     "terrain": {},
-    "dark_tint": "#4a5578",
+    "dark_tint": "#292f42",
     "post": {
       "vignette": 0.3,
       "vignette_col": "#0a0a14",
@@ -779,7 +779,7 @@
       "tiles_top_scale": 0.6,
       "tiles_plat_scale": 0.5
     },
-    "dark_tint": "#6a4040",
+    "dark_tint": "#3a2323",
     "post": {
       "vignette": 0.3,
       "vignette_col": "#08120d",
@@ -960,7 +960,7 @@
       "tiles_top_scale": 0.6,
       "tiles_plat_scale": 0.5
     },
-    "dark_tint": "#4a3a68",
+    "dark_tint": "#292039",
     "post": {
       "vignette": 0.3,
       "vignette_col": "#08120d",

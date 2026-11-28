@@ -770,6 +770,9 @@ func _on_died(hit: Hit) -> void:
 	if src is Enemy:
 		run.killed_by = String((src as Enemy).stats.get("name", (src as Enemy).kind_id))
 		run.killer_id = String(_loc().get("boss", "boss")) if (src as Enemy).boss else (src as Enemy).kind_id
+	elif src is Trap:
+		run.killed_by = (src as Trap).title()
+		run.killer_id = "trap"
 	else:
 		run.killed_by = "неизвестно"
 	run.killed_how = blow_text(hit)

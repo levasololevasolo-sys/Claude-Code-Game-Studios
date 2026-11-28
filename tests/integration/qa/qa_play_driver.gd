@@ -55,6 +55,7 @@ var _goal: Vector2 = Vector2.INF
 var _goal_name: String = ""
 var _goal_best: float = INF
 var _goal_frame: int = 0
+var _goal_set_frame: int = 0
 var _trail_pick: Dictionary = {}
 ## --qa-mash: tap J every 9 frames even while a screen is open (a player mashing attack).
 var mash: bool = false
@@ -127,7 +128,7 @@ func _tap(code: int, at: int = 0) -> void:
 func _on_room(stage: String, k: int) -> void:
 	_rooms += 1
 	_room_frame = _game_frames
-	_room_name = "%s t%d k%d" % [stage, d.run.tier, k]
+	_room_name = "%s t%d k%d" % [stage, d.run.tier if d.run else 0, k]
 	_assist_done = false
 	_clear_seen_frame = -1
 	_door_pick = -1
@@ -190,6 +191,8 @@ func _physics_process(_dt: float) -> void:
 			_doors(p)
 		"level":
 			_level(p)
+		"base":
+			_base(p)
 		"dead", "summary":
 			_release_all()
 
@@ -424,6 +427,25 @@ func _checks(p: Player) -> void:
 	else:
 		_last_x_frame = _game_frames
 
+## The base after a death: walk to the gate and use it (the yard's own
+## talk boxes are confirmed by _story_open / _drive_screen).
+func _base(p: Player) -> void:
+	if d.base == null:
+		return
+	var gate: Station = null
+	for st: Station in d.base.stations:
+		if st.id() == "gate":
+			gate = st
+	if gate == null:
+		return
+	if int(_counts.get("base_visits_" + str(_runs), 0)) == 0:
+		_counts["base_visits_" + str(_runs)] = 1
+		_note("base: walking to the gate at x %d" % gate.position.x)
+	_walk_to(p, gate.position.x)
+	if absf(p.position.x - gate.position.x) < 60.0 and _frame % 30 == 0:
+		_release_all()
+		_tap(KEY_E)
+
 ## Graph level: fight what is near, else go to the objective — the first
 ## untaken shrine of the chosen way, else the next fork's gate (past it, so the
 ## roots close the others), else the lair door. Walks and jumps; after 8 s
@@ -436,7 +458,7 @@ func _level(p: Player) -> void:
 		return
 	var e := _nearest(p)
 	var hero_room := lr.room_at(p.position - Vector2(0, 20))
-	var near := e != null and ((e.center().distance_to(p.position) < 420.0 and absf(e.position.y - p.position.y) < 220.0)
+	var near := e != null and absf(e.position.y - p.position.y) < 220.0 and (e.center().distance_to(p.position) < 420.0
 		or (lr.room_at(e.position) == hero_room and e.center().distance_to(p.position) < 900.0))
 	if near:
 		# per enemy: no damage taken for 25 s of fighting it -> struck down (logged)
@@ -453,15 +475,21 @@ func _level(p: Player) -> void:
 	var goal := _level_goal(fl, lr)
 	if String(goal.name) != _goal_name:
 		_goal_name = goal.name
-		_goal_best = INF
-		_goal_frame = _game_frames
+		# a goal held under 2 s (flipping back and forth) keeps the stall timer running
+		if _game_frames - _goal_set_frame > 120:
+			_goal_best = INF
+			_goal_frame = _game_frames
+		else:
+			_goal_best = p.position.distance_to(goal.pos as Vector2)
+		_goal_set_frame = _game_frames
 		_room_frame = _game_frames
 		_note("level goal: %s at (%d,%d)" % [_goal_name, (goal.pos as Vector2).x, (goal.pos as Vector2).y])
 	_goal = goal.pos
 	var dist := p.position.distance_to(_goal)
 	if dist < _goal_best - 40.0:
 		_goal_best = dist
-		_goal_frame = _game_frames
+		if _game_frames - _goal_set_frame > 120:  # only a goal held 2 s counts as progress
+			_goal_frame = _game_frames
 	elif _game_frames - _goal_frame > 480:
 		_goal_frame = _game_frames
 		_goal_best = INF

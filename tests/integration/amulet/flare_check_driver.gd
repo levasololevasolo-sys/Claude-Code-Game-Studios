@@ -25,6 +25,10 @@ var out_dir: String = "user://flare_check"
 var log_lines: PackedStringArray = []
 var _main: World
 
+## Darkness visibility gate (near / far luma, review P0-12).
+const DARK_RATIO: float = 1.8
+var _fails: int = 0
+
 func _ready() -> void:
 	_main = get_parent() as World
 	DirAccess.make_dir_recursive_absolute(out_dir)
@@ -41,6 +45,22 @@ func _frames(n: int, keys: Dictionary = {}) -> void:
 		p.fake = keys
 		await p.stepped
 	p.fake = {}
+
+## Mean luma of `img` pixels between r0 and r1 px from `c` (every 4th px,
+## the HUD band at the top left out).
+func _luma(img: Image, c: Vector2, r0: float, r1: float) -> float:
+	var sum := 0.0
+	var n := 0
+	for y in range(0, img.get_height(), 4):
+		for x in range(0, img.get_width(), 4):
+			if y < img.get_height() * 0.2:
+				continue
+			var dd := Vector2(x, y).distance_to(c)
+			if dd < r0 or dd > r1:
+				continue
+			sum += img.get_pixel(x, y).get_luminance()
+			n += 1
+	return sum / maxf(n, 1.0)
 
 func _shot(file: String) -> void:
 	await RenderingServer.frame_post_draw
@@ -202,6 +222,15 @@ func _run() -> void:
 		p.amulet.charge, d.light_r, AmuletRules.light_min(Tune.data), d.dk, d.spot_count, crawler.st,
 		crawler.position.x - p.position.x, shot.position.x - p.position.x if is_instance_valid(shot) else NAN])
 	await _shot("flare-dark-0.png")
+	# Review P0-12: the darkness must be visible — the frame 600+ px from the
+	# hero is clearly darker than the hero's light (mean luma ratio).
+	var img := get_viewport().get_texture().get_image()
+	var hs := p.get_global_transform_with_canvas().origin * (Vector2(img.get_size()) / get_viewport().get_visible_rect().size)
+	var near := _luma(img, hs - Vector2(0, 40), 0.0, 160.0)
+	var far := _luma(img, hs - Vector2(0, 40), 600.0, 4000.0)
+	var ratio := near / maxf(far, 0.001)
+	_fails += 0 if ratio >= DARK_RATIO else 1
+	_note("%s darkness visible: luma near hero %.3f, 600+ px away %.3f, ratio %.2f (need %.2f)" % ["OK  " if ratio >= DARK_RATIO else "FAIL", near, far, ratio, DARK_RATIO])
 	d.ash_level = 1
 	crawler.st = "wind"
 	crawler.t = 0.5
@@ -211,6 +240,7 @@ func _run() -> void:
 	await _shot("flare-dark-0-ash.png")
 	_note("summary hit/stunned: " + " ".join(summary) + " (bat/bloat: %s %s)" % [bat.st, bloat.st])
 	var file := FileAccess.open(out_dir.path_join("flare-check-log.txt"), FileAccess.WRITE)
+	log_lines.append("DONE: %d failed checks" % _fails)
 	file.store_string("\n".join(log_lines) + "\n")
 	file.close()
-	get_tree().quit()
+	get_tree().quit(1 if _fails > 0 else 0)

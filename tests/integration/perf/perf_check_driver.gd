@@ -4,7 +4,7 @@
 ## Started by world.gd with `-- --perf-check=<dir>`.
 extends Node
 
-const FRAMES: int = 45
+const FRAMES: int = 120
 
 var out_dir: String = "user://perf_check"
 var _w: World
@@ -32,16 +32,31 @@ func _measure(label: String) -> Dictionary:
 	var phys := 0.0
 	var calls := 0.0
 	var objs := 0.0
+	var times: Array[float] = []
+	var last := t0
 	for i in FRAMES:
 		await get_tree().process_frame
+		var now := Time.get_ticks_usec()
+		times.append(float(now - last) / 1000.0)
+		last = now
 		proc += Performance.get_monitor(Performance.TIME_PROCESS)
 		phys += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)
 		calls += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
 		objs += Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)
 	var wall := float(Time.get_ticks_usec() - t0) / 1000.0 / FRAMES
-	var r := { "wall": wall, "proc": proc * 1000.0 / FRAMES, "phys": phys * 1000.0 / FRAMES, "calls": calls / FRAMES, "objs": objs / FRAMES }
-	_note("%-28s frame %6.1f ms | process %5.1f ms | physics %5.1f ms | draw calls %5.0f | nodes %d" % [label, r.wall, r.proc, r.phys, r.calls, get_tree().get_node_count()])
+	var r := { "wall": wall, "proc": proc * 1000.0 / FRAMES, "phys": phys * 1000.0 / FRAMES, "calls": calls / FRAMES, "objs": objs / FRAMES,
+		"p50": pct(times, 0.5), "p95": pct(times, 0.95), "p99": pct(times, 0.99) }
+	_note("%-28s frame %6.1f ms (p50 %.1f, p95 %.1f, p99 %.1f, ~%d FPS) | process %5.1f ms | physics %5.1f ms | draw calls %5.0f | nodes %d | mem %d MB" % [label, r.wall, r.p50, r.p95, r.p99,
+		roundi(1000.0 / maxf(r.wall, 0.01)), r.proc, r.phys, r.calls, get_tree().get_node_count(), int(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0)])
 	return r
+
+## The `q` quantile (0..1) of frame times `t` in ms (nearest rank).
+static func pct(t: Array[float], q: float) -> float:
+	if t.is_empty():
+		return 0.0
+	var s := t.duplicate()
+	s.sort()
+	return s[clampi(int(ceil(q * s.size())) - 1, 0, s.size() - 1)]
 
 func _shot(file: String) -> void:
 	if DisplayServer.get_name() == "headless":
