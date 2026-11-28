@@ -71,8 +71,28 @@ func build(vis: Dictionary, ground: float, top: float) -> void:
 			p.top = top
 			p.layer_seed = i * 101 + 7
 			holder.add_child(p)
+		_grade(par, holder)
 		add_child(par)
 		layer_info.append({ "par": par, "holder": holder, "base_y": holder.position.y, "sy": par.scroll_scale.y, "scale": s })
+
+## Grades a painted layer with visuals.json "layer_grade" (А-2: background
+## −30% saturation, −40% contrast); procedural painters keep their own material.
+func _grade(par: Parallax2D, holder: Node2D) -> void:
+	var g: Variant = Tune.table("visuals").get("layer_grade", {})
+	if not g is Dictionary or (g as Dictionary).is_empty() or not ResourceLoader.exists(GRADE_SHADER):
+		return
+	var m := ShaderMaterial.new()
+	m.shader = load(GRADE_SHADER) as Shader
+	for k: String in ["sat", "contrast", "pivot"]:
+		if (g as Dictionary).has(k):
+			m.set_shader_parameter(k, float(g[k]))
+	par.material = m
+	holder.use_parent_material = true
+	for c in holder.get_children():
+		if c is Sprite2D:
+			(c as Sprite2D).use_parent_material = true
+
+const GRADE_SHADER: String = "res://assets/shaders/layer_grade.gdshader"
 
 ## Moves every layer as if it had been built for a floor at `g`: the layer's
 ## content follows the floor by g - built_ground scaled by its vertical scroll,
