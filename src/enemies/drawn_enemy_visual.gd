@@ -234,7 +234,7 @@ func _process(dt: float) -> void:
 	if _rim:
 		_rim.frame = _sprite.frame
 		_rim_mat.set_shader_parameter("fade", 0.0 if enemy.dead else 1.0)
-	modulate = Color(2.2, 2.2, 2.2) if enemy.flash > 0.0 else Color.WHITE
+	modulate = windup_tint(enemy.flash > 0.0, enemy.is_winding(), enemy.t, Tune.f("windup_blink"))
 	_ice_look()
 	if _base == "vodyanitsa":
 		queue_redraw()
@@ -358,3 +358,14 @@ func _on_damaged(_e: Enemy, _amount: float, hit: Hit) -> void:
 		return
 	_oneshot = String(_meta.block)
 	_cur = ""
+
+## Colour of the body (review P1-2, telegraphs): white on a hit flash; red-hot
+## through a wind-up and a white blink in its last `blink` s, so the moment to
+## dodge reads on the painted body itself. Pure.
+static func windup_tint(flash: bool, winding: bool, left: float, blink: float) -> Color:
+	if flash:
+		return Color(2.2, 2.2, 2.2)
+	if winding:
+		return Color(2.4, 2.3, 2.2) if left <= blink else Color(1.55, 0.78, 0.7)
+	return Color.WHITE
+

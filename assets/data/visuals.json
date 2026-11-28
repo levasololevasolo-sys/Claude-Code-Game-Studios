@@ -7,11 +7,11 @@
     "drag_down": 40
   },
   "enemy_rim": {
-    "col": "#b8e0c4",
-    "alpha": 0.4,
-    "width": 5.0,
+    "col": "#120d12",
+    "alpha": 0.8,
+    "width": 4.0,
     "back": "#e8f4c8",
-    "back_alpha": 0.55,
+    "back_alpha": 0.15,
     "emit": 1.0
   },
   "forest": {

@@ -378,7 +378,7 @@ func hurt(hit: Hit) -> float:
 			var k := DamageRules.knockback(hit, view, Tune.data)
 			if hit.kind != Hit.Kind.STATUS or k != 0.0:
 				kb = k
-		numbers.append({ "v": roundi(dmg), "t": Tune.f("damage_number_time"), "x": rng.randf_range(-10.0, 10.0) if rng else 0.0 })
+		merge_number(numbers, roundi(dmg), Tune.f("damage_number_time"), Tune.f("damage_number_merge"), rng.randf_range(-10.0, 10.0) if rng else 0.0)
 	if hit.stun > 0.0:
 		stun = maxf(stun, hit.stun * (Tune.f("boss_stun_mult") if boss else 1.0))
 	damaged.emit(self, dmg, hit)
@@ -776,7 +776,8 @@ func _draw_windup_outline(points: PackedVector2Array) -> void:
 		return
 	var closed := points.duplicate()
 	closed.append(points[0])
-	draw_polyline(closed, Color(1.0, 0.95, 0.8, 0.9), 3.0)
+	draw_polyline(closed, Color(0.05, 0.0, 0.0, 0.9), 7.0)  # dark edge first: reads on any ground
+	draw_polyline(closed, Color(1.0, 0.95, 0.9) if t <= Tune.f("windup_blink") else Color(1.0, 0.25, 0.15), 4.0)
 
 ## Draws the hp bar, the "!" sign, the state name and the damage numbers.
 ## Call from _draw() with the transform reset.
@@ -817,8 +818,21 @@ func _draw_overlay() -> void:
 	if show_state:
 		draw_string(font, Vector2(-30, -h - 52), "%s %.2f" % ["zz" if asleep else st, t], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.8, 1, 0.9))
 	_draw_status(font)
-	for n: Dictionary in numbers:
-		draw_string(font, Vector2(n.x - 8, -h - 26 - (life - n.t) * 60.0), str(n.v), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(1, 0.9, 0.5, n.t / life))
+	for i in numbers.size():
+		var n: Dictionary = numbers[i]
+		var stack := float(numbers.size() - 1 - i) * 18.0  # older numbers sit higher
+		draw_string_outline(font, Vector2(n.x - 8, -h - 26 - stack - (life - n.t) * 60.0), str(n.v), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 4, Color(0.1, 0.05, 0.0, n.t / life))
+		draw_string(font, Vector2(n.x - 8, -h - 26 - stack - (life - n.t) * 60.0), str(n.v), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1, 0.9, 0.5, n.t / life))
+
+## Adds `v` to the floating numbers: within `window` s of the newest one it is
+## summed into it (fast hits read as one number, review P1-2), else a new one.
+## Older numbers are spread apart vertically when drawn. Pure on `nums`.
+static func merge_number(nums: Array[Dictionary], v: int, life: float, window: float, x: float) -> void:
+	if not nums.is_empty() and float(nums[-1].t) > life - window:
+		nums[-1].v = int(nums[-1].v) + v
+		nums[-1].t = life
+		return
+	nums.append({ "v": v, "t": life, "x": x })
 
 ## Call first in _draw(): with a drawn skin attached (art_skin) paints the
 ## wind-up glow and the overlay and returns true, so the code body is skipped.

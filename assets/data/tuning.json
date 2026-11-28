@@ -70,6 +70,8 @@
   "dummy_restore_below": 0.5,
   "enemy_flash_time": 0.12,
   "damage_number_time": 0.7,
+  "damage_number_merge": 0.25,
+  "windup_blink": 0.15,
   "sentry_block": 0.15,
   "shield_kb_mult": 0.4,
   "boss_stun_mult": 0.3,
