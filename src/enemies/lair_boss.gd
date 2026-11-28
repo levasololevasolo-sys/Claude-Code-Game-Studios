@@ -181,6 +181,12 @@ static func make(id: String) -> LairBoss:
 	b.boss_id = id
 	return b
 
+## Lair room width of boss `id`: its row's "room_w" (Горыныч: one screen,
+## so his heads come from the view edges), else tuning lair_room_w.
+static func arena_w(id: String = FALLBACK_ID) -> float:
+	var r: Dictionary = Tune.table("bosses").get(id, {})
+	return float(r.get("room_w", Tune.f("lair_room_w")))
+
 ## The arena platforms of the lair (Vector3 x, y, width) from bosses.json.
 static func arena_plats(id: String = FALLBACK_ID) -> Array:
 	var t := Tune.table("bosses")
