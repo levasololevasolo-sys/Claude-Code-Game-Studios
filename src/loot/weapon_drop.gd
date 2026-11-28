@@ -109,6 +109,8 @@ func _draw_card(font: Font) -> void:
 		draw_stars(self, Vector2(cx[i], top + 60), w.q, 6.0)
 		var af := String(w.affix_row().get("name", "—"))
 		draw_string(font, Vector2(cx[i], top + 172), af, HORIZONTAL_ALIGNMENT_LEFT, 160, 13, Color("#ffd27a") if w.affix != "" else Color(1, 1, 1, 0.4))
+		if w.kind == Weapon.ARM:
+			draw_string(font, Vector2(cx[i], top + 185), CritRules.describe(w.crit()), HORIZONTAL_ALIGNMENT_LEFT, 170, 12, Color("#f0c24a"))
 	var a: Dictionary = cur.card_stats() if cur else { "dmg": 0.0, "speed": 0.0, "reach": 0.0 }
 	var b: Dictionary = weapon.card_stats()
 	var rows := [["Урон", "dmg", "%.1f"], ["Скорость", "speed", "%.2f/с"]]

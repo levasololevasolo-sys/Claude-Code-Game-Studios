@@ -62,6 +62,15 @@ func body() -> Dictionary:
 	var b := _t("weapon_bodies")
 	return b.get(String(row().get("body", "blade")), {})
 
+## Crit by condition (overhaul plan Б-3): the row's "crit", else the body's
+## unless the weapon's mech already pays for that situation; {} = none.
+func crit() -> Dictionary:
+	var r: Variant = row().get("crit")
+	if r is Dictionary:
+		return r
+	var b: Variant = body().get("crit")
+	return CritRules.effective(b if b is Dictionary else {}, mech())
+
 func body_id() -> String:
 	return String(row().get("body", ""))
 

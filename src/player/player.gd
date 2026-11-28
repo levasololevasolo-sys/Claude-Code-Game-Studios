@@ -645,6 +645,9 @@ func _strike_hits() -> void:
 		if charged_now:
 			base = Tune.f("strike_dmg") * float(forge_hook("charged").get("mult", 2.0)) * weapon.dmg_mult() * _mech_mult(e)
 		base *= build.yar_mult("strike", hp, Tune.f("player_hp"))
+		# Crit by condition (overhaul plan Б-3).
+		var cm := CritRules.mult(crit_row(), crit_ctx(e))
+		base *= cm
 		# Четыре лика: an enemy only behind the hero takes back_k (full with a both-sides weapon).
 		if back_strike() and weapon.mech() != "both_sides" and atk_dir == "side" and signf(e.position.x - position.x) != float(face):
 			base *= build.slot_value("strike", "back_k", 0.5)
@@ -654,6 +657,8 @@ func _strike_hits() -> void:
 			DamageRules.strike_knockback(Tune.f("knockback"), fin, fin_kb) * float(b.get("kb_mult", 1.0)))
 		hit.finisher = fin
 		hit.source = self
+		if cm > 1.0:
+			hit.mods["crit"] = true
 		hit.pierce = bool(b.get("pierce", false))
 		hit.stun = float(b.get("stun", 0.0))
 		if fin:
@@ -704,6 +709,20 @@ func _strike_hits() -> void:
 # ---------------- weapon mechanics (weapons-and-loot §3.3, §3.6) ----------------
 
 ## Damage multiplier of the weapon's mechanic and the «Богатырское» affix on `e`.
+## This weapon's crit row (Weapon.crit).
+func crit_row() -> Dictionary:
+	return weapon.crit() if weapon else {}
+
+## The situation CritRules reads for a strike on `e`.
+func crit_ctx(e: Enemy) -> Dictionary:
+	var bm := e.break_meter()
+	return {
+		"winding": e.is_winding(), "behind": CritRules.is_behind(position.x, e.position.x, e.face),
+		"since_dash": since_dash, "stunned": e.stun > 0.0 or e.status.rooted(),
+		"airborne": DamageRules.is_airborne(e.position.y, e.ground(), Tune.f("air_target_margin")),
+		"hp_k": e.hp / maxf(e.max_hp, 1.0), "broken": bm != null and bm.broken(), "hero_air": not is_on_floor(),
+	}
+
 func _mech_mult(e: Enemy) -> float:
 	var r := weapon.row()
 	var m := 1.0

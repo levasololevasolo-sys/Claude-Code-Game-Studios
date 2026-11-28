@@ -459,6 +459,8 @@ func hurt(hit: Hit) -> float:
 			if hit.kind != Hit.Kind.STATUS or k != 0.0:
 				kb = k
 		merge_number(numbers, roundi(dmg), Tune.f("damage_number_time"), Tune.f("damage_number_merge"), rng.randf_range(-10.0, 10.0) if rng else 0.0)
+		if bool(hit.mods.get("crit", false)) and not numbers.is_empty():
+			numbers[-1]["crit"] = true
 	if hit.stun > 0.0:
 		stun = maxf(stun, hit.stun * (Tune.f("boss_stun_mult") if boss else 1.0))
 	damaged.emit(self, dmg, hit)
@@ -970,8 +972,14 @@ func draw_numbers(ci: CanvasItem) -> void:
 	for i in numbers.size():
 		var n: Dictionary = numbers[i]
 		var stack := float(numbers.size() - 1 - i) * 18.0  # older numbers sit higher
-		ci.draw_string_outline(font, Vector2(n.x - 8, -h - 26 - stack - (life - n.t) * 60.0), str(n.v), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 4, Color(0.1, 0.05, 0.0, n.t / life))
-		ci.draw_string(font, Vector2(n.x - 8, -h - 26 - stack - (life - n.t) * 60.0), str(n.v), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1, 0.9, 0.5, n.t / life))
+		# a crit is a big gold number with «!» (overhaul plan Б-3, И-14)
+		var crit := bool(n.get("crit", false))
+		var fs := 30 if crit else 22
+		var txt := (str(n.v) + "!") if crit else str(n.v)
+		var col := Color(1.0, 0.78, 0.2, n.t / life) if crit else Color(1, 0.9, 0.5, n.t / life)
+		var at := Vector2(n.x - 8, -h - 26 - stack - (life - n.t) * 60.0)
+		ci.draw_string_outline(font, at, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5 if crit else 4, Color(0.1, 0.05, 0.0, n.t / life))
+		ci.draw_string(font, at, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 
 ## Adds `v` to the floating numbers: within `window` s of the newest one it is
 ## summed into it (fast hits read as one number, review P1-2), else a new one.
