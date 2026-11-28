@@ -73,6 +73,10 @@ var sub_arm: Weapon
 var weapon_hud: WeaponHud
 ## The painted health / shield bars (HUD).
 var hero_bars: HeroBars
+## The HUD layer (health, ring, weapons); hidden while a story scene plays (review P0-10).
+var hud_layer: CanvasLayer
+## The story scene playing now (the prologue), null when none.
+var scene_node: Node
 ## True in the first run of a save (meta.runs == 0): the amulet charge caps at
 ## c_cap_first_run (amulet-and-flare §3.10, AC 3). Set by RunDirector; false in
 ## the legacy check modes (BUG-0001).
@@ -331,6 +335,7 @@ static func wants_difficulty_choice(args: PackedStringArray, meta: MetaState, ha
 func start_prologue() -> Prologue:
 	var pr := Prologue.new()
 	pr.world = self
+	scene_node = pr
 	pr.meta = director.game.meta
 	pr.finished.connect(func() -> void:
 		director.game.write_save()
@@ -473,6 +478,7 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	weapon_hud.position = HUD_WEAPON_POS
 	layer.add_child(weapon_hud)
 	add_child(layer)
+	hud_layer = layer
 	darkness = Darkness.new()
 	darkness.world = self
 	darkness.base = float(loc.get("darkness", -1.0))
@@ -813,6 +819,8 @@ func add_ring(at: Vector2, r: float) -> void:
 	rings.append({ "p": at, "r": r, "t": 0.0 })
 
 func _physics_process(dt: float) -> void:
+	if hud_layer and is_instance_valid(hud_layer):
+		hud_layer.visible = not (is_instance_valid(scene_node) and scene_node.is_inside_tree())
 	hitstop = maxf(0.0, hitstop - dt)
 	slow_t = maxf(0.0, slow_t - dt)
 	if slow_t <= 0.0:

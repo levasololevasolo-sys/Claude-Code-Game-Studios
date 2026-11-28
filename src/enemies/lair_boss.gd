@@ -44,6 +44,8 @@ var introduced: bool = false
 var ldir: int = 1
 ## Every attack started, in order (debug log and the boss check).
 var attack_log: Array[String] = []
+## Indices of the last attacks (roll_attack), newest last.
+var _hist: Array = []
 ## How many times this boss was beaten before this fight (picks the lines).
 var beaten_before: int = -1
 ## Full clears of the game (artifacts-and-secrets NG+): -1 = read from the save.
@@ -82,6 +84,36 @@ static func pick_attack(roll: float, weights: Array) -> int:
 		if roll * total < acc:
 			return i
 	return weights.size() - 1
+
+## Weights with memory (review P0-13, a pattern instead of a lottery): the
+## attack used last weighs `repeat_mult` as much, one used the last two times
+## is not picked again (unless nothing else has weight). `hist` holds the
+## indices of the attacks so far, newest last. Pure.
+static func vary_weights(weights: Array, hist: Array, repeat_mult: float) -> Array:
+	var out: Array = []
+	for x: Variant in weights:
+		out.append(maxf(float(x), 0.0))
+	if hist.is_empty():
+		return out
+	var last := int(hist[-1])
+	if last >= 0 and last < out.size():
+		var twice := hist.size() >= 2 and int(hist[-2]) == last
+		var rest := 0.0
+		for i in out.size():
+			if i != last:
+				rest += float(out[i])
+		if rest > 0.0:
+			out[last] = 0.0 if twice else float(out[last]) * repeat_mult
+	return out
+
+## Index of the next attack from the phase's weight row, remembering the
+## last ones (vary_weights, tuning boss_repeat_mult).
+func roll_attack(row: Array) -> int:
+	var i := pick_attack(rng.randf(), vary_weights(row, _hist, Tune.f("boss_repeat_mult")))
+	_hist.append(i)
+	if _hist.size() > 4:
+		_hist.pop_front()
+	return i
 
 ## Summon marks newly crossed when hp falls to `frac`, given `done` used ones.
 ## Marks are in falling order (0.65, 0.3).
@@ -244,9 +276,15 @@ func say(text: String, time: float = -1.0) -> void:
 	line = text
 	line_t = stat("line_time") if time < 0.0 else time
 
-## Timer speed-up of the current phase (§3.8: ×1.3 in phase 2).
+## Timer speed-up of the current phase (§3.8: ×1.3 in phase 2; phase 3, when
+## the row has a third phase mark, uses "phase_fast_3").
 func fast() -> float:
-	return (stat("phase_fast") if phase >= 2 else 1.0) / maxf(ng_wind, 0.1)
+	var k := 1.0
+	if phase >= 3 and stats.has("phase_fast_3"):
+		k = stat("phase_fast_3")
+	elif phase >= 2:
+		k = stat("phase_fast")
+	return k / maxf(ng_wind, 0.1)
 
 ## One tick of the state machine and the hazards; reads no nodes except through
 ## hurt_hero() (a no-op without a hero), so tests drive it directly.
@@ -270,7 +308,7 @@ func think(dt: float, hp_pos: Vector2) -> void:
 					pass
 				else:
 					var rows: Array = stats.get("weights", [])
-					var a := ATTACKS[pick_attack(rng.randf(), rows[mini(phase, rows.size()) - 1])]
+					var a := ATTACKS[roll_attack(rows[mini(phase, rows.size()) - 1])]
 					attack_log.append(a)
 					st = a + "_w"
 					t = windup(stat(a + "_wind"), fast(), mw)
@@ -326,7 +364,8 @@ func _enter_rage() -> void:
 	st = "roar"
 	t = stat("roar_time")
 	vel.x = 0.0
-	say(String((stats.get("lines", {}) as Dictionary).get("rage", "%s в ярости" % title)))
+	var ls: Dictionary = stats.get("lines", {})
+	say(String(ls.get("rage_%d" % phase, ls.get("rage", "%s в ярости" % title))))
 	if world:
 		world.request_hitstop(stat("phase_hitstop"))
 		world.add_shake(stat("phase_shake"))

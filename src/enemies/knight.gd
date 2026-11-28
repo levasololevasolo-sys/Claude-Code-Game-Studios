@@ -8,12 +8,17 @@ class_name Knight
 extends Enemy
 
 var _hit_done: bool = false
+## Painted figure (tools/asset-pipeline/navart/knight.py), null = shapes.
+var _tex: Texture2D
 
 func _load_stats() -> void:
 	kind_id = "knight"
 	_apply_row()
 	alert_colour = Color("#ff3b3b")
 	mark = ""
+	var path := String(Tune.data.get("knight_art", ""))
+	if _tex == null and path != "" and ResourceLoader.exists(path):
+		_tex = load(path) as Texture2D
 
 ## Wakes on his own with the bell line «Навий витязь!» (§3.7).
 func wake() -> void:
@@ -78,8 +83,38 @@ func think(dt: float, hp_pos: Vector2) -> void:
 				st = "walk"
 				cd = _p("cd")
 
+## The painted Nav warrior: leans into the lunge, rears back in the wind-up,
+## the top cut away once the head is off; flashes white on a hit.
+func _draw_art() -> void:
+	var dh := h * Tune.f("knight_art_scale")
+	var dw := dh * _tex.get_width() / float(_tex.get_height())
+	var lean := 0.0
+	match st:
+		"wind":
+			lean = -0.08
+		"lunge":
+			lean = 0.16
+		"guard":
+			lean = 0.04
+	draw_set_transform(Vector2.ZERO, lean * face, Vector2(face, 1))
+	var mod := Color(3, 3, 3) if flash > 0.0 else (Color(1.15, 0.85, 0.85) if raging() else Color.WHITE)
+	var cut := 0.2 if head_off else 0.0
+	var src := Rect2(0, _tex.get_height() * cut, _tex.get_width(), _tex.get_height() * (1.0 - cut))
+	draw_texture_rect_region(_tex, Rect2(-dw * 0.5, -dh * (1.0 - cut), dw, dh * (1.0 - cut)), src, mod)
+	if st == "guard":  # the raised guard: a pale rim on the front
+		draw_line(Vector2(w * 0.55, -h * 0.8), Vector2(w * 0.55, -h * 0.2), Color(0.8, 0.85, 1.0, 0.7), 4.0)
+	var eye := 4.0 if st == "wind" else 2.5
+	_draw_eyes(Vector2(dw * 0.2, -dh * 0.885), Vector2(dw * 0.3, -dh * 0.885), eye, face)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_draw_windup_outline(PackedVector2Array([Vector2(-w / 2, 0), Vector2(-w / 2, -h), Vector2(w / 2, -h), Vector2(w / 2, 0)]))
+	_draw_overlay()
+	draw_string(ThemeDB.fallback_font, Vector2(-80, -h - 34), "Навий витязь", HORIZONTAL_ALIGNMENT_CENTER, 160, 18, Color("#ff8a8a"))
+
 func _draw() -> void:
 	_draw_windup_glow()
+	if _tex:
+		_draw_art()
+		return
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(face, 1))
 	var c := Color.WHITE if flash > 0.0 else Color(String(stats.color))
 	draw_rect(Rect2(-w / 2, -h * 0.78, w, h * 0.78), c)

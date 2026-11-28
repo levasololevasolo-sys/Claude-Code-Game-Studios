@@ -6,21 +6,21 @@
     "color": "#3f5a45", "hair": "#1f2e26", "eye": "#c8f07a", "rage_eye": "#ff8a5a", "staff": "#8a6f48",
     "dmg": 18, "rest": 1.0, "contact_mult": 0.8, "lunge_contact_mult": 1.3,
     "walk_speed": 70, "walk_keep": 260,
-    "phase_marks": [0.5], "phase_fast": 1.3, "min_windup": 0.5,
-    "weights": [[38, 34, 28, 0], [32, 30, 22, 16]],
+    "phase_marks": [0.5, 0.2], "phase_fast": 1.3, "phase_fast_3": 1.45, "min_windup": 0.5,
+    "weights": [[38, 34, 28, 0], [32, 30, 22, 16], [22, 26, 18, 34]],
     "throw_wind": 0.6, "throw_n": [3, 5], "throw_gap": 140, "throw_flight": 0.9, "throw_flight_step": 0.05,
     "throw_up": 520, "throw_g": 1300, "throw_r": 16, "throw_dmg_mult": 0.8, "throw_bounces": 1, "throw_bounce_k": 0.45, "throw_life": 4.0, "throw_hand_y": 150,
     "pend_wind": 0.55, "pend_offsets": [[0, -260, 260], [0, -260, 260, -520, 520]], "pend_w": 90, "pend_warn": 0.95, "pend_act": 0.5, "pend_dmg_mult": 0.9, "pend_rest_add": 0.6, "pend_top": -260, "pend_edge": 40,
     "lunge_wind": 0.6, "lunge_speed": 720, "lunge_time": 0.7, "lunge_wall": 100, "lunge_shake": 8,
     "wave_wind": 0.7, "wave_speed": 420, "wave_h": 46, "wave_w": 30, "wave_life": 2.4, "wave_dmg_mult": 0.7,
-    "summon_marks": [0.65, 0.3], "summons": [["crawler", "bat"], ["crawler", "sentry", "bat"]], "summon_wind": 0.8, "summon_dx": 220, "summon_fly_y": 420,
+    "summon_marks": [0.65, 0.3], "summons": [["crawler", "bat"], ["crawler", "bat", "crawler"]], "summon_wind": 0.8, "summon_dx": 220, "summon_fly_y": 420,
     "water_h": 80, "water_rise": 2.0, "water_slow": 0.6, "water_dps": 4, "water_tick": 1.0, "water_drain": 3.0,
     "roar_time": 1.2, "phase_hitstop": 0.25, "phase_shake": 14, "phase_flash": 0.45, "death_hitstop": 0.3, "death_shake": 18,
     "line_time": 2.4, "death_linger": 3.5, "hazard_glow_r": 60, "hazard_glow_a": 0.7,
     "lines": {
       "intro_first": "Натоптал, натоптал! Кто тебя звал в мою воду?",
       "intro_repeat": "Опять ты. Ноги вытри. Ах, нечем.",
-      "rage": "Кикимора в ярости",
+      "rage": "Кикимора в ярости", "rage_3": "Кикимора: «Утоплю! Вся топь — моя!»",
       "death_first": "Вода... светлеет. Иди. Забирай своих. Моих.",
       "death_repeat": "Опять натоптал. Ладно. Вешки не трону.",
       "hero_death": "Вот и лёг. Полежи в тине, остынь."
@@ -33,9 +33,9 @@
     "color": "#3a3d4e", "bark": "#5a4a3a", "eye": "#ff8a3d", "rage_eye": "#ff4a2a", "lid": "#1b1d28",
     "dmg": 20, "rest": 1.1, "contact_mult": 0.8, "lunge_contact_mult": 1.3,
     "walk_speed": 60, "walk_keep": 300,
-    "phase_marks": [0.5], "phase_fast": 1.3, "min_windup": 0.5,
+    "phase_marks": [0.5, 0.2], "phase_fast": 1.3, "phase_fast_3": 1.45, "min_windup": 0.5,
     "attacks": ["leap", "gaze", "lunge", "woe"],
-    "weights": [[40, 25, 20, 15], [28, 30, 14, 28]],
+    "weights": [[40, 25, 20, 15], [28, 30, 14, 28], [20, 30, 12, 38]],
     "leap_wind": 0.75, "leap_up": 1150, "leap_land": 0.15, "leap_shake": 12,
     "wave_speed": [440, 560], "wave_h": 50, "wave_w": 30, "wave_life": 2.4, "wave_dmg_mult": 0.7,
     "gaze_wind": 0.9, "gaze_time": [1.6, 2.2], "gaze_turn": [0.9, 1.4], "gaze_w": 34, "gaze_len": 1500, "gaze_dmg_mult": 0.55, "gaze_hit_cd": 0.5, "gaze_eye_y": 0.8, "gaze_rest_add": 0.4,
@@ -48,7 +48,7 @@
     "lines": {
       "intro_first": "Раз шаг. Два шаг. Звенишь, звенишь, звенишь.",
       "intro_repeat": "Опять звон. Я тебя слышу с края леса.",
-      "rage": "Лихо в ярости",
+      "rage": "Лихо в ярости", "rage_3": "Лихо: «Одним глазом вижу — конец твой близко!»",
       "death_first": "Дай поспать. Дай. Поспать.",
       "death_repeat": "Не буди. Не бу...",
       "hero_death": "Тихо. Наконец тихо."
@@ -61,9 +61,9 @@
     "color": "#2b2a4a", "robe_edge": "#7c93ad", "face": "#e8eef5", "crown": "#8fd3f5", "eye": "#a3206f", "rage_eye": "#ff2f7a", "sickle": "#e4ecf2",
     "dmg": 19, "rest": 1.05, "contact_mult": 0.8, "lunge_contact_mult": 1.3,
     "walk_speed": 80, "walk_keep": 330, "hover_h": 60, "hover_bob": 10, "rise_speed": 520,
-    "phase_marks": [0.5], "phase_fast": 1.3, "min_windup": 0.5,
+    "phase_marks": [0.5, 0.2], "phase_fast": 1.3, "phase_fast_3": 1.45, "min_windup": 0.5,
     "attacks": ["breath", "spears", "scythe", "dive", "mirror"],
-    "weights": [[30, 30, 20, 20, 0], [22, 24, 14, 18, 22]],
+    "weights": [[30, 30, 20, 20, 0], [22, 24, 14, 18, 22], [16, 20, 12, 18, 34]],
     "breath_wind": 0.85, "breath_time": [0.9, 1.2], "breath_len": 520, "breath_half": 0.34, "breath_dmg_mult": 0.5, "breath_hit_cd": 0.45, "breath_mouth_y": 0.86, "breath_rest_add": 0.3,
     "spears_wind": 0.6, "spear_offsets": [[0, -280, 280], [0, -280, 280, -560, 560]], "spear_w": 60, "spear_warn": 1.0, "spear_act": 0.3, "spear_dmg_mult": 0.9, "spear_top": 120, "spear_edge": 50, "spears_rest_add": 0.5,
     "pillar_chance": 0.25, "pillar_max": 3, "pillar_w": 46, "pillar_h": 150, "pillar_hit_r": 80,
@@ -77,13 +77,13 @@
     "lines": {
       "intro_first": "Здравствуй, Ждан. Ты опоздал на свою переправу.",
       "intro_repeat": "Опять живой. Не привыкай.",
-      "rage": "Морена в ярости",
+      "rage": "Морена в ярости", "rage_3": "Морена: «Зима не кончится. Никогда.»",
       "death_first": "Тает... Значит, кто-то ещё помнит весну.",
       "death_repeat": "Почини мост. Тогда поговорим, как положено.",
       "hero_death": "Нить цела. Не моя работа, не моя."
     },
     "arena_plats": [[240, 500, 200], [600, 410, 170], [1430, 410, 170], [1760, 500, 200]]
   },
-  "gorynych": {"base": "likho", "summons": [["zmeyonysh", "letavets"], ["polkan", "zmeyonysh", "letavets"]], "name": "Змей Горыныч", "hp": 780, "eye": "#ffb03a", "rage_eye": "#ff4a1a", "color": "#3f4a2a", "lines": {"intro_first": "Три головы, Ждан. А ты один. Считать умеешь?", "intro_repeat": "Опять на мой мост. Мост держит только меня.", "rage": "Змей Горыныч в ярости", "death_first": "Мост... отпускаю. Иди к Кощею, если не страшно.", "death_repeat": "Голов меньше не станет. Я вернусь.", "hero_death": "Огонь Смородины не гаснет."}},
-  "koschei": {"base": "morena", "pillar_art": "res://assets/art/dress/koschei/surface_05.webp", "summons": [["bone_warrior", "vran"], ["bone_warrior", "bone_archer", "vran"]], "name": "Кощей Бессмертный", "hp": 860, "eye": "#7dff6a", "rage_eye": "#b4ff3a", "color": "#2a1e30", "lines": {"intro_first": "Пришёл за моей смертью? Её тут нет, Ждан.", "intro_repeat": "Снова ты. Смерть моя крепко спрятана.", "rage": "Кощей в ярости", "death_first": "Игла... Кто тебе сказал про иглу?", "death_repeat": "Я бессмертен. Это ненадолго.", "hero_death": "Ещё одна кость в мою казну."}}
+  "gorynych": {"base": "likho", "summons": [["zmeyonysh", "letavets"], ["polkan", "zmeyonysh", "letavets"]], "name": "Змей Горыныч", "hp": 780, "eye": "#ffb03a", "rage_eye": "#ff4a1a", "color": "#3f4a2a", "lines": {"intro_first": "Три головы, Ждан. А ты один. Считать умеешь?", "intro_repeat": "Опять на мой мост. Мост держит только меня.", "rage": "Змей Горыныч в ярости", "rage_3": "Горыныч: «Все три головы — на тебя!»", "death_first": "Мост... отпускаю. Иди к Кощею, если не страшно.", "death_repeat": "Голов меньше не станет. Я вернусь.", "hero_death": "Огонь Смородины не гаснет."}},
+  "koschei": {"base": "morena", "pillar_art": "res://assets/art/dress/koschei/surface_05.webp", "summons": [["bone_warrior", "vran"], ["bone_warrior", "bone_archer", "vran"]], "name": "Кощей Бессмертный", "hp": 860, "eye": "#7dff6a", "rage_eye": "#b4ff3a", "color": "#2a1e30", "lines": {"intro_first": "Пришёл за моей смертью? Её тут нет, Ждан.", "intro_repeat": "Снова ты. Смерть моя крепко спрятана.", "rage": "Кощей в ярости", "rage_3": "Кощей: «Смерть моя далеко. А твоя — вот она.»", "death_first": "Игла... Кто тебе сказал про иглу?", "death_repeat": "Я бессмертен. Это ненадолго.", "hero_death": "Ещё одна кость в мою казну."}}
 }

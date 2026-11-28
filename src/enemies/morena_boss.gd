@@ -144,7 +144,7 @@ func think(dt: float, hp_pos: Vector2) -> void:
 				else:
 					var names: Array = stats.get("attacks", [])
 					var rows: Array = stats.get("weights", [])
-					var a := String(names[pick_attack(rng.randf(), rows[mini(phase, rows.size()) - 1])])
+					var a := String(names[roll_attack(rows[mini(phase, rows.size()) - 1])])
 					attack_log.append(a)
 					st = a + "_w"
 					t = windup(stat(a + "_wind"), fast(), mw)

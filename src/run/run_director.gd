@@ -47,6 +47,9 @@ var scene: Node
 var win_hook: Callable
 ## Graph mode (GDD level-structure): the live level of this location, null in rooms mode.
 var flow: LevelFlow
+## First run: the start offer waiting for the first kills ("" = none).
+var _late_offer: String = ""
+var _tut_layer: CanvasLayer
 ## The LevelGen level of the current location (graph mode), {} otherwise.
 var level: Dictionary = {}
 ## Level seed forced by a check (--level2-check); -1 = seed_level from the run.
@@ -148,9 +151,55 @@ func new_run(run_seed: int = -1) -> void:
 	DoorRules.apply_pacing(run, "god", _doors_rng(), Tune.data)
 	run.reward = DoorRules.first_room_reward(_doors_rng(), _ctx(), Tune.data)
 	enter_room()
+	_maybe_tutorial()
 	var gods: Array = _unl.gods
 	var god := String(gods[game.rng.stream("boons").randi_range(0, gods.size() - 1)])
+	# Review P0-10: on the very first run the hero first learns to hit; the
+	# start rune comes after first_run_offer_kills kills.
+	_late_offer = ""
+	var late := int(Tune.f("first_run_offer_kills"))
+	if game.meta.runs == 0 and late > 0 and not _check_args():
+		_late_offer = god
+		_note("start offer: %s, after %d kills (first run)" % [god, late])
+		return
 	_note("start offer: %s" % god)
+	_offer(god, func() -> void: _save_build())
+
+## First run, lessons not done: the HUD lesson line (TutorialHint, review P0-10).
+func _maybe_tutorial() -> void:
+	if game.meta.runs > 0 or game.meta.story.flags.has("tutorial_done") or _check_args():
+		return
+	if _tut_layer and is_instance_valid(_tut_layer):
+		return
+	_tut_layer = CanvasLayer.new()
+	_tut_layer.layer = PostFx.LAYER + 2
+	var hint := TutorialHint.new()
+	hint.world = world
+	hint.position = Vector2(960, 860)
+	hint.finished.connect(func() -> void:
+		game.meta.story.flags["tutorial_done"] = true
+		_note("tutorial done")
+		_tut_layer.queue_free())
+	_tut_layer.add_child(hint)
+	add_child(_tut_layer)
+
+## True when a check / bot runs with flags that expect the start offer at once.
+func _check_args() -> bool:
+	for a in OS.get_cmdline_user_args():
+		if a.ends_with("-check") or a.contains("-check="):
+			return true
+	return false
+
+## Opens the delayed first-run start offer when no other screen is up.
+func _give_late_offer() -> void:
+	if _late_offer == "" or run == null:
+		return
+	if screen != null or get_tree().paused:
+		get_tree().create_timer(0.5).timeout.connect(_give_late_offer)
+		return
+	var god := _late_offer
+	_late_offer = ""
+	_note("start offer (late): %s" % god)
 	_offer(god, func() -> void: _save_build())
 
 func _bind_build() -> void:
@@ -818,6 +867,8 @@ func _on_enemy_killed(enemy: Node2D, _hit: RefCounted) -> void:
 		return
 	var e := enemy as Enemy
 	run.kills += 1
+	if _late_offer != "" and run.kills >= int(Tune.f("first_run_offer_kills")):
+		_give_late_offer.call_deferred()
 	var res_id := String(_loc().get("res", "gears"))
 	if e.boss:
 		run.bosses += 1

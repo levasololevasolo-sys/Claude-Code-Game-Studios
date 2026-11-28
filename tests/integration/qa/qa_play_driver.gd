@@ -50,6 +50,12 @@ var _assist_done: bool = false
 var _block_frame: int = 0
 var _counts: Dictionary = {}
 var _done: bool = false
+## Graph level (phase "level"): the objective point, its name, and progress toward it.
+var _goal: Vector2 = Vector2.INF
+var _goal_name: String = ""
+var _goal_best: float = INF
+var _goal_frame: int = 0
+var _trail_pick: Dictionary = {}
 ## --qa-mash: tap J every 9 frames even while a screen is open (a player mashing attack).
 var mash: bool = false
 
@@ -90,7 +96,7 @@ func _anomaly(kind: String, t: String, shot: bool = true) -> void:
 		_shot("anom-%s-%d.png" % [kind.to_lower(), _anom[kind]])
 
 func _shot(file: String) -> void:
-	if _shots > 40:
+	if _shots > 40 or DisplayServer.get_name() == "headless":  # headless: numbers only
 		return
 	_shots += 1
 	await RenderingServer.frame_post_draw
@@ -133,6 +139,14 @@ func _physics_process(_dt: float) -> void:
 	if _done:
 		return
 	_frame += 1
+	if _frame % 600 == 0:
+		_note("heartbeat: frame %d, game %.0f s, phase %s, rooms %d, deaths %d, paused %s, screen %s, ui %s" % [_frame, _game_frames / 60.0,
+			d.phase if d else "-", _rooms, _deaths, get_tree().paused, d.screen if d else null, _ui_names()])
+		if d and d.phase == "level" and world.player:
+			var t := _nearest(world.player)
+			_note("  hero (%d,%d) goal %s (%d,%d); nearest %s" % [world.player.position.x, world.player.position.y, _goal_name, _goal.x if _goal != Vector2.INF else -1.0, _goal.y if _goal != Vector2.INF else -1.0,
+				"%s (%d,%d) hp %d st %s" % [t.kind_id, t.position.x, t.position.y, t.hp, t.st] if t else "-"])
+		_flush()
 	for q in _queue.duplicate():
 		if int(q[0]) <= _frame:
 			_key(int(q[1]), bool(q[2]))
@@ -140,6 +154,16 @@ func _physics_process(_dt: float) -> void:
 	if d == null:
 		return
 	var paused := get_tree().paused
+	# The prologue / story boxes of a fresh save (no RunDirector screen): confirm
+	# them and press «Пропустить» like a player would (the bot hung here, review P0-7).
+	if _story_open():
+		_release_all()
+		if _frame % 40 == 0:
+			_tap(KEY_ENTER)
+			_tap(KEY_E, 12)
+		if _frame % 600 == 0:
+			_note("story scene / prologue running")
+		return
 	_track_screen()
 	if paused or d.screen != null:
 		if mash and _frame % 9 == 0:
@@ -164,8 +188,34 @@ func _physics_process(_dt: float) -> void:
 				_walk_to(p, d.orb.position.x)
 		"doors":
 			_doors(p)
+		"level":
+			_level(p)
 		"dead", "summary":
 			_release_all()
+
+## Class names of what sits on the world's canvas layers (heartbeat).
+func _ui_names() -> String:
+	var out: PackedStringArray = []
+	for c in world.get_children():
+		if c is CanvasLayer:
+			for g in c.get_children():
+				if g is Control and (g as Control).visible:
+					var sc: Script = g.get_script()
+					out.append(sc.resource_path.get_file() if sc else g.get_class())
+	return ",".join(out)
+
+## True while the prologue or a story box / card is up (outside RunDirector.screen).
+func _story_open() -> bool:
+	if d.screen != null:
+		return false
+	for c in world.get_children():
+		if c is Prologue:
+			return true
+		if c is CanvasLayer:
+			for g in c.get_children():
+				if g is DialogueBox or g is StoryCard:
+					return true
+	return false
 
 func _track_screen() -> void:
 	var s: Control = d.screen
@@ -173,7 +223,7 @@ func _track_screen() -> void:
 		for c in world.get_children():
 			if c is CanvasLayer:
 				for g in c.get_children():
-					if g is RunSummaryScreen:
+					if g is RunSummaryScreen or g is DifficultyChoiceScreen:
 						s = g
 	if s != _screen:
 		if _screen != null and _frame - _screen_frame < 18:
@@ -195,6 +245,8 @@ func _screen_name(s: Control) -> String:
 		return "GodChoice"
 	if s is RunSummaryScreen:
 		return "RunSummary"
+	if s is DifficultyChoiceScreen:
+		return "DifficultyChoice"
 	return s.get_class()
 
 func _drive_screen() -> void:
@@ -205,6 +257,11 @@ func _drive_screen() -> void:
 			_screen_acted = false
 		return
 	_screen_acted = true
+	if _screen is DifficultyChoiceScreen:  # a fresh save asks first (the bot hung here)
+		_tap(KEY_ENTER)
+		_queue.append([_frame + 120, KEY_ENTER, true])
+		_queue.append([_frame + 123, KEY_ENTER, false])
+		return
 	if _screen is RunSummaryScreen:
 		_deaths += 1
 		_note("summary: " + " | ".join((_screen as RunSummaryScreen).lines()))
@@ -252,7 +309,9 @@ func _nearest(p: Player) -> Enemy:
 func _fight(p: Player) -> void:
 	var e := _nearest(p)
 	var fight_s := (_game_frames - _room_frame) / 60.0
-	if fight_s > 90.0 and not _assist_done:
+	if d.phase == "level":
+		pass
+	elif fight_s > 90.0 and not _assist_done:
 		_assist_done = true
 		_note("ASSIST: killing the rest after 90 s in %s (%d alive)" % [_room_name, d.alive_enemies()])
 		for x: Enemy in get_tree().get_nodes_in_group("enemies"):
@@ -260,7 +319,7 @@ func _fight(p: Player) -> void:
 				_note("  alive: %s st=%s asleep=%s pos=(%d,%d) hp=%d" % [x.kind_id, x.st, x.asleep, x.position.x, x.position.y, x.hp])
 				x.hurt(Hit.make(Hit.Kind.STRIKE, 1.0e6, x.position.x, 0.0))  # from its own x: no front shield
 		return
-	if fight_s > 60.0 and int(_anom.get("ROOM_SLOW_" + _room_name, 0)) == 0:
+	if d.phase != "level" and fight_s > 60.0 and int(_anom.get("ROOM_SLOW_" + _room_name, 0)) == 0:
 		_anom["ROOM_SLOW_" + _room_name] = 1
 		_anomaly("ROOM_SLOW", "%s fight > 60 s, %d alive" % [_room_name, d.alive_enemies()])
 	if e == null:
@@ -323,11 +382,15 @@ func _doors(p: Player) -> void:
 func _checks(p: Player) -> void:
 	var w := float(world.room.layout.w) if world.room else 0.0
 	var gy := Tune.f("ground_y")
+	if world.level_room:  # graph level: its own bounds, no flat ground
+		w = float(world.level_room.layout.w)
+		gy = float(world.level_room.layout.h)
 	if is_nan(p.hp) or is_inf(p.hp):
 		_anomaly("HP_NAN", "hero hp %s" % p.hp)
 	if p.position.y > gy + 4.0:
 		_anomaly("HERO_FALL", "hero y %.1f below ground %d in %s" % [p.position.y, gy, _room_name])
-		p.position.y = gy
+		if world.level_room == null:
+			p.position.y = gy
 	if p.position.x < -8.0 or p.position.x > w + 8.0:
 		_anomaly("HERO_OOB", "hero x %.1f outside 0..%d in %s" % [p.position.x, w, _room_name])
 	for e: Enemy in get_tree().get_nodes_in_group("enemies"):
@@ -351,7 +414,7 @@ func _checks(p: Player) -> void:
 		_anomaly("NO_DOORS", "%s: reward phase for 15 s (orb %s, hero x %d)" % [_room_name, d.orb.position.x if d.orb else -1.0, p.position.x])
 	if d.phase == "doors" and _game_frames - _phase_frame == 1200:
 		_anomaly("STUCK", "%s: doors open 20 s but no door entered (hero x %d, door %d)" % [_room_name, p.position.x, _door_pick])
-	if d.phase in ["fight", "reward", "doors"]:
+	if d.phase in ["fight", "reward", "doors", "level"]:
 		if absf(p.position.x - _last_x) >= 4.0:
 			_last_x = p.position.x
 			_last_x_frame = _game_frames
@@ -361,6 +424,98 @@ func _checks(p: Player) -> void:
 	else:
 		_last_x_frame = _game_frames
 
+## Graph level: fight what is near, else go to the objective — the first
+## untaken shrine of the chosen way, else the next fork's gate (past it, so the
+## roots close the others), else the lair door. Walks and jumps; after 8 s
+## without getting closer it moves the hero next to the goal (NAV_ASSIST: the
+## bot has no path finder, the count is in the summary).
+func _level(p: Player) -> void:
+	var fl := d.flow
+	var lr := world.level_room
+	if fl == null or lr == null:
+		return
+	var e := _nearest(p)
+	var hero_room := lr.room_at(p.position - Vector2(0, 20))
+	var near := e != null and ((e.center().distance_to(p.position) < 420.0 and absf(e.position.y - p.position.y) < 220.0)
+		or (lr.room_at(e.position) == hero_room and e.center().distance_to(p.position) < 900.0))
+	if near:
+		# per enemy: no damage taken for 25 s of fighting it -> struck down (logged)
+		if not e.has_meta("qa_hp") or float(e.get_meta("qa_hp")) > e.hp:
+			e.set_meta("qa_hp", e.hp)
+			e.set_meta("qa_f", _game_frames)
+		elif _game_frames - int(e.get_meta("qa_f")) > 1500:
+			_counts["fight_assist"] = int(_counts.get("fight_assist", 0)) + 1
+			_note("ASSIST: %s at (%d,%d) st=%s took no damage for 25 s, killed (hero %d,%d)" % [e.kind_id, e.position.x, e.position.y, e.st, p.position.x, p.position.y])
+			e.hurt(Hit.make(Hit.Kind.STRIKE, 1.0e6, e.position.x, 0.0))
+			return
+		_fight(p)
+		return
+	var goal := _level_goal(fl, lr)
+	if String(goal.name) != _goal_name:
+		_goal_name = goal.name
+		_goal_best = INF
+		_goal_frame = _game_frames
+		_room_frame = _game_frames
+		_note("level goal: %s at (%d,%d)" % [_goal_name, (goal.pos as Vector2).x, (goal.pos as Vector2).y])
+	_goal = goal.pos
+	var dist := p.position.distance_to(_goal)
+	if dist < _goal_best - 40.0:
+		_goal_best = dist
+		_goal_frame = _game_frames
+	elif _game_frames - _goal_frame > 480:
+		_goal_frame = _game_frames
+		_goal_best = INF
+		_counts["nav_assist"] = int(_counts.get("nav_assist", 0)) + 1
+		var to := goal.pos as Vector2
+		var ri := lr.room_at(to - Vector2(0, 20))
+		if ri >= 0:
+			to = lr.cell_floor(lr.stand_near(lr.cell_of(to - Vector2(0, 20)), ri))
+		_note("NAV_ASSIST to %s: hero (%d,%d) -> (%d,%d)" % [_goal_name, p.position.x, p.position.y, to.x, to.y])
+		p.global_position = to
+		p.velocity = Vector2.ZERO
+		return
+	_walk_to(p, _goal.x)
+	if _goal.y < p.position.y - 80.0 and absf(_goal.x - p.position.x) < 260.0 and _frame % 30 == 0:
+		_tap(KEY_SPACE)
+	if bool(goal.get("use", false)) and dist < 90.0 and _frame % 30 == 0:
+		_release_all()
+		_tap(KEY_E)
+
+## {name, pos, use (press interact there)} of the level objective now.
+func _level_goal(fl: LevelFlow, lr: LevelRoom) -> Dictionary:
+	var lv := fl.level
+	var cand: Array[int] = [0]
+	for fi in fl.forks.size():
+		var ch := int(fl.forks[fi].chosen)
+		if ch >= 0:
+			cand.append((lv.shrines as Array).find(int(lv.forks[fi].trails[ch].shrine)))
+	for si in cand:
+		if si < 0 or si >= fl.shrines.size() or bool(fl.shrines[si].taken):
+			continue
+		# its rooms must be clear first: go to a living enemy there
+		for en: Enemy in get_tree().get_nodes_in_group("enemies"):
+			if not en.dead and not en.prop and lr.room_at(en.position) in (fl.shrines[si].rooms as Array):
+				return { "name": "enemy %s for shrine %d" % [en.kind_id, si + 1], "pos": en.position }
+		return { "name": "shrine %d" % (si + 1), "pos": fl.shrines[si].pos }
+	for fi in fl.forks.size():
+		var f: Dictionary = fl.forks[fi]
+		if int(f.chosen) >= 0:
+			continue
+		if not fl.gates_set(fi):
+			return { "name": "fork %d room" % (fi + 1), "pos": lr.room_rect(int(f.room)).get_center() }
+		if not _trail_pick.has(fi):
+			_trail_pick[fi] = rng.randi_range(0, (f.gates as Array).size() - 1)
+		var g: Dictionary = f.gates[int(_trail_pick[fi])]
+		return { "name": "gate %d of fork %d" % [int(_trail_pick[fi]) + 1, fi + 1], "pos": lr.room_rect(int((g.rooms as Array)[0])).get_center() }
+	return { "name": "lair door", "pos": fl.lair_pos, "use": true }
+
+## Writes the log so far (also every 10 s of wall frames: a hung run keeps its trail).
+func _flush() -> void:
+	var f := FileAccess.open(out_dir.path_join("qa-play-log.txt"), FileAccess.WRITE)
+	if f:
+		f.store_string("\n".join(_log) + "\n")
+		f.close()
+
 func _finish() -> void:
 	if _done:
 		return
@@ -369,10 +524,7 @@ func _finish() -> void:
 	_note("END rooms entered %d, deaths %d, runs %d, anomalies %s" % [_rooms, _deaths, _runs, _counts])
 	if d and d.run:
 		_note("last run: seed %d tier %d stage %s room %d hp %s embers %d kills %d" % [d.run.run_seed, d.run.tier, d.run.stage, d.run.room_k, d.run.hp, d.run.embers, d.run.kills])
-	var f := FileAccess.open(out_dir.path_join("qa-play-log.txt"), FileAccess.WRITE)
-	if f:
-		f.store_string("\n".join(_log) + "\n")
-		f.close()
+	_flush()
 	_shot("end.png")
 	await get_tree().create_timer(0.2, true, false, true).timeout
 	get_tree().quit()

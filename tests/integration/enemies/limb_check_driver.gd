@@ -139,6 +139,10 @@ func _knight_case() -> void:
 	var g := Tune.f("ground_y")
 	var k := _w.spawn_enemy(Knight.new(), Vector2(HERO_X + 50.0, g), 0, false, 3) as Knight
 	await _tick()
+	k.face = -1
+	k.position.x = HERO_X + 140.0
+	await _ticks(3)
+	await _shot("limb-knight.png")  # the painted Nav warrior (review P0-9)
 	var res: Array[String] = []
 	_w.player.parry_succeeded.connect(func(_e: Enemy, r: String) -> void: res.append(r))
 	for i in 3:
