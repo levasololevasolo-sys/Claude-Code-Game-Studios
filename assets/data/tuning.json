@@ -46,6 +46,7 @@
   "accel_air": 9,
   "drop_time": 0.22,
   "strike_buffer": 0.2,
+  "dash_buffer": 0.15,
   "combo_window": 0.3,
   "vertical_strike_time_mult": 1.1,
   "finisher_knockback_mult": 1.8,
@@ -94,7 +95,7 @@
     0.7
   ],
   "alert_time": 0.8,
-  "tier_hp": 0.45,
+  "tier_hp": 0.35,
   "tier_dmg": 0.25,
   "enemy_drag": 0.002,
   "stun_damp": 0.9,

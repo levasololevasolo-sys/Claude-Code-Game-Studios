@@ -72,7 +72,12 @@ static func revives_for(level: String, t: Dictionary) -> int:
 ## min_windup is not one: it is the readability floor and never shrinks.
 static func is_windup_key(key: String, t: Dictionary) -> bool:
 	var keys: Array = t.get("windup_keys", ["wind"])
-	return key in keys or key.ends_with(String(t.get("windup_suffix", "_wind")))
+	if key in keys:
+		return true
+	for suf: Variant in t.get("windup_suffixes", [t.get("windup_suffix", "_wind")]):
+		if key.ends_with(String(suf)):
+			return true
+	return false
 
 ## Copy of an enemy stats row with every wind-up key × windup (F2). The input
 ## row is never changed (it is the shared Tune row). Identity returns `stats`.

@@ -56,6 +56,9 @@ var face: int = 1
 var coyote_t: float = 0.0
 var jump_buf: float = 0.0
 var atk_buf: float = 0.0
+## Dash pressed while it could not start (cooldown, a dash running): it starts
+## as soon as it can within dash_buffer s (review P1-1).
+var dash_buf: float = 0.0
 var drop_t: float = 0.0
 var dash_t: float = 0.0
 var dash_dur: float = 0.0
@@ -257,7 +260,9 @@ func _step(dt: float) -> void:
 		jump_buf = Tune.f("jump_buffer")
 	if _tap_strike:
 		atk_buf = Tune.f("strike_buffer")
-	var want_dash: bool = _tap_dash
+	if _tap_dash:
+		dash_buf = Tune.f("dash_buffer")
+	var want_dash: bool = dash_buf > 0.0
 	if _tap_flare:
 		flare_buf = Tune.f("flare_buffer")
 	_tap_jump = false
@@ -282,6 +287,7 @@ func _step(dt: float) -> void:
 		# A whiffed parry leaves the hero open: no strike, dash or parry (GDD parry §3.2).
 		atk_buf = 0.0
 		want_dash = false
+		dash_buf = 0.0
 	_blasts = 0
 	if flare_t > 0.0:
 		_breath(dt)
@@ -292,8 +298,10 @@ func _step(dt: float) -> void:
 			_breath(0.0)
 			return
 	flare_buf -= dt
+	dash_buf -= dt  # after the Flare's breath: a dash pressed during it waits (P1-1)
 	var on_floor := is_on_floor()
 	if want_dash and dash_cd <= 0.0 and dash_t <= 0.0:
+		dash_buf = 0.0
 		rolling = on_floor
 		dash_dur = Tune.f("roll_time") if rolling else Tune.f("dash_time")
 		dash_t = dash_dur
@@ -394,6 +402,13 @@ func _on_platform() -> bool:
 		return (world.room as LevelRoom).oneway_under(position)
 	return position.y < Tune.f("ground_y") - 1.0
 
+## True in the recovery of a swing: past the body's hit window ("win" end).
+func in_recovery() -> bool:
+	if atk_t <= 0.0 or atk_dur <= 0.0:
+		return false
+	var win: Array = _body().get("win", [0.25, 0.7])
+	return 1.0 - atk_t / atk_dur >= float(win[1])
+
 ## The strike body row of the main weapon (weapon_bodies.json).
 func _body() -> Dictionary:
 	if build == null or build.forge.is_empty():
@@ -417,7 +432,10 @@ func _update_attack(dt: float, on_floor: bool) -> void:
 	_update_charge(dt)
 	if charging:
 		return
-	if atk_buf > 0.0 and dash_t <= 0.0 and atk_t <= 0.0:
+	# A side swing that already hit may be cut short by the next one once its hit
+	# window is over (review P1-1: strike cancels strike).
+	var can_cancel := atk_t > 0.0 and atk_dir == "side" and not hit_set.is_empty() and in_recovery()
+	if atk_buf > 0.0 and dash_t <= 0.0 and (atk_t <= 0.0 or can_cancel):
 		atk_dir = "up" if _held(&"move_up") else ("down" if _held(&"move_down") and not on_floor else "side")
 		combo = (combo % times.size()) + 1 if atk_dir == "side" and combo_t > 0.0 else 1
 		atk_t = float(times[combo - 1]) * (1.0 if atk_dir == "side" else Tune.f("vertical_strike_time_mult")) \
@@ -634,8 +652,11 @@ func _strike_hits() -> void:
 			atk_t = 0.0
 			Events.hero_acted.emit(&"pogo", 1.0)
 		if world:
-			world.request_hitstop(Tune.f("hitstop"))
-			world.add_shake(Tune.f("shake_finisher") if fin else Tune.f("shake_hit"))
+			# weight per strike body (review P1-1): hammer heavy, sickles light
+			var br := _body()
+			world.request_hitstop(float(br.get("hitstop", Tune.f("hitstop"))) * (1.5 if fin else 1.0))
+			var sh := float(br.get("shake", Tune.f("shake_hit")))
+			world.add_shake(sh * 2.0 if fin else sh)
 		hit_landed.emit(e, dealt)
 
 # ---------------- weapon mechanics (weapons-and-loot §3.3, §3.6) ----------------
@@ -1120,8 +1141,10 @@ func parry_pose() -> String:
 
 ## Opens the parry window now if allowed (also called by scripted checks).
 func start_parry() -> bool:
-	if dead or not ParryRules.can_start(parry_cd, parry_lock, dash_t > 0.0, atk_t > 0.0):
+	# the recovery of a swing (after its hit window) may be cut by a parry (P1-1)
+	if dead or not ParryRules.can_start(parry_cd, parry_lock, dash_t > 0.0, atk_t > 0.0 and not in_recovery()):
 		return false
+	atk_t = 0.0
 	parry_t = Tune.f("parry_window")
 	parry_cd = Tune.f("parry_cooldown")
 	Audio.play_at(&"parry_start", position)

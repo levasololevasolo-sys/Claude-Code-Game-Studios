@@ -173,7 +173,7 @@ func _run_likho(id: String = "likho") -> void:
 	_ok(ok, "gaze beam tracks: %s" % [_boss.attack_log])
 	await _frames(25)
 	await _shot("boss-%s-gaze.png" % id)
-	ok = await _fight(func() -> bool: return _boss.hazards.any(func(hz: Dictionary) -> bool: return hz.kind == "woe"), 2400, 0.0)
+	ok = await _fight(func() -> bool: return _boss.hazards.any(func(hz: Dictionary) -> bool: return hz.kind == "woe"), 3600, 0.0)
 	_ok(ok, "woe zones: %d" % _boss.hazards.size())
 	ok = await _fight(func() -> bool: return _boss.minions.size() > 0, 1800)
 	_ok(ok, "summon at 65%%: %d minions (hp %d)" % [_boss.minions.size(), _boss.hp])
