@@ -13,6 +13,8 @@ const C_LINE: Color = Color("#120D12")
 const C_GOLD: Color = Color("#FFC94A")
 const C_LINEN: Color = Color("#F2EAD8")
 
+const GATE_ART: String = "res://assets/art/props/gate_door.webp"
+
 ## Row of base.json `stations`.
 var row: Dictionary = {}
 var near: bool = false
@@ -23,7 +25,12 @@ var _t: float = 0.0
 ## The drawn NPC, null when it falls back to shapes.
 var sprite: NpcSprite
 
+## Painted gate (props.py gate_door), null = the drawn shapes.
+var _gate_art: Texture2D
+
 func _ready() -> void:
+	if row.get("kind", "") == "gate" and ResourceLoader.exists(GATE_ART):
+		_gate_art = load(GATE_ART) as Texture2D  # not in _draw (would stay blank)
 	if row.get("kind", "") != "gate" and NpcSprite.has_art(id()):
 		sprite = NpcSprite.new()
 		sprite.npc = id()
@@ -64,6 +71,9 @@ func _draw() -> void:
 	match "drawn" if sprite else String(row.get("kind", "talk")):
 		"drawn":
 			pass
+		"gate" when _gate_art != null:
+			var gw := _gate_art.get_width() * (h + 40.0) / _gate_art.get_height()
+			draw_texture_rect(_gate_art, Rect2(-gw * 0.5, -h - 36.0, gw, h + 40.0), false)
 		"gate":
 			for sx: float in [-70.0, 70.0]:
 				_box(Rect2(sx - 14, -h, 28, h), Color("#2A1A12"))

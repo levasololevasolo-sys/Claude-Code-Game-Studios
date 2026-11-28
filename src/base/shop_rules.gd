@@ -77,6 +77,30 @@ static func armor_block(meta: MetaState, slot: String, cfg: Dictionary) -> Strin
 		return "Не хватает: " + ", ".join(parts)
 	return ""
 
+## The nearest armor goal for the run summary (review P0-8): "Можно купить у
+## Потапа: Шлем, ярус 2" when a tier is affordable now, else the one that
+## lacks the least embers: "До «Шлем», ярус 2 не хватает: угли 40". "" when
+## all is bought. Pure on `meta` and `cfg`.
+static func next_goal(meta: MetaState, cfg: Dictionary) -> String:
+	var best := ""
+	var best_gap := 1 << 30
+	for s: String in cfg.get("slots", {}):
+		var t := int(meta.armor.get(s, 0)) + 1
+		if t > int(cfg.get("max_tier", 4)):
+			continue
+		var name := String(cfg.slots[s].name)
+		var block := armor_block(meta, s, cfg)
+		if block == "":
+			return "Можно купить у Потапа: %s, ярус %d" % [name, t]
+		if not block.begins_with("Не хватает"):
+			continue
+		var miss := missing(meta, armor_price(s, t, cfg))
+		var gap := int(miss.get("embers", 0)) * 4 + (miss.size() - (1 if miss.has("embers") else 0)) * 50
+		if gap < best_gap:
+			best_gap = gap
+			best = "До «%s», ярус %d %s" % [name, t, block.to_lower()]
+	return best
+
 ## Buys the next tier of `slot`; false when armor_block() says no.
 static func buy_armor(meta: MetaState, slot: String, cfg: Dictionary) -> bool:
 	if armor_block(meta, slot, cfg) != "":

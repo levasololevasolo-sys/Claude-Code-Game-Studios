@@ -772,7 +772,13 @@ func _show_summary(summary: Dictionary, b: RunBuild) -> void:
 	var scr := RunSummaryScreen.new()
 	scr.summary = summary
 	scr.build = b
-	scr.closed.connect(func() -> void: enter_base.call_deferred())
+	scr.closed.connect(func() -> void:
+		if scr.quick:  # «сразу в бой» (review P0-8): the save is written, the base skipped
+			game.write_save()
+			_note("summary: straight into a new run")
+			new_run.call_deferred()
+		else:
+			enter_base.call_deferred())
 	_note("run ended (%s): %s" % [String(summary.get("outcome", "")), " | ".join(scr.lines())])
 	_show(scr, 30)
 

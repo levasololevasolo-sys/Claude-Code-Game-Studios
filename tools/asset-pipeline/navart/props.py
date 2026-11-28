@@ -26,7 +26,8 @@ SHOT_PIECES = {'mud': 5, 'ice_shard': 6, 'ice_needle': 7, 'glob': 8, 'fire': 12,
 BREAK_PIECES = {'crate': (0, 1), 'pot': (2, 3), 'barrel': (6, 7), 'basket': (8, 9)}
 TRAP_PIECES = {'spikes_low': 9, 'spikes_high': 10,
                # haven campfire (Room) and the seal lever (Seal), props_interactive
-               'campfire_out': 5, 'campfire_lit': 6, 'lever_up': 7, 'lever_down': 8}
+               'campfire_out': 5, 'campfire_lit': 6, 'lever_up': 7, 'lever_down': 8,
+               'gate_door': 0}  # the Застава gate (Station kind gate)
 KIND_SHOT = {'thrower': 'mud', 'bat': 'glob', 'suchkovik': 'arrow', 'snezhnitsa': 'ice_needle', 'karachun': 'ice_shard',
              'jelly': 'ice_shard', 'kikimora': 'glob', 'likho': 'dark', 'morena': 'wind', 'mara': 'dark',
              'vodyanitsa': 'wind',

@@ -2,7 +2,8 @@
 ## whom the hero fell, rooms cleared, the build, the run's loot and the bank
 ## «было → стало». Enter / E / pad A / a click on the button starts a new run
 ## (emits `closed`) after the ChoiceInput lockout; J / Space never close it (BUG-0003). The
-## «На что хватает» line waits for the sink catalogues (base). 1920x1080 layout.
+## «На что хватает»: the nearest armor goal (ShopRules.next_goal); R / pad Y
+## leaves with `quick` set (the next run starts without the base). 1920x1080 layout.
 class_name RunSummaryScreen
 extends Control
 
@@ -21,6 +22,8 @@ var build: RunBuild
 var input: ChoiceInput
 ## Mouse is over the button.
 var hover: bool = false
+## Left with «сразу в бой» (R / pad Y): the next run starts without the base.
+var quick: bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -32,6 +35,14 @@ func _process(dt: float) -> void:
 	input.tick(dt)
 
 func _unhandled_input(ev: InputEvent) -> void:
+	var q := (ev is InputEventKey and (ev as InputEventKey).pressed and not (ev as InputEventKey).echo
+		and (ev as InputEventKey).physical_keycode == KEY_R) \
+		or (ev is InputEventJoypadButton and (ev as InputEventJoypadButton).pressed and (ev as InputEventJoypadButton).button_index == JOY_BUTTON_Y)
+	if q and not input.locked():
+		get_viewport().set_input_as_handled()
+		quick = true
+		close()
+		return
 	if input.read(ev, 1).act == ChoiceInput.Act.CONFIRM:
 		get_viewport().set_input_as_handled()
 		close()
@@ -76,6 +87,11 @@ func lines() -> PackedStringArray:
 	var b0: Dictionary = summary.get("bank_before", {})
 	var b1: Dictionary = summary.get("bank_after", {})
 	out.append("Банк углей: %d → %d   (забегов всего: %d)" % [int(b0.get("embers", 0)), int(b1.get("embers", 0)), int(b1.get("runs", 0))])
+	var bank: Variant = summary.get("bank_after", null)
+	if bank is Dictionary and not (bank as Dictionary).is_empty():
+		var goal := ShopRules.next_goal(MetaState.from_dict(bank), Tune.table("armor"))
+		if goal != "":
+			out.append(goal)
 	if not bool(summary.get("saved", false)):
 		out.append("Сохранение НЕ записано — см. журнал")
 	return out
@@ -92,4 +108,4 @@ func _draw() -> void:
 		y += 46.0
 	draw_rect(BUTTON, Color(1.0, 0.82, 0.48, 0.22 if hover else 0.08))
 	draw_rect(BUTTON, Color("#ffd27a") if hover else Color(1.0, 0.82, 0.48, 0.45), false, 4.0 if hover else 2.0)
-	draw_string(font, Vector2(0, 1000), "Enter / E / A — новый забег", HORIZONTAL_ALIGNMENT_CENTER, size.x, 28, Color("#ffd27a"))
+	draw_string(font, Vector2(0, 1000), "Enter / E / A — на заставу     R / Y — сразу в бой", HORIZONTAL_ALIGNMENT_CENTER, size.x, 28, Color("#ffd27a"))
