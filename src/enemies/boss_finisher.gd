@@ -64,6 +64,28 @@ var _zoom0: Vector2 = Vector2.ONE
 var _scene_prev: Node
 ## Real seconds since the last blow (the screen impact frame).
 var _impact_t: float = 99.0
+## World point of the last blow (the impact frame's lines).
+var _impact_at: Vector2 = Vector2.ZERO
+## Additive layer over the darkness (only what gives light), the prompt layer,
+## and the layer behind the hero (Горыныч's torch).
+var _glow: Node2D
+var _ui: Node2D
+var _back: Node2D
+## Seconds «Нужно …» still shows after a press without the weapon.
+var _need_t: float = 0.0
+## Key of the prop in the hero's hand ("" = none).
+var _held: String = ""
+## Лихо: the stake left in her eye {tex, at, angle, s, tip_u, face}.
+var _stuck: Dictionary = {}
+## Морена: when the effigy was planted and set alight (-1 = not yet).
+var _effigy_t: float = -1.0
+var _burn_t: float = -1.0
+## Кощей: when the needle comes out of the cracked egg.
+var _needle_t: float = -1.0
+## Горыныч: necks cut and seared {n, t}.
+var _seared: Array[Dictionary] = []
+## The hero's floor at the start of the scene (the hop lands back on it).
+var _floor_y: float = 0.0
 
 # ---------------- pure rules (tests/unit/enemies/boss_finisher_test.gd) ----------------
 
@@ -185,8 +207,30 @@ func _ready() -> void:
 	_world = get_parent() as World
 	add_to_group(GROUP)
 	add_to_group(&"vfx_lights")
-	z_index = Darkness.Z + 1
+	# Props live in the world: under the darkness and the colour grade, like
+	# the hero and the boss. Only light (fire, ember, glint) goes over it.
+	z_index = Darkness.Z - 1
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_glow = Node2D.new()
+	_glow.z_as_relative = false
+	_glow.z_index = Darkness.Z + 6
+	var m := CanvasItemMaterial.new()
+	m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_glow.material = m
+	_glow.draw.connect(_draw_glow)
+	add_child(_glow)
+	_ui = Node2D.new()
+	_ui.z_as_relative = false
+	_ui.z_index = Darkness.Z + 2
+	_ui.draw.connect(_draw_ui)
+	add_child(_ui)
+	_back = Node2D.new()
+	_back.z_as_relative = false
+	_back.z_index = -1
+	_back.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_back.draw.connect(_draw_back)
+	add_child(_back)
 	_rng.seed = hash(String(row.get("id", "boss")))
 	_boss_pos = boss.position if boss else Vector2.ZERO
 	if boss:
@@ -217,6 +261,9 @@ func _physics_process(dt: float) -> void:
 			_tick_play(dt)
 	_tick_parts(dt)
 	queue_redraw()
+	_glow.queue_redraw()
+	_ui.queue_redraw()
+	_back.queue_redraw()
 	_screen.queue_redraw()
 
 func _tick_wait(dt: float) -> void:
@@ -227,9 +274,7 @@ func _tick_wait(dt: float) -> void:
 		return
 	near = absf(p.position.x - _boss_pos.x) <= float(row.get("reach", 190.0)) \
 		and absf(p.position.y - (boss.ground() if boss else p.position.y)) <= 260.0
-	# Breath of the kneeling boss: a faint swirl of its colour.
-	if _rng.randf() < dt * 6.0:
-		_spawn(_boss_pos + Vector2(_rng.randf_range(-40, 40), -_rng.randf_range(20, 120)), Vector2(0, -30), 1.2, _col(0), 3.0, 0.0, "dot")
+	_need_t = maxf(0.0, _need_t - dt)
 	if p.scripted:
 		# A bot or a check fetches the weapon on its own.
 		if not has_item():
@@ -240,6 +285,10 @@ func _tick_wait(dt: float) -> void:
 		if has_item():
 			begin()
 		else:
+			# «Нужно …» shows for a moment and the cache's marker pulses.
+			_need_t = float(row.get("need_time", 1.6))
+			if boss.cache and is_instance_valid(boss.cache):
+				boss.cache.ping()
 			Audio.play(&"ui_error_clank")
 
 ## Starts the scene: the hero is held (scripted, empty input, invulnerable).
@@ -256,16 +305,16 @@ func begin() -> void:
 		p.inv = maxf(p.inv, 999.0)
 		p.velocity = Vector2.ZERO
 		_hero_from = p.position.x
+		_floor_y = p.position.y
 	if _world:
 		if _world.cam:
 			_zoom0 = _world.cam.zoom
 		# The HUD hides while a scene node is in the tree (World._physics_process).
 		_scene_prev = _world.scene_node
 		_world.scene_node = self
-		# Lines floating over the hero (the hint, the cache's take line) leave the scene.
-		for c in _world.get_children():
-			if c is FinisherHint:
-				c.queue_free()
+	# Lines floating over the hero (the hint, the cache's take line) leave the scene.
+	for c in get_tree().get_nodes_in_group(FinisherHint.GROUP):
+		c.queue_free()
 	if boss:
 		boss.line_t = 0.0
 	Audio.play(&"ui_confirm_gold")
@@ -287,25 +336,44 @@ func _tick_play(dt: float) -> void:
 		_fire(k, false)
 	_hold_hero(dt)
 	var burst := float(beats.get("burst", end))
-	death_k = death_progress(t, burst, float(row.get("fade", 0.9)), float(row.get("kneel_k", 0.42)))
+	death_k = death_progress(t, burst, float(row.get("fade", 0.9)), float(row.get("kneel_k", 0.5)))
 	boss_alpha = body_alpha(t, burst, float(row.get("fade", 0.9)))
 	_tick_style(dt)
 	_impact_t += dt
 	if _world and _world.cam:
-		_world.cam.zoom = _zoom0 * zoom_at(t, float(row.get("zoom", 1.4)), float(row.get("zoom_in", 0.6)), end, bars)
+		var z := zoom_at(t, float(row.get("zoom", 1.4)), float(row.get("zoom_in", 0.6)), end, bars)
+		# A small push in on each blow, eased back.
+		z *= 1.0 + 0.05 * clampf(1.0 - _impact_t / 0.6, 0.0, 1.0)
+		_world.cam.zoom = _zoom0 * z
 	if t >= end + bars:
 		_finish()
 
-## Keeps the hero standing stand_dx from the boss, facing it; swings on a strike.
+## Keeps the hero on his mark (stand_k hero heights from the boss's edge),
+## facing it; the lunge and the hop of a blow; swings on a strike.
 func _hold_hero(_dt: float) -> void:
 	var p := _hero()
 	if p == null:
 		return
-	var side := -1.0 if _hero_from < _boss_pos.x else 1.0
-	var want := _boss_pos.x + side * (_bw() * 0.5 + float(row.get("stand_dx", 90.0)))
+	var side := _side()
+	var want := _boss_pos.x + side * (_bw() * 0.5 + _hh() * float(row.get("stand_k", 0.6)))
 	var k := clampf(t / maxf(float(row.get("bars_in", 0.35)), 0.01), 0.0, 1.0)
-	p.position.x = lerpf(_hero_from, want, k)
-	p.velocity.x = 0.0
+	k = k * k * (3.0 - 2.0 * k)
+	# Lunge toward the boss around each blow: in fast, back slowly.
+	var lunge := 0.0
+	var hop := 0.0
+	var beats: Dictionary = row.get("beats", {})
+	for b: String in beats:
+		if not b.begins_with("strike"):
+			continue
+		var d := t - float(beats[b])
+		if d > -0.1 and d < 0.6:
+			var lk := clampf((d + 0.1) / 0.1, 0.0, 1.0) if d < 0.0 else clampf(1.0 - d / 0.6, 0.0, 1.0)
+			lunge = maxf(lunge, lk)
+			if d > -0.18 and d < 0.3:
+				hop = maxf(hop, sin(clampf((d + 0.18) / 0.48, 0.0, 1.0) * PI))
+	p.position.x = lerpf(_hero_from, want, k) - side * float(row.get("lunge", 26.0)) * lunge
+	p.position.y = _floor_y - float(row.get("hop", 0.0)) * hop
+	p.velocity = Vector2.ZERO
 	p.face = 1 if _boss_pos.x > p.position.x else -1
 	if _swing > 0:
 		p.fake = { "strike": _swing % 2 == 0 }
@@ -325,6 +393,8 @@ func _finish() -> void:
 		p.scripted = bool(_saved.get("scripted", false))
 		p.fake = _saved.get("fake", {})
 		p.inv = 0.6
+		p.held_prop = {}
+		p.position.y = _floor_y
 	finished.emit(boss)
 	# The finisher is the boss's Добивание (plan Б-1): the hero gets its reward.
 	if boss and is_instance_valid(boss) and p:
@@ -332,6 +402,50 @@ func _finish() -> void:
 	if boss and is_instance_valid(boss):
 		boss.on_finisher_done()
 	queue_free()
+
+# ---------------- holding ----------------
+
+## Puts finisher prop `key` into the hero's weapon hand (Player.held_prop), sized
+## by the row's `hold.<key>`: h_k = height (or w_k = width) in hero heights,
+## grip = [u, v] of the texture, rest_deg = angle (0 = forward). "" lets go.
+func _hold(key: String) -> void:
+	var p := _hero()
+	if p == null:
+		return
+	_held = key
+	if key == "":
+		p.held_prop = {}
+		return
+	var tx := _texture(key)
+	var h: Dictionary = (row.get("hold", {}) as Dictionary).get(key, {})
+	if tx == null or h.is_empty():
+		p.held_prop = {}
+		return
+	var tw := float(tx.get_width())
+	var th := float(tx.get_height())
+	var s := (_hh() * float(h.w_k)) / tw if h.has("w_k") else (_hh() * float(h.get("h_k", 0.2))) / th
+	var g: Array = h.get("grip", [0.5, 0.5])
+	p.held_prop = { "tex": tx, "grip": Vector2(float(g[0]) * tw, float(g[1]) * th), "tip": tw, "len": tw * s,
+		"rest": deg_to_rad(float(h.get("rest_deg", 0.0))), "swing": bool(h.get("swing", false)) }
+
+## Sets the held prop's angle (radians, 0 = forward, + down).
+func _aim(a: float) -> void:
+	var p := _hero()
+	if p and not p.held_prop.is_empty():
+		p.held_prop["rest"] = a
+
+## World point of the held prop at texture uv `uv` (the tip of a stake, the hole of a stone).
+func _held_point(uv: Vector2) -> Vector2:
+	var p := _hero()
+	if p == null or p.held_prop.is_empty():
+		return _hand()
+	var hp: Dictionary = p.held_prop
+	var tx: Texture2D = hp.tex
+	var s := float(hp.len) / maxf(float(hp.tip), 1.0)
+	var a := float(hp.rest)
+	var local := (Vector2(uv.x * tx.get_width(), uv.y * tx.get_height()) - (hp.grip as Vector2)) * s
+	local = Vector2(local.x, local.y * float(p.face)).rotated(Vector2(cos(a) * p.face, sin(a)).angle())
+	return _hand() + local
 
 # ---------------- beats ----------------
 
@@ -344,126 +458,201 @@ func _fire(beat: String, skipping: bool) -> void:
 		if beat == "burst":
 			_burst_style()
 		return
+	match beat:
+		"prop":
+			_prop_style()
+		"crack":
+			_crack_style()
+		"burst":
+			if _world:
+				_world.add_flash(float(row.get("flash", 0.3)) * 0.6)
+				_world.add_shake(float(row.get("shake", 10.0)) * 0.5)
+			_burst_style()
 	if beat.begins_with("strike"):
-		_swing = 4
+		_swing = 4 if String(row.get("style", "")) == "heads" else 0
 		_impact_t = 0.0
+		_impact_at = _target()
 		if not fired.has("hush"):
 			fired["hush"] = true
 			hush_music(float(row.get("hush_in", 0.08)), float(row.get("hush_hold", 2.0)) + float(row.get("beats", {}).get("end", 5.0)) - t, float(row.get("hush_out", 1.5)))
 		if _world:
 			_world.request_hitstop(float(row.get("hitstop", 0.15)))
-			_world.add_shake(float(row.get("shake", 14.0)))
-			_world.add_flash(float(row.get("flash", 0.8)))
+			_world.add_shake(float(row.get("shake", 10.0)))
+			_world.add_flash(float(row.get("flash", 0.3)))
 		_strike_style(beat)
-	elif beat == "burst":
-		if _world:
-			_world.add_flash(float(row.get("flash", 0.8)))
-			_world.add_shake(float(row.get("shake", 14.0)) * 0.6)
-			_world.add_ring(Vector2(_boss_pos.x, boss.ground() if boss else _boss_pos.y), 260.0)
-		_burst_style()
-	elif beat == "crack":
-		_ring_of(_hand(), 26, 260.0, _col(0), "spark")
 
 # ---------------- style effects ----------------
 
-func _strike_style(beat: String) -> void:
+func _prop_style() -> void:
 	match String(row.get("style", "generic")):
 		"moonstone":
-			_ring_of(_body_c(), 30, 380.0, _col(3), "spark")
+			_hold("prop")
 		"stake":
-			_ring_of(_eye(), 48, 620.0, _col(0), "spark")
-			_ring_of(_eye(), 16, 220.0, _col(1), "dot")
+			_hold("prop")
 		"effigy":
-			for i in 40:
-				_spawn(_body_c() + Vector2(_rng.randf_range(-50, 50), _rng.randf_range(-60, 80)),
-					Vector2(_rng.randf_range(-60, 60), -_rng.randf_range(120, 320)), 1.4, _col(0 if i % 2 == 0 else 1), 5.0, -60.0, "flame")
+			_hold("torch")
+			_effigy_t = t
+		"heads":
+			pass
+		"needle":
+			_hold("prop")
+
+func _crack_style() -> void:
+	if String(row.get("style", "")) != "needle":
+		return
+	_hold("egg_cracked")
+	# Shell flakes fall to the floor; a thin line of light shows in the crack.
+	for i in 10:
+		_spawn(_hand() + Vector2(_rng.randf_range(-5, 5), _rng.randf_range(-4, 4)), Vector2(_rng.randf_range(-50, 50), -_rng.randf_range(10, 70)),
+			0.9, Color("#b9b0a0"), 2.0, 600.0, "chip")
+	_needle_t = t + 0.25
+
+func _strike_style(beat: String) -> void:
+	var tg := _target()
+	match String(row.get("style", "generic")):
+		"moonstone":
+			_glow_ring(tg, 14, 140.0, _col(3))
+		"stake":
+			# The stake stays in the eye, at the angle it went in.
+			var p := _hero()
+			if p and not p.held_prop.is_empty():
+				_stuck = { "tex": p.held_prop.tex, "at": tg, "angle": Vector2(cos(float(p.held_prop.rest)) * p.face, sin(float(p.held_prop.rest))).angle(),
+					"s": float(p.held_prop.len) / maxf(float(p.held_prop.tip), 1.0), "tip_u": float((row.get("hold", {}) as Dictionary).get("prop", {}).get("tip_u", 0.97)), "face": p.face }
+			_hold("")
+			_glow_ring(tg, 22, 220.0, _col(0))
+		"effigy":
+			_burn_t = t
+			_glow_ring(_effigy_pos() + Vector2(0, -_effigy_h() * 0.2), 12, 120.0, _col(0))
 		"heads":
 			var n := 0 if beat == "strike" else (1 if beat == "strike2" else 2)
 			var neck := _neck(n)
-			_heads.append({ "p": neck, "v": Vector2(_side() * -_rng.randf_range(160, 260), -_rng.randf_range(420, 560)), "rot": 0.0, "spin": _rng.randf_range(-7, 7), "t": 0.0 })
-			for i in 26:
-				_spawn(neck, Vector2.from_angle(_rng.randf_range(-PI, 0)) * _rng.randf_range(80, 300), 0.9, _col(i % 2), 5.0, -40.0, "flame")
+			_heads.append({ "p": neck, "v": Vector2(_side() * -_rng.randf_range(90, 150), -_rng.randf_range(260, 360)), "rot": 0.0,
+				"spin": _rng.randf_range(-5, 5) * -_side(), "t": 0.0, "n": n, "rest": false })
+			_seared.append({ "n": n, "t": t })
+			_glow_ring(neck, 14, 160.0, _col(0))
 		"needle":
-			_ring_of(_hand() + Vector2(0, -30), 60, 700.0, _col(1), "spark")
+			_hold("needle_broken")
+			_glow_ring(_hand(), 16, 160.0, _col(1))
+			if _world:
+				_world.add_ring(_hand(), 120.0)
 		_:
-			_ring_of(_body_c(), 30, 400.0, _col(0), "spark")
+			_glow_ring(tg, 16, 200.0, _col(0))
 
 func _burst_style() -> void:
 	match String(row.get("style", "generic")):
 		"moonstone":
-			# Bog slime splashes and sinks; drops fall.
-			for i in 70:
-				_spawn(_body_c() + Vector2(_rng.randf_range(-40, 40), _rng.randf_range(-80, 60)),
-					Vector2(_rng.randf_range(-360, 360), -_rng.randf_range(100, 520)), 1.6, _col(1 if i % 3 else 0), _rng.randf_range(4, 10), 900.0, "drop")
+			_hold("")
+			# Bog drops fall back into the pool.
+			for i in 26:
+				_spawn(_body_c() + Vector2(_rng.randf_range(-30, 30), _rng.randf_range(-50, 30)),
+					Vector2(_rng.randf_range(-160, 160), -_rng.randf_range(80, 300)), 1.2, _col(2 if i % 3 else 1), _rng.randf_range(2, 4), 900.0, "drop")
 		"stake":
-			for i in 60:
-				_spawn(_eye(), Vector2.from_angle(_rng.randf_range(0, TAU)) * _rng.randf_range(60, 380), 2.0, _col(i % 2), 4.0, -50.0, "ember")
+			for i in 30:
+				_spawn(_target(), Vector2.from_angle(_rng.randf_range(-PI, 0)) * _rng.randf_range(40, 180), 1.6, _col(i % 2), 2.0, 120.0, "ember")
 		"effigy":
-			# Snow turns to rain; the sprouts start to grow.
-			for i in 50:
-				_spawn(_boss_pos + Vector2(_rng.randf_range(-420, 420), -_rng.randf_range(300, 600)), Vector2(_rng.randf_range(-10, 10), _rng.randf_range(260, 420)),
-					1.8, _col(2), 3.0, 300.0, "drop")
+			# Snow turns to rain; snowdrops come up around the burnt effigy.
+			for i in 40:
+				_spawn(_boss_pos + Vector2(_rng.randf_range(-360, 360), -_rng.randf_range(260, 520)), Vector2(_rng.randf_range(-10, 10), _rng.randf_range(260, 420)),
+					1.6, Color(_col(2), 0.6), 1.5, 300.0, "rain")
 			_sprouts.clear()
 			var gy := boss.ground() if boss else _boss_pos.y
-			for i in 13:
-				_sprouts.append({ "x": _boss_pos.x - 360.0 + i * 60.0 + _rng.randf_range(-18, 18), "y": gy, "k": -0.12 * i, "s": _rng.randf_range(0.7, 1.2), "f": i % 3 })
+			var c := _effigy_pos().x
+			var n := int(row.get("sprouts_n", 8))
+			for i in n:
+				var off := (float(i) - (n - 1) / 2.0) / maxf((n - 1) / 2.0, 1.0)
+				_sprouts.append({ "x": c + off * _hh() * 2.4 + _rng.randf_range(-10, 10), "y": gy, "k": -0.15 * absf(off) * 4.0 - 0.2,
+					"s": lerpf(1.0, 0.6, absf(off)) * _rng.randf_range(0.85, 1.1) })
 		"heads":
-			_ring_of(_body_c(), 70, 520.0, _col(0), "flame")
+			_hold("")
+			for i in 24:
+				_spawn(_body_c() + Vector2(_rng.randf_range(-40, 40), _rng.randf_range(-60, 40)), Vector2.from_angle(_rng.randf_range(-PI, 0)) * _rng.randf_range(30, 140),
+					1.4, _col(i % 2), 2.0, -30.0, "ember")
 		"needle":
-			for i in 140:
-				var at := _boss_pos + Vector2(_rng.randf_range(-50, 50), -_rng.randf_range(0, boss.h if boss else 220.0))
-				_spawn(at, Vector2(_side() * -_rng.randf_range(80, 320), -_rng.randf_range(10, 120)), _rng.randf_range(1.2, 2.6), _col(2 if i % 3 else 3), _rng.randf_range(2, 6), -20.0, "dust")
-		_:
-			_ring_of(_body_c(), 60, 420.0, _col(0), "dot")
+			# The broken needle stays in the fist to the end (_finish lets go).
+			for i in 90:
+				var at := _boss_pos + Vector2(_rng.randf_range(-40, 40), -_rng.randf_range(0, _bh() * 0.7))
+				_spawn(at, Vector2(_side() * -_rng.randf_range(20, 90), -_rng.randf_range(0, 40)), _rng.randf_range(1.0, 2.2), _col(2 if i % 3 else 3), _rng.randf_range(1.5, 3.0), 160.0, "dust")
 
 func _tick_style(dt: float) -> void:
 	var style := String(row.get("style", "generic"))
 	var beats: Dictionary = row.get("beats", {})
-	if style == "stake" and t >= float(beats.get("prop", 0.5)) and t < float(beats.get("strike", 2.0)) and _rng.randf() < dt * 30.0:
-		_spawn(_hand() + Vector2(_side() * -54.0, -8.0), Vector2(_rng.randf_range(-30, 30), -_rng.randf_range(60, 140)), 0.8, _col(_rng.randi() % 2), 2.5, -30.0, "ember")
-	if style == "effigy" and t < float(beats.get("burst", 2.2)) and _rng.randf() < dt * 40.0:
-		_spawn(_boss_pos + Vector2(_rng.randf_range(-420, 420), -_rng.randf_range(280, 520)), Vector2(_rng.randf_range(-30, 30), _rng.randf_range(60, 120)), 3.0, _col(2), 3.0, 0.0, "flake")
-	if style == "effigy" and t >= float(beats.get("strike", 2.0)) and t < float(beats.get("end", 5.0)) - 0.8 and _rng.randf() < dt * 50.0:
-		_spawn(_boss_pos + Vector2(_rng.randf_range(-40, 40), -_rng.randf_range(20, 180)), Vector2(_rng.randf_range(-30, 30), -_rng.randf_range(120, 260)), 0.9, _col(_rng.randi() % 2), 6.0, -40.0, "flame")
-	if style == "heads" and t >= float(beats.get("prop", 0.45)) and _rng.randf() < dt * 20.0:
-		_spawn(_hand() + Vector2(0, -60), Vector2(_rng.randf_range(-20, 20), -_rng.randf_range(80, 150)), 0.6, _col(_rng.randi() % 2), 4.0, -20.0, "flame")
+	var prop_t := float(beats.get("prop", 0.5))
+	var strike := float(beats.get("strike", 2.0))
+	var p := _hero()
+	match style:
+		"moonstone":
+			# Hold the stone up to the eye and look at her through the hole.
+			if t >= prop_t and t < float(beats.get("burst", strike + 0.2)):
+				_aim(lerpf(0.0, -0.25, clampf((t - prop_t) / 0.6, 0.0, 1.0)))
+		"stake":
+			if t >= prop_t and t < strike:
+				# Low at the hip, tip up; turns toward the eye before the blow.
+				var k := clampf((t - (strike - 0.6)) / 0.5, 0.0, 1.0)
+				var to := _target() - _hand()
+				var aim := atan2(to.y, absf(to.x))
+				_aim(lerpf(deg_to_rad(-20.0), aim, k * k))
+				if _rng.randf() < dt * 5.0:
+					_spawn(_held_point(Vector2(0.97, 0.5)), Vector2(_rng.randf_range(-10, 10), -_rng.randf_range(20, 50)), 1.0, _col(0), 1.5, -20.0, "ember")
+		"effigy":
+			if t >= strike and t < float(beats.get("end", 5.0)) - 1.0 and _rng.randf() < dt * 14.0:
+				var e := _effigy_pos()
+				_spawn(e + Vector2(_rng.randf_range(-16, 16), -_rng.randf_range(10, _effigy_h() * _burn_k())), Vector2(_rng.randf_range(-12, 12), -_rng.randf_range(40, 90)),
+					0.8, _col(_rng.randi() % 2), 2.0, -30.0, "ember")
+			if t < float(beats.get("burst", 2.2)) and _rng.randf() < dt * 18.0:
+				_spawn(_boss_pos + Vector2(_rng.randf_range(-380, 380), -_rng.randf_range(240, 460)), Vector2(_rng.randf_range(-20, 20), _rng.randf_range(50, 90)), 3.0, Color(_col(2), 0.7), 1.6, 0.0, "flake")
+		"heads":
+			if p and _rng.randf() < dt * 6.0:
+				_spawn(_torch_flame(), Vector2(_rng.randf_range(-8, 8), -_rng.randf_range(30, 60)), 0.6, _col(_rng.randi() % 2), 1.5, -20.0, "ember")
+		"needle":
+			if _needle_t > 0.0 and t >= _needle_t and _held == "egg_cracked":
+				_hold("needle")
 	for hd: Dictionary in _heads:
 		hd.t = float(hd.t) + dt
+		if bool(hd.rest):
+			continue
 		var v: Vector2 = hd.v
 		v.y += 1500.0 * dt
 		var np: Vector2 = hd.p + v * dt
-		var gy := (boss.ground() if boss else _boss_pos.y) - 30.0
-		if np.y > gy:
+		var gy := boss.ground() if boss else _boss_pos.y
+		if np.y >= gy:
+			# Lands on its side and stays.
 			np.y = gy
-			v = Vector2(v.x * 0.4, -absf(v.y) * 0.25)
-			hd.spin = float(hd.spin) * 0.5
+			hd.rest = true
+			hd.rot = 0.0
+		else:
+			hd.rot = float(hd.rot) + float(hd.spin) * dt
 		hd.v = v
 		hd.p = np
-		hd.rot = float(hd.rot) + float(hd.spin) * dt
 	for s: Dictionary in _sprouts:
-		s.k = minf(1.0, float(s.k) + dt * 0.9)
+		s.k = minf(1.0, float(s.k) + dt * 0.8)
 
 func _tick_parts(dt: float) -> void:
+	var gy := boss.ground() if boss and is_instance_valid(boss) else _floor_y
 	for pt: Dictionary in parts:
 		pt.life = float(pt.life) - dt
 		var v: Vector2 = pt.v
 		v.y += float(pt.g) * dt
-		if String(pt.kind) == "dust":
-			v.x *= pow(0.6, dt)
+		if String(pt.kind) in ["dust", "chip"]:
+			v.x *= pow(0.4, dt)
+		var np: Vector2 = (pt.p as Vector2) + v * dt
+		# Dust, chips and drops settle on the floor instead of falling through.
+		if String(pt.kind) in ["dust", "chip", "drop"] and np.y > gy:
+			np.y = gy
+			v = Vector2.ZERO
 		pt.v = v
-		pt.p = (pt.p as Vector2) + v * dt
-		pt.rot = float(pt.rot) + float(pt.spin) * dt
+		pt.p = np
 	parts.assign(parts.filter(func(pt: Dictionary) -> bool: return float(pt.life) > 0.0))
 
 func _spawn(at: Vector2, v: Vector2, life: float, c: Color, r: float, g: float, kind: String) -> void:
-	if parts.size() >= 600:
+	if parts.size() >= 220:
 		return
-	parts.append({ "p": at, "v": v, "life": life, "max": life, "col": c, "r": r, "g": g, "kind": kind, "rot": _rng.randf_range(0, TAU), "spin": _rng.randf_range(-6, 6) })
+	parts.append({ "p": at, "v": v, "life": life, "max": life, "col": c, "r": r, "g": g, "kind": kind })
 
-func _ring_of(at: Vector2, n: int, speed: float, c: Color, kind: String) -> void:
+## A small burst of glowing sparks at `at` (the contact point of a blow).
+func _glow_ring(at: Vector2, n: int, speed: float, c: Color) -> void:
 	for i in n:
-		var a := TAU * float(i) / float(n) + _rng.randf_range(-0.1, 0.1)
-		_spawn(at, Vector2.from_angle(a) * speed * _rng.randf_range(0.5, 1.0), _rng.randf_range(0.5, 1.0), c, _rng.randf_range(2.5, 5.0), 200.0, kind)
+		var a := TAU * float(i) / float(n) + _rng.randf_range(-0.2, 0.2)
+		_spawn(at, Vector2.from_angle(a) * speed * _rng.randf_range(0.4, 1.0), _rng.randf_range(0.3, 0.6), c, _rng.randf_range(1.5, 2.5), 220.0, "spark")
 
 # ---------------- geometry ----------------
 
@@ -475,6 +664,11 @@ func _col(i: int) -> Color:
 func _side() -> float:
 	return -1.0 if _hero_from < _boss_pos.x else 1.0
 
+## Drawn height of the hero, world px (the measure of every prop).
+func _hh() -> float:
+	var p := _hero()
+	return p.drawn_height() if p else 107.0
+
 func _bh() -> float:
 	return boss.h if boss else 220.0
 
@@ -482,31 +676,88 @@ func _bw() -> float:
 	return boss.w if boss else 120.0
 
 func _body_c() -> Vector2:
-	return _boss_pos + Vector2(0, -_bh() * 0.4)
+	return _boss_pos + Vector2(0, -_bh() * 0.35)
 
-func _eye() -> Vector2:
-	if boss is LikhoBoss:
-		return (boss as LikhoBoss).eye_pos() + Vector2(0, _bh() * float(row.get("eye_drop", 0.1)))
-	return _boss_pos + Vector2(0, -_bh() * 0.55)
+## The point a blow lands on (the kneeling boss's face, eye or chest): the
+## row's `target` [x, y] in world px from the boss's feet, x toward the hero.
+func _target() -> Vector2:
+	var tg: Array = row.get("target", [0, -_bh() * 0.5])
+	return _boss_pos + Vector2(float(tg[0]) * _side(), float(tg[1]))
 
-## Neck of head n (Горыныч): three heights across the body.
+## Neck of head n (Горыныч), from the row's `necks` like `target`.
 func _neck(n: int) -> Vector2:
-	return _boss_pos + Vector2(_side() * (20.0 - n * 30.0), -_bh() * (0.7 - n * 0.08))
+	var ns: Array = row.get("necks", [[0, -170], [-30, -180], [30, -165]])
+	var a: Array = ns[clampi(n, 0, ns.size() - 1)]
+	return _boss_pos + Vector2(float(a[0]) * _side(), float(a[1]))
 
+## The hero's real weapon fist in world space.
 func _hand() -> Vector2:
 	var p := _hero()
 	if p == null:
 		return _boss_pos
-	return p.position + Vector2(-_side() * 26.0, -Player.H * 0.8)
+	return p.position + p.weapon_hand()
 
-## Glows through the darkness: the prop and the burst.
+## Горыныч: the torch in the hero's far hand (behind the body).
+func _torch_base() -> Vector2:
+	var p := _hero()
+	if p == null:
+		return _boss_pos
+	return p.position + Vector2(-float(p.face) * _hh() * 0.14, -_hh() * 0.4)
+
+## The torch in the far hand leans back over the shoulder, so it shows past the body.
+func _torch_tilt() -> float:
+	return -float(_hero().face if _hero() else 1) * 0.42
+
+func _torch_flame() -> Vector2:
+	var h := _hh() * float((row.get("hold", {}) as Dictionary).get("torch", {}).get("h_k", 0.5))
+	return _torch_base() + Vector2(0, -h * 0.66).rotated(_torch_tilt())
+
+## Морена: where the effigy stands (planted between the hero and her).
+func _effigy_pos() -> Vector2:
+	var gy := boss.ground() if boss else _boss_pos.y
+	return Vector2(_boss_pos.x + _side() * (_bw() * 0.5 + _hh() * 0.15), gy)
+
+func _effigy_h() -> float:
+	return _hh() * float((row.get("hold", {}) as Dictionary).get("effigy", {}).get("h_k", 0.95))
+
+## Share of the effigy on fire (0 before the strike, 1 when it burns whole).
+func _burn_k() -> float:
+	return clampf((t - _burn_t) / 0.7, 0.0, 1.0) if _burn_t >= 0.0 else 0.0
+
+## Light through the darkness: only things that glow (fire, an ember tip, the
+## light through the stone, the needle's glint).
 func light_spots() -> Array[Vector4]:
 	var out: Array[Vector4] = []
-	if state == "wait":
-		out.append(Vector4(_boss_pos.x, _boss_pos.y - _bh() * 0.5, 160.0, 0.6))
+	if state != "play":
 		return out
-	out.append(Vector4(_hand().x, _hand().y, 220.0, 0.9))
-	out.append(Vector4(_body_c().x, _body_c().y, 320.0, 0.9))
+	var hh := _hh()
+	var beats: Dictionary = row.get("beats", {})
+	match String(row.get("style", "")):
+		"stake":
+			if not _stuck.is_empty():
+				out.append(Vector4(_target().x, _target().y, hh * 1.2, 0.45 * boss_alpha))
+			elif _held == "prop":
+				var tp := _held_point(Vector2(0.97, 0.5))
+				out.append(Vector4(tp.x, tp.y, hh * 1.2, 0.45))
+		"effigy":
+			if _held == "torch":
+				var f := _held_point(Vector2(0.5, 0.15))
+				out.append(Vector4(f.x, f.y, hh * 1.3, 0.5))
+			if _burn_t >= 0.0:
+				var e := _effigy_pos() + Vector2(0, -_effigy_h() * 0.5)
+				out.append(Vector4(e.x, e.y, hh * 2.6 * _burn_k(), 0.6 * clampf((float(beats.get("end", 5.0)) - t) / 1.5, 0.0, 1.0)))
+		"heads":
+			var tf := _torch_flame()
+			out.append(Vector4(tf.x, tf.y, hh * 1.3, 0.5))
+		"moonstone":
+			if _held == "prop" and t >= float(beats.get("strike", 2.0)) - 0.8:
+				var hp := _held_point(Vector2(0.5, 0.62))
+				out.append(Vector4(hp.x, hp.y, hh * 0.6, 0.35))
+				var tg := _target()
+				out.append(Vector4(tg.x, tg.y, hh * 0.9, 0.35))
+		"needle":
+			if _held == "needle" or _held == "needle_broken":
+				out.append(Vector4(_hand().x, _hand().y, hh * 0.5, 0.3))
 	return out
 
 # ---------------- drawing ----------------
@@ -519,223 +770,231 @@ func _texture(key: String) -> Texture2D:
 	_tex[key] = tx
 	return tx
 
-## Draws texture `key` with its bottom centre at `at`, `hgt` px tall, or false.
-func _sprite(key: String, at: Vector2, hgt: float, rot: float = 0.0, a: float = 1.0, flip: bool = false) -> bool:
+## Draws texture `key` on `ci` with its bottom centre at `at`, `hgt` px tall, or false.
+func _sprite_on(ci: CanvasItem, key: String, at: Vector2, hgt: float, rot: float = 0.0, a: float = 1.0, flip: bool = false, tint: Color = Color.WHITE) -> bool:
 	var tx := _texture(key)
-	if tx == null:
+	if tx == null or hgt <= 0.0:
 		return false
 	var s := hgt / maxf(float(tx.get_height()), 1.0)
 	var sz := Vector2(tx.get_width(), tx.get_height()) * s
-	draw_set_transform(at, rot, Vector2(-1.0 if flip else 1.0, 1.0))
-	draw_texture_rect(tx, Rect2(Vector2(-sz.x / 2.0, -sz.y), sz), false, Color(1, 1, 1, a))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	ci.draw_set_transform(at, rot, Vector2(-1.0 if flip else 1.0, 1.0))
+	ci.draw_texture_rect(tx, Rect2(Vector2(-sz.x / 2.0, -sz.y), sz), false, Color(tint, a * tint.a))
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	return true
 
+## Soft glow dot on the additive layer.
+func _dot(at: Vector2, r: float, c: Color) -> void:
+	var d := Atmosphere.dot()
+	_glow.draw_texture_rect(d, Rect2(at - Vector2(r, r), Vector2(r, r) * 2.0), false, c)
+
+## World layer (under the darkness, lit like the hero and the boss): props on
+## the ground, the stuck stake, the effigy, heads, slime, dust, sprouts, drops.
 func _draw() -> void:
-	var font: Font = ThemeDB.fallback_font
-	if state == "wait":
-		var top := _boss_pos + Vector2(0, -_bh() - 30.0)
-		var pulse := 0.6 + 0.4 * sin(_anim * 5.0)
-		draw_circle(top + Vector2(0, -8), 10.0 + 4.0 * pulse, Color(_col(0), 0.35 * pulse))
-		draw_circle(top + Vector2(0, -8), 5.0, Color(1, 0.95, 0.8, 0.9))
-		if near:
-			var ok := has_item()
-			var txt := String(row.get("prompt", "[E] Добить")) if ok else String((row.get("cache", {}) as Dictionary).get("need", "Нужно оружие"))
-			draw_string_outline(font, top + Vector2(-260, -26), txt, HORIZONTAL_ALIGNMENT_CENTER, 520, 28, 7, Color(0, 0, 0, 0.95))
-			draw_string(font, top + Vector2(-260, -26), txt, HORIZONTAL_ALIGNMENT_CENTER, 520, 28, Color(1.0, 0.9, 0.6) if ok else Color(0.8, 0.85, 1.0))
-	else:
-		_draw_style()
+	if state != "play":
+		_draw_parts(false)
+		return
+	var beats: Dictionary = row.get("beats", {})
+	var strike := float(beats.get("strike", 2.0))
+	var burst := float(beats.get("burst", strike + 0.2))
+	var end := float(beats.get("end", 5.0))
+	var flip := _side() > 0.0
+	var gy := boss.ground() if boss else _boss_pos.y
+	var hh := _hh()
+	match String(row.get("style", "generic")):
+		"moonstone":
+			if t >= burst:
+				# Her bog takes her: the slime pool, her own width, sinking.
+				var k2 := clampf((t - burst) / 0.35, 0.0, 1.0)
+				var sink := clampf((t - burst - 0.6) / 1.6, 0.0, 1.0)
+				var fade := clampf((end - t) / 0.8, 0.0, 1.0)
+				_sprite_on(self, "slime", Vector2(_boss_pos.x, gy + 4.0), hh * 0.45 * k2 * (1.0 - 0.8 * sink), 0.0, fade, flip)
+		"stake":
+			if not _stuck.is_empty():
+				# The stake in the eye; it falls with her.
+				var tx: Texture2D = _stuck.tex
+				var s := float(_stuck.s)
+				var fall := clampf((t - burst) / 0.8, 0.0, 1.0)
+				var at: Vector2 = (_stuck.at as Vector2).lerp(Vector2(_boss_pos.x, gy - 6.0), fall * fall)
+				var ang := float(_stuck.angle) + fall * 0.9 * _side()
+				draw_set_transform(at, ang, Vector2(s, s * float(_stuck.face)))
+				draw_texture(tx, -Vector2(float(_stuck.tip_u) * tx.get_width(), tx.get_height() * 0.5))
+				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		"effigy":
+			if _effigy_t >= 0.0 and t < end:
+				# Planted between them: it drops from the hero's shoulder into the snow.
+				var pk := clampf((t - _effigy_t) / 0.35, 0.0, 1.0)
+				var e := _effigy_pos()
+				var from := (_hero().position if _hero() else e) + Vector2(0, -hh * 0.2)
+				var at := from.lerp(e, pk * pk)
+				var a := clampf((end - 0.2 - t) / 1.0, 0.0, 1.0)
+				_sprite_on(self, "effigy", at, _effigy_h(), 0.0, a, flip)
+				if _burn_t >= 0.0:
+					# Fire climbs the straw from the hem: the burnt art shown from the bottom up.
+					var tx := _texture("effigy_burn")
+					if tx:
+						var bk := _burn_k()
+						var sc := _effigy_h() / float(tx.get_height())
+						var sz := Vector2(tx.get_width(), tx.get_height()) * sc
+						var src := Rect2(0, tx.get_height() * (1.0 - bk), tx.get_width(), tx.get_height() * bk)
+						draw_set_transform(at, 0.0, Vector2(-1.0 if flip else 1.0, 1.0))
+						draw_texture_rect_region(tx, Rect2(-sz.x / 2.0, -sz.y * bk, sz.x, sz.y * bk), src, Color(1, 1, 1, a))
+						draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			for s: Dictionary in _sprouts:
+				var k4 := clampf(float(s.k), 0.0, 1.0)
+				if k4 > 0.0:
+					_sprite_on(self, "sprouts", Vector2(float(s.x), float(s.y) + 3.0), hh * 0.24 * float(s.s) * k4)
+		"heads":
+			for hd: Dictionary in _heads:
+				var ha := clampf((end - t) / 0.8, 0.0, 1.0)
+				var key := "head%d" % (int(hd.n) + 1)
+				if _texture(key) == null:
+					key = "head"
+				# Same size as a head on the boss's sprite; lies on its side once landed.
+				_sprite_on(self, key, (hd.p as Vector2) + Vector2(0, 2), hh * float(row.get("head_h_k", 0.22)), float(hd.rot), ha, flip)
+		"needle":
+			if t >= burst:
+				var k9 := clampf((t - burst) / 1.4, 0.0, 1.0)
+				var da := clampf((end + 0.4 - t) / 0.8, 0.0, 1.0)
+				_sprite_on(self, "dust", Vector2(_boss_pos.x, gy + 4.0), hh * 0.32 * k9, 0.0, da, flip)
+	_draw_parts(false)
+
+## Glow layer (additive, over the darkness): only what gives light.
+func _draw_glow() -> void:
+	if state != "play":
+		return
+	var beats: Dictionary = row.get("beats", {})
+	var strike := float(beats.get("strike", 2.0))
+	var burst := float(beats.get("burst", strike + 0.2))
+	var end := float(beats.get("end", 5.0))
+	var hh := _hh()
+	var fl := 0.85 + 0.15 * sin(_anim * 17.0)
+	match String(row.get("style", "generic")):
+		"moonstone":
+			if _held == "prop":
+				var hole := _held_point(Vector2(0.5, 0.62))
+				_dot(hole, hh * 0.04, Color(_col(3), 0.5))
+				if t >= strike - 0.8 and t < burst + 0.5:
+					# A thin cold ray from the hole to her face, widening on the blow.
+					var k := clampf((t - (strike - 0.8)) / 0.6, 0.0, 1.0) * clampf((burst + 0.5 - t) / 0.5, 0.0, 1.0)
+					var wide := 1.0 + 2.5 * clampf(1.0 - absf(t - strike) / 0.3, 0.0, 1.0)
+					var tg := _target()
+					var n := (tg - hole).orthogonal().normalized()
+					var w0 := 1.5
+					var w1 := hh * 0.05 * wide
+					_glow.draw_colored_polygon(PackedVector2Array([hole + n * w0, hole - n * w0, tg - n * w1, tg + n * w1]), Color(_col(3), 0.16 * k))
+					_dot(tg, hh * 0.18 * wide, Color(_col(3), 0.18 * k))
+		"stake":
+			if _held == "prop":
+				var tip := _held_point(Vector2(0.97, 0.5))
+				_dot(tip, hh * 0.05 * fl, Color(_col(0), 0.7))
+				_dot(tip, hh * 0.12, Color(_col(2), 0.18))
+			elif not _stuck.is_empty() and t < burst + 0.4:
+				var k := clampf(1.0 - (t - strike) / 1.2, 0.0, 1.0)
+				_dot(_target(), hh * (0.06 + 0.12 * k), Color(_col(0), 0.25 + 0.5 * k))
+		"effigy":
+			if _held == "torch":
+				var f := _held_point(Vector2(0.5, 0.15))
+				_dot(f, hh * 0.07 * fl, Color(_col(0), 0.55))
+				_dot(f, hh * 0.16, Color(_col(1), 0.12))
+			if _burn_t >= 0.0 and t < end - 0.3:
+				var e := _effigy_pos()
+				var bk := _burn_k()
+				var a := clampf((end - 0.3 - t) / 1.2, 0.0, 1.0)
+				for i in 4:
+					_dot(e + Vector2((i - 1.5) * hh * 0.05, -_effigy_h() * bk * (0.2 + 0.2 * i)), hh * 0.14 * fl * bk, Color(_col(i % 2), 0.3 * a))
+				# Flame tongues up the straw: thin flickering leaves, base wide, tip
+				# swaying, the height following the burn line.
+				for i in 5:
+					var ph := _anim * (9.0 + i * 1.7) + i * 1.3
+					var bx := e.x + (float(i) - 2.0) * hh * 0.045
+					var base_y := e.y - _effigy_h() * bk * (0.15 + 0.12 * absf(float(i) - 2.0))
+					var tall := _effigy_h() * (0.22 + 0.1 * sin(ph)) * bk
+					var tip := Vector2(bx + sin(ph * 0.7) * hh * 0.03, base_y - tall)
+					var wv := hh * 0.035 * (1.0 - 0.25 * absf(float(i) - 2.0))
+					_glow.draw_colored_polygon(PackedVector2Array([Vector2(bx - wv, base_y), Vector2(bx, base_y - tall * 0.45) + Vector2(-wv * 0.6, 0), tip,
+						Vector2(bx, base_y - tall * 0.45) + Vector2(wv * 0.6, 0), Vector2(bx + wv, base_y)]), Color(_col(i % 2), 0.38 * a))
+		"heads":
+			var tf := _torch_flame()
+			_dot(tf, hh * 0.06 * fl, Color(_col(0), 0.6))
+			_dot(tf, hh * 0.14, Color(_col(1), 0.12))
+			for s: Dictionary in _seared:
+				var k6 := clampf(1.0 - (t - float(s.t)) / 2.0, 0.15, 1.0) * clampf((end - t) / 0.8, 0.0, 1.0) * boss_alpha
+				_dot(_neck(int(s.n)), hh * 0.05 * k6 * fl, Color(_col(0), 0.7 * k6))
+			for hd: Dictionary in _heads:
+				_dot((hd.p as Vector2), hh * 0.03, Color(_col(0), 0.5 * clampf((end - t) / 0.8, 0.0, 1.0)))
+		"needle":
+			if _held == "egg_cracked":
+				_dot(_held_point(Vector2(0.5, 0.45)), hh * 0.04, Color(_col(0), 0.5))
+			elif _held == "needle":
+				_dot(_held_point(Vector2(0.06, 0.5)), hh * 0.025 * fl, Color(_col(0), 0.6))
+			elif _held == "needle_broken" and t < strike + 0.4:
+				var k := 1.0 - clampf((t - strike) / 0.4, 0.0, 1.0)
+				_dot(_hand(), hh * (0.05 + 0.2 * k), Color(_col(1), 0.7 * k))
+	_draw_parts(true)
+
+## Particles: glowing kinds on the glow layer, matter (drops, dust, chips, flakes,
+## rain) on the world layer.
+func _draw_parts(glow: bool) -> void:
+	var ci: CanvasItem = _glow if glow else self
+	var d := Atmosphere.dot()
 	for pt: Dictionary in parts:
+		var kind := String(pt.kind)
+		var lit := kind in ["spark", "ember"]
+		if lit != glow:
+			continue
 		var k := clampf(float(pt.life) / maxf(float(pt.max), 0.01), 0.0, 1.0)
 		var c: Color = pt.col
 		var p: Vector2 = pt.p
 		var r := float(pt.r)
-		match String(pt.kind):
+		match kind:
 			"spark":
 				var v: Vector2 = pt.v
-				draw_line(p, p - v.normalized() * r * 4.0, Color(c, k), r * 0.6)
-			"flake":
-				draw_circle(p, r, Color(c, minf(1.0, k * 2.0)))
-			"drop":
-				draw_line(p, p - (pt.v as Vector2).normalized() * r * 1.8, Color(c, k), r * 0.8)
-			"flame":
-				draw_circle(p, r * (0.6 + k), Color(c, k * 0.8))
+				ci.draw_line(p, p - v.normalized() * r * 3.0, Color(c, 0.8 * k), r * 0.7)
 			"ember":
-				draw_circle(p, r * 0.7, Color(c, k))
-				draw_circle(p, r * 1.8, Color(c, k * 0.25))
+				ci.draw_texture_rect(d, Rect2(p - Vector2(r, r) * 1.5, Vector2(r, r) * 3.0), false, Color(c, 0.8 * k))
+			"rain":
+				ci.draw_line(p, p - (pt.v as Vector2).normalized() * 10.0, Color(c, c.a * k), 1.0)
+			"drop", "chip":
+				ci.draw_circle(p, r * (0.6 + 0.4 * k), Color(c, minf(1.0, k * 2.0)))
+			"flake":
+				ci.draw_circle(p, r, Color(c, c.a * minf(1.0, k * 2.0)))
 			_:
-				draw_circle(p, r * (0.5 + 0.5 * k), Color(c, k * 0.85))
+				ci.draw_circle(p, r * (0.6 + 0.4 * k), Color(c, 0.85 * minf(1.0, k * 2.0)))
 
-func _draw_style() -> void:
-	var beats: Dictionary = row.get("beats", {})
-	var prop_t := float(beats.get("prop", 0.5))
-	var strike := float(beats.get("strike", 2.0))
-	var burst := float(beats.get("burst", strike + 0.2))
-	var end := float(beats.get("end", 5.0))
-	var hand := _hand()
-	var flip := _side() > 0.0
-	var gy := boss.ground() if boss else _boss_pos.y
-	match String(row.get("style", "generic")):
-		"moonstone":
-			if t >= prop_t and t < end:
-				var rise := clampf((t - prop_t) / 0.5, 0.0, 1.0)
-				var at := hand + Vector2(0, -40.0 * rise)
-				if not _sprite("prop", at + Vector2(0, 50), 100.0):
-					draw_circle(at, 22.0, Color("#8c8f96"))
-					draw_circle(at, 8.0, Color(0.85, 0.9, 1.0, 0.6 + 0.4 * rise))
-					draw_line(at + Vector2(0, -22), hand, Color("#b0302a"), 3.0)
-				if t >= strike - 0.6:
-					# Moonlight through the hole onto her: a widening beam.
-					var k := clampf((t - (strike - 0.6)) / 0.6, 0.0, 1.0) * clampf((end - t) / 1.0, 0.0, 1.0)
-					var c := _body_c()
-					var perp := (c - at).orthogonal().normalized()
-					var far := c + (c - at).normalized() * 120.0
-					for j in 4:
-						var wd := (40.0 + 45.0 * j) * k
-						draw_colored_polygon(PackedVector2Array([at + perp * 3.0, at - perp * 3.0, far - perp * wd, far + perp * wd]), Color(_col(3), 0.16 * k))
-					draw_circle(at, 6.0 + 6.0 * k, Color(1, 1, 1, 0.9 * k))
-					# Her true shape in the moonlight: a pale ring of light on the body.
-					draw_arc(c, 60.0 + 30.0 * sin(_anim * 6.0), 0.0, TAU, 40, Color(_col(3), 0.6 * k), 4.0)
-			if t >= burst:
-				var k2 := clampf((t - burst) / 1.2, 0.0, 1.0)
-				var fade := clampf((end - t) / 1.0, 0.0, 1.0)
-				# Slime pool that spreads and sinks, the water clearing around it.
-				draw_set_transform(Vector2(_boss_pos.x, gy - 4), 0.0, Vector2(1.0, 0.22))
-				draw_circle(Vector2.ZERO, 70.0 + 170.0 * k2, Color(_col(2), 0.8 * fade))
-				draw_circle(Vector2.ZERO, 40.0 + 110.0 * k2, Color(_col(1), 0.7 * fade))
-				draw_arc(Vector2.ZERO, 120.0 + 420.0 * k2, 0.0, TAU, 48, Color(_col(3), 0.45 * (1.0 - k2)), 8.0)
-				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-				# The slime splash she comes apart into, sinking back into the bog.
-				var sink := clampf((t - burst - 0.5) / 1.5, 0.0, 1.0)
-				_sprite("slime", Vector2(_boss_pos.x, gy + 8.0), 150.0 * minf(1.0, k2 * 3.0) * (1.0 - 0.7 * sink), 0.0, fade * (1.0 - 0.5 * sink), flip)
-		"stake":
-			if t >= prop_t and t < burst + 1.4:
-				var k := clampf((t - prop_t) / 0.4, 0.0, 1.0)
-				var tip := hand + Vector2(-_side() * 60.0, -10.0)
-				var butt := hand + Vector2(_side() * 40.0, 10.0)
-				if t >= strike:
-					var kk := clampf((t - strike) / 0.12, 0.0, 1.0)
-					tip = tip.lerp(_eye(), kk)
-					butt = butt.lerp(_eye() + (_eye() - hand).normalized() * -110.0, kk)
-				var ang := (tip - butt).angle()
-				var mid := (tip + butt) / 2.0
-				var tx := _texture("prop")
-				if tx:
-					var len := tip.distance_to(butt)
-					var s := len / maxf(float(tx.get_width()), 1.0)
-					draw_set_transform(mid, ang, Vector2(s, s))
-					draw_texture(tx, -Vector2(tx.get_width(), tx.get_height()) / 2.0, Color(1, 1, 1, k))
-					draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-				else:
-					draw_line(butt, tip, Color("#6b4a2a", k), 9.0)
-				var glow := 0.5 + 0.5 * sin(_anim * 14.0)
-				draw_circle(tip, 9.0 + 5.0 * glow, Color(_col(0), 0.8 * k))
-				draw_circle(tip, 22.0 + 6.0 * glow, Color(_col(1), 0.25 * k))
-			if t >= strike and t < end:
-				# Rays from the pierced eye.
-				var k3 := clampf((t - strike) / 0.5, 0.0, 1.0) * clampf((end - 0.6 - t) / 1.2, 0.0, 1.0)
-				var e := _eye()
-				for i in 12:
-					var a := TAU * i / 12.0 + _anim * 0.6
-					var l := (140.0 + 60.0 * sin(_anim * 9.0 + i)) * k3
-					draw_colored_polygon(PackedVector2Array([e, e + Vector2.from_angle(a - 0.06) * l, e + Vector2.from_angle(a + 0.06) * l]), Color(_col(1), 0.55 * k3))
-				draw_circle(e, 30.0 * k3, Color(1, 0.95, 0.8, 0.9 * k3))
-		"effigy":
-			if t >= prop_t and t < end - 0.3:
-				# The hero carries the effigy from the cache and plants it before her.
-				var rise := clampf((t - prop_t) / 0.7, 0.0, 1.0)
-				rise = rise * rise * (3.0 - 2.0 * rise)
-				var at := (hand + Vector2(0, 70)).lerp(Vector2(_boss_pos.x - _side() * 10.0, gy), rise)
-				var burning := t >= strike
-				var a := clampf((end - 0.3 - t) / 1.5, 0.0, 1.0) if burning else 1.0
-				if not _sprite("prop_burn" if burning else "prop", at, lerpf(150.0, 240.0, rise), 0.0, a, flip):
-					draw_line(at, at + Vector2(0, -230), Color("#8a6f48", a), 8.0)
-					draw_line(at + Vector2(-60, -170), at + Vector2(60, -170), Color("#8a6f48", a), 6.0)
-					draw_colored_polygon(PackedVector2Array([at + Vector2(-50, -40), at + Vector2(50, -40), at + Vector2(24, -170), at + Vector2(-24, -170)]), Color(0.92, 0.9, 0.82, a))
-					draw_circle(at + Vector2(0, -195), 26.0, Color("#d8b060", a))
-				if burning:
-					var fk := clampf((t - strike) / 0.6, 0.0, 1.0) * a
-					for i in 6:
-						var fx := at + Vector2((i - 2.5) * 18.0, -60.0 - 25.0 * sin(_anim * 8.0 + i))
-						draw_circle(fx, 28.0 * fk, Color(_col(0), 0.5 * fk))
-						draw_circle(fx + Vector2(0, -20), 16.0 * fk, Color(_col(1), 0.6 * fk))
-			# Torch in the hero's hand from the prop beat to the strike.
-			if t >= prop_t and t < strike + 0.2:
-				draw_line(hand + Vector2(0, 20), hand + Vector2(0, -30), Color("#6b4a2a"), 6.0)
-				draw_circle(hand + Vector2(0, -38), 12.0 + 3.0 * sin(_anim * 20.0), Color(_col(0), 0.9))
-				draw_circle(hand + Vector2(0, -46), 7.0, Color(_col(1), 0.9))
-			for s: Dictionary in _sprouts:
-				var k4 := clampf(float(s.k), 0.0, 1.0)
-				if k4 <= 0.0:
-					continue
-				var base := Vector2(float(s.x), float(s.y))
-				if not _sprite("sprouts", base + Vector2(0, 6), 70.0 * float(s.s) * k4):
-					var top := base + Vector2(0, -40.0 * float(s.s) * k4)
-					draw_line(base, top, Color("#5fae4a"), 3.0)
-					draw_circle(top, 6.0 * k4, Color(["#9ec8ff", "#ffe066", "#ffffff"][int(s.f)]))
-		"heads":
-			if t >= float(beats.get("prop", 0.45)) and t < end - 0.4:
-				if not _sprite("prop", hand + Vector2(0, 30), 90.0, 0.0, 1.0, flip):
-					draw_line(hand + Vector2(0, 20), hand + Vector2(0, -50), Color("#6b4a2a"), 6.0)
-					draw_circle(hand + Vector2(0, -56), 13.0 + 3.0 * sin(_anim * 20.0), Color(_col(0), 0.9))
-			# Slashes: a bright arc at each strike, fading fast.
-			for b: String in ["strike", "strike2", "strike3"]:
-				if not beats.has(b):
-					continue
-				var bt := float(beats[b])
-				if t >= bt and t < bt + 0.35:
-					var k5 := 1.0 - (t - bt) / 0.35
-					var n := 0 if b == "strike" else (1 if b == "strike2" else 2)
-					var c := _neck(n)
-					draw_arc(c, 90.0, -2.2 + n * 0.4, -0.6 + n * 0.4, 18, Color(1, 1, 0.92, k5), 10.0 * k5)
-					draw_arc(c, 90.0, -2.2 + n * 0.4, -0.6 + n * 0.4, 18, Color(_col(1), k5 * 0.6), 22.0 * k5)
-				if t >= bt and t < end:
-					# Cauterised neck: a fire knot that dies down.
-					var k6 := clampf(1.0 - (t - bt) / 2.0, 0.2, 1.0) * clampf((end - t) / 0.8, 0.0, 1.0) * boss_alpha
-					var nk := _neck(0 if b == "strike" else (1 if b == "strike2" else 2))
-					draw_circle(nk, 16.0 * k6 + 3.0 * sin(_anim * 18.0), Color(_col(0), 0.85 * k6))
-			for hd: Dictionary in _heads:
-				var ha := clampf((end - t) / 0.8, 0.0, 1.0)
-				if not _sprite("head", (hd.p as Vector2) + Vector2(0, 40), 80.0, float(hd.rot), ha, flip):
-					draw_set_transform(hd.p, float(hd.rot), Vector2.ONE)
-					draw_colored_polygon(PackedVector2Array([Vector2(-30, -16), Vector2(34, -6), Vector2(34, 10), Vector2(-30, 18)]), Color(_col(2), ha))
-					draw_circle(Vector2(18, -4), 4.0, Color(0.1, 0.1, 0.1, ha))
-					draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		"needle":
-			var crack := float(beats.get("crack", strike - 0.8))
-			if t >= prop_t and t < strike:
-				var rise := clampf((t - prop_t) / 0.4, 0.0, 1.0)
-				var at := hand + Vector2(0, -20.0 * rise)
-				if t < crack:
-					if not _sprite("prop", at + Vector2(0, 26), 52.0):
-						draw_set_transform(at, 0.0, Vector2(0.8, 1.0))
-						draw_circle(Vector2.ZERO, 22.0, Color("#efe6d2"))
-						draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-				else:
-					var k7 := clampf((t - crack) / 0.5, 0.0, 1.0)
-					# The egg cracks in the hand and the needle rises out of it.
-					_sprite("egg_cracked", at + Vector2(0, 26), 52.0, 0.0, 1.0 - 0.6 * k7)
-					var nd := at + Vector2(0, -40.0 * k7)
-					if not _sprite("needle", nd + Vector2(7, 0), 16.0, -PI / 2.0, 1.0):
-						draw_line(nd + Vector2(0, 36), nd + Vector2(0, -36), _col(0), 3.0)
-					draw_circle(nd, 16.0 + 6.0 * sin(_anim * 12.0), Color(_col(1), 0.35))
-			if t >= strike and t < end:
-				# Two halves fly apart, a shock ring from the break.
-				var k8 := clampf((t - strike) / 1.2, 0.0, 1.0)
-				var at2 := hand + Vector2(0, -60)
-				var al := 1.0 - k8
-				draw_line(at2 + Vector2(-80, -40) * k8, at2 + Vector2(-80, -40) * k8 + Vector2(-6, -34).rotated(k8 * 9.0), Color(_col(0), al), 3.0)
-				draw_line(at2 + Vector2(80, -30) * k8, at2 + Vector2(80, -30) * k8 + Vector2(6, 34).rotated(-k8 * 9.0), Color(_col(0), al), 3.0)
-				draw_arc(at2, 40.0 + 900.0 * k8, 0.0, TAU, 64, Color(_col(1), 0.7 * al), 14.0 * al + 1.0)
-			if t >= burst:
-				var k9 := clampf((t - burst) / 1.4, 0.0, 1.0)
-				var da := clampf((end + 0.4 - t) / 0.8, 0.0, 1.0)
-				if not _sprite("dust", Vector2(_boss_pos.x, gy + 6), 90.0 * k9, 0.0, da):
-					draw_set_transform(Vector2(_boss_pos.x, gy), 0.0, Vector2(1.0, 0.35))
-					draw_circle(Vector2.ZERO, 70.0 * k9, Color(_col(2), da))
-					draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		_:
-			pass
+## Back layer (behind the hero): Горыныч's torch in the far hand.
+func _draw_back() -> void:
+	if state != "play" or String(row.get("style", "")) != "heads":
+		return
+	var p := _hero()
+	if p == null:
+		return
+	var tx := _texture("torch")
+	if tx == null:
+		return
+	var h := _hh() * float((row.get("hold", {}) as Dictionary).get("torch", {}).get("h_k", 0.5))
+	var s := h / float(tx.get_height())
+	var b := _torch_base()
+	_back.draw_set_transform(b, _torch_tilt(), Vector2(s * float(p.face), s))
+	_back.draw_texture(tx, -Vector2(tx.get_width() * 0.5, tx.get_height() * 0.72), Color(0.8, 0.8, 0.85))
+	_back.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+## Prompts over the kneeling boss (over the darkness, readable).
+func _draw_ui() -> void:
+	if state != "wait":
+		return
+	var font: Font = ThemeDB.fallback_font
+	var top := _boss_pos + Vector2(0, -_bh() * 0.75 - 30.0)
+	if near:
+		var ok := has_item()
+		if ok:
+			var txt := String(row.get("prompt", "[E] Добить"))
+			_ui.draw_string_outline(font, top + Vector2(-260, -26), txt, HORIZONTAL_ALIGNMENT_CENTER, 520, 28, 7, Color(0, 0, 0, 0.95))
+			_ui.draw_string(font, top + Vector2(-260, -26), txt, HORIZONTAL_ALIGNMENT_CENTER, 520, 28, Color(1.0, 0.9, 0.6))
+		elif _need_t > 0.0:
+			var a := clampf(_need_t / 0.3, 0.0, 1.0)
+			var txt := String((row.get("cache", {}) as Dictionary).get("need", "Нужно оружие"))
+			_ui.draw_string_outline(font, top + Vector2(-300, -26), txt, HORIZONTAL_ALIGNMENT_CENTER, 600, 24, 6, Color(0, 0, 0, 0.95 * a))
+			_ui.draw_string(font, top + Vector2(-300, -26), txt, HORIZONTAL_ALIGNMENT_CENTER, 600, 24, Color(0.8, 0.85, 1.0, a))
 
 ## Letterbox, the title and the defeat line, in screen space.
 func _draw_screen() -> void:
@@ -746,55 +1005,50 @@ func _draw_screen() -> void:
 	var end := float(beats.get("end", 4.0))
 	var bk := bar_k(t, float(row.get("bars_in", 0.35)), end)
 	var bh := vs.y * float(row.get("bar_h", 0.11)) * bk
-	# Colour grade of the scene and a dark vignette at the edges.
+	# A light colour grade of the scene.
 	var grade := Color(String(row.get("grade", "#000000")))
-	_screen.draw_rect(Rect2(Vector2.ZERO, vs), Color(grade, float(row.get("grade_a", 0.16)) * bk))
-	var vg := 0.5 * bk
-	for i in 6:
-		var w := vs.x * (0.03 + 0.025 * i)
-		_screen.draw_rect(Rect2(0, 0, w, vs.y), Color(0, 0, 0, vg * 0.12))
-		_screen.draw_rect(Rect2(vs.x - w, 0, w, vs.y), Color(0, 0, 0, vg * 0.12))
-	# Impact frame on each blow: a white flash and radial speed lines.
-	var ik := 1.0 - clampf(_impact_t / float(row.get("impact_time", 0.22)), 0.0, 1.0)
+	_screen.draw_rect(Rect2(Vector2.ZERO, vs), Color(grade, float(row.get("grade_a", 0.1)) * bk))
+	# Impact frame: a short warm flash and a few thin lines around the contact only.
+	var ik := 1.0 - clampf(_impact_t / float(row.get("impact_time", 0.12)), 0.0, 1.0)
 	if ik > 0.0:
-		var hit_c := get_viewport().get_canvas_transform() * _body_c()
-		_screen.draw_rect(Rect2(Vector2.ZERO, vs), Color(1, 1, 1, 0.45 * ik * ik))
-		for i in 28:
-			var a := TAU * i / 28.0 + float(i % 3) * 0.05
-			var r0 := 160.0 + 60.0 * float(i % 4)
-			_screen.draw_line(hit_c + Vector2.from_angle(a) * r0, hit_c + Vector2.from_angle(a) * maxf(vs.x, vs.y), Color(1, 1, 1, 0.55 * ik), 3.0 + 3.0 * float(i % 2))
+		var hit_c := get_viewport().get_canvas_transform() * _impact_at
+		_screen.draw_rect(Rect2(Vector2.ZERO, vs), Color(_col(1), 0.12 * ik))
+		for i in 8:
+			var a := TAU * i / 8.0 + 0.2
+			var r0 := 40.0 + 10.0 * float(i % 2)
+			_screen.draw_line(hit_c + Vector2.from_angle(a) * r0, hit_c + Vector2.from_angle(a) * (r0 + 70.0 * ik), Color(_col(1), 0.35 * ik), 2.0)
 	_screen.draw_rect(Rect2(0, 0, vs.x, bh), Color.BLACK)
 	_screen.draw_rect(Rect2(0, vs.y - bh, vs.x, bh), Color.BLACK)
 	var font: Font = ThemeDB.fallback_font
+	# The title comes after the blow: the act first, then its name.
 	var tin := float(row.get("title_in", 0.25))
 	var hold := float(row.get("title_hold", 2.4))
-	var t0 := float(beats.get("prop", 0.4))
+	var t0 := float(beats.get("burst", 2.2))
 	var ta := clampf((t - t0) / tin, 0.0, 1.0) * clampf((t0 + tin + hold - t) / tin, 0.0, 1.0)
 	if ta > 0.0:
 		var title := String(row.get("title", ""))
-		var y := bh + vs.y * 0.12
-		_screen.draw_string_outline(font, Vector2(0, y), title, HORIZONTAL_ALIGNMENT_CENTER, vs.x, 54, 10, Color(0, 0, 0, ta))
-		_screen.draw_string(font, Vector2(0, y), title, HORIZONTAL_ALIGNMENT_CENTER, vs.x, 54, Color(Color("#f2d27a"), ta))
-		var sub := String(row.get("sub", ""))
-		_screen.draw_string_outline(font, Vector2(0, y + 40), sub, HORIZONTAL_ALIGNMENT_CENTER, vs.x, 24, 6, Color(0, 0, 0, ta))
-		_screen.draw_string(font, Vector2(0, y + 40), sub, HORIZONTAL_ALIGNMENT_CENTER, vs.x, 24, Color(0.9, 0.88, 0.8, ta))
-	var la := clampf((t - (end - 1.6)) / 0.3, 0.0, 1.0) * bk
+		var y := bh + vs.y * 0.1
+		_screen.draw_string_outline(font, Vector2(0, y), title, HORIZONTAL_ALIGNMENT_CENTER, vs.x, 40, 8, Color(0, 0, 0, ta))
+		_screen.draw_string(font, Vector2(0, y), title, HORIZONTAL_ALIGNMENT_CENTER, vs.x, 40, Color(Color("#d9bf78"), ta))
+	var la := clampf((t - (end - 1.4)) / 0.3, 0.0, 1.0) * bk
 	if la > 0.0 and defeat_line != "":
-		var ly := vs.y - bh - vs.y * 0.06
-		_screen.draw_string_outline(font, Vector2(0, ly), "«%s»" % defeat_line, HORIZONTAL_ALIGNMENT_CENTER, vs.x, 28, 7, Color(0, 0, 0, la))
-		_screen.draw_string(font, Vector2(0, ly), "«%s»" % defeat_line, HORIZONTAL_ALIGNMENT_CENTER, vs.x, 28, Color(0.85, 1.0, 0.75, la))
+		var ly := vs.y - bh - vs.y * 0.05
+		_screen.draw_string_outline(font, Vector2(0, ly), "«%s»" % defeat_line, HORIZONTAL_ALIGNMENT_CENTER, vs.x, 26, 6, Color(0, 0, 0, la))
+		_screen.draw_string(font, Vector2(0, ly), "«%s»" % defeat_line, HORIZONTAL_ALIGNMENT_CENTER, vs.x, 26, Color(0.86, 0.9, 0.8, la))
 	if not bool(_saved.get("scripted", false)) and t >= float(row.get("skip_after", 1.0)) and t < end:
-		_screen.draw_string(font, Vector2(vs.x - 260, vs.y - bh * 0.35), "[E] пропустить", HORIZONTAL_ALIGNMENT_RIGHT, 240, 18, Color(0.8, 0.8, 0.8, 0.6 * bk))
+		_screen.draw_string(font, Vector2(vs.x - 260, vs.y - bh * 0.35), "[E] пропустить", HORIZONTAL_ALIGNMENT_RIGHT, 240, 16, Color(0.8, 0.8, 0.8, 0.45 * bk))
 
 
 ## A line over the hero for a few seconds (the boss's weakness at its last phase).
 class FinisherHint extends Node2D:
+	const GROUP: StringName = &"finisher_hint"
 	var text: String = ""
 	var life: float = 4.0
 	var world: World
 	var _t: float = 0.0
 
 	func _ready() -> void:
+		add_to_group(GROUP)
 		z_index = Darkness.Z + 2
 
 	func _process(dt: float) -> void:

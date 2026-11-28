@@ -1,9 +1,8 @@
 {
-	"_note": "Boss finishers (src/enemies/boss_finisher.gd). At 0 hp a lair boss kneels (death sheet held at kneel_k) and waits; the hero walks up (reach px) and presses interact (a scripted hero starts it on its own). The scene then runs on real time: bars slide in (bars_in), the hero stands stand_dx px from the boss's edge (w/2 + stand_dx), the camera zooms ×zoom over zoom_in s, the HUD hides, the screen takes the boss's colour grade (grade at grade_a), `title` shows, the boss row's `beats` fire at their times (s): prop = the folk weapon of the boss's weakness appears, strike = the blow (hero swing, hitstop, shake, flash, sfx), burst = the boss comes apart (style particles, death sheet runs kneel_k -> 1, fade), end = bars out, the defeat line, control back. Interact after skip_after s jumps to `end`. hint = a line over the hero when the boss enters its last phase (phase 3, below the last phase mark). Colours are the style's particles. Lore: design/narrative/boss-finishers.md. Each blow flashes an impact frame (impact_time s). auto_wait = s a scripted hero (bot, check) waits before it starts the scene on its own. Plan З-8: the music bus goes silent over hush_in s on the first blow, stays silent to `end` + hush_hold s, comes back over hush_out s. Plan Б-1/БС-4: LairBoss.on_break() (full Надлом in the boss's last phase) kneels her at once. Plan Б-1 (logic of the blow): each boss row has a `cache` = where its folk weapon lies in the arena (src/enemies/finisher_cache.gd): x_k of the room width (kept margin px from the walls), base art base_h px tall (base_open after the take), the item at item_off (px from the cache foot) item_h px tall turned item_rot degrees, reach px, prompt, take_line (over the hero), need (shown over the kneeling boss while the hero has no weapon), glow colour, light_r/light_a. base_is_item: the base itself is taken (Морена's effigy). Without the weapon «[E] Добить» does not start; a scripted hero takes it on its own.",
+	"_note": "Boss finishers (src/enemies/boss_finisher.gd, design/narrative/boss-finishers.md). At 0 hp a lair boss kneels (death sheet held at kneel_k) and waits; the hero brings the folk weapon from the arena's cache (src/enemies/finisher_cache.gd, block `cache`) and presses interact near it (reach px). The scene runs on real time. Sizes are shares of the hero's drawn height (Hv = Player.drawn_height()): the hero stands stand_k Hv from the boss's edge; each blow lunges `lunge` px and hops `hop` px; `target` [x, y] = where a blow lands, px from the boss's feet, x toward the hero (likewise `necks` for Горыныч). `hold.<key>` = a prop put into the hero's weapon hand (Player.held_prop): h_k or w_k = size in Hv, grip = [u, v] of the texture in the fist, rest_deg = angle (0 = forward). Props draw under the darkness; only light (fire, ember tips, glints) draws over it. beats (s): prop = the weapon comes out, strike = the blow (hitstop, shake, flash), burst = the boss comes apart and the title shows, end = the defeat line, bars out. impact_time = the short impact frame, grade at grade_a. auto_wait = s a scripted hero waits. Plan З-8: music silent from the first blow (hush_in/hold/out). Plan Б-1/БС-4: a full Надлом in the last phase kneels her. cache: base (+ base_open), base_h_k Hv, item at item_at [x, y] Hv, item_h_k Hv, item_rot deg, sway, extra (a second piece, extra_at [x, y] px, extra_h_k), light_a/light_k/light_dx (a fire cache's light), prompt, take_line, need (shown 1.6 s after a press without the weapon), glow.",
 	"defaults": {
 		"reach": 190,
-		"stand_dx": 90,
-		"kneel_k": 0.42,
+		"kneel_k": 0.5,
 		"kneel_line_time": 3.0,
 		"prompt": "[E] Добить",
 		"bars_in": 0.35,
@@ -16,21 +15,23 @@
 		"title_hold": 2.4,
 		"zoom": 1.45,
 		"zoom_in": 0.6,
-		"impact_time": 0.22,
-		"grade_a": 0.16,
+		"impact_time": 0.12,
+		"grade_a": 0.1,
 		"auto_wait": 3.0,
 		"hush_in": 0.08,
 		"hush_hold": 2.0,
-		"hush_out": 1.5
+		"hush_out": 1.5,
+		"stand_k": 0.6,
+		"lunge": 26,
+		"hop": 0,
+		"flash": 0.3,
+		"need_time": 1.6
 	},
 	"kikimora": {
 		"style": "moonstone",
 		"title": "Куриный бог",
-		"sub": "Камень с дырой: сквозь него кикимора видна как есть",
 		"kneel_line": "Не смотри... через камень не смотри...",
-		"hint": "Куриный бог висит на камыше у воды. Возьми его: сквозь дыру кикимора видна как есть.",
-		"prop": "res://assets/art/fx/finishers/kikimora_stone.png",
-		"slime": "res://assets/art/fx/finishers/kikimora_slime.png",
+		"hint": "Куриный бог висит на камыше у воды. Сквозь его дыру кикимора видна как есть.",
 		"beats": {
 			"prop": 0.5,
 			"strike": 2.1,
@@ -44,44 +45,58 @@
 			"end": "boss_death"
 		},
 		"colors": [
-			"#c8f07a",
-			"#4f6d5c",
-			"#1f2e26",
-			"#dfe9ff"
+			"#a8c88a",
+			"#4d5f3a",
+			"#24392f",
+			"#c8d8f0"
 		],
-		"flash": 0.8,
-		"shake": 16,
-		"hitstop": 0.18,
+		"flash": 0.25,
+		"shake": 10,
+		"hitstop": 0.16,
 		"grade": "#2a5a3a",
 		"cache": {
 			"kind": "reeds",
 			"x_k": 0.15,
 			"base": "res://assets/art/fx/finishers/kikimora_reeds.png",
-			"base_h": 170,
 			"item": "res://assets/art/fx/finishers/kikimora_stone.png",
-			"item_off": [
-				-14,
-				-118
-			],
-			"item_h": 62,
-			"item_rot": 0,
-			"bob": true,
 			"reach": 120,
 			"prompt": "[E] Снять куриный бог",
-			"take_line": "Камень с дырой. Холодный, как вода в омуте.",
+			"take_line": "Камень с дырой. Холодный, как омут.",
 			"need": "Нужен куриный бог: он висит на камыше",
 			"glow": "#dfe9ff",
-			"light_r": 150,
-			"light_a": 0.5
+			"light_a": 0,
+			"base_h_k": 0.9,
+			"item_at": [
+				-0.06,
+				-0.6
+			],
+			"item_h_k": 0.14,
+			"sway": true
+		},
+		"kneel_k": 0.52,
+		"stand_k": 0.55,
+		"target": [
+			80,
+			-120
+		],
+		"prop": "res://assets/art/fx/finishers/kikimora_stone.png",
+		"slime": "res://assets/art/fx/finishers/kikimora_slime.png",
+		"hold": {
+			"prop": {
+				"h_k": 0.2,
+				"grip": [
+					0.5,
+					0.06
+				],
+				"rest_deg": 0
+			}
 		}
 	},
 	"likho": {
 		"style": "stake",
 		"title": "Кол в око",
-		"sub": "Одноглазое Лихо слепнет от калёного осинового кола",
 		"kneel_line": "Не вижу... не вижу тебя...",
-		"hint": "Осиновый кол калится в углях костра. Вынь его: Лихо видит одним глазом.",
-		"prop": "res://assets/art/fx/finishers/likho_stake.png",
+		"hint": "Осиновый кол калится в костре. Лихо видит одним глазом.",
 		"beats": {
 			"prop": 0.5,
 			"strike": 1.9,
@@ -96,46 +111,62 @@
 		},
 		"colors": [
 			"#ff8a3d",
-			"#ffd27a",
-			"#ff4a2a",
+			"#e0a060",
+			"#7a2a14",
 			"#3a3d4e"
 		],
-		"flash": 1.0,
-		"shake": 20,
-		"hitstop": 0.22,
+		"flash": 0.35,
+		"shake": 14,
+		"hitstop": 0.2,
 		"grade": "#5a2a10",
-		"eye_drop": 0.1,
 		"cache": {
 			"kind": "fire",
 			"x_k": 0.15,
 			"base": "res://assets/art/props/campfire_lit.webp",
-			"base_h": 120,
 			"item": "res://assets/art/fx/finishers/likho_stake.png",
-			"item_off": [
-				10,
-				-70
-			],
-			"item_h": 34,
-			"item_rot": -28,
+			"item_rot": -35,
 			"reach": 120,
 			"prompt": "[E] Вынуть кол из углей",
-			"take_line": "Кол раскалён докрасна. Осина, как в сказке.",
+			"take_line": "Кол раскалён докрасна.",
 			"need": "Нужен калёный кол: он в костре",
 			"glow": "#ff8a3d",
-			"light_r": 240,
-			"light_a": 0.75,
-			"sfx": "fire_whoosh"
+			"light_a": 0.55,
+			"sfx": "fire_whoosh",
+			"base_h_k": 0.65,
+			"item_at": [
+				0.12,
+				-0.25
+			],
+			"item_h_k": 0.066,
+			"light_k": 1.6,
+			"light_dx": 0
+		},
+		"kneel_k": 0.55,
+		"stand_k": 1.0,
+		"lunge": 26,
+		"hop": 100,
+		"target": [
+			100,
+			-185
+		],
+		"prop": "res://assets/art/fx/finishers/likho_stake.png",
+		"hold": {
+			"prop": {
+				"w_k": 0.9,
+				"grip": [
+					0.35,
+					0.5
+				],
+				"rest_deg": -20,
+				"tip_u": 0.97
+			}
 		}
 	},
 	"morena": {
 		"style": "effigy",
 		"title": "Проводы зимы",
-		"sub": "Чучело Марены горит, и снег уходит водой",
 		"kneel_line": "Весна... не пускай её...",
-		"hint": "Зиму провожают огнём. Возьми соломенное чучело Марены и сожги его перед ней.",
-		"prop": "res://assets/art/fx/finishers/morena_effigy.png",
-		"prop_burn": "res://assets/art/fx/finishers/morena_effigy_burn.png",
-		"sprouts": "res://assets/art/fx/finishers/morena_sprouts.png",
+		"hint": "Зиму провожают огнём. Чучело Марены и костёр ждут у края.",
 		"beats": {
 			"prop": 0.5,
 			"strike": 2.0,
@@ -149,44 +180,72 @@
 			"end": "boss_death"
 		},
 		"colors": [
-			"#ff9a3a",
-			"#ffe08a",
-			"#cfe8ff",
-			"#7fcf6a"
+			"#e08a3a",
+			"#d8b070",
+			"#a8b8d0",
+			"#6f9a5a"
 		],
-		"flash": 0.9,
-		"shake": 14,
-		"hitstop": 0.16,
+		"flash": 0.25,
+		"shake": 10,
+		"hitstop": 0.14,
 		"grade": "#2a4a7a",
 		"cache": {
 			"kind": "effigy",
 			"x_k": 0.15,
 			"base": "res://assets/art/fx/finishers/morena_effigy.png",
-			"base_h": 150,
 			"base_is_item": true,
 			"item": "res://assets/art/fx/finishers/morena_effigy.png",
-			"item_off": [
-				0,
-				-75
-			],
-			"item_h": 150,
 			"reach": 120,
-			"prompt": "[E] Взять чучело",
-			"take_line": "Соломенная Марена. Её жгут, чтобы пришла весна.",
-			"need": "Нужно чучело Марены: оно стоит в снегу",
+			"prompt": "[E] Взять чучело и головню",
+			"take_line": "Чучело и головня из костра.",
+			"need": "Нужно чучело Марены и огонь: они у костра",
 			"glow": "#ffe08a",
-			"light_r": 150,
-			"light_a": 0.5
+			"light_a": 0.5,
+			"base_h_k": 0.95,
+			"item_at": [
+				0,
+				-0.5
+			],
+			"item_h_k": 0.6,
+			"extra": "res://assets/art/props/campfire_lit.webp",
+			"extra_at": [
+				52,
+				0
+			],
+			"extra_h_k": 0.5,
+			"light_k": 1.4,
+			"light_dx": 52
+		},
+		"kneel_k": 0.5,
+		"stand_k": 0.85,
+		"target": [
+			70,
+			-160
+		],
+		"effigy": "res://assets/art/fx/finishers/morena_effigy.png",
+		"effigy_burn": "res://assets/art/fx/finishers/morena_effigy_burn.png",
+		"torch": "res://assets/art/fx/finishers/gorynych_torch.png",
+		"sprouts": "res://assets/art/fx/finishers/morena_sprouts.png",
+		"sprouts_n": 8,
+		"hold": {
+			"torch": {
+				"h_k": 0.5,
+				"grip": [
+					0.5,
+					0.72
+				],
+				"rest_deg": 0
+			},
+			"effigy": {
+				"h_k": 0.95
+			}
 		}
 	},
 	"gorynych": {
 		"style": "heads",
 		"title": "Три головы, три удара",
-		"sub": "Рубить и сразу прижигать, иначе отрастут",
 		"kneel_line": "Не руби... отрастут... всё равно отрастут...",
 		"hint": "Голова отрастёт, если шею не прижечь. Факел горит в костре.",
-		"prop": "res://assets/art/fx/finishers/gorynych_torch.png",
-		"head": "res://assets/art/fx/finishers/gorynych_head.png",
 		"beats": {
 			"prop": 0.45,
 			"strike": 1.3,
@@ -203,44 +262,74 @@
 		},
 		"colors": [
 			"#ff9a3a",
-			"#ffe08a",
-			"#7d9a3a",
+			"#e0a060",
+			"#6b6a3a",
 			"#3f4a2a"
 		],
-		"flash": 0.85,
-		"shake": 18,
+		"flash": 0.3,
+		"shake": 14,
 		"hitstop": 0.12,
 		"grade": "#6a3a10",
 		"cache": {
 			"kind": "fire",
 			"x_k": 0.15,
 			"base": "res://assets/art/props/campfire_lit.webp",
-			"base_h": 120,
 			"item": "res://assets/art/fx/finishers/gorynych_torch.png",
-			"item_off": [
-				18,
-				-80
-			],
-			"item_h": 90,
-			"item_rot": 18,
+			"item_rot": 20,
 			"reach": 120,
 			"prompt": "[E] Взять факел",
 			"take_line": "Факел. Рубить и сразу прижигать.",
 			"need": "Нужен факел: он в костре",
 			"glow": "#ff9a3a",
-			"light_r": 240,
-			"light_a": 0.75,
-			"sfx": "fire_whoosh"
+			"light_a": 0.55,
+			"sfx": "fire_whoosh",
+			"base_h_k": 0.65,
+			"item_at": [
+				0.12,
+				-0.18
+			],
+			"item_h_k": 0.5,
+			"light_k": 1.6,
+			"light_dx": 0
+		},
+		"kneel_k": 0.55,
+		"stand_k": 0.5,
+		"lunge": 30,
+		"hop": 60,
+		"target": [
+			0,
+			-165
+		],
+		"necks": [
+			[
+				-20,
+				-150
+			],
+			[
+				10,
+				-160
+			],
+			[
+				40,
+				-145
+			]
+		],
+		"torch": "res://assets/art/fx/finishers/gorynych_torch.png",
+		"head1": "res://assets/art/fx/finishers/gorynych_head1.png",
+		"head2": "res://assets/art/fx/finishers/gorynych_head2.png",
+		"head3": "res://assets/art/fx/finishers/gorynych_head3.png",
+		"head_h_k": 0.22,
+		"hold": {
+			"torch": {
+				"h_k": 0.5
+			}
 		}
 	},
 	"koschei": {
 		"style": "needle",
 		"title": "Смерть в игле",
-		"sub": "Игла в яйце, яйцо в утке... Игла ломается",
 		"kneel_line": "Не трожь... то, что в яйце...",
 		"hint": "Его смерть в игле, игла в яйце, яйцо в железном сундуке. Открой сундук.",
-		"prop": "res://assets/art/fx/finishers/koschei_egg_whole.png",
-		"needle": "res://assets/art/fx/finishers/koschei_needle_whole.png",
 		"dust": "res://assets/art/fx/finishers/koschei_dust.png",
 		"beats": {
 			"prop": 0.5,
@@ -257,37 +346,74 @@
 			"end": "boss_death"
 		},
 		"colors": [
-			"#ffe08a",
-			"#fff6d0",
-			"#9a8fa8",
+			"#d8c08a",
+			"#e8dcb0",
+			"#8a8098",
 			"#2a1e30"
 		],
-		"flash": 1.0,
-		"shake": 22,
-		"hitstop": 0.25,
+		"flash": 0.3,
+		"shake": 14,
+		"hitstop": 0.22,
 		"grade": "#3a2050",
-		"kneel_k": 0.3,
-		"egg_cracked": "res://assets/art/fx/finishers/koschei_egg.png",
+		"kneel_k": 0.43,
 		"cache": {
 			"kind": "chest",
 			"x_k": 0.15,
 			"base": "res://assets/art/props/chest_iron_closed.webp",
 			"base_open": "res://assets/art/props/chest_iron_open.webp",
-			"base_h": 110,
 			"item": "res://assets/art/fx/finishers/koschei_egg_whole.png",
-			"item_off": [
-				0,
-				-60
-			],
-			"item_h": 54,
 			"reach": 120,
 			"prompt": "[E] Открыть сундук",
 			"take_line": "Яйцо. Тёплое. Внутри что-то светится.",
 			"need": "Нужно яйцо: оно в железном сундуке",
-			"glow": "#ffe08a",
-			"light_r": 170,
-			"light_a": 0.55,
-			"sfx": "chest_open"
+			"glow": "#e0c070",
+			"light_a": 0,
+			"sfx": "chest_open",
+			"base_h_k": 0.58,
+			"item_at": [
+				0,
+				-0.3
+			],
+			"item_h_k": 0.15
+		},
+		"stand_k": 0.25,
+		"target": [
+			40,
+			-110
+		],
+		"prop": "res://assets/art/fx/finishers/koschei_egg_whole.png",
+		"egg_cracked": "res://assets/art/fx/finishers/koschei_egg.png",
+		"needle": "res://assets/art/fx/finishers/koschei_needle_whole.png",
+		"needle_broken": "res://assets/art/fx/finishers/koschei_needle_broken.png",
+		"hold": {
+			"prop": {
+				"h_k": 0.15,
+				"grip": [
+					0.5,
+					0.75
+				]
+			},
+			"egg_cracked": {
+				"h_k": 0.15,
+				"grip": [
+					0.5,
+					0.7
+				]
+			},
+			"needle": {
+				"w_k": 0.28,
+				"grip": [
+					0.5,
+					0.5
+				]
+			},
+			"needle_broken": {
+				"w_k": 0.3,
+				"grip": [
+					0.5,
+					0.5
+				]
+			}
 		}
 	}
 }

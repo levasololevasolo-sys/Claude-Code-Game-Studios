@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c06upc2t5x16n"
-path="res://.godot/imported/gorynych_head.png-2e6a711c889120bab745a1871b82cb8b.ctex"
+uid="uid://cq7ba6t3mwfn"
+path="res://.godot/imported/koschei_needle_broken.png-9bc5f4097b25a4397abc5b681200848d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/fx/finishers/gorynych_head.png"
-dest_files=["res://.godot/imported/gorynych_head.png-2e6a711c889120bab745a1871b82cb8b.ctex"]
+source_file="res://assets/art/fx/finishers/koschei_needle_broken.png"
+dest_files=["res://.godot/imported/koschei_needle_broken.png-9bc5f4097b25a4397abc5b681200848d.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
