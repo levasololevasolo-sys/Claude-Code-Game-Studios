@@ -162,3 +162,82 @@ static func buy_up(meta: MetaState, id: String, base: Dictionary) -> bool:
 		return false
 	meta.up[id] = int(meta.up.get(id, 0)) + 1
 	return true
+
+# ---------------- embers banked at the end of a run (fix-plan P1-6) ----------------
+
+## Share of the run's embers kept on death or quit: tuning `death_keep`, raised
+## by the Капище rule «Крепкая сума» (base.kapishe.purse.keep per level).
+static func death_keep(meta: MetaState, base: Dictionary, tune_keep: float) -> float:
+	var lvl := int(meta.up.get("purse", 0))
+	var keep: Array = (base.get("kapishe", {}) as Dictionary).get("purse", {}).get("keep", [])
+	return float(keep[mini(lvl, keep.size()) - 1]) if lvl > 0 and not keep.is_empty() else tune_keep
+
+## Embers the bank receives from a run that ends with `outcome` ("win" and
+## "home" keep all, "dead" and "quit" keep `keep`), plus Род's `bonus`. Pure.
+static func banked_embers(embers: int, outcome: String, keep: float, bonus: float) -> int:
+	var share := 1.0 if outcome in ["win", "home"] else keep
+	return roundi(float(embers) * share * (1.0 + bonus))
+
+# ---------------- Подношение Роду (endless sink) ----------------
+
+## Price of the next offering: embers × grow^n (n = offerings made). Pure.
+static func offering_price(n: int, cfg: Dictionary) -> int:
+	return roundi(float(cfg.get("embers", 500)) * pow(float(cfg.get("grow", 1.15)), n))
+
+## Bonus to banked embers after `n` offerings, capped. Pure.
+static func offering_bonus(n: int, cfg: Dictionary) -> float:
+	return minf(float(n) * float(cfg.get("bonus", 0.01)), float(cfg.get("bonus_cap", 0.25)))
+
+## Makes the next offering; false when short of embers.
+static func make_offering(meta: MetaState, cfg: Dictionary) -> bool:
+	var n := int(meta.up.get("offer", 0))
+	if not pay(meta, { "embers": offering_price(n, cfg) }):
+		return false
+	meta.up["offer"] = n + 1
+	return true
+
+# ---------------- weapons (Потап) ----------------
+
+## Price of a weapon row (its `price`: resource ids, optional "embers"). Pure.
+static func weapon_price(row: Dictionary) -> Dictionary:
+	var p: Dictionary = row.get("price", {})
+	var res := {}
+	for k: String in p:
+		if k != "embers":
+			res[k] = int(p[k])
+	return { "embers": int(p.get("embers", 0)), "res": res }
+
+## Buys weapon `id` (sub = a secondary weapon) and makes it the start weapon;
+## an owned one is only taken as the start weapon (a sub taken again is put
+## away). Bought kinds also join the drop pool (LootRoller.pool). False when
+## unaffordable or not for sale.
+static func buy_weapon(meta: MetaState, id: String, sub: bool, rows: Dictionary) -> bool:
+	var row: Variant = rows.get(id, null)
+	if not row is Dictionary:
+		return false
+	var owned: Dictionary = meta.subs if sub else meta.weapons
+	if not bool(owned.get(id, false)):
+		var cost := weapon_price(row)
+		if (cost.res as Dictionary).is_empty() and int(cost.embers) == 0:
+			return false
+		if not pay(meta, cost):
+			return false
+		owned[id] = true
+	if sub:
+		meta.sub = "" if meta.sub == id else id
+	else:
+		meta.weapon = id
+	return true
+
+# ---------------- Офеня (barter) ----------------
+
+## Trades `cfg.give` of `from` and `cfg.embers` embers for 1 of `to`; false when
+## short or the ids are not traded.
+static func trade(meta: MetaState, from: String, to: String, cfg: Dictionary) -> bool:
+	var ids: Array = cfg.get("ids", [])
+	if from == to or not from in ids or not to in ids:
+		return false
+	if not pay(meta, { "embers": int(cfg.get("embers", 60)), "res": { from: int(cfg.get("give", 3)) } }):
+		return false
+	meta.res[to] = int(meta.res.get(to, 0)) + 1
+	return true

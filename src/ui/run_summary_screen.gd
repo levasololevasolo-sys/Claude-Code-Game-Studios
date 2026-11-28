@@ -84,6 +84,8 @@ func lines() -> PackedStringArray:
 	for k: String in res:
 		res_txt.append("%s %d" % [RunDirector.res_name(k), int(res[k])])
 	out.append("Добыча забега: угли %d   %s" % [int(run.get("embers", 0)), ", ".join(res_txt)])
+	if int(summary.get("embers_lost", 0)) > 0:
+		out.append("Потеряно в Нави: угли %d (в банк — %d)" % [int(summary.embers_lost), int(summary.get("embers_banked", 0))])
 	var b0: Dictionary = summary.get("bank_before", {})
 	var b1: Dictionary = summary.get("bank_after", {})
 	out.append("Банк углей: %d → %d   (забегов всего: %d)" % [int(b0.get("embers", 0)), int(b1.get("embers", 0)), int(b1.get("runs", 0))])

@@ -104,7 +104,14 @@ func end_run(outcome: String) -> Dictionary:
 	var summary := { "outcome": outcome, "run": run.to_dict() if run else {}, "bank_before": before,
 		"difficulty": Difficulty.current }
 	if run:
-		meta.embers += run.embers
+		# fix-plan P1-6: death and quit cost a share of the embers; Род's offerings add.
+		var base := Tune.table("base")
+		var keep := ShopRules.death_keep(meta, base, Tune.f("death_keep"))
+		var bonus := ShopRules.offering_bonus(int(meta.up.get("offer", 0)), base.get("offering", {}))
+		var got := ShopRules.banked_embers(run.embers, outcome, keep, bonus)
+		summary["embers_banked"] = got
+		summary["embers_lost"] = run.embers - ShopRules.banked_embers(run.embers, outcome, keep, 0.0)
+		meta.embers += got
 		for k: String in run.res:
 			meta.res[k] = int(meta.res.get(k, 0)) + int(run.res[k])
 		meta.best_rooms = maxi(meta.best_rooms, run.rooms_cleared)

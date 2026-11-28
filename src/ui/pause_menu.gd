@@ -1,9 +1,9 @@
 ## Pause menu (design/ux/settings.md, first functional cut): Продолжить /
 ## (Карта) / (Сборка, fix-plan P1-11) / Настройки / На заставу. Esc / pad Start opens it (World) and closes it;
 ## arrows / d-pad / stick move the focus, Enter / pad A press. Pauses the tree.
-## «На заставу» asks first («Забег будет потерян. Угли сохранятся.», developer
-## decision 2026-11-27), then ends the run with outcome "quit" (economy-and-meta
-## §5.1, same as a death: the run's embers go to the bank); disabled outside a run.
+## «На заставу» asks first (developer decision 2026-11-27), then ends the run
+## with outcome "quit" (economy-and-meta §5.1, same as a death: the bank gets
+## the death_keep share of the run's embers, fix-plan P1-6); disabled outside a run.
 ## Placeholder look until the UI art pass. 1920x1080 layout (ADR-0004).
 class_name PauseMenu
 extends Control
@@ -32,7 +32,7 @@ var _quit_btn: Button
 var confirm_box: VBoxContainer
 
 ## Text of the quit confirmation.
-const CONFIRM_TEXT: String = "Забег будет потерян. Угли сохранятся."
+const CONFIRM_TEXT: String = "Забег будет потерян. Часть углей сгорит, как при гибели."
 
 ## True for the event that opens or closes the menu (Esc, pad Start).
 static func is_open_event(ev: InputEvent) -> bool:

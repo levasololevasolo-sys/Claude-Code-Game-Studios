@@ -23,8 +23,9 @@ var pity: Dictionary = { "e": 0, "l": 0 }
 ## picked property of tiers 2 / 4 (slot -> {t2, t4}).
 var armor: Dictionary = { "head": 0, "torso": 0, "arms": 0, "legs": 0, "cloak": 0 }
 var armor_pick: Dictionary = {}
-## Капище Рода rules (economy-and-meta §3.4): reroll 0..2, second 0..1, wide 0..1.
-var up: Dictionary = { "reroll": 0, "second": 0, "wide": 0 }
+## Капище Рода rules (economy-and-meta §3.4): reroll 0..2, second 0..1, wide 0..1,
+## purse 0..2 (death keep), offer = offerings to Род made (endless, fix-plan P1-6).
+var up: Dictionary = { "reroll": 0, "second": 0, "wide": 0, "purse": 0, "offer": 0 }
 ## Amulets of Сова (economy §3.10 `lanterns` / `lantern`): bought ids and the worn one.
 var lanterns: Dictionary = { "ring": true }
 var lantern: String = "ring"
@@ -52,7 +53,7 @@ static func defaults() -> Dictionary:
 		"runs": 0, "wins": 0, "bestRooms": 0, "bosses": {},
 		"weapon": "stick", "sub": "", "weapons": { "stick": true }, "subs": {}, "pity": { "e": 0, "l": 0 },
 		"armor": { "head": 0, "torso": 0, "arms": 0, "legs": 0, "cloak": 0 }, "armor_pick": {},
-		"up": { "reroll": 0, "second": 0, "wide": 0 }, "lanterns": { "ring": true }, "lantern": "ring",
+		"up": { "reroll": 0, "second": 0, "wide": 0, "purse": 0, "offer": 0 }, "lanterns": { "ring": true }, "lantern": "ring",
 		"story": story_defaults(), "difficulty": "", "artifacts": {}, "gods_off": [], "svarog_dry": 0 }
 
 ## Empty dialogue memory (living-world §1.4).

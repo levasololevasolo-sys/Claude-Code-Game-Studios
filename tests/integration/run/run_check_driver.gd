@@ -153,7 +153,9 @@ func _run() -> void:
 	_check(String(sum.summary.run.get("killed_by", "")) != "", "summary names the killer: %s" % sum.summary.run.get("killed_by"))
 	var after: int = get_node("/root/Game").meta.embers
 	var run_embers := int(sum.summary.run.embers)
-	_check(after == bank + run_embers and run_embers >= embers, "embers banked: %d + %d = %d" % [bank, run_embers, after])
+	var kept := int(sum.summary.get("embers_banked", -1))
+	_check(kept == roundi(run_embers * Tune.f("death_keep")) and after == bank + kept and run_embers >= embers,
+		"death banks death_keep of the embers: %d + %d of %d = %d" % [bank, kept, run_embers, after])
 	sd = _save_dict()
 	_check(sd.get("run") == null and int(sd.meta.embers) == after and int(sd.meta.runs) == 2, "save after death: run null, meta embers %s, runs %s" % [sd.meta.get("embers"), sd.meta.get("runs")])
 	var old_seed := _d.run.run_seed

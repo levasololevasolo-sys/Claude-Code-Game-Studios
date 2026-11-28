@@ -122,6 +122,18 @@ func _run() -> void:
 	_check(ok, "Капище menu opens after Чур's line")
 	(b.screen as ShopScreen).pick(0)
 	_check(int(game.meta.up.reroll) == 1 and game.meta.embers == 20000 - 60, "Второй взгляд bought: reroll %d, embers %d" % [int(game.meta.up.reroll), game.meta.embers])
+	# fix-plan P1-6: «Крепкая сума» and the endless offering to Род.
+	var kap := b.screen as ShopScreen
+	var kids: Array = (Tune.table("base").kapishe as Dictionary).keys()
+	kap.pick(kids.find("purse"))
+	_check(int(game.meta.up.purse) == 1, "Крепкая сума level 1")
+	var e0: int = game.meta.embers
+	kap.pick(kids.size())
+	_check(int(game.meta.up.offer) == 1 and game.meta.embers == e0 - 500, "offering to Род: 500 embers, count 1")
+	kap.sel = kids.size()
+	kap.queue_redraw()
+	await _frames(4)
+	await _shot("base-kapishe-offering.png")
 	(b.screen as ShopScreen).close()
 	await _frames(3)
 	# Сова
@@ -161,7 +173,37 @@ func _run() -> void:
 			if int(game.meta.armor[s]) < t:
 				shop.pick(slots.find(s))
 	_check(DialogueRules.title_of(game.meta.armor) == 4, "every slot at tier 4: %s" % [game.meta.armor])
-	shop.close()
+	# fix-plan P1-6: the weapon rack behind the armor list.
+	shop.pick(slots.size())
+	ok = await _wait(func() -> bool: return b.screen is ShopScreen and (b.screen as ShopScreen).title.ends_with("Оружие"), 60)
+	_check(ok, "Потап's weapon rack opens from the armor list")
+	if ok:
+		var rack := b.screen as ShopScreen
+		var wids := Base.weapon_ids()
+		var si := wids.find_custom(func(it: Dictionary) -> bool: return it.id == "spear" and not it.sub)
+		rack.pick(si)
+		_check(game.meta.weapons.get("spear", false) and game.meta.weapon == "spear", "Рогатина bought and taken to the start")
+		rack.sel = si
+		rack.queue_redraw()
+		await _frames(4)
+		await _shot("base-potap-weapons.png")
+		rack.sel = wids.size()
+		rack._move(0)
+		await _frames(3)
+		await _shot("base-potap-weapons-scrolled.png")
+		rack.close()
+		await _frames(3)
+		game.meta.weapon = "stick"
+	b._open_menu("trade")
+	ok = await _wait(func() -> bool: return b.screen is ShopScreen, 30)
+	if ok:
+		var g0 := int(game.meta.res.gears)
+		(b.screen as ShopScreen).pick(0)
+		_check(int(game.meta.res.gears) == g0 - 3, "Офеня's barter takes 3 gears")
+		await _frames(4)
+		await _shot("base-ofenya-trade.png")
+		(b.screen as ShopScreen).close()
+	shop = null
 	await _frames(5)
 	var vis: HeroVisual = _w.player.visual as HeroVisual
 	_check(int(vis.tiers.get("helmet", 0)) == 5 and int(vis.tiers.get("torso_armor", 0)) == 5, "hero look: helmet %s, torso %s" % [vis.tiers.get("helmet"), vis.tiers.get("torso_armor")])

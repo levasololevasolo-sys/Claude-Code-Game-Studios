@@ -654,5 +654,7 @@
   "forge_offer": 3,
   "swing_floor": 0.09,
   "_prophet": "gods-expansion §3.13.",
-  "gods_min_on": 4
+  "gods_min_on": 4,
+  "_death_keep": "Share of the run's embers banked on death or quit (fix-plan P1-6); a win banks all. Капище «Крепкая сума» raises it (base.json kapishe.purse.keep).",
+  "death_keep": 0.7
 }

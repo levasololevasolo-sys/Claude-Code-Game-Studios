@@ -35,6 +35,10 @@ var input: ChoiceInput
 var rows: Array = []
 ## Last result line ("Куплено", reason).
 var status: String = ""
+## First row shown: a list longer than MAX_ROWS scrolls with the highlight.
+var top_i: int = 0
+## Rows shown at once without scrolling; a scrolling list shows one fewer.
+const MAX_ROWS: int = 8
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -50,16 +54,33 @@ func _process(dt: float) -> void:
 func refresh() -> void:
 	rows = rows_fn.call() if rows_fn.is_valid() else []
 	sel = clampi(sel, 0, rows.size())
+	top_i = scroll_top(sel, top_i, rows.size() + 1, MAX_ROWS)
 	queue_redraw()
+
+## Rows visible at once for `n` entries (all of them up to `max_rows`). Pure.
+static func window(n: int, max_rows: int) -> int:
+	return n if n <= max_rows else max_rows - 1
+
+## First visible row keeping `sel` in view, moving `top` as little as possible. Pure.
+static func scroll_top(sel: int, top: int, n: int, max_rows: int) -> int:
+	var w := window(n, max_rows)
+	if sel < top:
+		top = sel
+	elif sel >= top + w:
+		top = sel - w + 1
+	return clampi(top, 0, maxi(0, n - w))
 
 func _rects() -> Array:
 	var out: Array = []
+	var w := window(rows.size() + 1, MAX_ROWS)
 	for i in rows.size() + 1:
-		out.append(Rect2(LEFT, TOP + i * ROW_H, WIDTH, ROW_H - 10.0))
+		var on := i >= top_i and i < top_i + w
+		out.append(Rect2(LEFT, TOP + (i - top_i) * ROW_H, WIDTH, ROW_H - 10.0) if on else Rect2(-9999, -9999, 0, 0))
 	return out
 
 func _move(d: int) -> void:
 	sel = posmod(sel + d, rows.size() + 1)
+	top_i = scroll_top(sel, top_i, rows.size() + 1, MAX_ROWS)
 	hovered.emit(sel)
 	queue_redraw()
 
@@ -129,7 +150,9 @@ func close() -> void:
 func _draw() -> void:
 	var font: Font = ThemeDB.fallback_font
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.02, 0.04, 0.55))
-	var h := TOP + (rows.size() + 1) * ROW_H + 40.0
+	var n := rows.size() + 1
+	var w := window(n, MAX_ROWS)
+	var h := TOP + w * ROW_H + 40.0
 	var panel := Rect2(LEFT - 40, 110, WIDTH + 80, h - 70)
 	draw_rect(panel, C_PANEL)
 	draw_rect(panel, C_RED, false, 4.0)
@@ -138,7 +161,11 @@ func _draw() -> void:
 	if bank_fn.is_valid():
 		draw_string(font, Vector2(LEFT, 218), String(bank_fn.call()), HORIZONTAL_ALIGNMENT_LEFT, WIDTH, 26, C_DIM)
 	var rects := _rects()
-	for i in rows.size() + 1:
+	if top_i > 0:
+		draw_string(font, Vector2(LEFT, TOP - 14), "▲", HORIZONTAL_ALIGNMENT_RIGHT, WIDTH, 24, C_GOLD)
+	if top_i + w < n:
+		draw_string(font, Vector2(LEFT, TOP + w * ROW_H + 14), "▼ ещё %d" % (n - top_i - w), HORIZONTAL_ALIGNMENT_RIGHT, WIDTH, 24, C_GOLD)
+	for i in range(top_i, top_i + w):
 		var r: Rect2 = rects[i]
 		var on := i == sel
 		var row: Dictionary = rows[i] if i < rows.size() else { "text": "Уйти", "sub": "Esc", "enabled": true }

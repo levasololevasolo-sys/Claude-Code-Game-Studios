@@ -220,6 +220,35 @@ func _open_menu(kind: String) -> void:
 					a[slots[i]] = int(a[slots[i]]) + 1
 				dress_hero(a))
 			scr.closed.connect(func() -> void: dress_hero())
+			# fix-plan P1-6: the last row before «Уйти» opens Потап's weapon rack.
+			var base_rows := scr.rows_fn
+			scr.rows_fn = func() -> Array:
+				var r: Array = base_rows.call()
+				r.append({ "text": "Оружейная Потапа", "sub": "купить оружие: оно ляжет в руки на старте и будет выпадать в забегах", "enabled": true })
+				return r
+			var armor_pick := scr.pick_fn
+			scr.pick_fn = func(i: int) -> void:
+				if i < slots.size():
+					armor_pick.call(i)
+				else:
+					scr.close()
+					_open_menu.call_deferred("arms")
+		"arms":
+			var ids := weapon_ids()
+			scr.title = "Кузнец Потап — Оружие"
+			scr.rows_fn = func() -> Array: return _weapon_rows(ids)
+			scr.pick_fn = func(i: int) -> void:
+				var it: Dictionary = ids[i]
+				if ShopRules.buy_weapon(meta, String(it.id), bool(it.sub), Tune.table("subweapons" if it.sub else "weapons")):
+					_changed()
+		"trade":
+			var cfg: Dictionary = Tune.table("base").get("trade", {})
+			var pairs := trade_pairs(cfg)
+			scr.title = "Офеня — мена"
+			scr.rows_fn = func() -> Array: return _trade_rows(pairs, cfg)
+			scr.pick_fn = func(i: int) -> void:
+				if ShopRules.trade(meta, String(pairs[i][0]), String(pairs[i][1]), cfg):
+					_changed()
 		"amulet":
 			var base := Tune.table("base")
 			var ids: Array = (base.amulets as Dictionary).keys()
@@ -232,9 +261,17 @@ func _open_menu(kind: String) -> void:
 			var base := Tune.table("base")
 			var ids: Array = (base.kapishe as Dictionary).keys()
 			scr.title = "Капище Рода — правила забега"
-			scr.rows_fn = func() -> Array: return _up_rows(base, ids)
+			var off: Dictionary = base.get("offering", {})
+			scr.rows_fn = func() -> Array:
+				var r := _up_rows(base, ids)
+				if not off.is_empty():
+					r.append(_offering_row(off))
+				return r
 			scr.pick_fn = func(i: int) -> void:
-				if ShopRules.buy_up(meta, ids[i], base):
+				if i >= ids.size():
+					if ShopRules.make_offering(meta, off):
+						_changed()
+				elif ShopRules.buy_up(meta, ids[i], base):
 					_changed()
 	scr.closed.connect(func() -> void: screen = null)
 	_show(scr)
@@ -280,6 +317,69 @@ func _up_rows(base: Dictionary, ids: Array) -> Array:
 			sub += " · угли %d" % p
 		out.append({ "text": String(row.name), "sub": sub, "enabled": note == "", "note": note })
 	return out
+
+## Weapons Потап sells, mains then secondaries, cheapest first: [{id, sub}].
+static func weapon_ids() -> Array:
+	var out: Array = []
+	for t: String in ["weapons", "subweapons"]:
+		var rows: Dictionary = Tune.table(t)
+		var ids: Array = []
+		for id: String in rows:
+			if not id.begins_with("_") and rows[id] is Dictionary and not (rows[id].get("price", {}) as Dictionary).is_empty():
+				ids.append(id)
+		ids.sort_custom(func(a: String, b: String) -> bool:
+			return _price_sum(rows[a]) < _price_sum(rows[b]) or (_price_sum(rows[a]) == _price_sum(rows[b]) and a < b))
+		for id: String in ids:
+			out.append({ "id": id, "sub": t == "subweapons" })
+	return out
+
+static func _price_sum(row: Dictionary) -> int:
+	var n := 0
+	for k: String in row.get("price", {}):
+		n += int(row.price[k]) * (10 if k == "cores" else 1)
+	return n
+
+func _weapon_rows(ids: Array) -> Array:
+	var out: Array = []
+	for it: Dictionary in ids:
+		var t := "subweapons" if it.sub else "weapons"
+		var row: Dictionary = Tune.table(t)[it.id]
+		var owned: bool = (meta.subs if it.sub else meta.weapons).get(it.id, false)
+		var cost := ShopRules.weapon_price(row)
+		var worn: bool = (meta.sub if it.sub else meta.weapon) == it.id
+		var state := ("в руках на старте" + (" — снять" if it.sub else "")) if worn else ("куплено — взять на старт" if owned else ShopRules.cost_text(cost))
+		var ok: bool = owned or ShopRules.can_pay(meta, cost)
+		out.append({ "text": "%s%s" % [row.get("name", it.id), "  (доп.)" if it.sub else ""],
+			"sub": "%s · %s" % [row.get("tip", ""), state], "enabled": ok, "note": "" if ok else "Не хватает" })
+	return out
+
+## Офеня's barter pairs [from, to] over cfg.ids.
+static func trade_pairs(cfg: Dictionary) -> Array:
+	var out: Array = []
+	for a: String in cfg.get("ids", []):
+		for b: String in cfg.get("ids", []):
+			if a != b:
+				out.append([a, b])
+	return out
+
+func _trade_rows(pairs: Array, cfg: Dictionary) -> Array:
+	var out: Array = []
+	for p: Array in pairs:
+		var cost := { "embers": int(cfg.get("embers", 60)), "res": { p[0]: int(cfg.get("give", 3)) } }
+		var ok := ShopRules.can_pay(meta, cost)
+		out.append({ "text": "%s → %s 1" % [RunDirector.res_name(p[0]), RunDirector.res_name(p[1])],
+			"sub": "отдать: " + ShopRules.cost_text(cost), "enabled": ok, "note": "" if ok else "Не хватает" })
+	return out
+
+func _offering_row(off: Dictionary) -> Dictionary:
+	var n := int(meta.up.get("offer", 0))
+	var p := ShopRules.offering_price(n, off)
+	var b := ShopRules.offering_bonus(n, off)
+	var nb := ShopRules.offering_bonus(n + 1, off)
+	var sub := "углей из забега в банк +%d%%" % roundi(b * 100.0)
+	sub += (" → +%d%%" % roundi(nb * 100.0)) if nb > b else " (предел; дальше — только честь)"
+	sub += " · подношений %d · угли %d" % [n, p]
+	return { "text": String(off.get("name", "Подношение Роду")), "sub": sub, "enabled": meta.embers >= p, "note": "" if meta.embers >= p else "Не хватает углей" }
 
 func _changed() -> void:
 	if meta.embers < _embers:

@@ -173,7 +173,7 @@ func _run() -> void:
 	await _frames(3)
 	pm2._quit()
 	await _frames(10)
-	_check(_w.director.phase == "summary" and game.get("meta").embers == bank0 + 7, "quit ends the run and banks its 7 embers")
+	_check(_w.director.phase == "summary" and game.get("meta").embers == bank0 + roundi(7 * Tune.f("death_keep")), "quit ends the run and banks death_keep of its 7 embers")
 	st.reset_controls()
 	st.apply()
 	_check(InputMap.event_is_action(sp, "jump") and st.code_at("jump", "kbm", 0) == "key:%d" % KEY_SPACE, "reset gives jump back Space")

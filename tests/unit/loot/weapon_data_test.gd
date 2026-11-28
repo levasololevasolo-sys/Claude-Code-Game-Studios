@@ -83,7 +83,7 @@ func test_price_sums_ac15() -> void:
 		for id: String in rows:
 			for k: String in rows[id].price:
 				sum[k] = int(sum.get(k, 0)) + int(rows[id].price[k])
-	assert_dict(sum).is_equal({ "iron": 70, "resin": 48, "frost": 40, "hearts": 2 })
+	assert_dict(sum).is_equal({ "gears": 70, "bronze": 48, "pearls": 40, "cores": 2 })  # renamed to the bank ids (fix-plan P1-6)
 
 func test_quality_and_affix_stats_ac5() -> void:
 	var a := Weapon.make("flail", Weapon.ARM, 3, "a_perun")
@@ -112,4 +112,4 @@ func test_new_save_defaults_ac13() -> void:
 	assert_dict(m.weapons).is_equal({ "stick": true })
 	assert_dict(m.pity).is_equal({ "e": 0, "l": 0 })
 	assert_str(m.sub).is_empty()
-	assert_int(int(Tune.table("weapons").blade.price.iron)).is_equal(8)
+	assert_int(int(Tune.table("weapons").blade.price.gears)).is_equal(8)
