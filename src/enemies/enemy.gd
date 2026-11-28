@@ -186,10 +186,58 @@ func setup() -> void:
 func _after_hurt(_hit: Hit) -> void:
 	pass
 
-## Hook called every tick while dead. Default: the body is removed.
-func _dead_tick(_dt: float) -> void:
+## Hook called every tick while dead. Default: the body burns away in
+## `death_dissolve` s (fix-plan P2-6), then is removed. It leaves the
+## "enemies" group at once, so rooms count as cleared on the killing blow.
+func _dead_tick(dt: float) -> void:
 	remove_from_group("enemies")
-	queue_free()
+	var dur := Tune.f("death_dissolve") if Tune.data.has("death_dissolve") else 0.0
+	if dissolve_t < 0.0:
+		if dur <= 0.0 or not ResourceLoader.exists(DISSOLVE_SHADER):
+			queue_free()
+			return
+		_start_dissolve()
+	dissolve_t += dt
+	if _numbers_layer:
+		_numbers_layer.queue_redraw()
+	(material as ShaderMaterial).set_shader_parameter("progress", dissolve_k(dissolve_t, dur))
+	if dissolve_t >= dur:
+		queue_free()
+
+const DISSOLVE_SHADER: String = "res://assets/shaders/death_dissolve.gdshader"
+## Seconds since the death dissolve began; < 0 = not started.
+var dissolve_t: float = -1.0
+var _numbers_layer: Node2D
+
+## Dissolve progress 0..1 after `t` of `dur` s (eased in: the body holds a
+## moment, then burns fast). Pure.
+static func dissolve_k(t: float, dur: float) -> float:
+	if dur <= 0.0:
+		return 1.0
+	var k := clampf(t / dur, 0.0, 1.0)
+	return k * k * (3.0 - 2.0 * k)
+
+## Puts the dissolve material on this node; every drawing child without its own
+## material uses it (the rim copy and shader looks keep theirs and are hidden).
+func _start_dissolve() -> void:
+	dissolve_t = 0.0
+	var m := ShaderMaterial.new()
+	m.shader = load(DISSOLVE_SHADER) as Shader
+	m.set_shader_parameter("edge_col", Color(String(Tune.data.get("death_dissolve_edge", "#ffb35a"))))
+	material = m
+	for n in find_children("*", "CanvasItem", true, false):
+		var ci := n as CanvasItem
+		if ci.material == null:
+			ci.use_parent_material = true
+		else:
+			ci.visible = false
+	# The damage numbers move to a layer of their own the dissolve leaves alone.
+	var nl := Node2D.new()
+	nl.name = "Numbers"
+	nl.material = CanvasItemMaterial.new()
+	nl.draw.connect(func() -> void: draw_numbers(nl))
+	add_child(nl)
+	_numbers_layer = nl
 
 ## True while the kind is telegraphing an attack (wind-up glow, GDD amulet-and-flare).
 func is_winding() -> bool:
@@ -817,7 +865,6 @@ func _draw_windup_outline(points: PackedVector2Array) -> void:
 func _draw_overlay() -> void:
 	draw_set_transform(Vector2.ZERO)
 	var font: Font = ThemeDB.fallback_font
-	var life := Tune.f("damage_number_time")
 	if hp < max_hp:
 		draw_rect(Rect2(-22, -h - 18, 44, 5), Color(0, 0, 0, 0.6))
 		draw_rect(Rect2(-22, -h - 18, 44 * maxf(hp, 0.0) / maxf(max_hp, 1.0), 5), Color("#e05a4a"))
@@ -851,11 +898,19 @@ func _draw_overlay() -> void:
 	if show_state:
 		draw_string(font, Vector2(-30, -h - 52), "%s %.2f" % ["zz" if asleep else st, t], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.8, 1, 0.9))
 	_draw_status(font)
+	if dissolve_t < 0.0:
+		draw_numbers(self)
+
+## Draws the floating damage numbers on `ci` (this enemy, or the number layer
+## that outlives the death dissolve, so the killing blow's number stays whole).
+func draw_numbers(ci: CanvasItem) -> void:
+	var font: Font = ThemeDB.fallback_font
+	var life := Tune.f("damage_number_time")
 	for i in numbers.size():
 		var n: Dictionary = numbers[i]
 		var stack := float(numbers.size() - 1 - i) * 18.0  # older numbers sit higher
-		draw_string_outline(font, Vector2(n.x - 8, -h - 26 - stack - (life - n.t) * 60.0), str(n.v), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 4, Color(0.1, 0.05, 0.0, n.t / life))
-		draw_string(font, Vector2(n.x - 8, -h - 26 - stack - (life - n.t) * 60.0), str(n.v), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1, 0.9, 0.5, n.t / life))
+		ci.draw_string_outline(font, Vector2(n.x - 8, -h - 26 - stack - (life - n.t) * 60.0), str(n.v), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 4, Color(0.1, 0.05, 0.0, n.t / life))
+		ci.draw_string(font, Vector2(n.x - 8, -h - 26 - stack - (life - n.t) * 60.0), str(n.v), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1, 0.9, 0.5, n.t / life))
 
 ## Adds `v` to the floating numbers: within `window` s of the newest one it is
 ## summed into it (fast hits read as one number, review P1-2), else a new one.
