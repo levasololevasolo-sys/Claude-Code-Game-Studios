@@ -112,13 +112,13 @@ func _draw() -> void:
 		draw_colored_polygon(PackedVector2Array([c + Vector2(0, -8), c + Vector2(7, 0), c + Vector2(0, 8), c + Vector2(-7, 0)]), col)
 		draw_string_outline(font, Vector2(x + 22, 26), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT, 5, Color(0, 0, 0, 0.85))
 		draw_string(font, Vector2(x + 22, 26), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT, col)
-		xs[e.key] = x + 22 + w
 		var note := String(e.get("note", ""))
 		if note != "":
 			var nx := x + 22 + w + 10
 			draw_string_outline(font, Vector2(nx, 26), note, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT - 4, 5, Color(0, 0, 0, 0.85))
 			draw_string(font, Vector2(nx, 26), note, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT - 4, Color(col, 0.6))
 			w += 10 + font.get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT - 4).x
+		xs[e.key] = x + 22 + w
 		x += 22 + w + GAP
 	for p: Dictionary in _pops:
 		if not xs.has(p.key):
@@ -126,8 +126,9 @@ func _draw() -> void:
 		var k := float(p.t) / POP_TIME
 		var a := clampf(1.6 - k * 1.6, 0.0, 1.0)
 		var s := "+%d" % int(p.n)
+		# drops in under its entry, off the bars above (review r2 D19)
 		var pw := font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT - 2).x
-		var pos := Vector2(float(xs[p.key]) - pw, 2 - 16 * k)  # rises above its number
+		var pos := Vector2(float(xs[p.key]) - pw, 50 + 8 * k)
 		var col := Color("#ffd27a") if p.key == "embers" else Color("#f0e6c8")
 		col.a = a
 		draw_string_outline(font, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT - 2, 5, Color(0, 0, 0, 0.85 * a))
