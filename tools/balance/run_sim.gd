@@ -103,7 +103,12 @@ func _gods() -> Array:
 		var r: Variant = T.runes[id]
 		if r is Dictionary and (r as Dictionary).has("god") and String(r.slot) == "strike" and not String(r.god) in all:
 			all.append(String(r.god))
-	all.shuffle()
+	# seeded Fisher-Yates (Array.shuffle uses the global RNG: runs would differ)
+	for i in range(all.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var tmp: Variant = all[i]
+		all[i] = all[j]
+		all[j] = tmp
 	return all.slice(0, int(T.tuning.patrons_n))
 
 func _build(t: int) -> Dictionary:
