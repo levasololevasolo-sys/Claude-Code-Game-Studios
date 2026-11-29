@@ -848,14 +848,6 @@
   "note": "source out/bf_gorynych_head1_breath_w.png; redo after art review; neck cut flat: crop"
  },
  {
-  "name": "bf_gorynych_head1_down",
-  "queue_index": 391,
-  "tries": 3,
-  "status": "ok",
-  "file": "bosses/bf_gorynych_head1_down.png",
-  "note": "source out/bf_gorynych_head1_down.png; redo after art review; neck cut flat: crop"
- },
- {
   "name": "bf_gorynych_head2_idle",
   "queue_index": 393,
   "tries": 3,
@@ -934,5 +926,93 @@
   "status": "ok",
   "file": "bosses/bf_gorynych_head1_hurt.png",
   "note": "source out/bf_gorynych_head1_hurt.png; redo after art review; mouth interior keys out as a hole"
+ },
+ {
+  "name": "bf_kikimora_surface",
+  "queue_index": 418,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_kikimora_surface.png",
+  "note": "source out/bf_kikimora_surface.png; "
+ },
+ {
+  "name": "bf_kikimora_hang",
+  "queue_index": 419,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_kikimora_hang.png",
+  "note": "source out/bf_kikimora_hang.png; "
+ },
+ {
+  "name": "bf_kikimora_drop",
+  "queue_index": 420,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_kikimora_drop.png",
+  "note": "source out/bf_kikimora_drop.png; "
+ },
+ {
+  "name": "bf_koschei_quest_chest_open",
+  "queue_index": 422,
+  "tries": 1,
+  "status": "ok",
+  "file": "props-fx/bf_koschei_quest_chest_open.png",
+  "note": "source out/bf_koschei_quest_chest_open.png; "
+ },
+ {
+  "name": "bf_koschei_quest_hare_run",
+  "queue_index": 423,
+  "tries": 1,
+  "status": "ok",
+  "file": "props-fx/bf_koschei_quest_hare_run.png",
+  "note": "source out/bf_koschei_quest_hare_run.png; "
+ },
+ {
+  "name": "bf_koschei_dash_w",
+  "queue_index": 413,
+  "tries": 3,
+  "status": "ok",
+  "file": "bosses/bf_koschei_dash_w.png",
+  "note": "source out/bf_koschei_dash_w.png; redo after art review"
+ },
+ {
+  "name": "bf_likho_blind_idle",
+  "queue_index": 408,
+  "tries": 3,
+  "status": "ok",
+  "file": "bosses/bf_likho_blind_idle.png",
+  "note": "source out/bf_likho_blind_idle.png; redo after art review"
+ },
+ {
+  "name": "bf_likho_blind_charge",
+  "queue_index": 409,
+  "tries": 3,
+  "status": "ok",
+  "file": "bosses/bf_likho_blind_charge.png",
+  "note": "source out/bf_likho_blind_charge.png; redo after art review"
+ },
+ {
+  "name": "bf_kikimora_dive",
+  "queue_index": 416,
+  "tries": 3,
+  "status": "ok",
+  "file": "bosses/bf_kikimora_dive.png",
+  "note": "source out/bf_kikimora_dive.png; redo after art review"
+ },
+ {
+  "name": "bf_gorynych_head1_down",
+  "queue_index": 391,
+  "tries": 3,
+  "status": "ok",
+  "file": "bosses/bf_gorynych_head1_down.png",
+  "note": "source out/bf_gorynych_head1_down.png; redo after art review; neck cut flat: crop"
+ },
+ {
+  "name": "bf_koschei_quest_duck_fly",
+  "queue_index": 424,
+  "tries": 1,
+  "status": "ok",
+  "file": "props-fx/bf_koschei_quest_duck_fly.png",
+  "note": "source out/bf_koschei_quest_duck_fly.png; "
  }
 ]
