@@ -1,0 +1,33 @@
+{
+  "_note": "Player-behaviour assumptions of the balance model (tools/balance/balance_model.gd, design/balance/balance-pass-2026-11-29.md). Not gameplay values: the game never reads this file. blows_per_s / uptime.boss = the lair boss TTK convention of tests/unit/enemies/boss_ttk_test.gd and mini_bosses.json ttk. uptime.room = share of a fight spent hitting ordinary packs. cc_base = share of time a target is stunned without a root rune (parry, Flare stun, wall slams). edge_clean_share = share of strikes landing on a target with no god status when the build has on-hit statuses. hp_frac_avg = mean hero hp share (Ярь). back_share = share of hits from behind (Святовит). dash_use = share of dashes that hit. wall_slams_per_s = wall slams a second in a room fight. hit_rate = hits an alive enemy lands on the hero a second. runes_at_tier = runes held when entering location t (the god doors and the lair cards before it). raise_p = chance a held rune has been raised once by then (twice = raise_p²). q_share = share of weapons of quality 2 / 3 by location. legend_p = chance a legend is held by location t. career = the depth a player of run index >= from reaches, and the win chance there.",
+  "blows_per_s": 1.6,
+  "uptime": { "boss": 0.4, "room": 0.55 },
+  "cc_base": { "boss": 0.05, "room": 0.12 },
+  "edge_clean_share": 0.15,
+  "hp_frac_avg": 0.6,
+  "back_share": 0.3,
+  "dash_use": 0.35,
+  "wall_slams_per_s": 0.12,
+  "hit_rate": 0.045,
+  "runes_at_tier": [2, 4, 5, 6, 7],
+  "raise_p": [0.0, 0.3, 0.5, 0.65, 0.75],
+  "q_share": [[0.0, 0.0], [0.25, 0.05], [0.4, 0.12], [0.45, 0.2], [0.45, 0.3]],
+  "legend_p": [0.0, 0.05, 0.25, 0.4, 0.5],
+  "loot_rooms_per_loc": 0.8,
+  "fights_per_loc": 6,
+  "mini_share": 0.6,
+  "curio_embers": 18,
+  "vow_kept": 0.5,
+  "udal_p": [0.35, 0.1, 0.02],
+  "peddler_spend": 0.35,
+  "career": [
+    { "from": 1, "depth": 1, "win": 0.0 },
+    { "from": 3, "depth": 2, "win": 0.0 },
+    { "from": 7, "depth": 3, "win": 0.0 },
+    { "from": 12, "depth": 4, "win": 0.0 },
+    { "from": 18, "depth": 5, "win": 0.25 },
+    { "from": 26, "depth": 5, "win": 0.5 }
+  ],
+  "samples": 400,
+  "seed": 2911
+}
