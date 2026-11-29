@@ -458,11 +458,55 @@ func forge_row(id: String) -> Dictionary:
 	var r: Variant = forge_table.get(id, {})
 	return r if r is Dictionary else {}
 
-## Takes upgrade `id` (no levels, never twice).
+## Takes upgrade `id` (no levels, never twice). A god upgrade with rune_level
+## (Наковальня богов, SD-06) raises the rune in its needs_slot at once, at most
+## to MAX_LEVEL; a save rebuilt by from_dict keeps the levels and skips this.
 func take_forge(id: String) -> void:
 	if forge_table.has(id) and not id in forge:
 		forge.append(id)
 		_body_cache.clear()
+		var r := forge_row(id)
+		for i in int(r.get("rune_level", 0)):
+			level_up(String(slots.get(String(r.get("needs_slot", "strike")), "")))
+
+## True when god upgrade row `r` (SD-06) may be offered now: its needs_slot
+## holds a god's rune, a paid_only row only on the paid third reforge, a
+## rune_level row only while that rune can still rise. Plain rows: true.
+func forge_row_ok(r: Dictionary, paid: bool = false) -> bool:
+	var need := String(r.get("needs_slot", ""))
+	if need != "":
+		var g := slot_god(need)
+		if g == "" or g == "rod":
+			return false
+	if bool(r.get("paid_only", false)) and not paid:
+		return false
+	if int(r.get("rune_level", 0)) > 0 and level(String(slots.get(need, ""))) >= MAX_LEVEL:
+		return false
+	return true
+
+## Status payload the held god upgrades (SD-06 god_status: Клеймо бога, Закалка
+## в стихии) put on a forge hit of kind `on` ("fin_shot", "charged", "deflect"):
+## the wrath_status (gods.json) of the god in the row's slot at its amount.
+## {} when none applies. Pure apart from the gods table.
+func forge_god_payload(on: String, tune: Dictionary) -> Dictionary:
+	var p := {}
+	for id in forge:
+		var gs: Variant = forge_row(id).get("god_status", {})
+		if not gs is Dictionary or not on in ((gs as Dictionary).get("on", []) as Array):
+			continue
+		var g := slot_god(String((gs as Dictionary).get("slot", "strike")))
+		if g == "" or g == "rod":
+			continue
+		var st := String((Tune.table("gods").get(g, {}) as Dictionary).get("wrath_status", ""))
+		_add_status(p, st, float((gs as Dictionary).get("amount", 1.0)), tune)
+	return p
+
+## Sum of numeric key `key` over the held upgrades of any family (fin_fill, SD-06).
+func forge_sum(key: String) -> float:
+	var s := 0.0
+	for id in forge:
+		s += float(forge_row(id).get(key, 0.0))
+	return s
 
 ## Upgrades working with `family` now ("any" ones always).
 func forge_active(family: String) -> Array[Dictionary]:
@@ -490,11 +534,12 @@ func forge_hook(family: String, key: String) -> Dictionary:
 	return out
 
 ## Untaken upgrades for a weapon of `family`: {fam: [...], any: [...]}, sorted.
-func forge_pool(family: String) -> Dictionary:
+## `paid` = the paid third reforge (С-4) is being offered (forge_row_ok).
+func forge_pool(family: String, paid: bool = false) -> Dictionary:
 	var fam: Array[String] = []
 	var any: Array[String] = []
 	for id: String in forge_table:
-		if id in forge:
+		if id in forge or not forge_row_ok(forge_row(id), paid):
 			continue
 		var f := String(forge_row(id).get("family", ""))
 		if f == family:

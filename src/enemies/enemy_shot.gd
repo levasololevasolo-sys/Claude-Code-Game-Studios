@@ -116,6 +116,8 @@ func _hit_enemies() -> void:
 		if e.hurt_rect().grow(r).has_point(position):
 			var hit := Hit.make(Hit.Kind.PROJECTILE, dmg, position.x - signf(vel.x), Tune.f("parry_reflect_kb"))
 			hit.source = source if is_instance_valid(source) else null  # the shooter may be dead by now
+			if has_meta(&"payload"):  # Закалка в стихии (SD-06)
+				hit.add_payload(get_meta(&"payload"))
 			e.hurt(hit)
 			var left := int(get_meta(&"pierce", 1)) - 1
 			if left > 0:

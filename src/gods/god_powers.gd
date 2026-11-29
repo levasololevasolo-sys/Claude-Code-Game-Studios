@@ -240,6 +240,9 @@ func _reflect(s: EnemyShot, k: float, pierce: int) -> void:
 	var v := ParryRules.reflect_velocity(s.position, s.vel, alive, shooter.center() if alive else Vector2.ZERO, Tune.data)
 	s.reflect(v, s.dmg * k, hero)
 	s.set_meta(&"pierce", pierce)
+	var gp := _b().forge_god_payload("deflect", Tune.data)
+	if not gp.is_empty():
+		s.set_meta(&"payload", gp)
 
 func _tick_shots(dt: float) -> void:
 	var list := _enemies()
@@ -259,6 +262,8 @@ func _tick_shots(dt: float) -> void:
 				s.life = 0.0
 		elif String(s.kind) == "disk":
 			_seek_halo(s, list, dt)
+		elif String(s.kind) == "wisp":
+			_seek_wisp(s, list, dt)
 		s.vel = (s.vel as Vector2) + Vector2(0, float(s.get("grav", 0.0)) * dt)
 		s.pos = (s.pos as Vector2) + (s.vel as Vector2) * dt
 		if hero.world and World.shot_blocked(hero.world, s.pos, Tune.f("shot_floor")) and boom.is_empty():
@@ -270,8 +275,12 @@ func _tick_shots(dt: float) -> void:
 			s.hit[id] = true
 			if String(s.kind) == "disk":
 				_disk_hit(e, float(s.dmg))
+			elif String(s.kind) == "wisp":
+				_wisp_hit(e, s)
 			else:
 				var p := _b().payload("strike", 1.0, Tune.data) if bool(s.get("rune", false)) else {}
+				if String(s.kind) == "spark":  # Клеймо бога (SD-06): fin_shot carries the Strike god's status
+					p.merge(_b().forge_god_payload("fin_shot", Tune.data))
 				strike(e, Hit.Kind.PROJECTILE, float(s.dmg), p, Tune.f("knockback") * 0.5, (s.pos as Vector2).x - signf((s.vel as Vector2).x))
 	shots.assign(shots.filter(func(s: Dictionary) -> bool: return s.life > 0.0))
 
@@ -291,6 +300,48 @@ func _seek_halo(s: Dictionary, list: Array[Enemy], dt: float) -> void:
 	var want := (best.center() - (s.pos as Vector2)).angle()
 	var a := rotate_toward(v.angle(), want, 6.0 * dt)
 	s.vel = Vector2.RIGHT.rotated(a) * v.length()
+
+# ---------------- Veles: Навья дань wisps (SD-04) ----------------
+
+## Live wisps now (wisp_max counts them).
+func wisps_alive() -> int:
+	return shots.filter(func(s: Dictionary) -> bool: return String(s.kind) == "wisp").size()
+
+## A cursed non-boss `e` killed by `hit` lets out its wisps (RodRunes.wisp_count).
+func _veles_wisps(e: Enemy, hit: RefCounted) -> void:
+	var n := RodRunes.wisp_count(_b(), e.status.cursed(), e.boss, (hit as Hit).mods if hit is Hit else {}, wisps_alive())
+	if n <= 0:
+		return
+	var w := RodRunes.wisp(_b(), Tune.f("strike_dmg"))
+	for i in n:
+		var dir := Vector2.UP.rotated((i - (n - 1) / 2.0) * 0.6)
+		shots.append({ "kind": "wisp", "pos": e.center(), "vel": dir * float(w.speed), "r": 10.0, "dmg": float(w.dmg),
+			"life": float(w.life), "age": 0.0, "hit": {}, "col": Enemy.god_colour("veles"), "pierce": 1, "look": "wisp",
+			"seek_r": float(w.r), "curse": float(w.curse) })
+
+## Steers wisp `s` to the nearest enemy within its seek_r.
+func _seek_wisp(s: Dictionary, list: Array[Enemy], dt: float) -> void:
+	var best: Enemy = null
+	var bd := float(s.get("seek_r", 400.0))
+	for e in list:
+		var d := e.center().distance_to(s.pos)
+		if d < bd:
+			bd = d
+			best = e
+	if best == null:
+		return
+	var v: Vector2 = s.vel
+	s.vel = Vector2.RIGHT.rotated(rotate_toward(v.angle(), (best.center() - (s.pos as Vector2)).angle(), 8.0 * dt)) * v.length()
+
+## A wisp lands: its damage and curse; its kill sets wisp_depth 1 (no chain).
+func _wisp_hit(e: Enemy, s: Dictionary) -> void:
+	var h := Hit.make(Hit.Kind.PROJECTILE, float(s.dmg), (s.pos as Vector2).x - signf((s.vel as Vector2).x), 0.0)
+	h.source = hero
+	h.mods = _b().damage_mods(false).duplicate()
+	h.mods["wisp_depth"] = 1
+	h.add_payload(RunBuild.status_payload("curse", float(s.curse), Tune.data))
+	e.hurt(h)
+	s.life = 0.0
 
 # ---------------- Semargl: the dog ----------------
 
@@ -433,6 +484,7 @@ func _on_killed(enemy: Node2D, _hit: RefCounted) -> void:
 	if e == null or hero == null or not is_instance_valid(hero) or hero.dead or _b() == null:
 		return
 	var b := _b()
+	_veles_wisps(e, _hit)
 	if e.status.blinded() and b.has("dazhbog_p"):
 		_heal("dazhbog", b.value("dazhbog_p", "heal", 0.0), b.value("dazhbog_p", "room_cap", 15.0))
 	if e.status.yar > StatusSet.EPS:

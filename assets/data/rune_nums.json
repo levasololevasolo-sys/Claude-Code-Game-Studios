@@ -47,6 +47,7 @@
   "rune": {
     "moth": { "jumps": { "fmt": "прыжков в воздухе: +{v}", "as": "plain" } },
     "echo": { "power": { "fmt": "повтор: {v} силы", "as": "share" } },
+    "magnet": { "loot": { "fmt": "угли за убийства {v}", "as": "pct" } },
     "perun_f": { "jumps": { "fmt": "разряд: ещё {v} цели", "as": "plain" } }
   },
   "labels": {

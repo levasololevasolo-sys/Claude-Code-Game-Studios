@@ -118,6 +118,8 @@ var flare_element: String = FlareElement.PURE
 var flare_t: float = 0.0
 ## Power P captured at the press (F3).
 var flare_p: float = 0.0
+## Echoes of released Flares waiting their gap (Эхо Вспышки, RodRunes.echo_schedule).
+var flare_echoes: Array[Dictionary] = []
 ## Buffered Flare press (during a dash), s.
 var flare_buf: float = 0.0
 ## Scripted input for automated runs. Set `scripted` to true and fill `fake` with
@@ -409,10 +411,14 @@ func _step(dt: float) -> void:
 				air_jumps_left -= 1
 				jump_buf = 0.0
 				Events.hero_acted.emit(&"jump", 0.8)
+				if RodRunes.feathers_on(build):
+					_moth_feathers()
 	_update_aim()
 	_update_attack(dt, on_floor)
 	_update_sub(dt)
 	_update_swap(dt)
+	for d in RodRunes.echo_due(flare_echoes, dt):
+		_echo_flare(d)
 	since_dash += dt
 	combo_t -= dt; dash_cd -= dt; jump_buf -= dt; coyote_t -= dt; inv -= dt; atk_buf -= dt; drop_t -= dt
 	set_collision_mask_value(PLATFORM_LAYER, drop_t <= 0.0)
@@ -421,7 +427,7 @@ func _step(dt: float) -> void:
 	on_floor = is_on_floor()
 	if on_floor:
 		coyote_t = Tune.f("coyote")
-		air_jumps_left = int(Tune.f("air_jumps"))
+		air_jumps_left = int(Tune.f("air_jumps")) + RodRunes.air_jumps(build)  # + Прыжок Финиста
 		if not was_on_floor:
 			land = clampf(fall_v / Tune.f("land_ref_speed"), 0.2, 1.0)
 			Events.hero_acted.emit(&"land", land)
@@ -719,6 +725,7 @@ func _strike_hits() -> void:
 				break
 		var blocked := DamageRules.shield_blocks(hit, e.hit_view())
 		_rune_strike(hit, fin)
+		_forge_gods(hit, fin)
 		_mech_on_hit(e, hit, fin)
 		var was_rooted := e.status.rooted()
 		var dealt := e.hurt(hit)
@@ -1187,7 +1194,7 @@ func _on_break_finished(_enemy: Node2D) -> void:
 
 func _on_enemy_killed(enemy: Node2D, hit: RefCounted) -> void:
 	var kc := (amulet.kill_charge() + Legacy.add("kill_charge")) if amulet else 0.0  # + «Голодный огонь»
-	if amulet and kc > 0.0 and flare_t <= 0.0:
+	if amulet and kc > 0.0 and flare_t <= 0.0 and (not hit is Hit or RodRunes.kill_charges((hit as Hit).mods)):  # echo kills: no charge
 		amulet.add_flat(kc)
 	if not is_inside_tree() or not enemy is Enemy:
 		return
@@ -1204,7 +1211,7 @@ func _on_enemy_killed(enemy: Node2D, hit: RefCounted) -> void:
 
 ## The Flare key: below 100 a fizzle; at 100+ starts the breath. True if started.
 func _press_flare() -> bool:
-	var p := amulet.try_fire()
+	var p := amulet.try_fire(RodRunes.linger_keep(build, amulet.ready_at()))  # Тлеющий остаток
 	if p <= 0.0:
 		return false
 	flare_p = p * build.yar_mult("flare", hp, Legacy.max_hp()) * build.level_k("flare", Tune.data)  # rune level, balance pass 3
@@ -1241,7 +1248,52 @@ func _release_flare() -> void:
 		get_parent().add_child(f)
 	FlareElement.apply_to_hero(flare_element, self, f.touched(), Tune.data, build)
 	_flare_gods()
+	RodRunes.echo_schedule(flare_echoes, build, f.chest, flare_p, flare_element, false)
 	Events.flare_fired.emit(amulet.shape(), flare_p)
+
+## Эхо Вспышки (SD-04): the queued echo `d` fires where the Flare was, weaker
+## and smaller, same shape and element; no breath, no world slow, no hero
+## element effects. Its hits carry mods.echo, so it never charges the amulet
+## and never echoes again.
+func _echo_flare(d: Dictionary) -> void:
+	if dead or amulet == null:
+		return
+	var f := Flare.new()
+	f.setup(self, amulet.row, amulet.shape(), float(d.p), String(d.element))
+	f.chest = d.at
+	f.size *= float(d.size)
+	f.echo = true
+	if world:
+		world.add_child(f)
+	elif get_parent():
+		get_parent().add_child(f)
+
+## Прыжок Финиста from level feather_lvl (SD-04): an air jump sheds feathers,
+## feather_k × strike_dmg to every enemy within feather_r, pushed down.
+func _moth_feathers() -> void:
+	var fe := RodRunes.feathers(build)
+	var at := position - Vector2(0, H * 0.5)
+	if world:
+		world.add_ring(at, float(fe.r))
+	for e: Enemy in living_enemies():
+		if e.center().distance_to(at) > float(fe.r):
+			continue
+		var hit := Hit.make(Hit.Kind.PROJECTILE, Tune.f("strike_dmg") * float(fe.k), position.x, 0.0)
+		hit.source = self
+		e.hurt(hit)
+		e.vel.y = maxf(e.vel.y, float(fe.down))
+
+## Горн Сварога god upgrades on a strike `hit` (SD-06): the charged strike
+## carries the Strike god's status (Клеймо бога), the first finisher hit of a
+## swing charges the amulet by fin_fill (Мехи).
+func _forge_gods(hit: Hit, fin: bool) -> void:
+	if build == null or build.forge.is_empty():
+		return
+	if charged_now:
+		hit.add_payload(build.forge_god_payload("charged", Tune.data))
+	var fill := build.forge_sum("fin_fill")
+	if fin and fill > 0.0 and hit_set.size() == 1 and amulet and flare_t <= 0.0:
+		amulet.add_flat(fill)
 
 ## The Flare-slot rune helpers of gods-expansion: Колесо солнца (disk ring),
 ## Полдень (sun), Стража Арконы (cross), Стая (dog bites).

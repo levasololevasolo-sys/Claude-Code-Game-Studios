@@ -19,7 +19,7 @@ const CARD_W: float = 440.0
 func _physics_process(dt: float) -> void:
 	_t += dt
 	var p := world.player if world else null
-	near = p != null and is_instance_valid(p) and not p.dead and absf(p.position.x - position.x) < Tune.f("drop_reach")
+	near = p != null and is_instance_valid(p) and not p.dead and absf(p.position.x - position.x) < Tune.f("drop_reach") * RodRunes.reach_mult(p.build)  # Тяга добычи
 	if near and not p.scripted and Input.is_action_just_pressed(&"interact"):
 		take()
 	queue_redraw()

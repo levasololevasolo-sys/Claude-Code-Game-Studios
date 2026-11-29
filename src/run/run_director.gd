@@ -861,7 +861,7 @@ func _forge_offer(done: Callable) -> void:
 ## С-4 «третья перековка»: after the last free upgrade the forge offers one
 ## more for svarog_third_hp of max hp, or the hero leaves («Уйти»).
 func _forge_third(done: Callable) -> void:
-	var ids := forge_ids(build, RunBuild.family_of(_hero_weapon()), game.rng.stream("boons"), int(Tune.f("forge_offer")))
+	var ids := forge_ids(build, RunBuild.family_of(_hero_weapon()), game.rng.stream("boons"), int(Tune.f("forge_offer")), true)
 	if ids.is_empty():
 		done.call()
 		return
@@ -884,8 +884,9 @@ func _forge_third(done: Callable) -> void:
 	_show(scr)
 
 ## The forge cards for a `family` weapon: `count` - 1 of the family, 1 any.
-static func forge_ids(b: RunBuild, family: String, rng: RandomNumberGenerator, count: int) -> Array[String]:
-	var pool := b.forge_pool(family)
+## `paid` = the paid third reforge (Наковальня богов shows only there, SD-06).
+static func forge_ids(b: RunBuild, family: String, rng: RandomNumberGenerator, count: int, paid: bool = false) -> Array[String]:
+	var pool := b.forge_pool(family, paid)
 	var fam: Array = pool.fam
 	var any: Array = pool.any
 	_shuffle(fam, rng)
@@ -1417,7 +1418,7 @@ func _on_enemy_killed(enemy: Node2D, _hit: RefCounted) -> void:
 		_nav_kill(e)
 		var em := CrossroadsRules.mod(_fate(), "embers_mult")
 		if not e.ice_copy and em > 0.0:
-			run.embers += maxi(1, roundi(float(e.stats.get("embers", 0)) * Difficulty.cap_embers(Difficulty.embers_mult() * em, Difficulty.table()) * EnvExecution.ember_mult(e)))
+			run.embers += maxi(1, roundi(float(e.stats.get("embers", 0)) * Difficulty.cap_embers(Difficulty.embers_mult() * em * RodRunes.loot_mult(build), Difficulty.table()) * EnvExecution.ember_mult(e)))
 		if game.rng.stream("loot").randf() < Tune.f("res_drop"):
 			run.add_res(res_id, 1)
 
