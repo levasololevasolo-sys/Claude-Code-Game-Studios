@@ -136,7 +136,7 @@ func test_wide_choice_gives_four_and_rest_fills_last() -> void:
 	assert_int(RuneOffer.build_offer("zhiva", _b(), rng, TUNE, 4).size()).is_equal(4)
 	var full := _b()
 	for id: String in full.table:
-		if full.god_of(id) in ["rod", "veles"] and full.slot_of(id) in ["strike", "dash", "flare", "passive"]:
+		if full.god_of(id) in ["rod", "veles"] and full.slot_of(id) in ["strike", "dash", "flare", "aura", "passive"]:
 			full.take(id)
 	var ids := RuneOffer.build_offer("veles", full, rng, TUNE, 3)
 	assert_array(ids).contains(["rest"])
