@@ -993,6 +993,8 @@ func _on_enemy_killed(enemy: Node2D, _hit: RefCounted) -> void:
 	var e := enemy as Enemy
 	run.kills += 1
 	StoryRules.note_kill(game.meta, String(_loc().get("boss", "boss")) if e.boss else e.kind_id)
+	if _hit is Hit and bool((_hit as Hit).mods.get("lore_finish", false)):  # «Закон нечисти» finisher bonus (СВ-2 У-7)
+		run.embers += int((Tune.data.get("lore", {}) as Dictionary).get("finish_embers", 0))
 	if _late_offer != "" and run.kills >= int(Tune.f("first_run_offer_kills")):
 		_give_late_offer.call_deferred()
 	var res_id := String(_loc().get("res", "gears"))
