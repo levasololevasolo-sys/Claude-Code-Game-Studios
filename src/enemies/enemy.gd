@@ -594,6 +594,9 @@ func hurt(hit: Hit) -> float:
 			numbers[-1]["crit"] = true
 	if hit.stun > 0.0:
 		stun = maxf(stun, hit.stun * (Tune.f("boss_stun_mult") if boss else 1.0))
+	# GD-07: a combo finisher cancels a light enemy's wind-up (same path as the arm cut).
+	if hp > 0.0 and DamageRules.fin_interrupts(hit, weight, is_winding(), boss or mark != "", Tune.data):
+		_cancel_attack()
 	damaged.emit(self, dmg, hit)
 	if dmg > 0.0 and status.thread > StatusSet.EPS and hit.kind != Hit.Kind.TICK and hit.kind != Hit.Kind.SHARE:
 		_share_thread(dmg, ctx)
@@ -681,11 +684,7 @@ func _cut(limb: String, from_x: float) -> void:
 		if bool(row.get("drops_shield", false)):
 			front_shield = false
 		# The attack is cancelled: a stagger, then a fresh decision (§3.2).
-		st = "idle"
-		t = 0.0
-		vel.x = 0.0
-		stun = maxf(stun, Tune.f("limb_arm_stagger"))
-		cd = maxf(cd, Tune.f("limb_arm_recover"))
+		_cancel_attack()
 	else:
 		head_off = true
 		eye_pts.clear()
@@ -701,6 +700,15 @@ func _cut(limb: String, from_x: float) -> void:
 			world.add_flash(Tune.f("limb_head_flash"))
 	limb_severed.emit(self, limb)
 	Events.limb_cut.emit(self, limb)
+
+## Cancels the attack in progress: a limb_arm_stagger stagger, then a fresh
+## decision after limb_arm_recover (the arm cut §3.2; GD-07 finisher interrupt).
+func _cancel_attack() -> void:
+	st = "idle"
+	t = 0.0
+	vel.x = 0.0
+	stun = maxf(stun, Tune.f("limb_arm_stagger"))
+	cd = maxf(cd, Tune.f("limb_arm_recover"))
 
 ## Counts one precise hit on `limb` (§3.6); true when this one cuts it.
 func _count_limb_hit(limb: String) -> bool:
@@ -736,7 +744,7 @@ func parried(from_x: float) -> String:
 		navi_feinted = false
 	var bm := break_meter()
 	if bm:
-		add_break(float(bm.cfg.parry))
+		add_break(bm.parry_fill(boss))
 	if boss:
 		stun = maxf(stun, s)
 		return "stun"

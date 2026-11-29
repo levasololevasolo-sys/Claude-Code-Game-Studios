@@ -10,7 +10,7 @@ class_name BreakMeter
 extends RefCounted
 
 const DEFAULTS: Dictionary = {
-	"parry": 0.35, "wall": 0.2, "slam": 0.15, "limb": 0.25, "flare_strong": 0.4,
+	"parry": 0.35, "parry_boss_k": 1.5, "wall": 0.2, "slam": 0.15, "limb": 0.25, "flare_strong": 0.4,
 	"flare": 0.15, "flare_strong_at": 1.5, "strike": 0.02, "projectile": 0.05, "nick": 0.1,
 	"broken_time": 2.0, "broken_mult": 1.5, "stagger": 0.6,
 	"idle_delay": 3.0, "decay": 0.1,
@@ -55,6 +55,11 @@ func fill_for(kind: Hit.Kind, flare_power: float = 1.0, limb: bool = false) -> f
 		Hit.Kind.PROJECTILE:
 			return float(cfg.limb) if limb else float(cfg.projectile)
 	return 0.0
+
+## Fill of a parry: cfg.parry, × cfg.parry_boss_k on a boss (GD-07: a boss
+## parry fills the meter faster). Pure on cfg.
+func parry_fill(is_boss: bool) -> float:
+	return float(cfg.parry) * (float(cfg.get("parry_boss_k", 1.0)) if is_boss else 1.0)
 
 func broken() -> bool:
 	return broken_t > 0.0
