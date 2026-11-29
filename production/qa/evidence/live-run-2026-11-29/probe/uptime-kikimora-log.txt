@@ -1,0 +1,6 @@
+reference crawler accept 1.000
+kikimora hp 1010, blow 5.6 every 12 frames
+phase 1: 10.8 s, reach 0.98, accept 1.03, uptime 1.009
+phase 2: 18.2 s, reach 0.64, accept 1.07, uptime 0.681
+phase 3: 42.8 s, reach 0.28, accept 1.07, uptime 0.301
+kikimora: beaten in 71.8 s, reach 0.48, accept 1.06, uptime 0.504

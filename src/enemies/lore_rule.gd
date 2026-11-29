@@ -7,10 +7,13 @@
 ## mark rule, the mark switched off. An elite in its window (or broken by
 ## Надлом) is finished like a small boss by a Flare, a combo finisher or a
 ## second remedy: hitstop, ring, flash, «По закону!», no death blast.
-## The sign of the rule floats over an elite above the darkness, shown only
-## inside light (hero amulet circle, sparks, braziers, a Flare's reveal) for
-## reveal "light", and only while the charge is over 100% for "light_over";
-## overcharge shows every sign. Летопись steps live in MetaState.lore_level.
+## «Чем светить» (status/tz CD-5 + SD-02): the weakness works only while the
+## target is lit (hero amulet circle, sparks, braziers, a Flare's reveal): a
+## remedy in the dark opens nothing and an open window adds nothing outside
+## light. The sign of the rule floats over an elite above the darkness, shown
+## only inside light (the single reveal mode "light"); overcharge shows every
+## sign. Lair bosses answer to the same rule through BossLore. Летопись steps
+## live in MetaState.lore_level.
 ## This node is the per-enemy component (Enemy.lore); the rules are static.
 class_name LoreRule
 extends Node2D
@@ -106,14 +109,18 @@ static func hit_tag(hit: Hit) -> String:
 static func matches(rule: Dictionary, tag: String) -> bool:
 	return tag != "" and String(rule.get("trigger", "")) == tag
 
-## True when the sign of a rule is shown: overcharge shows every sign;
-## "light_over" shows only then; "light" shows inside light from step `sign_level`.
-static func sign_visible(reveal: String, lit: bool, over: bool, level: int, sign_level: int) -> bool:
+## True when the sign of a rule is shown: overcharge shows every sign; else
+## inside light from step `sign_level` (CD-5: "light" is the only reveal mode,
+## `_reveal` is kept for old rows).
+static func sign_visible(_reveal: String, lit: bool, over: bool, level: int, sign_level: int) -> bool:
 	if over:
 		return true
-	if reveal == "light_over":
-		return false
 	return lit and level >= sign_level
+
+## CD-5 «Чем светить»: the weakness answers only in light; a Flare carries its
+## own light, so its hit always counts. Pure.
+static func weak_works(lit: bool, tag: String) -> bool:
+	return lit or tag == "flare"
 
 ## Летопись step for `kills` of a rule: 0 unknown, 1 met, 2 habit (habit_kills),
 ## 3 full tale (full_kills, or one lore finish).
@@ -165,8 +172,7 @@ static func codex_text(entry: Dictionary, rule: Dictionary, level: int, cfg: Dic
 	else:
 		lines.append("Повадка: " + String(entry.get("habit", "")))
 		lines.append("Средство: " + String(rem.get("name", rule.get("trigger", "?"))))
-		if String(rule.get("reveal", "light")) == "light_over":
-			lines.append("Знак виден лишь в перезаряде.")
+		lines.append("Слабость работает только в свете.")
 	if level >= 3:
 		lines.append("")
 		lines.append(String(entry.get("tale", "")))
@@ -247,6 +253,8 @@ func on_hit(hit: Hit) -> float:
 		if can_finish(elite, window_t > 0.0, broken, tag, hit.finisher and hit.kind == Hit.Kind.STRIKE, r if window_rule.is_empty() else window_rule):
 			_finish(hit)
 			return -1.0
+	if not weak_works(_lit(), tag):
+		return 1.0  # CD-5: no light, no weakness
 	for r in rules:
 		if matches(r, tag):
 			_open(r)
@@ -302,14 +310,7 @@ func _finish(hit: Hit) -> void:
 	_anim = 0.0
 
 func _lit() -> bool:
-	var w := enemy.world
-	if w == null or w.player == null or not is_instance_valid(w.player):
-		return true
-	if w.nav_light and w.nav_light.reveal_t > 0.0:
-		return true
-	var r := w.darkness.light_r if w.darkness else 1.0e9
-	var extra: Array[Vector3] = w.nav_light.circles() if w.nav_light else ([] as Array[Vector3])
-	return NavLight.in_light(enemy.center(), w.player.position - Vector2(0, Player.H / 2.0), r, extra)
+	return enemy.in_light()
 
 func _over() -> bool:
 	var w := enemy.world

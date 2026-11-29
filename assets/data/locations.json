@@ -18,7 +18,7 @@
       "vodyanitsa"
     ],
     "late": [],
-    "darkness": 0.32,
+    "darkness": 0.78,
     "look": {
       "sky": "#0c1418",
       "far": "#16232a",
@@ -61,7 +61,7 @@
       "lesavka"
     ],
     "late": [],
-    "darkness": 0.6,
+    "darkness": 0.84,
     "look": {
       "sky": "#2e4466",
       "far": "#1b2a44",
@@ -103,7 +103,7 @@
       "mara"
     ],
     "late": [],
-    "darkness": 0.32,
+    "darkness": 0.82,
     "look": {
       "sky": "#c9d8e6",
       "far": "#a8bccf",
@@ -145,7 +145,7 @@
       "ognevitsa"
     ],
     "late": [],
-    "darkness": 0.7,
+    "darkness": 0.84,
     "look": {
       "sky": "#1a0e0c",
       "far": "#16232a",
@@ -187,7 +187,7 @@
       "statue"
     ],
     "late": [],
-    "darkness": 0.8,
+    "darkness": 0.88,
     "look": {
       "sky": "#120c1c",
       "far": "#16232a",

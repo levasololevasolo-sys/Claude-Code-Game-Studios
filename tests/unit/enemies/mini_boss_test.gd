@@ -100,7 +100,15 @@ func test_mini_boss_shorter_than_its_location_boss() -> void:
 	for id in _ids():
 		var r := MiniBossRules.row(_tbl(), id)
 		var lb := String((locs[str(int(r.tier))] as Dictionary).boss)
-		assert_float(float(r.hp)).is_less(float(Tune.table("bosses")[lb].hp))
+		# Balance pass 5: the fight time, not the hp. A boss with a narrow
+		# window (Горыныч, uptime 0.19) has fewer hp than his mini-boss but
+		# takes longer; each side is read at its own uptime.
+		var cfg: Dictionary = _tbl().ttk
+		var row: Dictionary = Tune.table("bosses")[lb]
+		var t := int(r.tier)
+		var mini := MiniBoss.ttk_estimate(float(r.hp), t, Tune.f("tier_hp"), float(cfg.build_dps1) * float(cfg.uptime), float(cfg.dps_growth))
+		var boss := MiniBoss.ttk_estimate(float(row.hp), t, Tune.f("tier_hp"), float(cfg.build_dps1) * float(row.get("uptime", cfg.uptime)), float(cfg.dps_growth))
+		assert_float(mini).override_failure_message("%s %.1f s vs %s %.1f s" % [id, mini, lb, boss]).is_less(boss)
 
 func test_cone_hits() -> void:
 	var m := Vector2(0, 0)

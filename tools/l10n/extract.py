@@ -34,6 +34,9 @@ SKIP_FILES = {"audio.json", "bestiary_draft.json", "room_templates_forest.json",
               "room_templates_frost.json", "room_templates_swamp.json",
               "room_templates_swamp_draft.json"}
 SKIP_KEYS = {"notes", "note", "comment"}
+# "_"-prefixed blocks that are player data, not notes: path -> the children walked.
+# enemies.json _lore.boss_rules (CD-5 «Чем светить», was boss_weak.json).
+KEEP_UNDERSCORE = {"_lore": {"boss_rules"}}
 SKIP_GD_DIRS = ("src/debug/",)
 LOG_CALL = re.compile(r"\b(push_warning|push_error|printerr|print|prints|assert)\s*\(")
 HEADER = ["key", "ru", "en", "context"]
@@ -45,8 +48,11 @@ def walk_json(fname, node, path, out):
         if isinstance(node.get("text"), str) and isinstance(node.get("ru"), str) \
                 and not CYR.search(node["text"]) and CYR.search(node["ru"]):
             out.append((node["text"], node["ru"], "%s:%s" % (fname, path)))
+        only = KEEP_UNDERSCORE.get(path.rsplit("/", 1)[-1]) if path else None
         for k, v in node.items():
-            if k.startswith("_") or k in SKIP_KEYS:
+            if only is not None and k not in only:
+                continue
+            if (k.startswith("_") and k not in KEEP_UNDERSCORE) or k in SKIP_KEYS:
                 continue
             if k == "ru" and isinstance(node.get("text"), str) and not CYR.search(node["text"]):
                 continue

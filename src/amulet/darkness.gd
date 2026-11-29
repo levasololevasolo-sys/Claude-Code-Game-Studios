@@ -32,6 +32,14 @@ var hold: float = 0.0
 var light_r: float = 0.0
 var dk: float = 0.0
 var spot_count: int = 0
+## Hero light radius before the Flare wave and the ready pulse (CD-2).
+var base_r: float = 0.0
+## Seconds since the last Flare fired (the light wave, CD-2); < 0 = no wave.
+var wave_t: float = -1.0
+## Location outline colour for enemies outside light (CD-3, locations.json look.edge).
+var edge: Color = Color("#4f6d5c")
+var _wave_cfg: Dictionary = {}
+var _clock: float = 0.0
 var _mat: ShaderMaterial
 
 func _ready() -> void:
@@ -43,19 +51,44 @@ func _ready() -> void:
 	if c is String:
 		_mat.set_shader_parameter("dark_color", Color(String(c)))
 	if tint.a > 0.0:
-		_mat.set_shader_parameter("dark_color", tint)
+		_mat.set_shader_parameter("dark_color", LightRules.tint_k(tint, Tune.f("dark_tint_k") if Tune.data.has("dark_tint_k") else 1.0))
+	_wave_cfg = LightRules.wave_cfg(Tune.data)
+	Events.flare_fired.connect(_on_flare)
+
+func _exit_tree() -> void:
+	if Events.flare_fired.is_connected(_on_flare):
+		Events.flare_fired.disconnect(_on_flare)
+
+## CD-2: a Flare starts the light wave.
+func _on_flare(_shape: String, _power: float) -> void:
+	wave_t = 0.0
 	_mat.set_shader_parameter("full_frac", Tune.f("light_full_frac"))
 	_mat.set_shader_parameter("mid_frac", Tune.f("light_mid_frac"))
 	_mat.set_shader_parameter("mid_level", Tune.f("light_mid_level"))
 
-func _process(_dt: float) -> void:
+func _process(dt: float) -> void:
 	if world == null or world.player == null:
 		return
+	_clock += dt
 	var p := world.player
-	light_r = p.amulet.light_radius() if p.amulet else AmuletRules.light_radius(0.0, Tune.data)
-	dk = AmuletRules.darkness(Tune.data, calm, ash_level, world.flash, base)
+	var depth := GameSettings.dark_depth
+	var acc := GameSettings.access_table()
+	light_r = LightRules.depth_r(p.amulet.light_radius() if p.amulet else AmuletRules.light_radius(0.0, Tune.data), depth, acc)
+	base_r = light_r
+	dk = LightRules.depth_dk(AmuletRules.darkness(Tune.data, calm, ash_level, world.flash, base), depth, acc, Tune.f("darkness_max"))
+	if p.amulet and p.amulet.is_ready():
+		light_r = LightRules.ready_radius(light_r, _clock, _wave_cfg)  # CD-2: the ready pulse
 	if p.flare_t > 0.0:
+		# CD-2 «вдох»: the circle draws in before the wave.
 		dk = minf(Tune.f("darkness_max"), dk + Tune.f("windup_dim"))
+		light_r = LightRules.windup_radius(base_r, _wave_cfg)
+	if wave_t >= 0.0:
+		wave_t += dt
+		var wv := LightRules.wave(wave_t, base_r, _wave_cfg)
+		light_r = wv.x
+		dk *= wv.y
+		if wave_t >= LightRules.wave_time(_wave_cfg):
+			wave_t = -1.0
 	dk = maxf(dk, hold)
 	var spots: Array[Vector4] = []
 	for n in get_tree().get_nodes_in_group("enemies"):

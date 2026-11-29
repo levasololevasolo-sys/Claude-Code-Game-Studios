@@ -30,7 +30,7 @@ func test_every_rule_names_a_known_remedy_effect_and_reveal() -> void:
 	for r: Dictionary in all:
 		assert_bool((cfg.remedies as Dictionary).has(r.trigger)).override_failure_message(str(r)).is_true()
 		assert_bool((cfg.effects as Dictionary).has(r.effect)).override_failure_message(str(r)).is_true()
-		assert_bool(String(r.reveal) in ["light", "light_over"]).is_true()
+		assert_str(String(r.reveal)).is_equal("light")  # CD-5: light_over is gone
 
 func test_every_remedy_but_flare_is_carried_by_a_secondary_weapon() -> void:
 	var tags := {}
@@ -69,8 +69,6 @@ func test_sign_shows_in_light_hides_in_dark_and_overcharge_shows_all() -> void:
 	assert_bool(LoreRule.sign_visible("light", true, false, 1, 1)).is_true()
 	assert_bool(LoreRule.sign_visible("light", false, false, 3, 1)).is_false()
 	assert_bool(LoreRule.sign_visible("light", true, false, 0, 1)).is_false()
-	assert_bool(LoreRule.sign_visible("light_over", true, false, 3, 1)).is_false()
-	assert_bool(LoreRule.sign_visible("light_over", false, true, 0, 1)).is_true()
 	assert_bool(LoreRule.sign_visible("light", false, true, 0, 1)).is_true()
 
 func test_letopis_steps_met_then_ten_kills_then_full() -> void:

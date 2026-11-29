@@ -738,13 +738,25 @@ func _draw() -> void:
 	_draw_rim(sx, sy, bob - lift)
 	_draw_overlay_mb()
 
-## The future sheet: form = id, anim idle or the move's anim while it plays.
+## The drawn sheet: form = id; the anim from sheet_anim(), idle when the
+## sheet lacks it.
 func _draw_sheet(sx: float, sy: float, dy: float) -> bool:
-	var anim_id := "idle"
-	if st != "idle" and st != "roar" and not dead:
-		anim_id = String(mv.get("anim", "attack1"))
+	var anim_id := sheet_anim(st, String(mv.get("anim", "attack1")), dead,
+		finisher != null and is_instance_valid(finisher), absf(vel.x) > 5.0)
+	if not _sheets.has(mb_id, anim_id):
+		anim_id = "idle"
 	var mod := Color(3, 3, 3) if flash > 0.0 else Color.WHITE
 	return _sheets.draw(self, mb_id, anim_id, anim, Vector2(0, dy), face, (sx + sy) * 0.5, mod)
+
+## Sheet anim for a state. Pure (tested): kneel while the finisher waits,
+## death when dead, the move's anim (attack1..3) while a move plays, move
+## while walking, else idle.
+static func sheet_anim(state: String, move_anim: String, is_dead: bool, kneeling: bool, walking: bool) -> String:
+	if is_dead:
+		return "kneel" if kneeling else "death"
+	if state != "idle" and state != "roar":
+		return move_anim
+	return "move" if walking else "idle"
 
 ## The threat rim round the body while winding up (Enemy rule).
 func _draw_rim(sx: float, sy: float, dy: float) -> void:

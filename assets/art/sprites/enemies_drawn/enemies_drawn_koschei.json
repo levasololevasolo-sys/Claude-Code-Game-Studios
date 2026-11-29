@@ -1043,6 +1043,22 @@
      "cols": 8,
      "rows": 2,
      "variants": []
+    },
+    "dash_w": {
+     "frames": 4,
+     "fps": 8,
+     "loop": false,
+     "cols": 4,
+     "rows": 1,
+     "variants": []
+    },
+    "dash": {
+     "frames": 4,
+     "fps": 12,
+     "loop": true,
+     "cols": 4,
+     "rows": 1,
+     "variants": []
     }
    },
    "parts": {},
@@ -1094,6 +1110,13 @@
     "roar": {
      "anim": "roar",
      "k": "roar_time"
+    },
+    "dash_w": {
+     "anim": "dash_w",
+     "k": "p3_dash_warn"
+    },
+    "dash": {
+     "anim": "dash"
     }
    },
    "intro": "intro",

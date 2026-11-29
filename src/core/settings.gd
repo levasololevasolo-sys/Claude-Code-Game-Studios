@@ -33,8 +33,10 @@ const BUS_LABELS: Dictionary = { "Master": "Общая громкость", "SFX
 static var shake_on: bool = true
 ## Full screen flashes on (World.add_flash reads it); off = flash × flash_off_mult.
 static var flash_on: bool = true
-## «Фильтр тьмы» (З-6): low charge muffles music and ambience (DarkAudio reads it).
+## «Звук тьмы» (З-6, was «Фильтр тьмы»): low charge muffles music and ambience (DarkAudio reads it).
 static var dark_filter_on: bool = true
+## «Глубина тьмы» (CD-7): 0 Сумрак, 1 Обычная, 2 Кромешная (LightRules.depth; Darkness reads it).
+static var dark_depth: int = 1
 ## «Частицы» level: 2 много, 1 мало, 0 выкл (VfxRules; Vfx and Atmosphere read it).
 static var particles_level: int = 2
 ## «Цвет телеграфов» (fix-plan P1-2): one threat colour for every enemy wind-up
@@ -108,6 +110,8 @@ var volumes: Dictionary = {}
 var shake: bool = true
 var flash: bool = true
 var dark_filter: bool = true
+## «Глубина тьмы» step (CD-7), see LightRules.DEPTH_DEFAULTS.
+var dark_depth_step: int = 1
 var particles: int = 2
 var threat_col: int = 0
 ## Instance values of the static flags above (saved; apply() copies them).
@@ -169,6 +173,7 @@ func reset_all() -> void:
 		volumes[b] = 1.0
 	shake = true
 	dark_filter = true
+	dark_depth_step = 1
 	flash = true
 	particles = 2
 	numbers = false
@@ -323,6 +328,7 @@ func to_config() -> ConfigFile:
 	cfg.set_value("screen", "shake", shake)
 	cfg.set_value("screen", "flash", flash)
 	cfg.set_value("audio", "dark_filter", dark_filter)
+	cfg.set_value("screen", "dark_depth", dark_depth_step)
 	cfg.set_value("screen", "particles", particles)
 	cfg.set_value("screen", "threat", threat_col)
 	cfg.set_value("access", "numbers", numbers)
@@ -359,6 +365,7 @@ func from_config(cfg: ConfigFile) -> void:
 	shake = bool(cfg.get_value("screen", "shake", true))
 	flash = bool(cfg.get_value("screen", "flash", true))
 	dark_filter = bool(cfg.get_value("audio", "dark_filter", true))
+	dark_depth_step = clampi(int(cfg.get_value("screen", "dark_depth", 1)), 0, LightRules.depth_rows(access_table()).size() - 1)
 	particles = VfxRules.clamp_level(int(cfg.get_value("screen", "particles", 2)))
 	threat_col = clampi(int(cfg.get_value("screen", "threat", 0)), 0, THREATS.size() - 1)
 	var at := access_table()
@@ -404,6 +411,7 @@ func apply() -> void:
 	shake_on = shake
 	flash_on = flash
 	dark_filter_on = dark_filter
+	dark_depth = dark_depth_step
 	threat_index = threat_col
 	numbers_on = numbers
 	cb_index = cb_profile
