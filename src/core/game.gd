@@ -176,6 +176,7 @@ func end_run(outcome: String) -> Dictionary:
 	summary["navi_max_after"] = Navi.reached(meta)
 	# Сюжет слоями: the Пророк's виток lines answer the виток just opened (event navi_new).
 	NaviStory.note_new(meta, int(summary.navi_max_before), int(summary.navi_max_after))
+	summary["navi_line"] = NaviStory.summary_settle(meta, summary)
 	_sync_difficulty()
 	# The first full clear grants every artifact (artifacts-and-secrets).
 	summary["artifacts_new"] = Artifacts.grant_if_cleared(meta, Tune.table("artifacts"))

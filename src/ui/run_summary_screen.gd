@@ -150,7 +150,7 @@ static func legacy_lines(s: Dictionary, nt: Dictionary, lt: Dictionary) -> Packe
 			parts.append("победа %d" % int(f.win))
 		if int(f.get("first", 0)) > 0:
 			var n0 := int(s.get("navi_before", 0))
-			parts.append("Дар Доли %d" % int(f.first) if n0 == 0 else "первая победа на витке %d: %d" % [n0, int(f.first)])
+			parts.append("Дар Пряхи %d" % int(f.first) if n0 == 0 else "первая победа на витке %d: %d" % [n0, int(f.first)])
 		out.append("%s: +%d   (%s)" % [nm, int(f.fern), ", ".join(parts)])
 	if int(f.get("embers", 0)) > 0:
 		out.append("Виток %d покорён: +%d углей" % [int(s.get("navi_before", 0)), int(f.embers)])
@@ -161,6 +161,8 @@ static func legacy_lines(s: Dictionary, nt: Dictionary, lt: Dictionary) -> Packe
 ## «Деды» clear the closing line; after it the epilogue rotation
 ## (NaviStory.summary_for). "" otherwise or on виток 0.
 func navi_line() -> String:
+	if summary.has("navi_line"):  # Game.end_run settled it (NaviStory.summary_settle)
+		return String(summary.navi_line)
 	return NaviStory.summary_for(summary)
 
 func _draw() -> void:

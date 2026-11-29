@@ -55,16 +55,14 @@ func test_prorok_meet_is_not_burned_before_his_station_opens() -> void:
 	assert_bool(picked.has("prorok")).is_false()
 	assert_bool(m.story.said.has("prorok_meet")).is_false()
 
-func test_teacher_with_news_is_left_out_of_the_pick() -> void:
-	var cfg := Tune.table("base")
+func test_teacher_with_news_is_still_picked_for() -> void:
+	# review2 logic B1 replaced the old rule (the teacher was left out of the pick)
 	var m := _meta(0)
-	var order := Base.talk_order(cfg, m, ["dolya"])
-	assert_array(order).not_contains(["dolya"])
-	assert_array(order).contains(["potap"])
+	m.runs = 1
 	var r := DialogueRules.make(Tune.table("dialogue"))
-	var picked := r.pick_visit(order, m)
-	r.apply_visit(picked, m)
-	assert_bool(picked.has("dolya")).is_false()
+	var plan := Base.visit_plan(r, m, true)
+	assert_bool((plan.picked as Dictionary).has("dolya")).is_true()
+	assert_bool((plan.leads as Dictionary).has("dolya")).is_true()
 
 func test_skipped_visit_keeps_the_win_event_for_the_next_visit() -> void:
 	var m := _meta(0)
@@ -235,7 +233,7 @@ func test_summary_line_not_shown_when_no_new_vitok_opened() -> void:
 func test_summary_after_the_true_end_closes_then_rotates_from_the_first_line() -> void:
 	var epi: Array = Tune.table("navi_lines").get("epilogue_lines", [])
 	var st := { "flags": { "nv_true_end": true }, "true_end_wins": 23, "navi_scenes": {} }
-	assert_str(NaviStory.summary_for(_win_summary(19, 20, 23, st))).is_equal("Виток 20. " + NaviStory.summary_line(20))
+	assert_str(NaviStory.summary_for(_win_summary(19, 20, 23, st))).is_equal("Виток 19. " + NaviStory.summary_line(19))
 	assert_str(NaviStory.summary_for(_win_summary(20, 20, 24, st))).is_equal(String(epi[0].ru))
 	assert_str(NaviStory.summary_for(_win_summary(20, 20, 25, st))).is_equal(String(epi[1].ru))
 

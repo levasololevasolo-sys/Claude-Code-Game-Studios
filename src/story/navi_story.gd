@@ -39,6 +39,8 @@ static func epilogue_line(wins: int, flags: Dictionary, true_end_wins: int = TRU
 ## recaps a scene instead of giving it away. On the «Деды» clear: the line of
 ## the last виток (navi_after) as the closing line; after it the epilogue
 ## rotation. `s` = Game.end_run summary. "" when nothing fits. Pure.
+## (Game.end_run shows it through summary_settle, which keeps a line whose
+## scene lagged for a later win.)
 static func summary_for(s: Dictionary) -> String:
 	if String(s.get("outcome", "")) != "win":
 		return ""
@@ -51,7 +53,8 @@ static func summary_for(s: Dictionary) -> String:
 		if wins > te:
 			return epilogue_line(wins, flags, te)
 		if wins == te:
-			var last := int(s.get("navi_after", 0))
+			# the виток the «Деды» clear conquered (19 for most: «Посмотрел вниз…»; review2 canon B3)
+			var last := int(s.get("navi_before", 0))
 			var cl := summary_line(last)
 			return "Виток %d. %s" % [last, cl] if cl != "" else ""
 	var mx := int(s.get("navi_max_after", 0))
@@ -66,6 +69,34 @@ static func summary_for(s: Dictionary) -> String:
 	if sc != "" and not seen.has(sc):
 		return ""
 	return "Виток %d. %s" % [n, l]
+
+## The summary line of this end of run, settled into `meta` (review2 logic
+## B12): summary_for over the save as it is now; when the win opened a new
+## виток but the scene of the виток conquered has not played yet, its number
+## waits in story.sum_pending and its line shows on a later win once the scene
+## has played (a player whose base visits lag lost most of them). A shown line
+## clears the waiting one. `s` = the Game.end_run summary so far.
+static func summary_settle(meta: MetaState, s: Dictionary) -> String:
+	if String(s.get("outcome", "")) != "win":
+		return ""
+	var st := meta.story
+	var view := s.duplicate()
+	view["bank_after"] = { "wins": meta.wins, "story": st }
+	var line := summary_for(view)
+	if line != "" or (st.flags as Dictionary).has("nv_true_end"):
+		st.erase("sum_pending")
+		return line
+	var n := int(s.get("navi_before", 0))
+	var ready := ""
+	if st.has("sum_pending"):
+		var p := int(st.sum_pending)
+		var sc := summary_scene(p, Tune.table("navi_lines"), Tune.table("navi_scenes"))
+		if sc == "" or (st.get("navi_scenes", {}) as Dictionary).has(sc):
+			st.erase("sum_pending")
+			ready = "Виток %d. %s" % [p, summary_line(p)]
+	if int(s.get("navi_max_after", 0)) > int(s.get("navi_max_before", 0)) and summary_line(n) != "":
+		st["sum_pending"] = n  # this win's line waits; an older one that is ready shows now
+	return ready
 
 ## The scene a summary line of виток `n` waits for: the summary_lines row's
 ## `scene` (an id of navi_scenes.json) when set, else the scene whose trigger

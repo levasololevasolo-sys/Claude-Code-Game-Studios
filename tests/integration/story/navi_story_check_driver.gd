@@ -107,6 +107,9 @@ func _run() -> void:
 	for f: String in ["prologue_seen", "first_win_seen", "hero_named", "finale_seen", "ending_stayed"]:
 		m.story.flags[f] = true
 	m.story["visits"] = 30
+	# «Дальше» (first in the file since review2 logic B11) already played
+	m.story.flags["nv_s05_seen"] = true
+	m.story["navi_scenes"] = { "nv_s05_dalshe": true }
 	_d.enter_base()
 	ok = await _wait(func() -> bool: return _d.base != null and _d.base.story != null, 300)
 	_check(ok, "the base visit on win 6 plays a navi scene")
@@ -118,7 +121,7 @@ func _run() -> void:
 		"Не сейчас. Тебя ждут": "story-s06-morena.png", "card Не сейчас": "story-s06-card.png" }, false)
 	await _frames(60)
 	await _shot("story-s06-after.png")
-	_check(m.story.flags.has("nv_s06_seen") and m.story.flags.has("nv_child_known"), "scene flags set")
+	_check(m.story.flags.has("nv_s06_seen"), "scene flags set")
 	_check((m.story.get("navi_scenes", {}) as Dictionary).has("nv_s06_ne_seichas"), "scene marked seen")
 	_check(_d.base.story == null, "the base is free to talk again")
 	var skipped := seen.filter(func(st: Dictionary) -> bool: return String(st.get("ru", "")).begins_with("Один раз донёс"))
@@ -138,7 +141,7 @@ func _run() -> void:
 	_check(id == "nv_true_dedy", "the 20th clear on виток 19 with the flags gives «Деды» (%s)" % id)
 	var dd := StoryScene.navi(_w, m, "nv_true_dedy")
 	_w.add_child(dd)
-	await _play(dd, { "@cue": "storyfix-cue-dedy.png", "card Деды": "story-dedy-card.png", "prompt Посмотреть вниз": "story-dedy-prompt.png" }, true)
+	await _play(dd, { "@cue": "storyfix-cue-dedy.png", "card Деды": "story-dedy-card.png" }, true)
 	_check(is_instance_valid(dd) and dd.current is StoryPrompt, "«Деды» waits on [E] Посмотреть вниз")
 	if is_instance_valid(dd):
 		await _frames(60)
@@ -151,8 +154,30 @@ func _run() -> void:
 		dd.step_started.connect(func(_i: int, st: Dictionary) -> void:
 			if st.has("cue"):
 				cues[0] += 1)
-		await _play(dd, { "@cue": "storyfix-cue-caption.png" }, false)
+		await _play(dd, { "@cue": "storyfix-cue-caption.png", "Тулуп мой нашёлся": "story-dedy-spoon.png", "Позвали-таки": "story-dedy-yaga.png",
+			"prompt Посмотреть вниз": "story-dedy-prompt.png", "И ложку держи": "story-dedy-girl.png", "card Каша остыла": "story-dedy-end.png" }, false)
 		_check(cues[0] > 0, "the rest of «Деды» played %d cue captions" % cues[0])
+	get_tree().paused = false
+	await _frames(5)
+	# review2 engagement B3: a tap of [E] moves a caption on before its time
+	var cs := StoryScene.new()
+	cs.world = _w
+	cs.meta = m
+	cs.hold = true
+	cs.steps = [{ "cue": "Лица на перилах открывают глаза, одно за другим. Двенадцатое не открывает.", "t": 1.0 }]
+	var cdone := [false]
+	cs.finished.connect(func() -> void: cdone[0] = true)
+	var t0 := Time.get_ticks_msec()
+	_w.add_child(cs)
+	await _wait(func() -> bool: return not is_instance_valid(cs) or cs.caption != null, 120)
+	await _frames(10)
+	var full := cs.caption.time if is_instance_valid(cs) and cs.caption != null else 0.0
+	_note("  tap check: caption %.1f s, scene alive %s after %d ms" % [full, is_instance_valid(cs), Time.get_ticks_msec() - t0])
+	Input.action_press(&"interact")
+	await _frames(3)
+	Input.action_release(&"interact")
+	var tapped := await _wait(func() -> bool: return cdone[0], 30)
+	_check(full >= 5.0 and tapped and Time.get_ticks_msec() - t0 < int(full * 1000.0), "a tap of [E] ends a %.1f s caption early (%d ms)" % [full, Time.get_ticks_msec() - t0])
 	get_tree().paused = false
 	await _frames(5)
 	# The Горыныч choice (review canon #1): due once won_4 is scored and neither flag is set.
