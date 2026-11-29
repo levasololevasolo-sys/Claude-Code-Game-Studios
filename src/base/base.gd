@@ -39,6 +39,11 @@ func setup(p_world: World, p_meta: MetaState) -> void:
 	rules.apply_visit(picked, meta)
 	if meta.wins > 0:
 		Legacy.state(meta)  # an old winning save gets its tree (navi-legacy §5 edge 2)
+	# И-2: a teacher with a newly opened mechanic says its line first (UnlockFlow).
+	if UnlockFlow.enforce:
+		var nw := UnlockFlow.news(meta.runs, UnlockFlow.table(), meta.story.flags)
+		for teacher: String in nw:
+			picked[teacher] = { "id": "unlock_" + String(nw[teacher].id), "ru": String(nw[teacher].line), "priority": 100, "unlock": String(nw[teacher].id) }
 	for row: Dictionary in station_rows():
 		if not station_open(row, meta):
 			continue
@@ -118,6 +123,10 @@ static func station_open(row: Dictionary, m: MetaState) -> bool:
 			return m != null and not m.bosses.is_empty()
 		"win":
 			return m != null and m.wins > 0
+	# БС-5: "freed:<boss>" — a Хозяин who comes to the yard after the first defeat
+	var need := String(row.get("needs", ""))
+	if need.begins_with("freed:"):
+		return m != null and (m.story.get("flags", {}) as Dictionary).has(MeetingRules.freed_flag(need.trim_prefix("freed:")))
 	return true
 
 ## The hero's line after `key` (StoryRules.hero_line), floating over him.
@@ -193,6 +202,7 @@ func _physics_process(_dt: float) -> void:
 	var n := nearest()
 	for s in stations:
 		s.near = s == n
+		s.afford = StationMarks.affordable(String(s.row.get("kind", "")), meta, Tune.table("base"), Tune.table("armor"))  # И-8 «⟡»
 		if world and world.player:
 			s.face = signf(world.player.position.x - s.position.x) if world.player.position.x != s.position.x else 1.0
 	if n and screen == null and not world.player.scripted and Input.is_action_just_pressed(&"interact"):
@@ -213,6 +223,8 @@ func use(id: String) -> void:
 	if not line.is_empty() and (not heard.has(id) or kind == "talk"):
 		heard[id] = true
 		st.spark = false
+		if line.has("unlock"):
+			meta.story.flags["told_" + String(line.unlock)] = true
 		var box := DialogueBox.new()
 		box.speaker = String(st.row.get("name", id))
 		box.text = DialogueRules.text_of(line, meta, Tune.table("armor").get("titles", []))
@@ -404,12 +416,24 @@ func _open_menu(kind: String) -> void:
 			scr.rows_fn = func() -> Array:
 				var r := _amulet_rows(base, ids)
 				r.append({ "text": "Летопись Нави", "sub": "боги, нечисть, места, грамоты и нити, что ты нашёл", "enabled": true })
+				r.append({ "text": "Гостинцы", "sub": "дары жителей за поручения: один возьми с собой в Навь", "enabled": true })  # С-11
 				return r
 			scr.pick_fn = func(i: int) -> void:
-				if i >= ids.size():
+				if i > ids.size():
+					scr.close()
+					_open_menu.call_deferred("gifts")
+				elif i >= ids.size():
 					scr.close()
 					_open_menu.call_deferred("codex")
 				elif ShopRules.take_amulet(meta, ids[i], base):
+					_changed()
+		"gifts":
+			var gt := GiftRules.table()
+			var gids := GiftRules.ids(gt)
+			scr.title = "Гостинцы — один бери с собой"
+			scr.rows_fn = func() -> Array: return gift_rows(meta, gt)
+			scr.pick_fn = func(i: int) -> void:
+				if i < gids.size() and GiftRules.choose(meta, gids[i], gt):
 					_changed()
 		"kapishe":
 			var base := Tune.table("base")
@@ -429,6 +453,25 @@ func _open_menu(kind: String) -> void:
 					_changed()
 	scr.closed.connect(func() -> void: screen = null)
 	_show(scr)
+
+## С-11: the Гостинцы menu rows: an earned gift can be taken (the carried one
+## is marked), the others show their errand and progress. Pure over `meta`.
+static func gift_rows(meta: MetaState, gt: Dictionary) -> Array:
+	var names: Dictionary = Tune.table("dialogue").get("names", {})
+	var have := GiftRules.carried(meta, gt)
+	var out: Array = []
+	for id in GiftRules.ids(gt):
+		var r := GiftRules.row(id, gt)
+		var who := String(names.get(String(r.get("giver", "")), r.get("giver", "")))
+		if GiftRules.earned(meta, id, gt):
+			out.append({ "text": "%s%s — от: %s" % ["[с собой] " if id == have else "", String(r.get("name", id)), who],
+				"sub": "%s Растёт с каждыми %d комнатами забега." % [String(r.get("desc", "")), int(GiftRules.cfg(gt).get("rooms_per_level", 4))],
+				"enabled": true })
+		else:
+			var pr := GiftRules.progress(meta, id, gt)
+			out.append({ "text": "%s — поручение: %s" % [String(r.get("name", id)), who],
+				"sub": "%s (%d/%d)" % [String((r.get("errand", {}) as Dictionary).get("text", "")), pr[0], pr[1]], "enabled": false })
+	return out
 
 func _title() -> String:
 	var titles: Array = Tune.table("armor").get("titles", [])
@@ -541,7 +584,7 @@ func _offering_row(off: Dictionary) -> Dictionary:
 ## «Пепел 4 из 6 · углей ×1.4» for the Пророк's bank line.
 func _ash_line(at: Dictionary) -> String:
 	var v: Dictionary = meta.story.get("vows", {})
-	return "Пепел %d из %d · угли в забеге ×%.1f · лучшая победа: Пепел %d" % [Ash.points_of(v, at), Ash.cap(meta.wins, at),
+	return "Пепел %d из %d · угли в забеге ×%.1f · лучшая победа: Пепел %d" % [Ash.points_of(v, at), Ash.cap(meta.wins, at, meta.bosses_beaten()),
 		Ash.embers_of(v, at), int(meta.story.get("ash_best", 0))]
 
 func _ash_rows(at: Dictionary, vids: Array[String]) -> Array:
@@ -551,11 +594,12 @@ func _ash_rows(at: Dictionary, vids: Array[String]) -> Array:
 		var row: Dictionary = (at.vows as Dictionary)[id]
 		var r := int(v.get(id, 0))
 		var mx := int(row.get("max", 1))
-		var nxt := Ash.next_rank(v, id, meta.wins, at)
+		var nxt := Ash.next_rank(v, id, meta.wins, at, meta.bosses_beaten())
 		var marks := "●".repeat(r) + "○".repeat(mx - r)
+		var kind := "правило · " if bool(row.get("rule", false)) else ""
 		var hint := " · выбрать — снять" if nxt == 0 and r > 0 else (" · выбрать — ступень %d" % nxt if nxt > 0 else "")
-		out.append({ "text": "%s  %s" % [row.get("name", id), marks], "sub": "%s · вес %d%s" % [row.get("desc", ""), int(row.get("weight", 1)), hint],
-			"enabled": nxt > 0 or r > 0, "note": "Пепел исчерпан: победите ещё раз" })
+		out.append({ "text": "%s  %s" % [row.get("name", id), marks], "sub": "%s%s · вес %d%s" % [kind, row.get("desc", ""), int(row.get("weight", 1)), hint],
+			"enabled": nxt > 0 or r > 0, "note": "Пепел исчерпан: победите ещё раз" if meta.wins > 0 or meta.bosses_beaten() > 0 else "Узлы откроются после первого хозяина" })
 	return out
 
 ## After a tree purchase or toggle: the base effects follow the save (a run

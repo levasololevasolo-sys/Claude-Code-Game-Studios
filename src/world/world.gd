@@ -98,7 +98,7 @@ var first_run: bool = false
 var hero_armor: Dictionary = {}
 
 ## Flags that start the old single-room checks instead of a run.
-const LEGACY_FLAGS: Array[String] = ["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--finisher-check=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--bestiary-check=", "--frost-check=", "--vfx-check=", "--outfit-check=", "--boss-fight=", "--crossroads-check=", "--swap-check=", "--lore-check="]
+const LEGACY_FLAGS: Array[String] = ["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--finisher-check=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--bestiary-check=", "--frost-check=", "--vfx-check=", "--outfit-check=", "--boss-fight=", "--crossroads-check=", "--wave2-check=", "--swap-check=", "--lore-check=", "--encounter-check=", "--feel-check=", "--miniboss-check=", "--gods3-check=", "--meet-check=", "--features-check="]
 
 ## Camera framing offset in world units (prototype px): the hero sits below centre.
 const CAM_OFFSET: Vector2 = Vector2(0, -120)
@@ -117,6 +117,8 @@ const HUD_WEAPON_POS: Vector2 = Vector2(360, 30)
 const HUD_BARS_POS: Vector2 = Vector2(30, 172)
 ## Run loot line (RunHud) under the health and shield bars.
 const HUD_RUN_POS: Vector2 = Vector2(36, 266)
+## Build bar (И-4, BuildBar): bottom-left, clear of the bars and the minimap.
+const HUD_BUILD_POS: Vector2 = Vector2(36, 948)
 ## Debug text shown (F3 toggles; kept across rooms). `--debug-hud` starts with it on.
 static var debug_hud: bool = false
 ## Current camera look-ahead, world px (visual-upgrade-plan §2.7).
@@ -205,6 +207,18 @@ func _ready() -> void:
 			var gc: Node = (load("res://tests/integration/gods/god_check_driver.gd") as GDScript).new()
 			gc.set("out_dir", a.trim_prefix("--god-check="))
 			add_child(gc)
+		elif a.begins_with("--wave2-check="):  # redesign С-7, С-14, С-10, Б-6 look check
+			var w2: Node = (load("res://tests/integration/run/wave2_check_driver.gd") as GDScript).new()
+			w2.set("out_dir", a.trim_prefix("--wave2-check="))
+			add_child(w2)
+		elif a.begins_with("--gods3-check="):  # redesign С-13, Н-6, С-11 look check
+			var g3: Node = (load("res://tests/integration/gods/gods3_check_driver.gd") as GDScript).new()
+			g3.set("out_dir", a.trim_prefix("--gods3-check="))
+			add_child(g3)
+		elif a.begins_with("--meet-check="):  # redesign У-11, БС-5, Н-5
+			var mc: Node = (load("res://tests/integration/run/meet_check_driver.gd") as GDScript).new()
+			mc.set("out_dir", a.trim_prefix("--meet-check="))
+			add_child(mc)
 		elif a.begins_with("--crossroads-check="):
 			var xc: Node = (load("res://tests/integration/run/crossroads_check_driver.gd") as GDScript).new()
 			xc.set("out_dir", a.trim_prefix("--crossroads-check="))
@@ -213,6 +227,10 @@ func _ready() -> void:
 			var fc: Node = (load("res://tests/integration/amulet/flare_check_driver.gd") as GDScript).new()
 			fc.set("out_dir", a.trim_prefix("--flare-check="))
 			add_child(fc)
+		elif a.begins_with("--dark-audio-check="):  # run with --room=1 (a legacy room)
+			var dac: Node = (load("res://tests/integration/amulet/dark_audio_check_driver.gd") as GDScript).new()
+			dac.set("out_dir", a.trim_prefix("--dark-audio-check="))
+			add_child(dac)
 		elif a.begins_with("--weapon-check="):
 			var wc: Node = (load("res://tests/integration/loot/weapon_check_driver.gd") as GDScript).new()
 			wc.set("out_dir", a.trim_prefix("--weapon-check="))
@@ -225,6 +243,10 @@ func _ready() -> void:
 			var bf: Node = (load("res://tests/integration/enemies/boss_fight_check_driver.gd") as GDScript).new()
 			bf.set("out_dir", a.trim_prefix("--boss-fight="))
 			add_child(bf)
+		elif a.begins_with("--miniboss-check="):  # redesign БС-1
+			var mbc: Node = (load("res://tests/integration/enemies/miniboss_check_driver.gd") as GDScript).new()
+			mbc.set("out_dir", a.trim_prefix("--miniboss-check="))
+			add_child(mbc)
 		elif a.begins_with("--boss-check="):
 			var bc: Node = (load("res://tests/integration/enemies/boss_check_driver.gd") as GDScript).new()
 			bc.set("out_dir", a.trim_prefix("--boss-check="))
@@ -261,6 +283,14 @@ func _ready() -> void:
 			var lc: Node = (load("res://tests/integration/run/level_check_driver.gd") as GDScript).new()
 			lc.set("out_dir", a.trim_prefix("--level-check="))
 			add_child(lc)
+		elif a.begins_with("--encounter-check="):
+			var ec: Node = (load("res://tests/integration/world/encounter_check_driver.gd") as GDScript).new()
+			ec.set("out_dir", a.trim_prefix("--encounter-check="))
+			add_child(ec)
+		elif a.begins_with("--features-check="):  # redesign У-8, У-13, У-10, А-10
+			var ftc: Node = (load("res://tests/integration/world/features_check_driver.gd") as GDScript).new()
+			ftc.set("out_dir", a.trim_prefix("--features-check="))
+			add_child(ftc)
 		elif a.begins_with("--base-check="):
 			var bc: Node = (load("res://tests/integration/base/base_check_driver.gd") as GDScript).new()
 			bc.set("out_dir", a.trim_prefix("--base-check="))
@@ -277,6 +307,10 @@ func _ready() -> void:
 			var sc: Node = (load("res://tests/integration/story/story_check_driver.gd") as GDScript).new()
 			sc.set("out_dir", a.trim_prefix("--story-check="))
 			add_child(sc)
+		elif a.begins_with("--finale-check="):  # redesign Н-1 / Н-3
+			var fnl: Node = (load("res://tests/integration/story/finale_check_driver.gd") as GDScript).new()
+			fnl.set("out_dir", a.trim_prefix("--finale-check="))
+			add_child(fnl)
 		elif a.begins_with("--run-check="):
 			var rc: Node = (load("res://tests/integration/run/run_check_driver.gd") as GDScript).new()
 			rc.set("out_dir", a.trim_prefix("--run-check="))
@@ -289,10 +323,18 @@ func _ready() -> void:
 			var nc: Node = (load("res://tests/integration/run/navi_check_driver.gd") as GDScript).new()
 			nc.set("out_dir", a.trim_prefix("--navi-check="))
 			add_child(nc)
+		elif a.begins_with("--mbrun-check="):  # redesign БС-1: door, trophy, share
+			var mbr: Node = (load("res://tests/integration/run/miniboss_run_check_driver.gd") as GDScript).new()
+			mbr.set("out_dir", a.trim_prefix("--mbrun-check="))
+			add_child(mbr)
 		elif a.begins_with("--swap-check="):
 			var swc: Node = (load("res://tests/integration/combat/swap_check_driver.gd") as GDScript).new()
 			swc.set("out_dir", a.trim_prefix("--swap-check="))
 			add_child(swc)
+		elif a.begins_with("--feel-check="):  # redesign А-3 / А-2b / А-6
+			var fl: Node = (load("res://tests/integration/vfx/feel_check_driver.gd") as GDScript).new()
+			fl.set("out_dir", a.trim_prefix("--feel-check="))
+			add_child(fl)
 		elif a.begins_with("--grudge-check="):  # redesign Н-8 / И-7
 			var gk: Node = (load("res://tests/integration/run/grudge_check_driver.gd") as GDScript).new()
 			gk.set("out_dir", a.trim_prefix("--grudge-check="))
@@ -561,6 +603,11 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	weapon_hud.hero = player
 	weapon_hud.position = HUD_WEAPON_POS
 	layer.add_child(weapon_hud)
+	var bb := BuildBar.new()  # И-4: rune slots flash in the god's colour
+	bb.name = "BuildBar"
+	bb.hero = player
+	bb.position = HUD_BUILD_POS
+	layer.add_child(bb)
 	run_hud = RunHud.new()
 	run_hud.get_run = func() -> RunState: return director.run if director and director.phase != "base" else null
 	run_hud.get_bank = func() -> int: return int(get_node("/root/Game").meta.embers) if has_node("/root/Game") else -1
@@ -575,6 +622,9 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	darkness.ash_level = Ash.dark()  # Пепел «Навь темнее»
 	darkness.tint = Color(String(vis.get("dark_tint", "#00000000")))
 	add_child(darkness)
+	var dark_audio := DarkAudio.new()  # З-6/З-4/З-7/З-11: lives and dies with the darkness
+	dark_audio.world = self
+	darkness.add_child(dark_audio)
 	nav_light = NavLight.new()
 	nav_light.world = self
 	add_child(nav_light)
@@ -758,6 +808,7 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 	var art := ArtSlice.new()
 	art.room = lr
 	add_child(art)
+	lr.add_child(SupportLinks.new())  # У-3: support threads to buffed neighbours
 	var table := Tune.table("enemies")
 	var ros := EnemyRoster.for_tier(tier, Tune.table("locations"), Tune.data)
 	var intro: Dictionary = ros.intro
@@ -775,15 +826,34 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 	for r: Rect2 in lr.merged_rects("^"):
 		var tri := lr.room_at(r.get_center())
 		thorns_by_room[tri] = (thorns_by_room.get(tri, []) as Array) + ["thorns"]
+	# У-2: rooms holding an encounter get its waves instead of their packs.
+	var enc_rooms := {}
+	for en: Dictionary in level.get("encounters", []):
+		enc_rooms[int(en.room)] = true
+		var site := EncounterSite.new()
+		lr.add_child(site)
+		site.setup(self, lr, en, rng.randi())
+	# У-3: authored pack recipes first (front / back / high formation), role quotas as the fallback.
+	var recipes: Array = Tune.table(PackRecipes.TABLE).get("recipes", [])
+	var rcfg := PackRecipes.config(Tune.data)
 	for i in (level.packs as Array).size():
 		var pk: Dictionary = level.packs[i]
+		if enc_rooms.has(int(pk.room)):
+			continue
 		var k := int(pk.k)
 		var at := lr.cell_floor(pk.c)
 		var sp := lr.span_at(at)
 		var n := int(pk.size)
-		var kinds: Array[String] = EnemyRoster.pack_kinds_intro(rng, n, i, k, tier, intro, table, Tune.data, bogs_by_room.has(int(pk.room))) \
-			if not intro.is_empty() else EnemyRoster.pack_kinds(rng, n, i, k, tier, ros.roster, ros.late, table, Tune.data)
+		var rec := PackRecipes.pick(rng, recipes, tier, k, n, intro, rcfg)
+		var kinds: Array[String] = []
+		if not rec.is_empty():
+			kinds.assign(rec.kinds)
+		elif not intro.is_empty():
+			kinds = EnemyRoster.pack_kinds_intro(rng, n, i, k, tier, intro, table, Tune.data, bogs_by_room.has(int(pk.room)))
+		else:
+			kinds = EnemyRoster.pack_kinds(rng, n, i, k, tier, ros.roster, ros.late, table, Tune.data)
 		kinds.resize(_threat_cut(kinds, pk.elites, int(pk.room), tier, k, thorns_by_room.get(int(pk.room), [])))
+		var away := -1 if String((level.rooms[int(pk.room)] as Dictionary).get("entry", "")).begins_with("R") else 1
 		if kinds.is_empty():
 			continue
 		room_pack[int(pk.room)] = i
@@ -792,9 +862,10 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 			if j in (pk.elites as Array):
 				e.mark = EliteMarks.pick(rng, kinds[j], Tune.data)
 				e.mark2 = NaviRunLaws.second_mark(rng, kinds[j], e.mark, Navi.level, Navi.table(), Tune.data)  # law 14
-			var x := clampf(at.x + (j - (kinds.size() - 1) / 2.0) * gap, float(sp.x0) + 30.0, float(sp.x1) - 30.0)
-			var y := at.y
-			if bool(table[kinds[j]].get("flies", false)):
+			var off := PackRecipes.slot_offset(rec.slots, j, away, gap, rcfg) if not rec.is_empty() else Vector2((j - (kinds.size() - 1) / 2.0) * gap, 0.0)
+			var x := clampf(at.x + off.x, float(sp.x0) + 30.0, float(sp.x1) - 30.0)
+			var y := at.y + off.y
+			if bool(table[kinds[j]].get("flies", false)) and off.y == 0.0:
 				y = at.y - rng.randf_range(140.0, 220.0)
 			spawn_enemy(e, Vector2(x, y), i, true, rng.randi())
 	var npk := (level.packs as Array).size()
@@ -809,7 +880,7 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 	for m: Dictionary in level.marks:
 		var ri := int(m.room)
 		var rr: Dictionary = rooms[ri]
-		if String(rr.kind) in ["entry", "fork", "altar", "junction", "lairgate", "nook", "secret"]:
+		if String(rr.kind) in ["entry", "fork", "altar", "junction", "lairgate", "nook", "secret"] or enc_rooms.has(ri):
 			continue
 		var k := 1 if int(rr.sec) == 0 else int(rr.sec) + 1
 		var pid := int(room_pack.get(ri, npk + 100 + ri))
@@ -887,6 +958,7 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 		if String(m.ch) == "P":
 			start = lr.cell_floor(m.c)
 	_add_hero(loc, vis, start, Rect2i(0, 0, int(lr.cols * lr.cell), int(lr.rows * lr.cell)))
+	LevelFeatures.attach(self, level, lr, rng.seed)  # У-8 приметы, У-13 мутаторы, У-10 секреты, А-10
 	# Darkness grows with depth (level-structure §3.8 item 4) — LevelFlow updates it per band.
 	cam.reset_smoothing()
 	_add_navi_run({})
@@ -949,7 +1021,7 @@ func open_rune_offer(god: String, wide: bool = false, opts: Dictionary = {}) -> 
 	scr.hero = player
 	scr.god = god
 	scr.ids = RuneOffer.build_offer(god, build, offer_rng, Tune.data,
-		int(Tune.f("offer_wide_count") if wide else Tune.f("offer_count")) + int(opts.get("extra", 0)), opts)
+		maxi(2, int(Tune.f("offer_wide_count") if wide else Tune.f("offer_count")) - int(Ash.add("offer_minus"))) + int(opts.get("extra", 0)), opts)  # Пепел «Скупой дар»
 	# redesign-plan С-3: a rarity per card, by the location (opts.loc).
 	scr.rarity = RuneRarity.roll_offer(scr.ids, build.slot_of, offer_rng, int(opts.get("loc", 1)), Tune.table("rune_rarity"))
 	show_screen(scr)
@@ -1026,8 +1098,8 @@ func request_hitstop(t: float) -> void:
 
 ## Shakes the screen with strength `s` px; the stronger shake wins.
 func add_shake(s: float) -> void:
-	if GameSettings.shake_on:
-		shake = maxf(shake, s)
+	if GameSettings.shake_on:  # «Меньше движения» (И-10) weakens it
+		shake = maxf(shake, s * GameSettings.shake_mult(GameSettings.reduce_motion_on, GameSettings.access_table()))
 
 ## Slows the world to `scale` for `t` real seconds (Flare breath). The stronger
 ## (smaller) slow and the longer time win; never summed.

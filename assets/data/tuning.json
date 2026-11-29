@@ -212,6 +212,10 @@
   "patrons_min_duos": 2,
   "duo_pity": 3,
   "legend_chance": 0.35,
+  "_note_legend_god": "redesign-plan С-13: chance a god's door shows its own legend (runes.json slot legend, needs 2 runes of the god; GodLegends).",
+  "legend_god_chance": 0.5,
+  "_note_god_family": "redesign-plan Н-6: chance a god speaks a family line (rival_taken, nedolya) instead of a plain one over its offer; refused_n and union_with lines do not roll (StoryRules.family_line).",
+  "god_family_chance": 0.6,
   "wrath_power": 0.5,
   "flare_god_min_power": 0.5,
   "rest_heal": 40,
@@ -351,17 +355,27 @@
   "cell": 40,
   "module_w": 16,
   "module_h": 9,
+  "recipes": { "_note": "Рецепты стай (redesign plan У-3; src/enemies/pack_recipes.gd, recipes in packs.json). share = chance a pack is built from a recipe (else the old role quotas, for variety); back_dx = px the back row stands behind the front, away from the room's entry; high_dy = px flyers of slot high hover above the floor; front_roles = pack roles that count as a front row; answers = keys every recipe must fill.", "share": 0.85, "back_dx": 210, "high_dy": 170, "front_roles": ["bruiser", "fodder", "ambusher"], "answers": ["parry", "dodge", "punish"] },
+  "_note_encounter": "Встречи-задачи (redesign plan У-2; src/world/encounter_site.gd): encounter_trigger_cells = cells inside the room's edge the hero must pass to start it (so the roots never shut on him); encounter_banner_time = s the banner shows; encounter_wave_max = most members of one wave before the threat cut.",
+  "encounter_trigger_cells": 2.5,
+  "encounter_banner_time": 2.5,
+  "encounter_wave_max": 6,
+  "_support_link_r": "У-3: px within which a support enemy shows its thread to a buffed ally of its pack (src/enemies/support_links.gd).",
+  "support_link_r": 520,
   "level": {
     "_note": "Level structure, GDD design/gdd/level-structure.md §7. Which locations use it: LevelMode (project setting navi/levels/mode, --levels=).",
     "rise_cells": 3,
     "gap_cells": 5,
     "gap_dash_cells": 8,
-    "forks_per_loc": 3,
+    "forks_per_loc": 2,
+    "_forks_per_loc": "redesign У-1 (wave 3): 3 forks, 0.4 second branches, 0.45 three-trail forks, links up to 6/9 and 2 fights a late trail gave 60-90 rooms a level; these values give 38-50 (mean 43-45, tests/integration/qa/room_count_probe.gd)",
+    "fork_three": 0.1,
+    "trail_combat_late": 1,
     "trail_combat_t1": 1,
     "sec1_rooms_t1": 2,
-    "link_max": 6,
-    "link_max_three": 9,
-    "branch_second": 0.4,
+    "link_max": 5,
+    "link_max_three": 6,
+    "branch_second": 0.0,
     "branch_w": {
       "nook": 0.35,
       "secret": 0.25,
@@ -729,5 +743,9 @@
   "rooster": {
     "deadline_base": 150.0, "deadline_per_tier": 15.0, "deadline_min": 150.0, "deadline_max": 210.0,
     "hut_dx": -260.0, "reach": 90.0, "stun": 1.5, "wave_r": 2200.0, "wave_speed": 1800.0, "udal_mult": 2.0, "udal_time": 6.0
-  }
+  },
+  "_note_udal": "Удаль (redesign-plan Б-6; src/run/udal_rules.gd). Kills without losing hp inside one заслон (a fight room, or a whole graph level) count up; a kill during a rooster crow window counts rooster.udal_mult. Crossing steps[i] pays once per streak: charge_hits[i] × charge_per_hit of Вспышка charge and embers[i] embers (× difficulty embers multiplier). Any hp lost resets the count; a new заслон starts at 0. Shown under the amulet ring.",
+  "_note_haven_weak": "С-14: seconds the Привал toast with the next boss's weakness stays up (assets/data/boss_weak.json).",
+  "haven_weak_time": 9.0,
+  "udal": { "steps": [5, 10, 20], "charge_hits": [2, 4, 8], "embers": [5, 12, 30] }
 }

@@ -101,6 +101,8 @@ func _ready() -> void:
 		if w.has("grass"):
 			grass = VfxGrass.new()
 			grass.spec = w.grass
+			if GameSettings.low_vfx_on:  # «Меньше эффектов» (И-10): sparser tufts
+				grass.spec = low_grass(w.grass, GameSettings.access_table())
 			grass.build(layout, Tune.f("ground_y"))
 			add_child(grass)
 		if w.has("lamps"):
@@ -122,6 +124,15 @@ static func _other_check() -> bool:
 		if a.contains("-check=") and not a.begins_with("--vfx-check="):
 			return true
 	return false
+
+## Grass spec of the «Меньше эффектов» preset: the tuft spacing ("every")
+## times accessibility.json low_vfx.grass_every_mult. Pure.
+static func low_grass(spec: Dictionary, t: Dictionary) -> Dictionary:
+	var m := float((t.get("low_vfx", {}) as Dictionary).get("grass_every_mult", 2.5))
+	var out := spec.duplicate()
+	var ev: Array = spec.get("every", [20, 40])
+	out["every"] = [float(ev[0]) * m, float(ev[1]) * m]
+	return out
 
 ## Current «Частицы» level (GameSettings.particles_level).
 func level() -> int:
@@ -215,6 +226,8 @@ func death_fx(material: String, at: Vector2, dir: Vector2, body: Rect2, body_col
 	if paint and level() > 0:
 		paint.death(material, at, floor_y, body.size.x)
 	var made := emit_specs(m.get("death", []), at, dir, true, ctx)
+	# А-3 lite: the location's own death matter (mud, wood chips, ice shards).
+	made += emit_specs(VfxRules.biome_death(style, data), at, dir, true, ctx)
 	ctx.extra = maxf(1.0, body.size.x * body.size.y / 2600.0)
 	return made + emit_specs(data.get("dissolve", []), at, Vector2.UP, false, ctx)
 

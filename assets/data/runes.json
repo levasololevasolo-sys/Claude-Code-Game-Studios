@@ -89,5 +89,14 @@
   "stribog_a": { "god": "stribog", "slot": "aura", "name": "Ветреное сияние", "desc": "Твой свет отталкивает вражеские снаряды.", "push": [900, 1200, 1500], "period": 0.0 },
   "kupala_a": { "god": "kupala", "slot": "aura", "name": "Купальское сияние", "desc": "Твой свет поджигает мокрых врагов.", "burn": [1.0, 1.5, 2.0], "period": 1.0 },
   "kupala_fern": { "god": "kupala", "slot": "legend", "name": "Цвет папоротника", "desc": "Твой свет поджигает любого врага в нём.", "burn": 1.0, "period": 1.0, "offer": false },
+  "_note_god_legend": "С-13 «Легенды богов» (redesign-plan С-13, src/gods/god_legends.gd): one legend per god, shown at that god's door once the hero holds `needs` slot runes or passives of the god (chance legend_god_chance, tuning). It changes a rule: adds = statuses every hit of that slot carries whatever rune sits there (amount as in status rows; dash adds open the dash hits even with an empty Рывок slot); jumps_plus / thread_plus add to the status context; root_mult / share_mult / steam_mult / dash_cd_mult multiply; yar_k = Ярь on every slot that holds no Yarilo rune.",
+  "perun_leg": { "god": "perun", "slot": "legend", "needs": 2, "name": "Громовая стрела", "desc": "Всякий Удар копит заряд, чей бы ни был, а молния скачет на двоих дальше.", "adds": { "strike": { "shock": 1 } }, "jumps_plus": 2 },
+  "veles_leg": { "god": "veles", "slot": "legend", "needs": 2, "name": "Навий ход", "desc": "Рывок ходит Навью: кого прошёл насквозь, тот проклят.", "adds": { "dash": { "curse": 1.0 } } },
+  "stribog_leg": { "god": "stribog", "slot": "legend", "needs": 2, "name": "Сто ветров", "desc": "Рывок готов почти сразу и режет всякого на пути.", "adds": { "dash": { "cuts": 2 } }, "dash_cd_mult": 0.6 },
+  "zhiva_leg": { "god": "zhiva", "slot": "legend", "needs": 2, "name": "Живая вода", "desc": "Всякий Удар пускает корни, а корни держат вдвое дольше.", "adds": { "strike": { "root": 0.5 } }, "root_mult": 2.0 },
+  "kupala_leg": { "god": "kupala", "slot": "legend", "needs": 2, "name": "Огненная купель", "desc": "Всякий Удар мочит росой, а пар бьёт вдвое.", "adds": { "strike": { "wet": 0.5 } }, "steam_mult": 2.0 },
+  "mokosh_leg": { "god": "mokosh", "slot": "legend", "needs": 2, "name": "Узел Доли", "desc": "Рывок вяжет нить, нить держит на двоих больше, и боль по ней идёт вдвое.", "adds": { "dash": { "thread": 1.0 } }, "thread_plus": 2, "share_mult": 2.0 },
+  "dazhbog_leg": { "god": "dazhbog", "slot": "legend", "needs": 2, "name": "Ясно солнышко", "desc": "Всякий Удар слепит, хоть в нём и не Дажбогова руна.", "adds": { "strike": { "blind": 0.5 } } },
+  "yarilo_leg": { "god": "yarilo", "slot": "legend", "needs": 2, "name": "Ярая сила", "desc": "Ярь во всём: чем меньше здоровья, тем сильнее и Удар, и Рывок, и Вспышка.", "yar_k": 0.7 },
   "wrath": { "slot": "legend", "name": "Гнев богов", "desc": "Состояние слота добавляет состояние бога следующего слота (Удар → Рывок → Вспышка → Удар)." }
 }

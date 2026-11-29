@@ -93,3 +93,12 @@ static func frame_allow(n: int, used: int, cap: int) -> int:
 	if cap <= 0:
 		return n
 	return clampi(cap - used, 0, n)
+
+## Death burst specs of the location `style` (vfx.json "biome_death", А-3 lite):
+## its own block, else the style_alias block, else none. Pure (tested).
+static func biome_death(style: String, vfx: Dictionary) -> Array:
+	var b: Dictionary = vfx.get("biome_death", {})
+	if b.get(style) is Array:
+		return b[style]
+	var alias := String((vfx.get("style_alias", {}) as Dictionary).get(style, ""))
+	return b[alias] if b.get(alias) is Array else []

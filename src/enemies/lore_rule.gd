@@ -315,12 +315,16 @@ func _over() -> bool:
 	var w := enemy.world
 	return w != null and w.player != null and is_instance_valid(w.player) and w.player.amulet != null and w.player.amulet.is_over()
 
+## Height of the sign row in the enemy's label stack: glyph and its caption.
+func stack_height() -> float:
+	return float(_cfg().get("sign_size", 20.0)) * 2.15 + 26.0
+
 ## The rules whose sign shows now (an elite only; the open window always shows).
 func shown_rules() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if enemy == null or enemy.mark == "" or enemy.asleep:
 		return out
-	var lit := _lit()
+	var lit := _lit() or not TrophyRules.passive(enemy.world, "see_signs").is_empty()  # Железное веко (БС-1)
 	var over := _over()
 	for r in rules:
 		if (window_t > 0.0 and r == window_rule) or sign_visible(String(r.get("reveal", "light")), lit, over, level_of(meta, String(r.id)), int(_cfg().get("sign_level", 1))):
@@ -344,7 +348,9 @@ func _process(dt: float) -> void:
 	if finished:
 		want = 1.0 if _anim < 0.8 else 0.0
 	sign_a = move_toward(sign_a, want, float(_cfg().get("sign_fade", 5.0)) * dt)
-	global_position = enemy.global_position + Vector2(0, -enemy.h - 175.0)
+	# The sign row sits in the enemy's label stack (Enemy.label_y), its glyph
+	# centre one glyph radius above the slot bottom.
+	global_position = enemy.global_position + Vector2(0, enemy.label_y("sign") - float(_cfg().get("sign_size", 20.0)) * 1.15)
 	visible = sign_a > 0.01
 	queue_redraw()
 
@@ -359,11 +365,18 @@ func _draw() -> void:
 	var s := float(_cfg().get("sign_size", 20.0))
 	var rem: Dictionary = _cfg().get("remedies", {})
 	var font: Font = ThemeDB.fallback_font
-	var gap := s * 2.6
-	var x0 := -gap * (shown.size() - 1) / 2.0
+	# Each sign is as wide as its caption (QA r2: «осиновый кол» ran into «мак»).
+	var ws: Array[float] = []
+	var total := 0.0
+	for r in shown:
+		var nm0 := String((rem.get(String(r.get("trigger", "")), {}) as Dictionary).get("name", r.get("trigger", "")))
+		ws.append(maxf(s * 2.6, font.get_string_size(nm0, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 12.0))
+		total += ws[-1]
+	var cx := -total / 2.0
 	for i in shown.size():
 		var r := shown[i]
-		var at := Vector2(x0 + gap * i, 0)
+		var at := Vector2(cx + ws[i] / 2.0, 0)
+		cx += ws[i]
 		var trig := String(r.get("trigger", ""))
 		var col := Color(String((rem.get(trig, {}) as Dictionary).get("colour", "#ffffff")))
 		if finished:
@@ -375,8 +388,8 @@ func _draw() -> void:
 			draw_arc(at, s * 1.5, -PI / 2.0, -PI / 2.0 + TAU * window_t / maxf(float(_effect(r).get("time", 1.0)), 0.01), 32, Color(col, sign_a), 3.0)
 		draw_glyph(self, trig, at, s, sign_a)
 		var nm := String((rem.get(trig, {}) as Dictionary).get("name", trig))
-		draw_string_outline(font, at + Vector2(-60, -s - 10), nm, HORIZONTAL_ALIGNMENT_CENTER, 120, 16, 5, Color(INK, sign_a))
-		draw_string(font, at + Vector2(-60, -s - 10), nm, HORIZONTAL_ALIGNMENT_CENTER, 120, 16, Color(col, sign_a))
+		draw_string_outline(font, at + Vector2(-ws[i] / 2.0, -s - 10), nm, HORIZONTAL_ALIGNMENT_CENTER, ws[i], 16, 5, Color(INK, sign_a))
+		draw_string(font, at + Vector2(-ws[i] / 2.0, -s - 10), nm, HORIZONTAL_ALIGNMENT_CENTER, ws[i], 16, Color(col, sign_a))
 
 ## Draws the glyph of remedy `kind` (poppy, salt, aspen, wormwood, mirror,
 ## flare) at `at`, size `s`, alpha `a`: thick ink outline, moonlit colours.

@@ -472,7 +472,7 @@ func _draw_card(font: Font, r: Rect2, id: String, i: int) -> void:
 		for k in gr.size():
 			var gc := r.position + Vector2(r.size.x / 2.0 + (k - (gr.size() - 1) / 2.0) * 120.0, 150)
 			GodGlyph.draw(self, String(gr[k]), gc, 52.0, Enemy.god_colour(String(gr[k])))
-	draw_string(font, r.position + Vector2(0, 240 + dy), card_head(gr, god, mode, build.level(id) if mode != "forge" else -1, _god_name),
+	draw_string(font, r.position + Vector2(0, 240 + dy), card_head(gr, god, mode, build.level(id) if mode != "forge" and not build.slot_of(id) in ["duo", "legend", "rest"] else -1, _god_name),
 		HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 24, Color(col, 0.9))
 	draw_string(font, r.position + Vector2(0, 290 + dy * 0.8), String(row.get("name", id)), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 34, Color("#f4ecd8"))
 	draw_multiline_string(font, r.position + Vector2(24, 345 + dy * 0.6), String(row.get("desc", "")), HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 48, 24, 4, Color(0.85, 0.85, 0.8))
@@ -486,6 +486,10 @@ func _draw_card(font: Font, r: Rect2, id: String, i: int) -> void:
 	var pr := build.price(id) if mode == "take" else {}
 	if not pr.is_empty():
 		draw_string(font, r.position + Vector2(0, r.size.y - 64), "Цена: " + price_text(pr), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 22, Color("#ff6a6a"))
+	if mode != "forge" and id != LEAVE:  # С-14: «против Кикиморы» under the card
+		var wm := BossWeakRules.mark(BossWeakRules.rune_tags(row), BossWeakRules.target, BossWeakRules.table())
+		if wm != "":
+			draw_weak_mark(self, font, Vector2(r.position.x + r.size.x / 2.0, r.end.y + 34), wm)
 	var line := replace_line(id)
 	var lc := Color("#ffb070") if line.begins_with("Заменит") or line.begins_with("Уровень") else Color(0.7, 0.8, 0.7)
 	# long «Заменит: …» lines shrink to fit the card (review P1-4)
@@ -494,3 +498,11 @@ func _draw_card(font: Font, r: Rect2, id: String, i: int) -> void:
 		fs -= 1
 	draw_string(font, r.position + Vector2(0, r.size.y - 30), line, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, fs, lc)
 
+## The С-14 ribbon «против X» (gold on green) or «не против X» (dull red), centred at `c`.
+static func draw_weak_mark(ci: CanvasItem, font: Font, c: Vector2, text: String) -> void:
+	var good := not text.begins_with("не ")
+	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x + 36.0
+	var rr := Rect2(c - Vector2(w / 2.0, 20), Vector2(w, 34))
+	ci.draw_rect(rr.grow(3.0), INK)
+	ci.draw_rect(rr, Color("#2c3a24") if good else Color("#3a2224"))
+	ci.draw_string(font, Vector2(rr.position.x, c.y + 6), text, HORIZONTAL_ALIGNMENT_CENTER, w, 24, Color("#e8d070") if good else Color("#d08a80"))

@@ -110,3 +110,11 @@ func test_amulet_reads_the_mods() -> void:
 	assert_float(a.light_radius()).is_less(AmuletRules.light_radius(5.0, tune))
 	a.set_mods({})
 	assert_float(a.cap).is_equal(150.0)
+
+## Balance fix 2026-11-29: a gift lasts to the end of its location by default.
+func test_gifts_end_with_the_location_unless_scope_run() -> void:
+	var gifts: Array = ["hungry_share", "thin_thread"]
+	assert_array(CrossroadsRules.gifts_after_location(gifts, { "gift_scope": "location" })).is_empty()
+	assert_array(CrossroadsRules.gifts_after_location(gifts, {})).is_empty()
+	assert_array(CrossroadsRules.gifts_after_location(gifts, { "gift_scope": "run" })).is_equal(gifts)
+	assert_str(String(CrossroadsRules.door_cfg(_tbl()).get("gift_scope", ""))).is_equal("location")

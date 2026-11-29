@@ -1,16 +1,173 @@
 {
-  "_note": "Пепел (fix-plan P1-9, economy-and-meta §3.9): vows the Пророк offers after the first win. A vow has ranks 1..max; each rank costs `weight` Ash points and applies its effects: a multiplier key gets × (1 + per_rank × rank) (−1 per rank on a 1-rank vow = ×0), `dark` adds darkness steps (AmuletRules F5 ash_dark each). Points taken together may not exceed cap = min(cap_max, cap_per_win × wins). Embers in the run × (1 + embers_per_point × points). Read only through src/core/ash.gd.",
+  "_note": "Пепел 2.0 — узлы Недоли (redesign-plan БЛ-2; was fix-plan P1-9). Vows the Пророк keeps; the FIRST vow opens after the first lair boss kill (cap_first_boss points), every win adds cap_per_win more: cap = min(cap_max, cap_first_boss × [bosses beaten > 0] + cap_per_win × wins). A vow has ranks 1..max; each rank costs `weight` Ash points. Number vows (`effects`): a multiplier key gets × (1 + per_rank × rank) (−1 per rank on a 1-rank vow = ×0), `dark` adds darkness steps (AmuletRules F5 ash_dark each). Rule vows (`rule`: true, max 1) change a rule: `effects` additive flags read through Ash.add (steal_embers = embers lost per hit taken; no_revive = Нить Мокоши does not hold; offer_minus = cards fewer in a rune offer, never below 2) or multipliers (boss_hp, boss_rest = a lair boss's pause between attacks, deadline = the rooster's deadline), and `mods` = Перекрёсток mod keys put on the hero and the spawner through RunDirector._fate (light_base_mult, nav_mult, embers_mult = embers from ordinary enemies). Points taken together may not exceed the cap. Embers in the run × (1 + embers_per_point × points). Read only through src/core/ash.gd.",
   "cap_per_win": 3,
-  "cap_max": 14,
+  "cap_max": 24,
   "embers_per_point": 0.1,
-  "order": ["hp", "dmg", "swift", "elite", "heal", "haven", "dark"],
+  "order": [
+    "hp",
+    "dmg",
+    "swift",
+    "elite",
+    "heal",
+    "haven",
+    "dark",
+    "boss_rage",
+    "thief",
+    "moonless",
+    "needle",
+    "squeezed",
+    "stingy",
+    "swarm",
+    "hungry"
+  ],
   "vows": {
-    "hp":    { "name": "Живучая нечисть", "desc": "здоровье врагов +20% за ступень", "max": 3, "weight": 1, "effects": { "enemy_hp": 0.2 } },
-    "dmg":   { "name": "Тяжёлая рука", "desc": "урон врагов по герою +15% за ступень", "max": 3, "weight": 1, "effects": { "enemy_dmg": 0.15 } },
-    "swift": { "name": "Быстрый замах", "desc": "замах врагов короче на 8% за ступень", "max": 2, "weight": 1, "effects": { "windup": -0.08 } },
-    "elite": { "name": "Отборная стая", "desc": "сильные враги (элита) встречаются вдвое чаще за ступень", "max": 2, "weight": 1, "effects": { "elite": 1.0 } },
-    "heal":  { "name": "Скупая вода", "desc": "всё лечение слабее на 25% за ступень", "max": 2, "weight": 1, "effects": { "heal": -0.25 } },
-    "haven": { "name": "Холодный привал", "desc": "на привале после хозяина не лечат", "max": 1, "weight": 2, "effects": { "haven_heal": -1.0 } },
-    "dark":  { "name": "Навь темнее", "desc": "тьма гуще на ступень (свет оберега важнее)", "max": 2, "weight": 1, "effects": { "dark": 1 } }
-  }
+    "hp": {
+      "name": "Живучая нечисть",
+      "desc": "здоровье врагов +20% за ступень",
+      "max": 3,
+      "weight": 1,
+      "effects": {
+        "enemy_hp": 0.2
+      }
+    },
+    "dmg": {
+      "name": "Тяжёлая рука",
+      "desc": "урон врагов по герою +15% за ступень",
+      "max": 3,
+      "weight": 1,
+      "effects": {
+        "enemy_dmg": 0.15
+      }
+    },
+    "swift": {
+      "name": "Быстрый замах",
+      "desc": "замах врагов короче на 8% за ступень",
+      "max": 2,
+      "weight": 1,
+      "effects": {
+        "windup": -0.08
+      }
+    },
+    "elite": {
+      "name": "Отборная стая",
+      "desc": "сильные враги (элита) встречаются вдвое чаще за ступень",
+      "max": 2,
+      "weight": 1,
+      "effects": {
+        "elite": 1.0
+      }
+    },
+    "heal": {
+      "name": "Скупая вода",
+      "desc": "всё лечение слабее на 25% за ступень",
+      "max": 2,
+      "weight": 1,
+      "effects": {
+        "heal": -0.25
+      }
+    },
+    "haven": {
+      "name": "Холодный привал",
+      "desc": "на привале после хозяина не лечат",
+      "max": 1,
+      "weight": 2,
+      "effects": {
+        "haven_heal": -1.0
+      }
+    },
+    "dark": {
+      "name": "Навь темнее",
+      "desc": "тьма гуще на ступень (свет оберега важнее)",
+      "max": 2,
+      "weight": 1,
+      "effects": {
+        "dark": 1
+      }
+    },
+    "boss_rage": {
+      "name": "Ярость хозяина",
+      "desc": "хозяева логов крепче на четверть и почти не отдыхают между ударами",
+      "max": 1,
+      "weight": 2,
+      "rule": true,
+      "effects": {
+        "boss_hp": 0.25,
+        "boss_rest": -0.45
+      }
+    },
+    "thief": {
+      "name": "Тать",
+      "desc": "каждый пропущенный удар крадёт 4 угля",
+      "max": 1,
+      "weight": 2,
+      "rule": true,
+      "effects": {
+        "steal_embers": 4
+      }
+    },
+    "moonless": {
+      "name": "Безлунье",
+      "desc": "луны нет: свет оберега без заряда вдвое тусклее",
+      "max": 1,
+      "weight": 2,
+      "rule": true,
+      "effects": {},
+      "mods": {
+        "light_base_mult": 0.55
+      }
+    },
+    "needle": {
+      "name": "Кощеева игла",
+      "desc": "Нить Мокоши не держит: смерть сразу",
+      "max": 1,
+      "weight": 3,
+      "rule": true,
+      "effects": {
+        "no_revive": 1
+      }
+    },
+    "squeezed": {
+      "name": "Сжатая Навь",
+      "desc": "петухи кричат на четверть раньше",
+      "max": 1,
+      "weight": 2,
+      "rule": true,
+      "effects": {
+        "deadline": -0.25
+      }
+    },
+    "stingy": {
+      "name": "Скупой дар",
+      "desc": "боги кладут на одну руну меньше",
+      "max": 1,
+      "weight": 2,
+      "rule": true,
+      "effects": {
+        "offer_minus": 1
+      }
+    },
+    "swarm": {
+      "name": "Навье полчище",
+      "desc": "у каждого навьего есть близнец",
+      "max": 1,
+      "weight": 2,
+      "rule": true,
+      "effects": {},
+      "mods": {
+        "nav_mult": 2
+      }
+    },
+    "hungry": {
+      "name": "Голодная дорога",
+      "desc": "простые враги не роняют углей: только сундуки и хозяева",
+      "max": 1,
+      "weight": 2,
+      "rule": true,
+      "effects": {},
+      "mods": {
+        "embers_mult": 0.0
+      }
+    }
+  },
+  "cap_first_boss": 2
 }

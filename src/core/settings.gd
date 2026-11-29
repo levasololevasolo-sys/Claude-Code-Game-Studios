@@ -33,6 +33,8 @@ const BUS_LABELS: Dictionary = { "Master": "Общая громкость", "SFX
 static var shake_on: bool = true
 ## Full screen flashes on (World.add_flash reads it); off = flash × flash_off_mult.
 static var flash_on: bool = true
+## «Фильтр тьмы» (З-6): low charge muffles music and ambience (DarkAudio reads it).
+static var dark_filter_on: bool = true
 ## «Частицы» level: 2 много, 1 мало, 0 выкл (VfxRules; Vfx and Atmosphere read it).
 static var particles_level: int = 2
 ## «Цвет телеграфов» (fix-plan P1-2): one threat colour for every enemy wind-up
@@ -41,9 +43,63 @@ static var threat_index: int = 0
 const THREATS: Array[Color] = [Color("#ff3a2a"), Color("#ff2bd6"), Color("#22d8ff"), Color("#ffe14a")]
 const THREAT_NAMES: Array[String] = ["Красный", "Пурпурный", "Голубой", "Жёлтый"]
 
-## The current threat colour (pure on threat_index).
+## Floating damage numbers on (И-14: off by default; a crit's gold number
+## always shows, the hit itself reads through the flash and the enemy's flinch).
+static var numbers_on: bool = false
+## Colourblind threat profile (И-10, accessibility.json "profiles"); 0 = off.
+static var cb_index: int = 0
+## Game speed, 0.6..1.0 (И-10; Engine.time_scale).
+static var speed: float = 1.0
+## «Меньше движения» (И-10): weaker shake, no parry screen wave, no HUD pulses.
+static var reduce_motion_on: bool = false
+## «Контрастные замахи» (И-10): thick wind-up outlines and rims.
+static var hc_windups_on: bool = false
+## «Меньше эффектов» preset (И-10): fewer grass tufts, particles capped.
+static var low_vfx_on: bool = false
+
+## The current threat colour: a colourblind profile's when one is on, else the
+## player's pick (THREATS[threat_index]).
 static func threat() -> Color:
-	return THREATS[clampi(threat_index, 0, THREATS.size() - 1)]
+	return threat_of(threat_index, cb_index, access_table())
+
+## Threat colour for pick `idx` under profile `cb` of table `t`. Pure.
+static func threat_of(idx: int, cb: int, t: Dictionary) -> Color:
+	var profs: Array = t.get("profiles", [])
+	if cb > 0 and cb < profs.size() and (profs[cb] as Dictionary).has("threat"):
+		return Color(String(profs[cb].threat))
+	return THREATS[clampi(idx, 0, THREATS.size() - 1)]
+
+## assets/data/accessibility.json (via Tune when it is up, else read directly).
+static func access_table() -> Dictionary:
+	var tl := Engine.get_main_loop() as SceneTree
+	var tune := tl.root.get_node_or_null("Tune") if tl else null
+	if tune:
+		return tune.call("table", "accessibility")
+	if _access.is_empty():
+		var v: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/accessibility.json"))
+		_access = v if v is Dictionary else {}
+	return _access
+static var _access: Dictionary = {}
+
+## Screen-shake multiplier: 1, or accessibility.json "reduce_motion_shake"
+## under «Меньше движения». Pure on the flag and table.
+static func shake_mult(reduce: bool, t: Dictionary) -> float:
+	return float(t.get("reduce_motion_shake", 0.3)) if reduce else 1.0
+
+## Particle level actually used: the «Частицы» pick, capped by the low-VFX
+## preset (accessibility.json low_vfx.particles_cap). Pure.
+static func particles_of(level: int, low: bool, t: Dictionary) -> int:
+	if not low:
+		return level
+	return mini(level, int((t.get("low_vfx", {}) as Dictionary).get("particles_cap", 1)))
+
+## Game speed clamped to the json range and step (percent -> 0.6..1.0). Pure.
+static func clamp_speed(v: float, t: Dictionary) -> float:
+	var g: Dictionary = t.get("game_speed", {})
+	var lo := float(g.get("min", 60)) / 100.0
+	var hi := float(g.get("max", 100)) / 100.0
+	var st := maxf(float(g.get("step", 5)) / 100.0, 0.01)
+	return clampf(snappedf(v, st), lo, hi)
 
 var path: String = DEFAULT_PATH
 var bindings: Dictionary = {}
@@ -51,8 +107,20 @@ var bindings: Dictionary = {}
 var volumes: Dictionary = {}
 var shake: bool = true
 var flash: bool = true
+var dark_filter: bool = true
 var particles: int = 2
 var threat_col: int = 0
+## Instance values of the static flags above (saved; apply() copies them).
+var numbers: bool = false
+var cb_profile: int = 0
+var game_speed: float = 1.0
+var reduce_motion: bool = false
+var hc_windups: bool = false
+var low_vfx: bool = false
+## Display: 0 windowed, 1 fullscreen; VSync; FPS cap (0 = none).
+var fullscreen: bool = false
+var vsync: bool = true
+var fps_cap: int = 0
 
 func _init() -> void:
 	reset_all()
@@ -94,8 +162,18 @@ func reset_all() -> void:
 	for b in BUSES:
 		volumes[b] = 1.0
 	shake = true
+	dark_filter = true
 	flash = true
 	particles = 2
+	numbers = false
+	cb_profile = 0
+	game_speed = 1.0
+	reduce_motion = false
+	hc_windups = false
+	low_vfx = false
+	fullscreen = false
+	vsync = true
+	fps_cap = 0
 
 ## Key bindings back to the defaults (the «Сбросить» button).
 func reset_controls() -> void:
@@ -237,8 +315,18 @@ func to_config() -> ConfigFile:
 		cfg.set_value("audio", b, float(volumes.get(b, 1.0)))
 	cfg.set_value("screen", "shake", shake)
 	cfg.set_value("screen", "flash", flash)
+	cfg.set_value("audio", "dark_filter", dark_filter)
 	cfg.set_value("screen", "particles", particles)
 	cfg.set_value("screen", "threat", threat_col)
+	cfg.set_value("access", "numbers", numbers)
+	cfg.set_value("access", "cb_profile", cb_profile)
+	cfg.set_value("access", "game_speed", game_speed)
+	cfg.set_value("access", "reduce_motion", reduce_motion)
+	cfg.set_value("access", "hc_windups", hc_windups)
+	cfg.set_value("display", "low_vfx", low_vfx)
+	cfg.set_value("display", "fullscreen", fullscreen)
+	cfg.set_value("display", "vsync", vsync)
+	cfg.set_value("display", "fps_cap", fps_cap)
 	return cfg
 
 ## Reads a ConfigFile over the defaults: missing or malformed values keep the
@@ -262,8 +350,19 @@ func from_config(cfg: ConfigFile) -> void:
 		volumes[b] = clampf(float(cfg.get_value("audio", b, 1.0)), 0.0, 1.0)
 	shake = bool(cfg.get_value("screen", "shake", true))
 	flash = bool(cfg.get_value("screen", "flash", true))
+	dark_filter = bool(cfg.get_value("audio", "dark_filter", true))
 	particles = VfxRules.clamp_level(int(cfg.get_value("screen", "particles", 2)))
 	threat_col = clampi(int(cfg.get_value("screen", "threat", 0)), 0, THREATS.size() - 1)
+	var at := access_table()
+	numbers = bool(cfg.get_value("access", "numbers", false))
+	cb_profile = clampi(int(cfg.get_value("access", "cb_profile", 0)), 0, maxi((at.get("profiles", []) as Array).size() - 1, 0))
+	game_speed = clamp_speed(float(cfg.get_value("access", "game_speed", 1.0)), at)
+	reduce_motion = bool(cfg.get_value("access", "reduce_motion", false))
+	hc_windups = bool(cfg.get_value("access", "hc_windups", false))
+	low_vfx = bool(cfg.get_value("display", "low_vfx", false))
+	fullscreen = bool(cfg.get_value("display", "fullscreen", false))
+	vsync = bool(cfg.get_value("display", "vsync", true))
+	fps_cap = maxi(0, int(cfg.get_value("display", "fps_cap", 0)))
 
 ## Loads `p`; a missing or broken file leaves the defaults. True when read.
 func load_file(p: String) -> bool:
@@ -293,9 +392,34 @@ func apply() -> void:
 	apply_audio()
 	shake_on = shake
 	flash_on = flash
-	particles_level = particles
+	dark_filter_on = dark_filter
 	threat_index = threat_col
+	numbers_on = numbers
+	cb_index = cb_profile
+	reduce_motion_on = reduce_motion
+	hc_windups_on = hc_windups
+	low_vfx_on = low_vfx
+	particles_level = particles_of(particles, low_vfx, access_table())
+	speed = clamp_speed(game_speed, access_table())
+	if is_inside_tree():
+		Engine.time_scale = speed
+		apply_display()
 	changed.emit()
+
+## Window mode, VSync and the FPS cap (И-10 display settings). Touches the
+## window only when it differs, and never under a headless run.
+func apply_display() -> void:
+	Engine.max_fps = fps_cap
+	if DisplayServer.get_name() == "headless":
+		return
+	var want := DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
+	var cur := DisplayServer.window_get_mode()
+	var is_full := cur == DisplayServer.WINDOW_MODE_FULLSCREEN or cur == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+	if fullscreen != is_full:
+		DisplayServer.window_set_mode(want)
+	var vs := DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED
+	if DisplayServer.window_get_vsync_mode() != vs:
+		DisplayServer.window_set_vsync_mode(vs)
 
 ## Replaces the key, mouse, pad-button and trigger events of every action; stick motions stay.
 func apply_input() -> void:

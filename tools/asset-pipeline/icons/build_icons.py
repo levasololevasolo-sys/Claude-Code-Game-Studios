@@ -642,6 +642,11 @@ RUNE_PICTO = {
     "reaper": p_sickle, "rest": p_heart, "wrath": p_crown,
     "perun_a": aura(p_bolt), "zhiva_a": aura(p_heart), "veles_a": aura(p_eye), "stribog_a": aura(p_gust), "kupala_a": aura(p_drop),
     "kupala_fern": p_fern,
+    # С-13 god legends: the god's sign under the crown of a legend
+    "perun_leg": lambda: combine(p_bolt(), p_crown(), 0.85, 0.5, (0, 10), (0, -40)), "veles_leg": lambda: combine(p_steps(), p_eye(), 0.8, 0.55, (-18, 10), (34, -26)),
+    "stribog_leg": lambda: combine(p_whirl(), p_cuts(), 0.85, 0.5, (-6, 6), (36, -34)), "zhiva_leg": lambda: combine(p_drop(), p_roots(), 0.75, 0.7, (0, -18), (0, 26)),
+    "kupala_leg": lambda: combine(p_drop(), p_flame(), 0.7, 0.7, (-20, 10), (24, -14)), "mokosh_leg": lambda: combine(p_thread(), p_crown(), 0.85, 0.5, (0, 10), (0, -40)),
+    "dazhbog_leg": lambda: combine(p_sun(), p_crown(), 0.85, 0.5, (0, 10), (0, -40)), "yarilo_leg": lambda: combine(p_flower(), p_flame(), 0.8, 0.55, (-10, 8), (34, -30)),
     "duo_firestorm": lambda: combine(p_flame(), p_bolt()), "duo_firewind": lambda: combine(p_whirl(), p_flame(), 0.9, 0.6, (0, 0), (0, -6)),
     "duo_pyre": lambda: combine(p_flame(), p_eye(), 0.9, 0.5, (0, -4), (0, 24)), "duo_cleanse": lambda: combine(p_roots(), p_flame(), 0.85, 0.55, (0, 8), (0, -30)),
     "duo_storm": lambda: combine(p_gust(), p_bolt()), "duo_black": lambda: combine(p_eye(), p_bolt(), 0.8, 0.7, (0, 18), (0, -16)),

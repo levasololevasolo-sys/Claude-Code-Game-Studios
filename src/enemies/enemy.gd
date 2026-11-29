@@ -29,6 +29,9 @@ var skin_id: String = ""
 ## The kind's row of enemies.json. Set before setup() to inject a test fixture;
 ## left empty, setup() reads Tune.row("enemies", kind_id).
 var stats: Dictionary = {}
+## Drawn size scale of the kind (А-2b, EnemyFeel.kind_scale); w and h already
+## include it, the drawn skin multiplies its sprite by it.
+var vis_scale: float = 1.0
 ## Hit box size, px. Origin at the feet.
 var w: float = 0.0
 var h: float = 0.0
@@ -115,6 +118,9 @@ var mark2: String = ""
 var aura_t: float = 0.0
 ## Not a foe (breakable wall): skipped by the room-clear count.
 var prop: bool = false
+## Слабость хозяина (redesign-plan С-14): the hero's build multiplier on this
+## boss's damage taken (BossWeakRules.dmg_mult, set at spawn), 1 = none.
+var weak_mult: float = 1.0
 ## Colour of the "!" sign (red for the knight).
 var alert_colour: Color = Color("#ffd36a")
 ## Заслон ward left / its size / seconds without damage; Морок timer and fade;
@@ -159,6 +165,21 @@ var art_skin: bool = false
 var last_part: LimbPart
 ## «Закон нечисти» component (СВ-2 У-7, src/enemies/lore_rule.gd); null = no rule.
 var lore: LoreRule
+## The grudge guard's name tag (GrudgeKeeper.Tag), null on other enemies.
+var grudge_tag: Node2D
+
+## Bottom y (local, up = negative) of the world-space label `key` over this
+## enemy: "mark", "grudge", "sign", "words" — one stack, one owner, so the
+## labels never overlap (LabelStack).
+func label_y(key: String) -> float:
+	var sign_h := 0.0
+	if lore and lore.sign_a > 0.01:
+		sign_h = lore.stack_height()
+	var tag_h := 0.0
+	if grudge_tag and is_instance_valid(grudge_tag) and not dead:
+		tag_h = float(grudge_tag.call("stack_height"))
+	var st := LabelStack.layout(-h - 36.0, [["mark", 28.0 if mark != "" else 0.0], ["grudge", tag_h], ["sign", sign_h], ["words", 0.0]])
+	return float(st.get(key, -h - 36.0))
 
 func _ready() -> void:
 	add_to_group("enemies")
@@ -172,12 +193,24 @@ func setup() -> void:
 	if rng == null:
 		rng = RandomNumberGenerator.new()
 		rng.randomize()
+	var fixture := not stats.is_empty()
 	_load_stats()
+	# А-2b: the kind's drawn size scale (enemy_scale.json) grows the hit box with
+	# the body, so both read at the hero's height band. Bosses keep their own;
+	# an injected stats row (a test fixture) keeps its exact geometry.
+	if not boss and not fixture:
+		vis_scale = EnemyFeel.kind_scale(Tune.table("enemy_scale"), kind_id, EnemyRoster.base_of(kind_id, Tune.table("enemies")))
+		w *= vis_scale
+		h *= vis_scale
 	# GDD difficulty F1/F2: hp and wind-ups of the level (identity at «Былина»).
 	stats = Difficulty.scale_windups(stats, Difficulty.current, Difficulty.table(), Ash.mult("windup") * _navi_wind())
 	# Витки F1 / F4: bosses take step.boss_hp instead of step.enemy_hp (never both).
 	max_hp *= tier_mult(tier, Tune.f("tier_hp")) * (Difficulty.f("enemy_hp") if Navi.level <= 0 or not boss \
 		else Difficulty.value(Difficulty.current, "enemy_hp", Difficulty.table()) * Ash.mult("enemy_hp") * NaviRunLaws.hp_step(true, Navi.level, Navi.table()))
+	if boss:  # Пепел «Ярость хозяина» (БЛ-2)
+		max_hp *= Ash.mult("boss_hp")
+		if stats.has("rest"):
+			stats["rest"] = float(stats.rest) * Ash.mult("boss_rest")
 	if mark != "":
 		max_hp *= Tune.f("elite_hp")
 		w *= Tune.f("elite_size")
@@ -470,7 +503,7 @@ func hurt(hit: Hit) -> float:
 	var ctx := status_ctx()
 	var dmg := DamageRules.final(hit, view, Tune.data)
 	var lm := lore.on_hit(hit) if lore else 1.0
-	dmg *= maxf(lm, 0.0)
+	dmg *= maxf(lm, 0.0) * weak_mult
 	var bm := break_meter()
 	if bm:
 		dmg *= bm.mult()
@@ -973,8 +1006,10 @@ func _draw_windup_outline(points: PackedVector2Array) -> void:
 		return
 	var closed := points.duplicate()
 	closed.append(points[0])
-	draw_polyline(closed, Color(0.05, 0.0, 0.0, 0.9), 7.0)  # dark edge first: reads on any ground
-	draw_polyline(closed, Color(1.0, 0.95, 0.9) if t <= Tune.f("windup_blink") else GameSettings.threat(), 5.0)
+	# «Контрастные замахи» (И-10, accessibility.json hc_windup) thicken both lines.
+	var hc: Dictionary = (GameSettings.access_table().get("hc_windup", {}) as Dictionary) if GameSettings.hc_windups_on else {}
+	draw_polyline(closed, Color(0.05, 0.0, 0.0, 0.9), float(hc.get("edge", 7.0)))  # dark edge first: reads on any ground
+	draw_polyline(closed, Color(1.0, 0.95, 0.9) if t <= Tune.f("windup_blink") else GameSettings.threat(), float(hc.get("line", 5.0)))
 
 ## Draws the hp bar, the "!" sign, the state name and the damage numbers.
 ## Call from _draw() with the transform reset.
@@ -1044,6 +1079,9 @@ func draw_numbers(ci: CanvasItem) -> void:
 		var stack := float(numbers.size() - 1 - i) * 18.0  # older numbers sit higher
 		# a crit is a big gold number with «!» (overhaul plan Б-3, И-14)
 		var crit := bool(n.get("crit", false))
+		# И-14: small numbers are an option (off by default); crits always show.
+		if not crit and not GameSettings.numbers_on:
+			continue
 		var fs := 30 if crit else 22
 		var txt := (str(n.v) + "!") if crit else str(n.v)
 		# UX review 2026-11-29: numbers faded into the bright Flare ring; a thick
@@ -1468,7 +1506,7 @@ func _draw_status(font: Font) -> void:
 			"dry":
 				draw_rect(Rect2(-w * 0.5, top * 0.5, w, -top * 0.5), Color(0.5, 0.35, 0.2, 0.4), false, 2.0)
 	# Words sit above the damage numbers (which rise from -h - 26 for ~42 px).
-	var y0 := -h - 78.0
+	var y0 := minf(-h - 78.0, label_y("words") - 4.0)
 	for wd: Dictionary in status.words:
 		var col := Color(god_colour(String(wd.god)), clampf(float(wd.t) * 3.0, 0.0, 1.0))
 		draw_string_outline(font, Vector2(-110, y0), String(wd.text), HORIZONTAL_ALIGNMENT_CENTER, 220, 22, 5, Color(0, 0, 0, col.a))
@@ -1651,8 +1689,9 @@ func _draw_mark(font: Font) -> void:
 	var word := String(inf.name)
 	if mark2 != "":
 		word += " · " + String(EliteMarks.info(mark2, Tune.data).name)
-	draw_string_outline(font, Vector2(-80, -h - 40), word, HORIZONTAL_ALIGNMENT_CENTER, 160, 24, 6, Color(0, 0, 0, 0.85))
-	draw_string(font, Vector2(-80, -h - 40), word, HORIZONTAL_ALIGNMENT_CENTER, 160, 24, c)
+	var wy := label_y("mark") - 4.0
+	draw_string_outline(font, Vector2(-80, wy), word, HORIZONTAL_ALIGNMENT_CENTER, 160, 24, 6, Color(0, 0, 0, 0.85))
+	draw_string(font, Vector2(-80, wy), word, HORIZONTAL_ALIGNMENT_CENTER, 160, 24, c)
 	# Bar pattern: striped in the mark colour, always shown for elites.
 	draw_rect(Rect2(-26, -h - 20, 52, 7), Color(0, 0, 0, 0.7))
 	draw_rect(Rect2(-26, -h - 20, 52 * maxf(hp, 0.0) / maxf(max_hp, 1.0), 7), Color("#e05a4a"))

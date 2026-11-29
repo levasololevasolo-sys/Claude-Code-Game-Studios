@@ -89,6 +89,10 @@ func _draw() -> void:
 	draw_string_outline(font, o + Vector2(RADIUS + WIDTH + 12, 10), meter_text(c), HORIZONTAL_ALIGNMENT_LEFT, -1, 27, 5, Color(0.1, 0.05, 0.0))
 	draw_string(font, o + Vector2(RADIUS + WIDTH + 12, 10), meter_text(c),
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 27, Color.WHITE)
+	if amulet.udal_text != "":  # Удаль (Б-6): the no-hit kill streak under the ring
+		var up := o + Vector2(RADIUS + WIDTH + 12, 74 if amulet.is_ready() else 44)
+		draw_string_outline(font, up, amulet.udal_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 7, Color("#0e0a08"))
+		draw_string(font, up, amulet.udal_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color("#b8c8ff") if not amulet.udal_text.contains("×") else OVER)
 	if amulet.is_ready():
 		draw_string_outline(font, o + Vector2(RADIUS + WIDTH + 12, 44), "%s — Вспышка" % _flare_key(), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 5, Color(0.1, 0.05, 0.0))
 		draw_string(font, o + Vector2(RADIUS + WIDTH + 12, 44), "%s — Вспышка" % _flare_key(), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, FILL)

@@ -22,6 +22,10 @@ jobs:
         with:
           lfs: true
 
+      # Redesign У-13: room templates keep their frame, sockets and mutator ids.
+      - name: Validate room templates
+        run: python3 tools/level/validate_templates.py
+
       # Pinned to the developer's editor (4.7.1). `version: installed` runs the
       # gdUnit4 committed in addons/ instead of downloading the latest.
       - name: Run GdUnit4 Tests

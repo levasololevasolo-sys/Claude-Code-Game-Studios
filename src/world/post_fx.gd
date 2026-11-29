@@ -48,7 +48,7 @@ static func wave_k(left: float, dur: float) -> float:
 
 ## Starts a shock wave ring at `screen_uv` (0..1 of the viewport).
 func shockwave(screen_uv: Vector2) -> void:
-	if _mat == null:
+	if _mat == null or GameSettings.reduce_motion_on:  # «Меньше движения» (И-10)
 		return
 	var w: Dictionary = WAVE.duplicate()
 	if Tune.data:

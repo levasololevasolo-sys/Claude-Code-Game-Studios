@@ -50,6 +50,19 @@ func build(l: LevelRoom, vis: Dictionary, s: Dictionary) -> void:
 		if float(li.scale) <= 0.4:
 			_tinted.append(li.par)
 	_build_cave()
+	_add_foreground(vis)
+
+## The foreground band of ink reeds and fog at the bottom of the screen (А-5 lite).
+func _add_foreground(vis: Dictionary) -> void:
+	var fs: Dictionary = Tune.table("visuals").get("foreground", {})
+	if fs.is_empty():
+		return
+	var fg := ForegroundBand.new()
+	fg.spec = fs
+	fg.dress = String(spec.get("dress", "swamp"))
+	fg.fog_fallback = Color(String(vis.get("fog", "#4a5a7a")))
+	fg.seed_i = int(lr.level.get("seed", 1)) % 100000 + 5
+	add_child(fg)
 
 func _col(key: String, def: String) -> Color:
 	return Color(String(spec.get(key, def)))
@@ -144,6 +157,9 @@ func _build_cave() -> void:
 		_cave_mat.set_shader_parameter("tex_scale", float(spec.get("cave_tex_scale", 1.0)))
 		_cave_mat.set_shader_parameter("tex_fit_room", bool(spec.get("cave_fit_room", false)))
 		_cave_mat.set_shader_parameter("fit_rows", float(spec.get("cave_fit_rows", 1.0)))
+		# А-5 lite: seeded mirroring of each repeat of the cave art (visuals.json backdrop_vary).
+		_cave_mat.set_shader_parameter("vary_mirror", bool((Tune.table("visuals").get("backdrop_vary", {}) as Dictionary).get("mirror", false)))
+		_cave_mat.set_shader_parameter("vary_seed", float(int(lr.level.get("seed", 1)) % 1000) * 0.913)
 		var mid_path := String(spec.get("cave_mid_tex", ""))
 		if mid_path != "" and ResourceLoader.exists(mid_path):
 			_cave_mat.set_shader_parameter("use_mid", true)

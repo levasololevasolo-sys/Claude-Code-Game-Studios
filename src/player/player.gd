@@ -79,6 +79,8 @@ var frost: int = 0
 var frost_clock: float = 0.0
 var frozen_t: float = 0.0
 var freeze_guard_t: float = 0.0
+## Share of frost marks owed under «Последний сноп» (TrophyRules passive "cold").
+var _frost_share: float = 0.0
 var inv: float = 0.0
 var atk_t: float = 0.0
 var atk_dur: float = 0.0
@@ -267,11 +269,11 @@ func _physics_process(dt: float) -> void:
 		_tap_dash = true
 	if _tapped(&"flare"):
 		_tap_flare = true
-	if _tapped(&"sub"):
+	if _tapped(&"sub") and UnlockFlow.open("sub"):  # И-2 onboarding gate
 		_tap_sub = true
 	if _tapped(&"swap"):
 		_tap_swap = true
-	if _tapped(&"parry"):
+	if _tapped(&"parry") and UnlockFlow.open("parry"):  # И-2 onboarding gate
 		_tap_parry = true
 	if world and world.hitstop > 0.0:
 		_end_tick()
@@ -374,7 +376,8 @@ func _step(dt: float) -> void:
 		# Bog water `~` of a level (level-structure §3.2): slower, lower jump.
 		var bog := world != null and world.room is LevelRoom and (world.room as LevelRoom).in_bog(position)
 		if bog:
-			slow *= float((Tune.data.get("level", {}) as Dictionary).get("bog_speed_mult", 0.6))
+			var bog_k := float((Tune.data.get("level", {}) as Dictionary).get("bog_speed_mult", 0.6))
+			slow *= float(TrophyRules.passive(world, "water").get("slow", bog_k))  # Ключ-родник (БС-1)
 		var target := mx * Tune.f("run_speed") * slow * build.value("stribog_p", "run", 1.0)
 		velocity.x += (target - velocity.x) * minf(1.0, dt * (Tune.f("accel_ground") if on_floor else Tune.f("accel_air")))
 		if mx != 0 and atk_t <= 0.0:
@@ -782,6 +785,8 @@ func _mech_mult(e: Enemy) -> float:
 				m *= float(r.get("mult", 1.5))
 	if e.boss:
 		m *= float(weapon.affix_row().get("boss", 1.0))
+	if e.asleep:
+		m *= float(TrophyRules.passive(world, "ambush").get("mult", 1.0))  # Лешачий мох (БС-1)
 	return m
 
 ## Statuses and marks the weapon adds to a strike `hit` on `e` before it lands.
@@ -1110,7 +1115,7 @@ func add_shield(v: float) -> void:
 ## takes rune_dash_dmg, the god's status and gives 1 amulet charge.
 func _dash_hits() -> void:
 	var id: String = build.slots.dash
-	if id == "" or not is_inside_tree():
+	if (id == "" and GodLegends.adds(build, "dash").is_empty()) or not is_inside_tree():  # С-13 legends open dash hits
 		return
 	var me := Rect2(position.x - W / 2.0, position.y - H, W, H)
 	for e: Enemy in _enemies():
@@ -1373,6 +1378,13 @@ func reflect_shot(s: EnemyShot) -> bool:
 func add_frost() -> bool:
 	if dead:
 		return false
+	# Последний сноп (БС-1): only `mult` of the marks land (a running share).
+	var cold := TrophyRules.passive(world, "cold")
+	if not cold.is_empty():
+		_frost_share += float(cold.get("mult", 1.0))
+		if _frost_share < 1.0:
+			return false
+		_frost_share -= 1.0
 	var n := FrostRules.add_mark(frost, int(Tune.f("frost_marks")), freeze_guard_t, frozen_t)
 	if n == frost:
 		return false

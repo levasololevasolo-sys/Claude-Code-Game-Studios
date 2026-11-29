@@ -1,7 +1,9 @@
 ## Settings screen (design/ux/settings.md, first functional cut): tabs
 ## Управление (rebinding, two keyboard / mouse slots and one pad slot per
 ## action, swap on conflict, reset), Звук (bus volumes), Экран (shake and flash
-## toggles), Сложность (GDD difficulty §3.3). Every change is applied and saved
+## toggles, window / VSync / FPS cap, «Меньше эффектов»), Доступность (И-10,
+## И-14: damage numbers, colourblind profile, game speed, less motion,
+## contrast wind-ups), Сложность (GDD difficulty §3.3). Every change is applied and saved
 ## at once (Settings autoload; difficulty through the Game autoload). Esc / pad B
 ## closes it (or cancels a capture); LB / RB or Q / R switch tabs.
 ## Placeholder look until the UI art pass. 1920x1080 layout (ADR-0004).
@@ -11,7 +13,7 @@ extends Control
 ## Emitted when the screen closes.
 signal closed
 
-const TABS: Array[String] = ["Управление", "Звук", "Экран", "Сложность"]
+const TABS: Array[String] = ["Управление", "Звук", "Экран", "Доступность", "Сложность"]
 
 ## The settings model (the Settings autoload by default; tests may inject one).
 var settings: GameSettings
@@ -51,6 +53,7 @@ func _ready() -> void:
 	tabs.add_child(_controls_tab())
 	tabs.add_child(_sound_tab())
 	tabs.add_child(_screen_tab())
+	tabs.add_child(_access_tab())
 	tabs.add_child(_difficulty_tab())
 	for i in TABS.size():
 		tabs.set_tab_title(i, TABS[i])
@@ -141,6 +144,17 @@ func _sound_tab() -> Control:
 			set_volume(b, val / 100.0))
 		grid.add_child(s)
 		grid.add_child(pct)
+	# «Фильтр тьмы» (З-6, accessibility): off = the music never goes dull in the dark.
+	var dl := Label.new()
+	dl.text = "Фильтр тьмы"
+	grid.add_child(dl)
+	var dc := CheckButton.new()
+	dc.name = "dark_filter"
+	dc.text = "Глухой звук при малом заряде"
+	dc.button_pressed = bool(settings.get("dark_filter")) if settings else true
+	dc.toggled.connect(func(on: bool) -> void: set_toggle("dark_filter", on))
+	grid.add_child(dc)
+	grid.add_child(Control.new())
 	return grid
 
 func _screen_tab() -> Control:
@@ -188,7 +202,98 @@ func _screen_tab() -> Control:
 	tb.item_selected.connect(func(i: int) -> void: sw.color = GameSettings.THREATS[i])
 	trow.add_child(sw)
 	v.add_child(trow)
+	# Display (И-10): window, VSync, FPS cap and the «Меньше эффектов» preset.
+	v.add_child(_check("fullscreen", "Полный экран", func(on: bool) -> void: set_value("fullscreen", on)))
+	v.add_child(_check("vsync", "Вертикальная синхронизация (VSync)", func(on: bool) -> void: set_value("vsync", on)))
+	var caps: Array = GameSettings.access_table().get("fps_caps", [0, 30, 60, 120, 144])
+	var names: Array[String] = []
+	for c: Variant in caps:
+		names.append("без ограничения" if int(c) == 0 else "%d" % int(c))
+	var cur := 0
+	for i in caps.size():
+		if settings and int(caps[i]) == settings.fps_cap:
+			cur = i
+	v.add_child(_option("fps_cap", "Предел кадров в секунду", names, cur, func(i: int) -> void: set_value("fps_cap", int(caps[i]))))
+	v.add_child(_check("low_vfx", "Меньше эффектов (реже трава, меньше частиц при ударах)", func(on: bool) -> void: set_value("low_vfx", on)))
 	return v
+
+func _access_tab() -> Control:
+	var v := VBoxContainer.new()
+	v.name = "access"
+	v.add_theme_constant_override("separation", 24)
+	v.add_child(_check("numbers", "Цифры урона (крит виден всегда)", func(on: bool) -> void: set_value("numbers", on)))
+	var profs: Array = GameSettings.access_table().get("profiles", [])
+	var names: Array[String] = []
+	for pr: Variant in profs:
+		names.append(String((pr as Dictionary).get("name", "?")))
+	var row := _option("cb_profile", "Цвет угрозы для дальтоников", names, int(settings.cb_profile) if settings else 0,
+		func(i: int) -> void: set_value("cb_profile", i))
+	var sw := ColorRect.new()
+	sw.name = "cb_swatch"
+	sw.custom_minimum_size = Vector2(48, 32)
+	sw.color = GameSettings.threat_of(int(settings.threat_col) if settings else 0, int(settings.cb_profile) if settings else 0, GameSettings.access_table())
+	(row.get_node("cb_profile") as OptionButton).item_selected.connect(func(i: int) -> void:
+		sw.color = GameSettings.threat_of(int(settings.threat_col) if settings else 0, i, GameSettings.access_table()))
+	row.add_child(sw)
+	v.add_child(row)
+	# Game speed 60..100 % (accessibility.json game_speed).
+	var g: Dictionary = GameSettings.access_table().get("game_speed", {})
+	var srow := HBoxContainer.new()
+	srow.add_theme_constant_override("separation", 24)
+	var sl := Label.new()
+	sl.text = "Скорость игры"
+	sl.custom_minimum_size = Vector2(380, 0)
+	srow.add_child(sl)
+	var s := HSlider.new()
+	s.name = "game_speed"
+	s.min_value = float(g.get("min", 60))
+	s.max_value = float(g.get("max", 100))
+	s.step = float(g.get("step", 5))
+	s.custom_minimum_size = Vector2(600, 40)
+	s.value = roundf((settings.game_speed if settings else 1.0) * 100.0)
+	var pct := Label.new()
+	pct.text = "%d%%" % int(s.value)
+	s.value_changed.connect(func(val: float) -> void:
+		pct.text = "%d%%" % int(val)
+		set_value("game_speed", val / 100.0))
+	srow.add_child(s)
+	srow.add_child(pct)
+	v.add_child(srow)
+	v.add_child(_check("reduce_motion", "Меньше движения (слабая тряска, без волны парирования и пульсаций)", func(on: bool) -> void: set_value("reduce_motion", on)))
+	v.add_child(_check("hc_windups", "Контрастные замахи (толстый контур угрозы)", func(on: bool) -> void: set_value("hc_windups", on)))
+	return v
+
+## A named CheckButton bound to the model field `key`.
+func _check(key: String, text: String, cb: Callable) -> CheckButton:
+	var c := CheckButton.new()
+	c.name = key
+	c.text = text
+	c.button_pressed = bool(settings.get(key)) if settings else false
+	c.toggled.connect(cb)
+	return c
+
+## A label + named OptionButton row.
+func _option(key: String, text: String, items: Array[String], selected: int, cb: Callable) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 24)
+	var lab := Label.new()
+	lab.text = text
+	row.add_child(lab)
+	var ob := OptionButton.new()
+	ob.name = key
+	for i in items.size():
+		ob.add_item(items[i], i)
+	ob.select(clampi(selected, 0, maxi(items.size() - 1, 0)))
+	ob.item_selected.connect(cb)
+	row.add_child(ob)
+	return row
+
+## Sets one model field (accessibility / display), applies and saves.
+func set_value(key: String, val: Variant) -> void:
+	if settings:
+		settings.set(key, val)
+		settings.apply()
+		settings.save()
 
 ## Sets the threat colour index, applies and saves.
 func set_threat(i: int) -> void:
@@ -283,7 +388,7 @@ func set_volume(bus: String, v: float) -> void:
 		settings.apply_audio()
 		settings.save()
 
-## Sets "shake" or "flash", applies and saves.
+## Sets "shake", "flash" or "dark_filter", applies and saves.
 func set_toggle(key: String, on: bool) -> void:
 	if settings:
 		settings.set(key, on)

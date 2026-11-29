@@ -70,6 +70,18 @@ var grudge_ev: String = ""
 var curse: Dictionary = {}
 var gifts: Array = []
 var cross_tiers: Array = []
+## Коробейник (redesign С-10): {tier, sold: [good ids]} of the location he last
+## stood in ({} = not met yet).
+var peddler: Dictionary = {}
+## Доля kept at the gate (redesign С-7, fates.json card id), "" = none.
+var fate: String = ""
+## Хозяева мест (design/gdd/mini-boss-rewards.md): trophies held this run
+## [{id, zavet}] (TrophyRules) and the tiers where the dangerous door showed.
+var trophies: Array = []
+var mb_tiers: Array = []
+## «Встреча» (redesign У-11): tiers where its door showed, event ids met this run.
+var meet_tiers: Array = []
+var met: Array = []
 
 ## Родовое древо (Legacy): the tree's effects snapshotted at run start (a
 ## purchase made while a run is saved acts from the next new run), and the
@@ -80,7 +92,7 @@ var rerolls_used: int = 0
 const FIELDS: Array[String] = ["run_seed", "tier", "room_k", "stage", "hp", "max_hp", "charge", "amulet",
 	"build", "embers", "res", "since_god", "gap_need", "reward", "rooms_cleared", "kills", "bosses",
 	"killed_by", "killed_how", "killer_id", "rng_states", "arm", "sub", "spare", "arms_auto", "story_ev", "needle", "revives_used", "forge_tiers",
-	"forge_shown", "forge_paid", "patrons", "duo_dry", "curse", "gifts", "cross_tiers", "death_sec", "grudge_ev", "legacy", "rerolls_used"]
+	"forge_shown", "forge_paid", "patrons", "duo_dry", "curse", "gifts", "cross_tiers", "peddler", "fate", "death_sec", "grudge_ev", "trophies", "mb_tiers", "meet_tiers", "met", "legacy", "rerolls_used"]
 
 func to_dict() -> Dictionary:
 	var d := {}

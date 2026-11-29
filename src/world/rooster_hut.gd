@@ -84,7 +84,7 @@ func _ready() -> void:
 	cfg = DEFAULTS.duplicate(true)
 	if Tune.data.get("rooster") is Dictionary:
 		cfg.merge(Tune.data.rooster, true)
-	deadline = deadline_for(world.tier if world else 1, cfg)
+	deadline = deadline_for(world.tier if world else 1, cfg) * Ash.mult("deadline")  # Пепел «Сжатая Навь»
 	_dawn = Node2D.new()
 	_dawn.top_level = true
 	_dawn.z_as_relative = false

@@ -1,5 +1,5 @@
 {
-  "_note": "First-run lessons (review P0-10): one at a time on the HUD, each done by doing it. {key} = the current binding (Settings). Read by TutorialRules / TutorialHint.",
+  "_note": "Lessons (review P0-10; И-2: assets/data/unlock_flow.json picks which steps a run teaches, by the mechanics open): one at a time on the HUD, each done by doing it. {key} = the current binding (Settings). Read by TutorialRules / TutorialHint.",
   "step_timeout": 25.0,
   "done_show": 0.9,
   "hint_y": 210,
@@ -9,6 +9,7 @@
     { "id": "sever", "action": "strike", "text": "Бей ({key}) в голову, пока враг замахивается: голова полетит во врагов", "done": ["sever_head"] },
     { "id": "dash", "action": "dash", "text": "{key} — перекат: сквозь удар и снаряд", "done": ["dash", "roll"] },
     { "id": "parry", "action": "parry", "text": "{key} в миг удара врага — парирование", "done": ["parry"] },
+    { "id": "sub", "action": "sub", "text": "{key} — доп. оружие (подбери его или купи у Потапа)", "done": ["sub"] },
     { "id": "flare", "action": "flare", "text": "Круг Вспышки полон — {key}: Вспышка", "done": ["flare"], "needs_full": true }
   ]
 }
