@@ -98,6 +98,8 @@ func _draw_tag() -> void:
 func top_h() -> float:
 	if sprite and NpcSprite.height_of(id()) > 0.0:
 		return NpcSprite.height_of(id()) - 40.0
+	if String(row.get("kind", "")) == "legacy":
+		return float(row.get("h", 160)) * 1.45  # the oak's crown rises over its trunk height
 	return float(row.get("h", 160))
 
 func _draw() -> void:
@@ -123,6 +125,8 @@ func _draw() -> void:
 			draw_line(Vector2(0, -h + 30), Vector2(0, 0), Color("#7A5232"), 3.0)
 			for k in 5:
 				draw_colored_polygon(PackedVector2Array([Vector2(-90 + k * 45, -h - 26), Vector2(-68 + k * 45, -h - 52), Vector2(-46 + k * 45, -h - 26)]), trim)
+		"legacy":
+			_draw_oak(float(row.get("h", 160)), body, trim)
 		"kapishe":
 			_box(Rect2(-18, -h, 36, h), body)
 			draw_circle(Vector2(0, -h - 14), 26, C_LINE)
@@ -209,6 +213,52 @@ func _draw_mark(c: Vector2, kind: String) -> void:
 		_tag.draw_colored_polygon(pts, col)
 		pts.append(pts[0])
 		_tag.draw_polyline(pts, ink, 1.5)
+
+## Родовое древо (navi_legacy.json station): a placeholder oak in the comic
+## style — ink-outlined trunk with roots and boughs, four crown clumps (Корни,
+## Ствол, Крона, Свет), fern flowers glowing in `trim` among the leaves.
+func _draw_oak(h: float, body: Color, trim: Color) -> void:
+	var sway := sin(_t * TAU / 5.0) * 3.0
+	var leaf := Color("#2F4A2A")
+	# roots
+	for k in 5:
+		var rx := -60.0 + k * 30.0
+		draw_line(Vector2(rx * 0.3, -18), Vector2(rx * 1.4, 4), C_LINE, 13.0)
+		draw_line(Vector2(rx * 0.3, -18), Vector2(rx * 1.4, 4), body, 7.0)
+	# trunk
+	var trunk := PackedVector2Array([Vector2(-34, 0), Vector2(-22, -h * 0.55), Vector2(-14, -h * 0.78),
+		Vector2(14, -h * 0.78), Vector2(22, -h * 0.55), Vector2(34, 0)])
+	draw_colored_polygon(trunk, C_LINE)
+	var inner := PackedVector2Array([Vector2(-29, -3), Vector2(-18, -h * 0.55), Vector2(-11, -h * 0.76),
+		Vector2(11, -h * 0.76), Vector2(18, -h * 0.55), Vector2(29, -3)])
+	draw_colored_polygon(inner, body)
+	for k in 4:  # bark strokes
+		var y := -20.0 - k * h * 0.15
+		draw_line(Vector2(-12 + k * 4, y), Vector2(-4 + k * 4, y - 26), body.darkened(0.45), 3.0)
+	# boughs
+	for side: float in [-1.0, 1.0]:
+		var a := Vector2(side * 12, -h * 0.7)
+		var b := Vector2(side * 78 + sway, -h * 0.98)
+		draw_line(a, b, C_LINE, 14.0)
+		draw_line(a, b, body, 8.0)
+	# crown: four clumps, ink rim first
+	var clumps := [Vector2(-76 + sway, -h * 1.02), Vector2(-26 + sway, -h * 1.22), Vector2(30 + sway, -h * 1.2), Vector2(80 + sway, -h * 1.0)]
+	for c: Vector2 in clumps:
+		draw_circle(c, 58.0, C_LINE)
+	for i in clumps.size():
+		var c: Vector2 = clumps[i]
+		draw_circle(c, 52.0, leaf.lightened(0.06 * i))
+		draw_circle(c + Vector2(-14, -16), 22.0, leaf.lightened(0.18 + 0.05 * i))
+	# fern flowers (Жар-цвет) glow in the leaves
+	for k in 6:
+		var p: Vector2 = clumps[k % clumps.size()] + Vector2(cos(k * 2.1) * 30.0, sin(k * 1.7) * 24.0)
+		var glow := 0.55 + 0.45 * sin(_t * 3.0 + k * 1.3)
+		draw_circle(p, 16.0, Color(trim, 0.18 * glow))
+		for j in 5:
+			var ang := j * TAU / 5.0 + _t * 0.4
+			draw_circle(p + Vector2(cos(ang), sin(ang)) * 6.0, 4.5, C_LINE)
+			draw_circle(p + Vector2(cos(ang), sin(ang)) * 6.0, 3.2, trim.lightened(0.2 * glow))
+		draw_circle(p, 3.0, C_GOLD)
 
 func _box(r: Rect2, c: Color) -> void:
 	draw_rect(r.grow(3), C_LINE)

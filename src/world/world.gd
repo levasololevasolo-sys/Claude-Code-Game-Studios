@@ -21,13 +21,15 @@
 ## `--vfx-check=<dir>` the game-feel VFX check (design/art/vfx-spec.md).
 ## `--story-check=<dir>` plays the prologue with scripted input and a god line
 ## (tests/integration/story); a new save starts with the Prologue otherwise.
+## `--navi-story-check=<dir>` plays the story-layer scenes «Не сейчас» and «Деды».
 ## `--hero-shots=<dir>` saves hero rig poses (with `--hero-tier=1..5`, HeroVisual).
 ## Run mode (default when none of the legacy check flags above is given): a
 ## RunDirector child plays the run of GDD room-generation-and-doors (rooms, doors,
 ## lair, haven, summary) on the Game autoload's RunState. `--run-check=<dir>`
 ## plays it scripted and saves screenshots. The Swamp is one graph level
 ## (GDD level-structure, LevelMode, `--levels=rooms` for the old chain);
-## `--level2-check=<dir>` walks it scripted.
+## `--level2-check=<dir>` walks it scripted. `--navi-check=<dir>` with `--navi=N`
+## (Game: the виток of the session, the save untouched) checks the витки run laws.
 ## Esc / pad Start opens the pause menu (PauseMenu: Продолжить, Настройки, На
 ## заставу). A new save starts on «Былина» with no difficulty
 ## screen (redesign И-3; difficulty.json ask_on_new_save brings the
@@ -126,6 +128,8 @@ var _look: float = 0.0
 var atmosphere: Atmosphere
 ## The whole-location level in graph mode (GDD level-structure), null in a single room.
 var level_room: LevelRoom
+## Витки run laws of this room (null at виток 0).
+var navi_run: NaviRun
 ## Extra vertical camera offset while falling fast (level-structure §3.5), world px.
 var _fall_look: float = 0.0
 
@@ -292,6 +296,10 @@ func _ready() -> void:
 			var bc: Node = (load("res://tests/integration/base/base_check_driver.gd") as GDScript).new()
 			bc.set("out_dir", a.trim_prefix("--base-check="))
 			add_child(bc)
+		elif a.begins_with("--legacy-check="):
+			var lgc: Node = (load("res://tests/integration/base/legacy_check_driver.gd") as GDScript).new()
+			lgc.set("out_dir", a.trim_prefix("--legacy-check="))
+			add_child(lgc)
 		elif a.begins_with("--vis-shots="):
 			var vs: Node = (load("res://tests/integration/visual/vis_shots_driver.gd") as GDScript).new()
 			vs.set("out_dir", a.trim_prefix("--vis-shots="))
@@ -304,6 +312,10 @@ func _ready() -> void:
 			var fnl: Node = (load("res://tests/integration/story/finale_check_driver.gd") as GDScript).new()
 			fnl.set("out_dir", a.trim_prefix("--finale-check="))
 			add_child(fnl)
+		elif a.begins_with("--navi-story-check="):  # story-layers §6: the navi scenes
+			var nsc: Node = (load("res://tests/integration/story/navi_story_check_driver.gd") as GDScript).new()
+			nsc.set("out_dir", a.trim_prefix("--navi-story-check="))
+			add_child(nsc)
 		elif a.begins_with("--run-check="):
 			var rc: Node = (load("res://tests/integration/run/run_check_driver.gd") as GDScript).new()
 			rc.set("out_dir", a.trim_prefix("--run-check="))
@@ -312,6 +324,14 @@ func _ready() -> void:
 			var l2: Node = (load("res://tests/integration/run/level2_check_driver.gd") as GDScript).new()
 			l2.set("out_dir", a.trim_prefix("--level2-check="))
 			add_child(l2)
+		elif a.begins_with("--navi-check="):  # Витки run laws (with --navi=N)
+			var nc: Node = (load("res://tests/integration/run/navi_check_driver.gd") as GDScript).new()
+			nc.set("out_dir", a.trim_prefix("--navi-check="))
+			add_child(nc)
+		elif a.begins_with("--navi-late-check="):  # Витки laws 13/16/18/20 + mini-boss moves (with --navi=N)
+			var nl: Node = (load("res://tests/integration/run/navi_late_check_driver.gd") as GDScript).new()
+			nl.set("out_dir", a.trim_prefix("--navi-late-check="))
+			add_child(nl)
 		elif a.begins_with("--mbrun-check="):  # redesign БС-1: door, trophy, share
 			var mbr: Node = (load("res://tests/integration/run/miniboss_run_check_driver.gd") as GDScript).new()
 			mbr.set("out_dir", a.trim_prefix("--mbrun-check="))
@@ -493,6 +513,7 @@ func start_room(layout: Dictionary = {}, p_rng: RandomNumberGenerator = null) ->
 	var bog_kind := EnemyRoster.spot_kind(intro, table, "bog")
 	var bog_open := bog_kind != "" and int(intro[bog_kind]) <= room_k
 	_threat_left.clear()
+	var wander := _wander_ctx(rng.seed) if not (bool(layout.get("lair", false)) or bool(layout.get("haven", false)) or bool(layout.get("base", false))) else {}
 	for i in layout.packs.size():
 		var pack: Array = layout.packs[i]
 		var kinds: Array[String] = EnemyRoster.pack_kinds_intro(rng, pack.size(), i, room_k, tier, intro, table, Tune.data, not bogs.is_empty()) \
@@ -504,11 +525,17 @@ func start_room(layout: Dictionary = {}, p_rng: RandomNumberGenerator = null) ->
 					el.append(j)
 			var tk: Array = (layout.get("traps", []) as Array).map(func(tr: Dictionary) -> String: return String(tr.kind))
 			kinds.resize(_threat_cut(kinds, el, -1, tier, room_k, tk))
+		var wel: Array = []
+		for j in kinds.size():
+			if [i, j] in (layout.get("elites", []) as Array):
+				wel.append(j)
+		_wander_into(wander, kinds, wel, -1)
 		for j in kinds.size():
 			var e := EnemyRoster.make(kinds[j])
 			# Elites (enemies-and-elites §3.6): the layout picks who, the mark fits the kind.
 			if [i, j] in (layout.get("elites", []) as Array):
 				e.mark = EliteMarks.pick(rng, kinds[j], Tune.data)
+				e.mark2 = NaviRunLaws.second_mark(rng, kinds[j], e.mark, Navi.level, Navi.table(), Tune.data)  # law 14
 			var y := Tune.f("ground_y")
 			if bool(table[kinds[j]].get("flies", false)):
 				y = rng.randf_range(float(fly_y[0]), float(fly_y[1]))
@@ -527,6 +554,7 @@ func start_room(layout: Dictionary = {}, p_rng: RandomNumberGenerator = null) ->
 	_spawn_props(layout, rng)
 	_add_hero(loc, vis, Vector2(Tune.f("hero_spawn_x"), Tune.f("ground_y")),
 		Rect2i(0, mini(-400, int(float(layout.get("top", 0.0)) - 40.0)), int(layout.w), int(Tune.f("ground_y") + 220) - mini(-400, int(float(layout.get("top", 0.0)) - 40.0))))
+	_add_navi_run(layout)
 
 ## The hero (keeps the amulet charge), the camera with its limits `lim`, the HUD,
 ## darkness and the room air. Shared by start_room() and start_level().
@@ -636,13 +664,14 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 
 ## Frees everything of the current room (room, hero, enemies, props, HUD layers).
 func _clear_room() -> void:
+	wanderers.clear()
 	for c in get_children():
 		if c.name == "FpsLayer" or c is DevConsole:
 			continue
 		if c is Room or c is Player or c is Enemy or c is EnemyShot or c is Camera2D or c is CanvasLayer \
 				or c is Flare or c is Darkness or c is Door or c is RewardOrb or c is WeaponDrop or c is HeroShot \
 				or c is Chest or c is Trap or c is FireTrail or c is KnightReward or c is Atmosphere or c is ArtSlice \
-				or c is LevelFlow or c is Seal or c is BreakableWall or c is NavLight or c is Brazier:
+				or c is LevelFlow or c is Seal or c is BreakableWall or c is NavLight or c is Brazier or c is NaviRun:
 			if c is Enemy:
 				c.remove_from_group("enemies")
 			c.queue_free()
@@ -827,6 +856,7 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 	# У-3: authored pack recipes first (front / back / high formation), role quotas as the fallback.
 	var recipes: Array = Tune.table(PackRecipes.TABLE).get("recipes", [])
 	var rcfg := PackRecipes.config(Tune.data)
+	var wander := _wander_ctx(rng.seed)  # law 18 (own rng: the room stream is untouched)
 	for i in (level.packs as Array).size():
 		var pk: Dictionary = level.packs[i]
 		if enc_rooms.has(int(pk.room)):
@@ -847,11 +877,13 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 		var away := -1 if String((level.rooms[int(pk.room)] as Dictionary).get("entry", "")).begins_with("R") else 1
 		if kinds.is_empty():
 			continue
+		_wander_into(wander, kinds, pk.elites, int(pk.room))
 		room_pack[int(pk.room)] = i
 		for j in kinds.size():
 			var e := EnemyRoster.make(kinds[j])
 			if j in (pk.elites as Array):
 				e.mark = EliteMarks.pick(rng, kinds[j], Tune.data)
+				e.mark2 = NaviRunLaws.second_mark(rng, kinds[j], e.mark, Navi.level, Navi.table(), Tune.data)  # law 14
 			var off := PackRecipes.slot_offset(rec.slots, j, away, gap, rcfg) if not rec.is_empty() else Vector2((j - (kinds.size() - 1) / 2.0) * gap, 0.0)
 			var x := clampf(at.x + off.x, float(sp.x0) + 30.0, float(sp.x1) - 30.0)
 			var y := at.y + off.y
@@ -951,6 +983,59 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 	LevelFeatures.attach(self, level, lr, rng.seed)  # У-8 приметы, У-13 мутаторы, У-10 секреты, А-10
 	# Darkness grows with depth (level-structure §3.8 item 4) — LevelFlow updates it per band.
 	cam.reset_smoothing()
+	_add_navi_run({})
+
+## Law 18 «Кочевые» (navi-turns.md §3.4а): the wander context of a room build,
+## {} below the law or on the save's first run: {pool, rng, left: room -> n,
+## no: combat rooms seen, cfg}. Its rng is seeded from `room_seed` only, so the
+## room stream draws the same values as below виток 18.
+func _wander_ctx(room_seed: int) -> Dictionary:
+	if Navi.level <= 0 or first_run or not NaviLateLaws.wander_on(Navi.level, Navi.table()):
+		return {}
+	var cfg := NaviLateLaws.wander_cfg(Navi.table())
+	var pool := NaviLateLaws.wander_pool(tier, Tune.table("locations"), Tune.table("enemies"))
+	if pool.is_empty():
+		return {}
+	return { "pool": pool, "rng": NaviLateLaws.wander_rng(room_seed), "left": {}, "no": 0, "cfg": cfg }
+
+## Law 18: gives one member of a pack `kinds` of room `room` to a wanderer from
+## the next land while the room still has wanderers due (per_room; the first
+## combat room always, the next ones by weight_mult). Elites keep their place.
+## Checks read `wanderers` (kind ids placed in this build).
+func _wander_into(ctx: Dictionary, kinds: Array[String], elites: Array, room: int) -> void:
+	if ctx.is_empty():
+		return
+	var cfg: Dictionary = ctx.cfg
+	var left: Dictionary = ctx.left
+	var r: RandomNumberGenerator = ctx.rng
+	if not left.has(room):
+		ctx.no = int(ctx.no) + 1
+		var room_no := int(ctx.no) if level_room else room_k
+		left[room] = int(cfg.get("per_room", 1)) if NaviLateLaws.room_gets(room_no, cfg, r.randf()) else 0
+	if int(left[room]) <= 0:
+		return
+	var j := NaviLateLaws.wander_slot(kinds, elites)
+	if j < 0:
+		return
+	var id := NaviLateLaws.wander_pick(ctx.pool, kinds.size(), Tune.table("enemies"), Tune.data, r)
+	if id == "":
+		return
+	kinds[j] = id
+	left[room] = int(left[room]) - 1
+	wanderers.append(id)
+
+## Law 18: the wanderer kinds placed by the last room / level build (checks).
+var wanderers: Array[String] = []
+
+## Витки Нави run laws (NaviRun: law 12 reinforcements, the boss-law omen post),
+## only on a виток above 0.
+func _add_navi_run(layout: Dictionary) -> void:
+	if Navi.level <= 0:
+		return
+	navi_run = NaviRun.new()
+	navi_run.world = self
+	navi_run.layout = layout
+	add_child(navi_run)
 
 ## БЛ-1: threat budget still free per room (room index; -1 = the chunk room).
 var _threat_left: Dictionary = {}
@@ -1000,7 +1085,7 @@ func open_rune_offer(god: String, wide: bool = false, opts: Dictionary = {}) -> 
 	scr.hero = player
 	scr.god = god
 	scr.ids = RuneOffer.build_offer(god, build, offer_rng, Tune.data,
-		maxi(2, int(Tune.f("offer_wide_count") if wide else Tune.f("offer_count")) - int(Ash.add("offer_minus"))), opts)  # Пепел «Скупой дар»
+		maxi(2, int(Tune.f("offer_wide_count") if wide else Tune.f("offer_count")) - int(Ash.add("offer_minus"))) + int(opts.get("extra", 0)), opts)  # Пепел «Скупой дар»
 	# redesign-plan С-3: a rarity per card, by the location (opts.loc).
 	scr.rarity = RuneRarity.roll_offer(scr.ids, build.slot_of, offer_rng, int(opts.get("loc", 1)), Tune.table("rune_rarity"))
 	show_screen(scr)

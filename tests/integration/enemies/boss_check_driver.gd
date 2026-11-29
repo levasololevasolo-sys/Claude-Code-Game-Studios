@@ -5,7 +5,8 @@
 ## lines, at least 4 different attacks with wind-ups, summons, water, and that
 ## minions and hazards vanish with her. Saves <out_dir>/boss-kikimora-intro.png,
 ## -attack.png, -phase2.png, -dead.png and boss-check-log.txt.
-## Started by world.gd with `-- --boss-check=<dir>`.
+## Started by world.gd with `-- --boss-check=<dir>`; with `--navi-stage` too it
+## hands over to navi_boss_check_driver.gd (the Навья стадия of `--boss=<id>`).
 extends Node
 
 ## Damage of one scripted hero blow (the hero's own weapon is too weak to finish
@@ -80,6 +81,13 @@ func _run() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--boss="):
 			boss_id = a.trim_prefix("--boss=")
+	if "--navi-stage" in OS.get_cmdline_user_args():
+		# Навья стадия check (navi_boss_check_driver.gd) instead of the old fight
+		var nd: Node = (load("res://tests/integration/enemies/navi_boss_check_driver.gd") as GDScript).new()
+		nd.set("out_dir", out_dir)
+		_w.add_child(nd)
+		queue_free()
+		return
 	if boss_id == "likho":
 		await _run_likho(boss_id)
 		return

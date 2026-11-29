@@ -111,6 +111,11 @@ var slam_boost: Dictionary = {}
 ## Navi mark of an elite ("" = not an elite; enemies-and-elites §3.6). Set before
 ## the enemy enters the tree; setup() applies the elite numbers.
 var mark: String = ""
+## Second mark of an elite from виток 14 (Закон Сговора, NaviRunLaws.second_mark;
+## "" = one mark). Never equal to `mark`; set with it before setup().
+var mark2: String = ""
+## Seconds until the next pulse of the elite's haste aura (law 14).
+var aura_t: float = 0.0
 ## Not a foe (breakable wall): skipped by the room-clear count.
 var prop: bool = false
 ## Слабость хозяина (redesign-plan С-14): the hero's build multiplier on this
@@ -180,6 +185,7 @@ func _ready() -> void:
 	add_to_group("enemies")
 	setup()
 	lore = LoreRule.attach(self)
+	_navi_hook()
 
 ## Loads the kind's stats, applies the tier multiplier and sets the first timers
 ## (GDD §3.1). Called by _ready(); tests call it directly on a node outside the tree.
@@ -197,8 +203,10 @@ func setup() -> void:
 		w *= vis_scale
 		h *= vis_scale
 	# GDD difficulty F1/F2: hp and wind-ups of the level (identity at «Былина»).
-	stats = Difficulty.scale_windups(stats, Difficulty.current, Difficulty.table(), Ash.mult("windup"))
-	max_hp *= tier_mult(tier, Tune.f("tier_hp")) * Difficulty.f("enemy_hp")
+	stats = Difficulty.scale_windups(stats, Difficulty.current, Difficulty.table(), Ash.mult("windup") * _navi_wind())
+	# Витки F1 / F4: bosses take step.boss_hp instead of step.enemy_hp (never both).
+	max_hp *= tier_mult(tier, Tune.f("tier_hp")) * (Difficulty.f("enemy_hp") if Navi.level <= 0 or not boss \
+		else Difficulty.value(Difficulty.current, "enemy_hp", Difficulty.table()) * Ash.mult("enemy_hp") * NaviRunLaws.hp_step(true, Navi.level, Navi.table()))
 	if boss:  # Пепел «Ярость хозяина» (БЛ-2)
 		max_hp *= Ash.mult("boss_hp")
 		if stats.has("rest"):
@@ -207,12 +215,26 @@ func setup() -> void:
 		max_hp *= Tune.f("elite_hp")
 		w *= Tune.f("elite_size")
 		h *= Tune.f("elite_size")
-		if mark == "ward":
+		if has_mark("ward"):
 			ward_max = max_hp * Tune.f("shield_frac")
 			ward = ward_max
 	hp = max_hp
 	t = _range("enemy_first_t")
 	cd = _range("enemy_first_cd")
+
+## The виток's wind-up factor; a boss's total (difficulty × Пепел × NG+ × виток)
+## is held at step.boss_wind_total_floor (F5, NaviRunLaws.boss_wind_k).
+func _navi_wind() -> float:
+	var nw := Navi.mult("windup")
+	if not boss or Navi.level <= 0:
+		return nw
+	var ng: Variant = get("ng_wind")
+	var base := Difficulty.value(Difficulty.current, "windup", Difficulty.table()) * Ash.mult("windup") * (float(ng) if ng != null else 1.0)
+	return NaviRunLaws.boss_wind_k(base, nw, Navi.table())
+
+## True when this elite carries mark `m` (first or second mark).
+func has_mark(m: String) -> bool:
+	return m != "" and (mark == m or mark2 == m)
 
 ## Sets w, h, max_hp, weight, flies... of the kind. Called once from setup().
 @abstract func _load_stats() -> void
@@ -458,6 +480,8 @@ func fire(from: Vector2, v: Vector2, radius: float, dmg: float, life: float) -> 
 
 ## Hit box in world space.
 func hurt_rect() -> Rect2:
+	if navi_hidden:
+		return Rect2(position.x - w / 2.0, position.y - h * 0.15, w, h * 0.15)  # law 20: the earth over it
 	return Rect2(position.x - w / 2.0, position.y - h, w, h)
 
 ## What DamageRules needs to know about this enemy right now.
@@ -477,6 +501,16 @@ func hit_view() -> Dictionary:
 func hurt(hit: Hit) -> float:
 	if dead:
 		return 0.0
+	if navi_hidden:
+		# Law 20: a hidden one is not hurt — the blow only wakes it.
+		ambush_rise()
+		return 0.0
+	if navi_down >= 0.0:
+		# Law 13: a blow on the glowing body finishes it for good (hp is 0).
+		if not NaviLateLaws.body_breaks(hit.kind, Navi.behaviour("rise_again")):
+			return 0.0
+		navi_down = -1.0
+		rotation = 0.0
 	var view := hit_view()
 	var ctx := status_ctx()
 	var dmg := DamageRules.final(hit, view, Tune.data)
@@ -501,7 +535,7 @@ func hurt(hit: Hit) -> float:
 		nick = int(limb_hits[limb])
 		limb = ""
 	dmg *= LimbRules.bonus_mult(limb, Tune.data)
-	if mark == "ward":
+	if has_mark("ward"):
 		var wa := EliteMarks.ward_absorb(ward, dmg, hit.kind == Hit.Kind.SLAM or hit.kind == Hit.Kind.WALL, Tune.f("shield_break_mult"))
 		ward -= wa.x
 		ward_t = 0.0
@@ -541,6 +575,8 @@ func hurt(hit: Hit) -> float:
 		_wake_my_pack()
 	if bm and hp > 0.0 and dmg > 0.0:
 		add_break(bm.fill_for(hit.kind, float(hit.mods.get("flare_power", 1.0)), bool(hit.mods.get("limb_part", false))))
+	if hp <= 0.0 and not dead and _navi_lay_down(hit):
+		return dmg
 	if hp <= 0.0 and not dead:
 		hp = 0.0
 		dead = true
@@ -550,6 +586,7 @@ func hurt(hit: Hit) -> float:
 		if limb == "":
 			_death_variant(hit)
 		_status_death(status_ctx())
+		_navi_on_death(hit)
 		died.emit(self, hit)
 		Events.enemy_killed.emit(self, hit)
 	return dmg
@@ -814,14 +851,20 @@ func _physics_process(dt: float) -> void:
 		n.t -= dt
 	numbers.assign(numbers.filter(func(n: Dictionary) -> bool: return n.t > 0.0))
 	if dead:
-		if mark == "blast" and mark_blast_t >= 0.0:
+		if has_mark("blast") and mark_blast_t >= 0.0:
 			mark_blast_t += dt
 			if mark_blast_t < Tune.f("death_blast_delay"):
 				queue_redraw()
 				return
 			_death_blast()
 			mark_blast_t = -1.0
+		if _navi_echo_tick(dt):
+			queue_redraw()
+			return
 		_dead_tick(dt)
+		queue_redraw()
+		return
+	if (navi_hidden or navi_emerge > 0.0 or navi_down >= 0.0 or navi_rise > 0.0) and _navi_late_tick(dt):
 		queue_redraw()
 		return
 	wall_cd -= dt
@@ -847,6 +890,8 @@ func _physics_process(dt: float) -> void:
 		vel.x *= k
 		if flies:
 			vel.y *= k
+	elif _navi_busy(dt):
+		pass
 	elif mark != "" and _mark_tick(dt):
 		pass
 	elif status.blinded():
@@ -858,6 +903,8 @@ func _physics_process(dt: float) -> void:
 		# Roots (§3.7): no walking, no jumping; flyers hang; attacks still allowed.
 		vel.x = 0.0
 		vel.y = 0.0 if flies else maxf(vel.y, 0.0)
+	if not asleep:
+		_navi_tick(dt)
 	_move(dt)
 	if not asleep and not dead and stun <= 0.0:
 		_touch_hero()
@@ -868,7 +915,7 @@ func _move(dt: float) -> void:
 	var ground := ground()
 	if not flies:
 		vel.y = minf(vel.y + Tune.f("gravity") * dt, Tune.f("max_fall"))
-	position += (vel * ForestRules.haste_speed(haste_t, haste_mult) + Vector2(kb, 0.0)) * dt
+	position += (vel * ForestRules.haste_speed(haste_t, haste_mult) * _navi_speed() + Vector2(kb, 0.0)) * dt
 	if flies and fly_box.has_area():
 		position = position.clamp(fly_box.position + Vector2(w / 2.0, h), fly_box.end - Vector2(w / 2.0, 0.0))
 	elif flies:
@@ -945,6 +992,14 @@ func light_cap() -> float:
 ## windup_glow_r spot at windup_glow_a over the body.
 func light_spots() -> Array[Vector4]:
 	var out: Array[Vector4] = []
+	if navi_hidden:
+		# Law 20: only the two eye glints over the earth read in the dark.
+		for s in [-1.0, 1.0]:
+			out.append(Vector4(position.x + s * w * 0.14, position.y - 12.0, 26.0, 1.0))
+		return out
+	if navi_down >= 0.0:
+		var bc := center()
+		out.append(Vector4(bc.x, bc.y, maxf(w, h) * 0.9, 0.8))  # law 13: the glowing body
 	var r := eye_size * Tune.f("eye_glow_mult")
 	for p: Vector2 in eye_pts:
 		out.append(Vector4(position.x + p.x, position.y + p.y, r, 1.0))
@@ -986,6 +1041,8 @@ func _draw_windup_outline(points: PackedVector2Array) -> void:
 func _draw_overlay() -> void:
 	draw_set_transform(Vector2.ZERO)
 	var font: Font = ThemeDB.fallback_font
+	if _navi_sign:
+		_navi_sign.queue_redraw()
 	if hp < max_hp:
 		draw_rect(Rect2(-22, -h - 18, 44, 5), Color(0, 0, 0, 0.6))
 		draw_rect(Rect2(-22, -h - 18, 44 * maxf(hp, 0.0) / maxf(max_hp, 1.0), 5), Color("#e05a4a"))
@@ -1534,7 +1591,34 @@ func _draw_new_status(c: Vector2, top: float) -> void:
 ## One tick of the mark. Returns true when the mark takes the whole tick (howl,
 ## blink fade): the kind's behaviour is skipped.
 func _mark_tick(dt: float) -> bool:
-	match mark:
+	if mark2 != "" or Navi.level > 0:
+		_aura_tick(dt)
+	if _mark_tick_one(mark, dt):
+		return true
+	return mark2 != "" and _mark_tick_one(mark2, dt)
+
+## Law 14 (Закон Сговора): every aura pulse s the elite hastes its allies within
+## aura_r (aura_haste, cooldowns × aura_cd_mult) for a little over one pulse,
+## the same haste as Лесавка's whistle; a longer haste already on stays.
+func _aura_tick(dt: float) -> void:
+	var a := NaviRunLaws.aura(Navi.level, Navi.table())
+	if a.is_empty() or world == null or not is_inside_tree():
+		return
+	aura_t -= dt
+	if aura_t > 0.0:
+		return
+	var pulse := float(a.pulse)
+	aura_t = pulse
+	for n in get_tree().get_nodes_in_group("enemies"):
+		var e := n as Enemy
+		if e == null or e == self or e.dead or e.boss or e.prop or e.haste_t > pulse * 2.0:
+			continue
+		if ForestRules.in_aura(center(), e.center(), float(a.r)):
+			e.give_haste(float(a.haste), float(a.cd_mult), pulse * 2.0)
+
+## One mark's tick (see _mark_tick).
+func _mark_tick_one(which: String, dt: float) -> bool:
+	match which:
 		"ward":
 			ward_t += dt
 			if ward < ward_max and ward_t >= Tune.f("shield_regrow"):
@@ -1613,11 +1697,23 @@ func _draw_mark(font: Font) -> void:
 		a *= 2.0
 	draw_circle(Vector2(0, -h / 2.0), maxf(w, h) * 0.85, Color(c, a * 0.6))
 	draw_arc(Vector2(0, -h / 2.0), maxf(w, h) * 0.85, 0.0, TAU, 40, Color(c, 0.8), 3.0)
-	if mark == "ward" and ward > 0.0:
+	if mark2 != "":
+		# Second mark (law 14): an outer ring in its colour.
+		var c2 := Color(String(EliteMarks.info(mark2, Tune.data).colour))
+		draw_arc(Vector2(0, -h / 2.0), maxf(w, h) * 0.85 + 7.0, 0.0, TAU, 40, Color(c2, 0.9), 3.0)
+	var au := NaviRunLaws.aura(Navi.level, Navi.table()) if Navi.level > 0 else {}
+	if not au.is_empty() and not dead:
+		# Haste aura (law 14): a thin dashed ring of aura_r in the mark colour.
+		for i in 24:
+			var a0 := i * TAU / 24.0 + anim * 0.4
+			draw_arc(Vector2(0, -h / 2.0), float(au.r), a0, a0 + TAU / 48.0, 4, Color(c, 0.6), 3.0)
+	if has_mark("ward") and ward > 0.0:
 		draw_arc(Vector2(0, -h / 2.0), maxf(w, h) * 0.7, 0.0, TAU * ward / maxf(ward_max, 1.0), 40, Color(c, 0.95), 5.0)
-	if mark == "blast" and dead:
+	if has_mark("blast") and dead:
 		draw_circle(Vector2(0, -h / 2.0), Tune.f("death_blast_r") * mark_blast_t / maxf(Tune.f("death_blast_delay"), 0.01), Color(c, 0.25 if int(mark_blast_t * 12.0) % 2 == 0 else 0.45))
 	var word := String(inf.name)
+	if mark2 != "":
+		word += " · " + String(EliteMarks.info(mark2, Tune.data).name)
 	var wy := label_y("mark") - 4.0
 	draw_string_outline(font, Vector2(-80, wy), Loc.t(word), HORIZONTAL_ALIGNMENT_CENTER, 160, 24, 6, Color(0, 0, 0, 0.85))
 	draw_string(font, Vector2(-80, wy), Loc.t(word), HORIZONTAL_ALIGNMENT_CENTER, 160, 24, c)
@@ -1626,3 +1722,502 @@ func _draw_mark(font: Font) -> void:
 	draw_rect(Rect2(-26, -h - 20, 52 * maxf(hp, 0.0) / maxf(max_hp, 1.0), 7), Color("#e05a4a"))
 	for i in 6:
 		draw_line(Vector2(-24 + i * 9, -h - 13), Vector2(-20 + i * 9, -h - 20), Color(c, 0.9), 2.0)
+
+# ---------------- Витки Нави habits (design/gdd/navi-turns.md §3.3) ----------------
+# Generic part of the виток habits of the existing kinds: feint flashes, dodge,
+# last rage, death echo, the hold of a queued chain / pair member and their
+# telegraphs. Pure maths in NaviHabits; numbers in navi.json "behaviours".
+# Every branch is gated by navi_on(): at виток 0 nothing here runs or draws.
+
+## Seconds left of the habit flash on the weapon (feint: flash 1 and 2).
+var navi_flash: float = 0.0
+## Wind t left at each coming feint flash (empty = no feint in this wind-up).
+var _feint_marks: Array = []
+var _feint_cd: float = 0.0
+## Seconds a queued chain / pair member holds still before `_navi_then` runs.
+var navi_wait: float = 0.0
+var _navi_then: Callable
+## Dodge: head-up reaction s left (>= 0 while it shows), hop s left.
+var dodge_react: float = -1.0
+var dodge_hop: float = 0.0
+var _dodge_dir: int = 1
+var _dodge_cd: float = 0.0
+## Last rage (law 13): on, roar s left, largest own group seen alive.
+var raging_last: bool = false
+var rage_roar: float = 0.0
+var _rage_peak: int = 0
+var _rage_p: Dictionary = {}
+## Death echo (law 8): s of the death glow left before the echo (< 0 = none).
+var echo_t: float = -1.0
+## The last NaviBog this enemy left (tests and checks read it).
+var navi_left: Node2D
+
+## True when habit `id` is on for this enemy now (never for bosses). At
+## виток 0 always false.
+func navi_on(id: String) -> bool:
+	return Navi.level > 0 and not boss and Navi.has(kind_id, id)
+
+func _navi_hook() -> void:
+	if Navi.level <= 0 or boss or prop:
+		return
+	if _navi_sign == null:
+		_navi_sign_make()
+	if navi_on("dodge") and not Events.hero_acted.is_connected(_navi_hero_acted):
+		Events.hero_acted.connect(_navi_hero_acted)
+	if navi_on("last_rage") and not Events.enemy_killed.is_connected(_navi_kin_killed):
+		_rage_p = Navi.behaviour("last_rage")
+		Events.enemy_killed.connect(_navi_kin_killed)
+		_navi_count.call_deferred()
+
+## Wind-up time for an attack about to wind up `wind` s: a feint (law 1) when
+## the habit is on and rolls; else `wind` unchanged. Kinds call it on entering
+## their wind-up state.
+func navi_wind(wind: float) -> float:
+	if not navi_on("feint"):
+		return wind
+	var p := Navi.behaviour("feint")
+	if not NaviHabits.feint_rolls(rng.randf(), float(p.chance), _feint_cd):
+		return wind
+	var plan := NaviHabits.feint_plan(wind, p)
+	_feint_marks = (plan.flash_at as Array).duplicate()
+	_feint_cd = float(p.cd) + float(plan.total)
+	return float(plan.total)
+
+## True when this shot leads the hero (law 4: `mix` of the shots); false when
+## the habit is off. Roll once per aimed shot.
+func navi_lead_roll() -> bool:
+	return navi_on("lead_aim") and rng.randf() < float(Navi.behaviour("lead_aim").mix)
+
+## F6: point `p` led by the hero's velocity when `lead` (navi_lead_roll()).
+func navi_aim(p: Vector2, lead: bool) -> Vector2:
+	var hr := hero()
+	if not lead or hr == null:
+		return p
+	var b := Navi.behaviour("lead_aim")
+	return NaviHabits.lead_point(p, hr.velocity, float(b.lead), float(b.lead_max_px), true)
+
+## Holds this enemy still `delay` s, then runs `then` (a chain / pair member
+## winding up after its leader). No delay runs it at once.
+func navi_queue(delay: float, then: Callable) -> void:
+	if delay <= 0.0:
+		then.call()
+		return
+	navi_wait = delay
+	_navi_then = then
+	vel.x = 0.0
+
+## Habit states that replace _behave this tick (hold, roar, dodge). True = busy.
+func _navi_busy(dt: float) -> bool:
+	if navi_wait > 0.0:
+		navi_wait -= dt
+		vel.x = 0.0
+		if navi_wait <= 0.0 and _navi_then.is_valid():
+			var f := _navi_then
+			_navi_then = Callable()
+			f.call()
+		return true
+	if rage_roar > 0.0:
+		rage_roar -= dt
+		vel.x = 0.0
+		return true
+	if dodge_react >= 0.0:
+		dodge_react -= dt
+		vel.x = 0.0
+		if dodge_react < 0.0:
+			var b := Navi.behaviour("dodge")
+			dodge_hop = float(b.hop_time)
+			vel.y = -float(b.hop_up)
+		return true
+	if dodge_hop > 0.0:
+		var b := Navi.behaviour("dodge")
+		dodge_hop -= dt
+		vel.x = _dodge_dir * float(b.hop_dx) / maxf(float(b.hop_time), 0.01)
+		if dodge_hop <= 0.0:
+			vel.x = 0.0
+		return true
+	return false
+
+## Per-tick habit clocks: feint flashes, cooldowns, the rage's faster cooldown.
+func _navi_tick(dt: float) -> void:
+	if Navi.level <= 0:
+		return
+	navi_flash = maxf(0.0, navi_flash - dt)
+	_feint_cd -= dt
+	_dodge_cd -= dt
+	if not _feint_marks.is_empty():
+		if not is_winding() or stun > 0.0:
+			_feint_marks.clear()
+		elif t <= float(_feint_marks[0]):
+			_feint_marks.pop_front()
+			navi_flash = float(Navi.behaviour("feint").flash_time)
+	if raging_last and rage_roar <= 0.0:
+		cd -= dt * (1.0 / maxf(float(_rage_p.cd_mult), 0.01) - 1.0)
+
+## Speed multiplier of the habits (the last rage after its roar).
+func _navi_speed() -> float:
+	return float(_rage_p.speed_mult) if raging_last and rage_roar <= 0.0 else 1.0
+
+## Floor span this enemy may stand on (lo, hi of its centre x).
+func _navi_floor() -> Vector2:
+	if span.y > span.x:
+		return Vector2(span.x + w / 2.0, span.y - w / 2.0)
+	if room_w > 0.0:
+		var m := w / 2.0 + Tune.f("wall_margin")
+		return Vector2(m, room_w - m)
+	return Vector2(-INF, INF)
+
+## Law 10: a hero swing at it may be answered by a hop back (after `react` s
+## with the head up), never in a wind-up or attack, never into a wall.
+func _navi_hero_acted(action: StringName, _power: float) -> void:
+	if action != &"swing" or dead or asleep or stun > 0.0 or dodge_react >= 0.0 or dodge_hop > 0.0 or navi_wait > 0.0 or rage_roar > 0.0:
+		return
+	var p := hero()
+	if p == null or absf(p.position.y - position.y) > h:
+		return
+	var b := Navi.behaviour("dodge")
+	var busy := is_winding() or not (st in PASSIVE_TOUCH)
+	if not NaviHabits.dodge_wants(position.x, p.position.x, p.face, float(b.reach) + w / 2.0, busy and bool(b.no_while_winding), _dodge_cd, rng.randf(), float(b.chance)):
+		return
+	var dir := 1 if position.x >= p.position.x else -1
+	var fl := _navi_floor()
+	if bool(b.no_when_cornered) and not NaviHabits.dodge_room(position.x, dir, float(b.hop_dx), fl.x, fl.y):
+		return
+	_dodge_dir = dir
+	face = -dir
+	dodge_react = float(b.react)
+	_dodge_cd = float(b.cd)
+
+## Live enemies of this one's group (its pack, or the room without packs),
+## counting itself; bosses and props are not counted.
+func _kin_alive() -> int:
+	if not is_inside_tree():
+		return 0 if dead else 1
+	var n := 0
+	for o in get_tree().get_nodes_in_group("enemies"):
+		var e := o as Enemy
+		if e and not e.dead and not e.boss and not e.prop and (pack < 0 or e.pack == pack):
+			n += 1
+	return n
+
+func _navi_count() -> void:
+	_rage_peak = maxi(_rage_peak, _kin_alive())
+
+func _navi_kin_killed(other: Node2D, _hit: RefCounted) -> void:
+	if dead or raging_last or other == self or not is_inside_tree():
+		return
+	var alive := _kin_alive()
+	_rage_peak = maxi(_rage_peak, alive + 1)
+	if NaviHabits.rage_due(alive, _rage_peak, int(_rage_p.min_room_enemies)):
+		start_rage()
+
+## Law 13: the last of its group roars `roar` s (red eyes, rings), then winds
+## up ×wind_mult (never under min_windup), cools down ×cd_mult, moves ×speed_mult.
+func start_rage() -> void:
+	if raging_last:
+		return
+	if _rage_p.is_empty():
+		_rage_p = Navi.behaviour("last_rage")
+	raging_last = true
+	rage_roar = float(_rage_p.roar)
+	vel.x = 0.0
+	var dtab := Difficulty.table()
+	var out := stats.duplicate(true)
+	for k: String in out:
+		if Difficulty.is_windup_key(k, dtab) and (out[k] is float or out[k] is int):
+			out[k] = NaviHabits.floored_wind(float(out[k]), float(_rage_p.wind_mult), float(_rage_p.min_windup))
+	out["eye"] = String(_rage_p.eye)
+	stats = out
+	alert = rage_roar
+	alert_colour = Color(String(_rage_p.eye))
+	if is_inside_tree():
+		_mark().say(String(_rage_p.word), rage_roar)
+		Audio.play_at(&"wolf_growl", position)
+
+## Law 8: a death not by a finisher (Надлом) starts the glow; the echo itself
+## comes `warn` s later (_death_echo of the kind).
+func _navi_on_death(hit: Hit) -> void:
+	if not navi_on("death_echo"):
+		return
+	var b := Navi.behaviour("death_echo")
+	if bool(b.not_on_finisher) and (hit.finisher or (_brk != null and _brk.broken())):
+		return
+	echo_t = float(b.warn)
+
+## Death glow clock; true while the body still glows (the dissolve waits).
+func _navi_echo_tick(dt: float) -> bool:
+	if echo_t < 0.0:
+		return false
+	remove_from_group("enemies")
+	echo_t -= dt
+	if echo_t > 0.0:
+		return true
+	echo_t = -1.0
+	_death_echo()
+	return false
+
+## The kind's death echo (bog / ice wave / last throw). Default: none.
+func _death_echo() -> void:
+	pass
+
+## Leaves a bog puddle at the feet (death echo of the swamp kinds).
+func navi_bog() -> NaviBog:
+	var b := Navi.behaviour("death_echo")
+	var bog := NaviBog.new()
+	bog.position = Vector2(position.x, ground())
+	bog.half = float(b.puddle_w) / 2.0
+	bog.life = float(b.puddle_time)
+	bog.slow = float(b.puddle_slow)
+	bog.ring = Color(String(Tune.row("enemies", "vodyanitsa").get("ring", b.glow)))
+	bog.mud = Color(String(b.bog))
+	bog.world = world
+	bog.target = target
+	if world:
+		world.add_child(bog)
+	navi_left = bog
+	return bog
+
+## Telegraphs of the habits on `ci` (the NaviSign child, drawn above a drawn
+## skin; local space). Nothing at виток 0.
+func _draw_navi(ci: CanvasItem) -> void:
+	if Navi.level <= 0:
+		return
+	var ink := Color(0.05, 0.0, 0.0, 0.9)
+	if navi_flash > 0.0:
+		# Feint: the weapon flashes (twice per feint).
+		var p := Navi.behaviour("feint")
+		var k := navi_flash / maxf(float(p.flash_time), 0.01)
+		var at := Vector2(face * w * 0.45, -h * 1.05)
+		var fc := Color(String(p.flash))
+		_navi_glow(ci, at, 46.0 * k + 14.0, fc, 1.0)
+		for i in 4:
+			var d := Vector2.from_angle(PI / 4.0 + i * PI / 2.0) * (30.0 * k + 10.0)
+			ci.draw_line(at - d, at + d, ink, 6.0)
+			ci.draw_line(at - d, at + d, fc, 3.0)
+	if dodge_react >= 0.0 or dodge_hop > 0.0:
+		# Dodge: the head goes up — two chevrons over it.
+		var sc := Color(String(Navi.behaviour("dodge").sign))
+		for i in 2:
+			var y := -h - 12.0 - i * 10.0
+			var pts := PackedVector2Array([Vector2(-9, y + 7), Vector2(0, y), Vector2(9, y + 7)])
+			ci.draw_polyline(pts, ink, 6.0)
+			ci.draw_polyline(pts, sc, 3.0)
+	if navi_wait > 0.0:
+		# A queued chain / pair member: a gold ring at its feet.
+		ci.draw_arc(Vector2(0, -2), w * 0.7, PI, TAU, 20, ink, 5.0)
+		ci.draw_arc(Vector2(0, -2), w * 0.7, PI, TAU, 20, Color(String(Navi.behaviour("chain_leap").sign)), 2.5)
+	if raging_last:
+		var rc := Color(String(_rage_p.eye))
+		var eyes: Array[Vector2] = eye_pts.duplicate()
+		if eyes.is_empty():
+			eyes = [Vector2(face * w * 0.1, -h * 0.85), Vector2(face * w * 0.28, -h * 0.85)]
+		for e: Vector2 in eyes:
+			ci.draw_circle(e, maxf(eye_size, 2.5) * 2.6, Color(rc, 0.35))
+			ci.draw_circle(e, maxf(eye_size, 2.5) * 1.3, rc)
+		if rage_roar > 0.0:
+			var k := 1.0 - rage_roar / maxf(float(_rage_p.roar), 0.01)
+			for i in 2:
+				var kk := fmod(k + i * 0.5, 1.0)
+				ci.draw_arc(Vector2(0, -h * 0.6), maxf(w, h) * (0.5 + kk), 0.0, TAU, 32, Color(rc, 0.9 * (1.0 - kk)), 4.0)
+	_draw_navi_late(ci, ink)
+	if echo_t >= 0.0:
+		# Death echo: the body glows before the revenge.
+		var gc := Color(String(Navi.behaviour("death_echo").glow))
+		var pulse := 0.6 + 0.4 * sin(anim * 24.0)
+		_navi_glow(ci, Vector2(0, -h / 2.0), maxf(w, h) * 0.9, gc, pulse)
+		var r := Rect2(-w / 2.0 - 4.0, -h - 4.0, w + 8.0, h + 6.0)
+		ci.draw_rect(r, ink, false, 5.0)
+		ci.draw_rect(r, Color(gc, pulse), false, 3.0)
+
+func _navi_glow(ci: CanvasItem, at: Vector2, radius: float, c: Color, alpha: float) -> void:
+	for i in 6:
+		ci.draw_circle(at, radius * (1.0 - float(i) / 6.0), Color(c, alpha * 0.18))
+
+## The node the habit signs are drawn on (above the body and a drawn skin).
+var _navi_sign: Node2D
+
+func _navi_sign_make() -> void:
+	_navi_sign = Node2D.new()
+	_navi_sign.name = "NaviSign"
+	_navi_sign.z_index = 1
+	_navi_sign.draw.connect(func() -> void: _draw_navi(_navi_sign))
+	add_child(_navi_sign)
+
+# ---------------- Витки Нави late laws (navi-turns.md laws 13 and 20) ----------------
+# Law 13 «Восстание» (rise_again): a listed kind killed not by a finisher lies
+# glowing down_time s (alive for the room); any blow on the body finishes it,
+# else it rises once with rise_hp of its hp over rise_wind s.
+# Law 20 «Засада» (ambush): NaviRun lays up to per_room enemies under the floor
+# (ambush_hide); two eye glints show the spot; they rise when the hero comes
+# within trigger_r, after max_hide s, or when hit (rise_warn s, then the first
+# attack no sooner than first_attack_delay). Rules in NaviLateLaws. Off at виток 0.
+
+## Law 13: seconds the body still lies glowing (< 0 = not lying).
+var navi_down: float = -1.0
+## Law 13: seconds of the getting up left (0 = none); the rise is used once.
+var navi_rise: float = 0.0
+var navi_rise_used: bool = false
+## Law 20: true while it waits under the floor; seconds hidden; s of the emerging left.
+var navi_hidden: bool = false
+var navi_hide_t: float = 0.0
+var navi_emerge: float = 0.0
+## Children hidden with the body while it waits under the floor.
+var _hid_kids: Array[CanvasItem] = []
+
+## Law 13: lays the body down instead of dying when the habit is on, unused,
+## and the blow was no finisher (Надлом or the combo finisher). True = lying.
+func _navi_lay_down(hit: Hit) -> bool:
+	if navi_rise_used or not navi_on("rise_again"):
+		return false
+	var p := Navi.behaviour("rise_again")
+	if not NaviLateLaws.rise_due(true, navi_rise_used, hit.finisher or (_brk != null and _brk.broken()), p):
+		return false
+	navi_rise_used = true
+	hp = 0.0
+	navi_down = float(p.get("down_time", 2.0))
+	stun = 0.0
+	vel.x = 0.0
+	kb = 0.0
+	alert = 0.0
+	return true
+
+## Law 20: puts this enemy under the floor (NaviRun calls it at room start).
+func ambush_hide() -> void:
+	if dead or navi_hidden:
+		return
+	navi_hidden = true
+	navi_hide_t = 0.0
+	self_modulate.a = 0.0
+	_hid_kids.clear()
+	for c in get_children():
+		var ci := c as CanvasItem
+		if ci and ci != _navi_sign and ci.visible:
+			ci.visible = false
+			_hid_kids.append(ci)
+	if _navi_sign == null:
+		_navi_sign_make()
+
+## Law 20: starts the rise from under the floor (the hero came near, the time
+## ran out, or a blow woke it).
+func ambush_rise() -> void:
+	if not navi_hidden:
+		return
+	navi_hidden = false
+	navi_emerge = float(Navi.behaviour("ambush").get("rise_warn", 0.5))
+	self_modulate.a = 1.0
+	for ci in _hid_kids:
+		if is_instance_valid(ci):
+			ci.visible = true
+	_hid_kids.clear()
+	scale = Vector2(1.0, 0.1)
+	asleep = false
+	_wake_my_pack()
+	if is_inside_tree():
+		Audio.play_at(&"wolf_growl", position)
+
+## The room key of point `p` (the level room, else 0).
+func _navi_room_of(p: Vector2) -> int:
+	if world and world.level_room:
+		return world.level_room.room_at(p - Vector2(0, 20))
+	return 0
+
+## One tick of the late-law states (hidden, emerging, lying, getting up).
+## True = this tick is spent on them (no behaviour, no touch).
+func _navi_late_tick(dt: float) -> bool:
+	if navi_hidden:
+		vel = Vector2.ZERO
+		kb = 0.0
+		for c in get_children():
+			var ci := c as CanvasItem
+			if ci and ci != _navi_sign and ci.visible:
+				ci.visible = false  # a skin added after the hiding (ArtSlice) hides too
+				_hid_kids.append(ci)
+		var p := Navi.behaviour("ambush")
+		var hr := hero()
+		var dist := INF
+		if hr:
+			dist = hr.position.distance_to(position)
+			if _navi_room_of(hr.position) == _navi_room_of(position):
+				navi_hide_t += dt
+		if NaviLateLaws.ambush_rises(dist, navi_hide_t, false, p):
+			ambush_rise()
+		return true
+	if navi_emerge > 0.0:
+		var p2 := Navi.behaviour("ambush")
+		navi_emerge -= dt
+		vel.x = 0.0
+		var k := 1.0 - navi_emerge / maxf(float(p2.get("rise_warn", 0.5)), 0.01)
+		scale = Vector2(1.0, clampf(0.1 + 0.9 * k, 0.1, 1.0))
+		if navi_emerge <= 0.0:
+			navi_emerge = 0.0
+			scale = Vector2.ONE
+			cd = maxf(cd, float(p2.get("first_attack_delay", 0.4)))
+			t = maxf(t, float(p2.get("first_attack_delay", 0.4)))
+		return true
+	var r := Navi.behaviour("rise_again")
+	var lie := -float(face) * PI * 0.5
+	if navi_down >= 0.0:
+		navi_down -= dt
+		vel.x = 0.0
+		kb = 0.0
+		rotation = move_toward(rotation, lie, dt * TAU * 2.0)
+		_move(dt)
+		if navi_down < 0.0:
+			navi_down = -1.0
+			navi_rise = float(r.get("rise_wind", 0.5))
+			hp = NaviLateLaws.rise_hp(max_hp, r)
+			if is_inside_tree():
+				Audio.play_at(&"wolf_growl", position)
+		return true
+	if navi_rise > 0.0:
+		navi_rise -= dt
+		vel.x = 0.0
+		rotation = lie * clampf(navi_rise / maxf(float(r.get("rise_wind", 0.5)), 0.01), 0.0, 1.0)
+		if navi_rise <= 0.0:
+			navi_rise = 0.0
+			rotation = 0.0
+			cd = maxf(cd, float(r.get("rise_wind", 0.5)))
+		return true
+	return false
+
+## Signs of the late laws on `ci` (NaviSign): the eye glints over a hidden one
+## and its trembling earth; the green glow of a lying body.
+func _draw_navi_late(ci: CanvasItem, ink: Color) -> void:
+	if navi_hidden:
+		var p := Navi.behaviour("ambush")
+		var gc := Color(String(p.get("glint", "#ffd36a")))
+		var tr := float(p.get("tremble", 3.0))
+		# trembling clods of earth over it
+		for i in 5:
+			var x := (float(i) - 2.0) * w * 0.22 + sin(anim * 31.0 + i * 1.9) * tr
+			var y := -4.0 - absf(sin(anim * 23.0 + i)) * tr
+			ci.draw_circle(Vector2(x, y), 7.0, ink)
+			ci.draw_circle(Vector2(x, y), 4.5, Color(0.36, 0.28, 0.2))
+		ci.draw_line(Vector2(-w * 0.55, -1.0), Vector2(w * 0.55, -1.0), ink, 5.0)
+		# two eye glints, always visible
+		var blink := 1.0 if fmod(anim, 2.6) > 0.15 else 0.2
+		for s in [-1.0, 1.0]:
+			var e := Vector2(s * w * 0.14, -12.0)
+			_navi_glow(ci, e, 16.0, gc, 0.9 * blink)
+			ci.draw_circle(e, 5.0, ink)
+			ci.draw_circle(e, 3.2 * blink, gc)
+	if navi_down >= 0.0:
+		var rc := Color(String(Navi.behaviour("rise_again").get("glow", "#7dff6a")))
+		var pulse := 0.55 + 0.45 * sin(anim * 14.0)
+		_navi_glow(ci, Vector2(0, -h / 2.0), maxf(w, h) * 0.85, rc, pulse)
+		var r := Rect2(-w / 2.0 - 4.0, -h - 4.0, w + 8.0, h + 6.0)
+		ci.draw_rect(r, Color(rc, 0.18 * pulse), true)
+		ci.draw_rect(r, ink, false, 5.0)
+		ci.draw_rect(r, Color(rc, pulse), false, 3.0)
+		# souls rising off the body, straight up in the world (the node lies rotated)
+		var c := Vector2(0, -h / 2.0)
+		ci.draw_set_transform(c, -rotation, Vector2.ONE)
+		var left := clampf(navi_down / maxf(float(Navi.behaviour("rise_again").get("down_time", 2.0)), 0.01), 0.0, 1.0)
+		for i in 5:
+			var ph := fmod(anim * 0.9 + i * 0.2, 1.0)
+			var at := Vector2((float(i) - 2.0) * h * 0.18 + sin(anim * 4.0 + i) * 5.0, -ph * h * 1.1)
+			ci.draw_circle(at, 7.0 * (1.0 - ph) + 2.0, Color(ink, 0.7 * (1.0 - ph)))
+			ci.draw_circle(at, 5.0 * (1.0 - ph) + 1.0, Color(rc, 0.9 * (1.0 - ph)))
+		# the window to finish it: a shrinking ring over the body
+		ci.draw_arc(Vector2(0, -h * 0.45), 18.0, -PI / 2.0, -PI / 2.0 + TAU * left, 24, ink, 7.0)
+		ci.draw_arc(Vector2(0, -h * 0.45), 18.0, -PI / 2.0, -PI / 2.0 + TAU * left, 24, rc, 3.5)
+		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

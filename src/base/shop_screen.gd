@@ -32,6 +32,10 @@ var rows_fn: Callable
 var pick_fn: Callable
 ## () -> String, the bank line.
 var bank_fn: Callable
+## (i) -> void, a second action on row i (T / pad X), e.g. the tree's toggle;
+## invalid = none. `alt_hint` is added to the key line.
+var alt_fn: Callable
+var alt_hint: String = ""
 var sel: int = 0
 var input: ChoiceInput
 var rows: Array = []
@@ -100,7 +104,15 @@ func _unhandled_input(ev: InputEvent) -> void:
 		if code == KEY_DOWN or code == KEY_S:
 			_move(1)
 			return
+		if code == KEY_T and alt_fn.is_valid():
+			get_viewport().set_input_as_handled()
+			alt(sel)
+			return
 	var b := ev as InputEventJoypadButton
+	if b and b.pressed and b.button_index == JOY_BUTTON_X and alt_fn.is_valid():
+		get_viewport().set_input_as_handled()
+		alt(sel)
+		return
 	if b and b.pressed and (b.button_index == JOY_BUTTON_DPAD_UP or b.button_index == JOY_BUTTON_DPAD_DOWN):
 		_move(-1 if b.button_index == JOY_BUTTON_DPAD_UP else 1)
 		return
@@ -141,6 +153,14 @@ func pick(i: int) -> void:
 		status = ""
 		if pick_fn.is_valid():
 			pick_fn.call(i)
+	refresh()
+
+## The second action on row `i` (not the leave row), then the rows are re-read.
+func alt(i: int) -> void:
+	if i >= rows.size() or not alt_fn.is_valid():
+		return
+	alt_fn.call(i)
+	status = ""
 	refresh()
 
 ## Draws a row's price tags right-aligned on its name line (UX review
@@ -204,4 +224,4 @@ func _draw() -> void:
 		draw_string(font, r.position + Vector2(20, 70), Loc.t(sub), HORIZONTAL_ALIGNMENT_LEFT, WIDTH - 40, 22, C_DIM if en else Color("#C2502A"))
 	if status != "":
 		draw_string(font, Vector2(LEFT, h + 20), Loc.t(status), HORIZONTAL_ALIGNMENT_LEFT, WIDTH, 26, Color("#C2502A"))
-	draw_string(font, Vector2(0, 1040), Loc.t("↑↓ / ←→ выбрать · Enter / E / A — взять · Esc — уйти"), HORIZONTAL_ALIGNMENT_CENTER, size.x, 24, C_DIM)
+	draw_string(font, Vector2(0, 1040), Loc.t("↑↓ / ←→ выбрать · Enter / E / A — взять · Esc — уйти") + ((" · " + Loc.t(alt_hint)) if alt_hint != "" else ""), HORIZONTAL_ALIGNMENT_CENTER, size.x, 24, C_DIM)

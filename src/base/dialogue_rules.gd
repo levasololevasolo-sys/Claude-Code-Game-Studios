@@ -11,7 +11,8 @@ extends RefCounted
 ## Fields a `when` block may hold (living-world §1.5, plus `every`).
 const WHEN_KEYS: Array[String] = ["event", "location", "boss", "enemy", "god", "n_min", "n_max",
 	"title_min", "title_max", "ash_min", "needle", "kills_min", "kills_max", "deaths_min",
-	"deaths_max", "flags_all", "flags_none", "every"]
+	"deaths_max", "flags_all", "flags_none", "every",
+	"navi_min", "navi_max", "navi_reached_min", "wins_min", "wins_max", "hosts_min"]
 ## Events that only exist in the save, not in the last run.
 const PERSISTENT: Array[String] = ["runs", "title", "ambient"]
 
@@ -24,7 +25,11 @@ var lines: Array = []
 static func make(p_data: Dictionary) -> DialogueRules:
 	var r := DialogueRules.new()
 	r.data = p_data
-	r.lines = p_data.get("lines", [])
+	r.lines = (p_data.get("lines", []) as Array).duplicate()
+	# Витки Нави (design/narrative/story-layers.md): the layered lines live in
+	# their own file and join the bank after the base lines (file order = tie break).
+	# The omens (npc "omen") are run-level, never a base NPC's line.
+	r.lines.append_array(NaviStory.base_lines())
 	for l: Dictionary in r.lines:
 		for k: String in (l.get("when", {}) as Dictionary):
 			if not k in WHEN_KEYS:
@@ -85,8 +90,34 @@ static func record_run(meta: MetaState, outcome: String, run: Dictionary, bosses
 	for b: String in meta.bosses:
 		if int(meta.bosses[b]) > int(bosses_before.get(b, 0)):
 			ev.append({ "event": "boss_beaten", "boss": b, "n": int(meta.bosses[b]) })
-	st.fresh = ev
+	st.fresh = merge_fresh(st.get("fresh", []), ev, int(Tune.f("story_fresh_max")))
 	return ev
+
+## The unconsumed fresh events plus this run's `ev` (review logic #5: a skipped
+## base visit, «Сразу в бой», keeps its win / death news for the next visit),
+## at most `cap` kept (cap <= 0: no limit). Over the cap the oldest MINOR event
+## goes first (MINOR_EVENTS: boss_beaten, rune_first, ...), so the story's own
+## events (win, first_death, navi_new...) outlive them (review2 logic B15);
+## only when none is left the oldest event goes. Pure.
+static func merge_fresh(old: Variant, ev: Array, cap: int) -> Array:
+	var out: Array = (old as Array).duplicate() if old is Array else []
+	out.append_array(ev)
+	return trim_fresh(out, cap)
+
+## Events dropped first when the fresh list is over its cap.
+const MINOR_EVENTS: Array[String] = ["boss_beaten", "rune_first", "killed_by", "death", "death_streak",
+	"win_no_needle", "embers_spent", "return_home"]
+
+## `out` cut to `cap` events (see merge_fresh); changes and returns `out`.
+static func trim_fresh(out: Array, cap: int) -> Array:
+	while cap > 0 and out.size() > cap:
+		var drop := 0
+		for i in out.size():
+			if String((out[i] as Dictionary).get("event", "")) in MINOR_EVENTS:
+				drop = i
+				break
+		out.remove_at(drop)
+	return out
 
 ## Every event of this visit: fresh ones, first_visit, then the persistent ones.
 static func events_of(meta: MetaState) -> Array:
@@ -104,14 +135,18 @@ static func events_of(meta: MetaState) -> Array:
 	return ev
 
 ## Index in `events` of the event `line` answers, -1 when its conditions fail.
-static func match_event(line: Dictionary, events: Array, meta: MetaState) -> int:
+## `also`: ids counted as said for the `after` check (pick_leads: the NPC's
+## line picked for this visit, said just before its lead lines).
+static func match_event(line: Dictionary, events: Array, meta: MetaState, also: Dictionary = {}) -> int:
 	var w: Dictionary = line.get("when", {})
 	var st := meta.story
 	if bool(line.get("once", false)) and st.said.has(line.id):
 		return -1
 	for a: String in line.get("after", []):
-		if not st.said.has(a):
+		if not st.said.has(a) and not also.has(a):
 			return -1
+	if not NaviStory.when_ok(w, meta):
+		return -1
 	var title := title_of(meta.armor)
 	if title < int(w.get("title_min", -1)) or (w.has("title_max") and title > int(w.title_max)):
 		return -1
@@ -150,7 +185,7 @@ static func match_event(line: Dictionary, events: Array, meta: MetaState) -> int
 
 ## Chooses one line per NPC of `order` for this visit (§1.3 steps 1-5).
 ## Returns npc -> line (Dictionary; npcs without any line are left out). Does
-## not change meta: apply_visit() records the choice.
+## not change meta: apply_visit() counts the visit, apply_line() records a heard line.
 func pick_visit(order: Array, meta: MetaState) -> Dictionary:
 	var events := events_of(meta)
 	var claimed: Dictionary = {}
@@ -164,7 +199,7 @@ func pick_visit(order: Array, meta: MetaState) -> Dictionary:
 		var ambient: Array = []
 		for idx in lines.size():
 			var l: Dictionary = lines[idx]
-			if String(l.npc) != npc:
+			if String(l.npc) != npc or bool(l.get("lead", false)):
 				continue
 			var ei := match_event(l, events, meta)
 			if ei < 0:
@@ -181,17 +216,7 @@ func pick_visit(order: Array, meta: MetaState) -> Dictionary:
 				best_key = key
 				best_ev = ei
 		if best.is_empty() and not ambient.is_empty():
-			# The first line not heard lately; when all were, the one heard longest ago.
-			best = ambient[0]
-			var oldest := recent.size() + 1
-			for l: Dictionary in ambient:
-				var at := recent.find(l.id)
-				if at < 0:
-					best = l
-					break
-				if at < oldest:
-					oldest = at
-					best = l
+			best = ambient_pick(ambient, recent)
 		if best.is_empty():
 			continue
 		if best_ev >= 0 and bool(events[best_ev].get("fresh", false)):
@@ -199,26 +224,79 @@ func pick_visit(order: Array, meta: MetaState) -> Dictionary:
 		out[npc] = best
 	return out
 
-## Records a visit's choice: once ids into said, flags, repeat cooldowns, the
-## ambient memory; counts the visit and burns the fresh events (§1.3 steps 4, 7).
-func apply_visit(picked: Dictionary, meta: MetaState) -> void:
+## The `lead` lines of this visit (review2 logic B3 / #10: the Пророк's виток
+## laws on the event navi_new): npc -> every matching lead line, file order.
+## They are said right after the NPC's picked line (`picked`, pick_visit: its
+## id counts for their `after`; Base.talk_queue) and never take its slot, so
+## his other lines still play. Like pick_visit, records nothing.
+func pick_leads(order: Array, meta: MetaState, picked: Dictionary = {}) -> Dictionary:
+	var events := events_of(meta)
+	var out: Dictionary = {}
+	for npc: String in order:
+		var got: Array = []
+		var also := {}
+		if picked.has(npc):
+			also[String((picked[npc] as Dictionary).get("id", ""))] = true
+		for l: Dictionary in lines:
+			if String(l.npc) == npc and bool(l.get("lead", false)) and match_event(l, events, meta, also) >= 0:
+				got.append(l)
+		if not got.is_empty():
+			out[npc] = got
+	return out
+
+## Records a visit: counts it and burns the fresh events (§1.3 step 7). With
+## `record_lines` it also records every picked line as heard (apply_line); the
+## base passes false and records each line when its box opens (review2 logic
+## B2: a line of an NPC the player never talked to was marked said and its
+## flags set, e.g. nv_girl_found without the player hearing it).
+func apply_visit(picked: Dictionary, meta: MetaState, record_lines: bool = true) -> void:
 	var st := meta.story
-	var mem := int(data.get("ambient_memory", 3))
-	for npc: String in picked:
-		var l: Dictionary = picked[npc]
-		if bool(l.get("once", false)):
-			st.said[l.id] = true
-		for f: String in l.get("sets", []):
-			st.flags[f] = true
-		if (l.get("when", {}) as Dictionary).has("every"):
-			st.last[l.id] = int(st.visits)
-		if String((l.get("when", {}) as Dictionary).get("event", "")) == "ambient":
-			var rec: Array = st.ambient_recent
-			rec.append(l.id)
-			while rec.size() > mem:
-				rec.pop_front()
 	st.visits = int(st.visits) + 1
 	st.fresh = []
+	if record_lines:
+		for npc: String in picked:
+			apply_line(picked[npc], meta)
+
+## A line was heard: once ids into said, its `sets` flags, the repeat cooldown,
+## the ambient memory, and for a teacher's unlock news ("unlock") the told_ flag.
+func apply_line(l: Dictionary, meta: MetaState) -> void:
+	var st := meta.story
+	var mem := int(data.get("ambient_memory", 3))
+	if l.has("unlock"):
+		st.flags["told_" + String(l.unlock)] = true
+	if bool(l.get("once", false)):
+		st.said[l.id] = true
+	for f: String in l.get("sets", []):
+		st.flags[f] = true
+	var w: Dictionary = l.get("when", {})
+	if w.has("every"):
+		# the visit it was heard on (apply_visit has counted it already)
+		st.last[l.id] = maxi(int(st.visits) - 1, 0)
+	if String(w.get("event", "")) == "ambient":
+		var rec: Array = st.ambient_recent
+		rec.erase(l.id)  # one entry per line: its place is the last time it was heard
+		rec.append(l.id)
+		while rec.size() > mem:
+			rec.pop_front()
+
+## The ambient line of `ambient` (file order) to say now: the first one not in
+## `recent` (ids heard, oldest first); when all were heard, the one whose LAST
+## hearing is the oldest (review logic #16: the first hearing kept one line
+## "oldest" forever). So an NPC cycles through every ambient line before any
+## repeats. {} when `ambient` is empty. Pure.
+static func ambient_pick(ambient: Array, recent: Array) -> Dictionary:
+	if ambient.is_empty():
+		return {}
+	var best: Dictionary = ambient[0]
+	var oldest := recent.size() + 1
+	for l: Dictionary in ambient:
+		var at := recent.rfind(l.id)
+		if at < 0:
+			return l
+		if at < oldest:
+			oldest = at
+			best = l
+	return best
 
 ## True when the NPC's line lights the spark (§1.3 step 6).
 func spark(line: Dictionary) -> bool:

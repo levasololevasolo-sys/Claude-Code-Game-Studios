@@ -26,6 +26,10 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	cfg = DEFAULTS.duplicate(true)
 	cfg.merge(Tune.data.get("nav_light", {}) if Tune.data.get("nav_light") is Dictionary else {}, true)
+	if Navi.level > 0:
+		# Витки law 9 (Закон Тьмы): smaller brazier light, a shorter Flare reveal.
+		cfg["brazier_r"] = float(cfg.brazier_r) * NaviRunLaws.world_mult("brazier_r_mult")
+		cfg["reveal_time"] = float(cfg.reveal_time) * NaviRunLaws.world_mult("nav_reveal_mult")
 	Events.flare_fired.connect(_on_flare)
 
 func _exit_tree() -> void:

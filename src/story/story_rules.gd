@@ -76,8 +76,9 @@ static func record_run(meta: MetaState, outcome: String, run: Dictionary, max_hi
 		"events": ev.map(func(e: Dictionary) -> String: return String(e.event)) })
 	while hist.size() > max_history:
 		hist.pop_front()
-	st.fresh = ev
-	return ev
+	# the cap of DialogueRules.record_run again: story_ev / pending came after it (review2 logic B15)
+	st.fresh = DialogueRules.trim_fresh(ev, int(Tune.f("story_fresh_max")))
+	return st.fresh
 
 ## Sets the flag of `choice` / `option` (§7). False when the pair is unknown.
 static func choose(meta: MetaState, choice: String, option: String) -> bool:
@@ -92,17 +93,79 @@ static func choose(meta: MetaState, choice: String, option: String) -> bool:
 static func chosen(meta: MetaState, choice: String) -> bool:
 	return meta.story.said.has("choice:" + choice)
 
+## Buttons of the Змей's choice when its line has no `options`
+## [{label, key}] of its own: «Порвать цепь» frees him, «Добить» kills him.
+const GOR_CHOICE_OPTIONS: Array = [{ "label": "Порвать цепь", "key": "free" }, { "label": "Добить", "key": "kill" }]
+## The Змей's words over the choice when the bank has no "choice" line whose
+## gate holds (neutral: names neither outcome).
+const GOR_CHOICE_FALLBACK := "Цепь в мосту. Три головы ждут, что ты сделаешь."
+
+## The Горыныч choice (CHOICES gor_choice) offered at his defeat in the lair:
+## {ru, id, options: [{label, key}]} when it is due — the 4th win is scored
+## (flag won_4) and neither gorynych_freed nor gorynych_killed is set (nor the
+## choice made) — else {}. The words are the bank's moment "choice" line of
+## gorynych whose gate holds (dialogue.json gor_choice), else
+## GOR_CHOICE_FALLBACK; its `options` [{id, ru}] become the buttons {label, key}. Pure over meta.
+static func gor_choice_offer(meta: MetaState, bank: Array, kills: int) -> Dictionary:
+	var fl: Dictionary = meta.story.flags
+	if chosen(meta, "gor_choice") or not fl.has("won_4") or fl.has("gorynych_freed") or fl.has("gorynych_killed"):
+		return {}
+	var l := boss_line(bank, "gorynych", "choice", boss_ctx(meta, "gorynych", kills))
+	var opts: Array = []
+	# dialogue.json options are [{id: free|kill, ru: button}]; normalised to {label, key}
+	for o: Variant in (l.get("options", []) if l.get("options") is Array else []):
+		if o is Dictionary:
+			var d: Dictionary = o
+			opts.append({ "label": String(d.get("ru", d.get("label", ""))), "key": String(d.get("id", d.get("key", ""))) })
+	if opts.size() < 2:
+		opts = GOR_CHOICE_OPTIONS.duplicate(true)
+	return { "id": String(l.get("id", "")), "ru": String(l.get("ru", GOR_CHOICE_FALLBACK)), "options": opts }
+
+## The key of option `i` of the choice `opts` ([{label, key}]); "" when no
+## option was picked (i < 0 or out of range: the box was closed without a
+## button — review2 logic B5: that used to record «Порвать цепь» for good). Pure.
+static func gor_choice_key(opts: Array, i: int) -> String:
+	if i < 0 or i >= opts.size():
+		return ""
+	return String((opts[i] as Dictionary).get("key", ""))
+
+## The Змей's answer after the choice `key` ("free" / "kill"): the bank's
+## gorynych line of moment "choice_<key>" whose gate holds (flags are already
+## set), {} when the bank has none.
+static func gor_choice_answer(meta: MetaState, bank: Array, key: String, kills: int) -> Dictionary:
+	return boss_line(bank, "gorynych", "choice_" + key, boss_ctx(meta, "gorynych", kills))
+
 # ---------------- boss lines ----------------
 
 ## Context of a boss line: kills (beaten before this fight), deaths to it, ash
 ## (Пепел level, 0 until it exists), needle, flags, said.
 static func boss_ctx(meta: MetaState, boss: String, kills: int, needle: bool = false) -> Dictionary:
 	return { "kills": kills, "deaths": int((meta.story.deaths_by as Dictionary).get(boss, 0)),
-		"ash": int(meta.story.get("ash", 0)), "needle": needle, "flags": meta.story.flags, "said": meta.story.said }
+		"ash": int(meta.story.get("ash", 0)), "needle": needle, "flags": meta.story.flags, "said": meta.story.said,
+		"meta": meta }
+
+## Rank of a `once` boss line gated by a виток (when navi_min / navi_max /
+## navi_reached_min) that sets no `priority` of its own: the story-layer
+## secrets of navi_boss_lines.json (Кощей «мать звала меня кощеем», «Дуб
+## треснул», Кикимора «Бери. Пусть идёт»...) win over the more specific
+## repeatable lines of dialogue.json whenever their gate holds (review logic #1-2).
+const NAVI_SECRET_PRIORITY := 1
+
+## The rank boss_line() sorts by first: the line's `priority` when set, else
+## NAVI_SECRET_PRIORITY for a once line gated by a виток, else 0. Pure.
+static func boss_priority(l: Dictionary) -> int:
+	if l.has("priority"):
+		return int(l.priority)
+	var w: Dictionary = l.get("when", {})
+	if bool(l.get("once", false)) and (w.has("navi_min") or w.has("navi_max") or w.has("navi_reached_min")):
+		return NAVI_SECRET_PRIORITY
+	return 0
 
 ## bosses.md §0: the line of `boss` for `moment` (intro, hero_death, defeat,
-## choice): of the lines whose `when` holds, the most specific (most fields),
-## then `once` before repeat, then file order. {} when none.
+## choice, navi_stage): of the lines whose `when` holds, the highest
+## boss_priority (a `priority` field, or the виток-gated once secrets), then
+## the most specific (most fields), then `once` before repeat, then file order.
+## {} when none.
 static func boss_line(bank: Array, boss: String, moment: String, ctx: Dictionary) -> Dictionary:
 	var best: Dictionary = {}
 	var best_key: Array = []
@@ -112,7 +175,7 @@ static func boss_line(bank: Array, boss: String, moment: String, ctx: Dictionary
 			continue
 		if not boss_when_ok(l, ctx):
 			continue
-		var key := [(l.get("when", {}) as Dictionary).size(), 1 if bool(l.get("once", false)) else 0, -i]
+		var key := [boss_priority(l), (l.get("when", {}) as Dictionary).size(), 1 if bool(l.get("once", false)) else 0, -i]
 		if best_key.is_empty() or _greater(key, best_key):
 			best = l
 			best_key = key
@@ -132,6 +195,8 @@ static func boss_when_ok(line: Dictionary, ctx: Dictionary) -> bool:
 	if int(ctx.get("ash", 0)) < int(w.get("ash_min", 0)):
 		return false
 	if w.has("needle") and bool(w.needle) != bool(ctx.get("needle", false)):
+		return false
+	if ctx.get("meta") is MetaState and not NaviStory.when_ok(w, ctx.meta):
 		return false
 	var flags: Dictionary = ctx.get("flags", {})
 	for f: String in w.get("flags_all", []):
@@ -253,6 +318,20 @@ static func note_god_line(meta: MetaState, god: String, line: Dictionary, keep: 
 		rec.pop_front()
 
 # ---------------- hero lines ----------------
+
+## The hero line bank: dialogue.json hero_lines, then the story layers'
+## (navi_lines.json hero_lines; ids never clash, file order = preference).
+static func hero_bank() -> Array:
+	var bank: Array = (Tune.table("dialogue").get("hero_lines", []) as Array).duplicate()
+	bank.append_array(NaviStory.hero_lines())
+	return bank
+
+## The boss line bank: dialogue.json boss_lines, then the story layers'
+## (navi_boss_lines.json: moment navi_stage, the secrets' defeat / hero_death).
+static func boss_bank() -> Array:
+	var bank: Array = (Tune.table("dialogue").get("boss_lines", []) as Array).duplicate()
+	bank.append_array(NaviStory.boss_lines())
+	return bank
 
 ## hero.md: the hero's line after `key` (an NPC line id, "first_visit:dolya",
 ## "death_streak", "prologue:old_man", "scene:first_win:2.4"...). `after` may hold

@@ -97,7 +97,15 @@ func think(dt: float, hp_pos: Vector2) -> void:
 					and ForestRules.can_throw(live_spears(), int(stat("spear_max"))):
 				st = "wind"
 				t = stat("wind")
+				_navi_lead_face(hp_pos)
 				aim_x = wall_x()
+
+## Витки Нави law 4: a led throw turns to where the hero will be (at the
+## wind-up's start, so the line of fire telegraphs it).
+func _navi_lead_face(hp_pos: Vector2) -> void:
+	var lp := navi_aim(hp_pos, navi_lead_roll())
+	if lp.x != position.x:
+		face = 1 if lp.x > position.x else -1
 
 func _draw() -> void:
 	var line_c := Color(String(stats.line))
@@ -162,3 +170,11 @@ func _draw() -> void:
 	var ek := 3.2 + 1.5 * k
 	_draw_eyes(Vector2(w * 0.05, -h * 0.86), Vector2(w * 0.05, -h * 0.86), ek, face)
 	_draw_overlay()
+
+## Витки Нави law 8 (death_echo): the last branch-spear, thrown at the hero.
+func _death_echo() -> void:
+	var hx := hero_pos().x
+	if hx != position.x:
+		face = 1 if hx > position.x else -1
+	var s := throw_spear()
+	s.dmg *= float(Navi.behaviour("death_echo").shot_dmg)

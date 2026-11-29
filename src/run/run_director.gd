@@ -187,7 +187,7 @@ func _start_offer() -> void:
 		_note("start offer: %s, after %d kills (first run)" % [god, late])
 		return
 	_note("start offer: %s" % god)
-	_offer(god, func() -> void: _save_build())
+	_start_offer_for(god)
 
 ## Onboarding gate (И-2, UnlockFlow): on in a real run, off under checks
 ## (`--unlock-flow` turns it on for a check).
@@ -242,7 +242,7 @@ func _give_late_offer() -> void:
 	var god := _late_offer
 	_late_offer = ""
 	_note("start offer (late): %s" % god)
-	_offer(god, func() -> void: _save_build())
+	_start_offer_for(god)
 
 func _bind_build() -> void:
 	world.hero_armor = game.meta.armor
@@ -262,7 +262,8 @@ func _apply_patrons() -> void:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash([run.run_seed, "patrons"])
 		var pairs := Patrons.duo_pairs(build.table)
-		keep = Patrons.pick(rng, open, pairs, int(Tune.f("patrons_n")), int(Tune.f("patrons_min_duos")))
+		# Родовое древо «Пятый покровитель»: one more patron (Patrons.pick keeps it within the open gods).
+		keep = Patrons.pick(rng, open, pairs, int(Tune.f("patrons_n")) + roundi(Legacy.add("patrons")), int(Tune.f("patrons_min_duos")))
 		run.patrons = Array(keep)
 		if keep.size() > 1:
 			_note("patrons: %s (duo pairs %d)" % [keep, Patrons.pairs_in(keep, pairs)])
@@ -297,6 +298,8 @@ func enter_room() -> void:
 	world.nav_mult = CrossroadsRules.mod(_fate(), "nav_mult")
 	world.start_room(layout, rng)
 	_apply_fate()
+	if run.stage == "room" and run.room_k == 1 and world.player and world.player.amulet:  # «Тлеющий уголь»
+		world.player.amulet.charge = Legacy.location_charge(world.player.amulet.charge, world.player.amulet.ready_at())
 	if run.stage == "lair":
 		GrudgeKeeper.burn(self)  # redesign Н-8: a knot not taken burns at the lair
 	else:
@@ -304,8 +307,8 @@ func enter_room() -> void:
 	StoryRules.note_place(game.meta, String((Tune.table("dialogue").get("locations", {}) as Dictionary).get(str(run.tier), "")))
 	world.player.hp = run.hp
 	world.player.died.connect(_on_died)
-	# GDD difficulty F5: Нить Мокоши tokens left this run.
-	world.player.revives = maxi(0, Difficulty.revives_for(Difficulty.current, Difficulty.table()) - run.revives_used) * (0 if Ash.add("no_revive") > 0.0 else 1)  # «Кощеева игла»
+	# GDD difficulty F5 + Капище «Крепкая нить» + Родовое древо «Вторая нить»: tokens left this run.
+	_set_revives()
 	world.player.revived.connect(_on_revived)
 	if run.stage == "lair":
 		var boss := LairBoss.make(String(_loc().get("boss", LairBoss.FALLBACK_ID)))
@@ -316,6 +319,11 @@ func enter_room() -> void:
 		var tid := TrophyRules.arm_boss(boss, run.trophies)  # the Слово против хозяина
 		if tid != "":
 			_note("trophy %s arms the lair boss %s" % [tid, boss.boss_id])
+		# before the boss wakes; seen goes to the save at the run's end (a save
+		# here would overwrite the haven's resume point)
+		# the boss sleeps through the scene's settle delay: its intro comes after
+		if _navi_scene("lair", func() -> void: boss.process_mode = Node.PROCESS_MODE_INHERIT, boss.boss_id):
+			boss.process_mode = Node.PROCESS_MODE_DISABLED
 	phase = "fight"
 	_clear_t = Tune.f("clear_delay")
 	_note("enter %s tier %d room %d (w %d, packs %d), reward %s, hp %d" % [run.stage, run.tier, run.room_k, int(layout.w), (layout.packs as Array).size(), run.reward, roundi(run.hp)])
@@ -339,6 +347,9 @@ func _enter_level(rng: RandomNumberGenerator) -> void:
 	world.nav_mult = CrossroadsRules.mod(_fate(), "nav_mult")
 	world.start_level(level, rng)
 	_apply_fate()
+	# Родовое древо «Тлеющий уголь»: the amulet enters each location with more charge.
+	if world.player and world.player.amulet:
+		world.player.amulet.charge = Legacy.location_charge(world.player.amulet.charge, world.player.amulet.ready_at())
 	StoryRules.note_place(game.meta, String((Tune.table("dialogue").get("locations", {}) as Dictionary).get(str(run.tier), "")))
 	_bark.call_deferred("loc_enter")
 	flow = LevelFlow.new()
@@ -355,7 +366,7 @@ func _enter_level(rng: RandomNumberGenerator) -> void:
 	GrudgeKeeper.lay(self)  # redesign Н-8: the killer guards the knot of the last death
 	world.player.hp = run.hp
 	world.player.died.connect(_on_died)
-	world.player.revives = maxi(0, Difficulty.revives_for(Difficulty.current, Difficulty.table()) - run.revives_used) * (0 if Ash.add("no_revive") > 0.0 else 1)  # «Кощеева игла»
+	_set_revives()
 	world.player.revived.connect(_on_revived)
 	phase = "level"
 	_note("enter level tier %d seed %d: %d rooms, %d forks (%s trails), %d packs, %d chests, attempts %d%s, reward 1 %s" % [run.tier,
@@ -369,10 +380,17 @@ func _enter_level(rng: RandomNumberGenerator) -> void:
 ## (graph mode): {seed, lib, lib_id, lt, opts}. `unl` is DoorRules.unlocks.
 func level_params(run_seed: int, tier: int, lib_id: String, unl: Dictionary) -> Dictionary:
 	var types: Array = unl.get("types", [])
+	var nt := Navi.table()
 	var opts := { "knight": knight_tier != tier and MiniBossRules.knight_on(Tune.table(MiniBossRules.TABLE), tier, Ash.points_of(Ash.vows, Ash.table()) > 0), "secret_ok": "cache" in types,
-		"elites_ok": tier >= int(Tune.f("elite_from_tier")) and game.meta.bosses_beaten() > 0 }
+		"elites_ok": NaviRunLaws.elites_ok(tier, int(Tune.f("elite_from_tier")), game.meta.bosses_beaten(), Navi.level, nt) }
 	var lt := LevelGen.tuning_for(Tune.data)
 	lt["elite_chance"] = float(lt.get("elite_chance", 0.18)) * Ash.mult("elite")  # Пепел «Отборная стая»
+	if Navi.level > 0:
+		# Витки laws 6 / F3 (navi-turns.md §3.5): more elites, one more per pack, the first room.
+		lt["elite_chance"] = NaviRunLaws.elite_chance(float(lt.elite_chance), Navi.level, nt)
+		lt["elite_max"] = NaviRunLaws.elite_max(int(lt.get("elite_max", 2)), Navi.level, nt)
+		if NaviRunLaws.first_room_elite(Navi.level, nt):
+			opts["first_elite"] = true
 	return { "seed": level_seed_override if level_seed_override >= 0 else LevelGen.level_seed(run_seed, tier),
 		"lib_id": lib_id, "lib": LevelGen.library(lib_id), "tier": tier,
 		"lt": LevelGen.with_encounters(LevelGen.with_seals(lt, Tune.table("artifacts"), tier), Tune.table(EncounterRunner.TABLE)), "opts": opts }
@@ -553,10 +571,19 @@ func room_opts() -> Dictionary:
 	if knight:
 		knight_tier = run.tier
 	var types: Array = _unl.get("types", [])
-	return { "knight": knight,
-		"elites_ok": run.tier >= int(Tune.f("elite_from_tier")) and game.meta.bosses_beaten() > 0,
+	var nt := Navi.table()
+	var o := { "knight": knight,
+		"elites_ok": NaviRunLaws.elites_ok(run.tier, int(Tune.f("elite_from_tier")), game.meta.bosses_beaten(), Navi.level, nt),
 		"secret_ok": not (run.tier == 1 and run.room_k == 1) and "cache" in types,
 		"loc": String(_loc().get("lib", "swamp")), "elite_mult": Ash.mult("elite") }
+	if Navi.level > 0:
+		# Витки law 6 / F3 (navi-turns.md §3.5): chance, one more per pack, the first room.
+		var c0 := Tune.f("elite_chance")
+		o["elite_mult"] = NaviRunLaws.elite_chance(c0 * Ash.mult("elite"), Navi.level, nt) / maxf(c0, 0.0001)
+		o["elite_max_add"] = NaviRunLaws.elite_max(0, Navi.level, nt)
+		if NaviRunLaws.first_room_elite(Navi.level, nt) and run.room_k == 1:
+			o["elite_force"] = 1
+	return o
 
 ## A chest was opened (§3.13): ordinary 18 embers, 3 resource, drop_from("chest");
 ## secret pocket 40 embers, 6 resource, drop_from("cache"), 50% heal 20.
@@ -642,6 +669,12 @@ func _door_x(i: int, n: int) -> float:
 	return float(world.room.layout.w) - 120.0 - (n - 1 - i) * Tune.f("door_gap")
 
 func _on_cleared() -> void:
+	if run.stage == "lair":
+		var offer := gor_offer()
+		if not offer.is_empty():
+			phase = "busy"
+			_gor_choice.call_deferred(offer)
+			return  # the Змей's choice first; it calls _on_cleared again when answered
 	run.rooms_cleared += 1
 	_curse_tick()
 	_gift_tick()
@@ -655,6 +688,65 @@ func _on_cleared() -> void:
 	world.add_child(orb)
 	phase = "reward"
 	_note("cleared %s %d -> reward %s at x %d (room w %d)" % [run.stage, run.room_k, info, int(orb.position.x), int(w)])
+
+## Review canon #1 / logic #14: at the Горыныч defeat, once the 4th win is
+## scored (won_4) and neither gorynych_freed nor gorynych_killed is set, the Змей
+## asks (StoryRules.gor_choice_offer: dialogue.json boss line moment "choice")
+## and the hero answers with two buttons («Порвать цепь» / «Добить», or the
+## line's `options`). StoryRules.choose sets the flag, the hero says his
+## gor_choice:<key> line, the Змей answers with a "choice_<key>" line if the bank
+## has one, then the lair clears as usual.
+func _gor_choice(offer: Dictionary) -> void:
+	var meta: MetaState = game.meta
+	var bank := StoryRules.boss_bank()
+	var kills := int(meta.bosses.get("gorynych", 0))
+	if String(offer.id) != "":
+		meta.story.said[String(offer.id)] = true
+	var opts: Array = offer.options
+	var labels: PackedStringArray = []
+	for o: Dictionary in opts:
+		labels.append(String(o.get("label", "")))
+	var name := String((Tune.table("bosses").get("gorynych", {}) as Dictionary).get("name", _loc().get("boss_name", "")))
+	var key := ""
+	# no default (review2 logic B5): a box closed without a button is asked again
+	while key == "":
+		var box := DialogueBox.new()
+		box.speaker = name
+		box.text = String(offer.ru)
+		box.options = labels
+		var pick := [-1]
+		box.picked.connect(func(i: int) -> void: pick[0] = i)
+		_note("gor choice offered: %s" % ", ".join(labels))
+		_show(box, 26)
+		await box.closed
+		if not is_inside_tree():
+			return
+		key = StoryRules.gor_choice_key(opts, pick[0])
+	StoryRules.choose(meta, "gor_choice", key)
+	_note("gor choice: %s" % key)
+	var hl := StoryRules.hero_line(StoryRules.hero_bank(), "gor_choice:" + key, meta.story.said)
+	if not hl.is_empty() and world.player:
+		StoryRules.note_hero_line(meta, hl)
+		HeroBark.say(world, String(hl.get("ru", "")), true)
+	var ans := StoryRules.gor_choice_answer(meta, bank, key, kills)
+	if not ans.is_empty():
+		if bool(ans.get("once", false)):
+			meta.story.said[String(ans.id)] = true
+		var ab := DialogueBox.new()
+		ab.speaker = name
+		ab.text = String(ans.get("ru", ""))
+		_show(ab, 26)
+		await ab.closed
+	if run != null and phase == "busy":
+		phase = "fight"
+		_on_cleared()
+
+## The Змей's choice due in this lair (StoryRules.gor_choice_offer), {} when
+## the lair is not Горыныч's or the choice is not due.
+func gor_offer() -> Dictionary:
+	if run == null or String(_loc().get("boss", "")) != "gorynych" or game.meta == null:
+		return {}
+	return StoryRules.gor_choice_offer(game.meta, StoryRules.boss_bank(), int(game.meta.bosses.get("gorynych", 0)))
 
 func _collect() -> void:
 	if orb:
@@ -721,7 +813,8 @@ func _give_loot() -> void:
 ## §3.16: up to 3 different open gods; the chosen one opens its rune offer.
 ## Edge 15 (no god can give anything) is not reachable yet: every god has 4 runes.
 func _lair_choice() -> void:
-	var gods := DoorRules.lair_gods(game.rng.stream("boons"), _unl.gods, build.gods_taken(), int(Tune.f("lair_gods")))
+	# Родовое древо «Четвёртый бог»: one more card, never more than the open gods (lair_gods caps).
+	var gods := DoorRules.lair_gods(game.rng.stream("boons"), _unl.gods, build.gods_taken(), int(Tune.f("lair_gods")) + roundi(Legacy.add("god_cards")))
 	var scr := GodChoiceScreen.new()
 	scr.gods = gods
 	scr.held = build.gods_taken()
@@ -812,18 +905,87 @@ func _offer(god: String, done: Callable) -> void:
 	var dry := run.duo_dry if run else 0
 	# С-2 duo pity: a window counts when a duo could show at this door.
 	var possible: bool = god != "rod" and duos_open and not build.duos_for(god).is_empty()
-	var scr := world.open_rune_offer(god, false, { "duos_open": duos_open, "embers": run.embers if run else 0,
-		"duo_force": Patrons.duo_forced(dry, int(Tune.f("duo_pity"))), "loc": run.tier if run else 1 })
+	# Родовое древо: «Широкая крона» (+cards), «Сродство» (+duo chance).
+	var opts := { "duos_open": duos_open, "embers": run.embers if run else 0,
+		"duo_force": Patrons.duo_forced(dry, int(Tune.f("duo_pity"))), "loc": run.tier if run else 1,
+		"extra": roundi(Legacy.add("rune_choices")), "duo_add": Legacy.add("duo_chance"), "legend_add": Legacy.add("legend_chance") }
+	var first := build.take_log.is_empty()
+	var scr := world.open_rune_offer(god, false, opts)
 	if run:
 		run.duo_dry = Patrons.next_dry(dry, possible, RuneOffer.has_duo(scr.ids, build))
+		# Капище «Второй взгляд» + Родовое древо «Третий взгляд»: rerolls per run.
+		scr.rerolls = maxi(0, rerolls_total() - run.rerolls_used)
+		var o2 := opts.duplicate()
+		o2.erase("duo_force")
+		scr.reroll_fn = func() -> Dictionary:
+			run.rerolls_used += 1
+			var ids := RuneOffer.build_offer(god, build, world.offer_rng, Tune.data, scr.ids.size(), o2)
+			_note("rune offer rerolled (%d used): %s" % [run.rerolls_used, ids])
+			return { "ids": ids, "rarity": RuneRarity.roll_offer(ids, build.slot_of, world.offer_rng, int(o2.get("loc", 1)), Tune.table("rune_rarity")) }
 	screen = scr
 	god_voice(scr)
 	scr.chosen.connect(func(id: String) -> void:
+		# Родовое древо «Старая сила»: the first rune of the run comes a level higher.
+		if first and build.has(id):
+			for k in roundi(Legacy.add("start_rune_level")):
+				build.level_up(id)
 		StoryRules.note_god_pick(game.meta, god, build.god_of(id), build.slot_of(id))  # Н-6 refusals
 		_note("rune taken: %s (offer %s)" % [id, scr.ids])
 		screen = null
 		done.call())
 	screen_opened.emit(scr)
+
+## Rune-offer rerolls of one run: Капище «Второй взгляд» level + «Третий взгляд».
+func rerolls_total() -> int:
+	return int(game.meta.up.get("reroll", 0)) + roundi(Legacy.add("rerolls"))
+
+## Родовое древо «Свой путь»: the start offer begins with a choice of 2 open
+## gods (cards), then the chosen god's runes. Without the node: `god`'s offer.
+func _start_offer_for(god: String) -> void:
+	# «Память рода» first: one Свойство of the last won run (navi-legacy §3.6).
+	var heir: Array[String] = []
+	if Legacy.on("heirloom"):
+		heir = heir_ids(build, Legacy.state(game.meta).get("heir", []), int(Tune.f("offer_count")))
+	if not heir.is_empty():
+		var hs := RuneOfferScreen.new()
+		hs.build = build
+		hs.hero = world.player
+		hs.ids = heir
+		hs.voice_text = String(Legacy.table().get("heir_line", ""))
+		hs.voice_god = "rod"
+		hs.chosen.connect(func(id: String) -> void:
+			_note("heirloom rune taken: %s (of %s)" % [id, heir])
+			_start_gods.call_deferred(god))
+		_note("heirloom offered: %s" % [heir])
+		_show(hs)
+		return
+	_start_gods(god)
+
+## Свойство runes of `ids` (the last win's) the build can take now, up to `n`. Pure.
+static func heir_ids(b: RunBuild, ids: Array, n: int) -> Array[String]:
+	var out: Array[String] = []
+	for v: Variant in ids:
+		var id := String(v)
+		if out.size() < n and b.slot_of(id) == "passive" and not b.has(id) and not id in out:
+			out.append(id)
+	return out
+
+## The start offer after «Память рода»: «Свой путь» gods or `god`'s runes.
+func _start_gods(god: String) -> void:
+	var gods: Array = _unl.gods
+	if not Legacy.on("start_god") or gods.size() < 2:
+		_offer(god, func() -> void: _save_build())
+		return
+	var pick := DoorRules.lair_gods(game.rng.stream("boons"), gods, [], int(Legacy.table().get("start_god_cards", 2)))
+	var scr := GodChoiceScreen.new()
+	scr.gods = pick
+	scr.held = []
+	scr.title = String(Legacy.table().get("start_god_title", ""))
+	scr.chosen.connect(func(g: String) -> void:
+		_note("start god chosen: %s (of %s)" % [g, pick])
+		_offer.call_deferred(g, func() -> void: _save_build()))
+	_note("start gods offered: %s" % [pick])
+	_show(scr)
 
 func _show(scr: Control, layer: int = 20) -> void:
 	screen = scr
@@ -843,7 +1005,8 @@ func _save_build() -> void:
 ## affix; a kind missing from the data falls back to blade (if bought) or stick.
 func _start_weapons() -> void:
 	var m: MetaState = game.meta
-	var w := Weapon.from_dict({ "id": m.weapon })
+	# Родовое древо «Добрая заготовка»: the bought weapon leaves the gate at ★★.
+	var w := Weapon.from_dict({ "id": m.weapon, "q": Legacy.start_q() })
 	if w == null:
 		w = Weapon.make("blade" if bool(m.weapons.get("blade", false)) else "stick")
 	world.arm = w
@@ -874,7 +1037,8 @@ func drop_from(source: String, at: Vector2, kind: String = "", rar: String = "",
 	var m: MetaState = game.meta
 	var ctx := { "kind": kind, "rar": rar, "tier": run.tier, "bonus": int(src.get("bonus", 0)), "luck": false,
 		"gods": build.gods_taken(), "held_arm": world.arm.id if world.arm else "", "held_sub": world.sub_arm.id if world.sub_arm else "",
-		"floor": floor_ids, "owned_arms": m.weapons, "owned_subs": m.subs, "pity": m.pity }
+		"floor": floor_ids, "owned_arms": m.weapons, "owned_subs": m.subs, "pity": m.pity,
+		"s_add": Legacy.add("quality") }  # Родовое древо «Глаз кузнеца»
 	if q > 0:
 		ctx["q"] = q
 	var d := LootRoller.roll(rng, ctx, { "weapons": Tune.table("weapons"), "subweapons": Tune.table("subweapons"),
@@ -982,7 +1146,8 @@ func enter_door(i: int) -> void:
 ## Haven (§3.16, economy-and-meta §3.7): heal haven_heal of max hp, save, doors.
 func _enter_haven() -> void:
 	var p := world.player
-	var add := roundf(Difficulty.heal(run.max_hp * Tune.f("haven_heal")) * Ash.mult("haven_heal"))
+	# Родовое древо «Тёплый привал» adds to haven_heal; «Холодный привал» (Ash) still makes it 0.
+	var add := roundf(Difficulty.heal(run.max_hp * (Tune.f("haven_heal") + Legacy.add("haven_heal"))) * Ash.mult("haven_heal"))
 	var before := p.hp
 	p.hp = minf(run.max_hp, p.hp + add)
 	add = maxf(p.hp - before, 0.0)
@@ -996,10 +1161,40 @@ func _enter_haven() -> void:
 	_note("haven: healed +%d to %d, save written %s to %s" % [int(add), roundi(p.hp), ok, game.save_path])
 	_open_doors()
 
-## The hero spent a Нить Мокоши token (GDD difficulty §3.5).
+## Revive tokens of this run in spending order (Legacy.revive_plan): Капище
+## «Крепкая нить» (its hp share + «Крепче нить»), the tree's «Вторая нить»,
+## then Нить Мокоши of the difficulty.
+func revive_plan() -> Array:
+	var kap: Dictionary = (Tune.table("base").get("kapishe", {}) as Dictionary).get("second", {})
+	var lt := Legacy.table()
+	return Legacy.revive_plan(int(game.meta.up.get("second", 0)), float(kap.get("hp_frac", 0.0)) + Legacy.add("revive_hp"),
+		roundi(Legacy.add("revives")), float(lt.get("revive_hp_frac", 0.35)),
+		Difficulty.revives_for(Difficulty.current, Difficulty.table()), float(Difficulty.table().get("revive_hp_frac", 0.5)))
+
+## Gives the hero the revive tokens not yet spent this run.
+func _set_revives() -> void:
+	var left := revive_plan().slice(run.revives_used)
+	var fr: Array[float] = []
+	for t: Dictionary in left:
+		fr.append(float(t.frac))
+	if Ash.add("no_revive") > 0.0:  # Пепел «Кощеева игла»: no revives at all
+		left = []
+		fr = []
+	world.player.revives = left.size()
+	world.player.revive_fracs = fr
+
+## The hero spent a revive token (GDD difficulty §3.5, Крепкая нить, Вторая нить).
 func _on_revived() -> void:
+	var plan := revive_plan()
+	var src := String((plan[run.revives_used] as Dictionary).src) if run.revives_used < plan.size() else "mokosh"
 	run.revives_used += 1
-	_say("Нить Мокоши удержала тебя на этом свете")
+	match src:
+		"second":
+			_say(String(((Tune.table("base").get("kapishe", {}) as Dictionary).get("second", {}) as Dictionary).get("line", "")))
+		"legacy":
+			_say(String(Legacy.table().get("revive_line", "")))
+		_:
+			_say("Нить Мокоши удержала тебя на этом свете")
 	_note("revive: token spent (%d used)" % run.revives_used)
 
 ## Words for the killing blow of the run summary: "выстрел, 14 урона" (pure).
@@ -1078,7 +1273,25 @@ func _win() -> void:
 			world.add_child(s)
 			await s.finished
 	scene = null
-	finish("win")
+	# Сюжет слоями (story-layers §6): a navi scene on "win" after the base ones.
+	if not _navi_scene("win", func() -> void: finish("win")):
+		finish("win")
+
+## Сюжет слоями (design/narrative/story-layers.md §1, §6): plays the first ready
+## navi_scenes.json scene of moment `on` ("win", "summary", "lair"; `boss` =
+## lair boss id), then calls `then`. Its end marks it seen. False (and `then`
+## is not called) when no scene is ready.
+func _navi_scene(on: String, then: Callable, boss: String = "") -> bool:
+	var sc := StoryScene.navi_for(world, game.meta, on, boss)
+	if sc == null:
+		return false
+	_note("navi scene %s (%s)" % [sc.scene_id, on])
+	scene = sc
+	sc.finished.connect(func() -> void:
+		scene = null
+		then.call())
+	world.add_child(sc)
+	return true
 
 ## endRun (economy-and-meta §3.7) and the summary; closing it starts a new run.
 func finish(outcome: String) -> void:
@@ -1105,15 +1318,21 @@ func _show_summary(summary: Dictionary, b: RunBuild) -> void:
 	scr.summary = summary
 	scr.build = b
 	scr.closed.connect(func() -> void:
-		if scr.quick:  # «сразу в бой» (review P0-8): the save is written, the base skipped
-			game.write_save()
-			_note("summary: straight into a new run")
-			new_run.call_deferred()
-		else:
-			enter_base.call_deferred())
+		var after := func() -> void: _after_summary(scr.quick)
+		if String(summary.get("outcome", "")) != "win" or not _navi_scene("summary", after):
+			after.call())
 	_note("run ended (%s): %s" % [String(summary.get("outcome", "")), " | ".join(scr.lines())])
 	_note("bylina: %s" % " / ".join(scr.bylina()))
 	_show(scr, 30)
+
+## The summary closed: «сразу в бой» or the base.
+func _after_summary(quick: bool) -> void:
+	if quick:  # «сразу в бой» (review P0-8): the save is written, the base skipped
+		game.write_save()
+		_note("summary: straight into a new run")
+		new_run.call_deferred()
+	else:
+		enter_base.call_deferred()
 
 ## The base between runs (economy-and-meta §3.6): the yard is a room without
 ## enemies, the hero walks it; this visit's lines are picked and the save
@@ -1572,7 +1791,7 @@ func take_fate(id: String) -> void:
 		run.hp = p.hp
 	_apply_fate()
 	_save_build()
-	_say("Доля: %s — %s; %s (угли ×%.1f)" % [c.get("name", id), (c.gift as Dictionary).get("name", ""), (c.flaw as Dictionary).get("name", ""), FateRules.m_fate([id], tbl)])
+	_say("Жребий: %s — %s; %s (угли ×%.1f)" % [c.get("name", id), (c.gift as Dictionary).get("name", ""), (c.flaw as Dictionary).get("name", ""), FateRules.m_fate([id], tbl)])
 	_note("fate taken: %s, weapon %s" % [id, c.get("weapon", "")])
 
 # ---------------- Хозяева мест (redesign-plan БС-1, У-14; design/gdd/mini-boss-rewards.md) ----------------
@@ -1653,6 +1872,8 @@ func _spawn_mb(id: String, tr: Dictionary) -> void:
 	miniboss = MiniBoss.make_mb(id)
 	miniboss.poster_on = true
 	world.spawn_enemy(miniboss, lr.cell_floor(cell), 900, true, game.rng.stream("doors").randi())
+	if world.navi_run:
+		world.navi_run.mini_boss_in(room)  # витки: no Навьи пятна in the Хозяин's arena
 	_note("mini-boss %s waits in room %d" % [id, room])
 
 ## A Хозяин fell: the first kill seals it on the save at once (MetaState.hosts,

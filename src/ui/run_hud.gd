@@ -16,6 +16,8 @@ const FONT: int = 22
 const NOTE_FONT: int = 21
 const EMBER_COL: Color = Color("#ff9a4a")
 const RES_COL: Color = Color("#d8cfb4")
+## The виток tag («Виток 6», navi-turns.md): Навь violet, a hollow ring before it.
+const NAVI_COL: Color = Color("#b9a6e0")
 
 ## Returns the current RunState (or null). Injected by World.
 var get_run: Callable
@@ -28,6 +30,8 @@ var _last: Dictionary = {}
 ## Active pops: {key, n, t}.
 var _pops: Array[Dictionary] = []
 var _entries: Array[Dictionary] = []
+## The виток tag shown after the loot in a run ("" at виток 0 and at the base).
+var navi_tag: String = ""
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -85,8 +89,10 @@ func _process(dt: float) -> void:
 		_entries = entries(meta.embers, meta.res) if meta else []
 		_last.clear()
 		_pops.clear()
+		navi_tag = ""
 		queue_redraw()
 		return
+	navi_tag = NaviRunLaws.hud_tag(Navi.level)
 	var bank: int = int(get_bank.call()) if get_bank.is_valid() else -1
 	_entries = entries(run.embers, run.res, bank, loc_res(run.tier))
 	for r: Dictionary in rises(_last, _entries):
@@ -122,6 +128,12 @@ func _draw() -> void:
 			w += 10 + font.get_string_size(Loc.t(note), HORIZONTAL_ALIGNMENT_LEFT, -1, NOTE_FONT).x
 		xs[e.key] = x + 22 + w
 		x += 22 + w + GAP
+	if navi_tag != "":
+		var nc := Vector2(x + 8, 18)
+		draw_arc(nc, 7.0, 0.0, TAU, 16, Color(0, 0, 0, 0.85), 5.0)
+		draw_arc(nc, 7.0, 0.0, TAU, 16, NAVI_COL, 2.5)
+		draw_string_outline(font, Vector2(x + 22, 26), navi_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, NOTE_FONT, 5, Color(0, 0, 0, 0.85))
+		draw_string(font, Vector2(x + 22, 26), navi_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, NOTE_FONT, NAVI_COL)
 	for p: Dictionary in _pops:
 		if not xs.has(p.key):
 			continue

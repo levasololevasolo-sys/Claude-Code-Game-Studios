@@ -41,6 +41,8 @@ var _prev_st: String = ""
 var _oneshot: String = ""
 ## Script kind behind `kind` (a reskin's base; else `kind` itself).
 var _base: String = ""
+## Kind whose sheets are shown (sheet_kind: `kind`, or its base for a Navi kind).
+var _sheet: String = ""
 ## Boss intro one-shot (registry "intro") already started.
 var _intro_done: bool = false
 
@@ -72,9 +74,20 @@ static func art_mode(args: PackedStringArray) -> String:
 	return m
 
 
-## True when the kind has drawn sheets.
+## True when the kind has drawn sheets (its own, or its base kind's: sheet_kind).
 static func has_kind(kind_id: String) -> bool:
-	return (registry().get("kinds", {}) as Dictionary).has(kind_id)
+	return sheet_kind(kind_id) != ""
+
+
+## Kind whose sheets draw `kind_id`: itself when it has its own, else the base
+## kind of its enemies.json row when that one has sheets (a Витки Нави kind
+## before its art: recoloured, NaviKindLook on top), else "".
+static func sheet_kind(kind_id: String) -> String:
+	var kinds: Dictionary = registry().get("kinds", {})
+	if kinds.has(kind_id):
+		return kind_id
+	var b := EnemyRoster.base_of(kind_id, Tune.table("enemies"))
+	return b if b != kind_id and kinds.has(b) else ""
 
 
 ## Sheet for a state. Pure (tested): returns {anim, k_stat, variant}.
@@ -114,7 +127,10 @@ static func choose(states: Dictionary, anims: Dictionary, st: String, dead: bool
 
 
 func _ready() -> void:
-	_meta = (registry().get("kinds", {}) as Dictionary).get(kind, {})
+	_sheet = sheet_kind(kind)
+	if _sheet == "":
+		_sheet = kind
+	_meta = (registry().get("kinds", {}) as Dictionary).get(_sheet, {})
 	_base = EnemyRoster.base_of(kind, Tune.table("enemies"))
 	_sprite = Sprite2D.new()
 	_sprite.centered = false
@@ -124,6 +140,7 @@ func _ready() -> void:
 	_sprite.scale = Vector2.ONE / maxf(float(registry().get("px_per_world", 1.5)), 0.01) * (enemy.vis_scale if enemy else 1.0)
 	add_child(_sprite)
 	_make_rim()
+	_navi_look()
 	if enemy:
 		enemy.art_skin = true
 		enemy.queue_redraw()
@@ -195,7 +212,7 @@ func _show(key: String) -> void:
 	if key == _cur:
 		return
 	if not _tex.has(key):
-		var path := ROOT + "%s/%s_%s.png" % [kind, kind, key]
+		var path := ROOT + "%s/%s_%s.png" % [_sheet, _sheet, key]
 		if not ResourceLoader.exists(path):
 			return
 		_tex[key] = load(path) as Texture2D
@@ -294,7 +311,7 @@ func draw_frame(cv: CanvasItem, anim: String, k: float, at: Vector2, flip: int, 
 	if a.is_empty():
 		return false
 	if not _tex.has(anim):
-		var path := ROOT + "%s/%s_%s.png" % [kind, kind, anim]
+		var path := ROOT + "%s/%s_%s.png" % [_sheet, _sheet, anim]
 		if not ResourceLoader.exists(path):
 			return false
 		_tex[anim] = load(path) as Texture2D
@@ -370,7 +387,7 @@ func part_texture(limb: String) -> Texture2D:
 	var p: Dictionary = (_meta.get("parts", {}) as Dictionary).get(limb, {})
 	if p.is_empty():
 		return null
-	var path := ROOT + "%s/%s" % [kind, String(p.file)]
+	var path := ROOT + "%s/%s" % [_sheet, String(p.file)]
 	return load(path) as Texture2D if ResourceLoader.exists(path) else null
 
 
@@ -429,3 +446,30 @@ static func windup_tint(flash: bool, winding: bool, left: float, blink: float) -
 		return Color(2.4, 2.3, 2.2) if left <= blink else Color(1.55, 0.78, 0.7)
 	return Color.WHITE
 
+
+
+## A kind drawn on its base kind's sheets (a Витки Нави kind before its own art,
+## navi-turns.md §3.4): the sheet recoloured to the kind's row colours, stretched
+## to its size (row w/h over the base's), lifted by look.lift, and a NaviKindLook
+## child drawing its silhouette feature over it.
+func _navi_look() -> void:
+	if _sheet == kind:
+		return
+	var table := Tune.table("enemies")
+	var row: Dictionary = table.get(kind, {})
+	var brow: Dictionary = table.get(_sheet, {})
+	var m := NaviKindLook.recolour_material(row)
+	if m:
+		_sprite.material = m
+	var k := NaviKindLook.size_k(row, brow)
+	var lift := NaviKindLook.lift_of(row.get("look", {}) if row.get("look") is Dictionary else {})
+	_sprite.scale *= k
+	_sprite.position.y = -lift
+	if _rim:
+		_rim.scale = _sprite.scale
+		_rim.position = _sprite.position
+	var nl := NaviKindLook.new()
+	nl.name = "NaviLook"
+	nl.enemy = enemy
+	nl.look = NaviKindLook.look_of(kind, table)
+	add_child(nl)

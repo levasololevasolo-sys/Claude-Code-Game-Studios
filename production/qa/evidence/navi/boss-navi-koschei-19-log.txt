@@ -1,0 +1,22 @@
+OK   виток 19: koschei has 2 stage, hp 3424 (base 645), marks [0.83333333333333, 0.61333333333333, 0.33333333333333, 0.13333333333333]
+OK   stage 1 «Кощеево царство» entered: phase 4/5, line «Смерть моя далеко. А твоя — вот она.»
+OK   Навь tint: (0.8939, 0.9175, 1.0, 1.0)
+OK   no break before the last stage
+screenshot boss-koschei-19-stage.png
+OK   kos_n_bone_storm «Костяная буря»: wind-up 0.50 s, seen nv_tele
+screenshot boss-koschei-19-bone_storm.png
+OK   kos_n_close_walls «Тесные стены»: wind-up 0.60 s, seen nv_dash_w
+screenshot boss-koschei-19-close_walls.png
+OK   kos_n_egg «Яйцо с дуба»: wind-up 0.72 s, seen nv_egg
+screenshot boss-koschei-19-egg.png
+OK   stage 2 «Смерть в игле» entered: phase 5/5, line «Сломаешь иглу — сломаешь меня. Если поймаешь.»
+OK   Навь tint: (0.7365, 0.7953, 1.0, 1.0)
+screenshot boss-koschei-19-stage2.png
+OK   kos_n2_needle «Игла летит»: wind-up 0.50 s, seen nv_needle
+screenshot boss-koschei-19-needle.png
+OK   kos_n2_morena «Морена в нём»: wind-up 0.50 s, seen nv_inhale
+screenshot boss-koschei-19-morena.png
+OK   kos_n2_last_dash «Последний рывок»: wind-up 0.50 s, seen nv_dash_w
+screenshot boss-koschei-19-last_dash.png
+OK   the break finishes her in the last stage
+DONE: 0 failed checks

@@ -19,6 +19,20 @@ var meta: MetaState
 var rules: DialogueRules
 ## npc -> line chosen for this visit.
 var picked: Dictionary = {}
+## npc -> the other lines of the first talk of this visit: a teacher's unlock
+## news (UnlockFlow, И-2; said before the picked line, after it when that line
+## is a story head, see talk_queue) and the bank's `lead` lines (the Пророк's
+## виток laws, seeds that must not lose their window), said right after the
+## picked line and the hero's answer to it. See visit_plan().
+var leads: Dictionary = {}
+## True once this visit's lines are picked (visit_plan). With a navi scene on
+## this visit the picks wait until it finished (review3 logic N2), so a line
+## the scene makes stale is not picked and the scene's own follow-ups can play.
+var planned: bool = false
+## True while an NPC's boxes play one after another (use() waits).
+var _talking: bool = false
+## Id of the hero line hero_say() showed last ("" when none).
+var _hero_said: String = ""
 ## npc -> true once its line was shown this visit.
 var heard: Dictionary = {}
 var stations: Array[Station] = []
@@ -28,6 +42,8 @@ var screen: Control
 var on_change: Callable
 ## Bank embers last seen (embers_spent detection).
 var _embers: int = 0
+## The story-layer scene playing on this visit (navi_scenes.json), null when none.
+var story: StoryScene
 
 ## Builds the yard for `p_world` and `p_meta`; picks and records this visit's lines.
 func setup(p_world: World, p_meta: MetaState) -> void:
@@ -35,26 +51,54 @@ func setup(p_world: World, p_meta: MetaState) -> void:
 	meta = p_meta
 	z_index = -1
 	rules = DialogueRules.make(Tune.table("dialogue"))
-	picked = rules.pick_visit(Tune.table("base").get("order", []), meta)
-	rules.apply_visit(picked, meta)
-	# И-2: a teacher with a newly opened mechanic says its line first (UnlockFlow).
-	if UnlockFlow.enforce:
-		var nw := UnlockFlow.news(meta.runs, UnlockFlow.table(), meta.story.flags)
-		for teacher: String in nw:
-			picked[teacher] = { "id": "unlock_" + String(nw[teacher].id), "ru": String(nw[teacher].line), "priority": 100, "unlock": String(nw[teacher].id) }
-	for row: Dictionary in Tune.table("base").get("stations", []):
+	if meta.wins > 0:
+		Legacy.state(meta)  # an old winning save gets its tree (navi-legacy §5 edge 2)
+	for row: Dictionary in station_rows():
 		if not station_open(row, meta):
 			continue
 		var s := Station.new()
-		s.row = row
+		s.row = named_row(row, meta)
 		s.position = Vector2(float(row.x), Tune.f("ground_y"))
-		s.spark = rules.spark(picked.get(row.id, {}))
 		add_child(s)
 		stations.append(s)
+	if NaviStory.next_scene(Tune.table("navi_scenes"), "base_visit", meta) == "":
+		plan_visit()
 	dress_hero()
 	_embers = meta.embers
 	_streak_line.call_deferred()
 	_mokosh_offer.call_deferred()
+	_navi_scene.call_deferred()
+
+## Сюжет слоями (design/narrative/story-layers.md §1): at most one scene of
+## navi_scenes.json per visit, the first ready one in file order, before the
+## NPCs talk (use() waits for it). Its end marks it seen; the save is written.
+func _navi_scene() -> void:
+	if not is_inside_tree() or world == null:
+		plan_visit()
+		return
+	story = StoryScene.navi_for(world, meta, "base_visit")
+	if story == null:
+		plan_visit()
+		return
+	story.finished.connect(func() -> void:
+		story = null
+		plan_visit()
+		_changed())
+	world.add_child(story)
+
+## Picks this visit's lines (visit_plan) once and lights the stations that
+## have something to say. setup() calls it at once when no navi scene is due,
+## else _navi_scene() when the scene finished (review3 logic N2).
+func plan_visit() -> void:
+	if planned:
+		return
+	planned = true
+	var plan := visit_plan(rules, meta, UnlockFlow.enforce)
+	picked = plan.picked
+	leads = plan.leads
+	for s in stations:
+		var id := s.id()
+		s.spark = rules.spark(picked.get(id, {})) or not (leads.get(id, []) as Array).is_empty()
 
 ## Redesign И-3: after `streak` deaths in a row Доля offers «Нить Мокоши»
 ## (difficulty.json mokosh_offer; MokoshOffer rules). «Вплести нить» switches
@@ -70,7 +114,7 @@ func _mokosh_offer() -> void:
 	if not offer or not is_inside_tree():
 		return
 	await get_tree().create_timer(float(r.delay), false).timeout
-	while screen != null and is_inside_tree():
+	while (screen != null or story != null or _talking) and is_inside_tree():
 		await get_tree().process_frame
 	if not is_inside_tree():
 		return
@@ -103,10 +147,132 @@ func _streak_line() -> void:
 		await get_tree().create_timer(2.0, false).timeout
 		hero_say("death_streak")
 
+## Every station row of the yard: base.json `stations` plus the Родовое древо
+## (navi_legacy.json `station`, a tree, not an NPC).
+static func station_rows() -> Array:
+	var out: Array = (Tune.table("base").get("stations", []) as Array).duplicate()
+	var oak: Variant = Legacy.table().get("station")
+	if oak is Dictionary and not (oak as Dictionary).is_empty():
+		out.append(oak)
+	return out
+
+## The talk order of base.json with only the NPCs standing in the yard now
+## (station_open: not gone for good, and their `needs` met — review logic #4:
+## a line of an NPC not yet in the yard was picked and burned, e.g. the
+## Пророк's prorok_meet before his station opened). Their lines, ambient ones
+## too, are never picked.
+static func present(cfg: Dictionary, m: MetaState) -> Array:
+	var out: Array = []
+	for id: String in cfg.get("order", []):
+		var open := true
+		for row: Dictionary in cfg.get("stations", []):
+			if String(row.get("id", "")) == id and not station_open(row, m):
+				open = false
+		if open:
+			out.append(id)
+	return out
+
+## This visit's talk (review2 logic B1/B2), recorded on entry: every NPC in
+## the yard gets its pick, a teacher with unlock news too (the news used to
+## take the teacher's slot, and Пряха's dolya_first_death, the head of her
+## whole lore chain, was lost on the first visit of every player who died in
+## run 1); `leads` npc -> [news, lead lines...]: the news is said before the
+## picked line (after it when the line is a story head, talk_queue), the lead
+## lines (the Пророк's виток laws, window-bound seeds) after it. Only
+## the visit is counted and the fresh events burned here: a line is recorded
+## as said, with its `sets`, when its box opens (DialogueRules.apply_line in
+## use()), so a line of an NPC the player never talks to stays unsaid.
+## Returns {picked, leads}.
+static func visit_plan(p_rules: DialogueRules, m: MetaState, news_on: bool = true) -> Dictionary:
+	var order := present(Tune.table("base"), m)
+	var p := p_rules.pick_visit(order, m)
+	var ld := p_rules.pick_leads(order, m, p)
+	var nw := UnlockFlow.news(m.runs, UnlockFlow.table(), m.story.flags) if news_on else {}
+	for teacher: String in nw:
+		if not teacher in order:
+			continue
+		var news := { "id": "unlock_" + String(nw[teacher].id), "ru": String(nw[teacher].line), "priority": 100, "unlock": String(nw[teacher].id) }
+		var lst: Array = [news]
+		lst.append_array(ld.get(teacher, []))
+		ld[teacher] = lst
+	p_rules.apply_visit(p, m, false)
+	return { "picked": p, "leads": ld }
+
+## The boxes of one use() of an NPC: on the first talk of the visit its
+## unlock news, its picked `line`, then its lead lines; a "talk" NPC repeats
+## its line on later uses, an NPC with a menu goes straight to the menu. When
+## the line is a story head (story_head) it comes before the news (review3
+## canon B1: Пряха's first words are not the parry lesson). Pure.
+static func talk_queue(leads_of: Array, line: Dictionary, was_heard: bool, kind: String) -> Array:
+	var q: Array = []
+	var news: Array = leads_of.filter(func(l: Dictionary) -> bool: return l.has("unlock")) if not was_heard else []
+	var head := story_head(line)
+	if not head:
+		q.append_array(news)
+	if not line.is_empty() and (not was_heard or kind == "talk"):
+		q.append(line)
+	if head:
+		q.append_array(news)
+	if not was_heard:
+		q.append_array(leads_of.filter(func(l: Dictionary) -> bool: return not l.has("unlock")))
+	return q
+
+## True when `line` opens a story thread and must be said before a teacher's
+## news: priority 100 and up, or the event first_death / first_visit. Pure.
+static func story_head(line: Dictionary) -> bool:
+	if line.is_empty() or line.has("unlock"):
+		return false
+	var ev := String((line.get("when", {}) as Dictionary).get("event", ""))
+	return int(line.get("priority", 0)) >= 100 or ev in ["first_death", "first_visit"]
+
+## The NPC's answer to hero line `hero_id` (review logic #22): the hero bank's
+## entry with after == hero_id whose text is a DLG_ key (an NPC line, e.g.
+## nv_potap_buckle_reply), not yet said; {} when none. Pure.
+static func reply_to(hero_id: String, said: Dictionary) -> Dictionary:
+	if hero_id == "":
+		return {}
+	for l: Dictionary in StoryRules.hero_bank():
+		if not String(l.get("text", "")).begins_with("DLG_"):
+			continue
+		if hero_id in String(l.get("after", "")).split("|") and not said.has("hero:" + String(l.id)):
+			return l
+	return {}
+
+## The station row with its name for now: base.json `name_after` {flag: name}
+## renames the NPC once the flag is set (the last listed flag that holds wins;
+## e.g. the Пряха after «Сёстры»). The row itself when nothing applies. Pure.
+static func named_row(row: Dictionary, m: MetaState) -> Dictionary:
+	var na: Variant = row.get("name_after")
+	if not (na is Dictionary) or m == null:
+		return row
+	var out := row
+	var copied := false
+	for f: String in (na as Dictionary):
+		if (m.story.flags as Dictionary).has(f):
+			if not copied:
+				out = row.duplicate()
+				copied = true
+			out["name"] = String(na[f])
+	return out
+
+## True when every flag of the row's "gone_flags" is set (an empty list: never).
+static func gone(row: Dictionary, m: MetaState) -> bool:
+	var fl: Array = row.get("gone_flags", [])
+	if m == null or fl.is_empty():
+		return false
+	for f: String in fl:
+		if not m.story.flags.has(f):
+			return false
+	return true
+
 ## True when the station of `row` stands in the yard now: rows with
+## "gone_flags" (all set) are gone (Офеня leaves with his daughter after «Деды»,
+## story-layers §6.1 step 14); rows with
 ## "needs": "boss" (Офеня, characters.md 3.3) come after the first boss win,
 ## "needs": "win" (Пророк, gods-expansion §3.13) after the first clear.
 static func station_open(row: Dictionary, m: MetaState) -> bool:
+	if gone(row, m):
+		return false
 	match String(row.get("needs", "")):
 		"boss":
 			return m != null and not m.bosses.is_empty()
@@ -120,17 +286,21 @@ static func station_open(row: Dictionary, m: MetaState) -> bool:
 
 ## The hero's line after `key` (StoryRules.hero_line), floating over him.
 func hero_say(key: String, force: bool = false) -> String:
-	var l := StoryRules.hero_line(Tune.table("dialogue").get("hero_lines", []), key, meta.story.said)
+	var l := StoryRules.hero_line(StoryRules.hero_bank(), key, meta.story.said)
 	if l.is_empty() or world == null:
 		return ""
 	if HeroBark.say(world, String(l.get("ru", "")), force) == null:
 		return ""
 	StoryRules.note_hero_line(meta, l)
+	_hero_said = String(l.get("id", ""))
 	return String(l.get("ru", ""))
 
-## After an NPC line closed: a §7 choice (potap_confess, ofenya_confess), the
-## hero's answer line, then the NPC's menu.
-func _after_line(npc: String, line: Dictionary, kind: String) -> void:
+## Right after the NPC's picked line closed, before its lead lines (review3
+## logic N4): a §7 choice (potap_confess, ofenya_confess), or the hero's
+## answer and the NPC's reply to it. The hero's lines at the base are forced
+## past the bark cooldown (review3 logic N1: a refused one was lost for good,
+## the NPC's reply with it).
+func _after_line(npc: String, line: Dictionary) -> void:
 	var id := String(line.get("id", ""))
 	var choice := ""
 	var opts: PackedStringArray = []
@@ -166,11 +336,15 @@ func _after_line(npc: String, line: Dictionary, kind: String) -> void:
 			hero_say("potap_confess:" + String(keys[pick[0]]), true)
 		_changed()
 	else:
-		var said := hero_say(id)
+		_hero_said = ""
+		var said := hero_say(id, true)
 		if said == "" and String((line.get("when", {}) as Dictionary).get("event", "")) == "first_visit":
-			hero_say("first_visit:" + npc)
-	if kind != "talk":
-		_open_menu.call_deferred(kind)
+			hero_say("first_visit:" + npc, true)
+		var reply := reply_to(_hero_said, meta.story.said) if _hero_said != "" else {}
+		if not reply.is_empty() and _station(npc) != null:
+			StoryRules.note_hero_line(meta, reply)
+			await _npc_box(npc, String(reply.get("ru", "")))
+			_changed()
 
 ## Dresses the hero in the bought armor (or `armor` for a try-on).
 func dress_hero(armor: Dictionary = {}) -> void:
@@ -194,12 +368,13 @@ func _physics_process(_dt: float) -> void:
 		s.afford = StationMarks.affordable(String(s.row.get("kind", "")), meta, Tune.table("base"), Tune.table("armor"))  # И-8 «⟡»
 		if world and world.player:
 			s.face = signf(world.player.position.x - s.position.x) if world.player.position.x != s.position.x else 1.0
-	if n and screen == null and not world.player.scripted and Input.is_action_just_pressed(&"interact"):
+	if n and screen == null and story == null and not world.player.scripted and Input.is_action_just_pressed(&"interact"):
 		use(n.id())
 
-## Uses station `id`: the gate, or the NPC's line (once per visit) and then its menu.
+## Uses station `id`: the gate, or the NPC's talk (talk_queue: its unlock
+## news, its picked line, then its lead lines) and then its menu.
 func use(id: String) -> void:
-	if screen != null:
+	if screen != null or story != null or _talking:
 		return
 	var st := _station(id)
 	if st == null:
@@ -207,25 +382,59 @@ func use(id: String) -> void:
 	if id == "gate":
 		gate_used.emit()
 		return
+	if not planned:
+		return
 	var line: Dictionary = picked.get(id, {})
 	var kind := String(st.row.get("kind", "talk"))
-	if not line.is_empty() and (not heard.has(id) or kind == "talk"):
-		heard[id] = true
-		st.spark = false
-		if line.has("unlock"):
-			meta.story.flags["told_" + String(line.unlock)] = true
-		var box := DialogueBox.new()
-		box.speaker = String(st.row.get("name", id))
-		box.text = Loc.t(DialogueRules.text_of(line, meta, Tune.table("armor").get("titles", [])))
-		box.portrait = NpcSprite.portrait(id)
+	var q := talk_queue(leads.get(id, []), line, heard.has(id), kind)
+	if q.is_empty():
+		if kind != "talk":
+			_open_menu(kind)
+		return
+	heard[id] = true
+	st.spark = false
+	_talk(id, q, kind, line if line in q else q.back())
+
+## Shows the boxes of `q` one after another; each line is recorded as heard
+## when its box opens (said, sets, told_). Right after the `main` line's box
+## come the §7 choice or the hero's answer with the NPC's reply (_after_line),
+## then the rest of the boxes; after any other box the hero may answer at once
+## (hero_nv_prorok_v1 after the Пророк's first law). The menu opens after the
+## last box.
+func _talk(id: String, q: Array, kind: String, main: Dictionary) -> void:
+	_talking = true
+	for i in q.size():
+		var l: Dictionary = q[i]
+		rules.apply_line(l, meta)
+		await _npc_box(id, DialogueRules.text_of(l, meta, Tune.table("armor").get("titles", [])))
+		if not is_inside_tree():
+			return
+		if l == main:
+			await _after_line(id, main)
+			if not is_inside_tree():
+				return
+		else:
+			hero_say(String(l.get("id", "")), true)
+		await get_tree().process_frame
+	_talking = false
+	_changed()
+	if kind != "talk":
+		_open_menu.call_deferred(kind)
+
+## One box of NPC `npc` saying `text`; returns when it closed.
+func _npc_box(npc: String, text: String) -> void:
+	var st := _station(npc)
+	var box := DialogueBox.new()
+	box.speaker = String(st.row.get("name", npc)) if st else npc
+	box.text = Loc.t(text)
+	box.portrait = NpcSprite.portrait(npc)
+	if st:
 		st.set_talking(true)
-		box.closed.connect(func() -> void:
-			st.set_talking(false)
-			screen = null
-			_after_line.call_deferred(id, line, kind))
-		_show(box)
-	elif kind != "talk":
-		_open_menu(kind)
+	_show(box)
+	await box.closed
+	if st:
+		st.set_talking(false)
+	screen = null
 
 func _station(id: String) -> Station:
 	for s in stations:
@@ -240,6 +449,9 @@ func _show(scr: Control) -> void:
 
 func _bank() -> String:
 	var parts: PackedStringArray = ["Угли %d" % meta.embers]
+	var lg: Variant = meta.extra.get(Legacy.SAVE_KEY)
+	if lg is Dictionary:  # Жар-цвет next to the embers once the tree exists
+		parts.append("%s %d" % [String((Legacy.table().get("currency", {}) as Dictionary).get("name", "Жар-цвет")), int((lg as Dictionary).get("fern", 0))])
 	for k: String in meta.res:
 		parts.append("%s %d" % [RunDirector.res_name(k), int(meta.res[k])])
 	return "   ".join(parts)
@@ -252,17 +464,85 @@ func _open_menu(kind: String) -> void:
 		var ps0 := ShopScreen.new()
 		ps0.bank_fn = func() -> String: return _ash_line(at)
 		ps0.title = "Пророк — Пепел и боги"
-		ps0.rows_fn = func() -> Array: return _ash_rows(at, vids)
+		ps0.rows_fn = func() -> Array:
+			var r := _ash_rows(at, vids)
+			r.append(navi_row(meta, Navi.table()))  # Витки Нави: the last row before «Уйти»
+			return r
 		ps0.pick_fn = func(i: int) -> void:
 			if i == 0:
 				ps0.close()
 				_open_menu.call_deferred("gods")
+				return
+			if i == vids.size() + 1:
+				ps0.close()
+				_open_menu.call_deferred("navi")
 				return
 			Ash.pick(meta, vids[i - 1], at)
 			Ash.vows = (meta.story.get("vows", {}) as Dictionary).duplicate()
 			_changed()
 		ps0.closed.connect(func() -> void: screen = null)
 		_show(ps0)
+		return
+	if kind == "navi":
+		var nt := Navi.table()
+		var nv := ShopScreen.new()
+		nv.title = "Пророк — Виток Нави"
+		nv.bank_fn = func() -> String: return navi_bank(meta, nt)
+		nv.rows_fn = func() -> Array: return navi_rows(meta, nt)
+		nv.sel = Navi.picked(meta)
+		nv.pick_fn = func(i: int) -> void:
+			var game := get_node_or_null("/root/Game")
+			if game and game.has_method("pick_navi"):
+				game.call("pick_navi", i)
+			else:
+				Navi.pick(meta, i)
+				Navi.level = Navi.picked(meta)
+			nv.status = ""
+			_changed()
+		nv.closed.connect(func() -> void: screen = null)
+		_show(nv)
+		return
+	if kind == "legacy":
+		var lt := Legacy.table()
+		var br: Array = lt.get("branches", [])
+		var ls := ShopScreen.new()
+		ls.title = String((lt.get("station", {}) as Dictionary).get("name", "Родовое древо"))
+		ls.bank_fn = func() -> String: return legacy_bank(meta, lt)
+		ls.rows_fn = func() -> Array: return legacy_branch_rows(meta, lt)
+		ls.pick_fn = func(i: int) -> void:
+			ls.close()
+			_open_menu.call_deferred("legacy:" + String((br[i] as Dictionary).id))
+		ls.closed.connect(func() -> void: screen = null)
+		_show(ls)
+		return
+	if kind.begins_with("legacy:"):
+		var lt := Legacy.table()
+		var bid := kind.trim_prefix("legacy:")
+		var ns: Array = Legacy.branch_nodes(bid, lt)
+		var ln := ShopScreen.new()
+		var bname := bid
+		for b: Dictionary in lt.get("branches", []):
+			if String(b.id) == bid:
+				bname = String(b.name)
+		ln.title = "%s — %s" % [String((lt.get("station", {}) as Dictionary).get("name", "Родовое древо")), bname]
+		ln.bank_fn = func() -> String: return legacy_bank(meta, lt)
+		ln.rows_fn = func() -> Array: return legacy_node_rows(meta, lt, ns)
+		ln.alt_hint = "T / X — погасить или зажечь узел"
+		ln.pick_fn = func(i: int) -> void:
+			var id := String((ns[i] as Dictionary).id)
+			if Legacy.block(meta, id, lt) == "":
+				Legacy.buy(meta, id, lt)
+			else:
+				Legacy.toggle(meta, id)
+			_legacy_changed()
+		ln.alt_fn = func(i: int) -> void:
+			if i < ns.size():
+				Legacy.toggle(meta, String((ns[i] as Dictionary).id))
+				_legacy_changed()
+		ln.closed.connect(func() -> void:
+			screen = null
+			_open_menu.call_deferred("legacy"))
+		_show(ln)
 		return
 	if kind == "codex":
 		var cx := CodexScreen.new()
@@ -518,6 +798,129 @@ func _ash_rows(at: Dictionary, vids: Array[String]) -> Array:
 		var hint := " · выбрать — снять" if nxt == 0 and r > 0 else (" · выбрать — ступень %d" % nxt if nxt > 0 else "")
 		out.append({ "text": "%s  %s" % [row.get("name", id), marks], "sub": "%s%s · вес %d%s" % [kind, row.get("desc", ""), int(row.get("weight", 1)), hint],
 			"enabled": nxt > 0 or r > 0, "note": "Пепел исчерпан: победите ещё раз" if meta.wins > 0 or meta.bosses_beaten() > 0 else "Узлы откроются после первого хозяина" })
+	return out
+
+## After a tree purchase or toggle: the base effects follow the save (a run
+## takes its own snapshot at start), then the usual save.
+func _legacy_changed() -> void:
+	Legacy.fx = Legacy.effects(meta, Legacy.table())
+	_changed()
+
+# ---------------- Витки Нави at the Пророк ----------------
+
+## The Пророк's «Виток Нави» row: the picked виток and the opened count. Pure over meta.
+static func navi_row(m: MetaState, t: Dictionary) -> Dictionary:
+	return { "text": "Виток Нави", "sub": "сейчас: %s · открыто до витка %d" % [Navi.title_of(Navi.picked(m), t), Navi.reached(m)], "enabled": true }
+
+## «следующий: Виток N · Закон …» or the line for the last виток. Pure.
+static func navi_next(m: MetaState, t: Dictionary) -> String:
+	var nx := Navi.reached(m) + 1
+	if nx > Navi.cap(t) or Navi.law_of(nx, t).is_empty():
+		return "все витки открыты"
+	return "следующий: " + Navi.title_of(nx, t)
+
+## Bank line of the виток list. Pure.
+static func navi_bank(m: MetaState, t: Dictionary) -> String:
+	return "Открыто витков: %d · %s" % [Navi.reached(m), navi_next(m, t)]
+
+## One row per opened виток 0..max: its law and what it does; the picked one marked. Pure.
+static func navi_rows(m: MetaState, t: Dictionary) -> Array:
+	var out: Array = []
+	var cur := Navi.picked(m)
+	for n in range(0, Navi.reached(m) + 1):
+		var law := Navi.law_of(n, t)
+		var text := "Явь — без законов Нави" if n == 0 else "Виток %d · %s" % [n, String(law.get("name", ""))]
+		if n == cur:
+			text = "● " + text + "   (выбран)"
+		var sub := "нечисть как прежде" if n == 0 else String(law.get("desc", ""))
+		if n > 1:
+			sub += " · и законы витков 1–%d" % (n - 1)
+		out.append({ "text": text, "sub": sub, "enabled": true })
+	# the next виток's law, not pickable yet: what the next win brings
+	var nx := Navi.reached(m) + 1
+	var nl := Navi.law_of(nx, t)
+	if nx <= Navi.cap(t) and not nl.is_empty():
+		out.append({ "text": "Следующий: " + Navi.title_of(nx, t), "sub": String(nl.get("desc", "")), "enabled": false,
+			"note": "откроется победой на витке %d" % Navi.reached(m) })
+	return out
+
+# ---------------- Родовое древо ----------------
+
+## «Жар-цвет 12 · угли 900 · виток открыт до 3» over the tree menus. Pure over meta.
+static func legacy_bank(m: MetaState, t: Dictionary) -> String:
+	var cur: Dictionary = t.get("currency", {})
+	var line := "%s %d · угли %d · витки открыты до %d" % [String(cur.get("name", "Жар-цвет")), Legacy.fern(m), m.embers, Navi.reached(m)]
+	if Legacy.full(m, t):
+		line += " · древо полное: цвет идёт углями"
+	return line
+
+## One row per branch: name, desc, ranks bought of all. Pure over meta.
+static func legacy_branch_rows(m: MetaState, t: Dictionary) -> Array:
+	var out: Array = []
+	for b: Dictionary in t.get("branches", []):
+		var have := 0
+		var all := 0
+		var open := 0
+		for n: Dictionary in Legacy.branch_nodes(String(b.id), t):
+			have += Legacy.rank(m, String(n.id))
+			all += Legacy.max_rank(n)
+			if Legacy.block(m, String(n.id), t) == "":
+				open += 1
+		var sub := "%s · ступеней %d из %d" % [String(b.get("desc", "")), have, all]
+		if open > 0:
+			sub += " · можно купить: %d" % open
+		out.append({ "text": String(b.get("name", b.id)), "sub": sub, "enabled": true })
+	return out
+
+## Why a bought node sleeps this run in `m` ("" = it acts): «Крепче нить»
+## needs the Капище «Крепкая нить», «Тёплый привал» sleeps under «Холодный привал».
+static func legacy_sleep(m: MetaState, n: Dictionary) -> String:
+	var fx: Dictionary = n.get("effects", {})
+	if fx.has("revive_hp") and int(m.up.get("second", 0)) <= 0:
+		return "нужна Крепкая нить (Капище)"
+	if fx.has("haven_heal") and Ash.mult_of("haven_heal", m.story.get("vows", {}), Ash.table()) <= 0.0:
+		return "спит под обетом"
+	return ""
+
+## Node rows of one branch: name with ranks ●○, desc, the next rank's price or
+## «откроется на витке N», off / sleeping marks. Pure over meta.
+static func legacy_node_rows(m: MetaState, t: Dictionary, ns: Array) -> Array:
+	var out: Array = []
+	for n: Dictionary in ns:
+		var id := String(n.id)
+		var r := Legacy.rank(m, id)
+		var mx := Legacy.max_rank(n)
+		var blk := Legacy.block(m, id, t)
+		var text := "%s  %s" % [String(n.get("name", id)), "●".repeat(r) + "○".repeat(mx - r)]
+		if Legacy.is_off(m, id):
+			text += "   (погашен)"
+		var sub := String(n.get("desc", ""))
+		var price: Array = []
+		var note := ""
+		match blk:
+			"max":
+				sub += " · все ступени"
+			"locked":
+				# the disabled row shows the note after the sub; an enabled (bought) one in the sub
+				note = "откроется на витке %d" % Legacy.rank_level(n, r + 1)
+				if r > 0:
+					sub += " · ступень %d %s" % [r + 1, note]
+			_:
+				var c := Legacy.cost(n, r + 1, t)
+				sub += " · ступень %d" % (r + 1)
+				var fern := Legacy.fern(m)
+				price = [{ "text": ("угли %d" % int(c.embers)) if m.embers >= int(c.embers) else ("угли %d/%d" % [m.embers, int(c.embers)]), "ok": m.embers >= int(c.embers) },
+					{ "text": ("цвет %d" % int(c.fern)) if fern >= int(c.fern) else ("цвет %d/%d" % [fern, int(c.fern)]), "ok": fern >= int(c.fern) }]
+				if blk == "fern":
+					note = "Не хватает Жар-цвета"
+				elif blk == "embers":
+					note = "Не хватает углей"
+		var sl := legacy_sleep(m, n) if r > 0 else ""
+		if sl != "":
+			sub += " · " + sl
+		if r > 0 and blk != "":
+			sub += " · выбрать — %s" % ("зажечь" if Legacy.is_off(m, id) else "погасить")
+		out.append({ "text": text, "sub": sub, "enabled": blk == "" or r > 0, "note": note, "price": price })
 	return out
 
 func _changed() -> void:

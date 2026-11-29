@@ -12,6 +12,8 @@ extends Enemy
 var left: int = 0
 var gap: float = 0.0
 var _hooked: Player = null
+## Витки Нави law 4: this volley leads the hero (rolled at the cast's end).
+var _navi_lead: bool = false
 
 func _load_stats() -> void:
 	kind_id = "snezhnitsa"
@@ -43,7 +45,7 @@ func _on_hero_hurt(_amount: float, hit: Hit) -> void:
 ## Fires one needle at the hero's chest.
 func needle(hp_pos: Vector2) -> EnemyShot:
 	var from := position + Vector2(face * w * 0.6, -stat("muzzle_y"))
-	var to := hp_pos - Vector2(0, Player.H * 0.55)
+	var to := navi_aim(hp_pos - Vector2(0, Player.H * 0.55), _navi_lead)
 	var v := (to - from).normalized() * stat("needle_speed")
 	var s := FrostNeedle.new()
 	s.position = from
@@ -72,8 +74,11 @@ func think(dt: float, hp_pos: Vector2) -> void:
 	match st:
 		"cast":
 			vel.x = 0.0
-			if t <= 0.0:
+			if t <= 0.0 and _navi_fan(hp_pos):
+				pass
+			elif t <= 0.0:
 				st = "volley"
+				_navi_lead = navi_lead_roll()
 				left = int(stat("needles"))
 				gap = 0.0
 		"volley":
@@ -146,3 +151,28 @@ func _draw() -> void:
 	_draw_windup_outline(skirt)
 	_draw_eyes(Vector2(-3, -h * 0.88), Vector2(3, -h * 0.88), 2.2 if st != "cast" else 3.0, face)
 	_draw_overlay()
+
+# ---------------- Витки Нави: fan_needles (Вьюжница, navi-turns.md §3.3) ----------------
+
+## A kind with fan_needles (navi.json) ends its cast with one fan of `needles`
+## needles `spread` rad apart instead of the volley; the middle one is the
+## stop-needle (stops stop_at of the way for stop_hold s). True when it did.
+func _navi_fan(hp_pos: Vector2) -> bool:
+	if not Navi.has(kind_id, "fan_needles"):
+		return false
+	var b := Navi.behaviour("fan_needles")
+	var n := int(b.get("needles", stat("needles")))
+	var stops := NaviKindRules.stop_indices(n, int(b.get("stop_needle", 0)))
+	var to := hp_pos - Vector2(0, Player.H * 0.55)
+	var angles := NaviKindRules.fan_angles(0.0, n, float(b.get("spread", 0.0)))
+	for i in n:
+		var s := needle(hp_pos) as FrostNeedle
+		s.vel = s.vel.rotated(angles[i])
+		if i in stops:
+			s.stop_in = NaviKindRules.stop_delay(s.position.distance_to(to), stat("needle_speed"), float(b.get("stop_at", 0.5)))
+			s.stop_hold = float(b.get("stop_hold", 0.0))
+			s.life += s.stop_hold
+	st = "walk"
+	left = 0
+	cd = _stat_range("cast_cd_min", "cast_cd_max")
+	return true

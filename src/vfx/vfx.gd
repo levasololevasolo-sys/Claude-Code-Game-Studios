@@ -402,7 +402,7 @@ func _tick(dt: float) -> void:
 		_vig.queue_redraw()
 	var lowk := 0.0
 	if world and world.player and is_instance_valid(world.player) and not world.player.dead:
-		lowk = low_hp_k(world.player.hp, Tune.f("player_hp"), float((data.get("low_hp_vignette", {}) as Dictionary).get("below", 0.3)))
+		lowk = low_hp_k(world.player.hp, Legacy.max_hp(), float((data.get("low_hp_vignette", {}) as Dictionary).get("below", 0.3)))
 	if lowk > 0.0 or _low_k > 0.0:
 		_low_t += dt
 		_vig.queue_redraw()

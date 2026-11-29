@@ -45,6 +45,10 @@ var rarity: Dictionary = {}
 var hp_cost: int = 0
 ## rune_rarity.json.
 var _rar_tbl: Dictionary = {}
+## Rerolls left this run (Капище «Второй взгляд» + Родовое древо «Третий взгляд»); 0 = none shown.
+var rerolls: int = 0
+## () -> {ids, rarity}: a fresh offer of the same size (the RunDirector counts the spend).
+var reroll_fn: Callable
 
 func _ready() -> void:
 	UiArt.style("panel_card")  # load the card frame now, not in _draw
@@ -59,6 +63,13 @@ func _process(dt: float) -> void:
 	input.tick(dt)
 
 func _unhandled_input(ev: InputEvent) -> void:
+	var rr := (ev is InputEventKey and (ev as InputEventKey).pressed and not (ev as InputEventKey).echo
+		and (ev as InputEventKey).physical_keycode == KEY_R) \
+		or (ev is InputEventJoypadButton and (ev as InputEventJoypadButton).pressed and (ev as InputEventJoypadButton).button_index == JOY_BUTTON_Y)
+	if rr and not input.locked():
+		if reroll():
+			get_viewport().set_input_as_handled()
+		return
 	if _apply(input.read(ev, ids.size())):
 		get_viewport().set_input_as_handled()
 
@@ -90,13 +101,37 @@ func _apply(r: Dictionary) -> bool:
 	queue_redraw()
 	return true
 
+## Rerolls the cards (take mode, a reroll left): new ids and rarities from
+## reroll_fn, the highlight back to the first card. True when it rerolled.
+func reroll() -> bool:
+	if mode != "take" or rerolls <= 0 or not reroll_fn.is_valid():
+		return false
+	var d: Dictionary = reroll_fn.call()
+	var nids: Array = d.get("ids", [])
+	if nids.is_empty():
+		return false
+	ids.assign(nids)
+	rarity = d.get("rarity", {})
+	rerolls -= 1
+	selected = 0
+	queue_redraw()
+	return true
+
+## Card width for `n` cards on a `w` px screen: CARD.x, narrower when 5+ cards
+## would not fit (Широкая крона + Широкий выбор). Pure.
+static func card_w(n: int, w: float) -> float:
+	if n <= 0:
+		return CARD.x
+	return minf(CARD.x, (w - 2.0 * GAP - (n - 1) * GAP) / n)
+
 ## Unraised card rects in local px (drawing and mouse hit tests).
 func card_rects() -> Array:
 	var out: Array = []
-	var total := ids.size() * CARD.x + (ids.size() - 1) * GAP
+	var cw := card_w(ids.size(), size.x)
+	var total := ids.size() * cw + (ids.size() - 1) * GAP
 	var x0 := (size.x - total) / 2.0
 	for i in ids.size():
-		out.append(Rect2(Vector2(x0 + i * (CARD.x + GAP), TOP), CARD))
+		out.append(Rect2(Vector2(x0 + i * (cw + GAP), TOP), Vector2(cw, CARD.y)))
 	return out
 
 ## Takes card `i`: the rune goes into the build, the screen closes.
@@ -119,7 +154,7 @@ func take(i: int) -> void:
 		return
 	var replaced := build.take(id, String(rarity.get(id, "")))
 	if id == "rest" and hero:
-		hero.hp = minf(Tune.f("player_hp"), hero.hp + float(build.row(id).get("heal", Tune.f("rest_heal"))))
+		hero.hp = minf(Legacy.max_hp(), hero.hp + float(build.row(id).get("heal", Tune.f("rest_heal"))))
 	if hero and build.price(id).has("hp"):
 		# Чёрная сделка: the blood price is paid at once, never below 1 hp.
 		hero.hp = maxf(1.0, hero.hp - float(build.price(id).hp))
@@ -382,7 +417,10 @@ func _draw() -> void:
 		draw_string_outline(font, Vector2(0, 98), Loc.t("«%s»" % voice_text), HORIZONTAL_ALIGNMENT_CENTER, size.x, 32, 6, Color(0, 0, 0, 0.8))
 		draw_string(font, Vector2(0, 98), Loc.t("«%s»" % voice_text), HORIZONTAL_ALIGNMENT_CENTER, size.x, 32, vc.lerp(Color("#f4ecd8"), 0.55))
 	draw_string(font, Vector2(0, 150), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, size.x, 48, Color("#f0e2c0"))
-	draw_string(font, Vector2(0, 200), Loc.t("← → / крестовина или 1–%d · Enter / E / A / щелчок — взять" % ids.size()), HORIZONTAL_ALIGNMENT_CENTER, size.x, 24, Color(0.7, 0.7, 0.65))
+	var hint := Loc.t("← → / крестовина или 1–%d · Enter / E / A / щелчок — взять" % ids.size())
+	if mode == "take" and rerolls > 0:
+		hint += Loc.t(" · R / Y — переброс (осталось %d)" % rerolls)
+	draw_string(font, Vector2(0, 200), hint, HORIZONTAL_ALIGNMENT_CENTER, size.x, 24, Color(0.7, 0.7, 0.65))
 	var rects := card_rects()
 	for i in ids.size():
 		var r: Rect2 = rects[i]

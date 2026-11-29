@@ -4,6 +4,9 @@
 class_name Crawler
 extends Enemy
 
+## Витки Нави charge_leap (Багник): this crouch ends a charge and leaps at the hero.
+var mud_leap: bool = false
+
 func _load_stats() -> void:
 	kind_id = "crawler"
 	_apply_row()
@@ -39,6 +42,7 @@ func think(dt: float, hp_pos: Vector2) -> void:
 				st = "wind"
 				t = stat("wind")
 				vel.x = 0.0
+				_navi_pair_call(hp_pos)
 		"wind":
 			vel.x = 0.0
 			if t <= 0.0:
@@ -47,12 +51,13 @@ func think(dt: float, hp_pos: Vector2) -> void:
 		"charge":
 			vel.x = face * stat("charge")
 			var at_wall := room_w > 0.0 and (position.x < stat("wall_stop") or position.x > room_w - stat("wall_stop"))
-			if t <= 0.0 or at_wall:
+			if (t <= 0.0 or at_wall) and not _navi_charge_leap():
 				st = "recover"
 				t = stat("recover")
 		"crouch":
 			vel.x = 0.0
 			if t <= 0.0:
+				mud_leap = false
 				st = "leap"
 				vel.y = -stat("leap_up")
 				vel.x = clampf(dx * stat("leap_side_mult"), -stat("leap_side_max"), stat("leap_side_max"))
@@ -69,6 +74,7 @@ func think(dt: float, hp_pos: Vector2) -> void:
 				cd = _stat_range("cd_min", "cd_max")
 
 func _draw() -> void:
+	_draw_mud_ring()
 	if _skin_draw():
 		return
 	_draw_windup_glow()
@@ -85,3 +91,67 @@ func _draw() -> void:
 	_draw_windup_outline(body)
 	_draw_eyes(Vector2(w / 2 - 12, -h * 0.75 - rear), Vector2(w / 2 - 4, -h * 0.6 - rear), 3.0, face)
 	_draw_overlay()
+
+# ---------------- Витки Нави: charge_leap (Багник, navi-turns.md §3.3) ----------------
+
+## At the end of a charge a kind with charge_leap (navi.json) may crouch (its
+## crouch s, a mud ring under it) and leap at the hero (the tier-2 leap). True
+## when it did; the rng is drawn only for such a kind, so виток 0 is unchanged.
+func _navi_charge_leap() -> bool:
+	if not Navi.has(kind_id, "charge_leap"):
+		return false
+	var b := Navi.behaviour("charge_leap")
+	if not NaviKindRules.charge_leaps(rng.randf(), float(b.get("chance", 0.0))):
+		return false
+	st = "crouch"
+	t = float(b.get("crouch", stat("crouch")))
+	vel.x = 0.0
+	mud_leap = true
+	return true
+
+## The charge_leap telegraph: a ring of mud (mud_ring_r) closing under it.
+func _draw_mud_ring() -> void:
+	if not mud_leap or st != "crouch" or dead:
+		return
+	var b := Navi.behaviour("charge_leap")
+	var r := float(b.get("mud_ring_r", w))
+	var k := 1.0 - clampf(t / maxf(float(b.get("crouch", 0.3)), 0.01), 0.0, 1.0)
+	var mud := Color(String(stats.get("eye", "#b6e36b")))
+	draw_set_transform(Vector2(0, -2), 0.0, Vector2(1.0, 0.3))
+	draw_circle(Vector2.ZERO, r, Color("#1c2418", 0.55))
+	draw_arc(Vector2.ZERO, r * (1.0 - 0.35 * k), 0.0, TAU, 32, Color(mud, 0.5 + 0.5 * k), 4.0)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+# ---------------- Витки Нави (design/gdd/navi-turns.md §3.3) ----------------
+
+## Anim time before which this ram calls no partner (pair_charge cd).
+var _pair_at: float = -INF
+
+## Law 2 (pair_charge): a ram winding up calls the nearest free ram of the
+## habit within pair_r; it rears up follow_gap s later and rams the same line.
+func _navi_pair_call(hp_pos: Vector2) -> void:
+	if not navi_on("pair_charge") or anim < _pair_at:
+		return
+	var b := Navi.behaviour("pair_charge")
+	_pair_at = anim + float(b.cd)
+	var best: Crawler = null
+	for o in _around(float(b.pair_r)):
+		var c := o as Crawler
+		if c == null or c.st != "walk" or c.asleep or c.stun > 0.0 or c.navi_wait > 0.0 or not c.navi_on("pair_charge"):
+			continue
+		if best == null or absf(c.position.x - position.x) < absf(best.position.x - position.x):
+			best = c
+	if best == null:
+		return
+	best._pair_at = best.anim + float(b.cd)
+	best.face = 1 if hp_pos.x > best.position.x else -1
+	best.navi_queue(float(b.follow_gap), best._navi_pair_wind)
+
+## The partner's own wind-up (after its hold): rears up, then rams.
+func _navi_pair_wind() -> void:
+	st = "wind"
+	t = stat("wind")
+	vel.x = 0.0
+
+## Law 8 (death_echo): a bog puddle where it died.
+func _death_echo() -> void:
+	navi_bog()

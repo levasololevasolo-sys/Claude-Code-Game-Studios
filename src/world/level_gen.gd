@@ -941,6 +941,16 @@ static func socket_cells(r: R, s: String, mw: int, mh: int, ox: int, oy: int) ->
 				out.append(Vector2i(rx + x, ry + int(r.t.h) * mh - 1))
 	return out
 
+## Index of the pack of the first combat room (lowest k, then lowest room index,
+## then the first in order), -1 when there are no packs. Pure.
+static func first_combat_pack(packs: Array) -> int:
+	var best := -1
+	for i in packs.size():
+		var p: Dictionary = packs[i]
+		if best < 0 or int(p.k) < int(packs[best].k) or (int(p.k) == int(packs[best].k) and int(p.room) < int(packs[best].room)):
+			best = i
+	return best
+
 ## Step 6: packs on E by F4.3 / F5, chests on C, breakable walls on S, the knight.
 static func _fill(st: St, out: Dictionary, tier: int, t: Dictionary, opts: Dictionary) -> void:
 	var rng := RandomNumberGenerator.new()
@@ -983,6 +993,12 @@ static func _fill(st: St, out: Dictionary, tier: int, t: Dictionary, opts: Dicti
 					var rich := String(room.kind) == "secret"
 					if rich or String(room.kind) == "nook" or rng.randf() < float(t.get("chest_chance", 0.5)):
 						chests.append({ "c": m.c, "rich": rich, "room": ri })
+	# Витки law 6 (navi-turns.md §3.5): the first combat room of the location holds
+	# a guaranteed elite: the first member of its first pack (lowest k, then room).
+	if bool(opts.get("first_elite", false)):
+		var fp := first_combat_pack(packs)
+		if fp >= 0 and (packs[fp].elites as Array).is_empty():
+			packs[fp].elites = [0]
 	# Breakable walls: one per run of S cells (a column in the secret template).
 	var walls: Array = []
 	var grid: PackedStringArray = out.grid

@@ -1,0 +1,12 @@
+OK   виток 7: gorynych has 1 stage, hp 1761 (base 585), marks [0.776, 0.52, 0.2]
+OK   stage 1 «Отрастающие головы» entered: phase 4/4, line «Срубишь одну — три вырастут. Считай.»
+OK   Навь tint: (0.8939, 0.9175, 1.0, 1.0)
+screenshot boss-gorynych-stage.png
+OK   gor_n_triple_cross «Перекрёсток трёх»: wind-up 0.55 s, seen nv_triple
+screenshot boss-gorynych-triple_cross.png
+OK   gor_n_fire_river «Огненная река»: wind-up 0.69 s, seen nv_river
+screenshot boss-gorynych-fire_river.png
+OK   gor_n_bridge_slam «Мост качается»: wind-up 0.76 s, seen nv_bridge
+screenshot boss-gorynych-bridge_slam.png
+OK   the break finishes her in the last stage
+DONE: 0 failed checks

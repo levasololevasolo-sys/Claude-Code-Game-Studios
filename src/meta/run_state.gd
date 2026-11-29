@@ -83,10 +83,16 @@ var mb_tiers: Array = []
 var meet_tiers: Array = []
 var met: Array = []
 
+## Родовое древо (Legacy): the tree's effects snapshotted at run start (a
+## purchase made while a run is saved acts from the next new run), and the
+## rune-offer rerolls spent this run (Капище «Второй взгляд» + «Третий взгляд»).
+var legacy: Dictionary = {}
+var rerolls_used: int = 0
+
 const FIELDS: Array[String] = ["run_seed", "tier", "room_k", "stage", "hp", "max_hp", "charge", "amulet",
 	"build", "embers", "res", "since_god", "gap_need", "reward", "rooms_cleared", "kills", "bosses",
 	"killed_by", "killed_how", "killer_id", "rng_states", "arm", "sub", "spare", "arms_auto", "story_ev", "needle", "revives_used", "forge_tiers",
-	"forge_shown", "forge_paid", "patrons", "duo_dry", "curse", "gifts", "cross_tiers", "peddler", "fate", "death_sec", "grudge_ev", "trophies", "mb_tiers", "meet_tiers", "met"]
+	"forge_shown", "forge_paid", "patrons", "duo_dry", "curse", "gifts", "cross_tiers", "peddler", "fate", "death_sec", "grudge_ev", "trophies", "mb_tiers", "meet_tiers", "met", "legacy", "rerolls_used"]
 
 func to_dict() -> Dictionary:
 	var d := {}
@@ -142,7 +148,8 @@ static func from_dict(d: Dictionary) -> RunState:
 			r.set(f, plain(v))
 	# A save written by a test driver (hp 1e6, review 2026-11-28) or a damaged
 	# file never gives the hero more than the game's own maximum, nor NaN.
-	r.max_hp = clamp_hp(r.max_hp, Tune.f("player_hp"), Tune.f("player_hp"))
+	var top := Tune.f("player_hp") + float(r.legacy.get("hero_hp", 0.0))  # + «Сок корня» of the snapshot
+	r.max_hp = clamp_hp(r.max_hp, top, top)
 	r.hp = clamp_hp(r.hp, r.max_hp, r.max_hp)
 	var clean := {}
 	for k: String in r.res:

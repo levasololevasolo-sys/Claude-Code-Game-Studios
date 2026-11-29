@@ -7,17 +7,19 @@ extends RefCounted
 ## Rune ids to show for `god` ("rod" for a Rod door). `count` = 3, or 4 for
 ## «Широкий выбор». `opts`: duos_open, legend_open (§3.13 unlocks, default true
 ## / false), duo_force (redesign-plan С-2 duo pity: an available duo is shown
-## without the duo_chance roll), god_legend_open (С-13 god legends, default
+## without the duo_chance roll), duo_add (Родовое древо «Сродство», added to
+## duo_chance), legend_add («Былинная руна», added to legend_chance), extra (more
+## cards, read by World.open_rune_offer), god_legend_open (С-13 god legends, default
 ## true; legend_god_chance per door). Never contains a held rune, except the repeatable "rest".
 static func build_offer(god: String, b: RunBuild, rng: RandomNumberGenerator, tune: Dictionary,
 		count: int, opts: Dictionary = {}) -> Array[String]:
 	var out: Array[String] = []
 	if god != "rod" and bool(opts.get("duos_open", true)):
 		var ds := b.duos_for(god)
-		if not ds.is_empty() and (bool(opts.get("duo_force", false)) or rng.randf() < float(tune.get("duo_chance", 0.5))):
+		if not ds.is_empty() and (bool(opts.get("duo_force", false)) or rng.randf() < float(tune.get("duo_chance", 0.5)) + float(opts.get("duo_add", 0.0))):
 			out.append(ds[rng.randi_range(0, ds.size() - 1)])
 	if god != "rod" and bool(opts.get("legend_open", false)) and b.table.has("wrath") \
-			and not b.has("wrath") and b.slot_gods() == 3 and rng.randf() < float(tune.get("legend_chance", 0.35)):
+			and not b.has("wrath") and b.slot_gods() == 3 and rng.randf() < float(tune.get("legend_chance", 0.35)) + float(opts.get("legend_add", 0.0)):
 		out.append("wrath")
 	# С-13: the god's own legend once the hero holds `needs` of its runes.
 	var leg := GodLegends.offerable(b, god) if bool(opts.get("god_legend_open", true)) else ""

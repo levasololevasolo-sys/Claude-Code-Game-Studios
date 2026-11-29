@@ -199,6 +199,7 @@ func _load_stats() -> void:
 	ng_moves = []
 	ng_wind = 1.0
 	wind_k = Difficulty.f("windup")
+	_navi_add_move()
 	var sheet := String(stats.get("sheet", ""))
 	if sheet != "":
 		_sheets = BossSheets.open(sheet)
@@ -229,9 +230,13 @@ func fast() -> float:
 		return 1.0
 	return float((ph[clampi(phase, 1, ph.size()) - 1] as Dictionary).get("fast", 1.0))
 
-## The snow veil shrinks the hero's light (Darkness takes the smallest cap).
+## The snow veil shrinks the hero's light (Darkness takes the smallest cap);
+## so do the haze of «Белая мгла» and the dark of «Поднимите веки» (витки).
 func light_cap() -> float:
-	return float(veil_mv.get("cap", 0.0)) if veil_t > 0.0 and not dead else 0.0
+	var c := float(veil_mv.get("cap", 0.0)) if veil_t > 0.0 and not dead else 0.0
+	if navi_dark_t > 0.0 and not dead:
+		c = navi_dark_cap if c <= 0.0 else minf(c, navi_dark_cap)
+	return c
 
 func _behave(dt: float) -> void:
 	if intro_hold(dt):
@@ -265,6 +270,8 @@ func _enter_rage() -> void:
 func think(dt: float, hp_pos: Vector2) -> void:
 	t -= dt
 	line_t -= dt
+	navi_dark_t = maxf(0.0, navi_dark_t - dt)
+	navi_haze_t = maxf(0.0, navi_haze_t - dt)
 	if not _covers_set:
 		_covers_set = true
 		_place_covers()
@@ -295,6 +302,9 @@ func think(dt: float, hp_pos: Vector2) -> void:
 		"beam":
 			vel.x = 0.0
 			_tick_beam(dt, hp_pos)
+		"navi_act":
+			vel.x = 0.0
+			_tick_navi_mb(dt, hp_pos)
 		"charge":
 			vel.x = face * float(mv.get("speed", 600.0))
 			var edge := _at_edge(face)
@@ -362,6 +372,8 @@ func start_move(id: String, hp_pos: Vector2) -> void:
 			pull_hit = false
 		"beam":
 			beam_hit = false
+		"navi":
+			_navi_wind_start(hp_pos)
 
 ## The wind-up ended: the move lands (or its active state starts).
 func _fire(hp_pos: Vector2) -> void:
@@ -417,6 +429,8 @@ func _fire(hp_pos: Vector2) -> void:
 			beam_ang = (_hero_mid(hp_pos) - eye_at()).angle()
 			if world:
 				world.add_shake(5.0)
+		"navi":
+			_navi_fire(hp_pos)
 		_:
 			_rest(0.0)
 
@@ -958,6 +972,7 @@ func _draw_fx() -> void:
 	for c: Vector3 in covers:
 		_slab(c, g)
 	var k := wind_k01()
+	_draw_late_fx(g, k)
 	match st:
 		"pull_w", "pull":
 			var r := float(mv.get("r", 120.0))
@@ -1124,6 +1139,9 @@ func _line_fx(hz: Dictionary, g: float) -> void:
 		_fx.draw_line(Vector2(x, g - 8.0), Vector2(x + d * (60.0 + 80.0 * kk), g - 8.0), th, 3.0)
 		return
 	var col := Color(0.35, 0.6, 0.55, 0.95)
+	if look == "ring":
+		_ring_fx(x, g, hh, d)
+		return
 	match look:
 		"roots":
 			col = Color("#5a4630")
@@ -1163,3 +1181,211 @@ func _draw_ui() -> void:
 		var lp := at + Vector2(-360, -36)
 		_ui.draw_string_outline(font, lp, Loc.t("«%s»" % line), HORIZONTAL_ALIGNMENT_CENTER, 720, 26, 6, Color(0, 0, 0, a))
 		_ui.draw_string(font, lp, Loc.t("«%s»" % line), HORIZONTAL_ALIGNMENT_CENTER, 720, 26, Color(0.85, 1.0, 0.75, a))
+
+# ---------------- Витки Нави (design/gdd/navi-turns.md §3.7, F7) ----------------
+# On a виток a Хозяин места takes hp ×(1 + hp_per_level·N) and damage
+# ×(1 + dmg_per_level·N) INSTEAD of the plain step (boss_hp / enemy_dmg), and
+# from its move_from виток one new move (navi.json mini_bosses.<id>.move):
+#   Водяной «Омут» (4)          — a ring of bubbles round the hero pulls him to its
+#                                 centre and bites every tick; walk out, or jump;
+#   Леший «Кружение» (6)        — a ring of root columns round the hero, one gap;
+#   Метелица «Белая мгла» (9)   — white haze closes the light, an ice path runs at him;
+#   Соловей «Пересвист» (13)    — two low whistle rings roll along the floor: jump both;
+#   Вий «Поднимите веки» (16)   — the light goes out while the lids rise; whoever
+#                                 stands open on the ground when they open burns.
+# Trophies and seals are never scaled. At виток 0 nothing here changes anything.
+
+## Seconds the hero's light stays capped by a виток move, and the cap (px).
+var navi_dark_t: float = 0.0
+var navi_dark_cap: float = 0.0
+## Seconds of the white haze of «Белая мгла» left (drawn round the hero).
+var navi_haze_t: float = 0.0
+## «Омут»: the whirl's centre x and the time to its next bite.
+var omut_x: float = 0.0
+var omut_tick: float = 0.0
+## «Поднимите веки»: whether the gaze already burned the hero.
+var veki_hit: bool = false
+
+## F7 hp: the виток step of a mini-boss replaces the plain boss step.
+func setup() -> void:
+	super()
+	if Navi.level > 0:
+		max_hp *= NaviLateLaws.mini_fix(mb_id, "hp", Navi.level, Navi.table())
+		hp = max_hp
+
+## F7 damage: the виток step of a mini-boss replaces the plain enemy_dmg step.
+func dmg_mult() -> float:
+	var m := super()
+	if Navi.level > 0:
+		m *= NaviLateLaws.mini_fix(mb_id, "dmg", Navi.level, Navi.table())
+	return m
+
+## Adds the виток's new move (mini_move) to the moves and to every phase.
+func _navi_add_move() -> void:
+	var nm := NaviLateLaws.mini_move(mb_id, Navi.level, Navi.table())
+	if nm.is_empty():
+		return
+	var id := String(nm.get("id", ""))
+	nm["kind"] = "navi"
+	var moves: Dictionary = (stats.get("moves", {}) as Dictionary).duplicate()
+	moves[id] = nm
+	stats["moves"] = moves
+	stats["phases"] = NaviLateLaws.phases_with(stats.get("phases", []), id)
+
+## Wind-up start of a виток move: the dark of Вий falls at once.
+func _navi_wind_start(_hp_pos: Vector2) -> void:
+	match String(mv.get("id", "")):
+		"viy_n_veki":
+			veki_hit = false
+			navi_dark_t = wind_total + float(mv.get("dark", 2.0))
+			navi_dark_cap = float(mv.get("cap", 90.0))
+		"vod_n_omut":
+			omut_x = _hero_x()
+
+func _hero_x() -> float:
+	var p := hero()
+	return p.position.x if p else position.x
+
+## The wind-up of a виток move ended: the move lands.
+func _navi_fire(hp_pos: Vector2) -> void:
+	var g := ground()
+	match String(mv.get("id", "")):
+		"vod_n_omut":
+			omut_x = _clamp_x(hp_pos.x)
+			omut_tick = float(mv.get("tick", 0.5))
+			st = "navi_act"
+			t = float(mv.get("time", 2.5))
+			if world:
+				world.add_shake(6.0)
+		"lesh_n_krug":
+			var n := int(mv.get("ring_n", 8))
+			var gap := rng.randi_range(0, n - 1) if rng else n / 2
+			for x in NaviLateLaws.ring_xs(hp_pos.x, n, float(mv.get("w", 100.0)), gap):
+				hazards.append({ "kind": "mzone", "x": _clamp_x(x), "t": 0.0, "warn": float(mv.get("warn", 0.8)),
+					"act": float(mv.get("act", 0.4)), "w": float(mv.get("w", 100.0)), "h": float(mv.get("h", 180.0)),
+					"look": "roots", "dmgk": float(mv.get("dmg", 1.0)), "hit": false })
+			_rest(0.0)
+		"met_n_mgla":
+			navi_haze_t = float(mv.get("haze", 3.0))
+			navi_dark_t = navi_haze_t
+			navi_dark_cap = float(mv.get("cap", 170.0))
+			var xs := NaviLateLaws.path_xs(position.x, hp_pos.x, int(mv.get("path_n", 6)), float(mv.get("path_gap", 140.0)))
+			for i in xs.size():
+				hazards.append({ "kind": "mzone", "x": _clamp_x(xs[i]), "t": -float(mv.get("step", 0.12)) * i, "warn": float(mv.get("path_warn", 0.7)),
+					"act": float(mv.get("act", 0.4)), "w": float(mv.get("w", 90.0)), "h": float(mv.get("h", 130.0)),
+					"look": "spike", "dmgk": float(mv.get("dmg", 0.9)), "hit": false })
+			if world:
+				world.add_flash(0.12)
+			_rest(0.0)
+		"sol_n_peresvist":
+			var d := 1 if hp_pos.x >= position.x else -1
+			for i in int(mv.get("rings", 2)):
+				var wait := 0.15 + float(mv.get("ring_gap", 0.5)) * i
+				hazards.append({ "kind": "mline", "x": position.x + d * w * 0.5, "dir": d, "t": float(mv.get("life", 3.0)),
+					"wait": wait, "pre": wait, "v": float(mv.get("ring_speed", 520.0)), "w": float(mv.get("w", 40.0)),
+					"h": float(mv.get("ring_h", 40.0)), "look": "ring", "dmgk": float(mv.get("dmg", 1.0)), "hit": false })
+			if world:
+				world.add_shake(4.0)
+			_rest(0.0)
+		"viy_n_veki":
+			var p := hero()
+			var air: bool = hp_pos.y < g - 12.0  # feet off the floor: in the air
+			var covered := behind_cover(eye_at().x, hp_pos, Player.H, covers, g)
+			if NaviLateLaws.veki_hits(air, covered) and _hero_open():
+				veki_hit = true
+				hurt_hero(stat("dmg") * float(mv.get("dmg", 1.6)), Hit.Kind.PROJECTILE)
+			st = "navi_act"
+			t = float(mv.get("gaze_time", 1.5))
+			if world:
+				world.add_shake(8.0)
+				world.add_flash(0.2)
+		_:
+			_rest(0.0)
+
+## The active part of «Омут» (the pull and the bites) and of the open eyes.
+func _tick_navi_mb(dt: float, hp_pos: Vector2) -> void:
+	match String(mv.get("id", "")):
+		"vod_n_omut":
+			var p := hero()
+			if p and not p.dead:
+				var air: bool = p.position.y < ground() - 12.0
+				p.position.x += NaviLateLaws.omut_pull(p.position.x, omut_x, air, mv, dt)
+			omut_tick -= dt
+			if omut_tick <= 0.0:
+				omut_tick = float(mv.get("tick", 0.5))
+				if absf(hp_pos.x - omut_x) <= float(mv.get("r", 220.0)) and absf(hp_pos.y - ground()) < 140.0 and _hero_open():
+					hurt_hero(stat("dmg") * float(mv.get("dmg", 0.6)), Hit.Kind.STRIKE)
+	if t <= 0.0:
+		_rest(0.0)
+
+## Previews and actives of the виток moves (world space, on _fx).
+func _draw_late_fx(g: float, k: float) -> void:
+	if navi_haze_t > 0.0:
+		var p := hero()
+		if p:
+			var c := p.position - Vector2(0, Player.H * 0.5)
+			var a := clampf(navi_haze_t, 0.0, 1.0)
+			for i in 7:
+				_fx.draw_arc(c, 300.0 + i * 110.0, 0.0, TAU, 64, Color(0.93, 0.96, 1.0, (0.12 + 0.07 * i) * a), 130.0)
+	var id := String(mv.get("id", ""))
+	if st == "navi_w" or st == "navi_act":
+		match id:
+			"vod_n_omut":
+				var cx := _hero_x() if st == "navi_w" else omut_x
+				var r := float(mv.get("r", 220.0))
+				_fx.draw_set_transform(Vector2(cx, g - 6.0), 0.0, Vector2(1.0, 0.22))
+				var kk := k if st == "navi_w" else 1.0
+				for i in 3:
+					var rr := r * (1.0 - i * 0.28) * (1.0 + 0.05 * sin(anim * 7.0 + i))
+					_fx.draw_arc(Vector2.ZERO, rr, -anim * 2.5 + i, -anim * 2.5 + i + 5.0, 32, INK, 9.0)
+					_fx.draw_arc(Vector2.ZERO, rr, -anim * 2.5 + i, -anim * 2.5 + i + 5.0, 32, Color(0.55, 0.9, 0.85, 0.9 * kk + 0.1), 4.0)
+				_fx.draw_circle(Vector2.ZERO, r, Color(threat_col(t if st == "navi_w" else 1.0), zone_fill(kk) * 0.8))
+				_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+				# bubbles rising round the edge
+				for i in 10:
+					var ang := TAU * float(i) / 10.0 + anim
+					var ph := fmod(anim * 1.3 + i * 0.31, 1.0)
+					var bp := Vector2(cx + cos(ang) * r, g - 8.0 - ph * 60.0)
+					_fx.draw_circle(bp, 7.0 - 4.0 * ph, INK)
+					_fx.draw_circle(bp, 4.5 - 3.0 * ph, Color(0.75, 0.97, 1.0, 1.0 - ph))
+			"sol_n_peresvist":
+				if st == "navi_w":
+					var m := position + Vector2(face * w * 0.45, -h * 0.68)
+					for i in int(mv.get("rings", 2)):
+						var rr2 := 16.0 + 10.0 * i + 8.0 * k
+						_fx.draw_arc(m + Vector2(face * 22.0 * i, 0), rr2, 0.0, TAU, 20, INK, 7.0)
+						_fx.draw_arc(m + Vector2(face * 22.0 * i, 0), rr2, 0.0, TAU, 20, Color(threat_col(t), 0.95), 3.5)
+			"viy_n_veki":
+				var e := eye_at()
+				if st == "navi_w":
+					# servants haul the lids: two slits widen, ropes go taut
+					var open := k
+					for s2 in [-1.0, 1.0]:
+						var ep := e + Vector2(s2 * 26.0, 0)
+						_fx.draw_set_transform(ep, 0.0, Vector2(1.0, maxf(open, 0.08)))
+						_fx.draw_circle(Vector2.ZERO, 18.0, INK)
+						_fx.draw_circle(Vector2.ZERO, 13.0, Color(1.0, 0.4, 0.15, 0.4 + 0.6 * open))
+						_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+						_fx.draw_line(ep + Vector2(0, -18), ep + Vector2(s2 * 60.0, -h * 0.5), INK, 4.0)
+				else:
+					# the eyes are open: the gaze floods the floor
+					for s2 in [-1.0, 1.0]:
+						var ep2 := e + Vector2(s2 * 26.0, 0)
+						_fx.draw_circle(ep2, 24.0, INK)
+						_fx.draw_circle(ep2, 19.0, Color(1.0, 0.55, 0.2))
+						_fx.draw_circle(ep2, 8.0, Color(1.0, 0.95, 0.8))
+					for i in 9:
+						var ang2 := PI * 0.08 + PI * 0.84 * float(i) / 8.0
+						var to := e + Vector2(cos(ang2), sin(ang2)) * 2200.0
+						_fx.draw_line(e, to, Color(1.0, 0.45, 0.15, 0.22), 26.0)
+
+## A whistle ring of «Пересвист» rolling along the floor (low: jump it).
+func _ring_fx(x: float, g: float, hh: float, d: int) -> void:
+	var c := Vector2(x, g - hh * 0.5)
+	_fx.draw_set_transform(c, 0.0, Vector2(0.45, 1.0))
+	_fx.draw_arc(Vector2.ZERO, hh * 0.55, 0.0, TAU, 24, INK, 9.0)
+	_fx.draw_arc(Vector2.ZERO, hh * 0.55, 0.0, TAU, 24, Color(0.95, 0.9, 0.6), 4.5)
+	_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	for i in 3:
+		var tx := x - d * (20.0 + i * 18.0)
+		_fx.draw_line(Vector2(tx, g - hh * 0.8), Vector2(tx, g - hh * 0.2), Color(0.95, 0.9, 0.6, 0.6 - i * 0.18), 3.0)

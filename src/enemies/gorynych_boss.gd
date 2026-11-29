@@ -11,6 +11,8 @@
 ## bridge), cross (two heads at once), rain (fireballs from above), triple
 ## (bites from the left, the right and above in turn). Weights per phase in
 ## bosses.json "gorynych" (attacks order = "attacks"). All numbers there.
+## Навья стадия «Отрастающие головы» (виток 7+, design/gdd/navi-turns.md §3.6):
+## see the stage section at the end (numbers: navi.json boss_stages.gorynych).
 class_name GorynychBoss
 extends LairBoss
 
@@ -101,6 +103,8 @@ func hurt(hit: Hit) -> float:
 	var hd := down_head()
 	if not hd.is_empty():
 		hd.hurt_t = 0.2
+		if d > 0.0:
+			hd.struck = true
 	return d
 
 ## The lying head nearest the hero, {} when none lies.
@@ -181,19 +185,21 @@ func heads_free() -> bool:
 			return false
 	return combo.is_empty()
 
-## Starts `attack` on head `hd` (bite, breath, slam).
-func _start(hd: Dictionary, attack: String, low: bool = true) -> void:
+## Starts `attack` on head `hd` (bite, breath, slam). `dmgk` >= 0: the blow's
+## damage multiplier instead of the row's (a Навья стадия move), -1 = the row's.
+func _start(hd: Dictionary, attack: String, low: bool = true, dmgk: float = -1.0) -> void:
 	var v := view_rect()
+	hd.dmgk = dmgk
 	match attack:
 		"bite":
 			hd.y = bite_y(ground(), low, stat("bite_low_y"), stat("bite_high_y"))
 			if int(hd.side) == 0:
-				_start(hd, "slam")
+				_start(hd, "slam", true, dmgk)
 				return
 			_head_to(hd, "bite_w", windup(stat("bite_warn"), fast(), stat("offscreen_warn")))
 		"breath":
 			if int(hd.side) == 0:
-				_start(hd, "slam")
+				_start(hd, "slam", true, dmgk)
 				return
 			_head_to(hd, "breath_w", windup(stat("breath_warn"), fast(), stat("offscreen_warn")))
 		"slam":
@@ -234,7 +240,7 @@ func _tick_heads(dt: float, hp_pos: Vector2, hold: bool = false) -> void:
 				hd.p = Vector2(move_toward(p.x, stop, stat("bite_speed") * dt), float(hd.y))
 				if not hd.hit and head_box(hd.p, stat("head_w") * 0.8, stat("bite_box_h")).intersects(hero_box) and _hero_open():
 					hd.hit = true
-					hurt_hero(dmg * stat("bite_dmg_mult"), Hit.Kind.PROJECTILE)
+					hurt_hero(dmg * _head_k(hd, "bite_dmg_mult"), Hit.Kind.PROJECTILE)
 				if absf((hd.p as Vector2).x - stop) < 1.0:
 					_lie(hd)
 			"breath_w":
@@ -248,7 +254,7 @@ func _tick_heads(dt: float, hp_pos: Vector2, hold: bool = false) -> void:
 				var span := breath_span(edge_of(v, side), -side, stat("breath_sweep"), hd.k)
 				if not hd.hit and hp_pos.x > span.x and hp_pos.x < span.y and hp_pos.y > g - stat("fire_h") and _hero_open():
 					hd.hit = true
-					hurt_hero(dmg * stat("breath_dmg_mult"), Hit.Kind.PROJECTILE)
+					hurt_hero(dmg * _head_k(hd, "breath_dmg_mult"), Hit.Kind.PROJECTILE)
 				if hd.t <= 0.0:
 					hd.p = Vector2(edge_of(v, side) - side * stat("peek") * 0.9, p.y)
 					_lie(hd, stat("breath_open"))
@@ -262,7 +268,7 @@ func _tick_heads(dt: float, hp_pos: Vector2, hold: bool = false) -> void:
 				hd.p = Vector2(float(hd.tx), move_toward(p.y, ly, stat("slam_speed") * dt))
 				if not hd.hit and head_box(hd.p, stat("head_w") * 0.6, stat("head_h")).intersects(hero_box) and _hero_open():
 					hd.hit = true
-					hurt_hero(dmg * stat("slam_dmg_mult"), Hit.Kind.PROJECTILE)
+					hurt_hero(dmg * _head_k(hd, "slam_dmg_mult"), Hit.Kind.PROJECTILE)
 				if absf((hd.p as Vector2).y - ly) < 1.0:
 					if world:
 						world.add_shake(stat("slam_shake"))
@@ -271,6 +277,8 @@ func _tick_heads(dt: float, hp_pos: Vector2, hold: bool = false) -> void:
 				hd.p = Vector2(p.x, move_toward(p.y, g - stat("head_h") * 0.35, 1200.0 * dt))
 				hd.t = float(hd.t) - dt
 				if hd.t <= 0.0:
+					if in_stage() and not bool(hd.get("struck", true)):
+						_regrow(hd)
 					_head_to(hd, "back")
 			"back":
 				hd.p = p.move_toward(_rest_of(hd), stat("head_return_speed") * dt)
@@ -279,6 +287,10 @@ func _tick_heads(dt: float, hp_pos: Vector2, hold: bool = false) -> void:
 
 ## The head falls onto the bridge: open to blows for `time` s (bite_open).
 func _lie(hd: Dictionary, time: float = -1.0) -> void:
+	if in_stage():
+		# Отрастающие головы: it lies down_time s; not struck in that time, it regrows
+		time = float((stage_row.get("regrow", {}) as Dictionary).get("down_time", 3.0))
+		hd.struck = false
 	_head_to(hd, "down", (stat("bite_open") if time < 0.0 else time))
 	if world:
 		world.add_shake(stat("lie_shake"))
@@ -286,6 +298,12 @@ func _lie(hd: Dictionary, time: float = -1.0) -> void:
 # ---------------- the cycle ----------------
 
 func think(dt: float, hp_pos: Vector2) -> void:
+	if in_stage():
+		vel = Vector2.ZERO
+		_tick_heads(dt, hp_pos)
+		_tick_combo(dt)
+		navi_think(dt, hp_pos)
+		return
 	t -= dt
 	line_t -= dt
 	vel = Vector2.ZERO
@@ -366,7 +384,7 @@ func _tick_combo(dt: float) -> void:
 		if hd.is_empty():
 			hd = _head(1)
 		if hd.st in ["rest", "back", "rise"]:
-			_start(hd, String(c.attack), bool(c.low))
+			_start(hd, String(c.attack), bool(c.low), float(c.get("dmgk", -1.0)))
 
 func _enter_rage() -> void:
 	super()
@@ -393,14 +411,14 @@ func _tick_hazards(dt: float, hp_pos: Vector2) -> void:
 				if not hz.hit and hz.t > warn and hz.t < warn + stat("tail_act") \
 						and absf(hp_pos.x - float(hz.x)) < stat("tail_w") / 2.0 + Player.W / 2.0 and hp_pos.y > g - stat("tail_h") and _hero_open():
 					hz.hit = true
-					hurt_hero(dmg * stat("tail_dmg_mult"), Hit.Kind.PROJECTILE)
+					hurt_hero(dmg * float(hz.get("dmgk", stat("tail_dmg_mult"))), Hit.Kind.PROJECTILE)
 				if absf(float(hz.t) - warn) < dt and world:
 					world.add_shake(10.0)
 			"rain":
 				if not hz.hit and hz.t > warn and hz.t < warn + 0.15 \
 						and absf(hp_pos.x - float(hz.x)) < stat("rain_r") + Player.W / 2.0 and hp_pos.y > g - stat("rain_r") * 2.0 and _hero_open():
 					hz.hit = true
-					hurt_hero(dmg * stat("rain_dmg_mult"), Hit.Kind.PROJECTILE)
+					hurt_hero(dmg * float(hz.get("dmgk", stat("rain_dmg_mult"))), Hit.Kind.PROJECTILE)
 	hazards.assign(hazards.filter(func(hz: Dictionary) -> bool:
 		var end := float(hz.warn) + (stat("tail_act") if hz.kind == "tail" else 0.45)
 		return float(hz.t) < end))
@@ -661,12 +679,16 @@ func _draw_ui() -> void:
 	if not dead:
 		var bw := 420.0
 		_ui.draw_rect(Rect2(at.x - bw / 2.0, at.y, bw, 10), Color(0, 0, 0, 0.7))
-		_ui.draw_rect(Rect2(at.x - bw / 2.0, at.y, bw * maxf(hp, 0.0) / maxf(max_hp, 1.0), 10), Color("#c8503e") if phase >= 2 else Color("#7fae5a"))
+		var bar_c := Color("#c8503e") if phase >= 2 else Color("#7fae5a")
+		if in_stage():
+			bar_c = stage_look.glow
+		_ui.draw_rect(Rect2(at.x - bw / 2.0, at.y, bw * maxf(hp, 0.0) / maxf(max_hp, 1.0), 10), bar_c)
 		for m: Variant in stats.get("phase_marks", []):
 			var mx := at.x - bw / 2.0 + bw * float(m)
 			_ui.draw_line(Vector2(mx, at.y - 2), Vector2(mx, at.y + 12), Color.WHITE, 2.0)
-		_ui.draw_string_outline(font, at + Vector2(-bw / 2.0, -6), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, bw, 18, 4, Color.BLACK)
-		_ui.draw_string(font, at + Vector2(-bw / 2.0, -6), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, bw, 18, Color("#e8dcb8"))
+		var ttl := Loc.t(title) if not in_stage() else "%s · %s" % [Loc.t(title), Loc.t(String(stage_row.get("name", "")))]
+		_ui.draw_string_outline(font, at + Vector2(-bw / 2.0, -6), ttl, HORIZONTAL_ALIGNMENT_CENTER, bw, 18, 4, Color.BLACK)
+		_ui.draw_string(font, at + Vector2(-bw / 2.0, -6), ttl, HORIZONTAL_ALIGNMENT_CENTER, bw, 18, Color("#e8dcb8"))
 		if trophy_name != "":
 			TrophyRules.draw_badge(_ui, at + Vector2(-bw / 2.0 - 30.0, 5.0), trophy_name, trophy_colour)
 	if line_t > 0.0 and line != "":
@@ -674,10 +696,13 @@ func _draw_ui() -> void:
 		var lp := at + Vector2(-360, 50)
 		_ui.draw_string_outline(font, lp, Loc.t("«%s»" % line), HORIZONTAL_ALIGNMENT_CENTER, 720, 24, 6, Color(0, 0, 0, al))
 		_ui.draw_string(font, lp, Loc.t("«%s»" % line), HORIZONTAL_ALIGNMENT_CENTER, 720, 24, Color(1.0, 0.85, 0.6, al))
+	_draw_stage_ring(_ui)
 
 ## What the fight shows now, for the boss check's screenshots: "warn" while an
 ## off-screen telegraph shows, "open" while a head lies, "" otherwise.
 func check_moment() -> String:
+	if in_stage():
+		return stage_moment()
 	for hd in heads:
 		if String(hd.st) in ["bite_w", "slam_w", "breath_w"] and float(hd.t) < 0.45:
 			return "warn"
@@ -688,3 +713,256 @@ func check_moment() -> String:
 		if hd.st == "breath":
 			return "attack"
 	return "open" if not down_head().is_empty() else ""
+
+# ---------------- Навья стадия «Отрастающие головы» (navi-turns.md §3.6) ----------------
+# All three heads fight. A head that lies on the bridge stays down
+# regrow.down_time s; if no blow lands on it in that time it rises whole and
+# heals regrow.hp_heal of the max hp (never back over the stage mark).
+# - Перекрёсток трёх: edge stripes left (low: jump), right (high: stay), top
+#   (shadow: step off) in that order, `gap` s apart; then the cross (one head
+#   burns the floor, the other bites high).
+# - Огненная река: the tail bursts up under the hero (jump), then `fireballs`
+#   fall one after another, each aimed where he stands when its shadow shows
+#   (keep moving: weave).
+# - Мост качается: the two side heads rise and slam the bridge at its edges,
+#   the bridge rocks: he is pushed toward the nearer edge for push_time s
+#   (roll against it), then the top head bites down on his shadow.
+
+## The step of Мост качается: "slam" (side heads coming down), "push", "top".
+var nv_step: String = ""
+var nv_push_dir: int = 1
+var nv_t: float = 0.0
+## Heads that regrew this fight (log and the check).
+var regrows: int = 0
+
+## Push of the rocking bridge: toward the nearer view edge. Pure.
+static func push_dir(hx: float, view: Rect2) -> int:
+	return 1 if hx >= view.get_center().x else -1
+
+## Fireball xs of Огненная река are the hero's x when each shadow shows: the
+## i-th one starts its shadow `start + i·gap` s into the move. Pure.
+static func river_t(start: float, gap: float, i: int) -> float:
+	return start + gap * i
+
+func navi_plugged() -> bool:
+	return true
+
+## A head's damage multiplier: the stage move's (dmgk >= 0) or the row's `key`.
+func _head_k(hd: Dictionary, key: String) -> float:
+	var k := float(hd.get("dmgk", -1.0))
+	return k if k >= 0.0 else stat(key)
+
+## A head that lay its time unstruck rises whole: hp back (NaviStage.heal_capped).
+func _regrow(hd: Dictionary) -> void:
+	var rg: Dictionary = stage_row.get("regrow", {})
+	hp = NaviStage.heal_capped(hp, max_hp, float(rg.get("hp_heal", 0.02)), stage_mark(stage_i))
+	hd.regrow_t = 0.9
+	regrows += 1
+	attack_log.append("regrow")
+
+func _stage_ready() -> bool:
+	return heads_free()
+
+func _stage_walk(_dx: float) -> void:
+	vel.x = 0.0
+
+func _on_stage_enter(_k: int) -> void:
+	combo.clear()
+	nv_step = ""
+	for hd in heads:
+		hd.look = 3
+		hd.dmgk = -1.0
+		if hd.st != "rest":
+			_head_to(hd, "back")
+	for s in sides_for(3):
+		if _head(s).is_empty():
+			heads.append(_new_head(s, 3))
+
+func _stage_fire(id: String, hp_pos: Vector2) -> void:
+	var v := view_rect()
+	match id:
+		"gor_n_triple_cross":
+			var gap := nvv("gap", 0.8)
+			var k := nvv("dmg", 1.0)
+			combo.append({ "t": 0.0, "side": -1, "attack": "bite", "low": true, "dmgk": k })
+			combo.append({ "t": gap, "side": 1, "attack": "bite", "low": false, "dmgk": k })
+			combo.append({ "t": gap * 2.0, "side": 0, "attack": "slam", "low": true, "dmgk": k })
+			nv_step = String(stage_move.get("then", "cross"))
+			st = "nv_triple"
+			t = 20.0
+		"gor_n_fire_river":
+			var tw := windup(stat("tail_warn"), fast(), stat("min_windup"))
+			var x := clampf(hp_pos.x, v.position.x + 80.0, v.end.x - 80.0)
+			for i in int(nvv("tail", 1)):
+				hazards.append({ "kind": "tail", "x": x, "t": -i * (tw + stat("tail_act")), "warn": tw, "hit": false, "dmgk": nvv("dmg_tail", 1.0) })
+			var n := int(nvv("fireballs", 9))
+			var rw := windup(stat("rain_warn"), fast(), stat("offscreen_warn"))
+			var start := tw + stat("tail_act")
+			for i in n:
+				hazards.append({ "kind": "rain", "x": x, "t": -river_t(start, nvv("fire_gap", 0.2), i), "warn": rw, "hit": false,
+					"dmgk": nvv("dmg_fire", 0.8), "track": bool(stage_move.get("track", true)) })
+			st = "nv_river"
+			t = river_t(start, nvv("fire_gap", 0.2), n) + rw + 0.5
+		"gor_n_bridge_slam":
+			var inset := nvv("edge_in", 200.0)
+			for s: int in [-1, 1]:
+				var hd := _head(s)
+				if hd.is_empty():
+					continue
+				_start(hd, "slam", true, nvv("dmg_slam", 1.3))
+				hd.tx = v.position.x + inset if s < 0 else v.end.x - inset
+			nv_step = "slam"
+			st = "nv_bridge"
+			t = 20.0
+		_:
+			_rest(0.0)
+
+func _stage_tick(dt: float, hp_pos: Vector2) -> void:
+	vel = Vector2.ZERO
+	match st:
+		"nv_triple":
+			if combo.is_empty() and not _heads_striking():
+				if nv_step == "cross":
+					nv_step = ""
+					var l := _head(-1)
+					var r := _head(1)
+					var burn := r if rng.randf() < 0.5 else l
+					var bite := l if burn == r else r
+					# the cross waits for its heads to be up again (they lie after the triple)
+					if burn.st in ["rest", "back", "rise"] and bite.st in ["rest", "back", "rise"]:
+						attack_log.append("cross")
+						_start(burn, "breath", true, nvv("dmg", 1.0))
+						_start(bite, "bite", false, nvv("dmg", 1.0))
+					else:
+						nv_step = "cross"
+				else:
+					_rest(0.0)
+			if t <= 0.0:
+				_rest(0.0)
+		"nv_river":
+			if t <= 0.0:
+				_rest(0.0)
+		"nv_bridge":
+			var v := view_rect()
+			match nv_step:
+				"slam":
+					var l2 := _head(-1)
+					var r2 := _head(1)
+					if (l2.is_empty() or l2.st != "slam_w" and l2.st != "slam") and (r2.is_empty() or r2.st != "slam_w" and r2.st != "slam"):
+						nv_step = "push"
+						nv_t = nvv("push_time", 0.6)
+						nv_push_dir = push_dir(hp_pos.x, v)
+						if world:
+							world.add_shake(stat("slam_shake"))
+				"push":
+					nv_t -= dt
+					var p := hero()
+					if p and not p.dead:
+						# toward the lying head at that edge, never under it (he stays in view)
+						var stop := nvv("edge_in", 200.0) + stat("head_w") * 0.62
+						p.position.x = clampf(p.position.x + nv_push_dir * nvv("push", 260.0) * dt, minf(p.position.x, v.position.x + stop), maxf(p.position.x, v.end.x - stop))
+					if nv_t <= 0.0:
+						nv_step = "top"
+						var top := _head(0)
+						if not top.is_empty():
+							if top.st not in ["rest", "back", "rise"]:
+								_head_to(top, "back")
+							_start(top, "slam", true, nvv("dmg_bite", 1.2))
+				"top":
+					if not _heads_striking():
+						nv_step = ""
+						_rest(0.0)
+			if t <= 0.0:
+				_rest(0.0)
+		_:
+			_rest(0.0)
+
+## True while a head is in a blow or its telegraph.
+func _heads_striking() -> bool:
+	for hd in heads:
+		if String(hd.st) in ["bite_w", "bite", "breath_w", "breath", "slam_w", "slam"]:
+			return true
+	return false
+
+func _stage_hazards(dt: float, hp_pos: Vector2) -> void:
+	# Огненная река: each fireball aims at the hero until its shadow shows
+	var v := view_rect()
+	for hz: Dictionary in hazards:
+		if bool(hz.get("track", false)) and float(hz.t) + dt < 0.0:
+			hz.x = clampf(hp_pos.x, v.position.x + 60.0, v.end.x - 60.0)
+	for hd in heads:
+		hd.regrow_t = maxf(float(hd.get("regrow_t", 0.0)) - dt, 0.0)
+	_tick_hazards(dt, hp_pos)
+
+## The Навь aura on the heads (the body is beyond the frame) and the stage fx.
+func _draw_navi_fx() -> void:
+	if stage_i <= 0:
+		return
+	var glow: Color = stage_look.get("glow", Color.WHITE)
+	if not dead:
+		for hd in heads:
+			var p: Vector2 = hd.p
+			for i in 5:
+				var ph := fmod(anim * 0.8 + float(i) / 5.0 + float(hd.side) * 0.3, 1.0)
+				var at := p + Vector2((float(i) / 4.0 - 0.5) * stat("head_w") * 0.8, -ph * stat("head_h") * 0.9)
+				var r := (1.0 - ph) * 10.0 + 3.0
+				_nfx.draw_circle(at, r + 3.0, Color(0.02, 0.02, 0.05, 0.5 * (1.0 - ph)))
+				_nfx.draw_circle(at, r, Color(glow, 0.75 * (1.0 - ph) * navi_k))
+	_draw_stage_fx(_nfx)
+
+func _draw_stage_fx(c: CanvasItem) -> void:
+	if dead:
+		return
+	var v := view_rect()
+	var g := ground()
+	var ink := Color(0.02, 0.02, 0.04, 0.9)
+	var id := String(stage_move.get("id", ""))
+	var font := ThemeDB.fallback_font
+	# a lying head's regrow timer, and the green burst of a head that regrew
+	for hd in heads:
+		var p: Vector2 = hd.p
+		if hd.st == "down" and not bool(hd.get("struck", true)):
+			var down_t := float((stage_row.get("regrow", {}) as Dictionary).get("down_time", 3.0))
+			var k := clampf(float(hd.t) / maxf(down_t, 0.1), 0.0, 1.0)
+			c.draw_arc(p + Vector2(0, -stat("head_h") * 0.6), 22.0, -PI * 0.5, -PI * 0.5 + TAU * k, 24, Color("#7dff6a"), 5.0)
+		if float(hd.get("regrow_t", 0.0)) > 0.0:
+			var kr := float(hd.regrow_t) / 0.9
+			c.draw_arc(p, stat("head_w") * (0.4 + 0.5 * (1.0 - kr)), 0.0, TAU, 40, Color(0.5, 1.0, 0.4, kr), 8.0)
+			c.draw_string_outline(font, p + Vector2(-60, -stat("head_h") * 0.7), "+%d%%" % roundi(100.0 * float((stage_row.get("regrow", {}) as Dictionary).get("hp_heal", 0.02))), HORIZONTAL_ALIGNMENT_CENTER, 120, 20, 5, ink)
+			c.draw_string(font, p + Vector2(-60, -stat("head_h") * 0.7), "+%d%%" % roundi(100.0 * float((stage_row.get("regrow", {}) as Dictionary).get("hp_heal", 0.02))), HORIZONTAL_ALIGNMENT_CENTER, 120, 20, Color("#9dff8a"))
+	if st != "nv_w":
+		if st == "nv_bridge" and nv_step == "push":
+			var th := Color(1.0, 0.85, 0.4)
+			var hp2 := hero_pos()
+			for i in 3:
+				var ax := hp2.x + nv_push_dir * (30.0 + i * 40.0 + fposmod(anim * 300.0, 40.0))
+				c.draw_colored_polygon(PackedVector2Array([Vector2(ax, g - 50), Vector2(ax + nv_push_dir * 26.0, g - 34), Vector2(ax, g - 18)]), th)
+		return
+	var th2 := threat_col(t)
+	match id:
+		"gor_n_triple_cross":
+			# the order of the stripes: 1 left low, 2 right high, 3 top
+			var marks := [[Vector2(v.position.x + 40.0, bite_y(g, true, stat("bite_low_y"), stat("bite_high_y"))), "1"],
+				[Vector2(v.end.x - 40.0, bite_y(g, false, stat("bite_low_y"), stat("bite_high_y"))), "2"],
+				[Vector2(clampf(hero_pos().x, v.position.x + 120.0, v.end.x - 120.0), v.position.y + 60.0), "3"]]
+			for m: Array in marks:
+				var at: Vector2 = m[0]
+				c.draw_circle(at, 24.0, ink)
+				c.draw_circle(at, 20.0, Color(th2, 0.85))
+				c.draw_string(font, at + Vector2(-20, 8), String(m[1]), HORIZONTAL_ALIGNMENT_CENTER, 40, 24, Color(0.05, 0.02, 0.0))
+		"gor_n_fire_river":
+			# glow under the bridge, sparks above
+			c.draw_rect(Rect2(v.position.x, g - 18.0, v.size.x, 22.0), Color(1.0, 0.45, 0.1, 0.35 + 0.25 * sin(anim * 9.0)))
+			for i in 18:
+				var sx := v.position.x + fposmod(i * 97.0 + anim * 40.0, v.size.x)
+				var sy := v.position.y + 30.0 + fposmod(i * 37.0 + anim * 80.0, 160.0)
+				c.draw_circle(Vector2(sx, sy), 4.0, Color(1.0, 0.7, 0.2, 0.8))
+			var hx := clampf(hero_pos().x, v.position.x + 80.0, v.end.x - 80.0)
+			c.draw_rect(Rect2(hx - stat("tail_w") / 2.0, g - 8.0, stat("tail_w"), 10.0), Color(th2, 0.6))
+		"gor_n_bridge_slam":
+			# two heads rise at both edges: glowing columns where they will come down
+			for s: int in [-1, 1]:
+				var x := v.position.x + nvv("edge_in", 200.0) if s < 0 else v.end.x - nvv("edge_in", 200.0)
+				var r := Rect2(x - stat("head_w") * 0.3, v.position.y, stat("head_w") * 0.6, g - v.position.y)
+				c.draw_rect(r, Color(th2, 0.12))
+				c.draw_rect(r, th2, false, 3.0)

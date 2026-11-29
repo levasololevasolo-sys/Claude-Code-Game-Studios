@@ -40,9 +40,9 @@ static func value(level: String, key: String, t: Dictionary) -> float:
 	var row: Dictionary = levels.get(normalize(level, t), {})
 	return float(row.get(key, 0.0 if key in ZERO_KEYS else 1.0))
 
-## Value of `key` at the current level, times the Пепел vows (Ash).
+## Value of `key` at the current level, times the Пепел vows (Ash) and the виток (Navi).
 static func f(key: String) -> float:
-	return value(current, key, table()) * Ash.mult(key)
+	return value(current, key, table()) * Ash.mult(key) * Navi.mult(key)
 
 ## Display name of `level` («Былина»).
 static func name_of(level: String, t: Dictionary) -> String:
@@ -53,9 +53,10 @@ static func name_of(level: String, t: Dictionary) -> String:
 static func heal_for(amount: float, level: String, t: Dictionary) -> float:
 	return amount * value(level, "heal", t)
 
-## Heal at the current level (and the Пепел vow «Скупая вода»).
+## Heal at the current level (and the Пепел vow «Скупая вода»), then the
+## Родовое древо «Живая вода» (navi-legacy _effects.heal: × (1 + heal) after both).
 static func heal(amount: float) -> float:
-	return heal_for(amount, current, table()) * Ash.mult("heal")
+	return heal_for(amount, current, table()) * Ash.mult("heal") * Legacy.mult("heal")
 
 ## Embers multiplier: tuning embers_mult × level embers (F4).
 static func embers_mult_for(base_mult: float, level: String, t: Dictionary) -> float:
@@ -64,7 +65,7 @@ static func embers_mult_for(base_mult: float, level: String, t: Dictionary) -> f
 ## Embers multiplier at the current level, times the Пепел bonus, held to the
 ## table's embers_cap (balance pass 2026-11-29).
 static func embers_mult() -> float:
-	return cap_embers(embers_mult_for(Tune.f("embers_mult"), current, table()) * Ash.embers(), table())
+	return cap_embers(embers_mult_for(Tune.f("embers_mult"), current, table()) * Ash.embers() * Navi.mult("embers"), table())
 
 ## Total embers multiplier `m` held at table `t`'s embers_cap (absent = no cap):
 ## difficulty × Пепел × the run mods (Доля, Перекрёсток gift, Гостинец) never
