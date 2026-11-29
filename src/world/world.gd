@@ -754,6 +754,8 @@ func _spawn_lore(level: Dictionary, lr: LevelRoom, meta: MetaState, lseed: int) 
 		lp.line = pool[j]
 		lp.position = lr.cell_floor(c)
 		add_child(lp)
+		# LD-7: the minimap shows the letter once its room is open.
+		level["lore"] = (level.get("lore", []) as Array) + [{ "room": ri, "c": c }]
 
 ## Opens the pause menu (above every game screen).
 func open_pause() -> PauseMenu:

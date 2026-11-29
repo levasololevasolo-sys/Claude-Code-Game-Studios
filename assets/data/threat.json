@@ -1,10 +1,9 @@
 {
-  "_note": "Бюджет угрозы на комнату (redesign plan БЛ-1; src/run/threat_budget.gd). B(l,k) = B0 · L^(l−1) · (1 + rho·(k−1)) · N(r): l = location (tier, 1-based), k = room number in it, r = finished runs (meta.runs). N(r) goes linearly from novice_start in the first run (r = 0) to 1.0 at r = novice_runs (the fifth run). A room's budget never jumps more than sigma × the room before it (the room before the first of a location is room rooms_per_loc of the previous one). The packs of a room share its budget: members past it are cut, the room's first pack keeps at least min_pack. Traps in the room spend trap threat first, but leave at least trap_floor of the budget. enemy = threat of a kind (a reskin with 'base' uses its base's value, then default_enemy); elite_mult multiplies a marked elite.",
+  "_note": "Бюджет угрозы на комнату (redesign plan БЛ-1; src/run/threat_budget.gd). B(l,k) = B0 · L^(l−1) · (1 + rho·(k−1)) · N(r): l = location (tier, 1-based), k = room number in it, r = finished runs (meta.runs). N(r) goes linearly from novice_start in the first run (r = 0) to 1.0 at r = novice_runs (the fifth run). A room's budget never jumps more than sigma × the room before it (the room before the first of a location is room rooms_per_loc of the previous one; rooms_per_loc is read from tuning.json, LD-7). The packs of a room share its budget: members past it are cut, the room's first pack keeps at least min_pack. Traps in the room spend trap threat first, but leave at least trap_floor of the budget. enemy = threat of a kind (a reskin with 'base' uses its base's value, then default_enemy); elite_mult multiplies a marked elite.",
   "B0": 7.0,
   "L": 1.35,
   "rho": 0.08,
   "sigma": 1.25,
-  "rooms_per_loc": 6,
   "novice_start": 0.6,
   "novice_runs": 4,
   "novice_boss": 0.75,

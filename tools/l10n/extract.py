@@ -96,6 +96,16 @@ def collect(root):
             continue
         with open(os.path.join(ddir, f), encoding="utf-8") as fh:
             walk_json(f, json.load(fh), "", out)
+    # LD-7: the full map names the landmark rooms; the other template names
+    # stay designer-facing, so only flagged templates are collected.
+    for f in sorted(os.listdir(ddir)):
+        if not (f.startswith("room_templates_") and f.endswith(".json") and "draft" not in f):
+            continue
+        with open(os.path.join(ddir, f), encoding="utf-8") as fh:
+            for t in json.load(fh).get("templates", []):
+                if t.get("landmark") and CYR.search(t.get("name", "")):
+                    key = "%s:templates[%s]/name" % (f, t["id"])
+                    out.append((key, t["name"], key))
     sdir = os.path.join(root, "src")
     for dp, _dn, fns in sorted(os.walk(sdir)):
         for fn in sorted(fns):
