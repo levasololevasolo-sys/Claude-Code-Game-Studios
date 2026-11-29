@@ -210,6 +210,10 @@ func _ready() -> void:
 			var fc: Node = (load("res://tests/integration/amulet/flare_check_driver.gd") as GDScript).new()
 			fc.set("out_dir", a.trim_prefix("--flare-check="))
 			add_child(fc)
+		elif a.begins_with("--dark-audio-check="):  # run with --room=1 (a legacy room)
+			var dac: Node = (load("res://tests/integration/amulet/dark_audio_check_driver.gd") as GDScript).new()
+			dac.set("out_dir", a.trim_prefix("--dark-audio-check="))
+			add_child(dac)
 		elif a.begins_with("--weapon-check="):
 			var wc: Node = (load("res://tests/integration/loot/weapon_check_driver.gd") as GDScript).new()
 			wc.set("out_dir", a.trim_prefix("--weapon-check="))
