@@ -165,6 +165,46 @@
      "cols": 8,
      "rows": 2,
      "variants": []
+    },
+    "dive": {
+     "frames": 4,
+     "fps": 8,
+     "loop": false,
+     "cols": 4,
+     "rows": 1,
+     "variants": [
+      "rage"
+     ]
+    },
+    "surface": {
+     "frames": 4,
+     "fps": 10,
+     "loop": false,
+     "cols": 4,
+     "rows": 1,
+     "variants": [
+      "rage"
+     ]
+    },
+    "hang": {
+     "frames": 6,
+     "fps": 6,
+     "loop": true,
+     "cols": 6,
+     "rows": 1,
+     "variants": [
+      "rage"
+     ]
+    },
+    "drop": {
+     "frames": 4,
+     "fps": 12,
+     "loop": false,
+     "cols": 4,
+     "rows": 1,
+     "variants": [
+      "rage"
+     ]
     }
    },
    "parts": {},
@@ -204,6 +244,32 @@
     "roar": {
      "anim": "roar",
      "k": "roar_time"
+    },
+    "dive": {
+     "anim": "dive",
+     "k": "p2_dive_t"
+    },
+    "surface": {
+     "anim": "surface",
+     "k": "p2_surface_t"
+    },
+    "hang": {
+     "anim": "hang"
+    },
+    "climb": {
+     "anim": "hang"
+    },
+    "strand_w": {
+     "anim": "hang"
+    },
+    "drop_w": {
+     "anim": "hang"
+    },
+    "drop": {
+     "anim": "drop"
+    },
+    "down": {
+     "anim": "drop"
     }
    },
    "intro": "intro"
@@ -381,6 +447,38 @@
      "cols": 8,
      "rows": 2,
      "variants": []
+    },
+    "blind_idle": {
+     "frames": 4,
+     "fps": 6,
+     "loop": true,
+     "cols": 4,
+     "rows": 1,
+     "variants": []
+    },
+    "blind_charge": {
+     "frames": 6,
+     "fps": 12,
+     "loop": true,
+     "cols": 6,
+     "rows": 1,
+     "variants": []
+    },
+    "blind_smash": {
+     "frames": 4,
+     "fps": 10,
+     "loop": false,
+     "cols": 4,
+     "rows": 1,
+     "variants": []
+    },
+    "blind_stun": {
+     "frames": 4,
+     "fps": 6,
+     "loop": true,
+     "cols": 4,
+     "rows": 1,
+     "variants": []
     }
    },
    "parts": {},
@@ -425,6 +523,21 @@
     "roar": {
      "anim": "roar",
      "k": "roar_time"
+    },
+    "listen": {
+     "anim": "blind_idle"
+    },
+    "charge_w": {
+     "anim": "blind_idle"
+    },
+    "charge": {
+     "anim": "blind_charge"
+    },
+    "smash": {
+     "anim": "blind_smash"
+    },
+    "stun": {
+     "anim": "blind_stun"
     }
    },
    "intro": "intro"

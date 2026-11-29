@@ -143,6 +143,15 @@ func _run() -> void:
 	for m in _boss.minions:
 		if is_instance_valid(m) and not m.dead:
 			marks += 1
+	# Her drawn sheets of the later phases (w4 art): surfacing from the bog,
+	# then hanging from the ceiling thread. Pictures only, no verdict.
+	if await _fight(func() -> bool: return _boss.st == "surface", 1200, 0.0) and not _boss.dead:
+		await _frames(4)
+		await _shot("boss-kikimora-surface.png")
+	await _fight(func() -> bool: return _boss.dead or (_boss.phase >= 3 and _boss.st == "hang"), 2400)
+	if is_instance_valid(_boss) and not _boss.dead and _boss.st == "hang":
+		await _frames(20)
+		await _shot("boss-kikimora-hang.png")
 	ok = await _fight(func() -> bool: return _boss.dead, 3000, BLOW * 2.0)
 	_ok(ok, "she dies")
 	await _frames(30)
@@ -232,6 +241,9 @@ func _run_likho(id: String = "likho") -> void:
 	_ok(ok, "4 different attacks: %s" % [_boss.attack_log])
 	ok = await _fight(func() -> bool: return _boss.summons_done >= 2, 1800)
 	_ok(ok, "second summon at 30%%: summons %d" % _boss.summons_done)
+	# The blind Лихо's drawn sheets (w4 art). Picture only, no verdict.
+	if await _fight(func() -> bool: return lk.blind and _boss.st in ["charge", "stun", "smash"], 2400):
+		await _shot("boss-%s-blind.png" % id)
 	ok = await _fight(func() -> bool: return _boss.dead, 3000, BLOW * 2.0)
 	_ok(ok, "Лихо dies")
 	await _frames(30)
