@@ -824,6 +824,7 @@ func _lair_choice() -> void:
 	var scr := GodChoiceScreen.new()
 	scr.gods = gods
 	scr.held = build.gods_taken()
+	scr.build = build  # UX-4 / SD-03: the cards preview the runes
 	scr.title = "%s %s — выбери бога" % [_loc().get("boss_name", "Хозяин"), _loc().beaten] if _loc().has("beaten") else "Хозяин повержен — выбери бога"
 	scr.chosen.connect(func(g: String) -> void:
 		_note("lair god chosen: %s (of %s)" % [g, gods])

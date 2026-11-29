@@ -8,14 +8,22 @@ extends Control
 ## Emitted with the chosen god id.
 signal chosen(god: String)
 
-const CARD: Vector2 = Vector2(380, 480)
+## UX-4 / SD-03: the card grew 120 px in height (and 60 in width) for the
+## status line, the four slot runes, duos, legend and the consequence.
+const CARD: Vector2 = Vector2(440, 640)
 const GAP: float = 48.0
-const TOP: float = 290.0
+const TOP: float = 270.0
+## Slots listed on a card, in order (SD-03: Удар, Рывок, Вспышка, Свойство).
+const PREVIEW_SLOTS: Array[String] = ["strike", "dash", "flare", "passive"]
+const C_GOLD: Color = Color("#FFC94A")
 
 ## God ids on the cards (DoorRules.lair_gods()).
 var gods: Array[String] = []
 ## Gods the hero already holds (the card says «новый бог» for the others).
 var held: Array[String] = []
+## The hero's build (display only: the card previews what this god gives);
+## null = an empty build (the start offer, tests).
+var build: RunBuild
 ## Title line, e.g. the beaten boss.
 var title: String = "Хозяин повержен — выбери бога"
 var selected: int = 0
@@ -23,6 +31,8 @@ var selected: int = 0
 var input: ChoiceInput
 
 func _ready() -> void:
+	if build == null:
+		build = RunBuild.make()
 	UiArt.style("panel_card")  # load the card frame now, not in _draw
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	size = Vector2(1920, 1080)
@@ -90,6 +100,55 @@ static func heading(ids: Array[String], choose_title: String) -> Dictionary:
 	return { "title": choose_title,
 		"hint": "Выбранный бог даст выбор своих рун · ← → / крестовина или 1–%d · Enter / E / A / щелчок" % ids.size() }
 
+## What a card of god `g` shows for build `b` (SD-03, UX-4). Pure on `b`:
+## {slots: [{slot, label, rune, name, have, level, replace, replace_level}],
+##  duos: [partner god ids, at most 3], duo_more: int, legend: rune name or "",
+##  against: «против …» or "", runes_held: int, consequence: text}.
+## `boss_mark` is BossWeakRules.mark's text for this god ("" = none).
+static func preview(b: RunBuild, g: String, gods_tbl: Dictionary, boss_mark: String = "") -> Dictionary:
+	var slots: Array = []
+	var held_n := 0
+	for slot in PREVIEW_SLOTS:
+		var rid := ""
+		for id: String in b.table:
+			var r := b.row(id)
+			if id.begins_with("_") or String(r.get("god", "")) != g or String(r.get("slot", "")) != slot or not bool(r.get("implemented", true)):
+				continue
+			if rid == "" or (b.has(id) and not b.has(rid)):
+				rid = id
+		if rid == "":
+			continue
+		var row := { "slot": slot, "label": String(RunBuild.SLOT_LABEL.get(slot, slot)), "rune": rid,
+			"name": String(b.row(rid).get("name", rid)), "have": b.has(rid), "level": b.level(rid),
+			"replace": "", "replace_level": 0 }
+		if row.have:
+			held_n += 1
+		elif slot in RunBuild.SINGLE_SLOTS and String(b.slots.get(slot, "")) != "":
+			var old := String(b.slots[slot])
+			row.replace = String(b.row(old).get("name", old))
+			row.replace_level = b.level(old)
+		slots.append(row)
+	for id: String in b.passives:
+		if b.god_of(id) == g and not slots.any(func(x: Dictionary) -> bool: return x.rune == id):
+			held_n += 1
+	var partners: Array[String] = []
+	for d in b.duos_for(g):
+		for pg: Variant in b.row(d).get("gods", []):
+			if String(pg) != g and not String(pg) in partners:
+				partners.append(String(pg))
+	var leg := GodLegends.offerable(b, g)
+	var nm := String((gods_tbl.get(g, {}) as Dictionary).get("name", g))
+	var cons := "усилит твои руны %s (%d)" % [nm, held_n] if held_n > 0 else "новый бог: новый слот статуса"
+	return { "slots": slots, "duos": partners.slice(0, 3), "duo_more": maxi(partners.size() - 3, 0),
+		"legend": String(b.row(leg).get("name", leg)) if leg != "" else "", "against": boss_mark,
+		"runes_held": held_n, "consequence": cons }
+
+## BossWeakRules.mark of god `g` against the boss the hero is heading to ("" = none).
+static func boss_mark_of(g: String) -> String:
+	if BossWeakRules.target == "":
+		return ""
+	return BossWeakRules.mark([g], BossWeakRules.target, BossWeakRules.table())
+
 func _draw() -> void:
 	var font: Font = UiFont.get_font()
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.03, 0.04, 0.85))
@@ -108,11 +167,58 @@ func _draw() -> void:
 		else:
 			draw_rect(r, Color(0.07, 0.09, 0.1, 0.96))
 			draw_rect(r, col if i == selected else Color(col, 0.55), false, 6.0 if i == selected else 3.0)
-		if gods.size() > 1:
-			draw_string(font, r.position + Vector2(0, 46), Loc.t("%d" % (i + 1)), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 28, col)
-		if not GodGlyph.draw_portrait(self, g, r.position + Vector2(r.size.x / 2.0, 180), 108.0):
-			GodGlyph.draw(self, g, r.position + Vector2(r.size.x / 2.0, 190), 80.0, col)
-		draw_string(font, r.position + Vector2(0, 340), Loc.t(String(row.get("name", g))), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 44, Color("#f4ecd8"))
-		draw_string(font, r.position + Vector2(0, 390), Loc.t(String(row.get("word", ""))), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 26, col)
-		var tag := "у тебя уже есть" if g in held else "новый бог"
-		draw_string(font, r.position + Vector2(0, r.size.y - 30), Loc.t(tag), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 24, Color(0.75, 0.8, 0.75))
+		_draw_card(font, r, g, row, col)
+
+## One card's content (UX-4 + SD-03): number, portrait, name, status word and
+## its definition, the four slot runes, duos, legend, boss mark, consequence.
+func _draw_card(font: Font, r: Rect2, g: String, row: Dictionary, col: Color) -> void:
+	var cx := r.position.x + r.size.x / 2.0
+	var pad := 28.0
+	var inner := r.size.x - pad * 2.0
+	if gods.size() > 1:
+		draw_string(font, r.position + Vector2(0, 46), Loc.t("%d" % (gods.find(g) + 1)), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 28, col)
+	if not GodGlyph.draw_portrait(self, g, Vector2(cx, r.position.y + 115), 70.0):
+		GodGlyph.draw(self, g, Vector2(cx, r.position.y + 115), 56.0, col)
+	draw_string(font, r.position + Vector2(0, 222), Loc.t(String(row.get("name", g))), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 40, Color("#f4ecd8"))
+	draw_string(font, r.position + Vector2(0, 256), Loc.t(String(row.get("word", ""))), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 26, col)
+	var desc := Loc.t(String(row.get("word_desc", "")))
+	if desc != "":
+		draw_multiline_string(font, r.position + Vector2(pad, 286), desc, HORIZONTAL_ALIGNMENT_CENTER, inner, 20, 2, Color(0.86, 0.84, 0.78))
+	var pv := preview(build, g, Tune.table("gods"), boss_mark_of(g))
+	var y := r.position.y + 350.0
+	for sr: Dictionary in pv.slots:
+		var ic := Vector2(r.position.x + pad + 24.0, y)
+		if bool(sr.have):
+			draw_rect(Rect2(ic - Vector2(27, 27), Vector2(54, 54)), C_GOLD, false, 3.0)
+		if not GodGlyph.draw_icon(self, "rune", String(sr.rune), ic, 24.0):
+			draw_circle(ic, 20.0, Color(col, 0.35))
+		var tx := r.position.x + pad + 60.0
+		var tw := r.end.x - pad - tx
+		draw_string(font, Vector2(tx, y - 4), Loc.t(String(sr.label)) + " · " + Loc.t(String(sr.name)), HORIZONTAL_ALIGNMENT_LEFT, tw, 18, Color("#f4ecd8"))
+		var sub := ""
+		var sc := Color(0.7, 0.72, 0.68)
+		if bool(sr.have):
+			sub = Loc.t("есть") + (" · " + Loc.t("ур.%d") % int(sr.level) if int(sr.level) > 0 else "")
+			sc = C_GOLD
+		elif String(sr.replace) != "":
+			sub = Loc.t("заменит: %s ур.%d") % [Loc.t(String(sr.replace)), int(sr.replace_level)]
+		draw_string(font, Vector2(tx, y + 18), sub, HORIZONTAL_ALIGNMENT_LEFT, tw, 18, sc)
+		y += 58.0
+	y = r.position.y + 590.0 - 36.0
+	var extra: Array[String] = []
+	if not (pv.duos as Array).is_empty():
+		var dx := r.position.x + pad
+		draw_string(font, Vector2(dx, y), Loc.t("Дуэты:"), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.8, 0.8, 0.75))
+		dx += font.get_string_size(Loc.t("Дуэты:"), HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 18.0
+		for pg: String in pv.duos:
+			GodGlyph.draw(self, pg, Vector2(dx, y - 6), 12.0, Enemy.god_colour(pg))
+			dx += 30.0
+		if int(pv.duo_more) > 0:
+			draw_string(font, Vector2(dx - 6, y), "+%d" % int(pv.duo_more), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.8, 0.8, 0.75))
+	if String(pv.legend) != "":
+		extra.append(Loc.t("Легенда: %s") % Loc.t(String(pv.legend)))
+	if String(pv.against) != "":
+		extra.append(Loc.t(String(pv.against)))
+	if not extra.is_empty():
+		draw_string(font, Vector2(r.position.x + pad, y), " · ".join(extra), HORIZONTAL_ALIGNMENT_RIGHT, inner, 18, C_GOLD)
+	draw_string(font, r.position + Vector2(pad, r.size.y - 26), Loc.t(String(pv.consequence)), HORIZONTAL_ALIGNMENT_CENTER, inner, 20, Color(0.8, 0.88, 0.78) if int(pv.runes_held) == 0 else C_GOLD)
