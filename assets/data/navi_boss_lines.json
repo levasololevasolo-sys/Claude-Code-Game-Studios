@@ -1,30 +1,33 @@
 {
- "_note": "Boss lines of the story layers (design/narrative/story-layers.md §5), dialogue.json boss_lines shape. moment navi_stage: lore line said when the boss enters its Навья стадия (after the stage entry line of navi.json boss_stages), when.navi_min = виток of the current run (stages open at 3: kikimora, likho, yaga; 7: morena, gorynych; 11: koschei; 15: koschei, stage koschei_2). The rest are defeat / hero_death lines of the secrets (their base-line answers in navi_lines.json set the nv_* flags). Order = preference: the first matching line wins, so the higher-виток line stands first.",
- "lines": [],
+ "_note": "Boss lines of the story layers (design/narrative/story-layers.md §5), dialogue.json boss_lines shape. moment navi_stage: lore line said when the boss enters its Навья стадия (after the stage entry line of navi.json boss_stages), when.navi_min = виток of the current run (assumed stages: kikimora, likho, yaga 3; morena, gorynych 7; koschei 11 «Кощеево царство» and 19 koschei_2 «Смерть в игле»; law 15 zloba adds no stage, only fiercer stages: the 15+ lines are said on the old stages). The rest are defeat / hero_death lines of the secrets (their base-line answers in navi_lines.json set the nv_* flags). Ids keep their old виток suffix; when.navi_min is the truth. Order = preference: the first matching line wins, so the higher-виток line stands first.",
+ "lines": [
+ ],
  "boss_lines": [
+  {"id": "nv_kik_stage_16", "boss": "kikimora", "moment": "navi_stage", "text": "BOSS_NV_KIK_STAGE_16", "ru": "Девочку отпустила. Под тиной пусто. Пряду теперь для себя. Плохо выходит.", "once": true, "when": {"navi_min": 16, "flags_all": ["nv_girl_found"]}},
   {"id": "nv_kik_stage_8", "boss": "kikimora", "moment": "navi_stage", "text": "BOSS_NV_KIK_STAGE_8", "ru": "Эту не отдам. Девочку с ленточкой. Она у меня первая. Её никто не искал.", "once": true, "when": {"navi_min": 8}},
   {"id": "nv_kik_stage_3", "boss": "kikimora", "moment": "navi_stage", "text": "BOSS_NV_KIK_STAGE_3", "ru": "Под тиной прядут все, кого забыли. Нас много. Мы прядём быстрее тебя.", "once": false, "when": {"navi_min": 3}},
   {"id": "nv_kik_defeat_10", "boss": "kikimora", "moment": "defeat", "text": "BOSS_NV_KIK_DEFEAT_10", "ru": "Бери. Пусть идёт. Отец её всё равно кругами ходит. Как я.", "once": true, "when": {"navi_min": 10}},
-
-  {"id": "nv_likho_stage_11", "boss": "likho", "moment": "navi_stage", "text": "BOSS_NV_LIKHO_STAGE_11", "ru": "Я было первым. Первым, кого забыли. Глаз один остался. Смотрит вниз.", "once": true, "when": {"navi_min": 11}},
+  {"id": "nv_likho_stage_17", "boss": "likho", "moment": "navi_stage", "text": "BOSS_NV_LIKHO_STAGE_17", "ru": "Деды будут? Всех позовёте? И меня? ...Не зовите. Помните просто.", "once": true, "when": {"navi_min": 17}},
+  {"id": "nv_likho_stage_11", "boss": "likho", "moment": "navi_stage", "text": "BOSS_NV_LIKHO_STAGE_11", "ru": "Я было первым. Первым, кого забыли. Глаз один остался. Смотрит вниз.", "once": true, "when": {"navi_min": 12}},
   {"id": "nv_likho_stage_3", "boss": "likho", "moment": "navi_stage", "text": "BOSS_NV_LIKHO_STAGE_3", "ru": "Ты звенишь. А под тобой никто не звенит. Их забыли. Им тихо. Мне завидно.", "once": false, "when": {"navi_min": 3}},
-  {"id": "nv_likho_defeat_11", "boss": "likho", "moment": "defeat", "text": "BOSS_NV_LIKHO_DEFEAT_11", "ru": "Не называй меня. Не надо. Просто помни, что я было.", "once": true, "when": {"navi_min": 11}},
-
+  {"id": "nv_likho_defeat_11", "boss": "likho", "moment": "defeat", "text": "BOSS_NV_LIKHO_DEFEAT_11", "ru": "Не называй меня. Не надо. Просто помни, что я было.", "once": true, "when": {"navi_min": 12}},
+  {"id": "nv_yaga_stage_15", "boss": "yaga", "moment": "navi_stage", "text": "BOSS_NV_YAGA_STAGE_15", "ru": "Боги встали, изба пляшет. Мне б на Деды. Старая я. Позовёшь бабку?", "once": true, "when": {"navi_min": 15}},
   {"id": "nv_yaga_stage_3", "boss": "yaga", "moment": "navi_stage", "text": "BOSS_NV_YAGA_STAGE_3", "ru": "Я тоже граница, как ваш Чур. Только я помню всех, кого не пустила.", "once": false, "when": {"navi_min": 3}},
   {"id": "nv_yaga_stage_9", "boss": "yaga", "moment": "navi_stage", "text": "BOSS_NV_YAGA_STAGE_9", "ru": "Боги ворочаются, изба трясётся. Разбудишь всех, кто тебе печь топить будет?", "once": true, "when": {"navi_min": 9}},
-
-  {"id": "nv_morena_stage_11", "boss": "morena", "moment": "navi_stage", "text": "BOSS_NV_MORENA_STAGE_11", "ru": "Я знаю все имена. Всех, кого вела. Спроси, если смелый.", "once": true, "when": {"navi_min": 11}},
+  {"id": "nv_morena_stage_18", "boss": "morena", "moment": "navi_stage", "text": "BOSS_NV_MORENA_STAGE_18", "ru": "Скоро приду к вам гостьей. Гостей не бьют. А сегодня можно. Бей.", "once": true, "when": {"navi_min": 18}},
+  {"id": "nv_morena_stage_11", "boss": "morena", "moment": "navi_stage", "text": "BOSS_NV_MORENA_STAGE_11", "ru": "Я знаю все имена. Всех, кого вела. Спроси, если смелый.", "once": true, "when": {"navi_min": 13}},
   {"id": "nv_morena_stage_7", "boss": "morena", "moment": "navi_stage", "text": "BOSS_NV_MORENA_STAGE_7", "ru": "Ты уже просился на мост однажды. Маленький. Босой. Не помнишь?", "once": false, "when": {"navi_min": 7}},
-  {"id": "nv_morena_defeat_11", "boss": "morena", "moment": "defeat", "text": "BOSS_NV_MORENA_DEFEAT_11", "ru": "Ведунью вашу звали Ясна. Ночь взяла это слово первым. Отдай ей сам.", "once": true, "when": {"navi_min": 11}},
+  {"id": "nv_morena_defeat_11", "boss": "morena", "moment": "defeat", "text": "BOSS_NV_MORENA_DEFEAT_11", "ru": "Ведунью вашу звали Ясна. Ночь взяла это слово первым. Отдай ей сам.", "once": true, "when": {"navi_min": 13, "flags_all": ["nv_s11_seen"]}},
   {"id": "nv_morena_death_6", "boss": "morena", "moment": "hero_death", "text": "BOSS_NV_MORENA_DEATH_6", "ru": "Не сейчас. Я тебе это уже говорила. Тебе было семь.", "once": true, "when": {"navi_min": 6}},
-
-  {"id": "nv_gor_stage_10", "boss": "gorynych", "moment": "navi_stage", "text": "BOSS_NV_GOR_STAGE_10", "ru": "С: Мы видели всех, кто падал. Л: Каждого. П: Никто не спросил, как их звали.", "once": true, "when": {"navi_min": 10}},
+  {"id": "nv_gor_stage_18", "boss": "gorynych", "moment": "navi_stage", "text": "BOSS_NV_GOR_STAGE_18", "ru": "С: Скоро позовёте? Л: Мы скажем имена. П: Все! Мы считали!", "once": true, "when": {"navi_min": 18}},
+  {"id": "nv_gor_stage_10", "boss": "gorynych", "moment": "navi_stage", "text": "BOSS_NV_GOR_STAGE_10", "ru": "С: Мы видели всех, кто падал. Л: Каждого. П: Никто не спросил, как их звали.", "once": true, "when": {"navi_min": 14}},
   {"id": "nv_gor_stage_7", "boss": "gorynych", "moment": "navi_stage", "text": "BOSS_NV_GOR_STAGE_7", "ru": "С: Под мостом река. Мы в неё веками смотрим. Л: Не смотри с нами. П: Смотри!", "once": false, "when": {"navi_min": 7}},
-  {"id": "nv_gor_defeat_10", "boss": "gorynych", "moment": "defeat", "text": "BOSS_NV_GOR_DEFEAT_10", "ru": "С: Спроси. Л: Скажем. П: Всех! Долго будет.", "once": true, "when": {"navi_min": 10}},
-
-  {"id": "nv_kos_stage_15", "boss": "koschei", "moment": "navi_stage", "text": "BOSS_NV_KOS_STAGE_15", "ru": "Сломаешь иглу, меня забудут. Совсем. Хоть ты запомни, что я был.", "once": false, "when": {"navi_min": 15}},
+  {"id": "nv_gor_defeat_10", "boss": "gorynych", "moment": "defeat", "text": "BOSS_NV_GOR_DEFEAT_10", "ru": "С: Спроси. Л: Скажем. П: Всех! Долго будет.", "once": true, "when": {"navi_min": 14}},
+  {"id": "nv_kos_stage_20", "boss": "koschei", "moment": "navi_stage", "text": "BOSS_NV_KOS_STAGE_20", "ru": "Меня записали. Встаю по старой памяти. Бей, богатырь. Мне теперь не страшно.", "once": false, "when": {"navi_min": 20, "flags_all": ["nv_true_end", "nv_koschei_named"]}},
+  {"id": "nv_kos_stage_20b", "boss": "koschei", "moment": "navi_stage", "text": "BOSS_NV_KOS_STAGE_20B", "ru": "Не записали. Ну и пусть. Игла моя. Смерть моя. Хоть это моё.", "once": false, "when": {"navi_min": 20, "flags_all": ["nv_true_end", "nv_koschei_left"]}},
+  {"id": "nv_kos_stage_15", "boss": "koschei", "moment": "navi_stage", "text": "BOSS_NV_KOS_STAGE_15", "ru": "Сломаешь иглу, меня забудут. Совсем. Хоть ты запомни, что я был.", "once": false, "when": {"navi_min": 19}},
   {"id": "nv_kos_stage_11", "boss": "koschei", "moment": "navi_stage", "text": "BOSS_NV_KOS_STAGE_11", "ru": "Я посмотрел вниз и увидел: там всех забывают. Всех. Я не захотел. Вот и всё.", "once": false, "when": {"navi_min": 11}},
-  {"id": "nv_kos_defeat_13", "boss": "koschei", "moment": "defeat", "text": "BOSS_NV_KOS_DEFEAT_13", "ru": "Мать звала меня кощеем. Худенький был. Имени не помню. Сгорело. Запомни хоть это.", "once": true, "when": {"navi_min": 13}},
+  {"id": "nv_kos_defeat_13", "boss": "koschei", "moment": "defeat", "text": "BOSS_NV_KOS_DEFEAT_13", "ru": "Мать звала меня кощеем. Худенький был. Имени не помню. Сгорело. Запомни хоть это.", "once": true, "when": {"navi_min": 16}},
   {"id": "nv_kos_defeat_9", "boss": "koschei", "moment": "defeat", "text": "BOSS_NV_KOS_DEFEAT_9", "ru": "Дуб треснул? Не буди дуб, я просил. В нём гром. Достанется и мне, и тебе.", "once": true, "when": {"navi_min": 9}},
   {"id": "nv_kos_intro_7", "boss": "koschei", "moment": "intro", "text": "BOSS_NV_KOS_INTRO_7", "ru": "В сказке я богаче. Но в сказке меня зовут только Кощеем. Обидно, знаешь.", "once": true, "when": {"navi_min": 7, "flags_all": ["finale_seen"]}}
  ]
