@@ -24,14 +24,6 @@
   "note": "source out/enf_balvan_idle.png; "
  },
  {
-  "name": "enf_balvan_move",
-  "queue_index": 291,
-  "tries": 1,
-  "status": "ok",
-  "file": "enemies/enf_balvan_move.png",
-  "note": "source out/enf_balvan_move.png; "
- },
- {
   "name": "enf_balvan_windup",
   "queue_index": 292,
   "tries": 1,
@@ -78,14 +70,6 @@
   "status": "ok",
   "file": "enemies/enf_thrower_windup.png",
   "note": "source out/enf_thrower_windup.png; "
- },
- {
-  "name": "enf_thrower_attack",
-  "queue_index": 299,
-  "tries": 1,
-  "status": "ok",
-  "file": "enemies/enf_thrower_attack.png",
-  "note": "source out/enf_thrower_attack.png; "
  },
  {
   "name": "enf_balvan_hurt",
@@ -136,28 +120,12 @@
   "note": "source out/enf_vodyanitsa_move.png; "
  },
  {
-  "name": "enf_vodyanitsa_windup",
-  "queue_index": 305,
-  "tries": 1,
-  "status": "ok",
-  "file": "enemies/enf_vodyanitsa_windup.png",
-  "note": "source out/enf_vodyanitsa_windup.png; "
- },
- {
   "name": "enf_vodyanitsa_attack",
   "queue_index": 306,
   "tries": 1,
   "status": "ok",
   "file": "enemies/enf_vodyanitsa_attack.png",
   "note": "source out/enf_vodyanitsa_attack.png; "
- },
- {
-  "name": "enf_vodyanitsa_song",
-  "queue_index": 307,
-  "tries": 1,
-  "status": "ok",
-  "file": "enemies/enf_vodyanitsa_song.png",
-  "note": "source out/enf_vodyanitsa_song.png; "
  },
  {
   "name": "enf_vodyanitsa_death",
@@ -174,14 +142,6 @@
   "status": "ok",
   "file": "enemies/enf_bognitsa_idle.png",
   "note": "source out/enf_bognitsa_idle.png; "
- },
- {
-  "name": "enf_bognitsa_move",
-  "queue_index": 311,
-  "tries": 1,
-  "status": "ok",
-  "file": "enemies/enf_bognitsa_move.png",
-  "note": "source out/enf_bognitsa_move.png; "
  },
  {
   "name": "enf_bognitsa_windup",
@@ -256,14 +216,6 @@
   "note": "source out/enf_crawler_idle.png; "
  },
  {
-  "name": "enf_crawler_move",
-  "queue_index": 321,
-  "tries": 1,
-  "status": "ok",
-  "file": "enemies/enf_crawler_move.png",
-  "note": "source out/enf_crawler_move.png; "
- },
- {
   "name": "enf_crawler_windup",
   "queue_index": 322,
   "tries": 1,
@@ -288,14 +240,6 @@
   "note": "source out/enf_crawler_attack.png; "
  },
  {
-  "name": "enf_crawler_death",
-  "queue_index": 326,
-  "tries": 1,
-  "status": "ok",
-  "file": "enemies/enf_crawler_death.png",
-  "note": "source out/enf_crawler_death.png; "
- },
- {
   "name": "enf_shishiga_idle",
   "queue_index": 327,
   "tries": 1,
@@ -310,22 +254,6 @@
   "status": "ok",
   "file": "enemies/enf_shishiga_move.png",
   "note": "source out/enf_shishiga_move.png; "
- },
- {
-  "name": "enf_shishiga_windup",
-  "queue_index": 329,
-  "tries": 1,
-  "status": "ok",
-  "file": "enemies/enf_shishiga_windup.png",
-  "note": "source out/enf_shishiga_windup.png; "
- },
- {
-  "name": "enf_crawler_charge",
-  "queue_index": 324,
-  "tries": 1,
-  "status": "ok",
-  "file": "enemies/enf_crawler_charge.png",
-  "note": "source out/enf_crawler_charge.png; charge frames drawn ~0.65x idle size; scale ~1.5 in engine"
  },
  {
   "name": "enf_crawler_hurt",
@@ -456,14 +384,6 @@
   "note": "source out/enf_bloat_explode.png; gas cloud has pinkish tints near the key colour; check chroma key"
  },
  {
-  "name": "enf_kikimora_pend_w",
-  "queue_index": 345,
-  "tries": 1,
-  "status": "ok",
-  "file": "bosses/enf_kikimora_pend_w.png",
-  "note": "source out/enf_kikimora_pend_w.png; "
- },
- {
   "name": "enf_kikimora_pend",
   "queue_index": 346,
   "tries": 1,
@@ -472,28 +392,12 @@
   "note": "source out/enf_kikimora_pend.png; "
  },
  {
-  "name": "enf_kikimora_lunge_w",
-  "queue_index": 347,
-  "tries": 1,
-  "status": "ok",
-  "file": "bosses/enf_kikimora_lunge_w.png",
-  "note": "source out/enf_kikimora_lunge_w.png; "
- },
- {
   "name": "enf_kikimora_lunge",
   "queue_index": 348,
   "tries": 1,
   "status": "ok",
   "file": "bosses/enf_kikimora_lunge.png",
   "note": "source out/enf_kikimora_lunge.png; "
- },
- {
-  "name": "enf_kikimora_wave_w",
-  "queue_index": 349,
-  "tries": 1,
-  "status": "ok",
-  "file": "bosses/enf_kikimora_wave_w.png",
-  "note": "source out/enf_kikimora_wave_w.png; "
  },
  {
   "name": "enf_kikimora_wave",
@@ -678,5 +582,101 @@
   "status": "ok",
   "file": "bosses/bf_yaga_hut_kick.png",
   "note": "source out/bf_yaga_hut_kick.png; hut design (roof, skull) varies a little between sheets"
+ },
+ {
+  "name": "enf_balvan_move",
+  "queue_index": 291,
+  "tries": 2,
+  "status": "ok",
+  "file": "enemies/enf_balvan_move.png",
+  "note": "source out/enf_balvan_move.png; redo after art review"
+ },
+ {
+  "name": "enf_thrower_attack",
+  "queue_index": 299,
+  "tries": 2,
+  "status": "ok",
+  "file": "enemies/enf_thrower_attack.png",
+  "note": "source out/enf_thrower_attack.png; redo after art review"
+ },
+ {
+  "name": "enf_vodyanitsa_windup",
+  "queue_index": 305,
+  "tries": 2,
+  "status": "ok",
+  "file": "enemies/enf_vodyanitsa_windup.png",
+  "note": "source out/enf_vodyanitsa_windup.png; redo after art review"
+ },
+ {
+  "name": "enf_vodyanitsa_song",
+  "queue_index": 307,
+  "tries": 2,
+  "status": "ok",
+  "file": "enemies/enf_vodyanitsa_song.png",
+  "note": "source out/enf_vodyanitsa_song.png; redo after art review"
+ },
+ {
+  "name": "enf_crawler_move",
+  "queue_index": 321,
+  "tries": 2,
+  "status": "ok",
+  "file": "enemies/enf_crawler_move.png",
+  "note": "source out/enf_crawler_move.png; redo after art review"
+ },
+ {
+  "name": "enf_crawler_charge",
+  "queue_index": 324,
+  "tries": 2,
+  "status": "ok",
+  "file": "enemies/enf_crawler_charge.png",
+  "note": "source out/enf_crawler_charge.png; redo after art review"
+ },
+ {
+  "name": "enf_crawler_death",
+  "queue_index": 326,
+  "tries": 2,
+  "status": "ok",
+  "file": "enemies/enf_crawler_death.png",
+  "note": "source out/enf_crawler_death.png; redo after art review"
+ },
+ {
+  "name": "enf_bognitsa_move",
+  "queue_index": 311,
+  "tries": 2,
+  "status": "ok",
+  "file": "enemies/enf_bognitsa_move.png",
+  "note": "source out/enf_bognitsa_move.png; redo after art review"
+ },
+ {
+  "name": "enf_shishiga_windup",
+  "queue_index": 329,
+  "tries": 2,
+  "status": "ok",
+  "file": "enemies/enf_shishiga_windup.png",
+  "note": "source out/enf_shishiga_windup.png; redo after art review"
+ },
+ {
+  "name": "enf_kikimora_pend_w",
+  "queue_index": 345,
+  "tries": 2,
+  "status": "ok",
+  "file": "bosses/enf_kikimora_pend_w.png",
+  "note": "source out/enf_kikimora_pend_w.png; redo after art review"
+ },
+ {
+  "name": "enf_kikimora_lunge_w",
+  "queue_index": 347,
+  "tries": 2,
+  "status": "ok",
+  "file": "bosses/enf_kikimora_lunge_w.png",
+  "note": "source out/enf_kikimora_lunge_w.png; redo after art review"
+ },
+ {
+  "name": "enf_kikimora_wave_w",
+  "queue_index": 349,
+  "tries": 2,
+  "status": "ok",
+  "file": "bosses/enf_kikimora_wave_w.png",
+  "note": "source out/enf_kikimora_wave_w.png; redo after art review"
  }
 ]
