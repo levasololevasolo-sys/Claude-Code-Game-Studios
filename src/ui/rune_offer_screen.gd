@@ -283,22 +283,23 @@ static func draw_rarity_frame(ci: CanvasItem, r: Rect2, rk: int, c: Color, lit: 
 		var inner := r.grow(-10.0)
 		ci.draw_rect(inner, INK, false, 6.0)
 		ci.draw_rect(inner, fc, false, 2.5)
-		var top := Vector2(r.get_center().x, r.position.y)
-		var peak := PackedVector2Array([top + Vector2(-46, 2), top + Vector2(0, -34), top + Vector2(46, 2)])
+		# the kokoshnik peak hangs under the card: the slot label sits above it
+		var bot := Vector2(r.get_center().x, r.end.y)
+		var peak := PackedVector2Array([bot + Vector2(-46, -2), bot + Vector2(0, 30), bot + Vector2(46, -2)])
 		ci.draw_colored_polygon(peak, fc)
 		ci.draw_polyline(PackedVector2Array([peak[0], peak[1], peak[2], peak[0]]), INK, 5.0)
-		ci.draw_circle(top + Vector2(0, -12), 6.0, INK)
+		ci.draw_circle(bot + Vector2(0, 10), 6.0, INK)
 	if rk >= 3:
-		var step := 40.0
-		var n := int(r.size.x / step)
-		for k in n:
-			var x := r.position.x + (k + 0.5) * r.size.x / n
-			for edge: Array in [[r.position.y - 2.0, -1.0], [r.end.y + 2.0, 1.0]]:
-				var y: float = edge[0]
-				var s: float = edge[1]
-				var tooth := PackedVector2Array([Vector2(x - 9, y), Vector2(x, y + s * 16.0), Vector2(x + 9, y)])
-				ci.draw_colored_polygon(tooth, fc)
-				ci.draw_polyline(PackedVector2Array([tooth[0], tooth[1], tooth[2]]), INK, 3.0)
+		# teeth along the bottom and both sides (the top edge stays clear for the label)
+		var nb := int(r.size.x / 40.0)
+		for k in nb:
+			var x := r.position.x + (k + 0.5) * r.size.x / nb
+			_tooth(ci, Vector2(x, r.end.y + 2.0), Vector2(0, 1), fc)
+		var ns := int(r.size.y / 44.0)
+		for k in ns:
+			var y := r.position.y + (k + 0.5) * r.size.y / ns
+			_tooth(ci, Vector2(r.position.x - 2.0, y), Vector2(-1, 0), fc)
+			_tooth(ci, Vector2(r.end.x + 2.0, y), Vector2(1, 0), fc)
 	if rk >= 1:
 		for p: Vector2 in [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]:
 			if rk == 1:
@@ -316,6 +317,13 @@ static func draw_rarity_frame(ci: CanvasItem, r: Rect2, rk: int, c: Color, lit: 
 				ci.draw_polyline(ring, INK, 7.0)
 				ci.draw_colored_polygon(pts, fc)
 				ci.draw_circle(p, 3.5, INK)
+
+## One inked frame tooth at `at`, pointing along `dir` (Былинная frame).
+static func _tooth(ci: CanvasItem, at: Vector2, dir: Vector2, c: Color) -> void:
+	var side := Vector2(-dir.y, dir.x) * 9.0
+	var t := PackedVector2Array([at - side, at + dir * 15.0, at + side])
+	ci.draw_colored_polygon(t, c)
+	ci.draw_polyline(t, INK, 3.0)
 
 ## Chernobog's price in words (gods-expansion §3.8).
 static func price_text(pr: Dictionary) -> String:
