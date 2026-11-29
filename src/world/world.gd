@@ -261,6 +261,10 @@ func _ready() -> void:
 			var l2: Node = (load("res://tests/integration/run/level2_check_driver.gd") as GDScript).new()
 			l2.set("out_dir", a.trim_prefix("--level2-check="))
 			add_child(l2)
+		elif a.begins_with("--grudge-check="):  # redesign Н-8 / И-7
+			var gk: Node = (load("res://tests/integration/run/grudge_check_driver.gd") as GDScript).new()
+			gk.set("out_dir", a.trim_prefix("--grudge-check="))
+			add_child(gk)
 		elif a.begins_with("--aim-check="):
 			var ac: Node = (load("res://tests/integration/loot/aim_check_driver.gd") as GDScript).new()
 			ac.set("out_dir", a.trim_prefix("--aim-check="))

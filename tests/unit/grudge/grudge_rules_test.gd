@@ -128,3 +128,12 @@ func test_grudge_json_has_every_key() -> void:
 	var t := Tune.table("grudge")
 	for k in ["embers_share", "hint_after", "guard_hp", "reach", "skip_roles", "title", "rules", "revenge_lines", "burn_line", "hint_line", "summary"]:
 		assert_bool(t.has(k)).override_failure_message("grudge.json lacks " + k).is_true()
+
+func test_spread_x_guard_left_knot_right() -> void:
+	assert_vector(GrudgeRules.spread_x(500.0, 300.0, 0.0, 2000.0)).is_equal(Vector2(380.0, 680.0))
+
+func test_spread_x_slides_inside_the_span() -> void:
+	assert_vector(GrudgeRules.spread_x(100.0, 300.0, 50.0, 2000.0)).is_equal(Vector2(50.0, 350.0))
+
+func test_spread_x_narrow_span_uses_its_ends() -> void:
+	assert_vector(GrudgeRules.spread_x(100.0, 300.0, 50.0, 200.0)).is_equal(Vector2(50.0, 200.0))

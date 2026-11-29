@@ -1,9 +1,10 @@
 {
-  "_note": "Узел гибели и кровная обида (redesign-plan Н-8 / СВ-5). On death a knot of the hero's thread keeps embers_share of the embers lost in Навь; next run the killer kind guards it in the same location and section as a named elite. hint_after = runs the grudge may hang unanswered before Доля gives a hint. skip_roles = kinds that cannot stand guard on open ground (the knot then lies unguarded). guard_hp = extra hp multiplier on top of elite_hp. reach = px to pick the knot up. rules = the killer's way, by enemies.json role, shown over the guard and on the summary; rule_default when a role is missing. Text: title (%s = kind name), revenge_lines (Баюн), burn_line, hint_line (%s kind, %s location, %s rule).",
+  "_note": "Узел гибели и кровная обида (redesign-plan Н-8 / СВ-5). On death a knot of the hero's thread keeps embers_share of the embers lost in Навь; next run the killer kind guards it in the same location and section as a named elite. hint_after = runs the grudge may hang unanswered before Доля gives a hint. skip_roles = kinds that cannot stand guard on open ground (the knot then lies unguarded). guard_hp = extra hp multiplier on top of elite_hp. reach = px to pick the knot up; spread = px between the guard and the knot (their labels must not overlap). rules = the killer's way, by enemies.json role, shown over the guard and on the summary; rule_default when a role is missing. Text: title (%s = kind name), revenge_lines (Баюн), burn_line, hint_line (%s kind, %s location, %s rule).",
   "embers_share": 0.5,
   "hint_after": 3,
   "guard_hp": 1.25,
   "reach": 70,
+  "spread": 300,
   "skip_roles": ["ceiling_drop", "false_floor", "knight"],
   "title": "%s, что тебя сгубил",
   "rules": {

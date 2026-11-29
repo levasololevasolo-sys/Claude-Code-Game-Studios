@@ -39,6 +39,15 @@ static func lay(d: RunDirector, layout: Dictionary = {}) -> SoulKnot:
 	if pid < 0:
 		return null
 	var at: Vector2 = spots[pid]
+	# Guard and knot stand `spread` px apart so their words never overlap, inside the floor span.
+	var lo := 60.0
+	var hi := float(layout.get("w", at.x + 1000.0)) - 60.0
+	if d.flow:
+		var sp := d.world.level_room.span_at(at)
+		lo = float(sp.x0) + 40.0
+		hi = float(sp.x1) - 40.0
+	var spread := float(cfg.get("spread", 300))
+	var gx := GrudgeRules.spread_x(at.x, spread, lo, hi)
 	var kind := String(g.get("kind", ""))
 	var guard: Enemy = null
 	if kind != "" and Tune.table("enemies").has(kind):
@@ -54,7 +63,7 @@ static func lay(d: RunDirector, layout: Dictionary = {}) -> SoulKnot:
 			guard.mark = EliteMarks.pick(rng, kind, Tune.data)
 			var row: Dictionary = Tune.table("enemies")[kind]
 			var y_off := 180.0 if bool(row.get("flies", false)) else 0.0
-			d.world.spawn_enemy(guard, at - Vector2(70.0, y_off), pid, true, rng.randi())
+			d.world.spawn_enemy(guard, Vector2(gx.x, at.y - y_off), pid, true, rng.randi())
 			guard.max_hp *= float(cfg.get("guard_hp", 1.0))
 			guard.hp = guard.max_hp
 			var tag := Tag.new()
@@ -66,7 +75,7 @@ static func lay(d: RunDirector, layout: Dictionary = {}) -> SoulKnot:
 	knot.embers = int(g.get("embers", 0))
 	knot.guard = guard
 	knot.reach = float(cfg.get("reach", 70))
-	knot.position = at + Vector2(40.0, 0.0)
+	knot.position = Vector2(gx.y, at.y)
 	d.world.add_child(knot)
 	knot.picked.connect(func(k: SoulKnot) -> void: _on_picked(d, k))
 	run.grudge_ev = "placed"

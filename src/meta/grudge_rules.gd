@@ -116,3 +116,15 @@ static func summary_lines(gs: Dictionary, cfg: Dictionary) -> PackedStringArray:
 		else:
 			out.append(String(t.get("fresh_free", "%d")) % int(g.get("embers", 0)))
 	return out
+
+## Where the guard and the knot stand round a pack spot `x`: Vector2(guard x,
+## knot x), `spread` px apart (guard left), slid inside [lo, hi]; a span narrower
+## than `spread` puts them at its two ends, an empty span both at `x`. Pure.
+static func spread_x(x: float, spread: float, lo: float, hi: float) -> Vector2:
+	if hi <= lo:
+		return Vector2(x, x)
+	if hi - lo <= spread:
+		return Vector2(lo, hi)
+	var g := x - spread * 0.4
+	g = clampf(g, lo, hi - spread)
+	return Vector2(g, g + spread)
