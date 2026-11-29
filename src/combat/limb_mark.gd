@@ -1,7 +1,7 @@
 ## Marks of cut parts on a living enemy (GDD limb-zones §3.4): the arm stump,
 ## the neck stump with rising Nav mist, and the word («Без руки!», «Голова с
 ## плеч!»). A child node of the enemy, so it shows over pre-rendered skins too
-## (EnemySprite hides only the enemy's own drawing). Reads the enemy, never writes it.
+## (DrawnEnemyVisual hides only the enemy's own drawing). Reads the enemy, never writes it.
 class_name LimbMark
 extends Node2D
 

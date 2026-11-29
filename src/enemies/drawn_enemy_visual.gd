@@ -2,7 +2,7 @@
 ## tools/asset-pipeline/enemies2d/build.py, listed in the registry
 ## assets/art/sprites/enemies_drawn/enemies_drawn.json. Attached by ArtSlice to
 ## any enemy whose kind has drawn art while `navi/art/enemy_art` is "drawn"
-## (the default; "sprite" keeps the Blender EnemySprite / CrawlerSprite path).
+## (the default; the legacy Blender EnemySprite / CrawlerSprite path is gone, redesign Т-13).
 ## Maps the enemy state machine to animations through the registry "states"
 ## map; sets Enemy.art_skin so the kind's _draw() paints only the overlay.
 ## Reads the enemy, never writes gameplay state: hit boxes are unchanged.
@@ -17,6 +17,8 @@ const HURT_TIME: float = 0.22
 ## |vel.x| above which the "moving" sheet of a state is shown, px/s.
 const MOVING_SPEED: float = 5.0
 ## Pale ice look of Мара's ice copies (bestiary §3.4), on any drawn kind.
+## Outline + back-light shader shared with the hero sprite.
+const RIM_SHADER: String = "res://assets/shaders/enemy_rim.gdshader"
 const ICE_COPY_SHADER: String = "res://assets/shaders/ice_copy.gdshader"
 
 static var _reg: Dictionary = {}
@@ -27,7 +29,7 @@ var kind: String = ""
 var _meta: Dictionary = {}
 var _tex: Dictionary = {}
 var _sprite: Sprite2D
-## Outline + back-light copy above the Darkness layer (visuals.json enemy_rim), as EnemySprite.
+## Outline + back-light copy above the Darkness layer (visuals.json enemy_rim).
 var _rim: Sprite2D
 var _rim_mat: ShaderMaterial
 var _cur: String = ""
@@ -135,7 +137,7 @@ func _ready() -> void:
 
 func _make_rim() -> void:
 	var rim: Dictionary = Tune.table("visuals").get("enemy_rim", {})
-	if rim.is_empty() or not ResourceLoader.exists(EnemySprite.RIM_SHADER):
+	if rim.is_empty() or not ResourceLoader.exists(RIM_SHADER):
 		return
 	_rim = Sprite2D.new()
 	_rim.name = "Rim"
@@ -145,7 +147,7 @@ func _make_rim() -> void:
 	_rim.z_as_relative = false
 	_rim.z_index = Darkness.Z + 1
 	_rim_mat = ShaderMaterial.new()
-	_rim_mat.shader = load(EnemySprite.RIM_SHADER) as Shader
+	_rim_mat.shader = load(RIM_SHADER) as Shader
 	_rim_mat.set_shader_parameter("rim_col", Color(String(rim.get("col", "#b8e0c4"))))
 	_rim_mat.set_shader_parameter("rim_alpha", float(rim.get("alpha", 0.5)))
 	_rim_mat.set_shader_parameter("width", float(rim.get("width", 5.0)) * 0.6)

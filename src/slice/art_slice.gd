@@ -1,5 +1,5 @@
-## Art slice dressing (design/art/visual-upgrade-plan.md). Always on: a
-## CrawlerSprite on every Crawler and the `--art-stage` screenshot staging (the
+## Art slice dressing (design/art/visual-upgrade-plan.md). Always on: the drawn
+## enemy skins and the `--art-stage` screenshot staging (the
 ## Топь layers themselves now come through Backdrop, visuals.json "tex"). With
 ## `-- --art-slice` (full = true) also the original slice dressing: three
 ## pre-rendered parallax layers, a rendered ground strip and mossy-log platforms in
@@ -94,17 +94,6 @@ func _process(_dt: float) -> void:
 			dv.enemy = e
 			dv.kind = (e as Enemy).kind_id
 			e.add_child(dv)
-		elif e is Crawler:
-			var cs := CrawlerSprite.new()
-			cs.name = "ArtSkin"
-			cs.enemy = e
-			e.add_child(cs)
-		elif e is Enemy and EnemySprite.has_kind((e as Enemy).kind_id):
-			var es := EnemySprite.new()
-			es.name = "ArtSkin"
-			es.enemy = e
-			es.kind = (e as Enemy).kind_id
-			e.add_child(es)
 
 
 ## Screenshot staging (`--art-stage`): the first crawler stands STAGE_DX in front

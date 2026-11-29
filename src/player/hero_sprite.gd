@@ -90,7 +90,7 @@ func _ready() -> void:
 
 ## The rim copy of the sprite (enemy_rim.gdshader), drawn just above the darkness.
 func _make_rim() -> void:
-	if not ResourceLoader.exists(EnemySprite.RIM_SHADER):
+	if not ResourceLoader.exists(DrawnEnemyVisual.RIM_SHADER):
 		return
 	var cfg := RIM.duplicate()
 	cfg.merge(Tune.table("visuals").get("hero_rim", {}) if Tune.table("visuals").get("hero_rim") is Dictionary else {}, true)
@@ -102,7 +102,7 @@ func _make_rim() -> void:
 	_rim.z_as_relative = false
 	_rim.z_index = Darkness.Z + 1
 	var m := ShaderMaterial.new()
-	m.shader = load(EnemySprite.RIM_SHADER) as Shader
+	m.shader = load(DrawnEnemyVisual.RIM_SHADER) as Shader
 	m.set_shader_parameter("rim_col", Color(String(cfg.col)))
 	m.set_shader_parameter("rim_alpha", float(cfg.alpha))
 	m.set_shader_parameter("width", float(cfg.width))

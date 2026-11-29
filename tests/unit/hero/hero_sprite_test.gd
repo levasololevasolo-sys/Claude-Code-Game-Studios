@@ -12,19 +12,6 @@ func test_frame_for_progress_clamps_out_of_range() -> void:
 	assert_int(HeroSprite.frame_for_progress(-0.2, 4)).is_equal(0)
 	assert_int(HeroSprite.frame_for_progress(1.7, 4)).is_equal(3)
 
-func test_crawler_wind_is_seeked_by_progress() -> void:
-	var p := CrawlerSprite.choose("wind", false, 0.0, false, 0.4)
-	assert_str(p.anim).is_equal("windup")
-	assert_float(p.k).is_equal_approx(0.4, 0.0001)
-
-func test_crawler_dead_beats_everything() -> void:
-	assert_str(CrawlerSprite.choose("charge", true, 1.0, true, 0.0).anim).is_equal("death")
-
-func test_crawler_charge_is_attack_and_standing_walk_is_idle() -> void:
-	assert_str(CrawlerSprite.choose("charge", false, 0.0, true, 0.0).anim).is_equal("attack")
-	assert_str(CrawlerSprite.choose("walk", false, 0.0, false, 0.0).anim).is_equal("idle")
-	assert_str(CrawlerSprite.choose("walk", false, 0.0, true, 0.0).anim).is_equal("walk")
-
 func test_hero_art_flag_picks_the_sprite_scene() -> void:
 	assert_str(Player.visual_scene_path(PackedStringArray(["--hero-art=sprite"]))).is_equal(Player.SPRITE_SCENE)
 	# Default: project setting navi/art/hero_art = "drawn"; rig-inspecting checks keep the rig.
