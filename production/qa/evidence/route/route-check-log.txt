@@ -1,0 +1,109 @@
+  rune taken: mokosh_s (offer ["mokosh_s", "mokosh_d", "mokosh_p"])
+OK   run A starts in the Swamp level
+  enter haven tier 1 room 1 (w 1700, packs 0), reward { "type": "heal", "god": "" }, hp 100
+  haven: healed +0 to 100, save written true to user://route_save.json
+  doors (since_god 0, gap_need 2): Дальше: Тёмный бор, Дальше: Царство Морены, На заставу с добычей (E дважды)
+OK   [a] haven after Л1: two next_loc doors (Дальше: Тёмный бор, Дальше: Царство Морены)
+OK   [a] door 2: «Дальше: Тёмный бор» ["Хозяин: Лихо Одноглазое", "Добыча: живица"] icons ["ringer", "rootling", "sentry"]
+OK   [a] door 3: «Дальше: Царство Морены» ["Хозяин: Морена", "Добыча: иней-камень"] icons ["wolf", "karachun", "jelly"]
+screenshot route-haven-two-doors.png
+  enter door 1: Дальше: Царство Морены
+  enter level tier 2 seed 364076685: 48 rooms, 2 forks (2,2 trails), 12 packs, 6 chests, attempts 8, reward 1 { "type": "arms", "god": "" }
+OK   [a] route after the choice ["1", "3", "2", "4", "5"] (tier 2)
+OK   [a] the route survives the save round trip
+OK   [a] tier 2 plays location 3 «Царство Морены»
+OK   [a] tier 2 roster = 3's ["wolf", "karachun", "jelly", "snezhnitsa", "sosulnik", "mara"]
+OK   [a] tier 2 packs ["karachun", "wolf", "jelly", "snezhnitsa", "wall", "berry_bush"], none of location 2
+screenshot route-a-tier2.png
+OK   [a] tier 2 mini-boss metelitsa (land frost)
+  boss morena weakness mult 1.00
+  enter lair tier 2 room 1 (w 2200, packs 0), reward { "type": "arms", "god": "" }, hp 100
+OK   [a] tier 2 lair boss morena
+OK   [a] tier 2 morena hp_base 1254 = 1520 x 0.75 (route) x tier_hp
+  enter haven tier 2 room 1 (w 1700, packs 0), reward { "type": "arms", "god": "" }, hp 100
+  haven weakness: Говорят про Лихо Одноглазое: У Лиха один глаз: его слепит свет и зеркальце, а соль не пускает за порог.
+  haven: healed +0 to 100, save written true to user://route_save.json
+  doors (since_god 0, gap_need 2): Дальше: Тёмный бор, На заставу с добычей (E дважды)
+OK   [a] haven after Л2: one door to 2 (Дальше: Тёмный бор)
+  enter door 0: Дальше: Тёмный бор
+  enter level tier 3 seed 364181414: 48 rooms, 2 forks (2,2 trails), 18 packs, 7 chests, attempts 8, reward 1 { "type": "arms", "god": "" }
+OK   [a] tier 3 plays location 2 «Тёмный бор»
+OK   [a] tier 3 roster = 2's ["ringer", "rootling", "sentry", "bat", "suchkovik", "lesavka"]
+OK   [a] tier 3 packs ["nest", "rootling", "ringer", "bat", "sentry", "suchkovik"], none of location 3
+OK   [a] tier 3 mini-boss leshy (land forest)
+  boss likho weakness mult 1.00
+  enter lair tier 3 room 1 (w 2200, packs 0), reward { "type": "arms", "god": "" }, hp 100
+OK   [a] tier 3 lair boss likho
+OK   [a] tier 3 likho hp_base 1845 = 1230 x 1.25 (route) x tier_hp
+  enter haven tier 3 room 1 (w 1700, packs 0), reward { "type": "arms", "god": "" }, hp 100
+  haven weakness: Говорят про Змей Горыныч: Змея рубят громом Перуна, а солью присыпают раны, чтобы головы не росли. Огонь ему родня.
+  haven: healed +0 to 100, save written true to user://route_save.json
+  doors (since_god 0, gap_need 2): Дальше: Калинов мост, На заставу с добычей (E дважды)
+OK   [a] haven after Л3: the bridge door
+  enter door 0: Дальше: Калинов мост
+  enter level tier 4 seed 364286143: 45 rooms, 2 forks (2,2 trails), 14 packs, 7 chests, attempts 3, reward 1 { "type": "arms", "god": "" }
+OK   [a] tier 4 plays location 4 «Калинов мост»
+OK   [a] tier 4 roster = 4's ["polkan", "anchutka", "shulikun", "zmeyonysh", "letavets", "ognevitsa"]
+OK   [a] tier 4 packs ["shulikun", "anchutka", "polkan", "letavets", "zmeyonysh", "wall", "berry_bush"], none of location 
+OK   [a] tier 4 mini-boss solovey (land bridge)
+  boss gorynych weakness mult 1.00
+  enter lair tier 4 room 1 (w 1280, packs 0), reward { "type": "arms", "god": "" }, hp 100
+OK   [a] tier 4 lair boss gorynych
+OK   [a] tier 4 gorynych hp_base 1658 = 1275 x 1.00 (route) x tier_hp
+  patrons: ["perun", "stribog", "yarilo", "zhiva"] (duo pairs 4)
+  new run seed 4242, finished runs 2, gods open ["perun", "stribog", "yarilo", "zhiva"], door types ["god", "loot", "heal", "rod", "arms", "surica"]
+  enter level tier 1 seed 33697144: 45 rooms, 2 forks (2,2 trails), 15 packs, 7 chests, attempts 5, reward 1 { "type": "loot", "god": "" }
+  start offer: zhiva
+  god voice zhiva: Дыши. Это не просьба.
+  rune taken: zhiva_f (offer ["zhiva_f", "zhiva_d", "zhiva_s"])
+OK   run B starts linear in the Swamp (route [])
+  enter haven tier 1 room 1 (w 1700, packs 0), reward { "type": "loot", "god": "" }, hp 100
+  haven: healed +0 to 100, save written true to user://route_save.json
+  doors (since_god 0, gap_need 1): Дальше: Тёмный бор, Дальше: Царство Морены, На заставу с добычей (E дважды)
+OK   [b] haven after Л1: two next_loc doors (Дальше: Тёмный бор, Дальше: Царство Морены)
+OK   [b] door 2: «Дальше: Тёмный бор» ["Хозяин: Лихо Одноглазое", "Добыча: живица"] icons ["ringer", "rootling", "sentry"]
+OK   [b] door 3: «Дальше: Царство Морены» ["Хозяин: Морена", "Добыча: иней-камень"] icons ["wolf", "karachun", "jelly"]
+  enter door 0: Дальше: Тёмный бор
+  enter level tier 2 seed 33801873: 45 rooms, 2 forks (2,2 trails), 16 packs, 9 chests, attempts 6, reward 1 { "type": "loot", "god": "" }
+OK   [b] route after the choice ["1", "2", "3", "4", "5"] (tier 2)
+OK   [b] the route survives the save round trip
+OK   [b] tier 2 plays location 2 «Тёмный бор»
+OK   [b] tier 2 roster = 2's ["ringer", "rootling", "sentry", "bat", "suchkovik", "lesavka"]
+OK   [b] tier 2 packs ["nest", "rootling", "ringer", "bat", "sentry", "lesavka", "suchkovik", "knight", "wall", "berry_bush"], none of location 3
+screenshot route-b-tier2.png
+OK   [b] tier 2 mini-boss leshy (land forest)
+  boss likho weakness mult 1.00
+  enter lair tier 2 room 1 (w 2200, packs 0), reward { "type": "loot", "god": "" }, hp 100
+OK   [b] tier 2 lair boss likho
+OK   [b] tier 2 likho hp_base 1353 = 1230 x 1.00 (route) x tier_hp
+  enter haven tier 2 room 1 (w 1700, packs 0), reward { "type": "loot", "god": "" }, hp 100
+  haven weakness: Говорят про Морена: Морена тает от купальского огня и весеннего Ярилы. Ветер — её слуга.
+  haven: healed +0 to 100, save written true to user://route_save.json
+  doors (since_god 0, gap_need 1): Дальше: Царство Морены, На заставу с добычей (E дважды)
+OK   [b] haven after Л2: one door to 3 (Дальше: Царство Морены)
+  enter door 0: Дальше: Царство Морены
+  enter level tier 3 seed 33906602: 49 rooms, 2 forks (2,2 trails), 18 packs, 7 chests, attempts 1, reward 1 { "type": "arms", "god": "" }
+OK   [b] tier 3 plays location 3 «Царство Морены»
+OK   [b] tier 3 roster = 3's ["wolf", "karachun", "jelly", "snezhnitsa", "sosulnik", "mara"]
+OK   [b] tier 3 packs ["karachun", "wolf", "jelly", "snezhnitsa", "mara", "berry_bush"], none of location 2
+OK   [b] tier 3 mini-boss metelitsa (land frost)
+  boss morena weakness mult 1.00
+  enter lair tier 3 room 1 (w 2200, packs 0), reward { "type": "arms", "god": "" }, hp 100
+OK   [b] tier 3 lair boss morena
+OK   [b] tier 3 morena hp_base 1824 = 1520 x 1.00 (route) x tier_hp
+  enter haven tier 3 room 1 (w 1700, packs 0), reward { "type": "arms", "god": "" }, hp 100
+  haven weakness: Говорят про Змей Горыныч: Змея рубят громом Перуна, а солью присыпают раны, чтобы головы не росли. Огонь ему родня.
+  haven: healed +0 to 100, save written true to user://route_save.json
+  doors (since_god 0, gap_need 1): Дальше: Калинов мост, На заставу с добычей (E дважды)
+OK   [b] haven after Л3: the bridge door
+  enter door 0: Дальше: Калинов мост
+  enter level tier 4 seed 34011331: 47 rooms, 2 forks (2,2 trails), 18 packs, 8 chests, attempts 1, reward 1 { "type": "arms", "god": "" }
+OK   [b] tier 4 plays location 4 «Калинов мост»
+OK   [b] tier 4 roster = 4's ["polkan", "anchutka", "shulikun", "zmeyonysh", "letavets", "ognevitsa"]
+OK   [b] tier 4 packs ["nest", "polkan", "anchutka", "shulikun", "zmeyonysh", "letavets", "ognevitsa"], none of location 
+OK   [b] tier 4 mini-boss solovey (land bridge)
+  boss gorynych weakness mult 1.00
+  enter lair tier 4 room 1 (w 1280, packs 0), reward { "type": "arms", "god": "" }, hp 100
+OK   [b] tier 4 lair boss gorynych
+OK   [b] tier 4 gorynych hp_base 1658 = 1275 x 1.00 (route) x tier_hp
+DONE: 0 failed checks

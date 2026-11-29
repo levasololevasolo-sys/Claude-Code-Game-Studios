@@ -434,7 +434,7 @@ func _on_room_started(stage: String, _k: int, dir: Node) -> void:
 		set_ambient("base")
 		return
 	var run: Object = dir.get("run")
-	var tier := str(int(run.get("tier"))) if run != null else "1"
+	var tier := RunRoute.key(int(run.get("tier"))) if run != null else "1"  # the route's location (LD-4)
 	set_ambient(String((Tune.table("locations").get(tier, {}) as Dictionary).get("lib", "swamp")))
 
 func _add_screen(n: Node, cfg: Dictionary) -> void:

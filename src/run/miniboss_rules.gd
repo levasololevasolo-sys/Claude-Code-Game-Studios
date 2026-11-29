@@ -18,6 +18,17 @@ static func id_for_tier(tbl: Dictionary, tier: int) -> String:
 			return id
 	return ""
 
+## Id of the mini-boss living in location land `land` (row "land", LD-4:
+## Леший = forest, Метелица = frost wherever the route puts them); "" = none.
+static func id_for_land(tbl: Dictionary, land: String) -> String:
+	if land == "":
+		return ""
+	for id: String in tbl:
+		var r: Variant = tbl[id]
+		if r is Dictionary and String((r as Dictionary).get("land", "")) == land:
+			return id
+	return ""
+
 ## The row of mini-boss `id` merged over the table's defaults ({} when absent).
 static func row(tbl: Dictionary, id: String) -> Dictionary:
 	var own: Variant = tbl.get(id, null)
@@ -27,10 +38,17 @@ static func row(tbl: Dictionary, id: String) -> Dictionary:
 	out.merge((own as Dictionary).duplicate(true), true)
 	return out
 
-## True when location `tier` may show its door: it has a mini-boss and the
-## door was not shown in this location yet (`shown` = tiers already shown).
-static func door_ok(tbl: Dictionary, tier: int, shown: Array) -> bool:
-	return id_for_tier(tbl, tier) != "" and not tier in shown
+## Mini-boss of the location played at `tier`: the one of its `land` (LD-4),
+## else (rows without land, land "") the one of home tier `tier`.
+static func id_here(tbl: Dictionary, tier: int, land: String = "") -> String:
+	var id := id_for_land(tbl, land)
+	return id if id != "" else id_for_tier(tbl, tier)
+
+## True when location `tier` may show its door: it has a mini-boss (of `land`
+## when given, id_here) and the door was not shown in this location yet
+## (`shown` = tiers already shown).
+static func door_ok(tbl: Dictionary, tier: int, shown: Array, land: String = "") -> bool:
+	return id_here(tbl, tier, land) != "" and not tier in shown
 
 ## Where the door goes: Vector2i(fork, trail), or (-1, -1) when no fork fits.
 ## `trails` = gate count per fork. The preferred fork (door.pref_fork, clamped

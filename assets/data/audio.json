@@ -1365,14 +1365,18 @@
 		"base": "amb_base",
 		"swamp": "amb_swamp",
 		"forest": "amb_forest",
-		"frost": "amb_frost"
+		"frost": "amb_frost",
+		"bridge": "amb_swamp",
+		"koschei": "amb_swamp"
 	},
 	"ambient_fade": 1.5,
 	"surfaces": {
 		"base": "step_wood",
 		"swamp": "step_mud",
 		"forest": "step_dirt",
-		"frost": "step_snow"
+		"frost": "step_snow",
+		"bridge": "step_dirt",
+		"koschei": "step_dirt"
 	},
 	"states": {
 		"crawler": {
@@ -1583,7 +1587,7 @@
 		"master_limiter": { "ceiling_db": -1.0, "pre_gain_db": 0.0, "release": 0.1 }
 	},
 	"music": {
-		"_note": "Background music, src/core/music.gd, design/audio/music.md. Files assets/audio/music/<file>.ogg from tools/asset-pipeline/audio/build_music.py. tracks.<key>: file = theme, cave = underground stem (same length, played in sync, faded in while the hero is in a room with depth band != 0), db = theme level (A-08: set so file LUFS + db is equal for the location themes and +2 LU for the boss themes, haven -2 LU; tools/asset-pipeline/audio/loudness_report.py --music-db). Keys: location lib, base, title, boss_<locations.boss>. haven = theme of the rest stop. fade = cross-fade between themes (s), cave_fade = stem swap, boss_out_fade = battle theme -> location after the boss falls (after_boss_under: the cave stem then), poll = hero room check period (s). The ambient beds (amb_*) keep playing under the music.",
+		"_note": "Background music, src/core/music.gd, design/audio/music.md. Files assets/audio/music/<file>.ogg from tools/asset-pipeline/audio/build_music.py. tracks.<key>: file = theme, cave = underground stem (same length, played in sync, faded in while the hero is in a room with depth band != 0), db = theme level (A-08: set so file LUFS + db is equal for the location themes and +2 LU for the boss themes, haven -2 LU; tools/asset-pipeline/audio/loudness_report.py --music-db). Keys: location theme (locations.json music, else lib), base, title, boss_<locations.boss / alt_boss.boss>. haven = theme of the rest stop. fade = cross-fade between themes (s), cave_fade = stem swap, boss_out_fade = battle theme -> location after the boss falls (after_boss_under: the cave stem then), poll = hero room check period (s). The ambient beds (amb_*) keep playing under the music.",
 		"db": -10.0,
 		"fade": 2.5,
 		"cave_fade": 3.0,
@@ -1671,6 +1675,28 @@
 				"file": "mus_boss_morena",
 				"p2": "mus_boss_morena_p2",
 				"db": -8.4
+			},
+			"bridge": {
+				"file": "mus_bridge",
+				"cave": "mus_bridge_cave",
+				"db": -10.0
+			},
+			"koschei": {
+				"file": "mus_koschei",
+				"cave": "mus_koschei_cave",
+				"db": -10.0
+			},
+			"boss_gorynych": {
+				"file": "mus_boss_gorynych",
+				"db": -9.0
+			},
+			"boss_koschei": {
+				"file": "mus_boss_koschei",
+				"db": -9.0
+			},
+			"boss_yaga": {
+				"file": "mus_boss_yaga",
+				"db": -9.0
 			}
 		}
 	}

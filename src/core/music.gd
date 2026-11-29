@@ -6,7 +6,7 @@
 ##
 ## Created by the Audio autoload as its child, which tells it what is on screen:
 ## the main menu (title), the base / haven, the run director's rooms (location
-## theme by `lib`, the boss theme in the lair until the boss falls). While a level
+## theme by `music`, else `lib`, the boss theme in the lair until the boss falls). While a level
 ## is played it polls which room the hero stands in; a room with depth band != 0
 ## is underground and the cave stem fades in over the surface one. All stems of a
 ## theme sit in one AudioStreamSynchronized, so a swap never loses the beat:
@@ -97,7 +97,7 @@ func _exit_tree() -> void:
 # ---------------- pure helpers (unit-tested) ----------------
 
 ## Theme key for a room: lair = the location boss (until it falls), haven = the
-## rest-stop theme (music.haven), anything else = the location's `lib`.
+## rest-stop theme (music.haven), anything else = the location theme (see loc_theme).
 static func theme_for(stage: String, lib: String, boss: String, boss_down: bool, c: Dictionary) -> String:
 	match stage:
 		"base":
@@ -108,6 +108,23 @@ static func theme_for(stage: String, lib: String, boss: String, boss_down: bool,
 			if not boss_down and (c.get("tracks", {}) as Dictionary).has("boss_" + boss):
 				return "boss_" + boss
 	return lib
+
+## The location theme of a locations.json row: its `music` key when set (tiers
+## 4-5 have their own themes while their `lib` still drives ambience and
+## footsteps, audio-director TZ A-01), else its `lib`.
+static func loc_theme(loc: Dictionary) -> String:
+	return String(loc.get("music", loc.get("lib", "swamp")))
+
+## The boss whose battle theme the lair plays: the boss holding the lair this run
+## (`row` = RunDirector.loc_row(), where the alt boss, Баба Яга, takes turns with
+## the location boss), falling back to the location boss when the one in the lair
+## has no `boss_<id>` theme in `tracks` (audio-director TZ A-02).
+static func lair_boss(loc: Dictionary, row: Dictionary, c: Dictionary) -> String:
+	var boss := String(loc.get("boss", ""))
+	var here := String(row.get("boss", boss))
+	if (c.get("tracks", {}) as Dictionary).has("boss_" + here):
+		return here
+	return boss
 
 ## True when the room holding the hero is underground (LevelGen depth band != 0).
 static func is_under(level: Dictionary, room_i: int) -> bool:
@@ -268,16 +285,12 @@ func on_room(stage: String, dir: Node) -> void:
 	miniboss = false
 	hushed = false
 	var run: Object = dir.get("run") if dir != null else null
-	var tier := str(int(run.get("tier"))) if run != null else "1"
+	var tier := RunRoute.key(int(run.get("tier"))) if run != null else "1"  # the route's location (LD-4)
 	var loc: Dictionary = Tune.table("locations").get(tier, {})
 	# boss-fights.md §3.6: the lair's boss this run (the alt boss takes turns);
 	# it plays its own theme when it has one, else the location boss's theme
-	var boss := String(loc.get("boss", ""))
-	if dir != null and dir.has_method("loc_row"):
-		var alt := String((dir.call("loc_row") as Dictionary).get("boss", boss))
-		if (cfg.get("tracks", {}) as Dictionary).has("boss_" + alt):
-			boss = alt
-	play_theme(theme_for(stage, String(loc.get("lib", "swamp")), boss, false, cfg))
+	var row: Dictionary = dir.call("loc_row") if dir != null and dir.has_method("loc_row") else loc
+	play_theme(theme_for(stage, loc_theme(loc), lair_boss(loc, row, cfg), false, cfg))
 	_set_under(false, 0.01)
 
 ## A boss fell: stg_boss_down (stg_run_win for the last one, music.final_boss),
@@ -535,8 +548,8 @@ func _pos() -> float:
 func _location_lib() -> String:
 	var d: Node = _director.get_ref() as Node if _director != null else null
 	var run: Object = d.get("run") if d != null else null
-	var tier := str(int(run.get("tier"))) if run != null else "1"
-	return String((Tune.table("locations").get(tier, {}) as Dictionary).get("lib", "swamp"))
+	var tier := RunRoute.key(int(run.get("tier"))) if run != null else "1"  # the route's location (LD-4)
+	return loc_theme(Tune.table("locations").get(tier, {}) as Dictionary)
 
 ## Fades the fight stem to its level for `v` over `t` s; `quantize` waits for
 ## the next beat of the theme first (A-03 §3).

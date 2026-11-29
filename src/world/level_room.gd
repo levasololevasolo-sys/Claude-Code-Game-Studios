@@ -144,7 +144,7 @@ static func surfaces(g: PackedStringArray, c: float = 40.0) -> Array:
 	return out
 
 static func _floor_cell(ch: String, above: String) -> bool:
-	return (ch == "#" or _oneway(ch)) and not (above == "#" or _oneway(above) or above == "~" or above == "^")
+	return (ch == "#" or _oneway(ch)) and not (above == "#" or _oneway(above) or above == "~" or above == "^" or above == "f" or above == "R" or above == "Q")
 
 static func _oneway(ch: String) -> bool:
 	return ch == "=" or ch == "B"
@@ -167,7 +167,8 @@ func solid(c: Vector2i) -> bool:
 ## True when a hero or an enemy can stand on top of cell `c`.
 func floor_cell(c: Vector2i) -> bool:
 	var ch := at(c)
-	return ch == "#" or _oneway(ch) or ch == "S"
+	# R (LD-1 crumbling span) holds like a platform while whole (CrumbleSpan).
+	return ch == "#" or _oneway(ch) or ch == "S" or ch == "R"
 
 ## Height (world y) of the first floor at or below `p` in its column; the level
 ## bottom when none.
@@ -189,7 +190,7 @@ func span_at(p: Vector2) -> Dictionary:
 	var wall_l := false
 	while true:
 		var n := Vector2i(l - 1, c.y)
-		if solid(n) or at(n) == "S" or at(n) == "A":
+		if solid(n) or at(n) == "S" or at(n) == "A" or at(n) == "Q":
 			wall_l = true
 			break
 		if not floor_cell(Vector2i(l - 1, fy)) or at(n) == "^":
@@ -199,7 +200,7 @@ func span_at(p: Vector2) -> Dictionary:
 	var wall_r := false
 	while true:
 		var n := Vector2i(r + 1, c.y)
-		if solid(n) or at(n) == "S" or at(n) == "A":
+		if solid(n) or at(n) == "S" or at(n) == "A" or at(n) == "Q":
 			wall_r = true
 			break
 		if not floor_cell(Vector2i(r + 1, fy)) or at(n) == "^":
