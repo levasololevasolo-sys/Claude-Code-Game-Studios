@@ -44,7 +44,8 @@ func _draw() -> void:
 			draw_texture_rect(_wi, Rect2(W - 64, 4, 56, 56), false)
 		draw_string(font, Vector2(40, 30), w.title(), HORIZONTAL_ALIGNMENT_LEFT, 300, 26, w.colour() if w.q < 3 else Color("#ffd27a"))
 		WeaponDrop.draw_stars(self, Vector2(40, 46), w.q, 8.0)
-		draw_string(font, Vector2(110, 54), String(w.row().get("kind_name", w.body().get("name", ""))), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.92, 0.9, 0.84, 0.85))
+		draw_string(font, Vector2(110, 54), String(w.row().get("kind_name", w.body().get("name", ""))), HORIZONTAL_ALIGNMENT_LEFT, 110, 18, Color(0.92, 0.9, 0.84, 0.85))
+	_draw_spare(font)
 	var s := hero.sub
 	key_cap(self, font, Vector2(8, 72), "U")
 	if s == null:
@@ -57,6 +58,20 @@ func _draw() -> void:
 	var k := clampf(1.0 - hero.sub_cd / maxf(s.cooldown(), 0.01), 0.0, 1.0)
 	draw_rect(Rect2(40, 102, 360, 8), Color(1, 1, 1, 0.15))
 	draw_rect(Rect2(40, 102, 360 * k, 8), Color("#ffd27a") if k >= 1.0 else Color(0.8, 0.8, 0.8, 0.7))
+
+## The second hand (overhaul plan Б-2): its key, its name, and a bar of
+## «свежая рука» while it lasts.
+func _draw_spare(font: Font) -> void:
+	var hs := hero.hands
+	if hs == null or hs.spare == null:
+		return
+	key_cap(self, font, Vector2(222, 34), "Tab", 14)
+	draw_string(font, Vector2(266, 54), hs.spare.title(), HORIZONTAL_ALIGNMENT_LEFT, 84, 16, hs.spare.colour().lerp(Color(0.6, 0.6, 0.7), 0.35))
+	if hs.fresh():
+		var k := hs.fresh_t / maxf(float(hs.cfg.fresh_time), 0.01)
+		draw_rect(Rect2(40, 58, 200, 5), Color(0.05, 0.04, 0.03, 0.8))
+		draw_rect(Rect2(40, 58, 200 * k, 5), Color("#7fe3ff"))
+		draw_string(font, Vector2(246, 68), "свежая рука", HORIZONTAL_ALIGNMENT_LEFT, 110, 13, Color("#7fe3ff"))
 
 ## A key drawn as a small key cap at `pos` (top left), so «I» or «J» never read
 ## as a bare stroke (review r2 D11). Static: other HUD pieces reuse it.

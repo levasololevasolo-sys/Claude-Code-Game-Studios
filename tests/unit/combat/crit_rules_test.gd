@@ -38,3 +38,32 @@ func test_a_mech_that_covers_the_situation_turns_the_body_crit_off() -> void:
 	assert_dict(CritRules.effective(c, "after_dash")).is_empty()
 	assert_dict(CritRules.effective({ "when": "airborne" }, "juggle")).is_empty()
 	assert_dict(CritRules.effective(c, "rage")).is_equal(c)
+
+func test_frozen_crit_reads_the_held_flag() -> void:
+	var c := { "when": "frozen", "mult": 1.7 }
+	assert_float(CritRules.mult(c, { "frozen": true })).is_equal(1.7)
+	assert_float(CritRules.mult(c, { "frozen": false, "stunned": true })).is_equal(1.0)
+
+func test_wall_crit_holds_inside_its_window_after_the_slam() -> void:
+	var c := { "when": "wall", "mult": 1.8, "window": 0.8 }
+	assert_bool(CritRules.holds(c, { "since_wall": 0.5 })).is_true()
+	assert_bool(CritRules.holds(c, { "since_wall": 0.9 })).is_false()
+	assert_bool(CritRules.holds(c, {})).is_false()
+
+func test_ten_predicates_each_with_a_tooltip() -> void:
+	assert_int(CritRules.WHENS.size()).is_equal(10)
+	for w: String in CritRules.WHENS:
+		assert_str(CritRules.describe({ "when": w })).override_failure_message(w).is_not_empty()
+
+func test_every_weapon_row_crit_is_known() -> void:
+	var rows: Dictionary = Tune.table("weapons")
+	for id: String in rows:
+		if id.begins_with("_"):
+			continue
+		var c := Weapon.make(id).crit()
+		if c.is_empty():
+			continue
+		assert_bool(CritRules.WHENS.has(String(c.get("when", "")))).override_failure_message("weapon %s crit %s" % [id, c]).is_true()
+
+func test_the_wall_boost_mech_turns_a_wall_crit_off() -> void:
+	assert_dict(CritRules.effective({ "when": "wall" }, "wall_boost")).is_empty()
