@@ -609,6 +609,11 @@ func light_spots() -> Array[Vector4]:
 	if is_winding():
 		var c := center()
 		out.append(Vector4(c.x, c.y, Tune.f("windup_glow_r"), Tune.f("windup_glow_a")))
+	# a faint moonlit presence so the body reads in the dark (eyes stay brightest)
+	var bl := float(stats.get("body_light", 0.0))
+	if bl > 0.0 and not dead:
+		var bc := center()
+		out.append(Vector4(bc.x, bc.y, h * 0.8, bl))
 	var gr := stat("hazard_glow_r")
 	var ga := stat("hazard_glow_a")
 	var g := ground()
@@ -637,9 +642,27 @@ func _c(hex: String) -> Color:
 		c = c.lerp(Color.WHITE, 0.85)
 	return c
 
-## Filled polygon with the thick ink outline.
+## Filled polygon with the thick ink outline and a moonlit rim along its
+## upper edge (the art bible's cold top light), so the silhouette reads in the dark.
 func _ink(pts: PackedVector2Array, fill: Color, width: float = 5.0) -> void:
 	draw_colored_polygon(pts, fill)
+	var cy := 0.0
+	for p: Vector2 in pts:
+		cy += p.y
+	cy /= maxf(pts.size(), 1.0)
+	var moon := Color(String(stats.get("moon", "#c9d2ff")), 0.7)
+	var run := PackedVector2Array()
+	for i in pts.size() + 1:
+		var p2: Vector2 = pts[i % pts.size()]
+		if p2.y < cy:
+			run.append(p2 + Vector2(0, 3.0))
+		elif run.size() > 1:
+			draw_polyline(run, moon, 3.0)
+			run.clear()
+		else:
+			run.clear()
+	if run.size() > 1:
+		draw_polyline(run, moon, 3.0)
 	var closed := pts.duplicate()
 	closed.append(pts[0])
 	draw_polyline(closed, INK, width)
@@ -842,8 +865,10 @@ func _draw_solovey(k: float) -> void:
 	_limb(Vector2(-w * 0.12, -h * 0.32), Vector2(-w * 0.2, 0), 11.0, dark)
 	_limb(Vector2(w * 0.12, -h * 0.32), Vector2(w * 0.22, 0), 11.0, dark)
 	# the feathered cape: a wing behind him, flared in the wind-up
-	var cape := PackedVector2Array([Vector2(-w * 0.1, -h * 0.82), Vector2(-w * (0.7 + 0.3 * k), -h * 0.6),
-		Vector2(-w * (0.8 + 0.3 * k), -h * 0.3), Vector2(-w * 0.55, -h * 0.34), Vector2(-w * 0.62, -h * 0.18), Vector2(-w * 0.2, -h * 0.3)])
+	var spread := 0.7 + 0.3 * k
+	var cape := PackedVector2Array([Vector2(-w * 0.1, -h * 0.82), Vector2(-w * spread, -h * 0.66),
+		Vector2(-w * (spread + 0.12), -h * 0.42), Vector2(-w * (spread - 0.02), -h * 0.38), Vector2(-w * (spread + 0.04), -h * 0.2),
+		Vector2(-w * (spread - 0.16), -h * 0.26), Vector2(-w * (spread - 0.12), -h * 0.08), Vector2(-w * 0.32, -h * 0.2), Vector2(-w * 0.2, -h * 0.3)])
 	_ink(cape, dark, 5.0)
 	for i in 3:
 		draw_line(Vector2(-w * 0.2, -h * (0.7 - i * 0.12)), Vector2(-w * (0.65 + 0.2 * k), -h * (0.55 - i * 0.1)), Color(gold, 0.6), 2.0)
