@@ -1181,5 +1181,12 @@ class FinisherHint extends Node2D:
 		# Wrapped, never clipped: the block grows upward from above the head.
 		var tall := font.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_CENTER, 560, 22, 3).y
 		var at := p.position + Vector2(-280, -Player.H - 70 - maxf(tall - 26.0, 0.0))
+		# UX-5: kept inside BossBar's hint band, off the HUD, the banner and the bar.
+		var ct := get_canvas_transform()
+		var band: Rect2 = BossBar.layout(get_viewport_rect().size).hint
+		var top := (ct * at).y - 26.0
+		var lo := band.position.y
+		var hi := maxf(band.end.y - tall, lo)
+		at.y += (clampf(top, lo, hi) - top) / maxf(ct.get_scale().y, 0.01)
 		draw_multiline_string_outline(font, at, s, HORIZONTAL_ALIGNMENT_CENTER, 560, 22, 3, 6, Color(0, 0, 0, a))
 		draw_multiline_string(font, at, s, HORIZONTAL_ALIGNMENT_CENTER, 560, 22, 3, Color(1.0, 0.92, 0.7, a))

@@ -318,9 +318,5 @@ func _draw_banner() -> void:
 	var ba := banner_a(shift_t, dur)
 	if ba <= 0.0:
 		return
-	var font: Font = UiFont.get_font()
-	var text := banner_text(phases, phase)
-	var bw := 620.0
-	var r := Rect2((vs.x - bw) * 0.5, vs.y * float(boss.stats.get("banner_y", Tune.f("boss_banner_y"))), bw, 78.0)
-	LubokInk.plaque(_bn, r, ba)
-	_bn.draw_string(font, r.position + Vector2(0, 54), Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, bw, 40, Color(Color("#7a1e16"), ba))
+	# UX-5: the banner sits in BossBar's banner zone (y 200, under the HUD).
+	BossBar.draw_banner(_bn, BossBar.layout(vs).banner, Loc.t(banner_text(phases, phase)), ba)
