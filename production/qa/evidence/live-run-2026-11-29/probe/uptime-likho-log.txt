@@ -1,0 +1,6 @@
+reference crawler accept 1.000
+likho hp 1353, blow 7.5 every 12 frames
+phase 1: 14.6 s, reach 0.88, accept 1.08, uptime 0.945
+phase 2: 11.6 s, reach 0.93, accept 1.07, uptime 1.000
+phase 3: 10.4 s, reach 1.00, accept 1.04, uptime 1.038
+likho: beaten in 36.6 s, reach 0.93, accept 1.06, uptime 0.989

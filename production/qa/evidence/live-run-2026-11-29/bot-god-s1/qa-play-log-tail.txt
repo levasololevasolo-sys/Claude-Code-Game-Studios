@@ -1,0 +1,200 @@
+[2558.3s] heartbeat: frame 156600, game 2558 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2561.9s] flare at charge 100
+[2561.9s] flare at charge 100
+[2562.9s] ANOMALY UNREACHABLE: koschei in lair t5 k3 at (58,589) st=scythe asleep=false took no damage for 30 s; hero (159,639)
+[2565.5s] flare at charge 100
+[2568.3s] heartbeat: frame 157200, game 2568 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2568.6s] flare at charge 100
+[2571.1s] flare at charge 100
+[2574.7s] flare at charge 100
+[2578.3s] heartbeat: frame 157800, game 2578 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2578.8s] flare at charge 100
+[2582.9s] flare at charge 100
+[2586.1s] flare at charge 100
+[2588.3s] heartbeat: frame 158400, game 2588 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2589.6s] flare at charge 100
+[2592.9s] ANOMALY UNREACHABLE: koschei in lair t5 k3 at (312,587) st=breath asleep=false took no damage for 30 s; hero (443,588)
+[2594.0s] flare at charge 100
+[2598.3s] heartbeat: frame 159000, game 2598 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2599.4s] flare at charge 100
+[2599.4s] flare at charge 100
+[2603.4s] flare at charge 100
+[2606.7s] flare at charge 100
+[2608.3s] heartbeat: frame 159600, game 2608 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2610.1s] flare at charge 100
+[2614.4s] flare at charge 100
+[2617.5s] flare at charge 100
+[2618.3s] heartbeat: frame 160200, game 2618 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2621.3s] flare at charge 100
+[2622.9s] ANOMALY UNREACHABLE: koschei in lair t5 k3 at (58,580) st=scythe asleep=false took no damage for 30 s; hero (177,597)
+[2624.7s] flare at charge 100
+[2627.8s] flare at charge 100
+[2628.3s] heartbeat: frame 160800, game 2628 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2630.8s] flare at charge 100
+[2634.8s] flare at charge 100
+[2637.7s] flare at charge 100
+[2637.8s] flare at charge 100
+[2638.3s] heartbeat: frame 161400, game 2638 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2641.4s] flare at charge 100
+[2644.2s] flare at charge 100
+[2648.3s] heartbeat: frame 162000, game 2648 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2648.4s] flare at charge 100
+[2648.4s] flare at charge 100
+[2652.5s] flare at charge 100
+[2652.9s] ANOMALY UNREACHABLE: koschei in lair t5 k3 at (174,589) st=idle asleep=false took no damage for 30 s; hero (254,557)
+[2655.9s] flare at charge 100
+[2658.3s] heartbeat: frame 162600, game 2658 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2658.7s] flare at charge 100
+[2662.1s] flare at charge 100
+[2665.1s] flare at charge 100
+[2668.3s] heartbeat: frame 163200, game 2668 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2669.2s] flare at charge 100
+[2672.7s] flare at charge 100
+[2675.7s] flare at charge 100
+[2678.3s] heartbeat: frame 163800, game 2678 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2679.9s] flare at charge 100
+[2682.9s] ANOMALY UNREACHABLE: koschei in lair t5 k3 at (192,586) st=breath asleep=false took no damage for 30 s; hero (265,639)
+[2684.3s] flare at charge 100
+[2687.3s] flare at charge 100
+[2688.3s] heartbeat: frame 164400, game 2688 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2691.0s] flare at charge 100
+[2694.3s] flare at charge 100
+[2698.1s] flare at charge 100
+[2698.3s] heartbeat: frame 165000, game 2698 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2701.9s] flare at charge 100
+[2702.0s] flare at charge 100
+[2705.5s] flare at charge 100
+[2705.5s] flare at charge 100
+[2708.3s] heartbeat: frame 165600, game 2708 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2708.4s] flare at charge 100
+[2708.6s] flare at charge 100
+[2712.2s] flare at charge 100
+[2712.9s] ANOMALY UNREACHABLE: koschei in lair t5 k3 at (324,570) st=scythe_w asleep=false took no damage for 30 s; hero (247,639)
+[2716.4s] flare at charge 100
+[2718.3s] heartbeat: frame 166200, game 2718 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2720.9s] flare at charge 100
+[2724.7s] flare at charge 100
+[2727.7s] flare at charge 100
+[2728.3s] heartbeat: frame 166800, game 2728 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2730.6s] flare at charge 100
+[2734.2s] flare at charge 100
+[2738.3s] heartbeat: frame 167400, game 2738 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2738.5s] flare at charge 100
+[2738.5s] flare at charge 100
+[2742.2s] flare at charge 100
+[2743.0s] ANOMALY UNREACHABLE: koschei in lair t5 k3 at (433,586) st=idle asleep=false took no damage for 30 s; hero (501,585)
+[2745.8s] flare at charge 100
+[2748.3s] heartbeat: frame 168000, game 2748 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2749.3s] flare at charge 100
+[2752.9s] flare at charge 100
+[2756.6s] flare at charge 100
+[2758.3s] heartbeat: frame 168600, game 2758 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2760.3s] flare at charge 100
+[2763.5s] flare at charge 100
+[2767.6s] flare at charge 100
+[2768.3s] heartbeat: frame 169200, game 2768 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2772.3s] flare at charge 100
+[2773.0s] ANOMALY UNREACHABLE: koschei in lair t5 k3 at (450,582) st=idle asleep=false took no damage for 30 s; hero (425,603)
+[2777.1s] flare at charge 100
+[2778.3s] heartbeat: frame 169800, game 2778 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2780.7s] flare at charge 100
+[2784.5s] flare at charge 100
+[2788.3s] heartbeat: frame 170400, game 2788 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2788.6s] flare at charge 100
+[2788.7s] flare at charge 100
+[2792.4s] flare at charge 100
+[2792.4s] flare at charge 100
+[2795.5s] flare at charge 100
+[2798.3s] heartbeat: frame 171000, game 2798 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2798.9s] flare at charge 100
+[2803.0s] ANOMALY UNREACHABLE: koschei in lair t5 k3 at (548,574) st=idle asleep=false took no damage for 30 s; hero (592,639)
+[2803.0s] flare at charge 100
+[2806.8s] flare at charge 100
+[2808.3s] heartbeat: frame 171600, game 2808 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2810.9s] flare at charge 100
+[2813.9s] flare at charge 100
+[2814.0s] flare at charge 100
+[2818.3s] heartbeat: frame 172200, game 2818 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2818.7s] flare at charge 100
+[2822.5s] flare at charge 100
+[2826.1s] flare at charge 100
+[2826.1s] flare at charge 100
+[2828.3s] heartbeat: frame 172800, game 2828 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2829.9s] flare at charge 100
+[2833.0s] ANOMALY UNREACHABLE: koschei in lair t5 k3 at (224,576) st=breath asleep=false took no damage for 30 s; hero (169,616)
+[2833.8s] flare at charge 100
+[2837.3s] flare at charge 100
+[2838.3s] heartbeat: frame 173400, game 2838 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2841.1s] flare at charge 100
+[2844.5s] flare at charge 100
+[2848.1s] flare at charge 100
+[2848.3s] heartbeat: frame 174000, game 2848 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2852.3s] flare at charge 100
+[2856.7s] flare at charge 100
+[2858.3s] heartbeat: frame 174600, game 2858 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2859.8s] flare at charge 100
+[2862.9s] flare at charge 100
+[2863.0s] ANOMALY UNREACHABLE: koschei in lair t5 k3 at (58,576) st=idle asleep=false took no damage for 30 s; hero (117,508)
+[2865.8s] flare at charge 100
+[2868.3s] heartbeat: frame 175200, game 2868 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2868.6s] flare at charge 100
+[2868.6s] flare at charge 100
+[2872.2s] flare at charge 100
+[2875.5s] flare at charge 100
+[2878.3s] heartbeat: frame 175800, game 2878 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2878.8s] flare at charge 100
+[2882.4s] flare at charge 100
+[2886.3s] flare at charge 100
+[2886.3s] flare at charge 100
+[2888.3s] heartbeat: frame 176400, game 2888 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2890.0s] flare at charge 100
+[2893.1s] ANOMALY UNREACHABLE: koschei in lair t5 k3 at (128,570) st=spears_w asleep=false took no damage for 30 s; hero (138,625)
+[2893.4s] flare at charge 100
+[2896.5s] flare at charge 100
+[2898.3s] heartbeat: frame 177000, game 2898 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2899.7s] flare at charge 100
+[2902.9s] flare at charge 100
+[2907.2s] flare at charge 100
+[2908.3s] heartbeat: frame 177600, game 2908 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2910.4s] flare at charge 100
+[2915.5s] flare at charge 100
+[2918.3s] heartbeat: frame 178200, game 2918 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2918.9s] flare at charge 100
+[2919.0s] flare at charge 100
+[2922.7s] flare at charge 100
+[2923.1s] ANOMALY UNREACHABLE: koschei in lair t5 k3 at (469,588) st=scythe_w asleep=false took no damage for 30 s; hero (486,575)
+[2925.9s] flare at charge 100
+[2928.3s] heartbeat: frame 178800, game 2928 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2930.0s] flare at charge 100
+[2934.2s] flare at charge 100
+[2938.0s] flare at charge 100
+[2938.3s] heartbeat: frame 179400, game 2938 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2943.3s] flare at charge 100
+[2946.6s] flare at charge 100
+[2948.3s] heartbeat: frame 180000, game 2948 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2950.2s] flare at charge 100
+[2953.1s] ANOMALY UNREACHABLE: koschei in lair t5 k3 at (777,584) st=breath asleep=false took no damage for 30 s; hero (947,521)
+[2954.2s] flare at charge 100
+[2957.9s] flare at charge 100
+[2957.9s] flare at charge 100
+[2958.3s] heartbeat: frame 180600, game 2958 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2961.8s] flare at charge 100
+[2965.0s] flare at charge 100
+[2968.3s] heartbeat: frame 181200, game 2968 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2968.8s] flare at charge 100
+[2972.9s] flare at charge 100
+[2976.7s] flare at charge 100
+[2978.3s] heartbeat: frame 181800, game 2978 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2979.8s] flare at charge 100
+[2983.1s] flare at charge 100
+[2983.1s] ANOMALY UNREACHABLE: koschei in lair t5 k3 at (1033,579) st=idle asleep=false took no damage for 30 s; hero (1030,599)
+[2986.3s] flare at charge 100
+[2988.3s] heartbeat: frame 182400, game 2988 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[2990.3s] flare at charge 100
+[2994.5s] flare at charge 100
+[2998.2s] flare at charge 100
+[2998.3s] heartbeat: frame 183000, game 2998 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[3000.0s] NAV fail spots [[1, 112665, 5567, 2480, "shrine 3"], [1, 112665, 12671, 8600, "spring before the lair"], [2, 217394, 10186, 5659, "enemy rootling for shrine 5"], [2, 217394, 8955, 6800, "enemy knight for shrine 5"], [3, 322123, 20426, 8960, "spring before the lair"], [4, 426852, 9296, 8960, "spring before the lair"]]
+[3000.0s] PROGRESS SUMMARY god true max tier 5, bosses ["kikimora", "likho", "morena", "gorynych"], wins 0
+[3000.0s] END rooms entered 14, deaths 0, runs 1, anomalies { "screen_RuneOffer_take": 1, "nav_fail": 6, "NAV_FAIL": 6, "nav_assist": 6, "STUCK": 10, "finisher_note": 1, "NO_DOORS": 4, "screen_GodChoice": 1, "door_shot": 3, "screen_RuneOffer_surica": 1, "fight_assist": 6, "ROOM_SLOW": 2, "UNREACHABLE": 63 }
+[3000.0s] last run: seed 1 tier 5 stage lair room 3 hp 100.0 embers 1169 kills 216
