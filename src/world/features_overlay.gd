@@ -9,6 +9,10 @@ const INK: Color = Color("#0e0a08")
 const MOON: Color = Color("#8a90c8")
 ## Banner line size, 1080p px (UX-2), and the screen safe margin, px.
 const BANNER_FONT: int = 24
+## Banner width cap and top edge when the text is enlarged (UX-1): it stays
+## clear of the top-left HUD and the minimap and wraps instead.
+const BANNER_MAX_W: float = 1000.0
+const BANNER_LOW_Y: float = 350.0
 const SAFE: float = 64.0
 
 var features: LevelFeatures
@@ -49,12 +53,23 @@ func _draw() -> void:
 		var title := Loc.t(banner_line(om))
 		var tw := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(BANNER_FONT)).x
 		var bw := clampf(tw + 110.0, 520.0, sz.x - 2.0 * SAFE)
-		var r := Rect2(sz.x * 0.5 - bw * 0.5, 104, bw, 72)
+		# UX-1: larger text keeps the banner narrow (it wraps and grows down)
+		# and moves it under the top-left HUD, which grows with the text.
+		var k := GameSettings.text_mult
+		var lines := 1
+		if k > 1.0:
+			bw = minf(bw, BANNER_MAX_W)
+			lines = maxi(1, roundi(font.get_multiline_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, bw - 96.0, UiFont.px(BANNER_FONT)).y / font.get_height(UiFont.px(BANNER_FONT))))
+		var lh := font.get_height(UiFont.px(BANNER_FONT))
+		var r := Rect2(sz.x * 0.5 - bw * 0.5, 104.0 if k <= 1.0 else BANNER_LOW_Y, bw, 72.0 + lh * (lines - 1))
 		draw_rect(r, Color(0.05, 0.05, 0.1, 0.9 * a))
 		draw_rect(r, Color(INK, a), false, 6.0)
 		draw_rect(r.grow(-5), Color(MOON, 0.8 * a), false, 2.0)
 		_moon(r.position + Vector2(40, 36), 1.0, a, String(om.get("id", "")))
-		draw_string(font, r.position + Vector2(80, 46), title, HORIZONTAL_ALIGNMENT_LEFT, bw - 96.0, UiFont.px(BANNER_FONT), Color(1.0, 0.93, 0.78, a))
+		if lines <= 1:
+			draw_string(font, r.position + Vector2(80, 46), title, HORIZONTAL_ALIGNMENT_LEFT, bw - 96.0, UiFont.px(BANNER_FONT), Color(1.0, 0.93, 0.78, a))
+		else:
+			draw_multiline_string(font, r.position + Vector2(80, 46 - lh * 0.25), title, HORIZONTAL_ALIGNMENT_LEFT, bw - 96.0, UiFont.px(BANNER_FONT), lines, Color(1.0, 0.93, 0.78, a))
 	elif not om.is_empty():
 		# UX-2: after the banner the omen folds into a moon icon left of the timer.
 		var tw2 := font.get_string_size(Loc.t("До третьих петухов 0:00"), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(30)).x

@@ -444,6 +444,12 @@ static func wants_main_menu(args: PackedStringArray, save_from_args: bool) -> bo
 			return false
 	return true
 
+## Moves the weapon panel right of the amulet meter when larger text (UX-1)
+## makes «Вспышка 0%» wider than the gap.
+func _place_text_hud() -> void:
+	if weapon_hud:
+		weapon_hud.position.x = maxf(HUD_WEAPON_POS.x, HUD_RING_POS.x + AmuletHud.meter_right() + 16.0)
+
 ## `--base-view`: the base yard «Застава» alone (stations, no run, no save
 ## written), for art screenshots (production/qa/evidence/art3d-pipeline.md).
 func _base_view() -> void:
@@ -638,6 +644,10 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	weapon_hud.hero = player
 	weapon_hud.position = HUD_WEAPON_POS
 	layer.add_child(weapon_hud)
+	_place_text_hud()
+	var st := get_node_or_null("/root/Settings")
+	if st:
+		st.changed.connect(_place_text_hud)
 	var bb := BuildBar.new()  # И-4: rune slots flash in the god's colour
 	bb.name = "BuildBar"
 	bb.hero = player

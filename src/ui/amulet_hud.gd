@@ -106,6 +106,11 @@ func _flare_key() -> String:
 	return GameSettings.label_of(String(st.call("code_at", "flare", dev, 0)))
 
 ## Text beside the ring: the one name of the meter and its charge. Pure.
+## Right edge of the widest meter line («Вспышка 100%») from the HUD origin
+## at the current text scale; World places the weapon panel past it (UX-1).
+static func meter_right() -> float:
+	return 2.0 * (RADIUS + WIDTH) + 12.0 + UiFont.get_font().get_string_size(Loc.t(meter_text(100.0)), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(27)).x
+
 static func meter_text(charge: float) -> String:
 	return "%s %d%%" % [METER_NAME, roundi(charge)]
 
