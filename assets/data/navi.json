@@ -85,8 +85,9 @@
  },
  "boss_stages": {
   "_note": "Навья стадия = an extra phase after the last phase. Boss max hp H' = H*(1+s) with s = sum of hp_share of the open stages; old phase marks m -> (s+m)/(1+s); stage mark = s_rest/(1+s). The finisher (on_break) moves to the last open stage. moves: wind = wind-up s (before the wind multipliers, never under bosses.json min_windup), sign = telegraph, dmg_* = x boss dmg, weights = [stage]. rest = s between moves.",
+  "_style": {"_note": "Навь look of a boss in its stage (drawn in code): body colours lerp tint_k toward tint, glow = the aura, wisps and the entry ring; a stage row may carry its own tint/glow/tint_k. entry_ring_r = px of the entry ring, wisps = aura flames.", "tint": "#8fa8ff", "glow": "#7dffe0", "tint_k": 0.6, "entry_ring_r": 520, "wisps": 7},
   "kikimora": [
-   {"from": 3, "id": "kik_navya", "name": "Омутница", "hp_share": 0.3, "rest": 0.9, "fast": 1.45,
+   {"from": 3, "id": "kik_navya", "name": "Омутница", "tint": "#6fd0c0", "glow": "#b8fff0", "hp_share": 0.3, "rest": 0.9, "fast": 1.45,
     "line": "Не уйдёшь от воды. Я теперь сама — вода.",
     "moves": [
      {"id": "kik_n_whirl", "name": "Омут", "weight": 12, "wind": 0.9, "sign": "green spiral on the water, water rises", "water_h": 150, "pull": 120, "time": 3.0, "volleys": 2, "volley_n": 3, "volley_gap": 1.0, "dmg_clod": 0.8, "dodge": "walk against the pull, jump the clods"},
@@ -95,7 +96,7 @@
     ]}
   ],
   "likho": [
-   {"from": 3, "id": "likho_navya", "name": "Лихо Навье", "hp_share": 0.3, "rest": 0.9, "fast": 1.45,
+   {"from": 3, "id": "likho_navya", "name": "Лихо Навье", "tint": "#a090ff", "glow": "#d8b8ff", "hp_share": 0.3, "rest": 0.9, "fast": 1.45,
     "line": "Одно око у меня. Зато навье.",
     "moves": [
      {"id": "likho_n_eclipse", "name": "Затмение", "weight": 10, "wind": 0.9, "sign": "the eye closes, the room goes dark, the landing sigil shows warn s", "dark": 4.0, "leaps": 2, "warn": 0.6, "gap": 0.4, "dmg_land": 1.3, "dmg_wave": 0.7, "dodge": "read the sigil, roll off it; jump the waves"},
@@ -104,11 +105,11 @@
     ]}
   ],
   "yaga": [
-   {"from": 3, "id": "yaga_navya", "name": "Навья Яга", "hp_share": 0.25, "rest": 1.0, "fast": 1.45,
+   {"from": 3, "id": "yaga_navya", "name": "Навья Яга", "tint": "#8fa8ff", "glow": "#ff9de0", "hp_share": 0.25, "rest": 1.0, "fast": 1.45,
     "line": "Фу-фу, навьим духом пахнет. Твоим.",
     "moves": [
      {"id": "yaga_n_hut_call", "name": "Избушка, к лесу задом", "weight": 10, "wind": 0.8, "sign": "a chicken-foot shadow under the hero", "stomps": 3, "warn": 0.7, "gap": 0.45, "w": 120, "dmg": 1.2, "dodge": "keep moving; each shadow locks warn s before the foot"},
-     {"id": "yaga_n_broom_ring", "name": "Помело-круг", "weight": 12, "wind": 0.9, "sign": "a stripe at both edges at broom height", "sweeps": 2, "sweep_speed": 700, "trail_time": 2.0, "dmg": 0.8, "dodge": "jump each sweep; do not stand in the fire trail"},
+     {"id": "yaga_n_broom_ring", "name": "Помело-круг", "weight": 12, "wind": 0.9, "sign": "a stripe at both edges at broom height", "sweeps": 2, "sweep_speed": 700, "trail_time": 2.0, "trail_on": 200, "trail_off": 160, "sweep_gap": 0.6, "dmg": 0.8, "dodge": "jump each sweep; do not stand in the fire trail"},
      {"id": "yaga_n_cauldron", "name": "Котёл", "weight": 8, "wind": 1.0, "sign": "she stirs a glowing cauldron, the edges glow where crows come in", "flasks": 6, "fan": 0.9, "crows": 2, "dmg_flask": 0.9, "dmg_crow": 0.7, "dodge": "step between puddles, duck the crow line"}
     ]}
   ],

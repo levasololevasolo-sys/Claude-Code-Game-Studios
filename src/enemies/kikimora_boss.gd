@@ -12,6 +12,12 @@
 ##   floor at and around the hero (p3_strand_warn), then a cutting pulse runs
 ##   down each. Every p3_drop_every s the threads snap: a shadow under her,
 ##   she falls (hits under her) and lies p3_open_t s, the window; then climbs back.
+## - Навья стадия «Омутница» (виток 3+, design/gdd/navi-turns.md §3.6): she
+##   comes down to the floor in the Навь tint; Омут (the water rises over a
+##   green spiral, it pulls the hero toward her, two volleys of clods),
+##   Тростниковый частокол (kudel columns march in from both edges to a safe gap
+##   at the hero), Утянуть (a ripple hunts the hero, locks white, she bursts out
+##   and stays stuck, open). Numbers: navi.json boss_stages.kikimora.
 ## Numbers: bosses.json "kikimora" (p2_*, p3_*).
 class_name KikimoraBoss
 extends LairBoss
@@ -23,6 +29,9 @@ var drop_t: float = 0.0
 var hang_y: float = 0.0
 ## Ripple x (phase 2 under water).
 var rip_x: float = 0.0
+## Омутница: seconds of the whirl left (water up, the pull) and the volleys left.
+var whirl_t: float = 0.0
+var nv_n: int = 0
 
 # ---------------- pure helpers (unit-tested) ----------------
 
@@ -47,11 +56,17 @@ static func strand_xs(hx: float, n: int, gap: float, room_w: float, edge: float)
 # ---------------- hooks ----------------
 
 func water_target() -> float:
+	if in_stage():
+		var winding := st == "nv_w" and String(stage_move.get("id", "")) == "kik_n_whirl"
+		return nvv("water_h") if whirl_t > 0.0 or winding else 0.0
 	if phase >= 3:
 		return 0.0
 	return super()
 
 func _move(dt: float) -> void:
+	if in_stage() and _drowning():
+		position.y = ground()
+		return
 	if st in ["hang", "climb", "strand_w", "drop_w"] and phase >= 3:
 		position += vel * dt
 		return
@@ -62,6 +77,8 @@ func _move(dt: float) -> void:
 	super(dt)
 
 func hurt_rect() -> Rect2:
+	if in_stage() and _drowning():
+		return Rect2(-100000.0, -100000.0, 1.0, 1.0)
 	if st in ["under", "surface_w", "dive"] and phase == 2:
 		return Rect2(-100000.0, -100000.0, 1.0, 1.0)
 	if phase >= 3 and st in ["hang", "climb", "strand_w", "drop_w"]:
@@ -69,6 +86,8 @@ func hurt_rect() -> Rect2:
 	return super()
 
 func contact_damage() -> float:
+	if in_stage() and _drowning():
+		return 0.0
 	if st in ["under", "surface_w", "hang", "climb", "strand_w", "drop_w"]:
 		return 0.0
 	return super()
@@ -92,6 +111,8 @@ func _dead_tick(dt: float) -> void:
 # ---------------- the cycle ----------------
 
 func think(dt: float, hp_pos: Vector2) -> void:
+	if navi_think(dt, hp_pos):
+		return
 	# NG+ moves (artifacts-and-secrets §3.7) run on the base cycle in every phase
 	if st.begins_with("ng_"):
 		super(dt, hp_pos)
@@ -236,6 +257,8 @@ func _think_kudel(dt: float, hp_pos: Vector2) -> void:
 
 func _rest(extra: float) -> void:
 	super(extra)
+	if in_stage():
+		return
 	if phase == 2:
 		st = "dive"
 		t = stat("p2_dive_t")
@@ -265,6 +288,8 @@ func _tick_kudel_hazards(dt: float, hp_pos: Vector2) -> void:
 
 ## What the fight shows now (boss check screenshots).
 func check_moment() -> String:
+	if in_stage():
+		return stage_moment()
 	if phase == 2:
 		if st == "surface_w":
 			return "warn"
@@ -352,3 +377,154 @@ func _draw_fx() -> void:
 	if st in ["open", "down"]:
 		var pk := 0.6 + 0.4 * sin(anim * 8.0)
 		_fx.draw_arc(center(), w * 0.9, 0.0, TAU, 32, Color(1.0, 0.95, 0.5, 0.5 * pk), 4.0)
+
+# ---------------- Навья стадия «Омутница» ----------------
+
+func navi_plugged() -> bool:
+	return true
+
+## True while she is under the water for Утянуть (unhittable, no touch).
+func _drowning() -> bool:
+	return st == "nv_w" and String(stage_move.get("id", "")) == "kik_n_drown"
+
+func _on_stage_enter(_k: int) -> void:
+	rotation = 0.0
+	modulate.a = 1.0
+	position.y = ground()
+	whirl_t = 0.0
+	nv_n = 0
+
+func _stage_begin(id: String, hp_pos: Vector2) -> void:
+	if id == "kik_n_drown":
+		rip_x = hp_pos.x
+		t = maxf(t, nvv("lock") + stat("min_windup"))
+
+func _stage_windup(dt: float, hp_pos: Vector2) -> void:
+	match String(stage_move.get("id", "")):
+		"kik_n_whirl":
+			# the sign: the water rises over the spiral during the wind-up
+			water = move_toward(water, nvv("water_h"), nvv("water_h") / maxf(nvv("wind"), 0.1) * dt)
+		"kik_n_drown":
+			modulate.a = 0.15
+			if t > maxf(nvv("lock"), stat("min_windup")):
+				rip_x = ripple_step(rip_x, hp_pos.x, stat("p2_hunt_speed") * fast(), dt)
+				if room_w > 0.0:
+					rip_x = clampf(rip_x, 60.0, room_w - 60.0)
+
+func _stage_fire(id: String, hp_pos: Vector2) -> void:
+	match id:
+		"kik_n_whirl":
+			whirl_t = nvv("time")
+			nv_n = int(nvv("volleys"))
+			st = "nv_whirl"
+			t = nvv("volley_gap") * 0.5
+		"kik_n_reeds":
+			var edge := stat("pend_edge")
+			var half := nvv("safe_w") / 2.0 + nvv("w") / 2.0
+			var meet := hp_pos.x
+			if room_w > 0.0:
+				meet = clampf(meet, edge + half, room_w - edge - half)
+			var n := int(nvv("n_side"))
+			for side: int in [-1, 1]:
+				for i in n:
+					var x := meet + side * (half + nvv("gap") * i)
+					if room_w > 0.0 and (x < edge or x > room_w - edge):
+						continue
+					hazards.append({ "kind": "pend", "x": x, "t": -nvv("step_t") * (n - 1 - i), "hit": false,
+						"warn": maxf(nvv("warn"), stat("min_windup")), "act": nvv("act"), "w": nvv("w"), "dmgk": nvv("dmg") })
+			st = "nv_reeds"
+			t = nvv("step_t") * (n - 1) + nvv("warn") + nvv("act")
+		"kik_n_drown":
+			modulate.a = 1.0
+			position.x = rip_x
+			var g := ground()
+			if absf(hp_pos.x - rip_x) < nvv("burst_w") / 2.0 + Player.W / 2.0 and hp_pos.y > g - nvv("burst_h") and _hero_open():
+				hurt_hero(nv_dmg("dmg"), Hit.Kind.STRIKE)
+			if world:
+				world.add_shake(stat("p2_burst_shake"))
+			st = "nv_stuck"
+			t = nvv("stuck")
+		_:
+			_rest(0.0)
+
+func _stage_tick(dt: float, hp_pos: Vector2) -> void:
+	vel.x = 0.0
+	match st:
+		"nv_whirl":
+			whirl_t -= dt
+			_whirl_pull(dt)
+			if t <= 0.0:
+				if nv_n > 0:
+					nv_n -= 1
+					var keep: Variant = stats.get("throw_n")
+					stats["throw_n"] = [int(nvv("volley_n"))]
+					var before := hazards.size()
+					_throw(hp_pos)
+					stats["throw_n"] = keep
+					for i in range(before, hazards.size()):
+						hazards[i]["dmgk"] = nvv("dmg_clod")
+					t = nvv("volley_gap")
+				elif whirl_t <= 0.0:
+					whirl_t = 0.0
+					_rest(0.0)
+				else:
+					t = 0.1
+		"nv_reeds", "nv_stuck":
+			if t <= 0.0:
+				_rest(0.0)
+		_:
+			_rest(0.0)
+
+## Омут: the hero in the water is pulled toward her at `pull` px/s.
+func _whirl_pull(dt: float) -> void:
+	var p := hero()
+	if p == null or p.dead or water <= 1.0 or p.position.y < ground() - water:
+		return
+	var d := position.x - p.position.x
+	if absf(d) > w * 0.5:
+		p.position.x += signf(d) * minf(nvv("pull") * dt, absf(d))
+
+func _draw_stage_fx(c: CanvasItem) -> void:
+	var g := ground()
+	var glow: Color = stage_look.get("glow", Color.WHITE)
+	var id := String(stage_move.get("id", ""))
+	# Омут: a green spiral turning on the water at her feet
+	if (st == "nv_w" and id == "kik_n_whirl") or st == "nv_whirl":
+		var wy := g - water
+		var th := threat_col(t) if st == "nv_w" else Color(0.55, 1.0, 0.6)
+		c.draw_set_transform(Vector2(position.x, wy), 0.0, Vector2(1.0, 0.3))
+		var pts := PackedVector2Array()
+		for i in 60:
+			var a := i * 0.32 + anim * 4.0
+			pts.append(Vector2(cos(a), sin(a)) * (12.0 + i * 4.2))
+		c.draw_polyline(pts, Color(0.02, 0.04, 0.03, 0.85), 10.0)
+		c.draw_polyline(pts, th, 5.0)
+		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# Частокол: kudel threads glow at both edges in the wind-up
+	if st == "nv_w" and id == "kik_n_reeds":
+		var th2 := threat_col(t)
+		var edge := stat("pend_edge")
+		var rx := room_w if room_w > 0.0 else position.x + 900.0
+		for x: float in [edge + 10.0, rx - edge - 10.0]:
+			for j in 3:
+				var ox := (j - 1) * 14.0 + sin(anim * 5.0 + j) * 4.0
+				c.draw_line(Vector2(x + ox, stat("pend_top")), Vector2(x + ox, g), Color(0.02, 0.02, 0.02, 0.8), 6.0)
+				c.draw_line(Vector2(x + ox, stat("pend_top")), Vector2(x + ox, g), th2, 3.0)
+	# Утянуть: the ripple hunting the hero, white once it locks, the burst column
+	if st == "nv_w" and id == "kik_n_drown":
+		var locked := t <= maxf(nvv("lock"), stat("min_windup"))
+		var th3 := threat_col(t) if locked else Color(glow, 0.9)
+		for i in 3:
+			var k := fmod(anim * 1.5 + i / 3.0, 1.0)
+			c.draw_set_transform(Vector2(rip_x, g - 4.0), 0.0, Vector2(1.0, 0.3))
+			c.draw_arc(Vector2.ZERO, 20.0 + 50.0 * k, 0.0, TAU, 24, Color(th3, 0.85 * (1.0 - k)), 5.0)
+			c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		if locked:
+			var bw := nvv("burst_w")
+			var r := Rect2(rip_x - bw / 2.0, g - nvv("burst_h"), bw, nvv("burst_h"))
+			c.draw_rect(r, Color(th3, 0.3))
+			c.draw_rect(r, Color(0.02, 0.02, 0.02, 0.9), false, 7.0)
+			c.draw_rect(r, th3, false, 4.0)
+	if st == "nv_stuck":
+		var pk := 0.6 + 0.4 * sin(anim * 8.0)
+		c.draw_arc(center(), w * 0.9, 0.0, TAU, 32, Color(1.0, 0.95, 0.5, 0.6 * pk), 5.0)

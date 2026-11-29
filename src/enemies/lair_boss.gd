@@ -75,6 +75,28 @@ var cache: FinisherCache
 var _fx: Node2D
 var _ui: Node2D
 
+# ---------------- Навьи стадии (design/gdd/navi-turns.md §3.6, F4) ----------------
+
+## Open stage rows of this fight (navi.json boss_stages, Navi.boss_stages), set
+## once in _load_stats; empty on виток 0 and for a boss whose script does not
+## plug stage moves (navi_plugged()).
+var stage_rows: Array = []
+## Number of the boss row's own phase marks (before the stages were added).
+var base_marks: int = 0
+## Current stage, 1.. (0 = still in the old phases), its row and the move being played.
+var stage_i: int = 0
+var stage_row: Dictionary = {}
+var stage_move: Dictionary = {}
+## Stage speed-up (row fast × Закон Нави) and rest (row rest × law), set on entry.
+var stage_fast_k: float = 1.0
+var stage_rest_s: float = 1.0
+## Seconds left of the Навь entry ring (drawn on _ui) and the tint progress 0..1.
+var stage_ring_t: float = 0.0
+var navi_k: float = 0.0
+## The stage look {tint, glow, k} (NaviStage.style) and the aura node behind the body.
+var stage_look: Dictionary = {}
+var _nfx: Node2D
+
 # ---------------- pure helpers (unit-tested) ----------------
 
 ## Phase for an hp fraction: 1 + the number of marks it is below.
@@ -223,6 +245,7 @@ func _load_stats() -> void:
 		var m := _meta()
 		clears = Artifacts.clears(m) if m else 0
 	apply_ng(Tune.table("boss_ng"))
+	apply_stages(Navi.boss_stages(boss_id) if navi_plugged() else [])
 	st = "idle"
 
 func _ready() -> void:
@@ -282,7 +305,11 @@ func _after_hurt(_hit: Hit) -> void:
 	var p := phase_for(frac, stats.get("phase_marks", []))
 	if p > phase:
 		phase = p
-		_enter_rage()
+		var k := NaviStage.stage_of(p, base_marks) if not stage_rows.is_empty() else 0
+		if k > stage_i:
+			_enter_stage(k)
+		else:
+			_enter_rage()
 
 func _dead_tick(dt: float) -> void:
 	if not _death_done:
@@ -336,6 +363,8 @@ func say(text: String, time: float = -1.0) -> void:
 ## Timer speed-up of the current phase (§3.8: ×1.3 in phase 2; phase 3, when
 ## the row has a third phase mark, uses "phase_fast_3").
 func fast() -> float:
+	if stage_i > 0:
+		return stage_fast_k / maxf(ng_wind, 0.1)
 	var k := 1.0
 	if phase >= 3 and stats.has("phase_fast_3"):
 		k = stat("phase_fast_3")
@@ -346,6 +375,8 @@ func fast() -> float:
 ## One tick of the state machine and the hazards; reads no nodes except through
 ## hurt_hero() (a no-op without a hero), so tests drive it directly.
 func think(dt: float, hp_pos: Vector2) -> void:
+	if navi_think(dt, hp_pos):
+		return
 	t -= dt
 	line_t -= dt
 	drain_t -= dt
@@ -415,6 +446,9 @@ func think(dt: float, hp_pos: Vector2) -> void:
 
 func _rest(extra: float) -> void:
 	st = "idle"
+	if stage_i > 0:
+		t = stage_rest_s + extra
+		return
 	t = (stat("rest") + extra) / fast()
 
 ## Death sheet progress the skin shows (DrawnEnemyVisual): the finisher's
@@ -446,7 +480,7 @@ func on_finisher_done() -> void:
 	finisher = null
 
 func _enter_rage() -> void:
-	if phase >= 3 and finisher_on:
+	if phase >= 3 and finisher_on and stage_rows.is_empty():
 		BossFinisher.show_hint(self)
 	st = "roar"
 	t = stat("roar_time")
@@ -747,18 +781,23 @@ func _draw_ui() -> void:
 	if not dead:
 		var bw := 220.0
 		_ui.draw_rect(Rect2(at.x - bw / 2.0, at.y, bw, 8), Color(0, 0, 0, 0.7))
-		_ui.draw_rect(Rect2(at.x - bw / 2.0, at.y, bw * maxf(hp, 0.0) / maxf(max_hp, 1.0), 8), Color("#c8503e") if phase >= 2 else Color("#7fae5a"))
+		var bar_c := Color("#c8503e") if phase >= 2 else Color("#7fae5a")
+		if stage_i > 0:
+			bar_c = stage_look.glow
+		_ui.draw_rect(Rect2(at.x - bw / 2.0, at.y, bw * maxf(hp, 0.0) / maxf(max_hp, 1.0), 8), bar_c)
 		for m: Variant in stats.get("phase_marks", []):
 			var mx := at.x - bw / 2.0 + bw * float(m)
 			_ui.draw_line(Vector2(mx, at.y - 2), Vector2(mx, at.y + 10), Color.WHITE, 2.0)
-		_ui.draw_string_outline(font, at + Vector2(-bw / 2.0, -6), title, HORIZONTAL_ALIGNMENT_CENTER, bw, 18, 4, Color.BLACK)
-		_ui.draw_string(font, at + Vector2(-bw / 2.0, -6), title, HORIZONTAL_ALIGNMENT_CENTER, bw, 18, Color("#e8dcb8"))
+		var ttl := title if stage_i <= 0 else "%s · %s" % [title, String(stage_row.get("name", ""))]
+		_ui.draw_string_outline(font, at + Vector2(-bw, -6), ttl, HORIZONTAL_ALIGNMENT_CENTER, bw * 2.0, 18, 4, Color.BLACK)
+		_ui.draw_string(font, at + Vector2(-bw, -6), ttl, HORIZONTAL_ALIGNMENT_CENTER, bw * 2.0, 18, Color("#e8dcb8"))
 		# БС-4: in the last phase her folk weakness shows under the bar.
 		if finisher_on and phase >= last_phase():
 			var weak := "Слабость: " + String(BossFinisher.row_for(Tune.table(BossFinisher.TABLE), boss_id).get("title", "")).to_lower()
 			var wa := 0.75 + 0.25 * sin(anim * 4.0)
 			_ui.draw_string_outline(font, at + Vector2(-bw, 30), weak, HORIZONTAL_ALIGNMENT_CENTER, bw * 2.0, 16, 4, Color(0, 0, 0, wa))
 			_ui.draw_string(font, at + Vector2(-bw, 30), weak, HORIZONTAL_ALIGNMENT_CENTER, bw * 2.0, 16, Color(1.0, 0.85, 0.45, wa))
+	_draw_stage_ring(_ui)
 	if line_t > 0.0 and line != "":
 		var a := clampf(line_t * 2.0, 0.0, 1.0)
 		var lp := at + Vector2(-360, -34)
@@ -927,3 +966,255 @@ func _beaten() -> int:
 	if g == null or g.get("meta") == null:
 		return 0
 	return int((g.meta.bosses as Dictionary).get(boss_id, 0))
+
+## The view in world space (the arena out of a world); edge telegraphs
+## of the stage moves (and Яга's dives) sit on it.
+func view_rect() -> Rect2:
+	if world and is_inside_tree() and get_viewport():
+		var r := get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect()
+		if r.size.x > 10.0:
+			return r
+	return Rect2(0.0, ground() - 640.0, room_w if room_w > 0.0 else 1280.0, 720.0)
+
+# ---------------- Навьи стадии: the framework ----------------
+# A boss script plugs its stage in by:
+#   1. navi_plugged() -> true;
+#   2. `if navi_think(dt, hp_pos): return` as the first line of its think();
+#   3. _stage_fire(id, hp_pos) (wind-up over: start the move, then _rest() at its
+#      end), and as needed _stage_begin / _stage_windup / _stage_tick (states
+#      "nv_*") / _stage_hazards / _on_stage_enter / _draw_stage_fx.
+# Numbers of the move being played: nvv(key) (stage_move), damage: nv_dmg(key).
+
+## True when this boss script plays its Навья стадия moves (the framework adds
+## the stage only then). Override with true in a boss that implements them.
+func navi_plugged() -> bool:
+	return false
+
+## Sets the open stages of this fight: max hp ×(1 + s), the old phase and summon
+## marks remapped to (s + m)/(1 + s), the stage marks appended (NaviStage, F4).
+## No rows = no change at all (виток 0). Call after apply_ng (once).
+func apply_stages(rows: Array) -> void:
+	stage_rows = rows.duplicate()
+	var old: Array = stats.get("phase_marks", [])
+	base_marks = old.size()
+	if stage_rows.is_empty():
+		return
+	stats["phase_marks"] = NaviStage.marks(old, stage_rows)
+	stats["summon_marks"] = NaviStage.remap_marks(stats.get("summon_marks", []), stage_rows)
+	max_hp *= NaviStage.hp_mult(stage_rows)
+	hp = max_hp
+
+## True while the boss is in a Навья стадия.
+func in_stage() -> bool:
+	return stage_i > 0
+
+## The hp fraction where stage `k` (1..) begins (its phase mark), 0 when none.
+func stage_mark(k: int) -> float:
+	var ms: Array = stats.get("phase_marks", [])
+	var i := base_marks + k - 1
+	return float(ms[i]) if k >= 1 and i < ms.size() else 0.0
+
+## The line the boss says on entering stage `k`: navi_boss_lines.json moment
+## "navi_stage" (a line with "stage" must name this stage id) by
+## StoryRules.boss_line, else the stage row's `line`.
+func stage_line(k: int) -> String:
+	var row: Dictionary = stage_rows[k - 1] if k >= 1 and k <= stage_rows.size() else {}
+	var meta: MetaState = _meta()
+	if meta != null:
+		var bank: Array = NaviStory.boss_lines().filter(func(l: Dictionary) -> bool:
+			return not l.has("stage") or String(l.stage) == String(row.get("id", "")))
+		var l := StoryRules.boss_line(bank, boss_id, "navi_stage", StoryRules.boss_ctx(meta, boss_id, maxi(beaten_before, 0)))
+		if not l.is_empty():
+			if bool(l.get("once", false)):
+				meta.story.said[String(l.id)] = true
+			return String(l.get("ru", ""))
+	return String(row.get("line", ""))
+
+## Enters Навья стадия `k`: the phase-change beat (roar, the stage line, hitstop,
+## shake, flash, a Навь ring), the Навь tint, the stage's speed and rest; its
+## moves replace the attack cycle (NG+ moves do not play in it).
+func _enter_stage(k: int) -> void:
+	stage_i = k
+	stage_row = stage_rows[k - 1]
+	stage_move = {}
+	ng_row = {}
+	tide_t = 0.0
+	tide_drain = 0.0
+	_hist.clear()
+	hazards.clear()
+	stage_fast_k = NaviStage.fast_at(stage_row, Navi.level, Navi.table())
+	stage_rest_s = NaviStage.rest_at(stage_row, Navi.level, Navi.table())
+	stage_look = NaviStage.style(stage_row, Navi.table())
+	stage_ring_t = stat("roar_time")
+	st = "roar"
+	t = stat("roar_time")
+	vel = Vector2.ZERO
+	attack_log.append(String(stage_row.get("id", "stage")))
+	say(stage_line(k))
+	if finisher_on and k >= stage_rows.size():
+		BossFinisher.show_hint(self)
+	if world:
+		world.request_hitstop(stat("phase_hitstop"))
+		world.add_shake(stat("phase_shake"))
+		world.add_flash(stat("phase_flash"))
+	_ensure_navi_fx()
+	_on_stage_enter(k)
+
+## The stage tick: call first in think(); true when it handled the tick (the
+## caller returns). Rest/walk, then a stage move by weight (NaviStage.weights,
+## with LairBoss's memory), its wind-up "nv_w", and the move's own "nv_*" states.
+func navi_think(dt: float, hp_pos: Vector2) -> bool:
+	if stage_i <= 0:
+		return false
+	t -= dt
+	line_t -= dt
+	drain_t -= dt
+	stage_ring_t -= dt
+	navi_k = move_toward(navi_k, 1.0, dt / maxf(stat("roar_time"), 0.1))
+	var look: Color = Color.WHITE.lerp(stage_look.tint, float(stage_look.k) * navi_k)
+	modulate = Color(look.r, look.g, look.b, modulate.a)
+	var dx := hp_pos.x - position.x
+	if not _stage_face_locked():
+		face = int(signf(dx)) if dx != 0.0 else face
+	match st:
+		"roar":
+			vel.x = 0.0
+			if t <= 0.0:
+				_rest(0.0)
+		"idle":
+			_stage_walk(dx)
+			if t <= 0.0:
+				vel.x = 0.0
+				if not summon_queue.is_empty():
+					_summon(summon_queue.pop_front())
+					_rest(0.0)
+				else:
+					var moves: Array = stage_row.get("moves", [])
+					start_stage_move(String((moves[roll_attack(NaviStage.weights(stage_row))] as Dictionary).id), hp_pos)
+		"nv_w":
+			vel.x = 0.0
+			_stage_windup(dt, hp_pos)
+			if t <= 0.0:
+				_stage_fire(String(stage_move.get("id", "")), hp_pos)
+		_:
+			if st.begins_with("nv_"):
+				_stage_tick(dt, hp_pos)
+			else:
+				# a state of the old phases (hanging, under water...) ends here
+				_rest(0.0)
+	_stage_hazards(dt, hp_pos)
+	if _nfx:
+		_nfx.queue_redraw()
+	return true
+
+## Starts stage move `id` (its wind-up) at once; checks and tests call it to show
+## one move. False when the stage has no such move.
+func start_stage_move(id: String, hp_pos: Vector2) -> bool:
+	for m: Variant in stage_row.get("moves", []):
+		if String((m as Dictionary).get("id", "")) == id:
+			stage_move = m
+			attack_log.append(id)
+			st = "nv_w"
+			t = windup(float(stage_move.get("wind", 0.8)), fast(), stat("min_windup"))
+			vel.x = 0.0
+			_stage_begin(id, hp_pos)
+			return true
+	return false
+
+## A number of the stage move being played.
+func nvv(key: String, def: float = 0.0) -> float:
+	return float(stage_move.get(key, def))
+
+## Boss damage × the stage move's multiplier `key` (dmg, dmg_clod, ...).
+func nv_dmg(key: String = "dmg") -> float:
+	return stat("dmg") * nvv(key, 1.0)
+
+## Wind-up of `base` s at the stage speed (never under min_windup).
+func nv_wind(base: float) -> float:
+	return windup(base, fast(), stat("min_windup"))
+
+## Stage hooks of a boss script (defaults: walk, LairBoss hazards).
+func _on_stage_enter(_k: int) -> void:
+	pass
+
+func _stage_begin(_id: String, _hp_pos: Vector2) -> void:
+	pass
+
+func _stage_windup(_dt: float, _hp_pos: Vector2) -> void:
+	pass
+
+func _stage_fire(_id: String, _hp_pos: Vector2) -> void:
+	_rest(0.0)
+
+func _stage_tick(_dt: float, _hp_pos: Vector2) -> void:
+	_rest(0.0)
+
+func _stage_hazards(dt: float, hp_pos: Vector2) -> void:
+	_tick_water(dt)
+	_tick_hazards(dt, hp_pos)
+
+## True while the move keeps the boss's facing (a dash, a beam).
+func _stage_face_locked() -> bool:
+	return false
+
+func _stage_walk(dx: float) -> void:
+	vel.x = face * stat("walk_speed") if absf(dx) > stat("walk_keep") else 0.0
+
+## Draws the stage move's telegraphs and hazards (on the aura node, world space).
+func _draw_stage_fx(_c: CanvasItem) -> void:
+	pass
+
+## What the stage shows now for a check: "stage" (entry), "warn" (a wind-up),
+## "attack" (a move running), "" otherwise.
+func stage_moment() -> String:
+	if stage_i <= 0:
+		return ""
+	if st == "roar":
+		return "stage"
+	if st == "nv_w":
+		return "warn"
+	if st.begins_with("nv_"):
+		return "attack"
+	return ""
+
+func _ensure_navi_fx() -> void:
+	if _nfx or not is_inside_tree():
+		return
+	_nfx = Node2D.new()
+	_nfx.top_level = true
+	_nfx.z_index = 1
+	_nfx.draw.connect(_draw_navi_fx)
+	add_child(_nfx)
+
+## The Навь aura (cold wisps rising round the body) and the stage move's own fx.
+func _draw_navi_fx() -> void:
+	if stage_i <= 0:
+		return
+	if not dead:
+		var glow: Color = stage_look.glow
+		var c := center()
+		var n := int((Navi.table().get("boss_stages", {}) as Dictionary).get("_style", {}).get("wisps", 7))
+		for i in n:
+			var ph := fmod(anim * 0.8 + float(i) / n, 1.0)
+			var x := c.x + (float(i) / maxf(n - 1, 1) - 0.5) * w * 1.1 + sin(anim * 3.0 + i) * 6.0
+			var y := position.y - ph * h * 1.1
+			var r := (1.0 - ph) * 11.0 + 3.0
+			_nfx.draw_circle(Vector2(x, y), r + 3.0, Color(0.02, 0.02, 0.05, 0.6 * (1.0 - ph)))
+			_nfx.draw_circle(Vector2(x, y), r, Color(glow, 0.75 * (1.0 - ph) * navi_k))
+	_draw_stage_fx(_nfx)
+
+## The Навь ring of the stage entry: an inked ring that grows from the body.
+func _draw_stage_ring(c: CanvasItem) -> void:
+	if stage_ring_t <= 0.0 or stage_i <= 0:
+		return
+	var k := 1.0 - clampf(stage_ring_t / maxf(stat("roar_time"), 0.1), 0.0, 1.0)
+	var r := float((Navi.table().get("boss_stages", {}) as Dictionary).get("_style", {}).get("entry_ring_r", 520.0)) * k
+	var glow: Color = stage_look.glow
+	c.draw_arc(center(), r, 0.0, TAU, 64, Color(0.02, 0.02, 0.05, 0.8 * (1.0 - k)), 16.0)
+	c.draw_arc(center(), r, 0.0, TAU, 64, Color(glow, 0.9 * (1.0 - k)), 9.0)
+	c.draw_arc(center(), r * 0.6, 0.0, TAU, 48, Color(stage_look.tint, 0.6 * (1.0 - k)), 5.0)
+	var font: Font = ThemeDB.fallback_font
+	var nm := String(stage_row.get("name", ""))
+	var at := position + Vector2(-300, -h - 120)
+	c.draw_string_outline(font, at, nm, HORIZONTAL_ALIGNMENT_CENTER, 600, 34, 8, Color(0, 0, 0, 1.0 - k * 0.5))
+	c.draw_string(font, at, nm, HORIZONTAL_ALIGNMENT_CENTER, 600, 34, Color(glow, 1.0 - k * 0.5))
