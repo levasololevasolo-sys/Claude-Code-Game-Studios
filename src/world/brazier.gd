@@ -8,6 +8,12 @@ const GROUP: StringName = &"braziers"
 
 var lit: bool = false
 var world: World
+## Light radius px (NavLight), -1 = nav_light.brazier_r. A svetets sets its own.
+var light_r: float = -1.0
+## Seconds a lighting lasts, 0 = for good (a svetets burns svetets_time s).
+var burn_time: float = 0.0
+## Seconds left of the current lighting (burn_time > 0 only).
+var burn_t: float = 0.0
 var _t: float = 0.0
 ## The cold embers' glint, drawn over the darkness so an unlit fire can be
 ## found; the bowl and the fire stay BEHIND the hero (developer report
@@ -37,6 +43,7 @@ func _on_flare(_shape: String, _power: float) -> void:
 
 ## Lights the fire (also by the dev console and checks).
 func light() -> void:
+	burn_t = burn_time
 	if lit:
 		return
 	lit = true
@@ -45,6 +52,11 @@ func light() -> void:
 
 func _process(dt: float) -> void:
 	_t += dt
+	if lit and burn_time > 0.0:
+		burn_t -= dt
+		if burn_t <= 0.0:
+			lit = false
+			queue_redraw()
 	if lit:
 		queue_redraw()
 	elif _glint:

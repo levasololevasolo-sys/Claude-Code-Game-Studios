@@ -80,7 +80,7 @@ static func trophy_line(trophies: Array) -> String:
 func lines() -> PackedStringArray:
 	var run: Dictionary = summary.get("run", {})
 	var out: PackedStringArray = []
-	var loc: Dictionary = Tune.table("locations").get(str(int(run.get("tier", 1))), {})
+	var loc: Dictionary = Tune.table("locations").get(RunRoute.key_in(run.get("route", []) if run.get("route") is Array else [], int(run.get("tier", 1))), {})
 	# Pieces are translated before they are joined (honest-review r3 BUG-a):
 	# a joined line has no row of its own in assets/l10n/strings.csv.
 	var where := "%s, %s" % [Loc.t(String(loc.get("name", "?"))), Loc.t("логово") if run.get("stage") == "lair" else (Loc.t("привал") if run.get("stage") == "haven" else Loc.t("комната %d") % int(run.get("room_k", 1)))]

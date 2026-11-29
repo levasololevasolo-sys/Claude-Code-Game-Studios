@@ -22,6 +22,7 @@
 ## `--story-check=<dir>` plays the prologue with scripted input and a god line
 ## (tests/integration/story); a new save starts with the Prologue otherwise.
 ## `--navi-story-check=<dir>` plays the story-layer scenes «Не сейчас» and «Деды».
+## `--needle-check=<dir>` wins a tier-5 run on the real Кощей chain (needle, N-4).
 ## `--hero-shots=<dir>` saves hero rig poses (with `--hero-tier=1..5`, HeroVisual).
 ## Run mode (default when none of the legacy check flags above is given): a
 ## RunDirector child plays the run of GDD room-generation-and-doors (rooms, doors,
@@ -328,6 +329,10 @@ func _ready() -> void:
 			var dsc: Node = (load("res://tests/integration/story/death_story_check_driver.gd") as GDScript).new()
 			dsc.set("out_dir", a.trim_prefix("--death-story-check="))
 			add_child(dsc)
+		elif a.begins_with("--needle-check="):  # narrative N-4 / LD-3: the needle, live
+			var ndc: Node = (load("res://tests/integration/story/needle_real_check.gd") as GDScript).new()
+			ndc.set("out_dir", a.trim_prefix("--needle-check="))
+			add_child(ndc)
 		elif a.begins_with("--navi-story-check="):  # story-layers §6: the navi scenes
 			var nsc: Node = (load("res://tests/integration/story/navi_story_check_driver.gd") as GDScript).new()
 			nsc.set("out_dir", a.trim_prefix("--navi-story-check="))
@@ -348,6 +353,10 @@ func _ready() -> void:
 			var nl: Node = (load("res://tests/integration/run/navi_late_check_driver.gd") as GDScript).new()
 			nl.set("out_dir", a.trim_prefix("--navi-late-check="))
 			add_child(nl)
+		elif a.begins_with("--route-check="):  # TZ GD-01 / LD-4: the route choice, both orders
+			var rtc: Node = (load("res://tests/integration/run/route_check_driver.gd") as GDScript).new()
+			rtc.set("out_dir", a.trim_prefix("--route-check="))
+			add_child(rtc)
 		elif a.begins_with("--mbrun-check="):  # redesign БС-1: door, trophy, share
 			var mbr: Node = (load("res://tests/integration/run/miniboss_run_check_driver.gd") as GDScript).new()
 			mbr.set("out_dir", a.trim_prefix("--mbrun-check="))
@@ -388,6 +397,10 @@ func _ready() -> void:
 			var mc: Node = (load("res://tests/integration/core/menu_check_driver.gd") as GDScript).new()
 			mc.set("out_dir", a.trim_prefix("--menu-check="))
 			add_child(mc)
+		elif a.begins_with("--late-shots="):
+			var lsd: Node = (load("res://tests/integration/world/late_levels_shot_driver.gd") as GDScript).new()
+			lsd.set("out_dir", a.trim_prefix("--late-shots="))
+			add_child(lsd)
 		elif a.begins_with("--look-check="):
 			var lkc: Node = (load("res://tests/integration/visual/look_check_driver.gd") as GDScript).new()
 			lkc.set("out_dir", a.trim_prefix("--look-check="))
@@ -506,7 +519,7 @@ func start_room(layout: Dictionary = {}, p_rng: RandomNumberGenerator = null) ->
 		layout = RoomGen.generate(rng, room_k, tier, Tune.data, false)
 	# Location look (art-bible §4.1, locations.json "look" / "darkness");
 	# layout "look_tier" borrows another location's look (the prologue's bridge).
-	var loc: Dictionary = Tune.table("locations").get(str(int(layout.get("look_tier", tier))), {})
+	var loc: Dictionary = RunRoute.row(int(layout.get("look_tier", tier)))
 	room = Room.new()
 	room.look = loc.get("look", {})
 	var vis := visuals_for(layout, room.look)
@@ -698,7 +711,8 @@ func _clear_room() -> void:
 		if c is Room or c is Player or c is Enemy or c is EnemyShot or c is Camera2D or c is CanvasLayer \
 				or c is Flare or c is Darkness or c is Door or c is RewardOrb or c is WeaponDrop or c is HeroShot \
 				or c is Chest or c is Trap or c is FireTrail or c is KnightReward or c is Atmosphere or c is ArtSlice \
-				or c is LevelFlow or c is Seal or c is BreakableWall or c is NavLight or c is Brazier or c is NaviRun:
+				or c is LevelFlow or c is Seal or c is BreakableWall or c is NavLight or c is Brazier or c is NaviRun \
+				or c.is_in_group(LateHazards.GROUP):
 			if c is Enemy:
 				c.remove_from_group("enemies")
 			c.queue_free()
@@ -748,7 +762,7 @@ func level_flow() -> LevelFlow:
 ## level's), so the level's other draws stay as they were.
 func _spawn_lore(level: Dictionary, lr: LevelRoom, meta: MetaState, lseed: int) -> void:
 	var dlg := Tune.table("dialogue")
-	var loc := String((dlg.get("locations", {}) as Dictionary).get(str(tier), ""))
+	var loc := String((dlg.get("locations", {}) as Dictionary).get(RunRoute.key(tier), ""))
 	var pool := StoryRules.lore_pool(dlg.get("lore_lines", []), loc, meta.story.said, DialogueRules.title_of(meta.armor))
 	if pool.is_empty():
 		return
@@ -847,7 +861,7 @@ static func shot_blocked(w: World, p: Vector2, below: float) -> bool:
 ## breakable walls, thorns; the hero on P; the camera on both axes inside the level.
 func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 	_clear_room()
-	var loc: Dictionary = Tune.table("locations").get(str(tier), {})
+	var loc: Dictionary = RunRoute.row(tier)
 	var lr := LevelRoom.new()
 	lr.look = loc.get("look", {})
 	var vis := visuals_for({}, lr.look)
@@ -1007,6 +1021,7 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 		trap.position = Vector2(r.position.x, r.end.y)
 		add_child(trap)
 		nt += 1
+	LateHazards.spawn(self, level, lr)  # LD-1 / LD-2: R, f, j, U, Y, Q, T, M
 	_spawn_braziers(level, lr)
 	var start := lr.cell_floor(Vector2i(2, 2))
 	for m: Dictionary in level.marks:

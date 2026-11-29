@@ -65,6 +65,7 @@ func _ready() -> void:
 	Events.player_hurt.connect(_on_hurt_udal)
 	Events.player_hurt.connect(_on_hurt_light)
 	Events.rune_taken.connect(_on_rune_taken)
+	Events.story_beat.connect(_on_story_beat)
 
 ## Story events of a taken rune (StoryRules.note_rune: rune_first, duo_first).
 func _on_rune_taken(id: String, slot: String, _replaced: String) -> void:
@@ -109,8 +110,9 @@ func god_voice(scr: RuneOfferScreen) -> void:
 	_note("god voice %s: %s" % [scr.voice_god, scr.voice_text])
 
 ## True when tier `t` is the last location with a built lair (the next row is a stub).
+## The next row is the one the active route (RunRoute) plays at t + 1.
 static func last_built(t: int) -> bool:
-	var nxt: Dictionary = Tune.table("locations").get(str(t + 1), {})
+	var nxt: Dictionary = Tune.table("locations").get(RunRoute.key(t + 1), {})
 	return t >= 5 or nxt.is_empty() or bool(nxt.get("stub", false))
 
 ## Starts: resumes a run saved at the haven (edge case 16), else a new run.
@@ -118,6 +120,7 @@ func begin() -> void:
 	var saved: RunState = game.run
 	if saved != null and saved.stage == "haven":
 		run = saved
+		RunRoute.bind(run)
 		build = RunBuild.from_dict(run.build)
 		_bind_build()
 		world.arm = Weapon.from_dict(run.arm)
@@ -151,6 +154,7 @@ func new_run(run_seed: int = -1) -> void:
 			if a.begins_with("--seed=") and game.meta.runs == 0:
 				run_seed = int(a.trim_prefix("--seed="))
 	run = game.start_run(run_seed)
+	RunRoute.bind(run)
 	build = RunBuild.make()
 	# Сова's amulet (economy §3.10 `lantern`) unless --amulet= picks one for a check.
 	var amulet_arg := false
@@ -308,7 +312,7 @@ func enter_room() -> void:
 		GrudgeKeeper.burn(self)  # redesign Н-8: a knot not taken burns at the lair
 	else:
 		GrudgeKeeper.lay(self, layout)
-	StoryRules.note_place(game.meta, String((Tune.table("dialogue").get("locations", {}) as Dictionary).get(str(run.tier), "")))
+	StoryRules.note_place(game.meta, String((Tune.table("dialogue").get("locations", {}) as Dictionary).get(RunRoute.key_in(run.route, run.tier), "")))
 	world.player.hp = run.hp
 	world.player.died.connect(_on_died)
 	# GDD difficulty F5 + Капище «Крепкая нить» + Родовое древо «Вторая нить»: tokens left this run.
@@ -316,8 +320,13 @@ func enter_room() -> void:
 	world.player.revived.connect(_on_revived)
 	if run.stage == "lair":
 		var boss := LairBoss.make(String(_loc().get("boss", LairBoss.FALLBACK_ID)))
+		if boss is KoscheiBoss:
+			(boss as KoscheiBoss).needle_stage = run.needle_stage  # LD-3 «Дубовая тропа»
 		boss.title = String(_loc().get("boss_name", "Хозяин"))
 		boss.poster_on = true
+		if boss is KoscheiBoss:  # N-4: kos_intro_needle when the egg came along (LD-3 needle_stage)
+			var ns: Variant = run.get("needle_stage")
+			(boss as KoscheiBoss).egg_carried = ns is String and String(ns) == "egg"
 		world.spawn_enemy(boss, Vector2(layout.w * 0.6, Tune.f("ground_y")), 0, true, rng.randi())
 		var tid := TrophyRules.arm_boss(boss, run.trophies)  # the Слово против хозяина
 		_boss_lore(boss, String(_loc().get("boss", "")))  # CD-5 / SD-02 «Чем светить»
@@ -354,7 +363,7 @@ func _enter_level(rng: RandomNumberGenerator) -> void:
 	# Родовое древо «Тлеющий уголь»: the amulet enters each location with more charge.
 	if world.player and world.player.amulet:
 		world.player.amulet.charge = Legacy.location_charge(world.player.amulet.charge, world.player.amulet.ready_at())
-	StoryRules.note_place(game.meta, String((Tune.table("dialogue").get("locations", {}) as Dictionary).get(str(run.tier), "")))
+	StoryRules.note_place(game.meta, String((Tune.table("dialogue").get("locations", {}) as Dictionary).get(RunRoute.key_in(run.route, run.tier), "")))
 	_bark.call_deferred("loc_enter")
 	flow = LevelFlow.new()
 	world.add_child(flow)
@@ -389,6 +398,7 @@ func level_params(run_seed: int, tier: int, lib_id: String, unl: Dictionary) -> 
 		"elites_ok": NaviRunLaws.elites_ok(tier, int(Tune.f("elite_from_tier")), game.meta.bosses_beaten(), Navi.level, nt) }
 	var lt := LevelGen.tuning_for(Tune.data)
 	lt["elite_chance"] = float(lt.get("elite_chance", 0.18)) * Ash.mult("elite")  # Пепел «Отборная стая»
+	lt["land"] = String(RunRoute.row(tier).get("land", ""))  # LD-4: encounters filter by land, not tier
 	if Navi.level > 0:
 		# Витки laws 6 / F3 (navi-turns.md §3.5): more elites, one more per pack, the first room.
 		lt["elite_chance"] = NaviRunLaws.elite_chance(float(lt.elite_chance), Navi.level, nt)
@@ -397,7 +407,7 @@ func level_params(run_seed: int, tier: int, lib_id: String, unl: Dictionary) -> 
 			opts["first_elite"] = true
 	return { "seed": level_seed_override if level_seed_override >= 0 else LevelGen.level_seed(run_seed, tier),
 		"lib_id": lib_id, "lib": LevelGen.library(lib_id), "tier": tier,
-		"lt": LevelGen.with_encounters(LevelGen.with_seals(lt, Tune.table("artifacts"), tier), Tune.table(EncounterRunner.TABLE)), "opts": opts }
+		"lt": LevelGen.with_encounters(LevelGen.with_seals(lt, Tune.table("artifacts"), int(RunRoute.key(tier))), Tune.table(EncounterRunner.TABLE)), "opts": opts }
 
 ## Identity of a level request: equal keys build the same level (pure, tested).
 static func level_key(prm: Dictionary) -> int:
@@ -407,7 +417,7 @@ static func level_key(prm: Dictionary) -> int:
 ## WorkerThreadPool thread (LevelGen.build is pure: it reads only its arguments),
 ## so the run summary and the base hide the cost. A new request waits for the old one.
 func prebuild(run_seed: int, tier: int) -> void:
-	var lib_id := String((Tune.table("locations").get(str(tier), {}) as Dictionary).get("lib", "swamp"))
+	var lib_id := String(RunRoute.row(tier).get("lib", "swamp"))
 	if not LevelMode.graph_for(lib_id):
 		return
 	_drop_prebuilt()
@@ -475,6 +485,7 @@ func _set_fork(fi: int) -> void:
 	DoorRules.ensure_surica(infos, ctx, _unl.get("types", []))
 	_note_forge_shown(infos)
 	_note_meet(infos)
+	OakTrail.mark_gate(level, fi, infos)  # LD-3: the oak gate «Дубовая тропа» (no god reward)
 	flow.set_gates(fi, infos)
 	_note("fork %d gates: %s" % [fi + 1, ", ".join(PackedStringArray(infos.map(func(d: Dictionary) -> String: return "%s %s" % [d.type, d.god])))])
 
@@ -496,6 +507,11 @@ func _on_shrine(s: int) -> void:
 		return
 	flow.take_shrine(s)
 	run.rooms_cleared += 1
+	if String(run.reward.get("type", "")) == OakTrail.GATE_TYPE:
+		# LD-3: the oak trail gives no god reward; its prize is the needle stage.
+		_note("oak trail end reached: needle stage %s" % run.needle_stage)
+		_level_after_reward()
+		return
 	_curse_tick()
 	_gift_tick()
 	phase = "busy"
@@ -1092,8 +1108,8 @@ func _open_doors() -> void:
 			infos = [{ "type": "haven", "god": "" }]
 		"haven":
 			if run.tier < 5:
-				var nxt: Dictionary = Tune.table("locations").get(str(run.tier + 1), {})
-				infos.append({ "type": "next_loc", "god": "", "arg": String(nxt.get("name", "?")) + (" (заглушка)" if bool(nxt.get("stub", false)) else "") })
+				for k: String in _route_options():
+					infos.append(route_door(k, Tune.table("locations"), game.meta.bosses if game and game.meta else {}, Tune.table("enemies")))
 			infos.append({ "type": "base", "god": "" })
 	for i in infos.size():
 		var d := Door.new()
@@ -1119,9 +1135,9 @@ func enter_door(i: int) -> void:
 			run.stage = "lair"
 			run.reward = {}
 		"haven":
-			# Locations 4-5 are not built: beating the last built lair boss is the win
-			# for now (prologue-and-endings §2 trigger stand-in), the first one plays
-			# the first-win scene instead of the haven.
+			# The win (prologue-and-endings §2): the haven after the lair of the last
+			# built location (tier 5, Кощей; last_built) ends the run in _win, whose
+			# win_scenes read run.needle (set when Кощей falls with the needle broken).
 			if last_built(run.tier) and run.bosses > 0:
 				_win()
 				return
@@ -1132,6 +1148,9 @@ func enter_door(i: int) -> void:
 			game.run = null
 			game.write_save()
 			game.run = keep
+			# Маршрут (GD-01 / LD-4): the door's location takes tier + 1.
+			run.route = RunRoute.pick(run.route, run.tier + 1, String(info.get("loc", RunRoute.key_in(run.route, run.tier + 1))), Tune.data)
+			RunRoute.bind(run)
 			run.tier += 1
 			run.gifts = CrossroadsRules.gifts_after_location(run.gifts, CrossroadsRules.door_cfg(_cross_tbl()))  # gifts end with the location
 			run.stage = "room"
@@ -1244,7 +1263,7 @@ func _death_pull() -> void:
 	if world.player == null or not is_instance_valid(world.player):
 		return
 	var dlg: Dictionary = Tune.table("dialogue")
-	var loc := String((dlg.get("locations", {}) as Dictionary).get(str(run.tier), ""))
+	var loc := String((dlg.get("locations", {}) as Dictionary).get(RunRoute.key_in(run.route, run.tier), ""))
 	var l := StoryRules.death_pull_line(dlg.get("death_pull_lines", []), loc, run.killer_id, game.meta.runs)
 	var dp := DeathPull.new()
 	dp.hero = world.player
@@ -1352,6 +1371,7 @@ func enter_base() -> void:
 	phase = "base"
 	_set_unlocks()
 	run = null
+	RunRoute.bind(null)
 	orb = null
 	doors.clear()
 	world.hero_armor = game.meta.armor
@@ -1378,6 +1398,15 @@ func leave_base() -> void:
 	base = null
 	_note("gate: new run")
 	new_run.call_deferred()
+
+## A story beat from a fight (Events.story_beat): koschei_fled goes to the
+## run's story events once (StoryRules.note_koschei_fled).
+func _on_story_beat(event: String) -> void:
+	if run == null:
+		return
+	if event == "koschei_fled":
+		StoryRules.note_koschei_fled(game.meta, run.story_ev)
+		_note("story beat koschei_fled")
 
 func _on_enemy_killed(enemy: Node2D, _hit: RefCounted) -> void:
 	if run == null or not enemy is Enemy:
@@ -1474,12 +1503,12 @@ func loc_row() -> Dictionary:
 
 func _loc() -> Dictionary:
 	var tier := run.tier if run else 1
-	var row: Dictionary = Tune.table("locations").get(str(tier), {})
+	var row: Dictionary = RunRoute.loc_row(run) if run else RunRoute.row(tier)
 	if not row.has("alt_boss"):
 		return row
 	# boss-fights.md §3.6: the second master (Баба Яга) takes the lair in turn,
 	# decided once per run and tier so the kill itself does not flip it.
-	var key := "%d:%d" % [run.run_seed if run else 0, tier]
+	var key := "%d:%s" % [run.run_seed if run else 0, RunRoute.key_in(run.route if run else [], tier)]
 	if not _alt_pick.has(key):
 		_alt_pick[key] = alt_turn(row, game.meta.bosses if game and game.meta else {})
 	if not bool(_alt_pick[key]):
@@ -1500,6 +1529,35 @@ static func alt_turn(row: Dictionary, bosses: Dictionary) -> bool:
 	var main_w := int(bosses.get(String(row.get("boss", "")), 0))
 	var alt_w := int(bosses.get(String(alt.get("boss", "")), 0))
 	return main_w >= int(alt.get("after", 1)) and alt_w < main_w
+
+## Location keys the haven offers for the next tier (RunRoute.next_options):
+## two while the route choice is open and the next tier is a swap slot.
+func _route_options() -> Array:
+	var open := RunRoute.unlocked(game.meta.runs, game.meta.bosses_beaten(), Tune.data) if game and game.meta else false
+	return RunRoute.next_options(run.route, run.tier, open, Tune.data)
+
+## The next_loc door info of location `k` (locations.json row of `locs`): its
+## name in the label, the lair boss this run (alt boss on its turn over
+## `bosses`), the resource and up to route_door_icons enemy kinds of the
+## roster (enemies.json `table` filters unknown ids; {} keeps all). Pure.
+static func route_door(k: String, locs: Dictionary, bosses: Dictionary, table: Dictionary) -> Dictionary:
+	var row: Dictionary = locs.get(k, {})
+	if alt_turn(row, bosses):
+		row = row.duplicate()
+		row.merge(row.alt_boss as Dictionary, true)
+	var icons: Array = []
+	for id: Variant in row.get("roster", []):
+		if icons.size() >= int(Tune.f("route_door_icons")):
+			break
+		if table.is_empty() or table.has(String(id)):
+			icons.append(String(id))
+	var lines: Array = []
+	if String(row.get("boss_name", "")) != "":
+		lines.append("Хозяин: " + String(row.boss_name))
+	if String(row.get("res_name", "")) != "":
+		lines.append("Добыча: " + String(row.res_name))
+	return { "type": "next_loc", "god": "", "loc": k, "arg": String(row.get("name", "?")) + (" (заглушка)" if bool(row.get("stub", false)) else ""),
+		"lines": lines, "icons": icons }
 
 ## Display name of a resource id (locations.json res_name; cores = сердца).
 static func res_name(k: String) -> String:
@@ -1701,7 +1759,10 @@ func _boss_lore(boss: Enemy, id: String) -> void:
 
 ## The Привал names the next location's boss weakness (its row, the alt boss on its turn).
 func _haven_weakness() -> void:
-	var nxt: Dictionary = Tune.table("locations").get(str(run.tier + 1), {})
+	var opts := _route_options()
+	if opts.size() > 1:
+		return  # two roads: each door names its own master (RunRoute)
+	var nxt: Dictionary = Tune.table("locations").get(String(opts[0]) if not opts.is_empty() else str(run.tier + 1), {})
 	if nxt.is_empty():
 		return
 	if alt_turn(nxt, game.meta.bosses if game and game.meta else {}):
@@ -1840,7 +1901,7 @@ func _knight_here() -> bool:
 func _plan_mb_door() -> void:
 	mb_slot = Vector2i(-1, -1)
 	miniboss = null
-	if not TrophyRules.door_allowed(game.meta.runs, false, run.mb_tiers, run.tier) or not MiniBossRules.door_ok(_mb_tbl(), run.tier, run.mb_tiers):
+	if not TrophyRules.door_allowed(game.meta.runs, false, run.mb_tiers, run.tier) or not MiniBossRules.door_ok(_mb_tbl(), run.tier, run.mb_tiers, String(_loc().get("land", ""))):
 		return
 	var trails: Array = []
 	for f: Dictionary in level.forks:
@@ -1872,7 +1933,7 @@ func _place_mb_door(fi: int, infos: Array[Dictionary]) -> void:
 				infos[j] = infos[ti]
 				infos[ti] = keep
 				break
-	var id := MiniBossRules.id_for_tier(_mb_tbl(), run.tier)
+	var id := MiniBossRules.id_here(_mb_tbl(), run.tier, String(_loc().get("land", "")))
 	infos[ti] = { "type": MiniBossRules.TYPE, "god": "", "id": id, "arg": String(MiniBossRules.row(_mb_tbl(), id).get("name", "")) }
 	run.mb_tiers.append(run.tier)
 	_note("dangerous door: fork %d gate %d -> %s" % [fi + 1, ti + 1, id])

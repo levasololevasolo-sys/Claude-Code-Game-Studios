@@ -12,7 +12,7 @@ extends RefCounted
 static func lay(d: RunDirector, layout: Dictionary = {}) -> SoulKnot:
 	var run := d.run
 	var g: Dictionary = d.game.meta.grudge
-	if run == null or run.grudge_ev != "" or not GrudgeRules.here(g, run.tier):
+	if run == null or run.grudge_ev != "" or not GrudgeRules.here(g, int(RunRoute.key_in(run.route, run.tier))):
 		return null
 	var cfg := Tune.table("grudge")
 	var sec := int(g.get("section", 1))
@@ -104,7 +104,7 @@ static func _on_picked(d: RunDirector, k: SoulKnot) -> void:
 
 ## The hero enters a lair: a laid knot of this location not taken burns.
 static func burn(d: RunDirector) -> bool:
-	if d.run == null or d.run.grudge_ev != "placed" or not GrudgeRules.here(d.game.meta.grudge, d.run.tier):
+	if d.run == null or d.run.grudge_ev != "placed" or not GrudgeRules.here(d.game.meta.grudge, int(RunRoute.key_in(d.run.route, d.run.tier))):
 		return false
 	d.run.grudge_ev = "burned"
 	var n := int(d.game.meta.grudge.get("embers", 0))

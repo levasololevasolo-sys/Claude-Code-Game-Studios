@@ -3,7 +3,8 @@
 ## {kind, name, loc, section, embers, age} or {} when none.
 ##  - kind: enemies.json id of the killer that guards the knot ("" = unguarded knot:
 ##    a trap, a lair boss or a kind that cannot stand guard, grudge.json skip_roles);
-##  - loc: the location (tier) of the death; section: the level section (graph
+##  - loc: the location of the death (its locations.json row number, the route's
+##    place, RunRoute LD-4: equal to the tier on a linear route); section: the level section (graph
 ##    mode: room sec; rooms mode: room number; LAIR when the hero fell in the lair);
 ##  - embers: embers_share of the embers lost in Навь, given back on pick-up;
 ##  - age: runs the grudge has hung unanswered (Доля hints at hint_after).
@@ -31,7 +32,7 @@ static func make(outcome: String, run: Dictionary, lost: int, enemies: Dictionar
 	if kind == "" and embers <= 0:
 		return {}
 	return { "kind": kind, "name": String((row as Dictionary).get("name", kind)) if kind != "" else "",
-		"loc": int(run.get("tier", 1)), "section": int(run.get("death_sec", 1)), "embers": embers, "age": 0 }
+		"loc": int(RunRoute.key_in(run.get("route", []) if run.get("route") is Array else [], int(run.get("tier", 1)))), "section": int(run.get("death_sec", 1)), "embers": embers, "age": 0 }
 
 ## The grudge after a run: answered / found / burned clear it, otherwise it ages
 ## by one; then a new death's grudge (`fresh`) replaces it. Returns {grudge,

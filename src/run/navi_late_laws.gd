@@ -194,8 +194,9 @@ static func wander_pool(tier: int, locs: Dictionary, table: Dictionary) -> Array
 	var out: Array[String] = []
 	if nt == tier:
 		return out
-	var own: Array = (locs.get(str(tier), {}) as Dictionary).get("roster", [])
-	for k: Variant in (locs.get(str(nt), {}) as Dictionary).get("roster", []):
+	# rows by the active route (RunRoute, LD-4): the location played next, not row tier + 1
+	var own: Array = (locs.get(RunRoute.key(tier), {}) as Dictionary).get("roster", [])
+	for k: Variant in (locs.get(RunRoute.key(nt), {}) as Dictionary).get("roster", []):
 		var id := String(k)
 		var row: Dictionary = table.get(id, {}) if table.get(id) is Dictionary else {}
 		if id in own or id in out or row.is_empty() or String(row.get("spot", "")) != "":

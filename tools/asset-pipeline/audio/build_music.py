@@ -246,6 +246,115 @@ def wind(n, loop_n, rng, lo=300, hi=1600, depth=0.7):
     return x * (1 - depth + depth * g) * 0.6
 
 
+# ---- instruments added for Калинов мост, Кощеево царство and the last three bosses
+
+def lira_note(f, dur, rng, buzz=0.25, bright=0.7, a=0.06, r=0.25, creak=0.0):
+    """Hurdy-gurdy melody string (the drone's tune string): a bowed saw with the
+    'dog' buzz; `creak` adds a scraping wheel (pitch wobble + rough noise)."""
+    n = int((dur + r) * SR)
+    t = np.arange(n) / SR
+    wob = 1 + creak * 0.012 * np.sin(2 * np.pi * (3.0 + rng.random() * 2) * t + rng.random() * 6.28)
+    ph = 2 * np.pi * np.cumsum(f * wob) / SR
+    out = np.zeros(n)
+    for k in range(1, 30):
+        if f * k > 7000:
+            break
+        out += (1.0 / k) * np.exp(-k * (1.2 - bright) * 0.18) * np.sin(k * ph + rng.random() * 6.28)
+    if buzz > 0:
+        rat = (np.sin(ph) > 0.6).astype(float)
+        out += buzz * lp(rat * rng.uniform(-1, 1, n), 3000)
+    if creak > 0:
+        out += creak * 0.4 * bp(rng.uniform(-1, 1, n), 900, 3500) * (0.5 + 0.5 * np.sin(2 * np.pi * 7 * t) ** 2)
+    return out * adsr(n, a, r) * 0.25
+
+
+def reed(f, dur, rng, a=0.03, r=0.12, vib=0.008):
+    """Zhaleika: a hornpipe reed, nasal odd-heavy harmonics through a bright formant."""
+    n = int((dur + r) * SR)
+    t = np.arange(n) / SR
+    fi = f * (1 + vib * np.clip((t - 0.15) / 0.3, 0, 1) * np.sin(2 * np.pi * 5.8 * t + rng.random() * 6.28))
+    ph = 2 * np.pi * np.cumsum(fi) / SR
+    out = np.zeros(n)
+    for k in range(1, 16):
+        if f * k > 9000:
+            break
+        g = (1.0 if k % 2 else 0.45) / k ** 0.8
+        g *= 1 + 1.5 * np.exp(-((f * k - 1800) / 700) ** 2)
+        out += g * np.sin(k * ph + rng.random() * 6.28)
+    out += 0.05 * bp(rng.uniform(-1, 1, n), f, min(f * 4, 15000))
+    return out * adsr(n, a, r) * 0.16
+
+
+def glass_harm(f, dur, rng, a=0.35, r=1.6):
+    """Glass harmonica: a rubbed glass rim, nearly pure sines with a slow
+    swell and a faint beating tremolo."""
+    n = int((dur + r) * SR)
+    t = np.arange(n) / SR
+    trem = 1 + 0.12 * np.sin(2 * np.pi * (4.2 + rng.random()) * t)
+    out = np.zeros(n)
+    for k, g in ((1, 1.0), (2, 0.22), (3, 0.08), (4.1, 0.03)):
+        out += g * np.sin(2 * np.pi * f * k * (1 + 0.0007 * rng.normal()) * t + rng.random() * 6.28)
+    return out * trem * adsr(n, a, r) * 0.22
+
+
+def whisper(f, dur, rng, vowel="a", a=0.6, r=1.2):
+    """Whispered choir: mostly breath shaped by the vowel formants, a ghost of pitch."""
+    n = int((dur + r) * SR)
+    fm = VOWELS[vowel]
+    nz = rng.uniform(-1, 1, n)
+    out = sum(g * bp(nz, fc * 0.85, fc * 1.18) for fc, g in fm)
+    tone = choir_note(f, dur, rng, vowel, a, r, voices=2, vib=0.003, breath=0.0)[:n]
+    return (out * 0.5 + tone * 0.35) * adsr(n, a, r)
+
+
+def ha(f, rng, voices=3):
+    """A laughing choir 'ха': an aspirated burst and a short sung vowel, staccato."""
+    x = choir_note(f, 0.11, rng, "a", a=0.012, r=0.09, voices=voices, vib=0.0, breath=0.0)
+    n = len(x)
+    t = np.arange(n) / SR
+    h = bp(rng.uniform(-1, 1, n), 700, 3500) * np.exp(-t / 0.035) * 0.25
+    return h + x * 1.6
+
+
+def woodblock(rng, f=1150, dec=0.035):
+    """A wooden box tick: two inharmonic modes and a click."""
+    n = int(0.25 * SR)
+    t = np.arange(n) / SR
+    out = np.sin(2 * np.pi * f * t) * np.exp(-t / dec) + 0.5 * np.sin(2 * np.pi * f * 2.73 * t) * np.exp(-t / (dec * 0.5))
+    out += hp(rng.uniform(-1, 1, n), 3000) * np.exp(-t / 0.003) * 0.4
+    return out * 0.3
+
+
+def embers(loop_n, rng, pops_per_s=9.0):
+    """Ember crackle: a soft low hiss plus random pops, circular over the loop."""
+    hiss = bp(rng.uniform(-1, 1, loop_n + SR), 400, 2500)[SR:] * 0.15
+    out = hiss.copy()
+    for _ in range(int(pops_per_s * loop_n / SR)):
+        i = int(rng.random() * loop_n)
+        m = int((0.004 + rng.random() * 0.02) * SR)
+        p = hp(rng.uniform(-1, 1, m), 1500 + rng.random() * 3000) * np.exp(-np.arange(m) / SR / 0.004)
+        p *= 0.3 + rng.random()
+        idx = (i + np.arange(m)) % loop_n
+        out[idx] += p
+    return out
+
+
+def layer(mx, build, rel_db, seed=0):
+    """Renders `build(sub)` into a scratch Mix of the same grid and adds it to `mx`
+    at rel_db below the dry mix so far (the TZ asks for a layer level relative
+    to the music, e.g. the ember crackle at -30 dB, the pendulum at -24 dB)."""
+    sub = Mix(mx.bpm, 1, mx.bpb, seed=seed)
+    sub.loop_n, sub.n = mx.loop_n, mx.n
+    sub.dry = np.zeros((2, mx.n))
+    sub.send = np.zeros((2, mx.n))
+    build(sub)
+    ref = np.sqrt((mx.fold(mx.dry) ** 2).mean())
+    own = np.sqrt((sub.fold(sub.dry) ** 2).mean())
+    k = ref * 10 ** (rel_db / 20) / max(own, 1e-12)
+    mx.dry += sub.dry * k
+    mx.send += sub.send * k
+
+
 # ---------------------------------------------------------------- the mix
 
 class Mix:
@@ -385,6 +494,14 @@ def play_line(mx, seq, start_bar, inst, gain=1.0, pan=0.0, rev=0.45, legato=0.95
                 x = gusli(f, dur, mx.rng, bright=kw.get("bright", 1.0), decay=kw.get("decay", 2.6))
             elif inst == "bell":
                 x = bell(f, mx.rng, kw.get("kind", "glass"), kw.get("dec", 4.0))
+            elif inst == "lira":
+                x = lira_note(f, dur, mx.rng, buzz=kw.get("buzz", 0.25), bright=kw.get("bright", 0.7), creak=kw.get("creak", 0.0))
+            elif inst == "reed":
+                x = reed(f, dur, mx.rng)
+            elif inst == "glass":
+                x = glass_harm(f, dur, mx.rng, a=kw.get("a", 0.35), r=kw.get("r", 1.6))
+            elif inst == "whisper":
+                x = whisper(f, dur, mx.rng, kw.get("vowel", "a"))
             else:
                 raise ValueError(inst)
             mx.add(x, pos * mx.beat, gain * vel, pan, rev, human)
@@ -693,6 +810,190 @@ def t_title():
     return mx
 
 
+# ---------------------------------------------------------------- tiers 4-5 and the last bosses
+# audio-director TZ A-01 / A-02. Keys, tempi and lengths are fixed by the TZ and
+# mirrored in dark_audio.json `keys` (root = semitones from C).
+
+BRIDGE = dict(bpm=66, bars=36, prog=[("F", "m"), ("Db", "M"), ("Bb", "m"), ("C", "M"), ("F", "m"), ("Ab", "M"), ("Db", "M"), ("C", "M"),
+                                     ("F", "m"), ("Db", "M"), ("Bb", "m"), ("F", "m"), ("Db", "M"), ("Bb", "m"), ("C", "M"), ("C", "M"),
+                                     ("F", "m"), ("F", "m")])
+KOSCHEI = dict(bpm=48, bars=36, bpb=3, prog=[("C", "m"), ("Db", "M"), ("C", "m"), ("Ab", "M"), ("F", "m"), ("Db", "M"), ("G", "sus4"), ("C", "m"),
+                                             ("Ab", "M"), ("F", "m"), ("Db", "M"), ("C", "m"), ("F", "m"), ("Db", "M"), ("Ab", "M"), ("G", "sus4"),
+                                             ("C", "m"), ("C", "m")])
+
+
+def t_bridge(cave=False):
+    """Калинов мост: F harmonic minor, 66 bpm 4/4, 36 bars (131 s). The fire
+    river Smorodina under the bridge: a threshold, waiting for the fight."""
+    c = BRIDGE
+    mx = Mix(c["bpm"], c["bars"], seed=91 + cave, room=6.5 if cave else 5.0, room_dark=3000 if cave else 4800, wet=0.5 if cave else 0.4)
+    prog = c["prog"]
+    # the lira drone F-C; underground an octave down
+    bed_lira(mx, ["F2", "C3"] if not cave else ["F1", "C2"], 0.5 if not cave else 0.75, bright=0.45 if not cave else 0.3,
+             buzz=0.1 if not cave else 0.04, swell=0.35, seed=12)
+    # «колокол над водой» every 4 bars; underground it is far off
+    for bar in range(0, c["bars"], 4):
+        nt = "F4" if (bar // 4) % 2 == 0 else "C4"
+        x = bell(f_of(nt), mx.rng, "bell", 7.0)
+        if cave:
+            x = lp(x, 1400)
+        mx.add(x, mx.t(bar), 0.22 if not cave else 0.14, 0.35 if (bar // 4) % 2 else -0.35, 0.8 if not cave else 0.95)
+    if cave:
+        return mx
+    # bass gusli: the root on each chord, the fifth on the third beat of its second bar
+    for i, (root, kind) in enumerate(prog):
+        bar = i * 2
+        tones = chord_notes(root, kind, 2)
+        mx.add(gusli(hz(tones[0]), 6.0, mx.rng, bright=0.5, decay=4.5), mx.t(bar), 0.6, -0.15, 0.4, human=0.004)
+        mx.add(gusli(hz(tones[2]), 3.0, mx.rng, bright=0.5, decay=3.5), mx.t(bar + 1, 2), 0.4, 0.15, 0.4, human=0.004)
+    # low choir «о», from bar 4
+    choir_chords(mx, prog, 2, 0, vowel="o", gain=0.6, octave=2, a=2.5, r=3.0, only=set(range(4, 36, 2)))
+    # the gusli tune with the augmented second D♭-E of the harmonic minor
+    play_line(mx, "C4:2 Db4:1 E4:1 F4:4 G4:2 Ab4:1 G4:1 F4:2 E4:2 Db4:3 C4:1 Bb3:2 C4:2 Db4:2 E4:2 F4:4 r:4",
+              8, "gusli", gain=0.42, pan=0.2, rev=0.5, bright=0.8, decay=3.0)
+    play_line(mx, "F4:2 E4:1 Db4:1 C4:4 Ab4:2 G4:1 F4:1 E4:4 F4:2 G4:2 Ab4:2 Bb4:2 C5:6 r:2",
+              20, "gusli", gain=0.42, pan=-0.2, rev=0.5, bright=0.8, decay=3.0)
+    # a far tom, the step of something big on the other bank, from bar 12
+    drums(mx, [(0, 0.6, "boom")], 12, 32, gain=0.3, rev=0.6)
+    # ember crackle, -30 dB under the music
+    layer(mx, lambda sub: sub.add_raw(embers(sub.loop_n, sub.rng), 0, 0.75, 0.66, 0.1), -30.0, seed=93)
+    return mx
+
+
+def t_koschei(cave=False):
+    """Кощеево царство: C minor (Aeolian with ♭II, D♭), 48 bpm 3/4, 36 bars
+    (135 s). The dead kingdom and the chest with the needle: cold grandeur,
+    time has stopped; a wooden pendulum ticks every beat."""
+    c = KOSCHEI
+    mx = Mix(c["bpm"], c["bars"], c["bpb"], seed=101 + cave, room=7.0, room_dark=5500 if not cave else 3200, wet=0.48)
+    prog = c["prog"]
+    bed_lira(mx, ["C2", "G2"] if not cave else ["C1", "G1"], 0.28 if not cave else 0.4, bright=0.3, buzz=0.03, swell=0.5, seed=13)
+
+    def pendulum(sub):
+        for bar in range(c["bars"]):
+            for b in range(c["bpb"]):
+                k = bar * c["bpb"] + b
+                sub.add(woodblock(sub.rng, 1150 if k % 2 == 0 else 960), sub.t(bar, b), 1.0, 0.3 if k % 2 == 0 else -0.3, 0.2)
+
+    if not cave:
+        # glass harmonica chords, a slow line over them from bar 12
+        for i, (root, kind) in enumerate(prog):
+            for j, m in enumerate(chord_notes(root, kind, 4)):
+                mx.add(glass_harm(hz(m), 2 * c["bpb"] * mx.beat, mx.rng, a=1.2, r=2.0), mx.t(i * 2), 0.28, (j - 1) * 0.5, 0.6)
+        play_line(mx, "G5:3 Ab5:2 G5:1 F5:3 Eb5:3 Db5:4 C5:2 Eb5:3 D5:3", 12, "glass", gain=0.4, pan=0.15, rev=0.65, a=0.25, r=1.4)
+        play_line(mx, "C6:3 Bb5:2 Ab5:1 G5:3 F5:3 Eb5:3 Db5:3 C5:6", 24, "glass", gain=0.36, pan=-0.15, rev=0.65, a=0.25, r=1.4)
+        # whispered choir «а», from bar 4
+        for i, (root, kind) in enumerate(prog):
+            bar = i * 2
+            if bar < 4:
+                continue
+            for j, m in enumerate(chord_notes(root, kind, 3)[:2]):
+                mx.add(whisper(hz(m), 2 * c["bpb"] * mx.beat, mx.rng, "a"), mx.t(bar), 0.55, -0.4 + 0.8 * j, 0.7)
+        # muted gusli, quarter notes, from bar 6
+        arp(mx, prog, 2, [0, 2, 1], 6, 34, octave=3, gain=0.38, step=1.0, bright=0.3, decay=0.55,
+            skip=lambda bar, s: bar % 4 == 3 and s > 0)
+        layer(mx, pendulum, -24.0, seed=103)
+    else:
+        choir_chords(mx, prog, 2, 0, vowel="u", gain=0.55, octave=2, a=3.0, r=3.5)
+        for bar in range(2, c["bars"], 6):
+            root = prog[bar // 2][0]
+            mx.add(gusli(f_of(root + "3"), 2.0, mx.rng, bright=0.3, decay=0.7), mx.t(bar, 1), 0.5, 0.25, 0.6)
+        layer(mx, pendulum, -14.0, seed=103)
+    return mx
+
+
+def t_boss_gorynych():
+    """Змей Горыныч: F minor, 132 bpm 4/4 with 3+3+2 accents, 48 bars (87 s).
+    Three heads, three lines calling to each other: low lira, gusli, zhaleika,
+    each with the three-note motif F-A♭-C in its own octave."""
+    mx = Mix(132, 48, seed=111, room=3.2, room_dark=4800, wet=0.3)
+    prog = [("F", "m"), ("F", "m"), ("Db", "M"), ("C", "M"), ("F", "m"), ("Ab", "M"), ("Db", "M"), ("C", "M"),
+            ("F", "m"), ("Bb", "m"), ("Db", "M"), ("C", "M")]
+    bed_lira(mx, ["F2", "C3"], 0.45, bright=0.75, buzz=0.3, swell=0.2, seed=14)
+    # 3+3+2: the accents fall on 1, the «and» of 2 and 4
+    groove = [(0, 1.0, "lo"), (1.5, 0.9, "tom"), (3, 0.9, "lo"), (0.75, 0.3, "hi"), (2.25, 0.3, "hi"), (3.5, 0.45, "hi")]
+    drums(mx, [(0, 1.0, "boom"), (1.5, 0.7, "boom"), (3, 0.7, "boom")], 0, 4, gain=0.5, rev=0.4)
+    drums(mx, groove, 4, 48, gain=0.55, rev=0.22)
+    for bar in range(4, 48, 2):  # the big toms
+        mx.add(drum(mx.rng, 70, 34, 1.2, 0.12, 1.3), mx.t(bar), 0.55, 0, 0.45)
+    drums(mx, [(b * 0.5 + 0.5, 0.35, "jing") for b in range(0, 8, 2)], 16, 40, gain=0.55)
+    arp(mx, prog, 4, [0, 0, 1, 0, 0, 2, 0, 1], 4, 44, octave=2, gain=0.35, step=0.5, bright=0.8, decay=1.1,
+        vel=[1, .6, .7, .9, .6, .8, .9, .6])
+    head1 = "F2:1.5 Ab2:1.5 C3:1 Db3:2 C3:2"
+    head2 = "F4:1.5 Ab4:1.5 C5:1 Bb4:.5 Ab4:.5 G4:1 E4:2"
+    head3 = "F5:1.5 Ab5:1.5 C6:1 Db6:1 C6:.5 Bb5:.5 Ab5:1 G5:1"
+    for bar in range(4, 48, 4):
+        play_line(mx, head1, bar, "lira", gain=0.75, pan=-0.45, rev=0.3, buzz=0.4, bright=0.75)
+    for bar in (10, 14, 22, 30, 38):
+        play_line(mx, head2, bar, "gusli", gain=0.55, pan=0.45, rev=0.35, bright=1.0, decay=1.6)
+    for bar in (12, 18, 26, 34, 42):
+        play_line(mx, head3, bar, "reed", gain=0.6, pan=0.1, rev=0.35)
+    # the climax: the choir «а» forte and the three heads together
+    choir_chords(mx, prog * 4, 4, 32, vowel="a", gain=0.85, octave=3, a=0.4, r=1.0, only={32, 36})
+    for bar in (32, 36):
+        play_line(mx, "F4:1.5 Ab4:1.5 C5:1", bar, "gusli", gain=0.5, pan=0.45, rev=0.35, decay=1.6)
+        play_line(mx, "F5:1.5 Ab5:1.5 C6:1", bar, "reed", gain=0.5, pan=0.1, rev=0.35)
+    return mx
+
+
+def t_boss_koschei():
+    """Кощей Бессмертный: C minor, 96 bpm 6/8 (a bar = three quarter beats),
+    48 bars (90 s). Relentless: a gusli ostinato in eighths, bells on the
+    downbeat, a men's choir «у», D♭ as the standing threat; in the second half
+    of the loop the tick doubles to sixteenths without a tempo change."""
+    mx = Mix(96, 48, 3, seed=121, room=4.5, room_dark=4500, wet=0.36)
+    prog = [("C", "m"), ("C", "m"), ("Db", "M"), ("C", "m"), ("Ab", "M"), ("F", "m"), ("Db", "M"), ("G", "sus4")]
+    bed_lira(mx, ["C2", "G2"], 0.4, bright=0.55, buzz=0.18, swell=0.25, seed=15)
+    arp(mx, prog, 2, [0, 2, 1, 2, 0, 2], 0, 48, octave=3, gain=0.42, step=0.5, bright=0.9, decay=1.0,
+        vel=[1, .55, .7, .9, .55, .7])
+    for bar in range(48):
+        mx.add(bell(f_of("C4"), mx.rng, "bell", 3.5), mx.t(bar), 0.2 if bar % 2 else 0.28, 0.0, 0.5)
+        if bar % 2 == 1:  # D♭ under every second bar: the threat does not leave
+            mx.add(gusli(f_of("Db2"), 1.6, mx.rng, bright=0.6, decay=2.5), mx.t(bar, 1.5), 0.55, -0.2, 0.35)
+    drums(mx, [(0, 1.0, "lo"), (1.5, 0.7, "tom")], 8, 48, gain=0.5, rev=0.25)
+    choir_chords(mx, prog * 3, 2, 8, vowel="u", gain=0.65, octave=2, a=0.8, r=1.4)
+    line = "C3:1.5 Db3:1.5 C3:1.5 G2:1.5 Ab2:1.5 Db3:1.5 C3:3"
+    for bar in (16, 20, 32, 36):
+        play_line(mx, line, bar, "lira", gain=0.6, pan=0.35, rev=0.3, buzz=0.3)
+
+    def tick(sub):
+        for bar in range(48):
+            step = 0.5 if bar < 24 else 0.25
+            for k in range(int(3 / step)):
+                sub.add(woodblock(sub.rng, 1300 if k % 2 == 0 else 1100, 0.025), sub.t(bar, k * step),
+                        1.0 if k == 0 else 0.6, 0.35 if k % 2 else -0.35, 0.15)
+
+    layer(mx, tick, -18.0, seed=123)
+    return mx
+
+
+def t_boss_yaga():
+    """Баба Яга: A Dorian, 140 bpm 5/4 (3+2), 36 bars (77 s). The mortar and the
+    dance on hen's legs: a limping tambourine, a creaking lira, whistles and a
+    laughing choir «ха» staccato. A wicked tale, not horror."""
+    mx = Mix(140, 36, 5, seed=131, room=3.0, room_dark=5500, wet=0.3)
+    prog = [("A", "m"), ("D", "M"), ("A", "m"), ("G", "M"), ("C", "M"), ("D", "M"), ("E", "m"), ("A", "m")] * 2 + [("A", "m"), ("D", "M")]
+    bed_lira(mx, ["A2", "E3"], 0.35, bright=0.8, buzz=0.45, swell=0.2, seed=16)
+    limp = [(0, 1.0, "lo"), (1, 0.4, "jing"), (1.5, 0.55, "hi"), (2, 0.45, "jing"), (3, 0.9, "tom"), (4, 0.6, "hi"), (4.5, 0.45, "jing")]
+    drums(mx, [(0, 0.9, "lo"), (3, 0.7, "tom")], 0, 2, gain=0.5)
+    drums(mx, limp, 2, 36, gain=0.5, rev=0.2)
+    arp(mx, prog, 2, [0, 1, 2, None, 1, 0, 2, None, 3, None], 4, 36, octave=3, gain=0.38, step=0.5, bright=1.0, decay=1.2,
+        vel=[1, .6, .8, 1, .6, .9, .7, 1, .8, 1])
+    tune = "A3:1 C4:.5 D4:.5 E4:1 F#4:1 E4:1 D4:1 C4:.5 B3:.5 A3:1 G3:1 A3:1"
+    for bar in (4, 8, 20, 24, 28):
+        play_line(mx, tune, bar, "lira", gain=0.7, pan=-0.3, rev=0.3, buzz=0.5, bright=0.85, creak=1.0)
+    whistle = "E6:.5 A6:1 r:.5 F#6:.5 E6:.5 D6:1 r:1"
+    for bar in (6, 14, 22, 30):
+        play_line(mx, whistle, bar, "flute", gain=0.32, pan=0.5, rev=0.4, breath=0.25, glide=True, vib=0.012)
+    for bar in (12, 32):  # a rising whistle, the mortar taking off
+        play_line(mx, "A5:.5 E6:.5 A6:2", bar, "flute", gain=0.28, pan=-0.5, rev=0.5, breath=0.3, glide=True)
+    cackle = ["A4", "G4", "E4", "D4", "E4", "C4"]
+    for bar in (10, 11, 18, 26, 27, 34):
+        for k, nt in enumerate(cackle[: 4 if bar % 2 else 6]):
+            mx.add(ha(f_of(nt), mx.rng), mx.t(bar, 2 + k * 0.5), 0.55, 0.25 - 0.1 * k, 0.35, human=0.006)
+    choir_chords(mx, prog, 2, 16, vowel="a", gain=0.35, octave=3, a=0.3, r=0.8, only={16, 20, 24, 28})
+    return mx
+
 TRACKS = {
     "mus_swamp": lambda: t_swamp(False),
     "mus_swamp_cave": lambda: t_swamp(True),
@@ -705,6 +1006,13 @@ TRACKS = {
     "mus_boss_likho": t_boss_likho,
     "mus_boss_morena": t_boss_morena,
     "mus_title": t_title,
+    "mus_bridge": lambda: t_bridge(False),
+    "mus_bridge_cave": lambda: t_bridge(True),
+    "mus_koschei": lambda: t_koschei(False),
+    "mus_koschei_cave": lambda: t_koschei(True),
+    "mus_boss_gorynych": t_boss_gorynych,
+    "mus_boss_koschei": t_boss_koschei,
+    "mus_boss_yaga": t_boss_yaga,
 }
 # A-08 targets, integrated LUFS: location themes -18, battle themes -16. The
 # Ogg files committed before A-08 were normalised by RMS (-20 / -17 dBFS); their
@@ -712,7 +1020,12 @@ TRACKS = {
 # re-encode (production/qa/evidence/audio-tz/lufs-*.md). A rebuild here lands
 # on the targets, after which tools/asset-pipeline/audio/loudness_report.py
 # --music-db prints the db column again.
-LOUD = {"mus_boss_kikimora": -16.0, "mus_boss_likho": -16.0, "mus_boss_morena": -16.0}
+LOUD = {"mus_boss_kikimora": -16.0, "mus_boss_likho": -16.0, "mus_boss_morena": -16.0,
+        "mus_boss_gorynych": -16.0, "mus_boss_koschei": -16.0, "mus_boss_yaga": -16.0}
+# Vorbis quality: the TZ A-01/A-02 tracks are q6 (~160-192 kbit/s); the older ones
+# stay q5 so a rebuild of them is byte-identical to what ships.
+QUALITY = {k: "6" for k in ("mus_bridge", "mus_bridge_cave", "mus_koschei", "mus_koschei_cave",
+                            "mus_boss_gorynych", "mus_boss_koschei", "mus_boss_yaga")}
 
 
 def write_wav(path, x):
@@ -733,7 +1046,8 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     only = [s for s in a.only.split(",") if s]
     for tid, fn in TRACKS.items():
-        if only and not any(o in tid for o in only):
+        # --only takes theme keys: "koschei" = mus_koschei + its cave stem, "boss_koschei" = the battle theme
+        if only and not any(o in (tid, tid[4:], tid[4:].removesuffix("_cave")) for o in only):
             continue
         mx = fn()
         x = mx.render(LOUD.get(tid, -18.0))
@@ -742,7 +1056,7 @@ def main():
             write_wav(wp, x)
             if a.wav:
                 write_wav(os.path.join(a.out, tid + ".wav"), x)
-            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", wp, "-c:a", "libvorbis", "-q:a", "5",
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", wp, "-c:a", "libvorbis", "-q:a", QUALITY.get(tid, "5"),
                             os.path.join(a.out, tid + ".ogg")], check=True)
         print(f"{tid}: {x.shape[1] / SR:.1f} s, {mx.bpm} bpm, peak {20 * np.log10(np.abs(x).max()):.1f} dB")
 
