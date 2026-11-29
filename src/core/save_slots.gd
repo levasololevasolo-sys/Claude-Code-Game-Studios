@@ -18,16 +18,25 @@ static func slot_path(i: int) -> String:
 ## {runs, wins, embers, difficulty, run_on}.
 static func slot_summary(i: int) -> Dictionary:
 	var path := slot_path(i)
-	if not FileAccess.file_exists(path):
+	if SaveFile.status(path) == "missing":
 		return {}
+	# QA-08: a broken file with no usable copy read as {} and showed «Пусто»,
+	# so a new game could be started over it; it is «повреждён» now, and a
+	# slot read from its backup says so («restored»).
+	var st := SaveFile.status(path)
+	if st == "corrupt":
+		return { "broken": true }
 	var d := SaveFile.read(path, false)
 	if bool(d.get("_foreign", false)):
 		return { "foreign": true }
 	if not d.get("meta") is Dictionary:
 		return { "broken": true }
 	var m := MetaState.from_dict(d.meta)
-	return { "runs": m.runs, "wins": m.wins, "embers": m.embers, "difficulty": m.difficulty,
+	var out := { "runs": m.runs, "wins": m.wins, "embers": m.embers, "difficulty": m.difficulty,
 		"run_on": d.get("run") is Dictionary }
+	if st == "restored":
+		out["restored"] = true
+	return out
 
 ## The slot used last (0 = none yet).
 static func last_slot() -> int:

@@ -115,6 +115,8 @@ static func slot_line(i: int, s: Dictionary) -> String:
 		return "Слот %d · из новой версии игры (не трогаем)" % i
 	if bool(s.get("broken", false)):
 		return "Слот %d · повреждён" % i
+	if bool(s.get("restored", false)):  # QA-08: the file was broken, its backup is read
+		return "Слот %d · восстановлен из резервной копии" % i
 	var diff := String(s.get("difficulty", ""))
 	var levels: Dictionary = Difficulty.table().get("levels", {})
 	var dname := String((levels.get(diff, {}) as Dictionary).get("name", "")) if diff != "" else ""
