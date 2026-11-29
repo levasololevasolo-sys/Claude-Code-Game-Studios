@@ -80,6 +80,18 @@ func _door(x: float, info: Dictionary) -> Door:
 	_w.add_child(d)
 	return d
 
+func _walk_to(x: float) -> void:
+	var p := _w.player
+	p.scripted = true
+	for i in 900:
+		var dx := x - p.position.x
+		if absf(dx) < 30.0:
+			break
+		p.fake = { "move_right": dx > 0.0, "move_left": dx < 0.0 }
+		await get_tree().physics_frame
+	p.fake = {}
+	p.scripted = false
+
 func _base_marks() -> Dictionary:
 	var out := {}
 	for s in _d.base.stations:
@@ -121,8 +133,12 @@ func _run() -> void:
 	if fl and fl.level.rooms.size() > 1:
 		var r: Dictionary = fl.level.rooms[1]
 		_w.player.position = fl.lr.cell_floor(Vector2i(int(r.x) * fl.lr.mw + 8, int(r.y) * fl.lr.mh + 7))
-		await _frames(40)
+		# the timer hint lasts timer_hint_s of real time; xvfb's software GL runs ~10 fps
+		await _wait(func() -> bool: return fl.cur_room == 1, 60)
+		await _frames(3)
 		_check(fl.cur_room == 1, "the hero is in room 2")
+		for h in get_tree().get_nodes_in_group(RoosterHut.GROUP):
+			_note("rooster: rooms seen %d, hint shown %.2f s, staged %s, flag %s" % [h._rooms_seen.size(), h._shown_t, HudReveal.staged(), HudReveal.flags().has("hint_rooster")])
 	await _shot("firstrun/room2.png")
 	# --- doors
 	var p := _w.player
@@ -184,8 +200,10 @@ func _run() -> void:
 	for s in _d.base.stations:
 		if s.id() == "dolya":
 			px = s.position.x
-	_w.player.position.x = px - 260.0
-	await _frames(40)
+	await _walk_to(px - 260.0)
+	# the base fades in after the summary; wait for it and for any story scene
+	await _wait(func() -> bool: return _d.base.story == null and _d.base.screen == null, 900)
+	await _frames(150)
 	await _shot("base/first-visit.png")
 	_d.base.use("dolya")
 	await _frames(10)
@@ -206,7 +224,7 @@ func _run() -> void:
 		await _frames(5)
 		if _d.screen == null:
 			break
-	await _frames(40)
+	await _frames(20)
 	_check(UnlockFlow.runs == 1, "run 2 counts one finished run")
 	await _shot("firstrun/run2-start.png")
 	await _frames(400)
