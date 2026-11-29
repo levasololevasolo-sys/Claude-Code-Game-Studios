@@ -1,6 +1,8 @@
 ## Main menu (design/ux/main-menu.md): the first screen of a normal launch.
 ## «Продолжить» (when a slot has a save; focused by default, loads the last
-## slot), «Новая игра» (pick one of 5 slots, overwriting asks first),
+## slot), «Нить дня» (ТЗ GD-09: the day's shared-seed run on that slot, once
+## it has 3 finished runs and no run waiting; DailyRules.offered), «Новая
+## игра» (pick one of 5 slots, overwriting asks first),
 ## «Настройки», «Выйти». The slot list shows runs, embers and difficulty, and
 ## Delete / pad Y on a slot erases it after a confirmation. Emits `start` with
 ## the slot and whether it is a new game; World then runs the usual flow
@@ -11,6 +13,8 @@ extends Control
 
 ## The player picked slot `slot` (1..Game.SLOTS); `new_game` wipes it first.
 signal start(slot: int, new_game: bool)
+## «Нить дня» (ТЗ GD-09) on slot `slot`: the day's shared-seed run.
+signal daily(slot: int)
 
 ## Slot facts, injectable for tests: Callable(i) -> Dictionary ({} = empty).
 var summary_of: Callable = SaveSlots.slot_summary
@@ -160,6 +164,11 @@ func show_main() -> void:
 		info.add_theme_font_size_override("font_size", 20)
 		info.add_theme_color_override("font_color", Color(0.65, 0.63, 0.56))
 		_box.add_child(info)
+	if cs > 0 and DailyRules.offered(summary_of.call(cs), UnlockFlow.table()):
+		var db := _add("Нить дня", func() -> void:
+			daily.emit(cs)
+			queue_free())
+		db.tooltip_text = Loc.t("Общий сид дня %s: те же Доли, развилки и руны у всех") % DailyRules.date_text(DailyRules.today())
 	var ng := _add("Новая игра", func() -> void: show_slots("new"))
 	if any_save():
 		_add("Загрузить", func() -> void: show_slots("load"))
