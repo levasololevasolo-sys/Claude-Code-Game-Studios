@@ -12,6 +12,10 @@ extends Enemy
 var turn_t: float = 0.0
 ## Shield bash cooldown, s.
 var cd2: float = 0.0
+## Витки Нави shield_wall: s left walking in a Знаменосец's wall (×wall_speed_mult).
+var wall_t: float = 0.0
+## Ticks an aura of the banner lasts after its last refresh (it is refreshed every tick).
+const AURA_HOLD_TICKS: float = 2.0
 
 func _load_stats() -> void:
 	kind_id = "sentry"
@@ -27,6 +31,7 @@ func is_winding() -> bool:
 func think(dt: float, hp_pos: Vector2) -> void:
 	t -= dt
 	cd2 -= dt
+	_navi_shield_wall(dt)
 	var dx := hp_pos.x - position.x
 	var adx := absf(dx)
 	var sdx := int(signf(dx))
@@ -55,7 +60,7 @@ func think(dt: float, hp_pos: Vector2) -> void:
 				st = "walk"
 		_:
 			st = "walk"
-			vel.x = face * stat("walk_speed") if adx > stat("stop") and sdx == face else 0.0
+			vel.x = face * stat("walk_speed") * _navi_wall_k() if adx > stat("stop") and sdx == face else 0.0
 			if adx < stat("bash_range") and cd2 <= 0.0 and sdx == face and absf(hp_pos.y - position.y) < stat("bash_hit_y"):
 				st = "bash"
 				t = stat("bash_wind")
@@ -79,3 +84,37 @@ func _draw() -> void:
 	_draw_windup_outline(body)
 	_draw_eyes(Vector2(0, -h * 0.85), Vector2(8, -h * 0.85), 2.5, face)
 	_draw_overlay()
+
+# ---------------- Витки Нави: shield_wall (Знаменосец, navi-turns.md §3.3) ----------------
+
+## Speed factor of the walk: wall_speed_mult while in a banner's wall, else 1.
+func _navi_wall_k() -> float:
+	if wall_t <= 0.0:
+		return 1.0
+	return float(Navi.behaviour("shield_wall").get("wall_speed_mult", 1.0))
+
+## A kind with shield_wall (navi.json) carries the banner: shield-bearers within
+## link_r walk with it as one wall (it too), every other awake ally within
+## banner_haste_r is hasted ×banner_haste_mult (a stronger haste is kept).
+func _navi_shield_wall(dt: float) -> void:
+	wall_t = maxf(0.0, wall_t - dt)
+	if not Navi.has(kind_id, "shield_wall") or not is_inside_tree():
+		return
+	var b := Navi.behaviour("shield_wall")
+	var hold := dt * AURA_HOLD_TICKS
+	var mult := float(b.get("banner_haste_mult", 1.0))
+	var linked := false
+	for n in get_tree().get_nodes_in_group("enemies"):
+		var e := n as Enemy
+		if e == null or e == self or e.dead or e.asleep or e.boss:
+			continue
+		match NaviKindRules.banner_effect(position, e.position, e.front_shield and e is Sentry,
+				float(b.get("link_r", 0.0)), float(b.get("banner_haste_r", 0.0))):
+			"wall":
+				(e as Sentry).wall_t = hold
+				linked = true
+			"haste":
+				if e.haste_t <= 0.0 or e.haste_mult <= mult:
+					e.give_haste(mult, 1.0 / maxf(mult, 0.01), hold)
+	if linked:
+		wall_t = hold

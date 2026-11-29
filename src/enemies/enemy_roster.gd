@@ -49,10 +49,71 @@ static func base_of(kind: String, table: Dictionary) -> String:
 ## Roster of location `tier` (enemies-and-elites §3.3): {roster, late, intro}
 ## from locations.json, falling back to tuning swamp_roster / swamp_late.
 ## intro (bestiary §3.6) = kind -> first room k; {} = the old roster rules.
-static func for_tier(tier: int, locs: Dictionary, t: Dictionary) -> Dictionary:
+## Витки Нави (navi-turns.md §3.4): the kinds opened for the location's land at
+## виток `navi_n` (-1 = Navi.level) join roster and intro from room 1; at виток 0
+## the locations.json lists themselves come back, unchanged.
+static func for_tier(tier: int, locs: Dictionary, t: Dictionary, navi_n: int = -1) -> Dictionary:
 	var row: Dictionary = locs.get(str(tier), {})
-	return { "roster": row.get("roster", t.get("swamp_roster", [])), "late": row.get("late", t.get("swamp_late", [])),
+	var out := { "roster": row.get("roster", t.get("swamp_roster", [])), "late": row.get("late", t.get("swamp_late", [])),
 		"intro": row.get("intro", {}) }
+	var nk := navi_kinds(tier, locs, navi_n)
+	if nk.is_empty():
+		return out
+	# Copies: the locations table is cached and shared.
+	var roster: Array = (out.roster as Array).duplicate()
+	var intro: Dictionary = (out.intro as Dictionary).duplicate()
+	for id: String in nk:
+		if not roster.has(id):
+			roster.append(id)
+		if not intro.is_empty() and not intro.has(id):
+			intro[id] = 1
+	out.roster = roster
+	out.intro = intro
+	return out
+
+## Land id of location `tier` (locations.json "land" = navi.json kinds
+## "location"); "" when the row has none. Pure.
+static func land_of(tier: int, locs: Dictionary) -> String:
+	var row: Variant = locs.get(str(tier), {})
+	return String((row as Dictionary).get("land", "")) if row is Dictionary else ""
+
+## Navi kinds of location `tier` at виток `navi_n` (-1 = Navi.level; `nt` {} =
+## Navi.table()): id -> roster weight. {} at виток 0.
+static func navi_kinds(tier: int, locs: Dictionary, navi_n: int = -1, nt: Dictionary = {}) -> Dictionary:
+	var n := Navi.level if navi_n < 0 else navi_n
+	if n <= 0:
+		return {}
+	var land := land_of(tier, locs)
+	if land == "":
+		return {}
+	return Navi.kinds_at(land, n, nt if not nt.is_empty() else Navi.table())
+
+## «First meeting» kinds of location `tier` at виток `n`: the Navi kinds that
+## arrive exactly on виток n (navi.json kinds.*.from == n), in table order. They
+## lead the first packs of room 1 (navi-turns.md §3.2 «Первая комната»). Pure.
+static func navi_first(tier: int, locs: Dictionary, n: int, nt: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	if n <= 0:
+		return out
+	var rows: Dictionary = nt.get("kinds", {})
+	for id: String in Navi.kinds_at(land_of(tier, locs), n, nt):
+		if int((rows.get(id, {}) as Dictionary).get("from", 99)) == n:
+			out.append(id)
+	return out
+
+## Navi context of a pack build at the current виток: {w: id -> weight,
+## first: navi_first}; both empty at виток 0.
+static func navi_pack_ctx(tier: int) -> Dictionary:
+	if Navi.level <= 0:
+		return { "w": {}, "first": [] }
+	var locs := Tune.table("locations")
+	var nt := Navi.table()
+	return { "w": navi_kinds(tier, locs, Navi.level, nt), "first": navi_first(tier, locs, Navi.level, nt) }
+
+## True when a random pick of `id` is kept: a Navi kind of weight w is kept
+## with chance w (`roll` in [0, 1)); any other kind always. Pure.
+static func navi_keep(id: String, weights: Dictionary, roll: float) -> bool:
+	return not weights.has(id) or roll < float(weights[id])
 
 ## Kind id with spawn spot `spot` (enemies.json "spot", e.g. "bog") among the
 ## keys of `intro`; "" = none.
@@ -70,8 +131,14 @@ static func spot_kind(intro: Dictionary, table: Dictionary, spot: String) -> Str
 ## pack_kinds_max[tier] distinct kinds; the rest is filled from the k = 1 row.
 ## Kinds with a spawn spot stay out of packs while `spot_ok` (the room places
 ## them on its markers); without spots they join packs already surfaced.
+## `navi` = a navi_pack_ctx dictionary (null = the current виток's): a Navi kind
+## picked at random stays with its weight, and the kinds arriving on this виток
+## lead the first packs of room 1. At виток 0 the rng draws are the old ones.
 static func pack_kinds_intro(rng: RandomNumberGenerator, size: int, pack_i: int, k: int, tier: int,
-		intro: Dictionary, table: Dictionary, t: Dictionary, spot_ok: bool = true) -> Array[String]:
+		intro: Dictionary, table: Dictionary, t: Dictionary, spot_ok: bool = true, navi: Variant = null) -> Array[String]:
+	var nv: Dictionary = navi if navi is Dictionary else navi_pack_ctx(tier)
+	var nw: Dictionary = nv.get("w", {})
+	var nfirst: Array = nv.get("first", [])
 	var out: Array[String] = []
 	var open: Array[String] = []
 	var first: Array[String] = []
@@ -87,12 +154,18 @@ static func pack_kinds_intro(rng: RandomNumberGenerator, size: int, pack_i: int,
 		return out
 	if first.is_empty():
 		first = open
-	_add_kind(out, open[(k + pack_i) % open.size()], size, tier, table, t)
+	var lead: String = open[(k + pack_i) % open.size()]
+	if k == 1 and pack_i < nfirst.size() and open.has(String(nfirst[pack_i])):
+		lead = String(nfirst[pack_i])
+	_add_kind(out, lead, size, tier, table, t)
 	var guard := 0
 	while out.size() < size and guard < 48:
 		guard += 1
 		var pool: Array[String] = open if guard < 24 else first
-		_add_kind(out, pool[rng.randi_range(0, pool.size() - 1)], size, tier, table, t)
+		var pick: String = pool[rng.randi_range(0, pool.size() - 1)]
+		if nw.has(pick) and not navi_keep(pick, nw, rng.randf()):
+			continue
+		_add_kind(out, pick, size, tier, table, t)
 	while out.size() < size:
 		var added := false
 		for id: String in out.duplicate() + first:

@@ -6,7 +6,14 @@
 class_name FrostNeedle
 extends EnemyShot
 
+## Витки Нави fan_needles «stop-needle»: s of flight before it halts (< 0 = never)
+## and s it hangs there before flying on.
+var stop_in: float = -1.0
+var stop_hold: float = 0.0
+var _held_vel: Vector2 = Vector2.ZERO
+
 func step(dt: float) -> void:
+	_stop_tick(dt)
 	super.step(dt)
 	if reflected or life <= 0.0 or world == null:
 		return
@@ -37,3 +44,19 @@ func _draw() -> void:
 	draw_line(-d * 26.0, d * 10.0, Color("#2c3b52"), 7.0)
 	draw_line(-d * 24.0, d * 9.0, color, 4.0)
 	draw_line(-d * 6.0, d * 11.0, Color.WHITE, 2.5)
+
+## The stop-needle's halt: counts down stop_in, then hangs stop_hold s in place.
+func _stop_tick(dt: float) -> void:
+	if stop_in < 0.0 or reflected:
+		return
+	if _held_vel == Vector2.ZERO:
+		stop_in -= dt
+		if stop_in > 0.0:
+			return
+		stop_in = 0.0
+		_held_vel = vel
+		vel = Vector2.ZERO
+	stop_hold -= dt
+	if stop_hold <= 0.0:
+		vel = _held_vel
+		stop_in = -1.0

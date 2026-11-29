@@ -49,7 +49,7 @@
   "last_rage": {"kinds": ["*"], "from": 14, "script": "enemy.gd", "primitive": "knight rage_* applied generically", "roar": 0.6, "wind_mult": 0.8, "cd_mult": 0.75, "speed_mult": 1.2, "eye": "#ff2a2a", "min_room_enemies": 3, "not_kinds": ["sosulnik", "bloat"]},
   "charge_leap": {"kinds": ["bagnik"], "from": 5, "script": "crawler.gd", "primitive": "charge -> leap (leap_up, leap_side_mult)", "chance": 0.6, "crouch": 0.3, "mud_ring_r": 70},
   "behind_hop": {"kinds": ["yrka"], "from": 5, "script": "wolf.gd", "primitive": "hop over the hero -> bite back", "hop_over_dx": 150, "hop_up": 520, "land_wait": 0.3, "cd": 2.8},
-  "fan_needles": {"kinds": ["vyuzhnitsa"], "from": 5, "script": "snezhnitsa.gd", "primitive": "cast -> needles", "needles": 5, "spread": 0.22, "stop_needle": 1},
+  "fan_needles": {"kinds": ["vyuzhnitsa"], "from": 5, "script": "snezhnitsa.gd", "primitive": "cast -> needles", "needles": 5, "spread": 0.22, "stop_needle": 1, "stop_at": 0.45, "stop_hold": 0.35, "_stop": "the stop-needle (middle of the fan) halts stop_at of the way to the hero for stop_hold s, then flies on: a roll through the fan at once meets it"},
   "double_call": {"kinds": ["blud"], "from": 12, "script": "ringer.gd", "primitive": "call -> gone -> appear behind -> swipe", "second_side": "front", "second_gap": 0.55, "echo_mark_time": 0.4},
   "swoop_spit": {"kinds": ["veshtitsa"], "from": 12, "script": "bat.gd", "primitive": "swoop -> spit at the bottom", "spit_count": 3, "spit_spread": 0.35, "at_floor_dy": 60},
   "shield_wall": {"kinds": ["znamenosets"], "from": 12, "script": "sentry.gd", "primitive": "walk + bash, front_shield", "link_r": 120, "wall_speed_mult": 0.8, "banner_haste_r": 220, "banner_haste_mult": 1.15},

@@ -7,6 +7,12 @@ extends Enemy
 
 ## Direction of the current bite (-1/1).
 var bdir: int = 1
+## Витки Нави behind_hop (Ырка): this crouch is the high one, the hop goes over the hero.
+var over: bool = false
+## `anim` time from which the next hop over is allowed (behind_hop cd).
+var over_ready: float = 0.0
+## Air time of the current hop over, s.
+var over_air: float = 0.0
 
 func _load_stats() -> void:
 	kind_id = "wolf"
@@ -20,6 +26,8 @@ func is_winding() -> bool:
 
 ## The bite hits harder on touch (§3.1 rule: ×1.5-ish in the dash).
 func contact_damage() -> float:
+	if st == "over":
+		return 0.0  # The hop over the hero's head is not an attack (behind_hop).
 	return stat("contact") * (stat("bite_mult") if st == "bite" else 1.0)
 
 ## One tick: run -> crouch (telegraph) -> bite -> hop (back off) -> recover -> run.
@@ -36,10 +44,11 @@ func think(dt: float, hp_pos: Vector2) -> void:
 				st = "crouch"
 				t = stat("crouch")
 				vel.x = 0.0
+				_navi_pick_over()
 		"crouch":
 			vel.x = 0.0
 			face = int(signf(dx)) if dx != 0.0 else face
-			if t <= 0.0:
+			if t <= 0.0 and not _navi_start_over(hp_pos):
 				st = "bite"
 				bdir = face
 				t = stat("bite_time")
@@ -62,8 +71,11 @@ func think(dt: float, hp_pos: Vector2) -> void:
 			if t <= 0.0:
 				st = "run"
 				cd = _stat_range("cd_min", "cd_max")
+		"over", "land":
+			_navi_over_tick(hp_pos)
 
 func _draw() -> void:
+	_draw_over_mark()
 	if _skin_draw():
 		return
 	_draw_windup_glow()
@@ -91,3 +103,58 @@ func _draw() -> void:
 	_draw_windup_outline(body)
 	_draw_eyes(Vector2(w * 0.42 + stretch, top * 0.82), Vector2(w * 0.5 + stretch, top * 0.8), 2.6, face)
 	_draw_overlay()
+
+# ---------------- Витки Нави: behind_hop (Ырка, navi-turns.md §3.3) ----------------
+
+## A kind with behind_hop (navi.json) whose hop is ready makes this crouch the
+## high one: it will hop over the hero instead of biting forward.
+func _navi_pick_over() -> void:
+	over = Navi.has(kind_id, "behind_hop") and anim >= over_ready
+
+## End of a high crouch: jumps (hop_up) to hop_over_dx px behind the hero. True
+## when it did (the bite waits for the landing).
+func _navi_start_over(hp_pos: Vector2) -> bool:
+	if not over:
+		return false
+	over = false
+	var b := Navi.behaviour("behind_hop")
+	var up := float(b.get("hop_up", stat("hop_up")))
+	var to := NaviKindRules.over_x(position.x, hp_pos.x, float(b.get("hop_over_dx", stat("stop"))), room_w, w / 2.0 + Tune.f("wall_margin"))
+	var dist := to - position.x
+	st = "over"
+	vel.y = -up
+	vel.x = NaviKindRules.hop_vx(dist, up, Tune.f("gravity"))
+	over_air = 2.0 * up / maxf(Tune.f("gravity"), 0.001)
+	t = over_air
+	over_ready = anim + float(b.get("cd", 0.0))
+	return true
+
+## Over: flies until it lands; land: turns to the hero, waits land_wait s, bites back.
+func _navi_over_tick(hp_pos: Vector2) -> void:
+	var dx := hp_pos.x - position.x
+	if st == "over":
+		# Landed: on the floor, falling, past the top of the arc (half the air time).
+		if on_ground() and vel.y >= 0.0 and t < over_air * 0.5:
+			st = "land"
+			t = float(Navi.behaviour("behind_hop").get("land_wait", stat("crouch")))
+			vel.x = 0.0
+			face = int(signf(dx)) if dx != 0.0 else face
+		return
+	vel.x = 0.0
+	face = int(signf(dx)) if dx != 0.0 else face
+	if t <= 0.0:
+		st = "bite"
+		bdir = face
+		t = stat("bite_time")
+		vel.y = -stat("bite_up")
+
+## The «high crouch» telegraph of behind_hop: a rising arc over the hero's side.
+func _draw_over_mark() -> void:
+	if dead or not ((st == "crouch" and over) or st == "land"):
+		return
+	var eye := Color(String(stats.get("eye", "#ffe27a")))
+	var k := 1.0 - clampf(t / maxf(stat("crouch"), 0.01), 0.0, 1.0)
+	if st == "crouch":
+		draw_arc(Vector2(face * w * 0.6, -h), w * 0.7, PI, PI + PI * k, 16, Color(eye, 0.55), 3.0)
+	else:
+		draw_circle(Vector2(0, -h * 0.75), 4.0 + 3.0 * k, Color(eye, 0.9))
