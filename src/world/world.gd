@@ -97,7 +97,7 @@ var first_run: bool = false
 var hero_armor: Dictionary = {}
 
 ## Flags that start the old single-room checks instead of a run.
-const LEGACY_FLAGS: Array[String] = ["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--finisher-check=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--bestiary-check=", "--frost-check=", "--vfx-check=", "--outfit-check=", "--boss-fight=", "--crossroads-check=", "--wave2-check=", "--swap-check=", "--lore-check=", "--encounter-check=", "--feel-check="]
+const LEGACY_FLAGS: Array[String] = ["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--finisher-check=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--bestiary-check=", "--frost-check=", "--vfx-check=", "--outfit-check=", "--boss-fight=", "--crossroads-check=", "--wave2-check=", "--swap-check=", "--lore-check=", "--encounter-check=", "--feel-check=", "--gods3-check="]
 
 ## Camera framing offset in world units (prototype px): the hero sits below centre.
 const CAM_OFFSET: Vector2 = Vector2(0, -120)
@@ -208,6 +208,10 @@ func _ready() -> void:
 			var w2: Node = (load("res://tests/integration/run/wave2_check_driver.gd") as GDScript).new()
 			w2.set("out_dir", a.trim_prefix("--wave2-check="))
 			add_child(w2)
+		elif a.begins_with("--gods3-check="):  # redesign С-13, Н-6, С-11 look check
+			var g3: Node = (load("res://tests/integration/gods/gods3_check_driver.gd") as GDScript).new()
+			g3.set("out_dir", a.trim_prefix("--gods3-check="))
+			add_child(g3)
 		elif a.begins_with("--crossroads-check="):
 			var xc: Node = (load("res://tests/integration/run/crossroads_check_driver.gd") as GDScript).new()
 			xc.set("out_dir", a.trim_prefix("--crossroads-check="))
