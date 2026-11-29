@@ -1244,6 +1244,8 @@ func _death_pull() -> void:
 	var dp := DeathPull.new()
 	dp.hero = world.player
 	dp.line = String(l.get("ru", ""))
+	dp.npc = String(l.get("npc", ""))  # ТЗ N-3: the line has its speaker
+	dp.speaker = String((dlg.get("names", {}) as Dictionary).get(dp.npc, ""))
 	dp.time = Tune.f("death_pull_time")
 	dp.lift = Tune.f("death_pull_lift")
 	world.add_child(dp)
