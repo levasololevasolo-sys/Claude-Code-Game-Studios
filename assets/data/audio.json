@@ -1365,14 +1365,18 @@
 		"base": "amb_base",
 		"swamp": "amb_swamp",
 		"forest": "amb_forest",
-		"frost": "amb_frost"
+		"frost": "amb_frost",
+		"bridge": "amb_swamp",
+		"koschei": "amb_swamp"
 	},
 	"ambient_fade": 1.5,
 	"surfaces": {
 		"base": "step_wood",
 		"swamp": "step_mud",
 		"forest": "step_dirt",
-		"frost": "step_snow"
+		"frost": "step_snow",
+		"bridge": "step_dirt",
+		"koschei": "step_dirt"
 	},
 	"states": {
 		"crawler": {
