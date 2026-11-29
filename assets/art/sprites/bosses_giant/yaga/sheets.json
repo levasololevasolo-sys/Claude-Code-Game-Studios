@@ -2,6 +2,11 @@
  "forms": {
   "hut": {
    "anims": {
+    "collapse": {
+     "fps": 8,
+     "frames": 4,
+     "loop": false
+    },
     "idle": {
      "fps": 6,
      "frames": 6,
@@ -12,10 +17,20 @@
      "frames": 4,
      "loop": true
     },
+    "kneel": {
+     "fps": 8,
+     "frames": 4,
+     "loop": false
+    },
     "run": {
      "fps": 12,
      "frames": 8,
      "loop": true
+    },
+    "stomp": {
+     "fps": 8,
+     "frames": 4,
+     "loop": false
     },
     "stomp_w": {
      "fps": 8,
@@ -28,9 +43,51 @@
      "loop": true
     }
    },
-   "cell_h": 534,
+   "cell_h": 438,
    "foot": 0.97,
    "h": 420
+  },
+  "stupa": {
+   "anims": {
+    "dive": {
+     "fps": 8,
+     "frames": 4,
+     "loop": false
+    },
+    "dive_w": {
+     "fps": 8,
+     "frames": 4,
+     "loop": true
+    },
+    "fly": {
+     "fps": 8,
+     "frames": 6,
+     "loop": true
+    },
+    "grounded": {
+     "fps": 8,
+     "frames": 4,
+     "loop": true
+    },
+    "hurt": {
+     "fps": 8,
+     "frames": 2,
+     "loop": false
+    },
+    "land": {
+     "fps": 8,
+     "frames": 4,
+     "loop": false
+    },
+    "sweep": {
+     "fps": 8,
+     "frames": 4,
+     "loop": true
+    }
+   },
+   "cell_h": 338,
+   "foot": 0.92,
+   "h": 190
   },
   "yaga": {
    "anims": {
@@ -73,6 +130,11 @@
      "fps": 8,
      "frames": 6,
      "loop": false
+    },
+    "move": {
+     "fps": 9,
+     "frames": 6,
+     "loop": true
     },
     "pestle": {
      "fps": 8,
