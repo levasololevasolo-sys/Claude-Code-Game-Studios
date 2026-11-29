@@ -12,6 +12,11 @@
      "frames": 6,
      "loop": true
     },
+    "kick": {
+     "fps": 8,
+     "frames": 4,
+     "loop": false
+    },
     "kick_w": {
      "fps": 8,
      "frames": 4,

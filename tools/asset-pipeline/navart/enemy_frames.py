@@ -42,7 +42,17 @@ LAST_FRAME = {'intro', 'surface'}
 # A cut figure under this share of the median ink is a loose bit of its neighbour.
 BIT_SHARE = 0.3
 # Figure height of an anim against the idle (a crouch, a hummock).
-ANIM_H = {'hummock': 0.35, 'bubble': 0.35, 'surface': 1.0, 'cling': 1.0, 'charge': 0.9}
+# Anims drawn hanging head-down from a thread: the thread is cut (the game
+# draws its own) and the frame turned 180 degrees, because the boss node itself
+# turns by PI while it hangs (kikimora_boss.gd), so it shows as drawn.
+HANG = {'hang'}
+# Sheets cut as equal columns (registry frame count), per kind: their frames
+# split or touch, so figure finding miscounts them.
+# Kinds whose new sheets have no idle of their own: this anim stands for the
+# idle when the scale is measured (its old idle sheet is kept).
+REF = {'likho': 'blind_idle'}
+GRID = {'kikimora': {'dive', 'surface', 'hang', 'drop'}}
+ANIM_H = {'blind_smash': 0.92, 'blind_stun': 0.62, 'hummock': 0.35, 'bubble': 0.35, 'surface': 1.0, 'cling': 1.0, 'charge': 0.9}
 
 
 def registry_row(kind):
@@ -87,10 +97,26 @@ def merge_bits(sl, alpha):
     return [out[i] for i in sorted(out, key=lambda i: out[i][1].start)]
 
 
-def cut_frames(sheet):
+def grid_cut(alpha, n):
+    """n equal columns of the sheet, each cropped to its ink: for sheets whose
+    frames split or touch (a splash, a puddle, spread hair)."""
+    out = []
+    w = alpha.shape[1] / n
+    for i in range(n):
+        x0, x1 = int(i * w), int((i + 1) * w)
+        a = alpha[:, x0:x1]
+        ys, xs = np.where(a > 60)
+        if not len(ys):
+            continue
+        out.append((slice(ys.min(), ys.max() + 1), slice(x0 + xs.min(), x0 + xs.max() + 1)))
+    return out
+
+
+def cut_frames(sheet, grid=0):
     arr, _ = key_sheet(Image.open(sheet))
     out = []
-    for s in merge_bits(figures(arr[..., 3]), arr[..., 3]):
+    sl = grid_cut(arr[..., 3], grid) if grid else merge_bits(figures(arr[..., 3]), arr[..., 3])
+    for s in sl:
         f = arr[s].copy()
         f = f[:, ::-1]  # faces left in the sheet, right in the game
         out.append(f)
@@ -144,6 +170,14 @@ def resample(frames, n):
     return [frames[min(len(frames) - 1, int(i * len(frames) / n))] for i in range(n)]
 
 
+def cut_thread(f):
+    """Drops the rows above the body: the thin thread a hanging figure is
+    drawn on (rows narrower than a quarter of the widest row)."""
+    n = (f[..., 3] > 128).sum(1)
+    big = np.where(n > 0.25 * n.max())[0]
+    return f[big.min():] if len(big) else f
+
+
 def sheet(cells, row_a, row):
     cw, ch = int(row['cell'][0]), int(row['cell'][1])
     cols, rows = int(row_a['cols']), int(row_a['rows'])
@@ -158,23 +192,27 @@ def build(kind, src, preview=None):
     anims = row['anims']
     got = {a: os.path.join(src, '%s_%s.png' % (kind, a)) for a in anims}
     got = {a: p for a, p in got.items() if os.path.exists(p)}
-    if 'idle' not in got:
+    ref_a = REF.get(kind, 'idle') if 'idle' not in got else 'idle'
+    if ref_a not in got:
         raise SystemExit('%s: no idle sheet in %s' % (kind, src))
-    raw = {a: cut_frames(p) for a, p in got.items()}
-    hs = [alpha_rows(f[..., 3]) for f in raw['idle']]
+    grid = GRID.get(kind, set())
+    raw = {a: cut_frames(p, int(anims[a]['frames']) if a in grid else 0) for a, p in got.items()}
+    for a in HANG & set(raw):
+        raw[a] = [np.ascontiguousarray(cut_thread(f)[::-1, ::-1]) for f in raw[a]]
+    hs = [alpha_rows(f[..., 3]) for f in raw[ref_a]]
     h = float(np.median([r.max() - r.min() for r in hs if len(r)]))
-    w = float(np.median([np.ptp(np.where(f[..., 3].max(0) > 128)[0]) for f in raw['idle']]))
+    w = float(np.median([np.ptp(np.where(f[..., 3].max(0) > 128)[0]) for f in raw[ref_a]]))
     k = old_idle_height(kind, row) / h
     k = min(k, float(row['cell'][0]) * 0.98 / max(w, 1), float(row['origin'][1]) * 0.98 / h)
     fly = bool(row.get('fly', False))
-    idle_foot = float(np.median([alpha_rows(f[..., 3]).max() for f in raw['idle']]))
+    idle_foot = float(np.median([alpha_rows(f[..., 3]).max() for f in raw[ref_a]]))
     done = {}
     for a, frames in raw.items():
         n = int(anims[a]['frames'])
         # the generator draws every sheet at its own size: each anim is scaled
         # so its figure stands as tall as the idle one (a death or intro by
         # its first, still standing frame; a dive or hummock by its own height)
-        if a != 'idle':
+        if a != ref_a:
             ref = alpha_rows(frames[0][..., 3]) if a in FIRST_FRAME else \
                 (alpha_rows(frames[-1][..., 3]) if a in LAST_FRAME else None)
             hh = [alpha_rows(f[..., 3]) for f in frames]

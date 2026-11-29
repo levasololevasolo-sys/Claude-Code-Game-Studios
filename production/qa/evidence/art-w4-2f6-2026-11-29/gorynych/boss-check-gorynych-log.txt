@@ -1,0 +1,16 @@
+OK   gorynych sleeps, hp 1657, arena true
+OK   intro line: С: Ты. С ближнего конца. П: Щита нет. Л: Помним.
+screenshot boss-gorynych-intro.png
+OK   poster of gorynych up, she waits (0.4 s left)
+screenshot boss-gorynych-poster.png
+OK   poster of gorynych gone
+OK   attacks in phase 1: ["bite", "slam"]
+OK   phase 2 below 0.72 (hp 0.71), roar, arena 2
+screenshot boss-gorynych-p2.png
+OK   phase 3 below 0.40 (hp 0.38), roar, arena 3
+screenshot boss-gorynych-p3.png
+OK   gorynych dies
+screenshot boss-gorynych-dead.png
+OK   kneels for the finisher: Не руби... отрастут... всё равно отрастут...
+OK   minions and hazards vanished: 0 enemies left
+DONE: 0 failed checks

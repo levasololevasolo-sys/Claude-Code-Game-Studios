@@ -1,0 +1,10 @@
+OK   dominant god of the build is Перун (perun)
+OK   the swing trail colour is tinted (bce5ffff)
+OK   crawler hit box grew with its drawn scale x1.50 (87 x 48)
+OK   the crawler wears its drawn skin
+OK   the hammer hits (hp 5000 -> 4989)
+OK   the drawn body squashes on the hit (scale (-1.12, 0.8), offset 0.0)
+screenshot feel-hit.png
+OK   the crawler dies
+screenshot feel-death.png
+DONE: 0 failed checks

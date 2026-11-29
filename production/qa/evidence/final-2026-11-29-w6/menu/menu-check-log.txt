@@ -1,0 +1,24 @@
+OK   a normal launch opens the main menu
+OK   no run and no level behind the menu
+OK   no save: no «Продолжить», «Новая игра» is there
+screenshot menu-main-empty.png
+OK   «Новая игра» lists 5 slots
+screenshot menu-slots.png
+OK   a new slot goes straight to the prologue, no difficulty screen (И-3)
+OK   the new save plays on «bylina»
+screenshot menu-prologue.png
+prologue at the reading pace: 37.3 s
+OK   after the prologue the hero is in the base «Застава», not in location 1
+OK   no run is going on in the base
+screenshot menu-base.png
+OK   slot 1 is saved
+OK   slot 1 is remembered as the last one
+OK   with a save the menu offers «Продолжить»
+screenshot menu-main-continue.png
+base walk to the gate: 6.5 s
+OK   the base gate starts a run
+run start to the first enemy: 3.6 s
+OK   an enemy is within 700 px of the hero
+OK   first launch to first fight: 52.0 s (limit 60 s, redesign И-3)
+screenshot menu-run.png
+DONE: 0 failed checks
