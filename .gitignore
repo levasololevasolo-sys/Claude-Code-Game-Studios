@@ -66,7 +66,6 @@ dist/
 # Keep this un-ignore, or run `godot --headless --import` once after cloning.
 !**/.godot/global_script_class_cache.cfg
 *.translation
-export_presets.cfg
 # Uncomment if using Godot:
 # *.import
 
@@ -178,3 +177,4 @@ $RECYCLE.BIN/
 .godot/
 *.import.tmp
 reports/
+build/
