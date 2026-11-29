@@ -94,14 +94,26 @@ static func load_config(path: String) -> Dictionary:
 	return d if d is Dictionary else {}
 
 ## Cutoff (Hz) for amulet `charge`: lo at 0, hi at `full` and above. curve "log"
-## steps evenly in pitch (the ear's scale), "linear" is a plain lerp.
+## steps evenly in pitch (the ear's scale), "linear" is a plain lerp. With
+## `plateau` > 0 (audio-director A-07) the top share `plateau` of the charge
+## maps to plateau_hz..hi and the rest to lo..plateau_hz, so the first quarter
+## of the charge lost never takes the music below plateau_hz.
 static func cutoff_for(charge: float, f: Dictionary) -> float:
 	var lo := float(f.get("lo", 900.0))
 	var hi := float(f.get("hi", OPEN_HZ))
 	var k := clampf(charge / maxf(1.0, float(f.get("full", 100.0))), 0.0, 1.0)
+	var pl := clampf(float(f.get("plateau", 0.0)), 0.0, 0.99)
+	if pl > 0.0:
+		var ph := clampf(float(f.get("plateau_hz", hi)), lo, hi)
+		if k >= 1.0 - pl:
+			return _span(ph, hi, (k - (1.0 - pl)) / pl, f)
+		return _span(lo, ph, k / (1.0 - pl), f)
+	return _span(lo, hi, k, f)
+
+static func _span(lo: float, hi: float, k: float, f: Dictionary) -> float:
 	if String(f.get("curve", "log")) == "linear":
 		return lerpf(lo, hi, k)
-	return lo * pow(hi / lo, k)
+	return lo * pow(hi / maxf(lo, 1.0), k)
 
 ## One smoothing tick toward `target` with time constant `tau` s (in pitch space).
 static func smooth(cur: float, target: float, dt: float, tau: float) -> float:
@@ -206,6 +218,9 @@ static func ensure_buses() -> void:
 		rv.wet = 0.0
 		AudioServer.add_bus_effect(mi, rv)
 		AudioServer.set_bus_effect_enabled(mi, AudioServer.get_bus_effect_count(mi) - 1, false)
+	# A-07: the Music compressor stays last, the Master compressor + limiter too
+	MusicPlayer.ensure_theme_bus()
+	MusicPlayer.ensure_mix({})
 
 ## Index of the first effect of class `cls` on bus `bi`, -1 if none.
 static func _effect(bi: int, cls: String) -> int:
@@ -227,7 +242,7 @@ func _set_filter(hz: float, wet: float) -> void:
 		if k < 0:
 			continue
 		var lpf := AudioServer.get_bus_effect(bi, k) as AudioEffectLowPassFilter
-		lpf.cutoff_hz = hz if b == MUSIC_BUS else maxf(200.0, hz * float(f.get("amb_ratio", 0.75)))
+		lpf.cutoff_hz = hz if b == MUSIC_BUS else maxf(200.0, hz * float(f.get("amb_ratio", 0.85)))
 		AudioServer.set_bus_effect_enabled(bi, k, not open)
 	var mi := AudioServer.get_bus_index(MUSIC_BUS)
 	var r := _effect(mi, "AudioEffectReverb")

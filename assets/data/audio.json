@@ -1576,6 +1576,12 @@
 		}
 	},
 	"count_ticks": 8,
+	"mix": {
+		"_note": "audio-director A-07, applied by MusicPlayer.ensure_mix (from Audio._ready and DarkAudio.ensure_buses) on top of default_bus_layout.tres: music_comp = compressor last on Music keyed by the SFX bus (the music ducks 3-5 dB under dense combat), master_comp + master_limiter last on Master (true peak <= -1 dBTP).",
+		"music_comp": { "threshold": -24.0, "ratio": 3.0, "attack_us": 5000.0, "release_ms": 250.0, "gain": 0.0, "mix": 1.0, "sidechain": "SFX" },
+		"master_comp": { "threshold": -10.0, "ratio": 2.0, "attack_us": 10000.0, "release_ms": 150.0, "gain": 0.0, "mix": 1.0, "sidechain": "" },
+		"master_limiter": { "ceiling_db": -1.0, "pre_gain_db": 0.0, "release": 0.1 }
+	},
 	"music": {
 		"_note": "Background music, src/core/music.gd, design/audio/music.md. Files assets/audio/music/<file>.ogg from tools/asset-pipeline/audio/build_music.py. tracks.<key>: file = theme, cave = underground stem (same length, played in sync, faded in while the hero is in a room with depth band != 0), db = theme level. Keys: location lib, base, title, boss_<locations.boss>. haven = theme of the rest stop. fade = cross-fade between themes (s), cave_fade = stem swap, boss_out_fade = battle theme -> location after the boss falls (after_boss_under: the cave stem then), poll = hero room check period (s). The ambient beds (amb_*) keep playing under the music.",
 		"db": -10.0,
@@ -1584,7 +1590,42 @@
 		"boss_out_fade": 4.0,
 		"after_boss_under": true,
 		"poll": 0.3,
-		"haven": "base",
+		"haven": "haven",
+		"_layers_note": "audio-director A-03..A-06 (src/core/music.gd, tools/asset-pipeline/audio/build_music_layers.py). Stems of a track row: fight = battle stem of a location theme (up at fight_db over fight_in s, quantized to the beat, on the first enemy woke of a room; down to -60 over fight_out s when the doors open), p2 = second-phase stem of a boss theme (p2_db over p2_in s on LairBoss.phase_changed(2), +p3_boost dB per later phase). mb_boost = dB on the theme while a хозяин места fights. hush_fade = the music hush (Горыныч's shield room). stingers.<id>: file, db, quant (beat / bar / none, on the grid of dark_audio.json keys.<theme>.bpm, beats_per_bar beats a bar), duck_db (the Theme bus while it sounds; duck_attack / duck_release s), tonal (pitch_scale to keys.<theme>.root, written in C), stop (the theme stops). events: game moment -> stinger id. final_boss: its death plays run_win instead of boss_down. rune_rarities / rune_slots: runes that play rune_legend.",
+		"fight_in": 1.0,
+		"fight_out": 3.0,
+		"fight_db": 0.0,
+		"p2_in": 0.5,
+		"p2_db": 0.0,
+		"p3_boost": 2.0,
+		"mb_boost": 2.0,
+		"hush_fade": 1.5,
+		"beats_per_bar": 4,
+		"duck_attack": 0.08,
+		"duck_release": 0.6,
+		"final_boss": "koschei",
+		"rune_rarities": ["epic"],
+		"rune_slots": ["legend", "duo"],
+		"events": {
+			"room_clear": "stg_room_clear",
+			"boss_down": "stg_boss_down",
+			"hero_death": "stg_hero_death",
+			"rune_legend": "stg_rune_legend",
+			"run_win": "stg_run_win",
+			"miniboss_in": "stg_miniboss_in",
+			"miniboss_down": "stg_miniboss_down",
+			"boss_phase": "stg_boss_phase"
+		},
+		"stingers": {
+			"stg_room_clear": { "file": "stg_room_clear", "db": -8.0, "quant": "beat", "duck_db": -4.0, "tonal": true },
+			"stg_boss_down": { "file": "stg_boss_down", "db": -6.0, "quant": "bar", "duck_db": -12.0, "tonal": true },
+			"stg_hero_death": { "file": "stg_hero_death", "db": -6.0, "quant": "none", "duck_db": -60.0, "stop": true },
+			"stg_rune_legend": { "file": "stg_rune_legend", "db": -8.0, "quant": "beat", "duck_db": -6.0, "tonal": true },
+			"stg_run_win": { "file": "stg_run_win", "db": -6.0, "quant": "none", "duck_db": -60.0, "stop": true },
+			"stg_miniboss_in": { "file": "stg_miniboss_in", "db": -7.0, "quant": "beat", "duck_db": -3.0, "tonal": true },
+			"stg_miniboss_down": { "file": "stg_miniboss_down", "db": -7.0, "quant": "beat", "duck_db": -3.0, "tonal": true },
+			"stg_boss_phase": { "file": "stg_boss_phase", "db": -6.0, "quant": "beat", "duck_db": -4.0, "tonal": true }
+		},
 		"tracks": {
 			"title": {
 				"file": "mus_title",
@@ -1594,31 +1635,41 @@
 				"file": "mus_base",
 				"db": -11.0
 			},
+			"haven": {
+				"file": "mus_haven",
+				"db": -12.0
+			},
 			"swamp": {
 				"file": "mus_swamp",
 				"cave": "mus_swamp_cave",
+				"fight": "mus_swamp_fight",
 				"db": -10.0
 			},
 			"forest": {
 				"file": "mus_forest",
 				"cave": "mus_forest_cave",
+				"fight": "mus_forest_fight",
 				"db": -10.0
 			},
 			"frost": {
 				"file": "mus_frost",
 				"cave": "mus_frost_cave",
+				"fight": "mus_frost_fight",
 				"db": -10.0
 			},
 			"boss_kikimora": {
 				"file": "mus_boss_kikimora",
+				"p2": "mus_boss_kikimora_p2",
 				"db": -9.0
 			},
 			"boss_likho": {
 				"file": "mus_boss_likho",
+				"p2": "mus_boss_likho_p2",
 				"db": -9.0
 			},
 			"boss_morena": {
 				"file": "mus_boss_morena",
+				"p2": "mus_boss_morena_p2",
 				"db": -9.0
 			}
 		}

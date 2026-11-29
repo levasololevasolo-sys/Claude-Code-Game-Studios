@@ -60,6 +60,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_rng.randomize()
 	ensure_buses(config.get("buses", {}) as Dictionary)
+	MusicPlayer.ensure_theme_bus()
+	MusicPlayer.ensure_mix(config.get("mix", {}) as Dictionary)
 	for i in int(config.get("pool", 16)):
 		var p := AudioStreamPlayer.new()
 		add_child(p)
@@ -83,6 +85,7 @@ func _ready() -> void:
 	Events.player_hurt.connect(func(_a: float, _h: RefCounted) -> void: play(&"hero_hurt"))
 	Events.flare_fired.connect(func(_s: String, _p: float) -> void: play(&"flare"))
 	Events.rune_taken.connect(func(_i: String, _s: String, _r: String) -> void: play(&"rune_chime"))
+	Events.rune_taken.connect(_on_rune_music)
 	Events.hero_acted.connect(_on_hero_acted)
 	get_tree().node_added.connect(_on_node_added)
 	get_viewport().gui_focus_changed.connect(func(_c: Control) -> void: play(&"ui_move"))
@@ -296,8 +299,9 @@ func _on_hero_acted(action: StringName, power: float) -> void:
 			play(action)
 
 func _on_enemy_killed(e: Node2D, _h: RefCounted) -> void:
-	if bool(e.get("boss")) and music != null:
-		music.on_boss_killed()
+	# a хозяин места (MiniBoss) has boss = true too: only a lair boss ends the battle theme
+	if bool(e.get("boss")) and music != null and _is_lair_boss(e):
+		music.on_boss_killed(String(e.get("boss_id")) if "boss_id" in e else "")
 	play_at(StringName(death_sound(config, String(e.get("kind_id")), bool(e.get("boss")))), e.global_position)
 
 func _on_node_added(n: Node) -> void:
@@ -337,11 +341,23 @@ func _on_node_added(n: Node) -> void:
 			if music != null:
 				music.on_title()
 			return
+	# A-04 §4: any node with music_hush(on) (the room of Горыныч's shield) hushes the music.
+	if n.has_signal("music_hush"):
+		n.connect("music_hush", func(on: bool) -> void:
+			if music != null:
+				music.hush(on))
 	if n.has_signal("hit_landed") and n.has_signal("hurt_taken"):
 		_hook_hero(n)
 	elif n.has_signal("damaged") and n.has_signal("woke"):
 		n.connect("damaged", _on_enemy_damaged)
 		n.connect("woke", _on_enemy_woke)
+		# music (audio-director A-04, A-05): the boss phase, the хозяин места's death
+		if n.has_signal("phase_changed"):
+			n.connect("phase_changed", _on_boss_phase.bind(n))
+		if cls == "MiniBoss" and n.has_signal("died"):
+			n.connect("died", func(_e: Node, _h: Variant) -> void:
+				if music != null:
+					music.on_miniboss_died())
 		# limb_severed: no hook here, the limb code calls Audio by limb_sever / limb_head_pop itself.
 		if n.has_signal("broke"):
 			n.connect("broke", func(w: Node) -> void: play_at(&"wall_slam", (w as Node2D).global_position))
@@ -354,7 +370,10 @@ func _on_node_added(n: Node) -> void:
 	elif n.has_signal("doors_opened"):
 		_director = weakref(n)
 		_embers = -1
-		n.connect("doors_opened", func(_d: Array) -> void: play(&"door_open"))
+		n.connect("doors_opened", func(_d: Array) -> void:
+			play(&"door_open")
+			if music != null:
+				music.on_doors_opened())
 		if n.has_signal("room_started"):
 			n.connect("room_started", _on_room_started.bind(n))
 
@@ -383,7 +402,10 @@ func _hook_hero(n: Node) -> void:
 	_charge = _amulet_charge(n)
 	n.connect("hit_landed", _on_hero_hit.bind(n))
 	if n.has_signal("died"):
-		n.connect("died", func(_h: Variant) -> void: play(&"hero_death"))
+		n.connect("died", func(_h: Variant) -> void:
+			play(&"hero_death")
+			if music != null:
+				music.on_hero_death())
 	if n.has_signal("revived"):
 		n.connect("revived", func() -> void: play(&"hero_revive"))
 	if n.has_signal("weapon_changed"):
@@ -472,6 +494,28 @@ func _on_enemy_woke(e: Node) -> void:
 		play(&"boss_roar")
 	else:
 		play_near(&"enemy_wake", (e as Node2D).global_position)
+	if music == null:
+		return
+	if _class_of(e) == "MiniBoss":
+		music.on_miniboss_woke()
+	elif not bool(e.get("boss")):
+		music.on_fight_start()
+
+## True for a lair boss (Enemy.is_lair_boss), false for a хозяин места.
+static func _is_lair_boss(e: Node) -> bool:
+	return bool(e.call("is_lair_boss")) if e.has_method("is_lair_boss") else _class_of(e) != "MiniBoss"
+
+func _on_boss_phase(p: int, e: Node) -> void:
+	if music != null and _is_lair_boss(e):
+		music.on_boss_phase(p)
+
+## A legendary / epic rune taken (A-06): stg_rune_legend.
+func _on_rune_music(id: String, slot: String, _r: String) -> void:
+	var hero: Node = _hero.get_ref() if _hero else null
+	var build: Object = hero.get("build") if hero != null else null
+	var rar := String(build.call("rarity_of", id)) if build != null and build.has_method("rarity_of") else ""
+	if music != null and MusicPlayer.rune_is_legend(music.cfg, rar, slot):
+		music.on_rune_legend()
 
 func _on_enemy_damaged(e: Node, amount: float, hit: RefCounted) -> void:
 	var at: Vector2 = (e as Node2D).global_position if e is Node2D else Vector2.ZERO

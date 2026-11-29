@@ -18,6 +18,7 @@ first. Drones use frequencies with a whole number of cycles per loop.
 
 Fixed seeds keep a rebuild byte-identical. Run:
     python3 tools/asset-pipeline/audio/build_music.py [--out assets/audio/music] [--only swamp,forest]
+Normalised by integrated loudness (LUFS, pyloudnorm), see LOUD.
 Writes <id>.ogg (Vorbis q5) and, with --wav, the float WAV beside it.
 """
 import argparse
@@ -329,14 +330,16 @@ class Mix:
         y[:, : rest.shape[1]] += rest
         return y
 
-    def render(self, rms_db=-20.0, peak_db=-1.0):
+    def render(self, lufs=-18.0, peak_db=-1.5):
+        """Folds, reverbs and normalises the loop to integrated loudness `lufs`
+        (EBU R128 / ITU BS.1770 via pyloudnorm; audio-director A-08), then soft
+        clips above 70 % of `peak_db` so the true peak stays near -1 dBTP."""
         out = self.fold(self.dry) + self.wet * self.reverb() * 3.0
         L = out.shape[1]
         two = np.concatenate([out, out], axis=1)
         out = hp(two, 28)[:, L:]  # rumble guard, circular
         out += 0.6 * hp(two, 2800)[:, L:]  # air: a gentle high shelf, the synths run dark
-        rms = np.sqrt((out ** 2).mean())
-        out *= 10 ** (rms_db / 20) / max(rms, 1e-9)
+        out *= 10 ** ((lufs - lufs_of(out)) / 20)
         pk = np.abs(out).max()
         lim = 10 ** (peak_db / 20)
         if pk > lim:  # gentle soft clip above 70 % of the ceiling
@@ -347,6 +350,13 @@ class Mix:
 
 
 # ---------------------------------------------------------------- writing helpers
+
+def lufs_of(x):
+    """Integrated loudness (LUFS) of a stereo (2, n) array; -70 for silence."""
+    import pyloudnorm as pyln
+    v = pyln.Meter(SR).integrated_loudness(np.asarray(x).T)
+    return v if np.isfinite(v) else -70.0
+
 
 def parse(seq):
     """'D4:1 E4:.5 r:1 F4:2:0.7' -> [(note|None, beats, vel)]."""
@@ -696,7 +706,13 @@ TRACKS = {
     "mus_boss_morena": t_boss_morena,
     "mus_title": t_title,
 }
-LOUD = {"mus_boss_kikimora": -17.0, "mus_boss_likho": -17.0, "mus_boss_morena": -17.5}
+# A-08 targets, integrated LUFS: location themes -18, battle themes -16. The
+# Ogg files committed before A-08 were normalised by RMS (-20 / -17 dBFS); their
+# measured loudness is evened out in audio.json tracks.<key>.db instead of a
+# re-encode (production/qa/evidence/audio-tz/lufs-*.md). A rebuild here lands
+# on the targets, after which tools/asset-pipeline/audio/loudness_report.py
+# --music-db prints the db column again.
+LOUD = {"mus_boss_kikimora": -16.0, "mus_boss_likho": -16.0, "mus_boss_morena": -16.0}
 
 
 def write_wav(path, x):
@@ -720,7 +736,7 @@ def main():
         if only and not any(o in tid for o in only):
             continue
         mx = fn()
-        x = mx.render(LOUD.get(tid, -20.0))
+        x = mx.render(LOUD.get(tid, -18.0))
         with tempfile.TemporaryDirectory() as td:
             wp = os.path.join(td, tid + ".wav")
             write_wav(wp, x)

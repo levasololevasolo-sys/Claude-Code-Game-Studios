@@ -18,6 +18,9 @@ const ATTACKS: Array[String] = ["throw", "pend", "lunge", "wave"]
 ## Row used when the location's boss has no row of its own.
 const FALLBACK_ID: String = "kikimora"
 
+## The boss entered phase `p` (2, 3...): the music follows it (audio-director A-04).
+signal phase_changed(p: int)
+
 ## Name shown on the summary «кто убил» and the lair door.
 var title: String = "Хозяин"
 ## Row id in bosses.json (locations.json "boss" of the tier).
@@ -356,6 +359,7 @@ func _after_hurt(_hit: Hit) -> void:
 	var p := phase_for(frac, stats.get("phase_marks", []))
 	if p > phase:
 		phase = p
+		phase_changed.emit(p)
 		var k := NaviStage.stage_of(p, base_marks) if not stage_rows.is_empty() else 0
 		if k > stage_i:
 			_enter_stage(k)
