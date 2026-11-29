@@ -74,9 +74,11 @@ static func windup_glow_r(w: float, h: float, tune: Dictionary) -> float:
 	return maxf(float(tune.get("windup_glow_r", 120.0)), float(tune.get("windup_glow_k", 0.9)) * maxf(w, h))
 
 ## CD-3: a hit is «unseen» when its source was outside light and not self-lit:
-## shots always glow, a wind-up glows for its length plus the grace (`glow_t`).
+## shots always glow, a wind-up glows for its length plus the grace (`glow_t`),
+## and a tick (a floor zone or a status) lands where the hero stands, in his own
+## light, whatever lights its owner.
 static func unseen(kind: Hit.Kind, src_lit: bool, glow_t: float) -> bool:
-	if kind == Hit.Kind.PROJECTILE:
+	if kind == Hit.Kind.PROJECTILE or kind == Hit.Kind.TICK:
 		return false
 	return not src_lit and glow_t <= 0.0
 
