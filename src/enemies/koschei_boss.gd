@@ -33,6 +33,9 @@ var mortal_t: float = 0.0
 ## The needle came out of the egg in this fight (redesign Н-1: the run's
 ## needle, RunState.needle, set by RunDirector when he falls).
 var needle_broken: bool = false
+## LD-3: RunState.needle_stage carried in from the oak trail; the first quest of
+## phase 2 starts at quest_start(needle_stage), later ones from the chest.
+var needle_stage: String = ""
 var quest_wait: float = 0.0
 var oak_x: float = 0.0
 ## Phase 3: wall inner edges, wall state (close, hold, open, rest) and timer,
@@ -49,6 +52,22 @@ var wall_hit_cd: float = 0.0
 var _sheets: BossSheets
 
 # ---------------- pure helpers (tests) ----------------
+
+## Order of RunState.needle_stage values (LD-3).
+const TRAIL: Array[String] = ["", "chest", "hare", "duck", "egg"]
+
+## First quest stage of phase 2 for a hero who reached `needle_stage` on the oak
+## trail: "" -> chest, chest -> hare, hare -> duck, duck -> egg, egg -> egg (the
+## egg in hand: one hit breaks the needle). Unknown values start at the chest. Pure.
+static func quest_start(needle_stage: String) -> String:
+	match needle_stage:
+		"chest":
+			return "hare"
+		"hare":
+			return "duck"
+		"duck", "egg":
+			return "egg"
+	return "chest"
 
 ## Next stage of the quest chain after `stage` ("" after the needle). Pure.
 static func next_stage(stage: String) -> String:
@@ -206,6 +225,10 @@ func _tick_quest(dt: float, hp_pos: Vector2) -> void:
 		oak_x = cx
 		quest = { "stage": "chest", "x": cx, "y": g - stat("p2_chest_y"), "vx": 0.0, "vy": 0.0, "hits": 0, "flash": 0.6 }
 		say(String((stats.get("lines", {}) as Dictionary).get("chest", "")), 1.6)
+		var first := quest_start(needle_stage)
+		needle_stage = ""
+		if first != "chest":
+			_quest_to(first)
 	var q := quest
 	q.flash = maxf(float(q.flash) - dt, 0.0)
 	match String(q.stage):

@@ -161,6 +161,25 @@ func _koschei() -> void:
 	await _shot("koschei-lit.png")
 	await _oak(lv)
 
-## The oak gate of LD-3 (filled by that pass).
-func _oak(_lv: Dictionary) -> void:
-	pass
+## The oak gate of LD-3 on the first fork, then the chest on the oak.
+func _oak(lv: Dictionary) -> void:
+	var fi := LevelGen.oak_fork(lv)
+	_note("oak fork %d" % fi)
+	if fi < 0:
+		return
+	var f: Dictionary = lv.forks[fi]
+	var flow := LevelFlow.new()
+	_w.add_child(flow)
+	flow.setup(_w)
+	flow.set_gates(fi, OakTrail.gate_infos(lv, fi))
+	var gate: Door = flow.forks[fi].gates[int(f.oak)].door
+	_w.player.position = gate.position + Vector2(-90, 0)
+	_w.player.velocity = Vector2.ZERO
+	get_tree().paused = false
+	await _frames(50)
+	_note("oak gate at %s label %s" % [gate.position, gate.label()])
+	await _shot("oak-gate.png")
+	var chest_room := int(((f.trails as Array)[int(f.oak)] as Dictionary).rooms[0])
+	_put_hero(chest_room, _room_center(chest_room))
+	await _frames(40)
+	await _shot("oak-chest.png")

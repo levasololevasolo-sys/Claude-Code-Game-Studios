@@ -69,7 +69,7 @@ func choose(fork_room: int, info: Dictionary, closed_rooms: Array) -> void:
 		closed[r] = true
 
 ## Icons to draw: [{kind, at (Vector2, module units from the level's top-left),
-## room, grey (bool), info}]. Kinds: fork, shrine, chest, wall, spring, lair.
+## room, grey (bool), info}]. Kinds: fork, shrine, chest, wall, spring, lair, oak.
 func icons() -> Array:
 	var out: Array = []
 	var mw := float(level.get("module_w", 16))
@@ -94,6 +94,15 @@ func icons() -> Array:
 				out.append({ "kind": "shrine", "at": at, "room": ri, "grey": taken.has(ri), "info": {} })
 			elif ri == lg:
 				out.append({ "kind": "spring", "at": at, "room": ri, "grey": false, "info": {} })
+	# LD-3: the oak gate «Дубовая тропа» shows an oak once its fork is visited.
+	var ofi := int(level.get("oak_fork", -1))
+	if ofi >= 0:
+		var f: Dictionary = (level.get("forks", []) as Array)[ofi]
+		var ti := int(f.get("oak", -1))
+		if ti >= 0 and visited.has(int(f.room)):
+			var first := int(((f.trails as Array)[ti] as Dictionary).rooms[0])
+			var r: Dictionary = rooms[first]
+			out.append({ "kind": "oak", "at": Vector2(float(r.x) + float(r.w) * 0.5, float(r.y) + float(r.h) * 0.5), "room": first, "grey": closed.has(first), "info": {} })
 	var chests: Array = level.get("chests", [])
 	for i in chests.size():
 		var ch: Dictionary = chests[i]

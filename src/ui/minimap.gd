@@ -155,6 +155,10 @@ func _icon(kind: String, p: Vector2, s: float, grey: bool, info: Dictionary) -> 
 		"spring":
 			draw_circle(p + Vector2(0, s * 0.15), s * 0.35, Color.WHITE)
 			draw_colored_polygon(PackedVector2Array([p + Vector2(-s * 0.3, s * 0.05), p + Vector2(0, -s * 0.55), p + Vector2(s * 0.3, s * 0.05)]), Color.WHITE)
+		"oak":
+			var col := Color("#606060") if grey else Color("#8ac060")
+			draw_rect(Rect2(p + Vector2(-s * 0.1, 0), Vector2(s * 0.2, s * 0.55)), Color("#606060") if grey else Color("#8a6a3a"))
+			draw_circle(p + Vector2(0, -s * 0.15), s * 0.45, col)
 		"lair":
 			draw_circle(p, s * 0.6, Color("#d03030"))
 			draw_circle(p, s * 0.3, Color("#2a0808"))

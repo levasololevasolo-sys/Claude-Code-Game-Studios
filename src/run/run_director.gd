@@ -312,6 +312,8 @@ func enter_room() -> void:
 	world.player.revived.connect(_on_revived)
 	if run.stage == "lair":
 		var boss := LairBoss.make(String(_loc().get("boss", LairBoss.FALLBACK_ID)))
+		if boss is KoscheiBoss:
+			(boss as KoscheiBoss).needle_stage = run.needle_stage  # LD-3 «Дубовая тропа»
 		boss.title = String(_loc().get("boss_name", "Хозяин"))
 		boss.poster_on = true
 		boss.weak_mult = _weak_mult(String(_loc().get("boss", "")))
@@ -471,6 +473,7 @@ func _set_fork(fi: int) -> void:
 	DoorRules.ensure_surica(infos, ctx, _unl.get("types", []))
 	_note_forge_shown(infos)
 	_note_meet(infos)
+	OakTrail.mark_gate(level, fi, infos)  # LD-3: the oak gate «Дубовая тропа» (no god reward)
 	flow.set_gates(fi, infos)
 	_note("fork %d gates: %s" % [fi + 1, ", ".join(PackedStringArray(infos.map(func(d: Dictionary) -> String: return "%s %s" % [d.type, d.god])))])
 
@@ -492,6 +495,11 @@ func _on_shrine(s: int) -> void:
 		return
 	flow.take_shrine(s)
 	run.rooms_cleared += 1
+	if String(run.reward.get("type", "")) == OakTrail.GATE_TYPE:
+		# LD-3: the oak trail gives no god reward; its prize is the needle stage.
+		_note("oak trail end reached: needle stage %s" % run.needle_stage)
+		_level_after_reward()
+		return
 	_curse_tick()
 	_gift_tick()
 	phase = "busy"

@@ -116,6 +116,9 @@ static func prepare(raw: Dictionary) -> Dictionary:
 			"socks": [], "reach": {}, "grid": PackedStringArray(src.grid), "mirrored": false }
 		if src.has("seal"):
 			tp["seal"] = String(src.seal)
+		# LD-3: a step of the oak trail (secret_trail rooms: chest, hare, duck).
+		if src.has("step"):
+			tp["step"] = String(src.step)
 		# LD-1: a unique room (the hall landmark) stands at most once a level.
 		if bool(src.get("unique", false)):
 			tp["unique"] = true
@@ -235,7 +238,7 @@ static func _lib_for(lib: Dictionary, tier: int) -> Array:
 static func _by_kind(st: St, kinds: Array) -> Array:
 	var out: Array = []
 	for tp: Dictionary in st.lib:
-		if String(tp.kind) in kinds:
+		if String(tp.kind) in kinds or (tp.has("step") and "%s:%s" % [tp.kind, tp.step] in kinds):
 			out.append(tp)
 	return out
 
@@ -286,6 +289,23 @@ static func _attach_options(st: St, room: R, s: String, kinds: Array) -> Array:
 ## тропа» (LD-3), -1 when the level has none.
 static func oak_fork(level: Dictionary) -> int:
 	return int(level.get("oak_fork", -1))
+
+## The oak trail's room steps in order (LD-3), as _by_kind keys.
+const OAK_STEPS: Array[String] = ["secret_trail:chest", "secret_trail:hare", "secret_trail:duck"]
+
+## Docks the oak trail (chest, hare, duck) onto one of `outs` of `fork`.
+## Returns [sock, [rooms]] or [] when it fits nowhere.
+static func _grow_oak(st: St, fork: R, outs: Array, stage: int) -> Array:
+	for s: String in outs:
+		var opts := _attach_options(st, fork, s, [OAK_STEPS[0]])
+		shuffle(opts, st.rng)
+		for o: Array in opts.slice(0, 6):
+			var r := _dock(st, fork, s, o[0], o[1], o[2], o[3], "trail", stage, "trail")
+			var tail := _grow(st, r, [[OAK_STEPS[1]], [OAK_STEPS[2]]], stage, "trail", ["B", "R", "L"] if s[0] != "L" else ["B", "L", "R"])
+			if not tail.is_empty():
+				return [s, [r] + tail.slice(1)]
+			_undock(st, fork, s, r)
+	return []
 
 ## True when a room of template base `base` is already in the level.
 static func _placed(st: St, base: String) -> bool:
@@ -508,6 +528,9 @@ static func _build(st: St, tier: int) -> bool:
 	var fork: R = chain[-1]
 	var stages := int(t.get("forks_per_loc", 3))
 	var link_max := int(t.get("link_max", 6))
+	# LD-3 «Дубовая тропа»: a library with the oak trail rooms (Кощеево царство)
+	# always opens the first fork with it: chest on the oak -> hare -> duck.
+	var oak := not _by_kind(st, [OAK_STEPS[0]]).is_empty()
 	for stage in range(1, stages + 1):
 		var trails: Array = []
 		var outs: Array = []
@@ -516,6 +539,17 @@ static func _build(st: St, tier: int) -> bool:
 				outs.append(s)
 		shuffle(outs, rng)
 		var want := 3 if rng.randf() < float(t.get("fork_three", 0.45)) else 2
+		var oak_ti := -1
+		if oak and stage == 1:
+			var got_oak := _grow_oak(st, fork, outs, stage)
+			if got_oak.is_empty():
+				st.why = "oak trail"
+				return false
+			outs.erase(String(got_oak[0]))
+			for q: R in got_oak[1]:
+				q.trail = [stage, 0]
+			trails.append({ "sock": got_oak[0], "rooms": got_oak[1], "oak": true })
+			oak_ti = 0
 		# У-1: a trail is one заслон, sometimes two (trail_combat_late from tier 4).
 		var combat := int(t.get("trail_combat_t1", 1)) if tier == 1 else (rng.randi_range(1, int(t.get("trail_combat_late", 2))) if tier >= 4 else 1 + rng.randi_range(0, 1))
 		for s: String in outs:
@@ -564,7 +598,7 @@ static func _build(st: St, tier: int) -> bool:
 		for tr: Dictionary in trails:
 			st.reward_rooms.append((tr.rooms as Array)[-1])
 			tr_rooms.append(tr)
-		st.forks.append({ "fork": fork, "trails": tr_rooms, "junction": jn })
+		st.forks.append({ "fork": fork, "trails": tr_rooms, "junction": jn, "oak": oak_ti })
 		# Common stretch after the junction: descend, then the next fork or the lair gate.
 		var roles2: Array = [["shaft", "climb"], ["corr", "hall", "arena"], ["fork"]] if stage < stages else [["shaft"], ["arena", "hall"], ["lairgate"]]
 		var lr: Array = ["R", "L"]
@@ -940,14 +974,17 @@ static func _export(st: St, lib: Dictionary, tier: int, t: Dictionary, opts: Dic
 			var ids: Array = []
 			for q: R in tr.rooms:
 				ids.append(q.i)
-			trails.append({ "sock": tr.sock, "rooms": ids, "shrine": ids[-1] })
-		forks.append({ "room": (f.fork as R).i, "junction": (f.junction as R).i, "trails": trails })
+			trails.append({ "sock": tr.sock, "rooms": ids, "shrine": ids[-1], "oak": bool(tr.get("oak", false)) })
+		forks.append({ "room": (f.fork as R).i, "junction": (f.junction as R).i, "trails": trails, "oak": int(f.get("oak", -1)) })
 	var shrines: Array = []
 	for r: R in st.reward_rooms:
 		shrines.append(r.i)
 	var out := { "ok": true, "tier": tier, "cell": int(lib.get("cell", 40)), "module_w": mw, "module_h": mh,
 		"cols": cols, "rows": rows, "mcols": mcols, "mrows": mrows, "grid": out_grid, "rooms": rooms, "edges": edges,
-		"forks": forks, "shrines": shrines, "entry": 0, "lairgate": st.lairgate.i, "marks": marks }
+		"forks": forks, "shrines": shrines, "entry": 0, "lairgate": st.lairgate.i, "marks": marks, "oak_fork": -1 }
+	for fi in forks.size():
+		if int(forks[fi].oak) >= 0:
+			out.oak_fork = fi
 	_fill(st, out, tier, t, opts)
 	return out
 

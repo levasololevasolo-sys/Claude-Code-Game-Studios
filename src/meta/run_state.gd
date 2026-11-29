@@ -46,6 +46,10 @@ var arms_auto: int = 0
 var story_ev: Array = []
 ## The needle of Кощей was found this run (stub until location 5).
 var needle: bool = false
+## How far the hero got on the oak trail «Дубовая тропа» this run (LD-3):
+## "" < "chest" (chest on the oak opened) < "hare" (hare caught) < "duck" (duck
+## downed) < "egg" (the egg in hand). KoscheiBoss starts its phase-2 quest past it.
+var needle_stage: String = ""
 ## Нить Мокоши tokens spent this run (GDD difficulty F5).
 var revives_used: int = 0
 ## Locations (tiers) where a Горн Сварога door already showed this run (§3.12).
@@ -94,7 +98,7 @@ var rerolls_used: int = 0
 
 const FIELDS: Array[String] = ["run_seed", "tier", "room_k", "stage", "hp", "max_hp", "charge", "amulet",
 	"build", "embers", "res", "since_god", "gap_need", "reward", "rooms_cleared", "kills", "bosses",
-	"killed_by", "killed_how", "killer_id", "rng_states", "arm", "sub", "spare", "arms_auto", "story_ev", "needle", "revives_used", "forge_tiers",
+	"killed_by", "killed_how", "killer_id", "rng_states", "arm", "sub", "spare", "arms_auto", "story_ev", "needle", "needle_stage", "revives_used", "forge_tiers",
 	"forge_shown", "forge_paid", "patrons", "duo_dry", "curse", "gifts", "cross_tiers", "peddler", "fate", "death_sec", "grudge_ev", "trophies", "mb_tiers", "meet_tiers", "met", "legacy", "rerolls_used", "surica_shown"]
 
 func to_dict() -> Dictionary:

@@ -74,6 +74,7 @@ static func spawn(w: World, level: Dictionary, lr: LevelRoom) -> void:
 				lm.position = lr.cell_floor(m.c)
 				_add(w, lm)
 	KoscheiLights.spawn(w, level, lr)
+	OakTrail.spawn(w, level, lr)
 
 ## Adds `n` to the world in GROUP.
 static func _add(w: World, n: Node) -> void:
