@@ -745,6 +745,7 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 	var art := ArtSlice.new()
 	art.room = lr
 	add_child(art)
+	lr.add_child(SupportLinks.new())  # У-3: support threads to buffed neighbours
 	var table := Tune.table("enemies")
 	var ros := EnemyRoster.for_tier(tier, Tune.table("locations"), Tune.data)
 	var intro: Dictionary = ros.intro
@@ -762,15 +763,34 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 	for r: Rect2 in lr.merged_rects("^"):
 		var tri := lr.room_at(r.get_center())
 		thorns_by_room[tri] = (thorns_by_room.get(tri, []) as Array) + ["thorns"]
+	# У-2: rooms holding an encounter get its waves instead of their packs.
+	var enc_rooms := {}
+	for en: Dictionary in level.get("encounters", []):
+		enc_rooms[int(en.room)] = true
+		var site := EncounterSite.new()
+		lr.add_child(site)
+		site.setup(self, lr, en, rng.randi())
+	# У-3: authored pack recipes first (front / back / high formation), role quotas as the fallback.
+	var recipes: Array = Tune.table(PackRecipes.TABLE).get("recipes", [])
+	var rcfg := PackRecipes.config(Tune.data)
 	for i in (level.packs as Array).size():
 		var pk: Dictionary = level.packs[i]
+		if enc_rooms.has(int(pk.room)):
+			continue
 		var k := int(pk.k)
 		var at := lr.cell_floor(pk.c)
 		var sp := lr.span_at(at)
 		var n := int(pk.size)
-		var kinds: Array[String] = EnemyRoster.pack_kinds_intro(rng, n, i, k, tier, intro, table, Tune.data, bogs_by_room.has(int(pk.room))) \
-			if not intro.is_empty() else EnemyRoster.pack_kinds(rng, n, i, k, tier, ros.roster, ros.late, table, Tune.data)
+		var rec := PackRecipes.pick(rng, recipes, tier, k, n, intro, rcfg)
+		var kinds: Array[String] = []
+		if not rec.is_empty():
+			kinds.assign(rec.kinds)
+		elif not intro.is_empty():
+			kinds = EnemyRoster.pack_kinds_intro(rng, n, i, k, tier, intro, table, Tune.data, bogs_by_room.has(int(pk.room)))
+		else:
+			kinds = EnemyRoster.pack_kinds(rng, n, i, k, tier, ros.roster, ros.late, table, Tune.data)
 		kinds.resize(_threat_cut(kinds, pk.elites, int(pk.room), tier, k, thorns_by_room.get(int(pk.room), [])))
+		var away := -1 if String((level.rooms[int(pk.room)] as Dictionary).get("entry", "")).begins_with("R") else 1
 		if kinds.is_empty():
 			continue
 		room_pack[int(pk.room)] = i
@@ -778,9 +798,10 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 			var e := EnemyRoster.make(kinds[j])
 			if j in (pk.elites as Array):
 				e.mark = EliteMarks.pick(rng, kinds[j], Tune.data)
-			var x := clampf(at.x + (j - (kinds.size() - 1) / 2.0) * gap, float(sp.x0) + 30.0, float(sp.x1) - 30.0)
-			var y := at.y
-			if bool(table[kinds[j]].get("flies", false)):
+			var off := PackRecipes.slot_offset(rec.slots, j, away, gap, rcfg) if not rec.is_empty() else Vector2((j - (kinds.size() - 1) / 2.0) * gap, 0.0)
+			var x := clampf(at.x + off.x, float(sp.x0) + 30.0, float(sp.x1) - 30.0)
+			var y := at.y + off.y
+			if bool(table[kinds[j]].get("flies", false)) and off.y == 0.0:
 				y = at.y - rng.randf_range(140.0, 220.0)
 			spawn_enemy(e, Vector2(x, y), i, true, rng.randi())
 	var npk := (level.packs as Array).size()
@@ -795,7 +816,7 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 	for m: Dictionary in level.marks:
 		var ri := int(m.room)
 		var rr: Dictionary = rooms[ri]
-		if String(rr.kind) in ["entry", "fork", "altar", "junction", "lairgate", "nook", "secret"]:
+		if String(rr.kind) in ["entry", "fork", "altar", "junction", "lairgate", "nook", "secret"] or enc_rooms.has(ri):
 			continue
 		var k := 1 if int(rr.sec) == 0 else int(rr.sec) + 1
 		var pid := int(room_pack.get(ri, npk + 100 + ri))

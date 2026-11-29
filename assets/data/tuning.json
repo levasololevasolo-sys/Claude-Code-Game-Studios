@@ -351,6 +351,13 @@
   "cell": 40,
   "module_w": 16,
   "module_h": 9,
+  "recipes": { "_note": "Рецепты стай (redesign plan У-3; src/enemies/pack_recipes.gd, recipes in packs.json). share = chance a pack is built from a recipe (else the old role quotas, for variety); back_dx = px the back row stands behind the front, away from the room's entry; high_dy = px flyers of slot high hover above the floor; front_roles = pack roles that count as a front row; answers = keys every recipe must fill.", "share": 0.85, "back_dx": 210, "high_dy": 170, "front_roles": ["bruiser", "fodder", "ambusher"], "answers": ["parry", "dodge", "punish"] },
+  "_note_encounter": "Встречи-задачи (redesign plan У-2; src/world/encounter_site.gd): encounter_trigger_cells = cells inside the room's edge the hero must pass to start it (so the roots never shut on him); encounter_banner_time = s the banner shows; encounter_wave_max = most members of one wave before the threat cut.",
+  "encounter_trigger_cells": 2.5,
+  "encounter_banner_time": 2.5,
+  "encounter_wave_max": 6,
+  "_support_link_r": "У-3: px within which a support enemy shows its thread to a buffed ally of its pack (src/enemies/support_links.gd).",
+  "support_link_r": 520,
   "level": {
     "_note": "Level structure, GDD design/gdd/level-structure.md §7. Which locations use it: LevelMode (project setting navi/levels/mode, --levels=).",
     "rise_cells": 3,

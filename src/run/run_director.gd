@@ -291,7 +291,7 @@ func _enter_level(rng: RandomNumberGenerator) -> void:
 	var lseed := level_seed_override if level_seed_override >= 0 else LevelGen.level_seed(run.run_seed, run.tier)
 	var lt := LevelGen.tuning_for(Tune.data)
 	lt["elite_chance"] = float(lt.get("elite_chance", 0.18)) * Ash.mult("elite")  # Пепел «Отборная стая»
-	level = LevelGen.build(lseed, run.tier, lib, LevelGen.with_seals(lt, Tune.table("artifacts"), run.tier), opts)
+	level = LevelGen.build(lseed, run.tier, lib, LevelGen.with_encounters(LevelGen.with_seals(lt, Tune.table("artifacts"), run.tier), Tune.table(EncounterRunner.TABLE)), opts)
 	if not (level.get("knight", {}) as Dictionary).is_empty():
 		knight_tier = run.tier
 	world.nav_mult = CrossroadsRules.mod(_fate(), "nav_mult")

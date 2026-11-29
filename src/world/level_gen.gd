@@ -1049,6 +1049,102 @@ static func _fill(st: St, out: Dictionary, tier: int, t: Dictionary, opts: Dicti
 	out.walls = walls
 	out.seals = seals
 	out.knight = knight
+	out.elites_ok = bool(opts.get("elites_ok", false))
+	stage_roles(out)
+	out.encounters = assign_encounters(out, t, tier, st.rng.seed * 53 + 11)
+
+## Kinds a заслон (stage zaslon / elite) may stand in.
+const ZASLON_KINDS: Array[String] = ["arena", "hall", "bridge"]
+
+## Stage roles of the level's rooms (redesign plan У-1: «вход → заслон →
+## переход → развилка → заслон → святилище → элитный заслон → логово»), set as
+## room.stage: entry, zaslon (the first fight room of section 1 and of every
+## trail), elite (the fight room of the last stretch before the lair gate),
+## fight (other rooms with packs), fork, shrine (altar), transit (corridors,
+## shafts, junctions, links), lair (the lair gate), side (branches). Pure.
+static func stage_roles(out: Dictionary) -> void:
+	var nf := (out.get("forks", []) as Array).size()
+	var has_e := {}
+	for m: Dictionary in out.get("marks", []):
+		if String(m.ch) == "E":
+			has_e[int(m.room)] = true
+	var first_sec0 := -1
+	var trail_first := {}
+	var elite := -1
+	for room: Dictionary in out.rooms:
+		var ri := int(room.i)
+		var kind := String(room.kind)
+		var zk := ZASLON_KINDS.has(kind) and has_e.has(ri)
+		if String(room.path) == "main" and int(room.sec) == 0 and zk and first_sec0 < 0:
+			first_sec0 = ri
+		elif String(room.path) == "trail" and zk:
+			var key := str(room.trail)
+			if not trail_first.has(key):
+				trail_first[key] = ri
+		elif String(room.path) == "main" and int(room.sec) == nf and zk and kind != "bridge":
+			elite = ri
+	for room: Dictionary in out.rooms:
+		var ri := int(room.i)
+		var stage := "transit"
+		match String(room.kind):
+			"entry":
+				stage = "entry"
+			"fork":
+				stage = "fork"
+			"altar":
+				stage = "shrine"
+			"lairgate":
+				stage = "lair"
+			"nook", "secret", "gauntlet", "seal":
+				stage = "side"
+		if String(room.path) == "branch":
+			stage = "side"
+		elif ri == first_sec0 or trail_first.values().has(ri):
+			stage = "zaslon"
+		elif ri == elite:
+			stage = "elite"
+		elif stage == "transit" and has_e.has(ri):
+			stage = "fight"
+		room.stage = stage
+
+## Encounters of the level (redesign plan У-2): the first заслон of section 1
+## and the elite arena always hold one; a trail's заслон holds one with
+## encounters.json per_tier.trail_chance[tier-1]. `t.encounters` = the
+## encounters table (with_encounters()); without it, none. Own random stream
+## (`rseed`), so the layout and packs are the same with or without them.
+## Returns [{room, id, kind, stage, k, marks}] (marks = the room's E cells).
+static func assign_encounters(out: Dictionary, t: Dictionary, tier: int, rseed: int) -> Array:
+	var enc: Dictionary = t.get("encounters", {})
+	var res: Array = []
+	if enc.is_empty():
+		return res
+	var rng := RandomNumberGenerator.new()
+	rng.seed = rseed
+	var chances: Array = (enc.get("per_tier", {}) as Dictionary).get("trail_chance", [0.0])
+	var chance := float(chances[clampi(tier - 1, 0, chances.size() - 1)]) if not chances.is_empty() else 0.0
+	for room: Dictionary in out.rooms:
+		var stage := String(room.get("stage", ""))
+		if stage != "zaslon" and stage != "elite":
+			continue
+		var roll := rng.randf()
+		if String(room.path) == "trail" and roll >= chance:
+			continue
+		var id := EncounterRunner.pick_id(rng, EncounterRunner.candidates(enc, tier, stage))
+		if id == "":
+			continue
+		var marks: Array = []
+		for m: Dictionary in out.marks:
+			if int(m.room) == int(room.i) and String(m.ch) == "E":
+				marks.append(m.c)
+		var k := 1 if int(room.sec) == 0 else int(room.sec) + 1
+		res.append({ "room": int(room.i), "id": id, "kind": String(EncounterRunner.row(enc, id).kind), "stage": stage, "k": k, "marks": marks })
+	return res
+
+## `t` plus the encounters table (`enc` = encounters.json) for assign_encounters().
+static func with_encounters(t: Dictionary, enc: Dictionary) -> Dictionary:
+	var o := t.duplicate()
+	o["encounters"] = enc
+	return o
 
 ## Index of the room holding level cell `c`, -1 when none.
 static func _room_at(out: Dictionary, c: Vector2i) -> int:
