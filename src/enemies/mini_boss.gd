@@ -176,7 +176,7 @@ static func make_mb(id: String) -> MiniBoss:
 func _load_stats() -> void:
 	var tbl := Tune.table(MiniBossRules.TABLE)
 	if mb_id == "":
-		mb_id = MiniBossRules.id_for_tier(tbl, tier)
+		mb_id = MiniBossRules.id_here(tbl, tier, EnemyRoster.land_of(tier, Tune.table("locations")))
 	stats = MiniBossRules.row(tbl, mb_id)
 	kind_id = mb_id
 	boss_id = mb_id

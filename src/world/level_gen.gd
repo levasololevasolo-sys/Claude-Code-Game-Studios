@@ -1157,7 +1157,7 @@ static func assign_encounters(out: Dictionary, t: Dictionary, tier: int, rseed: 
 		var roll := rng.randf()
 		if String(room.path) == "trail" and roll >= chance:
 			continue
-		var id := EncounterRunner.pick_id(rng, EncounterRunner.candidates(enc, tier, stage))
+		var id := EncounterRunner.pick_id(rng, EncounterRunner.candidates(enc, tier, stage, String(t.get("land", ""))))
 		if id == "":
 			continue
 		var marks: Array = []

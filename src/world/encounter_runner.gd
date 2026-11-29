@@ -134,18 +134,32 @@ func done() -> bool:
 # ------------------------------------------------------------- level helpers
 
 ## Encounters of the table (`enc` = encounters.json) open for `tier` at stage
-## role `stage` (zaslon / elite). Pure.
-static func candidates(enc: Dictionary, tier: int, stage: String) -> Array:
+## role `stage` (zaslon / elite). A row's `loc` lists location lands
+## (locations.json "land": swamp, forest, frost, bridge, koschei) and is matched
+## against `land` (LD-4: the route moves a land between tiers); a number in it
+## is still read as a tier for old rows. [] = every location. Pure.
+static func candidates(enc: Dictionary, tier: int, stage: String, land: String = "") -> Array:
 	var out: Array = []
 	for row: Dictionary in enc.get("list", []):
 		if int(row.get("tier_min", 1)) > tier:
 			continue
-		var locs: Array = row.get("loc", [])
-		if not locs.is_empty() and not locs.has(tier):
+		if not loc_ok(row.get("loc", []), tier, land):
 			continue
 		if (row.get("stages", []) as Array).has(stage):
 			out.append(row)
 	return out
+
+## True when an encounter `loc` list admits the location of land `land` at
+## `tier`: empty, or it holds `land`, or (old rows) the tier number. Pure.
+static func loc_ok(locs: Array, tier: int, land: String) -> bool:
+	if locs.is_empty():
+		return true
+	for x: Variant in locs:
+		if x is String and String(x) != "" and String(x) == land:
+			return true
+		if (x is int or x is float) and int(x) == tier:
+			return true
+	return false
 
 ## Weighted pick of one encounter id among `rows`; "" when empty. Pure given `rng`.
 static func pick_id(rng: RandomNumberGenerator, rows: Array) -> String:
