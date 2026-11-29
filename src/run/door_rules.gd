@@ -118,11 +118,16 @@ static func ensure_surica(doors: Array, ctx: Dictionary, types: Array) -> bool:
 const KEEP_OVER_SURICA: Array[String] = ["god", "svarog", "miniboss", "crossroads", "meet"]
 
 ## Is the guaranteed Сурица of location `tier` still to show (balance pass 4)?
-## True from tuning surica_due_from (0 = never) when no Сурица door was put in
-## a fork of `tier` yet (`shown` = RunState.surica_shown). Pure.
-static func surica_due(tier: int, shown: Array, t: Dictionary) -> bool:
+## True from tuning surica_due_from (0 = never) while fewer than `need`
+## Сурица doors were put in forks of `tier` (`shown` = RunState.surica_shown,
+## one entry a door; GD-05 «Тёмная тропа» needs 2). Pure.
+static func surica_due(tier: int, shown: Array, t: Dictionary, need: int = 1) -> bool:
 	var from := int(t.get("surica_due_from", 0))
-	return from > 0 and tier >= from and not shown.any(func(x: Variant) -> bool: return int(x) == tier)
+	return from > 0 and tier >= from and shown_count(tier, shown) < need
+
+## How many entries of `shown` are location `tier` (save floats count). Pure.
+static func shown_count(tier: int, shown: Array) -> int:
+	return shown.filter(func(x: Variant) -> bool: return int(x) == tier).size()
 
 ## Is the guaranteed forge of location `tier` still to show (redesign-plan С-4)?
 ## True when `tier` is in svarog_locs and no forge door was put in a fork of it

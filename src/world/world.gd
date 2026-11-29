@@ -189,6 +189,9 @@ func _ready() -> void:
 		mm.start.connect(func(slot: int, new_game: bool) -> void:
 			get_node("/root/Game").call("use_slot", slot, new_game)
 			_launch())
+		mm.daily.connect(func(slot: int) -> void:
+			get_node("/root/Game").call("use_slot", slot, false)
+			_launch(DailyRules.today()))
 		show_screen.call_deferred(mm, 40)
 	else:
 		_launch()
@@ -395,10 +398,12 @@ func _ready() -> void:
 
 ## Starts the game proper: the run director, then (new save) the difficulty
 ## choice and the prologue, then RunDirector.begin (the base, or a run under a check).
-func _launch() -> void:
+## `daily` > 0 starts the «Нить дня» run of that day seed instead (GD-09).
+func _launch(daily: int = 0) -> void:
 	director = RunDirector.new()
 	director.world = self
 	director.game = get_node("/root/Game")
+	director.daily_seed = daily
 	add_child(director)
 	var args := OS.get_cmdline_user_args()
 	var has_run: bool = director.game.run != null
@@ -1092,6 +1097,8 @@ func open_rune_offer(god: String, wide: bool = false, opts: Dictionary = {}) -> 
 		maxi(2, int(Tune.f("offer_wide_count") if wide else Tune.f("offer_count")) - int(Ash.add("offer_minus"))) + int(opts.get("extra", 0)), opts)  # Пепел «Скупой дар»
 	# redesign-plan С-3: a rarity per card, by the location (opts.loc).
 	scr.rarity = RuneRarity.roll_offer(scr.ids, build.slot_of, offer_rng, int(opts.get("loc", 1)), Tune.table("rune_rarity"))
+	if int(opts.get("rar_bump", 0)) > 0:  # GD-05 «Тёмная тропа»: one rarity step up
+		scr.rarity = RoutePaths.bump(scr.rarity, int(opts.rar_bump), Tune.table("rune_rarity"))
 	show_screen(scr)
 	return scr
 

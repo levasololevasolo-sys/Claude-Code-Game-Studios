@@ -22,7 +22,7 @@ static func _levels() -> Array:
 		return _cache.l
 	var tune := _json("tuning")
 	var arts := _json("artifacts")
-	var enc := _json("encounters")
+	var enc := EncounterRunner.for_runs(_json("encounters"), 0)  # a fresh save: no trail encounters in Л1 (GD-08)
 	var locs := _json("locations")
 	var out: Array = []
 	for s in SEEDS:

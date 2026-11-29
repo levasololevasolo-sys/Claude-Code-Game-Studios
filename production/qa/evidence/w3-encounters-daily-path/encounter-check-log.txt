@@ -1,0 +1,49 @@
+OK   level of tier 1 has a first заслон: { "room": 2, "id": "ambush_kapishche", "kind": "ambush", "stage": "zaslon", "k": 1, "marks": [(85, 25), (108, 25)] }
+OK   ambush started (state active, 4 enemies)
+screenshot encounter-ambush.png
+OK   level of tier 1 has a first заслон: { "room": 2, "id": "ambush_kapishche", "kind": "ambush", "stage": "zaslon", "k": 1, "marks": [(85, 25), (108, 25)] }
+OK   defend started (state active, 4 enemies)
+screenshot encounter-defend.png
+OK   level of tier 1 has a first заслон: { "room": 2, "id": "ambush_kapishche", "kind": "ambush", "stage": "zaslon", "k": 1, "marks": [(85, 25), (108, 25)] }
+OK   bombard started (state active, 7 enemies)
+screenshot encounter-bombard.png
+OK   level of tier 1 has a first заслон: { "room": 2, "id": "ambush_kapishche", "kind": "ambush", "stage": "zaslon", "k": 1, "marks": [(85, 25), (108, 25)] }
+OK   nest started (state active, 4 enemies)
+screenshot encounter-nest.png
+OK   level of tier 1 has a first заслон: { "room": 2, "id": "ambush_kapishche", "kind": "ambush", "stage": "zaslon", "k": 1, "marks": [(85, 25), (108, 25)] }
+OK   lamp started (state active, 4 enemies)
+screenshot encounter-lamp.png
+OK   lamp out: darkness held at 0.90, state active
+screenshot encounter-lamp-out.png
+OK   level of tier 3 has a first заслон: { "room": 2, "id": "bombard_ledge", "kind": "bombard", "stage": "zaslon", "k": 1, "marks": [(99, 25), (122, 25)] }
+OK   hunt started (state active, 1 enemies)
+screenshot encounter-hunt.png
+OK   hunt: the quarry is marked
+OK   level of tier 5 has a first заслон: { "room": 2, "id": "kladovaya", "kind": "guard", "stage": "zaslon", "k": 1, "marks": [(99, 25), (122, 25)] }
+OK   guard started (state active, 6 enemies)
+screenshot encounter-guard.png
+OK   guard: 3 клады stand
+OK   level of tier 3 has a first заслон: { "room": 2, "id": "bombard_ledge", "kind": "bombard", "stage": "zaslon", "k": 1, "marks": [(99, 25), (122, 25)] }
+OK   frost_blizzard_ambush started (state active, 3 enemies)
+screenshot encounter-frost_blizzard_ambush.png
+OK   level of tier 2 has a first заслон: { "room": 3, "id": "chur_lamp", "kind": "lamp", "stage": "zaslon", "k": 1, "marks": [(133, 43), (151, 43)] }
+OK   forest_bat_nest started (state active, 2 enemies)
+screenshot encounter-forest_bat_nest.png
+OK   level of tier 4 has a first заслон: { "room": 2, "id": "bridge_hold", "kind": "defend", "stage": "zaslon", "k": 1, "marks": [(99, 25), (122, 25)] }
+OK   bridge_hold started (state active, 6 enemies)
+screenshot encounter-bridge_hold.png
+OK   level of tier 4 has a first заслон: { "room": 2, "id": "bridge_hold", "kind": "defend", "stage": "zaslon", "k": 1, "marks": [(99, 25), (122, 25)] }
+OK   drake_nest started (state active, 3 enemies)
+screenshot encounter-drake_nest.png
+OK   level of tier 5 has a first заслон: { "room": 2, "id": "kladovaya", "kind": "guard", "stage": "zaslon", "k": 1, "marks": [(99, 25), (122, 25)] }
+OK   statue_vigil started (state active, 6 enemies)
+screenshot encounter-statue_vigil.png
+OK   level of tier 2 has a first заслон: { "room": 3, "id": "chur_lamp", "kind": "lamp", "stage": "zaslon", "k": 1, "marks": [(133, 43), (151, 43)] }
+OK   leshy_circle started (state active, 2 enemies)
+screenshot encounter-leshy_circle.png
+OK   level of tier 3 has a first заслон: { "room": 2, "id": "bombard_ledge", "kind": "bombard", "stage": "zaslon", "k": 1, "marks": [(99, 25), (122, 25)] }
+OK   frost_bombard started (state active, 7 enemies)
+screenshot encounter-frost_bombard.png
+screenshot daily-screen.png: Нить дня · 29.11.2026 | Этот забег: Ярус 3 · 20:35 · убийств 187 | Лучший за день: Ярус 3 · 20:35 · убийств 187 | Новый лучший результат дня!
+screenshot door-next-dark.png: Дальше: Царство Морены / Тёмная тропа
+done, 0 failures

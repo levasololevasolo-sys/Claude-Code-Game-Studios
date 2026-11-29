@@ -257,8 +257,11 @@ func _tick_dark(mut: String) -> void:
 		_dark_flow = dk.base
 	var flow := _dark_flow if _dark_flow >= 0.0 else Tune.f("darkness")
 	var add := Omens.num(omen, "dark_add", 0.0) + float(event.get("dark_add", 0.0)) * BiomeEventRules.strength(event, ev_state)
-	if mut == "dark":
-		add += float(_mut("dark").get("dark_add", 0.18))
+	# GD-05: the dark path and the room's own `dark` mutator never stack (the
+	# larger counts); a room without the mutator (or no such mutator) adds 0.
+	var mut_add := float(_mut("dark").get("dark_add", 0.18)) if mut == "dark" else 0.0
+	var path := String(world.director.run.path) if world.director and world.director.run else ""
+	add += RoutePaths.room_dark_add(path, mut_add, Tune.data)
 	if is_zero_approx(add) and _dark_flow < 0.0:
 		return
 	dk.base = clampf(flow + add, 0.0, 0.97)

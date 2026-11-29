@@ -126,6 +126,9 @@ func _draw_lines(font: Font, text_y: float, a: float) -> void:
 	if is_reward_door():
 		lines.append("за следующей комнатой:")
 	lines.append(label())
+	# Extra sign lines of the door type (doors.json "lines", e.g. «Тёмная тропа»).
+	for l: Variant in (Tune.table("doors").get(String(info.get("type", "")), {}) as Dictionary).get("lines", []):
+		lines.append(String(l))
 	if note != "":
 		lines.append(note)
 	elif near and active:
