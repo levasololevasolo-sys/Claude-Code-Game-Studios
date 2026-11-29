@@ -84,7 +84,16 @@ func god_voice(scr: RuneOfferScreen) -> void:
 	var st: Dictionary = game.meta.story
 	var ctx := { "seen": int((st.god_seen as Dictionary).get(scr.god, 0)), "union": union,
 		"recent": st.god_recent, "roll": game.rng.stream("story").randf() if game.rng else randf() }
-	var l := StoryRules.god_line(Tune.table("dialogue").get("god_lines", []), scr.god, ctx)
+	var bank: Array = Tune.table("dialogue").get("god_lines", [])
+	var l: Dictionary = {}
+	if int(ctx.seen) > 0:  # Н-6: the family speaks (feuds, unions, refusals, Недоля)
+		var fam := { "held": build.gods_taken() if build else [], "union": union, "curse": run != null and not run.curse.is_empty(),
+			"refused": int((st.get("god_refused", {}) as Dictionary).get(scr.god, 0)), "said": st.said,
+			"recent": st.god_recent, "roll": ctx.roll, "chance": Tune.f("god_family_chance") }
+		l = StoryRules.family_line(bank, scr.god, fam)
+		StoryRules.note_family_line(game.meta, l)
+	if l.is_empty():
+		l = StoryRules.god_line(bank, scr.god, ctx)
 	StoryRules.note_god_line(game.meta, scr.god, l, int(Tune.f("god_line_recent")))
 	if l.is_empty():
 		return
@@ -784,6 +793,7 @@ func _offer(god: String, done: Callable) -> void:
 	screen = scr
 	god_voice(scr)
 	scr.chosen.connect(func(id: String) -> void:
+		StoryRules.note_god_pick(game.meta, god, build.god_of(id), build.slot_of(id))  # Н-6 refusals
 		_note("rune taken: %s (offer %s)" % [id, scr.ids])
 		screen = null
 		done.call())
