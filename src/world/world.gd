@@ -99,7 +99,7 @@ var first_run: bool = false
 var hero_armor: Dictionary = {}
 
 ## Flags that start the old single-room checks instead of a run.
-const LEGACY_FLAGS: Array[String] = ["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--finisher-check=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--bestiary-check=", "--frost-check=", "--vfx-check=", "--outfit-check=", "--boss-fight=", "--crossroads-check=", "--wave2-check=", "--swap-check=", "--lore-check=", "--encounter-check=", "--feel-check=", "--miniboss-check=", "--gods3-check=", "--meet-check=", "--features-check="]
+const LEGACY_FLAGS: Array[String] = ["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--finisher-check=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--bestiary-check=", "--frost-check=", "--vfx-check=", "--outfit-check=", "--boss-fight=", "--uptime-probe=", "--crossroads-check=", "--wave2-check=", "--swap-check=", "--lore-check=", "--encounter-check=", "--feel-check=", "--miniboss-check=", "--gods3-check=", "--meet-check=", "--features-check="]
 
 ## Camera framing offset in world units (prototype px): the hero sits below centre.
 const CAM_OFFSET: Vector2 = Vector2(0, -120)
@@ -240,6 +240,10 @@ func _ready() -> void:
 			var fnc: Node = (load("res://tests/integration/enemies/finisher_check_driver.gd") as GDScript).new()
 			fnc.set("out_dir", a.trim_prefix("--finisher-check="))
 			add_child(fnc)
+		elif a.begins_with("--uptime-probe="):  # balance pass 5: boss uptime probe
+			var up: Node = (load("res://tests/integration/qa/uptime_probe_driver.gd") as GDScript).new()
+			up.set("out_dir", a.trim_prefix("--uptime-probe="))
+			add_child(up)
 		elif a.begins_with("--boss-fight="):
 			var bf: Node = (load("res://tests/integration/enemies/boss_fight_check_driver.gd") as GDScript).new()
 			bf.set("out_dir", a.trim_prefix("--boss-fight="))

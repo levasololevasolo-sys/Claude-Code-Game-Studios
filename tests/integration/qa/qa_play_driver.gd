@@ -71,6 +71,12 @@ var _nav_fail_spots: Array = []
 var _max_tier: int = 0
 var _boss_kills: Array[String] = []
 var _wins: int = 0
+## Balance telemetry (balance pass 5): per run and tier {dmg, hp_lair, max_lair,
+## lair_s, boss_s, boss, surica, forge, levels, t_in, t_out, died}; written to
+## <dir>/qa-balance.json. Damage is counted before the god top-up.
+var _bal: Array = []
+var _bal_hp: float = -1.0
+var _bal_lair_frame: int = -1
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -103,8 +109,43 @@ func _ready() -> void:
 	if nav_on and not FileAccess.file_exists("/tmp/reach_sim"):
 		OS.execute("bash", ["-c", "gcc -O2 -o /tmp/reach_sim %s -lm" % ProjectSettings.globalize_path("res://tools/qa/reach_sim.c")])
 
+## The telemetry row of this run's tier (made on first use).
+func _bal_row() -> Dictionary:
+	var tier := d.run.tier if d and d.run else 0
+	for r: Dictionary in _bal:
+		if int(r.run) == _runs and int(r.tier) == tier:
+			return r
+	var r := { "run": _runs, "tier": tier, "dmg": 0.0, "hp_lair": -1.0, "max_lair": -1.0, "lair_s": -1.0, "boss_s": -1.0,
+		"boss": "", "surica": 0, "forge": 0, "levels": {}, "t_in": _game_frames / 60.0, "t_out": -1.0, "died": false }
+	_bal.append(r)
+	return r
+
+## Combat-slot rune levels of the build now ({slot: level}).
+func _bal_levels() -> Dictionary:
+	var out := {}
+	if d and d.build:
+		for sl: String in ["strike", "dash", "flare", "aura"]:
+			var id := String(d.build.slots.get(sl, ""))
+			if id != "":
+				out[sl] = d.build.level(id)
+	return out
+
+func _bal_track(p: Player) -> void:
+	if d.run == null:
+		return
+	if _bal_hp >= 0.0 and p.hp < _bal_hp:
+		var r := _bal_row()
+		r.dmg = float(r.dmg) + (_bal_hp - p.hp)
+	_bal_hp = p.hp
+
 func _on_run_note(t: String) -> void:
 	_log.append("  [run] " + t)
+	if t.begins_with("boss ") and t.contains(" killed") and d.run:
+		var r := _bal_row()
+		r.boss = t.get_slice(" ", 1)
+		if _bal_lair_frame >= 0:
+			r.boss_s = (_game_frames - _bal_lair_frame) / 60.0
+		r.t_out = _game_frames / 60.0
 	if t.begins_with("boss ") and t.contains(" killed"):
 		_boss_kills.append(t.get_slice(" ", 1))
 		_note("PROGRESS boss %s down (tier %d)" % [t.get_slice(" ", 1), d.run.tier if d.run else 0])
@@ -161,6 +202,15 @@ func _tap(code: int, at: int = 0) -> void:
 
 func _on_room(stage: String, k: int) -> void:
 	_rooms += 1
+	if stage == "lair" and d.run and world.player:
+		var r := _bal_row()
+		r.hp_lair = world.player.hp
+		r.max_lair = d.run.max_hp
+		r.lair_s = _game_frames / 60.0 - float(r.t_in)
+		r.levels = _bal_levels()
+		_bal_lair_frame = _game_frames
+	elif stage != "lair":
+		_bal_lair_frame = -1
 	_room_frame = _game_frames
 	_room_name = "%s t%d k%d" % [stage, d.run.tier if d.run else 0, k]
 	_assist_done = false
@@ -214,8 +264,10 @@ func _physics_process(_dt: float) -> void:
 	var p := world.player
 	if p == null or not is_instance_valid(p):
 		return
+	_bal_track(p)
 	if god and p.hp > 0.0:
 		p.hp = maxf(p.hp, (d.run.max_hp if d.run else Tune.f("player_hp")))
+		_bal_hp = p.hp
 	_checks(p)
 	match d.phase:
 		"fight":
@@ -270,6 +322,11 @@ func _track_screen() -> void:
 			_anomaly("SCREEN_SNAP", "%s closed %d frames after opening" % [_screen.get_class(), _frame - _screen_frame], false)
 		if s != null:
 			_note("screen opened: %s" % _screen_name(s))
+			if d.run and s is RuneOfferScreen:
+				var mo := (s as RuneOfferScreen).mode
+				if mo == "surica" or mo == "forge":
+					var br := _bal_row()
+					br[mo] = int(br[mo]) + 1
 			_release_all()
 			if int(_counts.get("screen_" + _screen_name(s), 0)) < 1:
 				_counts["screen_" + _screen_name(s)] = 1
@@ -304,6 +361,9 @@ func _drive_screen() -> void:
 		return
 	if _screen is RunSummaryScreen:
 		_deaths += 1
+		if d.run:
+			_bal_row().died = true
+		_bal_hp = -1.0
 		_note("summary: " + " | ".join((_screen as RunSummaryScreen).lines()))
 		_tap(KEY_ENTER)
 		_runs += 1
@@ -657,6 +717,10 @@ func _finish() -> void:
 	if d and d.run:
 		_note("last run: seed %d tier %d stage %s room %d hp %s embers %d kills %d" % [d.run.run_seed, d.run.tier, d.run.stage, d.run.room_k, d.run.hp, d.run.embers, d.run.kills])
 	_flush()
+	var bf := FileAccess.open(out_dir.path_join("qa-balance.json"), FileAccess.WRITE)
+	if bf:
+		bf.store_string(JSON.stringify(_bal, "  "))
+		bf.close()
 	_shot("end.png")
 	await get_tree().create_timer(0.2, true, false, true).timeout
 	get_tree().quit()
