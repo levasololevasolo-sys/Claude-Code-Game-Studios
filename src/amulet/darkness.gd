@@ -49,8 +49,7 @@ func _process(_dt: float) -> void:
 	if world == null or world.player == null:
 		return
 	var p := world.player
-	var c := p.amulet.charge if p.amulet else 0.0
-	light_r = AmuletRules.light_radius(c, Tune.data)
+	light_r = p.amulet.light_radius() if p.amulet else AmuletRules.light_radius(0.0, Tune.data)
 	dk = AmuletRules.darkness(Tune.data, calm, ash_level, world.flash, base)
 	if p.flare_t > 0.0:
 		dk = minf(Tune.f("darkness_max"), dk + Tune.f("windup_dim"))

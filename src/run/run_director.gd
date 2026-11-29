@@ -208,6 +208,28 @@ func _bind_build() -> void:
 	world.build = build
 	world.offer_rng = game.rng.stream("boons")
 	_unl = DoorRules.unlocks(game.meta.runs, game.meta.bosses_beaten(), _all_gods(), Tune.data)
+	_apply_patrons()
+
+## Redesign-plan С-2: the run's patrons (Patrons.pick, kept in RunState.patrons)
+## replace the open gods of every door, lair and start offer.
+func _apply_patrons() -> void:
+	if run == null:
+		return
+	var open: Array = _unl.get("gods", [])
+	var keep := Patrons.restore(run.patrons, open)
+	if keep.is_empty():
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash([run.run_seed, "patrons"])
+		var pairs := Patrons.duo_pairs(build.table)
+		keep = Patrons.pick(rng, open, pairs, int(Tune.f("patrons_n")), int(Tune.f("patrons_min_duos")))
+		run.patrons = Array(keep)
+		if keep.size() > 1:
+			_note("patrons: %s (duo pairs %d)" % [keep, Patrons.pairs_in(keep, pairs)])
+			var names := PackedStringArray()
+			for g in keep:
+				names.append(String((Tune.table("gods").get(g, {}) as Dictionary).get("name", g)))
+			_say("Покровители забега: " + ", ".join(names))
+	_unl["gods"] = keep
 
 ## Builds the room of run.stage and puts the hero in with the run's hp.
 func enter_room() -> void:
@@ -230,7 +252,9 @@ func enter_room() -> void:
 			layout = RoomGen.generate(rng, run.room_k, run.tier, Tune.data, true, room_opts())
 			layout["portal"] = false
 	flow = null
+	world.nav_mult = CrossroadsRules.mod(_fate(), "nav_mult")
 	world.start_room(layout, rng)
+	_apply_fate()
 	if run.stage == "lair":
 		GrudgeKeeper.burn(self)  # redesign Н-8: a knot not taken burns at the lair
 	else:
@@ -269,7 +293,9 @@ func _enter_level(rng: RandomNumberGenerator) -> void:
 	level = LevelGen.build(lseed, run.tier, lib, LevelGen.with_seals(lt, Tune.table("artifacts"), run.tier), opts)
 	if not (level.get("knight", {}) as Dictionary).is_empty():
 		knight_tier = run.tier
+	world.nav_mult = CrossroadsRules.mod(_fate(), "nav_mult")
 	world.start_level(level, rng)
+	_apply_fate()
 	StoryRules.note_place(game.meta, String((Tune.table("dialogue").get("locations", {}) as Dictionary).get(str(run.tier), "")))
 	flow = LevelFlow.new()
 	world.add_child(flow)
@@ -298,9 +324,11 @@ func _enter_level(rng: RandomNumberGenerator) -> void:
 func _set_fork(fi: int) -> void:
 	var n: int = (flow.forks[fi].gates as Array).size()
 	var infos: Array[Dictionary] = DoorRules.make_fork(_doors_rng(), _ctx(), Tune.data)
+	_note_forge_shown(infos)
 	while infos.size() < n:
 		infos.append(DoorRules.ordinary(_doors_rng(), infos, _unl.get("types", []), Tune.data))
 	infos.resize(n)
+	_note_crossroads(infos)
 	flow.set_gates(fi, infos)
 	_note("fork %d gates: %s" % [fi + 1, ", ".join(PackedStringArray(infos.map(func(d: Dictionary) -> String: return "%s %s" % [d.type, d.god])))])
 
@@ -308,6 +336,8 @@ func _on_gate(fi: int, ti: int) -> void:
 	var info: Dictionary = flow.forks[fi].gates[ti].info
 	run.room_k = fi + 2
 	run.reward = { "type": info.get("type", "loot"), "god": info.get("god", "") }
+	if String(info.get("type", "")) == CrossroadsRules.TYPE:
+		_enter_crossroads()
 	var tr: Dictionary = level.forks[fi].trails[ti]
 	flow.set_shrine_info((level.shrines as Array).find(int(tr.shrine)), run.reward)
 	_note("gate %d of fork %d entered: %s, others closed by roots" % [ti + 1, fi + 1, run.reward])
@@ -317,6 +347,7 @@ func _on_shrine(s: int) -> void:
 		return
 	flow.take_shrine(s)
 	run.rooms_cleared += 1
+	_curse_tick()
 	phase = "busy"
 	_note("shrine %d reached: reward %s" % [s + 1, run.reward])
 	_collect()
@@ -486,6 +517,7 @@ func _door_x(i: int, n: int) -> float:
 
 func _on_cleared() -> void:
 	run.rooms_cleared += 1
+	_curse_tick()
 	var w := float(world.room.layout.w)
 	var info: Dictionary = run.reward if run.stage == "room" else { "type": "lair", "god": "" }
 	orb = RewardOrb.new()
@@ -511,6 +543,9 @@ func _collect() -> void:
 			_offer("rod", func() -> void: _reward_done("rod"))
 		"svarog":
 			_forge_offer(func() -> void: _reward_done("svarog"))
+		CrossroadsRules.TYPE:
+			_say(CrossroadsRules.status_text(run.curse, run.gifts, _cross_tbl()))
+			_reward_done(CrossroadsRules.TYPE)
 		"surica":
 			var ids := build.raisable()
 			if ids.is_empty():
@@ -586,6 +621,34 @@ func _forge_offer(done: Callable) -> void:
 		StoryRules.note_god_line(game.meta, "svarog", l, int(Tune.f("god_line_recent")))
 	scr.chosen.connect(func(id: String) -> void:
 		_note("forge taken: %s (offer %s)" % [id, ids])
+		if DoorRules.svarog_third_ok(build.forge.size(), run.forge_paid, Tune.data):
+			_forge_third.call_deferred(done)
+		else:
+			done.call())
+	_show(scr)
+
+## С-4 «третья перековка»: after the last free upgrade the forge offers one
+## more for svarog_third_hp of max hp, or the hero leaves («Уйти»).
+func _forge_third(done: Callable) -> void:
+	var ids := forge_ids(build, RunBuild.family_of(_hero_weapon()), game.rng.stream("boons"), int(Tune.f("forge_offer")))
+	if ids.is_empty():
+		done.call()
+		return
+	var cost := DoorRules.svarog_third_cost(run.max_hp, Tune.data)
+	var scr := RuneOfferScreen.new()
+	scr.mode = "forge"
+	scr.build = build
+	scr.hero = world.player
+	scr.god = "svarog"
+	scr.hp_cost = cost
+	ids.append(RuneOfferScreen.LEAVE)
+	scr.ids.assign(ids)
+	scr.chosen.connect(func(id: String) -> void:
+		if id != RuneOfferScreen.LEAVE:
+			run.forge_paid = true
+			_note("forge third taken: %s for %d hp" % [id, cost])
+		else:
+			_note("forge third declined")
 		done.call())
 	_show(scr)
 
@@ -611,7 +674,14 @@ static func forge_ids(b: RunBuild, family: String, rng: RandomNumberGenerator, c
 	return out
 
 func _offer(god: String, done: Callable) -> void:
-	var scr := world.open_rune_offer(god, false, { "duos_open": game.meta.runs >= int(Tune.f("unlock_all_gods_runs")), "embers": run.embers if run else 0 })
+	var duos_open: bool = game.meta.runs >= int(Tune.f("unlock_all_gods_runs"))
+	var dry := run.duo_dry if run else 0
+	# С-2 duo pity: a window counts when a duo could show at this door.
+	var possible: bool = god != "rod" and duos_open and not build.duos_for(god).is_empty()
+	var scr := world.open_rune_offer(god, false, { "duos_open": duos_open, "embers": run.embers if run else 0,
+		"duo_force": Patrons.duo_forced(dry, int(Tune.f("duo_pity"))), "loc": run.tier if run else 1 })
+	if run:
+		run.duo_dry = Patrons.next_dry(dry, possible, RuneOffer.has_duo(scr.ids, build))
 	screen = scr
 	god_voice(scr)
 	scr.chosen.connect(func(id: String) -> void:
@@ -701,6 +771,8 @@ func _open_doors() -> void:
 		"room":
 			if run.room_k < per_loc:
 				infos = DoorRules.make_fork(_doors_rng(), _ctx(), Tune.data)
+				_note_forge_shown(infos)
+				_note_crossroads(infos)
 			else:
 				infos = [{ "type": "lair", "god": "", "arg": String(_loc().get("boss_name", "")) }]
 		"lair":
@@ -727,6 +799,8 @@ func enter_door(i: int) -> void:
 	var info := doors[i].info
 	run.hp = world.player.hp
 	_note("enter door %d: %s" % [i, doors[i].label()])
+	if String(info.type) == CrossroadsRules.TYPE:
+		_enter_crossroads()
 	match String(info.type):
 		"lair":
 			run.stage = "lair"
@@ -749,6 +823,7 @@ func enter_door(i: int) -> void:
 			run.stage = "room"
 			run.room_k = 1
 			_unl = DoorRules.unlocks(game.meta.runs, game.meta.bosses_beaten(), _all_gods(), Tune.data)
+			_apply_patrons()
 			run.reward = DoorRules.first_room_reward(_doors_rng(), _ctx(), Tune.data)
 		"base":
 			if _confirm_t > 0.0:
@@ -941,8 +1016,10 @@ func _on_enemy_killed(enemy: Node2D, _hit: RefCounted) -> void:
 			drop_from("elite", e.position)
 		# Picked up at once for now: ground pickups (economy §3.2) come with the loot step.
 		# Мара's ice copies give no embers (bestiary §3.4).
-		if not e.ice_copy:
-			run.embers += maxi(1, roundi(float(e.stats.get("embers", 0)) * Difficulty.embers_mult()))
+		_nav_kill(e)
+		var em := CrossroadsRules.mod(_fate(), "embers_mult")
+		if not e.ice_copy and em > 0.0:
+			run.embers += maxi(1, roundi(float(e.stats.get("embers", 0)) * Difficulty.embers_mult() * em))
 		if game.rng.stream("loot").randf() < Tune.f("res_drop"):
 			run.add_res(res_id, 1)
 
@@ -962,6 +1039,9 @@ func hud_text() -> String:
 	var where := "логово" if run.stage == "lair" else ("уровень, награда %d/%d" % [run.room_k, int(Tune.f("rooms_per_loc"))]) if flow else ("привал" if run.stage == "haven" else "комната %d/%d" % [run.room_k, int(Tune.f("rooms_per_loc"))])
 	var t := "HP %d/%d    Угли %d    %s\n%s — %s    seed %d\n%s" % [roundi(p.hp), roundi(run.max_hp), run.embers,
 		"   ".join(res_txt), _loc().get("name", ""), where, run.run_seed, build.hud_text() if build else ""]
+	var cross := CrossroadsRules.status_text(run.curse, run.gifts, _cross_tbl())
+	if cross != "":
+		t += "\n" + cross
 	if _toast_t > 0.0:
 		t += "\n" + _toast
 	elif phase == "doors":
@@ -1029,7 +1109,81 @@ func _ctx() -> Dictionary:
 	return { "god_time": DoorRules.god_time(run.since_god, run.gap_need), "gods": _unl.gods,
 		"types": _unl.types, "can_surica": not build.raisable().is_empty(), "held": build.gods_taken(),
 		"svarog_ok": DoorRules.svarog_ok(m.runs >= int(Tune.f("unlock_all_gods_runs")), run.tier, run.forge_tiers, build.forge.size(), left, Tune.data),
-		"svarog_dry": m.svarog_dry }
+		"svarog_dry": m.svarog_dry, "svarog_due": DoorRules.svarog_due(run.tier, run.forge_shown, Tune.data),
+		"crossroads": CrossroadsRules.door_cfg(_cross_tbl()) if CrossroadsRules.door_ok(m.runs >= int(Tune.f("unlock_all_gods_runs")), run.tier, run.cross_tiers, run.curse, CrossroadsRules.door_cfg(_cross_tbl())) else {} }
+
+
+## С-4: a forge door went into a fork of this location (the guaranteed one is spent).
+func _note_forge_shown(infos: Array[Dictionary]) -> void:
+	if infos.any(func(d: Dictionary) -> bool: return d.type == "svarog") and not run.tier in run.forge_shown:
+		run.forge_shown.append(run.tier)
+
+# ---------------- Перекрёсток (redesign-plan С-9, СВ-6) ----------------
+
+func _cross_tbl() -> Dictionary:
+	return Tune.table("crossroads")
+
+## Curse and gift mods in force this run.
+func _fate() -> Dictionary:
+	return CrossroadsRules.active_mods(run.curse, run.gifts, _cross_tbl()) if run else {}
+
+## Puts the mods on the hero's amulet and the spawner (after a room is built
+## and whenever the curse starts or ends).
+func _apply_fate() -> void:
+	var m := _fate()
+	world.nav_mult = CrossroadsRules.mod(m, "nav_mult")
+	if world.player and is_instance_valid(world.player) and world.player.amulet:
+		world.player.amulet.set_mods(m)
+
+## A fork showed a crossroads door: no other one in this location.
+func _note_crossroads(infos: Array[Dictionary]) -> void:
+	if infos.any(func(d: Dictionary) -> bool: return d.type == CrossroadsRules.TYPE) and not run.tier in run.cross_tiers:
+		run.cross_tiers.append(run.tier)
+
+## The hero stepped through Недоля's door: pays HP and takes a random curse.
+func _enter_crossroads() -> void:
+	var tbl := _cross_tbl()
+	var cfg := CrossroadsRules.door_cfg(tbl)
+	var p := world.player
+	var cost := CrossroadsRules.hp_cost(p.hp, run.max_hp, cfg)
+	p.hp -= cost
+	run.hp = p.hp
+	var id := CrossroadsRules.pick_curse(_doors_rng(), tbl)
+	if id == "":
+		return
+	run.curse = CrossroadsRules.start_curse(id, cfg)
+	var row: Dictionary = (tbl.get("curses", {}) as Dictionary).get(id, {})
+	_say("Недоля: «%s» на %d заслона (−%d здоровья). %s" % [row.get("name", id), int(run.curse.left), int(cost), row.get("desc", "")])
+	_note("crossroads entered: -%d hp, curse %s for %d fights" % [int(cost), id, int(run.curse.left)])
+	_apply_fate()
+
+## A fight was cleared: the curse counts down; at its end the gift is earned.
+func _curse_tick() -> void:
+	var done := CrossroadsRules.tick(run.curse)
+	if done == "":
+		return
+	run.gifts.append(done)
+	var gift: Dictionary = ((_cross_tbl().get("curses", {}) as Dictionary).get(done, {}) as Dictionary).get("gift", {})
+	_say("Недоля отпускает. Дар «%s» до конца забега: %s" % [gift.get("name", "?"), gift.get("desc", "")])
+	_note("curse %s ended: gift %s" % [done, gift.get("name", "?")])
+	_apply_fate()
+
+## Купальская ночь: a revealed Навий kill gives charge and may drop Цвет папоротника.
+func _nav_kill(e: Enemy) -> void:
+	var m := _fate()
+	if m.is_empty() or not e.is_nav() or not e.revealed():
+		return
+	var p := world.player
+	var ch := CrossroadsRules.nav_kill_charge(m, Tune.f("charge_per_hit"))
+	if ch > 0.0 and p and p.amulet:
+		p.amulet.add_flat(ch)
+	var fern := String(CrossroadsRules.door_cfg(_cross_tbl()).get("fern_rune", "kupala_fern"))
+	if build and build.table.has(fern) and CrossroadsRules.mod(m, "fern_chance") > 0.0 \
+			and CrossroadsRules.fern_drops(m, game.rng.stream("loot").randf(), build.has(fern)):
+		build.take(fern)
+		_save_build()
+		_say("Цвет папоротника расцвёл: %s" % String(build.row(fern).get("desc", "")))
+		_note("fern dropped: %s" % fern)
 
 ## Rune gods this save may meet (gods-expansion §3.13-3.14): open by the
 ## unlock rows, minus the ones the Prophet switched off (at least gods_min_on).

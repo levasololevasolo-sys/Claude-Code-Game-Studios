@@ -48,14 +48,31 @@ var needle: bool = false
 var revives_used: int = 0
 ## Locations (tiers) where a Горн Сварога door already showed this run (§3.12).
 var forge_tiers: Array = []
+## Locations where a forge door was put into a fork (redesign-plan С-4: the
+## guaranteed forge shows once per svarog_locs location).
+var forge_shown: Array = []
+## The paid third reforge (С-4, svarog_third_hp) was used this run.
+var forge_paid: bool = false
+## The run's patron gods (redesign-plan С-2, Patrons.pick); [] = not drawn yet.
+var patrons: Array = []
+## Offer windows with a possible duo that showed none (С-2 duo pity).
+var duo_dry: int = 0
+
 ## Узел гибели (GrudgeRules): section where the hero fell, and what became of the
 ## knot this run ("", "placed", "answered", "found", "burned").
 var death_sec: int = 1
 var grudge_ev: String = ""
 
+## Перекрёсток (redesign С-9): the running curse {id, left} ({} = none), the
+## curse ids whose gift was earned, the tiers where its door already showed.
+var curse: Dictionary = {}
+var gifts: Array = []
+var cross_tiers: Array = []
+
 const FIELDS: Array[String] = ["run_seed", "tier", "room_k", "stage", "hp", "max_hp", "charge", "amulet",
 	"build", "embers", "res", "since_god", "gap_need", "reward", "rooms_cleared", "kills", "bosses",
-	"killed_by", "killed_how", "killer_id", "rng_states", "arm", "sub", "arms_auto", "story_ev", "needle", "revives_used", "forge_tiers", "death_sec", "grudge_ev"]
+	"killed_by", "killed_how", "killer_id", "rng_states", "arm", "sub", "arms_auto", "story_ev", "needle", "revives_used", "forge_tiers",
+	"forge_shown", "forge_paid", "patrons", "duo_dry", "curse", "gifts", "cross_tiers", "death_sec", "grudge_ev"]
 
 func to_dict() -> Dictionary:
 	var d := {}

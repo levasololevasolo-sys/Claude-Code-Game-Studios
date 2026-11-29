@@ -37,7 +37,7 @@ func colour() -> Color:
 
 ## True when it is a reward door (the line starts «за следующей комнатой:»).
 func is_reward_door() -> bool:
-	return String(info.get("type", "")) in ["god", "rod", "surica", "loot", "heal", "arms", "svarog"]
+	return String(info.get("type", "")) in ["god", "rod", "surica", "loot", "heal", "arms", "svarog", "crossroads"]
 
 ## Горн Сварога (gods-expansion §3.12): a stone forge mouth around the door,
 ## coals glowing inside, sparks rising. Drawn under the frame.
@@ -63,6 +63,25 @@ func _draw_forge(col: Color, a: float) -> void:
 		draw_circle(Vector2(sx, -H * 0.2 + sy), 2.5, Color(1.0, 0.75, 0.3, (1.0 + sy / 200.0) * a))
 	queue_redraw()
 
+## Перекрёсток (С-9): dark threads of Недоля hang over the door and sway,
+## ink-outlined, a knot on each. Procedural (no art yet).
+func _draw_threads(sz: Vector2, a: float) -> void:
+	var t := float(Time.get_ticks_msec()) / 1000.0
+	var ink := Color("#0e0a08")
+	var red := Color("#7a1e2a")
+	for k in 5:
+		var x0 := (k - 2) * sz.x * 0.18
+		var pts := PackedVector2Array()
+		var ln := sz.y * (0.45 + 0.1 * float(k % 3))
+		for j in 9:
+			var f := float(j) / 8.0
+			pts.append(Vector2(x0 + sin(t * 1.3 + k * 1.7 + f * 4.0) * 7.0 * f, -sz.y + f * ln))
+		draw_polyline(pts, Color(ink, 0.9 * a), 5.0)
+		draw_polyline(pts, Color(red, 0.85 * a), 2.0)
+		draw_circle(pts[5], 5.0, Color(ink, a))
+		draw_circle(pts[5], 3.0, Color(red, a))
+	queue_redraw()
+
 func _god_name(g: String) -> String:
 	return String((Tune.table("gods").get(g, {}) as Dictionary).get("name", g))
 
@@ -82,6 +101,8 @@ func _draw() -> void:
 			for i in 4:
 				draw_circle(Vector2(0, -sz.y * 0.5), sz.x * (0.75 - i * 0.12), Color(col, 0.05 * (i + 1)))
 		draw_texture_rect(art, Rect2(Vector2(-sz.x * 0.5, -sz.y), sz), false, Color(1, 1, 1, a) if active else Color(0.55, 0.55, 0.6, 1.0))
+		if type == CrossroadsRules.TYPE:
+			_draw_threads(sz, a)
 		if type != "god" and type != "svarog":
 			GodGlyph.door_icon(self, type, String(info.get("god", "")), Vector2(0, -sz.y - 34), 26.0, Color(col, a))
 	else:
@@ -90,6 +111,8 @@ func _draw() -> void:
 		draw_rect(Rect2(-W / 2.0, -H, W, H), Color(0.05, 0.06, 0.07, 0.95 * a))
 		draw_rect(Rect2(-W / 2.0, -H, W, H), Color(col, a), false, 4.0 if near else 2.5)
 		draw_rect(Rect2(-W / 2.0 + 10, -H + 12, W - 20, H - 12), Color(col, 0.18 * a))
+		if type == CrossroadsRules.TYPE:
+			_draw_threads(Vector2(W, H), a)
 		GodGlyph.door_icon(self, type, String(info.get("god", "")), Vector2(0, -H - 52), 30.0, Color(col, a))
 	var lines: PackedStringArray = []
 	if is_reward_door():

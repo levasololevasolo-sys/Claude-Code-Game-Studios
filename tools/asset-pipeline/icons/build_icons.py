@@ -578,6 +578,27 @@ def p_anvil():
     return sign_anvil()
 
 
+def p_glow():
+    """«Сияние» (redesign С-5): the hero's light circle, a ring of rays round an empty centre."""
+    out = [("l", circle_d(128, 132, 74), 6)]
+    for i in range(12):
+        a = math.radians(i * 30.0)
+        out.append(("l", "M%g %g L%g %g" % (128 + math.cos(a) * 86, 132 + math.sin(a) * 86, 128 + math.cos(a) * 104, 132 + math.sin(a) * 104), 6))
+    return out
+
+
+def p_crossroads():
+    """Перекрёсток (redesign С-9): Недоля's dark thread crossing itself, a knot at the cross, a spindle tip below."""
+    return [("l", "M58 70 C96 96 120 110 128 130 C136 150 160 168 198 194", 9),
+            ("l", "M198 70 C160 96 136 110 128 130 C120 150 96 168 58 194", 9),
+            ("f", circle_d(128, 130, 15)), ("k", circle_d(128, 130, 6)),
+            ("f", poly_d([(118, 204), (138, 204), (128, 236)]))]
+
+
+def aura(p):
+    return lambda: combine(p_glow(), p(), 1.0, 0.5, (0, 0), (0, 0))
+
+
 def combine(a, b, sa=0.72, sb=0.72, da=(-26, -14), db=(26, 18)):
     out = []
     for parts, s, (dx, dy) in ((a, sa, da), (b, sb, db)):
@@ -619,6 +640,8 @@ RUNE_PICTO = {
     "edge": p_sword, "arc": p_arc, "thirst": lambda: combine(p_sword(), p_drop(), 0.85, 0.42, (-18, 0), (40, 34)),
     "kindling": p_amulet_spark, "linger": p_ember, "echo": p_rings, "swift": p_boot, "moth": p_wings, "magnet": p_coins,
     "reaper": p_sickle, "rest": p_heart, "wrath": p_crown,
+    "perun_a": aura(p_bolt), "zhiva_a": aura(p_heart), "veles_a": aura(p_eye), "stribog_a": aura(p_gust), "kupala_a": aura(p_drop),
+    "kupala_fern": p_fern,
     "duo_firestorm": lambda: combine(p_flame(), p_bolt()), "duo_firewind": lambda: combine(p_whirl(), p_flame(), 0.9, 0.6, (0, 0), (0, -6)),
     "duo_pyre": lambda: combine(p_flame(), p_eye(), 0.9, 0.5, (0, -4), (0, 24)), "duo_cleanse": lambda: combine(p_roots(), p_flame(), 0.85, 0.55, (0, 8), (0, -30)),
     "duo_storm": lambda: combine(p_gust(), p_bolt()), "duo_black": lambda: combine(p_eye(), p_bolt(), 0.8, 0.7, (0, 18), (0, -16)),
@@ -653,6 +676,10 @@ def frame_shape(slot):
     if slot == "legend":
         a = ngon(128, 128, 122, 8, -90)
         b = ngon(128, 128, 96, 8, -67.5)
+        return poly_d([p for pair in zip(a, b) for p in pair]), 0.8
+    if slot == "aura":     # «Сияние»: a sun-rayed disc (16 points, shallow)
+        a = ngon(128, 128, 122, 16, -90)
+        b = ngon(128, 128, 106, 16, -78.75)
         return poly_d([p for pair in zip(a, b) for p in pair]), 0.8
     if slot == "rest":     # arch
         return "M30 236 L30 110 C30 48 76 14 128 14 C180 14 226 48 226 110 L226 236Z", 0.84
@@ -727,7 +754,7 @@ def rune_icon(rid, row, gods):
 
 
 # ---------------------------------------------------------------- door icons
-DOOR_PICTO = {"svarog": p_anvil, "loot": p_pouch, "heal": p_drop, "arms": p_sword, "surica": p_cup, "lair": p_lair, "haven": p_fire, "next_loc": p_gate, "base": p_house}
+DOOR_PICTO = {"svarog": p_anvil, "loot": p_pouch, "heal": p_drop, "arms": p_sword, "surica": p_cup, "lair": p_lair, "haven": p_fire, "next_loc": p_gate, "base": p_house, "crossroads": p_crossroads}
 
 
 def door_icon(t, col):

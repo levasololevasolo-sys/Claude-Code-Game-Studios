@@ -29,7 +29,7 @@ static func rows(b: RunBuild, w: Weapon, s: Weapon, amulet: String, r: RunState)
 	var out: Array[Dictionary] = []
 	var gods: Dictionary = Tune.table("gods")
 	out.append({ "head": true, "text": "Руны" })
-	for slot: String in RunBuild.COMBAT_SLOTS:
+	for slot: String in RunBuild.SINGLE_SLOTS:
 		var id: String = b.slots.get(slot, "") if b else ""
 		var lab := String(RunBuild.SLOT_LABEL[slot])
 		if id == "":

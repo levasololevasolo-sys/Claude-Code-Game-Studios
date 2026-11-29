@@ -9,9 +9,11 @@ extends RefCounted
 
 ## Combat slots in Гнев богов order (§3.12: Удар → Рывок → Вспышка → Удар).
 const COMBAT_SLOTS: Array[String] = ["strike", "dash", "flare"]
+## One-rune slots: the combat slots and «Сияние» (redesign С-5, src/gods/light_aura.gd).
+const SINGLE_SLOTS: Array[String] = ["strike", "dash", "flare", "aura"]
 ## Slot labels shown to the player.
 const SLOT_LABEL: Dictionary = { "strike": "Удар", "dash": "Рывок", "flare": "Вспышка",
-	"passive": "Свойство", "duo": "Союз", "legend": "Легенда", "rest": "Отдых" }
+	"passive": "Свойство", "aura": "Сияние", "duo": "Союз", "legend": "Легенда", "rest": "Отдых" }
 const MAX_LEVEL: int = 3
 ## Timer statuses of gods-expansion §3.2: amount × tune["<status>_time"] seconds.
 const TIMER_STATUSES: Array[String] = ["wet", "thread", "blind", "halo", "yar", "gloom", "prey", "expose"]
@@ -21,7 +23,7 @@ const RENAMED: Dictionary = { "svarog_s": "kupala_s", "svarog_d": "kupala_d", "s
 ## Rows of runes.json (id -> row). Injected in tests.
 var table: Dictionary = {}
 ## Rune id per combat slot, "" = empty.
-var slots: Dictionary = { "strike": "", "dash": "", "flare": "" }
+var slots: Dictionary = { "strike": "", "dash": "", "flare": "", "aura": "" }
 ## Level of every taken slot rune and passive (duos/legend have none).
 var levels: Dictionary = {}
 var passives: Array[String] = []
@@ -31,6 +33,14 @@ var legends: Array[String] = []
 var forge: Array[String] = []
 ## svarog.json "ups" (id -> row). Injected in tests.
 var forge_table: Dictionary = {}
+## Rarity of every held slot rune and passive (redesign-plan С-3): id -> rarity
+## id of rune_rarity.json; a missing id is Простая.
+var rarity: Dictionary = {}
+## rune_rarity.json. Injected in tests (p_table["_rarity"]).
+var rarity_table: Dictionary = {}
+## Slot runes and passives in the order they were taken (Рогатина Громовника,
+## redesign-plan С-16: the gods of the last runes).
+var take_log: Array[String] = []
 var _ctx: Dictionary = {}
 var _body_cache: Dictionary = {}
 
@@ -39,6 +49,7 @@ static func make(p_table: Dictionary = {}) -> RunBuild:
 	var b := RunBuild.new()
 	b.table = p_table if not p_table.is_empty() else Tune.table("runes")
 	b.forge_table = Tune.table("svarog").get("ups", {}) if p_table.is_empty() else p_table.get("_forge", {})
+	b.rarity_table = Tune.table("rune_rarity") if p_table.is_empty() else p_table.get("_rarity", {})
 	return b
 
 ## Parses the `--runes=` argument: "kupala_s:2,perun_d,duo_storm". Unknown ids
@@ -63,7 +74,8 @@ static func from_arg(arg: String, p_table: Dictionary = {}) -> RunBuild:
 ## Save snapshot (ADR-0003 RunState.build): ids and levels only.
 func to_dict() -> Dictionary:
 	return { "slots": slots.duplicate(), "levels": levels.duplicate(), "passives": Array(passives),
-		"duos": Array(duos), "legends": Array(legends), "forge": Array(forge) }
+		"duos": Array(duos), "legends": Array(legends), "forge": Array(forge),
+		"rarity": rarity.duplicate(), "take_log": Array(take_log) }
 
 ## Rebuilds a build from to_dict(). Unknown ids are dropped.
 static func from_dict(d: Dictionary, p_table: Dictionary = {}) -> RunBuild:
@@ -85,6 +97,13 @@ static func from_dict(d: Dictionary, p_table: Dictionary = {}) -> RunBuild:
 	for id: Variant in (d.get("forge", []) as Array):
 		if b.forge_table.has(String(id)) and not String(id) in b.forge:
 			b.forge.append(String(id))
+	var rar: Dictionary = d.get("rarity", {}) if d.get("rarity") is Dictionary else {}
+	for id: String in rar:
+		if b.has(id):
+			b.rarity[id] = String(rar[id])
+	for id: Variant in (d.get("take_log", []) as Array):
+		if b.has(String(id)):
+			b.take_log.append(String(id))
 	return b
 
 ## Held runes that Сурица can raise (level < MAX_LEVEL), sorted (§3.10).
@@ -99,7 +118,7 @@ func raisable() -> Array[String]:
 ## Every held rune id: slots, passives, duos, legend.
 func held() -> Array[String]:
 	var out: Array[String] = []
-	for s in COMBAT_SLOTS:
+	for s in SINGLE_SLOTS:
 		if slots[s] != "":
 			out.append(slots[s])
 	out.append_array(passives + duos + legends)
@@ -120,27 +139,53 @@ func god_of(id: String) -> String:
 ## Takes rune `id` (§3.2). A combat-slot rune replaces the old one of its slot
 ## together with its level; returns the replaced id ("" if none). Taking a rune
 ## already held does nothing ("rest" can be taken again and is not stored).
-func take(id: String) -> String:
+## `rar` = the card's rarity (С-3, "" = Простая); duos and the legend ignore it.
+func take(id: String, rar: String = "") -> String:
 	var slot := slot_of(id)
 	if slot == "" or (has(id) and slot != "rest"):
 		return ""
 	var old := ""
 	match slot:
-		"strike", "dash", "flare":
+		"strike", "dash", "flare", "aura":
 			old = slots[slot]
 			if old != "":
 				levels.erase(old)
+				rarity.erase(old)
+				take_log.erase(old)
 			slots[slot] = id
 			levels[id] = 1
+			_note_take(id, rar)
 		"passive":
 			passives.append(id)
 			levels[id] = 1
+			_note_take(id, rar)
 		"duo":
 			duos.append(id)
 		"legend":
 			legends.append(id)
 	_ctx.clear()
 	return old
+
+func _note_take(id: String, rar: String) -> void:
+	if rar != "" and rar != RuneRarity.BASE:
+		rarity[id] = rar
+	take_log.append(id)
+
+## Rarity of held rune `id` (С-3): "simple" when none was recorded.
+func rarity_of(id: String) -> String:
+	return String(rarity.get(id, RuneRarity.BASE))
+
+## Up to `n` distinct gods (not Rod) of the most recently taken held runes,
+## newest first (Рогатина Громовника, redesign-plan С-16).
+func recent_gods(n: int) -> Array[String]:
+	var out: Array[String] = []
+	for i in range(take_log.size() - 1, -1, -1):
+		if out.size() >= n:
+			break
+		var g := god_of(take_log[i])
+		if g != "" and g != "rod" and not g in out and has(take_log[i]):
+			out.append(g)
+	return out
 
 ## True when rune `id` is in the build.
 func has(id: String) -> bool:
@@ -163,7 +208,11 @@ func level_up(id: String) -> bool:
 func value(id: String, key: String, fallback: float = 0.0) -> float:
 	if not has(id):
 		return fallback
-	return level_value(row(id), key, maxi(level(id), 1), fallback)
+	var r := row(id)
+	var v := level_value(r, key, maxi(level(id), 1), fallback)
+	if not rarity.has(id) or not r.has(key):
+		return v
+	return RuneRarity.scale(v, RuneRarity.mode_of(key, r, rarity_table), String(rarity[id]), rarity_table)
 
 ## Value `key` of a row at level `lvl` (1-3).
 static func level_value(r: Dictionary, key: String, lvl: int, fallback: float = 0.0) -> float:
@@ -283,13 +332,13 @@ func payload(slot: String, power: float, tune: Dictionary, finisher: bool = fals
 	var lvl := maxi(level(id), 1)
 	var p := {}
 	if not (bool(r.get("finisher_only", false)) and not finisher):
-		var amount := level_value(r, "amount", lvl, 0.0) * (power if bool(r.get("scale_p", false)) else 1.0)
+		var amount := value(id, "amount", level_value(r, "amount", lvl, 0.0)) * (power if bool(r.get("scale_p", false)) else 1.0)
 		_add_status(p, String(r.get("status", "")), amount, tune)
 		if String(r.get("status", "")) == "discharge":
-			p["extra_jumps"] = int(level_value(r, "jumps", lvl, 0.0))
+			p["extra_jumps"] = int(value(id, "jumps", 0.0))
 		# Костёр на воде (gods-expansion §3.3): a second status, wet.
 		if r.has("wet"):
-			_add_status(p, "wet", level_value(r, "wet", lvl, 0.0), tune)
+			_add_status(p, "wet", value(id, "wet", 0.0), tune)
 		if bool(r.get("ignore_cap", false)):
 			p["ignore_cap"] = true
 	if r.has("boss_burst_min"):
@@ -492,8 +541,10 @@ func kb_mult(slot: String) -> float:
 ## Short text of the build for the HUD: slot names with level dots.
 func hud_text() -> String:
 	var parts: PackedStringArray = []
-	for s in COMBAT_SLOTS:
+	for s in SINGLE_SLOTS:
 		var id: String = slots[s]
+		if s == "aura" and id == "":
+			continue
 		parts.append("%s: %s" % [SLOT_LABEL[s], "—" if id == "" else "%s %s" % [row(id).get("name", id), "●".repeat(level(id))]])
 	if not passives.is_empty() or not duos.is_empty():
 		var extra: PackedStringArray = []
