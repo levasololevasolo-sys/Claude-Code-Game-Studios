@@ -316,6 +316,10 @@ func _ready() -> void:
 			var fnl: Node = (load("res://tests/integration/story/finale_check_driver.gd") as GDScript).new()
 			fnl.set("out_dir", a.trim_prefix("--finale-check="))
 			add_child(fnl)
+		elif a.begins_with("--death-story-check="):  # ТЗ narrative N-1/N-3/N-6
+			var dsc: Node = (load("res://tests/integration/story/death_story_check_driver.gd") as GDScript).new()
+			dsc.set("out_dir", a.trim_prefix("--death-story-check="))
+			add_child(dsc)
 		elif a.begins_with("--navi-story-check="):  # story-layers §6: the navi scenes
 			var nsc: Node = (load("res://tests/integration/story/navi_story_check_driver.gd") as GDScript).new()
 			nsc.set("out_dir", a.trim_prefix("--navi-story-check="))

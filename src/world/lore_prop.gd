@@ -1,6 +1,6 @@
 ## A found lore stone (fix-plan P1-14, Dead Cells lore rooms): a carved birch
 ## bark letter on a post. E by it reads it: the line shows above and goes to
-## the codex («Летопись Нави», Грамоты); a read line never comes again.
+## the codex («Летопись Нави», Находки); a read line never comes again.
 ## Display + one meta write through StoryRules.note_lore.
 class_name LoreProp
 extends Node2D
@@ -45,6 +45,8 @@ func _draw() -> void:
 		draw_line(Vector2(-18, -94 + k * 10), Vector2(16 - k * 6, -94 + k * 10), Color("#5a4030"), 2.0)
 	if not read:
 		draw_circle(Vector2(0, -84), 34.0 + sin(Time.get_ticks_msec() / 300.0) * 3.0, Color(1.0, 0.85, 0.5, 0.08))
+	if DeathPull.showing():
+		return  # ТЗ N-3: no tags over the death line
 	if near and not read:
 		draw_string(font, Vector2(-80, -122), Loc.t("E — прочесть"), HORIZONTAL_ALIGNMENT_CENTER, 160, 16, Color(1, 1, 1, 0.85))
 	if read and (near or _show_t > 0.0):
@@ -53,5 +55,5 @@ func _draw() -> void:
 		var r := Rect2(-CARD_W / 2.0, -128 - h, CARD_W, h)
 		draw_rect(r, Color(0.06, 0.05, 0.04, 0.92))
 		draw_rect(r, Color("#c8a878"), false, 2.0)
-		draw_string(font, r.position + Vector2(14, 22), Loc.t("Грамота"), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#c8a878"))
+		draw_string(font, r.position + Vector2(14, 22), Loc.t("Находка"), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#c8a878"))
 		draw_multiline_string(font, r.position + Vector2(14, 44), Loc.t(txt), HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 28, 16, -1, Color("#f0e6d0"))

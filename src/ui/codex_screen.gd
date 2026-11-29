@@ -1,7 +1,9 @@
 ## «Летопись Нави» (fix-plan P1-14, Hades-style codex) at Ведунья Сова: five
-## pages — Боги, Нечисть, Места, Грамоты, Нити. An entry opens when the save
+## pages — Боги, Нечисть, Места, Находки, Нити. An entry opens when the save
 ## has met it (story.gods_seen, story.met, story.places, read lore lines,
-## story.threads); a closed one shows «???». ←/→ (Q/E, bumpers) turn the page,
+## story.threads / story.threads_k); a closed one shows «???». «Находки» (ТЗ
+## N-6, were «Грамоты») show Пряха's answer under a find once the thread it
+## answers is open too (StoryRules.lore_answer). ←/→ (Q/E, bumpers) turn the page,
 ## ↑/↓ (d-pad) pick an entry, Esc / pad B close. Display only. 1920x1080 layout.
 class_name CodexScreen
 extends Control
@@ -9,7 +11,7 @@ extends Control
 signal closed
 
 const TABS: Array[String] = ["gods", "foes", "places", "letters", "threads"]
-const TAB_NAME: Dictionary = { "gods": "Боги", "foes": "Нечисть", "places": "Места", "letters": "Грамоты", "threads": "Нити" }
+const TAB_NAME: Dictionary = { "gods": "Боги", "foes": "Нечисть", "places": "Места", "letters": "Находки", "threads": "Нити" }
 const LIST_X: float = 220.0
 const LIST_W: float = 520.0
 const TOP: float = 250.0
@@ -75,14 +77,20 @@ static func page(tab_id: String, meta: MetaState) -> Array[Dictionary]:
 		"letters":
 			for l: Dictionary in dlg.get("lore_lines", []):
 				var known: bool = (st.said as Dictionary).has(String(l.id))
-				out.append({ "title": "Грамота: " + _place_name(String(l.get("location", "")), dlg), "known": known, "text": String(l.get("ru", "")) })
+				var txt := Loc.t(String(l.get("ru", "")))
+				var ans := StoryRules.lore_answer(st, l, dlg.get("thread_lines", []))
+				if ans != "":
+					txt += "\n\n%s: «%s»" % [Loc.t(String((dlg.get("names", {}) as Dictionary).get("dolya", "Пряха"))), Loc.t(ans)]
+				out.append({ "title": "Находка: " + _place_name(String(l.get("location", "")), dlg), "known": known, "text": txt })
 		"threads":
-			var th: Dictionary = st.get("threads", {})
 			for l: Dictionary in dlg.get("thread_lines", []):
 				var loc := String(l.get("location", ""))
-				var known := int(th.get(loc, 0)) >= int(l.get("k", 1))
+				var known := StoryRules.thread_open(st, l)
 				var ru: Variant = l.get("ru", "")
-				out.append({ "title": "Нить: %s, %d" % [_place_name(loc, dlg), int(l.get("k", 1))], "known": known,
+				var title := "Нить: %s, %d" % [_place_name(loc, dlg), int(l.get("k", 1))]
+				if l.has("killer"):  # ТЗ N-2: the thread of a pair «place × killer»
+					title = "Нить: %s · %s" % [_place_name(loc, dlg), killer_name(String(l.killer))]
+				out.append({ "title": title, "known": known,
 					"text": "\n\n".join(PackedStringArray(ru)) if ru is Array else String(ru) })
 	return out
 
@@ -101,6 +109,21 @@ static func host_entries(meta: MetaState) -> Array[Dictionary]:
 		out.append({ "title": "Сказ о хозяине: %s" % r.get("name", id), "known": id in meta.hosts,
 			"text": "%s\n\nТрофей: «%s».\n\n«%s»" % [r.get("lore", ""), tr.get("name", ""), r.get("line", "")] })
 	return out
+
+## The shown name of killer id `id` (run.killer_id): a lair boss's
+## boss_name, a Хозяин места's name, an enemy's name, «Ловушка» for "trap".
+static func killer_name(id: String) -> String:
+	if id == "trap":
+		return "Ловушка"
+	var locs: Dictionary = Tune.table("locations")
+	for t: String in locs:
+		if locs[t] is Dictionary and String(locs[t].get("boss", "")) == id:
+			return String(locs[t].get("boss_name", id))
+	var mb: Variant = Tune.table(MiniBossRules.TABLE).get(id)
+	if mb is Dictionary and (mb as Dictionary).has("name"):
+		return String(mb.name)
+	var e: Variant = Tune.table("enemies").get(id)
+	return String((e as Dictionary).get("name", id)) if e is Dictionary else id
 
 ## «Топь Кикиморы» for dialogue location key "swamp".
 static func _place_name(key: String, dlg: Dictionary) -> String:

@@ -36,7 +36,8 @@ var lantern: String = "ring"
 ## the next visit), god_seen / god_recent (god lines), history (last runs);
 ## Пепел (Ash): vows (id -> rank), ash (their points), ash_best (most points won with);
 ## codex (fix-plan P1-14): met (enemy kind -> kills), places (location -> true),
-## threads (location -> thread lines open, 1..3).
+## threads (location -> thread lines open, 1..3); threads_k ("location:killer"
+## -> deaths to that killer there, ТЗ N-2; an older save starts it at {}).
 var story: Dictionary = story_defaults()
 ## Difficulty level id (GDD difficulty): "" on a new save until the player
 ## picks it (reads as «Былина»); old saves migrate to "bylina".
@@ -76,7 +77,7 @@ static func story_defaults() -> Dictionary:
 		"embers_spent": 0, "embers_spent_total": 0, "wins_no_needle": 0, "pending": [],
 		"god_seen": {}, "god_recent": [], "history": [], "deaths": 0,
 		"vows": {}, "ash": 0, "ash_best": 0,
-		"met": {}, "places": {}, "threads": {} }
+		"met": {}, "places": {}, "threads": {}, "threads_k": {} }
 
 func to_dict() -> Dictionary:
 	var d := extra.duplicate(true)
@@ -137,6 +138,8 @@ static func from_dict(d: Dictionary) -> MetaState:
 		st.merge((d.story as Dictionary).duplicate(true), true)
 		if not (d.story as Dictionary).has("deaths"):
 			st["deaths"] = -1  # a save from before the counter: DialogueRules infers it
+	if not st.get("threads_k") is Dictionary:
+		st["threads_k"] = {}  # ТЗ N-2: a save from before the killer threads
 	st.visits = int(st.visits)
 	for k: String in ["weapons_found", "needles", "death_streak", "embers_spent", "embers_spent_total", "wins_no_needle"]:
 		st[k] = int(st[k])
