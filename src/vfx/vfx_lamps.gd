@@ -91,8 +91,29 @@ func _process(dt: float) -> void:
 	if fx and fx.fixed_dt > 0.0:
 		dt = fx.fixed_dt
 	_t += dt
-	queue_redraw()
-	_glow.queue_redraw()
+	# no lamp in view (and none drawn last frame): nothing to flicker, no redraw
+	var any := any_in_view()
+	if any or _drawn:
+		queue_redraw()
+		_glow.queue_redraw()
+	_drawn = any
+
+var _drawn: bool = true
+
+## True when a lamp foot or its flame is inside `view`.
+func any_in_view() -> bool:
+	var g := float(spec.get("glow", 90.0))
+	var v := view.grow(g)
+	for p in at:
+		if v.has_point(p):
+			return true
+	return false
+
+## Posts, candles and flames of the lamps in view as one triangle array, the
+## glows as one textured array: 2 draw calls for all lamps (perf ТЗ 29.11; the
+## draw_rect / draw_circle / draw_primitive mix broke the 2D batch per part).
+var _b := TriBatch.new()
+var _gb := TriBatch.new(true)
 
 func _draw() -> void:
 	var post := Color(String(spec.get("post", "#2a221c")))
@@ -100,6 +121,7 @@ func _draw() -> void:
 	var kind := String(spec.get("kind", "candle"))
 	var col := Color(String(spec.get("col", "#ff9a3c")))
 	var core := Color(String(spec.get("core", "#ffe8b0")))
+	_b.clear()
 	for i in at.size():
 		var p := at[i]
 		if not view.has_point(p):
@@ -108,41 +130,43 @@ func _draw() -> void:
 		match kind:
 			"rotlight":
 				# A rotten stump with glowing fungus caps (гнилушки).
-				draw_colored_polygon(PackedVector2Array([p + Vector2(-16, 0), p + Vector2(-11, -ph), p + Vector2(-3, -ph - 6), p + Vector2(9, -ph + 2), p + Vector2(15, 0)]), post)
+				var a := p + Vector2(-16, 0)
+				_b.tri(a, p + Vector2(-11, -ph), p + Vector2(-3, -ph - 6), post)
+				_b.tri(a, p + Vector2(-3, -ph - 6), p + Vector2(9, -ph + 2), post)
+				_b.tri(a, p + Vector2(9, -ph + 2), p + Vector2(15, 0), post)
 				for j in 4:
 					var q := p + Vector2(-9 + j * 6, -ph * (0.3 + 0.17 * j))
-					draw_circle(q, 3.0 + j % 2, col.lerp(core, 0.3 * f))
+					_b.disc(q, 3.0 + j % 2, col.lerp(core, 0.3 * f), 8)
 			"torch":
-				draw_rect(Rect2(p.x - 3, p.y - ph, 6, ph), post)
-				draw_rect(Rect2(p.x - 6, p.y - ph - 4, 12, 9), post.darkened(0.3))
+				_b.rect(Rect2(p.x - 3, p.y - ph, 6, ph), post)
+				_b.rect(Rect2(p.x - 6, p.y - ph - 4, 12, 9), post.darkened(0.3))
 				_flame_shape(p - Vector2(0, ph + 4), 9.0, 22.0 * f, col, core, i)
 			_:
 				# Votive post with a little shelf and three candles.
-				draw_rect(Rect2(p.x - 4, p.y - ph, 8, ph), post)
-				draw_rect(Rect2(p.x - 15, p.y - ph, 30, 5), post.lightened(0.1))
+				_b.rect(Rect2(p.x - 4, p.y - ph, 8, ph), post)
+				_b.rect(Rect2(p.x - 15, p.y - ph, 30, 5), post.lightened(0.1))
 				for j in 3:
 					var cxp := p.x - 9 + j * 9
 					var chh := 9.0 + (j % 2) * 4.0
-					draw_rect(Rect2(cxp - 2, p.y - ph - chh, 4, chh), Color("#d8ccb0"))
+					_b.rect(Rect2(cxp - 2, p.y - ph - chh, 4, chh), Color("#d8ccb0"))
 					_flame_shape(Vector2(cxp, p.y - ph - chh), 3.0, 8.0 * (f + 0.1 * sin(_t * 17.0 + j)), col, core, i + j)
+	_b.flush(get_canvas_item())
 
-## A flame as plain triangles (draw_primitive): draw_colored_polygon triangulates
-## and failed on short flames ("Invalid polygon data", 4613 errors in 10 min).
+## A flame as plain triangles (draw_colored_polygon triangulated and failed on
+## short flames, "Invalid polygon data", 4613 errors in 10 min).
 func _flame_shape(base: Vector2, w: float, hgt: float, col: Color, core: Color, i: int) -> void:
 	hgt = maxf(hgt, w * 0.6)
 	var sway := sin(_t * 9.0 + i) * w * 0.3
 	var l := base + Vector2(-w, 0)
 	var r := base + Vector2(w, 0)
-	var cs := PackedColorArray([col, col, col])
-	draw_primitive(PackedVector2Array([l, base + Vector2(sway, -hgt), r]), cs, PackedVector2Array())
-	draw_primitive(PackedVector2Array([l, r, base + Vector2(0, w * 0.5)]), cs, PackedVector2Array())
-	draw_primitive(PackedVector2Array([base + Vector2(-w * 0.45, 0), base + Vector2(sway * 0.6, -hgt * 0.55), base + Vector2(w * 0.45, 0)]),
-		PackedColorArray([core, core, core]), PackedVector2Array())
+	_b.tri(l, base + Vector2(sway, -hgt), r, col)
+	_b.tri(l, r, base + Vector2(0, w * 0.5), col)
+	_b.tri(base + Vector2(-w * 0.45, 0), base + Vector2(sway * 0.6, -hgt * 0.55), base + Vector2(w * 0.45, 0), core)
 
 func _draw_glow() -> void:
 	var col := Color(String(spec.get("col", "#ff9a3c")))
 	var g := float(spec.get("glow", 90.0))
-	var tex := Atmosphere.dot()
+	_gb.clear()
 	for i in at.size():
 		var p := _flame(i)
 		if not view.has_point(p):
@@ -150,5 +174,6 @@ func _draw_glow() -> void:
 		if view.size.x < 1e5 and p.distance_to(view.get_center()) > lamp_far:
 			continue  # distance LOD: far lamps skip the glow quads
 		var r := g * flick(i)
-		_glow.draw_texture_rect(tex, Rect2(p - Vector2(r, r), Vector2(r, r) * 2.0), false, Color(col, 0.32))
-		_glow.draw_texture_rect(tex, Rect2(p - Vector2(r, r) * 0.3, Vector2(r, r) * 0.6), false, Color(col, 0.5))
+		_gb.tex_rect(Rect2(p - Vector2(r, r), Vector2(r, r) * 2.0), Color(col, 0.32))
+		_gb.tex_rect(Rect2(p - Vector2(r, r) * 0.3, Vector2(r, r) * 0.6), Color(col, 0.5))
+	_gb.flush(_glow.get_canvas_item(), Atmosphere.dot())
