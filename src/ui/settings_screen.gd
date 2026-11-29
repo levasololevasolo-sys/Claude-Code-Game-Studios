@@ -248,7 +248,7 @@ func _access_tab() -> Control:
 	srow.add_child(s)
 	srow.add_child(pct)
 	v.add_child(srow)
-	v.add_child(_check("reduce_motion", "Меньше движения (слабая тряска, без волны парирования и мигания)", func(on: bool) -> void: set_value("reduce_motion", on)))
+	v.add_child(_check("reduce_motion", "Меньше движения (слабая тряска, без волны парирования и пульсаций)", func(on: bool) -> void: set_value("reduce_motion", on)))
 	v.add_child(_check("hc_windups", "Контрастные замахи (толстый контур угрозы)", func(on: bool) -> void: set_value("hc_windups", on)))
 	return v
 

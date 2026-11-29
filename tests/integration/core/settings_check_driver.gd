@@ -150,7 +150,7 @@ func _run() -> void:
 	ss.set_value("cb_profile", 1)
 	ss.set_value("game_speed", 0.8)
 	await _frames(5)
-	_check(GameSettings.threat() == Color("#ffd21f") and is_equal_approx(Engine.time_scale, 0.8), "deutan threat colour and 80 %% speed in force")
+	_check(GameSettings.threat() == Color("#ffd21f") and is_equal_approx(Engine.time_scale, 0.8), "deutan threat colour and 80 % speed in force")
 	await _shot("settings-access.png")
 	ss.set_value("cb_profile", 0)
 	ss.set_value("game_speed", 1.0)
