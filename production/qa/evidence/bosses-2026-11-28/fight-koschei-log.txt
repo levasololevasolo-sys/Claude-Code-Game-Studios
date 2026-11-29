@@ -1,0 +1,27 @@
+OK   koschei runs koschei_boss.gd, hp 1548
+screenshot fight-koschei-start.png
+screenshot fight-koschei-p1-warn.png
+phase 1 attacks: ["teleport", "spears", "scythe", "spears", "teleport"]
+-> phase 2 at hp 1031 (line «Кощей в ярости»)
+screenshot fight-koschei-p2-roar.png
+screenshot fight-koschei-p2-warn.png
+screenshot fight-koschei-p2-attack.png
+screenshot fight-koschei-p2-hare.png
+screenshot fight-koschei-p2-duck.png
+screenshot fight-koschei-p2-egg.png
+screenshot fight-koschei-p2-open.png
+phase 2 attacks: ["breath", "scythe", "hare", "duck", "scythe", "egg", "needle", "breath", "scythe"]
+-> phase 3 at hp 508 (line «Кощей: «Смерть моя далеко. А твоя — вот она.»»)
+screenshot fight-koschei-p3-roar.png
+screenshot fight-koschei-p3-warn.png
+screenshot fight-koschei-p3-attack.png
+screenshot fight-koschei-p3-open.png
+screenshot fight-koschei-p3-walls.png
+phase 3 attacks: ["breath", "walls", "bones", "bones", "dash", "bones", "spears", "bones", "breath", "bones"]
+OK   koschei beaten in 2283 frames, all 3 phases (reached 3)
+OK   three phases reached
+OK   phase 2 brings new attacks ["breath", "hare", "duck", "egg", "needle"] (phase 1 had ["teleport", "spears", "scythe"])
+OK   phase 3 brings new attacks ["walls", "bones", "dash", "spears"] (phase 2 had ["breath", "scythe", "hare", "duck", "egg", "needle"])
+screenshot fight-koschei-dead.png
+hero hp lost (kept topped up): 100
+DONE: 0 failed checks

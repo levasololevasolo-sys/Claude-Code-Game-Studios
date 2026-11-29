@@ -1,0 +1,113 @@
+## Pure rules of the unique boss fights (design/gdd/boss-fights.md §3-§4, §8).
+extends GdUnitTestSuite
+
+const VIEW := Rect2(0, 0, 1280, 720)
+
+# ---- Горыныч ----
+
+func test_gorynych_sides_for_phase_adds_one_head_per_phase() -> void:
+	assert_array(GorynychBoss.sides_for(1)).is_equal([1])
+	assert_array(GorynychBoss.sides_for(2)).is_equal([1, -1])
+	assert_array(GorynychBoss.sides_for(3)).is_equal([1, -1, 0])
+
+func test_gorynych_rest_pos_peeks_in_from_the_edge() -> void:
+	var p := GorynychBoss.rest_pos(VIEW, 1, 640.0, 210.0, 250.0, 640.0)
+	assert_float(p.x).is_equal(1280.0 - 210.0)
+	assert_float(p.y).is_equal(390.0)
+	var top := GorynychBoss.rest_pos(VIEW, 0, 640.0, 210.0, 250.0, 500.0)
+	assert_float(top.x).is_equal(500.0)
+
+func test_gorynych_breath_span_grows_from_the_edge() -> void:
+	var s := GorynychBoss.breath_span(1280.0, -1, 600.0, 0.5)
+	assert_vector(s).is_equal(Vector2(980.0, 1280.0))
+	assert_vector(GorynychBoss.breath_span(0.0, 1, 600.0, 2.0)).is_equal(Vector2(0.0, 600.0))
+
+func test_gorynych_offscreen_warn_is_at_least_the_rule() -> void:
+	# §3.0: every attack from beyond the frame is telegraphed >= 0.8 s
+	var row: Dictionary = Tune.row("bosses", "gorynych")
+	assert_float(float(row.get("offscreen_warn", 0.0))).is_greater_equal(0.8)
+
+func test_gorynych_warning_left_never_negative() -> void:
+	assert_float(GorynychBoss.warning_left(1.5, 0.8)).is_equal(0.0)
+	assert_float(GorynychBoss.warning_left(0.3, 0.8)).is_equal_approx(0.5, 0.0001)
+
+# ---- Баба Яга ----
+
+func test_yaga_leg_for_front_leg_is_toward_face() -> void:
+	assert_int(YagaBoss.leg_for(900.0, 800.0, 1)).is_equal(1)
+	assert_int(YagaBoss.leg_for(700.0, 800.0, 1)).is_equal(0)
+
+func test_yaga_hut_down_only_when_both_legs_broken() -> void:
+	assert_bool(YagaBoss.hut_down([0.0, 5.0] as Array[float])).is_false()
+	assert_bool(YagaBoss.hut_down([0.0, 0.0] as Array[float])).is_true()
+
+func test_yaga_stupa_dmg_reduced_in_the_air() -> void:
+	assert_float(YagaBoss.stupa_dmg(20.0, true, 0.2)).is_equal(20.0)
+	assert_float(YagaBoss.stupa_dmg(20.0, false, 0.2)).is_equal_approx(4.0, 0.0001)
+
+func test_yaga_series_len_stays_in_range() -> void:
+	assert_int(YagaBoss.series_len(0.0, 2, 3)).is_equal(2)
+	assert_int(YagaBoss.series_len(0.999, 2, 3)).is_equal(3)
+	assert_int(YagaBoss.series_len(1.0, 2, 3)).is_equal(3)
+
+# ---- Кикимора ----
+
+func test_kikimora_ripple_step_caps_speed() -> void:
+	assert_float(KikimoraBoss.ripple_step(0.0, 500.0, 200.0, 0.5)).is_equal(100.0)
+	assert_float(KikimoraBoss.ripple_step(490.0, 500.0, 200.0, 0.5)).is_equal(500.0)
+
+func test_kikimora_grab_misses_a_hero_in_the_air() -> void:
+	assert_bool(KikimoraBoss.grab_hits(500.0, Vector2(520.0, 640.0), 640.0, 90.0, 120.0)).is_true()
+	assert_bool(KikimoraBoss.grab_hits(500.0, Vector2(520.0, 480.0), 640.0, 90.0, 120.0)).is_false()
+
+func test_kikimora_strand_xs_alternate_around_the_hero() -> void:
+	var xs := KikimoraBoss.strand_xs(600.0, 3, 150.0, 0.0, 0.0)
+	assert_array(xs).is_equal([600.0, 750.0, 450.0])
+
+# ---- Лихо ----
+
+func test_likho_noise_of_roll_is_quieter_than_jump() -> void:
+	var row: Dictionary = Tune.row("bosses", "likho")
+	assert_float(LikhoBoss.noise_of("roll", row)).is_less(LikhoBoss.noise_of("jump", row))
+	assert_float(LikhoBoss.noise_of("nothing", row)).is_equal(0.0)
+
+# ---- Морена ----
+
+func test_morena_decoy_xs_stay_in_room() -> void:
+	var xs := MorenaBoss.decoy_xs(100.0, 300.0, 1600.0, 80.0)
+	for x in xs:
+		assert_float(x).is_between(80.0, 1520.0)
+
+func test_morena_cold_step_warms_near_fire() -> void:
+	assert_float(MorenaBoss.cold_step(0.5, true, 0.1, 0.3, 1.0)).is_equal_approx(0.2, 0.0001)
+	assert_float(MorenaBoss.cold_step(0.95, false, 0.1, 0.3, 1.0)).is_equal(1.0)
+
+# ---- Кощей ----
+
+func test_koschei_chain_runs_chest_to_needle() -> void:
+	assert_str(KoscheiBoss.next_stage("chest")).is_equal("hare")
+	assert_str(KoscheiBoss.next_stage("duck")).is_equal("egg")
+	assert_str(KoscheiBoss.next_stage("egg")).is_equal("needle")
+	assert_str(KoscheiBoss.next_stage("needle")).is_equal("")
+
+func test_koschei_immortal_until_needle() -> void:
+	assert_float(KoscheiBoss.koschei_dmg(30.0, 2, false, 2.0)).is_equal(0.0)
+	assert_float(KoscheiBoss.koschei_dmg(30.0, 2, true, 2.0)).is_equal(60.0)
+	assert_float(KoscheiBoss.koschei_dmg(30.0, 3, false, 2.0)).is_equal(30.0)
+
+func test_koschei_walls_stop_at_min_gap() -> void:
+	var e := KoscheiBoss.wall_step(0.0, 1600.0, true, 120.0, 620.0, 1600.0, 100.0)
+	assert_float(e.y - e.x).is_equal_approx(620.0, 0.001)
+	var o := KoscheiBoss.wall_step(490.0, 1110.0, false, 180.0, 0.0, 1600.0, 100.0)
+	assert_vector(o).is_equal(Vector2(0.0, 1600.0))
+
+func test_koschei_hare_turns_at_the_wall() -> void:
+	assert_int(KoscheiBoss.hare_dir(1000.0, 800.0, 1600.0, 80.0)).is_equal(1)
+	assert_int(KoscheiBoss.hare_dir(1550.0, 800.0, 1600.0, 80.0)).is_equal(-1)
+
+# ---- sheets ----
+
+func test_boss_sheets_frame_at_loops_or_holds() -> void:
+	assert_int(BossSheets.frame_at(1.0, 4, 6.0, true)).is_equal(2)
+	assert_int(BossSheets.frame_at(5.0, 4, 6.0, false)).is_equal(3)
+	assert_int(BossSheets.frame_at(-1.0, 4, 6.0, true)).is_equal(0)

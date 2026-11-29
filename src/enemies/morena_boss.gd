@@ -249,7 +249,255 @@ func think(dt: float, hp_pos: Vector2) -> void:
 				_rest(0.0)
 	if st.begins_with("ng_"):
 		_ng_tick(dt, hp_pos)
+	_phase_mech(dt, hp_pos)
 	_tick_hazards(dt, hp_pos)
+
+# ---------------- phase mechanics (boss-fights.md §3.3) ----------------
+
+## Phase 2 «Зеркала»: ice doubles {x, alive, respawn, flash} beside her. They
+## copy her breath (each breathes its own cone); the real one has a shadow and
+## breath steam. A hero swing next to a double shatters it (it grows back).
+## Every p2_swap_every s she trades places with a double (a burst of frost).
+var decoys: Array[Dictionary] = []
+var swap_t: float = 0.0
+## Phase 3 «Стужа»: braziers {x, lit, hits}, the hero's cold 0..1, the wind
+## direction (-1/1) and its timer, the douse timer and target.
+var braziers: Array[Dictionary] = []
+var cold: float = 0.0
+var wind_dir: int = 1
+var wind_t: float = 0.0
+var douse_t: float = 0.0
+var douse_i: int = -1
+var _acted_hooked: bool = false
+
+## Hook for the phase mechanics of the boss (Кощей overrides it).
+func _phase_mech(dt: float, hp_pos: Vector2) -> void:
+	if not _acted_hooked:
+		_acted_hooked = true
+		Events.hero_acted.connect(_on_hero_acted)
+	if phase == 2:
+		_tick_decoys(dt, hp_pos)
+	elif phase >= 3:
+		_tick_frost(dt, hp_pos)
+
+func _on_hero_acted(action: StringName, _power: float) -> void:
+	if dead or action != &"swing":
+		return
+	var hp := hero_pos()
+	if phase == 2:
+		for d in decoys:
+			if bool(d.alive) and absf(hp.x - float(d.x)) < stat("p2_decoy_hit_r") and absf(hp.y - hover_y()) < 260.0:
+				d.alive = false
+				d.respawn = stat("p2_decoy_respawn")
+				d.flash = 0.4
+				if world:
+					world.add_shake(5.0)
+	elif phase >= 3:
+		for b in braziers:
+			if not bool(b.lit) and absf(hp.x - float(b.x)) < stat("p3_brazier_hit_r"):
+				b.hits = int(b.hits) + 1
+				if int(b.hits) >= int(stat("p3_relight_hits")):
+					b.lit = true
+					b.hits = 0
+
+## Decoy xs beside her: ±p2_decoy_dx, kept in the room. Pure.
+static func decoy_xs(x: float, dx: float, room_w: float, edge: float) -> Array[float]:
+	var out: Array[float] = []
+	for s: float in [-1.0, 1.0]:
+		var v := x + s * dx
+		if room_w > 0.0 and (v < edge or v > room_w - edge):
+			v = x - s * dx * 2.0
+		out.append(clampf(v, edge, room_w - edge) if room_w > 0.0 else v)
+	return out
+
+func _tick_decoys(dt: float, hp_pos: Vector2) -> void:
+	if decoys.is_empty():
+		for x in decoy_xs(position.x, stat("p2_decoy_dx"), room_w, stat("spear_edge")):
+			decoys.append({ "x": x, "alive": true, "respawn": 0.0, "flash": 0.6 })
+		swap_t = stat("p2_swap_every")
+	var xs := decoy_xs(position.x, stat("p2_decoy_dx"), room_w, stat("spear_edge"))
+	for i in decoys.size():
+		var d := decoys[i]
+		d.flash = maxf(float(d.flash) - dt, 0.0)
+		d.x = move_toward(float(d.x), xs[i], 260.0 * dt)
+		if not bool(d.alive):
+			d.respawn = float(d.respawn) - dt
+			if float(d.respawn) <= 0.0:
+				d.alive = true
+				d.flash = 0.6
+	# their breath copies hers
+	if st == "breath":
+		var hc := hp_pos - Vector2(0, Player.H / 2.0)
+		for d in decoys:
+			if not bool(d.alive):
+				continue
+			var m := Vector2(float(d.x), position.y) + Vector2(face * w * 0.2, -h * stat("breath_mouth_y"))
+			var ang := (hc - m).angle() if t > per_phase("breath_time") - 0.05 else float(d.get("ang", (hc - m).angle()))
+			d.ang = ang
+			if breath_cd <= 0.0 and in_cone(m, ang, stat("breath_len"), stat("breath_half"), hc) and _hero_open():
+				breath_cd = stat("breath_hit_cd")
+				hurt_hero(stat("dmg") * stat("breath_dmg_mult"), Hit.Kind.PROJECTILE)
+	swap_t -= dt
+	if swap_t <= 0.0 and st == "idle":
+		swap_t = stat("p2_swap_every")
+		var alive := decoys.filter(func(d: Dictionary) -> bool: return bool(d.alive))
+		if not alive.is_empty():
+			var d: Dictionary = alive[rng.randi() % alive.size()]
+			var old := position.x
+			position.x = float(d.x)
+			d.x = old
+			d.flash = 0.5
+			flash = 0.2
+			attack_log.append("swap")
+
+## Brazier xs from the row (fractions of the room). Pure.
+static func brazier_xs(fracs: Array, room_w: float) -> Array[float]:
+	var out: Array[float] = []
+	for f: Variant in fracs:
+		out.append(float(f) * (room_w if room_w > 0.0 else 2200.0))
+	return out
+
+## Cold after dt: up away from a lit brazier, down near one. Pure.
+static func cold_step(c: float, warm: bool, rate: float, warm_rate: float, dt: float) -> float:
+	return clampf(c + (-warm_rate if warm else rate) * dt, 0.0, 1.0)
+
+func _tick_frost(dt: float, hp_pos: Vector2) -> void:
+	if braziers.is_empty():
+		decoys.clear()
+		for x in brazier_xs(stats.get("p3_braziers", [0.2, 0.5, 0.8]), room_w):
+			braziers.append({ "x": x, "lit": true, "hits": 0 })
+		wind_t = stat("p3_wind_flip")
+		douse_t = stat("p3_douse_first")
+	var p := hero()
+	# the wind pushes him toward one edge
+	wind_t -= dt
+	if wind_t <= 0.0:
+		wind_t = stat("p3_wind_flip")
+		wind_dir = -wind_dir
+	if p and not p.dead:
+		p.position.x += wind_dir * stat("p3_wind") * dt
+		if room_w > 0.0:
+			p.position.x = clampf(p.position.x, Player.W, room_w - Player.W)
+	# cold
+	var warm := braziers.any(func(b: Dictionary) -> bool: return bool(b.lit) and absf(hp_pos.x - float(b.x)) < stat("p3_brazier_r"))
+	cold = cold_step(cold, warm, stat("p3_cold_rate"), stat("p3_warm_rate"), dt)
+	if cold >= 1.0 and p and not p.dead:
+		cold = stat("p3_cold_reset")
+		var keep := p.velocity
+		hurt_hero(stat("dmg") * stat("p3_freeze_dmg_mult"), Hit.Kind.TICK)
+		p.velocity = keep
+		say(String((stats.get("lines", {}) as Dictionary).get("freeze", "")), 1.2)
+	# she douses the lit brazier nearest the hero
+	if douse_i >= 0:
+		douse_t -= dt
+		if douse_t <= 0.0:
+			braziers[douse_i].lit = false
+			braziers[douse_i].hits = 0
+			douse_i = -1
+			douse_t = stat("p3_douse_every")
+	else:
+		douse_t -= dt
+		if douse_t <= 0.0:
+			var best := -1
+			for i in braziers.size():
+				if bool(braziers[i].lit) and (best < 0 or absf(float(braziers[i].x) - hp_pos.x) < absf(float(braziers[best].x) - hp_pos.x)):
+					best = i
+			if best >= 0:
+				douse_i = best
+				douse_t = windup(stat("p3_douse_warn"), fast(), stat("min_windup"))
+				attack_log.append("douse")
+			else:
+				douse_t = stat("p3_douse_every")
+
+## What the fight shows now (boss check screenshots).
+func check_moment() -> String:
+	if phase >= 3 and douse_i >= 0:
+		return "warn"
+	if phase >= 3 and cold > 0.6:
+		return "cold"
+	if st == "stuck":
+		return "open"
+	if phase == 2 and st == "breath":
+		return "attack"
+	if st.ends_with("_w") and t < 0.3:
+		return "warn"
+	return ""
+
+## Draws the current frame of the drawn skin at `at` (world) tinted `mod`.
+func _draw_skin_copy(cv: CanvasItem, at: Vector2, mod: Color) -> bool:
+	for c in get_children():
+		if c is DrawnEnemyVisual:
+			var spr: Sprite2D = (c as DrawnEnemyVisual)._sprite
+			if spr == null or spr.texture == null:
+				return false
+			var tex := spr.texture
+			var fw := tex.get_width() / maxi(spr.hframes, 1)
+			var fh := tex.get_height() / maxi(spr.vframes, 1)
+			var fx := spr.frame % maxi(spr.hframes, 1)
+			var fy := spr.frame / maxi(spr.hframes, 1)
+			var xf := Transform2D(0.0, at) * (c as Node2D).transform * spr.transform
+			cv.draw_set_transform_matrix(xf)
+			cv.draw_texture_rect_region(tex, Rect2(spr.offset, Vector2(fw, fh)), Rect2(fx * fw, fy * fh, fw, fh), mod)
+			cv.draw_set_transform_matrix(Transform2D.IDENTITY)
+			return true
+	return false
+
+func _draw_phase_fx() -> void:
+	var g := ground()
+	if phase == 2 and not dead:
+		# her shadow (only the real one has it)
+		_fx.draw_set_transform(Vector2(position.x, g - 2.0), 0.0, Vector2(1.0, 0.22))
+		_fx.draw_circle(Vector2.ZERO, w * 0.7, Color(0, 0, 0, 0.55))
+		_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		for d in decoys:
+			var at := Vector2(float(d.x), position.y)
+			if bool(d.alive):
+				var mod := Color(0.7, 0.9, 1.0, 0.85)
+				if not _draw_skin_copy(_fx, at, mod):
+					_draw_figure(_fx, Color(0.75, 0.9, 1.0, 0.8), 0.8, st, anim, phase, at)
+				if st == "breath":
+					var m := at + Vector2(face * w * 0.2, -h * stat("breath_mouth_y"))
+					var ang := float(d.get("ang", 0.0))
+					var len := stat("breath_len")
+					var half := stat("breath_half")
+					_fx.draw_colored_polygon(PackedVector2Array([m, m + Vector2.from_angle(ang - half) * len, m + Vector2.from_angle(ang + half) * len]), Color(0.8, 0.95, 1.0, 0.35))
+			if float(d.flash) > 0.0:
+				var k := float(d.flash) / 0.6
+				for i in 8:
+					var a := TAU * i / 8.0
+					_fx.draw_line(at + Vector2(0, -h * 0.5), at + Vector2(0, -h * 0.5) + Vector2.from_angle(a) * (40.0 + 80.0 * (1.0 - k)), Color(0.85, 0.95, 1.0, k), 4.0)
+	if phase >= 3:
+		var v := get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect() if is_inside_tree() and get_viewport() else Rect2(0, g - 640.0, 1280, 720)
+		# blowing snow, toward the wind
+		for i in 40:
+			var sx := fposmod(i * 97.0 + anim * 520.0 * wind_dir, v.size.x) + v.position.x
+			var sy := v.position.y + fposmod(i * 53.0 + anim * 60.0, v.size.y)
+			_fx.draw_line(Vector2(sx, sy), Vector2(sx - wind_dir * 26.0, sy - 3.0), Color(1, 1, 1, 0.55), 2.0)
+		for i in braziers.size():
+			var b := braziers[i]
+			var bx := float(b.x)
+			_fx.draw_colored_polygon(PackedVector2Array([Vector2(bx - 26, g - 50), Vector2(bx + 26, g - 50), Vector2(bx + 14, g), Vector2(bx - 14, g)]), Color("#3a3036"))
+			_fx.draw_polyline(PackedVector2Array([Vector2(bx - 26, g - 50), Vector2(bx + 26, g - 50), Vector2(bx + 14, g), Vector2(bx - 14, g), Vector2(bx - 26, g - 50)]), Color(0.02, 0.02, 0.04), 4.0)
+			if bool(b.lit):
+				for f in 3:
+					var fh := 40.0 + 14.0 * sin(anim * 11.0 + f * 2.0)
+					_fx.draw_colored_polygon(PackedVector2Array([Vector2(bx - 18 + f * 12, g - 50), Vector2(bx - 12 + f * 12, g - 50 - fh), Vector2(bx - 6 + f * 12, g - 50)]), Color(1.0, 0.6 + f * 0.12, 0.15, 0.9))
+				_fx.draw_arc(Vector2(bx, g - 30.0), stat("p3_brazier_r"), PI, TAU, 32, Color(1.0, 0.7, 0.3, 0.35), 3.0)
+			else:
+				_fx.draw_rect(Rect2(bx - 22, g - 56, 44, 8), Color(0.85, 0.95, 1.0))
+				var need := int(stat("p3_relight_hits")) - int(b.hits)
+				_fx.draw_string(ThemeDB.fallback_font, Vector2(bx - 30, g - 70), "удар ×%d" % need, HORIZONTAL_ALIGNMENT_CENTER, 60, 14, Color(1.0, 0.85, 0.5))
+			if i == douse_i:
+				var th := threat_col(douse_t)
+				_fx.draw_dashed_line(mouth(), Vector2(bx, g - 50.0), th, 4.0, 12.0)
+				_fx.draw_arc(Vector2(bx, g - 40.0), 34.0, 0.0, TAU, 24, th, 4.0)
+		# the hero's cold meter
+		var p := hero()
+		if p and not p.dead:
+			var at2 := p.position + Vector2(-30, -Player.H - 26.0)
+			_fx.draw_rect(Rect2(at2, Vector2(60, 7)), Color(0, 0, 0, 0.7))
+			_fx.draw_rect(Rect2(at2, Vector2(60 * cold, 7)), Color(0.6, 0.85, 1.0).lerp(Color.WHITE, cold))
+			_fx.draw_rect(Rect2(at2, Vector2(60, 7)), Color(0.02, 0.02, 0.04), false, 2.0)
 
 # ---------------- NG+ moves (artifacts-and-secrets §3.7) ----------------
 
@@ -358,6 +606,12 @@ func _tick_hazards(dt: float, hp_pos: Vector2) -> void:
 
 func light_spots() -> Array[Vector4]:
 	var out: Array[Vector4] = []
+	for b in braziers:
+		if bool(b.lit):
+			out.append(Vector4(float(b.x), ground() - 50.0, stat("p3_brazier_r") * 1.2, 0.9))
+	for d in decoys:
+		if bool(d.alive):
+			out.append(Vector4(float(d.x), position.y - h * 0.6, 90.0, 0.6))
 	var c := center()
 	out.append(Vector4(c.x, position.y - h * 0.85, 80.0, 1.0))
 	if is_winding():
@@ -433,6 +687,7 @@ func _draw_figure(cv: CanvasItem, c: Color, alpha: float, state: String, tm: flo
 
 ## Hazards, pillars, cones and shadows, world space, above the room.
 func _draw_fx() -> void:
+	_draw_phase_fx()
 	var ground := ground()
 	var ice := Color(String(stats.crown))
 	# fix-plan P1-2 (2): one threat colour from the settings, never the biome's

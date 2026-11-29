@@ -14,9 +14,8 @@
 class_name GorynychBoss
 extends LairBoss
 
-## Head art (whole-frame sheets, master style) when present:
-## res://assets/art/sprites/bosses_giant/gorynych/head<look>_<anim>.png, listed
-## in giant.json; code shapes otherwise.
+## Head art (whole-frame sheets, master style, BossSheets) when present:
+## forms head1..head3, code shapes otherwise.
 const ART_ROOT: String = "res://assets/art/sprites/bosses_giant/gorynych/"
 
 ## The heads: {side (-1 left, 1 right, 0 top), st, t, p (centre), from, look,
@@ -26,8 +25,7 @@ var heads: Array[Dictionary] = []
 var combo: Array[Dictionary] = []
 ## Heads whose state changed this tick (debug / the boss check).
 var head_log: Array[String] = []
-var _art: Dictionary = {}
-var _art_tried: bool = false
+var _sheets: BossSheets
 
 # ---------------- pure helpers (unit-tested) ----------------
 
@@ -172,6 +170,7 @@ func _rest_of(hd: Dictionary) -> Vector2:
 func _head_to(hd: Dictionary, s: String, time: float = 0.0) -> void:
 	hd.st = s
 	hd.t = time
+	hd.at = 0.0
 	hd.hit = false
 	head_log.append("%d:%s" % [int(hd.side), s])
 
@@ -210,6 +209,7 @@ func _tick_heads(dt: float, hp_pos: Vector2, hold: bool = false) -> void:
 	var dmg := stat("dmg")
 	for hd in heads:
 		hd.hurt_t = maxf(float(hd.hurt_t) - dt, 0.0)
+		hd.at = float(hd.get("at", 0.0)) + dt
 		var side := int(hd.side)
 		var p: Vector2 = hd.p
 		match String(hd.st):
@@ -425,21 +425,6 @@ func light_spots() -> Array[Vector4]:
 func _draw() -> void:
 	pass
 
-func _load_art() -> void:
-	_art_tried = true
-	var reg_path := ART_ROOT + "giant.json"
-	if not FileAccess.file_exists(reg_path):
-		return
-	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(reg_path))
-	if not d is Dictionary:
-		return
-	_art = d
-	for key: String in (_art.get("anims", {}) as Dictionary).keys():
-		for look in [1, 2, 3]:
-			var path := ART_ROOT + "head%d_%s.png" % [look, key]
-			if ResourceLoader.exists(path):
-				_art["tex_%d_%s" % [look, key]] = load(path)
-
 ## Sheet anim name for a head state.
 static func anim_for(st_name: String) -> String:
 	match st_name:
@@ -456,8 +441,8 @@ static func anim_for(st_name: String) -> String:
 	return "idle"
 
 func _draw_fx() -> void:
-	if not _art_tried:
-		_load_art()
+	if _sheets == null:
+		_sheets = BossSheets.open(ART_ROOT)
 	var v := view_rect()
 	var g := ground()
 	var th := GameSettings.threat()
@@ -570,10 +555,8 @@ func _draw_head(hd: Dictionary, v: Rect2, g: float, th: Color) -> void:
 		var q := neck[i]
 		_fx.draw_arc(q, nw * 0.36, 0.0, PI, 6, Color(0.02, 0.02, 0.04, 0.6), 3.0)
 	# 3) the head: sheet frame when the art is in, else outlined code shapes
-	var key := "tex_%d_%s" % [look, anim_for(String(hd.st))]
-	if _art.has(key):
-		_draw_sheet_head(hd, key, p, side)
-	else:
+	var mod := Color(1, 1, 1) if float(hd.hurt_t) <= 0.0 else Color(1.8, 1.8, 1.8)
+	if not _sheets.draw(_fx, "head%d" % look, anim_for(String(hd.st)), float(hd.get("at", 0.0)), p, -side if side != 0 else 1, 1.0, mod, PI * 0.5 if side == 0 else 0.0):
 		_draw_code_head(hd, p, side, look, col)
 	# 4) fire of the breath over everything
 	if hd.st == "breath":
@@ -598,23 +581,6 @@ static func _skin(look: int) -> Color:
 		3:
 			return Color("#4a2a20")
 	return Color("#3f5a2e")
-
-func _draw_sheet_head(hd: Dictionary, key: String, p: Vector2, side: int) -> void:
-	var tex: Texture2D = _art[key]
-	var an := anim_for(String(hd.st))
-	var meta: Dictionary = (_art.get("anims", {}) as Dictionary).get(an, {})
-	var n := maxi(int(meta.get("frames", 4)), 1)
-	var fps := float(meta.get("fps", 8))
-	var fw := tex.get_width() / n
-	var fh := tex.get_height()
-	var fi := int(anim * fps) % n if bool(meta.get("loop", true)) else mini(int((stat("bite_warn") - float(hd.t)) * fps), n - 1)
-	var sc := stat("head_w") * float(_art.get("head_scale", 1.6)) / float(fw)
-	var rot := PI * 0.5 if side == 0 else 0.0
-	var flip := -1.0 if side < 0 else 1.0
-	var c := Color(1, 1, 1) if float(hd.hurt_t) <= 0.0 else Color(2, 2, 2)
-	_fx.draw_set_transform(p, rot, Vector2(sc * flip, sc))
-	_fx.draw_texture_rect_region(tex, Rect2(-fw * 0.5, -fh * 0.5, fw, fh), Rect2(fi * fw, 0, fw, fh), c)
-	_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 ## Comic head in code (thick dark outline, flat fill): snout toward `dir`.
 func _draw_code_head(hd: Dictionary, p: Vector2, side: int, look: int, col: Color) -> void:

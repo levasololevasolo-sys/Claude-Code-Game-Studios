@@ -13,6 +13,8 @@ const BLOW: float = 30.0
 const BLOW_GAP: int = 24
 ## Frames allowed per phase before the check gives up on it.
 const PHASE_FRAMES: int = 60 * 75
+## Frames the hero holds his blows in a phase that has not attacked twice yet.
+const PHASE_HOLD: int = 60 * 12
 
 var out_dir: String = "user://boss_fight"
 var boss_id: String = "gorynych"
@@ -74,8 +76,11 @@ func _run() -> void:
 	_ok(_boss.get_script().resource_path.get_file() != "lair_boss.gd" or boss_id == "kikimora", "%s runs %s, hp %d" % [boss_id, _boss.get_script().resource_path.get_file(), _boss.max_hp])
 	await _shot("fight-%s-start.png" % boss_id)
 	var frames := 0
+	var open_only := boss_id == "gorynych"
 	var cur := 1
 	var hp0 := p.hp
+	var phase_frames := 0
+	var cur_seen := 1
 	while is_instance_valid(_boss) and not _boss.dead and frames < PHASE_FRAMES * 3:
 		frames += 1
 		p.hp = maxf(p.hp, 300.0)
@@ -97,13 +102,18 @@ func _run() -> void:
 			_shots[key] = true
 			await _shot("fight-%s-%s.png" % [boss_id, key])
 		# walk to what can be hit, strike when it is in reach
-		var r := _boss.hurt_rect()
+		var r: Rect2 = _boss.call("goal_rect") if _boss.has_method("goal_rect") else _boss.hurt_rect()
 		var reach := Rect2(p.position.x - 140.0, p.position.y - 160.0, 280.0, 200.0)
 		var tx := r.get_center().x if r.position.x > -50000.0 else _boss.position.x
 		var dx := tx - p.position.x
-		p.fake = { &"move_right": dx > 90.0, &"move_left": dx < -90.0, &"strike": frames % 20 == 0 }
-		if frames % BLOW_GAP == 0 and reach.intersects(r):
-			var h := Hit.make(Hit.Kind.STRIKE, BLOW, p.position.x, 0.0)
+		# hold back until the phase has shown two attacks (or a while passed), so
+		# every phase is seen at work before it is beaten
+		phase_frames = 0 if _boss.phase != cur_seen else phase_frames + 1
+		cur_seen = _boss.phase
+		var may_hit := log.size() >= 2 or phase_frames > PHASE_HOLD
+		p.fake = { &"move_right": dx > 90.0, &"move_left": dx < -90.0, &"strike": may_hit and frames % 20 == 0 }
+		if may_hit and frames % BLOW_GAP == 0 and reach.intersects(r) and (open_only or frames % (BLOW_GAP * 3) == 0):
+			var h := Hit.make(Hit.Kind.STRIKE, maxf(BLOW, _boss.max_hp / 60.0) if open_only else _boss.max_hp / 60.0, p.position.x, 0.0)
 			h.source = p
 			_boss.hurt(h)
 		await get_tree().physics_frame

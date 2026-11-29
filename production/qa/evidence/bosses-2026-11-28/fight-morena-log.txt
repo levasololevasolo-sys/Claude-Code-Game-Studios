@@ -1,0 +1,21 @@
+OK   morena runs morena_boss.gd, hp 816
+screenshot fight-morena-start.png
+screenshot fight-morena-p1-warn.png
+screenshot fight-morena-p1-open.png
+phase 1 attacks: ["spears", "scythe", "dive", "spears", "breath"]
+-> phase 2 at hp 541 (line «Морена в ярости»)
+screenshot fight-morena-p2-roar.png
+screenshot fight-morena-p2-warn.png
+screenshot fight-morena-p2-attack.png
+phase 2 attacks: ["mirror", "swap", "mirror"]
+-> phase 3 at hp 268 (line «Морена: «Зима не кончится. Никогда.»»)
+screenshot fight-morena-p3-roar.png
+screenshot fight-morena-p3-warn.png
+phase 3 attacks: ["scythe", "douse", "spears", "breath", "breath", "scythe"]
+OK   morena beaten in 2284 frames, all 3 phases (reached 3)
+OK   three phases reached
+OK   phase 2 brings new attacks ["mirror", "swap"] (phase 1 had ["spears", "scythe", "dive", "breath"])
+OK   phase 3 brings new attacks ["scythe", "douse", "spears", "breath"] (phase 2 had ["mirror", "swap"])
+screenshot fight-morena-dead.png
+hero hp lost (kept topped up): 100
+DONE: 0 failed checks
