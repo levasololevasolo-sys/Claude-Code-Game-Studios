@@ -746,6 +746,8 @@ func _spawn_lore(level: Dictionary, lr: LevelRoom, meta: MetaState, lseed: int) 
 func open_pause() -> PauseMenu:
 	var pm := PauseMenu.new()
 	pm.can_quit = director != null and director.phase != "base" and director.run != null
+	if director and director.game:
+		pm.meta = director.game.meta  # UX-6: «Приёмы» and «Кодекс»
 	var fl := level_flow()
 	if fl:
 		pm.on_map = func() -> void: fl.open_full_map.call_deferred()

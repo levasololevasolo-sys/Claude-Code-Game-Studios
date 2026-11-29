@@ -217,6 +217,8 @@ func _maybe_tutorial() -> void:
 	hint.only = todo
 	# Top centre, under the weapon panel: at 860 it lay over the hero (bot QA 2026-11-28).
 	hint.position = Vector2(960, float(Tune.table("tutorial").get("hint_y", 210)))
+	# UX-6: «Приёмы» in the pause read these (✓ = mastered).
+	hint.mastered.connect(func(id: String) -> void: game.meta.story.flags["mastered_" + id] = true)
 	hint.finished.connect(func() -> void:
 		for l: String in todo:
 			game.meta.story.flags["lesson_" + l] = true

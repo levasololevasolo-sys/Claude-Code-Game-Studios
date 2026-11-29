@@ -1,5 +1,5 @@
 ## Pause menu (design/ux/settings.md, first functional cut): Продолжить /
-## (Карта) / (Сборка, fix-plan P1-11) / Настройки / На заставу. Esc / pad Start opens it (World) and closes it;
+## (Карта) / (Сборка, fix-plan P1-11) / Приёмы / Кодекс (UX-6) / Настройки / На заставу. Esc / pad Start opens it (World) and closes it;
 ## arrows / d-pad / stick move the focus, Enter / pad A press. Pauses the tree.
 ## «На заставу» asks first (developer decision 2026-11-27), then ends the run
 ## with outcome "quit" (economy-and-meta §5.1, same as a death: the bank gets
@@ -26,6 +26,13 @@ var make_build_page: Callable
 ## The open «Сборка» page (null when the buttons show).
 var build_page: BuildPage
 var _settings_btn: Button
+## The save: «Приёмы» read its mastered_<lesson> flags, «Кодекс» its story.
+var meta: MetaState
+## The open «Приёмы» page and «Кодекс» (null when the buttons show).
+var moves_page: MovesPage
+var codex_screen: CodexScreen
+var _moves_btn: Button
+var _codex_btn: Button
 var _build_btn: Button
 var _quit_btn: Button
 ## The «are you sure» panel of «На заставу» (null until asked).
@@ -66,12 +73,12 @@ func _ready() -> void:
 	title.add_theme_font_size_override("font_size", 64)
 	title.add_theme_color_override("font_color", Color("#f0e2c0"))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.position = Vector2(0, 250)
+	title.position = Vector2(0, 220)
 	title.size = Vector2(1920, 90)
 	add_child(title)
 	_box = VBoxContainer.new()
 	_box.add_theme_constant_override("separation", 18)
-	_box.position = Vector2(760, 420)
+	_box.position = Vector2(760, 370)
 	_box.custom_minimum_size = Vector2(400, 0)
 	add_child(_box)
 	_add("Продолжить", close)
@@ -81,6 +88,9 @@ func _ready() -> void:
 			on_map.call())
 	if make_build_page.is_valid():
 		_build_btn = _add("Сборка", open_build)
+	_moves_btn = _add("Приёмы", open_moves)
+	_codex_btn = _add("Кодекс", open_codex)
+	_codex_btn.disabled = meta == null
 	_settings_btn = _add("Настройки", open_settings)
 	var q := _add("На заставу", ask_quit)
 	_quit_btn = q
@@ -103,14 +113,14 @@ func _ready() -> void:
 func _add(text: String, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = Loc.t(text)
-	b.custom_minimum_size = Vector2(400, 72)
+	b.custom_minimum_size = Vector2(400, 64)
 	b.pressed.connect(cb)
 	_box.add_child(b)
 	_buttons.append(b)
 	return b
 
 func _unhandled_input(ev: InputEvent) -> void:
-	if settings_screen == null and build_page == null and is_open_event(ev):
+	if settings_screen == null and build_page == null and moves_page == null and codex_screen == null and is_open_event(ev):
 		get_viewport().set_input_as_handled()
 		if confirm_box:
 			cancel_quit()
@@ -182,6 +192,50 @@ func open_build() -> BuildPage:
 	add_child(build_page)
 	return build_page
 
+## Shows «Приёмы» (UX-6): every lesson with its key; Esc / B / Enter return here.
+func open_moves() -> MovesPage:
+	moves_page = MovesPage.new()
+	moves_page.done_ids = mastered_ids(meta.story.flags if meta else {})
+	_box.visible = false
+	moves_page.closed.connect(func() -> void:
+		moves_page = null
+		_box.visible = true
+		_moves_btn.grab_focus())
+	add_child(moves_page)
+	return moves_page
+
+## Opens the same «Летопись Нави» as the base (CodexScreen); Esc / B return
+## here, the game stays paused.
+func open_codex() -> CodexScreen:
+	if meta == null:
+		return null
+	codex_screen = CodexScreen.new()
+	codex_screen.meta = meta
+	_box.visible = false
+	codex_screen.closed.connect(func() -> void:
+		get_tree().paused = true  # CodexScreen unpauses on close; the pause holds
+		codex_screen = null
+		_box.visible = true
+		_codex_btn.grab_focus())
+	add_child(codex_screen)
+	return codex_screen
+
+## Lesson ids the save counts as mastered: "mastered_<id>" flags (UX-6). A save
+## from before them (no mastered_ flag at all) counts every taught
+## "lesson_<id>" as mastered. Pure.
+static func mastered_ids(flags: Dictionary) -> Array:
+	var out: Array = []
+	var legacy := true
+	for k: String in flags:
+		if k.begins_with("mastered_"):
+			legacy = false
+			out.append(k.trim_prefix("mastered_"))
+	if legacy:
+		for k: String in flags:
+			if k.begins_with("lesson_"):
+				out.append(k.trim_prefix("lesson_"))
+	return out
+
 func _quit() -> void:
 	if not can_quit:
 		return
@@ -189,3 +243,59 @@ func _quit() -> void:
 	quit_to_base.emit()
 	closed.emit()
 	queue_free()
+
+
+## «Приёмы» (UX-6): the 7 lessons of tutorial.json with the key bound now
+## (InputGlyph); not mastered first with «ещё не получилось», mastered with ✓.
+## Esc / Enter / pad B / A close it. Display only.
+class MovesPage extends Control:
+	signal closed
+	## Mastered lesson ids.
+	var done_ids: Array = []
+	var rows: Array = []
+
+	func _ready() -> void:
+		process_mode = Node.PROCESS_MODE_ALWAYS
+		size = Vector2(1920, 1080)
+		rows = TutorialRules.moves(Tune.table("tutorial").get("steps", []), done_ids)
+
+	func _unhandled_input(ev: InputEvent) -> void:
+		var k := ev as InputEventKey
+		var b := ev as InputEventJoypadButton
+		var shut := (k and k.pressed and not k.echo and k.keycode in [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER, KEY_E]) \
+			or (b and b.pressed and b.button_index in [JOY_BUTTON_B, JOY_BUTTON_A, JOY_BUTTON_START])
+		if shut:
+			get_viewport().set_input_as_handled()
+			closed.emit()
+			queue_free()
+
+	## Label of the first binding of `action` on the device used last.
+	static func key_of(action: String) -> String:
+		var dev := "pad" if InputGlyph.pad_first() else "kbm"
+		var st := (Engine.get_main_loop() as SceneTree).root.get_node_or_null("Settings")
+		var code := String(st.call("code_at", action, dev, 0)) if st else ""
+		if code == "" and st:
+			code = String(st.call("code_at", action, "kbm", 0))
+		return GameSettings.label_of(code)
+
+	func _draw() -> void:
+		var font := UiFont.get_font()
+		var pr := Rect2(360, 150, 1200, 780)
+		if not UiArt.draw_panel(self, pr, "panel_card"):
+			draw_rect(pr, Color(0.07, 0.09, 0.1, 0.96))
+		draw_string(font, Vector2(pr.position.x, pr.position.y + 80), Loc.t("Приёмы"), HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, 48, Color("#f0e2c0"))
+		var y := pr.position.y + 150.0
+		var pad := InputGlyph.pad_first()
+		for r: Dictionary in rows:
+			var key := key_of(String(r.action))
+			var x := pr.position.x + 70.0
+			x += InputGlyph.draw_glyph(self, Vector2(x, y), key, 26, pad) + 20.0
+			var txt := Loc.t(String(r.text)).replace("\n", " — ").replace("{key}", key)
+			var done := bool(r.done)
+			draw_string(font, Vector2(x, y + 9), txt, HORIZONTAL_ALIGNMENT_LEFT, pr.end.x - 250.0 - x, 24, Color("#f4ecd8") if not done else Color(0.75, 0.8, 0.72))
+			if done:
+				draw_string(font, Vector2(pr.end.x - 220, y + 10), "✓", HORIZONTAL_ALIGNMENT_RIGHT, 150, 34, Color("#9dd67a"))
+			else:
+				draw_string(font, Vector2(pr.end.x - 300, y + 8), Loc.t("ещё не получилось"), HORIZONTAL_ALIGNMENT_RIGHT, 230, 20, Color("#FFC94A"))
+			y += 74.0
+		draw_string(font, Vector2(pr.position.x, pr.end.y - 40), Loc.t("Esc / B: назад"), HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, 22, Color(0.7, 0.7, 0.65))
