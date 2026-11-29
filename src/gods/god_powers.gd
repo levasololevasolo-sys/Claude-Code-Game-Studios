@@ -23,14 +23,15 @@ var suns: Array[Dictionary] = []
 var echoes: Array[Dictionary] = []
 ## Cross flashes to draw: {pos, t}.
 var crosses: Array[Dictionary] = []
-## The dog: state idle | fly | back, position, target, timers, queued bites.
-var dog_pos: Vector2 = Vector2.ZERO
-var dog_state: String = "idle"
-var dog_t: float = 0.0
-var dog_cd: float = 0.0
-var dog_target: Enemy
-var dog_bites: int = 0
-var dog_from: Vector2 = Vector2.ZERO
+## The fire dogs (one, two with «Стая Семаргла»): {pos, state idle | fly |
+## back, t, cd, target, bites (queued), from}. dogs[0] is the first dog.
+var dogs: Array[Dictionary] = []
+## State of the first dog (checks and drivers read it).
+var dog_state: String:
+	get:
+		return String(dogs[0].state) if not dogs.is_empty() else "idle"
+## Ricochet flashes of Красное солнышко to draw: {a, b, t}.
+var rays: Array[Dictionary] = []
 ## Khors strike counter (every 3rd swing throws a disk).
 var swings: int = 0
 ## Healing given in the current room by Dazhbog / Yarilo passives.
@@ -42,8 +43,7 @@ func _ready() -> void:
 	top_level = true
 	z_index = 3
 	add_to_group(&"vfx_lights")
-	if hero:
-		dog_pos = hero.position + Vector2(-50, -90)
+	_sync_dogs()
 	if not Events.enemy_killed.is_connected(_on_killed):
 		Events.enemy_killed.connect(_on_killed)
 
@@ -83,6 +83,9 @@ func _physics_process(dt: float) -> void:
 	for c in crosses:
 		c.t -= dt
 	crosses.assign(crosses.filter(func(c: Dictionary) -> bool: return c.t > 0.0))
+	for ry in rays:
+		ry.t -= dt
+	rays.assign(rays.filter(func(ry: Dictionary) -> bool: return ry.t > 0.0))
 	queue_redraw()
 
 func _room_check() -> void:
@@ -106,28 +109,53 @@ func strike(e: Enemy, kind: Hit.Kind, dmg: float, payload: Dictionary, kb: float
 	h.add_payload(payload)
 	return e.hurt(h)
 
+## A sun disk hits `e`. Красное солнышко (ТЗ SD-01): the disk blinds, and on
+## an enemy blind before the hit it ricochets on (disk_bounce).
 func _disk_hit(e: Enemy, dmg: float) -> void:
+	var was_blind := e.status.blinded()
+	_disk_strike(e, dmg)
+	var ctx_duos := _b().ctx(Tune.data).get("duos", {}) as Dictionary
+	for o in disk_bounce(e, was_blind, _enemies(), ctx_duos, func(t: Enemy) -> void: _disk_strike(t, dmg)):
+		rays.append({ "a": e.center(), "b": o.center(), "t": 0.2 })
+
+## One disk hit without the ricochet: halo bonus, Красное солнышко blind,
+## Солнечный вихрь cuts and knockback.
+func _disk_strike(e: Enemy, dmg: float) -> void:
 	var b := _b()
 	var duos := b.duos
 	var d := dmg * (Tune.f("halo_mult") if e.status.halo > StatusSet.EPS else 1.0)
 	var p := {}
 	var kb := 0.0
 	if "duo_dawn" in duos:
-		var r := b.row("duo_dawn")
-		if e.status.blinded():
-			d *= float(r.get("dmg_mult", 1.5))
-		RunBuild._add_status(p, "blind", float(r.get("blind", 0.5)), Tune.data)
+		RunBuild._add_status(p, "blind", float(b.row("duo_dawn").get("blind", 0.5)), Tune.data)
 	if "duo_sun_wheel" in duos:
 		var r2 := b.row("duo_sun_wheel")
 		RunBuild._add_status(p, "cuts", float(r2.get("cuts", 1)), Tune.data)
 		kb = float(r2.get("kb", 240))
 	strike(e, Hit.Kind.PROJECTILE, d, p, kb, e.position.x - signf(e.position.x - hero.position.x))
 
+## Красное солнышко ricochets (ТЗ SD-01) of a disk that hit `first`
+## (`first_blind` = it was blind before the hit): up to bounce times to the
+## nearest living enemy of `pool` within bounce_r not hit yet; `hit_fn` strikes
+## each. Returns the enemies struck, in order. Static so tests drive it.
+static func disk_bounce(first: Enemy, first_blind: bool, pool: Array[Enemy], duos: Dictionary, hit_fn: Callable) -> Array[Enemy]:
+	var others: Array[Enemy] = []
+	var pts: Array[Vector2] = []
+	for o in pool:
+		if o != first and not o.dead:
+			others.append(o)
+			pts.append(o.center())
+	var out: Array[Enemy] = []
+	for i in DuoRules.dawn_chain(duos, first_blind, first.center(), pts):
+		hit_fn.call(others[i])
+		out.append(others[i])
+	return out
+
 # ---------------- Khors: disks ----------------
 
 func _orbit_count() -> int:
 	var b := _b()
-	var n := int(b.value("khors_p", "orbit", 0.0)) + orbit_tmp.size()
+	var n := int(b.value("khors_p", "orbit", 0.0)) + orbit_tmp.size() + GodLegends.orbit_plus(b)  # «Небесное колесо»
 	return mini(n, int(Tune.f("orbit_max")))
 
 func _tick_orbit(dt: float) -> void:
@@ -185,6 +213,13 @@ func on_swing() -> void:
 		shots.append({ "kind": "disk", "pos": hero.position - Vector2(0, Player.H * 0.55), "vel": dir * Tune.f("boom_range") / Tune.f("boom_time"),
 			"r": Tune.f("disk_r"), "dmg": k * Tune.f("strike_dmg"), "life": Tune.f("boom_time") * 2.0 + 0.4, "age": 0.0,
 			"boom": { "out": Tune.f("boom_time"), "back": Tune.f("boom_time") }, "hit": {}, "col": Enemy.god_colour("khors"), "pierce": 99, "look": "disk" })
+
+## «Небесное колесо» (khors_leg, ТЗ SD-05): every Flare throws a ring of
+## ring_plus disks of ring_k × flare_dmg × `power`, whatever its rune.
+func legend_ring(at: Vector2, power: float) -> void:
+	var lr := GodLegends.flare_ring(_b())
+	if int(lr.n) > 0:
+		disk_ring(at, int(lr.n), float(lr.k) * Tune.f("flare_dmg") * power)
 
 ## Колесо солнца: a ring of `n` disks from `at`.
 func disk_ring(at: Vector2, n: int, dmg: float) -> void:
@@ -297,81 +332,112 @@ func _seek_halo(s: Dictionary, list: Array[Enemy], dt: float) -> void:
 func _dog_on() -> bool:
 	return _b().has_god("semargl")
 
-func _dog_home() -> Vector2:
-	return hero.position + Vector2(-50.0 * hero.face, -90.0)
+## Dog `i`'s rest point beside the hero (the second one a step further back).
+func _dog_home(i: int = 0) -> Vector2:
+	return hero.position + Vector2((-50.0 - 40.0 * i) * hero.face, -90.0 + 14.0 * i)
 
-## Огненные крылья: the dog may jump at once.
+## Keeps one dog per GodLegends.dog_count (a new one starts at its rest point).
+func _sync_dogs() -> void:
+	var n := GodLegends.dog_count(_b()) if hero and _b() else 1
+	while dogs.size() < n:
+		var i := dogs.size()
+		var at := _dog_home(i) if hero else Vector2.ZERO
+		dogs.append({ "pos": at, "state": "idle", "t": 0.0, "cd": 0.0, "target": null, "bites": 0, "from": at })
+	while dogs.size() > n:
+		dogs.pop_back()
+
+## Огненные крылья: the dogs may jump at once.
 func dog_now() -> void:
-	dog_cd = 0.0
+	for d in dogs:
+		d.cd = 0.0
 
-## Стая: `n` bites in a row on the next prey.
+## Стая: `n` bites in a row on the next prey (the first dog).
 func dog_pack(n: int) -> void:
-	dog_bites = maxi(dog_bites, n)
-	dog_cd = 0.0
+	_sync_dogs()
+	dogs[0].bites = maxi(int(dogs[0].bites), n)
+	dogs[0].cd = 0.0
 
 func _tick_dog(dt: float) -> void:
 	if not _dog_on():
-		dog_state = "idle"
+		for d in dogs:
+			d.state = "idle"
 		return
-	dog_cd -= dt
-	match dog_state:
-		"idle":
-			dog_pos = dog_pos.lerp(_dog_home() + Vector2(0, sin(_t * 3.0) * 6.0), clampf(dt * 8.0, 0.0, 1.0))
-			if dog_cd <= 0.0:
-				dog_target = _dog_pick()
-				if dog_target:
-					dog_state = "fly"
-					dog_t = 0.0
-					dog_from = dog_pos
-		"fly":
-			dog_t += dt
-			if dog_target == null or not is_instance_valid(dog_target) or dog_target.dead:
-				dog_state = "back"
-				dog_t = 0.0
-				dog_from = dog_pos
-				return
-			var k := clampf(dog_t / Tune.f("dog_fly"), 0.0, 1.0)
-			dog_pos = dog_from.lerp(dog_target.center(), k * k * (3.0 - 2.0 * k))
-			if k >= 1.0:
-				_bite(dog_target)
-				if dog_bites > 1 and not dog_target.dead:
-					dog_bites -= 1
-					dog_state = "fly"
-					dog_t = Tune.f("dog_fly") - Tune.f("dog_bite_gap")
-					dog_from = dog_target.center() + Vector2(-hero.face * 40.0, -40.0)
-				else:
-					dog_bites = 0
-					dog_state = "back"
-					dog_t = 0.0
-					dog_from = dog_pos
-		"back":
-			dog_t += dt
-			var k2 := clampf(dog_t / Tune.f("dog_back"), 0.0, 1.0)
-			dog_pos = dog_from.lerp(_dog_home(), k2)
-			if k2 >= 1.0:
-				dog_state = "idle"
-				dog_cd = Tune.f("dog_cd") * _b().value("semargl_p", "dog_cd", 1.0)
+	_sync_dogs()
+	for i in dogs.size():
+		_tick_one_dog(dogs[i], i, dt)
 
-func _dog_pick() -> Enemy:
+func _tick_one_dog(d: Dictionary, i: int, dt: float) -> void:
+	d.cd = float(d.cd) - dt
+	match String(d.state):
+		"idle":
+			d.pos = (d.pos as Vector2).lerp(_dog_home(i) + Vector2(0, sin(_t * 3.0 + i) * 6.0), clampf(dt * 8.0, 0.0, 1.0))
+			if float(d.cd) <= 0.0:
+				d.target = _dog_pick(d)
+				if d.target:
+					d.state = "fly"
+					d.t = 0.0
+					d.from = d.pos
+		"fly":
+			d.t = float(d.t) + dt
+			var tg: Enemy = d.target if is_instance_valid(d.target) else null
+			if tg == null or tg.dead:
+				d.target = null
+				d.state = "back"
+				d.t = 0.0
+				d.from = d.pos
+				return
+			var k := clampf(float(d.t) / Tune.f("dog_fly"), 0.0, 1.0)
+			d.pos = (d.from as Vector2).lerp(tg.center(), k * k * (3.0 - 2.0 * k))
+			if k >= 1.0:
+				_bite(tg, d.pos)
+				if int(d.bites) > 1 and not tg.dead:
+					d.bites = int(d.bites) - 1
+					d.state = "fly"
+					d.t = Tune.f("dog_fly") - Tune.f("dog_bite_gap")
+					d.from = tg.center() + Vector2(-hero.face * 40.0, -40.0)
+				else:
+					d.bites = 0
+					d.state = "back"
+					d.t = 0.0
+					d.from = d.pos
+		"back":
+			d.t = float(d.t) + dt
+			var k2 := clampf(float(d.t) / Tune.f("dog_back"), 0.0, 1.0)
+			d.pos = (d.from as Vector2).lerp(_dog_home(i), k2)
+			if k2 >= 1.0:
+				d.state = "idle"
+				d.cd = Tune.f("dog_cd") * _b().value("semargl_p", "dog_cd", 1.0)
+
+## Nearest prey within dog_range (GodLegends.dog_prey: marked, or any god status
+## with «Стая Семаргла»); an enemy another dog is after only when no other.
+func _dog_pick(me: Dictionary) -> Enemy:
 	var best: Enemy = null
-	var bd := Tune.f("dog_range")
+	var bd := INF
+	var taken: Array = []
+	for d in dogs:
+		if d != me and d.target != null and is_instance_valid(d.target):
+			taken.append(d.target)
 	for e in _enemies():
-		if e.status.prey <= StatusSet.EPS:
+		if not GodLegends.dog_prey(_b(), e.status):
 			continue
-		var d := e.center().distance_to(hero.position)
-		if d < bd:
-			bd = d
+		var dist := e.center().distance_to(hero.position)
+		if dist >= Tune.f("dog_range"):
+			continue
+		if e in taken:
+			dist += Tune.f("dog_range")  # the other dog has it: only if nothing else
+		if dist < bd:
+			bd = dist
 			best = e
 	return best
 
-func _bite(e: Enemy) -> void:
+func _bite(e: Enemy, from: Vector2) -> void:
 	var b := _b()
 	var p := {}
 	if "duo_fire_dog" in b.duos:
 		RunBuild._add_status(p, "burn", float(b.row("duo_fire_dog").get("burn", 1.0)), Tune.data)
 	if "duo_hunt" in b.duos:
 		RunBuild._add_status(p, "shock", float(b.row("duo_hunt").get("shock", 1)), Tune.data)
-	strike(e, Hit.Kind.PROJECTILE, Tune.f("dog_dmg"), p, Tune.f("dog_kb"), dog_pos.x - signf(e.position.x - dog_pos.x))
+	strike(e, Hit.Kind.PROJECTILE, Tune.f("dog_dmg"), p, Tune.f("dog_kb"), from.x - signf(e.position.x - from.x))
 	if hero.world:
 		hero.world.add_ring(e.center(), 40.0)
 
@@ -403,16 +469,18 @@ func light_spots() -> Array[Vector4]:
 		if n > 0:
 			out.append(Vector4(hero.position.x, hero.position.y - Player.H * 0.5, Tune.f("orbit_r") + 40.0, 0.4))
 		if _dog_on():
-			out.append(Vector4(dog_pos.x, dog_pos.y, 70.0, 0.5))
+			for d in dogs:
+				out.append(Vector4((d.pos as Vector2).x, (d.pos as Vector2).y, 70.0, 0.5))
 	return out
 
 # ---------------- Svyatovit: the cross ----------------
 
 ## Крестовый удар: 4 boxes cross_w × cross_h up, down, left and right of the
 ## hero's centre; each enemy once, dmg = k × strike_dmg with `payload`.
-func cross(k: float, payload: Dictionary) -> void:
+## `reach` > 0 sets the arm length instead of cross_w («Аркона»).
+func cross(k: float, payload: Dictionary, reach: float = 0.0) -> void:
 	var c := hero.position - Vector2(0, Player.H * 0.5)
-	var cw := Tune.f("cross_w")
+	var cw := reach if reach > 0.0 else Tune.f("cross_w")
 	var ch := Tune.f("cross_h")
 	var boxes: Array[Rect2] = [Rect2(c + Vector2(0, -ch / 2.0), Vector2(cw, ch)), Rect2(c + Vector2(-cw, -ch / 2.0), Vector2(cw, ch)),
 		Rect2(c + Vector2(-ch / 2.0, -cw), Vector2(ch, cw)), Rect2(c + Vector2(-ch / 2.0, 0), Vector2(ch, cw))]
@@ -422,9 +490,16 @@ func cross(k: float, payload: Dictionary) -> void:
 	for e in _enemies():
 		if boxes.any(func(r: Rect2) -> bool: return r.intersects(e.hurt_rect())):
 			strike(e, Hit.Kind.STRIKE, k * Tune.f("strike_dmg"), p, Tune.f("knockback"))
-	crosses.append({ "pos": c, "t": 0.25 })
+	crosses.append({ "pos": c, "t": 0.25, "w": cw })
 	if hero.world:
 		hero.world.add_shake(2.0)
+
+## «Аркона» (svyatovit_leg, ТЗ SD-05): the combo finisher strikes a cross
+## with the Strike-slot payload. Nothing without the legend.
+func finisher_cross() -> void:
+	var fc := GodLegends.finisher_cross(_b())
+	if not fc.is_empty():
+		cross(float(fc.k), _b().payload("strike", 1.0, Tune.data, true), float(fc.reach))
 
 # ---------------- kill heals (Dazhbog, Yarilo) ----------------
 
@@ -442,12 +517,27 @@ func _on_killed(enemy: Node2D, _hit: RefCounted) -> void:
 			hero.add_shield(float(b.row("duo_vesna").get("shield", 4)))
 
 func _heal(key: String, v: float, cap: float) -> void:
-	var left := cap - float(healed.get(key, 0.0))
-	var add := minf(Difficulty.heal(v), left)
+	heal_capped(key, v, cap)
+
+## Heals the hero `v` (Difficulty.heal) under `cap` per room for `key` (the
+## room total resets in _room_check). Returns the hp given.
+func heal_capped(key: String, v: float, cap: float) -> float:
+	var add := DuoRules.capped_heal(Difficulty.heal(v), cap, float(healed.get(key, 0.0)))
 	if add <= 0.0:
-		return
+		return 0.0
 	healed[key] = float(healed.get(key, 0.0)) + add
 	hero.hp = minf(Legacy.max_hp(), hero.hp + add)
+	return add
+
+## «Чёрная чаша» (chernobog_leg, ТЗ SD-05): a gloom burst that hit `hits`
+## enemies heals gloom_heal each, room_cap per room.
+func gloom_heal(hits: int) -> void:
+	if hero == null or hero.dead or _b() == null:
+		return
+	var v := GodLegends.gloom_heal(_b(), hits, float(healed.get("chernobog_leg", 0.0)))
+	if v > 0.0:
+		healed["chernobog_leg"] = float(healed.get("chernobog_leg", 0.0)) + v
+		hero.hp = minf(Legacy.max_hp(), hero.hp + v)
 
 # ---------------- look ----------------
 
@@ -506,12 +596,15 @@ func _draw() -> void:
 			_:
 				draw_circle(p2, float(s.r) * 1.8, Color(s.col, 0.25))
 				draw_circle(p2, float(s.r) * 0.7, Color(1, 0.92, 0.6))
+	# Красное солнышко ricochets.
+	for ry in rays:
+		draw_line(ry.a, ry.b, Color(kc, float(ry.t) / 0.2), 4.0)
 	# Cross flashes.
 	var vc := Enemy.god_colour("svyatovit")
 	for c in crosses:
 		var cp: Vector2 = c.pos
 		var al := float(c.t) / 0.25
-		var cw := Tune.f("cross_w")
+		var cw := float(c.get("w", Tune.f("cross_w")))
 		draw_line(cp - Vector2(cw, 0), cp + Vector2(cw, 0), Color(vc, al), 10.0 * al + 2.0)
 		draw_line(cp - Vector2(0, cw), cp + Vector2(0, cw), Color(vc, al), 10.0 * al + 2.0)
 	# Горн Сварога: the charge ring.
@@ -525,18 +618,20 @@ func _draw() -> void:
 			draw_circle(hc, 58.0, Color(sc, 0.15 + 0.1 * sin(_t * 20.0)))
 	# The dog.
 	if _dog_on():
-		_draw_dog()
+		for d in dogs:
+			_draw_dog(d)
 
 func _draw_disk(p: Vector2, c: Color) -> void:
 	draw_circle(p, 16.0, Color(c, 0.22))
 	draw_circle(p, Tune.f("disk_r"), c)
 	draw_arc(p, Tune.f("disk_r") - 3.0, _t * 9.0, _t * 9.0 + PI, 8, Color(1, 1, 1, 0.8), 2.0)
 
-func _draw_dog() -> void:
+func _draw_dog(d: Dictionary) -> void:
 	var c := Enemy.god_colour("semargl")
 	var fire := Color("#ffb04a")
-	var p := dog_pos
-	var f := float(hero.face) if dog_state == "idle" else signf((dog_target.center().x if dog_target and is_instance_valid(dog_target) else hero.position.x) - p.x + 0.001)
+	var p: Vector2 = d.pos
+	var tg: Enemy = d.target if is_instance_valid(d.target) else null
+	var f := float(hero.face) if String(d.state) == "idle" else signf((tg.center().x if tg else hero.position.x) - p.x + 0.001)
 	draw_circle(p, 26.0, Color(fire, 0.12))
 	for i in 3:
 		draw_circle(p - Vector2(f * (14.0 + i * 10.0), -2.0 + i * 2.0), 6.0 - i * 1.5, Color(fire, 0.5 - i * 0.12))

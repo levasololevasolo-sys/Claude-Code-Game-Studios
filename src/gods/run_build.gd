@@ -294,8 +294,6 @@ func damage_mods(strike: bool) -> Dictionary:
 		m["heat"] = value("kupala_p", "heat", 1.0)
 	if has("chernobog_p"):
 		m["gloom"] = value("chernobog_p", "gloom_mult", 1.0)
-	if duos.has("duo_white_black"):
-		m["white_black"] = float(row("duo_white_black").get("dmg_mult", 1.5))
 	if has("reaper"):
 		m["reaper"] = value("reaper", "mult", 1.0)
 	if strike and has("edge"):
@@ -314,9 +312,6 @@ func ctx(tune: Dictionary) -> Dictionary:
 		d[id] = row(id)
 	var need := int(tune.get("shock_stacks", 3))
 	var bonus := int(value("perun_p", "jumps", 0.0))
-	if d.has("duo_storm"):
-		need = int((d["duo_storm"] as Dictionary).get("shock_stacks", need))
-		bonus += int((d["duo_storm"] as Dictionary).get("jumps", 1))
 	var share := float(tune.get("thread_share", 0.35)) * value("mokosh_p", "share", 1.0)
 	_ctx = { "shock_need": need, "jumps_bonus": bonus, "root_mult": value("zhiva_p", "root_mult", 1.0),
 		"shield_on_rooted": value("zhiva_p", "shield_on_rooted", 0.0), "duos": d, "mods": damage_mods(false),
@@ -439,8 +434,13 @@ func price(id: String) -> Dictionary:
 	var pr: Variant = row(id).get("price", {})
 	return pr if pr is Dictionary else {}
 
-## Product of the hurt_mult prices of the held runes (Цена крови).
+## Product of the hurt_mult prices of the held runes (Цена крови). «Чёрная
+## чаша» (chernobog_leg, ТЗ SD-05) sets the price instead: its hurt_mult_set
+## replaces the runes' hurt_mult prices.
 func hurt_mult() -> float:
+	for id in legends:
+		if row(id).has("hurt_mult_set"):
+			return float(row(id).hurt_mult_set)
 	var m := 1.0
 	for id in held():
 		m *= float(price(id).get("hurt_mult", 1.0))

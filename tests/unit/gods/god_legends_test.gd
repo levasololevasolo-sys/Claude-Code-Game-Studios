@@ -13,13 +13,17 @@ func _b(ids: Array) -> RunBuild:
 		b.take(id)
 	return b
 
-func test_eight_gods_have_one_legend_each() -> void:
+func test_every_slot_god_has_one_legend() -> void:
+	# ТЗ SD-05: 12 of 12 slot gods (Rod and Svarog hold no slot runes of a god).
 	var t := Tune.table("runes")
-	var n := 0
-	for g: String in ["perun", "veles", "stribog", "zhiva", "kupala", "mokosh", "dazhbog", "yarilo"]:
+	var gods := {}
+	for id: String in t:
+		var r: Variant = t[id]
+		if r is Dictionary and String((r as Dictionary).get("slot", "")) == "strike" and String((r as Dictionary).get("god", "rod")) != "rod":
+			gods[String(r.god)] = true
+	assert_int(gods.size()).is_equal(12)
+	for g: String in gods:
 		assert_int(GodLegends.of_god(t, g).size()).is_equal(1)
-		n += 1
-	assert_int(n).is_equal(8)
 
 func test_fern_stays_out_of_the_doors() -> void:
 	assert_bool("kupala_fern" in GodLegends.of_god(Tune.table("runes"), "kupala")).is_false()
@@ -82,3 +86,52 @@ func test_legends_survive_the_save() -> void:
 	var c := RunBuild.from_dict(b.to_dict())
 	assert_bool(c.has("dazhbog_leg")).is_true()
 	assert_float(float(c.payload("strike", 1.0, Tune.data).get("blind", 0.0))).is_greater(0.0)
+
+func test_khors_leg_ring_on_any_flare() -> void:
+	var b := _b(["khors_s", "khors_p", "perun_f"])
+	assert_int(int(GodLegends.flare_ring(b).n)).is_equal(0)
+	assert_int(GodLegends.orbit_plus(b)).is_equal(0)
+	b.take("khors_leg")
+	var row := b.row("khors_leg")
+	var ring := GodLegends.flare_ring(b)
+	assert_int(int(ring.n)).is_equal(int(row.ring_plus))
+	assert_float(float(ring.k)).is_equal_approx(float(row.ring_k), 0.0001)
+	assert_int(GodLegends.orbit_plus(b)).is_equal(1)
+	# The Flare carries the halo whatever rune (here Perun's) sits in the slot.
+	assert_float(float(b.payload("flare", 1.0, Tune.data).get("halo", 0.0))).is_greater(0.0)
+
+func test_chernobog_leg_heal_capped() -> void:
+	var b := _b(["chernobog_s", "chernobog_p"])
+	assert_float(GodLegends.gloom_heal(b, 5, 0.0)).is_equal(0.0)
+	assert_float(b.hurt_mult()).is_equal_approx(1.15, 0.0001)
+	b.take("chernobog_leg")
+	assert_float(GodLegends.gloom_heal(b, 5, 0.0)).is_equal_approx(5.0, 0.0001)
+	assert_float(GodLegends.gloom_heal(b, 20, 0.0)).is_equal_approx(12.0, 0.0001)
+	assert_float(GodLegends.gloom_heal(b, 5, 10.0)).is_equal_approx(2.0, 0.0001)
+	assert_float(GodLegends.gloom_heal(b, 5, 12.0)).is_equal(0.0)
+	# The price is set, not stacked: 1.25 instead of 1.15.
+	assert_float(b.hurt_mult()).is_equal_approx(1.25, 0.0001)
+	# Every dash casts gloom, even with an empty dash slot.
+	assert_float(float(b.payload("dash", 1.0, Tune.data).get("gloom", 0.0))).is_greater(0.0)
+
+func test_semargl_leg_two_dogs() -> void:
+	var b := _b(["semargl_s", "semargl_p"])
+	var burning := StatusSet.new()
+	burning.add_burn(2.0)
+	assert_int(GodLegends.dog_count(b)).is_equal(1)
+	assert_bool(GodLegends.dog_prey(b, burning)).is_false()
+	b.take("semargl_leg")
+	assert_int(GodLegends.dog_count(b)).is_equal(2)
+	assert_bool(GodLegends.dog_prey(b, burning)).is_true()
+	assert_bool(GodLegends.dog_prey(b, StatusSet.new())).is_false()
+
+func test_svyatovit_leg_finisher_cross() -> void:
+	var b := _b(["svyatovit_s", "svyatovit_p"])
+	assert_bool(GodLegends.finisher_cross(b).is_empty()).is_true()
+	b.take("svyatovit_leg")
+	var fc := GodLegends.finisher_cross(b)
+	assert_float(float(fc.k)).is_equal_approx(1.0, 0.0001)
+	assert_float(float(fc.reach)).is_equal_approx(110.0, 0.0001)
+	# Every Strike exposes the enemy.
+	var c := _b(["kupala_s", "svyatovit_p", "svyatovit_leg"])
+	assert_float(float(c.payload("strike", 1.0, Tune.data).get("expose", 0.0))).is_greater(0.0)

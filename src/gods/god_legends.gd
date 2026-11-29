@@ -3,7 +3,9 @@
 ## god, and it changes a rule of the build instead of adding a number: statuses
 ## every hit of a slot carries whatever rune sits there (`adds`), and context
 ## changes (jumps_plus, thread_plus, root_mult, share_mult, steam_mult,
-## dash_cd_mult, yar_k). Rows live in assets/data/runes.json (slot "legend",
+## dash_cd_mult, yar_k; ТЗ SD-05: ring_plus, ring_k, orbit_plus, gloom_heal,
+## room_cap, hurt_mult_set, dogs_plus, prey_any_status, fin_cross_k,
+## cross_reach). Rows live in assets/data/runes.json (slot "legend",
 ## "god", "needs"). Pure: the build and the random number are parameters.
 class_name GodLegends
 extends RefCounted
@@ -74,3 +76,47 @@ static func plus(b: RunBuild, key: String) -> float:
 	for id in b.legends:
 		v += float(b.row(id).get(key, 0.0))
 	return v
+
+## True when any held legend sets flag `key` (prey_any_status).
+static func flag(b: RunBuild, key: String) -> bool:
+	for id in b.legends:
+		if bool(b.row(id).get(key, false)):
+			return true
+	return false
+
+## «Небесное колесо» (khors_leg): the disk ring every Flare throws, whatever
+## rune sits in the Flare slot: {n: disks (added to Колесо солнца's own ring),
+## k: share of flare_dmg per disk}. n = 0 without the legend.
+static func flare_ring(b: RunBuild) -> Dictionary:
+	return { "n": int(plus(b, "ring_plus")), "k": plus(b, "ring_k") }
+
+## «Небесное колесо»: extra orbit disks always circling the hero.
+static func orbit_plus(b: RunBuild) -> int:
+	return int(plus(b, "orbit_plus"))
+
+## «Чёрная чаша» (chernobog_leg): hp a gloom burst that hit `hits` enemies
+## heals, when `so_far` was already healed this room (room_cap per room).
+static func gloom_heal(b: RunBuild, hits: int, so_far: float) -> float:
+	var per := plus(b, "gloom_heal")
+	if per <= 0.0 or hits <= 0:
+		return 0.0
+	return DuoRules.capped_heal(per * hits, plus(b, "room_cap"), so_far)
+
+## «Стая Семаргла» (semargl_leg): how many fire dogs hunt (1 + dogs_plus).
+static func dog_count(b: RunBuild) -> int:
+	return 1 + int(plus(b, "dogs_plus"))
+
+## Is `s` (an enemy's StatusSet) prey for the dogs: Semargl's mark, or with
+## prey_any_status any god status.
+static func dog_prey(b: RunBuild, s: StatusSet) -> bool:
+	if s.prey > StatusSet.EPS:
+		return true
+	return flag(b, "prey_any_status") and s.has_god_status()
+
+## «Аркона» (svyatovit_leg): the cross of the combo finisher {k: × strike_dmg,
+## reach: arm length px}; {} without the legend.
+static func finisher_cross(b: RunBuild) -> Dictionary:
+	var k := plus(b, "fin_cross_k")
+	if k <= 0.0:
+		return {}
+	return { "k": k, "reach": plus(b, "cross_reach") }

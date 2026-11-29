@@ -819,6 +819,8 @@ func _mech_on_hit(e: Enemy, hit: Hit, fin: bool) -> void:
 func _finisher_extras() -> void:
 	var r := weapon.row()
 	var fs := forge_hook("fin_shot")
+	if powers:
+		powers.finisher_cross()  # С-13 «Аркона» (ТЗ SD-05)
 	if not fs.is_empty() and powers:
 		powers.fin_shots(fs, DamageRules.strike_damage(Tune.f("strike_dmg"), _body().mult, combo) * weapon.dmg_mult())
 	if weapon.mech() == "pull":
@@ -1249,6 +1251,7 @@ func _flare_gods() -> void:
 	if powers == null:
 		return
 	var at := position - Vector2(0, H * 0.5)
+	powers.legend_ring(at, flare_p)  # С-13 «Небесное колесо» (ТЗ SD-05)
 	match build.slot_god("flare"):
 		"khors":
 			powers.disk_ring(at, int(build.slot_value("flare", "ring", 6.0)), build.slot_value("flare", "ring_k", 0.5) * Tune.f("flare_dmg") * flare_p)
