@@ -143,6 +143,7 @@ func _probe_boss(ref: float) -> Dictionary:
 			row[0] = int(row[0]) + 1
 			if r.position.x > -50000.0 and _reach(p).intersects(r):
 				row[1] = int(row[1]) + 1
+				Events.hero_acted.emit(&"swing", 1.0)  # quest stages (Кощей's chain) answer a swing
 				var h := Hit.make(Hit.Kind.STRIKE, blow, p.position.x, 0.0)
 				h.source = p
 				row[2] = float(row[2]) + blow
