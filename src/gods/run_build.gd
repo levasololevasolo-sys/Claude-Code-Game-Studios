@@ -412,6 +412,18 @@ func yar_mult(slot: String, hp: float, hp_max: float) -> float:
 		return 1.0
 	return 1.0 + k * clampf(1.0 - hp / maxf(hp_max, 1.0), 0.0, 1.0)
 
+## Damage factor of the rune in combat `slot` by its level (balance pass 3,
+## «Сурица»): tuning rune_level_dmg[level - 1], 1.0 for an empty slot, a
+## missing key or level 1. It multiplies the slot's own hit (Удар, Рывок,
+## Вспышка), so raising a rune is a felt power step. Pure over `tune`.
+## E.g. rune_level_dmg [1.0, 1.35, 1.7], strike rune at level 3 -> 1.7.
+func level_k(slot: String, tune: Dictionary) -> float:
+	var id: String = slots.get(slot, "")
+	var ks: Array = tune.get("rune_level_dmg", [])
+	if id == "" or ks.is_empty():
+		return 1.0
+	return float(ks[clampi(level(id), 1, ks.size()) - 1])
+
 ## Gods with a held rune of any slot (the Semargl dog, Khors orbit), not Rod.
 func has_god(god: String) -> bool:
 	for id in held():

@@ -32,10 +32,12 @@ func _meta(mx: int, wins: int = 1, embers: int = 100000) -> MetaState:
 func test_boss_on_vitok_zero_gives_no_fern() -> void:
 	assert_int(int(Legacy.earn(0, 3, false, 0, false, _t()).fern)).is_equal(0)
 
-func test_boss_fern_grows_every_five_vitki() -> void:
-	assert_int(int(Legacy.earn(5, 1, false, 0, false, _t()).boss)).is_equal(2)
-	assert_int(int(Legacy.earn(15, 1, false, 0, false, _t()).boss)).is_equal(4)
-	assert_int(int(Legacy.earn(20, 1, false, 0, false, _t()).boss)).is_equal(5)
+## Balance pass 3: per_levels 5 -> 10 (a win kills 5 хозяева, not 3).
+func test_boss_fern_grows_every_ten_vitki() -> void:
+	assert_int(int(Legacy.earn(5, 1, false, 0, false, _t()).boss)).is_equal(1)
+	assert_int(int(Legacy.earn(10, 1, false, 0, false, _t()).boss)).is_equal(2)
+	assert_int(int(Legacy.earn(15, 1, false, 0, false, _t()).boss)).is_equal(2)
+	assert_int(int(Legacy.earn(20, 1, false, 0, false, _t()).boss)).is_equal(3)
 	assert_int(int(Legacy.earn(4, 2, false, 0, false, _t()).boss)).is_equal(2)
 
 func test_first_win_of_the_game_gives_twelve() -> void:

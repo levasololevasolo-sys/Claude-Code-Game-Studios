@@ -38,7 +38,7 @@ static func unlocks(runs_done: int, bosses: int, all_gods: Array[String], t: Dic
 	else:
 		gods.assign(all_gods)
 		types.append_array(["rod", "arms"])
-	if bosses >= 1:
+	if bosses >= int(t.get("surica_min_bosses", 1)):  # balance pass 3: 0 = from the first run
 		types.append("surica")
 	return { "gods": gods, "types": types }
 

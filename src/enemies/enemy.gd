@@ -203,14 +203,28 @@ func setup() -> void:
 		w *= vis_scale
 		h *= vis_scale
 	# GDD difficulty F1/F2: hp and wind-ups of the level (identity at «Былина»).
-	stats = Difficulty.scale_windups(stats, Difficulty.current, Difficulty.table(), Ash.mult("windup") * _navi_wind())
+	# Balance pass 3: an ordinary enemy's total wind-up factor has a floor
+	# (Difficulty.mob_wind_k); bosses keep theirs in _navi_wind().
+	var dtab := Difficulty.table()
+	var wx := Ash.mult("windup") * _navi_wind()
+	if not boss:
+		wx = Difficulty.mob_wind_k(Difficulty.value(Difficulty.current, "windup", dtab), wx, dtab)
+	stats = Difficulty.scale_windups(stats, Difficulty.current, dtab, wx)
 	# Витки F1 / F4: bosses take step.boss_hp instead of step.enemy_hp (never both).
-	max_hp *= tier_mult(tier, Tune.f("tier_hp")) * (Difficulty.f("enemy_hp") if Navi.level <= 0 or not boss \
-		else Difficulty.value(Difficulty.current, "enemy_hp", Difficulty.table()) * Ash.mult("enemy_hp") * NaviRunLaws.hp_step(true, Navi.level, Navi.table()))
-	if boss:  # Пепел «Ярость хозяина» (БЛ-2)
-		max_hp *= Ash.mult("boss_hp")
+	hp_k = Difficulty.f("enemy_hp") if Navi.level <= 0 or not boss \
+		else Difficulty.value(Difficulty.current, "enemy_hp", dtab) * Ash.mult("enemy_hp") * NaviRunLaws.hp_step(true, Navi.level, Navi.table())
+	var lair := is_lair_boss()
+	if lair:  # Пепел «Ярость хозяина» (БЛ-2): lair bosses only, not the хозяева мест
+		hp_k *= Ash.mult("boss_hp")
 		if stats.has("rest"):
 			stats["rest"] = float(stats.rest) * Ash.mult("boss_rest")
+	# Balance pass 3: level x Пепел x виток is held at its cap (difficulty.json).
+	# A lair boss's NG+ hp (LairBoss.ng_hp, already in max_hp) joins the capped product.
+	var ng: Variant = get("ng_hp") if lair else null
+	var ngk := float(ng) if ng != null and float(ng) > 0.0 else 1.0
+	hp_base = max_hp * tier_mult(tier, Tune.f("tier_hp")) / ngk
+	hp_k *= ngk
+	max_hp = hp_base * Difficulty.cap_for(hp_k, "boss_hp_cap" if lair else "enemy_hp_cap", dtab)
 	if mark != "":
 		max_hp *= Tune.f("elite_hp")
 		w *= Tune.f("elite_size")
@@ -221,6 +235,16 @@ func setup() -> void:
 	hp = max_hp
 	t = _range("enemy_first_t")
 	cd = _range("enemy_first_cd")
+
+## Max hp at spawn before level x Пепел x виток (the stat x tier, with a lair
+## boss's Навьи стадии), and that product (with NG+) before its cap.
+var hp_base: float = 0.0
+var hp_k: float = 1.0
+
+## True for a lair boss (a хозяин логова), false for a хозяин места (MiniBoss)
+## and every ordinary enemy.
+func is_lair_boss() -> bool:
+	return boss and not (self is MiniBoss)
 
 ## The виток's wind-up factor; a boss's total (difficulty × Пепел × NG+ × виток)
 ## is held at step.boss_wind_total_floor (F5, NaviRunLaws.boss_wind_k).
@@ -406,7 +430,7 @@ func _stat_range(lo: String, hi: String) -> float:
 ## Damage multiplier to the hero from the tier and the difficulty (GDD F 4.2,
 ## difficulty F1; ash and armour later).
 func dmg_mult() -> float:
-	var m := tier_mult(tier, Tune.f("tier_dmg")) * Difficulty.f("enemy_dmg")
+	var m := tier_mult(tier, Tune.f("tier_dmg")) * Difficulty.enemy_dmg()  # capped, balance pass 3
 	if ice_copy:
 		m *= Tune.f("ice_copy_dmg")
 	if status.blinded():

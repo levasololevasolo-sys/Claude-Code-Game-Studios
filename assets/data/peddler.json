@@ -7,11 +7,11 @@
   "reach": 110.0,
   "goods": {
     "live_water": { "name": "Живая вода", "desc": "+40% здоровья", "catch": "", "price": 30, "effect": { "heal_frac": 0.4 } },
-    "dead_water": { "name": "Мёртвая вода", "desc": "раны затягиваются целиком", "catch": "но заберёт ещё 15% углей", "price": 40, "effect": { "heal_frac": 1.0, "embers_frac": 0.15 } },
+    "dead_water": { "name": "Мёртвая вода", "desc": "раны затягиваются целиком", "catch": "но заберёт ещё 5% углей", "price": 40, "effect": { "heal_frac": 1.0, "embers_frac": 0.05 } },
     "whetstone": { "name": "Точило", "desc": "одна твоя руна на уровень выше", "catch": "", "price": 60, "effect": { "raise": 1 } },
     "candle": { "name": "Свечной огарок", "desc": "Вспышка заряжается сразу", "catch": "", "price": 20, "effect": { "charge_hits": 6 } },
     "bundle": { "name": "Узелок с оружием", "desc": "оружие наугад", "catch": "что внутри — не скажет", "price": 45, "effect": { "weapon": "door" } },
     "fortune": { "name": "Ворожба", "desc": "выбор из рун бога-покровителя", "catch": "но возьмёт 10% здоровья", "price": 70, "effect": { "offer": "patron", "hp_frac": 0.1 } },
-    "cheap_charm": { "name": "Дешёвый оберег", "desc": "+25% здоровья и полная Вспышка", "catch": "сдача пропадает: ещё 20% углей", "price": 35, "effect": { "heal_frac": 0.25, "charge_hits": 10, "embers_frac": 0.2 } }
+    "cheap_charm": { "name": "Дешёвый оберег", "desc": "+25% здоровья и полная Вспышка", "catch": "сдача пропадает: ещё 7% углей", "price": 35, "effect": { "heal_frac": 0.25, "charge_hits": 10, "embers_frac": 0.07 } }
   }
 }

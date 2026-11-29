@@ -130,8 +130,9 @@ func test_koschei_19_enters_both_stages_in_order_and_breaks_only_in_the_last() -
 	var e := _boss("koschei", 19)
 	e.finisher_on = true
 	assert_int(e.last_phase()).is_equal(5)
-	assert_float(e.stage_mark(1)).is_equal_approx(0.5 / 1.5, 0.001)
-	assert_float(e.stage_mark(2)).is_equal_approx(0.2 / 1.5, 0.001)
+	# balance pass 3: koschei shares 0.2 + 0.15 (was 0.3 + 0.2), s = 0.35.
+	assert_float(e.stage_mark(1)).is_equal_approx(0.35 / 1.35, 0.001)
+	assert_float(e.stage_mark(2)).is_equal_approx(0.15 / 1.35, 0.001)
 	_to_stage(e, 1)
 	assert_str(e.line).is_equal(String(_stage_row("koschei", 19, 1).line))
 	assert_bool(e.on_break()).is_false()

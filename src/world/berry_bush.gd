@@ -37,7 +37,7 @@ func hurt(_hit: Hit) -> float:
 	flash = Tune.f("enemy_flash_time")
 	var p := world.player if world else null
 	if p and is_instance_valid(p) and not p.dead:
-		p.hp = minf(Tune.f("player_hp"), p.hp + Tune.f("player_hp") * heal_pct)
+		p.hp = Legacy.heal_pct(p.hp, heal_pct)  # balance pass 3: was capped at the bare 100 hp
 		world.add_ring(position + Vector2(0, -20), 50.0)
 	return 0.0
 

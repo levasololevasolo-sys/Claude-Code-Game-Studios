@@ -2,11 +2,12 @@
  "_note": "Витки Нави (design/gdd/navi-turns.md, contract navi-turns-contract.md). N = Navi.level 0..max (20). Win k (Koschei killed) opens виток k; the 20th clear is played on виток 19 (true ending); виток 20 = post-game, no further law. Виток 0 = identity: no row below applies (every 'from' >= 1). Laws are cumulative: виток N applies every row with from <= N / n <= N. step: enemy hp x(1+enemy_hp*N), damage to the hero x(1+enemy_dmg*N), wind-ups x max(windup_floor, 1+windup*N); bosses use boss_hp instead of enemy_hp. All multipliers MULTIPLY with difficulty, Пепел (ash.json) and boss_ng.json. Times s, distances px, speeds px/s, angles rad, dmg = multiple of the owner's own base damage (mobs: the attack's dmg key; bosses: the boss dmg).",
  "max": 20,
  "step": {
-  "enemy_hp": 0.05,
-  "enemy_dmg": 0.04,
+  "_balance": "design/balance/balance-pass-3-2026-11-29.md: enemy_hp 0.05 -> 0.04, enemy_dmg 0.04 -> 0.03, boss_hp 0.025 -> 0.0 (bosses grow by NG+ hp, capped at +12%, and by their Навьи стадии; koschei stage hp_share 0.3/0.2 -> 0.2/0.15: Кощей on виток 19 about 147 s instead of about 280 s), reinforce.n 2 -> 1, mini_bosses hp_per_level 0.04 -> 0.015. The laws (Подмога, Восставшие, elite) add threat the step leaves out: hero power / threat fell to 0.85 at виток 12 and 0.72 at 20. Bosses also take NG+ hp (boss_ng.json, capped at +12%) and the Навьи стадии; the whole spawn product is held at difficulty.json boss_hp_cap / enemy_hp_cap.",
+  "enemy_hp": 0.04,
+  "enemy_dmg": 0.03,
   "windup": -0.008,
   "windup_floor": 0.88,
-  "boss_hp": 0.025,
+  "boss_hp": 0.0,
   "boss_wind_total_floor": 0.7,
   "embers": 0.04
  },
@@ -695,7 +696,7 @@
   "_note": "Law 12: once per combat room, when alive enemies drop to trigger and the room spawned at least min_room enemies, n enemies walk in from the view edges after warn s (a dust stripe at the edge).",
   "trigger": 1,
   "min_room": 3,
-  "n": 2,
+  "n": 1,
   "warn": 0.8,
   "pool": "location_roster+new_kinds",
   "not_in": [
@@ -1039,7 +1040,7 @@
     "from": 11,
     "id": "koschei_navya",
     "name": "Кощеево царство",
-    "hp_share": 0.3,
+    "hp_share": 0.2,
     "rest": 0.9,
     "fast": 1.45,
     "line": "Смерть моя далеко. А твоя — вот она.",
@@ -1098,7 +1099,7 @@
     "from": 19,
     "id": "koschei_navya_2",
     "name": "Смерть в игле",
-    "hp_share": 0.2,
+    "hp_share": 0.15,
     "rest": 0.8,
     "fast": 1.55,
     "line": "Сломаешь иглу — сломаешь меня. Если поймаешь.",
@@ -1163,7 +1164,7 @@
  "mini_bosses": {
   "_note": "Хозяева мест (mini_bosses.json, neighbour thread), move_from spread 4/6/9/13/16: hp x(1+hp_per_level*N), dmg x(1+dmg_per_level*N) instead of the plain step; move added at Navi.level >= move_from. wind before multipliers.",
   "vodyanoy": {
-   "hp_per_level": 0.04,
+   "hp_per_level": 0.015,
    "dmg_per_level": 0.035,
    "move_from": 4,
    "move": {
@@ -1181,7 +1182,7 @@
    }
   },
   "leshy": {
-   "hp_per_level": 0.04,
+   "hp_per_level": 0.015,
    "dmg_per_level": 0.035,
    "move_from": 6,
    "move": {
@@ -1201,7 +1202,7 @@
    }
   },
   "metelitsa": {
-   "hp_per_level": 0.04,
+   "hp_per_level": 0.015,
    "dmg_per_level": 0.035,
    "move_from": 9,
    "move": {
@@ -1224,7 +1225,7 @@
    }
   },
   "solovey": {
-   "hp_per_level": 0.04,
+   "hp_per_level": 0.015,
    "dmg_per_level": 0.035,
    "move_from": 13,
    "move": {
@@ -1244,7 +1245,7 @@
    }
   },
   "viy": {
-   "hp_per_level": 0.04,
+   "hp_per_level": 0.015,
    "dmg_per_level": 0.035,
    "move_from": 16,
    "move": {

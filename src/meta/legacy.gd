@@ -49,6 +49,13 @@ static func start_q() -> int:
 static func max_hp() -> float:
 	return Tune.f("player_hp") + add("hero_hp")
 
+## Hero hp after a heal of `pct` x max hp (a berry bush, a curio): the level's
+## and the tree's heal factors apply (Difficulty.heal), the result never passes
+## max_hp() and never lowers `hp` (balance pass 3: both props used to clamp at
+## the bare player_hp, so a hero over 100 hp lost health on touch).
+static func heal_pct(hp: float, pct: float) -> float:
+	return maxf(hp, minf(max_hp(), hp + Difficulty.heal(max_hp() * pct)))
+
 ## Factor on damage taken by the hero: 1 − hero_dr («Дубовая кора»), never below 0.
 static func hurt_mult() -> float:
 	return maxf(0.0, 1.0 - add("hero_dr"))
@@ -208,8 +215,10 @@ static func full(meta: MetaState, t: Dictionary) -> bool:
 	return not nodes(t).is_empty()
 
 ## Effect sums of `meta`'s bought, switched-on nodes: key -> value × rank. Pure.
-static func effects(meta: MetaState, t: Dictionary) -> Dictionary:
-	var out: Dictionary = {}
+## `armor_t` (assets/data/armor.json) adds the bought armor's numbers on top
+## (armor_effects); {} reads the shipped table, {"slots": {}} leaves armor out.
+static func effects(meta: MetaState, t: Dictionary, armor_t: Dictionary = {}) -> Dictionary:
+	var out: Dictionary = armor_effects(meta.armor, meta.armor_pick, armor_t if not armor_t.is_empty() else Tune.table("armor"))
 	var s: Variant = meta.extra.get(SAVE_KEY)
 	if not (s is Dictionary):
 		return out
@@ -225,6 +234,30 @@ static func effects(meta: MetaState, t: Dictionary) -> Dictionary:
 		var e: Dictionary = (n as Dictionary).get("effects", {})
 		for k: String in e:
 			out[k] = float(out.get(k, 0.0)) + float(e[k]) * r
+	return out
+
+## Power of the bought armor (GDD armor-and-hero-progression 4.2-4.3, balance
+## pass 3): each slot adds step x n(T) to its effect key `fx` (n = 0 at tier 0,
+## 1 at tiers 1-2, 2 at tiers 3-4), plus the numeric tier-2 choice A (`t2a`)
+## when that choice is picked. Keys are the tree's own (hero_hp, hero_dr,
+## hero_dmg) plus dash_cd and embers_drop, so every read point already sums
+## armor and tree. Pure. E.g. torso 4 with «Стёганка» -> {"hero_hp": 60}.
+static func armor_effects(armor: Dictionary, picks: Dictionary, cfg: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	var slots: Dictionary = cfg.get("slots", {})
+	for slot: String in slots:
+		var row: Dictionary = slots[slot]
+		var tier := clampi(int(armor.get(slot, 0)), 0, int(cfg.get("max_tier", 4)))
+		var key := String(row.get("fx", ""))
+		if tier <= 0 or key == "":
+			continue
+		var n := 1 if tier <= 2 else 2
+		out[key] = float(out.get(key, 0.0)) + float(row.get("step", 0.0)) * n
+		var pick: Dictionary = picks.get(slot, {}) if picks.get(slot) is Dictionary else {}
+		if tier >= 2 and String(pick.get("t2", "a")) == "a":
+			var t2: Dictionary = row.get("t2a", {})
+			for k: String in t2:
+				out[k] = float(out.get(k, 0.0)) + float(t2[k])
 	return out
 
 # ---------------- earning ----------------
@@ -254,8 +287,8 @@ static func earn(n: int, bosses: int, won: bool, ash: int, first: bool, t: Dicti
 
 ## Banks one run's earnings into `meta` (Game.end_run). `n` = виток of the run,
 ## `passives` = the run's Свойство rune ids (kept for «Память рода» on a win).
-## Marks the first win on n. Once the tree is full every fern is banked as
-## overflow_embers embers. Returns the earn() dictionary plus "overflow" (embers).
+## Marks the first win on n. Once the tree is full every fern, and the fern
+## left in the bank, is banked as overflow_embers embers. Returns the earn() dictionary plus "overflow" (embers).
 static func bank_run(meta: MetaState, n: int, bosses: int, won: bool, ash: int, passives: Array, t: Dictionary) -> Dictionary:
 	var s := state(meta, t)
 	var clears: Dictionary = s.clears
@@ -267,7 +300,11 @@ static func bank_run(meta: MetaState, n: int, bosses: int, won: bool, ash: int, 
 		s["heir"] = passives.duplicate()
 	meta.embers += int(g.embers)
 	if full(meta, t):
-		g.overflow = int(g.fern) * int((t.get("embers", {}) as Dictionary).get("overflow_embers", 0))
+		# Balance pass 3: the fern still in the bank when the tree filled is
+		# banked too (it was stranded), once, at the same rate.
+		var rate := int((t.get("embers", {}) as Dictionary).get("overflow_embers", 0))
+		g.overflow = (int(g.fern) + int(s.fern)) * rate
+		s["fern"] = 0
 		meta.embers += int(g.overflow)
 	else:
 		s["fern"] = int(s.fern) + int(g.fern)

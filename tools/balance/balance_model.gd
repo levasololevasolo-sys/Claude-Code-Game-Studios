@@ -170,7 +170,7 @@ static func dps(T: Dictionary, b: Dictionary, target: String = "boss") -> Dictio
 		expose = 1.0 + (float(tu.expose_back) - 1.0) * float(mc.back_share)
 	var s_mult := m_all * m_heat * (1.0 + (reaper - 1.0) * cc) * (1.0 + (edge - 1.0) * clean) * pact * yar * expose
 	var parts := {}
-	parts["strike"] = hit * aps * s_mult
+	parts["strike"] = hit * aps * s_mult * level_k(T, R, "strike")
 	parts["burn"] = float(tu.burn_dps) * burn_up * m_all
 	var shock_n := float(s_st.get("shock", 0.0)) * aps + float(d_st.get("shock", 0.0)) * dash_rate
 	parts["shock"] = shock_n / float(tu.shock_stacks) * float(tu.shock_dmg) * m_all
@@ -180,8 +180,8 @@ static func dps(T: Dictionary, b: Dictionary, target: String = "boss") -> Dictio
 	parts["boom"] = aps / maxf(1.0, float((T.runes.khors_s as Dictionary).get("every", 3))) * rv(T, R, "khors_s", "boom", 0.0) \
 		* rv(T, R, "khors_s", "boom_k", 0.0) * hit * float(tu.halo_mult) * m_all
 	parts["dog"] = (float(tu.dog_dmg) / (float(tu.dog_cd) * rv(T, R, "semargl_p", "dog_cd", 1.0)) if R.has("semargl_s") else 0.0) * m_all
-	parts["flare"] = flare_rate * float(tu.flare_dmg) * rv(T, R, "chernobog_f", "power", 1.0) * m_all
-	parts["dash"] = (dash_rate * float(tu.rune_dash_dmg) * rv(T, R, "chernobog_d", "dash_dmg", 1.0) if not d_st.is_empty() else 0.0) * m_all
+	parts["flare"] = flare_rate * float(tu.flare_dmg) * rv(T, R, "chernobog_f", "power", 1.0) * m_all * level_k(T, R, "flare")
+	parts["dash"] = (dash_rate * float(tu.rune_dash_dmg) * rv(T, R, "chernobog_d", "dash_dmg", 1.0) if not d_st.is_empty() else 0.0) * m_all * level_k(T, R, "dash")
 	# cuts burst on a wall slam (Enemy._check_slams; bosses take no part)
 	var slams := float(mc.wall_slams_per_s)
 	var cut_in := float(s_st.get("cuts", 0.0)) * aps + float(d_st.get("cuts", 0.0)) * dash_rate
@@ -192,6 +192,17 @@ static func dps(T: Dictionary, b: Dictionary, target: String = "boss") -> Dictio
 	return { "dps": total, "parts": parts }
 
 ## Statuses {status: amount} the rune in slot `slot` of the build puts on a hit.
+## RunBuild.level_k: tuning rune_level_dmg at the level of the build's rune in
+## combat `slot` (1.0 when the slot is empty or the key is absent).
+static func level_k(T: Dictionary, R: Dictionary, slot: String) -> float:
+	var ks: Array = (T.tuning as Dictionary).get("rune_level_dmg", [])
+	if ks.is_empty():
+		return 1.0
+	for id: String in R:
+		if String(((T.runes as Dictionary).get(id, {}) as Dictionary).get("slot", "")) == slot:
+			return float(ks[clampi(int((R[id] as Dictionary).get("lv", 1)), 1, ks.size()) - 1])
+	return 1.0
+
 static func _slot_status(T: Dictionary, R: Dictionary, slot: String) -> Dictionary:
 	var out := {}
 	for id: String in R:
@@ -221,15 +232,20 @@ static func weak_mult(T: Dictionary, boss_id: String, gods: Array, trophy: bool)
 	return clampf(m, lo, hi)
 
 ## Lair boss max hp at `tier` (Enemy._load_stats order): row hp × tier_mult ×
-## difficulty enemy_hp × Пепел enemy_hp × Пепел boss_hp.
+## difficulty enemy_hp × Пепел enemy_hp × Пепел boss_hp, that product held at
+## difficulty.json boss_hp_cap.
 static func boss_hp(T: Dictionary, boss_id: String, tier: int, lv: String, vows: Dictionary) -> float:
 	var hp := float(((T.bosses as Dictionary).get(boss_id, {}) as Dictionary).get("hp", 0))
-	return hp * tier_mult(tier, float(T.tuning.tier_hp)) * diff(T, lv, "enemy_hp") * ash_mult(T, vows, "enemy_hp") * ash_mult(T, vows, "boss_hp")
+	return hp * tier_mult(tier, float(T.tuning.tier_hp)) * cap(T, diff(T, lv, "enemy_hp") * ash_mult(T, vows, "enemy_hp") * ash_mult(T, vows, "boss_hp"), "boss_hp_cap")
+
+## Difficulty.cap_for over the sim's tables (difficulty.json caps, balance pass 3).
+static func cap(T: Dictionary, k: float, key: String) -> float:
+	return minf(k, maxf(1.0, float((T.difficulty as Dictionary).get(key, INF))))
 
 ## Mini-boss max hp of row `id` (its own tier) at difficulty `lv` with Пепел `vows`.
 static func mini_hp(T: Dictionary, id: String, lv: String, vows: Dictionary) -> float:
 	var r: Dictionary = (T.mini_bosses as Dictionary).get(id, {})
-	return float(r.get("hp", 0)) * tier_mult(int(r.get("tier", 1)), float(T.tuning.tier_hp)) * diff(T, lv, "enemy_hp") * ash_mult(T, vows, "enemy_hp")
+	return float(r.get("hp", 0)) * tier_mult(int(r.get("tier", 1)), float(T.tuning.tier_hp)) * cap(T, diff(T, lv, "enemy_hp") * ash_mult(T, vows, "enemy_hp"), "enemy_hp_cap")
 
 ## Seconds to kill `hp` at `dps` with uptime `up` and a damage factor `m`.
 static func ttk(hp: float, dps_v: float, up: float, m: float = 1.0) -> float:

@@ -341,7 +341,7 @@ func _step(dt: float) -> void:
 		rolling = on_floor
 		dash_dur = Tune.f("roll_time") if rolling else Tune.f("dash_time")
 		dash_t = dash_dur
-		dash_cd = build.dash_cd(Tune.data, dash_dur) * (amulet.mod("dash_cd_mult") if amulet else 1.0)  # Перекрёсток (С-9)
+		dash_cd = build.dash_cd(Tune.data, dash_dur, Legacy.add("dash_cd")) * (amulet.mod("dash_cd_mult") if amulet else 1.0)  # legs: armor (balance pass 3)  # Перекрёсток (С-9)
 		if build.slot_god("dash") == "yarilo" and hp < Legacy.max_hp() * build.slot_value("dash", "low", 0.35):
 			dash_cd = maxf(Tune.f("dash_cd_floor"), dash_cd * build.slot_value("dash", "low_cd", 1.0))
 		dash_set.clear()
@@ -679,7 +679,7 @@ func _strike_hits() -> void:
 		var base := DamageRules.strike_damage(Tune.f("strike_dmg"), mult, combo) * weapon.dmg_mult() * _mech_mult(e)
 		if charged_now:
 			base = Tune.f("strike_dmg") * float(forge_hook("charged").get("mult", 2.0)) * weapon.dmg_mult() * _mech_mult(e)
-		base *= build.yar_mult("strike", hp, Legacy.max_hp())
+		base *= build.yar_mult("strike", hp, Legacy.max_hp()) * build.level_k("strike", Tune.data)  # rune level, balance pass 3
 		base *= Legacy.strike_k(fin, e.boss)  # Родовое древо: Рука рода, Третий удар, На хозяина
 		# Crit by condition (overhaul plan Б-3).
 		var cm := CritRules.mult(crit_row(), crit_ctx(e))
@@ -1127,7 +1127,7 @@ func _dash_hits() -> void:
 		if e.dead or e in dash_set or not me.intersects(e.hurt_rect()):
 			continue
 		dash_set.append(e)
-		var dd := Tune.f("rune_dash_dmg") * build.slot_value("dash", "dash_dmg", 1.0) * build.yar_mult("dash", hp, Legacy.max_hp())
+		var dd := Tune.f("rune_dash_dmg") * build.slot_value("dash", "dash_dmg", 1.0) * build.yar_mult("dash", hp, Legacy.max_hp()) * build.level_k("dash", Tune.data)
 		var hit := Hit.make(Hit.Kind.DASH, dd, position.x - dash_dir, float(build.row(id).get("dash_kb", 0.0)))
 		hit.source = self
 		hit.mods = build.damage_mods(false)
@@ -1207,7 +1207,7 @@ func _press_flare() -> bool:
 	var p := amulet.try_fire()
 	if p <= 0.0:
 		return false
-	flare_p = p * build.yar_mult("flare", hp, Legacy.max_hp())
+	flare_p = p * build.yar_mult("flare", hp, Legacy.max_hp()) * build.level_k("flare", Tune.data)  # rune level, balance pass 3
 	if build.slot_god("flare") == "chernobog":
 		flare_p *= build.slot_value("flare", "power", 1.0)
 	flare_p *= Legacy.mult("flare_dmg")  # Родовое древо «Ярый свет»
