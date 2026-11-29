@@ -79,6 +79,9 @@ static func make_fork(rng: RandomNumberGenerator, ctx: Dictionary, t: Dictionary
 	# Перекрёсток (redesign С-9): ctx.crossroads = crossroads.json "door" when it may show.
 	if ctx.get("crossroads") is Dictionary and not (ctx.crossroads as Dictionary).is_empty():
 		CrossroadsRules.place(doors, rng, ctx.crossroads)
+	# «Встреча» (redesign У-11): ctx.meet = meetings.json "door" when it may show.
+	if ctx.get("meet") is Dictionary and not (ctx.meet as Dictionary).is_empty():
+		MeetingRules.place(doors, rng, ctx.meet)
 	return doors
 
 ## Горн Сварога roll (gods-expansion §3.12, F): svarog_chance, × svarog_dry_mult
