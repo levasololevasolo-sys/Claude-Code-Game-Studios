@@ -780,7 +780,7 @@ static func threat_col(left: float) -> Color:
 ## Floating line and the wide boss bar, above the darkness.
 func _draw_ui() -> void:
 	var font: Font = ThemeDB.fallback_font
-	var at := position + Vector2(0, -h - 40)
+	var at := position + Vector2(0, -h * maxf(vis_scale, 1.0) - 40)
 	if not dead:
 		var bw := 220.0
 		_ui.draw_rect(Rect2(at.x - bw / 2.0, at.y, bw, 8), Color(0, 0, 0, 0.7))

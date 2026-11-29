@@ -189,16 +189,25 @@ func _run_likho(id: String = "likho") -> void:
 	await _frames(20)
 	await _shot("boss-%s-intro.png" % id)
 	await _poster_check(id)
-	ok = await _fight(func() -> bool: return _boss.st == "gaze", 2400, 0.0)
-	_ok(ok, "gaze beam tracks: %s" % [_boss.attack_log])
-	await _frames(25)
-	await _shot("boss-%s-gaze.png" % id)
+	# The gaze is a phase-2 move when its phase-1 weight is 0 (bosses.json
+	# weights, boss-fights.md §3.2): then it is checked after the rage.
+	var gaze_p1 := float((row.weights as Array)[0][1]) > 0.0
+	if gaze_p1:
+		ok = await _fight(func() -> bool: return _boss.st == "gaze", 2400, 0.0)
+		_ok(ok, "gaze beam tracks: %s" % [_boss.attack_log])
+		await _frames(25)
+		await _shot("boss-%s-gaze.png" % id)
 	ok = await _fight(func() -> bool: return _boss.hazards.any(func(hz: Dictionary) -> bool: return hz.kind == "woe"), 3600, 0.0)
 	_ok(ok, "woe zones: %d" % _boss.hazards.size())
 	ok = await _fight(func() -> bool: return _boss.minions.size() > 0, 1800)
 	_ok(ok, "summon at 65%%: %d minions (hp %d)" % [_boss.minions.size(), _boss.hp])
 	ok = await _fight(func() -> bool: return _boss.phase >= 2, 1800)
 	_ok(ok and _boss.st == "roar", "rage below 50%%: phase %d, line «%s»" % [_boss.phase, _boss.line])
+	if not gaze_p1:
+		ok = await _fight(func() -> bool: return _boss.st == "gaze", 3000, 0.0)
+		_ok(ok, "gaze beam tracks in phase 2: %s" % [_boss.attack_log])
+		await _frames(25)
+		await _shot("boss-%s-gaze.png" % id)
 	ok = await _fight(func() -> bool: return lk.dark_state == "dark" and lk.dark_left < float(row.dark_time) - float(row.dark_fade) - 0.1, 900, 0.0)
 	await _frames(2)
 	var lmin := AmuletRules.light_min(Tune.data)

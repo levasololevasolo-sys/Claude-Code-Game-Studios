@@ -133,4 +133,4 @@ func _draw_poster() -> void:
 	_canvas.draw_line(plaque.position + Vector2(w * 0.25, 100), plaque.position + Vector2(w * 0.75, 100), Color(NAME_COL, 0.6 * a), 2.0)
 	_canvas.draw_multiline_string(font, plaque.position + Vector2(10, 134), "«%s»" % String(row.get("line", "")), HORIZONTAL_ALIGNMENT_CENTER, w - 20, 22, 3, Color(LINE_COL, a))
 	if t >= Tune.f("boss_poster_skip_after"):
-		_canvas.draw_string(font, Vector2(vp.x - 380, 880), "прыжок / удар — дальше", HORIZONTAL_ALIGNMENT_RIGHT, 340, 18, Color(0.85, 0.8, 0.7, 0.55 * a))
+		_canvas.draw_string(font, Vector2(vp.x - 440, 870), "прыжок / удар — дальше", HORIZONTAL_ALIGNMENT_RIGHT, 340, 18, Color(0.85, 0.8, 0.7, 0.55 * a))

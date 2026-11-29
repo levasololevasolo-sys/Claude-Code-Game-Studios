@@ -321,6 +321,6 @@ func _draw_banner() -> void:
 	var font: Font = UiFont.get_font()
 	var text := banner_text(phases, phase)
 	var bw := 620.0
-	var r := Rect2((vs.x - bw) * 0.5, vs.y * 0.16, bw, 78.0)
+	var r := Rect2((vs.x - bw) * 0.5, vs.y * float(boss.stats.get("banner_y", Tune.f("boss_banner_y"))), bw, 78.0)
 	LubokInk.plaque(_bn, r, ba)
 	_bn.draw_string(font, r.position + Vector2(0, 54), text, HORIZONTAL_ALIGNMENT_CENTER, bw, 40, Color(Color("#7a1e16"), ba))
