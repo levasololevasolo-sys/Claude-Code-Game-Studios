@@ -1,4 +1,6 @@
-## Run summary (GDD economy-and-meta §3.8, first cut): outcome, where and by
+## Run summary (GDD economy-and-meta §3.8; redesign И-7 «Рушник забега»: the
+## embroidered towel on the left, RunTowel, with its key on the right; the killer's
+## advice and the Узел гибели lines, Н-8): outcome, where and by
 ## whom the hero fell, rooms cleared, the build, the run's loot and the bank
 ## «было → стало». Enter / E / pad A / a click on the button starts a new run
 ## (emits `closed`) after the ChoiceInput lockout; J / Space never close it (BUG-0003). The
@@ -76,6 +78,10 @@ func lines() -> PackedStringArray:
 	if String(run.get("killed_by", "")) != "":
 		var how := String(run.get("killed_how", ""))
 		out.append("Кто убил: " + String(run.killed_by) + (" (%s)" % how if how != "" else ""))
+		var krow: Variant = Tune.table("enemies").get(String(run.get("killer_id", "")), null)
+		if krow is Dictionary:  # И-7: the killer card's advice (grudge.json rules)
+			var gcfg := Tune.table("grudge")
+			out.append(String((gcfg.get("summary", {}) as Dictionary).get("advice", "%s")) % GrudgeRules.rule(String((krow as Dictionary).get("role", "")), gcfg))
 	out.append("Комнат зачищено: %d   Убито врагов: %d   Хозяев логова повержено: %d" % [int(run.get("rooms_cleared", 0)), int(run.get("kills", 0)), int(run.get("bosses", 0))])
 	if build and not build.held().is_empty():
 		out.append("Дары богов в этом забеге:")  # review r2 D24: the rows had no heading
@@ -97,6 +103,7 @@ func lines() -> PackedStringArray:
 		var goal := ShopRules.next_goal(MetaState.from_dict(bank), Tune.table("armor"))
 		if goal != "":
 			out.append(goal)
+	out.append_array(GrudgeRules.summary_lines(summary.get("grudge", {}), Tune.table("grudge")))
 	if not bool(summary.get("saved", false)):
 		out.append("Сохранение НЕ записано — см. журнал")
 	return out
@@ -107,10 +114,49 @@ func _draw() -> void:
 	var outcome := String(OUTCOME.get(summary.get("outcome", "dead"), "Конец забега"))
 	draw_string(font, Vector2(0, 170), outcome, HORIZONTAL_ALIGNMENT_CENTER, size.x, 72, Color("#e8c48a"))
 	draw_string(font, Vector2(0, 225), "Итоги забега", HORIZONTAL_ALIGNMENT_CENTER, size.x, 28, Color(0.7, 0.7, 0.65))
+	# Рушник забега (redesign И-7): the towel on the left, its key on the right.
+	var tcfg := Tune.table("run_towel")
+	var tr: Array = tcfg.get("rect", [150, 96, 300, 900])
+	var ms := towel()
+	RunTowel.draw(self, Rect2(float(tr[0]), float(tr[1]), float(tr[2]), float(tr[3])), ms, tcfg)
+	_draw_legend(font, ms, tcfg)
+	# Lines shrink a little when there are many, so the button stays clear.
+	var ls := lines()
+	var step := minf(46.0, 610.0 / maxf(1.0, ls.size()))
+	var fs := clampi(int(step * 0.66), 22, 30)
 	var y := 320.0
-	for l in lines():
-		draw_string(font, Vector2(560, y), l, HORIZONTAL_ALIGNMENT_LEFT, 900, 30, Color("#f0ead8"))
-		y += 46.0
+	for l in ls:
+		draw_string(font, Vector2(560, y), l, HORIZONTAL_ALIGNMENT_LEFT, 900, fs, Color("#f0ead8"))
+		y += step
 	draw_rect(BUTTON, Color(1.0, 0.82, 0.48, 0.22 if hover else 0.08))
 	draw_rect(BUTTON, Color("#ffd27a") if hover else Color(1.0, 0.82, 0.48, 0.45), false, 4.0 if hover else 2.0)
 	draw_string(font, Vector2(0, 1000), "Enter / E / A — на заставу     R / Y — сразу в бой", HORIZONTAL_ALIGNMENT_CENTER, size.x, 28, Color("#ffd27a"))
+
+## Motifs of the towel for this summary (RunTowel.motifs).
+func towel() -> Array[Dictionary]:
+	var gods: Array = []
+	if build:
+		for id in build.held():
+			gods.append(build.god_of(id))
+	return RunTowel.motifs(summary.get("run", {}), gods, String(summary.get("outcome", "dead")), summary.get("grudge", {}))
+
+## The towel's key: each kind of motif sewn this run with its count.
+func _draw_legend(font: Font, ms: Array[Dictionary], cfg: Dictionary) -> void:
+	var count := {}
+	var order: Array[String] = []
+	for m in ms:
+		var id := String(m.m)
+		if not count.has(id):
+			order.append(id)
+		count[id] = int(count.get(id, 0)) + 1
+	var x := float(cfg.get("legend_x", 1500))
+	var y := 330.0
+	var names: Dictionary = cfg.get("names", {})
+	draw_string(font, Vector2(x, y - 40), "Рушник забега", HORIZONTAL_ALIGNMENT_LEFT, 380, 26, Color("#e8c48a"))
+	var red := Color(String(cfg.get("red", "#b8231c")))
+	for id in order:
+		draw_rect(Rect2(x - 4, y - 22, 48, 44), Color(String(cfg.get("linen", "#e6d8ba"))))
+		draw_rect(Rect2(x - 4, y - 22, 48, 44), Color(String(cfg.get("ink", "#0e0a08"))), false, 3.0)
+		RunTowel.motif(self, id, Vector2(x + 20, y), 15.0, red, Color(String(cfg.get("dark", "#3a1410"))))
+		draw_string(font, Vector2(x + 58, y + 9), "%s ×%d" % [String(names.get(id, id)), int(count[id])], HORIZONTAL_ALIGNMENT_LEFT, 340, 22, Color("#f0ead8"))
+		y += 54.0

@@ -256,6 +256,10 @@ func enter_room() -> void:
 	world.nav_mult = CrossroadsRules.mod(_fate(), "nav_mult")
 	world.start_room(layout, rng)
 	_apply_fate()
+	if run.stage == "lair":
+		GrudgeKeeper.burn(self)  # redesign Н-8: a knot not taken burns at the lair
+	else:
+		GrudgeKeeper.lay(self, layout)
 	StoryRules.note_place(game.meta, String((Tune.table("dialogue").get("locations", {}) as Dictionary).get(str(run.tier), "")))
 	world.player.hp = run.hp
 	world.player.died.connect(_on_died)
@@ -305,6 +309,7 @@ func _enter_level(rng: RandomNumberGenerator) -> void:
 	flow.lair_used.connect(_on_lair_door)
 	flow.spring_used.connect(_on_spring)
 	flow.set_shrine_info(0, run.reward)
+	GrudgeKeeper.lay(self)  # redesign Н-8: the killer guards the knot of the last death
 	world.player.hp = run.hp
 	world.player.died.connect(_on_died)
 	world.player.revives = maxi(0, Difficulty.revives_for(Difficulty.current, Difficulty.table()) - run.revives_used)
@@ -874,6 +879,7 @@ func _on_died(hit: Hit) -> void:
 	else:
 		run.killed_by = "неизвестно"
 	run.killed_how = blow_text(hit)
+	run.death_sec = GrudgeKeeper.death_section(self)
 	if src is Enemy and String((src as Enemy).stats.get("role", "")) == "living_bomb" and hit:
 		run.killed_how = "взрыв, %d урона" % int(ceil(hit.dmg))  # review r2 D18
 	run.hp = 0.0

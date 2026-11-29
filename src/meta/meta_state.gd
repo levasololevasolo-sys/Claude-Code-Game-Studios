@@ -48,6 +48,8 @@ var artifacts: Dictionary = {}
 var gods_off: Array[String] = []
 ## Runs in a row without a Горн Сварога door (its pity, §3.12).
 var svarog_dry: int = 0
+## Узел гибели (redesign Н-8 / СВ-5, GrudgeRules): {kind, name, loc, section, embers, age}, {} = none.
+var grudge: Dictionary = {}
 var extra: Dictionary = {}
 
 ## Defaults of every field (save keys as in economy-and-meta §3.10).
@@ -57,7 +59,7 @@ static func defaults() -> Dictionary:
 		"weapon": "stick", "sub": "", "weapons": { "stick": true }, "subs": {}, "pity": { "e": 0, "l": 0 },
 		"armor": { "head": 0, "torso": 0, "arms": 0, "legs": 0, "cloak": 0 }, "armor_pick": {},
 		"up": { "reroll": 0, "second": 0, "wide": 0, "purse": 0, "offer": 0 }, "lanterns": { "ring": true }, "lantern": "ring",
-		"story": story_defaults(), "difficulty": "", "artifacts": {}, "gods_off": [], "svarog_dry": 0 }
+		"story": story_defaults(), "difficulty": "", "artifacts": {}, "gods_off": [], "svarog_dry": 0, "grudge": {} }
 
 ## Empty dialogue memory (living-world §1.4).
 static func story_defaults() -> Dictionary:
@@ -76,7 +78,7 @@ func to_dict() -> Dictionary:
 		"weapons": weapons.duplicate(), "subs": subs.duplicate(), "pity": pity.duplicate(),
 		"armor": armor.duplicate(), "armor_pick": armor_pick.duplicate(true), "up": up.duplicate(),
 		"lanterns": lanterns.duplicate(), "lantern": lantern, "story": story.duplicate(true), "difficulty": difficulty, "artifacts": artifacts.duplicate(),
-		"gods_off": Array(gods_off), "svarog_dry": svarog_dry }, true)
+		"gods_off": Array(gods_off), "svarog_dry": svarog_dry, "grudge": grudge.duplicate() }, true)
 	return d
 
 ## Merges `d` over defaults(): a missing field gets its default.
@@ -141,6 +143,7 @@ static func from_dict(d: Dictionary) -> MetaState:
 			if not String(id) in m.gods_off:
 				m.gods_off.append(String(id))
 	m.svarog_dry = int(d.get("svarog_dry", 0))
+	m.grudge = (d.grudge as Dictionary).duplicate() if d.get("grudge") is Dictionary else {}
 	for k: String in d:
 		if not base.has(k):
 			m.extra[k] = d[k]
