@@ -23,6 +23,11 @@
   "embers_per_fern": 50,
   "_revive_hp_frac": "Share of max hp a token from `revives` (Вторая нить) stands up with; Нить Мокоши keeps difficulty.json revive_hp_frac.",
   "revive_hp_frac": 0.35,
+  "revive_line": "Вторая нить рода подняла тебя с земли",
+  "_start_god": "Свой путь (start_god): the first rune offer of a run starts with start_god_cards god cards (GodChoiceScreen) under start_god_title.",
+  "start_god_cards": 2,
+  "start_god_title": "Свой путь — выбери бога первого дара",
+  "heir_line": "Память рода: возьми с собой одно Свойство прошлой победы",
   "_effects": {
     "hero_hp": "+N max hp, added to the base (player_hp) together with the torso armor, before runes and vows",
     "hero_dmg": "+share of main-weapon strike damage, ADDED into the armor arms bracket: x (1 + dmg_arms + hero_dmg)",

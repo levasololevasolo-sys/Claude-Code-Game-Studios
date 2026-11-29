@@ -37,7 +37,9 @@ func setup(p_world: World, p_meta: MetaState) -> void:
 	rules = DialogueRules.make(Tune.table("dialogue"))
 	picked = rules.pick_visit(Tune.table("base").get("order", []), meta)
 	rules.apply_visit(picked, meta)
-	for row: Dictionary in Tune.table("base").get("stations", []):
+	if meta.wins > 0:
+		Legacy.state(meta)  # an old winning save gets its tree (navi-legacy §5 edge 2)
+	for row: Dictionary in station_rows():
 		if not station_open(row, meta):
 			continue
 		var s := Station.new()
@@ -97,6 +99,15 @@ func _streak_line() -> void:
 	if streak >= 3 and is_inside_tree():
 		await get_tree().create_timer(2.0, false).timeout
 		hero_say("death_streak")
+
+## Every station row of the yard: base.json `stations` plus the Родовое древо
+## (navi_legacy.json `station`, a tree, not an NPC).
+static func station_rows() -> Array:
+	var out: Array = (Tune.table("base").get("stations", []) as Array).duplicate()
+	var oak: Variant = Legacy.table().get("station")
+	if oak is Dictionary and not (oak as Dictionary).is_empty():
+		out.append(oak)
+	return out
 
 ## True when the station of `row` stands in the yard now: rows with
 ## "needs": "boss" (Офеня, characters.md 3.3) come after the first boss win,
@@ -228,6 +239,9 @@ func _show(scr: Control) -> void:
 
 func _bank() -> String:
 	var parts: PackedStringArray = ["Угли %d" % meta.embers]
+	var lg: Variant = meta.extra.get(Legacy.SAVE_KEY)
+	if lg is Dictionary:  # Жар-цвет next to the embers once the tree exists
+		parts.append("%s %d" % [String((Legacy.table().get("currency", {}) as Dictionary).get("name", "Жар-цвет")), int((lg as Dictionary).get("fern", 0))])
 	for k: String in meta.res:
 		parts.append("%s %d" % [RunDirector.res_name(k), int(meta.res[k])])
 	return "   ".join(parts)
@@ -240,17 +254,85 @@ func _open_menu(kind: String) -> void:
 		var ps0 := ShopScreen.new()
 		ps0.bank_fn = func() -> String: return _ash_line(at)
 		ps0.title = "Пророк — Пепел и боги"
-		ps0.rows_fn = func() -> Array: return _ash_rows(at, vids)
+		ps0.rows_fn = func() -> Array:
+			var r := _ash_rows(at, vids)
+			r.append(navi_row(meta, Navi.table()))  # Витки Нави: the last row before «Уйти»
+			return r
 		ps0.pick_fn = func(i: int) -> void:
 			if i == 0:
 				ps0.close()
 				_open_menu.call_deferred("gods")
+				return
+			if i == vids.size() + 1:
+				ps0.close()
+				_open_menu.call_deferred("navi")
 				return
 			Ash.pick(meta, vids[i - 1], at)
 			Ash.vows = (meta.story.get("vows", {}) as Dictionary).duplicate()
 			_changed()
 		ps0.closed.connect(func() -> void: screen = null)
 		_show(ps0)
+		return
+	if kind == "navi":
+		var nt := Navi.table()
+		var nv := ShopScreen.new()
+		nv.title = "Пророк — Виток Нави"
+		nv.bank_fn = func() -> String: return navi_bank(meta, nt)
+		nv.rows_fn = func() -> Array: return navi_rows(meta, nt)
+		nv.sel = Navi.picked(meta)
+		nv.pick_fn = func(i: int) -> void:
+			var game := get_node_or_null("/root/Game")
+			if game and game.has_method("pick_navi"):
+				game.call("pick_navi", i)
+			else:
+				Navi.pick(meta, i)
+				Navi.level = Navi.picked(meta)
+			nv.status = ""
+			_changed()
+		nv.closed.connect(func() -> void: screen = null)
+		_show(nv)
+		return
+	if kind == "legacy":
+		var lt := Legacy.table()
+		var br: Array = lt.get("branches", [])
+		var ls := ShopScreen.new()
+		ls.title = String((lt.get("station", {}) as Dictionary).get("name", "Родовое древо"))
+		ls.bank_fn = func() -> String: return legacy_bank(meta, lt)
+		ls.rows_fn = func() -> Array: return legacy_branch_rows(meta, lt)
+		ls.pick_fn = func(i: int) -> void:
+			ls.close()
+			_open_menu.call_deferred("legacy:" + String((br[i] as Dictionary).id))
+		ls.closed.connect(func() -> void: screen = null)
+		_show(ls)
+		return
+	if kind.begins_with("legacy:"):
+		var lt := Legacy.table()
+		var bid := kind.trim_prefix("legacy:")
+		var ns: Array = Legacy.branch_nodes(bid, lt)
+		var ln := ShopScreen.new()
+		var bname := bid
+		for b: Dictionary in lt.get("branches", []):
+			if String(b.id) == bid:
+				bname = String(b.name)
+		ln.title = "%s — %s" % [String((lt.get("station", {}) as Dictionary).get("name", "Родовое древо")), bname]
+		ln.bank_fn = func() -> String: return legacy_bank(meta, lt)
+		ln.rows_fn = func() -> Array: return legacy_node_rows(meta, lt, ns)
+		ln.alt_hint = "T / X — погасить или зажечь узел"
+		ln.pick_fn = func(i: int) -> void:
+			var id := String((ns[i] as Dictionary).id)
+			if Legacy.block(meta, id, lt) == "":
+				Legacy.buy(meta, id, lt)
+			else:
+				Legacy.toggle(meta, id)
+			_legacy_changed()
+		ln.alt_fn = func(i: int) -> void:
+			if i < ns.size():
+				Legacy.toggle(meta, String((ns[i] as Dictionary).id))
+				_legacy_changed()
+		ln.closed.connect(func() -> void:
+			screen = null
+			_open_menu.call_deferred("legacy"))
+		_show(ln)
 		return
 	if kind == "codex":
 		var cx := CodexScreen.new()
@@ -474,6 +556,122 @@ func _ash_rows(at: Dictionary, vids: Array[String]) -> Array:
 		var hint := " · выбрать — снять" if nxt == 0 and r > 0 else (" · выбрать — ступень %d" % nxt if nxt > 0 else "")
 		out.append({ "text": "%s  %s" % [row.get("name", id), marks], "sub": "%s · вес %d%s" % [row.get("desc", ""), int(row.get("weight", 1)), hint],
 			"enabled": nxt > 0 or r > 0, "note": "Пепел исчерпан: победите ещё раз" })
+	return out
+
+## After a tree purchase or toggle: the base effects follow the save (a run
+## takes its own snapshot at start), then the usual save.
+func _legacy_changed() -> void:
+	Legacy.fx = Legacy.effects(meta, Legacy.table())
+	_changed()
+
+# ---------------- Витки Нави at the Пророк ----------------
+
+## The Пророк's «Виток Нави» row: the picked виток and the opened count. Pure over meta.
+static func navi_row(m: MetaState, t: Dictionary) -> Dictionary:
+	return { "text": "Виток Нави", "sub": "сейчас: %s · открыто до витка %d" % [Navi.title_of(Navi.picked(m), t), Navi.reached(m)], "enabled": true }
+
+## «следующий: Закон … — …» or the line for the last виток. Pure.
+static func navi_next(m: MetaState, t: Dictionary) -> String:
+	var nx := Navi.reached(m) + 1
+	var law := Navi.law_of(nx, t)
+	if nx > Navi.cap(t) or law.is_empty():
+		return "все витки открыты"
+	return "следующий: %s — %s" % [String(law.get("name", "")), String(law.get("desc", ""))]
+
+## Bank line of the виток list. Pure.
+static func navi_bank(m: MetaState, t: Dictionary) -> String:
+	return "Открыто витков: %d · %s" % [Navi.reached(m), navi_next(m, t)]
+
+## One row per opened виток 0..max: its law and what it does; the picked one marked. Pure.
+static func navi_rows(m: MetaState, t: Dictionary) -> Array:
+	var out: Array = []
+	var cur := Navi.picked(m)
+	for n in range(0, Navi.reached(m) + 1):
+		var law := Navi.law_of(n, t)
+		var text := "Явь — без законов Нави" if n == 0 else "Виток %d · %s" % [n, String(law.get("name", ""))]
+		if n == cur:
+			text = "● " + text + "   (выбран)"
+		var sub := "нечисть как прежде" if n == 0 else String(law.get("desc", ""))
+		if n > 1:
+			sub += " · и законы витков 1–%d" % (n - 1)
+		out.append({ "text": text, "sub": sub, "enabled": true })
+	return out
+
+# ---------------- Родовое древо ----------------
+
+## «Жар-цвет 12 · угли 900 · виток открыт до 3» over the tree menus. Pure over meta.
+static func legacy_bank(m: MetaState, t: Dictionary) -> String:
+	var cur: Dictionary = t.get("currency", {})
+	var line := "%s %d · угли %d · витки открыты до %d" % [String(cur.get("name", "Жар-цвет")), Legacy.fern(m), m.embers, Navi.reached(m)]
+	if Legacy.full(m, t):
+		line += " · древо полное: цвет идёт углями"
+	return line
+
+## One row per branch: name, desc, ranks bought of all. Pure over meta.
+static func legacy_branch_rows(m: MetaState, t: Dictionary) -> Array:
+	var out: Array = []
+	for b: Dictionary in t.get("branches", []):
+		var have := 0
+		var all := 0
+		var open := 0
+		for n: Dictionary in Legacy.branch_nodes(String(b.id), t):
+			have += Legacy.rank(m, String(n.id))
+			all += Legacy.max_rank(n)
+			if Legacy.block(m, String(n.id), t) == "":
+				open += 1
+		var sub := "%s · ступеней %d из %d" % [String(b.get("desc", "")), have, all]
+		if open > 0:
+			sub += " · можно купить: %d" % open
+		out.append({ "text": String(b.get("name", b.id)), "sub": sub, "enabled": true })
+	return out
+
+## Why a bought node sleeps this run in `m` ("" = it acts): «Крепче нить»
+## needs the Капище «Крепкая нить», «Тёплый привал» sleeps under «Холодный привал».
+static func legacy_sleep(m: MetaState, n: Dictionary) -> String:
+	var fx: Dictionary = n.get("effects", {})
+	if fx.has("revive_hp") and int(m.up.get("second", 0)) <= 0:
+		return "нужна Крепкая нить (Капище)"
+	if fx.has("haven_heal") and Ash.mult_of("haven_heal", m.story.get("vows", {}), Ash.table()) <= 0.0:
+		return "спит под обетом"
+	return ""
+
+## Node rows of one branch: name with ranks ●○, desc, the next rank's price or
+## «откроется на витке N», off / sleeping marks. Pure over meta.
+static func legacy_node_rows(m: MetaState, t: Dictionary, ns: Array) -> Array:
+	var out: Array = []
+	for n: Dictionary in ns:
+		var id := String(n.id)
+		var r := Legacy.rank(m, id)
+		var mx := Legacy.max_rank(n)
+		var blk := Legacy.block(m, id, t)
+		var text := "%s  %s" % [String(n.get("name", id)), "●".repeat(r) + "○".repeat(mx - r)]
+		if Legacy.is_off(m, id):
+			text += "   (погашен)"
+		var sub := String(n.get("desc", ""))
+		var price: Array = []
+		var note := ""
+		match blk:
+			"max":
+				sub += " · все ступени"
+			"locked":
+				sub += " · откроется на витке %d" % Legacy.rank_level(n, r + 1)
+				note = "Откроется на витке %d" % Legacy.rank_level(n, r + 1)
+			_:
+				var c := Legacy.cost(n, r + 1, t)
+				sub += " · ступень %d" % (r + 1)
+				var fern := Legacy.fern(m)
+				price = [{ "text": ("угли %d" % int(c.embers)) if m.embers >= int(c.embers) else ("угли %d/%d" % [m.embers, int(c.embers)]), "ok": m.embers >= int(c.embers) },
+					{ "text": ("цвет %d" % int(c.fern)) if fern >= int(c.fern) else ("цвет %d/%d" % [fern, int(c.fern)]), "ok": fern >= int(c.fern) }]
+				if blk == "fern":
+					note = "Не хватает Жар-цвета"
+				elif blk == "embers":
+					note = "Не хватает углей"
+		var sl := legacy_sleep(m, n) if r > 0 else ""
+		if sl != "":
+			sub += " · " + sl
+		if r > 0 and blk != "":
+			sub += " · выбрать — %s" % ("зажечь" if Legacy.is_off(m, id) else "погасить")
+		out.append({ "text": text, "sub": sub, "enabled": blk == "" or r > 0, "note": note, "price": price })
 	return out
 
 func _changed() -> void:

@@ -115,7 +115,7 @@ func run(line: String) -> String:
 		"hp":
 			if p == null:
 				return "нет героя"
-			p.hp = float(a[1]) if a.size() > 1 else Tune.f("player_hp")
+			p.hp = float(a[1]) if a.size() > 1 else Legacy.max_hp()
 			return "hp %d" % int(p.hp)
 		"charge":
 			if p == null or p.amulet == null:

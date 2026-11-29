@@ -75,6 +75,16 @@ func _sync_difficulty() -> void:
 	Difficulty.current = Difficulty.normalize(meta.difficulty, Difficulty.table())
 	Ash.vows = (meta.story.get("vows", {}) as Dictionary).duplicate()
 	Navi.level = Navi.picked(meta)  # Витки Нави (design/gdd/navi-turns.md)
+	# Родовое древо (navi-legacy.md): a run acts with its start snapshot, the base with the save.
+	Legacy.fx = run.legacy.duplicate() if run != null else Legacy.effects(meta, Legacy.table())
+
+## Picks виток `n` at the Пророк (clamped to the opened ones), resyncs Navi.level
+## and writes the save. Returns the picked виток.
+func pick_navi(n: int) -> int:
+	var v := Navi.pick(meta, n)
+	_sync_difficulty()
+	write_save()
+	return v
 
 ## Writes meta and the run snapshot (with stream states). Points of writing:
 ## haven entry, end of run (ADR-0003); never mid-room.
@@ -93,8 +103,11 @@ func write_save() -> bool:
 func start_run(run_seed: int) -> RunState:
 	run = RunState.new()
 	run.run_seed = run_seed
-	run.hp = Tune.f("player_hp")
-	run.max_hp = Tune.f("player_hp")
+	# Родовое древо: the run's snapshot of the tree (navi-legacy §3.5), then the hp it gives.
+	run.legacy = Legacy.effects(meta, Legacy.table())
+	Legacy.fx = run.legacy.duplicate()
+	run.hp = Legacy.max_hp()
+	run.max_hp = Legacy.max_hp()
 	rng = RunRng.new(run_seed)
 	run.gap_need = DoorRules.roll_gap(rng.stream("doors"), Tune.data)
 	meta_before = meta.to_dict()
@@ -106,12 +119,15 @@ func end_run(outcome: String) -> Dictionary:
 	var before := meta_before if not meta_before.is_empty() else meta.to_dict()
 	var summary := { "outcome": outcome, "run": run.to_dict() if run else {}, "bank_before": before,
 		"difficulty": Difficulty.current, "ash": Ash.points() }
+	# Родовое древо: the tree exists before this run's win is counted (an old save's gift is not paid twice).
+	Legacy.state(meta)
 	if run:
 		# fix-plan P1-6: death and quit cost a share of the embers; Род's offerings add.
 		var base := Tune.table("base")
 		var keep := ShopRules.death_keep(meta, base, Tune.f("death_keep"))
 		var bonus := ShopRules.offering_bonus(int(meta.up.get("offer", 0)), base.get("offering", {}))
-		var got := ShopRules.banked_embers(run.embers, outcome, keep, bonus)
+		# «Запасливый род» adds into the Подношение bracket (navi-legacy _effects.embers).
+		var got := ShopRules.banked_embers(run.embers, outcome, keep, bonus + Legacy.add("embers"))
 		summary["embers_banked"] = got
 		summary["embers_lost"] = run.embers - ShopRules.banked_embers(run.embers, outcome, keep, 0.0)
 		meta.embers += got
@@ -134,9 +150,17 @@ func end_run(outcome: String) -> Dictionary:
 	StoryRules.record_run(meta, outcome, summary.run, int(Tune.f("story_history_max")))
 	# Витки Нави: a win opens the next виток and picks it (the snowball).
 	summary["navi_before"] = Navi.picked(meta)
+	summary["navi_max_before"] = Navi.reached(meta)
+	# Родовое древо: Жар-цвет of the run, on the виток it was played (navi-legacy §3.3).
+	var passives: Array = []
+	if run:
+		passives = (run.build.get("passives", []) as Array) if run.build.get("passives") is Array else []
+	summary["fern"] = Legacy.bank_run(meta, Navi.picked(meta), run.bosses if run else 0, outcome == "win",
+		int(summary.ash), passives, Legacy.table())
 	if outcome == "win":
 		Navi.on_win(meta, Navi.table())
 	summary["navi_after"] = Navi.picked(meta)
+	summary["navi_max_after"] = Navi.reached(meta)
 	_sync_difficulty()
 	# The first full clear grants every artifact (artifacts-and-secrets).
 	summary["artifacts_new"] = Artifacts.grant_if_cleared(meta, Tune.table("artifacts"))

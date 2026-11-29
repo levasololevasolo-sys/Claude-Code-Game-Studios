@@ -124,7 +124,7 @@ func _physics_process(dt: float) -> void:
 func _max_hp(_p: Player) -> float:
 	if world.director and world.director.run:
 		return world.director.run.max_hp
-	return Tune.f("player_hp")
+	return Legacy.max_hp()
 
 ## One pulse of a status rune on every awake, living enemy in the light.
 func _pulse(id: String, row: Dictionary, lvl: int, glow: float, c: Vector2, r: float) -> void:

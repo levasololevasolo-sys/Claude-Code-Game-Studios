@@ -135,4 +135,4 @@ func tick(dt: float) -> void:
 
 ## Light radius around the hero right now (F4).
 func light_radius() -> float:
-	return AmuletRules.light_radius(charge, tune, 1.0, mod("light_base_mult"))
+	return AmuletRules.light_radius(charge, tune, 1.0, mod("light_base_mult")) * Legacy.mult("light_radius")  # «Свет сквозь Навь»
