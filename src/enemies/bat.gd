@@ -6,6 +6,8 @@ extends Enemy
 
 ## Point the swoop is aimed at (fixed during the wind-up).
 var aim: Vector2 = Vector2.ZERO
+## Витки Нави swoop_spit (Вештица): the spit of this swoop is spent.
+var swoop_spat: bool = false
 
 func _load_stats() -> void:
 	kind_id = "bat"
@@ -46,6 +48,7 @@ func think(dt: float, hp_pos: Vector2) -> void:
 				vel = Vector2.from_angle((aim - center()).angle()) * stat("swoop")
 				st = "swoop"
 				t = stat("swoop_time")
+				swoop_spat = false
 		"spitwind":
 			vel *= pow(stat("wind_damp"), dt * 60.0)
 			if t <= 0.0:
@@ -57,6 +60,7 @@ func think(dt: float, hp_pos: Vector2) -> void:
 				st = "hover"
 				cd = _stat_range("spit_cd_min", "spit_cd_max")
 		"swoop":
+			_navi_swoop_spit(hp_pos)
 			if t <= 0.0 or position.y > ground() - stat("swoop_floor"):
 				st = "hover"
 				cd = _stat_range("cd_min", "cd_max")
@@ -77,3 +81,19 @@ func _draw() -> void:
 	_draw_windup_outline(wings)
 	_draw_eyes(Vector2(-4 + face * 2, cy - 3), Vector2(4 + face * 2, cy - 3), 2.5)
 	_draw_overlay()
+
+# ---------------- Витки Нави: swoop_spit (Вештица, navi-turns.md §3.3) ----------------
+
+## At the bottom of a swoop (within at_floor_dy of the floor, or its last
+## moment) a kind with swoop_spit (navi.json) spits spit_count globs in a fan
+## spit_spread rad wide at the hero, once per swoop.
+func _navi_swoop_spit(hp_pos: Vector2) -> void:
+	if swoop_spat or not Navi.has(kind_id, "swoop_spit"):
+		return
+	var b := Navi.behaviour("swoop_spit")
+	if not NaviKindRules.at_swoop_bottom(position.y, ground(), float(b.get("at_floor_dy", 0.0))) and t > 0.0:
+		return
+	swoop_spat = true
+	var base := (Vector2(hp_pos.x, hp_pos.y - Tune.f("hero_aim_dy")) - center()).angle()
+	for a in NaviKindRules.fan_angles(base, int(b.get("spit_count", stat("spit_count"))), float(b.get("spit_spread", stat("spit_spread")))):
+		fire(center(), Vector2.from_angle(a) * stat("spit_speed"), stat("spit_r"), stat("spit_dmg"), stat("spit_life"))

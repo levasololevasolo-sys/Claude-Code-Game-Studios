@@ -10,6 +10,8 @@ extends Enemy
 var dest_x: float = 0.0
 ## True once the current swipe has hit (one hit per swipe).
 var swiped: bool = false
+## Витки Нави double_call (Блуд): true while the second exit (in front) runs.
+var second: bool = false
 
 func _load_stats() -> void:
 	kind_id = "ringer"
@@ -80,7 +82,7 @@ func think(dt: float, hp_pos: Vector2) -> void:
 			if not swiped and swipe_rect().intersects(_hero_rect(hp_pos)):
 				swiped = true
 				hurt_hero(stat("swipe_dmg"), Hit.Kind.CONTACT)
-			if t <= 0.0:
+			if t <= 0.0 and not _navi_second_call(hp_pos):
 				st = "recover"
 				t = stat("recover")
 		"recover":
@@ -100,7 +102,8 @@ static func _hero_rect(p: Vector2) -> Rect2:
 func _draw() -> void:
 	var eye := Color(String(stats.eye))
 	# The mark behind the hero: a ring on the floor while it calls and while gone.
-	if st == "call" or st == "gone":
+	_draw_echo()
+	if (st == "call" or st == "gone") and not second:
 		var k := 1.0 - clampf(t / maxf(stat("call") if st == "call" else stat("gone"), 0.01), 0.0, 1.0)
 		var at := Vector2(dest_x - position.x, 0)
 		draw_arc(at + Vector2(0, -6), 26.0 + 10.0 * k, 0.0, TAU, 24, Color(eye, 0.5 + 0.4 * k), 3.0)
@@ -141,3 +144,37 @@ func _draw() -> void:
 	_draw_windup_outline(body)
 	_draw_eyes(Vector2(w * 0.05 + lean, -h * 0.84), Vector2(w * 0.22 + lean, -h * 0.82), 2.5, face)
 	_draw_overlay()
+
+# ---------------- Витки Нави: double_call (Блуд, navi-turns.md §3.3) ----------------
+
+## After the swipe of its first exit a kind with double_call (navi.json) goes
+## again for second_gap s and steps out on the hero's other side (second_side),
+## swiping once more. True when the second exit starts.
+func _navi_second_call(hp_pos: Vector2) -> bool:
+	if second:
+		second = false
+		return false
+	if not Navi.has(kind_id, "double_call"):
+		return false
+	var b := Navi.behaviour("double_call")
+	second = true
+	dest_x = NaviKindRules.second_x(position.x, hp_pos.x, stat("behind_dx"), String(b.get("second_side", "front")),
+		room_w, w / 2.0 + Tune.f("wall_margin"))
+	st = "gone"
+	t = float(b.get("second_gap", stat("gone")))
+	vel.x = 0.0
+	return true
+
+## The echo mark of the second exit: shown echo_mark_time s before it, where it steps out.
+func _draw_echo() -> void:
+	if not second or st != "gone" or dead:
+		return
+	var mt := float(Navi.behaviour("double_call").get("echo_mark_time", 0.0))
+	if not NaviKindRules.echo_shows(t, mt):
+		return
+	var k := 1.0 - clampf(t / maxf(mt, 0.01), 0.0, 1.0)
+	var eye := Color(String(stats.eye))
+	var at := Vector2(dest_x - position.x, 0)
+	for i in 2:
+		draw_arc(at + Vector2(0, -6), 18.0 + 14.0 * i + 8.0 * k, 0.0, TAU, 24, Color(eye, (0.7 - 0.25 * i) * (0.4 + 0.6 * k)), 2.5)
+	draw_line(at + Vector2(0, -6), at + Vector2(0, -h * 0.9), Color(eye, 0.3 + 0.4 * k), 2.0)
