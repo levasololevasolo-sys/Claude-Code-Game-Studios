@@ -19,6 +19,11 @@
      "frames": 4,
      "loop": false
     },
+    "brew_w": {
+     "fps": 8,
+     "frames": 4,
+     "loop": true
+    },
     "crows_w": {
      "fps": 8,
      "frames": 5,
@@ -27,6 +32,11 @@
     "death": {
      "fps": 8,
      "frames": 5,
+     "loop": false
+    },
+    "hurt": {
+     "fps": 8,
+     "frames": 2,
      "loop": false
     },
     "idle": {
