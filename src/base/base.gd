@@ -49,6 +49,47 @@ func setup(p_world: World, p_meta: MetaState) -> void:
 	dress_hero()
 	_embers = meta.embers
 	_streak_line.call_deferred()
+	_mokosh_offer.call_deferred()
+
+## Redesign И-3: after `streak` deaths in a row Доля offers «Нить Мокоши»
+## (difficulty.json mokosh_offer; MokoshOffer rules). «Вплести нить» switches
+## the difficulty to its level through the Game autoload.
+func _mokosh_offer() -> void:
+	var t := Difficulty.table()
+	var r := MokoshOffer.row(t)
+	var streak := int(meta.story.get("death_streak", 0))
+	var asked := int(meta.story.get("mokosh_asked", 0))
+	var cur := Difficulty.normalize(meta.difficulty, t)
+	var offer := MokoshOffer.should_offer(streak, asked, cur, String(r.level), int(r.streak)) and _station("dolya") != null
+	meta.story["mokosh_asked"] = MokoshOffer.marker_after(streak, asked, offer)
+	if not offer or not is_inside_tree():
+		return
+	await get_tree().create_timer(float(r.delay), false).timeout
+	while screen != null and is_inside_tree():
+		await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	var st := _station("dolya")
+	var box := DialogueBox.new()
+	box.speaker = String(st.row.get("name", "dolya"))
+	box.text = String(r.ru)
+	box.options = PackedStringArray(r.options)
+	box.portrait = NpcSprite.portrait("dolya")
+	st.set_talking(true)
+	var pick := [1]
+	box.picked.connect(func(i: int) -> void: pick[0] = i)
+	box.closed.connect(func() -> void: st.set_talking(false))
+	_show(box)
+	await box.closed
+	screen = null
+	if pick[0] == 0:
+		var game := get_node_or_null("/root/Game")
+		if game and game.has_method("set_difficulty"):
+			game.call("set_difficulty", String(r.level))
+		else:
+			meta.difficulty = String(r.level)
+			Difficulty.current = meta.difficulty
+	_changed()
 
 ## hero.md 16: after a death streak the hero thanks no one at the gate.
 func _streak_line() -> void:

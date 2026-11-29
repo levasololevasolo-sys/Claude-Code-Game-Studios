@@ -80,8 +80,10 @@ func _run() -> void:
 	for i in range(1, SaveSlots.SLOTS + 1):
 		SaveSlots.delete_slot(i)
 	mm.start.emit(1, true)
-	ok = await _wait(func() -> bool: return _find(DifficultyChoiceScreen) != null)
-	(_find(DifficultyChoiceScreen) as DifficultyChoiceScreen).take(1)
+	# Redesign И-3: no difficulty screen on a new save unless difficulty.json asks.
+	ok = await _wait(func() -> bool: return _find(DifficultyChoiceScreen) != null or _find(Prologue) != null)
+	if _find(DifficultyChoiceScreen) != null:
+		(_find(DifficultyChoiceScreen) as DifficultyChoiceScreen).take(1)
 	ok = await _wait(func() -> bool: return _find(Prologue) != null)
 	(_find(Prologue) as Prologue).call("_finish")
 	var w := _find(World) as World

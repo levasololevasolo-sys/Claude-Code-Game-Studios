@@ -1,6 +1,15 @@
 {
   "_note": "Difficulty levels (design/gdd/difficulty.md). Read only through src/core/difficulty.gd. Multipliers: enemy_dmg (damage to the hero), enemy_hp (enemy max hp at spawn), heal (every heal of the hero), embers (embers gained, on top of embers_mult and Пепел), windup (enemy wind-up and wake reaction time, every windup_keys key and every key ending in one of windup_suffixes; < 1 = faster), revives (Нить Мокоши tokens per run). Былина = 1.0 everywhere = the game before difficulty existed.",
+  "_note_first_launch": "Redesign И-3 (first launch under 60 s): ask_on_new_save false = a new save starts on «default» with no difficulty screen (change it later in Настройки → Сложность). mokosh_offer: after `streak` deaths in a row (meta.story.death_streak) Пряха Доля offers «Нить Мокоши» (= switching to `level`) once per streak on the base visit; a refusal asks again after another `streak` deaths in a row. Read by MokoshOffer (src/base/mokosh_offer.gd).",
   "default": "bylina",
+  "ask_on_new_save": false,
+  "mokosh_offer": {
+    "streak": 3,
+    "level": "skazka",
+    "delay": 0.8,
+    "ru": "Третий раз тебя ловлю, а нить уже тонкая. Хочешь, вплету в неё нитку Мокоши? Раз за забег она тебя удержит, и нечисть станет мягче. Передумаешь — в настройках распустишь.",
+    "options": ["Вплести нить", "Сам дойду"]
+  },
   "order": ["skazka", "bylina", "nav"],
   "windup_keys": ["wind", "aim", "appear", "call", "crouch", "fuse", "death_fuse"],
   "windup_suffixes": ["_wind", "_warn"],
