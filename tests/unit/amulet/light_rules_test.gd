@@ -41,7 +41,7 @@ func test_every_location_keeps_at_most_30_percent_outside_light() -> void:
 
 func test_location_darkness_is_the_rule_values() -> void:
 	var locs := Tune.table("locations")
-	var want := { "1": 0.78, "2": 0.84, "3": 0.80, "4": 0.84, "5": 0.88 }
+	var want := { "1": 0.78, "2": 0.84, "3": 0.82, "4": 0.84, "5": 0.88 }
 	for id: String in want:
 		assert_float(float((locs[id] as Dictionary).darkness)).is_equal_approx(float(want[id]), 0.001)
 

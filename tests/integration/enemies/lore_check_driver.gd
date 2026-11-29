@@ -85,6 +85,7 @@ func _run() -> void:
 	_clear()
 	Game.meta.lore_level["upyr"] = 1
 	Game.meta.lore_level["mark_ward"] = 1
+	Game.meta.lore_level["mark_call"] = 1
 	var p := _w.player
 	p.amulet.charge = 50.0
 	_hero_at(HERO_X)

@@ -584,8 +584,6 @@ func hurt(hit: Hit) -> float:
 		dmg = maxf(dmg, hp + tina + ward)
 	if lm < 0.0:
 		dmg = (hp + tina + ward) * 2.0 + 1.0  # finished «по закону» (LoreRule)
-	if has_meta(&"first_nav"):
-		dmg = first_nav_dmg(dmg, hp, first_lit)
 	# Limb zones (limb-zones §3.2-3.3, F2): the cutting hit is re-checked here, so a
 	# part is never cut twice; a plain hit keeps its damage.
 	# Only the head is cut by a strike (§3.3); the arm only by a parry (parried()).
@@ -608,6 +606,8 @@ func hurt(hit: Hit) -> float:
 			tina = 0.0
 			tina_t = 0.0
 			Audio.play_at(&"ward_break", position)
+	if has_meta(&"first_nav"):
+		dmg = first_nav_dmg(dmg, hp, first_lit)  # CD-4: holds at 1 hp until lit once
 	hp -= dmg
 	flash = Tune.f("enemy_flash_time")
 	if hit.kind != Hit.Kind.TICK:
