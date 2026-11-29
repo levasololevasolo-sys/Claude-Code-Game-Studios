@@ -142,7 +142,7 @@ func _sync_fist() -> void:
 	_fist.visible = tex != null and visible and player.weapon != null and not player.dead
 	if not _fist.visible:
 		return
-	if _fist.texture != tex:
+	if _fist.texture != tex or _fist.hframes != _sprite.hframes or _fist.vframes != _sprite.vframes:
 		_fist.texture = tex
 		_fist.hframes = _sprite.hframes
 		_fist.vframes = _sprite.vframes
@@ -293,9 +293,20 @@ func _sync_progress() -> void:
 		anim_name = parry_anim(player.weapon.body_id() if player.weapon else "", _meta.get("anims", {}))
 	_show(anim_name)
 	_sprite.frame = frame_for_progress(float(pick.k), int(_meta.anims[_cur].frames))
-	if _rim:
-		_rim.frame = _sprite.frame
+	_sync_rim()
 	_sync_fist()
+
+
+## The rim copy follows the sprite's sheet and frame (its grid first: a frame
+## set before the new sheet's grid was out of bounds).
+func _sync_rim() -> void:
+	if _rim == null:
+		return
+	if _rim.texture != _sprite.texture or _rim.hframes != _sprite.hframes or _rim.vframes != _sprite.vframes:
+		_rim.texture = _sprite.texture
+		_rim.hframes = _sprite.hframes
+		_rim.vframes = _sprite.vframes
+	_rim.frame = _sprite.frame
 
 
 func _texture(anim_name: String) -> CanvasTexture:
@@ -354,12 +365,7 @@ func _process(dt: float) -> void:
 		_frame_f += adt * float(a.fps) * rate
 		var fi := int(_frame_f)
 		_sprite.frame = fi % n if bool(a.loop) else mini(fi, n - 1)
-	if _rim:
-		if _rim.texture != _sprite.texture:
-			_rim.texture = _sprite.texture
-			_rim.hframes = _sprite.hframes
-			_rim.vframes = _sprite.vframes
-		_rim.frame = _sprite.frame
+	_sync_rim()
 	var squash := 1.0 - player.land * 0.18
 	scale = Vector2(float(player.face) * (2.0 - squash), squash)
 	var blink := player.inv > 0.0 and player.dash_t <= 0.0 and not player.dead and int(player.inv * 20.0) % 2 == 0
