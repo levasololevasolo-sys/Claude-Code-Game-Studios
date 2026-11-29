@@ -28,7 +28,7 @@
     "light_mix": 0.22
   },
   "backdrop_vary": {
-    "_note": "А-5 lite: painted tex_list layers (Backdrop._variants) break their visible repeat: each laid tile is a seeded (variant, mirror) look never equal to either of the two before it, mirrored tiles keep the feathered seam on their left (backdrop_tile.gdshader), and each tile sits jitter_y px up or down (the stretched caps hide the edge).",
+    "_note": "А-5 lite: painted tex_list layers (Backdrop._variants) break their visible repeat: each laid tile is a seeded (variant, mirror) look never equal to either of the two before it, mirrored tiles keep the feathered seam on their left (backdrop_tile.gdshader), and each tile sits jitter_y px up or down (the stretched caps hide the edge). mirror also flips each x repeat of the fitted underground cave art by a seeded hash (cave_backdrop.gdshader vary_mirror).",
     "mirror": true,
     "jitter_y": 34
   },

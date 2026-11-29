@@ -257,7 +257,9 @@ func _process(dt: float) -> void:
 	var done := _advance(dt, a, k)
 	if done and _oneshot == anim:
 		_oneshot = ""
-	_react_t += dt
+	# The squash holds through hit-stop (the classic freeze-frame), then plays out.
+	if not (enemy.world and enemy.world.hitstop > 0.0):
+		_react_t += dt
 	var r := EnemyFeel.hit_react(_react_t, float(_react.get("time", 0.0)), float(_react.get("squash", 0.0)), float(_react.get("push", 0.0)))
 	scale = Vector2(float(enemy.face) * r.x, r.y)
 	position.x = r.z * _react_dir

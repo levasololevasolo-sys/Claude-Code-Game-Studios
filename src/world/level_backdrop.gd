@@ -157,6 +157,9 @@ func _build_cave() -> void:
 		_cave_mat.set_shader_parameter("tex_scale", float(spec.get("cave_tex_scale", 1.0)))
 		_cave_mat.set_shader_parameter("tex_fit_room", bool(spec.get("cave_fit_room", false)))
 		_cave_mat.set_shader_parameter("fit_rows", float(spec.get("cave_fit_rows", 1.0)))
+		# А-5 lite: seeded mirroring of each repeat of the cave art (visuals.json backdrop_vary).
+		_cave_mat.set_shader_parameter("vary_mirror", bool((Tune.table("visuals").get("backdrop_vary", {}) as Dictionary).get("mirror", false)))
+		_cave_mat.set_shader_parameter("vary_seed", float(int(lr.level.get("seed", 1)) % 1000) * 0.913)
 		var mid_path := String(spec.get("cave_mid_tex", ""))
 		if mid_path != "" and ResourceLoader.exists(mid_path):
 			_cave_mat.set_shader_parameter("use_mid", true)
