@@ -280,14 +280,6 @@
   "note": "source out/enf_shishiga_hurt.png; "
  },
  {
-  "name": "enf_shishiga_death",
-  "queue_index": 333,
-  "tries": 1,
-  "status": "ok",
-  "file": "enemies/enf_shishiga_death.png",
-  "note": "source out/enf_shishiga_death.png; "
- },
- {
   "name": "enf_bloat_idle",
   "queue_index": 334,
   "tries": 1,
@@ -366,14 +358,6 @@
   "status": "ok",
   "file": "bosses/enf_kikimora_throw.png",
   "note": "source out/enf_kikimora_throw.png; "
- },
- {
-  "name": "enf_bloat_explode",
-  "queue_index": 338,
-  "tries": 1,
-  "status": "ok",
-  "file": "enemies/enf_bloat_explode.png",
-  "note": "source out/enf_bloat_explode.png; gas cloud has pinkish tints near the key colour; check chroma key"
  },
  {
   "name": "enf_kikimora_pend",
@@ -512,28 +496,12 @@
   "note": "source out/bf_yaga_hut_idle.png; hut design (roof, skull) varies a little between sheets"
  },
  {
-  "name": "bf_yaga_hut_stomp_w",
-  "queue_index": 370,
-  "tries": 1,
-  "status": "ok",
-  "file": "bosses/bf_yaga_hut_stomp_w.png",
-  "note": "source out/bf_yaga_hut_stomp_w.png; hut design (roof, skull) varies a little between sheets"
- },
- {
   "name": "bf_yaga_hut_stomp",
   "queue_index": 371,
   "tries": 1,
   "status": "ok",
   "file": "bosses/bf_yaga_hut_stomp.png",
   "note": "source out/bf_yaga_hut_stomp.png; hut design (roof, skull) varies a little between sheets"
- },
- {
-  "name": "bf_yaga_hut_kick_w",
-  "queue_index": 372,
-  "tries": 1,
-  "status": "ok",
-  "file": "bosses/bf_yaga_hut_kick_w.png",
-  "note": "source out/bf_yaga_hut_kick_w.png; hut design (roof, skull) varies a little between sheets"
  },
  {
   "name": "bf_yaga_hut_kick",
@@ -678,5 +646,53 @@
   "status": "ok",
   "file": "enemies/enf_balvan_attack.png",
   "note": "source out/enf_balvan_attack.png; redo after art review"
+ },
+ {
+  "name": "bf_yaga_hut_stomp_w",
+  "queue_index": 370,
+  "tries": 2,
+  "status": "ok",
+  "file": "bosses/bf_yaga_hut_stomp_w.png",
+  "note": "source out/bf_yaga_hut_stomp_w.png; redo after art review"
+ },
+ {
+  "name": "bf_yaga_hut_kick_w",
+  "queue_index": 372,
+  "tries": 2,
+  "status": "ok",
+  "file": "bosses/bf_yaga_hut_kick_w.png",
+  "note": "source out/bf_yaga_hut_kick_w.png; redo after art review"
+ },
+ {
+  "name": "bf_yaga_hut_walk",
+  "queue_index": 369,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_yaga_hut_walk.png",
+  "note": "source out/bf_yaga_hut_walk.png; "
+ },
+ {
+  "name": "bf_yaga_hut_run",
+  "queue_index": 374,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_yaga_hut_run.png",
+  "note": "source out/bf_yaga_hut_run.png; "
+ },
+ {
+  "name": "enf_shishiga_death",
+  "queue_index": 333,
+  "tries": 3,
+  "status": "ok",
+  "file": "enemies/enf_shishiga_death.png",
+  "note": "source out/enf_shishiga_death.png; redo after art review"
+ },
+ {
+  "name": "enf_bloat_explode",
+  "queue_index": 338,
+  "tries": 3,
+  "status": "ok",
+  "file": "enemies/enf_bloat_explode.png",
+  "note": "source out/enf_bloat_explode.png; redo after art review"
  }
 ]

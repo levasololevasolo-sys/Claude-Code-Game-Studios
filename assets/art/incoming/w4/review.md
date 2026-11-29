@@ -2,7 +2,7 @@
 
 Эталон: orders-w4/STYLE_MASTER_ref.png. Проверка: стиль, силуэт, масштаб и линия земли, сетка/обрезка/кадры, оригинальность, славянский миф.
 
-Листов проверено: 85. Сейчас REDO: 8.
+Листов проверено: 87. Сейчас REDO: 4.
 
 Розовые глаза не критичны: фон в игре вырезается заливкой от краёв.
 
@@ -18,7 +18,7 @@
 | enf_crawler_charge | ACCEPT | Gallop stretch and gather read well, paws near the ground line. Frame 1 is 8px from the left edge and the gap between frames 2 and 3 is ~11px. | REDO: No real gallop: legs stay bunched like a crouched walk, with no extended stride. Small scale, yellow glyphs mismatch other crawler sheets. |
 | enf_crawler_hurt | ACCEPT | 2 frames, clear recoil then recovery, on-style. Figure is drawn larger than other crawler sheets; normalize scale on import. |  |
 | enf_shishiga_attack | ACCEPT | 4 frames, airborne pounce in frame 2, landing frame 4. Body is a bit taller and leaner than idle; mouth could open wider. |  |
-| enf_shishiga_cling | REDO | Finger and toe webbing is see-through magenta in every frame and frame 1's wristband is pink, so pink will show in game. Limbs dangle rather than wrap. | REDO: It stands on the ground reaching forward, not clinging at chest height with limbs wrapped around a victim. Wrong pose for the mechanic. |
+| enf_shishiga_cling | REDO | Semi-transparent pink glow on throat and crotch (frames 1-2). Frame 1 hands open, not wrapped. Cape/hair drift from idle. Not clearly mid-air clinging. | REDO: It stands on the ground reaching forward, not clinging at chest height with limbs wrapped around a victim. Wrong pose for the mechanic.; REDO: Finger and toe webbing is see-through magenta in every frame and frame 1's wristband is pink, so pink will show in game. Limbs dangle rather than wrap. |
 | enf_balvan_hurt | ACCEPT | 2 frames, faces left, on-model and on-style; frame 1 recoil reads well. Pained face can't show through the hood, but the motion is clear. |  |
 | enf_thrower_throw | ACCEPT | 4 clean frames: grab, pull back, hurl left with mud leaving the hand, follow-through. Frame 1 mud lump sits close to the left edge; check margin. |  |
 | enf_thrower_hurt | ACCEPT | 2 frames, faces left, head snaps back with a pained face, consistent ground line. Fine. |  |
@@ -34,10 +34,10 @@
 | bf_yaga_hurt | ACCEPT | Strong backward recoil with pained face, recovery frame reads well; good gaps. Note: boots instead of lapti, much larger source scale than other Yaga sheets. | REDO: Off-model vs idle: no apron, plain stick staff, different pestle, much larger scale. Frame 1 leans forward instead of recoiling backward to the right. |
 | bf_yaga_death | ACCEPT | 8 frames, on-model, faces left, clean fall to a crumbling heap on a steady ground line. Small note: final heap/skull reads a bit tiny. |  |
 | bf_yaga_hut_idle | ACCEPT | 6 frames, consistent, window Yaga present. Notes: legs thin and spindly, frames 4/6 read like walking steps; could serve as the hut model sheet. |  |
-| bf_yaga_hut_stomp_w | REDO | Hut design differs from the other hut sheets (squat cube, short legs). Leg not raised high, no lean back, and frame 4 drops back to neutral. |  |
+| bf_yaga_hut_stomp_w | ACCEPT | 4 frames, lean back reads well, ground line steady, gaps fine; raised leg reaches only knee height, could go higher (polish). | REDO: Hut design differs from the other hut sheets (squat cube, short legs). Leg not raised high, no lean back, and frame 4 drops back to neutral. |
 | bf_yaga_hut_stomp | REDO | Hut has grown human arms with clawed hands, and its roof skull and cross differ from hut_idle. Off-model; stomp action itself is fine. | REDO: Action and dust burst read well, but the hut is yet another design (dark logs, different roof and skull placement) that doesn't match idle or the other hut sheets. |
-| bf_yaga_hut_kick_w | REDO | Frame 3 is a forward kick, not a wind-up. Off-model again (feathered thighs, brown roof) compared with the other hut sheets. |  |
-| bf_yaga_hut_kick | REDO | Window shows a crow instead of the Yaga silhouette. Hut design differs from the other sheets. The kick motion itself reads fine. |  |
+| bf_yaga_hut_kick_w | ACCEPT | Leg drawn far back, crouch and lean read well, no forward kick; frame 4 claw ends ~6px from right edge, add padding. | REDO: Frame 3 is a forward kick, not a wind-up. Off-model again (feathered thighs, brown roof) compared with the other hut sheets. |
+| bf_yaga_hut_kick | REDO | Action fine, but hut model differs from kick_w/stomp_w/run: grey round logs, knot emblem, 4-pane window, shaggy thighs. Pops between wind-up and kick. | REDO: Window shows a crow instead of the Yaga silhouette. Hut design differs from the other sheets. The kick motion itself reads fine. |
 | enf_bognitsa_move | ACCEPT | Matches idle design and style, 6 frames, clean gaps. The shuffle is very subtle (frames nearly identical); legs and sway could read stronger. Polish only. | REDO: Off-model: a shorter, upright cloaked figure with visible legs, unlike the cone-robed Bognitsa in her other sheets. The 6 frames are almost identical, so the walk barely reads. |
 | enf_bognitsa_windup | ACCEPT | 3 frames, faces left, style and ground line consistent, claws pull back clearly. Note: the glowing eyes are near-magenta and may be erased when the background is keyed out. |  |
 | enf_bognitsa_attack | ACCEPT | 4 frames, the two-hand grab to the left reads in frame 2, consistent scale and puddle. Same near-magenta eye keying risk. |  |
@@ -50,7 +50,7 @@
 | enf_crawler_idle | ACCEPT | 4 frames, faces left, strong bear-wolf silhouette, consistent. Note: tight gaps and frame 1 near the left edge; the pink mouth interior is a keying risk. |  |
 | enf_crawler_move | ACCEPT | Good bear-like alternating walk, matching idle. Gaps are tight (~15px at 1200 px). Rune marks are yellower and the moss duller than idle. | REDO: Off-model next to the idle sheet (pale belly, flatter mane, thinner line). Gaps are very tight, frames nearly touch, and frame 1 sits at the left edge. |
 | enf_kikimora_throw | ACCEPT | On-model, 4 frames, left-facing, consistent ground line. Polish: the ball only leaves her hand in frame 2, and frame 3 has no ball in flight. |  |
-| enf_bloat_explode | REDO | The body never bursts: the skull and belly stay whole through frames 2-4 with gas pasted on top. No rag bits, and frame 4 reads as a reversal. Frame 2's splash nearly touches frame 3. | REDO: The gas clouds in frames 3-4 are semi-transparent and blend pink with the magenta background, so they won't key cleanly. Needs opaque gas with a hard edge. |
+| enf_bloat_explode | ACCEPT | Swollen > burst with rags > opaque gas > fading, skull drops a little; pinkish fringes at gas edges and a small pink speck (frame 4) need despill. | REDO: The gas clouds in frames 3-4 are semi-transparent and blend pink with the magenta background, so they won't key cleanly. Needs opaque gas with a hard edge.; REDO: The body never bursts: the skull and belly stay whole through frames 2-4 with gas pasted on top. No rag bits, and frame 4 reads as a reversal. Frame 2's splash nearly touches frame 3. |
 | enf_kikimora_pend_w | ACCEPT | Ends with the spindle raised high, but above the head more than behind it, and the body barely twists. Frame 1's spindle tip is 5px from the left edge. | REDO: Frame 4 thrusts the spindle forward instead of holding it high-back. Its tip nearly touches frame 3. The wind-up never ends cocked. |
 | enf_kikimora_pend | ACCEPT | High-to-low arc reads, style and scale are consistent. Polish: frames 3-4 are almost identical, and the spindle tips come close to the neighbouring figures. |  |
 | enf_kikimora_lunge_w | ACCEPT | Crouch gets steadily lower with the spindle at the hip, ending fully cocked. Ground line stays put and the design matches. Frame 4's spindle tip is about 10px from the right edge. | REDO: Frame 3 raises the spindle overhead, which breaks the low crouch with the weapon at the hip. The coil doesn't build steadily, and frame 1 has a stray red smear. |
@@ -61,7 +61,7 @@
 | enf_kikimora_summon | ACCEPT | Green swamp-light wisps rise well and on-style. Polish: only one arm is spread, and the frame 3 flames sit close to frame 2's hand. |  |
 | enf_kikimora_roar | ACCEPT | 6 frames, consistent scream build-up and scale. Polish: only one arm spreads, hair barely flies back, gaps are tight, and the frame 1 beak is near the left edge. |  |
 | enf_shishiga_hurt | ACCEPT | 2 frames, faces left, recoil with pained face then recovery, on-style ink and cel fill; reads well. Ground line is consistent. |  |
-| enf_shishiga_death | REDO | Frames 4 and 5 almost touch (about 3px gap) and frame 6 is about 4px from the right edge. The flip onto its back itself reads well. | REDO: Frames 4-6 nearly touch (gap far under 80 px), frame 1 is near the left edge, and the design (hair, eye, proportions) is off-model from the hurt sheet. |
+| enf_shishiga_death | ACCEPT | 6 frames, falls back and lies belly-up, legs limp; design matches hurt sheet; frame 3 airborne is fine; frame 3-4 gap ~21px. | REDO: Frames 4-6 nearly touch (gap far under 80 px), frame 1 is near the left edge, and the design (hair, eye, proportions) is off-model from the hurt sheet.; REDO: Frames 4 and 5 almost touch (about 3px gap) and frame 6 is about 4px from the right edge. The flip onto its back itself reads well. |
 | enf_bloat_idle | ACCEPT | 4 frames, faces left, gentle bob, consistent. Note: the eye glow is near #FF00FF and risks keying out, so recolor it or key by flood fill. |  |
 | enf_bloat_move | ACCEPT | 4 frames, leans left with weed trailing right, consistent scale. Frame 1 is close to the left edge but not cropped. Same magenta-eye keying risk. |  |
 | enf_bloat_windup | ACCEPT | 4 frames, belly swells and skull tips back to suck in air, clear. Small "strain" tick marks are fine. Same magenta-eye keying risk. |  |
@@ -93,3 +93,5 @@
 | bf_yaga_brew | ACCEPT | Vial leaves her hand in frames 2-3, faces left, consistent scale and ground line, on style. |  |
 | bf_yaga_crows_w | ACCEPT | Arms and staff raised, screeching, crows appear in frames 3-4. Frame 1 hem trim and pose differ slightly; minor. |  |
 | bf_yaga_jump_in | ACCEPT | 6 frames rising with legs tucked, allowed to leave the ground line. The dress is reddish-brown with an embroidered apron, off-model but minor in a fast jump. |  |
+| bf_yaga_hut_walk | ACCEPT | 8 frames, consistent model and ground line, readable leg cycle; gaps tight (~20px at 1200) but workable. Window silhouette slightly crow-like. |  |
+| bf_yaga_hut_run | ACCEPT | 8 frames, lively stride, model consistent with the batch, Yaga silhouette in window; ground line wobbles ~5px, gaps ~24px, both acceptable. |  |
