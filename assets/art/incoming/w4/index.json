@@ -264,14 +264,6 @@
   "note": "source out/enf_shishiga_attack.png; "
  },
  {
-  "name": "enf_shishiga_cling",
-  "queue_index": 331,
-  "tries": 1,
-  "status": "ok",
-  "file": "enemies/enf_shishiga_cling.png",
-  "note": "source out/enf_shishiga_cling.png; "
- },
- {
   "name": "enf_shishiga_hurt",
   "queue_index": 332,
   "tries": 1,
@@ -408,14 +400,6 @@
   "note": "source out/bf_yaga_idle.png; "
  },
  {
-  "name": "bf_yaga_move",
-  "queue_index": 358,
-  "tries": 1,
-  "status": "ok",
-  "file": "bosses/bf_yaga_move.png",
-  "note": "source out/bf_yaga_move.png; "
- },
- {
   "name": "bf_yaga_pestle",
   "queue_index": 360,
   "tries": 1,
@@ -486,22 +470,6 @@
   "status": "ok",
   "file": "bosses/bf_yaga_death.png",
   "note": "source out/bf_yaga_death.png; "
- },
- {
-  "name": "bf_yaga_hut_idle",
-  "queue_index": 368,
-  "tries": 1,
-  "status": "ok",
-  "file": "bosses/bf_yaga_hut_idle.png",
-  "note": "source out/bf_yaga_hut_idle.png; hut design (roof, skull) varies a little between sheets"
- },
- {
-  "name": "bf_yaga_hut_stomp",
-  "queue_index": 371,
-  "tries": 1,
-  "status": "ok",
-  "file": "bosses/bf_yaga_hut_stomp.png",
-  "note": "source out/bf_yaga_hut_stomp.png; hut design (roof, skull) varies a little between sheets"
  },
  {
   "name": "bf_yaga_hut_kick",
@@ -694,5 +662,125 @@
   "status": "ok",
   "file": "enemies/enf_bloat_explode.png",
   "note": "source out/enf_bloat_explode.png; redo after art review"
+ },
+ {
+  "name": "bf_yaga_move",
+  "queue_index": 358,
+  "tries": 3,
+  "status": "ok",
+  "file": "bosses/bf_yaga_move.png",
+  "note": "source out/bf_yaga_move.png; redo after art review"
+ },
+ {
+  "name": "bf_yaga_hut_stomp",
+  "queue_index": 371,
+  "tries": 2,
+  "status": "ok",
+  "file": "bosses/bf_yaga_hut_stomp.png",
+  "note": "source out/bf_yaga_hut_stomp.png; redo after art review"
+ },
+ {
+  "name": "bf_yaga_hut_kneel",
+  "queue_index": 376,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_yaga_hut_kneel.png",
+  "note": "source out/bf_yaga_hut_kneel.png; "
+ },
+ {
+  "name": "bf_yaga_hut_collapse",
+  "queue_index": 377,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_yaga_hut_collapse.png",
+  "note": "source out/bf_yaga_hut_collapse.png; "
+ },
+ {
+  "name": "bf_yaga_stupa_fly",
+  "queue_index": 378,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_yaga_stupa_fly.png",
+  "note": "source out/bf_yaga_stupa_fly.png; "
+ },
+ {
+  "name": "bf_yaga_stupa_dive",
+  "queue_index": 380,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_yaga_stupa_dive.png",
+  "note": "source out/bf_yaga_stupa_dive.png; "
+ },
+ {
+  "name": "enf_shishiga_cling",
+  "queue_index": 331,
+  "tries": 4,
+  "status": "failed",
+  "file": null,
+  "note": "art review REDO after 3 redos: off-model or not clearly clinging to a victim; the last try is in out/enf_shishiga_cling.png"
+ },
+ {
+  "name": "bf_yaga_stupa_sweep",
+  "queue_index": 381,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_yaga_stupa_sweep.png",
+  "note": "source out/bf_yaga_stupa_sweep.png; "
+ },
+ {
+  "name": "bf_yaga_stupa_land",
+  "queue_index": 382,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_yaga_stupa_land.png",
+  "note": "source out/bf_yaga_stupa_land.png; "
+ },
+ {
+  "name": "bf_yaga_stupa_grounded",
+  "queue_index": 383,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_yaga_stupa_grounded.png",
+  "note": "source out/bf_yaga_stupa_grounded.png; "
+ },
+ {
+  "name": "bf_yaga_stupa_hurt",
+  "queue_index": 384,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_yaga_stupa_hurt.png",
+  "note": "source out/bf_yaga_stupa_hurt.png; drawn larger than other stupa sheets; scale in engine"
+ },
+ {
+  "name": "bf_yaga_hut_idle",
+  "queue_index": 368,
+  "tries": 2,
+  "status": "ok",
+  "file": "bosses/bf_yaga_hut_idle.png",
+  "note": "source out/bf_yaga_hut_idle.png; redo to the walk/run hut model"
+ },
+ {
+  "name": "bf_yaga_stupa_dive_w",
+  "queue_index": 379,
+  "tries": 3,
+  "status": "ok",
+  "file": "bosses/bf_yaga_stupa_dive_w.png",
+  "note": "source out/bf_yaga_stupa_dive_w.png; redo after art review"
+ },
+ {
+  "name": "bf_gorynych_head1_bite",
+  "queue_index": 388,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_gorynych_head1_bite.png",
+  "note": "source out/bf_gorynych_head1_bite.png; neck cut flat above the image bottom: crop to the cut in engine"
+ },
+ {
+  "name": "bf_gorynych_head1_breath",
+  "queue_index": 390,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_gorynych_head1_breath.png",
+  "note": "source out/bf_gorynych_head1_breath.png; head ~20% smaller than other head1 sheets; neck cut flat: crop"
  }
 ]
