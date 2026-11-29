@@ -485,7 +485,8 @@ static func _build(st: St, tier: int) -> bool:
 				outs.append(s)
 		shuffle(outs, rng)
 		var want := 3 if rng.randf() < float(t.get("fork_three", 0.45)) else 2
-		var combat := int(t.get("trail_combat_t1", 1)) if tier == 1 else (2 if tier >= 4 else 1 + rng.randi_range(0, 1))
+		# У-1: a trail is one заслон, sometimes two (trail_combat_late from tier 4).
+		var combat := int(t.get("trail_combat_t1", 1)) if tier == 1 else (rng.randi_range(1, int(t.get("trail_combat_late", 2))) if tier >= 4 else 1 + rng.randi_range(0, 1))
 		for s: String in outs:
 			if trails.size() == want:
 				break

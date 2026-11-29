@@ -131,3 +131,13 @@ func test_encounter_waves_of_every_seed_fit_the_room_budget() -> void:
 				assert_int((w.kinds as Array).size()).is_greater(0)
 				if (w.kinds as Array).size() > 1:
 					assert_float(float(w.spent)).is_less_equal(ThreatBudget.budget(int(e.tier), int(en.k), 4, tc) + 0.001)
+
+func test_room_count_sits_near_the_target_of_35_to_45() -> void:
+	# У-1: 65-90 rooms a level became 35-45 on average; no level past 60 or under 30.
+	var sum := 0
+	for e: Dictionary in _levels():
+		var n := (e.lv.rooms as Array).size()
+		sum += n
+		assert_int(n).override_failure_message("tier %d: %d rooms" % [e.tier, n]).is_between(30, 60)
+	var mean := float(sum) / SEEDS
+	assert_float(mean).is_between(35.0, 47.0)
