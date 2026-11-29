@@ -112,6 +112,10 @@ static func station_open(row: Dictionary, m: MetaState) -> bool:
 			return m != null and not m.bosses.is_empty()
 		"win":
 			return m != null and m.wins > 0
+	# БС-5: "freed:<boss>" — a Хозяин who comes to the yard after the first defeat
+	var need := String(row.get("needs", ""))
+	if need.begins_with("freed:"):
+		return m != null and (m.story.get("flags", {}) as Dictionary).has(MeetingRules.freed_flag(need.trim_prefix("freed:")))
 	return true
 
 ## The hero's line after `key` (StoryRules.hero_line), floating over him.

@@ -37,7 +37,7 @@ func colour() -> Color:
 
 ## True when it is a reward door (the line starts «за следующей комнатой:»).
 func is_reward_door() -> bool:
-	return String(info.get("type", "")) in ["god", "rod", "surica", "loot", "heal", "arms", "svarog", "crossroads"]
+	return String(info.get("type", "")) in ["god", "rod", "surica", "loot", "heal", "arms", "svarog", "crossroads", "meet"]
 
 ## Горн Сварога (gods-expansion §3.12): a stone forge mouth around the door,
 ## coals glowing inside, sparks rising. Drawn under the frame.
