@@ -16,54 +16,619 @@
   "r": 60
  },
  "levels": [
-  {"n": 1, "id": "obman", "name": "Закон Обмана", "desc": "Нечисть научилась ложному замаху: не бей на первый блеск.", "type": "behaviour", "fx": {"behaviours": ["feint"]}},
-  {"n": 2, "id": "staya", "name": "Закон Стаи", "desc": "Мелкая нечисть нападает гуртом: шишиги прыгают цепью, волки обходят с двух сторон.", "type": "behaviour", "fx": {"behaviours": ["chain_leap", "flank", "pair_charge"]}},
-  {"n": 3, "id": "hozyaeva", "name": "Закон Хозяев", "desc": "Кикимора, Лихо и Яга не умирают сразу: у них открылась Навья стадия.", "type": "boss", "fx": {"boss_stages": ["kikimora", "likho", "yaga"], "omen": true}},
-  {"n": 4, "id": "glaz", "name": "Закон Меткого глаза", "desc": "Стрелки бьют на упреждение: стой или меняй ход, бег по прямой больше не спасает.", "type": "behaviour", "fx": {"behaviours": ["lead_aim"]}},
-  {"n": 5, "id": "chuzhaki", "name": "Закон Чужаков", "desc": "В каждой земле завелась новая нечисть: Багник, Ырка, Вьюжница.", "type": "roster", "fx": {"kinds": ["bagnik", "yrka", "vyuzhnitsa"], "intro_room": 1}},
-  {"n": 6, "id": "otmetiny", "name": "Закон Отметин", "desc": "Отмеченные Навью встречаются с первой земли и в первой же комнате.", "type": "elite", "fx": {"elite": "from_6"}},
-  {"n": 7, "id": "stuzha_i_zmey", "name": "Закон Зимы и Змея", "desc": "Морена и Горыныч восстают Навьей стадией.", "type": "boss", "fx": {"boss_stages": ["morena", "gorynych"], "omen": true}},
-  {"n": 8, "id": "mest", "name": "Закон Мести", "desc": "Умирая, нечисть мстит: оставляет топь, лёд или последний бросок.", "type": "behaviour", "fx": {"behaviours": ["death_echo"]}},
-  {"n": 9, "id": "tma", "name": "Закон Тьмы", "desc": "Навь ближе: свет оберега меньше, костров в комнате меньше.", "type": "world", "fx": {"world": {"amulet_light_mult": 0.85, "braziers_per_room_add": 0, "brazier_r_mult": 0.85, "nav_reveal_mult": 0.75}}},
-  {"n": 10, "id": "chutyo", "name": "Закон Чутья", "desc": "Крепкая нечисть отскакивает от твоего замаха: сначала обмани, потом бей.", "type": "behaviour", "fx": {"behaviours": ["dodge"]}},
-  {"n": 11, "id": "koschei", "name": "Закон Бессмертного", "desc": "Кощей открывает Навью стадию: царство его встаёт против тебя.", "type": "boss", "fx": {"boss_stages": ["koschei"], "omen": true}},
-  {"n": 12, "id": "podmoga", "name": "Закон Подмоги", "desc": "Когда в комнате остаётся один враг, на подмогу ему приходят двое: Блуд, Вештица, Знаменосец.", "type": "roster", "fx": {"kinds": ["blud", "veshtitsa", "znamenosets"], "reinforce": true}},
-  {"n": 13, "id": "vosstanie", "name": "Закон Восставших", "desc": "Павшие встают ещё раз: пока тело светится, добей его — или оно поднимется.", "type": "behaviour", "fx": {"behaviours": ["rise_again"]}},
-  {"n": 14, "id": "yarost", "name": "Закон Ярости", "desc": "Последний в комнате впадает в ярость: глаза краснеют, замахи короче.", "type": "behaviour", "fx": {"behaviours": ["last_rage"]}},
-  {"n": 15, "id": "zloba", "name": "Закон Злобы", "desc": "Навьи стадии злее: Хозяева бьют чаще и почти не отдыхают.", "type": "boss", "fx": {"boss_stages": [], "stage_fast": 1.15, "stage_rest_mult": 0.8, "omen": true, "omen_boss": "first_land"}},
-  {"n": 16, "id": "proklyatie", "name": "Закон Проклятой земли", "desc": "В каждой комнате лежат навьи пятна: в них вязнут ноги. Свет выжигает их ненадолго.", "type": "world", "fx": {"world": {"room_hazards": "room_hazards"}}},
-  {"n": 17, "id": "sgovor", "name": "Закон Сговора", "desc": "Отмеченный ведёт стаю: соседи рядом с ним быстрее, а сам он носит две метки.", "type": "elite", "fx": {"elite": "from_17"}},
-  {"n": 18, "id": "kochevye", "name": "Закон Кочевья", "desc": "Нечисть кочует: в каждой земле бродят пришлые из соседней.", "type": "roster", "fx": {"wander": "wander"}},
-  {"n": 19, "id": "nav", "name": "Закон Нави", "desc": "Навь пришла целиком: Кощей встаёт второй раз, и смерть его — в игле.", "type": "boss", "fx": {"boss_stages": ["koschei_2"], "omen": true}},
-  {"n": 20, "id": "zasada", "name": "Закон Засады", "desc": "Навь не ждёт тебя в комнате — она уже там: нечисть лежит под землёй и встаёт у ног.", "type": "behaviour", "fx": {"behaviours": ["ambush"]}}
+  {
+   "n": 1,
+   "id": "obman",
+   "name": "Закон Обмана",
+   "desc": "Нечисть научилась ложному замаху: не бей на первый блеск.",
+   "type": "behaviour",
+   "fx": {
+    "behaviours": [
+     "feint"
+    ]
+   }
+  },
+  {
+   "n": 2,
+   "id": "staya",
+   "name": "Закон Стаи",
+   "desc": "Мелкая нечисть нападает гуртом: шишиги прыгают цепью, волки обходят с двух сторон.",
+   "type": "behaviour",
+   "fx": {
+    "behaviours": [
+     "chain_leap",
+     "flank",
+     "pair_charge"
+    ]
+   }
+  },
+  {
+   "n": 3,
+   "id": "hozyaeva",
+   "name": "Закон Хозяев",
+   "desc": "Кикимора, Лихо и Яга не умирают сразу: у них открылась Навья стадия.",
+   "type": "boss",
+   "fx": {
+    "boss_stages": [
+     "kikimora",
+     "likho",
+     "yaga"
+    ],
+    "omen": true
+   }
+  },
+  {
+   "n": 4,
+   "id": "glaz",
+   "name": "Закон Меткого глаза",
+   "desc": "Стрелки бьют на упреждение: стой или меняй ход, бег по прямой больше не спасает.",
+   "type": "behaviour",
+   "fx": {
+    "behaviours": [
+     "lead_aim"
+    ]
+   }
+  },
+  {
+   "n": 5,
+   "id": "chuzhaki",
+   "name": "Закон Чужаков",
+   "desc": "В каждой земле завелась новая нечисть: Багник, Ырка, Вьюжница.",
+   "type": "roster",
+   "fx": {
+    "kinds": [
+     "bagnik",
+     "yrka",
+     "vyuzhnitsa"
+    ],
+    "intro_room": 1
+   }
+  },
+  {
+   "n": 6,
+   "id": "otmetiny",
+   "name": "Закон Отметин",
+   "desc": "Отмеченные Навью встречаются с первой земли и в первой же комнате.",
+   "type": "elite",
+   "fx": {
+    "elite": "from_6"
+   }
+  },
+  {
+   "n": 7,
+   "id": "stuzha_i_zmey",
+   "name": "Закон Зимы и Змея",
+   "desc": "Морена и Горыныч восстают Навьей стадией.",
+   "type": "boss",
+   "fx": {
+    "boss_stages": [
+     "morena",
+     "gorynych"
+    ],
+    "omen": true
+   }
+  },
+  {
+   "n": 8,
+   "id": "mest",
+   "name": "Закон Мести",
+   "desc": "Умирая, нечисть мстит: оставляет топь, лёд или последний бросок.",
+   "type": "behaviour",
+   "fx": {
+    "behaviours": [
+     "death_echo"
+    ]
+   }
+  },
+  {
+   "n": 9,
+   "id": "tma",
+   "name": "Закон Тьмы",
+   "desc": "Навь ближе: свет оберега меньше, костров в комнате меньше.",
+   "type": "world",
+   "fx": {
+    "world": {
+     "amulet_light_mult": 0.85,
+     "braziers_per_room_add": 0,
+     "brazier_r_mult": 0.85,
+     "nav_reveal_mult": 0.75
+    }
+   }
+  },
+  {
+   "n": 10,
+   "id": "chutyo",
+   "name": "Закон Чутья",
+   "desc": "Крепкая нечисть отскакивает от твоего замаха: сначала обмани, потом бей.",
+   "type": "behaviour",
+   "fx": {
+    "behaviours": [
+     "dodge"
+    ]
+   }
+  },
+  {
+   "n": 11,
+   "id": "koschei",
+   "name": "Закон Бессмертного",
+   "desc": "Кощей открывает Навью стадию: царство его встаёт против тебя.",
+   "type": "boss",
+   "fx": {
+    "boss_stages": [
+     "koschei"
+    ],
+    "omen": true
+   }
+  },
+  {
+   "n": 12,
+   "id": "podmoga",
+   "name": "Закон Подмоги",
+   "desc": "Когда в комнате остаётся один враг, на подмогу ему приходят двое: Блуд, Вештица, Знаменосец.",
+   "type": "roster",
+   "fx": {
+    "kinds": [
+     "blud",
+     "veshtitsa",
+     "znamenosets"
+    ],
+    "reinforce": true
+   }
+  },
+  {
+   "n": 13,
+   "id": "vosstanie",
+   "name": "Закон Восставших",
+   "desc": "Павшие встают ещё раз: пока тело светится, добей его — или оно поднимется.",
+   "type": "behaviour",
+   "fx": {
+    "behaviours": [
+     "rise_again"
+    ]
+   }
+  },
+  {
+   "n": 14,
+   "id": "yarost",
+   "name": "Закон Ярости",
+   "desc": "Последний в комнате впадает в ярость: глаза краснеют, замахи короче.",
+   "type": "behaviour",
+   "fx": {
+    "behaviours": [
+     "last_rage"
+    ]
+   }
+  },
+  {
+   "n": 15,
+   "id": "zloba",
+   "name": "Закон Злобы",
+   "desc": "Навьи стадии злее: Хозяева бьют чаще и почти не отдыхают.",
+   "type": "boss",
+   "fx": {
+    "boss_stages": [],
+    "stage_fast": 1.15,
+    "stage_rest_mult": 0.8,
+    "omen": true,
+    "omen_boss": "first_land"
+   }
+  },
+  {
+   "n": 16,
+   "id": "proklyatie",
+   "name": "Закон Проклятой земли",
+   "desc": "В каждой комнате лежат навьи пятна: в них вязнут ноги. Свет выжигает их ненадолго.",
+   "type": "world",
+   "fx": {
+    "world": {
+     "room_hazards": "room_hazards"
+    }
+   }
+  },
+  {
+   "n": 17,
+   "id": "sgovor",
+   "name": "Закон Сговора",
+   "desc": "Отмеченный ведёт стаю: соседи рядом с ним быстрее, а сам он носит две метки.",
+   "type": "elite",
+   "fx": {
+    "elite": "from_17"
+   }
+  },
+  {
+   "n": 18,
+   "id": "kochevye",
+   "name": "Закон Кочевья",
+   "desc": "Нечисть кочует: в каждой земле бродят пришлые из соседней.",
+   "type": "roster",
+   "fx": {
+    "wander": "wander"
+   }
+  },
+  {
+   "n": 19,
+   "id": "nav",
+   "name": "Закон Нави",
+   "desc": "Навь пришла целиком: Кощей встаёт второй раз, и смерть его — в игле.",
+   "type": "boss",
+   "fx": {
+    "boss_stages": [
+     "koschei_2"
+    ],
+    "omen": true
+   }
+  },
+  {
+   "n": 20,
+   "id": "zasada",
+   "name": "Закон Засады",
+   "desc": "Навь не ждёт тебя в комнате — она уже там: нечисть лежит под землёй и встаёт у ног.",
+   "type": "behaviour",
+   "fx": {
+    "behaviours": [
+     "ambush"
+    ]
+   }
+  }
  ],
  "behaviours": {
   "_note": "Flag-gated branches inside the listed scripts: active when Navi.level >= from and the enemy's kind (or its base) is in kinds. chance = per attack roll; cd = own cooldown s.",
-  "feint": {"kinds": ["balvan", "shulikun", "bognitsa", "sentry", "bone_warrior"], "from": 1, "script": "balvan.gd / bognitsa.gd / sentry.gd", "primitive": "wind -> swing / swipe / bash", "chance": 0.35, "stop_at": 0.5, "pause": 0.25, "rewind": 0.45, "flash_n": 2, "cd": 2.5},
-  "chain_leap": {"kinds": ["shishiga", "anchutka"], "from": 2, "script": "shishiga.gd", "primitive": "crouch -> leap", "group_r": 260, "max_chain": 3, "gap": 0.28, "chain_cd": 4.0},
-  "flank": {"kinds": ["wolf", "yrka"], "from": 2, "script": "wolf.gd", "primitive": "hop + bite", "side_dx": 160, "hold": 0.35, "sync_gap": 0.2},
-  "pair_charge": {"kinds": ["crawler", "polkan", "bagnik"], "from": 2, "script": "crawler.gd", "primitive": "wind -> charge", "pair_r": 400, "follow_gap": 0.45, "cd": 3.0},
-  "lead_aim": {"kinds": ["thrower", "bone_archer", "zmeyonysh", "snezhnitsa", "suchkovik", "bat", "vran", "letavets"], "from": 4, "script": "thrower.gd / snezhnitsa.gd / suchkovik.gd / bat.gd", "primitive": "aim -> lob / needles / spear / spit", "lead": 0.7, "lead_max_px": 260, "mix": 0.5},
-  "death_echo": {"kinds": ["crawler", "bagnik", "karachun", "suchkovik", "bognitsa", "thrower", "bone_archer"], "from": 8, "script": "crawler.gd / karachun.gd / suchkovik.gd / bognitsa.gd / thrower.gd", "primitive": "_dead_tick: bog puddle (vodyanitsa ring look) / ice_wave / branch_spear / enemy_shot", "warn": 0.5, "puddle_w": 120, "puddle_time": 3.0, "puddle_slow": 0.6, "wave_dirs": 1, "wave_dmg": 0.7, "shot_dmg": 0.8, "not_on_finisher": true},
-  "dodge": {"kinds": ["knight", "statue", "sentry", "bone_warrior", "thrower", "bone_archer", "snezhnitsa", "lesavka", "znamenosets"], "from": 10, "script": "knight.gd / sentry.gd / thrower.gd / snezhnitsa.gd / lesavka.gd", "primitive": "on_hero_acted(swing) -> wolf-like hop back / thrower back_speed", "chance": 0.4, "react": 0.12, "hop_dx": 140, "hop_up": 300, "hop_time": 0.35, "cd": 3.0, "no_while_winding": true, "no_when_cornered": true},
-  "last_rage": {"kinds": ["*"], "from": 14, "script": "enemy.gd", "primitive": "knight rage_* applied generically", "roar": 0.6, "wind_mult": 0.8, "cd_mult": 0.75, "speed_mult": 1.2, "eye": "#ff2a2a", "min_room_enemies": 3, "not_kinds": ["sosulnik", "bloat"]},
-  "charge_leap": {"kinds": ["bagnik"], "from": 5, "script": "crawler.gd", "primitive": "charge -> leap (leap_up, leap_side_mult)", "chance": 0.6, "crouch": 0.3, "mud_ring_r": 70},
-  "behind_hop": {"kinds": ["yrka"], "from": 5, "script": "wolf.gd", "primitive": "hop over the hero -> bite back", "hop_over_dx": 150, "hop_up": 520, "land_wait": 0.3, "cd": 2.8},
-  "fan_needles": {"kinds": ["vyuzhnitsa"], "from": 5, "script": "snezhnitsa.gd", "primitive": "cast -> needles", "needles": 5, "spread": 0.22, "stop_needle": 1, "stop_at": 0.45, "stop_hold": 0.35, "_stop": "the stop-needle (middle of the fan) halts stop_at of the way to the hero for stop_hold s, then flies on: a roll through the fan at once meets it"},
-  "double_call": {"kinds": ["blud"], "from": 12, "script": "ringer.gd", "primitive": "call -> gone -> appear behind -> swipe", "second_side": "front", "second_gap": 0.55, "echo_mark_time": 0.4},
-  "swoop_spit": {"kinds": ["veshtitsa"], "from": 12, "script": "bat.gd", "primitive": "swoop -> spit at the bottom", "spit_count": 3, "spit_spread": 0.35, "at_floor_dy": 60},
-  "shield_wall": {"kinds": ["znamenosets"], "from": 12, "script": "sentry.gd", "primitive": "walk + bash, front_shield", "link_r": 120, "wall_speed_mult": 0.8, "banner_haste_r": 220, "banner_haste_mult": 1.15},
-  "rise_again": {"kinds": ["balvan", "shulikun", "bone_warrior", "sentry", "knight", "znamenosets"], "from": 13, "script": "enemy.gd", "primitive": "death -> down (gorynych regrow: down_time, body glow) -> revive", "down_time": 2.0, "glow": "#7dff6a", "rise_hp": 0.4, "rise_wind": 0.5, "once": true, "any_hit_kills": true, "not_on_finisher": true, "not_elite": false, "counts_alive": true},
-  "ambush": {"kinds": ["shishiga", "anchutka", "crawler", "bagnik", "bognitsa", "wolf", "yrka"], "from": 20, "script": "enemy.gd", "primitive": "spawn submerged (bognitsa/kikimora under -> surface)", "per_room": 2, "min_room": 3, "min_dist_entry": 320, "trigger_r": 200, "max_hide": 6.0, "sign": "earth tremble + two eye glints at the spot, always visible", "rise_warn": 0.5, "first_attack_delay": 0.4, "untargetable_hidden": true, "not_in": ["boss", "mini_boss", "shrine", "first_run"]}
+  "feint": {
+   "kinds": [
+    "balvan",
+    "shulikun",
+    "bognitsa",
+    "sentry",
+    "bone_warrior"
+   ],
+   "from": 1,
+   "script": "balvan.gd / bognitsa.gd / sentry.gd",
+   "primitive": "wind -> swing / swipe / bash",
+   "chance": 0.35,
+   "stop_at": 0.5,
+   "pause": 0.25,
+   "rewind": 0.45,
+   "flash_n": 2,
+   "cd": 2.5,
+   "min_windup": 0.25,
+   "flash_time": 0.14,
+   "flash": "#fff4d6"
+  },
+  "chain_leap": {
+   "kinds": [
+    "shishiga",
+    "anchutka"
+   ],
+   "from": 2,
+   "script": "shishiga.gd",
+   "primitive": "crouch -> leap",
+   "group_r": 260,
+   "max_chain": 3,
+   "gap": 0.28,
+   "chain_cd": 4.0,
+   "sign": "#ffd36a"
+  },
+  "flank": {
+   "kinds": [
+    "wolf",
+    "yrka"
+   ],
+   "from": 2,
+   "script": "wolf.gd",
+   "primitive": "hop + bite",
+   "side_dx": 160,
+   "hold": 0.35,
+   "sync_gap": 0.2,
+   "cd": 3.0,
+   "sign": "#ffd36a"
+  },
+  "pair_charge": {
+   "kinds": [
+    "crawler",
+    "polkan",
+    "bagnik"
+   ],
+   "from": 2,
+   "script": "crawler.gd",
+   "primitive": "wind -> charge",
+   "pair_r": 400,
+   "follow_gap": 0.45,
+   "cd": 3.0,
+   "sign": "#ffd36a"
+  },
+  "lead_aim": {
+   "kinds": [
+    "thrower",
+    "bone_archer",
+    "zmeyonysh",
+    "snezhnitsa",
+    "suchkovik",
+    "bat",
+    "vran",
+    "letavets"
+   ],
+   "from": 4,
+   "script": "thrower.gd / snezhnitsa.gd / suchkovik.gd / bat.gd",
+   "primitive": "aim -> lob / needles / spear / spit",
+   "lead": 0.7,
+   "lead_max_px": 260,
+   "mix": 0.5
+  },
+  "death_echo": {
+   "kinds": [
+    "crawler",
+    "bagnik",
+    "karachun",
+    "suchkovik",
+    "bognitsa",
+    "thrower",
+    "bone_archer"
+   ],
+   "from": 8,
+   "script": "crawler.gd / karachun.gd / suchkovik.gd / bognitsa.gd / thrower.gd",
+   "primitive": "_dead_tick: bog puddle (vodyanitsa ring look) / ice_wave / branch_spear / enemy_shot",
+   "warn": 0.5,
+   "puddle_w": 120,
+   "puddle_time": 3.0,
+   "puddle_slow": 0.6,
+   "wave_dirs": 1,
+   "wave_dmg": 0.7,
+   "shot_dmg": 0.8,
+   "not_on_finisher": true,
+   "glow": "#c9f06a",
+   "bog": "#3d5a2a"
+  },
+  "dodge": {
+   "kinds": [
+    "knight",
+    "statue",
+    "sentry",
+    "bone_warrior",
+    "thrower",
+    "bone_archer",
+    "snezhnitsa",
+    "lesavka",
+    "znamenosets"
+   ],
+   "from": 10,
+   "script": "knight.gd / sentry.gd / thrower.gd / snezhnitsa.gd / lesavka.gd",
+   "primitive": "on_hero_acted(swing) -> wolf-like hop back / thrower back_speed",
+   "chance": 0.4,
+   "react": 0.12,
+   "hop_dx": 140,
+   "hop_up": 300,
+   "hop_time": 0.35,
+   "cd": 3.0,
+   "no_while_winding": true,
+   "no_when_cornered": true,
+   "reach": 170,
+   "sign": "#ffffff"
+  },
+  "last_rage": {
+   "kinds": [
+    "*"
+   ],
+   "from": 14,
+   "script": "enemy.gd",
+   "primitive": "knight rage_* applied generically",
+   "roar": 0.6,
+   "wind_mult": 0.8,
+   "cd_mult": 0.75,
+   "speed_mult": 1.2,
+   "eye": "#ff2a2a",
+   "min_room_enemies": 3,
+   "not_kinds": [
+    "sosulnik",
+    "bloat"
+   ],
+   "min_windup": 0.25,
+   "word": "Ярость!"
+  },
+  "charge_leap": {
+   "kinds": [
+    "bagnik"
+   ],
+   "from": 5,
+   "script": "crawler.gd",
+   "primitive": "charge -> leap (leap_up, leap_side_mult)",
+   "chance": 0.6,
+   "crouch": 0.3,
+   "mud_ring_r": 70
+  },
+  "behind_hop": {
+   "kinds": [
+    "yrka"
+   ],
+   "from": 5,
+   "script": "wolf.gd",
+   "primitive": "hop over the hero -> bite back",
+   "hop_over_dx": 150,
+   "hop_up": 520,
+   "land_wait": 0.3,
+   "cd": 2.8
+  },
+  "fan_needles": {
+   "kinds": [
+    "vyuzhnitsa"
+   ],
+   "from": 5,
+   "script": "snezhnitsa.gd",
+   "primitive": "cast -> needles",
+   "needles": 5,
+   "spread": 0.22,
+   "stop_needle": 1,
+   "stop_at": 0.45,
+   "stop_hold": 0.35,
+   "_stop": "the stop-needle (middle of the fan) halts stop_at of the way to the hero for stop_hold s, then flies on: a roll through the fan at once meets it"
+  },
+  "double_call": {
+   "kinds": [
+    "blud"
+   ],
+   "from": 12,
+   "script": "ringer.gd",
+   "primitive": "call -> gone -> appear behind -> swipe",
+   "second_side": "front",
+   "second_gap": 0.55,
+   "echo_mark_time": 0.4
+  },
+  "swoop_spit": {
+   "kinds": [
+    "veshtitsa"
+   ],
+   "from": 12,
+   "script": "bat.gd",
+   "primitive": "swoop -> spit at the bottom",
+   "spit_count": 3,
+   "spit_spread": 0.35,
+   "at_floor_dy": 60
+  },
+  "shield_wall": {
+   "kinds": [
+    "znamenosets"
+   ],
+   "from": 12,
+   "script": "sentry.gd",
+   "primitive": "walk + bash, front_shield",
+   "link_r": 120,
+   "wall_speed_mult": 0.8,
+   "banner_haste_r": 220,
+   "banner_haste_mult": 1.15
+  },
+  "rise_again": {
+   "kinds": [
+    "balvan",
+    "shulikun",
+    "bone_warrior",
+    "sentry",
+    "knight",
+    "znamenosets"
+   ],
+   "from": 13,
+   "script": "enemy.gd",
+   "primitive": "death -> down (gorynych regrow: down_time, body glow) -> revive",
+   "down_time": 2.0,
+   "glow": "#7dff6a",
+   "rise_hp": 0.4,
+   "rise_wind": 0.5,
+   "once": true,
+   "any_hit_kills": true,
+   "not_on_finisher": true,
+   "not_elite": false,
+   "counts_alive": true
+  },
+  "ambush": {
+   "kinds": [
+    "shishiga",
+    "anchutka",
+    "crawler",
+    "bagnik",
+    "bognitsa",
+    "wolf",
+    "yrka"
+   ],
+   "from": 20,
+   "script": "enemy.gd",
+   "primitive": "spawn submerged (bognitsa/kikimora under -> surface)",
+   "per_room": 2,
+   "min_room": 3,
+   "min_dist_entry": 320,
+   "trigger_r": 200,
+   "max_hide": 6.0,
+   "sign": "earth tremble + two eye glints at the spot, always visible",
+   "rise_warn": 0.5,
+   "first_attack_delay": 0.4,
+   "untargetable_hidden": true,
+   "not_in": [
+    "boss",
+    "mini_boss",
+    "shrine",
+    "first_run"
+   ]
+  }
  },
  "kinds": {
   "_note": "New rows for enemies.json (base = script). weight = roster weight inside its location's pool (same scale as enemies.json weight). from = виток that adds the kind. art = queued art prompt.",
-  "bagnik": {"base": "crawler", "location": "swamp", "from": 5, "weight": 0.9, "behaviour": "charge_leap", "colour": "#2f3e2a", "eye": "#b6e36b", "name": "Багник", "silhouette": "crawler with a high mud hump and two reed tufts", "art": "Bagnik, swamp spirit crawling on all fours, mud hump on its back, reeds sticking out, glowing green eyes, comic ink outline, Slavic folklore"},
-  "yrka": {"nav": true, "base": "wolf", "location": "forest", "from": 5, "weight": 0.8, "behaviour": "behind_hop", "colour": "#2a2a30", "mane": "#8a8f9a", "eye": "#ffe27a", "name": "Ырка", "silhouette": "lean wolf, no mane volume, cat-yellow eyes, long legs", "art": "Yrka, night field spirit shaped like a gaunt one-eyed grey wolf with long legs, yellow cat eye, comic ink style, Slavic folklore"},
-  "vyuzhnitsa": {"nav": true, "base": "snezhnitsa", "location": "frost", "from": 5, "weight": 0.7, "behaviour": "fan_needles", "colour": "#e8f2fa", "dress": "#6f8fb0", "eye": "#3a6bd2", "name": "Вьюжница", "silhouette": "snezhnitsa with a wide torn skirt like a fan of snow", "art": "Vyuzhnitsa, blizzard maiden in a torn white fan-shaped dress, blue eyes, snow streams from her hands, comic ink style, Slavic folklore"},
-  "blud": {"nav": true, "base": "ringer", "location": "forest", "from": 12, "weight": 0.6, "behaviour": "double_call", "colour": "#2c3a2c", "arm": "#1f2a1f", "eye": "#9fffb0", "name": "Блуд", "silhouette": "ringer, taller, two pale faces (front and back of the head)", "art": "Blud, forest trickster spirit with two faces on one head, mossy body, long arms, green eyes, comic ink style, Slavic folklore"},
-  "veshtitsa": {"base": "bat", "location": "bridge", "from": 12, "weight": 0.6, "behaviour": "swoop_spit", "colour": "#5a2238", "eye": "#ffb03a", "name": "Вештица", "silhouette": "bat with a woman's hair trailing behind", "art": "Veshtitsa, witch turned night moth-bat, long black hair streaming, amber eyes, comic ink style, Slavic folklore"},
-  "znamenosets": {"base": "sentry", "location": "koschei", "from": 12, "weight": 0.5, "behaviour": "shield_wall", "colour": "#8f8466", "shield": "#3a2c4a", "shield_rim": "#c9b88a", "eye": "#7dff6a", "name": "Знаменосец", "silhouette": "bone sentry with a tall ragged banner pole over the shield", "art": "Bone standard-bearer of Koschei's host, ragged black banner, round shield, green eye sockets, comic ink style, Slavic folklore"}
+  "bagnik": {
+   "base": "crawler",
+   "location": "swamp",
+   "from": 5,
+   "weight": 0.9,
+   "behaviour": "charge_leap",
+   "colour": "#2f3e2a",
+   "eye": "#b6e36b",
+   "name": "Багник",
+   "silhouette": "crawler with a high mud hump and two reed tufts",
+   "art": "Bagnik, swamp spirit crawling on all fours, mud hump on its back, reeds sticking out, glowing green eyes, comic ink outline, Slavic folklore"
+  },
+  "yrka": {
+   "nav": true,
+   "base": "wolf",
+   "location": "forest",
+   "from": 5,
+   "weight": 0.8,
+   "behaviour": "behind_hop",
+   "colour": "#2a2a30",
+   "mane": "#8a8f9a",
+   "eye": "#ffe27a",
+   "name": "Ырка",
+   "silhouette": "lean wolf, no mane volume, cat-yellow eyes, long legs",
+   "art": "Yrka, night field spirit shaped like a gaunt one-eyed grey wolf with long legs, yellow cat eye, comic ink style, Slavic folklore"
+  },
+  "vyuzhnitsa": {
+   "nav": true,
+   "base": "snezhnitsa",
+   "location": "frost",
+   "from": 5,
+   "weight": 0.7,
+   "behaviour": "fan_needles",
+   "colour": "#e8f2fa",
+   "dress": "#6f8fb0",
+   "eye": "#3a6bd2",
+   "name": "Вьюжница",
+   "silhouette": "snezhnitsa with a wide torn skirt like a fan of snow",
+   "art": "Vyuzhnitsa, blizzard maiden in a torn white fan-shaped dress, blue eyes, snow streams from her hands, comic ink style, Slavic folklore"
+  },
+  "blud": {
+   "nav": true,
+   "base": "ringer",
+   "location": "forest",
+   "from": 12,
+   "weight": 0.6,
+   "behaviour": "double_call",
+   "colour": "#2c3a2c",
+   "arm": "#1f2a1f",
+   "eye": "#9fffb0",
+   "name": "Блуд",
+   "silhouette": "ringer, taller, two pale faces (front and back of the head)",
+   "art": "Blud, forest trickster spirit with two faces on one head, mossy body, long arms, green eyes, comic ink style, Slavic folklore"
+  },
+  "veshtitsa": {
+   "base": "bat",
+   "location": "bridge",
+   "from": 12,
+   "weight": 0.6,
+   "behaviour": "swoop_spit",
+   "colour": "#5a2238",
+   "eye": "#ffb03a",
+   "name": "Вештица",
+   "silhouette": "bat with a woman's hair trailing behind",
+   "art": "Veshtitsa, witch turned night moth-bat, long black hair streaming, amber eyes, comic ink style, Slavic folklore"
+  },
+  "znamenosets": {
+   "base": "sentry",
+   "location": "koschei",
+   "from": 12,
+   "weight": 0.5,
+   "behaviour": "shield_wall",
+   "colour": "#8f8466",
+   "shield": "#3a2c4a",
+   "shield_rim": "#c9b88a",
+   "eye": "#7dff6a",
+   "name": "Знаменосец",
+   "silhouette": "bone sentry with a tall ragged banner pole over the shield",
+   "art": "Bone standard-bearer of Koschei's host, ragged black banner, round shield, green eye sockets, comic ink style, Slavic folklore"
+  }
  },
  "room_hazards": {
   "_note": "Law 16 (world): every combat room gets n Навьих пятен on the floor at room start. Hero inside: move x slow, jump height x jump_mult. Enemies are not slowed. Amulet Вспышка or standing in brazier light burns a patch out for burn_time s (patch fades, then returns with warn s of shimmer). Look = vodyanitsa ring in the land colour (Бор moss, Топь mud, Морена rime, мост ash, Кощей bone dust).",
@@ -75,8 +640,17 @@
   "warn": 0.6,
   "min_dist_entry": 240,
   "min_dist_spawn": 120,
-  "not_on": ["water", "pit", "brazier"],
-  "not_in": ["boss", "mini_boss", "shrine", "first_run"]
+  "not_on": [
+   "water",
+   "pit",
+   "brazier"
+  ],
+  "not_in": [
+   "boss",
+   "mini_boss",
+   "shrine",
+   "first_run"
+  ]
  },
  "wander": {
   "_note": "Law 18 (roster): per_room kinds of each combat room come from the pool of the NEXT land in run order (the last land, koschei, takes from the first). Room 1 of each land always holds one wanderer (intro_room). The wanderer keeps its own colours and laws. Kinds whose spawn needs terrain missing in the room (water, ceiling, ledge) are skipped.",
@@ -85,7 +659,12 @@
   "pool": "next_location",
   "last_takes": "first",
   "weight_mult": 1.0,
-  "not_in": ["boss", "mini_boss", "shrine", "first_run"]
+  "not_in": [
+   "boss",
+   "mini_boss",
+   "shrine",
+   "first_run"
+  ]
  },
  "reinforce": {
   "_note": "Law 12: once per combat room, when alive enemies drop to trigger and the room spawned at least min_room enemies, n enemies walk in from the view edges after warn s (a dust stripe at the edge).",
@@ -94,7 +673,12 @@
   "n": 2,
   "warn": 0.8,
   "pool": "location_roster+new_kinds",
-  "not_in": ["boss", "mini_boss", "shrine", "first_run"]
+  "not_in": [
+   "boss",
+   "mini_boss",
+   "shrine",
+   "first_run"
+  ]
  },
  "elite": {
   "_note": "Elite rules by виток, on top of tuning.json elite_*. chance = min(chance_cap, elite_chance + chance_per_level*N + chance_from_6*[N>=6]). From 6: elite_from_tier -> 1, the first combat room of each location has a guaranteed elite (first_room_elite), max +1. From 17 (law sgovor): second_mark_chance of a second mark (not forbidden, not equal), aura haste on allies.",
@@ -115,74 +699,463 @@
  "boss_stages": {
   "_note": "Навья стадия = an extra phase after the last phase. Boss max hp H' = H*(1+s) with s = sum of hp_share of the open stages; old phase marks m -> (s+m)/(1+s); stage mark = s_rest/(1+s). The finisher (on_break) moves to the last open stage. moves: wind = wind-up s (before the wind multipliers, never under bosses.json min_windup), sign = telegraph, dmg_* = x boss dmg, weights = [stage]. rest = s between moves.",
   "kikimora": [
-   {"from": 3, "id": "kik_navya", "name": "Омутница", "hp_share": 0.3, "rest": 0.9, "fast": 1.45,
+   {
+    "from": 3,
+    "id": "kik_navya",
+    "name": "Омутница",
+    "hp_share": 0.3,
+    "rest": 0.9,
+    "fast": 1.45,
     "line": "Не уйдёшь от воды. Я теперь сама — вода.",
     "moves": [
-     {"id": "kik_n_whirl", "name": "Омут", "weight": 12, "wind": 0.9, "sign": "green spiral on the water, water rises", "water_h": 150, "pull": 120, "time": 3.0, "volleys": 2, "volley_n": 3, "volley_gap": 1.0, "dmg_clod": 0.8, "dodge": "walk against the pull, jump the clods"},
-     {"id": "kik_n_reeds", "name": "Тростниковый частокол", "weight": 10, "wind": 0.8, "sign": "kudel threads glow from both edges", "n_side": 5, "gap": 200, "step_t": 0.18, "warn": 0.7, "act": 0.5, "w": 90, "safe_w": 120, "dmg": 0.9, "dodge": "stand in the safe gap at the meeting point or roll through a column"},
-     {"id": "kik_n_drown", "name": "Утянуть", "weight": 8, "wind": 1.2, "sign": "ripple tracks the hero, stops and turns white for lock s", "lock": 0.5, "burst_w": 110, "burst_h": 140, "stuck": 1.2, "dmg": 1.4, "dodge": "roll after the ripple turns white; she is open for stuck s"}
-    ]}
+     {
+      "id": "kik_n_whirl",
+      "name": "Омут",
+      "weight": 12,
+      "wind": 0.9,
+      "sign": "green spiral on the water, water rises",
+      "water_h": 150,
+      "pull": 120,
+      "time": 3.0,
+      "volleys": 2,
+      "volley_n": 3,
+      "volley_gap": 1.0,
+      "dmg_clod": 0.8,
+      "dodge": "walk against the pull, jump the clods"
+     },
+     {
+      "id": "kik_n_reeds",
+      "name": "Тростниковый частокол",
+      "weight": 10,
+      "wind": 0.8,
+      "sign": "kudel threads glow from both edges",
+      "n_side": 5,
+      "gap": 200,
+      "step_t": 0.18,
+      "warn": 0.7,
+      "act": 0.5,
+      "w": 90,
+      "safe_w": 120,
+      "dmg": 0.9,
+      "dodge": "stand in the safe gap at the meeting point or roll through a column"
+     },
+     {
+      "id": "kik_n_drown",
+      "name": "Утянуть",
+      "weight": 8,
+      "wind": 1.2,
+      "sign": "ripple tracks the hero, stops and turns white for lock s",
+      "lock": 0.5,
+      "burst_w": 110,
+      "burst_h": 140,
+      "stuck": 1.2,
+      "dmg": 1.4,
+      "dodge": "roll after the ripple turns white; she is open for stuck s"
+     }
+    ]
+   }
   ],
   "likho": [
-   {"from": 3, "id": "likho_navya", "name": "Лихо Навье", "hp_share": 0.3, "rest": 0.9, "fast": 1.45,
+   {
+    "from": 3,
+    "id": "likho_navya",
+    "name": "Лихо Навье",
+    "hp_share": 0.3,
+    "rest": 0.9,
+    "fast": 1.45,
     "line": "Одно око у меня. Зато навье.",
     "moves": [
-     {"id": "likho_n_eclipse", "name": "Затмение", "weight": 10, "wind": 0.9, "sign": "the eye closes, the room goes dark, the landing sigil shows warn s", "dark": 4.0, "leaps": 2, "warn": 0.6, "gap": 0.4, "dmg_land": 1.3, "dmg_wave": 0.7, "dodge": "read the sigil, roll off it; jump the waves"},
-     {"id": "likho_n_twin_gaze", "name": "Два взгляда", "weight": 12, "wind": 1.0, "sign": "two thin aim lines from both arena edges", "turn": 0.9, "time": 1.8, "len": 1500, "w": 34, "hit_cd": 0.5, "dmg": 0.55, "dodge": "jump where the beams cross, or roll through one"},
-     {"id": "likho_n_woe_rain", "name": "Лихолетье", "weight": 10, "wind": 0.8, "sign": "7 eye sigils in two waves (odd, then even)", "n": 7, "spacing": 180, "warn": 0.9, "wave_gap": 0.5, "act": 0.45, "w": 100, "dmg": 1.0, "dodge": "stand on an even sigil for wave 1, step to an odd one for wave 2"}
-    ]}
+     {
+      "id": "likho_n_eclipse",
+      "name": "Затмение",
+      "weight": 10,
+      "wind": 0.9,
+      "sign": "the eye closes, the room goes dark, the landing sigil shows warn s",
+      "dark": 4.0,
+      "leaps": 2,
+      "warn": 0.6,
+      "gap": 0.4,
+      "dmg_land": 1.3,
+      "dmg_wave": 0.7,
+      "dodge": "read the sigil, roll off it; jump the waves"
+     },
+     {
+      "id": "likho_n_twin_gaze",
+      "name": "Два взгляда",
+      "weight": 12,
+      "wind": 1.0,
+      "sign": "two thin aim lines from both arena edges",
+      "turn": 0.9,
+      "time": 1.8,
+      "len": 1500,
+      "w": 34,
+      "hit_cd": 0.5,
+      "dmg": 0.55,
+      "dodge": "jump where the beams cross, or roll through one"
+     },
+     {
+      "id": "likho_n_woe_rain",
+      "name": "Лихолетье",
+      "weight": 10,
+      "wind": 0.8,
+      "sign": "7 eye sigils in two waves (odd, then even)",
+      "n": 7,
+      "spacing": 180,
+      "warn": 0.9,
+      "wave_gap": 0.5,
+      "act": 0.45,
+      "w": 100,
+      "dmg": 1.0,
+      "dodge": "stand on an even sigil for wave 1, step to an odd one for wave 2"
+     }
+    ]
+   }
   ],
   "yaga": [
-   {"from": 3, "id": "yaga_navya", "name": "Навья Яга", "hp_share": 0.25, "rest": 1.0, "fast": 1.45,
+   {
+    "from": 3,
+    "id": "yaga_navya",
+    "name": "Навья Яга",
+    "hp_share": 0.25,
+    "rest": 1.0,
+    "fast": 1.45,
     "line": "Фу-фу, навьим духом пахнет. Твоим.",
     "moves": [
-     {"id": "yaga_n_hut_call", "name": "Избушка, к лесу задом", "weight": 10, "wind": 0.8, "sign": "a chicken-foot shadow under the hero", "stomps": 3, "warn": 0.7, "gap": 0.45, "w": 120, "dmg": 1.2, "dodge": "keep moving; each shadow locks warn s before the foot"},
-     {"id": "yaga_n_broom_ring", "name": "Помело-круг", "weight": 12, "wind": 0.9, "sign": "a stripe at both edges at broom height", "sweeps": 2, "sweep_speed": 700, "trail_time": 2.0, "dmg": 0.8, "dodge": "jump each sweep; do not stand in the fire trail"},
-     {"id": "yaga_n_cauldron", "name": "Котёл", "weight": 8, "wind": 1.0, "sign": "she stirs a glowing cauldron, the edges glow where crows come in", "flasks": 6, "fan": 0.9, "crows": 2, "dmg_flask": 0.9, "dmg_crow": 0.7, "dodge": "step between puddles, duck the crow line"}
-    ]}
+     {
+      "id": "yaga_n_hut_call",
+      "name": "Избушка, к лесу задом",
+      "weight": 10,
+      "wind": 0.8,
+      "sign": "a chicken-foot shadow under the hero",
+      "stomps": 3,
+      "warn": 0.7,
+      "gap": 0.45,
+      "w": 120,
+      "dmg": 1.2,
+      "dodge": "keep moving; each shadow locks warn s before the foot"
+     },
+     {
+      "id": "yaga_n_broom_ring",
+      "name": "Помело-круг",
+      "weight": 12,
+      "wind": 0.9,
+      "sign": "a stripe at both edges at broom height",
+      "sweeps": 2,
+      "sweep_speed": 700,
+      "trail_time": 2.0,
+      "dmg": 0.8,
+      "dodge": "jump each sweep; do not stand in the fire trail"
+     },
+     {
+      "id": "yaga_n_cauldron",
+      "name": "Котёл",
+      "weight": 8,
+      "wind": 1.0,
+      "sign": "she stirs a glowing cauldron, the edges glow where crows come in",
+      "flasks": 6,
+      "fan": 0.9,
+      "crows": 2,
+      "dmg_flask": 0.9,
+      "dmg_crow": 0.7,
+      "dodge": "step between puddles, duck the crow line"
+     }
+    ]
+   }
   ],
   "morena": [
-   {"from": 7, "id": "morena_navya", "name": "Зимняя Морена", "hp_share": 0.3, "rest": 0.9, "fast": 1.45,
+   {
+    "from": 7,
+    "id": "morena_navya",
+    "name": "Зимняя Морена",
+    "hp_share": 0.3,
+    "rest": 0.9,
+    "fast": 1.45,
     "line": "Весны не будет. Я её заморозила в тебе.",
     "moves": [
-     {"id": "morena_n_ice_forest", "name": "Ледяной лес", "weight": 12, "wind": 0.9, "sign": "six ceiling shadows, then she inhales", "spears": 6, "spacing": 200, "spear_warn": 0.8, "pillar_chance": 1.0, "pillar_time": 6.0, "breath_delay": 1.0, "breath_time": 1.6, "dmg_spear": 0.9, "dmg_breath": 0.5, "dodge": "dodge the spears, then hide behind a pillar from the breath"},
-     {"id": "morena_n_triple_mirror", "name": "Три отражения", "weight": 10, "wind": 1.0, "sign": "ice doubles form on both sides of the hero", "mirrors": 2, "mirror_wind": 0.8, "then": "dive", "dmg_clone": 0.9, "dmg_dive": 1.3, "dodge": "jump the doubles' sweep, roll the dive shadow"},
-     {"id": "morena_n_frost_ring", "name": "Обруч стужи", "weight": 8, "wind": 1.0, "sign": "the scythe arc glows, an ice path draws behind her", "glides": 2, "glide": 560, "r": 250, "path_n": 8, "path_gap": 120, "path_warn": 0.6, "dmg": 1.1, "dmg_path": 0.9, "dodge": "jump over her glide, keep off the ice path"}
-    ]}
+     {
+      "id": "morena_n_ice_forest",
+      "name": "Ледяной лес",
+      "weight": 12,
+      "wind": 0.9,
+      "sign": "six ceiling shadows, then she inhales",
+      "spears": 6,
+      "spacing": 200,
+      "spear_warn": 0.8,
+      "pillar_chance": 1.0,
+      "pillar_time": 6.0,
+      "breath_delay": 1.0,
+      "breath_time": 1.6,
+      "dmg_spear": 0.9,
+      "dmg_breath": 0.5,
+      "dodge": "dodge the spears, then hide behind a pillar from the breath"
+     },
+     {
+      "id": "morena_n_triple_mirror",
+      "name": "Три отражения",
+      "weight": 10,
+      "wind": 1.0,
+      "sign": "ice doubles form on both sides of the hero",
+      "mirrors": 2,
+      "mirror_wind": 0.8,
+      "then": "dive",
+      "dmg_clone": 0.9,
+      "dmg_dive": 1.3,
+      "dodge": "jump the doubles' sweep, roll the dive shadow"
+     },
+     {
+      "id": "morena_n_frost_ring",
+      "name": "Обруч стужи",
+      "weight": 8,
+      "wind": 1.0,
+      "sign": "the scythe arc glows, an ice path draws behind her",
+      "glides": 2,
+      "glide": 560,
+      "r": 250,
+      "path_n": 8,
+      "path_gap": 120,
+      "path_warn": 0.6,
+      "dmg": 1.1,
+      "dmg_path": 0.9,
+      "dodge": "jump over her glide, keep off the ice path"
+     }
+    ]
+   }
   ],
   "gorynych": [
-   {"from": 7, "id": "gorynych_navya", "name": "Отрастающие головы", "hp_share": 0.25, "rest": 1.0, "fast": 1.45,
+   {
+    "from": 7,
+    "id": "gorynych_navya",
+    "name": "Отрастающие головы",
+    "hp_share": 0.25,
+    "rest": 1.0,
+    "fast": 1.45,
     "line": "Срубишь одну — три вырастут. Считай.",
-    "regrow": {"down_time": 3.0, "hp_heal": 0.02},
+    "regrow": {
+     "down_time": 3.0,
+     "hp_heal": 0.02
+    },
     "moves": [
-     {"id": "gor_n_triple_cross", "name": "Перекрёсток трёх", "weight": 12, "wind": 0.8, "sign": "edge stripes left, right, top in order", "gap": 0.3, "then": "cross", "dmg": 1.0, "dodge": "low stripe jump, high stripe stay; roll goes through"},
-     {"id": "gor_n_fire_river", "name": "Огненная река", "weight": 10, "wind": 1.0, "sign": "glow under the bridge, sparks above", "tail": 1, "fireballs": 9, "fire_gap": 0.2, "dmg_tail": 1.0, "dmg_fire": 0.8, "dodge": "jump the tail, then weave the rain"},
-     {"id": "gor_n_bridge_slam", "name": "Мост качается", "weight": 8, "wind": 1.1, "sign": "two heads rise at both edges", "push": 260, "push_time": 0.6, "then": "bite_top", "dmg_slam": 1.3, "dmg_bite": 1.2, "dodge": "roll against the push, then off the top shadow"}
-    ]}
+     {
+      "id": "gor_n_triple_cross",
+      "name": "Перекрёсток трёх",
+      "weight": 12,
+      "wind": 0.8,
+      "sign": "edge stripes left, right, top in order",
+      "gap": 0.3,
+      "then": "cross",
+      "dmg": 1.0,
+      "dodge": "low stripe jump, high stripe stay; roll goes through"
+     },
+     {
+      "id": "gor_n_fire_river",
+      "name": "Огненная река",
+      "weight": 10,
+      "wind": 1.0,
+      "sign": "glow under the bridge, sparks above",
+      "tail": 1,
+      "fireballs": 9,
+      "fire_gap": 0.2,
+      "dmg_tail": 1.0,
+      "dmg_fire": 0.8,
+      "dodge": "jump the tail, then weave the rain"
+     },
+     {
+      "id": "gor_n_bridge_slam",
+      "name": "Мост качается",
+      "weight": 8,
+      "wind": 1.1,
+      "sign": "two heads rise at both edges",
+      "push": 260,
+      "push_time": 0.6,
+      "then": "bite_top",
+      "dmg_slam": 1.3,
+      "dmg_bite": 1.2,
+      "dodge": "roll against the push, then off the top shadow"
+     }
+    ]
+   }
   ],
   "koschei": [
-   {"from": 11, "id": "koschei_navya", "name": "Кощеево царство", "hp_share": 0.3, "rest": 0.9, "fast": 1.45,
+   {
+    "from": 11,
+    "id": "koschei_navya",
+    "name": "Кощеево царство",
+    "hp_share": 0.3,
+    "rest": 0.9,
+    "fast": 1.45,
     "line": "Смерть моя далеко. А твоя — вот она.",
     "moves": [
-     {"id": "kos_n_bone_storm", "name": "Костяная буря", "weight": 12, "wind": 0.7, "sign": "bones glow behind the hero each time", "teles": 3, "tele_warn": 0.6, "spears_low": 2, "dmg": 1.0, "dodge": "turn and jump the low spears after each gather"},
-     {"id": "kos_n_close_walls", "name": "Тесные стены", "weight": 10, "wind": 1.0, "sign": "bone walls crawl in, dash stripe on the floor", "gap_add": 60, "dashes": 2, "dash_warn": 0.6, "dmg": 1.2, "dodge": "roll through each dash, he is spent after the second"},
-     {"id": "kos_n_egg", "name": "Яйцо с дуба", "weight": 6, "wind": 1.2, "sign": "the oak shakes, an egg falls and bounces", "bounces": 3, "immortal": true, "heal_if_missed": 0.05, "mortal_t": 4.0, "mortal_mult": 1.5, "dmg": 0.0, "dodge": "hit the egg before its third bounce: he is mortal x1.5 for mortal_t s"}
-    ]},
-   {"from": 19, "id": "koschei_navya_2", "name": "Смерть в игле", "hp_share": 0.2, "rest": 0.8, "fast": 1.55,
+     {
+      "id": "kos_n_bone_storm",
+      "name": "Костяная буря",
+      "weight": 12,
+      "wind": 0.7,
+      "sign": "bones glow behind the hero each time",
+      "teles": 3,
+      "tele_warn": 0.6,
+      "spears_low": 2,
+      "dmg": 1.0,
+      "dodge": "turn and jump the low spears after each gather"
+     },
+     {
+      "id": "kos_n_close_walls",
+      "name": "Тесные стены",
+      "weight": 10,
+      "wind": 1.0,
+      "sign": "bone walls crawl in, dash stripe on the floor",
+      "gap_add": 60,
+      "dashes": 2,
+      "dash_warn": 0.6,
+      "dmg": 1.2,
+      "dodge": "roll through each dash, he is spent after the second"
+     },
+     {
+      "id": "kos_n_egg",
+      "name": "Яйцо с дуба",
+      "weight": 6,
+      "wind": 1.2,
+      "sign": "the oak shakes, an egg falls and bounces",
+      "bounces": 3,
+      "immortal": true,
+      "heal_if_missed": 0.05,
+      "mortal_t": 4.0,
+      "mortal_mult": 1.5,
+      "dmg": 0.0,
+      "dodge": "hit the egg before its third bounce: he is mortal x1.5 for mortal_t s"
+     }
+    ]
+   },
+   {
+    "from": 19,
+    "id": "koschei_navya_2",
+    "name": "Смерть в игле",
+    "hp_share": 0.2,
+    "rest": 0.8,
+    "fast": 1.55,
     "line": "Сломаешь иглу — сломаешь меня. Если поймаешь.",
     "moves": [
-     {"id": "kos_n2_needle", "name": "Игла летит", "weight": 10, "wind": 0.8, "sign": "a glowing needle flies the duck path", "needle_hits": 3, "needle_time": 6.0, "stagger": 2.5, "immortal_until_hits": true, "dmg": 0.0, "dodge": "chase and hit the needle 3 times: he staggers stagger s"},
-     {"id": "kos_n2_morena", "name": "Морена в нём", "weight": 10, "wind": 0.9, "sign": "frost cone dashes, ice double on the far side", "then": "breath", "dmg": 1.1, "dmg_breath": 0.5, "dodge": "jump the double's sweep, break line of sight"},
-     {"id": "kos_n2_last_dash", "name": "Последний рывок", "weight": 8, "wind": 0.6, "sign": "dash stripe on the floor, sides alternate", "dashes": 3, "gap": 0.5, "dmg": 1.3, "dodge": "roll three times in rhythm; long opening after"}
-    ]}
+     {
+      "id": "kos_n2_needle",
+      "name": "Игла летит",
+      "weight": 10,
+      "wind": 0.8,
+      "sign": "a glowing needle flies the duck path",
+      "needle_hits": 3,
+      "needle_time": 6.0,
+      "stagger": 2.5,
+      "immortal_until_hits": true,
+      "dmg": 0.0,
+      "dodge": "chase and hit the needle 3 times: he staggers stagger s"
+     },
+     {
+      "id": "kos_n2_morena",
+      "name": "Морена в нём",
+      "weight": 10,
+      "wind": 0.9,
+      "sign": "frost cone dashes, ice double on the far side",
+      "then": "breath",
+      "dmg": 1.1,
+      "dmg_breath": 0.5,
+      "dodge": "jump the double's sweep, break line of sight"
+     },
+     {
+      "id": "kos_n2_last_dash",
+      "name": "Последний рывок",
+      "weight": 8,
+      "wind": 0.6,
+      "sign": "dash stripe on the floor, sides alternate",
+      "dashes": 3,
+      "gap": 0.5,
+      "dmg": 1.3,
+      "dodge": "roll three times in rhythm; long opening after"
+     }
+    ]
+   }
   ]
  },
  "mini_bosses": {
   "_note": "Хозяева мест (mini_bosses.json, neighbour thread), move_from spread 4/6/9/13/16: hp x(1+hp_per_level*N), dmg x(1+dmg_per_level*N) instead of the plain step; move added at Navi.level >= move_from. wind before multipliers.",
-  "vodyanoy": {"hp_per_level": 0.04, "dmg_per_level": 0.035, "move_from": 4, "move": {"id": "vod_n_omut", "name": "Омут", "wind": 0.9, "sign": "ring of bubbles around the hero", "pull": 110, "time": 2.5, "r": 220, "dmg": 0.6, "tick": 0.5, "dodge": "walk out against the pull, jump to break it"}},
-  "leshy": {"hp_per_level": 0.04, "dmg_per_level": 0.035, "move_from": 6, "move": {"id": "lesh_n_krug", "name": "Кружение", "wind": 1.0, "sign": "roots glow in a ring with one gap", "ring_n": 8, "gap_i": "random", "warn": 0.8, "dmg": 1.0, "dodge": "run to the gap before the roots rise"}},
-  "metelitsa": {"hp_per_level": 0.04, "dmg_per_level": 0.035, "move_from": 9, "move": {"id": "met_n_mgla", "name": "Белая мгла", "wind": 1.0, "sign": "white haze from the edges, ice path line", "haze": 3.0, "path_n": 6, "path_gap": 140, "path_warn": 0.7, "dmg": 0.9, "dodge": "follow the glowing ice warnings, they show through the haze"}},
-  "solovey": {"hp_per_level": 0.04, "dmg_per_level": 0.035, "move_from": 13, "move": {"id": "sol_n_peresvist", "name": "Пересвист", "wind": 0.8, "sign": "he puffs his cheeks, two rings glow", "rings": 2, "ring_gap": 0.5, "ring_speed": 520, "ring_h": 40, "dmg": 1.0, "dodge": "jump both low rings"}},
-  "viy": {"hp_per_level": 0.04, "dmg_per_level": 0.035, "move_from": 16, "move": {"id": "viy_n_veki", "name": "Поднимите веки", "wind": 1.4, "sign": "servants lift the lids, light goes out", "gaze_time": 1.5, "dark": 2.0, "dmg": 1.6, "dodge": "hide behind a pillar or be in the air when the eyes open"}}
+  "vodyanoy": {
+   "hp_per_level": 0.04,
+   "dmg_per_level": 0.035,
+   "move_from": 4,
+   "move": {
+    "id": "vod_n_omut",
+    "name": "Омут",
+    "wind": 0.9,
+    "sign": "ring of bubbles around the hero",
+    "pull": 110,
+    "time": 2.5,
+    "r": 220,
+    "dmg": 0.6,
+    "tick": 0.5,
+    "dodge": "walk out against the pull, jump to break it"
+   }
+  },
+  "leshy": {
+   "hp_per_level": 0.04,
+   "dmg_per_level": 0.035,
+   "move_from": 6,
+   "move": {
+    "id": "lesh_n_krug",
+    "name": "Кружение",
+    "wind": 1.0,
+    "sign": "roots glow in a ring with one gap",
+    "ring_n": 8,
+    "gap_i": "random",
+    "warn": 0.8,
+    "dmg": 1.0,
+    "dodge": "run to the gap before the roots rise"
+   }
+  },
+  "metelitsa": {
+   "hp_per_level": 0.04,
+   "dmg_per_level": 0.035,
+   "move_from": 9,
+   "move": {
+    "id": "met_n_mgla",
+    "name": "Белая мгла",
+    "wind": 1.0,
+    "sign": "white haze from the edges, ice path line",
+    "haze": 3.0,
+    "path_n": 6,
+    "path_gap": 140,
+    "path_warn": 0.7,
+    "dmg": 0.9,
+    "dodge": "follow the glowing ice warnings, they show through the haze"
+   }
+  },
+  "solovey": {
+   "hp_per_level": 0.04,
+   "dmg_per_level": 0.035,
+   "move_from": 13,
+   "move": {
+    "id": "sol_n_peresvist",
+    "name": "Пересвист",
+    "wind": 0.8,
+    "sign": "he puffs his cheeks, two rings glow",
+    "rings": 2,
+    "ring_gap": 0.5,
+    "ring_speed": 520,
+    "ring_h": 40,
+    "dmg": 1.0,
+    "dodge": "jump both low rings"
+   }
+  },
+  "viy": {
+   "hp_per_level": 0.04,
+   "dmg_per_level": 0.035,
+   "move_from": 16,
+   "move": {
+    "id": "viy_n_veki",
+    "name": "Поднимите веки",
+    "wind": 1.4,
+    "sign": "servants lift the lids, light goes out",
+    "gaze_time": 1.5,
+    "dark": 2.0,
+    "dmg": 1.6,
+    "dodge": "hide behind a pillar or be in the air when the eyes open"
+   }
+  }
  }
 }

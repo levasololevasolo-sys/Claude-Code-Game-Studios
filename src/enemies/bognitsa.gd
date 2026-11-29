@@ -103,7 +103,7 @@ func think(dt: float, hp_pos: Vector2, standing: bool = false) -> void:
 			vel.x = face * stat("speed") if absf(dx) > stat("reach") * 0.7 else 0.0
 			if cd <= 0.0 and SwampRules.in_reach(dx, hp_pos.y - position.y, stat("reach") + w / 2.0, stat("range_y")):
 				st = "wind"
-				t = stat("wind")
+				t = navi_wind(stat("wind"))  # Витки Нави law 1: may be a feint
 				vel.x = 0.0
 		"wind":
 			vel.x = 0.0
@@ -235,3 +235,7 @@ func _draw_hummock() -> void:
 			draw_arc(o + Vector2(-hw * 0.3 + i * hw * 0.2, -6 - ph * 26.0), 3.0 + ph * 3.0, 0, TAU, 10, Color(Color("#b6e36b"), 1.0 - ph), 1.5)
 	# Two dim eyes in the side of the mound.
 	_draw_eyes(o + Vector2(-9, hh * 0.35), o + Vector2(9, hh * 0.35), 2.0)
+
+## Витки Нави law 8 (death_echo): a bog puddle where it died.
+func _death_echo() -> void:
+	navi_bog()

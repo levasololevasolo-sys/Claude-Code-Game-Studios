@@ -64,7 +64,8 @@ func think(dt: float, hp_pos: Vector2) -> void:
 			vel.x = 0.0
 			if t <= 0.0:
 				var from := muzzle()
-				var to := Vector2(hp_pos.x, hp_pos.y - Tune.f("hero_aim_dy"))
+				# Витки Нави law 4: some stones are thrown where the hero will be.
+				var to := navi_aim(Vector2(hp_pos.x, hp_pos.y - Tune.f("hero_aim_dy")), navi_lead_roll())
 				var g := stat("lob_grav")
 				var s := fire(from, lob_velocity(from, to, stat("lob_speed"), stat("lob_t_min"), stat("lob_t_max"), g), stat("shot_r"), stat("shot_dmg"), stat("shot_life"))
 				s.grav = g
@@ -125,3 +126,15 @@ func _draw() -> void:
 	_draw_windup_outline(body)
 	_draw_eyes(Vector2(2, -h * 0.86), Vector2(10, -h * 0.85), 2.5, face)
 	_draw_overlay()
+
+## Витки Нави law 8 (death_echo): the last stone, lobbed at the hero.
+func _death_echo() -> void:
+	var hp_pos := hero_pos()
+	if hp_pos.x != position.x:
+		face = 1 if hp_pos.x > position.x else -1
+	var from := muzzle()
+	var to := Vector2(hp_pos.x, hp_pos.y - Tune.f("hero_aim_dy"))
+	var g := stat("lob_grav")
+	var v := lob_velocity(from, to, stat("lob_speed"), stat("lob_t_min"), stat("lob_t_max"), g)
+	var s := fire(from, v, stat("shot_r"), stat("shot_dmg") * float(Navi.behaviour("death_echo").shot_dmg), stat("shot_life"))
+	s.grav = g

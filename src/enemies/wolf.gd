@@ -40,11 +40,13 @@ func think(dt: float, hp_pos: Vector2) -> void:
 			st = "run"
 			face = int(signf(dx)) if dx != 0.0 else face
 			vel.x = face * stat("speed") if absf(dx) > stat("stop") else 0.0
-			if cd <= 0.0 and absf(dx) < stat("range_x") and absf(hp_pos.y - position.y) < stat("range_y"):
+			if cd <= 0.0 and absf(dx) < stat("range_x") and absf(hp_pos.y - position.y) < stat("range_y") and not _navi_flank(hp_pos):
 				st = "crouch"
 				t = stat("crouch")
 				vel.x = 0.0
 				_navi_pick_over()
+		"flank":
+			_navi_flank_run(hp_pos)
 		"crouch":
 			vel.x = 0.0
 			face = int(signf(dx)) if dx != 0.0 else face
@@ -158,3 +160,64 @@ func _draw_over_mark() -> void:
 		draw_arc(Vector2(face * w * 0.6, -h), w * 0.7, PI, PI + PI * k, 16, Color(eye, 0.55), 3.0)
 	else:
 		draw_circle(Vector2(0, -h * 0.75), 4.0 + 3.0 * k, Color(eye, 0.9))
+# ---------------- Витки Нави (design/gdd/navi-turns.md §3.3) ----------------
+
+## Anim time before which this wolf starts no flank (flank cd).
+var _flank_at: float = -INF
+## X this flanker runs to, and its extra crouch (the second bite's gap).
+var flank_x: float = 0.0
+var _flank_extra: float = 0.0
+
+## Running round to a flank side is a move, not an attack (fair touch).
+func passive_touch() -> bool:
+	return st == "flank" or super()
+
+## Law 2 (flank): a wolf about to crouch with a free flanking mate near the
+## hero splits the pair to both sides of him (side_dx px); both crouch `hold` s,
+## the second bites sync_gap s later. True when the flank started.
+func _navi_flank(hp_pos: Vector2) -> bool:
+	if not navi_on("flank") or anim < _flank_at:
+		return false
+	var b := Navi.behaviour("flank")
+	var mate: Wolf = null
+	for o in _around(stat("range_x") + float(b.side_dx)):
+		var wv := o as Wolf
+		if wv == null or wv.st != "run" or wv.asleep or wv.stun > 0.0 or wv.navi_wait > 0.0 or not wv.navi_on("flank"):
+			continue
+		if absf(wv.position.x - hp_pos.x) >= wv.stat("range_x"):
+			continue
+		if mate == null or absf(wv.position.x - position.x) < absf(mate.position.x - position.x):
+			mate = wv
+	if mate == null:
+		return false
+	var sides := NaviHabits.flank_sides(position.x, mate.position.x, hp_pos.x)
+	var fa := _navi_floor()
+	var fb := mate._navi_floor()
+	flank_begin(NaviHabits.flank_x(hp_pos.x, sides.x, float(b.side_dx), fa.x, fa.y), 0.0)
+	mate.flank_begin(NaviHabits.flank_x(hp_pos.x, sides.y, float(b.side_dx), fb.x, fb.y), float(b.sync_gap))
+	return true
+
+## Starts the run to flank point `x`; `extra` s are added to the crouch.
+func flank_begin(x: float, extra: float) -> void:
+	var b := Navi.behaviour("flank")
+	_flank_at = anim + float(b.cd)
+	flank_x = x
+	_flank_extra = extra
+	st = "flank"
+	# Never runs longer than the way at full speed plus the hold.
+	t = absf(x - position.x) / maxf(stat("speed"), 1.0) + float(b.hold)
+
+## One tick of the flank run: at the point (or out of time) it stops facing
+## the hero and crouches hold (+ extra) s: the readable stand of the pair.
+func _navi_flank_run(hp_pos: Vector2) -> void:
+	var d := flank_x - position.x
+	var step := stat("speed") / float(Engine.physics_ticks_per_second)
+	if absf(d) <= step or t <= 0.0:
+		vel.x = 0.0
+		var dx := hp_pos.x - position.x
+		face = int(signf(dx)) if dx != 0.0 else face
+		st = "crouch"
+		t = float(Navi.behaviour("flank").hold) + _flank_extra
+		return
+	face = 1 if d > 0.0 else -1
+	vel.x = face * stat("speed")

@@ -8,6 +8,8 @@ extends Enemy
 var aim: Vector2 = Vector2.ZERO
 ## Витки Нави swoop_spit (Вештица): the spit of this swoop is spent.
 var swoop_spat: bool = false
+## Витки Нави law 4: this swoop leads the hero (rolled when the wind-up starts).
+var _navi_lead: bool = false
 
 func _load_stats() -> void:
 	kind_id = "bat"
@@ -40,10 +42,11 @@ func think(dt: float, hp_pos: Vector2) -> void:
 				var spit := tier >= int(stat("spit_tier")) and rng.randf() < stat("spit_chance")
 				st = "spitwind" if spit else "wind"
 				t = stat("wind")
+				_navi_lead = navi_lead_roll()
 		"wind":
 			vel.x *= pow(stat("wind_damp"), dt * 60.0)
 			vel.y = -stat("wind_rise")
-			aim = Vector2(hp_pos.x, hp_pos.y - stat("aim_dy"))
+			aim = navi_aim(Vector2(hp_pos.x, hp_pos.y - stat("aim_dy")), _navi_lead)
 			if t <= 0.0:
 				vel = Vector2.from_angle((aim - center()).angle()) * stat("swoop")
 				st = "swoop"
@@ -52,7 +55,7 @@ func think(dt: float, hp_pos: Vector2) -> void:
 		"spitwind":
 			vel *= pow(stat("wind_damp"), dt * 60.0)
 			if t <= 0.0:
-				var base := (Vector2(hp_pos.x, hp_pos.y - Tune.f("hero_aim_dy")) - center()).angle()
+				var base := (navi_aim(Vector2(hp_pos.x, hp_pos.y - Tune.f("hero_aim_dy")), _navi_lead) - center()).angle()
 				var n := int(stat("spit_count"))
 				for i in n:
 					var off := (float(i) - float(n - 1) / 2.0) * stat("spit_spread")

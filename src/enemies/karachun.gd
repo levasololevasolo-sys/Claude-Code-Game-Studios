@@ -38,11 +38,12 @@ func floor_walls() -> Array:
 	return out
 
 ## Sends the spikes (both ways, or forward only without the staff arm).
-func slam() -> Array[IceWave]:
+## `dirs` < 0 = the row's wave_dirs; `dmg_k` scales the wave damage.
+func slam(dirs: int = -1, dmg_k: float = 1.0) -> Array[IceWave]:
 	var out: Array[IceWave] = []
 	var lo := 0.0
 	var hi := room_w if room_w > 0.0 else 1.0e6
-	for d: int in FrostRules.wave_dirs(face, int(roundf(stat("wave_dirs")))):
+	for d: int in FrostRules.wave_dirs(face, int(roundf(stat("wave_dirs"))) if dirs < 0 else dirs):
 		var wv := IceWave.new()
 		wv.x0 = position.x + d * w * 0.4
 		wv.dir = d
@@ -50,7 +51,7 @@ func slam() -> Array[IceWave]:
 		wv.end = FrostRules.wave_end(wv.x0, d, stat("wave_dist"), lo, hi, floor_walls())
 		wv.spike_h = stat("wave_h")
 		wv.half = stat("wave_half")
-		wv.dmg = stat("wave_dmg") * dmg_mult()
+		wv.dmg = stat("wave_dmg") * dmg_mult() * dmg_k
 		wv.linger = stat("wave_linger")
 		wv.world = world
 		wv.target = target
@@ -197,3 +198,11 @@ func _draw() -> void:
 	_draw_windup_outline(body)
 	_draw_eyes(Vector2(w * 0.0, -h * 0.9), Vector2(w * 0.12, -h * 0.9), 3.0 if is_winding() else 2.2, face)
 	_draw_overlay()
+
+## Витки Нави law 8 (death_echo): one last ice wave toward the hero.
+func _death_echo() -> void:
+	var b := Navi.behaviour("death_echo")
+	var hx := hero_pos().x
+	if hx != position.x:
+		face = 1 if hx > position.x else -1
+	slam(int(b.wave_dirs), float(b.wave_dmg))

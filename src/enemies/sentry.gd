@@ -63,7 +63,7 @@ func think(dt: float, hp_pos: Vector2) -> void:
 			vel.x = face * stat("walk_speed") * _navi_wall_k() if adx > stat("stop") and sdx == face else 0.0
 			if adx < stat("bash_range") and cd2 <= 0.0 and sdx == face and absf(hp_pos.y - position.y) < stat("bash_hit_y"):
 				st = "bash"
-				t = stat("bash_wind")
+				t = navi_wind(stat("bash_wind"))  # Витки Нави law 1: may be a feint
 				vel.x = 0.0
 
 func _draw() -> void:
