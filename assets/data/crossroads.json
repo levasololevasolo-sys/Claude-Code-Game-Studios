@@ -1,6 +1,8 @@
 {
   "_note": "С-9 Перекрёсток + СВ-6 «Чёрная нить» (redesign-plan С-9, СВ-6; src/run/crossroads_rules.gd). One deal door with Недоля per location, from location min_loc, never in the first run (runs < unlock_all_gods_runs), replacing a non-god door of a fork with chance `chance`. Entering costs hp_cost × max hp (never below 1 hp), then a curse holds for `rooms` cleared fights (заслоны); after the last one its `gift` holds until the end of that location (gift_scope \"location\"; \"run\" = until the end of the run; balance fix 2026-11-29, curses last 3 fights so a whole-run gift was too strong). Mods: *_mult multiply (1 = none), *_add / nav_kill_hits / fern_chance add (0 = none), over_spill replaces tuning over_spill. Keys read: light_base_mult (light_base and light_min of F4), nav_mult (each Навий spawned gets nav_mult-1 twins), over_spill, c_cap_add, glow_mult (Сияние, С-5), nav_kill_hits (charge per revealed Навий kill, in charge_per_hit units: 1 = +1 заряд of a hit), fern_chance (Цвет папоротника per revealed Навий kill), embers_mult, hurt_mult, dash_cd_mult, charge_mult (charge per hit).",
   "door": { "min_loc": 2, "chance": 0.35, "hp_cost": 0.15, "rooms": 3, "gift_scope": "location", "fern_rune": "kupala_fern" },
+  "mod_caps": { "embers_mult": [0.0, 1.5], "hurt_mult": [0.6, 1.8], "nav_mult": [1.0, 3.0], "dash_cd_mult": [0.5, 2.0], "charge_mult": [0.4, 1.6], "light_base_mult": [0.25, 1.5], "glow_mult": [0.0, 2.5], "c_cap_add": [-200, 80] },
+  "_note_mod_caps": "balance pass 2026-11-29 (design/balance/balance-pass-2026-11-29.md, tools/balance/run_sim.tscn): CrossroadsRules.clamp_mods holds the COMBINED run mods (Перекрёсток curse and gifts × Доля gift and flaw × Пепел rule vows × Гостинец) to [lo, hi] per key — the total burden cap. Before: hurt_mult reached 1.25 × 1.35 = 1.69 (Без заступы + Тонкая нить, before Пепел dmg), nav_mult 2 × 2 × 2 = 8 (Погоня + Навье полчище + Купальская ночь), embers_mult 1.15 × 1.2 × 1.35 × 1.35 = 2.52.",
   "curses": {
     "kupala_night": {
       "name": "Купальская ночь", "desc": "Базовый свет гаснет, светят только заряд и костры; навьих вдвое больше. Заряд не расплёскивается, потолок +50, Сияние вдвое сильнее, явленный навий даёт заряд и может обронить цвет папоротника.",
@@ -10,7 +12,7 @@
     "hungry_share": {
       "name": "Голодная доля", "desc": "Враги не роняют углей.",
       "mods": { "embers_mult": 0.0 },
-      "gift": { "name": "Сытая доля", "desc": "Углей с врагов больше на треть.", "mods": { "embers_mult": 1.35 } }
+      "gift": { "name": "Сытая доля", "desc": "Углей с врагов больше на пятую часть.", "mods": { "embers_mult": 1.2 }, "_note": "balance pass 2026-11-29 (design/balance/balance-pass-2026-11-29.md, tools/balance/run_sim.tscn): 1.35 -> 1.2; with Доля ×1.15 × M_fate and Кошель Офени it stacked past ×2.5" }
     },
     "thin_thread": {
       "name": "Тонкая нить", "desc": "Ты получаешь на треть больше урона.",

@@ -345,7 +345,7 @@ func _embers_table() -> void:
 	for c: Array in combos:
 		var s := BalanceModel.embers_stack(T, String(c[1]), c[2], String(c[3]), c[4], c[5])
 		rows[String(c[0])] = s
-		print("EMBERS %s diff %.2f ash %.2f mods %.2f total x%.2f" % [c[0], s.diff, s.ash, s.mods, s.total])
+		print("EMBERS %s diff %.2f ash %.2f mods %.2f (raw %.2f) uncapped x%.2f total x%.2f" % [c[0], s.diff, s.ash, s.mods, s.mods_raw, s.raw, s.total])
 	out["embers"] = rows
 
 func _career(lv: Dictionary) -> void:

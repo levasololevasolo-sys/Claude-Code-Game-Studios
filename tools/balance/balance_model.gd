@@ -257,7 +257,11 @@ static func embers_stack(T: Dictionary, lv: String, vows: Dictionary, fate: Stri
 		var arr: Variant = (((T.gifts as Dictionary).get(String(gift[0]), {}) as Dictionary).get("mods", {}) as Dictionary).get("embers_mult", [])
 		if arr is Array and not (arr as Array).is_empty():
 			mods *= at_level(arr, int(gift[1]))
-	return { "diff": d, "ash": ash, "mods": mods, "total": d * ash * mods }
+	var raw := mods
+	var cap: Array = ((T.crossroads as Dictionary).get("mod_caps", {}) as Dictionary).get("embers_mult", [0.0, INF])
+	mods = clampf(mods, float(cap[0]), float(cap[1]))
+	var total := minf(d * ash * mods, float((T.difficulty as Dictionary).get("embers_cap", INF)))
+	return { "diff": d, "ash": ash, "mods_raw": raw, "mods": mods, "raw": d * ash * raw, "total": total }
 
 ## Armor full set price {embers, res {id: n}} over every slot and tier
 ## (ShopRules.armor_price, armor.json).

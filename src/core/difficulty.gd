@@ -61,9 +61,16 @@ static func heal(amount: float) -> float:
 static func embers_mult_for(base_mult: float, level: String, t: Dictionary) -> float:
 	return base_mult * value(level, "embers", t)
 
-## Embers multiplier at the current level, times the Пепел bonus.
+## Embers multiplier at the current level, times the Пепел bonus, held to the
+## table's embers_cap (balance pass 2026-11-29).
 static func embers_mult() -> float:
-	return embers_mult_for(Tune.f("embers_mult"), current, table()) * Ash.embers()
+	return cap_embers(embers_mult_for(Tune.f("embers_mult"), current, table()) * Ash.embers(), table())
+
+## Total embers multiplier `m` held at table `t`'s embers_cap (absent = no cap):
+## difficulty × Пепел × the run mods (Доля, Перекрёсток gift, Гостинец) never
+## stack past it. Pure. E.g. cap_embers(4.08, {"embers_cap": 3.0}) == 3.0.
+static func cap_embers(m: float, t: Dictionary) -> float:
+	return minf(m, float(t.get("embers_cap", INF)))
 
 ## Revive tokens of one run at `level` (F5).
 static func revives_for(level: String, t: Dictionary) -> int:
