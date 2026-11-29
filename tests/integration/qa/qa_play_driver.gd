@@ -77,6 +77,26 @@ var _wins: int = 0
 var _bal: Array = []
 var _bal_hp: float = -1.0
 var _bal_lair_frame: int = -1
+var _seed: int = 0
+## --qa-honest (qa-lead QA-01): no god, no hidden help — every assist is logged
+## as ANOMALY ASSIST_NEEDED and the run is marked assist=true (not a live run).
+var honest: bool = false
+## Shared run log (qa-lead.md «Общий контракт лога», schema 1): one JSON object
+## per line in <dir>/run-log.jsonl. Events: run_start, room_end, lair_enter,
+## boss_end, death, run_end, cycle, anomaly, assist.
+var _jl: PackedStringArray = []
+var _build_hash: String = ""
+var _run_assist: bool = false
+var _run_start_frame: int = 0
+var _room_rec: Dictionary = {}
+var _frame_ms: Array[float] = []
+var _calls_max: int = 0
+var _sig_player: Player = null
+var _hits3: Array = []  # [game frame, amount]
+var _wind_start: Dictionary = {}  # enemy instance id -> game frame its wind-up began
+var _boss_rec: Dictionary = {}
+var _death_frame: int = -1
+var _death_ms: int = -1
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -92,6 +112,8 @@ func _ready() -> void:
 			god = true
 		elif a == "--qa-mash":
 			mash = true
+		elif a == "--qa-honest":
+			honest = true
 		elif a.begins_with("--qa-seconds="):
 			game_seconds = float(a.trim_prefix("--qa-seconds="))
 	rng.seed = s * 31 + 7
@@ -105,7 +127,14 @@ func _ready() -> void:
 		return
 	d.noted.connect(_on_run_note)
 	d.room_started.connect(_on_room)
-	_note("qa play seed %d, %d s of game time, god %s, nav %s" % [s, int(game_seconds), god, nav_on])
+	if honest:
+		god = false
+	_seed = s
+	var gh: Array = []
+	OS.execute("git", ["-C", ProjectSettings.globalize_path("res://"), "rev-parse", "--short", "HEAD"], gh)
+	_build_hash = String(gh[0]).strip_edges() if gh.size() > 0 else ""
+	_note("qa play seed %d, %d s of game time, god %s, nav %s, honest %s" % [s, int(game_seconds), god, nav_on, honest])
+	_jl_run_start()
 	if nav_on and not FileAccess.file_exists("/tmp/reach_sim"):
 		OS.execute("bash", ["-c", "gcc -O2 -o /tmp/reach_sim %s -lm" % ProjectSettings.globalize_path("res://tools/qa/reach_sim.c")])
 
@@ -141,6 +170,12 @@ func _bal_track(p: Player) -> void:
 func _on_run_note(t: String) -> void:
 	_log.append("  [run] " + t)
 	if t.begins_with("boss ") and t.contains(" killed") and d.run:
+		if not _boss_rec.is_empty():
+			var fr := maxi(1, int(_boss_rec.frames))
+			_jl_ev("boss_end", { "boss": t.get_slice(" ", 1), "fight_ms": roundi((_game_frames - int(_boss_rec.f0)) * 1000.0 / 60.0),
+				"boss_uptime": float(_boss_rec.reach_f) / fr, "phase_reached": int(_boss_rec.phase), "loc": d.run.tier,
+				"hp_out": world.player.hp if world.player else -1.0, "assist": _run_assist })
+			_boss_rec = {}
 		var r := _bal_row()
 		r.boss = t.get_slice(" ", 1)
 		if _bal_lair_frame >= 0:
@@ -167,6 +202,7 @@ func _note(t: String) -> void:
 func _anomaly(kind: String, t: String, shot: bool = true) -> void:
 	_counts[kind] = int(_counts.get(kind, 0)) + 1
 	_note("ANOMALY %s: %s" % [kind, t])
+	_jl_ev("anomaly", { "kind": kind, "text": t })
 	if shot and int(_anom.get(kind, 0)) < 3:
 		_anom[kind] = int(_anom.get(kind, 0)) + 1
 		_shot("anom-%s-%d.png" % [kind.to_lower(), _anom[kind]])
@@ -202,6 +238,16 @@ func _tap(code: int, at: int = 0) -> void:
 
 func _on_room(stage: String, k: int) -> void:
 	_rooms += 1
+	_jl_room_end()
+	if stage == "base":
+		_jl_cycle()
+	_room_rec = { "loc": d.run.tier if d.run else 0, "room_k": k, "stage": stage, "f0": _game_frames,
+		"hp_in": world.player.hp if world.player else -1.0, "kills0": d.run.kills if d.run else 0 }
+	_frame_ms.clear()
+	_calls_max = 0
+	if stage == "lair" and d.run and world.player:
+		_boss_rec = { "boss": String(d._loc().get("boss", "")), "f0": _game_frames, "reach_f": 0, "frames": 0, "phase": 1 }
+		_jl_ev("lair_enter", { "boss": _boss_rec.boss, "hp_in": world.player.hp, "max_hp": d.run.max_hp, "runes": _bal_levels(), "loc": d.run.tier })
 	if stage == "lair" and d.run and world.player:
 		var r := _bal_row()
 		r.hp_lair = world.player.hp
@@ -269,6 +315,7 @@ func _physics_process(_dt: float) -> void:
 		p.hp = maxf(p.hp, (d.run.max_hp if d.run else Tune.f("player_hp")))
 		_bal_hp = p.hp
 	_checks(p)
+	_jl_tick(p)
 	match d.phase:
 		"fight":
 			_fight(p)
@@ -360,6 +407,11 @@ func _drive_screen() -> void:
 		_queue.append([_frame + 123, KEY_ENTER, false])
 		return
 	if _screen is RunSummaryScreen:
+		_jl_room_end()
+		_jl_ev("run_end", { "outcome": "death" if _death_frame >= _run_start_frame else "win",
+			"rooms": d.run.rooms_cleared if d.run else -1, "kills": d.run.kills if d.run else -1, "embers": d.run.embers if d.run else -1,
+			"loc": d.run.tier if d.run else 0, "run_ms": roundi((_game_frames - _run_start_frame) * 1000.0 / 60.0),
+			"summary_matches_stats": null, "god": god, "assist": _run_assist })
 		_deaths += 1
 		if d.run:
 			_bal_row().died = true
@@ -367,6 +419,8 @@ func _drive_screen() -> void:
 		_note("summary: " + " | ".join((_screen as RunSummaryScreen).lines()))
 		_tap(KEY_ENTER)
 		_runs += 1
+		_death_ms = Time.get_ticks_msec()
+		_jl_run_start()
 		return
 	match rng.randi_range(0, 3):
 		0:
@@ -398,7 +452,7 @@ func _nearest(p: Player) -> Enemy:
 	var best: Enemy = null
 	var bd := INF
 	for e: Enemy in get_tree().get_nodes_in_group("enemies"):
-		if e.dead or not is_instance_valid(e):
+		if e.dead or not is_instance_valid(e) or e.prop:  # berry bushes are no foes
 			continue
 		var dd := e.center().distance_to(p.position)
 		if dd < bd:
@@ -406,13 +460,37 @@ func _nearest(p: Player) -> Enemy:
 			best = e
 	return best
 
+## A kneeling boss waits for its finisher: fetch the folk weapon from its cache,
+## then press E next to the boss (the bot sat in the lair forever, pass 5).
+## True while a finisher waits (the fight logic is skipped).
+func _finisher(p: Player) -> bool:
+	for n in get_tree().get_nodes_in_group(BossFinisher.GROUP):
+		var f := n as BossFinisher
+		if f == null or not is_instance_valid(f) or f.state != "wait":
+			continue
+		var at: Vector2 = f.boss.position if f.boss and is_instance_valid(f.boss) else f.position
+		if not f.has_item() and f.boss.cache and is_instance_valid(f.boss.cache):
+			at = f.boss.cache.position
+		_walk_to(p, at.x)
+		if absf(p.position.x - at.x) < 80.0 and _frame % 30 == 0:
+			_release_all()
+			_tap(KEY_E)
+		if int(_counts.get("finisher_note", 0)) < 1:
+			_counts["finisher_note"] = 1
+			_note("finisher: fetching the weapon and finishing the boss")
+		return true
+	return false
+
 func _fight(p: Player) -> void:
+	if _finisher(p):
+		return
 	var e := _nearest(p)
 	var fight_s := (_game_frames - _room_frame) / 60.0
 	if d.phase == "level":
 		pass
 	elif fight_s > 90.0 and not _assist_done:
 		_assist_done = true
+		_assist_mark("room fight > 90 s in %s" % _room_name)
 		_note("ASSIST: killing the rest after 90 s in %s (%d alive)" % [_room_name, d.alive_enemies()])
 		for x: Enemy in get_tree().get_nodes_in_group("enemies"):
 			if not x.dead:
@@ -565,6 +643,7 @@ func _level(p: Player) -> void:
 			e.set_meta("qa_f", _game_frames)
 		elif _game_frames - int(e.get_meta("qa_f")) > 1500:
 			_counts["fight_assist"] = int(_counts.get("fight_assist", 0)) + 1
+			_assist_mark("%s took no damage for 25 s" % e.kind_id)
 			_note("ASSIST: %s at (%d,%d) st=%s took no damage for 25 s, killed (hero %d,%d)" % [e.kind_id, e.position.x, e.position.y, e.st, p.position.x, p.position.y])
 			e.hurt(Hit.make(Hit.Kind.STRIKE, 1.0e6, e.position.x, 0.0))
 			return
@@ -595,6 +674,7 @@ func _level(p: Player) -> void:
 		_goal_frame = _game_frames
 		_goal_best = INF
 		_counts["nav_assist"] = int(_counts.get("nav_assist", 0)) + 1
+		_assist_mark("nav to %s" % _goal_name)
 		var to := goal.pos as Vector2
 		var ri := lr.room_at(to - Vector2(0, 20))
 		if ri >= 0:
@@ -654,6 +734,7 @@ func _level_nav(p: Player, goal: Dictionary, dist: float) -> void:
 		if ri >= 0:
 			to = lr.cell_floor(lr.stand_near(lr.cell_of(to - Vector2(0, 20)), ri))
 		_counts["nav_assist"] = int(_counts.get("nav_assist", 0)) + 1
+		_assist_mark("nav to %s" % gname)
 		_note("NAV_ASSIST to %s: hero (%d,%d) -> (%d,%d)" % [gname, p.position.x, p.position.y, to.x, to.y])
 		p.global_position = to
 		p.velocity = Vector2.ZERO
@@ -705,6 +786,10 @@ func _flush() -> void:
 	if f:
 		f.store_string("\n".join(_log) + "\n")
 		f.close()
+	var j := FileAccess.open(out_dir.path_join("run-log.jsonl"), FileAccess.WRITE)
+	if j:
+		j.store_string("\n".join(_jl) + ("\n" if not _jl.is_empty() else ""))
+		j.close()
 
 func _finish() -> void:
 	if _done:
@@ -716,6 +801,7 @@ func _finish() -> void:
 	_note("END rooms entered %d, deaths %d, runs %d, anomalies %s" % [_rooms, _deaths, _runs, _counts])
 	if d and d.run:
 		_note("last run: seed %d tier %d stage %s room %d hp %s embers %d kills %d" % [d.run.run_seed, d.run.tier, d.run.stage, d.run.room_k, d.run.hp, d.run.embers, d.run.kills])
+	_jl_room_end()
 	_flush()
 	var bf := FileAccess.open(out_dir.path_join("qa-balance.json"), FileAccess.WRITE)
 	if bf:
@@ -724,3 +810,99 @@ func _finish() -> void:
 	_shot("end.png")
 	await get_tree().create_timer(0.2, true, false, true).timeout
 	get_tree().quit()
+
+# ---------------- shared run log (qa-lead.md, schema 1) ----------------
+
+func _jl_ev(ev: String, fields: Dictionary) -> void:
+	var o := { "schema": 1, "ev": ev, "t_ms": roundi(_game_frames * 1000.0 / 60.0), "run_idx": _runs, "seed": _seed }
+	o.merge(fields, true)
+	_jl.append(JSON.stringify(o))
+
+func _jl_run_start() -> void:
+	_run_assist = false
+	_run_start_frame = _game_frames
+	_jl_ev("run_start", { "build": _build_hash, "difficulty": Difficulty.current, "navi_level": Navi.level,
+		"slot": Game.save_path, "god": god, "assist": false, "honest": honest })
+
+## Marks the run assisted (not a live run); in honest mode also ANOMALY ASSIST_NEEDED.
+func _assist_mark(why: String) -> void:
+	if not _run_assist:
+		_run_assist = true
+		_jl_ev("assist", { "why": why })
+	if honest:
+		_anomaly("ASSIST_NEEDED", why, false)
+
+func _jl_room_end() -> void:
+	if _room_rec.is_empty() or d == null or d.run == null:
+		return
+	var ms := _frame_ms.duplicate()
+	ms.sort()
+	var avg := 0.0
+	for x: float in ms:
+		avg += x
+	avg /= maxf(1.0, float(ms.size()))
+	_jl_ev("room_end", { "loc": _room_rec.loc, "room_k": _room_rec.room_k, "stage": _room_rec.stage,
+		"ttk_ms": roundi((_game_frames - int(_room_rec.f0)) * 1000.0 / 60.0), "hp_in": _room_rec.hp_in,
+		"hp_out": world.player.hp if world.player else -1.0, "kills": d.run.kills - int(_room_rec.kills0),
+		"fps_avg": 1000.0 / avg if avg > 0.0 else 0.0, "frame_p95_ms": ms[int(ms.size() * 0.95)] if not ms.is_empty() else 0.0,
+		"draw_calls_max": _calls_max, "assist": _run_assist, "god": god })
+	_room_rec = {}
+
+func _jl_cycle() -> void:
+	_jl_ev("cycle", { "obj_count": Performance.get_monitor(Performance.OBJECT_COUNT),
+		"node_count": Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+		"resource_count": Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT),
+		"orphan_nodes": Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT),
+		"mem_static_mb": Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0,
+		"death_to_control_ms": Time.get_ticks_msec() - _death_ms if _death_ms >= 0 else -1 })
+
+## Per game frame: frame time, draw calls, the boss's reach share, wind-up
+## starts of enemies, and the hero's hurt / death signals.
+func _jl_tick(p: Player) -> void:
+	_frame_ms.append(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0)
+	_calls_max = maxi(_calls_max, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
+	if _sig_player != p:
+		_sig_player = p
+		p.hurt_taken.connect(_on_hero_hurt)
+		p.died.connect(_on_hero_died)
+	for e: Enemy in get_tree().get_nodes_in_group("enemies"):
+		if e.dead or e.prop:
+			continue
+		var id := e.get_instance_id()
+		if e.is_winding():
+			if not _wind_start.has(id):
+				_wind_start[id] = _game_frames
+		elif _wind_start.has(id) and _game_frames - int(_wind_start[id]) > 120:
+			_wind_start.erase(id)
+		if e.boss and not (e is MiniBoss) and not _boss_rec.is_empty():
+			_boss_rec.frames = int(_boss_rec.frames) + 1
+			var ph: Variant = e.get("phase")
+			_boss_rec.phase = maxi(int(_boss_rec.phase), int(ph) if ph != null else 1)
+			var r: Rect2 = e.call("goal_rect") if e.has_method("goal_rect") else e.hurt_rect()
+			if Rect2(p.position.x - 140.0, p.position.y - 160.0, 280.0, 200.0).intersects(r):
+				_boss_rec.reach_f = int(_boss_rec.reach_f) + 1
+	while not _hits3.is_empty() and _game_frames - int(_hits3[0][0]) > 180:
+		_hits3.pop_front()
+
+func _on_hero_hurt(amount: float, _hit: Hit) -> void:
+	_hits3.append([_game_frames, amount])
+
+func _on_hero_died(hit: Hit) -> void:
+	_death_frame = _game_frames
+	var src: Variant = hit.source if hit else null
+	var e: Enemy = src as Enemy if src is Enemy and is_instance_valid(src) else null
+	var cam := world.cam
+	var view := Rect2()
+	if cam:
+		var sz := get_viewport().get_visible_rect().size / cam.zoom
+		view = Rect2(cam.get_screen_center_position() - sz / 2.0, sz)
+	var wind := -1
+	if e and _wind_start.has(e.get_instance_id()):
+		wind = roundi((_game_frames - int(_wind_start[e.get_instance_id()])) * 1000.0 / 60.0)
+	var dk: Variant = world.darkness.base if world.darkness else null
+	_jl_ev("death", { "killer_id": d.run.killer_id if d.run else "", "hit_kind": Hit.Kind.keys()[hit.kind] if hit else "",
+		"damage": hit.dmg if hit else 0.0, "hp_before": (hit.dmg if hit else 0.0) + maxf(0.0, world.player.hp if world.player else 0.0),
+		"killer_on_screen": e != null and view.has_area() and view.intersects(e.hurt_rect()),
+		"killer_lit": e.revealed() if e else null, "windup_ms": wind, "iframes_left_ms": null,
+		"dark_mutator": null, "darkness": dk, "hits_last_3s": _hits3.size(), "loc": d.run.tier if d.run else 0,
+		"room_k": d.run.room_k if d.run else 0, "god": god, "assist": _run_assist })
