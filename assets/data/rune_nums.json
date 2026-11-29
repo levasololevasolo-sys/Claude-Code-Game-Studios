@@ -1,5 +1,5 @@
 {
-  "_note": "Number line of rune cards (review P1-4, r2 D22): each per-level array field of runes.json listed in formats is shown in game words. fmt holds {v}; as says how the number reads: plain N, plain_plus +N, ceil N rounded up, pct +N% from a multiplier (1.3 -> +30%), pct_raw N% (35 -> 35%), share N% (0.8 -> 80%), share_plus +N% (0.5 -> +50%), less -N% (0.55 -> -45%), x ×N, sec N с. A level-up shows «old → new». amount is read through status: the rune's status gives its words; time: true multiplies by tuning.json <status>_time (seconds of the status). rune: per-rune overrides of a field. labels: the old «label N» form, used when formats is absent. max = most fields per card.",
+  "_note": "Number line of rune cards (review P1-4, r2 D22): each per-level array field of runes.json listed in formats is shown in game words. fmt holds {v}; as says how the number reads: plain N, plain_plus +N, ceil N rounded up, pct +N% from a multiplier (1.3 -> +30%), pct_raw N% (35 -> 35%), share N% (0.8 -> 80%), share_plus +N% (0.5 -> +50%), less -N% (0.55 -> -45%), x ×N, sec N с. A level-up shows «old → new». amount is read through status: the rune's status gives its words; time: true multiplies by tuning.json <status>_time (seconds of the status). rune: per-rune overrides of a field (a per-rune field may also be a single number, as on the duos of ТЗ SD-01). labels: the old «label N» form, used when formats is absent. max = most fields per card.",
   "max": 2,
   "formats": {
     "jumps": { "fmt": "молния: ещё {v} цели", "as": "plain" },
@@ -45,6 +45,12 @@
     "cuts": { "fmt": "порезов за попадание: {v}", "as": "ceil" }
   },
   "rune": {
+    "duo_storm": { "min_shock": { "fmt": "хватит {v} заряда", "as": "plain" }, "jumps": { "fmt": "разряд: ещё {v} цели", "as": "plain" } },
+    "duo_black": { "corpse_k": { "fmt": "трупная молния: {v} урона", "as": "share" }, "corpse_depth": { "fmt": "трупов в цепи: {v}", "as": "plain" } },
+    "duo_dawn": { "bounce": { "fmt": "отскоков: {v}", "as": "plain" }, "bounce_r": { "fmt": "дальность отскока {v}", "as": "plain" } },
+    "duo_kupala_night": { "fire_time": { "fmt": "костёр {v}", "as": "sec" }, "heal_cap": { "fmt": "лечение до {v} за комнату", "as": "plain" } },
+    "duo_white_black": { "burst_blind": { "fmt": "всплеск слепит: {v} срока", "as": "share" } },
+    "duo_dark_navi": { "pull": { "fmt": "тяга {v}", "as": "plain" }, "gloom_on_cursed": { "fmt": "мрак на проклятых: {v} срока", "as": "share" } },
     "moth": { "jumps": { "fmt": "прыжков в воздухе: +{v}", "as": "plain" } },
     "echo": { "power": { "fmt": "повтор: {v} силы", "as": "share" } },
     "magnet": { "loot": { "fmt": "угли за убийства {v}", "as": "pct" } },

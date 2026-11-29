@@ -1284,22 +1284,24 @@ const TIMER_GOD: Dictionary = { "wet": "kupala", "thread": "mokosh", "blind": "d
 func steam(ctx: Dictionary) -> void:
 	status.wet = 0.0
 	status.steam_cd = Tune.f("steam_cd")
-	var k := float(ctx.get("steam_k", 1.0)) * _night_k(ctx, "steam")
+	var k := float(ctx.get("steam_k", 1.0))
 	status.add_fx("steam", Tune.f("status_fx_time") * 1.4)
 	_say("ПАР", "kupala", true)
+	_night_fire(ctx)
 	var targets: Array[Enemy] = [self]
 	targets.append_array(_around(Tune.f("steam_r")))
 	for o in targets:
 		var h := _status_hit(Hit.Kind.STATUS, Tune.f("steam_dmg") * k, ctx)
 		o.hurt(h)
 
-## Купальская ночь (duo_kupala_night): × its `key` when the hero is below half health.
-func _night_k(ctx: Dictionary, key: String) -> float:
-	var row: Dictionary = (ctx.get("duos", {}) as Dictionary).get("duo_kupala_night", {})
+## Купальская ночь (duo_kupala_night, ТЗ SD-01): while the hero is below
+## `below` of max hp, every steam leaves a Kupala bonfire (KupalaFire) here.
+func _night_fire(ctx: Dictionary) -> void:
+	var duos: Dictionary = ctx.get("duos", {})
 	var p := hero()
-	if row.is_empty() or p == null or p.hp >= Tune.f("player_hp") * float(row.get("below", 0.5)):
-		return 1.0
-	return float(row.get(key, 1.5))
+	if p == null or world == null or not DuoRules.night_fire(duos, p.hp, Legacy.max_hp()):
+		return
+	world.add_child(KupalaFire.make(p, Vector2(position.x, ground()), duos["duo_kupala_night"]))
 
 ## Other living enemies on a thread (Mokosh).
 func _linked() -> Array[Enemy]:
@@ -1334,27 +1336,35 @@ func _share_thread(dmg: float, ctx: Dictionary) -> void:
 ## Огненная гроза feed: no jumps, only this enemy is set on fire (loop cap).
 func discharge(fed: bool, extra: int = 0) -> void:
 	var ctx := status_ctx()
-	var duos: Dictionary = ctx.get("duos", {})
 	status.shock = 0
 	var jumps := StatusSet.discharge_jumps(ctx, fed, status.rooted(), extra, int(Tune.f("shock_jumps")))
-	var chain: Array[Enemy] = [self]
+	_bolt(self, center(), jumps, ctx, fed, 1.0, 0, [])
+
+## One bolt: `first` (null for a Чёрная молния corpse bolt) and then `jumps`
+## jumps from `from` over enemies not in `skip`, damage × `k`. A cursed enemy it
+## kills lets out a corpse bolt (DuoRules.corpse_bolt_jumps), `depth` deep.
+func _bolt(first: Enemy, from: Vector2, jumps: int, ctx: Dictionary, fed: bool, k: float, depth: int, skip: Array[Enemy]) -> void:
+	var duos: Dictionary = ctx.get("duos", {})
+	var chain: Array[Enemy] = []
+	if first:
+		chain.append(first)
 	if jumps > 0 and is_inside_tree():
 		var others: Array[Enemy] = []
 		var pts: Array[Vector2] = []
 		for n in get_tree().get_nodes_in_group("enemies"):
 			var o := n as Enemy
-			if o and o != self and not o.dead:
+			if o and o != first and not o.dead and not o in skip:
 				others.append(o)
 				pts.append(o.center())
-		for i in StatusSet.chain(center(), pts, jumps, Tune.f("shock_jump_r")):
+		for i in StatusSet.chain(from, pts, jumps, Tune.f("shock_jump_r")):
 			chain.append(others[i])
-	var black := float((duos.get("duo_black", {}) as Dictionary).get("dmg_mult", 0.0))
-	var prev := center()
+	var prev := from
 	for i in chain.size():
 		var e := chain[i]
-		var h := _status_hit(Hit.Kind.STATUS, StatusSet.discharge_dmg(Tune.f("shock_dmg"), i,
-			e.status.cursed(), black, Tune.f("shock_jump_mult")), ctx)
-		if duos.has("duo_firestorm") and (i == 0 or not fed):
+		var idx := i if first else i + 1  # a corpse bolt has no origin: every target is a jump
+		var h := _status_hit(Hit.Kind.STATUS, StatusSet.discharge_dmg(Tune.f("shock_dmg"), idx,
+			e.status.cursed(), 0.0, Tune.f("shock_jump_mult")) * k, ctx)
+		if duos.has("duo_firestorm") and (idx == 0 or not fed):
 			h.burn = Tune.f("burn_time")
 		if duos.has("duo_black"):
 			h.curse = Tune.f("curse_time") * float((duos["duo_black"] as Dictionary).get("curse", 0.6))
@@ -1365,7 +1375,13 @@ func discharge(fed: bool, extra: int = 0) -> void:
 		e.status.add_fx("bolt", Tune.f("status_fx_time"), prev)
 		e._say("РАЗРЯД", "perun", true)
 		prev = e.center()
+		var was_cursed := e.status.cursed()
 		e.hurt(h)
+		var cj := DuoRules.corpse_bolt_jumps(duos, was_cursed, e.dead, depth, chain.size() - 1 - i)
+		if cj > 0:
+			var struck: Array[Enemy] = chain.duplicate()
+			struck.append_array(skip)
+			_bolt(null, e.center(), cj, ctx, false, k * DuoRules.corpse_k(duos), depth + 1, struck)
 
 ## Stribog's burst (§3.9, F2): all cuts open at once. `k` = Рвущий ветер ×2.
 func cut_burst(k: float) -> float:
@@ -1421,7 +1437,7 @@ func _status_death(ctx: Dictionary) -> void:
 	if duos.has("duo_cleanse") and status.rooted() and status.burning():
 		_burn_around(float((duos["duo_cleanse"] as Dictionary).get("r", 150.0)), Tune.f("burn_time"), ctx)
 	var gd := int(get_meta(&"gloom_depth", 0))
-	if status.gloom > StatusSet.EPS and not boss and gd < int(Tune.f("gloom_depth")):
+	if DuoRules.death_bursts(duos, status.gloom > StatusSet.EPS, status.blinded(), boss, gd, int(Tune.f("gloom_depth"))):
 		_gloom_burst(ctx, gd)
 	if status.thread > StatusSet.EPS and float(ctx.get("thread_pass", 0.0)) > 0.0:
 		for o in _around(float(ctx.thread_pass)):
@@ -1438,20 +1454,47 @@ func _status_death(ctx: Dictionary) -> void:
 ## Chernobog's burst (gods-expansion §3.8): every enemy within gloom_r takes
 ## gloom_frac × this one's max hp (≤ gloom_cap); a gloomed enemy it kills bursts
 ## too, `depth` deep at most gloom_depth. Bosses take it but never burst.
+## ТЗ SD-01: Белбог и Чернобог blinds everyone it hits; Тьма и Навь pulls them
+## to the centre, curses them, and gloom falls on those already cursed.
 func _gloom_burst(ctx: Dictionary, depth: int) -> void:
 	var duos: Dictionary = ctx.get("duos", {})
 	var dn: Dictionary = duos.get("duo_dark_navi", {})
-	var r := Tune.f("gloom_r") * float(dn.get("r_mult", 1.0))
+	var r := Tune.f("gloom_r")
 	var dmg := minf(Tune.f("gloom_cap"), Tune.f("gloom_frac") * max_hp) * float(ctx.get("gloom_mult", 1.0))
+	var blind := DuoRules.burst_blind(duos, Tune.f("blind_time"))
 	status.add_fx("gloom", Tune.f("status_fx_time") * 1.6)
 	if world:
 		world.add_ring(center(), r)
-	for o in _around(r):
+	var hits := _around(r)
+	for o in hits:
 		var h := _status_hit(Hit.Kind.STATUS, dmg, ctx)
 		if not dn.is_empty():
 			h.curse = Tune.f("curse_time") * float(dn.get("curse", 0.6))
+		var g := DuoRules.gloom_on_cursed(duos, o.status.cursed(), Tune.f("gloom_time"))
+		if g > 0.0:
+			h.timers["gloom"] = g
+		if blind > 0.0:
+			h.timers["blind"] = blind
 		o.set_meta(&"gloom_depth", depth + 1)
 		o.hurt(h)
+		var pull := DuoRules.pull_kb(duos, position.x, o.position.x)
+		if pull != 0.0 and not o.dead and not o.boss:
+			o.kb = pull
+	var p := hero()
+	if p and p.powers and not hits.is_empty():
+		p.powers.gloom_heal(hits.size())  # С-13 «Чёрная чаша»
+
+## Буря (duo_storm, ТЗ SD-01): an enemy knocked into a wall or another enemy
+## with min_shock+ charges discharges at once, the knockback aims the bolt.
+## True when it discharged.
+func storm_slam(ctx: Dictionary) -> bool:
+	if dead:
+		return false
+	var j := DuoRules.storm_slam_jumps(ctx.get("duos", {}), status.shock)
+	if j < 0:
+		return false
+	discharge(false, j)
+	return true
 
 ## movement-and-combat §3.8 F10/F11: wall slam and enemy-into-enemy ("кегли").
 ## Both open Stribog cuts (gods-and-runes §3.9). Bosses and the dummy take no part.
@@ -1468,6 +1511,7 @@ func _check_slams(at_wall: int) -> void:
 		if spring:
 			status.break_roots()
 		cut_burst(2.0 if spring else 1.0)
+		storm_slam(status_ctx())
 		var boost := slam_boost
 		slam_boost = {}
 		var h := Hit.make(Hit.Kind.WALL, Tune.f("wall_slam_dmg") * speed / Tune.f("wall_slam_speed") * float(boost.get("mult", 1.0)), position.x, 0.0)
@@ -1502,6 +1546,7 @@ func _check_slams(at_wall: int) -> void:
 			o.status.break_roots()
 		o.cut_burst(2.0 if o_spring else 1.0)
 		cut_burst(2.0 if spring else 1.0)
+		storm_slam(status_ctx())
 		var ho := Hit.make(Hit.Kind.WALL, Tune.f("kegli_mult") * Tune.f("wall_slam_dmg"), o.position.x - dir, speed * Tune.f("kegli_kb") * weight)
 		ho.stun = Tune.f("kegli_stun")
 		o.hurt(ho)

@@ -232,6 +232,10 @@ func _ready() -> void:
 			var dac: Node = (load("res://tests/integration/amulet/dark_audio_check_driver.gd") as GDScript).new()
 			dac.set("out_dir", a.trim_prefix("--dark-audio-check="))
 			add_child(dac)
+		elif a.begins_with("--duo-check="):  # ТЗ SD-01, SD-05; run with --room=1 (a legacy room)
+			var duc: Node = (load("res://tests/integration/gods/duo_check_driver.gd") as GDScript).new()
+			duc.set("out_dir", a.trim_prefix("--duo-check="))
+			add_child(duc)
 		elif a.begins_with("--weapon-check="):
 			var wc: Node = (load("res://tests/integration/loot/weapon_check_driver.gd") as GDScript).new()
 			wc.set("out_dir", a.trim_prefix("--weapon-check="))

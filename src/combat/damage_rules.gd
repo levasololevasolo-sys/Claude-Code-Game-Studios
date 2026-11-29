@@ -13,7 +13,7 @@
 ## fix this order is not written yet; the GDD order is used:
 ##   base → air (strikes) → edge (strikes, clean target) → reaper (not ticks,
 ##   stunned or rooted) → curse → heat (burning) → front shield.
-## Hit.mods keys read here: "edge", "reaper", "heat", "gloom", "white_black",
+## Hit.mods keys read here: "edge", "reaper", "heat", "gloom",
 ## "pact" (multipliers from RunBuild). View keys of gods-expansion: exposed,
 ## gloomed, blind.
 class_name DamageRules
@@ -103,12 +103,10 @@ static func status_mult(hit: Hit, view: Dictionary, tune: Dictionary) -> float:
 		m *= float(tune.get("curse_mult", 1.0))
 	if hit.mods.has("heat") and bool(view.get("burning", false)):
 		m *= float(hit.mods["heat"])
-	# gods-expansion §3.8, §3.10, §3.11: Цена крови, Святовит's open back,
-	# Белбог и Чернобог (gloom + blind).
+	# gods-expansion §3.8, §3.10: Цена крови, Святовит's open back. Белбог и
+	# Чернобог is a behaviour now (ТЗ SD-01, DuoRules), not a multiplier.
 	if hit.mods.has("gloom") and bool(view.get("gloomed", false)):
 		m *= float(hit.mods["gloom"])
-	if hit.mods.has("white_black") and bool(view.get("gloomed", false)) and bool(view.get("blind", false)):
-		m *= float(hit.mods["white_black"])
 	if bool(view.get("exposed", false)) and hit.kind != Hit.Kind.TICK \
 			and int(signf(hit.from_x - float(view.get("x", 0.0)))) == -int(view.get("face", 1)):
 		m *= float(tune.get("expose_back", 1.25))
