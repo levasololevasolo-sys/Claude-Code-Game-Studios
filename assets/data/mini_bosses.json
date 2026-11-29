@@ -1,6 +1,6 @@
 {
-  "_note": "Хозяева мест, redesign-plan БС-1 (src/enemies/mini_boss.gd, src/run/miniboss_rules.gd). One optional mini-boss per location behind a «dangerous door» with a red sign on a fork gate. Rows keyed by id; tier = the location (1..5). Each row merges over defaults. phases: [{from (hp fraction the phase starts below; phase 1 = 1.0), moves [[move id, weight]...], fast (timer speed-up), line (said on entry)}]. moves.<id>: kind (zone, line, pull, summon, swap, veil, volley, cone, dive, charge, beam) + wind (telegraph s, never below min_windup after the phase speed-up), rest (s after it) and the kind's own numbers; anim = the sheet anim it plays once skins exist. TTK: ttk.* estimates seconds to kill at baseline damage (MiniBoss.ttk_estimate): the blade combo dps from tuning strike_dmg and weapon_bodies blade (mult over times) × uptime (share of the fight the hero is swinging, not dodging), growing dps_growth per location for runes and weapons, against hp × the tier hp multiplier (tuning tier_hp). Target lo..hi s (plan: 45-70). sheet = res:// folder of a BossSheets sheet (empty = the procedural placeholder look). look = the placeholder's shape id and moonlit palette, ink outline #0e0a08.",
-  "ttk": { "uptime": 0.25, "dps_growth": 0.3, "lo": 45, "hi": 70 },
+  "_note": "Хозяева мест, redesign-plan БС-1 (src/enemies/mini_boss.gd, src/run/miniboss_rules.gd). One optional mini-boss per location behind a «dangerous door» with a red sign on a fork gate. Rows keyed by id; tier = the location (1..5). Each row merges over defaults. phases: [{from (hp fraction the phase starts below; phase 1 = 1.0), moves [[move id, weight]...], fast (timer speed-up), line (said on entry)}]. moves.<id>: kind (zone, line, pull, summon, swap, veil, volley, cone, dive, charge, beam) + wind (telegraph s, never below min_windup after the phase speed-up), rest (s after it) and the kind's own numbers; anim = the sheet anim it plays once skins exist. TTK: ttk.* estimates seconds to kill at baseline damage (MiniBoss.ttk_estimate), the same model as the lair bosses (tests/unit/enemies/boss_ttk_test.gd): tuning strike_dmg × the blade weapon dmg × blows_per_s × uptime (share of the fight spent hitting), growing dps_growth per location (runes, weapons; = tuning tier_hp, so the tier hp multiplier is matched), against hp × the tier hp multiplier. Target lo..hi s (plan: 45-70); the lair bosses sit at 60-90 s, so a mini-boss is shorter than its location boss. sheet = res:// folder of a BossSheets sheet (empty = the procedural placeholder look). look = the placeholder's shape id and moonlit palette, ink outline #0e0a08.",
+  "ttk": { "blows_per_s": 1.6, "uptime": 0.4, "dps_growth": 0.35, "lo": 45, "hi": 70 },
   "door": {
     "_note": "The dangerous door: on fork pref_fork (0-based; clamped to the last fork), on a trail that is not the knight's, only on a fork with 2+ gates. reward: embers by tier and a rune offer from a patron god with every card raised to at least rune_floor rarity.",
     "pref_fork": 1,
@@ -44,7 +44,7 @@
     "nick": "дед омутовый, хозяин мельничной запруды",
     "line": "Сидит дедушка под колесом мельничным, тину чешет, а кто к омуту подойдёт — того за ногу да на дно.",
     "lore": "Водяной держит Топь под водой: мельницы, запруды и всех, кто в них утонул. Зовёт к себе водоворотом, бьёт струёй из-под ног, а утопленники встают за него сами. Не стой у края омута, когда вода закружилась.",
-    "w": 120, "h": 132, "hp": 700, "dmg": 16,
+    "w": 120, "h": 132, "hp": 380, "dmg": 16,
     "look": { "shape": "vodyanoy", "body": "#355468", "belly": "#7f9e93", "accent": "#a9d6c4", "hair": "#4c6b3a", "eye": "#c8f07a", "rage_eye": "#ff9a5a" },
     "lines": {
       "intro_first": "Чего забыл у моей запруды, светлячок?",
@@ -72,7 +72,7 @@
     "nick": "хозяин тёмного бора, водитель по кругу",
     "line": "Аукнет за спиной, ухнет справа, а оглянешься — стоит сосна, и та, что была сосной, уже идёт к тебе.",
     "lore": "Леший водит путников кругами и меняет местами тропы и деревья. Корни у него ползут по земле прямой бороздой; деревья-обманки бьют сучьями, когда к ним подойдёшь. Где он встал, там тебя только что не было.",
-    "w": 100, "h": 150, "hp": 700, "dmg": 18,
+    "w": 100, "h": 150, "hp": 390, "dmg": 18,
     "look": { "shape": "leshy", "body": "#3a3f2e", "belly": "#5f6b45", "accent": "#9fb46a", "hair": "#2b3a24", "eye": "#e6ff8a", "rage_eye": "#ff8a4a" },
     "lines": {
       "intro_first": "Ау-у... Заблудился, светлячок?",
@@ -101,7 +101,7 @@
     "nick": "вьюжная дева, сестрица Морозова",
     "line": "Махнёт рукавом — и белым-бело, ни следа, ни дороги; а из белого летят ей иглы ледяные.",
     "lore": "Метелица закрывает свет снежной пеленой: пока она в пелене, видно только её глаза да летящие иглы. Ледяные пики бегут к тебе из-под снега рядом. Пелена тает сама; не жди её у стены.",
-    "w": 90, "h": 140, "hp": 680, "dmg": 18,
+    "w": 90, "h": 140, "hp": 370, "dmg": 18,
     "flies_h": 40,
     "look": { "shape": "metelitsa", "body": "#7d8fb8", "belly": "#c6d4f0", "accent": "#e8f2ff", "hair": "#dfe8ff", "eye": "#9ae6ff", "rage_eye": "#ffffff" },
     "lines": {
@@ -129,7 +129,7 @@
     "nick": "свистун с девяти дубов, сторож Калинова моста",
     "line": "Как засвищет он по-соловьиному, как закричит по-звериному — все травушки-муравы уплетаются, лазоревы цветочки отсыпаются.",
     "lore": "Соловей сидит в гнезде на дубах у моста. Свист его — конус: кто в нём, того отбросит и оглушит. Из гнезда он падает на того, над кем повисла его тень, а кистенём бьёт с разбега. От свиста уходи вбок или за спину, не назад.",
-    "w": 100, "h": 136, "hp": 680, "dmg": 20,
+    "w": 100, "h": 136, "hp": 390, "dmg": 20,
     "look": { "shape": "solovey", "body": "#5a3e36", "belly": "#a07a5a", "accent": "#d9b46a", "hair": "#2e2420", "eye": "#ffd36a", "rage_eye": "#ff5a3a" },
     "lines": {
       "intro_first": "Кто по моему мосту без поклона идёт?!",
@@ -157,7 +157,7 @@
     "nick": "железный старик, начальник гномов",
     "line": "Поднимите мне веки: не вижу! — и подняли ему веки, и глянул он, и не стало от взгляда того укрытия.",
     "lore": "Вий сам веки не поднимает: их тянут его слуги. Пока веки ползут вверх, ищи могильную плиту и садись за неё, или уходи рывком сквозь взгляд. Кого увидит открытым — того взгляд сожжёт. Железной рукой он бьёт землю вокруг себя.",
-    "w": 130, "h": 150, "hp": 700, "dmg": 20,
+    "w": 130, "h": 150, "hp": 420, "dmg": 20,
     "look": { "shape": "viy", "body": "#3e3a40", "belly": "#6b6266", "accent": "#b9a37a", "hair": "#262225", "eye": "#ff4a2a", "rage_eye": "#ffffff" },
     "covers": { "offsets": [-420, 420], "w": 70, "h": 92 },
     "lines": {
