@@ -36,6 +36,9 @@ func take() -> void:
 	var p := world.player
 	var new_w := weapon
 	var old := p.equip(new_w)
+	# Two hands (overhaul plan Б-2): the old main weapon goes to an empty second hand.
+	if old != null and p.take_spare(old):
+		old = null
 	taken.emit(new_w, old)
 	if old == null:
 		queue_free()

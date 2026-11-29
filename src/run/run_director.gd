@@ -106,6 +106,7 @@ func begin() -> void:
 		_bind_build()
 		world.arm = Weapon.from_dict(run.arm)
 		world.sub_arm = Weapon.from_dict(run.sub)
+		world.spare_arm = Weapon.from_dict(run.spare)
 		if world.arm == null:
 			_start_weapons()
 		_note("resume run seed %d at haven of tier %d" % [run.run_seed, run.tier])
@@ -627,6 +628,7 @@ func _save_build() -> void:
 	run.build = build.to_dict()
 	run.arm = world.arm.to_dict() if world.arm else {}
 	run.sub = world.sub_arm.to_dict() if world.sub_arm else {}
+	run.spare = world.spare_arm.to_dict() if world.spare_arm else {}
 
 ## §3.9 p.6, AC 12, edge case 18: the run starts with the bought kinds at ★, no
 ## affix; a kind missing from the data falls back to blade (if bought) or stick.
@@ -636,6 +638,7 @@ func _start_weapons() -> void:
 	if w == null:
 		w = Weapon.make("blade" if bool(m.weapons.get("blade", false)) else "stick")
 	world.arm = w
+	world.spare_arm = null
 	world.sub_arm = Weapon.from_dict({ "id": m.sub, "kind": Weapon.SUB }) if m.sub != "" else null
 	if run:
 		run.arms_auto = 0
