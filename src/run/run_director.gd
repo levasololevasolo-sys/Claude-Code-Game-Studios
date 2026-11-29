@@ -469,6 +469,7 @@ func _set_fork(fi: int) -> void:
 	# Balance pass 4: the guaranteed Сурица survives the cut to n gates and the
 	# dangerous door; it (and the forge) is marked shown only once it really stands.
 	DoorRules.ensure_surica(infos, ctx, _unl.get("types", []))
+	DoorRules.three_door(infos, ctx, _doors_rng(), Tune.data)  # GD-03: god + power, at most one heal
 	_note_forge_shown(infos)
 	_note_meet(infos)
 	flow.set_gates(fi, infos)
