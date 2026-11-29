@@ -1024,7 +1024,7 @@ func _on_enemy_killed(enemy: Node2D, _hit: RefCounted) -> void:
 		_nav_kill(e)
 		var em := CrossroadsRules.mod(_fate(), "embers_mult")
 		if not e.ice_copy and em > 0.0:
-			run.embers += maxi(1, roundi(float(e.stats.get("embers", 0)) * Difficulty.embers_mult() * em))
+			run.embers += maxi(1, roundi(float(e.stats.get("embers", 0)) * Difficulty.embers_mult() * em * EnvExecution.ember_mult(e)))
 		if game.rng.stream("loot").randf() < Tune.f("res_drop"):
 			run.add_res(res_id, 1)
 

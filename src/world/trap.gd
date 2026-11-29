@@ -6,6 +6,9 @@
 class_name Trap
 extends Node2D
 
+## Group of all traps (EnvExecution looks for thorns near a broken enemy, СВ-3).
+const GROUP: StringName = &"traps"
+
 var world: World
 var kind: String = "spikes"
 
@@ -26,6 +29,7 @@ var _art_low: Texture2D
 var _art_high: Texture2D
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	# loaded here, not in _draw (a texture first loaded in _draw stays blank)
 	_art_low = spike_art(false)
 	_art_high = spike_art(true)

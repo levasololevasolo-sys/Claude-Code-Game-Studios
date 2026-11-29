@@ -314,6 +314,10 @@ func _ready() -> void:
 			var lkc: Node = (load("res://tests/integration/visual/look_check_driver.gd") as GDScript).new()
 			lkc.set("out_dir", a.trim_prefix("--look-check="))
 			add_child(lkc)
+		elif a.begins_with("--execution-check="):
+			var exc: Node = (load("res://tests/integration/combat/execution_check_driver.gd") as GDScript).new()
+			exc.set("out_dir", a.trim_prefix("--execution-check="))
+			add_child(exc)
 		elif a.begins_with("--settings-check="):
 			var stc: Node = (load("res://tests/integration/core/settings_check_driver.gd") as GDScript).new()
 			stc.set("out_dir", a.trim_prefix("--settings-check="))
@@ -442,10 +446,18 @@ func start_room(layout: Dictionary = {}, p_rng: RandomNumberGenerator = null) ->
 	var bogs: Array = layout.get("bogs", [])
 	var bog_kind := EnemyRoster.spot_kind(intro, table, "bog")
 	var bog_open := bog_kind != "" and int(intro[bog_kind]) <= room_k
+	_threat_left.clear()
 	for i in layout.packs.size():
 		var pack: Array = layout.packs[i]
 		var kinds: Array[String] = EnemyRoster.pack_kinds_intro(rng, pack.size(), i, room_k, tier, intro, table, Tune.data, not bogs.is_empty()) \
 			if not intro.is_empty() else EnemyRoster.pack_kinds(rng, pack.size(), i, room_k, tier, ros.roster, ros.late, table, Tune.data)
+		if layout.has("chunks"):
+			var el: Array = []
+			for j in kinds.size():
+				if [i, j] in (layout.get("elites", []) as Array):
+					el.append(j)
+			var tk: Array = (layout.get("traps", []) as Array).map(func(tr: Dictionary) -> String: return String(tr.kind))
+			kinds.resize(_threat_cut(kinds, el, -1, tier, room_k, tk))
 		for j in kinds.size():
 			var e := EnemyRoster.make(kinds[j])
 			# Elites (enemies-and-elites §3.6): the layout picks who, the mark fits the kind.
@@ -745,6 +757,11 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 			if not bogs_by_room.has(int(m.room)):
 				bogs_by_room[int(m.room)] = []
 			(bogs_by_room[int(m.room)] as Array).append(m.c)
+	_threat_left.clear()
+	var thorns_by_room := {}
+	for r: Rect2 in lr.merged_rects("^"):
+		var tri := lr.room_at(r.get_center())
+		thorns_by_room[tri] = (thorns_by_room.get(tri, []) as Array) + ["thorns"]
 	for i in (level.packs as Array).size():
 		var pk: Dictionary = level.packs[i]
 		var k := int(pk.k)
@@ -753,6 +770,9 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 		var n := int(pk.size)
 		var kinds: Array[String] = EnemyRoster.pack_kinds_intro(rng, n, i, k, tier, intro, table, Tune.data, bogs_by_room.has(int(pk.room))) \
 			if not intro.is_empty() else EnemyRoster.pack_kinds(rng, n, i, k, tier, ros.roster, ros.late, table, Tune.data)
+		kinds.resize(_threat_cut(kinds, pk.elites, int(pk.room), tier, k, thorns_by_room.get(int(pk.room), [])))
+		if kinds.is_empty():
+			continue
 		room_pack[int(pk.room)] = i
 		for j in kinds.size():
 			var e := EnemyRoster.make(kinds[j])
@@ -855,6 +875,22 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 	_add_hero(loc, vis, start, Rect2i(0, 0, int(lr.cols * lr.cell), int(lr.rows * lr.cell)))
 	# Darkness grows with depth (level-structure §3.8 item 4) — LevelFlow updates it per band.
 	cam.reset_smoothing()
+
+## БЛ-1: threat budget still free per room (room index; -1 = the chunk room).
+var _threat_left: Dictionary = {}
+
+## Cuts a pack to its room's threat budget (ThreatBudget, redesign plan БЛ-1):
+## returns how many of `kinds` spawn. The room's first pack opens its budget
+## (minus its traps' threat). Without a run (checks) no novice cut applies.
+func _threat_cut(kinds: Array[String], elites: Array, room_key: int, l: int, k: int, traps: Array) -> int:
+	var c := ThreatBudget.config()
+	var first := not _threat_left.has(room_key)
+	if first:
+		var runs: int = director.game.meta.runs if director and director.game and director.game.meta else int(c.novice_runs)
+		_threat_left[room_key] = ThreatBudget.after_traps(ThreatBudget.budget(l, k, runs, c), ThreatBudget.traps_threat(traps, c), c)
+	var f := ThreatBudget.fit(kinds, elites, float(_threat_left[room_key]), first, Tune.table("enemies"), c)
+	_threat_left[room_key] = float(_threat_left[room_key]) - float(f.spent)
+	return int(f.n)
 
 ## Room kinds that get fires (overhaul plan У-15): the fighting rooms.
 const BRAZIER_ROOMS: Array[String] = ["arena", "hall", "gauntlet"]
