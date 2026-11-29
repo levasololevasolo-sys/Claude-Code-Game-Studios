@@ -605,6 +605,7 @@
   "limb_hitstop": 0.12,
   "limb_arm_stagger": 0.45,
   "fin_interrupt_weight": 1.0,
+  "hold_forge_k": 1.25,
   "limb_arm_recover": 0.8,
   "limb_arm_speed": 260.0,
   "limb_arm_up": 420.0,

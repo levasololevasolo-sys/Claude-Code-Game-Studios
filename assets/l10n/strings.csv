@@ -3755,6 +3755,8 @@
 "gd:db901ed711","доп. оружия нет","no sidearm","src/ui/weapon_hud.gd:17"
 "gd:67ac2ab364","запасная рука","spare hand","src/ui/weapon_hud.gd:98"
 "gd:072d77742d","свежая рука","fresh hand","src/ui/weapon_hud.gd:103"
+"gd:8c13f0d6c4","Своя связка","Own moveset","src/loot/weapon_drop.gd"
+"gd:a7ef7ac674","Своя связка · ","Own moveset · ","src/base/base.gd"
 "gd:c3b7690800","выкл","off","src/vfx/vfx_rules.gd:13"
 "gd:ac6bb4ac79","мало","few","src/vfx/vfx_rules.gd:13"
 "gd:11dd898ec9","много","many","src/vfx/vfx_rules.gd:13"
