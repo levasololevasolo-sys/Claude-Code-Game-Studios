@@ -37,6 +37,11 @@ var _toast_t: float = 0.0
 var _unl: Dictionary = {}
 ## Tier whose Навий витязь has already stood in a room (one per location, §3.6).
 var knight_tier: int = -1
+## Хозяева мест (redesign-plan БС-1, design/gdd/mini-boss-rewards.md): the fork
+## and trail of this location's dangerous door ((-1, -1) = none) and the
+## mini-boss it leads to (null when not spawned or dead).
+var mb_slot: Vector2i = Vector2i(-1, -1)
+var miniboss: MiniBoss
 ## The base between runs (null during a run).
 var base: Base
 const BASE_SCENE: String = "res://scenes/base/base.tscn"
@@ -299,6 +304,9 @@ func enter_room() -> void:
 		boss.poster_on = true
 		boss.weak_mult = _weak_mult(String(_loc().get("boss", "")))
 		world.spawn_enemy(boss, Vector2(layout.w * 0.6, Tune.f("ground_y")), 0, true, rng.randi())
+		var tid := TrophyRules.arm_boss(boss, run.trophies)  # the Слово против хозяина
+		if tid != "":
+			_note("trophy %s arms the lair boss %s" % [tid, boss.boss_id])
 	phase = "fight"
 	_clear_t = Tune.f("clear_delay")
 	_note("enter %s tier %d room %d (w %d, packs %d), reward %s, hp %d" % [run.stage, run.tier, run.room_k, int(layout.w), (layout.packs as Array).size(), run.reward, roundi(run.hp)])
@@ -318,6 +326,7 @@ func _enter_level(rng: RandomNumberGenerator) -> void:
 		level = LevelGen.build(prm.seed, run.tier, prm.lib, prm.lt, prm.opts)
 	if not (level.get("knight", {}) as Dictionary).is_empty():
 		knight_tier = run.tier
+	_plan_mb_door()
 	world.nav_mult = CrossroadsRules.mod(_fate(), "nav_mult")
 	world.start_level(level, rng)
 	_apply_fate()
@@ -350,7 +359,7 @@ func _enter_level(rng: RandomNumberGenerator) -> void:
 ## (graph mode): {seed, lib, lib_id, lt, opts}. `unl` is DoorRules.unlocks.
 func level_params(run_seed: int, tier: int, lib_id: String, unl: Dictionary) -> Dictionary:
 	var types: Array = unl.get("types", [])
-	var opts := { "knight": knight_tier != tier, "secret_ok": "cache" in types,
+	var opts := { "knight": knight_tier != tier and MiniBossRules.knight_on(Tune.table(MiniBossRules.TABLE), tier, Ash.points_of(Ash.vows, Ash.table()) > 0), "secret_ok": "cache" in types,
 		"elites_ok": tier >= int(Tune.f("elite_from_tier")) and game.meta.bosses_beaten() > 0 }
 	var lt := LevelGen.tuning_for(Tune.data)
 	lt["elite_chance"] = float(lt.get("elite_chance", 0.18)) * Ash.mult("elite")  # Пепел «Отборная стая»
@@ -428,6 +437,7 @@ func _set_fork(fi: int) -> void:
 		infos.append(DoorRules.ordinary(_doors_rng(), infos, _unl.get("types", []), Tune.data))
 	infos.resize(n)
 	_note_crossroads(infos)
+	_place_mb_door(fi, infos)
 	flow.set_gates(fi, infos)
 	_note("fork %d gates: %s" % [fi + 1, ", ".join(PackedStringArray(infos.map(func(d: Dictionary) -> String: return "%s %s" % [d.type, d.god])))])
 
@@ -438,6 +448,9 @@ func _on_gate(fi: int, ti: int) -> void:
 	if String(info.get("type", "")) == CrossroadsRules.TYPE:
 		_enter_crossroads()
 	var tr: Dictionary = level.forks[fi].trails[ti]
+	if String(info.get("type", "")) == MiniBossRules.TYPE:
+		run.reward["id"] = String(info.get("id", ""))
+		_spawn_mb(String(info.get("id", "")), tr)
 	flow.set_shrine_info((level.shrines as Array).find(int(tr.shrine)), run.reward)
 	_note("gate %d of fork %d entered: %s, others closed by roots" % [ti + 1, fi + 1, run.reward])
 
@@ -521,7 +534,7 @@ func _physics_process(dt: float) -> void:
 func room_opts() -> Dictionary:
 	var per_loc := int(Tune.f("rooms_per_loc"))
 	var knight := false
-	if knight_tier != run.tier and run.room_k >= 2:
+	if knight_tier != run.tier and run.room_k >= 2 and _knight_here():
 		knight = run.room_k >= per_loc or _doors_rng().randf() < Tune.f("knight_door")
 	if knight:
 		knight_tier = run.tier
@@ -645,6 +658,9 @@ func _collect() -> void:
 		CrossroadsRules.TYPE:
 			_say(CrossroadsRules.status_text(run.curse, run.gifts, _cross_tbl()))
 			_reward_done(CrossroadsRules.TYPE)
+		MiniBossRules.TYPE:
+			_mb_share()
+			_reward_done(MiniBossRules.TYPE)
 		"surica":
 			var ids := build.raisable()
 			if ids.is_empty():
@@ -973,7 +989,7 @@ func _on_died(hit: Hit) -> void:
 	var src: Node = hit.source if hit and is_instance_valid(hit.source) else null
 	if src is Enemy:
 		run.killed_by = String((src as Enemy).stats.get("name", (src as Enemy).kind_id))
-		run.killer_id = String(_loc().get("boss", "boss")) if (src as Enemy).boss else (src as Enemy).kind_id
+		run.killer_id = String(_loc().get("boss", "boss")) if (src as Enemy).boss and not src is MiniBoss else (src as Enemy).kind_id
 	elif src is Trap:
 		run.killed_by = (src as Trap).title()
 		run.killer_id = "trap"
@@ -1116,13 +1132,15 @@ func _on_enemy_killed(enemy: Node2D, _hit: RefCounted) -> void:
 	if e is KoscheiBoss and (e as KoscheiBoss).needle_broken and not run.needle:  # redesign Н-1
 		run.needle = true
 		StoryRules.note_needle(game.meta, run.story_ev)
-	StoryRules.note_kill(game.meta, String(_loc().get("boss", "boss")) if e.boss else e.kind_id)
+	StoryRules.note_kill(game.meta, String(_loc().get("boss", "boss")) if e.boss and not e is MiniBoss else e.kind_id)
 	if _hit is Hit and bool((_hit as Hit).mods.get("lore_finish", false)):  # «Закон нечисти» finisher bonus (СВ-2 У-7)
 		run.embers += int((Tune.data.get("lore", {}) as Dictionary).get("finish_embers", 0))
 	if _late_offer != "" and run.kills >= int(Tune.f("first_run_offer_kills")):
 		_give_late_offer.call_deferred()
 	var res_id := String(_loc().get("res", "gears"))
-	if e.boss:
+	if e is MiniBoss:
+		_on_mb_killed(e as MiniBoss)
+	elif e.boss:
 		run.bosses += 1
 		run.embers += roundi(Tune.f("lair_embers") * Difficulty.embers_mult())
 		run.add_res(res_id, int(Tune.f("lair_res")))
@@ -1510,3 +1528,124 @@ func take_fate(id: String) -> void:
 	_save_build()
 	_say("Доля: %s — %s; %s (угли ×%.1f)" % [c.get("name", id), (c.gift as Dictionary).get("name", ""), (c.flaw as Dictionary).get("name", ""), FateRules.m_fate([id], tbl)])
 	_note("fate taken: %s, weapon %s" % [id, c.get("weapon", "")])
+
+# ---------------- Хозяева мест (redesign-plan БС-1, У-14; design/gdd/mini-boss-rewards.md) ----------------
+
+func _mb_tbl() -> Dictionary:
+	return Tune.table(MiniBossRules.TABLE)
+
+## У-14: Навий витязь guards this location (tiers 1-2, or any while a Пепел vow is taken).
+func _knight_here() -> bool:
+	return MiniBossRules.knight_on(_mb_tbl(), run.tier, Ash.points_of(Ash.vows, Ash.table()) > 0)
+
+## Picks the fork and trail of this location's dangerous door (MiniBossRules.door_slot).
+func _plan_mb_door() -> void:
+	mb_slot = Vector2i(-1, -1)
+	miniboss = null
+	if not TrophyRules.door_allowed(game.meta.runs, false, run.mb_tiers, run.tier) or not MiniBossRules.door_ok(_mb_tbl(), run.tier, run.mb_tiers):
+		return
+	var trails: Array = []
+	for f: Dictionary in level.forks:
+		trails.append((f.trails as Array).size())
+	mb_slot = MiniBossRules.door_slot(_mb_tbl(), trails, level.get("knight", {}))
+
+## Puts the dangerous door into fork `fi`'s gate infos when this is its fork.
+## A fork with the Перекрёсток door passes it on to the next fork that fits.
+## The forge door is moved to another gate rather than replaced.
+func _place_mb_door(fi: int, infos: Array[Dictionary]) -> void:
+	if mb_slot.x != fi:
+		return
+	var cross := infos.any(func(d: Dictionary) -> bool: return d.type == CrossroadsRules.TYPE)
+	if not TrophyRules.door_allowed(game.meta.runs, cross, run.mb_tiers, run.tier):
+		var rest: Array = []
+		for i in (level.forks as Array).size():
+			rest.append((level.forks[i].trails as Array).size() if i > fi else 0)
+		mb_slot = MiniBossRules.door_slot(_mb_tbl(), rest, level.get("knight", {}))
+		if mb_slot.x <= fi:
+			mb_slot = Vector2i(-1, -1)
+		return
+	var ti := mb_slot.y
+	if ti >= infos.size():
+		return
+	if infos[ti].type == "svarog":
+		for j in infos.size():
+			if j != ti and infos[j].type != "svarog":
+				var keep := infos[j]
+				infos[j] = infos[ti]
+				infos[ti] = keep
+				break
+	var id := MiniBossRules.id_for_tier(_mb_tbl(), run.tier)
+	infos[ti] = { "type": MiniBossRules.TYPE, "god": "", "id": id, "arg": String(MiniBossRules.row(_mb_tbl(), id).get("name", "")) }
+	run.mb_tiers.append(run.tier)
+	_note("dangerous door: fork %d gate %d -> %s" % [fi + 1, ti + 1, id])
+
+## The hero went through the dangerous door: the Хозяин waits in the trail's
+## arena (a K mark, else a pack spot); the ordinary pack of that room leaves.
+func _spawn_mb(id: String, tr: Dictionary) -> void:
+	if id == "" or world.level_room == null:
+		return
+	var lr := world.level_room
+	var rooms: Array = tr.rooms
+	var cell := Vector2i(-1, -1)
+	var room := -1
+	for m: Dictionary in level.marks:
+		if int(m.room) in rooms and String(m.ch) == "K" and room < 0:
+			cell = m.c
+			room = int(m.room)
+	if room < 0:
+		for pk: Dictionary in level.packs:
+			if int(pk.room) in rooms and room < 0:
+				cell = pk.c
+				room = int(pk.room)
+	if room < 0:
+		return
+	for e in get_tree().get_nodes_in_group("enemies"):
+		var en := e as Enemy
+		if not en.dead and not en.boss and lr.room_at(en.position) == room:
+			en.remove_from_group("enemies")
+			en.queue_free()
+	miniboss = MiniBoss.make_mb(id)
+	miniboss.poster_on = true
+	world.spawn_enemy(miniboss, lr.cell_floor(cell), 900, true, game.rng.stream("doors").randi())
+	_note("mini-boss %s waits in room %d" % [id, room])
+
+## A Хозяин fell: the first kill seals it on the save at once (MetaState.hosts,
+## story flags), the trophy lies where it fell.
+func _on_mb_killed(e: MiniBoss) -> void:
+	var meta: MetaState = game.meta
+	var first := not e.mb_id in meta.hosts
+	var choice := TrophyRules.choice_open(meta.hosts, int((_mb_tbl().get("reward", {}) as Dictionary).get("hosts_n", 5)))
+	if first:
+		meta.hosts.append(e.mb_id)
+		meta.story.flags["host_" + e.mb_id] = true
+		if TrophyRules.choice_open(meta.hosts, int((_mb_tbl().get("reward", {}) as Dictionary).get("hosts_n", 5))):
+			meta.story.flags["hosts_all"] = true
+		run.reward["first"] = true
+		game.write_save()
+	var tp := TrophyPickup.new()
+	tp.director = self
+	tp.world = world
+	tp.mb_id = e.mb_id
+	tp.choice = choice and not first
+	tp.position = Vector2(e.position.x, e.ground())
+	world.add_child(tp)
+	_note("mini-boss %s killed%s: trophy laid%s" % [e.mb_id, " (first: sealed)" if first else "", " with the заветный choice" if tp.choice else ""])
+
+## Ждан picked up the trophy of `id` (`zavet`: the «заветный» one).
+func take_trophy(id: String, zavet: bool) -> void:
+	if not TrophyRules.held_entry(run.trophies, id).is_empty():
+		return
+	run.trophies.append({ "id": id, "zavet": zavet })
+	var tr: Dictionary = MiniBossRules.row(_mb_tbl(), id).get("trophy", {})
+	_say("«%s»\n%s" % [tr.get("name", ""), tr.get("pickup", "")])
+	_note("trophy taken: %s%s" % [id, " (заветный)" if zavet else ""])
+
+## «Хозяйская доля» at the trail's shrine: embers × embers_mult (+ the first-kill
+## bonus) and the location resource; the Голодная доля curse does not touch it.
+func _mb_share() -> void:
+	var cfg: Dictionary = _mb_tbl().get("reward", {})
+	var r := TrophyRules.reward(bool(run.reward.get("first", false)), cfg, Difficulty.embers_mult())
+	run.embers += int(r.embers)
+	run.add_res(String(_loc().get("res", "gears")), int(r.res))
+	_say("Хозяйская доля: +%d углей, +%d %s" % [int(r.embers), int(r.res), _loc().get("res_name", "")])
+	_note("mini-boss share: +%d embers, +%d res" % [int(r.embers), int(r.res)])

@@ -37,7 +37,7 @@ func colour() -> Color:
 
 ## True when it is a reward door (the line starts «за следующей комнатой:»).
 func is_reward_door() -> bool:
-	return String(info.get("type", "")) in ["god", "rod", "surica", "loot", "heal", "arms", "svarog", "crossroads"]
+	return String(info.get("type", "")) in ["god", "rod", "surica", "loot", "heal", "arms", "svarog", "crossroads", "miniboss"]
 
 ## Горн Сварога (gods-expansion §3.12): a stone forge mouth around the door,
 ## coals glowing inside, sparks rising. Drawn under the frame.
@@ -90,6 +90,10 @@ func _draw() -> void:
 	var col := colour()
 	var a := 1.0 if active else 0.35
 	var type := String(info.get("type", ""))
+	if type == MiniBossRules.TYPE:
+		_draw_danger(col, a)
+		_draw_lines(font, -H - 100.0, a)
+		return
 	var art := GodGlyph.door_art(type, String(info.get("god", "")), (2 if near else 1) if active else 0)
 	var text_y := -H - 100.0
 	if art:
@@ -114,6 +118,10 @@ func _draw() -> void:
 		if type == CrossroadsRules.TYPE:
 			_draw_threads(Vector2(W, H), a)
 		GodGlyph.door_icon(self, type, String(info.get("god", "")), Vector2(0, -H - 52), 30.0, Color(col, a))
+	_draw_lines(font, text_y, a)
+
+## The sign text: «за следующей комнатой:», the label, the note or «E — войти».
+func _draw_lines(font: Font, text_y: float, a: float) -> void:
 	var lines: PackedStringArray = []
 	if is_reward_door():
 		lines.append("за следующей комнатой:")
@@ -125,3 +133,34 @@ func _draw() -> void:
 	for i in lines.size():
 		var fs := 13 if i == 0 and is_reward_door() else 15
 		draw_string(font, Vector2(-90, text_y - (lines.size() - 1 - i) * 18), lines[i], HORIZONTAL_ALIGNMENT_CENTER, 180, fs, Color(1, 1, 1, a) if i > 0 or not is_reward_door() else Color(0.8, 0.8, 0.75, a))
+
+## Опасная дверь (redesign-plan БС-1): a dark gate with claw-torn planks and a
+## red ink-outlined warning sign above it, pulsing; the Хозяин's eyes in the gap.
+func _draw_danger(col: Color, a: float) -> void:
+	var t := float(Time.get_ticks_msec()) / 1000.0
+	var ink := Color("#0e0a08")
+	var pulse := 0.75 + 0.25 * sin(t * 4.0)
+	for i in 5:
+		draw_circle(Vector2(0, -H * 0.5), 120.0 - i * 18.0, Color(col, 0.04 * (i + 1) * a * pulse))
+	var arch := PackedVector2Array([Vector2(-W / 2.0, 0), Vector2(-W / 2.0, -H + 24.0), Vector2(-W / 4.0, -H), Vector2(W / 4.0, -H), Vector2(W / 2.0, -H + 24.0), Vector2(W / 2.0, 0)])
+	draw_colored_polygon(arch, Color(0.07, 0.04, 0.05, 0.96 * a))
+	var closed := arch.duplicate()
+	closed.append(arch[0])
+	draw_polyline(closed, ink, 7.0)
+	draw_polyline(closed, Color(col, a), 3.0 if not near else 4.5)
+	for k in 3:
+		var x0 := -W * 0.3 + k * W * 0.3
+		draw_line(Vector2(x0, -H * 0.15), Vector2(x0 + 14.0, -H * 0.75), Color(ink, a), 5.0)
+		draw_line(Vector2(x0, -H * 0.15), Vector2(x0 + 14.0, -H * 0.75), Color(col.darkened(0.3), 0.8 * a), 2.0)
+	var ey := -H * 0.55
+	draw_circle(Vector2(-10, ey), 4.0, Color(1.0, 0.85, 0.4, a * pulse))
+	draw_circle(Vector2(10, ey), 4.0, Color(1.0, 0.85, 0.4, a * pulse))
+	var c := Vector2(0, -H - 52.0)
+	var plate := PackedVector2Array([c + Vector2(0, -30), c + Vector2(30, 0), c + Vector2(0, 30), c + Vector2(-30, 0)])
+	draw_colored_polygon(plate, Color(col, a))
+	var sc := plate.duplicate()
+	sc.append(plate[0])
+	draw_polyline(sc, ink, 6.0)
+	draw_line(c + Vector2(0, -14), c + Vector2(0, 6), Color(ink, a), 6.0)
+	draw_circle(c + Vector2(0, 15), 3.5, Color(ink, a))
+	queue_redraw()

@@ -97,7 +97,7 @@ var first_run: bool = false
 var hero_armor: Dictionary = {}
 
 ## Flags that start the old single-room checks instead of a run.
-const LEGACY_FLAGS: Array[String] = ["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--finisher-check=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--bestiary-check=", "--frost-check=", "--vfx-check=", "--outfit-check=", "--boss-fight=", "--crossroads-check=", "--wave2-check=", "--swap-check=", "--lore-check=", "--encounter-check=", "--feel-check="]
+const LEGACY_FLAGS: Array["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--finisher-check=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--bestiary-check=", "--frost-check=", "--vfx-check=", "--outfit-check=", "--boss-fight=", "--crossroads-check=", "--wave2-check=", "--swap-check=", "--lore-check=", "--encounter-check=", "--feel-check=", "--miniboss-check="]
 
 ## Camera framing offset in world units (prototype px): the hero sits below centre.
 const CAM_OFFSET: Vector2 = Vector2(0, -120)
@@ -232,6 +232,10 @@ func _ready() -> void:
 			var bf: Node = (load("res://tests/integration/enemies/boss_fight_check_driver.gd") as GDScript).new()
 			bf.set("out_dir", a.trim_prefix("--boss-fight="))
 			add_child(bf)
+		elif a.begins_with("--miniboss-check="):  # redesign БС-1
+			var mbc: Node = (load("res://tests/integration/enemies/miniboss_check_driver.gd") as GDScript).new()
+			mbc.set("out_dir", a.trim_prefix("--miniboss-check="))
+			add_child(mbc)
 		elif a.begins_with("--boss-check="):
 			var bc: Node = (load("res://tests/integration/enemies/boss_check_driver.gd") as GDScript).new()
 			bc.set("out_dir", a.trim_prefix("--boss-check="))
@@ -296,6 +300,10 @@ func _ready() -> void:
 			var l2: Node = (load("res://tests/integration/run/level2_check_driver.gd") as GDScript).new()
 			l2.set("out_dir", a.trim_prefix("--level2-check="))
 			add_child(l2)
+		elif a.begins_with("--mbrun-check="):  # redesign БС-1: door, trophy, share
+			var mbr: Node = (load("res://tests/integration/run/miniboss_run_check_driver.gd") as GDScript).new()
+			mbr.set("out_dir", a.trim_prefix("--mbrun-check="))
+			add_child(mbr)
 		elif a.begins_with("--swap-check="):
 			var swc: Node = (load("res://tests/integration/combat/swap_check_driver.gd") as GDScript).new()
 			swc.set("out_dir", a.trim_prefix("--swap-check="))

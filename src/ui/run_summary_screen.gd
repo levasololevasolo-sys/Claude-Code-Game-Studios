@@ -67,6 +67,16 @@ func close() -> void:
 	queue_free()
 
 ## Text lines of the summary (also logged by the run check).
+## «Трофеи хозяев: …» for the run's trophies ([{id, zavet}], БС-1), "" when none.
+static func trophy_line(trophies: Array) -> String:
+	var names: PackedStringArray = []
+	for t: Variant in trophies:
+		if not t is Dictionary:
+			continue
+		var r := MiniBossRules.row(Tune.table(MiniBossRules.TABLE), String(t.get("id", "")))
+		names.append("«%s»%s" % [(r.get("trophy", {}) as Dictionary).get("name", t.id), " (заветный)" if bool(t.get("zavet", false)) else ""])
+	return "" if names.is_empty() else "Трофеи хозяев: " + ", ".join(names)
+
 func lines() -> PackedStringArray:
 	var run: Dictionary = summary.get("run", {})
 	var out: PackedStringArray = []
@@ -83,6 +93,9 @@ func lines() -> PackedStringArray:
 			var gcfg := Tune.table("grudge")
 			out.append(String((gcfg.get("summary", {}) as Dictionary).get("advice", "%s")) % GrudgeRules.rule(String((krow as Dictionary).get("role", "")), gcfg))
 	out.append("Комнат зачищено: %d   Убито врагов: %d   Хозяев логова повержено: %d" % [int(run.get("rooms_cleared", 0)), int(run.get("kills", 0)), int(run.get("bosses", 0))])
+	var tro := trophy_line(run.get("trophies", []))
+	if tro != "":
+		out.append(tro)
 	if build and not build.held().is_empty():
 		out.append("Дары богов в этом забеге:")  # review r2 D24: the rows had no heading
 		for id in build.held():

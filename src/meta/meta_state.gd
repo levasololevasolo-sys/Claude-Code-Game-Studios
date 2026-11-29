@@ -55,6 +55,9 @@ var grudge: Dictionary = {}
 var lore_level: Dictionary = {}
 var lore_kills: Dictionary = {}
 var extra: Dictionary = {}
+## «Печать хозяина» (design/gdd/mini-boss-rewards.md): ids of the Хозяева мест
+## beaten at least once on this save, in the order they fell.
+var hosts: Array = []
 
 ## Defaults of every field (save keys as in economy-and-meta §3.10).
 static func defaults() -> Dictionary:
@@ -63,7 +66,7 @@ static func defaults() -> Dictionary:
 		"weapon": "stick", "sub": "", "weapons": { "stick": true }, "subs": {}, "pity": { "e": 0, "l": 0 },
 		"armor": { "head": 0, "torso": 0, "arms": 0, "legs": 0, "cloak": 0 }, "armor_pick": {},
 		"up": { "reroll": 0, "second": 0, "wide": 0, "purse": 0, "offer": 0 }, "lanterns": { "ring": true }, "lantern": "ring",
-		"story": story_defaults(), "difficulty": "", "artifacts": {}, "gods_off": [], "svarog_dry": 0, "grudge": {}, "lore_level": {}, "lore_kills": {} }
+		"story": story_defaults(), "difficulty": "", "artifacts": {}, "gods_off": [], "svarog_dry": 0, "grudge": {}, "lore_level": {}, "lore_kills": {}, "hosts": [] }
 
 ## Empty dialogue memory (living-world §1.4).
 static func story_defaults() -> Dictionary:
@@ -83,7 +86,7 @@ func to_dict() -> Dictionary:
 		"armor": armor.duplicate(), "armor_pick": armor_pick.duplicate(true), "up": up.duplicate(),
 		"lanterns": lanterns.duplicate(), "lantern": lantern, "story": story.duplicate(true), "difficulty": difficulty, "artifacts": artifacts.duplicate(),
 		"gods_off": Array(gods_off), "svarog_dry": svarog_dry, "grudge": grudge.duplicate(),
-		"lore_level": lore_level.duplicate(), "lore_kills": lore_kills.duplicate() }, true)
+		"lore_level": lore_level.duplicate(), "lore_kills": lore_kills.duplicate(), "hosts": hosts.duplicate() }, true)
 	return d
 
 ## Merges `d` over defaults(): a missing field gets its default.
@@ -155,6 +158,10 @@ static func from_dict(d: Dictionary) -> MetaState:
 			for id: Variant in d[k]:
 				o[String(id)] = int(d[k][id])
 		m.set(k, o)
+	if d.get("hosts") is Array:
+		for h: Variant in d.hosts:
+			if not String(h) in m.hosts:
+				m.hosts.append(String(h))
 	for k: String in d:
 		if not base.has(k):
 			m.extra[k] = d[k]
