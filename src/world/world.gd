@@ -97,7 +97,7 @@ var first_run: bool = false
 var hero_armor: Dictionary = {}
 
 ## Flags that start the old single-room checks instead of a run.
-const LEGACY_FLAGS: Array[String] = ["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--finisher-check=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--bestiary-check=", "--frost-check=", "--vfx-check=", "--outfit-check=", "--boss-fight=", "--crossroads-check=", "--wave2-check=", "--swap-check=", "--lore-check=", "--encounter-check=", "--feel-check="]
+const LEGACY_FLAGS: Array[String] = ["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--finisher-check=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--bestiary-check=", "--frost-check=", "--vfx-check=", "--outfit-check=", "--boss-fight=", "--crossroads-check=", "--wave2-check=", "--swap-check=", "--lore-check=", "--encounter-check=", "--feel-check=", "--features-check="]
 
 ## Camera framing offset in world units (prototype px): the hero sits below centre.
 const CAM_OFFSET: Vector2 = Vector2(0, -120)
@@ -272,6 +272,10 @@ func _ready() -> void:
 			var ec: Node = (load("res://tests/integration/world/encounter_check_driver.gd") as GDScript).new()
 			ec.set("out_dir", a.trim_prefix("--encounter-check="))
 			add_child(ec)
+		elif a.begins_with("--features-check="):  # redesign У-8, У-13, У-10, А-10
+			var ftc: Node = (load("res://tests/integration/world/features_check_driver.gd") as GDScript).new()
+			ftc.set("out_dir", a.trim_prefix("--features-check="))
+			add_child(ftc)
 		elif a.begins_with("--base-check="):
 			var bc: Node = (load("res://tests/integration/base/base_check_driver.gd") as GDScript).new()
 			bc.set("out_dir", a.trim_prefix("--base-check="))
@@ -920,6 +924,7 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 		if String(m.ch) == "P":
 			start = lr.cell_floor(m.c)
 	_add_hero(loc, vis, start, Rect2i(0, 0, int(lr.cols * lr.cell), int(lr.rows * lr.cell)))
+	LevelFeatures.attach(self, level, lr, rng.seed)  # У-8 приметы, У-13 мутаторы, У-10 секреты, А-10
 	# Darkness grows with depth (level-structure §3.8 item 4) — LevelFlow updates it per band.
 	cam.reset_smoothing()
 
