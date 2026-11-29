@@ -447,7 +447,7 @@ func _heal(key: String, v: float, cap: float) -> void:
 	if add <= 0.0:
 		return
 	healed[key] = float(healed.get(key, 0.0)) + add
-	hero.hp = minf(Tune.f("player_hp"), hero.hp + add)
+	hero.hp = minf(Legacy.max_hp(), hero.hp + add)
 
 # ---------------- look ----------------
 
@@ -457,7 +457,7 @@ func _draw() -> void:
 	var b := _b()
 	# Yarilo: a green-gold glow, brighter at low health.
 	if b.has_god("yarilo"):
-		var lost := clampf(1.0 - hero.hp / Tune.f("player_hp"), 0.0, 1.0)
+		var lost := clampf(1.0 - hero.hp / Legacy.max_hp(), 0.0, 1.0)
 		draw_circle(hero.position - Vector2(0, Player.H * 0.5), 46.0, Color(Enemy.god_colour("yarilo"), 0.06 + 0.22 * lost))
 	# Mokosh: thin threads between linked enemies.
 	var linked: Array[Enemy] = []

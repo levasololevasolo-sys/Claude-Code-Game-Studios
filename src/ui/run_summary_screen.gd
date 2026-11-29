@@ -98,6 +98,7 @@ func lines() -> PackedStringArray:
 	var b0: Dictionary = summary.get("bank_before", {})
 	var b1: Dictionary = summary.get("bank_after", {})
 	out.append("Банк углей: %d → %d   (забегов всего: %d)" % [int(b0.get("embers", 0)), int(b1.get("embers", 0)), int(b1.get("runs", 0))])
+	out.append_array(legacy_lines(summary, Navi.table(), Legacy.table()))
 	var bank: Variant = summary.get("bank_after", null)
 	if bank is Dictionary and not (bank as Dictionary).is_empty():
 		var goal := ShopRules.next_goal(MetaState.from_dict(bank), Tune.table("armor"))
@@ -106,6 +107,37 @@ func lines() -> PackedStringArray:
 	out.append_array(GrudgeRules.summary_lines(summary.get("grudge", {}), Tune.table("grudge")))
 	if not bool(summary.get("saved", false)):
 		out.append("Сохранение НЕ записано — см. журнал")
+	return out
+
+## Витки Нави and Родовое древо lines of a summary (navi-legacy §3.3-3.4): on a
+## win that opened a new виток «Открыт виток N: закон — что делает», the
+## Жар-цвет earned (or its embers once the tree is full) and the first-clear
+## embers. `nt` = navi.json, `lt` = navi_legacy.json. Pure.
+static func legacy_lines(s: Dictionary, nt: Dictionary, lt: Dictionary) -> PackedStringArray:
+	var out: PackedStringArray = []
+	var won := String(s.get("outcome", "")) == "win"
+	var mx := int(s.get("navi_max_after", 0))
+	if won and mx > int(s.get("navi_max_before", mx)):
+		var law := Navi.law_of(mx, nt)
+		# two lines: the long law text would shrink the whole line (review of legacy-summary-win.png)
+		out.append("Открыт виток %d: %s —" % [mx, String(law.get("name", ""))])
+		out.append("   " + String(law.get("desc", "")))
+	var f: Dictionary = s.get("fern", {}) if s.get("fern") is Dictionary else {}
+	var nm := String((lt.get("currency", {}) as Dictionary).get("name", "Жар-цвет"))
+	if int(f.get("overflow", 0)) > 0:
+		out.append("%s → угли: +%d (древо полное)" % [nm, int(f.overflow)])
+	elif int(f.get("fern", 0)) > 0:
+		var parts: PackedStringArray = []
+		if int(f.get("boss", 0)) > 0:
+			parts.append("хозяева %d" % int(f.boss))
+		if int(f.get("win", 0)) > 0:
+			parts.append("победа %d" % int(f.win))
+		if int(f.get("first", 0)) > 0:
+			var n0 := int(s.get("navi_before", 0))
+			parts.append("Дар Доли %d" % int(f.first) if n0 == 0 else "первая победа на витке %d: %d" % [n0, int(f.first)])
+		out.append("%s: +%d   (%s)" % [nm, int(f.fern), ", ".join(parts)])
+	if int(f.get("embers", 0)) > 0:
+		out.append("Виток %d покорён: +%d углей" % [int(s.get("navi_before", 0)), int(f.embers)])
 	return out
 
 func _draw() -> void:

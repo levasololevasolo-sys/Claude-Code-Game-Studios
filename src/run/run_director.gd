@@ -165,7 +165,7 @@ func new_run(run_seed: int = -1) -> void:
 		_note("start offer: %s, after %d kills (first run)" % [god, late])
 		return
 	_note("start offer: %s" % god)
-	_offer(god, func() -> void: _save_build())
+	_start_offer(god)
 
 ## First run, lessons not done: the HUD lesson line (TutorialHint, review P0-10).
 func _maybe_tutorial() -> void:
@@ -203,7 +203,7 @@ func _give_late_offer() -> void:
 	var god := _late_offer
 	_late_offer = ""
 	_note("start offer (late): %s" % god)
-	_offer(god, func() -> void: _save_build())
+	_start_offer(god)
 
 func _bind_build() -> void:
 	world.hero_armor = game.meta.armor
@@ -223,7 +223,8 @@ func _apply_patrons() -> void:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash([run.run_seed, "patrons"])
 		var pairs := Patrons.duo_pairs(build.table)
-		keep = Patrons.pick(rng, open, pairs, int(Tune.f("patrons_n")), int(Tune.f("patrons_min_duos")))
+		# Родовое древо «Пятый покровитель»: one more patron (Patrons.pick keeps it within the open gods).
+		keep = Patrons.pick(rng, open, pairs, int(Tune.f("patrons_n")) + roundi(Legacy.add("patrons")), int(Tune.f("patrons_min_duos")))
 		run.patrons = Array(keep)
 		if keep.size() > 1:
 			_note("patrons: %s (duo pairs %d)" % [keep, Patrons.pairs_in(keep, pairs)])
@@ -257,6 +258,8 @@ func enter_room() -> void:
 	world.nav_mult = CrossroadsRules.mod(_fate(), "nav_mult")
 	world.start_room(layout, rng)
 	_apply_fate()
+	if run.stage == "room" and run.room_k == 1 and world.player and world.player.amulet:  # «Тлеющий уголь»
+		world.player.amulet.charge = Legacy.location_charge(world.player.amulet.charge, world.player.amulet.ready_at())
 	if run.stage == "lair":
 		GrudgeKeeper.burn(self)  # redesign Н-8: a knot not taken burns at the lair
 	else:
@@ -264,8 +267,8 @@ func enter_room() -> void:
 	StoryRules.note_place(game.meta, String((Tune.table("dialogue").get("locations", {}) as Dictionary).get(str(run.tier), "")))
 	world.player.hp = run.hp
 	world.player.died.connect(_on_died)
-	# GDD difficulty F5: Нить Мокоши tokens left this run.
-	world.player.revives = maxi(0, Difficulty.revives_for(Difficulty.current, Difficulty.table()) - run.revives_used)
+	# GDD difficulty F5 + Капище «Крепкая нить» + Родовое древо «Вторая нить»: tokens left this run.
+	_set_revives()
 	world.player.revived.connect(_on_revived)
 	if run.stage == "lair":
 		var boss := LairBoss.make(String(_loc().get("boss", LairBoss.FALLBACK_ID)))
@@ -293,6 +296,9 @@ func _enter_level(rng: RandomNumberGenerator) -> void:
 	world.nav_mult = CrossroadsRules.mod(_fate(), "nav_mult")
 	world.start_level(level, rng)
 	_apply_fate()
+	# Родовое древо «Тлеющий уголь»: the amulet enters each location with more charge.
+	if world.player and world.player.amulet:
+		world.player.amulet.charge = Legacy.location_charge(world.player.amulet.charge, world.player.amulet.ready_at())
 	StoryRules.note_place(game.meta, String((Tune.table("dialogue").get("locations", {}) as Dictionary).get(str(run.tier), "")))
 	flow = LevelFlow.new()
 	world.add_child(flow)
@@ -308,7 +314,7 @@ func _enter_level(rng: RandomNumberGenerator) -> void:
 	GrudgeKeeper.lay(self)  # redesign Н-8: the killer guards the knot of the last death
 	world.player.hp = run.hp
 	world.player.died.connect(_on_died)
-	world.player.revives = maxi(0, Difficulty.revives_for(Difficulty.current, Difficulty.table()) - run.revives_used)
+	_set_revives()
 	world.player.revived.connect(_on_revived)
 	phase = "level"
 	_note("enter level tier %d seed %d: %d rooms, %d forks (%s trails), %d packs, %d chests, attempts %d%s, reward 1 %s" % [run.tier,
@@ -657,7 +663,8 @@ func _give_loot() -> void:
 ## §3.16: up to 3 different open gods; the chosen one opens its rune offer.
 ## Edge 15 (no god can give anything) is not reachable yet: every god has 4 runes.
 func _lair_choice() -> void:
-	var gods := DoorRules.lair_gods(game.rng.stream("boons"), _unl.gods, build.gods_taken(), int(Tune.f("lair_gods")))
+	# Родовое древо «Четвёртый бог»: one more card, never more than the open gods (lair_gods caps).
+	var gods := DoorRules.lair_gods(game.rng.stream("boons"), _unl.gods, build.gods_taken(), int(Tune.f("lair_gods")) + roundi(Legacy.add("god_cards")))
 	var scr := GodChoiceScreen.new()
 	scr.gods = gods
 	scr.held = build.gods_taken()
@@ -748,17 +755,86 @@ func _offer(god: String, done: Callable) -> void:
 	var dry := run.duo_dry if run else 0
 	# С-2 duo pity: a window counts when a duo could show at this door.
 	var possible: bool = god != "rod" and duos_open and not build.duos_for(god).is_empty()
-	var scr := world.open_rune_offer(god, false, { "duos_open": duos_open, "embers": run.embers if run else 0,
-		"duo_force": Patrons.duo_forced(dry, int(Tune.f("duo_pity"))), "loc": run.tier if run else 1 })
+	# Родовое древо: «Широкая крона» (+cards), «Сродство» (+duo chance).
+	var opts := { "duos_open": duos_open, "embers": run.embers if run else 0,
+		"duo_force": Patrons.duo_forced(dry, int(Tune.f("duo_pity"))), "loc": run.tier if run else 1,
+		"extra": roundi(Legacy.add("rune_choices")), "duo_add": Legacy.add("duo_chance"), "legend_add": Legacy.add("legend_chance") }
+	var first := build.take_log.is_empty()
+	var scr := world.open_rune_offer(god, false, opts)
 	if run:
 		run.duo_dry = Patrons.next_dry(dry, possible, RuneOffer.has_duo(scr.ids, build))
+		# Капище «Второй взгляд» + Родовое древо «Третий взгляд»: rerolls per run.
+		scr.rerolls = maxi(0, rerolls_total() - run.rerolls_used)
+		var o2 := opts.duplicate()
+		o2.erase("duo_force")
+		scr.reroll_fn = func() -> Dictionary:
+			run.rerolls_used += 1
+			var ids := RuneOffer.build_offer(god, build, world.offer_rng, Tune.data, scr.ids.size(), o2)
+			_note("rune offer rerolled (%d used): %s" % [run.rerolls_used, ids])
+			return { "ids": ids, "rarity": RuneRarity.roll_offer(ids, build.slot_of, world.offer_rng, int(o2.get("loc", 1)), Tune.table("rune_rarity")) }
 	screen = scr
 	god_voice(scr)
 	scr.chosen.connect(func(id: String) -> void:
+		# Родовое древо «Старая сила»: the first rune of the run comes a level higher.
+		if first and build.has(id):
+			for k in roundi(Legacy.add("start_rune_level")):
+				build.level_up(id)
 		_note("rune taken: %s (offer %s)" % [id, scr.ids])
 		screen = null
 		done.call())
 	screen_opened.emit(scr)
+
+## Rune-offer rerolls of one run: Капище «Второй взгляд» level + «Третий взгляд».
+func rerolls_total() -> int:
+	return int(game.meta.up.get("reroll", 0)) + roundi(Legacy.add("rerolls"))
+
+## Родовое древо «Свой путь»: the start offer begins with a choice of 2 open
+## gods (cards), then the chosen god's runes. Without the node: `god`'s offer.
+func _start_offer(god: String) -> void:
+	# «Память рода» first: one Свойство of the last won run (navi-legacy §3.6).
+	var heir: Array[String] = []
+	if Legacy.on("heirloom"):
+		heir = heir_ids(build, Legacy.state(game.meta).get("heir", []), int(Tune.f("offer_count")))
+	if not heir.is_empty():
+		var hs := RuneOfferScreen.new()
+		hs.build = build
+		hs.hero = world.player
+		hs.ids = heir
+		hs.voice_text = String(Legacy.table().get("heir_line", ""))
+		hs.voice_god = "rod"
+		hs.chosen.connect(func(id: String) -> void:
+			_note("heirloom rune taken: %s (of %s)" % [id, heir])
+			_start_gods.call_deferred(god))
+		_note("heirloom offered: %s" % [heir])
+		_show(hs)
+		return
+	_start_gods(god)
+
+## Свойство runes of `ids` (the last win's) the build can take now, up to `n`. Pure.
+static func heir_ids(b: RunBuild, ids: Array, n: int) -> Array[String]:
+	var out: Array[String] = []
+	for v: Variant in ids:
+		var id := String(v)
+		if out.size() < n and b.slot_of(id) == "passive" and not b.has(id) and not id in out:
+			out.append(id)
+	return out
+
+## The start offer after «Память рода»: «Свой путь» gods or `god`'s runes.
+func _start_gods(god: String) -> void:
+	var gods: Array = _unl.gods
+	if not Legacy.on("start_god") or gods.size() < 2:
+		_offer(god, func() -> void: _save_build())
+		return
+	var pick := DoorRules.lair_gods(game.rng.stream("boons"), gods, [], int(Legacy.table().get("start_god_cards", 2)))
+	var scr := GodChoiceScreen.new()
+	scr.gods = pick
+	scr.held = []
+	scr.title = String(Legacy.table().get("start_god_title", ""))
+	scr.chosen.connect(func(g: String) -> void:
+		_note("start god chosen: %s (of %s)" % [g, pick])
+		_offer.call_deferred(g, func() -> void: _save_build()))
+	_note("start gods offered: %s" % [pick])
+	_show(scr)
 
 func _show(scr: Control, layer: int = 20) -> void:
 	screen = scr
@@ -778,7 +854,8 @@ func _save_build() -> void:
 ## affix; a kind missing from the data falls back to blade (if bought) or stick.
 func _start_weapons() -> void:
 	var m: MetaState = game.meta
-	var w := Weapon.from_dict({ "id": m.weapon })
+	# Родовое древо «Добрая заготовка»: the bought weapon leaves the gate at ★★.
+	var w := Weapon.from_dict({ "id": m.weapon, "q": Legacy.start_q() })
 	if w == null:
 		w = Weapon.make("blade" if bool(m.weapons.get("blade", false)) else "stick")
 	world.arm = w
@@ -809,7 +886,8 @@ func drop_from(source: String, at: Vector2, kind: String = "", rar: String = "",
 	var m: MetaState = game.meta
 	var ctx := { "kind": kind, "rar": rar, "tier": run.tier, "bonus": int(src.get("bonus", 0)), "luck": false,
 		"gods": build.gods_taken(), "held_arm": world.arm.id if world.arm else "", "held_sub": world.sub_arm.id if world.sub_arm else "",
-		"floor": floor_ids, "owned_arms": m.weapons, "owned_subs": m.subs, "pity": m.pity }
+		"floor": floor_ids, "owned_arms": m.weapons, "owned_subs": m.subs, "pity": m.pity,
+		"s_add": Legacy.add("quality") }  # Родовое древо «Глаз кузнеца»
 	if q > 0:
 		ctx["q"] = q
 	var d := LootRoller.roll(rng, ctx, { "weapons": Tune.table("weapons"), "subweapons": Tune.table("subweapons"),
@@ -913,7 +991,8 @@ func enter_door(i: int) -> void:
 ## Haven (§3.16, economy-and-meta §3.7): heal haven_heal of max hp, save, doors.
 func _enter_haven() -> void:
 	var p := world.player
-	var add := roundf(Difficulty.heal(run.max_hp * Tune.f("haven_heal")) * Ash.mult("haven_heal"))
+	# Родовое древо «Тёплый привал» adds to haven_heal; «Холодный привал» (Ash) still makes it 0.
+	var add := roundf(Difficulty.heal(run.max_hp * (Tune.f("haven_heal") + Legacy.add("haven_heal"))) * Ash.mult("haven_heal"))
 	p.hp = minf(run.max_hp, p.hp + add)
 	run.hp = p.hp
 	_save_build()
@@ -922,10 +1001,37 @@ func _enter_haven() -> void:
 	_note("haven: healed +%d to %d, save written %s to %s" % [int(add), roundi(p.hp), ok, game.save_path])
 	_open_doors()
 
-## The hero spent a Нить Мокоши token (GDD difficulty §3.5).
+## Revive tokens of this run in spending order (Legacy.revive_plan): Капище
+## «Крепкая нить» (its hp share + «Крепче нить»), the tree's «Вторая нить»,
+## then Нить Мокоши of the difficulty.
+func revive_plan() -> Array:
+	var kap: Dictionary = (Tune.table("base").get("kapishe", {}) as Dictionary).get("second", {})
+	var lt := Legacy.table()
+	return Legacy.revive_plan(int(game.meta.up.get("second", 0)), float(kap.get("hp_frac", 0.0)) + Legacy.add("revive_hp"),
+		roundi(Legacy.add("revives")), float(lt.get("revive_hp_frac", 0.35)),
+		Difficulty.revives_for(Difficulty.current, Difficulty.table()), float(Difficulty.table().get("revive_hp_frac", 0.5)))
+
+## Gives the hero the revive tokens not yet spent this run.
+func _set_revives() -> void:
+	var left := revive_plan().slice(run.revives_used)
+	var fr: Array[float] = []
+	for t: Dictionary in left:
+		fr.append(float(t.frac))
+	world.player.revives = left.size()
+	world.player.revive_fracs = fr
+
+## The hero spent a revive token (GDD difficulty §3.5, Крепкая нить, Вторая нить).
 func _on_revived() -> void:
+	var plan := revive_plan()
+	var src := String((plan[run.revives_used] as Dictionary).src) if run.revives_used < plan.size() else "mokosh"
 	run.revives_used += 1
-	_say("Нить Мокоши удержала тебя на этом свете")
+	match src:
+		"second":
+			_say(String(((Tune.table("base").get("kapishe", {}) as Dictionary).get("second", {}) as Dictionary).get("line", "")))
+		"legacy":
+			_say(String(Legacy.table().get("revive_line", "")))
+		_:
+			_say("Нить Мокоши удержала тебя на этом свете")
 	_note("revive: token spent (%d used)" % run.revives_used)
 
 ## Words for the killing blow of the run summary: "выстрел, 14 урона" (pure).

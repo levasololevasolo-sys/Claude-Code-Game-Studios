@@ -53,9 +53,10 @@ static func name_of(level: String, t: Dictionary) -> String:
 static func heal_for(amount: float, level: String, t: Dictionary) -> float:
 	return amount * value(level, "heal", t)
 
-## Heal at the current level (and the Пепел vow «Скупая вода»).
+## Heal at the current level (and the Пепел vow «Скупая вода»), then the
+## Родовое древо «Живая вода» (navi-legacy _effects.heal: × (1 + heal) after both).
 static func heal(amount: float) -> float:
-	return heal_for(amount, current, table()) * Ash.mult("heal")
+	return heal_for(amount, current, table()) * Ash.mult("heal") * Legacy.mult("heal")
 
 ## Embers multiplier: tuning embers_mult × level embers (F4).
 static func embers_mult_for(base_mult: float, level: String, t: Dictionary) -> float:

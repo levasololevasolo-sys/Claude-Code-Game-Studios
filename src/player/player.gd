@@ -52,6 +52,10 @@ var shield: float = 0.0
 var dead: bool = false
 ## Нить Мокоши tokens left (GDD difficulty F5); set by RunDirector, 0 in checks.
 var revives: int = 0
+## Share of max hp each remaining revive token stands up with, front first
+## (Legacy.revive_plan: Крепкая нить, Вторая нить, then Нить Мокоши). A token
+## past its end uses difficulty revive_hp_frac.
+var revive_fracs: Array[float] = []
 var face: int = 1
 var coyote_t: float = 0.0
 ## Jumps left in the air (fix-plan P1-15 double jump); refilled on landing.
@@ -198,7 +202,7 @@ static func visual_scene_path(args: PackedStringArray) -> String:
 	return SPRITE_SCENE if art == "sprite" and ResourceLoader.exists(SPRITE_SCENE) else VISUAL_SCENE
 
 func _ready() -> void:
-	hp = Tune.f("player_hp")
+	hp = Legacy.max_hp()
 	collision_mask = 1 | PLATFORM_LAYER
 	var shape := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
@@ -332,7 +336,7 @@ func _step(dt: float) -> void:
 		dash_dur = Tune.f("roll_time") if rolling else Tune.f("dash_time")
 		dash_t = dash_dur
 		dash_cd = build.dash_cd(Tune.data, dash_dur) * (amulet.mod("dash_cd_mult") if amulet else 1.0)  # Перекрёсток (С-9)
-		if build.slot_god("dash") == "yarilo" and hp < Tune.f("player_hp") * build.slot_value("dash", "low", 0.35):
+		if build.slot_god("dash") == "yarilo" and hp < Legacy.max_hp() * build.slot_value("dash", "low", 0.35):
 			dash_cd = maxf(Tune.f("dash_cd_floor"), dash_cd * build.slot_value("dash", "low_cd", 1.0))
 		dash_set.clear()
 		_dash_paid = false
@@ -667,7 +671,8 @@ func _strike_hits() -> void:
 		var base := DamageRules.strike_damage(Tune.f("strike_dmg"), mult, combo) * weapon.dmg_mult() * _mech_mult(e)
 		if charged_now:
 			base = Tune.f("strike_dmg") * float(forge_hook("charged").get("mult", 2.0)) * weapon.dmg_mult() * _mech_mult(e)
-		base *= build.yar_mult("strike", hp, Tune.f("player_hp"))
+		base *= build.yar_mult("strike", hp, Legacy.max_hp())
+		base *= Legacy.strike_k(fin, e.boss)  # Родовое древо: Рука рода, Третий удар, На хозяина
 		# Crit by condition (overhaul plan Б-3).
 		var cm := CritRules.mult(crit_row(), crit_ctx(e))
 		base *= cm
@@ -1030,7 +1035,8 @@ func sub_payload() -> Dictionary:
 func sub_hit(e: Enemy, dmg: float, from_x: float, kb: float, stun: float, with_status: bool = true) -> float:
 	if e == null or e.dead:
 		return 0.0
-	var hit := Hit.make(Hit.Kind.PROJECTILE, dmg, from_x, kb)
+	# Родовое древо «Меткая рука» and «На хозяина».
+	var hit := Hit.make(Hit.Kind.PROJECTILE, dmg * Legacy.mult("sub_dmg") * Legacy.boss_k(e.boss), from_x, kb)
 	hit.stun = stun
 	hit.source = self
 	hit.mods = build.damage_mods(false)
@@ -1093,7 +1099,7 @@ func _rune_after_strike(blocked: bool, was_rooted: bool) -> void:
 	if was_rooted:
 		add_shield(build.value("zhiva_p", "shield_on_rooted", 0.0))
 	if not blocked and build.has("thirst"):
-		hp = minf(Tune.f("player_hp"), hp + Difficulty.heal(build.value("thirst", "heal", 0.0)))
+		hp = minf(Legacy.max_hp(), hp + Difficulty.heal(build.value("thirst", "heal", 0.0)))
 
 ## Shield (F5): sums up to shield_max, the rest is lost.
 func add_shield(v: float) -> void:
@@ -1111,7 +1117,7 @@ func _dash_hits() -> void:
 		if e.dead or e in dash_set or not me.intersects(e.hurt_rect()):
 			continue
 		dash_set.append(e)
-		var dd := Tune.f("rune_dash_dmg") * build.slot_value("dash", "dash_dmg", 1.0) * build.yar_mult("dash", hp, Tune.f("player_hp"))
+		var dd := Tune.f("rune_dash_dmg") * build.slot_value("dash", "dash_dmg", 1.0) * build.yar_mult("dash", hp, Legacy.max_hp())
 		var hit := Hit.make(Hit.Kind.DASH, dd, position.x - dash_dir, float(build.row(id).get("dash_kb", 0.0)))
 		hit.source = self
 		hit.mods = build.damage_mods(false)
@@ -1166,12 +1172,13 @@ func _on_break_finished(_enemy: Node2D) -> void:
 	inv = maxf(inv, float(b.finish_inv))
 	if amulet:
 		amulet.add_flat(float(b.finish_charge))
-	hp = minf(Tune.f("player_hp"), hp + Difficulty.heal(float(b.finish_heal)))
+	hp = minf(Legacy.max_hp(), hp + Difficulty.heal(float(b.finish_heal)))
 	Audio.play_at(&"amulet_ready", position)
 
 func _on_enemy_killed(enemy: Node2D, hit: RefCounted) -> void:
-	if amulet and amulet.kill_charge() > 0.0 and flare_t <= 0.0:
-		amulet.add_flat(amulet.kill_charge())
+	var kc := (amulet.kill_charge() + Legacy.add("kill_charge")) if amulet else 0.0  # + «Голодный огонь»
+	if amulet and kc > 0.0 and flare_t <= 0.0:
+		amulet.add_flat(kc)
 	if not is_inside_tree() or not enemy is Enemy:
 		return
 	var e := enemy as Enemy
@@ -1179,7 +1186,7 @@ func _on_enemy_killed(enemy: Node2D, hit: RefCounted) -> void:
 		"mara":
 			if hit is Hit and (hit as Hit).source == self:
 				if dash_t > 0.0:
-					hp = minf(Tune.f("player_hp"), hp + Difficulty.heal(float(weapon.row().get("heal", 3))))
+					hp = minf(Legacy.max_hp(), hp + Difficulty.heal(float(weapon.row().get("heal", 3))))
 				dash_cd = 0.0
 		"curse_blast":
 			if e.status.cursed():
@@ -1190,9 +1197,10 @@ func _press_flare() -> bool:
 	var p := amulet.try_fire()
 	if p <= 0.0:
 		return false
-	flare_p = p * build.yar_mult("flare", hp, Tune.f("player_hp"))
+	flare_p = p * build.yar_mult("flare", hp, Legacy.max_hp())
 	if build.slot_god("flare") == "chernobog":
 		flare_p *= build.slot_value("flare", "power", 1.0)
+	flare_p *= Legacy.mult("flare_dmg")  # Родовое древо «Ярый свет»
 	flare_element = build.flare_element()
 	flare_t = Tune.f("flare_windup")
 	atk_t = 0.0
@@ -1260,6 +1268,7 @@ func hurt(hit: Hit) -> float:
 		_parry_success(hit.source as Enemy)
 		return 0.0
 	var dmg_in := hit.dmg * (build.hurt_mult() if build else 1.0) * (amulet.mod("hurt_mult") if amulet else 1.0)  # Перекрёсток (С-9)
+	dmg_in *= Legacy.hurt_mult()  # Родовое древо «Дубовая кора»
 	if build and build.has("svyatovit_p") and position.x != hit.from_x and signf(hit.from_x - position.x) != float(face):
 		dmg_in *= build.value("svyatovit_p", "back_hurt", 1.0)
 	var split := DamageRules.split_shield(dmg_in, shield)
@@ -1285,7 +1294,8 @@ func hurt(hit: Hit) -> float:
 		# GDD difficulty §3.5: a Нить Мокоши token keeps the hero up instead of dying.
 		var dt := Difficulty.table()
 		revives -= 1
-		hp = Tune.f("player_hp") * float(dt.get("revive_hp_frac", 0.5))
+		var frac: float = revive_fracs.pop_front() if not revive_fracs.is_empty() else float(dt.get("revive_hp_frac", 0.5))
+		hp = Legacy.max_hp() * frac
 		inv = float(dt.get("revive_iframes", 2.0))
 		revived.emit()
 		return split.y

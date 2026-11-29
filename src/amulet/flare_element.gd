@@ -33,9 +33,9 @@ static func kb_mult(element: String, build: RunBuild = null) -> float:
 
 ## Effects on the hero after the Flare: «Живая вода» +shield per touched enemy
 ## and a heal. `touched` = number of enemies the shape hit.
-static func apply_to_hero(element: String, hero: Node, touched: int, tune: Dictionary, build: RunBuild = null) -> void:
+static func apply_to_hero(element: String, hero: Node, touched: int, _tune: Dictionary, build: RunBuild = null) -> void:
 	if element != "zhiva" or build == null or not hero is Player:
 		return
 	var pl := hero as Player
 	pl.add_shield(build.value(build.slots.flare, "shield", 0.0) * touched)
-	pl.hp = minf(float(tune.get("player_hp", 100.0)), pl.hp + build.value(build.slots.flare, "heal", 0.0))
+	pl.hp = minf(Legacy.max_hp(), pl.hp + build.value(build.slots.flare, "heal", 0.0))

@@ -30,7 +30,7 @@ static func frac(v: float, cap: float) -> float:
 func _process(dt: float) -> void:
 	if hero and is_instance_valid(hero):
 		var hp := hero.hp
-		_shown = hp if _shown < 0.0 or hp > _shown else move_toward(_shown, hp, Tune.f("player_hp") * dt * 1.5)
+		_shown = hp if _shown < 0.0 or hp > _shown else move_toward(_shown, hp, Legacy.max_hp() * dt * 1.5)
 	queue_redraw()
 
 func _bar(tex: Texture2D, y: float, k: float, ghost: float, empty: Color = Color(0.32, 0.3, 0.3, 0.95)) -> float:
@@ -51,7 +51,7 @@ func _bar(tex: Texture2D, y: float, k: float, ghost: float, empty: Color = Color
 func _draw() -> void:
 	if hero == null or not is_instance_valid(hero):
 		return
-	var cap := Tune.f("player_hp")
+	var cap := Legacy.max_hp()
 	var k := frac(hero.hp, cap)
 	var font := UiFont.get_font()
 	var h := 30.0

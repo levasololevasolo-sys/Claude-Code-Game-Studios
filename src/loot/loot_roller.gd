@@ -83,9 +83,10 @@ static func settle_rarity(rar: String, by_rar: Dictionary) -> String:
 			return RARITIES[j]
 	return ""
 
-## 4.3 quality for random `u`: tier = location 1-5, bonus 0/1 (generous source).
-static func roll_quality(u: float, tier: int, bonus: int, t: Dictionary) -> int:
-	var s := float(t.get("q_tier", 8)) * (tier - 1) + float(t.get("q_bonus", 15)) * bonus
+## 4.3 quality for random `u`: tier = location 1-5, bonus 0/1 (generous source),
+## `s_add` = points added to S (Родовое древо «Глаз кузнеца»).
+static func roll_quality(u: float, tier: int, bonus: int, t: Dictionary, s_add: float = 0.0) -> int:
+	var s := float(t.get("q_tier", 8)) * (tier - 1) + float(t.get("q_bonus", 15)) * bonus + s_add
 	var x := u * 100.0
 	if x < float(t.get("q3_base", 15)) + s:
 		return 3
@@ -160,7 +161,7 @@ static func roll(rng: RandomNumberGenerator, ctx: Dictionary, tables: Dictionary
 	var ids: Array = by_rar[rar]
 	var id := String(ids[rng.randi_range(0, ids.size() - 1)])
 	update_pity(pity, rar)
-	var q := int(ctx.q) if ctx.has("q") else roll_quality(rng.randf(), int(ctx.get("tier", 1)), int(ctx.get("bonus", 0)), t)
+	var q := int(ctx.q) if ctx.has("q") else roll_quality(rng.randf(), int(ctx.get("tier", 1)), int(ctx.get("bonus", 0)), t, float(ctx.get("s_add", 0.0)))
 	var affix := ""
 	if q >= 3:
 		affix = roll_affix(rng, kind, id, rows[id], ctx.get("gods", []), tables.affixes, t)
