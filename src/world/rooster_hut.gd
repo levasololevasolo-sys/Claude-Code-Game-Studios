@@ -99,7 +99,15 @@ func _ready() -> void:
 	layer.add_child(_hud)
 	add_child(layer)
 
+## UX-2: rooms of the level entered so far (the timer shows from the 2nd).
+var _rooms_seen: Dictionary = {}
+## UX-2: seconds the timer has shown (the one-time hint line under it).
+var _shown_t: float = -1.0
+
 func _physics_process(dt: float) -> void:
+	var fl := world.level_flow() if world else null
+	if fl and fl.cur_room >= 0:
+		_rooms_seen[fl.cur_room] = true
 	var p := world.player if world else null
 	if p == null or not is_instance_valid(p) or p.dead:
 		return
@@ -196,6 +204,26 @@ func _draw_dawn() -> void:
 	_dawn.draw_arc(c, rr, 0.0, TAU, 96, Color(DAWN, 0.85 * (1.0 - k)), 8.0)
 	_dawn.draw_arc(c, rr * 0.92, 0.0, TAU, 96, Color(Color("#ffb3a0"), 0.35 * (1.0 - k)), 18.0)
 
+## UX-2: the first time the timer shows in a staged run, one line under it for
+## timer_hint_s s; the save's flag hint_rooster keeps it to once.
+func _draw_timer_hint(font: Font, at: Vector2, hc: Dictionary) -> void:
+	if not HudReveal.staged():
+		return
+	var f := HudReveal.flags()
+	if _shown_t < 0.0:
+		if f.has("hint_rooster"):
+			return
+		_shown_t = 0.0
+		f["hint_rooster"] = true
+	var dur := float(hc.timer_hint_s)
+	if _shown_t >= dur:
+		return
+	_shown_t += get_process_delta_time()
+	var a := clampf((dur - _shown_t) * 2.0, 0.0, 1.0)
+	var line := Loc.t(String(hc.timer_hint))
+	_hud.draw_string_outline(font, at + Vector2(-400, 66), line, HORIZONTAL_ALIGNMENT_CENTER, 800, 22, 6, Color(INK, a))
+	_hud.draw_string(font, at + Vector2(-400, 66), line, HORIZONTAL_ALIGNMENT_CENTER, 800, 22, Color(1.0, 0.93, 0.8, a))
+
 func _draw_hud() -> void:
 	var font: Font = UiFont.get_font()
 	var left := deadline - t
@@ -204,7 +232,11 @@ func _draw_hud() -> void:
 		text = "Успел до третьих петухов!" if in_time else "Изба: петухи пропели"
 		if t > 0.0 and chest and chest.is_open:
 			return
+	var hc := HudReveal.live()
+	if not HudReveal.timer(HudReveal.staged(), _rooms_seen.size(), hc):
+		return
 	var at := Vector2(960, 64)
+	_draw_timer_hint(font, at, hc)
 	_hud.draw_string_outline(font, at + Vector2(-300, 0), Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, 600, 30, 8, INK)
 	_hud.draw_string(font, at + Vector2(-300, 0), Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, 600, 30, DAWN if crows < 3 or in_time else Color("#8a7f6c"))
 	for i in 3:

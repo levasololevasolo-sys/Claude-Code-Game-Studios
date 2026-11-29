@@ -167,6 +167,7 @@ func new_run(run_seed: int = -1) -> void:
 	# The start offer is a god reward (gods-and-runes §3.3): pacing first, then room 1's reward.
 	DoorRules.apply_pacing(run, "god", _doors_rng(), Tune.data)
 	run.reward = DoorRules.first_room_reward(_doors_rng(), _ctx(), Tune.data)
+	_set_unlocks()  # UX-2: the HUD reveal and the omen roll read it in the first room
 	enter_room()
 	_maybe_tutorial()
 	if FateRules.open(game.meta.runs, FateRules.table()) and (not _check_args() or "--fates" in OS.get_cmdline_user_args()):

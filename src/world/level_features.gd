@@ -63,6 +63,9 @@ func setup() -> void:
 	z_index = 1
 	_rng.seed = lseed * 3 + 1
 	omen = Omens.pick(Tune.table(Omens.TABLE), lseed, tier)
+	var hc := HudReveal.live()
+	if not HudReveal.omen(HudReveal.staged(), HudReveal.runs(), hc):
+		omen = {}  # UX-2: no omen in the first run
 	mtbl = Tune.table(RoomMutators.TABLE)
 	muts = RoomMutators.assign(level, mtbl, lseed, tier, omen, _allow())
 	curios = RoomMutators.curios(level, mtbl, lseed, omen)
@@ -80,7 +83,8 @@ func setup() -> void:
 	layer.add_to_group("hud_extra")
 	layer.add_child(overlay)
 	add_child(layer)
-	overlay.show_banner(float(Tune.table(Omens.TABLE).get("banner_time", 5.5)))
+	if HudReveal.omen(HudReveal.staged(), HudReveal.runs(), hc):
+		overlay.show_banner(float(hc.omen_line_s))  # UX-2: one line, then the moon icon
 
 ## Template base id -> allowed mutator ids, from the raw template files.
 func _allow() -> Dictionary:
