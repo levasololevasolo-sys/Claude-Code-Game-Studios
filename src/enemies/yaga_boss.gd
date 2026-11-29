@@ -97,7 +97,7 @@ func hurt_rect() -> Rect2:
 func hurt(hit: Hit) -> float:
 	if dead:
 		return 0.0
-	if mode == "hut" and st != "kneel":
+	if mode == "hut" and st != "kneel" and not gate_off:
 		if st in ["hut_enter", "collapse", "roar"]:
 			return 0.0
 		# blows land on the legs: the boss's own hp does not move
