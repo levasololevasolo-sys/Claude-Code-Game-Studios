@@ -37,6 +37,17 @@ const LEAN_W: int = 1024
 const SHADER: Shader = preload("res://src/vfx/vfx_grass.gdshader")
 var _mm_back: MultiMesh
 var _mm_front: MultiMesh
+## View culling of the blades (perf ТЗ 29.11, 180 FPS): each MultiMesh holds
+## only the blades of the camera's x window. Per set (0 back, 1 front): every
+## blade's instance data sorted by root x (`_full`), their x (`_bx`), and the
+## [lo, hi) range of them now uploaded. The window snaps to WINDOW_STEP px, so
+## the upload happens when the camera crosses a step, not every frame.
+const WINDOW_STEP: float = 512.0
+var _full: Array[PackedFloat32Array] = [PackedFloat32Array(), PackedFloat32Array()]
+var _bx: Array[PackedFloat32Array] = [PackedFloat32Array(), PackedFloat32Array()]
+var _stride: int = 0
+var _win: Vector2i = Vector2i(1, 0)
+var _range: Array[Vector2i] = [Vector2i.ZERO, Vector2i.ZERO]
 var _mat: ShaderMaterial
 var _lean_img: Image
 var _lean_tex: ImageTexture
@@ -154,6 +165,7 @@ func _tick(dt: float) -> void:
 		av[i] *= maxf(0.0, 1.0 - damp * dt)
 		a[i] = clampf(a[i] + av[i] * dt, -1.3, 1.3)
 	var t1 := Time.get_ticks_usec()
+	update_window()
 	_upload()
 	Vfx.add_cost("grass_draw", Time.get_ticks_usec() - t1)
 
@@ -200,7 +212,10 @@ static func blade_mesh() -> ArrayMesh:
 	return m
 
 ## Builds the back and front blade MultiMeshes and the lean texture from the
-## tufts (once per build; the blades' shape is then all on the GPU).
+## tufts (once per build; the blades' shape is then all on the GPU). The
+## blades are sorted by x and kept on the CPU; update_window() uploads only
+## those around the camera (a 70-room level has tens of thousands of blades,
+## the GPU ran the vertex shader on all of them every frame).
 func _build_gpu() -> void:
 	var cols: Array = spec.get("col", ["#24392f", "#4d5f3a"])
 	var c0 := Color(String(cols[0]))
@@ -222,25 +237,37 @@ func _build_gpu() -> void:
 			var with_head := b == 0 and sk < head_p
 			sets[front[i]].append([Color(bx, y[i], floorf(bh * 10.0) + minf(hb, 0.999), float(-i - 1) if with_head else float(i)), base_c])
 	var mms: Array[MultiMesh] = []
-	for st: Array in sets:
+	for si in 2:
+		var st: Array = sets[si]
+		st.sort_custom(func(p: Array, q: Array) -> bool: return (p[0] as Color).r < (q[0] as Color).r)
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_2D
 		mm.use_colors = true
 		mm.use_custom_data = true
 		mm.mesh = mesh
 		mm.instance_count = st.size()
+		var bx := PackedFloat32Array()
+		bx.resize(st.size())
 		for k in st.size():
 			mm.set_instance_transform_2d(k, Transform2D.IDENTITY)
 			mm.set_instance_custom_data(k, st[k][0])
 			mm.set_instance_color(k, st[k][1])
+			bx[k] = (st[k][0] as Color).r
 		# the blades sit anywhere in the level, not around the mesh origin
 		mm.custom_aabb = AABB(Vector3(-1.0e5, -1.0e5, -1.0), Vector3(2.0e5, 2.0e5, 2.0))
+		_full[si] = mm.buffer if st.size() > 0 else PackedFloat32Array()
+		_bx[si] = bx
+		if st.size() > 0:
+			_stride = _full[si].size() / st.size()
+		_range[si] = Vector2i(0, st.size())
 		mms.append(mm)
 	_mm_back = mms[0]
 	_mm_front = mms[1]
+	_win = Vector2i(1, 0)
 	_lean_h = maxi(1, ceili(float(x.size()) / LEAN_W))
 	_lean_img = null
 	_lean_tex = null
+	update_window()
 	_upload()
 	if _mat:
 		_mat.set_shader_parameter("lean_w", LEAN_W)
@@ -249,6 +276,48 @@ func _build_gpu() -> void:
 	queue_redraw()
 	if _front_node:
 		_front_node.queue_redraw()
+
+## Snapped x window [x0, x1] (world px) whose blades are uploaded for the view
+## `v`: the view grown by one step on each side, edges on WINDOW_STEP. Pure.
+static func window_for(v: Rect2, step: float = WINDOW_STEP) -> Vector2i:
+	if v.size.x >= 1e5:
+		return Vector2i(-2147483647, 2147483647)
+	return Vector2i(int(floorf(v.position.x / step) - 1.0) * int(step), int(ceilf(v.end.x / step) + 1.0) * int(step))
+
+## [lo, hi) indices of the x-sorted blade roots `bx` inside window `w`. Pure.
+static func blade_range(bx: PackedFloat32Array, w: Vector2i) -> Vector2i:
+	return Vector2i(bx.bsearch(float(w.x), true), bx.bsearch(float(w.y), false))
+
+## Uploads the blades of the camera's x window into the two MultiMeshes when
+## the snapped window changed (one native buffer copy per set).
+func update_window() -> void:
+	var w := window_for(view)
+	if w == _win or _mm_back == null:
+		return
+	_win = w
+	for si in 2:
+		var mm := _mm_back if si == 0 else _mm_front
+		var total := _bx[si].size()
+		if total == 0:
+			continue
+		var r := blade_range(_bx[si], w)
+		_range[si] = r
+		var buf := _full[si].slice(r.x * _stride, r.y * _stride)
+		buf.resize(total * _stride)
+		mm.buffer = buf
+		mm.visible_instance_count = r.y - r.x
+
+## Blades in the level (both sets).
+func blade_count() -> int:
+	return _bx[0].size() + _bx[1].size()
+
+## Blades now sent to the GPU (the camera window of both sets).
+func drawn_blades() -> int:
+	var n := 0
+	for mm: MultiMesh in [_mm_back, _mm_front]:
+		if mm:
+			n += mm.instance_count if mm.visible_instance_count < 0 else mm.visible_instance_count
+	return n
 
 ## Sends the tufts' lean to the GPU (one native copy, no per-tuft calls).
 func _upload() -> void:
