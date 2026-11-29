@@ -40,6 +40,10 @@
     "label": "Дальше: %s",
     "colour": "#8fd3ff"
   },
+  "miniboss": {
+    "label": "Опасно: %s",
+    "colour": "#d8322a"
+  },
   "crossroads": {
     "label": "Перекрёсток Недоли",
     "colour": "#9a6fd0"

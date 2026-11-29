@@ -3,7 +3,7 @@
 extends GdUnitTestSuite
 
 func _tbl() -> Dictionary:
-	return { "door": { "pref_fork": 1, "embers": [40, 55, 70] }, "knight": { "tiers": [1, 2] },
+	return { "door": { "pref_fork": 1 }, "knight": { "tiers": [1, 2] },
 		"defaults": { "rest": 0.9, "w": 10 },
 		"a": { "tier": 1, "w": 99 }, "b": { "tier": 3 } }
 
@@ -43,17 +43,6 @@ func test_knight_only_on_tiers_one_two_and_in_ash() -> void:
 	for t in [3, 4, 5]:
 		assert_bool(MiniBossRules.knight_on(_tbl(), t, false)).is_false()
 		assert_bool(MiniBossRules.knight_on(_tbl(), t, true)).is_true()
-
-func test_reward_embers_by_tier() -> void:
-	assert_int(MiniBossRules.reward_embers(_tbl(), 1)).is_equal(40)
-	assert_int(MiniBossRules.reward_embers(_tbl(), 3)).is_equal(70)
-	assert_int(MiniBossRules.reward_embers(_tbl(), 5)).is_equal(70)
-
-func test_rarity_floor_raises_only_weaker_cards() -> void:
-	var rt := { "order": ["simple", "light", "gold", "epic"] }
-	var out := MiniBossRules.floor_rarity({ "a": "simple", "b": "epic", "c": "", "d": "gold" }, "gold", rt)
-	assert_dict(out).is_equal({ "a": "gold", "b": "epic", "c": "", "d": "gold" })
-	assert_dict(MiniBossRules.floor_rarity({ "a": "simple" }, "nope", rt)).is_equal({ "a": "simple" })
 
 func test_live_table_has_the_door_and_the_knight_rule() -> void:
 	var t := Tune.table(MiniBossRules.TABLE)

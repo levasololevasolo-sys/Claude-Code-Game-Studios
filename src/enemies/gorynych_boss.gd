@@ -667,8 +667,10 @@ func _draw_ui() -> void:
 			_ui.draw_line(Vector2(mx, at.y - 2), Vector2(mx, at.y + 12), Color.WHITE, 2.0)
 		_ui.draw_string_outline(font, at + Vector2(-bw / 2.0, -6), title, HORIZONTAL_ALIGNMENT_CENTER, bw, 18, 4, Color.BLACK)
 		_ui.draw_string(font, at + Vector2(-bw / 2.0, -6), title, HORIZONTAL_ALIGNMENT_CENTER, bw, 18, Color("#e8dcb8"))
+		if trophy_name != "":
+			TrophyRules.draw_badge(_ui, at + Vector2(-bw / 2.0 - 30.0, 5.0), trophy_name, trophy_colour)
 	if line_t > 0.0 and line != "":
-		var al := clampf(line_t * 2.0, 0.0, 1.0)
+		var al :=clampf(line_t * 2.0, 0.0, 1.0)
 		var lp := at + Vector2(-360, 50)
 		_ui.draw_string_outline(font, lp, "«%s»" % line, HORIZONTAL_ALIGNMENT_CENTER, 720, 24, 6, Color(0, 0, 0, al))
 		_ui.draw_string(font, lp, "«%s»" % line, HORIZONTAL_ALIGNMENT_CENTER, 720, 24, Color(1.0, 0.85, 0.6, al))

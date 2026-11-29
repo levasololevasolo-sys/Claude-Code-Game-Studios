@@ -60,6 +60,7 @@ static func page(tab_id: String, meta: MetaState) -> Array[Dictionary]:
 				var n := int(met.get(b, 0))
 				out.append({ "title": String(locs[t].get("boss_name", b)), "known": n > 0,
 					"text": "Хозяин места «%s».\nПовержен: %d\nПобед над тобой: %d" % [locs[t].get("name", t), n, int((st.get("deaths_by", {}) as Dictionary).get(b, 0))] })
+			out.append_array(host_entries(meta))
 		"places":
 			var locs: Dictionary = Tune.table("locations")
 			var keys: Dictionary = dlg.get("locations", {})
@@ -83,6 +84,22 @@ static func page(tab_id: String, meta: MetaState) -> Array[Dictionary]:
 				var ru: Variant = l.get("ru", "")
 				out.append({ "title": "Нить: %s, %d" % [_place_name(loc, dlg), int(l.get("k", 1))], "known": known,
 					"text": "\n\n".join(PackedStringArray(ru)) if ru is Array else String(ru) })
+	return out
+
+## «Сказ о хозяине» (design/gdd/mini-boss-rewards.md): one entry per Хозяин
+## места, open once its Печать is on the save (MetaState.hosts): the lore, the
+## trophy and the bylina line. Pure on meta and mini_bosses.json.
+static func host_entries(meta: MetaState) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var tbl := Tune.table(MiniBossRules.TABLE)
+	for t in range(1, 6):
+		var id := MiniBossRules.id_for_tier(tbl, t)
+		if id == "":
+			continue
+		var r := MiniBossRules.row(tbl, id)
+		var tr: Dictionary = r.get("trophy", {})
+		out.append({ "title": "Сказ о хозяине: %s" % r.get("name", id), "known": id in meta.hosts,
+			"text": "%s\n\nТрофей: «%s».\n\n«%s»" % [r.get("lore", ""), tr.get("name", ""), r.get("line", "")] })
 	return out
 
 ## «Топь Кикиморы» for dialogue location key "swamp".

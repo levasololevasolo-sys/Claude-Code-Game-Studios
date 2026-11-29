@@ -75,6 +75,8 @@ var frost: int = 0
 var frost_clock: float = 0.0
 var frozen_t: float = 0.0
 var freeze_guard_t: float = 0.0
+## Share of frost marks owed under «Последний сноп» (TrophyRules passive "cold").
+var _frost_share: float = 0.0
 var inv: float = 0.0
 var atk_t: float = 0.0
 var atk_dur: float = 0.0
@@ -370,7 +372,8 @@ func _step(dt: float) -> void:
 		# Bog water `~` of a level (level-structure §3.2): slower, lower jump.
 		var bog := world != null and world.room is LevelRoom and (world.room as LevelRoom).in_bog(position)
 		if bog:
-			slow *= float((Tune.data.get("level", {}) as Dictionary).get("bog_speed_mult", 0.6))
+			var bog_k := float((Tune.data.get("level", {}) as Dictionary).get("bog_speed_mult", 0.6))
+			slow *= float(TrophyRules.passive(world, "water").get("slow", bog_k))  # Ключ-родник (БС-1)
 		var target := mx * Tune.f("run_speed") * slow * build.value("stribog_p", "run", 1.0)
 		velocity.x += (target - velocity.x) * minf(1.0, dt * (Tune.f("accel_ground") if on_floor else Tune.f("accel_air")))
 		if mx != 0 and atk_t <= 0.0:
@@ -777,6 +780,8 @@ func _mech_mult(e: Enemy) -> float:
 				m *= float(r.get("mult", 1.5))
 	if e.boss:
 		m *= float(weapon.affix_row().get("boss", 1.0))
+	if e.asleep:
+		m *= float(TrophyRules.passive(world, "ambush").get("mult", 1.0))  # Лешачий мох (БС-1)
 	return m
 
 ## Statuses and marks the weapon adds to a strike `hit` on `e` before it lands.
@@ -1363,6 +1368,13 @@ func reflect_shot(s: EnemyShot) -> bool:
 func add_frost() -> bool:
 	if dead:
 		return false
+	# Последний сноп (БС-1): only `mult` of the marks land (a running share).
+	var cold := TrophyRules.passive(world, "cold")
+	if not cold.is_empty():
+		_frost_share += float(cold.get("mult", 1.0))
+		if _frost_share < 1.0:
+			return false
+		_frost_share -= 1.0
 	var n := FrostRules.add_mark(frost, int(Tune.f("frost_marks")), freeze_guard_t, frozen_t)
 	if n == frost:
 		return false

@@ -208,6 +208,8 @@ func _strike(e: Enemy, from_x: float, kb: float) -> void:
 	hit.source = hero
 	hit.mods["flare_power"] = power
 	FlareElement.apply(element, hit, power, Tune.data, b)
+	if not e.boss:
+		hit.stun = maxf(hit.stun, float(TrophyRules.passive(world, "flare_stun").get("stun", 0.0)))  # Звено (БС-1)
 	var dealt := e.hurt(hit)
 	struck.emit(e, dealt, hit)
 

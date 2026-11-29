@@ -68,27 +68,3 @@ static func knight_on(tbl: Dictionary, tier: int, ash_on: bool) -> bool:
 		if int(x) == tier:
 			return true
 	return false
-
-## Embers of the door's reward in location `tier` (door.embers by tier, the
-## last entry past the end).
-static func reward_embers(tbl: Dictionary, tier: int) -> int:
-	var e: Array = (tbl.get("door", {}) as Dictionary).get("embers", [40])
-	if e.is_empty():
-		return 0
-	return int(e[clampi(tier - 1, 0, e.size() - 1)])
-
-## Rarity per card raised to at least `floor_id` (rune_rarity.json order);
-## cards with no rarity ("" or absent: duos, the legend) stay. Pure (copy).
-static func floor_rarity(rarity: Dictionary, floor_id: String, rar_tbl: Dictionary) -> Dictionary:
-	var order: Array = rar_tbl.get("order", [])
-	var fl := order.find(floor_id)
-	var out := rarity.duplicate()
-	if fl < 0:
-		return out
-	for k: Variant in out:
-		var r := String(out[k])
-		if r == "":
-			continue
-		if order.find(r) < fl:
-			out[k] = floor_id
-	return out
