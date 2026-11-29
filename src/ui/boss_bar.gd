@@ -183,9 +183,12 @@ func _draw_bubble(lay: Dictionary, k: float, font: Font) -> void:
 	var r := bubble_rect(head, sz, lay.hint)
 	var tail_x := clampf(head.x, r.position.x + 24.0 * k, r.end.x - 24.0 * k)
 	var tail := PackedVector2Array([Vector2(tail_x - 12.0 * k, r.end.y - 1.0), Vector2(tail_x + 12.0 * k, r.end.y - 1.0), Vector2(tail_x, r.end.y + 16.0 * k)])
-	draw_rect(r.grow(3.0), Color(LubokInk.INK, 0.9 * a))
-	draw_colored_polygon(tail, Color(LubokInk.INK, 0.9 * a))
-	draw_rect(r, Color(0.95, 0.9, 0.78, 0.95 * a))
+	var paper := Color(0.95, 0.9, 0.78, 0.95 * a)
+	var ink := Color(LubokInk.INK, 0.9 * a)
+	draw_rect(r.grow(3.0), ink)
+	draw_colored_polygon(PackedVector2Array([tail[0] + Vector2(-3, 0), tail[1] + Vector2(3, 0), tail[2] + Vector2(0, 4)]), ink)
+	draw_rect(r, paper)
+	draw_colored_polygon(tail, paper)
 	draw_multiline_string(font, r.position + Vector2(18.0 * k, 11.0 * k + font.get_ascent(fs)), s, HORIZONTAL_ALIGNMENT_CENTER, sz.x - 36.0 * k, fs, 2, Color(0.16, 0.09, 0.05, a))
 
 ## The lubok plaque banner with `text` in `r` at opacity `a` (phase and stage).

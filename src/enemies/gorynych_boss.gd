@@ -671,18 +671,20 @@ func _draw_code_head(hd: Dictionary, p: Vector2, side: int, look: int, col: Colo
 		var pk := 0.6 + 0.4 * sin(anim * 8.0)
 		_fx.draw_arc(p, hw * 0.55, 0.0, TAU, 40, Color(1.0, 0.95, 0.5, 0.5 * pk), 5.0)
 
-## The bubble points at the heads (the body is beyond the frame): over the
-## middle of the living heads.
+## The bubble points at the living head nearest the middle of the view (the
+## body is beyond the frame; a head off screen would push it to the edge).
 func bubble_anchor() -> Vector2:
-	var sum := Vector2.ZERO
-	var n := 0
+	var mid := view_rect().get_center().x
+	var best: Variant = null
 	for hd: Dictionary in heads:
-		if String(hd.get("st", "")) != "dead":
-			sum += hd.p as Vector2
-			n += 1
-	if n == 0:
+		if String(hd.get("st", "")) == "dead":
+			continue
+		var p := hd.p as Vector2
+		if best == null or absf(p.x - mid) < absf((best as Vector2).x - mid):
+			best = p
+	if best == null:
 		return super()
-	return sum / n + Vector2(0, -stat("head_h") * 0.6)
+	return (best as Vector2) + Vector2(0, -stat("head_h") * 0.6)
 
 ## The bar, name and line are the screen BossBar (UX-5); only the Навь ring here.
 func _draw_ui() -> void:
