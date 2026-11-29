@@ -21,6 +21,9 @@ uniform float mid_level = 0.7;
 // Self-lit things: xy = world position, z = radius, w = strength 0..1.
 uniform vec4 spots[64];
 uniform int spot_count = 0;
+// А-6: the hero's light takes the dominant god's colour (BuildTint "light_mix");
+// white = untinted. Multiplied in by the hero light only.
+uniform vec4 light_tint : source_color = vec4(1.0);
 
 varying vec2 world_pos;
 
@@ -37,7 +40,8 @@ float hero_light(float d) {
 }
 
 void fragment() {
-	float keep = 1.0 - hero_light(distance(world_pos, hero_pos));
+	float hl = hero_light(distance(world_pos, hero_pos));
+	float keep = 1.0 - hl;
 	for (int i = 0; i < MAX_SPOTS; i++) {
 		if (i >= spot_count) break;
 		vec4 s = spots[i];
@@ -46,5 +50,6 @@ void fragment() {
 		float f = s.w * clamp((s.z - d) / max(s.z * 0.5, 0.001), 0.0, 1.0);
 		keep *= 1.0 - f;
 	}
-	COLOR = vec4(mix(vec3(1.0), dark_color.rgb, clamp(dk * keep, 0.0, 1.0)), 1.0);
+	vec3 lit = mix(vec3(1.0), light_tint.rgb, hl);
+	COLOR = vec4(mix(lit, dark_color.rgb, clamp(dk * keep, 0.0, 1.0)), 1.0);
 }

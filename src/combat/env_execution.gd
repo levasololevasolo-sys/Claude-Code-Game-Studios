@@ -188,10 +188,7 @@ func _draw() -> void:
 
 ## Ink-outlined triangle (base centre `b`, tip `tip`, half width `hw`).
 func _spike(b: Vector2, tip: Vector2, hw: float, col: Color) -> void:
-	var n := (tip - b).normalized().orthogonal() * hw
-	var pts := PackedVector2Array([b - n, tip, b + n])
-	draw_colored_polygon(pts, col)
-	draw_polyline(PackedVector2Array([b - n, tip, b + n, b - n]), Color(INK, col.a), 3.0)
+	InkStroke.spike(self, b, tip, hw, col)
 
 func _draw_thorns(k: float, fade: float) -> void:
 	var col := _col()
@@ -225,8 +222,7 @@ func _draw_fire(k: float, fade: float) -> void:
 	# Flame ring, opening out from the bowl.
 	var after := t - float(cfg.anim_time)
 	var r := float(row.get("ring_r", 320.0)) * clampf(after / 0.35, 0.0, 1.0)
-	draw_arc(c, r, 0.0, TAU, 64, Color(INK, 0.8 * fade), 10.0)
-	draw_arc(c, r, 0.0, TAU, 64, Color(col, 0.85 * fade), 5.0)
+	InkStroke.ring(self, c, r, Color(col, 0.85 * fade), 5.0, _seed)
 	for i in 18:
 		var a := TAU * float(i) / 18.0 + t * 0.8
 		var d := Vector2.from_angle(a)

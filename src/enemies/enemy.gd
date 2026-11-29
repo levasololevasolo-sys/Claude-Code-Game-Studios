@@ -29,6 +29,9 @@ var skin_id: String = ""
 ## The kind's row of enemies.json. Set before setup() to inject a test fixture;
 ## left empty, setup() reads Tune.row("enemies", kind_id).
 var stats: Dictionary = {}
+## Drawn size scale of the kind (А-2b, EnemyFeel.kind_scale); w and h already
+## include it, the drawn skin multiplies its sprite by it.
+var vis_scale: float = 1.0
 ## Hit box size, px. Origin at the feet.
 var w: float = 0.0
 var h: float = 0.0
@@ -184,7 +187,15 @@ func setup() -> void:
 	if rng == null:
 		rng = RandomNumberGenerator.new()
 		rng.randomize()
+	var fixture := not stats.is_empty()
 	_load_stats()
+	# А-2b: the kind's drawn size scale (enemy_scale.json) grows the hit box with
+	# the body, so both read at the hero's height band. Bosses keep their own;
+	# an injected stats row (a test fixture) keeps its exact geometry.
+	if not boss and not fixture:
+		vis_scale = EnemyFeel.kind_scale(Tune.table("enemy_scale"), kind_id, EnemyRoster.base_of(kind_id, Tune.table("enemies")))
+		w *= vis_scale
+		h *= vis_scale
 	# GDD difficulty F1/F2: hp and wind-ups of the level (identity at «Былина»).
 	stats = Difficulty.scale_windups(stats, Difficulty.current, Difficulty.table(), Ash.mult("windup"))
 	max_hp *= tier_mult(tier, Tune.f("tier_hp")) * Difficulty.f("enemy_hp")

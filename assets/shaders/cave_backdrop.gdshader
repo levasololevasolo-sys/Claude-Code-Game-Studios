@@ -34,6 +34,11 @@ group_uniforms painted_cave;
 uniform bool tex_fit_room = false;
 /** Transparent mid layer (arches, pillars) over the far wall; alpha blended. */
 uniform bool use_mid = false;
+// А-5 lite: each x repeat of the fitted cave art is mirrored or not by a
+// seeded hash (seamless-in-x art stays seamless under any mirror pattern:
+// mirrored edges meet their own twin), so the repeat no longer reads.
+uniform bool vary_mirror = false;
+uniform float vary_seed = 0.0;
 uniform sampler2D cave_mid_tex : repeat_enable, filter_linear_mipmap;
 /** Height of the painted layers in module heights (1 = one module tall). */
 uniform float fit_rows = 1.0;
@@ -52,6 +57,13 @@ float vnoise(vec2 p) {
 	vec2 f = fract(p);
 	f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y);
+}
+// Repeat coordinate u -> the tile's u with a seeded mirror per whole repeat.
+float vary_u(float u, float salt) {
+	if (!vary_mirror) return u;
+	float ti = floor(u);
+	float f = u - ti;
+	return h1(ti * 1.37 + vary_seed + salt) < 0.5 ? 1.0 - f : f;
 }
 float fbm(vec2 p) {
 	float a = 0.5;
@@ -85,12 +97,15 @@ void fragment() {
 	if (use_tex && tex_fit_room) {
 		vec2 ts = vec2(textureSize(cave_tex, 0));
 		float wk = fit_h / ts.y;
-		col = texture(cave_tex, vec2(qf.x / (ts.x * wk), fy)).rgb;
+		float ux = qf.x / (ts.x * wk);
+		// textureGrad with the unwrapped derivatives: no mip seam at the mirror lines.
+		col = textureGrad(cave_tex, vec2(vary_u(ux, 0.0), fy), vec2(dFdx(ux), dFdx(fy)), vec2(dFdy(ux), dFdy(fy))).rgb;
 		if (use_mid) {
 			vec2 ms = vec2(textureSize(cave_mid_tex, 0));
 			float mk = fit_h / ms.y;
 			// mid layer parallax 0.6 (between the far wall and the play plane)
-			vec4 mc = texture(cave_mid_tex, vec2((wpos.x - cam.x * 0.4) / (ms.x * mk), fy));
+			float mx = (wpos.x - cam.x * 0.4) / (ms.x * mk);
+			vec4 mc = textureGrad(cave_mid_tex, vec2(vary_u(mx, 7.3), fy), vec2(dFdx(mx), dFdx(fy)), vec2(dFdy(mx), dFdy(fy)));
 			col = mix(col, mc.rgb, mc.a);
 		}
 	} else if (use_tex) {

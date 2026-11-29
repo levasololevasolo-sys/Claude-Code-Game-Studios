@@ -89,7 +89,7 @@ func _grade(par: Parallax2D, holder: Node2D) -> void:
 	par.material = m
 	holder.use_parent_material = true
 	for c in holder.get_children():
-		if c is Sprite2D:
+		if c is Sprite2D and (c as Sprite2D).material == null:
 			(c as Sprite2D).use_parent_material = true
 
 const GRADE_SHADER: String = "res://assets/shaders/layer_grade.gdshader"
@@ -140,6 +140,7 @@ func _caps(holder: Node2D, spr: Sprite2D, spec: Dictionary) -> void:
 		cap.scale = Vector2(k, ext / 2.0)
 		cap.texture_filter = spr.texture_filter
 		cap.modulate = spr.modulate
+		cap.material = spr.material
 		cap.position = spr.position - Vector2(0.0, ext) if side == 0 else spr.position + Vector2(0.0, tex.get_height() * k)
 		holder.add_child(cap)
 
@@ -165,6 +166,48 @@ static func variant_order(n: int, count: int, seed_i: int) -> PackedInt32Array:
 		prev = v
 	return out
 
+## Looks of `count` tiles from `n` variants (А-5 lite): Vector2i(variant,
+## mirrored 0/1). Seeded; never the same variant twice in a row (n > 1) and
+## never the same look as either of the two tiles before. `mirror` false =
+## variant_order() unmirrored. Pure (tested).
+static func tile_looks(n: int, count: int, seed_i: int, mirror: bool) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var order := variant_order(n, count, seed_i)
+	for k in count:
+		var v := order[k]
+		var f := 0
+		if mirror:
+			f = int(Room._h(k + seed_i * 17, 59) * 2.0) % 2
+			var look := Vector2i(v, f)
+			if k >= 2 and out[k - 2] == look:
+				f = 1 - f
+			if k >= 1 and out[k - 1] == Vector2i(v, f):
+				f = 1 - f
+		out.append(Vector2i(v, f))
+	return out
+
+## Seeded vertical jitter of tile `k`, in [-j, j] px. Pure (tested).
+static func tile_jitter(k: int, seed_i: int, j: float) -> float:
+	return (Room._h(k + seed_i * 7, 73) * 2.0 - 1.0) * j
+
+const TILE_SHADER: String = "res://assets/shaders/backdrop_tile.gdshader"
+
+## Material of one tile look: the А-2 grade plus mirroring with the feathered
+## seam kept on the left (backdrop_tile.gdshader). Null when the shader is missing.
+func _tile_mat(flip: bool, feather: float) -> ShaderMaterial:
+	if not ResourceLoader.exists(TILE_SHADER):
+		return null
+	var m := ShaderMaterial.new()
+	m.shader = load(TILE_SHADER) as Shader
+	var g: Variant = Tune.table("visuals").get("layer_grade", {})
+	if g is Dictionary:
+		for key: String in ["sat", "contrast", "pivot"]:
+			if (g as Dictionary).has(key):
+				m.set_shader_parameter(key, float(g[key]))
+	m.set_shader_parameter("flip", flip)
+	m.set_shader_parameter("feather", feather)
+	return m
+
 ## A layer made of several painted images (AI art "tex_list"): laid edge to edge
 ## in a seeded order without repeating one twice in a row, across the strip the
 ## camera can see over a level of LEVEL_STRIP px, so walking on shows new scenery.
@@ -180,17 +223,25 @@ func _variants(par: Parallax2D, holder: Node2D, spec: Dictionary, paths: Array, 
 	var span := strip_width(level_width, par.scroll_scale.x)
 	var count := int(ceil((span + ov) / tw)) + 1
 	par.repeat_size = Vector2(0.0, 0.0)
-	var order := variant_order(texs.size(), count, layer_i + 3)
+	var vary: Dictionary = Tune.table("visuals").get("backdrop_vary", {})
+	var mirror := bool(vary.get("mirror", false))
+	var jit := float(vary.get("jitter_y", 0.0))
+	var looks := tile_looks(texs.size(), count, layer_i + 3, mirror)
+	var feather := float(spec.get("tex_overlap", 0.0)) / maxf(float((texs[0] as Texture2D).get_width()), 1.0)
+	var mats: Array = [null, null]
+	if mirror:
+		mats = [_tile_mat(false, feather), _tile_mat(true, feather)]
 	var x := -ov
 	for j in count:
-		var tex: Texture2D = texs[order[j]]
+		var tex: Texture2D = texs[looks[j].x]
 		var spr := Sprite2D.new()
 		spr.texture = tex
 		spr.centered = false
 		spr.scale = Vector2.ONE * k
 		spr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		spr.modulate = Color(String(spec.get("tex_mod", "#ffffff")))
-		spr.position = Vector2(x, ground + float(spec.get("tex_y", -900.0)))
+		spr.material = mats[looks[j].y]
+		spr.position = Vector2(x, ground + float(spec.get("tex_y", -900.0)) + tile_jitter(j, layer_i, jit))
 		holder.add_child(spr)
 		_caps(holder, spr, spec)
 		x += float(tex.get_width()) * k - ov

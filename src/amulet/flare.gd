@@ -258,7 +258,7 @@ func _draw() -> void:
 			var k := clampf(t / maxf(_r_raw("fx_time"), 0.01), 0.0, 1.0)
 			var r := _r("radius")
 			draw_circle(Vector2.ZERO, r * (0.3 + 0.7 * k), Color(LIGHT, 0.35 * (1.0 - k)))
-			draw_arc(Vector2.ZERO, r * (0.3 + 0.7 * k), 0.0, TAU, 64, Color(LIGHT, 1.0 - k), 10.0 * (1.0 - k) + 2.0)
+			InkStroke.ring(self, Vector2.ZERO, r * (0.3 + 0.7 * k), Color(LIGHT, 1.0 - k), 10.0 * (1.0 - k) + 2.0, get_instance_id() % 100000)
 		"beam":
 			var k := clampf(t / maxf(_r_raw("fx_time"), 0.01), 0.0, 1.0)
 			var b := Rect2(beam.position - position, beam.size)
@@ -290,4 +290,4 @@ func _draw() -> void:
 				"boom":
 					var k := clampf(boom_t / maxf(_r_raw("fx_time"), 0.01), 0.0, 1.0)
 					draw_circle(Vector2(0, -20), _r("r") * (0.4 + 0.6 * k), Color(LIGHT, 0.4 * (1.0 - k)))
-					draw_arc(Vector2(0, -20), _r("r") * k, 0.0, TAU, 64, Color(LIGHT, 1.0 - k), 8.0)
+					InkStroke.ring(self, Vector2(0, -20), _r("r") * k, Color(LIGHT, 1.0 - k), 8.0, get_instance_id() % 100000)
