@@ -302,10 +302,13 @@ func update_window() -> void:
 			continue
 		var r := blade_range(_bx[si], w)
 		_range[si] = r
+		mm.visible_instance_count = r.y - r.x
+		# the headless (dummy) renderer keeps no buffer: nothing to upload there
+		if _stride <= 0 or _full[si].size() != total * _stride:
+			continue
 		var buf := _full[si].slice(r.x * _stride, r.y * _stride)
 		buf.resize(total * _stride)
 		mm.buffer = buf
-		mm.visible_instance_count = r.y - r.x
 
 ## Blades in the level (both sets).
 func blade_count() -> int:
