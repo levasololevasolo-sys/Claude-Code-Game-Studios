@@ -1,31 +1,64 @@
 #!/usr/bin/env bash
 # Runs the scripted integration checks (tests/integration/**, started by
 # src/world/world.gd flags) under a virtual display and exits non-zero when any
-# check log has a FAIL line, stdout has "SCRIPT ERROR", or a check exits non-zero.
+# check log has a FAIL line, stdout has "SCRIPT ERROR", the engine reports a leak
+# at exit (QA-03: "ObjectDB instances ... leaked", "resources still in use"),
+# or a check exits non-zero.
 #
 # Usage: tools/ci/run_checks.sh [check-name ...]
-#   names: settings level base boss-kikimora boss-likho boss-morena vfx seal
-#   no names = all of them. OUT (default /tmp/navi-checks) holds the logs.
-# Needs: godot (4.7) and xvfb-run on PATH. Not wired into CI workflows.
+#   no names = every check of ALL below (one per *_check_driver.gd; the perf
+#   probe has its own gate, tools/perf/perf_gate.sh). `--list` prints ALL.
+#   OUT (default /tmp/navi-checks) holds the logs, one folder per check:
+#   stdout.txt, *-log.txt, screenshots.
+#   LEAK_GATE=0 reports leaks without failing (local triage only; CI keeps 1).
+#   TIMEOUT (s, default 600) per check.
+# Needs: godot (4.7) and xvfb-run on PATH. CI: .github/workflows/tests.yml job
+# scenario-checks (QA-06).
 set -u
 cd "$(dirname "$0")/../.." || exit 2
 OUT="${OUT:-/tmp/navi-checks}"
 GODOT="${GODOT:-godot}"
-ALL=(settings level base boss-kikimora boss-likho boss-morena vfx seal)
+LEAK_GATE="${LEAK_GATE:-1}"
+TIMEOUT="${TIMEOUT:-600}"
+# name -> world.gd flag and extra arguments (one per *_check_driver.gd; drivers
+# started by another driver get the parent's flag plus their switch)
+ALL=(settings menu level level2 base legacy
+	boss-kikimora boss-likho boss-morena boss-navi boss-fight
+	vfx feel seal bg look
+	enemy finisher limb parry bestiary bestiary-navi bestiary-forest lore frost miniboss
+	god gods3 outfit aim weapon flare dark-audio execution swap
+	run wave2 crossroads grudge meet mbrun navi navi-late
+	story navi-story finale encounter features l10n music navi-habits)
+if [ "${1:-}" = "--list" ]; then
+	printf '%s\n' "${ALL[@]}"
+	exit 0
+fi
 CHECKS=("$@")
 [ ${#CHECKS[@]} -eq 0 ] && CHECKS=("${ALL[@]}")
+LEAK_RE='ObjectDB instances (were )?leaked|resources still in use at exit'
 failed=()
+leaky=()
 for name in "${CHECKS[@]}"; do
 	dir="$OUT/$name"
 	rm -rf "$dir"
 	mkdir -p "$dir"
 	extra=()
+	script=()
 	case "$name" in
+		boss-navi) flag="--boss-check=$dir"; extra=("--boss=kikimora" "--navi-stage") ;;
+		boss-fight) flag="--boss-fight=$dir"; extra=("--boss=kikimora") ;;
 		boss-*) flag="--boss-check=$dir"; extra=("--boss=${name#boss-}") ;;
+		bestiary-navi) flag="--bestiary-check=$dir"; extra=("--navi-kinds") ;;
+		bestiary-forest) flag="--bestiary-check=$dir"; extra=("--loc=2") ;;
+		navi) flag="--navi-check=$dir"; extra=("--navi=12") ;;
+		navi-late) flag="--navi-late-check=$dir"; extra=("--navi=20") ;;
+		l10n) flag="--l10n-check=$dir"; extra=("--lang=en") ;;
+		music) flag="--out=$dir"; script=("-s" "res://tests/integration/core/music_check.gd") ;;
+		navi-habits) flag="--out=$dir"; script=("res://tests/integration/enemies/navi_habits_check.tscn") ;;
 		*) flag="--$name-check=$dir" ;;
 	esac
-	timeout 600 xvfb-run -a -s "-screen 0 1920x1080x24" "$GODOT" --path . \
-		--rendering-driver opengl3 --rendering-method gl_compatibility -- \
+	timeout "$TIMEOUT" xvfb-run -a -s "-screen 0 1920x1080x24" "$GODOT" --path . \
+		--rendering-driver opengl3 --rendering-method gl_compatibility "${script[@]}" -- \
 		"$flag" "${extra[@]}" --save="user://ci_$name.json" --fresh \
 		> "$dir/stdout.txt" 2>&1
 	code=$?
@@ -38,15 +71,21 @@ for name in "${CHECKS[@]}"; do
 		bad=1
 		echo "  ($name: no *-log.txt written)"
 	fi
+	if grep -Eq "$LEAK_RE" "$dir/stdout.txt"; then
+		leaky+=("$name")
+		[ "$LEAK_GATE" = "1" ] && bad=1
+	fi
 	if [ $bad -eq 1 ]; then
 		failed+=("$name")
 		echo "RED   $name (exit $code)"
 		grep -h "FAIL" "$dir"/*-log.txt 2>/dev/null | head -5 | sed 's/^/      /'
 		grep -h -A2 "SCRIPT ERROR" "$dir/stdout.txt" | head -6 | sed 's/^/      /'
+		grep -h -E "$LEAK_RE" "$dir/stdout.txt" | head -3 | sed 's/^/      leak: /'
 	else
 		echo "GREEN $name"
 	fi
 done
+[ ${#leaky[@]} -gt 0 ] && echo "leaks at exit: ${leaky[*]}"
 if [ ${#failed[@]} -gt 0 ]; then
 	echo "red: ${failed[*]}"
 	exit 1
