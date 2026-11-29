@@ -1,0 +1,16 @@
+OK   koschei sleeps, hp 1548, arena true
+OK   intro line: Гость. Не стой на пороге. Не люблю, когда стоят на пороге.
+screenshot boss-koschei-intro.png
+OK   poster of koschei up, she waits (0.4 s left)
+screenshot boss-koschei-poster.png
+OK   poster of koschei gone
+OK   attacks in phase 1: ["teleport", "spears"]
+OK   phase 2 below 0.75 (hp 0.74), roar, arena 2
+screenshot boss-koschei-p2.png
+OK   phase 3 below 0.42 (hp 0.41), roar, arena 3
+screenshot boss-koschei-p3.png
+OK   koschei dies
+screenshot boss-koschei-dead.png
+OK   kneels for the finisher: Не трожь... то, что в яйце...
+OK   minions and hazards vanished: 0 enemies left
+DONE: 0 failed checks

@@ -166,6 +166,17 @@ func _one(id: String) -> void:
 		await _wait(func() -> bool: return fw.get_ref() == null or (fw.get_ref() as BossFinisher).t >= at, 900)
 		if fw.get_ref() != null:
 			await _shot("fin-%s-%s.png" % [id, s[0]])
+		if s[0] == "prop" and fw.get_ref() != null:
+			# З-8: every bus but Master is silent before the blow.
+			var sfx := AudioServer.get_bus_index(&"SFX")
+			var mus := AudioServer.get_bus_index(&"Music")
+			_ok((sfx < 0 or AudioServer.get_bus_volume_db(sfx) <= -50.0) and (mus < 0 or AudioServer.get_bus_volume_db(mus) <= -50.0), "%s: silence before the blow (SFX %.0f dB, Music %.0f dB)" % [id, AudioServer.get_bus_volume_db(sfx), AudioServer.get_bus_volume_db(mus)])
+			# БС-3: the lubok freeze-frame on the blow; the hit sounds, the music stays out.
+			var froze := await _wait(func() -> bool: return fw.get_ref() == null or (fw.get_ref() as BossFinisher)._freeze_t > 0.0, 900)
+			if fw.get_ref() != null:
+				await _frames(3)
+				await _shot("fin-%s-freeze.png" % id)
+				_ok(froze and (sfx < 0 or AudioServer.get_bus_volume_db(sfx) > -50.0) and (mus < 0 or AudioServer.get_bus_volume_db(mus) <= -50.0), "%s: freeze-frame on the blow, SFX back, music silent" % id)
 	var gone := await _wait(func() -> bool: return fw.get_ref() == null, 900)
 	_ok(gone, "%s: the scene ends" % id)
 	await _frames(3)

@@ -86,6 +86,13 @@ var _needle_t: float = -1.0
 var _seared: Array[Dictionary] = []
 ## The hero's floor at the start of the scene (the hop lands back on it).
 var _floor_y: float = 0.0
+## Plan З-8: bus index -> its volume (dB) before the silence; empty = not ducked.
+var _bus_db: Dictionary = {}
+## БС-3: real seconds left of the lubok freeze-frame on the first blow (the
+## scene clock and the world stand still), and whether it was shown.
+var _freeze_t: float = 0.0
+var _duck_tw: Tween
+var _froze: bool = false
 
 # ---------------- pure rules (tests/unit/enemies/boss_finisher_test.gd) ----------------
 
@@ -161,6 +168,81 @@ static func start_for(b: LairBoss) -> BossFinisher:
 	f.death_k = float(f.row.get("kneel_k", 0.42))
 	b.world.add_child(f)
 	return f
+
+## Plan З-8 (redesign): which buses fall silent when the scene starts and
+## which come back at once for the one blow. `names` = every bus, "Master"
+## never changes; the music stays silent after the blow (hush_hold). Pure.
+static func silence_plan(names: Array) -> Dictionary:
+	var duck: Array = []
+	var back: Array = []
+	for n: Variant in names:
+		var s := String(n)
+		if s == "Master":
+			continue
+		duck.append(s)
+		if s != "Music":
+			back.append(s)
+	return { "duck": duck, "back_on_hit": back }
+
+## Every audio bus name, in index order.
+static func bus_names() -> Array:
+	var out: Array = []
+	for i in AudioServer.bus_count:
+		out.append(String(AudioServer.get_bus_name(i)))
+	return out
+
+## З-8: every bus but Master fades to silence over `fade` s; their volumes
+## are kept to come back (unsilence_hit / restore_buses).
+func silence_all(fade: float) -> void:
+	if not _bus_db.is_empty():
+		return
+	var plan := silence_plan(bus_names())
+	var tw: Tween = null
+	for n: Variant in plan.duck:
+		var bus := AudioServer.get_bus_index(StringName(String(n)))
+		if bus < 0:
+			continue
+		if tw == null:
+			tw = Audio.create_tween()
+			_duck_tw = tw
+			tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+			tw.set_parallel(true)
+		_bus_db[bus] = AudioServer.get_bus_volume_db(bus)
+		var set_db := func(v: float) -> void: AudioServer.set_bus_volume_db(bus, v)
+		tw.tween_method(set_db, float(_bus_db[bus]), -60.0, maxf(fade, 0.01))
+
+## З-8: the blow. Every bus but the music snaps back at once (the hit is the
+## loudest moment after the silence); the music stays silent `hold` s and
+## returns over `out` s.
+func unsilence_hit(hold: float, out: float) -> void:
+	var plan := silence_plan(bus_names())
+	if _duck_tw and _duck_tw.is_valid():
+		_duck_tw.kill()
+	for n: Variant in plan.back_on_hit:
+		var bus := AudioServer.get_bus_index(StringName(String(n)))
+		if bus >= 0 and _bus_db.has(bus):
+			AudioServer.set_bus_volume_db(bus, float(_bus_db[bus]))
+			_bus_db.erase(bus)
+	var mb := AudioServer.get_bus_index(&"Music")
+	if mb >= 0 and _bus_db.has(mb):
+		var db0 := float(_bus_db[mb])
+		_bus_db.erase(mb)
+		var set_db := func(v: float) -> void: AudioServer.set_bus_volume_db(mb, v)
+		var tw := Audio.create_tween()
+		tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+		tw.tween_method(set_db, -60.0, -60.0, maxf(hold, 0.01))
+		tw.tween_method(set_db, -60.0, db0, maxf(out, 0.01))
+
+## Puts every still-silenced bus back (a skipped scene, a freed node).
+func restore_buses() -> void:
+	if _duck_tw and _duck_tw.is_valid():
+		_duck_tw.kill()
+	for bus: Variant in _bus_db:
+		AudioServer.set_bus_volume_db(int(bus), float(_bus_db[bus]))
+	_bus_db.clear()
+
+func _exit_tree() -> void:
+	restore_buses()
 
 ## Plan З-8: the music cuts on the first blow and comes back `hold` s later
 ## over `out` s (the Music bus, tweened on the Audio autoload so it outlives
@@ -318,8 +400,15 @@ func begin() -> void:
 	if boss:
 		boss.line_t = 0.0
 	Audio.play(&"ui_confirm_gold")
+	silence_all(float(row.get("silence_in", 0.35)))
 
 func _tick_play(dt: float) -> void:
+	if _freeze_t > 0.0:
+		# БС-3: the lubok freeze-frame — the scene clock and the world wait.
+		_freeze_t -= dt
+		if _world:
+			_world.request_hitstop(maxf(_freeze_t, 0.0) + 0.02)
+		return
 	var before := t
 	t += dt
 	var beats: Dictionary = row.get("beats", {})
@@ -383,6 +472,7 @@ func _hold_hero(_dt: float) -> void:
 
 func _finish() -> void:
 	state = "done"
+	restore_buses()
 	if _world:
 		if _world.cam:
 			_world.cam.zoom = _zoom0
@@ -450,6 +540,13 @@ func _held_point(uv: Vector2) -> Vector2:
 # ---------------- beats ----------------
 
 func _fire(beat: String, skipping: bool) -> void:
+	if beat.begins_with("strike") and not skipping and not fired.has("hush"):
+		# З-8: the silence breaks with the one blow; the music stays out.
+		fired["hush"] = true
+		unsilence_hit(float(row.get("hush_hold", 2.0)) + float(row.get("beats", {}).get("end", 5.0)) - t, float(row.get("hush_out", 1.5)))
+		if not _froze:
+			_froze = true
+			_freeze_t = Tune.f("boss_freeze_time")
 	var sfx: Dictionary = row.get("sfx", {})
 	var id := String(sfx.get(beat, sfx.get("strike", "") if beat.begins_with("strike") else ""))
 	if id != "" and not (skipping and beat != "end"):
@@ -472,9 +569,6 @@ func _fire(beat: String, skipping: bool) -> void:
 		_swing = 4 if String(row.get("style", "")) == "heads" else 0
 		_impact_t = 0.0
 		_impact_at = _target()
-		if not fired.has("hush"):
-			fired["hush"] = true
-			hush_music(float(row.get("hush_in", 0.08)), float(row.get("hush_hold", 2.0)) + float(row.get("beats", {}).get("end", 5.0)) - t, float(row.get("hush_out", 1.5)))
 		if _world:
 			_world.request_hitstop(float(row.get("hitstop", 0.15)))
 			_world.add_shake(float(row.get("shake", 10.0)))
@@ -670,7 +764,7 @@ func _hh() -> float:
 	return p.drawn_height() if p else 107.0
 
 func _bh() -> float:
-	return boss.h if boss else 220.0
+	return boss.h * _vk() if boss else 220.0
 
 func _bw() -> float:
 	return boss.w if boss else 120.0
@@ -682,7 +776,11 @@ func _body_c() -> Vector2:
 ## row's `target` [x, y] in world px from the boss's feet, x toward the hero.
 func _target() -> Vector2:
 	var tg: Array = row.get("target", [0, -_bh() * 0.5])
-	return _boss_pos + Vector2(float(tg[0]) * _side(), float(tg[1]))
+	return _boss_pos + Vector2(float(tg[0]) * _side(), float(tg[1])) * _vk()
+
+## БС-2: the boss's drawn scale (targets in finishers.json are for scale 1).
+func _vk() -> float:
+	return boss.vis_scale if boss and is_instance_valid(boss) else 1.0
 
 ## Neck of head n (Горыныч), from the row's `necks` like `target`.
 func _neck(n: int) -> Vector2:
@@ -1019,6 +1117,8 @@ func _draw_screen() -> void:
 			_screen.draw_line(hit_c + Vector2.from_angle(a) * r0, hit_c + Vector2.from_angle(a) * (r0 + 70.0 * ik), Color(_col(1), 0.35 * ik), 2.0)
 	_screen.draw_rect(Rect2(0, 0, vs.x, bh), Color.BLACK)
 	_screen.draw_rect(Rect2(0, vs.y - bh, vs.x, bh), Color.BLACK)
+	if _freeze_t > 0.0:
+		_draw_freeze(vs)
 	var font: Font = ThemeDB.fallback_font
 	# The title comes after the blow: the act first, then its name.
 	var tin := float(row.get("title_in", 0.25))
@@ -1038,6 +1138,20 @@ func _draw_screen() -> void:
 	if not bool(_saved.get("scripted", false)) and t >= float(row.get("skip_after", 1.0)) and t < end:
 		_screen.draw_string(font, Vector2(vs.x - 260, vs.y - bh * 0.35), "[E] пропустить", HORIZONTAL_ALIGNMENT_RIGHT, 240, 16, Color(0.8, 0.8, 0.8, 0.45 * bk))
 
+
+## БС-3: the lubok freeze-frame over the frozen game image: a warm paper
+## grade, a halftone screen and the ink-and-ochre frame, the title in a plaque.
+func _draw_freeze(vs: Vector2) -> void:
+	var r := Rect2(Vector2.ZERO, vs)
+	_screen.draw_rect(r, Color(LubokInk.PAPER, 0.16))
+	LubokInk.halftone(_screen, r, 22.0, 0.6)
+	LubokInk.border(_screen, r.grow(-10.0), 22.0, 1.0)
+	var title := String(row.get("title", ""))
+	if title != "":
+		var font: Font = UiFont.get_font()
+		var pr := Rect2(vs.x * 0.5 - 300.0, vs.y - 170.0, 600.0, 70.0)
+		LubokInk.plaque(_screen, pr, 1.0)
+		_screen.draw_string(font, pr.position + Vector2(0, 48), title, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, 36, Color("#7a1e16"))
 
 ## A line over the hero for a few seconds (the boss's weakness at its last phase).
 class FinisherHint extends Node2D:
