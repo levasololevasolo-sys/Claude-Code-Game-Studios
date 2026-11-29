@@ -73,11 +73,13 @@ var cross_tiers: Array = []
 ## Коробейник (redesign С-10): {tier, sold: [good ids]} of the location he last
 ## stood in ({} = not met yet).
 var peddler: Dictionary = {}
+## Доля kept at the gate (redesign С-7, fates.json card id), "" = none.
+var fate: String = ""
 
 const FIELDS: Array[String] = ["run_seed", "tier", "room_k", "stage", "hp", "max_hp", "charge", "amulet",
 	"build", "embers", "res", "since_god", "gap_need", "reward", "rooms_cleared", "kills", "bosses",
 	"killed_by", "killed_how", "killer_id", "rng_states", "arm", "sub", "spare", "arms_auto", "story_ev", "needle", "revives_used", "forge_tiers",
-	"forge_shown", "forge_paid", "patrons", "duo_dry", "curse", "gifts", "cross_tiers", "peddler", "death_sec", "grudge_ev"]
+	"forge_shown", "forge_paid", "patrons", "duo_dry", "curse", "gifts", "cross_tiers", "peddler", "fate", "death_sec", "grudge_ev"]
 
 func to_dict() -> Dictionary:
 	var d := {}

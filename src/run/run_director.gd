@@ -154,6 +154,13 @@ func new_run(run_seed: int = -1) -> void:
 	run.reward = DoorRules.first_room_reward(_doors_rng(), _ctx(), Tune.data)
 	enter_room()
 	_maybe_tutorial()
+	if FateRules.open(game.meta.runs, FateRules.table()) and (not _check_args() or "--fates" in OS.get_cmdline_user_args()):
+		_deal_fates()  # С-7: the Доли come first, the start rune after the choice
+		return
+	_start_offer()
+
+## The start rune offer of a new run (gods-and-runes §3.3).
+func _start_offer() -> void:
 	var gods: Array = _unl.gods
 	var god := String(gods[game.rng.stream("boons").randi_range(0, gods.size() - 1)])
 	# Review P0-10: on the very first run the hero first learns to hit; the
@@ -1139,7 +1146,8 @@ func _cross_tbl() -> Dictionary:
 
 ## Curse and gift mods in force this run.
 func _fate() -> Dictionary:
-	return CrossroadsRules.combine([CrossroadsRules.active_mods(run.curse, run.gifts, _cross_tbl()), Ash.mods()]) if run else {}  # + Пепел rule vows (БЛ-2)
+	return CrossroadsRules.combine([CrossroadsRules.active_mods(run.curse, run.gifts, _cross_tbl()), Ash.mods(),
+		FateRules.mods(run.fate, FateRules.table()) if run.fate != "" else {}]) if run else {}  # + Пепел rule vows (БЛ-2), Доля (С-7)  # + Пепел rule vows (БЛ-2)
 
 ## Puts the mods on the hero's amulet and the spawner (after a room is built
 ## and whenever the curse starts or ends).
@@ -1358,3 +1366,39 @@ func _peddler_buy(id: String, tbl: Dictionary) -> void:
 	if fx.has("offer") and not run.patrons.is_empty():
 		var g := String(run.patrons[game.rng.stream("boons").randi_range(0, run.patrons.size() - 1)])
 		_offer.call_deferred(g, func() -> void: _save_build())
+
+# ---------------- Доли (redesign-plan С-7) ----------------
+
+## Deals the Доли cards at the gate; the kept one sets the weapon, the gift,
+## the flaw and M_fate, then the start rune offer follows.
+func _deal_fates() -> void:
+	var tbl := FateRules.table()
+	var scr := FateScreen.new()
+	scr.tbl = tbl
+	scr.ids = FateRules.deal(game.rng.stream("boons"), tbl)
+	scr.chosen.connect(func(id: String) -> void:
+		screen = null
+		take_fate(id)
+		_start_offer.call_deferred())
+	_note("fates dealt: %s" % [scr.ids])
+	_show(scr)
+
+## Applies Доля `id` to the run (also used by checks).
+func take_fate(id: String) -> void:
+	var tbl := FateRules.table()
+	var c := FateRules.card(id, tbl)
+	if c.is_empty():
+		return
+	run.fate = id
+	var w := Weapon.make(String(c.get("weapon", "")))
+	if w and world.player:
+		world.arm = w
+		world.player.equip(w)
+	var p := world.player
+	if p:
+		p.hp = minf(p.hp, FateRules.start_hp(id, run.max_hp, tbl))
+		run.hp = p.hp
+	_apply_fate()
+	_save_build()
+	_say("Доля: %s — %s; %s (угли ×%.1f)" % [c.get("name", id), (c.gift as Dictionary).get("name", ""), (c.flaw as Dictionary).get("name", ""), FateRules.m_fate([id], tbl)])
+	_note("fate taken: %s, weapon %s" % [id, c.get("weapon", "")])
