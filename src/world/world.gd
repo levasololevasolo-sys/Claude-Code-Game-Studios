@@ -924,7 +924,7 @@ func open_rune_offer(god: String, wide: bool = false, opts: Dictionary = {}) -> 
 	scr.hero = player
 	scr.god = god
 	scr.ids = RuneOffer.build_offer(god, build, offer_rng, Tune.data,
-		int(Tune.f("offer_wide_count") if wide else Tune.f("offer_count")), opts)
+		maxi(2, int(Tune.f("offer_wide_count") if wide else Tune.f("offer_count")) - int(Ash.add("offer_minus"))), opts)  # Пепел «Скупой дар»
 	# redesign-plan С-3: a rarity per card, by the location (opts.loc).
 	scr.rarity = RuneRarity.roll_offer(scr.ids, build.slot_of, offer_rng, int(opts.get("loc", 1)), Tune.table("rune_rarity"))
 	show_screen(scr)

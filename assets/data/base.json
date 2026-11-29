@@ -10,7 +10,7 @@
     { "id": "sova", "name": "Ведунья Сова", "kind": "amulet", "x": 1400, "body": "#6B5A7A", "trim": "#FFC94A", "h": 140 },
     { "id": "potap", "name": "Кузнец Потап", "kind": "armor", "x": 1850, "body": "#5B3A24", "trim": "#FF9A3C", "h": 175 },
     { "id": "ofenya", "name": "Офеня", "kind": "trade", "x": 2230, "body": "#3E4A5A", "trim": "#B3262E", "h": 150, "needs": "boss" },
-    { "id": "prorok", "name": "Пророк", "kind": "prophet", "x": 2040, "body": "#D8D0C0", "trim": "#5A4A8A", "h": 165, "needs": "win" },
+    { "id": "prorok", "name": "Пророк", "kind": "prophet", "x": 2040, "body": "#D8D0C0", "trim": "#5A4A8A", "h": 165, "needs": "boss" },
     { "id": "gate", "name": "Ворота", "kind": "gate", "x": 2500, "body": "#2A1A12", "trim": "#E9DFC9", "h": 230 }
   ],
   "amulets": {

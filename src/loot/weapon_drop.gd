@@ -77,6 +77,9 @@ func _draw() -> void:
 	draw_line(Vector2(-22, y + 10), Vector2(22, y - 12), col.darkened(0.2), 5.0)
 	draw_line(Vector2(-22, y + 10), Vector2(-12, y + 5), Color("#6b4a2b"), 6.0)
 	var label := "взять: " + weapon.title()
+	if weapon.kind == Weapon.SUB:  # С-14: the remedy against this location's boss
+		var wm := BossWeakRules.mark([String(weapon.row().get("lore_tag", ""))], BossWeakRules.target, BossWeakRules.table())
+		label += (" · " + wm) if wm != "" else ""
 	draw_string(font, Vector2(-160, -60), label, HORIZONTAL_ALIGNMENT_CENTER, 320, 15, col)
 	draw_stars(self, Vector2(-22, -48), weapon.q, 6.0)
 	if near:

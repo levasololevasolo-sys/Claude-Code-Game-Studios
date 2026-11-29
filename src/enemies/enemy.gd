@@ -110,6 +110,9 @@ var slam_boost: Dictionary = {}
 var mark: String = ""
 ## Not a foe (breakable wall): skipped by the room-clear count.
 var prop: bool = false
+## Слабость хозяина (redesign-plan С-14): the hero's build multiplier on this
+## boss's damage taken (BossWeakRules.dmg_mult, set at spawn), 1 = none.
+var weak_mult: float = 1.0
 ## Colour of the "!" sign (red for the knight).
 var alert_colour: Color = Color("#ffd36a")
 ## Заслон ward left / its size / seconds without damage; Морок timer and fade;
@@ -170,6 +173,10 @@ func setup() -> void:
 	# GDD difficulty F1/F2: hp and wind-ups of the level (identity at «Былина»).
 	stats = Difficulty.scale_windups(stats, Difficulty.current, Difficulty.table(), Ash.mult("windup"))
 	max_hp *= tier_mult(tier, Tune.f("tier_hp")) * Difficulty.f("enemy_hp")
+	if boss:  # Пепел «Ярость хозяина» (БЛ-2)
+		max_hp *= Ash.mult("boss_hp")
+		if stats.has("rest"):
+			stats["rest"] = float(stats.rest) * Ash.mult("boss_rest")
 	if mark != "":
 		max_hp *= Tune.f("elite_hp")
 		w *= Tune.f("elite_size")
@@ -448,7 +455,7 @@ func hurt(hit: Hit) -> float:
 	var ctx := status_ctx()
 	var dmg := DamageRules.final(hit, view, Tune.data)
 	var lm := lore.on_hit(hit) if lore else 1.0
-	dmg *= maxf(lm, 0.0)
+	dmg *= maxf(lm, 0.0) * weak_mult
 	var bm := break_meter()
 	if bm:
 		dmg *= bm.mult()
