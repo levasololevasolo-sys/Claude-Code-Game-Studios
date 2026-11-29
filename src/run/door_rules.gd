@@ -45,7 +45,8 @@ static func unlocks(runs_done: int, bosses: int, all_gods: Array[String], t: Dic
 ## Builds a fork. ctx: god_time (bool), gods (open gods), types (open types),
 ## can_surica (the hero holds a rune below max level).
 ## ctx also: held (gods the hero holds: their doors are god_held_w times more
-## likely, gods-expansion §3.6 balance note), svarog_ok (the forge may show).
+## likely, gods-expansion §3.6 balance note), svarog_ok (the forge may show),
+## svarog_due (redesign-plan С-4: the guaranteed forge of this location, no roll).
 static func make_fork(rng: RandomNumberGenerator, ctx: Dictionary, t: Dictionary) -> Array[Dictionary]:
 	var n := 3 if rng.randf() < float(t.get("fork_three", 0.45)) else 2
 	var doors: Array[Dictionary] = []
@@ -68,13 +69,16 @@ static func make_fork(rng: RandomNumberGenerator, ctx: Dictionary, t: Dictionary
 	else:
 		while doors.size() < n:
 			doors.append(ordinary(rng, doors, types, t))
-	if bool(ctx.get("svarog_ok", false)) and svarog_roll(rng, int(ctx.get("svarog_dry", 0)), t):
+	if bool(ctx.get("svarog_ok", false)) and (bool(ctx.get("svarog_due", false)) or svarog_roll(rng, int(ctx.get("svarog_dry", 0)), t)):
 		var at := doors.size() - 1
 		for i in range(doors.size() - 1, -1, -1):
 			if doors[i].type != "god":
 				at = i
 				break
 		doors[at] = { "type": "svarog", "god": "svarog" }
+	# Перекрёсток (redesign С-9): ctx.crossroads = crossroads.json "door" when it may show.
+	if ctx.get("crossroads") is Dictionary and not (ctx.crossroads as Dictionary).is_empty():
+		CrossroadsRules.place(doors, rng, ctx.crossroads)
 	return doors
 
 ## Горн Сварога roll (gods-expansion §3.12, F): svarog_chance, × svarog_dry_mult
@@ -84,6 +88,25 @@ static func svarog_roll(rng: RandomNumberGenerator, dry: int, t: Dictionary) -> 
 	if dry >= int(t.get("svarog_dry_runs", 3)):
 		c *= float(t.get("svarog_dry_mult", 2.0))
 	return rng.randf() < c
+
+## Is the guaranteed forge of location `tier` still to show (redesign-plan С-4)?
+## True when `tier` is in svarog_locs and no forge door was put in a fork of it
+## yet (`shown` = RunState.forge_shown).
+static func svarog_due(tier: int, shown: Array, t: Dictionary) -> bool:
+	var locs: Array = t.get("svarog_locs", [])
+	return locs.any(func(x: Variant) -> bool: return int(x) == tier) \
+		and not shown.any(func(x: Variant) -> bool: return int(x) == tier)
+
+## May the forge offer one more, paid upgrade (С-4 «третья перековка»): the
+## free ones (svarog_per_run) are all taken, the paid one is not used, and
+## svarog_third_hp > 0.
+static func svarog_third_ok(taken: int, paid: bool, t: Dictionary) -> bool:
+	return not paid and float(t.get("svarog_third_hp", 0.0)) > 0.0 and taken == int(t.get("svarog_per_run", 2))
+
+## Health the third reforge costs: svarog_third_hp of the hero's max hp, rounded.
+## The hero never drops below 1 hp from it (the caller clamps).
+static func svarog_third_cost(max_hp: float, t: Dictionary) -> int:
+	return roundi(maxf(0.0, max_hp) * float(t.get("svarog_third_hp", 0.25)))
 
 ## May a forge door show now: open, location ≥ svarog_min_loc, none yet in this
 ## location, fewer than svarog_per_run upgrades, and something left to offer.

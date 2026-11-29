@@ -1,0 +1,30 @@
+{
+  "_note": "Rune rarity (redesign-plan С-3). Rolled per card for runes with levels (strike/dash/flare/passive); duos, the legend and Передышка have none. order = weakest first. tiers.<id>: name (card label), colour (frame), m = multiplier of the rune's effect, add = extra whole units for counts. How m acts on a number depends on its key (modes): scale v*m (amounts, times, heals, shields, damage shares); bonus 1+(v-1)*m (multiplicative factors: only the part above 1 grows, so heat 1.3 at Золотая gives 1.42, never 1.82); less 1-(1-v)*m held at >= less_floor (cooldown and hurt factors below 1, smaller is better); count v+add (jumps, discs, links, bites: whole units); unlisted keys never change (radii, thresholds, flags, prices). amount of a stack status (shock, cuts) counts as count, of a timer status as scale. Multipliers chosen so Былинная L1 about matches a plain L2-L3 (lvl_step 0.5): 1.0 / 1.2 / 1.4 / 1.7. rarity_w = weights per location (tier 1..5) in order; the deeper, the rarer the good frames. A missing location uses the highest listed one.",
+  "order": ["simple", "light", "gold", "epic"],
+  "tiers": {
+    "simple": { "name": "Простая", "colour": "#b9b2a2", "m": 1.0, "add": 0 },
+    "light": { "name": "Светлая", "colour": "#9ccaff", "m": 1.2, "add": 0 },
+    "gold": { "name": "Золотая", "colour": "#ffc845", "m": 1.4, "add": 0 },
+    "epic": { "name": "Былинная", "colour": "#d27bff", "m": 1.7, "add": 1 }
+  },
+  "less_floor": 0.2,
+  "rarity_w": {
+    "1": [70, 24, 5, 1],
+    "2": [58, 28, 11, 3],
+    "3": [48, 30, 16, 6],
+    "4": [40, 31, 20, 9],
+    "5": [33, 32, 23, 12]
+  },
+  "modes": {
+    "amount": "scale", "dash_kb": "scale", "inv_bonus": "scale", "shield": "scale", "wave": "scale",
+    "heal": "scale", "shield_on_rooted": "scale", "wet": "scale", "sun_time": "scale", "room_cap": "scale",
+    "boom_k": "scale", "orbit_time": "scale", "ring_k": "scale", "k": "scale", "back_k": "scale",
+    "cross_k": "scale", "keep": "scale",
+    "kb": "bonus", "run": "bonus", "swing": "bonus", "root_mult": "bonus", "steam_k": "bonus", "heat": "bonus",
+    "share": "bonus", "dmg": "bonus", "dash_dmg": "bonus", "power": "bonus", "gloom_mult": "bonus",
+    "mult": "bonus", "reach": "bonus", "charge": "bonus", "loot": "bonus",
+    "dash_cd_mult": "less", "low_cd": "less", "dog_cd": "less", "back_hurt": "less", "cd": "less",
+    "jumps": "count", "wisps": "count", "links": "count", "boom": "count", "orbit_add": "count",
+    "ring": "count", "orbit": "count", "bites": "count"
+  }
+}

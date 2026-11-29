@@ -82,5 +82,12 @@
   "duo_fire_dog": { "slot": "duo", "gods": ["semargl", "kupala"], "name": "Огненный пёс", "desc": "Укус поджигает; укус по мокрому — пар.", "burn": 1.0 },
   "duo_hunt": { "slot": "duo", "gods": ["semargl", "perun"], "name": "Гончая грозы", "desc": "Укус пса даёт заряд.", "shock": 1 },
   "duo_four_winds": { "slot": "duo", "gods": ["svyatovit", "stribog"], "name": "Четыре ветра", "desc": "Удар за спину и крест режут.", "cuts": 1 },
+  "_note_aura": "С-5 «Сияние» (redesign-plan С-5, СВ-6): one aura slot; the rune changes what the hero's light circle (R_light, F4) does, ticked by src/gods/light_aura.gd every `period` s. shock: stacks; curse/burn: × curse_time/burn_time s; heal_ps: hp/s after `quiet` s without a swing; push: px/s² pushing enemy shots out of the light. Everything × the Перекрёсток glow_mult (crossroads.json). kupala_fern: the legendary rune of Купальская ночь, never offered at doors (only the fern drop).",
+  "perun_a": { "god": "perun", "slot": "aura", "name": "Грозовое сияние", "desc": "Враги в твоём свете копят заряд.", "shock": [1, 1, 2], "period": [1.5, 1.2, 1.0] },
+  "zhiva_a": { "god": "zhiva", "slot": "aura", "name": "Живое сияние", "desc": "Пока не бьёшь, твой свет лечит тебя.", "heal_ps": [1.5, 2.0, 2.5], "quiet": 1.0, "period": 0.5 },
+  "veles_a": { "god": "veles", "slot": "aura", "name": "Навье сияние", "desc": "Твой свет проклинает врагов в нём.", "curse": [0.4, 0.6, 0.8], "period": 1.0 },
+  "stribog_a": { "god": "stribog", "slot": "aura", "name": "Ветреное сияние", "desc": "Твой свет отталкивает вражеские снаряды.", "push": [900, 1200, 1500], "period": 0.0 },
+  "kupala_a": { "god": "kupala", "slot": "aura", "name": "Купальское сияние", "desc": "Твой свет поджигает мокрых врагов.", "burn": [1.0, 1.5, 2.0], "period": 1.0 },
+  "kupala_fern": { "god": "kupala", "slot": "legend", "name": "Цвет папоротника", "desc": "Твой свет поджигает любого врага в нём.", "burn": 1.0, "period": 1.0, "offer": false },
   "wrath": { "slot": "legend", "name": "Гнев богов", "desc": "Состояние слота добавляет состояние бога следующего слота (Удар → Рывок → Вспышка → Удар)." }
 }
