@@ -556,7 +556,9 @@
     "mini_boss",
     "shrine",
     "first_run"
-   ]
+   ],
+   "glint": "#ffd36a",
+   "tremble": 3.0
   }
  },
  "kinds": {
@@ -662,7 +664,18 @@
    "mini_boss",
    "shrine",
    "first_run"
-  ]
+  ],
+  "flare_r": 420,
+  "cand_step": 40,
+  "_colours": "patch mud per land (locations.json land): Бор moss, Топь mud, Морена rime, мост ash, Кощей bone dust; ring = the breathing rim (vodyanitsa ring look); flare_r = px from the hero a Вспышка burns patches; brazier light = nav_light.brazier_r x law 9 brazier_r_mult; cand_step = px between candidate floor points.",
+  "colours": {
+   "swamp": "#3d5a2a",
+   "forest": "#4f6b2c",
+   "frost": "#9fc3d8",
+   "bridge": "#5e5650",
+   "koschei": "#cfc7b0"
+  },
+  "ring": "#7dff6a"
  },
  "wander": {
   "_note": "Law 18 (roster): per_room kinds of each combat room come from the pool of the NEXT land in run order (the last land, koschei, takes from the first). Room 1 of each land always holds one wanderer (intro_room). The wanderer keeps its own colours and laws. Kinds whose spawn needs terrain missing in the room (water, ceiling, ledge) are skipped.",
@@ -1126,7 +1139,8 @@
     "r": 220,
     "dmg": 0.6,
     "tick": 0.5,
-    "dodge": "walk out against the pull, jump to break it"
+    "dodge": "walk out against the pull, jump to break it",
+    "rest": 0.9
    }
   },
   "leshy": {
@@ -1142,7 +1156,11 @@
     "gap_i": "random",
     "warn": 0.8,
     "dmg": 1.0,
-    "dodge": "run to the gap before the roots rise"
+    "dodge": "run to the gap before the roots rise",
+    "w": 100,
+    "h": 180,
+    "act": 0.4,
+    "rest": 0.7
    }
   },
   "metelitsa": {
@@ -1159,7 +1177,13 @@
     "path_gap": 140,
     "path_warn": 0.7,
     "dmg": 0.9,
-    "dodge": "follow the glowing ice warnings, they show through the haze"
+    "dodge": "follow the glowing ice warnings, they show through the haze",
+    "w": 90,
+    "h": 130,
+    "act": 0.4,
+    "step": 0.12,
+    "cap": 170,
+    "rest": 0.7
    }
   },
   "solovey": {
@@ -1176,7 +1200,10 @@
     "ring_speed": 520,
     "ring_h": 40,
     "dmg": 1.0,
-    "dodge": "jump both low rings"
+    "dodge": "jump both low rings",
+    "w": 40,
+    "life": 3.0,
+    "rest": 0.8
    }
   },
   "viy": {
@@ -1191,8 +1218,11 @@
     "gaze_time": 1.5,
     "dark": 2.0,
     "dmg": 1.6,
-    "dodge": "hide behind a pillar or be in the air when the eyes open"
+    "dodge": "hide behind a pillar or be in the air when the eyes open",
+    "cap": 90,
+    "rest": 1.0
    }
-  }
+  },
+  "_moves": "move rows: added to every phase at Navi.level >= move_from with the mean weight of that phase. w/h = column or ring size px, act = active s, step = march delay s per column, life = ring life s, cap = hero light cap px while the haze / dark lasts, rest = s after the move."
  }
 }

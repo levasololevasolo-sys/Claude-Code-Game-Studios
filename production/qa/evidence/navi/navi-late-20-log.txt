@@ -1,0 +1,26 @@
+виток 20
+OK   the Swamp is one graph level
+OK   NaviRun is in the level
+wander pool ["ringer", "rootling", "sentry", "bat", "suchkovik", "lesavka"], placed ["rootling", "bat", "suchkovik", "sentry", "sentry", "ringer"]
+OK   wanderers from the next land: ["rootling", "bat", "suchkovik", "sentry", "sentry", "ringer"]
+OK   cursed patches lie: 14
+OK   patch 620 px from the entry of room 1
+OK   hero in the patch: run ×0.60, jump ×0.85
+screenshot late-patches.png
+OK   a Flare burns the patch out (5.0 s)
+OK   enemies lie in ambush: ["shishiga", "shishiga", "shishiga", "crawler", "shishiga", "crawler", "crawler", "crawler", "crawler", "shishiga"]
+OK   still hidden at 270 px
+screenshot late-ambush.png
+OK   rises when the hero comes within 200 px
+screenshot late-ambush-rise.png
+OK   balvan has the rise habit
+OK   balvan lies glowing (2.0 s)
+lying balvan at screen (1043.0, 930.0) rot 1.57, hero screen (750.0, 750.0), cam (2645.0, 780.0)
+screenshot late-rise.png
+after: down -1.00 rise 0.00 asleep false dormant false at (2700.0, 1040.0) hero (2505.0, 920.0)
+OK   it rose with 19 / 48 hp
+OK   vodyanoy knows «Омут» on виток 20 (hp ×1.80, dmg ×1.70)
+screenshot late-miniboss-omut.png
+OK   viy knows «Поднимите веки» on виток 20 (hp ×1.80, dmg ×1.70)
+screenshot late-miniboss-veki.png
+DONE: 0 failed checks

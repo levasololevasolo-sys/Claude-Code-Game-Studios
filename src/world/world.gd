@@ -323,6 +323,10 @@ func _ready() -> void:
 			var nc: Node = (load("res://tests/integration/run/navi_check_driver.gd") as GDScript).new()
 			nc.set("out_dir", a.trim_prefix("--navi-check="))
 			add_child(nc)
+		elif a.begins_with("--navi-late-check="):  # Витки laws 13/16/18/20 + mini-boss moves (with --navi=N)
+			var nl: Node = (load("res://tests/integration/run/navi_late_check_driver.gd") as GDScript).new()
+			nl.set("out_dir", a.trim_prefix("--navi-late-check="))
+			add_child(nl)
 		elif a.begins_with("--mbrun-check="):  # redesign БС-1: door, trophy, share
 			var mbr: Node = (load("res://tests/integration/run/miniboss_run_check_driver.gd") as GDScript).new()
 			mbr.set("out_dir", a.trim_prefix("--mbrun-check="))
@@ -500,6 +504,7 @@ func start_room(layout: Dictionary = {}, p_rng: RandomNumberGenerator = null) ->
 	var bog_kind := EnemyRoster.spot_kind(intro, table, "bog")
 	var bog_open := bog_kind != "" and int(intro[bog_kind]) <= room_k
 	_threat_left.clear()
+	var wander := _wander_ctx(rng.seed) if not (bool(layout.get("lair", false)) or bool(layout.get("haven", false)) or bool(layout.get("base", false))) else {}
 	for i in layout.packs.size():
 		var pack: Array = layout.packs[i]
 		var kinds: Array[String] = EnemyRoster.pack_kinds_intro(rng, pack.size(), i, room_k, tier, intro, table, Tune.data, not bogs.is_empty()) \
@@ -511,6 +516,11 @@ func start_room(layout: Dictionary = {}, p_rng: RandomNumberGenerator = null) ->
 					el.append(j)
 			var tk: Array = (layout.get("traps", []) as Array).map(func(tr: Dictionary) -> String: return String(tr.kind))
 			kinds.resize(_threat_cut(kinds, el, -1, tier, room_k, tk))
+		var wel: Array = []
+		for j in kinds.size():
+			if [i, j] in (layout.get("elites", []) as Array):
+				wel.append(j)
+		_wander_into(wander, kinds, wel, -1)
 		for j in kinds.size():
 			var e := EnemyRoster.make(kinds[j])
 			# Elites (enemies-and-elites §3.6): the layout picks who, the mark fits the kind.
@@ -645,6 +655,7 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 
 ## Frees everything of the current room (room, hero, enemies, props, HUD layers).
 func _clear_room() -> void:
+	wanderers.clear()
 	for c in get_children():
 		if c.name == "FpsLayer" or c is DevConsole:
 			continue
@@ -836,6 +847,7 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 	# У-3: authored pack recipes first (front / back / high formation), role quotas as the fallback.
 	var recipes: Array = Tune.table(PackRecipes.TABLE).get("recipes", [])
 	var rcfg := PackRecipes.config(Tune.data)
+	var wander := _wander_ctx(rng.seed)  # law 18 (own rng: the room stream is untouched)
 	for i in (level.packs as Array).size():
 		var pk: Dictionary = level.packs[i]
 		if enc_rooms.has(int(pk.room)):
@@ -856,6 +868,7 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 		var away := -1 if String((level.rooms[int(pk.room)] as Dictionary).get("entry", "")).begins_with("R") else 1
 		if kinds.is_empty():
 			continue
+		_wander_into(wander, kinds, pk.elites, int(pk.room))
 		room_pack[int(pk.room)] = i
 		for j in kinds.size():
 			var e := EnemyRoster.make(kinds[j])
@@ -962,6 +975,48 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 	# Darkness grows with depth (level-structure §3.8 item 4) — LevelFlow updates it per band.
 	cam.reset_smoothing()
 	_add_navi_run({})
+
+## Law 18 «Кочевые» (navi-turns.md §3.4а): the wander context of a room build,
+## {} below the law or on the save's first run: {pool, rng, left: room -> n,
+## no: combat rooms seen, cfg}. Its rng is seeded from `room_seed` only, so the
+## room stream draws the same values as below виток 18.
+func _wander_ctx(room_seed: int) -> Dictionary:
+	if Navi.level <= 0 or first_run or not NaviLateLaws.wander_on(Navi.level, Navi.table()):
+		return {}
+	var cfg := NaviLateLaws.wander_cfg(Navi.table())
+	var pool := NaviLateLaws.wander_pool(tier, Tune.table("locations"), Tune.table("enemies"))
+	if pool.is_empty():
+		return {}
+	return { "pool": pool, "rng": NaviLateLaws.wander_rng(room_seed), "left": {}, "no": 0, "cfg": cfg }
+
+## Law 18: gives one member of a pack `kinds` of room `room` to a wanderer from
+## the next land while the room still has wanderers due (per_room; the first
+## combat room always, the next ones by weight_mult). Elites keep their place.
+## Checks read `wanderers` (kind ids placed in this build).
+func _wander_into(ctx: Dictionary, kinds: Array[String], elites: Array, room: int) -> void:
+	if ctx.is_empty():
+		return
+	var cfg: Dictionary = ctx.cfg
+	var left: Dictionary = ctx.left
+	var r: RandomNumberGenerator = ctx.rng
+	if not left.has(room):
+		ctx.no = int(ctx.no) + 1
+		var room_no := int(ctx.no) if level_room else room_k
+		left[room] = int(cfg.get("per_room", 1)) if NaviLateLaws.room_gets(room_no, cfg, r.randf()) else 0
+	if int(left[room]) <= 0:
+		return
+	var j := NaviLateLaws.wander_slot(kinds, elites)
+	if j < 0:
+		return
+	var id := NaviLateLaws.wander_pick(ctx.pool, kinds.size(), Tune.table("enemies"), Tune.data, r)
+	if id == "":
+		return
+	kinds[j] = id
+	left[room] = int(left[room]) - 1
+	wanderers.append(id)
+
+## Law 18: the wanderer kinds placed by the last room / level build (checks).
+var wanderers: Array[String] = []
 
 ## Витки Нави run laws (NaviRun: law 12 reinforcements, the boss-law omen post),
 ## only on a виток above 0.
