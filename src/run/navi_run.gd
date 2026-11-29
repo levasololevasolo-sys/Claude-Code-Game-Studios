@@ -174,7 +174,8 @@ func _setup_omen() -> void:
 	# the run count rotates the omen among the law's bosses (each one's omen shows)
 	var game := get_node_or_null("/root/Game")
 	var roll: int = int(game.meta.runs) if game != null and "meta" in game and game.meta != null else -1
-	var boss := NaviRunLaws.omen_boss(Navi.level, _t, first_boss, roll)
+	var absent: Array = NaviRunLaws.absent_bosses(Tune.table("locations"), game.meta.bosses) if roll >= 0 else []
+	var boss := NaviRunLaws.omen_boss(Navi.level, _t, first_boss, roll, absent)
 	if boss == "":
 		return
 	var at := Vector2.ZERO

@@ -1,8 +1,22 @@
 {
- "_note": "Major scenes of the story layers (design/narrative/story-layers.md §2, §6), one per clear 5..20: nv_s05_dalshe on the first visit after the finale (file order after nv_s06; skipped when the finale comes after scene 7, then nv_bayun_frame / nv_dolya_frame_stay carry the frame), base_visit scenes wins 6-11, 13-19, the lair scene nv_b12_sunduk (Кощей, виток 11+ reached) for clear 12, «Деды» on the 20th clear. Ids keep their old numbers (nv_s12..nv_s14 play on clears 14, 15, 17; nv_s13_lozhki is clear 13; «Пустая строка» was merged into nv_b11_slovo, which also sets nv_s11_seen); the trigger is the truth. Cues are staging only: every beat a cue shows is also carried by a spoken line or a card. Read by src/story/navi_story.gd: next_scene() plays the FIRST ready scene in file order for the moment `on` (file order = the queue: one scene per base visit, a scene that is not ready waits and the next one may play). trigger keys: on (base_visit | win | summary | lair), win_n (meta.wins == n), wins_min, navi (picked виток == n), navi_min, navi_reached_min, boss (lair only), hosts_min, flags_all, flags_none. sets: flags set when the scene ends (mark_seen). Steps: the scenes.json kinds {who, ru} (who = key of names; 'hero' is the hero), {hero: key} (hero_lines), {card, sub, t}, {wait: s}; plus four new kinds: {cue: text, t: s} a staging direction in plain words (camera, light, sprite; a stand-in player shows nothing and waits t, default 1.0), {prompt: label} wait for [E] with that label, {choice: [{label, ru, sets}...]} two buttons, the hero says ru and the option's flags are set, and an optional `if` on any step {flags_all, flags_none} - the step is skipped when it fails. Lines <= 120 chars.",
- "names": {"potap": "Потап", "dolya": "Пряха", "dolya_sister": "Доля", "sova": "Сова", "chur": "Чур", "bayun": "Кот Баюн", "ofenya": "Офеня", "prorok": "Пророк", "morena": "Морена", "likho": "Лихо", "gorynych": "Змей Горыныч", "voice": "", "hero": "Ждан", "koschei": "Кощей", "miron": "Мирон"},
+ "_note": "Major scenes of the story layers (design/narrative/story-layers.md §2, §6), one per clear 5..20: nv_s05_dalshe on the first visit after the finale (first in file order, so it comes before «Не сейчас»; skipped when the finale comes after scene 7, then nv_bayun_frame / nv_dolya_frame_stay carry the frame), base_visit scenes wins 6-11, 13-19, the lair scene nv_b12_sunduk (Кощей, виток 11+ reached) in the run of clear 12 (lair triggers count meta.wins before the win: wins_min 11), «Деды» on the 20th clear. Ids keep their old numbers (nv_s12..nv_s14 play on clears 14, 15, 17; nv_s13_lozhki is clear 13; «Пустая строка» was merged into nv_b11_slovo, which also sets nv_s11_seen); the trigger is the truth. Cues are on-screen narration (StoryCaption, read at tuning navi_cue_cps, the interact key taps one on or holds it): a cue must not repeat the line or card right after it. Read by src/story/navi_story.gd: next_scene() plays the FIRST ready scene in file order for the moment `on` (file order = the queue: one scene per base visit, a scene that is not ready waits and the next one may play). trigger keys: on (base_visit | win | summary | lair), win_n (meta.wins == n), wins_min, navi (picked виток == n), navi_min, navi_reached_min, boss (lair only), hosts_min, flags_all, flags_none. sets: flags set when the scene ends (mark_seen). Steps: the scenes.json kinds {who, ru} (who = key of names; 'hero' is the hero), {hero: key} (hero_lines), {card, sub, t}, {wait: s}; plus four new kinds: {cue: text, t: s} a narration caption in plain words, shown at least t s (default 1.0) and long enough to read, {prompt: label} wait for [E] with that label, {choice: [{label, ru, sets}...]} two buttons, the hero says ru and the option's flags are set, and an optional `if` on any step {flags_all, flags_none} - the step is skipped when it fails. Lines <= 120 chars.",
+ "names": {"potap": "Потап", "dolya": "Пряха", "dolya_sister": "Доля", "sova": "Сова", "chur": "Чур", "bayun": "Кот Баюн", "ofenya": "Офеня", "prorok": "Пророк", "morena": "Морена", "likho": "Лихо", "gorynych": "Змей Горыныч", "voice": "", "hero": "Ждан", "koschei": "Кощей", "miron": "Мирон", "yaga": "Баба Яга"},
  "colours": {"morena": "#E8F0FF", "potap": "#E0A060", "dolya_sister": "#FFF6E0", "voice": "#D8E4F0", "koschei": "#E8D890"},
  "scenes": {
+  "nv_s05_dalshe": {
+   "title": "Дальше",
+   "trigger": {"on": "base_visit", "flags_all": ["finale_seen"], "flags_none": ["nv_s07_seen"]},
+   "steps": [
+    {"cue": "Утро. Застава та же. Баюн на печи, глаза открыты.", "t": 1.2},
+    {"who": "bayun", "ru": "Кончил я сказку. Сказал: конец. А из реки кто-то ответил: дальше."},
+    {"if": {"flags_all": ["ending_crossed"]}, "who": "dolya", "ru": "Нить я перекусила. А она тянется. Не я тяну. Сказка тянет."},
+    {"if": {"flags_none": ["ending_crossed"]}, "who": "dolya", "ru": "Узел я завязала. А из узла нить тянется. Сказка тянет, не я. Ну, значит, пряду."},
+    {"who": "hero", "ru": "Тогда рассказывай дальше, кот. Я послушаю. И схожу."},
+    {"who": "bayun", "ru": "Дальше страшнее. Навь твою сказку тоже слышала. Садись ближе, мур-р."},
+    {"card": "Дальше", "sub": "Мост цел. А под мостом всё ещё горит.", "t": 3.0}
+   ],
+   "sets": ["nv_s05_seen"]
+  },
   "nv_s06_ne_seichas": {
    "title": "Не сейчас",
    "trigger": {"on": "base_visit", "wins_min": 6},
@@ -24,21 +38,7 @@
     {"cue": "Горн вспыхивает. Потап встаёт и берёт молот, не глядя на героя.", "t": 1.2},
     {"card": "Не сейчас", "sub": "Морена знала его имя. Она уже говорила с ним однажды.", "t": 3.5}
    ],
-   "sets": ["nv_s06_seen", "nv_child_known"]
-  },
-  "nv_s05_dalshe": {
-   "title": "Дальше",
-   "trigger": {"on": "base_visit", "flags_all": ["finale_seen"], "flags_none": ["nv_s07_seen"]},
-   "steps": [
-    {"cue": "Утро. Застава та же. Баюн на печи, глаза открыты.", "t": 1.2},
-    {"who": "bayun", "ru": "Кончил я сказку. Сказал: конец. А из реки кто-то ответил: дальше."},
-    {"if": {"flags_all": ["ending_crossed"]}, "who": "dolya", "ru": "Нить я перекусила. А она тянется. Не я тяну. Сказка тянет."},
-    {"if": {"flags_none": ["ending_crossed"]}, "who": "dolya", "ru": "Узел я завязала. А из узла нить тянется. Сказка тянет, не я. Ну, значит, пряду."},
-    {"who": "hero", "ru": "Тогда рассказывай дальше, кот. Я послушаю. И схожу."},
-    {"who": "bayun", "ru": "Дальше страшнее. Навь твою сказку тоже слышала. Садись ближе, мур-р."},
-    {"card": "Дальше", "sub": "Мост цел. А под мостом всё ещё горит.", "t": 3.0}
-   ],
-   "sets": ["nv_s05_seen"]
+   "sets": ["nv_s06_seen"]
   },
   "nv_s07_litsa": {
    "title": "Лица на перилах",
@@ -49,12 +49,12 @@
     {"who": "chur", "ru": "Моста не было. Была река. Пришёл человек, встал у воды. Сказал: чур. Тут граница."},
     {"who": "chur", "ru": "Стоял. Мёртвых пускал, живых держал. Состарился. Врос. Стал первой балкой. Из неё меня и вырезали."},
     {"who": "hero", "ru": "Это был ты."},
-    {"who": "chur", "ru": "Это был я. Потом пришёл второй страж. Потом третий. Доски рубили в Бору. Держим мы."},
+    {"who": "chur", "ru": "Это был я. Потом пришёл страж. Потом другой. Доски рубили в Бору. Держим мы."},
     {"cue": "Будто сон: перила моста, лица в дереве одно за другим до середины. Свет тёплый.", "t": 2.5},
     {"who": "chur", "ru": "Лица на перилах это стражи, что остались. Мост падал. Его чинили. Нами."},
     {"if": {"flags_none": ["ending_stayed"]}, "who": "chur", "ru": "Лиц одиннадцать. Я не в счёт: я был до моста. Ты двенадцатый страж."},
     {"if": {"flags_all": ["ending_stayed"]}, "who": "chur", "ru": "Лиц одиннадцать. Я не в счёт, я был до моста. А вчера проступило двенадцатое. Узнаёшь?"},
-    {"if": {"flags_all": ["ending_stayed"]}, "who": "hero", "ru": "Узнаю. Не торопи его."},
+    {"if": {"flags_all": ["ending_stayed"]}, "who": "hero", "ru": "Моё. Рано ему. Пусть подождёт."},
     {"if": {"flags_all": ["ending_crossed"]}, "who": "chur", "ru": "Ты ушёл по мосту. А нить твоя тут, в сказке. Морена держит тебе место. Не опаздывай."},
     {"card": "Лица на перилах", "sub": "Мост держат стражи, которые остались.", "t": 3.5}
    ],
@@ -140,14 +140,14 @@
   },
   "nv_b12_sunduk": {
    "title": "Сундук",
-   "trigger": {"on": "lair", "boss": "koschei", "wins_min": 12, "navi_reached_min": 11, "flags_all": ["finale_seen"]},
+   "trigger": {"on": "lair", "boss": "koschei", "wins_min": 11, "navi_reached_min": 11, "flags_all": ["finale_seen", "nv_b11_seen"]},
    "steps": [
     {"cue": "Палата Кощея. Он сидит на сундуке, золото висит в воздухе. Не нападает.", "t": 2.0},
     {"who": "koschei", "ru": "Стой. Сначала посмотри. Потом бей. Ты всё равно победишь. В сказке так."},
     {"who": "koschei", "ru": "Думаешь, тут золото? Подойди. Открой."},
     {"cue": "В сундуках не монеты. Ложки, гребень, детский башмак, пуговица, старый тулуп.", "t": 2.5},
-    {"who": "hero", "ru": "Ложки. Гребень. Башмак детский. И тулуп. Тот самый, в котором ты пришёл ко мне на мост."},
-    {"who": "koschei", "ru": "Мирона тулуп. Всё это падало с моста в реку. Я вытаскивал, пока не сгорело."},
+    {"who": "hero", "ru": "Тулуп. Тот самый, в котором ты пришёл ко мне на мост."},
+    {"who": "koschei", "ru": "Мирона тулуп я сам взял. Остальное падало с моста в реку. Я вытаскивал, пока не сгорело."},
     {"who": "hero", "ru": "Зачем?"},
     {"who": "koschei", "ru": "Вещь помнит хозяина. Пока вещь цела, человек не совсем забыт. Я помню за всех."},
     {"who": "koschei", "ru": "А меня кто вспомнит? Никто. Скупой, и всё. Вот и копил дальше."},
@@ -167,12 +167,10 @@
     {"who": "potap", "ru": "Ложки. Сорок штук. Деревянные. Ни одной моей. Я свою с той осени ищу."},
     {"who": "ofenya", "ru": "За простую грош, за резную два. Мёртвым ложки ни к чему, а живым в самый раз."},
     {"who": "sova", "ru": "Эта с зарубкой, пастуха из-под Топи. Эта детская. Я их по ложкам запишу. Не мешайте."},
-    {"who": "potap", "ru": "А на дне тулуп. Старый, латаный. Не по росту ни мне, ни тебе."},
-    {"who": "hero", "ru": "Мирона тулуп. Его Кощей носил, когда ко мне на мост шёл."},
+    {"who": "hero", "ru": "А на дне тулуп Мирона. Отложи. На Деды отдадим."},
     {"choice": [{"label": "Сберечь", "ru": "Не продавай. Каждая чья-то. Придёт хозяин, отдадим.", "sets": ["nv_spoons_kept"]}, {"label": "Продать", "ru": "Продавай. Пусть живым послужат. Тулуп не трогай.", "sets": ["nv_spoons_sold"]}]},
     {"if": {"flags_all": ["nv_spoons_kept"]}, "who": "ofenya", "ru": "Даром держать? Убыток. Ладно. Себе не возьму. Хотя вон та, резная... Не возьму."},
     {"if": {"flags_all": ["nv_spoons_sold"]}, "who": "ofenya", "ru": "Продам. Только детскую оставлю. Не идёт с руки, брат. Обратно прыгает."},
-    {"who": "potap", "ru": "Свою ложку так и не нашёл. Буду мешать лапой."},
     {"card": "Ложки", "sub": "Сорок ложек. Ни одной Потаповой.", "t": 3.0}
    ],
    "sets": ["nv_lozhki_seen"]
@@ -193,8 +191,7 @@
     {"who": "morena", "ru": "Посмотришь, узнаешь. Не сейчас."},
     {"who": "morena", "ru": "Кощея я увела. Мост его не взял: кто его вспомнит? Лежит внизу, с забытыми."},
     {"who": "hero", "ru": "Потому они и бьют всё сильней. Тянутся к теплу."},
-    {"who": "morena", "ru": "Всё сразу. Вода тебя помнит, боги встают, а забытые тянутся к печи. К тебе."},
-    {"cue": "Морена встаёт. Иней на воротах складывается в узор из лиц.", "t": 1.5},
+    {"cue": "Морена встаёт. Огонь в печи снова жёлтый.", "t": 1.5},
     {"who": "morena", "ru": "Мост можно чинить вечно. Реку никто не трогал. Подумай об этом, страж."},
     {"card": "Что внизу", "sub": "Иней на воротах не тает. В нём лица.", "t": 3.5}
    ],
@@ -225,7 +222,7 @@
    "trigger": {"on": "base_visit", "wins_min": 16, "flags_all": ["nv_s13_seen"]},
    "steps": [
     {"cue": "Утро. Гром без туч. Далеко за рекой, над Кощеевым царством, дымится дуб. Пророк лицом к небу.", "t": 2.0},
-    {"who": "prorok", "ru": "Слышал? Встали. Все, сколько их есть. И не дерутся."},
+    {"who": "prorok", "ru": "Встали. Все, сколько их есть. И не дерутся."},
     {"who": "hero", "ru": "Ты говорил: проснутся разом, Явь не устоит."},
     {"who": "prorok", "ru": "Разом. А они по одному, за тобой. Ты будил их по очереди. Каждого победой."},
     {"who": "prorok", "ru": "Один не спал никогда. Род. Ему спать некогда: он всем дед. Ждёт, когда позовут."},
@@ -236,9 +233,9 @@
     {"choice": [{"label": "Позову сам", "ru": "Позову сам. Я их пускал, мне и звать.", "sets": ["nv_call_self"]}, {"label": "Пусть зовёт Чур", "ru": "Зови ты, Чур. Ты порог, тебя услышат.", "sets": ["nv_call_chur"]}]},
     {"if": {"flags_all": ["nv_call_self"]}, "who": "chur", "ru": "Сам? Ладно. Я дверь подержу."},
     {"if": {"flags_all": ["nv_call_chur"]}, "who": "chur", "ru": "Я? Век молчал, а теперь звать. Ладно. Выучу слово."},
-    {"who": "prorok", "ru": "Не сейчас. Позвать можно, когда Навь встанет вся. Иначе придут не все. А надо всех."},
+    {"who": "prorok", "ru": "Рано. Позвать можно, когда Навь встанет вся. Иначе придут не все. А надо всех."},
     {"who": "hero", "ru": "Значит, до дна."},
-    {"card": "Род", "sub": "Дуб за рекой дымится до вечера.", "t": 3.0}
+    {"card": "Род", "sub": "Чур до вечера повторяет: щур, пращур.", "t": 3.0}
    ],
    "sets": ["nv_b16_seen"]
   },
@@ -274,7 +271,7 @@
     {"who": "bayun", "ru": "Конец я не спою. Конец делают живые. Ты сделай, а я посмотрю. И усну."},
     {"who": "hero", "ru": "Досмотришь и уснёшь. Обещаю."},
     {"cue": "Баюн закрывает один глаз. Второй остаётся открытым и смотрит на огонь.", "t": 1.5},
-    {"card": "Последняя сказка", "sub": "Один глаз Баюна закрыт. Второй смотрит в огонь.", "t": 3.0}
+    {"card": "Последняя сказка", "sub": "Потап и Сова спят. Баюн наполовину.", "t": 3.0}
    ],
    "sets": ["nv_b18_seen"]
   },
@@ -287,7 +284,7 @@
     {"who": "ofenya", "ru": "Мету, брат. Гости придут, а у нас сор. Торговца встречают по коробу, а мост по доскам."},
     {"who": "chur", "ru": "Учусь поворачиваться. Век стоял лицом к Нави. Шея затекла."},
     {"who": "sova", "ru": "Тетрадь сшила. Нитку Пряха дала. Серую. Крепкую."},
-    {"who": "dolya", "ru": "Сядь со мной. Ничего не говори. Перед дорогой сидят."},
+    {"who": "dolya", "ru": "Кот тебе конец доверил. Не урони. Сядь со мной. Перед дорогой сидят молча."},
     {"cue": "Ждан садится на лавку рядом с Пряхой. Веретено крутится. Тишина. Ласточки над воротами.", "t": 2.0},
     {"wait": 2.0},
     {"who": "hero", "ru": "Хорошо у вас."},
@@ -301,33 +298,35 @@
    "trigger": {"on": "win", "wins_min": 20, "navi_min": 19, "flags_all": ["finale_seen", "nv_b19_seen", "nv_v15_ready"], "flags_none": ["nv_true_end"]},
    "steps": [
     {"card": "Деды", "sub": "Осенняя ночь, когда зовут ушедших. Застава накрыла стол у моста.", "t": 4.0},
-    {"cue": "Ночь. У ближнего конца моста длинный стол, лучины, пар над котлом.", "t": 1.5},
-    {"cue": "Вся застава за столом. Мост целый, перила светятся.", "t": 1.5},
+    {"cue": "Ночь. У моста длинный стол, лучины, пар над котлом. Вся застава в сборе, перила светятся.", "t": 1.5},
     {"if": {"flags_all": ["nv_spoons_kept"]}, "who": "potap", "ru": "Кутья. Мёд, зерно. Ложки из сундука, каждому своя. Мою так и не нашли. Ничего."},
-    {"if": {"flags_none": ["nv_spoons_kept"]}, "who": "potap", "ru": "Кутья. Мёд, зерно. Ложек мало. Ничего: мёртвым пар, как нам хлеб. Так положено."},
+    {"if": {"flags_none": ["nv_spoons_kept"]}, "who": "potap", "ru": "Кутья. Мёд, зерно. Ложек мало, моей нет. Ничего: мёртвым пар, как нам хлеб."},
     {"if": {"flags_all": ["ending_crossed"]}, "cue": "С дальнего конца идёт Морена. Рядом Ждан, без нити на руке. Гость.", "t": 2.0},
-    {"if": {"flags_all": ["ending_crossed"]}, "who": "morena", "ru": "Привела. У нас он в гостях, а у вас дома. Пусть сам выберет, где сидеть."},
+    {"if": {"flags_all": ["ending_crossed"]}, "who": "morena", "ru": "Привела. У нас он в гостях, а у вас дома. Сядет, где теплее."},
     {"if": {"flags_all": ["nv_call_self"]}, "who": "hero", "ru": "Деды, деды, ходите к нам вечерять. Что есть, тем и рады."},
     {"if": {"flags_all": ["nv_call_self"]}, "who": "chur", "ru": "Чур не стена. Чур порог. Входите, деды."},
     {"if": {"flags_none": ["nv_call_self"]}, "who": "chur", "ru": "Деды, деды, ходите к нам вечерять. Что есть, тем и рады. Чур не стена, порог. Входите."},
-    {"cue": "Чур со скрипом поворачивается к мосту. Лица на перилах открывают глаза, одно за другим.", "t": 3.0},
+    {"if": {"flags_none": ["ending_stayed"]}, "cue": "Чур со скрипом поворачивается к мосту. Лица на перилах открывают глаза, одно за другим.", "t": 3.0},
+    {"if": {"flags_all": ["ending_stayed"]}, "cue": "Чур со скрипом поворачивается к мосту. Лица на перилах открывают глаза. Двенадцатое, его, нет: рано.", "t": 3.0},
     {"if": {"flags_none": ["ending_crossed"]}, "cue": "Ждан у столба поста, фонарь горит. Как в ту ночь.", "t": 1.5},
     {"if": {"flags_none": ["ending_crossed"]}, "prompt": "Пропустить"},
     {"if": {"flags_none": ["ending_crossed"]}, "who": "hero", "ru": "Мёртвых пускаю. Сегодня всех."},
-    {"cue": "По мосту идут гости: Мирон, те, кто спал под Чуром, огоньки. Морена идёт последней.", "t": 3.0},
-    {"who": "miron", "ru": "Тулуп мой нашёлся. Тёплый. Теперь и посидеть можно, сынок."},
-    {"who": "sova", "ru": "Читаю. Пастух из-под Топи. Плакса. Та, что звала маму. Кого назову, садись."},
+    {"if": {"flags_none": ["ending_crossed"]}, "cue": "По мосту идут гости: Мирон, те, кто спал под Чуром, огоньки. Морена идёт последней.", "t": 3.0},
+    {"if": {"flags_all": ["ending_crossed"]}, "cue": "По мосту идут гости: Мирон, те, кто спал под Чуром, огоньки. Морена у стола их считает.", "t": 3.0},
+    {"who": "miron", "ru": "Тулуп мой нашёлся. А в рукаве ложка, не моя. Медвежья, с зарубкой. Твоя, что ли, косолапый?"},
+    {"who": "potap", "ru": "...Моя. С той осени. Ну всё. Лапой больше не мешаю."},
+    {"who": "sova", "ru": "Читаю. Пастух из-под Топи. Хозяйка с ложкой. Мальчишка с уточкой. Кого назову, садись."},
+    {"who": "yaga", "ru": "Позвали-таки бабку. Налей. Я ненадолго: изба у ворот топчется."},
     {"if": {"flags_all": ["gorynych_freed"]}, "cue": "Из реки поднимается спина Змея. Три головы ложатся на перила.", "t": 2.0},
     {"if": {"flags_all": ["gorynych_freed", "nv_serpent_witness"]}, "who": "gorynych", "ru": "С: Остальных скажем мы. Л: Всех, кто падал. П: Мы считали!"},
     {"if": {"flags_all": ["gorynych_freed"], "flags_none": ["nv_serpent_witness"]}, "who": "gorynych", "ru": "С: Мы пришли. Л: Имён не знаем. П: Мы смотрели! Нас тоже позвали."},
     {"if": {"flags_all": ["nv_serpent_witness", "gorynych_killed"]}, "who": "sova", "ru": "Остальных Змей мне сказал. Сам не придёт: ты его добил. Я и за него прочла."},
-    {"if": {"flags_all": ["nv_serpent_witness"], "flags_none": ["gorynych_freed", "gorynych_killed"]}, "who": "sova", "ru": "Остальных Змей мне сказал. Цепь его не пустила. Я и за него прочла."},
     {"if": {"flags_all": ["nv_buckle"]}, "who": "potap", "ru": "Иди на середину. Пряжку держу. В этот раз держу."},
     {"if": {"flags_none": ["nv_buckle"]}, "who": "potap", "ru": "Иди на середину. За пояс держу. В этот раз держу."},
     {"cue": "Ждан выходит на середину. Тёмное пятно от удара. Все замолкают.", "t": 2.0},
     {"prompt": "Посмотреть вниз"},
     {"cue": "За перилами, в огне Смородины, лица. Много. Смотрят вверх.", "t": 3.0},
-    {"who": "morena", "ru": "Смотри. Теперь можно. На них никто не смотрел. Ты первый."},
+    {"who": "morena", "ru": "Смотри. Теперь можно. На них смотрели и отворачивались. Ты первый, кто не отвернулся."},
     {"if": {"flags_all": ["nv_child_hint"]}, "who": "hero", "ru": "Мамы здесь нет. Мне было шесть. Я тогда её тут искал."},
     {"if": {"flags_none": ["nv_child_hint"]}, "who": "hero", "ru": "Мамы здесь нет."},
     {"who": "morena", "ru": "Её здесь нет. Её помнили. Медведь помнил, как она пела."},
@@ -341,20 +340,18 @@
     {"if": {"flags_all": ["nv_koschei_left"]}, "who": "morena", "ru": "Не записан. Мне его не взять. Пусть сам решает, смотреть ли вверх."},
     {"card": "Смородина гаснет.", "sub": "В тёмной воде звёзды. Лица поднимаются по перилам и идут через мост.", "t": 4.0},
     {"if": {"flags_all": ["nv_girl_found"]}, "cue": "Среди гостей девочка с красной ленточкой. Офеня свистит в птичку. Она свистит в ответ.", "t": 2.5},
-    {"if": {"flags_all": ["nv_girl_found"]}, "who": "ofenya", "ru": "Вот. С ярмарки. Долго вёз. Распродал, хозяйка. Последнее даром. Хляем."},
-    {"if": {"flags_none": ["nv_girl_found"]}, "who": "ofenya", "ru": "Не пришла моя. Ничего. Птичку тут оставлю, на перилах. Найдёт."},
+    {"if": {"flags_all": ["nv_girl_found"]}, "who": "ofenya", "ru": "Вот, с ярмарки. Долго вёз. И ложку держи, детскую: из сундука к тебе прыгала. Хляем, дочка."},
+    {"if": {"flags_none": ["nv_girl_found"]}, "who": "ofenya", "ru": "Не пришла моя. Ничего. Птичку тут оставлю, на перилах. И ложку детскую. Найдёт."},
     {"if": {"flags_all": ["nv_sova_name"]}, "who": "sova", "ru": "Последняя строка пустая. Скажи. Теперь можно."},
     {"if": {"flags_all": ["nv_sova_name"]}, "who": "hero", "ru": "Ясна."},
     {"if": {"flags_all": ["nv_sova_name"]}, "who": "sova", "ru": "...Ясна. Хорошее. Я бы себя так не назвала."},
     {"if": {"flags_none": ["nv_sova_name"]}, "who": "sova", "ru": "Последняя строка пустая. Пусть. Я видела ваши лица на свету. Хватит."},
-    {"cue": "Пророк снимает повязку.", "t": 1.2},
-    {"who": "prorok", "ru": "Вижу. Боги встали, и глаза вернулись. Лица у вас хорошие."},
+    {"who": "prorok", "ru": "Повязку сниму. ...Вижу. Боги встали, и глаза вернулись. Лица у вас хорошие."},
     {"who": "hero", "ru": "Спасибо, Недоля."},
     {"who": "dolya", "ru": "...Скажи ещё раз. Нет. Не надо. Запомню так."},
     {"if": {"flags_all": ["nv_s08_bow"]}, "who": "bayun", "ru": "Сказке конец. Слушатели довольны: поклон твой помнят. А я сплю. Первый раз с той ночи."},
     {"if": {"flags_none": ["nv_s08_bow"]}, "who": "bayun", "ru": "Сказке конец. А кто слушал, молодец. И кто бился, тоже. Сплю. Первый раз с той ночи."},
-    {"cue": "Баюн сворачивается на краю стола и засыпает. Росток на Чуре распускается.", "t": 2.0},
-    {"card": "Помню всех.", "sub": "Род", "t": 3.0},
+    {"cue": "Чур провожает: ступайте к себе, деды. Гости уходят сытые. Дуб у капища вздыхает: «Помню всех».", "t": 2.5},
     {"card": "Каша остыла. Пар ушёл к тем, кому он нужен.", "sub": "На этой заставе больше не забывают.", "t": 5.0}
    ],
    "sets": ["nv_true_end"]

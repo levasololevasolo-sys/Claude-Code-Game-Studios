@@ -76,8 +76,9 @@ static func record_run(meta: MetaState, outcome: String, run: Dictionary, max_hi
 		"events": ev.map(func(e: Dictionary) -> String: return String(e.event)) })
 	while hist.size() > max_history:
 		hist.pop_front()
-	st.fresh = ev
-	return ev
+	# the cap of DialogueRules.record_run again: story_ev / pending came after it (review2 logic B15)
+	st.fresh = DialogueRules.trim_fresh(ev, int(Tune.f("story_fresh_max")))
+	return st.fresh
 
 ## Sets the flag of `choice` / `option` (§7). False when the pair is unknown.
 static func choose(meta: MetaState, choice: String, option: String) -> bool:
@@ -119,6 +120,14 @@ static func gor_choice_offer(meta: MetaState, bank: Array, kills: int) -> Dictio
 	if opts.size() < 2:
 		opts = GOR_CHOICE_OPTIONS.duplicate(true)
 	return { "id": String(l.get("id", "")), "ru": String(l.get("ru", GOR_CHOICE_FALLBACK)), "options": opts }
+
+## The key of option `i` of the choice `opts` ([{label, key}]); "" when no
+## option was picked (i < 0 or out of range: the box was closed without a
+## button — review2 logic B5: that used to record «Порвать цепь» for good). Pure.
+static func gor_choice_key(opts: Array, i: int) -> String:
+	if i < 0 or i >= opts.size():
+		return ""
+	return String((opts[i] as Dictionary).get("key", ""))
 
 ## The Змей's answer after the choice `key` ("free" / "kill"): the bank's
 ## gorynych line of moment "choice_<key>" whose gate holds (flags are already

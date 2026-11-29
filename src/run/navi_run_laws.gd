@@ -228,8 +228,9 @@ static func boss_wind_k(base_total: float, navi_w: float, t: Dictionary) -> floa
 ## A law with fx.omen_boss "first_land" and no boss_stages (law 15 zloba) gives
 ## `first_boss` (its sign is the first land's boss). `roll` >= 0 (e.g. the run
 ## count) rotates the omen among the law's bosses (law 3: Кикимора, Лихо, Яга),
-## so each boss's omen shows; -1 keeps the first-land rule.
-static func omen_boss(n: int, t: Dictionary, first_boss: String = "", roll: int = -1) -> String:
+## so each boss's omen shows; -1 keeps the first-land rule. Bosses in `absent`
+## (absent_bosses: Яга on Лихо's turn and back) are left out of the rotation.
+static func omen_boss(n: int, t: Dictionary, first_boss: String = "", roll: int = -1, absent: Array = []) -> String:
 	if n <= 0:
 		return ""
 	var law := Navi.law_of(n, t)
@@ -241,6 +242,10 @@ static func omen_boss(n: int, t: Dictionary, first_boss: String = "", roll: int 
 		ids.append(stage_boss(String(b), t))
 	if ids.is_empty():
 		return first_boss if String(fx.get("omen_boss", "")) == "first_land" else ""
+	# review2 logic B7: a boss who does not hold its lair this run is not named
+	var here := ids.filter(func(b: String) -> bool: return not b in absent)
+	if not here.is_empty():
+		ids.assign(here)
 	if roll >= 0:
 		return ids[roll % ids.size()]
 	return first_boss if first_boss in ids else ids[0]
@@ -319,3 +324,16 @@ static func omen_glyph(boss: String, t: Dictionary) -> String:
 ## The run HUD tag of виток `n` («Виток 6»), "" at виток 0. Pure.
 static func hud_tag(n: int) -> String:
 	return "Виток %d" % n if n > 0 else ""
+
+## Bosses absent from the next run (review2 logic B7): for each location row
+## of `locations` with an "alt_boss", the one of the pair that does not hold
+## the lair now (RunDirector.alt_turn over `bosses`, meta.bosses). Pure.
+static func absent_bosses(locations: Dictionary, bosses: Dictionary) -> Array:
+	var out: Array = []
+	for k: String in locations:
+		var row: Variant = locations[k]
+		if not (row is Dictionary) or not (row as Dictionary).has("alt_boss"):
+			continue
+		var alt := String(((row as Dictionary).alt_boss as Dictionary).get("boss", ""))
+		out.append(String((row as Dictionary).get("boss", "")) if RunDirector.alt_turn(row, bosses) else alt)
+	return out

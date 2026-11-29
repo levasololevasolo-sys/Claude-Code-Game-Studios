@@ -69,7 +69,7 @@ func test_scene_skips_steps_whose_if_fails() -> void:
 	# Act
 	add_child(s)
 	# the cue caption stays at least tuning navi_cue_min s (it is read now)
-	for i in 600:
+	for i in 4000:
 		if done[0]:
 			break
 		await get_tree().process_frame
@@ -189,9 +189,13 @@ func test_lair_scene_needs_its_boss() -> void:
 	var t := Tune.table("navi_scenes")
 	var m := _meta(12, 11)
 	m.story.flags["finale_seen"] = true
+	# «Сундук» waits for «Слово за слово» (review2 logic #18)
+	assert_str(NaviStory.next_scene(t, "lair", m, "koschei")).is_equal("")
+	m.story.flags["nv_b11_seen"] = true
 	assert_str(NaviStory.next_scene(t, "lair", m, "koschei")).is_equal("nv_b12_sunduk")
 	assert_str(NaviStory.next_scene(t, "lair", m, "likho")).is_equal("")
-	assert_str(NaviStory.next_scene(t, "base_visit", m)).is_equal("nv_s06_ne_seichas")
+	# «Дальше» stands first in the file (review2 logic B11): it follows the finale at once
+	assert_str(NaviStory.next_scene(t, "base_visit", m)).is_equal("nv_s05_dalshe")
 
 func test_navi_for_returns_null_without_a_ready_scene() -> void:
 	assert_object(StoryScene.navi_for(null, _meta(0), "base_visit")).is_null()
@@ -246,10 +250,10 @@ func test_epilogue_line_rotates_after_the_true_end() -> void:
 
 func test_summary_shows_the_epilogue_instead_of_the_turn_line() -> void:
 	var scr: RunSummaryScreen = auto_free(RunSummaryScreen.new())
-	scr.summary = { "outcome": "win", "navi_after": 20, "bank_after": { "wins": 22, "story": { "flags": { "nv_true_end": true } } } }
+	scr.summary = { "outcome": "win", "navi_before": 19, "navi_after": 20, "bank_after": { "wins": 22, "story": { "flags": { "nv_true_end": true } } } }
 	assert_str(scr.navi_line()).is_equal(NaviStory.epilogue_line(22, { "nv_true_end": true }))
 	scr.summary.bank_after.wins = 20
-	assert_str(scr.navi_line()).is_equal("Виток 20. " + NaviStory.summary_line(20))
+	assert_str(scr.navi_line()).is_equal("Виток 19. " + NaviStory.summary_line(19))
 
 func test_ofenya_leaves_the_base_after_the_true_end_with_his_girl() -> void:
 	var cfg := Tune.table("base")
@@ -302,7 +306,8 @@ func test_every_when_key_is_known() -> void:
 func test_every_after_id_exists() -> void:
 	var dlg := Tune.table("dialogue")
 	var known: Dictionary = {}
-	for id: String in _ids(dlg.lines) + _ids(dlg.hero_lines) + _ids(NaviStory.lines()) + _ids(NaviStory.hero_lines()):
+	# boss once-lines are kept in story.said too: a base answer may wait for its boss line
+	for id: String in _ids(dlg.lines) + _ids(dlg.hero_lines) + _ids(NaviStory.lines()) + _ids(NaviStory.hero_lines()) + _ids(dlg.boss_lines) + _ids(NaviStory.boss_lines()):
 		known[id] = true
 	for l: Dictionary in NaviStory.lines():
 		for a: String in l.get("after", []):

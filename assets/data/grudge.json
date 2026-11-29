@@ -33,7 +33,7 @@
     "Баюн: «Нить твоя опять цела. Обида снята, мур.»"
   ],
   "burn_line": "Узел гибели сгорел у логова: %d углей ушли в Навь",
-  "hint_line": "Доля: «%s сторожит твой узел в месте «%s». Помни: %s.»",
+  "hint_line": "Пряха: «%s сторожит твой узел в месте «%s». Помни: %s.»",
   "unguarded_line": "Узел гибели: %d углей твоей нити",
   "_summary": "Run summary lines by GrudgeRules.settle event; fresh_guarded: %d embers, %s kind name; fresh_free: %d embers; advice: %s the killer's way.",
   "summary": {

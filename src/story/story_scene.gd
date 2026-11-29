@@ -286,7 +286,9 @@ var caption: StoryCaption
 ## A staging direction: a faint dusk tint over the scene and the cue's `text` as
 ## an italic narration caption (StoryCaption; review engagement #2: the payoffs
 ## carried by cues were invisible), for the step's `t` s, stretched to tuning
-## navi_cue_min / the reading speed navi_cue_cps when the text is long.
+## navi_cue_min / the reading speed navi_cue_cps when the text is long. The
+## scene waits for the caption's `done`: the interact key taps it on early or
+## holds it (review2 engagement B3).
 func _cue(t: float, text: String = "") -> void:
 	if text != "":
 		t = StoryCaption.duration(text, t, Tune.f("navi_cue_min"), Tune.f("navi_cue_cps"))
@@ -307,10 +309,16 @@ func _cue(t: float, text: String = "") -> void:
 		add_child(cl)
 	var tw := create_tween()
 	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	tw.tween_property(_tint, "color:a", 0.22, t * 0.4)
-	tw.tween_interval(t * 0.2)
-	tw.tween_property(_tint, "color:a", 0.0, t * 0.4)
-	await get_tree().create_timer(t, hold).timeout
+	tw.tween_property(_tint, "color:a", 0.22, minf(t * 0.4, 0.6))
+	if text != "" and caption != null:
+		await caption.done
+	else:
+		await get_tree().create_timer(t, hold).timeout
+	if tw.is_valid():
+		tw.kill()
+	var out := create_tween()
+	out.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	out.tween_property(_tint, "color:a", 0.0, 0.3)
 
 func _show(c: Control, layer: int) -> void:
 	if world and world.has_method("show_screen"):

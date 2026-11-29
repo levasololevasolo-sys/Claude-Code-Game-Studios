@@ -33,7 +33,7 @@
   {"id": "nv_kos_stage_11", "boss": "koschei", "moment": "navi_stage", "text": "BOSS_NV_KOS_STAGE_11", "ru": "Я посмотрел вниз и увидел: там всех забывают. Всех. Я не захотел. Вот и всё.", "once": false, "when": {"navi_min": 11, "flags_all": ["nv_s12_seen"]}, "stage": "koschei_navya"},
   {"id": "nv_kos_stage_11a", "boss": "koschei", "moment": "navi_stage", "text": "BOSS_NV_KOS_STAGE_11A", "ru": "Царство моё встало. Золото звенит. Звенит, а не греет.", "once": false, "when": {"navi_min": 11}, "stage": "koschei_navya"},
   {"id": "nv_kos_defeat_13", "boss": "koschei", "moment": "defeat", "text": "BOSS_NV_KOS_DEFEAT_13", "ru": "Мать звала меня кощеем. Худенький был. Имени не помню. Никто не звал, вот и забылось.", "once": true, "when": {"navi_min": 15, "kills_min": 1, "flags_all": ["finale_seen"]}, "priority": 90},
-  {"id": "nv_kos_defeat_9", "boss": "koschei", "moment": "defeat", "text": "BOSS_NV_KOS_DEFEAT_9", "ru": "Дуб треснул? Не буди дуб, я просил. В нём гром. Достанется и мне, и тебе.", "once": true, "when": {"navi_min": 9, "kills_min": 1, "flags_all": ["finale_seen"]}, "priority": 90},
+  {"id": "nv_kos_defeat_9", "boss": "koschei", "moment": "defeat", "text": "BOSS_NV_KOS_DEFEAT_9", "ru": "Дуб треснул? Не буди дуб, я просил. В нём гром. Достанется и мне, и тебе.", "once": true, "when": {"navi_min": 10, "kills_min": 1, "flags_all": ["finale_seen", "nv_perun_woke"]}, "priority": 90},
   {"id": "nv_kos_intro_7", "boss": "koschei", "moment": "intro", "text": "BOSS_NV_KOS_INTRO_7", "ru": "В сказке я богаче. Но в сказке меня зовут только Кощеем. Обидно, знаешь.", "once": true, "when": {"navi_min": 7, "flags_all": ["finale_seen"]}}
  ]
 }

@@ -707,16 +707,21 @@ func _gor_choice(offer: Dictionary) -> void:
 	for o: Dictionary in opts:
 		labels.append(String(o.get("label", "")))
 	var name := String((Tune.table("bosses").get("gorynych", {}) as Dictionary).get("name", _loc().get("boss_name", "")))
-	var box := DialogueBox.new()
-	box.speaker = name
-	box.text = String(offer.ru)
-	box.options = labels
-	var pick := [0]
-	box.picked.connect(func(i: int) -> void: pick[0] = i)
-	_note("gor choice offered: %s" % ", ".join(labels))
-	_show(box, 26)
-	await box.closed
-	var key := String((opts[clampi(pick[0], 0, opts.size() - 1)] as Dictionary).get("key", "free"))
+	var key := ""
+	# no default (review2 logic B5): a box closed without a button is asked again
+	while key == "":
+		var box := DialogueBox.new()
+		box.speaker = name
+		box.text = String(offer.ru)
+		box.options = labels
+		var pick := [-1]
+		box.picked.connect(func(i: int) -> void: pick[0] = i)
+		_note("gor choice offered: %s" % ", ".join(labels))
+		_show(box, 26)
+		await box.closed
+		if not is_inside_tree():
+			return
+		key = StoryRules.gor_choice_key(opts, pick[0])
 	StoryRules.choose(meta, "gor_choice", key)
 	_note("gor choice: %s" % key)
 	var hl := StoryRules.hero_line(StoryRules.hero_bank(), "gor_choice:" + key, meta.story.said)
@@ -1783,7 +1788,7 @@ func take_fate(id: String) -> void:
 		run.hp = p.hp
 	_apply_fate()
 	_save_build()
-	_say("Доля: %s — %s; %s (угли ×%.1f)" % [c.get("name", id), (c.gift as Dictionary).get("name", ""), (c.flaw as Dictionary).get("name", ""), FateRules.m_fate([id], tbl)])
+	_say("Жребий: %s — %s; %s (угли ×%.1f)" % [c.get("name", id), (c.gift as Dictionary).get("name", ""), (c.flaw as Dictionary).get("name", ""), FateRules.m_fate([id], tbl)])
 	_note("fate taken: %s, weapon %s" % [id, c.get("weapon", "")])
 
 # ---------------- Хозяева мест (redesign-plan БС-1, У-14; design/gdd/mini-boss-rewards.md) ----------------

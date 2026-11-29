@@ -3,10 +3,16 @@
 ## rectangle with a dark ink outline and the text in italics — that fades in,
 ## holds and fades out over `time` s. On a black scene it sits at the middle of
 ## the screen, over the live base / lair at the bottom (the dialogue box is at
-## the top there). It never takes input: the scene waits for it by time.
+## the top there). The scene waits for `done` (review2 engagement B3): the
+## caption ends by time, a tap of the interact key (press and release) ends it
+## early, and while the key is held it stays past its time. A press carried
+## over from the box before it does not count until it is released.
 ## Usage: `var c := StoryCaption.make("Огонь гаснет.", 3.0, true); layer.add_child(c)`.
 class_name StoryCaption
 extends PanelContainer
+
+## The caption is over (time, tap or release after a hold); it fades out and frees itself.
+signal done
 
 ## Parchment fill and ink of the box (comic narration box).
 const PAPER: Color = Color("#E9DDBF")
@@ -23,6 +29,12 @@ var time: float = 2.0
 var on_black: bool = true
 var _t: float = 0.0
 var label: Label
+## True once `done` was emitted (the caption is fading out).
+var over: bool = false
+## Key state of the last tick, and whether a press began while the caption showed.
+var _down: bool = true
+var _armed: bool = false
+var _out: float = 0.0
 
 ## A caption of `p_text` for `p_time` s; `p_black` places it for a black scene.
 static func make(p_text: String, p_time: float, p_black: bool) -> StoryCaption:
@@ -72,9 +84,40 @@ func _place() -> void:
 	reset_size()
 	position = Vector2((1920.0 - size.x) / 2.0, (Y_BLACK if on_black else Y_LIVE) - size.y / 2.0)
 
-func _process(dt: float) -> void:
+## One frame of `dt` s with the interact key `down`: true when the caption
+## ended on this tick (it emits `done` then). The first tick only reads the
+## key, so a press held from the box before is not a tap. Pure over its state.
+func tick(dt: float, down: bool) -> bool:
+	if over:
+		return false
+	var first := _t == 0.0 and not _armed and _down
+	if first:
+		_down = down
+	elif down and not _down:
+		_armed = true
+	elif not down and _down and _armed:
+		_end()
+		return true
+	_down = down
 	_t += dt
+	if _t >= time and not (_armed and down):
+		_end()
+		return true
+	return false
+
+func _end() -> void:
+	over = true
+	done.emit()
+
+func _process(dt: float) -> void:
+	if over:
+		_out += dt
+		modulate.a = clampf(1.0 - _out / 0.2, 0.0, 1.0)
+		if _out >= 0.2:
+			queue_free()
+		return
+	tick(dt, Input.is_action_pressed(&"interact"))
 	var fade := minf(0.35, time * 0.25)
-	modulate.a = clampf(minf(_t, time - _t) / maxf(fade, 0.01), 0.0, 1.0)
-	if _t >= time:
-		queue_free()
+	modulate.a = clampf(minf(_t, time - _t) / maxf(fade, 0.01), 0.0, 1.0) if not (_armed and _down) else 1.0
+	if _t >= time and _armed and _down:
+		modulate.a = 1.0
