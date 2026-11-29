@@ -242,7 +242,8 @@ func _on_room(stage: String, k: int) -> void:
 	if stage == "base":
 		_jl_cycle()
 	_room_rec = { "loc": d.run.tier if d.run else 0, "room_k": k, "stage": stage, "f0": _game_frames,
-		"hp_in": world.player.hp if world.player else -1.0, "kills0": d.run.kills if d.run else 0 }
+		"hp_in": world.player.hp if world.player else -1.0, "kills0": d.run.kills if d.run else 0, "dmg": 0.0,
+		"hh0": _run_int("hero_hits"), "uh0": _run_int("unseen_hits") }
 	_frame_ms.clear()
 	_calls_max = 0
 	if stage == "lair" and d.run and world.player:
@@ -411,7 +412,8 @@ func _drive_screen() -> void:
 		_jl_ev("run_end", { "outcome": "death" if _death_frame >= _run_start_frame else "win",
 			"rooms": d.run.rooms_cleared if d.run else -1, "kills": d.run.kills if d.run else -1, "embers": d.run.embers if d.run else -1,
 			"loc": d.run.tier if d.run else 0, "run_ms": roundi((_game_frames - _run_start_frame) * 1000.0 / 60.0),
-			"summary_matches_stats": null, "god": god, "assist": _run_assist })
+			"summary_matches_stats": null, "god": god, "assist": _run_assist,
+			"hero_hits": _run_int("hero_hits"), "unseen_hits": _run_int("unseen_hits") })
 		_deaths += 1
 		if d.run:
 			_bal_row().died = true
@@ -845,8 +847,16 @@ func _jl_room_end() -> void:
 		"ttk_ms": roundi((_game_frames - int(_room_rec.f0)) * 1000.0 / 60.0), "hp_in": _room_rec.hp_in,
 		"hp_out": world.player.hp if world.player else -1.0, "kills": d.run.kills - int(_room_rec.kills0),
 		"fps_avg": 1000.0 / avg if avg > 0.0 else 0.0, "frame_p95_ms": ms[int(ms.size() * 0.95)] if not ms.is_empty() else 0.0,
-		"draw_calls_max": _calls_max, "assist": _run_assist, "god": god })
+		"draw_calls_max": _calls_max, "assist": _run_assist, "god": god, "dmg_taken": _room_rec.dmg,
+		"hero_hits": _run_int("hero_hits") - int(_room_rec.hh0), "unseen_hits": _run_int("unseen_hits") - int(_room_rec.uh0) })
 	_room_rec = {}
+
+## A RunState counter by name, -1 when this build has no such field.
+func _run_int(field: String) -> int:
+	if d == null or d.run == null:
+		return -1
+	var v: Variant = d.run.get(field)
+	return int(v) if v != null else -1
 
 func _jl_cycle() -> void:
 	_jl_ev("cycle", { "obj_count": Performance.get_monitor(Performance.OBJECT_COUNT),
@@ -886,6 +896,8 @@ func _jl_tick(p: Player) -> void:
 
 func _on_hero_hurt(amount: float, _hit: Hit) -> void:
 	_hits3.append([_game_frames, amount])
+	if not _room_rec.is_empty():
+		_room_rec.dmg = float(_room_rec.dmg) + amount
 
 func _on_hero_died(hit: Hit) -> void:
 	_death_frame = _game_frames
