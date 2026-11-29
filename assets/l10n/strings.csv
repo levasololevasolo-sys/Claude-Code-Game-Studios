@@ -187,7 +187,7 @@
 "base.json:stations[potap]/name","Кузнец Потап","Potap the Smith","base.json:stations[potap]/name | dialogue.json:names/potap"
 "base.json:stations[ofenya]/name","Офеня","The Ofenya","base.json:stations[ofenya]/name | dialogue.json:names/ofenya | navi_scenes.json:names/ofenya | scenes.json:names/ofenya"
 "base.json:stations[prorok]/name","Пророк","The Prophet","base.json:stations[prorok]/name | dialogue.json:names/prorok | navi_scenes.json:names/prorok"
-"base.json:stations[gate]/name","Ворота","The Gate","base.json:stations[gate]/name"
+"base.json:stations[gate]/name","В Навь","Into the Nav","base.json:stations[gate]/name"
 "base.json:kapishe/reroll/name","Второй взгляд","Second Look","base.json:kapishe/reroll/name"
 "base.json:kapishe/reroll/text","переброс выбора рун: 1 за забег, на 2-м уровне 2","reroll a rune choice: 1 per run, 2 at level 2","base.json:kapishe/reroll/text"
 "base.json:kapishe/second/name","Крепкая нить","Strong Thread","base.json:kapishe/second/name | crossroads.json:curses/thin_thread/gift/name"
@@ -3785,3 +3785,4 @@
 "gd:b5036e6cee","Бревно","Log","src/world/trap.gd:17"
 "gd:c818f1eadc","Ловушка","Trap","src/world/trap.gd:17"
 "gd:9036026a3a","Навь — проверка основы (Godot)    Комната %d, ширина %d px    Враги: %d (не спят %d)    HP %d  Щит %d\n%s\nA/D бег · Пробел прыжок · J удар (W вверх, S в воздухе вниз) · Shift перекат/рывок · L Вспышка · U доп. оружие · E взять","Nav: core check (Godot)    Room %d, width %d px    Enemies: %d (awake %d)    HP %d  Shield %d\n%s\nA/D run · Space jump · J strike (W up, S down in the air) · Shift roll/dash · L Flare · U sub-weapon · E take","src/world/world.gd:1220"
+"unlock_flow.json:hud/timer_hint","Когда пропоют петухи, Навь станет злее","When the roosters crow, the Nav grows fiercer","unlock_flow.json:hud/timer_hint | src/ui/hud_reveal.gd:12"

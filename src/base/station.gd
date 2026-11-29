@@ -19,6 +19,9 @@ const GATE_ART: String = "res://assets/art/props/gate_door.webp"
 var row: Dictionary = {}
 var near: bool = false
 var spark: bool = false
+## UX-3 mark of the news: "focus" (the one big pulsing «!»), "dot" (a small grey
+## dot: news waits its turn), "news" (a plain «!»), "" none. Set by Base.refocus.
+var news_mark: String = ""
 ## Something here is affordable now (И-8 «⟡», StationMarks.affordable; set by Base).
 var afford: bool = false
 ## -1 = faces left, 1 = right (towards the hero).
@@ -83,9 +86,22 @@ func _draw_tag() -> void:
 	_tag.draw_string_outline(font, Vector2(-200, -h - 70), Loc.t(label), HORIZONTAL_ALIGNMENT_CENTER, 400, 28, 6, Color(0.06, 0.04, 0.03))
 	_tag.draw_string(font, Vector2(-200, -h - 70), Loc.t(label), HORIZONTAL_ALIGNMENT_CENTER, 400, 28, C_LINEN)
 	# И-8: «!» new line, «⟡» something affordable, above the plate.
-	var mk := StationMarks.marks(spark, afford)
+	var mk := StationMarks.marks(spark and news_mark != "dot", afford)
+	var bm: Dictionary = UnlockFlow.table().get("base_marks", {})
+	var still := GameSettings.reduce_motion_on
 	for i in mk.size():
-		_draw_mark(Vector2((i - (mk.size() - 1) / 2.0) * 44.0, -h - 128 + sin(_t * 4.0 + i) * 4.0), mk[i])
+		var k := 1.0
+		if mk[i] == "news" and news_mark == "focus":
+			k = float(bm.get("focus_d", 56)) / float(bm.get("news_d", 40))
+			if not still:
+				k *= 1.0 + 0.08 * sin(_t * TAU / float(bm.get("pulse_s", 1.2)))
+		var bob := 0.0 if still else sin(_t * 4.0 + i) * 4.0
+		_draw_mark(Vector2((i - (mk.size() - 1) / 2.0) * 44.0 * maxf(k, 1.0), -h - 128 - (k - 1.0) * 20.0 + bob), mk[i], k)
+	if spark and news_mark == "dot":
+		var dr := float(bm.get("dot_d", 10)) * 0.5
+		var dc := Vector2(0, -h - 116)
+		_tag.draw_circle(dc, dr + 2.0, Color("#0e0a08"))
+		_tag.draw_circle(dc, dr, Color(0.62, 0.6, 0.58))
 	if near:
 		var b := Rect2(-22, -h - 196 if not mk.is_empty() else -h - 146, 44, 40)
 		_tag.draw_rect(b, Color("#21170F", 0.95))
@@ -196,7 +212,13 @@ func _draw() -> void:
 
 ## One station mark at `c` on the tag layer: "news" = a gold «!» medallion,
 ## "afford" = a moon-blue four-point «⟡» star; thick ink outlines.
-func _draw_mark(c: Vector2, kind: String) -> void:
+## `k` scales the medallion (UX-3: 56 px for the one «!» against 40).
+func _draw_mark(c: Vector2, kind: String, k: float = 1.0) -> void:
+	_tag.draw_set_transform(c * (1.0 - k), 0.0, Vector2(k, k))
+	_draw_mark_at(c, kind)
+	_tag.draw_set_transform(Vector2.ZERO)
+
+func _draw_mark_at(c: Vector2, kind: String) -> void:
 	var ink := Color("#0e0a08")
 	var col := C_GOLD if kind == "news" else Color("#9fd8ff")
 	_tag.draw_circle(c, 21.0, Color(col, 0.22))

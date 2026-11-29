@@ -79,10 +79,14 @@ func _draw() -> void:
 	var labels: Dictionary = cfg.get("labels", {})
 	var font := UiFont.get_font()
 	var x := r
+	# UX-2: empty slots are not drawn in the first run.
+	var empties := HudReveal.empty_slots(HudReveal.staged(), HudReveal.runs(), HudReveal.live())
 	for slot: String in cfg.get("slots", ["strike", "dash", "flare", "aura"]):
+		var id := String(b.slots.get(slot, ""))
+		if id == "" and not empties:
+			continue
 		var c := Vector2(x, r)
 		x += r * 2.0 + gap
-		var id := String(b.slots.get(slot, ""))
 		var god := b.god_of(id) if id != "" else ""
 		var gc := Enemy.god_colour(god) if god != "" else Color(0.6, 0.6, 0.65)
 		var fk := flash_k(float(flashes.get(slot, 0.0)), float(cfg.get("flash_time", 0.45)))

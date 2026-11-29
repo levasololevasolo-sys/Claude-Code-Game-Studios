@@ -7,6 +7,9 @@ extends Control
 
 const INK: Color = Color("#0e0a08")
 const MOON: Color = Color("#8a90c8")
+## Banner line size, 1080p px (UX-2), and the screen safe margin, px.
+const BANNER_FONT: int = 24
+const SAFE: float = 64.0
 
 var features: LevelFeatures
 var _banner_t: float = 0.0
@@ -38,26 +41,24 @@ func _draw() -> void:
 		return
 	var sz := get_viewport_rect().size
 	_draw_event(sz)
-	var font := ThemeDB.fallback_font
+	var font := UiFont.get_font()
+	var om := features.omen
 	if _banner_t > 0.0:
+		# UX-2: one line for omen_line_s s (the «Секреты» count moved to «Сборка»).
 		var a := clampf(_banner_t, 0.0, 1.0) * clampf((_banner_max - _banner_t) * 3.0, 0.0, 1.0)
-		var om := features.omen
-		var title := "Примета: " + String(om.get("name", "")) if not om.is_empty() else "Тихий день: примет нет"
-		var line := String(om.get("line", ""))
-		var r := Rect2(sz.x * 0.5 - 330, 120, 660, 112 if line != "" else 80)
+		var title := Loc.t(banner_line(om))
+		var tw := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, BANNER_FONT).x
+		var bw := clampf(tw + 110.0, 520.0, sz.x - 2.0 * SAFE)
+		var r := Rect2(sz.x * 0.5 - bw * 0.5, 104, bw, 72)
 		draw_rect(r, Color(0.05, 0.05, 0.1, 0.9 * a))
 		draw_rect(r, Color(INK, a), false, 6.0)
 		draw_rect(r.grow(-5), Color(MOON, 0.8 * a), false, 2.0)
-		# Moon sign in the corner: full, new or a sickle.
-		var mc := r.position + Vector2(44, 44)
-		draw_circle(mc, 22.0, Color(INK, a))
-		draw_circle(mc, 18.0, Color("#e8e4ff", a))
-		if String(om.get("id", "")) != "polnolunie":
-			draw_circle(mc + Vector2(9, -4), 16.0, Color(0.05, 0.05, 0.1, a))
-		draw_string(font, r.position + Vector2(84, 42), Loc.t(title), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color(1.0, 0.93, 0.78, a))
-		if line != "":
-			draw_string(font, r.position + Vector2(84, 76), Loc.t(line), HORIZONTAL_ALIGNMENT_LEFT, 560, 18, Color(0.85, 0.88, 1.0, a))
-		draw_string(font, r.position + Vector2(84, r.size.y - 10), Loc.t(RoomMutators.counter_text(features.secrets_found, features.secrets_total)), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(MOON, a))
+		_moon(r.position + Vector2(40, 36), 1.0, a, String(om.get("id", "")))
+		draw_string(font, r.position + Vector2(80, 46), title, HORIZONTAL_ALIGNMENT_LEFT, bw - 96.0, BANNER_FONT, Color(1.0, 0.93, 0.78, a))
+	elif not om.is_empty():
+		# UX-2: after the banner the omen folds into a moon icon left of the timer.
+		var tw2 := font.get_string_size(Loc.t("До третьих петухов 0:00"), HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
+		_moon(Vector2(sz.x * 0.5 - tw2 * 0.5 - 34.0, 54), 0.7, 1.0, String(om.get("id", "")))
 	if _counter_t > 0.0:
 		var a2 := clampf(_counter_t, 0.0, 1.0)
 		var r2 := Rect2(sz.x - 250, 210, 220, 44)
@@ -65,6 +66,20 @@ func _draw() -> void:
 		draw_rect(r2, Color(INK, a2), false, 5.0)
 		draw_rect(r2.grow(-4), Color("#bfe0ff", 0.8 * a2), false, 1.5)
 		draw_string(font, r2.position + Vector2(16, 30), Loc.t(RoomMutators.counter_text(features.secrets_found, features.secrets_total)), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(1, 1, 1, a2))
+
+## The banner's single line: «Примета: Имя — строка», or the quiet day. Pure.
+static func banner_line(om: Dictionary) -> String:
+	if om.is_empty():
+		return "Тихий день: примет нет"
+	var line := String(om.get("line", ""))
+	return "Примета: " + String(om.get("name", "")) + ((" — " + line) if line != "" else "")
+
+## The moon sign at `c` (scale `k`, alpha `a`): full for «Полнолуние», else a sickle.
+func _moon(c: Vector2, k: float, a: float, id: String) -> void:
+	draw_circle(c, 22.0 * k, Color(INK, a))
+	draw_circle(c, 18.0 * k, Color("#e8e4ff", a))
+	if id != "polnolunie":
+		draw_circle(c + Vector2(9, -4) * k, 16.0 * k, Color(0.05, 0.05, 0.1, a))
 
 func _draw_event(sz: Vector2) -> void:
 	var ev := features.event

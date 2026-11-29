@@ -67,6 +67,9 @@ func _draw() -> void:
 	draw_string(font, Vector2(0, h * 0.5 + 8), Loc.t(txt), HORIZONTAL_ALIGNMENT_RIGHT, W * FILL_X1 - 10, 22, col)
 	# The shield bar is always there (empty when the hero has none), so the HUD
 	# shows its two bars from the start (developer report 2026-11-28).
+	# UX-2: in the first run the shield bar shows only while there is shield.
+	if not HudReveal.shield(HudReveal.staged(), HudReveal.runs(), hero.shield, HudReveal.live()):
+		return
 	var sk := frac(hero.shield, cap)
 	var sy := h - 4.0
 	var sh := 14.0

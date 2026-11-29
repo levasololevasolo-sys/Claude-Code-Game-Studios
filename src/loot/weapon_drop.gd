@@ -16,6 +16,9 @@ var _t: float = 0.0
 
 const CARD_W: float = 440.0
 
+func _ready() -> void:
+	add_to_group(UiState.HINT_GROUP)
+
 func _physics_process(dt: float) -> void:
 	_t += dt
 	var p := world.player if world else null
@@ -76,6 +79,8 @@ func _draw() -> void:
 	draw_circle(Vector2(0, y), 30.0, Color(col, 0.16))
 	draw_line(Vector2(-22, y + 10), Vector2(22, y - 12), col.darkened(0.2), 5.0)
 	draw_line(Vector2(-22, y + 10), Vector2(-12, y + 5), Color("#6b4a2b"), 6.0)
+	if UiState.modal_open:
+		return  # UX-8: no world hint under a modal screen
 	var label := "взять: " + weapon.title()
 	if weapon.kind == Weapon.SUB:  # С-14: the remedy against this location's boss
 		var wm := BossWeakRules.mark([String(weapon.row().get("lore_tag", ""))], BossWeakRules.target, BossWeakRules.table())

@@ -64,10 +64,51 @@ func setup(p_world: World, p_meta: MetaState) -> void:
 	if NaviStory.next_scene(Tune.table("navi_scenes"), "base_visit", meta) == "":
 		plan_visit()
 	dress_hero()
+	_add_focus_arrow()
 	_embers = meta.embers
 	_streak_line.call_deferred()
 	_mokosh_offer.call_deferred()
 	_navi_scene.call_deferred()
+
+## UX-3: a gold arrow at the screen edge toward the «!» NPC when it is off
+## screen (OffscreenWarn.edge_point), on its own HUD layer under modal screens.
+func _add_focus_arrow() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = PostFx.LAYER + 1
+	var c := Control.new()
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	c.draw.connect(func() -> void: _draw_focus_arrow(c))
+	c.set_process(true)
+	layer.add_child(c)
+	add_child(layer)
+	_arrow_ci = c
+
+var _arrow_ci: Control
+
+func _draw_focus_arrow(c: Control) -> void:
+	var st := focus_station()
+	if st == null or not is_instance_valid(st) or UiState.modal_open:
+		return
+	var view := c.get_viewport_rect()
+	var p := st.get_global_transform_with_canvas() * Vector2(0, -st.top_h() * 0.5)
+	if view.has_point(p):
+		return
+	var e := OffscreenWarn.edge_point(view, p, Tune.f("offscreen_arrow_inset"))
+	var at := Vector2(e.x, e.y)
+	var dir := Vector2.from_angle(e.z)
+	var side := dir.orthogonal()
+	var sz := Tune.f("offscreen_arrow_size") * 1.2
+	var tip := at + dir * sz * 0.6
+	var pts := PackedVector2Array([tip, at - dir * sz * 0.5 + side * sz * 0.55, at - dir * sz * 0.5 - side * sz * 0.55])
+	c.draw_colored_polygon(pts, Color("#0e0a08"))
+	var inner := PackedVector2Array([tip - dir * 5.0, pts[1] * 0.82 + at * 0.18, pts[2] * 0.82 + at * 0.18])
+	c.draw_colored_polygon(inner, Station.C_GOLD)
+	var font := UiFont.get_font()
+	var nm := Loc.t(String(st.row.get("name", "")))
+	var tp := at - dir * sz * 1.4 + Vector2(0, 8)
+	c.draw_string_outline(font, tp - Vector2(120, 0), nm, HORIZONTAL_ALIGNMENT_CENTER, 240, 22, 6, Color("#0e0a08"))
+	c.draw_string(font, tp - Vector2(120, 0), nm, HORIZONTAL_ALIGNMENT_CENTER, 240, 22, Station.C_LINEN)
 
 ## Сюжет слоями (design/narrative/story-layers.md §1): at most one scene of
 ## navi_scenes.json per visit, the first ready one in file order, before the
@@ -99,6 +140,45 @@ func plan_visit() -> void:
 	for s in stations:
 		var id := s.id()
 		s.spark = rules.spark(picked.get(id, {})) or not (leads.get(id, []) as Array).is_empty()
+	refocus()
+
+## UX-3: which NPCs with news get which mark. While an NPC of `order` has news
+## (`news`: id -> true), the first of them gets "focus" (the one «!») and every
+## other NPC with news a "dot"; with none of `order` left, each NPC with news
+## gets "news". NPCs without news are absent. Pure.
+static func news_marks(order: Array, news: Dictionary) -> Dictionary:
+	var out := {}
+	var first := ""
+	for id: Variant in order:
+		if bool(news.get(String(id), false)):
+			first = String(id)
+			break
+	for id: String in news:
+		if not bool(news[id]):
+			continue
+		out[id] = ("focus" if id == first else "dot") if first != "" else "news"
+	return out
+
+## UX-3: «⟡» shows only after the first `after` visits (`visits` counts this one). Pure.
+static func afford_on(visits: int, after: int) -> bool:
+	return visits > after
+
+## Re-deals the «!» over the stations by unlock_flow.json base_first_order.
+func refocus() -> void:
+	var news := {}
+	for s in stations:
+		if s.spark:
+			news[s.id()] = true
+	var marks := news_marks(UnlockFlow.table().get("base_first_order", []), news)
+	for s in stations:
+		s.news_mark = String(marks.get(s.id(), ""))
+
+## The station holding the one «!», null when none.
+func focus_station() -> Station:
+	for s in stations:
+		if s.news_mark == "focus":
+			return s
+	return null
 
 ## Redesign И-3: after `streak` deaths in a row Доля offers «Нить Мокоши»
 ## (difficulty.json mokosh_offer; MokoshOffer rules). «Вплести нить» switches
@@ -361,11 +441,17 @@ func nearest() -> Station:
 			return s
 	return null
 
+func _process(_dt: float) -> void:
+	if _arrow_ci and is_instance_valid(_arrow_ci):
+		_arrow_ci.queue_redraw()
+
 func _physics_process(_dt: float) -> void:
 	var n := nearest()
+	var marks_cfg: Dictionary = UnlockFlow.table().get("base_marks", {})
+	var afford_ok := afford_on(int(meta.story.get("visits", 0)), int(marks_cfg.get("afford_after_visits", 2)))
 	for s in stations:
 		s.near = s == n
-		s.afford = StationMarks.affordable(String(s.row.get("kind", "")), meta, Tune.table("base"), Tune.table("armor"))  # И-8 «⟡»
+		s.afford = afford_ok and StationMarks.affordable(String(s.row.get("kind", "")), meta, Tune.table("base"), Tune.table("armor"))  # И-8 «⟡»
 		if world and world.player:
 			s.face = signf(world.player.position.x - s.position.x) if world.player.position.x != s.position.x else 1.0
 	if n and screen == null and story == null and not world.player.scripted and Input.is_action_just_pressed(&"interact"):
@@ -393,6 +479,7 @@ func use(id: String) -> void:
 		return
 	heard[id] = true
 	st.spark = false
+	refocus()  # UX-3: the «!» moves on to the next in order
 	_talk(id, q, kind, line if line in q else q.back())
 
 ## Shows the boxes of `q` one after another; each line is recorded as heard

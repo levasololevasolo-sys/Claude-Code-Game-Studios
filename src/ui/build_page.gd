@@ -14,6 +14,8 @@ var weapon: Weapon
 var sub: Weapon
 var amulet_id: String = ""
 var run: RunState
+## «Секреты n/m» of the level (UX-2), "" when none. Set by World.open_pause.
+var secrets: String = ""
 var _rows: Array[Dictionary] = []
 ## Loaded row icons by path (the amulet medallion).
 var _icons: Dictionary = {}
@@ -25,7 +27,9 @@ const ROW_H: float = 62.0
 
 ## Rows of the page: {head: bool, god, label, text, sub, colour}. Reads only the
 ## data tables (gods, amulets); pure on its arguments otherwise.
-static func rows(b: RunBuild, w: Weapon, s: Weapon, amulet: String, r: RunState) -> Array[Dictionary]:
+## `secrets` is the level's «Секреты n/m» line (UX-2 moved it here from the
+## omen banner), "" when the level has none.
+static func rows(b: RunBuild, w: Weapon, s: Weapon, amulet: String, r: RunState, secrets: String = "") -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var gods: Dictionary = Tune.table("gods")
 	out.append({ "head": true, "text": "Руны" })
@@ -65,13 +69,13 @@ static func rows(b: RunBuild, w: Weapon, s: Weapon, amulet: String, r: RunState)
 		var parts: PackedStringArray = []
 		for e: Dictionary in RunHud.entries(r.embers, r.res):
 			parts.append("%s %d" % [e.label, int(e.n)])
-		out.append({ "god": "", "label": "", "text": "   ".join(parts), "sub": "убито врагов: %d" % r.kills, "colour": Color("#ff9a4a") })
+		out.append({ "god": "", "label": "", "text": "   ".join(parts), "sub": ("убито врагов: %d" % r.kills) + (("   ·   " + secrets) if secrets != "" else ""), "colour": Color("#ff9a4a") })
 	return out
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	size = Vector2(1920, 1080)
-	_rows = rows(build, weapon, sub, amulet_id, run)
+	_rows = rows(build, weapon, sub, amulet_id, run, secrets)
 	for r: Dictionary in _rows:  # textures load here, not in the draw callback
 		var ip := String(r.get("icon", ""))
 		if ip != "" and ResourceLoader.exists(ip):

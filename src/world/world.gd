@@ -292,6 +292,10 @@ func _ready() -> void:
 			var ftc: Node = (load("res://tests/integration/world/features_check_driver.gd") as GDScript).new()
 			ftc.set("out_dir", a.trim_prefix("--features-check="))
 			add_child(ftc)
+		elif a.begins_with("--ux-check="):  # ux-designer ТЗ UX-2/3/7/8 screenshots
+			var uxc: Node = (load("res://tests/integration/ui/ux_check_driver.gd") as GDScript).new()
+			uxc.set("out_dir", a.trim_prefix("--ux-check="))
+			add_child(uxc)
 		elif a.begins_with("--base-check="):
 			var bc: Node = (load("res://tests/integration/base/base_check_driver.gd") as GDScript).new()
 			bc.set("out_dir", a.trim_prefix("--base-check="))
@@ -757,6 +761,9 @@ func open_pause() -> PauseMenu:
 			bp.sub = player.sub
 			bp.amulet_id = amulet_id
 			bp.run = director.run
+			for c in get_children():  # UX-2: «Секреты n/m» lives in «Сборка» now
+				if c is LevelFeatures and int(c.secrets_total) > 0:
+					bp.secrets = RoomMutators.counter_text(c.secrets_found, c.secrets_total)
 			return bp
 	pm.quit_to_base.connect(func() -> void:
 		if director and director.run:
@@ -1106,19 +1113,31 @@ func show_screen(scr: Control, layer_index: int = 20) -> void:
 		_sync_hud())
 	_sync_hud()
 
-## The HUD hides under a cutscene and under modal screens (review r2 D20: it
-## read through the dim of the summary and the rune cards).
+## The HUD hides under a cutscene; under a modal screen it dims to
+## UiState.MODAL_HUD_ALPHA and the world hints stop drawing (ux-designer ТЗ
+## UX-8, one flag UiState.modal_open; review r2 D20 had hidden it outright).
 func _sync_hud() -> void:
-	if hud_layer == null or not is_instance_valid(hud_layer) or not is_inside_tree():
+	if not is_inside_tree():
 		return
 	var modal := false
 	for n in get_tree().get_nodes_in_group("modal_screens"):
 		if is_instance_valid(n) and not n.is_queued_for_deletion():
 			modal = true
-	hud_layer.visible = not modal and not (is_instance_valid(scene_node) and scene_node.is_inside_tree())
+	UiState.modal_open = modal
+	get_tree().call_group(UiState.HINT_GROUP, "queue_redraw")
+	if hud_layer == null or not is_instance_valid(hud_layer):
+		return
+	hud_layer.visible = not (is_instance_valid(scene_node) and scene_node.is_inside_tree())
+	var layers: Array = [hud_layer]
 	for n in get_tree().get_nodes_in_group("hud_extra"):
 		if n is CanvasLayer:
 			(n as CanvasLayer).visible = hud_layer.visible
+			layers.append(n)
+	var a := UiState.hud_alpha(modal)
+	for l: CanvasLayer in layers:
+		for c in l.get_children():
+			if c is CanvasItem:
+				(c as CanvasItem).modulate.a = a
 
 ## Adds an enemy to the room: injects world, tier and walls, seeds its random
 ## stream, and puts it to sleep in pack `pack_id` (-1 = no pack) if `sleeping`.

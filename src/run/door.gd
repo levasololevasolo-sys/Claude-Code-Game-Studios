@@ -18,6 +18,31 @@ const H: float = 170.0
 ## Height of a painted door, px (its top carries the god's sign).
 const ART_H: float = 200.0
 
+# The sign plate (ux-designer ТЗ UX-7), laid out in 1080p screen px.
+## Plate fill: #120D12 at 0.75.
+const PLATE_COL: Color = Color(0.0706, 0.051, 0.0706, 0.75)
+## Plate padding x / y, px.
+const PAD: Vector2 = Vector2(10, 6)
+## Narrowest plate, px.
+const PLATE_MIN_W: float = 220.0
+## Safe zone kept from the screen edges, px.
+const SAFE: float = 64.0
+## Vertical step when two plates overlap, px.
+const STACK_STEP: float = 36.0
+## Line sizes: «за следующей комнатой:», the reward, «E — войти» / the note.
+const FS_HEAD: int = 18
+const FS_REWARD: int = 26
+const FS_KEY: int = 22
+## Group of the doors whose plates are laid out together.
+const GROUP: StringName = &"door_plates"
+
+func _ready() -> void:
+	add_to_group(UiState.HINT_GROUP)
+	add_to_group(GROUP)
+
+func _process(_dt: float) -> void:
+	queue_redraw()  # the plate follows the camera in screen space
+
 ## Text under the sign (doors.json label).
 func label() -> String:
 	var type := String(info.get("type", ""))
@@ -120,19 +145,116 @@ func _draw() -> void:
 		GodGlyph.door_icon(self, type, String(info.get("god", "")), Vector2(0, -H - 52), 30.0, Color(col, a))
 	_draw_lines(font, text_y, a)
 
-## The sign text: «за следующей комнатой:», the label, the note or «E — войти».
-func _draw_lines(font: Font, text_y: float, a: float) -> void:
-	var lines: PackedStringArray = []
+## The plate's lines: [{text, size, colour}] — «за следующей комнатой:» (reward
+## doors), the label in the sign colour, then the note or «E — войти» (nearest
+## door only). Texts are translated.
+func plate_lines(a: float) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
 	if is_reward_door():
-		lines.append("за следующей комнатой:")
-	lines.append(label())
+		out.append({ "text": Loc.t("за следующей комнатой:"), "size": FS_HEAD, "colour": Color(0.86, 0.83, 0.76, a) })
+	var col := colour().lightened(0.25)
+	col.a = a
+	out.append({ "text": Loc.t(label()), "size": FS_REWARD, "colour": col })
 	if note != "":
-		lines.append(note)
+		out.append({ "text": Loc.t(note), "size": FS_KEY, "colour": Color(1, 1, 1, a) })
 	elif near and active:
-		lines.append("E — войти")
+		out.append({ "text": Loc.t("E — войти"), "size": FS_KEY, "colour": Color(1.0, 0.86, 0.5, a) })
+	return out
+
+## Plate size for lines of widths `ws` and heights `hs`: text plus PAD, at least
+## PLATE_MIN_W wide. Pure.
+static func plate_size(ws: Array[float], hs: Array[float]) -> Vector2:
+	var w := 0.0
+	var h := 0.0
+	for x in ws:
+		w = maxf(w, x)
+	for y in hs:
+		h += y
+	return Vector2(maxf(w + PAD.x * 2.0, PLATE_MIN_W), h + PAD.y * 2.0)
+
+## Plate rect of size `sz` centred on screen x `cx`, bottom at `bottom`, kept
+## inside [SAFE, screen − SAFE] (x and the top edge). Pure.
+static func plate_rect(cx: float, bottom: float, sz: Vector2, screen: Vector2) -> Rect2:
+	var lo := SAFE + sz.x * 0.5
+	var hi := screen.x - SAFE - sz.x * 0.5
+	var x := clampf(cx, lo, hi) if lo <= hi else screen.x * 0.5
+	var y := maxf(bottom - sz.y, SAFE)
+	return Rect2(x - sz.x * 0.5, y, sz.x, sz.y)
+
+## Vertical offsets that pull overlapping plates apart: in order, each plate
+## rises STACK_STEP px until it clears every plate placed before it. Pure.
+static func separate(rects: Array[Rect2]) -> Array[float]:
+	var out: Array[float] = []
+	var placed: Array[Rect2] = []
+	for r in rects:
+		var dy := 0.0
+		var q := r
+		for _i in 8:
+			var hit := false
+			for p in placed:
+				if p.intersects(q):
+					hit = true
+					break
+			if not hit:
+				break
+			dy -= STACK_STEP
+			q = Rect2(r.position + Vector2(0, dy), r.size)
+		placed.append(q)
+		out.append(dy)
+	return out
+
+## This door's plate in screen px before separation (text_y = local y of its
+## bottom), with the line heights in `hs`.
+func _screen_plate(font: Font, text_y: float, lines: Array[Dictionary], hs: Array[float]) -> Rect2:
+	var ws: Array[float] = []
+	for l in lines:
+		ws.append(font.get_string_size(String(l.text), HORIZONTAL_ALIGNMENT_LEFT, -1, int(l.size)).x)
+		hs.append(font.get_height(int(l.size)))
+	var at := get_global_transform_with_canvas() * Vector2(0, text_y)
+	return plate_rect(at.x, at.y, plate_size(ws, hs), get_viewport_rect().size)
+
+## Draws the plate in screen space (UX-7): fill, the lines centred, clamped to
+## the safe zone with the camera, lifted when it overlaps a neighbour's plate.
+func _draw_lines(font: Font, text_y: float, a: float) -> void:
+	if UiState.modal_open:
+		return  # UX-8: no world hint under a modal screen
+	font = UiFont.get_font()
+	var lines := plate_lines(a)
+	var hs: Array[float] = []
+	var mine := _screen_plate(font, text_y, lines, hs)
+	_plate_y = text_y
+	# lay out with the other doors' plates, ordered by screen x then id
+	var doors: Array = get_tree().get_nodes_in_group(GROUP).filter(func(d: Node) -> bool:
+		return d is Door and d.is_inside_tree() and d.visible and not d.is_queued_for_deletion())
+	doors.sort_custom(func(p: Door, q: Door) -> bool:
+		var px := p.get_global_transform_with_canvas().origin.x
+		var qx := q.get_global_transform_with_canvas().origin.x
+		return px < qx if px != qx else p.get_instance_id() < q.get_instance_id())
+	var rects: Array[Rect2] = []
+	var me := -1
+	for d: Door in doors:
+		if d == self:
+			me = rects.size()
+			rects.append(mine)
+		else:
+			var dh: Array[float] = []
+			rects.append(d._screen_plate(font, d._plate_y, d.plate_lines(1.0), dh))
+	var dy := separate(rects)[me] if me >= 0 else 0.0
+	var r := Rect2(mine.position + Vector2(0, dy), mine.size)
+	draw_set_transform_matrix(get_global_transform_with_canvas().affine_inverse())
+	draw_rect(r, Color(PLATE_COL, PLATE_COL.a * a))
+	var y := r.position.y + PAD.y
 	for i in lines.size():
-		var fs := 13 if i == 0 and is_reward_door() else 15
-		draw_string(font, Vector2(-90, text_y - (lines.size() - 1 - i) * 18), Loc.t(lines[i]), HORIZONTAL_ALIGNMENT_CENTER, 180, fs, Color(1, 1, 1, a) if i > 0 or not is_reward_door() else Color(0.8, 0.8, 0.75, a))
+		var l: Dictionary = lines[i]
+		var fs := int(l.size)
+		var base := y + font.get_ascent(fs)
+		draw_string_outline(font, Vector2(r.position.x, base), String(l.text), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, fs, 4, Color(0.05, 0.03, 0.04, 0.9 * a))
+		draw_string(font, Vector2(r.position.x, base), String(l.text), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, fs, l.colour)
+		y += hs[i]
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+
+## Local y of the plate's bottom from the last draw (neighbours lay out with it).
+var _plate_y: float = -H - 100.0
 
 ## Опасная дверь (redesign-plan БС-1): a dark gate with claw-torn planks and a
 ## red ink-outlined warning sign above it, pulsing; the Хозяин's eyes in the gap.

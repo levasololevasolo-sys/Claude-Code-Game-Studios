@@ -52,16 +52,18 @@ func _draw() -> void:
 	var s := hero.sub
 	var kind := String(w.row().get("kind_name", w.body().get("name", ""))) if w else ""
 	var wide := TEXT_X + 120.0
+	# UX-2: the U slot shows with a sub in hand or after the «sub» lesson.
+	var show_u := s != null or HudReveal.sub_slot(HudReveal.staged(), false, HudReveal.flags(), HudReveal.live())
 	if w:
 		wide = maxf(wide, TEXT_X + font.get_string_size(Loc.t(w.title()), HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x)
 		wide = maxf(wide, TEXT_X + 70.0 + font.get_string_size(Loc.t(kind), HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL).x)
 	if s:
 		wide = maxf(wide, TEXT_X + font.get_string_size(Loc.t(s.title()), HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x + 70.0)
-	else:
+	elif show_u:
 		wide = maxf(wide, 40.0 + font.get_string_size(Loc.t(NO_SUB), HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL).x)
 	wide = minf(wide + 14.0, W)
 	_wide = wide
-	draw_rect(Rect2(0, 0, wide, 124), Color(0.03, 0.05, 0.06, 0.72))
+	draw_rect(Rect2(0, 0, wide, 124 if show_u else 64), Color(0.03, 0.05, 0.06, 0.72))
 	key_cap(self, font, Vector2(8, 18), "J")
 	if w:
 		if _wi:
@@ -70,6 +72,8 @@ func _draw() -> void:
 		WeaponDrop.draw_stars(self, Vector2(TEXT_X, 44), w.q, 8.0)
 		draw_string(font, Vector2(TEXT_X + 70, 54), Loc.t(kind), HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL, Color(0.95, 0.93, 0.87, 0.92))
 	_draw_spare(font)
+	if not show_u:
+		return
 	key_cap(self, font, Vector2(8, 80), "U")
 	if s == null:
 		draw_string(font, Vector2(40, 101), Loc.t(NO_SUB), HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL, Color(0.95, 0.93, 0.87, 0.85))
