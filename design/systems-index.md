@@ -1,7 +1,7 @@
 # Навь — systems index (code map)
 
 > 2026-11-29, from the game branch at 898d379. A map from each system to where it lives.
-> **[branch]** = on an unmerged branch (named). The design-side list with GDD status is
+> All rows are merged into the game branch (wave 3 merge). The design-side list with GDD status is
 > `design/gdd/systems-index.md`; the brief is `design/game-brief.md`.
 > Paths: code under `src/`, data under `assets/data/`, unit tests under `tests/unit/`.
 
@@ -25,8 +25,8 @@
 | Горн Сварога forge | `run/run_director.gd`, `ui/rune_offer_screen.gd` | `svarog.json` | `gods/` |
 | Doors and forks, pacing | `run/door_rules.gd`, `run/door.gd`, `run/level_flow.gd` | `doors.json` | `run/` |
 | Перекрёсток, curses, gifts | `run/crossroads_rules.gd` | `crossroads.json` | `run/` |
-| Dangerous door, mini-bosses, trophies **[branch `wave2-minibosses`]** | `enemies/mini_boss.gd`, `run/miniboss_rules.gd`, `run/trophy_rules.gd`, `run/trophy_pickup.gd` | `mini_bosses.json` | `enemies/`, `run/` |
-| Встреча door, barks **[branch `wave3-path`]** | `run/meeting_rules.gd`, `ui/meeting_screen.gd`, `story/bark_rules.gd` | `meetings.json`, `barks.json` | `run/`, `story/` |
+| Dangerous door, mini-bosses, trophies | `enemies/mini_boss.gd`, `run/miniboss_rules.gd`, `run/trophy_rules.gd`, `run/trophy_pickup.gd` | `mini_bosses.json` | `enemies/`, `run/` |
+| Встреча door, barks | `run/meeting_rules.gd`, `ui/meeting_screen.gd`, `story/bark_rules.gd` | `meetings.json`, `barks.json` | `run/`, `story/` |
 | Encounters, threat budget | `world/encounter_runner.gd`, `world/encounter_site.gd`, `run/threat_budget.gd` | `encounters.json`, `threat.json` | `world/`, `run/` |
 | Удаль, boss weakness, Коробейник | `run/udal_rules.gd`, `run/boss_weak_rules.gd`, `run/peddler_rules.gd` | `tuning.json`, `boss_weak.json`, `peddler.json` | `run/` |
 | Level generation | `world/level_gen.gd`, `world/room_gen.gd`, `world/level_mode.gd`, `world/rooster_hut.gd` | `locations.json`, `room_templates_*.json`, `chunks_*.json` | `level_gen/`, `room_gen/`, `world/` |
@@ -42,7 +42,7 @@
 | Узел гибели, blood grudge, run towel | `meta/grudge_rules.gd`, `run/grudge_keeper.gd`, `world/soul_knot.gd`, `ui/run_towel.gd` | `grudge.json`, `run_towel.json` | `grudge/` |
 | Onboarding, tutorial | `meta/unlock_flow.gd`, `ui/tutorial_rules.gd` | `unlock_flow.json`, `tutorial.json` | `meta/`, `ui/` |
 | Story scenes, prologue | `story/story_rules.gd`, `story_scene.gd`, `prologue.gd`, `death_pull.gd` | `scenes.json`, `dialogue.json` | `story/` |
-| True end, былина **[branch `wave2-story`]** | `story/finale.gd`, `story/bylina.gd` | `scenes.json`, `bayun.json` | `story/` |
+| True end, былина | `story/finale.gd`, `story/bylina.gd` | `scenes.json`, `bayun.json` | `story/` |
 | Difficulty | `core/difficulty.gd` | `difficulty.json` | `core/` |
 | Settings, accessibility | `core/settings.gd`, `ui/settings_screen.gd` | `accessibility.json` | `core/` |
 | HUD | `ui/run_hud.gd`, `ui/build_bar.gd`, `ui/amulet_hud.gd`, `ui/weapon_hud.gd`, `ui/minimap.gd` | `build_bar.json` | `ui/` |

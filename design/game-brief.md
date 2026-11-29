@@ -2,8 +2,7 @@
 
 > Rewritten 2026-11-29 from the code, `assets/data/` and `git log` (game branch
 > `claude/project-thread-4dhwzb` at 898d379). It describes what exists, not plans.
-> Items marked **[branch]** are built and tested on a branch that has not been merged
-> into the game branch yet. The owner's original intake answers and after-play notes
+> Everything listed is merged into the game branch (wave 3 merge). The owner's original intake answers and after-play notes
 > are in this file's git history (before this rewrite). System → file map:
 > `design/systems-index.md`.
 
@@ -30,7 +29,7 @@ bindings, rebinding.
 2. Each location is a generated graph level (or chained rooms) of fights; a fork of 2-3 doors shows
    what lies behind each (god rune, forge, resource, heal, weapon, Перекрёсток, dangerous door, Встреча).
 3. The location ends at its lair boss and a Привал (heal, save, the Коробейник, next location or home).
-4. Death or win: run summary (embroidered towel, Баюн's былина **[branch]**), back at the base spend
+4. Death or win: run summary (embroidered towel, Баюн's былина), back at the base spend
    embers and resources, then a new run.
 
 ## Systems that exist now
@@ -48,14 +47,14 @@ bindings, rebinding.
   the first win. Boss weakness as a build target (С-14).
 - **Route doors.** God doors, the forge, Род, resource, heal, arms; Перекрёсток (a deal with Недоля:
   a curse that turns into a gift, gifts last to the end of the location); the dangerous door of the
-  mini-boss **[branch]**; «Встреча» with 11 trail events and barks **[branch]**. Encounter kinds
+  mini-boss; «Встреча» with 11 trail events and barks. Encounter kinds
   (ambush, defend, bombard, nest; locked rooms) and a per-room threat budget. «До третьих петухов» hut timer before a lair.
 - **Locations and bosses.** 1 Топь Кикиморы (Кикимора), 2 Тёмный бор (Лихо Одноглазое, or Баба Яга),
   3 Царство Морены (Морена), 4 Калинов мост (Змей Горыныч, a giant boss beyond the frame),
   5 Кощеево царство (Кощей Бессмертный). Each boss has three phases, extra moves per full clear,
   and a kneel-and-finish with a folk weapon. 31 ordinary enemy kinds with elite marks and pack recipes;
   the Навий витязь elite gives a rune, weapon or chest.
-- **Mini-bosses and trophies [branch `wave2-minibosses`].** Five Хозяева мест (Водяной, Леший, Метелица,
+- **Mini-bosses and trophies.** Five Хозяева мест (Водяной, Леший, Метелица,
   Соловей-разбойник, Вий), one optional dangerous door per location. A kill gives «Трофей хозяина» for
   the run (a passive plus a weaker matching location boss: Надлом starts at 0.35, weakness shown from
   phase 1) and «Хозяйская доля» (35 embers, 6 res). The first kill on a save gives a «Печать хозяина»,
@@ -67,7 +66,7 @@ bindings, rebinding.
   offer of a gentler level after many deaths, onboarding that opens mechanics run by run.
 - **Story and ending.** Playable prologue «Ночь на мосту»; first win «На нитке»; Кощей's truth on a
   needle win; base NPCs (Доля, Сова, Потап, Офеня, Пророк, Чур, Баюн) with an event-picked dialogue
-  bank; death as a thread pulling the hero up. **[branch `wave2-story`]** the main line to the true
+  bank; death as a thread pulling the hero up. the main line to the true
   end «Мост цел» (a needle win after 4 wins: walk the bridge, cross or stay) and the былина.
 - **Difficulty and accessibility.** Сказка / Былина / Навь levels. Settings tabs: rebinding, volumes,
   shake, flash, darkness filter, particles, threat colours and colourblind profiles, damage numbers
@@ -78,7 +77,7 @@ bindings, rebinding.
 - **Mini-bosses**: procedural shapes in the moonlit palette with ink outline (`sheet` empty in
   `mini_bosses.json`) until the image service is back.
 - **Баба Яга**: no drawn sheet under `assets/art/`; drawn in code.
-- Finale figures (Мирон, Морена on the bridge, the souls) are ink shapes in code **[branch]**.
+- Finale figures (Мирон, Морена on the bridge, the souls) are ink shapes in code.
 - UI screens (main menu, pause, settings, difficulty, god choice), the amulet HUD ring, doors, reward
   orbs, chests, seals, artifact icons, cut limbs and hero shots use code-drawn placeholder looks.
 - Drawn art exists for the hero (7 tiers), all 31 ordinary enemy kinds, five lair bosses, base NPCs,
