@@ -23,3 +23,7 @@ WARNING: All audio drivers failed, falling back to the dummy driver.
 [dark-audio-check] OK   charge steps play the ladder note
 [dark-audio-check] OK   charge 100 plays the full-charge chord
 [dark-audio-check] OK   charge 100: Music filter open (off), cutoff 19762 Hz
+[dark-audio-check] OK   Flare dawn: filter off at charge 0, reverb wet 0.36
+[dark-audio-check] OK   Flare plays Перун's Flare motif
+[dark-audio-check] OK   rune taken: Жива motif + epic sting
+[dark-audio-check] OK   duo: two motifs at once
