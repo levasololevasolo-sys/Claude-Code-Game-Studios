@@ -1,0 +1,91 @@
+OK   run starts with a rune offer
+  rune taken: zhiva_s (offer ["zhiva_s", "zhiva_p", "zhiva_f"])
+OK   room 1: 2 enemies, no doors while they live
+OK   all 2 enemies sleep on entry (0 awake 5 frames after entry, hero at x 160)
+  cleared room 1 -> reward { "type": "loot", "god": "" } at x 1270 (room w 1920)
+OK   reward appears at the right edge (x 1270 of 1920)
+  doors (since_god 1, gap_need 1): Руна: Купала, Живой родник, Встреча на тропе
+OK   doors open after the reward: 3
+OK   god door shows its god: Руна: Купала
+screenshot run-door-fork.png
+  enter door 0: Руна: Купала
+  enter room tier 1 room 2 (w 3840, packs 2), reward { "type": "god", "god": "kupala" }, hp 100
+OK   room 2: 6 enemies, no doors while they live
+OK   all 6 enemies sleep on entry (0 awake 5 frames after entry, hero at x 160)
+  udal step 5 reached: +5 embers
+  cleared room 2 -> reward { "type": "god", "god": "kupala" } at x 3190 (room w 3840)
+OK   reward appears at the right edge (x 3190 of 3840)
+  god voice kupala: Огонь и вода не враги. Они просто встретились.
+  rune taken: kupala_s (offer ["kupala_s", "kupala_p", "kupala_f"])
+  doors (since_god 0, gap_need 2): Живой родник, Оружие
+OK   doors open after the reward: 2
+  enter door 0: Живой родник
+  enter room tier 1 room 3 (w 3840, packs 2), reward { "type": "heal", "god": "" }, hp 100
+OK   room 3: 6 enemies, no doors while they live
+OK   all 6 enemies sleep on entry (0 awake 5 frames after entry, hero at x 160)
+  udal step 5 reached: +5 embers
+  cleared room 3 -> reward { "type": "heal", "god": "" } at x 3190 (room w 3840)
+OK   reward appears at the right edge (x 3190 of 3840)
+  doors (since_god 1, gap_need 2): Добыча: угли и ресурс, Оружие
+OK   doors open after the reward: 2
+  enter door 0: Добыча: угли и ресурс
+  enter room tier 1 room 4 (w 5120, packs 3), reward { "type": "loot", "god": "" }, hp 100
+OK   room 4: 8 enemies, no doors while they live
+OK   all 8 enemies sleep on entry (0 awake 5 frames after entry, hero at x 160)
+  udal step 5 reached: +5 embers
+  knight killed at x 1600: reward stones laid
+  cleared room 4 -> reward { "type": "loot", "god": "" } at x 4470 (room w 5120)
+OK   reward appears at the right edge (x 4470 of 5120)
+  doors (since_god 2, gap_need 2): Логово: Кикимора Болотная
+OK   doors open after the reward: 1
+  enter door 0: Логово: Кикимора Болотная
+  boss kikimora weakness mult 0.94
+  enter lair tier 1 room 4 (w 2200, packs 0), reward {  }, hp 100
+OK   lair 4: 1 enemies, no doors while they live
+OK   all 1 enemies sleep on entry (0 awake 5 frames after entry, hero at x 160)
+  arms drop (boss): arm koromyslo ★☆☆ [], pity { "e": 1, "l": 1 }
+  boss kikimora killed: +40 embers
+  bark boss_down: Не держи зла, хозяин.
+  cleared lair 4 -> reward { "type": "lair", "god": "" } at x 1550 (room w 2200)
+OK   reward appears at the right edge (x 1550 of 2200)
+  lair gods offered: ["kupala", "veles", "stribog"]
+OK   lair reward = 3 different gods ["kupala", "veles", "stribog"]
+screenshot run-god-choice.png
+  lair god chosen: kupala (of ["kupala", "veles", "stribog"])
+  god voice kupala: Горит и не сгорает. Как ты.
+  rune taken: kupala_f (offer ["kupala_f", "kupala_p", "kupala_d"])
+  doors (since_god 0, gap_need 2): Привал
+OK   doors open after the reward: 1
+  enter door 0: Привал
+  enter haven tier 1 room 4 (w 1700, packs 0), reward {  }, hp 100
+  haven weakness: Говорят про Лихо Одноглазое: У Лиха один глаз: его слепит свет и зеркальце, а соль не пускает за порог.
+  haven: healed +0 to 100, save written true to user://w6_run.json
+  doors (since_god 0, gap_need 2): Дальше: Тёмный бор, На заставу с добычей (E дважды)
+OK   reached the haven after 5 rooms
+screenshot run-haven.png
+OK   save holds the run at the haven (seed 1268879488, version 4)
+OK   saved run matches: embers 166, runes { "aura": "", "dash": "", "flare": "kupala_f", "strike": "kupala_s" }
+  enter door 0: Дальше: Тёмный бор
+  enter room tier 2 room 1 (w 3200, packs 1), reward { "type": "loot", "god": "" }, hp 100
+OK   went on to tier 2 room 1
+  hero died in room 1, killed by Лешачонок
+OK   the red thread pulls the hero: «Ветки цепляются. Это не за тебя, это за нить.»
+death pull: hero (774.0712, 639.9987) vis (0.0, -115.2437) a 0.89 cam (913.7095, 380.0)
+screenshot death-pull.png
+  run ended (dead): Где: Тёмный бор, комната 1 | Сложность: Былина | Кто убил: Лешачонок (касание, 100000 урона) | Совет: уходит под землю: жди, где вылезет | Комнат зачищено: 5   Убито врагов: 23   Хозяев логова повержено: 1 | Дары богов в этом забеге: |   Удар — Купальский огонь (ур. 1) |   Вспышка — Костёр на воде (ур. 1) | Добыча забега: угли 166   болотное железо 25, сердца 1 | Угли забега: 50 потеряно в Нави, 116 донесено в банк | Банк углей: 0 → 116   (забегов всего: 2) | Цель у Потапа: Голова, ярус 1. Не хватает: угли: есть 116 из 300 | На месте гибели остался узел: 25 углей, его сторожит Лешачонок
+  bylina: Дошёл Нитка до Тёмного бора. Там деревья слушают, а Лихо считает шаги. / Купала ему воду да огонь смешал. Горячо и мокро, как в бане. / Тут его и сломали. Кто сломал? Лешачонок. Запомнил? Он тоже.
+OK   summary after death
+screenshot run-summary.png
+OK   summary names the killer: Лешачонок
+OK   death banks death_keep of the embers: 0 + 116 of 166 = 116
+OK   save after death: run null, meta embers 116.0, runs 2.0
+  enter base: visit 1, lines ["dolya", "potap", "sova", "bayun", "chur", "ofenya", "prorok"], save true
+OK   after the summary the hero is at the base
+  gate: new run
+  patrons: ["dazhbog", "mokosh", "veles", "zhiva"] (duo pairs 2)
+  new run seed 230953526, finished runs 2, gods open ["dazhbog", "mokosh", "veles", "zhiva"], door types ["god", "loot", "heal", "rod", "arms", "surica"]
+  enter room tier 1 room 1 (w 2560, packs 1), reward { "type": "heal", "god": "" }, hp 100
+  start offer: mokosh
+  god voice mokosh: Все нити у меня в руке. Твоя тоже.
+OK   new run started (seed 230953526), its start offer is open
+DONE: 0 failed checks
