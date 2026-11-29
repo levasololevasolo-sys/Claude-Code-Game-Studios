@@ -34,6 +34,9 @@ static func state(meta: MetaState) -> Dictionary:
 		var v := mini(meta.wins, 3)
 		s = { "max": v, "pick": v }
 		meta.extra[SAVE_KEY] = s
+		# review3 logic N6: the Пророк still explains the виток the save opens on
+		# (w3: the Хозяева's Навья стадия), as if the win had just opened it.
+		NaviStory.note_new(meta, 0, v)
 	var d: Dictionary = s
 	d["max"] = maxi(0, int(d.get("max", 0)))
 	d["pick"] = clampi(int(d.get("pick", d.max)), 0, int(d.max))

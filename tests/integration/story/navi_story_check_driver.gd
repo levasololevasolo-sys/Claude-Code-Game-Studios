@@ -117,6 +117,8 @@ func _run() -> void:
 		return _finish()
 	var sc: StoryScene = _d.base.story
 	_check(sc.scene_id == "nv_s06_ne_seichas", "it is «Не сейчас» (%s)" % sc.scene_id)
+	# review3 logic N2: the visit's lines are picked after the scene, not before
+	_check(not _d.base.planned and _d.base.picked.is_empty(), "no line is picked while the scene plays")
 	var seen := await _play(sc, { "@cue": "story-s06-cue.png", "Сядь.": "story-s06-potap.png",
 		"Не сейчас. Тебя ждут": "story-s06-morena.png", "card Не сейчас": "story-s06-card.png" }, false)
 	await _frames(60)
@@ -124,6 +126,9 @@ func _run() -> void:
 	_check(m.story.flags.has("nv_s06_seen"), "scene flags set")
 	_check((m.story.get("navi_scenes", {}) as Dictionary).has("nv_s06_ne_seichas"), "scene marked seen")
 	_check(_d.base.story == null, "the base is free to talk again")
+	_check(_d.base.planned and not _d.base.picked.is_empty(), "the lines are picked once the scene finished (%d NPCs)" % _d.base.picked.size())
+	var s06_follow: Array = (_d.base.picked.values() + _d.base.leads.values().reduce(func(a: Array, b: Array) -> Array: return a + b, [])).filter(func(l: Dictionary) -> bool: return String(l.get("id", "")).ends_with("_s06") or String(l.get("id", "")).ends_with("_s06b"))
+	_check(not s06_follow.is_empty(), "a follow-up of «Не сейчас» can play on the same visit (%s)" % ", ".join(s06_follow.map(func(l: Dictionary) -> String: return String(l.id))))
 	var skipped := seen.filter(func(st: Dictionary) -> bool: return String(st.get("ru", "")).begins_with("Один раз донёс"))
 	_check(skipped.is_empty(), "the potap_forgiven branch is skipped without the flag")
 	var sd := SaveFile.read(game.save_path)
@@ -141,8 +146,8 @@ func _run() -> void:
 	_check(id == "nv_true_dedy", "the 20th clear on виток 19 with the flags gives «Деды» (%s)" % id)
 	var dd := StoryScene.navi(_w, m, "nv_true_dedy")
 	_w.add_child(dd)
-	await _play(dd, { "@cue": "storyfix-cue-dedy.png", "card Деды": "story-dedy-card.png" }, true)
-	_check(is_instance_valid(dd) and dd.current is StoryPrompt, "«Деды» waits on [E] Посмотреть вниз")
+	await _play(dd, { "@cue": "storyfix-cue-dedy.png", "card Деды": "story-dedy-card.png", "prompt Пустить": "story-dedy-pustit.png" }, true)
+	_check(is_instance_valid(dd) and dd.current is StoryPrompt and (dd.current as StoryPrompt).label == "Пустить", "«Деды» waits on [E] Пустить (review3 engagement B3)")
 	if is_instance_valid(dd):
 		await _frames(60)
 		_check(dd.current is StoryPrompt, "the prompt still waits after 60 frames")
@@ -170,9 +175,18 @@ func _run() -> void:
 	var t0 := Time.get_ticks_msec()
 	_w.add_child(cs)
 	await _wait(func() -> bool: return not is_instance_valid(cs) or cs.caption != null, 120)
-	await _frames(10)
-	var full := cs.caption.time if is_instance_valid(cs) and cs.caption != null else 0.0
+	# review3 engagement B8: a habitual tap right after the caption opens does not end it
+	await _frames(2)
+	var cap: StoryCaption = cs.caption if is_instance_valid(cs) else null
+	var t_press := cap._t if cap != null else -1.0
+	Input.action_press(&"interact")
+	await _frames(1)
+	Input.action_release(&"interact")
+	await _frames(2)
+	_check(cap != null and not cdone[0] and t_press < cap.grace(), "a tap %.2f s into the caption (grace %.1f s) does not end it" % [t_press, cap.grace() if cap != null else -1.0])
+	var full := cap.time if cap != null else 0.0
 	_note("  tap check: caption %.1f s, scene alive %s after %d ms" % [full, is_instance_valid(cs), Time.get_ticks_msec() - t0])
+	await _wait(func() -> bool: return cap == null or not is_instance_valid(cap) or cap._t >= cap.grace() + 0.1, 600)
 	Input.action_press(&"interact")
 	await _frames(3)
 	Input.action_release(&"interact")

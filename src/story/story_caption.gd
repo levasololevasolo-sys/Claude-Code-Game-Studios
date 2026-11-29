@@ -6,7 +6,9 @@
 ## the top there). The scene waits for `done` (review2 engagement B3): the
 ## caption ends by time, a tap of the interact key (press and release) ends it
 ## early, and while the key is held it stays past its time. A press carried
-## over from the box before it does not count until it is released.
+## over from the box before it does not count until it is released, and a
+## press in the first `grace()` s does not count either (review3 engagement B8:
+## the habitual [E] that closed the box before ended the caption unread).
 ## Usage: `var c := StoryCaption.make("Огонь гаснет.", 3.0, true); layer.add_child(c)`.
 class_name StoryCaption
 extends PanelContainer
@@ -27,6 +29,9 @@ const ITALIC: float = 0.3
 var text: String = ""
 var time: float = 2.0
 var on_black: bool = true
+## Most seconds a fresh caption ignores the interact key (grace(); StoryScene
+## sets it from tuning navi_cue_grace).
+var grace_max: float = 0.8
 var _t: float = 0.0
 var label: Label
 ## True once `done` was emitted (the caption is fading out).
@@ -43,6 +48,11 @@ static func make(p_text: String, p_time: float, p_black: bool) -> StoryCaption:
 	c.time = maxf(p_time, 0.1)
 	c.on_black = p_black
 	return c
+
+## Seconds from the start in which a press of the interact key is ignored:
+## min(grace_max, time * 0.3).
+func grace() -> float:
+	return minf(grace_max, time * 0.3)
 
 ## Seconds a caption of `p_text` stays: the step's `t`, at least `min_s`, and
 ## long enough to read at `cps` characters per s. Pure.
@@ -93,7 +103,7 @@ func tick(dt: float, down: bool) -> bool:
 	var first := _t == 0.0 and not _armed and _down
 	if first:
 		_down = down
-	elif down and not _down:
+	elif down and not _down and _t >= grace():
 		_armed = true
 	elif not down and _down and _armed:
 		_end()

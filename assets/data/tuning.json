@@ -579,6 +579,7 @@
   "story_history_max": 20,
   "story_fresh_max": 24, "_story_fresh_max": "fresh base-visit events kept while visits are skipped («Сразу в бой»): DialogueRules.record_run appends to the unconsumed list, the oldest drop first",
   "navi_cue_min": 3.0, "_navi_cue_min": "s a story-layer cue caption stays at least (StoryScene._cue): max(t, navi_cue_min, chars / navi_cue_cps)",
+  "navi_cue_grace": 0.8, "_navi_cue_grace": "s a fresh cue caption ignores the interact key (at most 30% of its time): the [E] that closed the box before does not end it unread (review3 engagement B8)",
   "navi_cue_cps": 14.0, "_navi_cue_cps": "reading speed of a cue caption, characters per s (subtitle norm 14-17; the interact key taps a caption on early, holding it keeps it)",
   "prologue_nudge_1": 10.0,
   "prologue_nudge_2": 20.0,

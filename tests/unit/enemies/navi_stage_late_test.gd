@@ -164,6 +164,38 @@ func test_koschei_19_says_the_needle_line_on_its_second_stage() -> void:
 	_to_stage(e, 2)
 	assert_array(e.stage_said).is_equal(["nv_kos_stage_11a", "nv_kos_stage_15"])
 
+func test_a_once_stage_line_is_said_only_when_it_is_shown() -> void:
+	# review3 logic N7: the lore line waits behind the row's own line; a once
+	# line marked said at the stage entry was lost when the fight ended first
+	var e := _boss("koschei", 11)
+	var m := _meta(14)
+	m.story.flags["nv_s12_seen"] = true
+	e.meta_override = m
+	_to_stage(e)
+	assert_str(e.stage_line_next_id).is_equal("nv_kos_stage_11")
+	assert_bool(m.story.said.has("nv_kos_stage_11")).is_false()
+	_ticks(e, float(e.stat("line_time")) + 0.1, Vector2(900, G))
+	assert_bool(m.story.said.has("nv_kos_stage_11")).is_true()
+	assert_str(e.stage_line_next_id).is_empty()
+	# said once: the next fight gets the repeatable line (review3 engagement B2)
+	var e2 := _boss("koschei", 11)
+	e2.meta_override = m
+	_to_stage(e2)
+	assert_str(e2.stage_line_next).is_equal(String(NaviStory.boss_lines().filter(func(l: Dictionary) -> bool: return String(l.id) == "nv_kos_stage_11a")[0].ru))
+
+func test_an_unshown_once_stage_line_comes_back_next_fight() -> void:
+	var e := _boss("koschei", 11)
+	var m := _meta(14)
+	m.story.flags["nv_s12_seen"] = true
+	e.meta_override = m
+	_to_stage(e)
+	# the fight ends before the line's turn: nothing is marked
+	assert_bool(m.story.said.has("nv_kos_stage_11")).is_false()
+	var e2 := _boss("koschei", 11)
+	e2.meta_override = m
+	_to_stage(e2)
+	assert_str(e2.stage_line_next_id).is_equal("nv_kos_stage_11")
+
 func test_morena_death_line_of_vitok_3_still_plays() -> void:
 	var e := _boss("morena", 3)
 	e.meta_override = _meta(3)

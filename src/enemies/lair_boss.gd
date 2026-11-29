@@ -109,6 +109,9 @@ var _nfx: Node2D
 ## The story-layer line (navi_boss_lines.json, moment navi_stage) waiting to be
 ## said once the stage row's own entry line has been read ("" = none).
 var stage_line_next: String = ""
+## Id of the once line in stage_line_next, marked said only when it is shown
+## (review3 logic N7: it was lost unseen when the fight ended first); "" = none.
+var stage_line_next_id: String = ""
 ## Tests only: the save the story lines read instead of the Game node's.
 var meta_override: MetaState
 
@@ -1085,8 +1088,9 @@ func stage_line(k: int) -> String:
 
 ## The story-layer line of stage `k`: navi_boss_lines.json moment "navi_stage"
 ## (stage_bank: this stage's lines not yet said in this fight) by
-## StoryRules.boss_line; "" without a save or a matching line. Marks it said.
-func stage_lore(k: int) -> String:
+## StoryRules.boss_line; "" without a save or a matching line. Marks a once
+## line said, unless `mark` is false: then its id waits in stage_line_next_id.
+func stage_lore(k: int, mark: bool = true) -> String:
 	var row: Dictionary = stage_rows[k - 1] if k >= 1 and k <= stage_rows.size() else {}
 	var meta: MetaState = _meta()
 	if meta != null:
@@ -1095,7 +1099,10 @@ func stage_lore(k: int) -> String:
 		if not l.is_empty():
 			stage_said.append(String(l.get("id", "")))
 			if bool(l.get("once", false)):
-				meta.story.said[String(l.id)] = true
+				if mark:
+					meta.story.said[String(l.id)] = true
+				else:
+					stage_line_next_id = String(l.id)
 			return String(l.get("ru", ""))
 	return ""
 
@@ -1121,8 +1128,9 @@ func _enter_stage(k: int) -> void:
 	attack_log.append(String(stage_row.get("id", "stage")))
 	# the stage row's entry line first, then the story layer's lore line
 	# (navi_boss_lines.json _note: «after the stage entry line»)
-	var story := stage_lore(k)
 	var own := String(stage_row.get("line", ""))
+	stage_line_next_id = ""
+	var story := stage_lore(k, own == "")
 	say(own if own != "" else story)
 	stage_line_next = story if own != "" else ""
 	if finisher_on and k >= stage_rows.size():
@@ -1147,6 +1155,10 @@ func navi_think(dt: float, hp_pos: Vector2) -> bool:
 	if line_t <= 0.0 and stage_line_next != "":
 		say(stage_line_next)
 		stage_line_next = ""
+		var meta: MetaState = _meta()
+		if stage_line_next_id != "" and meta != null:
+			meta.story.said[stage_line_next_id] = true
+		stage_line_next_id = ""
 	navi_k = move_toward(navi_k, 1.0, dt / maxf(stat("roar_time"), 0.1))
 	var look: Color = Color.WHITE.lerp(stage_look.tint, float(stage_look.k) * navi_k)
 	modulate = Color(look.r, look.g, look.b, modulate.a)

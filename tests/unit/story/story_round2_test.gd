@@ -99,13 +99,13 @@ func test_prorok_law_line_follows_navi_new_not_the_picked_vitok() -> void:
 	assert_array(ids).is_equal(["nv_prorok_w5", "nv_prorok_w6"])
 
 func test_lead_lines_leave_the_prorok_slot_for_his_other_lines() -> void:
-	var m := _meta(1, 2)
+	var m := _meta(2, 3)
 	m.story.said["prorok_meet"] = true
-	m.story.fresh = [{ "event": "win", "n": 1 }, { "event": "navi_new", "n": 2 }]
+	m.story.fresh = [{ "event": "win", "n": 2 }, { "event": "navi_new", "n": 3 }]
 	var r := DialogueRules.make(Tune.table("dialogue"))
 	var p := r.pick_visit(["prorok"], m)
-	assert_str(String(p.prorok.id)).is_not_equal("nv_prorok_w2")
-	assert_str(String(p.prorok.id)).is_equal("nv_prorok_v1")
+	assert_str(String(p.prorok.id)).is_not_equal("nv_prorok_w3")
+	assert_str(String(p.prorok.id)).is_equal("nv_prorok_v2")
 
 # ---------------- B15: the fresh cap ----------------
 
@@ -175,12 +175,13 @@ func test_summary_of_a_lagging_scene_waits_for_a_later_win() -> void:
 	var s := { "outcome": "win", "navi_before": 6, "navi_after": 7, "navi_max_before": 6, "navi_max_after": 7 }
 	# Act / Assert: nothing now, kept for later
 	assert_str(NaviStory.summary_settle(m, s)).is_equal("")
-	assert_int(int(m.story.get("sum_pending", -1))).is_equal(6)
-	# the scene played; the next win opens no виток: the waiting line shows once
+	assert_array(NaviStory.pending(m)).is_equal([6])
+	# the scene played; the next win opens no виток: the waiting line shows once,
+	# marked as a виток behind (review3 engagement B5)
 	m.story["navi_scenes"] = { "nv_s06_ne_seichas": true }
 	m.wins = 8
 	var s2 := { "outcome": "win", "navi_before": 7, "navi_after": 7, "navi_max_before": 7, "navi_max_after": 7 }
-	assert_str(NaviStory.summary_settle(m, s2)).is_equal("Виток 6. " + NaviStory.summary_line(6))
+	assert_str(NaviStory.summary_settle(m, s2)).is_equal("Позади виток 6. " + NaviStory.summary_line(6))
 	assert_bool(m.story.has("sum_pending")).is_false()
 
 # ---------------- engagement B3: captions ----------------
@@ -195,12 +196,19 @@ func test_caption_tap_advances_and_hold_keeps_it() -> void:
 	# a press carried over from the last box does not count
 	assert_bool(c.tick(0.1, true)).is_false()
 	assert_bool(c.tick(0.1, false)).is_false()
-	# tap: press and release ends it early
-	assert_bool(c.tick(0.5, true)).is_false()
+	# review3 engagement B8: a tap in the first grace() s does not end it
+	assert_float(c.grace()).is_equal(0.8)
+	assert_bool(c.tick(0.1, true)).is_false()
+	assert_bool(c.tick(0.05, false)).is_false()
+	assert_bool(c.over).is_false()
+	# tap after the grace: press and release ends it early
+	assert_bool(c.tick(0.6, false)).is_false()
+	assert_bool(c.tick(0.1, true)).is_false()
 	assert_bool(c.tick(0.05, false)).is_true()
 	# hold: past its time the caption stays while the key is down
 	var h: StoryCaption = auto_free(StoryCaption.make("x", 1.0, true))
 	h.tick(0.1, false)
+	h.tick(0.3, false)
 	h.tick(0.2, true)
 	assert_bool(h.tick(2.0, true)).is_false()
 	assert_bool(h.tick(0.05, false)).is_true()

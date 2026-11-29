@@ -198,17 +198,6 @@ func test_navi_new_event_fires_only_when_a_vitok_opens() -> void:
 	var line := { "id": "x", "npc": "prorok", "when": { "event": "navi_new", "n_min": 6, "n_max": 6 } }
 	assert_int(DialogueRules.match_event(line, DialogueRules.events_of(m), m)).is_greater_equal(0)
 
-func test_navi_pick_event_on_descent() -> void:
-	var m := _meta(10)
-	NaviStory.note_pick(m, 10, 10)
-	assert_array(m.story.fresh).is_empty()
-	NaviStory.note_pick(m, 10, 8)
-	var e: Dictionary = m.story.fresh[0]
-	assert_str(String(e.event)).is_equal("navi_pick")
-	assert_int(int(e.n)).is_equal(8)
-	assert_int(int(e.from)).is_equal(10)
-	assert_bool(e.has("up")).is_false()
-
 # ---------------- summary line ----------------
 
 func _win_summary(before: int, after: int, wins: int, story: Dictionary) -> Dictionary:
@@ -234,8 +223,10 @@ func test_summary_after_the_true_end_closes_then_rotates_from_the_first_line() -
 	var epi: Array = Tune.table("navi_lines").get("epilogue_lines", [])
 	var st := { "flags": { "nv_true_end": true }, "true_end_wins": 23, "navi_scenes": {} }
 	assert_str(NaviStory.summary_for(_win_summary(19, 20, 23, st))).is_equal("Виток 19. " + NaviStory.summary_line(19))
-	assert_str(NaviStory.summary_for(_win_summary(20, 20, 24, st))).is_equal(String(epi[0].ru))
-	assert_str(NaviStory.summary_for(_win_summary(20, 20, 25, st))).is_equal(String(epi[1].ru))
+	# review3 logic N3: the first clear after «Деды» shows the виток-20 line, then the rotation
+	assert_str(NaviStory.summary_for(_win_summary(20, 20, 24, st))).is_equal(NaviStory.summary_line(20))
+	assert_str(NaviStory.summary_for(_win_summary(20, 20, 25, st))).is_equal(String(epi[0].ru))
+	assert_str(NaviStory.summary_for(_win_summary(20, 20, 26, st))).is_equal(String(epi[1].ru))
 
 # ---------------- «Деды» on clear 20 ----------------
 

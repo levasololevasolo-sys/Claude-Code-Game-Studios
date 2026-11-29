@@ -55,6 +55,9 @@ func test_potap_confession_needs_the_first_win() -> void:
 	assert_str(String(r.pick_visit(["potap"], m).get("potap", {}).get("id", ""))).is_not_equal("potap_confess")
 	DialogueRules.record_run(m, "win", { "tier": 3 }, {}, Tune.table("dialogue"))
 	assert_bool(m.story.flags.has("won_1")).is_true()
+	# review3 canon r1 #48: not before Баюн's tale of the fall is told
+	assert_str(String(r.pick_visit(["potap"], m).get("potap", {}).get("id", ""))).is_not_equal("potap_confess")
+	m.story.flags["fall_told"] = true
 	assert_str(String(r.pick_visit(["potap"], m).get("potap", {}).get("id", ""))).is_equal("potap_confess")
 
 func test_first_win_scene_has_no_koschei_until_his_land_is_built() -> void:

@@ -19,10 +19,16 @@ var meta: MetaState
 var rules: DialogueRules
 ## npc -> line chosen for this visit.
 var picked: Dictionary = {}
-## npc -> lines said before the picked one on the first talk of this visit:
-## a teacher's unlock news (UnlockFlow, И-2) and the bank's `lead` lines (the
-## Пророк's виток laws). See visit_plan().
+## npc -> the other lines of the first talk of this visit: a teacher's unlock
+## news (UnlockFlow, И-2; said before the picked line, after it when that line
+## is a story head, see talk_queue) and the bank's `lead` lines (the Пророк's
+## виток laws, seeds that must not lose their window), said right after the
+## picked line and the hero's answer to it. See visit_plan().
 var leads: Dictionary = {}
+## True once this visit's lines are picked (visit_plan). With a navi scene on
+## this visit the picks wait until it finished (review3 logic N2), so a line
+## the scene makes stale is not picked and the scene's own follow-ups can play.
+var planned: bool = false
 ## True while an NPC's boxes play one after another (use() waits).
 var _talking: bool = false
 ## Id of the hero line hero_say() showed last ("" when none).
@@ -45,9 +51,6 @@ func setup(p_world: World, p_meta: MetaState) -> void:
 	meta = p_meta
 	z_index = -1
 	rules = DialogueRules.make(Tune.table("dialogue"))
-	var plan := visit_plan(rules, meta, UnlockFlow.enforce)
-	picked = plan.picked
-	leads = plan.leads
 	if meta.wins > 0:
 		Legacy.state(meta)  # an old winning save gets its tree (navi-legacy §5 edge 2)
 	for row: Dictionary in station_rows():
@@ -56,9 +59,10 @@ func setup(p_world: World, p_meta: MetaState) -> void:
 		var s := Station.new()
 		s.row = named_row(row, meta)
 		s.position = Vector2(float(row.x), Tune.f("ground_y"))
-		s.spark = rules.spark(picked.get(row.id, {})) or not (leads.get(row.id, []) as Array).is_empty()
 		add_child(s)
 		stations.append(s)
+	if NaviStory.next_scene(Tune.table("navi_scenes"), "base_visit", meta) == "":
+		plan_visit()
 	dress_hero()
 	_embers = meta.embers
 	_streak_line.call_deferred()
@@ -70,14 +74,31 @@ func setup(p_world: World, p_meta: MetaState) -> void:
 ## NPCs talk (use() waits for it). Its end marks it seen; the save is written.
 func _navi_scene() -> void:
 	if not is_inside_tree() or world == null:
+		plan_visit()
 		return
 	story = StoryScene.navi_for(world, meta, "base_visit")
 	if story == null:
+		plan_visit()
 		return
 	story.finished.connect(func() -> void:
 		story = null
+		plan_visit()
 		_changed())
 	world.add_child(story)
+
+## Picks this visit's lines (visit_plan) once and lights the stations that
+## have something to say. setup() calls it at once when no navi scene is due,
+## else _navi_scene() when the scene finished (review3 logic N2).
+func plan_visit() -> void:
+	if planned:
+		return
+	planned = true
+	var plan := visit_plan(rules, meta, UnlockFlow.enforce)
+	picked = plan.picked
+	leads = plan.leads
+	for s in stations:
+		var id := s.id()
+		s.spark = rules.spark(picked.get(id, {})) or not (leads.get(id, []) as Array).is_empty()
 
 ## Redesign И-3: after `streak` deaths in a row Доля offers «Нить Мокоши»
 ## (difficulty.json mokosh_offer; MokoshOffer rules). «Вплести нить» switches
@@ -156,7 +177,8 @@ static func present(cfg: Dictionary, m: MetaState) -> Array:
 ## take the teacher's slot, and Пряха's dolya_first_death, the head of her
 ## whole lore chain, was lost on the first visit of every player who died in
 ## run 1); `leads` npc -> [news, lead lines...]: the news is said before the
-## picked line, the lead lines (the Пророк's виток laws) after it. Only
+## picked line (after it when the line is a story head, talk_queue), the lead
+## lines (the Пророк's виток laws, window-bound seeds) after it. Only
 ## the visit is counted and the fresh events burned here: a line is recorded
 ## as said, with its `sets`, when its box opens (DialogueRules.apply_line in
 ## use()), so a line of an NPC the player never talks to stays unsaid.
@@ -178,16 +200,30 @@ static func visit_plan(p_rules: DialogueRules, m: MetaState, news_on: bool = tru
 
 ## The boxes of one use() of an NPC: on the first talk of the visit its
 ## unlock news, its picked `line`, then its lead lines; a "talk" NPC repeats
-## its line on later uses, an NPC with a menu goes straight to the menu. Pure.
+## its line on later uses, an NPC with a menu goes straight to the menu. When
+## the line is a story head (story_head) it comes before the news (review3
+## canon B1: Пряха's first words are not the parry lesson). Pure.
 static func talk_queue(leads_of: Array, line: Dictionary, was_heard: bool, kind: String) -> Array:
 	var q: Array = []
-	if not was_heard:
-		q.append_array(leads_of.filter(func(l: Dictionary) -> bool: return l.has("unlock")))
+	var news: Array = leads_of.filter(func(l: Dictionary) -> bool: return l.has("unlock")) if not was_heard else []
+	var head := story_head(line)
+	if not head:
+		q.append_array(news)
 	if not line.is_empty() and (not was_heard or kind == "talk"):
 		q.append(line)
+	if head:
+		q.append_array(news)
 	if not was_heard:
 		q.append_array(leads_of.filter(func(l: Dictionary) -> bool: return not l.has("unlock")))
 	return q
+
+## True when `line` opens a story thread and must be said before a teacher's
+## news: priority 100 and up, or the event first_death / first_visit. Pure.
+static func story_head(line: Dictionary) -> bool:
+	if line.is_empty() or line.has("unlock"):
+		return false
+	var ev := String((line.get("when", {}) as Dictionary).get("event", ""))
+	return int(line.get("priority", 0)) >= 100 or ev in ["first_death", "first_visit"]
 
 ## The NPC's answer to hero line `hero_id` (review logic #22): the hero bank's
 ## entry with after == hero_id whose text is a DLG_ key (an NPC line, e.g.
@@ -259,9 +295,12 @@ func hero_say(key: String, force: bool = false) -> String:
 	_hero_said = String(l.get("id", ""))
 	return String(l.get("ru", ""))
 
-## After an NPC line closed: a §7 choice (potap_confess, ofenya_confess), the
-## hero's answer line, then the NPC's menu.
-func _after_line(npc: String, line: Dictionary, kind: String) -> void:
+## Right after the NPC's picked line closed, before its lead lines (review3
+## logic N4): a §7 choice (potap_confess, ofenya_confess), or the hero's
+## answer and the NPC's reply to it. The hero's lines at the base are forced
+## past the bark cooldown (review3 logic N1: a refused one was lost for good,
+## the NPC's reply with it).
+func _after_line(npc: String, line: Dictionary) -> void:
 	var id := String(line.get("id", ""))
 	var choice := ""
 	var opts: PackedStringArray = []
@@ -298,16 +337,14 @@ func _after_line(npc: String, line: Dictionary, kind: String) -> void:
 		_changed()
 	else:
 		_hero_said = ""
-		var said := hero_say(id)
+		var said := hero_say(id, true)
 		if said == "" and String((line.get("when", {}) as Dictionary).get("event", "")) == "first_visit":
-			hero_say("first_visit:" + npc)
+			hero_say("first_visit:" + npc, true)
 		var reply := reply_to(_hero_said, meta.story.said) if _hero_said != "" else {}
 		if not reply.is_empty() and _station(npc) != null:
 			StoryRules.note_hero_line(meta, reply)
 			await _npc_box(npc, String(reply.get("ru", "")))
 			_changed()
-	if kind != "talk":
-		_open_menu.call_deferred(kind)
 
 ## Dresses the hero in the bought armor (or `armor` for a try-on).
 func dress_hero(armor: Dictionary = {}) -> void:
@@ -345,6 +382,8 @@ func use(id: String) -> void:
 	if id == "gate":
 		gate_used.emit()
 		return
+	if not planned:
+		return
 	var line: Dictionary = picked.get(id, {})
 	var kind := String(st.row.get("kind", "talk"))
 	var q := talk_queue(leads.get(id, []), line, heard.has(id), kind)
@@ -357,10 +396,11 @@ func use(id: String) -> void:
 	_talk(id, q, kind, line if line in q else q.back())
 
 ## Shows the boxes of `q` one after another; each line is recorded as heard
-## when its box opens (said, sets, told_). After the `main` line's box come
-## the §7 choice and the hero's answer (_after_line, once every box is shown);
-## after any other box the hero may answer at once (hero_first_visit after
-## the parry news).
+## when its box opens (said, sets, told_). Right after the `main` line's box
+## come the §7 choice or the hero's answer with the NPC's reply (_after_line),
+## then the rest of the boxes; after any other box the hero may answer at once
+## (hero_nv_prorok_v1 after the Пророк's first law). The menu opens after the
+## last box.
 func _talk(id: String, q: Array, kind: String, main: Dictionary) -> void:
 	_talking = true
 	for i in q.size():
@@ -369,12 +409,17 @@ func _talk(id: String, q: Array, kind: String, main: Dictionary) -> void:
 		await _npc_box(id, DialogueRules.text_of(l, meta, Tune.table("armor").get("titles", [])))
 		if not is_inside_tree():
 			return
-		if l != main:
-			hero_say(String(l.get("id", "")))
+		if l == main:
+			await _after_line(id, main)
+			if not is_inside_tree():
+				return
+		else:
+			hero_say(String(l.get("id", "")), true)
 		await get_tree().process_frame
 	_talking = false
 	_changed()
-	_after_line.call_deferred(id, main, kind)
+	if kind != "talk":
+		_open_menu.call_deferred(kind)
 
 ## One box of NPC `npc` saying `text`; returns when it closed.
 func _npc_box(npc: String, text: String) -> void:
@@ -446,14 +491,12 @@ func _open_menu(kind: String) -> void:
 		nv.rows_fn = func() -> Array: return navi_rows(meta, nt)
 		nv.sel = Navi.picked(meta)
 		nv.pick_fn = func(i: int) -> void:
-			var was := Navi.picked(meta)
 			var game := get_node_or_null("/root/Game")
 			if game and game.has_method("pick_navi"):
 				game.call("pick_navi", i)
 			else:
 				Navi.pick(meta, i)
 				Navi.level = Navi.picked(meta)
-			NaviStory.note_pick(meta, was, Navi.picked(meta))
 			nv.status = ""
 			_changed()
 		nv.closed.connect(func() -> void: screen = null)

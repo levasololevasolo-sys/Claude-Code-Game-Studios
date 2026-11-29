@@ -295,6 +295,7 @@ func _cue(t: float, text: String = "") -> void:
 		var cl := CanvasLayer.new()
 		cl.layer = 25
 		caption = StoryCaption.make(text, t, black)
+		caption.grace_max = Tune.f("navi_cue_grace")
 		cl.add_child(caption)
 		add_child(cl)
 		caption.tree_exited.connect(cl.queue_free)

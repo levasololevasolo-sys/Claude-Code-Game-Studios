@@ -106,7 +106,7 @@ static func merge_fresh(old: Variant, ev: Array, cap: int) -> Array:
 
 ## Events dropped first when the fresh list is over its cap.
 const MINOR_EVENTS: Array[String] = ["boss_beaten", "rune_first", "killed_by", "death", "death_streak",
-	"win_no_needle", "embers_spent", "return_home", "navi_pick"]
+	"win_no_needle", "embers_spent", "return_home"]
 
 ## `out` cut to `cap` events (see merge_fresh); changes and returns `out`.
 static func trim_fresh(out: Array, cap: int) -> Array:

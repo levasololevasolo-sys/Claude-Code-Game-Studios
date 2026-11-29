@@ -251,7 +251,9 @@ func test_epilogue_line_rotates_after_the_true_end() -> void:
 func test_summary_shows_the_epilogue_instead_of_the_turn_line() -> void:
 	var scr: RunSummaryScreen = auto_free(RunSummaryScreen.new())
 	scr.summary = { "outcome": "win", "navi_before": 19, "navi_after": 20, "bank_after": { "wins": 22, "story": { "flags": { "nv_true_end": true } } } }
-	assert_str(scr.navi_line()).is_equal(NaviStory.epilogue_line(22, { "nv_true_end": true }))
+	assert_str(scr.navi_line()).is_equal(NaviStory.epilogue_line(21, { "nv_true_end": true }))
+	scr.summary.bank_after.wins = 21
+	assert_str(scr.navi_line()).is_equal(NaviStory.summary_line(20))
 	scr.summary.bank_after.wins = 20
 	assert_str(scr.navi_line()).is_equal("Виток 19. " + NaviStory.summary_line(19))
 
