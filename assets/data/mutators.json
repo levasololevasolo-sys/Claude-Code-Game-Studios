@@ -14,11 +14,6 @@
       "_effect": "roots hang from the ceiling and berry bushes grow on the floor: a bush hit once drops its berries, healing heal_pct of max hp",
       "bushes": 2, "heal_pct": 0.08, "vines": 7
     },
-    "dark": {
-      "name": "Темно", "weight": 0.8, "kinds": ["arena", "hall", "corr", "shaft", "climb", "nook"],
-      "_effect": "dark_add on top of the room's darkness base while the hero is inside; cobwebs in the corners",
-      "dark_add": 0.18
-    },
     "collapse": {
       "name": "Обвал", "weight": 0.8, "kinds": ["arena", "hall", "corr", "shaft", "gauntlet"],
       "_effect": "rubble on the floor; while the hero is inside a stone falls every interval s near him after warn s of dust, dmg to whoever stands under it",

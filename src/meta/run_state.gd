@@ -31,6 +31,11 @@ var gap_need: int = 1
 var reward: Dictionary = {}
 var rooms_cleared: int = 0
 var kills: int = 0
+## Hero hits taken from enemies this run, and those of them «unseen» (CD-3:
+## the source was outside light and not self-lit when the attack began). The
+## balance bot reads both (unseen_hits must stay 0).
+var hero_hits: int = 0
+var unseen_hits: int = 0
 var bosses: int = 0
 var killed_by: String = ""
 ## How the last blow landed, e.g. "выстрел, 14 урона" (run summary), "" = unknown.

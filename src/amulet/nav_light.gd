@@ -77,6 +77,16 @@ static func in_light(pos: Vector2, hero_c: Vector2, hero_r: float, extra: Array[
 			return true
 	return false
 
+## True when `pos` is lit by a Flare's reveal or a parry spark (CD-4), not
+## by the hero's own circle or a brazier.
+func lit_by_flare_or_spark(pos: Vector2) -> bool:
+	if reveal_t > 0.0:
+		return true
+	for s in sparks:
+		if pos.distance_to(s.p as Vector2) <= float(s.r):
+			return true
+	return false
+
 ## True when a nav creature at `pos` is revealed now.
 func revealed(pos: Vector2) -> bool:
 	if reveal_t > 0.0 or world == null or world.player == null or not is_instance_valid(world.player):

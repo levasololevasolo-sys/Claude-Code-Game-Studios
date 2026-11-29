@@ -147,7 +147,9 @@ func _think_under(dt: float, hp_pos: Vector2) -> void:
 				st = "surface_w"
 				t = windup(stat("p2_mark_t"), fast(), stat("min_windup"))
 		"surface_w":
-			modulate.a = 0.15
+			# the drawn sheet shows only her head top and eye above the bog:
+			# that is the grab warning, so it shows in full (code look: faint)
+			modulate.a = 1.0 if art_skin else 0.15
 			if t <= 0.0:
 				st = "surface"
 				t = stat("p2_surface_t")

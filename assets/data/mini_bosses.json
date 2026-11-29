@@ -7,8 +7,9 @@
     "build_dps1": 37.7,
     "_build3": "design/balance/balance-pass-3-2026-11-29.md: the sim's median built boss dps is now 38.1/46.7/54.3/62.8/69.9 (rune_level_dmg, Сурица from run 1, svarog_per_run 3) = build_dps1 38.1 and +21%/location linear",
     "_build": "design/balance/balance-pass-2-2026-11-29.md: dps_growth was 0.35; the sim (tools/balance/run_sim.tscn) measures the median built boss dps 35.6/38.8/42.1/46.9/47.9 a location = +8.6%/location, and build_dps1 = that location-1 median. The TTK tests (mini_boss_test, boss_ttk_test) measure against it, not the bare sword",
-    "lo": 35,
-    "hi": 55
+    "lo": 45,
+    "hi": 70,
+    "_lo": "balance pass 5: was 35-55; GD-02 of the TZ asks 45-70 s"
   },
   "door": {
     "_note": "The dangerous door (design/gdd/mini-boss-rewards.md «Door rules»): at most one per location (MiniBossRules.door_ok), never on the save's first run, never in the fork of the Перекрёсток door (TrophyRules.door_allowed). Placed on fork pref_fork (0-based, clamped to the last), on a trail that is not the knight's, only on a fork with 2+ gates. Behind it the trail's shrine pays «Хозяйская доля» (reward).",
@@ -58,8 +59,10 @@
     "lore": "Водяной держит Топь под водой: мельницы, запруды и всех, кто в них утонул. Зовёт к себе водоворотом, бьёт струёй из-под ног, а утопленники встают за него сами. Не стой у края омута, когда вода закружилась.",
     "w": 150,
     "h": 200,
-    "hp": 610, "_hp": "design/balance/balance-pass-3-2026-11-29.md: was 684; хозяева мест a bit shorter than half a lair boss (40-52 s, band 35-55) under the raised build growth. Before: design/balance/balance-pass-2-2026-11-29.md: was 456; median built TTK on Былина 48-64 s (band 45-70)",
+    "hp": 765,
+    "_hp5": "balance pass 5 (design/balance/balance-pass-5-2026-11-29.md): was 610; run_sim median on Былина was 40-52 s, GD-02 asks 45-70", "_hp": "design/balance/balance-pass-3-2026-11-29.md: was 684; хозяева мест a bit shorter than half a lair boss (40-52 s, band 35-55) under the raised build growth. Before: design/balance/balance-pass-2-2026-11-29.md: was 456; median built TTK on Былина 48-64 s (band 45-70)",
     "dmg": 16,
+    "sheet": "res://assets/art/sprites/bosses_giant/mb_vodyanoy/",
     "look": {
       "shape": "vodyanoy",
       "body": "#5a86a0",
@@ -222,7 +225,8 @@
     "lore": "Леший водит путников кругами и меняет местами тропы и деревья. Корни у него ползут по земле прямой бороздой; деревья-обманки бьют сучьями, когда к ним подойдёшь. Где он встал, там тебя только что не было.",
     "w": 120,
     "h": 220,
-    "hp": 730, "_hp": "design/balance/balance-pass-3-2026-11-29.md: was 760; хозяева мест a bit shorter than half a lair boss (40-52 s, band 35-55) under the raised build growth. Before: design/balance/balance-pass-2-2026-11-29.md: was 468; median built TTK on Былина 48-64 s (band 45-70)",
+    "hp": 925,
+    "_hp5": "balance pass 5 (design/balance/balance-pass-5-2026-11-29.md): was 730; run_sim median on Былина was 40-52 s, GD-02 asks 45-70", "_hp": "design/balance/balance-pass-3-2026-11-29.md: was 760; хозяева мест a bit shorter than half a lair boss (40-52 s, band 35-55) under the raised build growth. Before: design/balance/balance-pass-2-2026-11-29.md: was 468; median built TTK on Былина 48-64 s (band 45-70)",
     "dmg": 18,
     "look": {
       "shape": "leshy",
@@ -398,7 +402,8 @@
     "lore": "Метелица закрывает свет снежной пеленой: пока она в пелене, видно только её глаза да летящие иглы. Ледяные пики бегут к тебе из-под снега рядом. Пелена тает сама; не жди её у стены.",
     "w": 110,
     "h": 200,
-    "hp": 830, "_hp": "design/balance/balance-pass-3-2026-11-29.md: was 829; хозяева мест a bit shorter than half a lair boss (40-52 s, band 35-55) under the raised build growth. Before: design/balance/balance-pass-2-2026-11-29.md: was 444; median built TTK on Былина 48-64 s (band 45-70)",
+    "hp": 1060,
+    "_hp5": "balance pass 5 (design/balance/balance-pass-5-2026-11-29.md): was 830; run_sim median on Былина was 40-52 s, GD-02 asks 45-70", "_hp": "design/balance/balance-pass-3-2026-11-29.md: was 829; хозяева мест a bit shorter than half a lair boss (40-52 s, band 35-55) under the raised build growth. Before: design/balance/balance-pass-2-2026-11-29.md: was 444; median built TTK on Былина 48-64 s (band 45-70)",
     "dmg": 18,
     "flies_h": 40,
     "look": {
@@ -549,7 +554,8 @@
     "lore": "Соловей сидит в гнезде на дубах у моста. Свист его — конус: кто в нём, того отбросит и оглушит. Из гнезда он падает на того, над кем повисла его тень, а кистенём бьёт с разбега. От свиста уходи вбок или за спину, не назад.",
     "w": 130,
     "h": 200,
-    "hp": 945, "_hp": "design/balance/balance-pass-3-2026-11-29.md: was 936; хозяева мест a bit shorter than half a lair boss (40-52 s, band 35-55) under the raised build growth. Before: design/balance/balance-pass-2-2026-11-29.md: was 390; median built TTK on Былина 48-64 s (band 45-70)",
+    "hp": 1145,
+    "_hp5": "balance pass 5 (design/balance/balance-pass-5-2026-11-29.md): was 945; run_sim median on Былина was 40-52 s, GD-02 asks 45-70", "_hp": "design/balance/balance-pass-3-2026-11-29.md: was 936; хозяева мест a bit shorter than half a lair boss (40-52 s, band 35-55) under the raised build growth. Before: design/balance/balance-pass-2-2026-11-29.md: was 390; median built TTK on Былина 48-64 s (band 45-70)",
     "dmg": 20,
     "look": {
       "shape": "solovey",
@@ -697,7 +703,8 @@
     "lore": "Вий сам веки не поднимает: их тянут его слуги. Пока веки ползут вверх, ищи могильную плиту и садись за неё, или уходи рывком сквозь взгляд. Кого увидит открытым — того взгляд сожжёт. Железной рукой он бьёт землю вокруг себя.",
     "w": 170,
     "h": 210,
-    "hp": 1040, "_hp": "design/balance/balance-pass-3-2026-11-29.md: was 996; хозяева мест a bit shorter than half a lair boss (40-52 s, band 35-55) under the raised build growth. Before: design/balance/balance-pass-2-2026-11-29.md: was 420; median built TTK on Былина 48-64 s (band 45-70)",
+    "hp": 1240,
+    "_hp5": "balance pass 5 (design/balance/balance-pass-5-2026-11-29.md): was 1040; run_sim median on Былина was 40-52 s, GD-02 asks 45-70", "_hp": "design/balance/balance-pass-3-2026-11-29.md: was 996; хозяева мест a bit shorter than half a lair boss (40-52 s, band 35-55) under the raised build growth. Before: design/balance/balance-pass-2-2026-11-29.md: was 420; median built TTK on Былина 48-64 s (band 45-70)",
     "dmg": 20,
     "look": {
       "shape": "viy",

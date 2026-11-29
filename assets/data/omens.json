@@ -1,12 +1,12 @@
 {
-  "_note": "Приметы (redesign plan У-8): one omen a location per run, rolled from the level seed (Omens.pick), shown at the location's entrance. Effects only touch existing systems: mut_w multiplies room-mutator weights (mutators.json), mut_add adds to the mutator chance, dark_add goes on top of the darkness base, enemy_hp multiplies spawned enemies' hp, event_mult scales the biome event's quiet time (biome_events.json; <1 = more often, 0 = no event), hint_all puts a world hint on every secret, curio_add adds диковины, cursed_force guarantees the заклятый клад. Купальская ночь is not here: it is the Перекрёсток's порча (С-9).",
+  "_note": "Приметы (redesign plan У-8): one omen a location per run, rolled from the level seed (Omens.pick), shown at the location's entrance. Effects only touch existing systems: mut_w multiplies room-mutator weights (mutators.json), mut_add adds to the mutator chance, dark_add goes on top of the darkness base, light_base_mult scales the hero light_base (Новолуние, CD-1: it deepens the rule, never switches it on), enemy_hp multiplies spawned enemies' hp, event_mult scales the biome event's quiet time (biome_events.json; <1 = more often, 0 = no event), hint_all puts a world hint on every secret, curio_add adds диковины, cursed_force guarantees the заклятый клад. Купальская ночь is not here: it is the Перекрёсток's порча (С-9).",
   "none_chance": 0.15,
   "_none_chance": "share of locations with no omen at all (a quiet day keeps the omen readable when it comes)",
   "banner_time": 5.5,
   "omens": [
     { "id": "polovodye", "name": "Половодье", "line": "Реки вышли из берегов: вода стоит в низинах.", "weight": 1.0, "tiers": [1, 2, 3, 4, 5], "mut_w": { "flooded": 4.0 }, "mut_add": 0.1 },
     { "id": "polnolunie", "name": "Полнолуние", "line": "Луна полная: светлее, но нечисть в силе.", "weight": 1.0, "tiers": [1, 2, 3, 4, 5], "dark_add": -0.12, "enemy_hp": 1.12 },
-    { "id": "novolunie", "name": "Новолуние", "line": "Луны нет: темно, хоть глаз выколи.", "weight": 0.8, "tiers": [2, 3, 4, 5], "dark_add": 0.12, "mut_w": { "dark": 2.5 } },
+    { "id": "novolunie", "name": "Новолуние", "line": "Луны нет: темно, хоть глаз выколи.", "weight": 0.8, "tiers": [2, 3, 4, 5], "light_base_mult": 0.8 },
     { "id": "sorochiy", "name": "Сорочий день", "line": "Сороки трещат: где клад, там и метка.", "weight": 1.0, "tiers": [1, 2, 3, 4, 5], "hint_all": true, "curio_add": 1 },
     { "id": "marevo", "name": "Марево", "line": "Воздух дрожит: морок ходит волнами.", "weight": 1.0, "tiers": [1, 2, 3, 4, 5], "event_mult": 0.5, "dark_add": 0.04 },
     { "id": "roditelskaya", "name": "Родительская суббота", "line": "Деды рядом: предки подскажут, где зарыто.", "weight": 0.9, "tiers": [1, 2, 3, 4, 5], "curio_add": 1, "cursed_force": true },

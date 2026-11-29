@@ -100,7 +100,7 @@ var first_run: bool = false
 var hero_armor: Dictionary = {}
 
 ## Flags that start the old single-room checks instead of a run.
-const LEGACY_FLAGS: Array[String] = ["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--finisher-check=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--bestiary-check=", "--frost-check=", "--vfx-check=", "--outfit-check=", "--boss-fight=", "--crossroads-check=", "--wave2-check=", "--swap-check=", "--lore-check=", "--encounter-check=", "--feel-check=", "--miniboss-check=", "--gods3-check=", "--meet-check=", "--features-check="]
+const LEGACY_FLAGS: Array[String] = ["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--light-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--finisher-check=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--bestiary-check=", "--frost-check=", "--vfx-check=", "--outfit-check=", "--boss-fight=", "--uptime-probe=", "--crossroads-check=", "--wave2-check=", "--swap-check=", "--lore-check=", "--encounter-check=", "--feel-check=", "--miniboss-check=", "--gods3-check=", "--meet-check=", "--features-check="]
 
 ## Camera framing offset in world units (prototype px): the hero sits below centre.
 const CAM_OFFSET: Vector2 = Vector2(0, -120)
@@ -229,6 +229,10 @@ func _ready() -> void:
 			var fc: Node = (load("res://tests/integration/amulet/flare_check_driver.gd") as GDScript).new()
 			fc.set("out_dir", a.trim_prefix("--flare-check="))
 			add_child(fc)
+		elif a.begins_with("--light-check="):  # CD-1/2/3/7, with --tier=N
+			var ltc: Node = (load("res://tests/integration/amulet/light_check_driver.gd") as GDScript).new()
+			ltc.set("out_dir", a.trim_prefix("--light-check="))
+			add_child(ltc)
 		elif a.begins_with("--dark-audio-check="):  # run with --room=1 (a legacy room)
 			var dac: Node = (load("res://tests/integration/amulet/dark_audio_check_driver.gd") as GDScript).new()
 			dac.set("out_dir", a.trim_prefix("--dark-audio-check="))
@@ -241,6 +245,10 @@ func _ready() -> void:
 			var fnc: Node = (load("res://tests/integration/enemies/finisher_check_driver.gd") as GDScript).new()
 			fnc.set("out_dir", a.trim_prefix("--finisher-check="))
 			add_child(fnc)
+		elif a.begins_with("--uptime-probe="):  # balance pass 5: boss uptime probe
+			var up: Node = (load("res://tests/integration/qa/uptime_probe_driver.gd") as GDScript).new()
+			up.set("out_dir", a.trim_prefix("--uptime-probe="))
+			add_child(up)
 		elif a.begins_with("--boss-fight="):
 			var bf: Node = (load("res://tests/integration/enemies/boss_fight_check_driver.gd") as GDScript).new()
 			bf.set("out_dir", a.trim_prefix("--boss-fight="))
@@ -653,6 +661,7 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	darkness.base = float(loc.get("darkness", -1.0))
 	darkness.ash_level = Ash.dark()  # Пепел «Навь темнее»
 	darkness.tint = Color(String(vis.get("dark_tint", "#00000000")))
+	darkness.edge = Color(String((loc.get("look", {}) as Dictionary).get("edge", "#4f6d5c")))
 	add_child(darkness)
 	var dark_audio := DarkAudio.new()  # З-6/З-4/З-7/З-11: lives and dies with the darkness
 	dark_audio.world = self
@@ -904,6 +913,7 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 			if bool(table[kinds[j]].get("flies", false)) and off.y == 0.0:
 				y = at.y - rng.randf_range(140.0, 220.0)
 			spawn_enemy(e, Vector2(x, y), i, true, rng.randi())
+	_first_nav(level, room_pack, lr, rng.randi())
 	var npk := (level.packs as Array).size()
 	# Flyers on F (only kinds already open at the room's k), Болотница on B.
 	var fly_kinds: Array[String] = []
@@ -1153,6 +1163,34 @@ func spawn_enemy(e: Enemy, at: Vector2, pack_id: int, sleeping: bool, rng_seed: 
 	add_child(e)
 	_nav_twins(e, at, pack_id, sleeping, rng_seed)
 	return e
+
+## CD-4 «Первый забег показывает правило»: the first run's room_n-th fight room
+## (encounters.json first_nav) gets one scripted Навий beside its pack. Pure pick
+## in first_nav_room(); the enemy is marked `first_nav` (Enemy.is_nav).
+func _first_nav(level: Dictionary, room_pack: Dictionary, lr: LevelRoom, seed_v: int) -> void:
+	var cfg: Dictionary = Tune.table("encounters").get("first_nav", {})
+	if not first_run or cfg.is_empty() or tier != int(cfg.get("tier", 1)):
+		return
+	var ri := first_nav_room(room_pack, int(cfg.get("room_n", 3)))
+	if ri < 0:
+		return
+	var pi := int(room_pack[ri])
+	var pk: Dictionary = (level.packs as Array)[pi]
+	var e := EnemyRoster.make(String(cfg.get("kind", "crawler")))
+	if e == null:
+		return
+	e.set_meta(&"first_nav", true)
+	var at := lr.cell_floor(pk.c)
+	var sp := lr.span_at(at)
+	spawn_enemy(e, Vector2(clampf(at.x + float(cfg.get("dx", 140.0)), float(sp.x0) + 30.0, float(sp.x1) - 30.0), at.y), pi, true, seed_v)
+	e.max_hp *= float(cfg.get("hp_mult", 0.5))
+	e.hp = e.max_hp
+
+## Room index of the `n`-th fight room (rooms holding a pack, in level order); -1 = too few. Pure.
+static func first_nav_room(room_pack: Dictionary, n: int) -> int:
+	var rooms: Array = room_pack.keys()
+	rooms.sort()
+	return int(rooms[n - 1]) if n >= 1 and rooms.size() >= n else -1
 
 ## «Купальская ночь» (С-9 / СВ-6): a Навий gets nav_mult - 1 twins beside it.
 func _nav_twins(e: Enemy, at: Vector2, pack_id: int, sleeping: bool, rng_seed: int) -> void:

@@ -32,6 +32,8 @@ var base_cap: float = 150.0
 ## Перекрёсток curse / gift mods in force (CrossroadsRules.active_mods; redesign
 ## С-9, СВ-6): charge_mult, over_spill, c_cap_add, light_base_mult, glow_mult...
 var mods: Dictionary = {}
+## Omen light_base_mult of the location (Новолуние 0.8, CD-1), 1 = none.
+var omen_light: float = 1.0
 ## Удаль streak line for the HUD (redesign-plan Б-6, set by RunDirector), "" = none.
 var udal_text: String = ""
 
@@ -139,5 +141,5 @@ func tick(dt: float) -> void:
 ## Light radius around the hero right now (F4), × the виток's law 9
 ## (NaviRunLaws.light_mult, 1.0 below виток 9).
 func light_radius() -> float:
-	var r := AmuletRules.light_radius(charge, tune, 1.0, mod("light_base_mult")) * Legacy.mult("light_radius")  # tree key, no node since balance pass 4 (light_dark is patch_burn)
+	var r := AmuletRules.light_radius(charge, tune, 1.0, mod("light_base_mult") * omen_light) * Legacy.mult("light_radius")  # tree key, no node since balance pass 4 (light_dark is patch_burn)
 	return r * NaviRunLaws.light_mult() if Navi.level > 0 else r
