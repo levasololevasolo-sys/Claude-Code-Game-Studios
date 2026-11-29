@@ -178,3 +178,4 @@ $RECYCLE.BIN/
 *.import.tmp
 reports/
 build/
+assets/art/incoming/**/*.import
