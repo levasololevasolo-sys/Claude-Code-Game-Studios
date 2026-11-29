@@ -86,8 +86,13 @@ func test_ttk_estimate_formula() -> void:
 
 func test_ttk_of_every_mini_boss_is_45_to_70_s() -> void:
 	var cfg: Dictionary = _tbl().ttk
+	# Balance pass 2 (design/balance/balance-pass-2-2026-11-29.md): measured
+	# against the median build of the sim (ttk.build_dps1, ttk.dps_growth), not
+	# the bare sword; both numbers are read from mini_bosses.json.
+	var dps1 := float(cfg.build_dps1) * float(cfg.uptime)
 	for id in _ids():
-		var s := MiniBoss.ttk_of(MiniBossRules.row(_tbl(), id), _tbl())
+		var r := MiniBossRules.row(_tbl(), id)
+		var s := MiniBoss.ttk_estimate(float(r.hp), int(r.tier), Tune.f("tier_hp"), dps1, float(cfg.dps_growth))
 		assert_float(s).override_failure_message("%s ttk %.1f" % [id, s]).is_between(float(cfg.lo), float(cfg.hi))
 
 func test_mini_boss_shorter_than_its_location_boss() -> void:
