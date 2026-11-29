@@ -456,6 +456,7 @@ func _on_shrine(s: int) -> void:
 	flow.take_shrine(s)
 	run.rooms_cleared += 1
 	_curse_tick()
+	_gift_tick()
 	phase = "busy"
 	_note("shrine %d reached: reward %s" % [s + 1, run.reward])
 	_collect()
@@ -626,6 +627,7 @@ func _door_x(i: int, n: int) -> float:
 func _on_cleared() -> void:
 	run.rooms_cleared += 1
 	_curse_tick()
+	_gift_tick()
 	var w := float(world.room.layout.w)
 	var info: Dictionary = run.reward if run.stage == "room" else { "type": "lair", "god": "" }
 	orb = RewardOrb.new()
@@ -1244,10 +1246,19 @@ func _note_forge_shown(infos: Array[Dictionary]) -> void:
 func _cross_tbl() -> Dictionary:
 	return Tune.table("crossroads")
 
+## С-11: the carried Гостинец grew a level with this room: say so, put the mods on.
+func _gift_tick() -> void:
+	var tbl := GiftRules.table()
+	var id := GiftRules.carried(game.meta, tbl)
+	if id != "" and GiftRules.grew(run.rooms_cleared, GiftRules.cfg(tbl)):
+		_say("Гостинец подрос: %s" % GiftRules.label(id, run.rooms_cleared, tbl))
+		_apply_fate()
+
 ## Curse and gift mods in force this run.
 func _fate() -> Dictionary:
 	return CrossroadsRules.combine([CrossroadsRules.active_mods(run.curse, run.gifts, _cross_tbl()), Ash.mods(),
-		FateRules.mods(run.fate, FateRules.table()) if run.fate != "" else {}]) if run else {}  # + Пепел rule vows (БЛ-2), Доля (С-7)  # + Пепел rule vows (БЛ-2)
+		FateRules.mods(run.fate, FateRules.table()) if run.fate != "" else {},
+		GiftRules.mods(GiftRules.carried(game.meta, GiftRules.table()), run.rooms_cleared, GiftRules.table())]) if run else {}  # + Гостинец (С-11)  # + Пепел rule vows (БЛ-2), Доля (С-7)  # + Пепел rule vows (БЛ-2)
 
 ## Puts the mods on the hero's amulet and the spawner (after a room is built
 ## and whenever the curse starts or ends).
