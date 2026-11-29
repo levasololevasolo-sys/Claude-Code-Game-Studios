@@ -1,6 +1,6 @@
-OK   виток 3: kikimora has 1 stage, hp 782 (base 510), marks [0.74615384615385, 0.49230769230769, 0.23076923076923]
-OK   stage «Омутница» entered: phase 4/4, line «Не уйдёшь от воды. Я теперь сама — вода.»
-OK   Навь tint: (0.8976, 0.9666, 0.9552, 1.0)
+OK   виток 3: kikimora has 1 stage, hp 782 (base 560), marks [0.76923076923077, 0.50769230769231, 0.23076923076923]
+OK   stage 1 «Омутница» entered: phase 4/4, line «Не уйдёшь от воды. Я теперь сама — вода.»
+OK   Навь tint: (0.8635, 0.9555, 0.9403, 1.0)
 screenshot boss-kikimora-stage.png
 OK   kik_n_whirl «Омут»: wind-up 0.62 s, seen nv_whirl
 screenshot boss-kikimora-whirl.png

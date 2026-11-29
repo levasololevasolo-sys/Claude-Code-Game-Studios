@@ -929,7 +929,9 @@
       "breath_time": 1.6,
       "dmg_spear": 0.9,
       "dmg_breath": 0.5,
-      "dodge": "dodge the spears, then hide behind a pillar from the breath"
+      "dodge": "dodge the spears, then hide behind a pillar from the breath",
+      "spear_w": 60,
+      "breath_len": 620
      },
      {
       "id": "morena_n_triple_mirror",
@@ -942,7 +944,15 @@
       "then": "dive",
       "dmg_clone": 0.9,
       "dmg_dive": 1.3,
-      "dodge": "jump the doubles' sweep, roll the dive shadow"
+      "dodge": "jump the doubles' sweep, roll the dive shadow",
+      "mirror_dx": 200,
+      "sweep_r": 260,
+      "sweep_h": 100,
+      "mirror_act": 0.25,
+      "rise": 0.9,
+      "dive_lock": 0.6,
+      "dive_r": 110,
+      "stuck": 1.6
      },
      {
       "id": "morena_n_frost_ring",
@@ -958,7 +968,11 @@
       "path_warn": 0.6,
       "dmg": 1.1,
       "dmg_path": 0.9,
-      "dodge": "jump over her glide, keep off the ice path"
+      "dodge": "jump over her glide, keep off the ice path",
+      "band": 110,
+      "path_w": 50,
+      "path_act": 0.4,
+      "glide_gap": 1.2
      }
     ]
    }
@@ -983,10 +997,11 @@
       "weight": 12,
       "wind": 0.8,
       "sign": "edge stripes left, right, top in order",
-      "gap": 0.3,
+      "gap": 0.8,
       "then": "cross",
       "dmg": 1.0,
-      "dodge": "low stripe jump, high stripe stay; roll goes through"
+      "dodge": "low stripe jump, high stripe stay; roll goes through",
+      "order": ["left_low", "right_high", "top"]
      },
      {
       "id": "gor_n_fire_river",
@@ -999,7 +1014,8 @@
       "fire_gap": 0.2,
       "dmg_tail": 1.0,
       "dmg_fire": 0.8,
-      "dodge": "jump the tail, then weave the rain"
+      "dodge": "jump the tail, then weave the rain",
+      "track": true
      },
      {
       "id": "gor_n_bridge_slam",
@@ -1012,7 +1028,8 @@
       "then": "bite_top",
       "dmg_slam": 1.3,
       "dmg_bite": 1.2,
-      "dodge": "roll against the push, then off the top shadow"
+      "dodge": "roll against the push, then off the top shadow",
+      "edge_in": 200
      }
     ]
    }
@@ -1037,7 +1054,10 @@
       "tele_warn": 0.6,
       "spears_low": 2,
       "dmg": 1.0,
-      "dodge": "turn and jump the low spears after each gather"
+      "dodge": "turn and jump the low spears after each gather",
+      "tele_dx": 260,
+      "spear_gap": 0.35,
+      "spear_warn": 0.35
      },
      {
       "id": "kos_n_close_walls",
@@ -1049,7 +1069,9 @@
       "dashes": 2,
       "dash_warn": 0.6,
       "dmg": 1.2,
-      "dodge": "roll through each dash, he is spent after the second"
+      "dodge": "roll through each dash, he is spent after the second",
+      "wall_speed": 420,
+      "spent": 1.8
      },
      {
       "id": "kos_n_egg",
@@ -1063,7 +1085,12 @@
       "mortal_t": 4.0,
       "mortal_mult": 1.5,
       "dmg": 0.0,
-      "dodge": "hit the egg before its third bounce: he is mortal x1.5 for mortal_t s"
+      "dodge": "hit the egg before its third bounce: he is mortal x1.5 for mortal_t s",
+      "egg_dx": 440,
+      "drop_h": 320,
+      "bounce_v": 760,
+      "roll": 80,
+      "hit_r": 110
      }
     ]
    },
@@ -1087,7 +1114,10 @@
       "stagger": 2.5,
       "immortal_until_hits": true,
       "dmg": 0.0,
-      "dodge": "chase and hit the needle 3 times: he staggers stagger s"
+      "dodge": "chase and hit the needle 3 times: he staggers stagger s",
+      "speed": 260,
+      "hit_r": 110,
+      "hit_cd": 0.25
      },
      {
       "id": "kos_n2_morena",
@@ -1098,7 +1128,12 @@
       "then": "breath",
       "dmg": 1.1,
       "dmg_breath": 0.5,
-      "dodge": "jump the double's sweep, break line of sight"
+      "dodge": "jump the double's sweep, break line of sight",
+      "mirror_dx": 200,
+      "sweep_r": 260,
+      "sweep_h": 100,
+      "mirror_act": 0.25,
+      "breath_time": 1.4
      },
      {
       "id": "kos_n2_last_dash",
@@ -1109,7 +1144,9 @@
       "dashes": 3,
       "gap": 0.5,
       "dmg": 1.3,
-      "dodge": "roll three times in rhythm; long opening after"
+      "dodge": "roll three times in rhythm; long opening after",
+      "span": 1000,
+      "open": 2.4
      }
     ]
    }

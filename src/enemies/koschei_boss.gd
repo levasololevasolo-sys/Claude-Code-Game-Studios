@@ -12,7 +12,10 @@
 ##   p3_wall_min, hold, and draw back; bone spears fly out of the walls low
 ##   over the floor (jump), and he dashes through the arena along the floor
 ##   after a stripe telegraph, then stands spent (an opening).
-## All numbers: bosses.json "koschei" (its base is "morena").
+## - Навьи стадии (виток 11 «Кощеево царство», виток 19 also «Смерть в игле»,
+##   design/gdd/navi-turns.md §3.6): see the stage section at the end.
+## All numbers: bosses.json "koschei" (its base is "morena") and navi.json
+## boss_stages.koschei.
 class_name KoscheiBoss
 extends MorenaBoss
 
@@ -78,6 +81,13 @@ static func hare_dir(x: float, hx: float, room_w: float, edge: float) -> int:
 # ---------------- hooks ----------------
 
 func hurt(hit: Hit) -> float:
+	if in_stage() and not dead and not gate_off:
+		hit.dmg = stage_dmg(hit.dmg, nv_immortal, mortal_t > 0.0, nv_mortal_k)
+		if hit.dmg <= 0.0:
+			flash = 0.06
+			say(String((stats.get("lines", {}) as Dictionary).get("immortal", "")), 1.0)
+			return 0.0
+		return super(hit)
 	if phase == 2 and not dead and not gate_off:
 		hit.dmg = koschei_dmg(hit.dmg, phase, mortal_t > 0.0, stat("p2_mortal_mult"))
 		if hit.dmg <= 0.0:
@@ -87,6 +97,8 @@ func hurt(hit: Hit) -> float:
 	return super(hit)
 
 func think(dt: float, hp_pos: Vector2) -> void:
+	if navi_think(dt, hp_pos):
+		return
 	if phase >= 3 and wall_st != "":
 		dash_cd -= dt
 	elif phase == 1:
@@ -142,6 +154,10 @@ func _phase_mech(dt: float, hp_pos: Vector2) -> void:
 		_tick_dash(dt, hp_pos)
 
 func _on_hero_acted(action: StringName, _power: float) -> void:
+	if in_stage():
+		if not dead and action == &"swing":
+			nv_swing(hero_pos())
+		return
 	if dead or action != &"swing" or phase != 2 or quest.is_empty():
 		return
 	var hp := hero_pos()
@@ -310,6 +326,9 @@ func _tick_dash(dt: float, hp_pos: Vector2) -> void:
 ## leave him kneeling over the finisher's cache (the hero must reach both).
 func _dead_tick(dt: float) -> void:
 	bones.clear()
+	egg = {}
+	needle = {}
+	nv_immortal = false
 	wall_l = 0.0
 	wall_r = room_w
 	tele_t = 0.0
@@ -318,7 +337,7 @@ func _dead_tick(dt: float) -> void:
 	super(dt)
 
 func contact_damage() -> float:
-	if st == "dash" or st == "dash_w":
+	if st in ["dash", "dash_w", "nv_dash", "nv_dash_w", "nv_spent", "nv_stagger", "nv_tele"]:
 		return 0.0
 	return super()
 
@@ -329,6 +348,8 @@ func goal_rect() -> Rect2:
 	return hurt_rect()
 
 func check_moment() -> String:
+	if in_stage():
+		return stage_moment()
 	if tele_t > 0.0 and tele_t < 0.4:
 		return "warn"
 	if phase == 2:
@@ -356,6 +377,10 @@ func light_spots() -> Array[Vector4]:
 		out.append(Vector4(tele_x, ground() - 20.0, 120.0, 0.8))
 	for b in bones:
 		out.append(Vector4(float(b.x), float(b.y), 70.0, 0.7))
+	if not egg.is_empty():
+		out.append(Vector4(float(egg.x), float(egg.y), 140.0, 1.0))
+	if not needle.is_empty():
+		out.append(Vector4(float(needle.x), float(needle.y), 140.0, 1.0))
 	return out
 
 # ---------------- drawing ----------------
@@ -377,6 +402,8 @@ func _draw_phase_fx() -> void:
 	if phase == 2 and not quest.is_empty():
 		_draw_oak(g)
 		_draw_quest(g)
+	if in_stage() and (not egg.is_empty() or (st == "nv_w" and String(stage_move.get("id", "")) == "kos_n_egg")):
+		_draw_oak(g, sin(anim * 40.0) * 6.0 if st == "nv_w" else 0.0)
 	if phase >= 3:
 		_draw_walls(g, ink, bone)
 		for b in bones:
@@ -407,8 +434,8 @@ func _draw_phase_fx() -> void:
 				var sx := position.x - face * (40.0 + i * 36.0)
 				_fx.draw_line(Vector2(sx, g - 20.0 - i * 9.0), Vector2(sx - face * 60.0, g - 20.0 - i * 9.0), Color(0.7, 1.0, 0.5, 0.6 - i * 0.08), 4.0)
 
-func _draw_oak(g: float) -> void:
-	var cx := oak_x - 50.0
+func _draw_oak(g: float, shake: float = 0.0) -> void:
+	var cx := oak_x - 50.0 + shake
 	var ink := Color(0.03, 0.02, 0.05)
 	var trunk := PackedVector2Array([Vector2(cx - 34, g), Vector2(cx - 22, g - 200), Vector2(cx - 60, g - 290), Vector2(cx - 10, g - 250),
 		Vector2(cx + 4, g - 320), Vector2(cx + 18, g - 250), Vector2(cx + 70, g - 300), Vector2(cx + 24, g - 196), Vector2(cx + 38, g)])
@@ -425,7 +452,7 @@ func _draw_oak(g: float) -> void:
 		_fx.draw_circle(lc, 34.0, ink)
 		_fx.draw_circle(lc, 30.0, Color("#2c3a2e").lerp(Color("#7dff6a"), 0.08 * (i % 3)))
 	# the chain the chest hangs on
-	if String(quest.stage) == "chest":
+	if String(quest.get("stage", "")) == "chest":
 		_fx.draw_line(Vector2(oak_x, g - 290), Vector2(oak_x, g - stat("p2_chest_y") - 22.0), Color("#8a8f99"), 3.0)
 
 func _draw_quest(g: float) -> void:
@@ -524,3 +551,444 @@ func _draw_walls(g: float, ink: Color, bone: Color) -> void:
 			_fx.draw_polyline(spike, ink, 3.0)
 		_fx.draw_line(Vector2(ex, top), Vector2(ex, g), ink, 6.0)
 		_fx.draw_line(Vector2(ex, top), Vector2(ex, g), Color("#7dff6a", 0.55), 2.0)
+
+# ---------------- Навьи стадии (navi-turns.md §3.6) ----------------
+# «Кощеево царство» (виток 11):
+# - Костяная буря: bones glow behind the hero (tele_warn s), he gathers there
+#   and throws spears_low bone spears low along the floor at him (turn, jump);
+#   `teles` times.
+# - Тесные стены: bone walls crawl in round the hero to p3_wall_min + gap_add,
+#   then `dashes` dashes through the gap, each after a floor stripe (roll or
+#   jump); spent after the last (open), the walls draw back.
+# - Яйцо с дуба: the oak shakes, an egg falls and bounces; he is immortal while
+#   it is in play. A swing at it before its third bounce makes him mortal
+#   ×mortal_mult for mortal_t s; a missed egg heals heal_if_missed of his hp
+#   (never back over the stage mark).
+# «Смерть в игле» (виток 19):
+# - Игла летит: the needle flies the duck's path for needle_time s, he is
+#   immortal until it takes needle_hits swings: then he staggers stagger s.
+#   A needle that flies away does not come back before one other move.
+# - Морена в нём: an ice double on the hero's far side sweeps low (jump), then
+#   he breathes the frost cone (break the line: a pillar, or out of the cone).
+# - Последний рывок: three dashes through the hero, sides alternate, gap s
+#   apart, each after its floor stripe; a long opening after.
+
+## Immortal while the egg / the needle is in play (hits do nothing).
+var nv_immortal: bool = false
+## Damage taken ×this while mortal_t > 0 after the egg.
+var nv_mortal_k: float = 1.0
+## The egg {x, y, vx, vy, b (bounces), bounces, heal, mortal_t, mult, hit_r};
+## the needle {x, y, dir, hits, need, cd, t, stagger, hit_r, ...}; {} = none.
+var egg: Dictionary = {}
+var needle: Dictionary = {}
+## A move that may not be picked next (the needle that flew away).
+var nv_no_repeat: String = ""
+## True while Тесные стены holds the walls in; they draw back otherwise.
+var nv_walls_on: bool = false
+
+## Damage he takes in a stage: 0 while immortal, ×mult while mortal. Pure.
+static func stage_dmg(dmg: float, immortal: bool, mortal: bool, mult: float) -> float:
+	if immortal:
+		return 0.0
+	return dmg * mult if mortal else dmg
+
+## True when a swing from a hero centred at hc reaches an item at `at`. Pure.
+static func item_hit(at: Vector2, hc: Vector2, r: float, ry: float) -> bool:
+	return absf(hc.x - at.x) <= r and absf(hc.y - at.y) <= ry
+
+## Where the bones glow: tele_dx behind the hero (the side away from him). Pure.
+static func behind_x(boss_x: float, hx: float, dx: float, room_w: float, edge: float) -> float:
+	var side := 1.0 if hx >= boss_x else -1.0
+	var x := hx + side * dx
+	if room_w > 0.0 and (x < edge or x > room_w - edge):
+		x = hx - side * dx
+	return clampf(x, edge, room_w - edge) if room_w > 0.0 else x
+
+## Where the oak drops the egg: egg_dx beyond the hero (away from Кощей), kept
+## in the room; a hero with his back to the wall gets it half that far on
+## Кощей's side instead (never at the wall, out of sight). Pure.
+static func egg_x(boss_x: float, hx: float, dx: float, room_w: float, edge: float) -> float:
+	var side := 1.0 if hx >= boss_x else -1.0
+	var x := hx + side * dx
+	if room_w <= 0.0:
+		return x
+	x = clampf(x, edge, room_w - edge)
+	if absf(x - hx) < dx * 0.5:
+		x = clampf(hx - side * dx * 0.5, edge, room_w - edge)
+	return x
+
+## The stage move weights with the move that may not repeat set to 0 (when
+## another move can still be picked). Pure.
+static func weights_without(ids: Array[String], weights: Array, banned: String) -> Array:
+	var out := weights.duplicate()
+	var i := ids.find(banned)
+	if i < 0:
+		return out
+	var rest := 0.0
+	for j in out.size():
+		if j != i:
+			rest += float(out[j])
+	if rest > 0.0:
+		out[i] = 0.0
+	return out
+
+func _stage_weights() -> Array:
+	return weights_without(NaviStage.move_ids(stage_row), NaviStage.weights(stage_row), nv_no_repeat)
+
+func _on_stage_enter(k: int) -> void:
+	super(k)
+	wall_st = ""
+	wall_l = 0.0
+	wall_r = room_w if room_w > 0.0 else 1800.0
+	bones.clear()
+	quest.clear()
+	mortal_t = 0.0
+	tele_t = 0.0
+	egg = {}
+	needle = {}
+	nv_immortal = false
+	nv_no_repeat = ""
+	nv_walls_on = false
+	if not _acted_hooked:
+		_acted_hooked = true
+		Events.hero_acted.connect(_on_hero_acted)
+
+func _stage_begin(id: String, hp_pos: Vector2) -> void:
+	super(id, hp_pos)
+	if id != "kos_n2_needle":
+		nv_no_repeat = ""
+	match id:
+		"kos_n2_morena":
+			nv_then = String(stage_move.get("then", "breath"))
+			var side := 1.0 if hp_pos.x >= position.x else -1.0
+			_nv_clone(hp_pos.x + side * nvv("mirror_dx", 200.0), t, nvv("dmg", 1.0))
+		"kos_n_egg":
+			oak_x = egg_x(position.x, hp_pos.x, nvv("egg_dx", 440.0), room_w, stat("spear_edge") + 60.0)
+
+func _nv_tele(hp_pos: Vector2) -> void:
+	tele_x = behind_x(position.x, hp_pos.x, nvv("tele_dx", stat("p1_tele_dx")), room_w, stat("spear_edge"))
+	st = "nv_tele"
+	t = nv_wind(nvv("tele_warn", stat("p1_tele_warn")))
+	tele_t = t
+
+## A dash from x0 to x1 after its floor stripe (Тесные стены, Последний рывок).
+func _nv_dash(x0: float, x1: float) -> void:
+	position.x = x0
+	nv_x = x1
+	face = 1 if x1 >= x0 else -1
+	nv_hit = false
+	flash = 0.15
+	st = "nv_dash_w"
+	t = nv_wind(nvv("dash_warn", stat("p3_dash_warn")))
+
+## Последний рывок: a dash through the hero along nv_dir, span px long.
+func _nv_dash_through(hp_pos: Vector2) -> void:
+	var half := nvv("span", 1000.0) * 0.5
+	var lo := w
+	var hi := room_w - w if room_w > 0.0 else hp_pos.x + half
+	_nv_dash(clampf(hp_pos.x - nv_dir * half, lo, hi), clampf(hp_pos.x + nv_dir * half, lo, hi))
+
+## Тесные стены: a dash across the gap, from the side away from the hero.
+func _nv_dash_walls(hp_pos: Vector2) -> void:
+	var lo := wall_l + w * 0.6
+	var hi := wall_r - w * 0.6
+	var from_lo := hp_pos.x > (lo + hi) * 0.5
+	if absf(position.x - lo) < 2.0 or absf(position.x - hi) < 2.0:
+		from_lo = absf(position.x - lo) < 2.0
+	_nv_dash(lo if from_lo else hi, hi if from_lo else lo)
+
+func _stage_fire(id: String, hp_pos: Vector2) -> void:
+	var g := ground()
+	match id:
+		"kos_n_bone_storm":
+			nv_n = int(nvv("teles", 3))
+			_nv_tele(hp_pos)
+		"kos_n_close_walls":
+			var rw := room_w if room_w > 0.0 else 1800.0
+			var gap := stat("p3_wall_min") + nvv("gap_add", 60.0)
+			nv_x = clampf(hp_pos.x, gap * 0.5, rw - gap * 0.5)
+			nv_walls_on = true
+			st = "nv_walls"
+			t = 12.0
+			attack_log.append("walls")
+		"kos_n_egg":
+			egg = { "x": oak_x, "y": g - nvv("drop_h", 320.0), "vx": nvv("roll", 80.0) * (1.0 if oak_x >= hp_pos.x else -1.0), "vy": 0.0,
+				"b": 0, "bounces": int(nvv("bounces", 3)), "heal": nvv("heal_if_missed", 0.05), "mortal_t": nvv("mortal_t", 4.0),
+				"mult": nvv("mortal_mult", 1.5), "hit_r": nvv("hit_r", 110.0), "flash": 0.0 }
+			nv_immortal = bool(stage_move.get("immortal", true))
+			st = "nv_egg"
+			t = 12.0
+		"kos_n2_needle":
+			needle = { "x": position.x, "y": g - stat("p2_duck_high"), "dir": 1 if position.x >= hp_pos.x else -1, "hits": 0,
+				"need": int(nvv("needle_hits", 3)), "cd": 0.0, "flash": 0.0, "stagger": nvv("stagger", 2.5), "hit_r": nvv("hit_r", 110.0),
+				"hit_cd": nvv("hit_cd", 0.25), "speed": nvv("speed", 260.0) }
+			nv_immortal = bool(stage_move.get("immortal_until_hits", true))
+			st = "nv_needle"
+			t = nvv("needle_time", 6.0)
+		"kos_n2_morena":
+			st = "nv_mirror"
+			t = 0.0
+		"kos_n2_last_dash":
+			nv_n = int(nvv("dashes", 3))
+			nv_dir = 1 if hp_pos.x >= position.x else -1
+			_nv_dash_through(hp_pos)
+		_:
+			super(id, hp_pos)
+
+func _stage_tick(dt: float, hp_pos: Vector2) -> void:
+	var g := ground()
+	match st:
+		"nv_tele":
+			vel = Vector2.ZERO
+			tele_t = t
+			if t <= 0.0:
+				tele_t = 0.0
+				position.x = tele_x
+				flash = 0.2
+				face = 1 if hp_pos.x >= position.x else -1
+				if world:
+					world.add_shake(4.0)
+				var n := int(nvv("spears_low", 2))
+				for i in n:
+					nv_hz.append({ "kind": "nv_bone", "x": position.x + face * w * 0.4, "y": g - stat("p3_bone_y"), "dir": face,
+						"t": -nvv("spear_gap", 0.35) * i, "warn": nvv("spear_warn", 0.35), "speed": stat("p3_bone_speed"),
+						"hit": false, "dmgk": nvv("dmg", 1.0) })
+				st = "nv_volley"
+				t = nvv("spear_gap", 0.35) * n + nvv("spear_warn", 0.35) + 0.25
+		"nv_volley":
+			vel = Vector2.ZERO
+			if t <= 0.0:
+				nv_n -= 1
+				if nv_n > 0:
+					_nv_tele(hp_pos)
+				else:
+					_rest(0.0)
+		"nv_walls":
+			vel = Vector2.ZERO
+			var gap := stat("p3_wall_min") + nvv("gap_add", 60.0)
+			var sp := nvv("wall_speed", 420.0) * dt
+			wall_l = move_toward(wall_l, nv_x - gap * 0.5, sp)
+			wall_r = move_toward(wall_r, nv_x + gap * 0.5, sp)
+			position.x = clampf(position.x, wall_l + w * 0.6, wall_r - w * 0.6)
+			if (absf(wall_l - (nv_x - gap * 0.5)) < 1.0 and absf(wall_r - (nv_x + gap * 0.5)) < 1.0) or t <= 0.0:
+				nv_n = int(nvv("dashes", 2))
+				_nv_dash_walls(hp_pos)
+		"nv_dash_w":
+			vel = Vector2.ZERO
+			position.y = move_toward(position.y, g - stat("p3_dash_lift"), stat("rise_speed") * dt * 2.0)
+			if t <= 0.0:
+				st = "nv_dash"
+				t = absf(nv_x - position.x) / maxf(stat("p3_dash_speed"), 1.0) + 0.2
+		"nv_dash":
+			vel = Vector2.ZERO
+			position.y = g - stat("p3_dash_lift")
+			position.x = move_toward(position.x, nv_x, stat("p3_dash_speed") * dt)
+			if not nv_hit and band_hits(position.x, w * 0.5, stat("p3_dash_band"), g, hp_pos) and _hero_open():
+				nv_hit = true
+				hurt_hero(nv_dmg("dmg"), Hit.Kind.STRIKE)
+			if absf(position.x - nv_x) < 1.0 or t <= 0.0:
+				if world:
+					world.add_shake(8.0)
+				nv_n -= 1
+				if nv_n > 0:
+					if nv_walls_on:
+						_nv_dash_walls(hp_pos)
+					else:
+						st = "nv_dash_gap"
+						t = nvv("gap", 0.5)
+				else:
+					nv_walls_on = false
+					stuck_k = 1.0
+					st = "nv_spent"
+					t = nvv("open", nvv("spent", stat("p3_dash_rest")))
+		"nv_dash_gap":
+			vel = Vector2.ZERO
+			if t <= 0.0:
+				nv_dir = -nv_dir
+				_nv_dash_through(hp_pos)
+		"nv_spent", "nv_stagger":
+			vel = Vector2.ZERO
+			if t <= 0.0:
+				_rest(0.0)
+		"nv_egg":
+			vel = Vector2.ZERO
+			if egg.is_empty():
+				_rest(0.0)
+				return
+			egg.vy = float(egg.vy) + Tune.f("gravity") * dt
+			egg.y = float(egg.y) + float(egg.vy) * dt
+			egg.x = float(egg.x) + float(egg.vx) * dt
+			egg.flash = maxf(float(egg.flash) - dt, 0.0)
+			if room_w > 0.0:
+				egg.x = clampf(float(egg.x), stat("spear_edge"), room_w - stat("spear_edge"))
+			if float(egg.y) >= g - 14.0:
+				egg.y = g - 14.0
+				egg.b = int(egg.b) + 1
+				if int(egg.b) >= int(egg.bounces):
+					# missed: it cracks on the floor and he takes the life back
+					hp = NaviStage.heal_capped(hp, max_hp, float(egg.heal), stage_mark(stage_i))
+					attack_log.append("egg_missed")
+					egg = {}
+					nv_immortal = false
+					flash = 0.2
+					_rest(0.0)
+					return
+				egg.vy = -nvv("bounce_v", 760.0)
+				if world:
+					world.add_shake(3.0)
+			if t <= 0.0:
+				egg = {}
+				nv_immortal = false
+				_rest(0.0)
+		"nv_needle":
+			vel = Vector2.ZERO
+			if needle.is_empty():
+				return
+			var dir := int(needle.dir)
+			needle.x = float(needle.x) + dir * float(needle.speed) * dt
+			var edge := stat("spear_edge")
+			if room_w > 0.0 and (float(needle.x) < edge or float(needle.x) > room_w - edge):
+				needle.dir = -dir
+				needle.x = clampf(float(needle.x), edge, room_w - edge)
+			# the duck's path: dips low enough to be struck at the bottom of each
+			var k := 0.5 + 0.5 * cos(anim * TAU / maxf(stat("p2_duck_period"), 0.1))
+			needle.y = g - stat("p2_duck_low") - k * (stat("p2_duck_high") - stat("p2_duck_low"))
+			needle.cd = float(needle.cd) - dt
+			needle.flash = maxf(float(needle.flash) - dt, 0.0)
+			if t <= 0.0:
+				# it flies away: he is open again, the needle waits one other move
+				needle = {}
+				nv_immortal = false
+				nv_no_repeat = "kos_n2_needle"
+				attack_log.append("needle_gone")
+				_rest(0.0)
+		_:
+			super(dt, hp_pos)
+
+func _stage_hazards(dt: float, hp_pos: Vector2) -> void:
+	super(dt, hp_pos)
+	mortal_t = maxf(mortal_t - dt, 0.0)
+	if mortal_t <= 0.0:
+		nv_mortal_k = 1.0
+	wall_hit_cd -= dt
+	var rw := room_w if room_w > 0.0 else 1800.0
+	if not nv_walls_on and (wall_l > 0.0 or wall_r < rw):
+		var e := wall_step(wall_l, wall_r, false, nvv("wall_speed", 420.0) if String(stage_move.get("id", "")) == "kos_n_close_walls" else stat("p3_wall_speed") * 1.5, 0.0, rw, dt)
+		wall_l = e.x
+		wall_r = e.y
+	if wall_l > 0.5 or wall_r < rw - 0.5:
+		# the walls push and bite (as in phase 3)
+		var p := hero()
+		if p and not p.dead:
+			var lo := wall_l + Player.W
+			var hi := wall_r - Player.W
+			if p.position.x < lo or p.position.x > hi:
+				p.position.x = clampf(p.position.x, lo, hi)
+				if wall_hit_cd <= 0.0 and _hero_open():
+					wall_hit_cd = stat("p3_wall_hit_cd")
+					hurt_hero(stat("dmg") * stat("p3_wall_dmg_mult"), Hit.Kind.STRIKE)
+
+## A swing of the hero at hp (Events.hero_acted; tests call it): hits the egg
+## or the needle when in reach. True when it hit one.
+func nv_swing(hp_pos: Vector2) -> bool:
+	var hc := hp_pos - Vector2(0, Player.H * 0.5)
+	if not egg.is_empty() and item_hit(Vector2(float(egg.x), float(egg.y)), hc, float(egg.hit_r), stat("p2_hit_ry")):
+		mortal_t = float(egg.mortal_t)
+		nv_mortal_k = float(egg.mult)
+		nv_immortal = false
+		egg = {}
+		attack_log.append("egg_broken")
+		say(String((stats.get("lines", {}) as Dictionary).get("needle", "")), 1.6)
+		if world:
+			world.request_hitstop(0.12)
+			world.add_flash(0.3)
+		if st == "nv_egg":
+			_rest(0.0)
+		return true
+	if not needle.is_empty() and float(needle.cd) <= 0.0 and item_hit(Vector2(float(needle.x), float(needle.y)), hc, float(needle.hit_r), stat("p2_hit_ry")):
+		needle.hits = int(needle.hits) + 1
+		needle.cd = float(needle.hit_cd)
+		needle.flash = 0.25
+		if world:
+			world.add_shake(4.0)
+		if int(needle.hits) >= int(needle.need):
+			var stagger := float(needle.stagger)
+			needle = {}
+			nv_immortal = false
+			attack_log.append("needle_broken")
+			say(String((stats.get("lines", {}) as Dictionary).get("needle", "")), 1.6)
+			if world:
+				world.request_hitstop(0.12)
+				world.add_flash(0.3)
+			st = "nv_stagger"
+			t = stagger
+		return true
+	return false
+
+## Where the check driver should walk: the egg / the needle in a stage.
+func stage_goal() -> Vector2:
+	if not egg.is_empty():
+		return Vector2(float(egg.x), float(egg.y))
+	if not needle.is_empty():
+		return Vector2(float(needle.x), float(needle.y))
+	return position
+
+func _draw_stage_fx(c: CanvasItem) -> void:
+	super(c)
+	if dead:
+		return
+	var g := ground()
+	var ink := Color(0.03, 0.02, 0.05)
+	var acid := Color("#b4ff3a")
+	var font := ThemeDB.fallback_font
+	# the dash stripe on the floor (and the arrows of its way)
+	if st == "nv_dash_w":
+		var k := 1.0 - clampf(t / maxf(nv_wind(nvv("dash_warn", stat("p3_dash_warn"))), 0.01), 0.0, 1.0)
+		var th := threat_col(t)
+		var band := stat("p3_dash_band")
+		var r := Rect2(minf(position.x, nv_x), g - band, absf(nv_x - position.x), band)
+		c.draw_rect(r, Color(th, zone_fill(k)))
+		c.draw_rect(r, ink, false, 6.0)
+		c.draw_rect(r, th, false, 3.0)
+		for i in 4:
+			var ax := position.x + face * (60.0 + i * 70.0 + fposmod(anim * 200.0, 70.0))
+			c.draw_colored_polygon(PackedVector2Array([Vector2(ax, g - band * 0.5 - 12), Vector2(ax + face * 22.0, g - band * 0.5), Vector2(ax, g - band * 0.5 + 12)]), th)
+	elif st == "nv_dash":
+		for i in 6:
+			var sx := position.x - face * (40.0 + i * 36.0)
+			c.draw_line(Vector2(sx, g - 20.0 - i * 9.0), Vector2(sx - face * 60.0, g - 20.0 - i * 9.0), Color(0.7, 1.0, 0.5, 0.6 - i * 0.08), 4.0)
+	# immortal: a deathless green ward round him while the egg / needle is out
+	if nv_immortal:
+		var pk := 0.5 + 0.5 * sin(anim * 5.0)
+		c.draw_arc(center(), w * 1.05, 0.0, TAU, 40, Color(acid, 0.35 + 0.3 * pk), 4.0)
+	if mortal_t > 0.0:
+		var km := mortal_t / maxf(nvv("mortal_t", 4.0), 0.01)
+		c.draw_arc(center(), w * 1.1, -PI * 0.5, -PI * 0.5 + TAU * km, 40, Color(1.0, 0.4, 0.3, 0.9), 5.0)
+	# the egg: a pale egg with the swings it still allows
+	if not egg.is_empty():
+		var at := Vector2(float(egg.x), float(egg.y))
+		c.draw_circle(at, float(egg.hit_r) * 0.45, Color(acid, 0.18 + 0.1 * sin(anim * 9.0)))
+		c.draw_set_transform(at, 0.0, Vector2(1, 1.3))
+		c.draw_circle(Vector2.ZERO, 15.0, ink)
+		c.draw_circle(Vector2.ZERO, 12.0, Color("#f2ead8").lerp(acid, 0.4 if float(egg.flash) > 0.0 else 0.0))
+		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		var left := int(egg.bounces) - int(egg.b)
+		var txt := "яйцо! бей ×%d" % left
+		c.draw_string_outline(font, at + Vector2(-70, -40), txt, HORIZONTAL_ALIGNMENT_CENTER, 140, 16, 5, ink)
+		c.draw_string(font, at + Vector2(-70, -40), txt, HORIZONTAL_ALIGNMENT_CENTER, 140, 16, Color("#d8ff9a"))
+		c.draw_colored_polygon(Room._oval(Vector2(at.x, g - 2.0), 26.0, 6.0), Color(0, 0, 0, 0.4))
+	# the needle: a glowing needle on the duck's path, swings it still needs
+	if not needle.is_empty():
+		var at2 := Vector2(float(needle.x), float(needle.y))
+		var dir := float(int(needle.dir))
+		var a := at2 + Vector2(-34.0 * dir, 6)
+		var b := at2 + Vector2(34.0 * dir, -6)
+		c.draw_circle(at2, 34.0, Color(acid, 0.18))
+		c.draw_line(a, b, ink, 8.0)
+		c.draw_line(a, b, Color("#e8f0ff").lerp(acid, 0.6 if float(needle.flash) > 0.0 else 0.0), 4.0)
+		c.draw_circle(b, 5.0, acid)
+		var kt := t / maxf(nvv("needle_time", 6.0), 0.01) if st == "nv_needle" else 0.0
+		c.draw_arc(at2, 42.0, -PI * 0.5, -PI * 0.5 + TAU * kt, 32, Color(acid, 0.9), 3.0)
+		var txt2 := "игла ×%d" % (int(needle.need) - int(needle.hits))
+		c.draw_string_outline(font, at2 + Vector2(-60, -52), txt2, HORIZONTAL_ALIGNMENT_CENTER, 120, 16, 5, ink)
+		c.draw_string(font, at2 + Vector2(-60, -52), txt2, HORIZONTAL_ALIGNMENT_CENTER, 120, 16, Color("#d8ff9a"))

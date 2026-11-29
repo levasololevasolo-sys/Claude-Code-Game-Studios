@@ -106,6 +106,11 @@ var navi_k: float = 0.0
 ## The stage look {tint, glow, k} (NaviStage.style) and the aura node behind the body.
 var stage_look: Dictionary = {}
 var _nfx: Node2D
+## The story-layer line (navi_boss_lines.json, moment navi_stage) waiting to be
+## said once the stage row's own entry line has been read ("" = none).
+var stage_line_next: String = ""
+## Tests only: the save the story lines read instead of the Game node's.
+var meta_override: MetaState
 
 # ---------------- pure helpers (unit-tested) ----------------
 
@@ -1003,6 +1008,8 @@ func ngv(key: String, def: float = 0.0) -> float:
 	return float(ng_row.get(key, def))
 
 func _meta() -> MetaState:
+	if meta_override != null:
+		return meta_override
 	var tree := Engine.get_main_loop() as SceneTree
 	var g: Node = tree.root.get_node_or_null("Game") if tree else null
 	return g.get("meta") as MetaState if g else null
@@ -1070,9 +1077,16 @@ static func stage_bank(bank: Array, stage_id: String, used: Array) -> Array:
 		return (not l.has("stage") or String(l.stage) == stage_id) and not String(l.get("id", "")) in used)
 
 ## The line the boss says on entering stage `k`: navi_boss_lines.json moment
-## "navi_stage" (stage_bank: this stage's lines not yet said in this fight) by
-## StoryRules.boss_line, else the stage row's `line`.
+## "navi_stage" (stage_lore), else the stage row's `line`.
 func stage_line(k: int) -> String:
+	var row: Dictionary = stage_rows[k - 1] if k >= 1 and k <= stage_rows.size() else {}
+	var l := stage_lore(k)
+	return l if l != "" else String(row.get("line", ""))
+
+## The story-layer line of stage `k`: navi_boss_lines.json moment "navi_stage"
+## (stage_bank: this stage's lines not yet said in this fight) by
+## StoryRules.boss_line; "" without a save or a matching line. Marks it said.
+func stage_lore(k: int) -> String:
 	var row: Dictionary = stage_rows[k - 1] if k >= 1 and k <= stage_rows.size() else {}
 	var meta: MetaState = _meta()
 	if meta != null:
@@ -1083,7 +1097,7 @@ func stage_line(k: int) -> String:
 			if bool(l.get("once", false)):
 				meta.story.said[String(l.id)] = true
 			return String(l.get("ru", ""))
-	return String(row.get("line", ""))
+	return ""
 
 ## Enters Навья стадия `k`: the phase-change beat (roar, the stage line, hitstop,
 ## shake, flash, a Навь ring), the Навь tint, the stage's speed and rest; its
@@ -1105,7 +1119,12 @@ func _enter_stage(k: int) -> void:
 	t = stat("roar_time")
 	vel = Vector2.ZERO
 	attack_log.append(String(stage_row.get("id", "stage")))
-	say(stage_line(k))
+	# the stage row's entry line first, then the story layer's lore line
+	# (navi_boss_lines.json _note: «after the stage entry line»)
+	var story := stage_lore(k)
+	var own := String(stage_row.get("line", ""))
+	say(own if own != "" else story)
+	stage_line_next = story if own != "" else ""
 	if finisher_on and k >= stage_rows.size():
 		BossFinisher.show_hint(self)
 	if world:
@@ -1125,6 +1144,9 @@ func navi_think(dt: float, hp_pos: Vector2) -> bool:
 	line_t -= dt
 	drain_t -= dt
 	stage_ring_t -= dt
+	if line_t <= 0.0 and stage_line_next != "":
+		say(stage_line_next)
+		stage_line_next = ""
 	navi_k = move_toward(navi_k, 1.0, dt / maxf(stat("roar_time"), 0.1))
 	var look: Color = Color.WHITE.lerp(stage_look.tint, float(stage_look.k) * navi_k)
 	modulate = Color(look.r, look.g, look.b, modulate.a)
@@ -1138,14 +1160,14 @@ func navi_think(dt: float, hp_pos: Vector2) -> bool:
 				_rest(0.0)
 		"idle":
 			_stage_walk(dx)
-			if t <= 0.0:
+			if t <= 0.0 and _stage_ready():
 				vel.x = 0.0
 				if not summon_queue.is_empty():
 					_summon(summon_queue.pop_front())
 					_rest(0.0)
 				else:
 					var moves: Array = stage_row.get("moves", [])
-					start_stage_move(String((moves[roll_attack(NaviStage.weights(stage_row))] as Dictionary).id), hp_pos)
+					start_stage_move(String((moves[roll_attack(_stage_weights())] as Dictionary).id), hp_pos)
 		"nv_w":
 			vel.x = 0.0
 			_stage_windup(dt, hp_pos)
@@ -1207,6 +1229,15 @@ func _stage_tick(_dt: float, _hp_pos: Vector2) -> void:
 func _stage_hazards(dt: float, hp_pos: Vector2) -> void:
 	_tick_water(dt)
 	_tick_hazards(dt, hp_pos)
+
+## True when the boss may start its next stage move (Горыныч: all heads back).
+func _stage_ready() -> bool:
+	return true
+
+## Weights of the stage's moves for the next pick (NaviStage.weights; Кощей
+## zeroes a move that may not repeat yet).
+func _stage_weights() -> Array:
+	return NaviStage.weights(stage_row)
 
 ## True while the move keeps the boss's facing (a dash, a beam).
 func _stage_face_locked() -> bool:

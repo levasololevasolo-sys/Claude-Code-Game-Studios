@@ -99,3 +99,11 @@ static func style(row: Dictionary, t: Dictionary) -> Dictionary:
 		"glow": Color(String(row.get("glow", base.get("glow", "#7dffe0")))),
 		"k": float(row.get("tint_k", base.get("tint_k", 0.45))),
 	}
+
+## hp after a stage heal of k × max_hp (Горыныч's head that regrows, Кощей's
+## missed egg): never above max_hp nor back over the stage's entry mark `mark`
+## (the fight never goes back a phase, navi-turns.md edge cases 10-11), and
+## never lower than `hp`. Pure.
+static func heal_capped(hp: float, max_hp: float, k: float, mark: float) -> float:
+	var cap := minf(max_hp, mark * max_hp - 0.01)
+	return maxf(hp, minf(hp + k * max_hp, cap))

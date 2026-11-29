@@ -1,0 +1,12 @@
+OK   виток 11: koschei has 1 stage, hp 2565 (base 645), marks [0.80769230769231, 0.55384615384615, 0.23076923076923]
+OK   stage 1 «Кощеево царство» entered: phase 4/4, line «Смерть моя далеко. А твоя — вот она.»
+OK   Навь tint: (0.8939, 0.9175, 1.0, 1.0)
+screenshot boss-koschei-stage.png
+OK   kos_n_bone_storm «Костяная буря»: wind-up 0.50 s, seen nv_tele
+screenshot boss-koschei-bone_storm.png
+OK   kos_n_close_walls «Тесные стены»: wind-up 0.69 s, seen nv_dash_w
+screenshot boss-koschei-close_walls.png
+OK   kos_n_egg «Яйцо с дуба»: wind-up 0.83 s, seen nv_egg
+screenshot boss-koschei-egg.png
+OK   the break finishes her in the last stage
+DONE: 0 failed checks

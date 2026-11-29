@@ -1,5 +1,5 @@
-OK   виток 3: yaga has 1 stage, hp 1234 (base 620), marks [0.736, 0.472, 0.2]
-OK   stage «Навья Яга» entered: phase 4/4, line «Фу-фу, навьим духом пахнет. Твоим.»
+OK   виток 3: yaga has 1 stage, hp 1124 (base 620), marks [0.736, 0.472, 0.2]
+OK   stage 1 «Навья Яга» entered: phase 4/4, line «Фу-фу, навьим духом пахнет. Твоим.»
 OK   Навь tint: (0.8939, 0.9175, 1.0, 1.0)
 screenshot boss-yaga-stage.png
 OK   yaga_n_hut_call «Избушка, к лесу задом»: wind-up 0.55 s, seen nv_lock
