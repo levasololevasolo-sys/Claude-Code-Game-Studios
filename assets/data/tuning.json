@@ -689,5 +689,37 @@
   "_prophet": "gods-expansion §3.13.",
   "gods_min_on": 4,
   "_death_keep": "Share of the run's embers banked on death or quit (fix-plan P1-6); a win banks all. Капище «Крепкая сума» raises it (base.json kapishe.purse.keep).",
-  "death_keep": 0.7
+  "death_keep": 0.7,
+  "_note_lore": "«Закон нечисти» (redesign-plan СВ-2, У-7; src/enemies/lore_rule.gd, rules in enemies.json _lore). A hit carrying the rule's remedy (Hit.mods lore_tag from subweapons.json, or a Flare for trigger flare) opens the weakness window of effects[effect]: stun s, time s, the enemy takes dmg_mult; an ordinary member gets stun × plain_k and no finisher. An elite in its window (or broken by Надлом) is finished by a Flare, a combo finisher or a second remedy: finish_hitstop s, finish_embers extra embers, the rule's Летопись step goes to full. Steps (MetaState.lore_level): 1 met (woke or killed), 2 at habit_kills kills, 3 at full_kills kills or one lore finish. sign_level = step from which a light-rule sign shows in light; sign_fade /s; sign_size px. remedies = remedy names and colours for the sign and the codex.",
+  "lore": {
+    "plain_k": 0.6, "habit_kills": 10, "full_kills": 30, "sign_level": 1, "sign_fade": 5.0, "sign_size": 20.0,
+    "finish_hitstop": 0.14, "finish_embers": 6, "finish_shake": 10.0, "finish_flash": 0.35, "finish_ring": 160.0,
+    "effects": {
+      "count": { "stun": 2.5, "time": 2.5, "dmg_mult": 1.3, "word": "Считает мак!" },
+      "pin": { "stun": 2.0, "time": 2.2, "dmg_mult": 1.5, "word": "Пригвождён осиной!" },
+      "smoke": { "stun": 0.8, "time": 3.0, "dmg_mult": 1.6, "word": "Полынный дым!" },
+      "fright": { "stun": 1.6, "time": 2.0, "dmg_mult": 1.4, "word": "Испугался себя!" },
+      "burn": { "stun": 1.0, "time": 2.5, "dmg_mult": 1.5, "word": "Чурка тлеет!" },
+      "circle": { "stun": 2.0, "time": 2.5, "dmg_mult": 1.5, "word": "Не переступит соли!" },
+      "thaw": { "stun": 1.2, "time": 2.5, "dmg_mult": 1.6, "word": "Тает от соли!" },
+      "blind": { "stun": 1.8, "time": 2.0, "dmg_mult": 1.3, "word": "Ослеп!" },
+      "douse": { "stun": 1.2, "time": 2.5, "dmg_mult": 1.4, "word": "Пламя сбито!", "mark_off": true },
+      "unmask": { "stun": 1.5, "time": 2.5, "dmg_mult": 1.4, "word": "Морок сорван!", "mark_off": true },
+      "unward": { "stun": 1.0, "time": 2.5, "dmg_mult": 1.3, "word": "Заслон упал!", "mark_off": true },
+      "hush": { "stun": 1.4, "time": 2.5, "dmg_mult": 1.3, "word": "Зов заглох!", "mark_off": true }
+    },
+    "remedies": {
+      "poppy": { "name": "мак", "colour": "#d8323a" },
+      "salt": { "name": "соль", "colour": "#f2eee4" },
+      "aspen": { "name": "осиновый кол", "colour": "#b9c98a" },
+      "wormwood": { "name": "полынь", "colour": "#9fb8a0" },
+      "mirror": { "name": "зеркальце", "colour": "#bfd8ff" },
+      "flare": { "name": "Вспышка", "colour": "#ffc94a" }
+    }
+  },
+  "_note_rooster": "«До третьих петухов» (redesign-plan У-9; src/world/rooster_hut.gd). A hut stands hut_dx px before the lair door of a graph level. The rooster crows at 1/3, 2/3 and 3/3 of deadline s from the level start (deadline = clamp(deadline_base + deadline_per_tier × (tier − 1), deadline_min, deadline_max)). Reaching the hut (reach px) before the third crow opens a rich cache (RunDirector cache chest); later it gives a plain chest. Each crow during a fight (awake enemies) sends a wave of morning light: the room is revealed for stun s and every awake Навья creature within wave_r px of the hero is stunned stun s; Удаль (Б-6) reads udal_mult for udal_time s after a crow.",
+  "rooster": {
+    "deadline_base": 150.0, "deadline_per_tier": 15.0, "deadline_min": 150.0, "deadline_max": 210.0,
+    "hut_dx": -260.0, "reach": 90.0, "stun": 1.5, "wave_r": 2200.0, "wave_speed": 1800.0, "udal_mult": 2.0, "udal_time": 6.0
+  }
 }

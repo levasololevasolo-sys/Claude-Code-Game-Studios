@@ -939,6 +939,8 @@ func sub_hit(e: Enemy, dmg: float, from_x: float, kb: float, stun: float, with_s
 	hit.stun = stun
 	hit.source = self
 	hit.mods = build.damage_mods(false)
+	if sub:  # folk remedy of «Закон нечисти» (СВ-2 У-7, LoreRule)
+		hit.mods["lore_tag"] = String(sub.row().get("lore_tag", ""))
 	if with_status:
 		hit.add_payload(sub_payload())
 	if kb > 0.0 and weapon.mech() == "wall_boost":

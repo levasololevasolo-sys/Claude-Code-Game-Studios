@@ -31,5 +31,51 @@
   "vran": {"base": "bat", "name": "Вран", "material": "flesh", "color": "#2a2440", "eye": "#ff3a3a"},
   "kladovik": {"nav": true, "base": "ringer", "name": "Кладовик", "material": "flesh", "color": "#4a3a2a", "eye": "#ffd36a"},
   "statue": {"base": "karachun", "name": "Окаменелый витязь", "material": "metal", "color": "#3f5a45", "eye": "#9fffb0"},
-  "kostnik": {"nav": true, "base": "rootling", "name": "Костник", "material": "undead", "color": "#cfc2a0", "eye": "#9fff5a"}
+  "kostnik": {"nav": true, "base": "rootling", "name": "Костник", "material": "undead", "color": "#cfc2a0", "eye": "#9fff5a"},
+  "_lore": {
+    "_note": "«Закон нечисти» (redesign-plan §3 СВ-2, У-7; src/enemies/lore_rule.gd). Not a kind: callers skip keys starting with _. families = folk-tale rule of each family (kinds = members; a kind row may override with its own lore_rule {family, trigger, effect, reveal}); marks = the rule of an elite of that mark (an elite answers to its mark rule and to its family rule). trigger = folk remedy that opens the weakness window: lore_tag of a secondary weapon (subweapons.json) or flare; effect = a row of tuning lore.effects; reveal light = the sign over the elite shows inside the amulet light, light_over = only while the charge is over 100% (overcharge shows every sign). habit (Летопись step 2) and tale (step 3, Баюн) are the codex texts.",
+    "families": {
+      "upyr": {"name": "Упыри", "kinds": ["thrower", "sentry", "bone_warrior", "bone_archer", "kostnik"], "lore_rule": {"trigger": "poppy", "effect": "count", "reveal": "light"},
+        "habit": "Упырь не пройдёт мимо рассыпанного мака: сядет считать зёрна, пока не сочтёт все.",
+        "tale": "Баюн мурлычет: «Был в Топи упырь-счетовод. Бабка рассыпала мак у порога, и он до третьих петухов считал, сбивался и начинал сызнова. Тут его рассвет и застал». Мак (капкан, свирель) — и упырь садится считать: бей, пока считает."},
+      "drowned": {"name": "Заложные утопленники", "kinds": ["bloat", "crawler"], "lore_rule": {"trigger": "aspen", "effect": "pin", "reveal": "light"},
+        "habit": "Заложного мертвеца держит осина: вбей кол — и не встанет, пока кол в нём.",
+        "tale": "Баюн мурлычет: «Утопленника не хоронят на погосте — его прижимают осиной, чтобы трясина не отпустила». Осиновый кол (сулица, колья, самострел) пригвождает его к земле."},
+      "rusalki": {"name": "Водяные девы", "kinds": ["bognitsa", "vodyanitsa", "lesavka", "mara"], "lore_rule": {"trigger": "wormwood", "effect": "smoke", "reveal": "light"},
+        "habit": "Мавки и водяницы слабеют в дыму полыни: песня рвётся, тина спадает.",
+        "tale": "Баюн мурлычет: «Спросила водяница парня: полынь или петрушка? Сказал «полынь» — и она сгинула в омуте». Полынный дым (лук, горшок) глушит её песню."},
+      "besy": {"name": "Мелкие бесы", "kinds": ["shishiga", "anchutka", "shulikun", "kladovik"], "lore_rule": {"trigger": "mirror", "effect": "fright", "reveal": "light"},
+        "habit": "Бес боится своего отражения: глянет в зеркальце — оцепенеет.",
+        "tale": "Баюн мурлычет: «Шишига отродясь себя не видала. Показали ей в зеркальце её же рожу — так и обмерла». Зеркальце (жезл-перескок) пугает беса."},
+      "churki": {"name": "Чурки и лешачата", "kinds": ["balvan", "rootling", "suchkovik", "ringer"], "lore_rule": {"trigger": "flare", "effect": "burn", "reveal": "light"},
+        "habit": "Деревянная нечисть тлеет от живого огня: Вспышка занимается на ней.",
+        "tale": "Баюн мурлычет: «Чурбан ни соли, ни мака не боится — он и считать не умеет. А вот огонька боится: сухое дерево помнит костёр». Вспышка поджигает чурку."},
+      "vityazi": {"name": "Навьи витязи", "kinds": ["knight", "statue"], "lore_rule": {"trigger": "salt", "effect": "circle", "reveal": "light_over"},
+        "habit": "Навий витязь не переступит круга соли: встанет у черты и опустит меч.",
+        "tale": "Баюн мурлычет: «Витязь Нави клятву давал — живых не трогать за солью. Клятву он помнит, а живых забыл». Соль (праща) очерчивает круг: витязь замирает. Знак его виден лишь в перезаряде."},
+      "stuzha": {"name": "Стужа", "kinds": ["karachun", "snezhnitsa", "sosulnik", "jelly", "wolf"], "lore_rule": {"trigger": "salt", "effect": "thaw", "reveal": "light"},
+        "habit": "Морозная нечисть тает от соли: лёд на ней течёт и трескается.",
+        "tale": "Баюн мурлычет: «Карачун соль на дорогах ненавидит: где соль, там и оттепель». Соль (праща) — и лёд на нём течёт."},
+      "zver": {"name": "Крылатые и звери Нави", "kinds": ["bat", "letavets", "vran", "zmeyonysh", "polkan", "ognevitsa"], "lore_rule": {"trigger": "mirror", "effect": "blind", "reveal": "light"},
+        "habit": "Ночная тварь слепнет от зеркального зайчика.",
+        "tale": "Баюн мурлычет: «Нетопырь видит во тьме, а свету в глаза не смотрит. Поймай луну в зеркальце — и пусти ему в очи». Зеркальце ослепляет зверя."}
+    },
+    "marks": {
+      "fire": {"name": "Закон Пламени", "lore_rule": {"trigger": "salt", "effect": "douse", "reveal": "light"},
+        "habit": "Навий огонь гаснет под солью: элита Пламени перестаёт жечь след.",
+        "tale": "Баюн мурлычет: «Солью огонь не тушат, скажешь? Наш тушат — он не дровяной, а навий». Соль (праща) сбивает Пламя, а Вспышка или добивающий удар в это окно добивают элиту."},
+      "blink": {"name": "Закон Морока", "lore_rule": {"trigger": "mirror", "effect": "unmask", "reveal": "light_over"},
+        "habit": "Морок не обманет зеркальце: в нём видно, где он настоящий.",
+        "tale": "Баюн мурлычет: «Морок глаза отводит, а зеркальцу глаз не отведёшь». Зеркальце (жезл-перескок) срывает Морок. Знак его виден лишь в перезаряде."},
+      "blast": {"name": "Закон Взрыва", "lore_rule": {"trigger": "aspen", "effect": "pin", "reveal": "light"},
+        "habit": "Пригвождённый осиной не лопнет: добей его в окне — и взрыва не будет.",
+        "tale": "Баюн мурлычет: «Нечисть лопается, когда ей некуда деться. Прижми осиной — и лопнуть станет нечем». Осиновый кол, затем Вспышка — и Взрыв не грянет."},
+      "ward": {"name": "Закон Заслона", "lore_rule": {"trigger": "poppy", "effect": "unward", "reveal": "light"},
+        "habit": "Заслон держится счётом: рассыпь мак — собьётся и уронит щит.",
+        "tale": "Баюн мурлычет: «Щит у Нави не из железа, а из счёта: раз-два-три — и стоит. Собей счёт маком — и щита нет». Мак (капкан, свирель) снимает Заслон."},
+      "call": {"name": "Закон Зова", "lore_rule": {"trigger": "wormwood", "effect": "hush", "reveal": "light_over"},
+        "habit": "Дым полыни глушит зов: родня его не услышит.",
+        "tale": "Баюн мурлычет: «Воет Зов, а полынь горькая горло дерёт — и вой застревает». Полынный дым (лук, горшок) глушит Зов. Знак его виден лишь в перезаряде."}
+    }
+  }
 }

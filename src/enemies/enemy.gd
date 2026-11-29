@@ -150,10 +150,13 @@ var haste_cd_mult: float = 1.0
 var art_skin: bool = false
 ## The last flying part thrown by _spawn_part (the skin gives it the real sprite).
 var last_part: LimbPart
+## «Закон нечисти» component (СВ-2 У-7, src/enemies/lore_rule.gd); null = no rule.
+var lore: LoreRule
 
 func _ready() -> void:
 	add_to_group("enemies")
 	setup()
+	lore = LoreRule.attach(self)
 
 ## Loads the kind's stats, applies the tier multiplier and sets the first timers
 ## (GDD §3.1). Called by _ready(); tests call it directly on a node outside the tree.
@@ -442,6 +445,8 @@ func hurt(hit: Hit) -> float:
 	var view := hit_view()
 	var ctx := status_ctx()
 	var dmg := DamageRules.final(hit, view, Tune.data)
+	var lm := lore.on_hit(hit) if lore else 1.0
+	dmg *= maxf(lm, 0.0)
 	var bm := break_meter()
 	if bm:
 		dmg *= bm.mult()
@@ -450,6 +455,8 @@ func hurt(hit: Hit) -> float:
 		dmg *= float(world.nav_light.cfg.dark_mult)
 	if ice_copy and FrostRules.copy_breaks(hit.kind, hit.finisher):
 		dmg = maxf(dmg, hp + tina + ward)
+	if lm < 0.0:
+		dmg = (hp + tina + ward) * 2.0 + 1.0  # finished «по закону» (LoreRule)
 	# Limb zones (limb-zones §3.2-3.3, F2): the cutting hit is re-checked here, so a
 	# part is never cut twice; a plain hit keeps its damage.
 	# Only the head is cut by a strike (§3.3); the arm only by a parry (parried()).

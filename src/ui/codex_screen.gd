@@ -50,6 +50,8 @@ static func page(tab_id: String, meta: MetaState) -> Array[Dictionary]:
 				var n := int(met.get(id, 0))
 				out.append({ "title": String(e[id].get("name", id)), "known": n > 0,
 					"text": "Повержено: %d\nСколько раз убивал тебя: %d" % [n, int(kb.get(id, 0))] })
+			# «Закон нечисти» (СВ-2 У-7): the rules open in steps (LoreRule).
+			out.append_array(LoreRule.codex_entries(meta, e, Tune.data.get("lore", {})))
 			var locs: Dictionary = Tune.table("locations")
 			for t: String in locs:
 				if not locs[t] is Dictionary:
@@ -193,5 +195,7 @@ func _draw() -> void:
 		draw_rect(Rect2(dx - 30, TOP - 20, 1700 - dx, 700), Color(0.09, 0.07, 0.05, 0.9))
 		draw_string(font, Vector2(dx, TOP + 30), String(e.title) if e.known else "???", HORIZONTAL_ALIGNMENT_LEFT, 1640 - dx, 36, C_GOLD if e.known else C_DIM)
 		var body := String(e.text) if e.known else "Ещё не встречено. Нить приведёт."
+		if e.known and String(e.get("glyph", "")) != "":
+			LoreRule.draw_glyph(self, String(e.glyph), Vector2(1600, TOP + 20), 30.0, 1.0)
 		draw_multiline_string(font, Vector2(dx, TOP + 90), body, HORIZONTAL_ALIGNMENT_LEFT, 1640 - dx, 28, -1, C_LINEN if e.known else C_DIM)
 	draw_string(font, Vector2(0, 1040), "←→ / Q E — страница · ↑↓ — запись · Esc — закрыть", HORIZONTAL_ALIGNMENT_CENTER, size.x, 24, C_DIM)
