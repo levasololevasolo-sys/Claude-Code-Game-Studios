@@ -18,7 +18,7 @@
  },
  "spark_min": 40,
  "chorus_penalty": 30,
- "ambient_memory": 3,
+ "ambient_memory": 60,
  "lines": [
   {"id": "dolya_first_death", "npc": "dolya", "text": "DLG_DOLYA_FIRST_DEATH", "ru": "Встал. Голый, как из бани, зато живой. Это нить тебя дёрнула назад.", "priority": 100, "once": true, "chorus": false, "when": {"event": "first_death"}, "after": [], "sets": []},
   {"id": "dolya_chain_2", "npc": "dolya", "text": "DLG_DOLYA_CHAIN_2", "ru": "Руны не ищи. Нить тащит только тебя. Чужая сила сгорает по дороге.", "priority": 100, "once": true, "chorus": false, "when": {"event": "runs", "n_min": 2}, "after": ["dolya_first_death"], "sets": []},

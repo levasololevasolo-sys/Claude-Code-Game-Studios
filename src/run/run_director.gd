@@ -1398,7 +1398,14 @@ func _weak_mult(id: String) -> float:
 	var rows: Array = build.held().map(func(r: String) -> Dictionary: return build.row(r)) if build else []
 	var p := world.player if world else null
 	var tag := String(p.sub.row().get("lore_tag", "")) if p and p.sub else ""
-	var m := BossWeakRules.dmg_mult(rows, tag, id, BossWeakRules.table())
+	var bw := BossWeakRules.table()
+	var m := BossWeakRules.dmg_mult(rows, tag, id, bw)
+	# «Слово против хозяина»: the trophy of this boss adds its bonus (mini-boss-rewards.md).
+	var tid := TrophyRules.trophy_for(id, Tune.table(MiniBossRules.TABLE))
+	if tid != "" and not TrophyRules.held_entry(run.trophies, tid).is_empty():
+		var lim: Array = bw.get("clamp", [0.7, 1.3])
+		var cfg: Dictionary = Tune.table(MiniBossRules.TABLE).get("reward", {})
+		m = TrophyRules.weak_mult(m, float(cfg.get("weak_bonus", 0.15)), float(lim[0]), float(lim[1]))
 	_note("boss %s weakness mult %.2f" % [id, m])
 	return m
 
