@@ -67,6 +67,16 @@ func close() -> void:
 	queue_free()
 
 ## Text lines of the summary (also logged by the run check).
+## «Трофеи хозяев: …» for the run's trophies ([{id, zavet}], БС-1), "" when none.
+static func trophy_line(trophies: Array) -> String:
+	var names: PackedStringArray = []
+	for t: Variant in trophies:
+		if not t is Dictionary:
+			continue
+		var r := MiniBossRules.row(Tune.table(MiniBossRules.TABLE), String(t.get("id", "")))
+		names.append("«%s»%s" % [(r.get("trophy", {}) as Dictionary).get("name", t.id), " (заветный)" if bool(t.get("zavet", false)) else ""])
+	return "" if names.is_empty() else "Трофеи хозяев: " + ", ".join(names)
+
 func lines() -> PackedStringArray:
 	var run: Dictionary = summary.get("run", {})
 	var out: PackedStringArray = []
@@ -83,6 +93,9 @@ func lines() -> PackedStringArray:
 			var gcfg := Tune.table("grudge")
 			out.append(String((gcfg.get("summary", {}) as Dictionary).get("advice", "%s")) % GrudgeRules.rule(String((krow as Dictionary).get("role", "")), gcfg))
 	out.append("Комнат зачищено: %d   Убито врагов: %d   Хозяев логова повержено: %d" % [int(run.get("rooms_cleared", 0)), int(run.get("kills", 0)), int(run.get("bosses", 0))])
+	var tro := trophy_line(run.get("trophies", []))
+	if tro != "":
+		out.append(tro)
 	if build and not build.held().is_empty():
 		out.append("Дары богов в этом забеге:")  # review r2 D24: the rows had no heading
 		for id in build.held():
@@ -124,7 +137,8 @@ func _draw() -> void:
 	var ls := PackedStringArray()
 	for l0 in lines():
 		ls.append_array(split_long(l0, font, 30, 920.0))
-	var step := minf(46.0, 610.0 / maxf(1.0, ls.size()))
+	var tale := bylina()  # redesign Н-3 / И-7: Баюн's былина under the lines
+	var step := minf(46.0, (610.0 - (40.0 + 36.0 * tale.size() if not tale.is_empty() else 0.0)) / maxf(1.0, ls.size()))
 	var fs := clampi(int(step * 0.66), 22, 30)
 	var y := 320.0
 	for l in ls:
@@ -136,9 +150,32 @@ func _draw() -> void:
 				lfs -= 1
 			draw_string(font, Vector2(560, y), part, HORIZONTAL_ALIGNMENT_LEFT, 920, lfs, Color("#f0ead8"))
 			y += step
+	if not tale.is_empty():
+		var bcfg := Tune.table("bayun")
+		var bcol := Color(String(bcfg.get("colour", "#C8B0E8")))
+		y += 6.0
+		draw_string(font, Vector2(560, y), String(bcfg.get("heading", "Баюн сказывает:")), HORIZONTAL_ALIGNMENT_LEFT, 920, 24, bcol)
+		y += 36.0
+		for t in tale:
+			var tfs := 24
+			while tfs > 16 and font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, tfs).x > 920.0:
+				tfs -= 1
+			draw_string(font, Vector2(580, y), t, HORIZONTAL_ALIGNMENT_LEFT, 900, tfs, Color("#f0ead8").lerp(bcol, 0.35))
+			y += 36.0
 	draw_rect(BUTTON, Color(1.0, 0.82, 0.48, 0.22 if hover else 0.08))
 	draw_rect(BUTTON, Color("#ffd27a") if hover else Color(1.0, 0.82, 0.48, 0.45), false, 4.0 if hover else 2.0)
 	draw_string(font, Vector2(0, 1000), "Enter / E / A — на заставу     R / Y — сразу в бой", HORIZONTAL_ALIGNMENT_CENTER, size.x, 28, Color("#ffd27a"))
+
+## Баюн's 3-line былина of this run (Bylina over assets/data/bayun.json).
+func bylina() -> PackedStringArray:
+	var gods: Array = []
+	if build:
+		for id in build.held():
+			gods.append(build.god_of(id))
+	var bank: Dictionary = summary.get("bank_after", {})
+	var flags: Dictionary = (bank.get("story", {}) as Dictionary).get("flags", {}) if bank.get("story", {}) is Dictionary else {}
+	var f := Bylina.facts(summary, gods, "Ждан" if flags.has("hero_named") else "Нитка")
+	return Bylina.compose(Tune.table("bayun"), f, int(f.get("runs", 0)))
 
 ## Motifs of the towel for this summary (RunTowel.motifs).
 func towel() -> Array[Dictionary]:

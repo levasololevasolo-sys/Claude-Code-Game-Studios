@@ -37,6 +37,11 @@ var _toast_t: float = 0.0
 var _unl: Dictionary = {}
 ## Tier whose Навий витязь has already stood in a room (one per location, §3.6).
 var knight_tier: int = -1
+## Хозяева мест (redesign-plan БС-1, design/gdd/mini-boss-rewards.md): the fork
+## and trail of this location's dangerous door ((-1, -1) = none) and the
+## mini-boss it leads to (null when not spawned or dead).
+var mb_slot: Vector2i = Vector2i(-1, -1)
+var miniboss: MiniBoss
 ## The base between runs (null during a run).
 var base: Base
 const BASE_SCENE: String = "res://scenes/base/base.tscn"
@@ -84,7 +89,16 @@ func god_voice(scr: RuneOfferScreen) -> void:
 	var st: Dictionary = game.meta.story
 	var ctx := { "seen": int((st.god_seen as Dictionary).get(scr.god, 0)), "union": union,
 		"recent": st.god_recent, "roll": game.rng.stream("story").randf() if game.rng else randf() }
-	var l := StoryRules.god_line(Tune.table("dialogue").get("god_lines", []), scr.god, ctx)
+	var bank: Array = Tune.table("dialogue").get("god_lines", [])
+	var l: Dictionary = {}
+	if int(ctx.seen) > 0:  # Н-6: the family speaks (feuds, unions, refusals, Недоля)
+		var fam := { "held": build.gods_taken() if build else [], "union": union, "curse": run != null and not run.curse.is_empty(),
+			"refused": int((st.get("god_refused", {}) as Dictionary).get(scr.god, 0)), "said": st.said,
+			"recent": st.god_recent, "roll": ctx.roll, "chance": Tune.f("god_family_chance") }
+		l = StoryRules.family_line(bank, scr.god, fam)
+		StoryRules.note_family_line(game.meta, l)
+	if l.is_empty():
+		l = StoryRules.god_line(bank, scr.god, ctx)
 	StoryRules.note_god_line(game.meta, scr.god, l, int(Tune.f("god_line_recent")))
 	if l.is_empty():
 		return
@@ -299,6 +313,9 @@ func enter_room() -> void:
 		boss.poster_on = true
 		boss.weak_mult = _weak_mult(String(_loc().get("boss", "")))
 		world.spawn_enemy(boss, Vector2(layout.w * 0.6, Tune.f("ground_y")), 0, true, rng.randi())
+		var tid := TrophyRules.arm_boss(boss, run.trophies)  # the Слово против хозяина
+		if tid != "":
+			_note("trophy %s arms the lair boss %s" % [tid, boss.boss_id])
 	phase = "fight"
 	_clear_t = Tune.f("clear_delay")
 	_note("enter %s tier %d room %d (w %d, packs %d), reward %s, hp %d" % [run.stage, run.tier, run.room_k, int(layout.w), (layout.packs as Array).size(), run.reward, roundi(run.hp)])
@@ -318,10 +335,12 @@ func _enter_level(rng: RandomNumberGenerator) -> void:
 		level = LevelGen.build(prm.seed, run.tier, prm.lib, prm.lt, prm.opts)
 	if not (level.get("knight", {}) as Dictionary).is_empty():
 		knight_tier = run.tier
+	_plan_mb_door()
 	world.nav_mult = CrossroadsRules.mod(_fate(), "nav_mult")
 	world.start_level(level, rng)
 	_apply_fate()
 	StoryRules.note_place(game.meta, String((Tune.table("dialogue").get("locations", {}) as Dictionary).get(str(run.tier), "")))
+	_bark.call_deferred("loc_enter")
 	flow = LevelFlow.new()
 	world.add_child(flow)
 	flow.setup(world)
@@ -350,7 +369,7 @@ func _enter_level(rng: RandomNumberGenerator) -> void:
 ## (graph mode): {seed, lib, lib_id, lt, opts}. `unl` is DoorRules.unlocks.
 func level_params(run_seed: int, tier: int, lib_id: String, unl: Dictionary) -> Dictionary:
 	var types: Array = unl.get("types", [])
-	var opts := { "knight": knight_tier != tier, "secret_ok": "cache" in types,
+	var opts := { "knight": knight_tier != tier and MiniBossRules.knight_on(Tune.table(MiniBossRules.TABLE), tier, Ash.points_of(Ash.vows, Ash.table()) > 0), "secret_ok": "cache" in types,
 		"elites_ok": tier >= int(Tune.f("elite_from_tier")) and game.meta.bosses_beaten() > 0 }
 	var lt := LevelGen.tuning_for(Tune.data)
 	lt["elite_chance"] = float(lt.get("elite_chance", 0.18)) * Ash.mult("elite")  # Пепел «Отборная стая»
@@ -428,6 +447,8 @@ func _set_fork(fi: int) -> void:
 		infos.append(DoorRules.ordinary(_doors_rng(), infos, _unl.get("types", []), Tune.data))
 	infos.resize(n)
 	_note_crossroads(infos)
+	_place_mb_door(fi, infos)
+	_note_meet(infos)
 	flow.set_gates(fi, infos)
 	_note("fork %d gates: %s" % [fi + 1, ", ".join(PackedStringArray(infos.map(func(d: Dictionary) -> String: return "%s %s" % [d.type, d.god])))])
 
@@ -438,6 +459,9 @@ func _on_gate(fi: int, ti: int) -> void:
 	if String(info.get("type", "")) == CrossroadsRules.TYPE:
 		_enter_crossroads()
 	var tr: Dictionary = level.forks[fi].trails[ti]
+	if String(info.get("type", "")) == MiniBossRules.TYPE:
+		run.reward["id"] = String(info.get("id", ""))
+		_spawn_mb(String(info.get("id", "")), tr)
 	flow.set_shrine_info((level.shrines as Array).find(int(tr.shrine)), run.reward)
 	_note("gate %d of fork %d entered: %s, others closed by roots" % [ti + 1, fi + 1, run.reward])
 
@@ -447,6 +471,7 @@ func _on_shrine(s: int) -> void:
 	flow.take_shrine(s)
 	run.rooms_cleared += 1
 	_curse_tick()
+	_gift_tick()
 	phase = "busy"
 	_note("shrine %d reached: reward %s" % [s + 1, run.reward])
 	_collect()
@@ -458,6 +483,7 @@ func _on_spring() -> void:
 	p.hp = minf(run.max_hp, p.hp + add)
 	_say("Живой родник: +%d здоровья" % int(add))
 	_note("spring before the lair: +%d to %d" % [int(add), roundi(p.hp)])
+	_bark("spring")
 
 ## Health the spring gives: frac of max hp (difficulty heal applied), at most the missing part. Pure (tested).
 static func spring_heal(max_hp: float, hp: float, frac: float) -> float:
@@ -471,6 +497,7 @@ func _on_lair_door() -> void:
 	run.reward = {}
 	_note("lair door entered")
 	enter_room()
+	_bark.call_deferred("lair")
 
 ## After a shrine reward in graph mode: the next fork gets its gate signs.
 func _level_after_reward() -> void:
@@ -521,7 +548,7 @@ func _physics_process(dt: float) -> void:
 func room_opts() -> Dictionary:
 	var per_loc := int(Tune.f("rooms_per_loc"))
 	var knight := false
-	if knight_tier != run.tier and run.room_k >= 2:
+	if knight_tier != run.tier and run.room_k >= 2 and _knight_here():
 		knight = run.room_k >= per_loc or _doors_rng().randf() < Tune.f("knight_door")
 	if knight:
 		knight_tier = run.tier
@@ -617,6 +644,9 @@ func _door_x(i: int, n: int) -> float:
 func _on_cleared() -> void:
 	run.rooms_cleared += 1
 	_curse_tick()
+	_gift_tick()
+	if world.player.hp < run.max_hp * float(_barks().get("low_hp", 0.3)):
+		_bark("clear_low")
 	var w := float(world.room.layout.w)
 	var info: Dictionary = run.reward if run.stage == "room" else { "type": "lair", "god": "" }
 	orb = RewardOrb.new()
@@ -642,9 +672,14 @@ func _collect() -> void:
 			_offer("rod", func() -> void: _reward_done("rod"))
 		"svarog":
 			_forge_offer(func() -> void: _reward_done("svarog"))
+		MeetingRules.TYPE:
+			_meet()
 		CrossroadsRules.TYPE:
 			_say(CrossroadsRules.status_text(run.curse, run.gifts, _cross_tbl()))
 			_reward_done(CrossroadsRules.TYPE)
+		MiniBossRules.TYPE:
+			_mb_share()
+			_reward_done(MiniBossRules.TYPE)
 		"surica":
 			var ids := build.raisable()
 			if ids.is_empty():
@@ -784,6 +819,7 @@ func _offer(god: String, done: Callable) -> void:
 	screen = scr
 	god_voice(scr)
 	scr.chosen.connect(func(id: String) -> void:
+		StoryRules.note_god_pick(game.meta, god, build.god_of(id), build.slot_of(id))  # Н-6 refusals
 		_note("rune taken: %s (offer %s)" % [id, scr.ids])
 		screen = null
 		done.call())
@@ -857,6 +893,8 @@ func drop_from(source: String, at: Vector2, kind: String = "", rar: String = "",
 
 ## A reward was given: pacing (F4.4), snapshot fields, then the doors.
 func _reward_done(type: String) -> void:
+	if type == "god":
+		_bark("rune")
 	DoorRules.apply_pacing(run, type, _doors_rng(), Tune.data)
 	_save_build()
 	run.hp = world.player.hp
@@ -874,6 +912,7 @@ func _open_doors() -> void:
 				infos = DoorRules.make_fork(_doors_rng(), _ctx(), Tune.data)
 				_note_forge_shown(infos)
 				_note_crossroads(infos)
+				_note_meet(infos)
 			else:
 				infos = [{ "type": "lair", "god": "", "arg": String(_loc().get("boss_name", "")) }]
 		"lair":
@@ -973,7 +1012,7 @@ func _on_died(hit: Hit) -> void:
 	var src: Node = hit.source if hit and is_instance_valid(hit.source) else null
 	if src is Enemy:
 		run.killed_by = String((src as Enemy).stats.get("name", (src as Enemy).kind_id))
-		run.killer_id = String(_loc().get("boss", "boss")) if (src as Enemy).boss else (src as Enemy).kind_id
+		run.killer_id = String(_loc().get("boss", "boss")) if (src as Enemy).boss and not src is MiniBoss else (src as Enemy).kind_id
 	elif src is Trap:
 		run.killed_by = (src as Trap).title()
 		run.killer_id = "trap"
@@ -1007,22 +1046,36 @@ func _death_pull() -> void:
 	dp.lift = Tune.f("death_pull_lift")
 	world.add_child(dp)
 
-## The run is won: the first win plays StoryScene "first_win" (a text sequence),
-## then endRun with outcome "win".
+## The run is won: the main line scenes of this win (StoryRules.win_scenes,
+## redesign Н-1: koschei_first + first_win, koschei_truth, the true end
+## bridge_whole staged by Finale) play in order, then endRun with outcome "win".
 func _win() -> void:
 	phase = "busy"
-	_note("win: last built boss of tier %d beaten (wins before %d)" % [run.tier, game.meta.wins])
+	_note("win: last built boss of tier %d beaten (wins before %d, needle %s)" % [run.tier, game.meta.wins, run.needle])
 	if win_hook.is_valid():
 		win_hook.call()
 		return
-	if game.meta.wins == 0:
-		scene = StoryScene.first_win(world, game.meta)
-		scene.finished.connect(func() -> void:
-			scene = null
-			finish("win"))
-		world.add_child(scene)
-	else:
-		finish("win")
+	var ids := StoryRules.win_scenes(game.meta.wins, run.needle, game.meta.story.flags,
+		Tune.table("scenes").get("triggers", {}))
+	_note("win scenes: %s" % ", ".join(PackedStringArray(ids)))
+	for id in ids:
+		if id == "bridge_whole":
+			var fin := Finale.new()
+			fin.world = world
+			fin.meta = game.meta
+			scene = fin
+			world.scene_node = fin
+			world.add_child(fin)
+			await fin.finished
+		else:
+			var s := StoryScene.named(world, game.meta, id, true, run.needle)
+			if id == "first_win":
+				s.hero_name = "Нитка"
+			scene = s
+			world.add_child(s)
+			await s.finished
+	scene = null
+	finish("win")
 
 ## endRun (economy-and-meta §3.7) and the summary; closing it starts a new run.
 func finish(outcome: String) -> void:
@@ -1056,6 +1109,7 @@ func _show_summary(summary: Dictionary, b: RunBuild) -> void:
 		else:
 			enter_base.call_deferred())
 	_note("run ended (%s): %s" % [String(summary.get("outcome", "")), " | ".join(scr.lines())])
+	_note("bylina: %s" % " / ".join(scr.bylina()))
 	_show(scr, 30)
 
 ## The base between runs (economy-and-meta §3.6): the yard is a room without
@@ -1098,19 +1152,26 @@ func _on_enemy_killed(enemy: Node2D, _hit: RefCounted) -> void:
 	var e := enemy as Enemy
 	run.kills += 1
 	_udal_kill(e)
-	StoryRules.note_kill(game.meta, String(_loc().get("boss", "boss")) if e.boss else e.kind_id)
+	if e is KoscheiBoss and (e as KoscheiBoss).needle_broken and not run.needle:  # redesign Н-1
+		run.needle = true
+		StoryRules.note_needle(game.meta, run.story_ev)
+	StoryRules.note_kill(game.meta, String(_loc().get("boss", "boss")) if e.boss and not e is MiniBoss else e.kind_id)
 	if _hit is Hit and bool((_hit as Hit).mods.get("lore_finish", false)):  # «Закон нечисти» finisher bonus (СВ-2 У-7)
 		run.embers += int((Tune.data.get("lore", {}) as Dictionary).get("finish_embers", 0))
 	if _late_offer != "" and run.kills >= int(Tune.f("first_run_offer_kills")):
 		_give_late_offer.call_deferred()
 	var res_id := String(_loc().get("res", "gears"))
-	if e.boss:
+	if e is MiniBoss:
+		_on_mb_killed(e as MiniBoss)
+	elif e.boss:
 		run.bosses += 1
 		run.embers += roundi(Tune.f("lair_embers") * Difficulty.embers_mult())
 		run.add_res(res_id, int(Tune.f("lair_res")))
 		run.add_res("cores", int(Tune.f("lair_hearts")))
 		var id := String(_loc().get("boss", "boss"))
 		game.meta.bosses[id] = int(game.meta.bosses.get(id, 0)) + 1
+		game.meta.story.flags[MeetingRules.freed_flag(id)] = true  # БС-5 boss_freed
+		_bark.call_deferred("boss_down")
 		# §3.8: bosses 1-4 drop a weapon; Koschei (tier 5) is the victory, no weapon.
 		if run.tier < 5:
 			drop_from("boss", e.position)
@@ -1221,7 +1282,8 @@ func _ctx() -> Dictionary:
 		"types": _unl.types, "can_surica": not build.raisable().is_empty(), "held": build.gods_taken(),
 		"svarog_ok": DoorRules.svarog_ok(m.runs >= int(Tune.f("unlock_all_gods_runs")), run.tier, run.forge_tiers, build.forge.size(), left, Tune.data),
 		"svarog_dry": m.svarog_dry, "svarog_due": DoorRules.svarog_due(run.tier, run.forge_shown, Tune.data),
-		"crossroads": CrossroadsRules.door_cfg(_cross_tbl()) if CrossroadsRules.door_ok(m.runs >= int(Tune.f("unlock_all_gods_runs")), run.tier, run.cross_tiers, run.curse, CrossroadsRules.door_cfg(_cross_tbl())) else {} }
+		"crossroads": CrossroadsRules.door_cfg(_cross_tbl()) if CrossroadsRules.door_ok(m.runs >= int(Tune.f("unlock_all_gods_runs")), run.tier, run.cross_tiers, run.curse, CrossroadsRules.door_cfg(_cross_tbl())) else {},
+		"meet": MeetingRules.door_cfg(_meet_tbl()) if MeetingRules.door_ok(m.runs, run.tier, run.meet_tiers, MeetingRules.door_cfg(_meet_tbl())) else {} }
 
 
 ## С-4: a forge door went into a fork of this location (the guaranteed one is spent).
@@ -1234,10 +1296,19 @@ func _note_forge_shown(infos: Array[Dictionary]) -> void:
 func _cross_tbl() -> Dictionary:
 	return Tune.table("crossroads")
 
+## С-11: the carried Гостинец grew a level with this room: say so, put the mods on.
+func _gift_tick() -> void:
+	var tbl := GiftRules.table()
+	var id := GiftRules.carried(game.meta, tbl)
+	if id != "" and GiftRules.grew(run.rooms_cleared, GiftRules.cfg(tbl)):
+		_say("Гостинец подрос: %s" % GiftRules.label(id, run.rooms_cleared, tbl))
+		_apply_fate()
+
 ## Curse and gift mods in force this run.
 func _fate() -> Dictionary:
 	return CrossroadsRules.combine([CrossroadsRules.active_mods(run.curse, run.gifts, _cross_tbl()), Ash.mods(),
-		FateRules.mods(run.fate, FateRules.table()) if run.fate != "" else {}]) if run else {}  # + Пепел rule vows (БЛ-2), Доля (С-7)  # + Пепел rule vows (БЛ-2)
+		FateRules.mods(run.fate, FateRules.table()) if run.fate != "" else {},
+		GiftRules.mods(GiftRules.carried(game.meta, GiftRules.table()), run.rooms_cleared, GiftRules.table())]) if run else {}  # + Гостинец (С-11)  # + Пепел rule vows (БЛ-2), Доля (С-7)  # + Пепел rule vows (БЛ-2)
 
 ## Puts the mods on the hero's amulet and the spawner (after a room is built
 ## and whenever the curse starts or ends).
@@ -1268,6 +1339,7 @@ func _enter_crossroads() -> void:
 	_say("Недоля: «%s» на %d заслона (−%d здоровья). %s" % [row.get("name", id), int(run.curse.left), int(cost), row.get("desc", "")])
 	_note("crossroads entered: -%d hp, curse %s for %d fights" % [int(cost), id, int(run.curse.left)])
 	_apply_fate()
+	_bark("curse")
 
 ## A fight was cleared: the curse counts down; at its end the gift is earned.
 func _curse_tick() -> void:
@@ -1362,7 +1434,14 @@ func _weak_mult(id: String) -> float:
 	var rows: Array = build.held().map(func(r: String) -> Dictionary: return build.row(r)) if build else []
 	var p := world.player if world else null
 	var tag := String(p.sub.row().get("lore_tag", "")) if p and p.sub else ""
-	var m := BossWeakRules.dmg_mult(rows, tag, id, BossWeakRules.table())
+	var bw := BossWeakRules.table()
+	var m := BossWeakRules.dmg_mult(rows, tag, id, bw)
+	# «Слово против хозяина»: the trophy of this boss adds its bonus (mini-boss-rewards.md).
+	var tid := TrophyRules.trophy_for(id, Tune.table(MiniBossRules.TABLE))
+	if tid != "" and not TrophyRules.held_entry(run.trophies, tid).is_empty():
+		var lim: Array = bw.get("clamp", [0.7, 1.3])
+		var cfg: Dictionary = Tune.table(MiniBossRules.TABLE).get("reward", {})
+		m = TrophyRules.weak_mult(m, float(cfg.get("weak_bonus", 0.15)), float(lim[0]), float(lim[1]))
 	_note("boss %s weakness mult %.2f" % [id, m])
 	return m
 
@@ -1492,3 +1571,220 @@ func take_fate(id: String) -> void:
 	_save_build()
 	_say("Доля: %s — %s; %s (угли ×%.1f)" % [c.get("name", id), (c.gift as Dictionary).get("name", ""), (c.flaw as Dictionary).get("name", ""), FateRules.m_fate([id], tbl)])
 	_note("fate taken: %s, weapon %s" % [id, c.get("weapon", "")])
+
+# ---------------- Хозяева мест (redesign-plan БС-1, У-14; design/gdd/mini-boss-rewards.md) ----------------
+
+func _mb_tbl() -> Dictionary:
+	return Tune.table(MiniBossRules.TABLE)
+
+## У-14: Навий витязь guards this location (tiers 1-2, or any while a Пепел vow is taken).
+func _knight_here() -> bool:
+	return MiniBossRules.knight_on(_mb_tbl(), run.tier, Ash.points_of(Ash.vows, Ash.table()) > 0)
+
+## Picks the fork and trail of this location's dangerous door (MiniBossRules.door_slot).
+func _plan_mb_door() -> void:
+	mb_slot = Vector2i(-1, -1)
+	miniboss = null
+	if not TrophyRules.door_allowed(game.meta.runs, false, run.mb_tiers, run.tier) or not MiniBossRules.door_ok(_mb_tbl(), run.tier, run.mb_tiers):
+		return
+	var trails: Array = []
+	for f: Dictionary in level.forks:
+		trails.append((f.trails as Array).size())
+	mb_slot = MiniBossRules.door_slot(_mb_tbl(), trails, level.get("knight", {}))
+
+## Puts the dangerous door into fork `fi`'s gate infos when this is its fork.
+## A fork with the Перекрёсток door passes it on to the next fork that fits.
+## The forge door is moved to another gate rather than replaced.
+func _place_mb_door(fi: int, infos: Array[Dictionary]) -> void:
+	if mb_slot.x != fi:
+		return
+	var cross := infos.any(func(d: Dictionary) -> bool: return d.type == CrossroadsRules.TYPE)
+	if not TrophyRules.door_allowed(game.meta.runs, cross, run.mb_tiers, run.tier):
+		var rest: Array = []
+		for i in (level.forks as Array).size():
+			rest.append((level.forks[i].trails as Array).size() if i > fi else 0)
+		mb_slot = MiniBossRules.door_slot(_mb_tbl(), rest, level.get("knight", {}))
+		if mb_slot.x <= fi:
+			mb_slot = Vector2i(-1, -1)
+		return
+	var ti := mb_slot.y
+	if ti >= infos.size():
+		return
+	if infos[ti].type == "svarog":
+		for j in infos.size():
+			if j != ti and infos[j].type != "svarog":
+				var keep := infos[j]
+				infos[j] = infos[ti]
+				infos[ti] = keep
+				break
+	var id := MiniBossRules.id_for_tier(_mb_tbl(), run.tier)
+	infos[ti] = { "type": MiniBossRules.TYPE, "god": "", "id": id, "arg": String(MiniBossRules.row(_mb_tbl(), id).get("name", "")) }
+	run.mb_tiers.append(run.tier)
+	_note("dangerous door: fork %d gate %d -> %s" % [fi + 1, ti + 1, id])
+
+## The hero went through the dangerous door: the Хозяин waits in the trail's
+## arena (a K mark, else a pack spot); the ordinary pack of that room leaves.
+func _spawn_mb(id: String, tr: Dictionary) -> void:
+	if id == "" or world.level_room == null:
+		return
+	var lr := world.level_room
+	var rooms: Array = tr.rooms
+	var cell := Vector2i(-1, -1)
+	var room := -1
+	for m: Dictionary in level.marks:
+		if int(m.room) in rooms and String(m.ch) == "K" and room < 0:
+			cell = m.c
+			room = int(m.room)
+	if room < 0:
+		for pk: Dictionary in level.packs:
+			if int(pk.room) in rooms and room < 0:
+				cell = pk.c
+				room = int(pk.room)
+	if room < 0:
+		return
+	for e in get_tree().get_nodes_in_group("enemies"):
+		var en := e as Enemy
+		if not en.dead and not en.boss and lr.room_at(en.position) == room:
+			en.remove_from_group("enemies")
+			en.queue_free()
+	miniboss = MiniBoss.make_mb(id)
+	miniboss.poster_on = true
+	world.spawn_enemy(miniboss, lr.cell_floor(cell), 900, true, game.rng.stream("doors").randi())
+	_note("mini-boss %s waits in room %d" % [id, room])
+
+## A Хозяин fell: the first kill seals it on the save at once (MetaState.hosts,
+## story flags), the trophy lies where it fell.
+func _on_mb_killed(e: MiniBoss) -> void:
+	var meta: MetaState = game.meta
+	var first := not e.mb_id in meta.hosts
+	var choice := TrophyRules.choice_open(meta.hosts, int((_mb_tbl().get("reward", {}) as Dictionary).get("hosts_n", 5)))
+	if first:
+		meta.hosts.append(e.mb_id)
+		meta.story.flags["host_" + e.mb_id] = true
+		if TrophyRules.choice_open(meta.hosts, int((_mb_tbl().get("reward", {}) as Dictionary).get("hosts_n", 5))):
+			meta.story.flags["hosts_all"] = true
+		run.reward["first"] = true
+		game.write_save()
+	var tp := TrophyPickup.new()
+	tp.director = self
+	tp.world = world
+	tp.mb_id = e.mb_id
+	tp.choice = choice and not first
+	tp.position = Vector2(e.position.x, e.ground())
+	world.add_child(tp)
+	_note("mini-boss %s killed%s: trophy laid%s" % [e.mb_id, " (first: sealed)" if first else "", " with the заветный choice" if tp.choice else ""])
+
+## Ждан picked up the trophy of `id` (`zavet`: the «заветный» one).
+func take_trophy(id: String, zavet: bool) -> void:
+	if not TrophyRules.held_entry(run.trophies, id).is_empty():
+		return
+	run.trophies.append({ "id": id, "zavet": zavet })
+	var tr: Dictionary = MiniBossRules.row(_mb_tbl(), id).get("trophy", {})
+	_say("«%s»\n%s" % [tr.get("name", ""), tr.get("pickup", "")])
+	_note("trophy taken: %s%s" % [id, " (заветный)" if zavet else ""])
+
+## «Хозяйская доля» at the trail's shrine: embers × embers_mult (+ the first-kill
+## bonus) and the location resource; the Голодная доля curse does not touch it.
+func _mb_share() -> void:
+	var cfg: Dictionary = _mb_tbl().get("reward", {})
+	var r := TrophyRules.reward(bool(run.reward.get("first", false)), cfg, Difficulty.embers_mult())
+	run.embers += int(r.embers)
+	run.add_res(String(_loc().get("res", "gears")), int(r.res))
+	_say("Хозяйская доля: +%d углей, +%d %s" % [int(r.embers), int(r.res), _loc().get("res_name", "")])
+	_note("mini-boss share: +%d embers, +%d res" % [int(r.embers), int(r.res)])
+# ---------------- «Встреча» (redesign-plan У-11, БС-5) and the hero's voice (Н-5) ----------------
+
+func _meet_tbl() -> Dictionary:
+	return Tune.table("meetings")
+
+## A fork showed a meeting door: no other one in this location.
+func _note_meet(infos: Array[Dictionary]) -> void:
+	if infos.any(func(d: Dictionary) -> bool: return d.type == MeetingRules.TYPE) and not run.tier in run.meet_tiers:
+		run.meet_tiers.append(run.tier)
+
+## The shrine behind a meeting door: draws an event (MeetingRules.pick) and
+## opens its MeetingScreen; with no event left it falls back to plain loot.
+func _meet() -> void:
+	var tbl := _meet_tbl()
+	var id := MeetingRules.pick(game.rng.stream("meet"), tbl, run.tier, MeetingRules.freed_ids(game.meta.story.flags), run.met)
+	if id == "":
+		_give_loot()
+		_reward_done("loot")
+		return
+	run.met.append(id)
+	var ev: Dictionary = (tbl.get("events", {}) as Dictionary).get(id, {})
+	var scr := MeetingScreen.new()
+	scr.event = ev
+	scr.embers = run.embers
+	scr.chosen.connect(func(i: int) -> void:
+		screen = null
+		_meet_apply.call_deferred(id, (ev.options as Array)[i]))
+	_note("meeting %s opened" % id)
+	_show(scr)
+
+## Applies option `opt` of event `id`: numbers first, then the actions (rune
+## offer, weapon drop, curse, cleanse) through their own systems.
+func _meet_apply(id: String, opt: Dictionary) -> void:
+	var res := MeetingRules.resolve(opt, game.rng.stream("meet").randf())
+	var p := world.player
+	var d := MeetingRules.deltas(res.effects, p.hp, run.max_hp)
+	p.hp += float(d.hp)
+	run.hp = p.hp
+	run.embers = MeetingRules.embers_after(run.embers, int(d.embers))
+	if int(d.res) != 0:
+		run.add_res(String(_loc().get("res", "gears")), int(d.res))
+	if float(d.charge) > 0.0 and p.amulet:
+		p.amulet.add_flat(float(d.charge))
+	var rune := false
+	for a: String in d.actions:
+		match a:
+			"arms":
+				drop_from("door", p.position)
+			"curse":
+				if run.curse.is_empty():
+					var cid := CrossroadsRules.pick_curse(game.rng.stream("meet"), _cross_tbl())
+					if cid != "":
+						run.curse = CrossroadsRules.start_curse(cid, CrossroadsRules.door_cfg(_cross_tbl()))
+						_apply_fate()
+			"cleanse":
+				run.curse = {}
+				_apply_fate()
+			"rune":
+				rune = not _unl.gods.is_empty()
+	var line := String(res.text)
+	if not run.curse.is_empty() and "curse" in d.actions:
+		line += " Недоля: «%s»." % String(((_cross_tbl().get("curses", {}) as Dictionary).get(String(run.curse.id), {}) as Dictionary).get("name", ""))
+	_say(line)
+	_note("meeting %s: %s (hp %+d, embers %+d, res %+d, charge %+d, %s)" % [id, opt.get("label", ""), int(d.hp), int(d.embers), int(d.res), int(d.charge), d.actions])
+	if rune:
+		var gods: Array = _unl.gods
+		_offer(String(gods[game.rng.stream("meet").randi_range(0, gods.size() - 1)]), func() -> void: _reward_done(MeetingRules.TYPE))
+		return
+	_bark.call_deferred("meet")
+	_reward_done(MeetingRules.TYPE)
+
+## Н-5 bark bank (barks.json).
+func _barks() -> Dictionary:
+	return Tune.table("barks")
+
+## Time (ms) of the last bark and the lines said lately.
+static var _bark_ms: int = -1000000
+static var _bark_recent: Array = []
+## Own generator: barks never move a seeded run stream.
+var _bark_rng := RandomNumberGenerator.new()
+
+## Н-5: the hero says a line of `moment` when the bark cooldown passed and the
+## moment's chance rolls; HeroBark keeps its own cooldown and stays quiet in a fight.
+func _bark(moment: String) -> void:
+	if world == null or world.player == null or not is_instance_valid(world.player):
+		return
+	var bank := _barks()
+	var now := Time.get_ticks_msec()
+	if not BarkRules.cooled(now, _bark_ms, float(bank.get("cooldown_s", 40.0))) or _bark_rng.randf() >= BarkRules.chance(bank, moment):
+		return
+	var line := BarkRules.pick(bank, moment, game.meta.story.flags.has("hero_named"), _bark_recent, _bark_rng.randf())
+	if line == "" or HeroBark.say(world, line) == null:
+		return
+	_bark_ms = now
+	_bark_recent = BarkRules.remember(_bark_recent, line, int(bank.get("recent_keep", 6)))
+	_note("bark %s: %s" % [moment, line])

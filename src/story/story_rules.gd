@@ -155,7 +155,7 @@ static func god_line(bank: Array, god: String, ctx: Dictionary) -> Dictionary:
 	var union := String(ctx.get("union", ""))
 	if union != "" and union != god:
 		speaker = union
-	var pool: Array = bank.filter(func(l: Dictionary) -> bool: return String(l.get("god", "")) == speaker)
+	var pool: Array = bank.filter(func(l: Dictionary) -> bool: return String(l.get("god", "")) == speaker and not l.has("kind"))
 	if pool.is_empty():
 		return {}
 	if speaker == god and int(ctx.get("seen", 0)) <= 0:
@@ -166,6 +166,80 @@ static func god_line(bank: Array, god: String, ctx: Dictionary) -> Dictionary:
 		fresh = pool
 	var i := clampi(int(floorf(float(ctx.get("roll", 0.0)) * fresh.size())), 0, fresh.size() - 1)
 	return fresh[i]
+
+# ---------------- the gods as a family (redesign-plan Н-6) ----------------
+
+## Family line kinds of god_lines (a plain line has no "kind").
+const FAMILY_KINDS: Array[String] = ["refused_n", "union_with", "nedolya", "rival_taken"]
+
+## Н-6: the family line `god` says over its offer, {} when none fits. Kinds, in
+## this order: refused_n (the hero took another god's card at this god's
+## doors at least `n` times; once per save, the largest n), union_with (a union
+## card with god `with` is shown: the partner speaks), nedolya (Мокошь, while
+## Недоля's curse holds; `roll` < chance), rival_taken (the hero holds runes of
+## a god of `rival`, or of all of them with "rival_all": true; `roll` < chance).
+## ctx: held (gods with runes), union, refused (count for `god`), curse (bool),
+## said, recent, roll (0..1), chance. Lines in `recent` rest.
+static func family_line(bank: Array, god: String, ctx: Dictionary) -> Dictionary:
+	var said: Dictionary = ctx.get("said", {})
+	var recent: Array = ctx.get("recent", [])
+	var held: Array = ctx.get("held", [])
+	var union := String(ctx.get("union", ""))
+	var roll := float(ctx.get("roll", 1.0))
+	var chance := float(ctx.get("chance", 0.5))
+	var best: Dictionary = {}
+	for l: Dictionary in bank:
+		if String(l.get("kind", "")) == "refused_n" and String(l.get("god", "")) == god \
+				and int(ctx.get("refused", 0)) >= int(l.get("n", 1)) and not said.has("god:" + String(l.id)) \
+				and (best.is_empty() or int(l.get("n", 1)) > int(best.get("n", 1))):
+			best = l
+	if not best.is_empty():
+		return best
+	var pick := func(kind: String, ok: Callable) -> Array:
+		return bank.filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == kind and ok.call(l))
+	var lists: Array = []
+	if union != "" and union != god:
+		lists.append(pick.call("union_with", func(l: Dictionary) -> bool:
+			return String(l.get("god", "")) == union and String(l.get("with", "")) == god))
+	if roll < chance:
+		if bool(ctx.get("curse", false)):
+			lists.append(pick.call("nedolya", func(l: Dictionary) -> bool: return String(l.get("god", "")) == god))
+		lists.append(pick.call("rival_taken", func(l: Dictionary) -> bool:
+			return String(l.get("god", "")) == god and rival_held(l, held)))
+	for pool: Array in lists:
+		if pool.is_empty():
+			continue
+		var fresh: Array = pool.filter(func(l: Dictionary) -> bool: return not recent.has(l.id))
+		if fresh.is_empty():
+			fresh = pool
+		return fresh[clampi(int(floorf(roll / maxf(chance, 0.001) * fresh.size())) if roll < chance else 0, 0, fresh.size() - 1)]
+	return {}
+
+## True when the hero holds the line's rival gods: any of `rival`, or all of
+## them when "rival_all" is true.
+static func rival_held(line: Dictionary, held: Array) -> bool:
+	var rv: Array = line.get("rival", [])
+	if rv.is_empty():
+		return false
+	if bool(line.get("rival_all", false)):
+		return rv.all(func(g: Variant) -> bool: return held.has(String(g)))
+	return rv.any(func(g: Variant) -> bool: return held.has(String(g)))
+
+## Н-6: a card was taken at `door_god`'s door. Taking a card of another god (a
+## Rod rune, «Передышка», a partner's union does not count) adds a refusal for
+## `door_god` in meta.story.god_refused. Returns the new count.
+static func note_god_pick(meta: MetaState, door_god: String, taken_god: String, slot: String) -> int:
+	if door_god == "" or door_god == "rod" or slot == "duo" or taken_god == door_god:
+		return int((meta.story.get("god_refused", {}) as Dictionary).get(door_god, 0))
+	var r: Dictionary = meta.story.get("god_refused", {})
+	r[door_god] = int(r.get(door_god, 0)) + 1
+	meta.story["god_refused"] = r
+	return int(r[door_god])
+
+## A family line was said: refused_n lines are once per save.
+static func note_family_line(meta: MetaState, line: Dictionary) -> void:
+	if String(line.get("kind", "")) == "refused_n":
+		meta.story.said["god:" + String(line.id)] = true
 
 ## Records a god line: offers seen per god and the last `keep` ids.
 static func note_god_line(meta: MetaState, god: String, line: Dictionary, keep: int = 3) -> void:
@@ -263,3 +337,43 @@ static func note_thread(meta: MetaState, location: String, max_k: int) -> int:
 	th[location] = k
 	meta.story["threads"] = th
 	return k
+
+# ---------------- main line scenes (redesign Н-1) ----------------
+
+## prologue-and-endings §2-4: the story scenes a won run plays, in order.
+## `wins_before` = meta.wins before this win, `needle` = the needle was broken
+## this run, `flags` = meta.story.flags, `trig` = scenes.json "triggers"
+## (truth_wins_min, ending_wins_min). First win: koschei_first then first_win
+## (end of act I). A needle win with wins_before >= ending_wins_min and no
+## finale_seen: the true end «bridge_whole» (its own ending and epilogue_base
+## follow inside it), after koschei_truth if that was never seen. A needle win
+## with wins_before >= truth_wins_min: koschei_truth once. Otherwise none.
+static func win_scenes(wins_before: int, needle: bool, flags: Dictionary, trig: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	if wins_before <= 0:
+		out.append_array(["koschei_first", "first_win"])
+		return out
+	if not needle or flags.has("finale_seen"):
+		return out
+	var truth_ok := wins_before >= int(trig.get("truth_wins_min", 1)) and not flags.has("koschei_truth_seen")
+	if wins_before >= int(trig.get("ending_wins_min", 4)):
+		if truth_ok:
+			out.append("koschei_truth")
+		out.append("bridge_whole")
+	elif truth_ok:
+		out.append("koschei_truth")
+	return out
+
+## True when a scene step's optional `if` holds: flags_all / flags_none against
+## `flags`, `needle` (bool) against `needle`. A step without `if` always plays.
+static func step_ok(step: Dictionary, flags: Dictionary, needle: bool = false) -> bool:
+	var w: Dictionary = step.get("if", {})
+	for f: String in w.get("flags_all", []):
+		if not flags.has(f):
+			return false
+	for f: String in w.get("flags_none", []):
+		if flags.has(f):
+			return false
+	if w.has("needle") and bool(w.needle) != needle:
+		return false
+	return true

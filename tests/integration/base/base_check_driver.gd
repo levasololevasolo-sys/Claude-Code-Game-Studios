@@ -239,9 +239,15 @@ func _run() -> void:
 		_check(int(game.meta.story.ash) == 4 and Ash.mult("enemy_hp") > 1.39 and Ash.mult("haven_heal") == 0.0, "vows taken: Пепел %d, hp ×%.2f" % [int(game.meta.story.ash), Ash.mult("enemy_hp")])
 		pr.pick(1 + vids.find("dark"))
 		pr.pick(1 + vids.find("dark"))
-		_check(int(game.meta.story.ash) == 6, "cap 6 after 2 wins: Пепел %d" % int(game.meta.story.ash))
-		pr.pick(1 + vids.find("dmg"))
-		_check(int(game.meta.story.ash) == 6 and pr.status != "", "the cap refuses a 7th point: «%s»" % pr.status)
+		# БЛ-2: the cap is cap_first_boss + cap_per_win × wins (ash.json), not a fixed 6.
+		var capn := Ash.cap(game.meta.wins, Ash.table(), game.meta.bosses_beaten())
+		for id in ["swift", "elite", "heal", "thief", "moonless", "stingy", "swarm"]:
+			if int(game.meta.story.ash) >= capn:
+				break
+			pr.pick(1 + vids.find(id))
+		_check(int(game.meta.story.ash) == capn, "filled to the cap %d after 2 wins: Пепел %d" % [capn, int(game.meta.story.ash)])
+		pr.pick(1 + vids.find("needle"))
+		_check(int(game.meta.story.ash) == capn and pr.status != "", "the cap refuses one more point: «%s»" % pr.status)
 		pr.sel = 1 + vids.find("dmg")
 		pr.queue_redraw()
 		await _frames(4)

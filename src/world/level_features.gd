@@ -1,0 +1,434 @@
+## The world-side features of a level (redesign plan
+## /mnt/project-files/last-lumen/redesign-9/redesign-plan.md У-8 приметы,
+## У-13 мутаторы заготовок и диковины, У-10 секреты в три уровня, А-10 событие
+## биома). Added by World.start_level once the level is built: rolls the omen
+## (Omens), the room mutators, curios, secret hints and the заклятый клад
+## (RoomMutators), runs the biome event (BiomeEventRules) and draws all of it
+## procedurally in the ink look. Data: omens.json, mutators.json,
+## biome_events.json. The layout is never changed: a flooded room only turns
+## floor-row cells of the LevelRoom grid into bog water `~`.
+class_name LevelFeatures
+extends Node2D
+
+const INK: Color = Color("#0e0a08")
+const MOON: Color = Color("#8a90c8")
+
+var world: World
+var lr: LevelRoom
+var level: Dictionary = {}
+var tier: int = 1
+var lseed: int = 0
+var omen: Dictionary = {}
+## room index -> mutator id.
+var muts: Dictionary = {}
+var curios: Array = []
+var hints: Array = []
+var cursed: int = -1
+var secrets_found: int = 0
+var secrets_total: int = 0
+var event: Dictionary = {}
+var ev_state: Dictionary = {}
+var overlay: FeaturesOverlay
+var mtbl: Dictionary = {}
+
+var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _t: float = 0.0
+## Falling things: {x, y, floor, warn, dmg, r, kind}.
+var _falls: Array = []
+var _fall_cd: float = 0.0
+var _drop_cd: float = 0.0
+var _dark_set: float = -100.0
+var _dark_flow: float = -1.0
+var _hp_scan: float = 0.0
+## Static art per room (flood runs, vines, rubble, webs) built once.
+var _art: Array = []
+
+## Adds the features of `level` to `w` (call at the end of World.start_level).
+static func attach(w: World, p_level: Dictionary, p_lr: LevelRoom, p_seed: int) -> LevelFeatures:
+	var f := LevelFeatures.new()
+	f.world = w
+	f.lr = p_lr
+	f.level = p_level
+	f.tier = w.tier
+	f.lseed = int(p_level.get("seed", p_seed))
+	w.add_child(f)
+	# The level room is freed when the world leaves the level (the base, the
+	# next location); the features go with it (a freed lr crashed the base check).
+	p_lr.tree_exiting.connect(f.queue_free)
+	f.setup()
+	return f
+
+## Rolls everything and spawns the props. Public for the check drivers.
+func setup() -> void:
+	z_index = 1
+	_rng.seed = lseed * 3 + 1
+	omen = Omens.pick(Tune.table(Omens.TABLE), lseed, tier)
+	mtbl = Tune.table(RoomMutators.TABLE)
+	muts = RoomMutators.assign(level, mtbl, lseed, tier, omen, _allow())
+	curios = RoomMutators.curios(level, mtbl, lseed, omen)
+	hints = RoomMutators.hints(level, mtbl, lseed, omen)
+	cursed = RoomMutators.cursed_chest(level, mtbl, lseed, omen)
+	secrets_total = RoomMutators.secret_total(level, cursed)
+	event = BiomeEventRules.row(Tune.table(BiomeEventRules.TABLE), tier)
+	ev_state = BiomeEventRules.start(event, Omens.num(omen, "event_mult", 1.0), _rng.randf())
+	_build_art()
+	_spawn()
+	overlay = FeaturesOverlay.new()
+	overlay.features = self
+	var layer := CanvasLayer.new()
+	layer.layer = 14
+	layer.add_to_group("hud_extra")
+	layer.add_child(overlay)
+	add_child(layer)
+	overlay.show_banner(float(Tune.table(Omens.TABLE).get("banner_time", 5.5)))
+
+## Template base id -> allowed mutator ids, from the raw template files.
+func _allow() -> Dictionary:
+	var out := {}
+	var lib := String((Tune.table("locations").get(str(tier), {}) as Dictionary).get("lib", "swamp"))
+	var path := LevelGen.LIB_PATH % lib
+	if not FileAccess.file_exists(path):
+		return out
+	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if raw is Dictionary:
+		for tp: Dictionary in (raw as Dictionary).get("templates", []):
+			if tp.has("mutators"):
+				out[String(tp.id)] = tp.mutators
+	return out
+
+func _mut(id: String) -> Dictionary:
+	return (mtbl.get("mutators", {}) as Dictionary).get(id, {})
+
+func _build_art() -> void:
+	var cell := lr.cell
+	for ri: int in muts:
+		var id := String(muts[ri])
+		var rc := lr.room_rect(ri)
+		var item := { "room": ri, "id": id, "rc": rc, "runs": [], "pts": [] }
+		match id:
+			"flooded":
+				var cells := RoomMutators.flood_cells(level, ri, int(_mut(id).get("min_run_cells", 4)))
+				for c: Vector2i in cells:
+					var row := lr.grid[c.y]
+					lr.grid[c.y] = row.substr(0, c.x) + "~" + row.substr(c.x + 1)
+				item.runs = _runs(cells)
+			"overgrown", "collapse":
+				var fl := RoomMutators.floor_cells(level, ri)
+				var n := int(_mut(id).get("vines", 7)) if id == "overgrown" else 6
+				for k in n:
+					var x := _rng.randf_range(rc.position.x + cell * 2, rc.end.x - cell * 2)
+					var top := _ceiling_at(x, rc)
+					(item.pts as Array).append(Vector3(x, top, _rng.randf_range(0.4, 1.0)))
+				var floor_pts: Array = []
+				for k in mini(8, fl.size()):
+					floor_pts.append(fl[_rng.randi_range(0, fl.size() - 1)])
+				item["floor"] = floor_pts
+		_art.append(item)
+
+## Runs of consecutive cells (same row) as [Vector2i first, Vector2i last].
+func _runs(cells: Array[Vector2i]) -> Array:
+	var out: Array = []
+	for c: Vector2i in cells:
+		if not out.is_empty() and (out[-1] as Array)[1] + Vector2i(1, 0) == c:
+			(out[-1] as Array)[1] = c
+		else:
+			out.append([c, c])
+	return out
+
+## World y of the ceiling over x inside room rect `rc` (first solid cell above
+## the room's middle, scanning up).
+func _ceiling_at(x: float, rc: Rect2) -> float:
+	var cx := int(x / lr.cell)
+	var y := int(rc.get_center().y / lr.cell)
+	while y > int(rc.position.y / lr.cell) and not lr.solid(Vector2i(cx, y - 1)):
+		y -= 1
+	return y * lr.cell
+
+## Replaces the rolled mutators with `m` (room -> id; check drivers): rebuilds
+## the art and grows the bushes of the new overgrown rooms.
+func force_mutators(m: Dictionary) -> void:
+	muts = m
+	_art.clear()
+	_build_art()
+	_spawn_bushes()
+
+## Makes chest `i` of level.chests the заклятый клад (check drivers).
+func force_cursed(i: int) -> void:
+	if cursed >= 0 or i < 0:
+		return
+	cursed = i
+	secrets_total = RoomMutators.secret_total(level, cursed)
+	_spawn_cursed()
+
+func _spawn() -> void:
+	_spawn_bushes()
+	for cu: Dictionary in curios:
+		var cp := CurioProp.new()
+		cp.world = world
+		cp.row = RoomMutators.curio_row(mtbl, String(cu.id))
+		cp.position = lr.cell_floor(cu.c)
+		world.add_child(cp)
+	# Secrets: connect the pockets and seals, swap in the заклятый клад.
+	for ch in world.get_children():
+		if ch is BreakableWall:
+			(ch as BreakableWall).broke.connect(func(_w: BreakableWall) -> void: _found())
+		elif ch is Seal:
+			(ch as Seal).opened.connect(func(_s: Seal) -> void: _found())
+	_spawn_cursed()
+
+func _spawn_cursed() -> void:
+	if cursed < 0:
+		return
+	var at := lr.cell_floor((level.chests[cursed] as Dictionary).c)
+	for ch in world.get_children():
+		if ch is Chest and not ch is CursedChest and (ch as Chest).position.distance_to(at) < 1.0:
+			ch.queue_free()
+	var cc := CursedChest.new()
+	cc.world = world
+	cc.cfg = mtbl.get("secrets", {})
+	cc.vow = RoomMutators.vow(mtbl, lseed)
+	cc.position = at
+	world.add_child(cc)
+	cc.opened.connect(func(_c: Chest) -> void: _found())
+
+func _spawn_bushes() -> void:
+	for art: Dictionary in _art:
+		if String(art.id) != "overgrown":
+			continue
+		var fl: Array = art.get("floor", [])
+		for k in mini(int(_mut("overgrown").get("bushes", 2)), fl.size()):
+			var b := BerryBush.new()
+			b.world = world
+			b.heal_pct = float(_mut("overgrown").get("heal_pct", 0.08))
+			b.rng = RandomNumberGenerator.new()
+			b.position = lr.cell_floor(fl[k])
+			world.add_child(b)
+
+func _found() -> void:
+	secrets_found += 1
+	if overlay:
+		overlay.show_counter(float((mtbl.get("secrets", {}) as Dictionary).get("counter_show", 3.5)))
+
+## Mutator id of the room the hero stands in ("" when none).
+func hero_mut() -> String:
+	var p := world.player
+	if p == null or not is_instance_valid(p) or lr == null or not is_instance_valid(lr):
+		return ""
+	return String(muts.get(lr.room_at(p.position - Vector2(0, 20)), ""))
+
+func _physics_process(dt: float) -> void:
+	_t += dt
+	if lr == null or not is_instance_valid(lr):
+		return
+	var p := world.player
+	if p == null or not is_instance_valid(p):
+		return
+	BiomeEventRules.step(event, ev_state, dt, _rng.randf())
+	var ri := lr.room_at(p.position - Vector2(0, 20))
+	var mut := String(muts.get(ri, ""))
+	_tick_dark(mut)
+	_tick_omen_hp(dt)
+	if mut == "collapse" and not p.dead:
+		_fall_cd -= dt
+		if _fall_cd <= 0.0:
+			var m := _mut("collapse")
+			var iv: Array = m.get("interval", [2.6, 4.2])
+			_fall_cd = _rng.randf_range(float(iv[0]), float(iv[1]))
+			_add_fall(p, ri, m, "stone")
+	var ev_on := String(ev_state.get("state", "")) == BiomeEventRules.ACTIVE
+	if ev_on and bool(event.get("drops", false)) and not p.dead and ri >= 0:
+		_drop_cd -= dt
+		if _drop_cd <= 0.0:
+			_drop_cd = float(event.get("drop_every", 0.6))
+			_add_fall(p, ri, { "near_x": event.get("near_x", 400), "warn": 0.5, "dmg": event.get("drop_dmg", 6), "radius": event.get("drop_r", 22), "fall_speed": 1100 }, "fire")
+	if ev_on and float(event.get("push_x", 0.0)) != 0.0 and not p.dead and not p.scripted:
+		var dx := float(event.push_x) * dt * BiomeEventRules.strength(event, ev_state)
+		if not p.test_move(p.global_transform, Vector2(dx, 0)):
+			p.position.x += dx
+	_tick_falls(dt, p)
+	queue_redraw()
+
+## Darkness: the flow's base (depth band) + omen + dark room + event.
+func _tick_dark(mut: String) -> void:
+	var dk := world.darkness
+	if dk == null:
+		return
+	if not is_equal_approx(dk.base, _dark_set):
+		_dark_flow = dk.base
+	var flow := _dark_flow if _dark_flow >= 0.0 else Tune.f("darkness")
+	var add := Omens.num(omen, "dark_add", 0.0) + float(event.get("dark_add", 0.0)) * BiomeEventRules.strength(event, ev_state)
+	if mut == "dark":
+		add += float(_mut("dark").get("dark_add", 0.18))
+	if is_zero_approx(add) and _dark_flow < 0.0:
+		return
+	dk.base = clampf(flow + add, 0.0, 0.97)
+	_dark_set = dk.base
+
+## Omen enemy_hp on every enemy once (encounter waves arrive later).
+func _tick_omen_hp(dt: float) -> void:
+	var m := Omens.num(omen, "enemy_hp", 1.0)
+	if is_equal_approx(m, 1.0):
+		return
+	_hp_scan -= dt
+	if _hp_scan > 0.0:
+		return
+	_hp_scan = 0.5
+	for n in get_tree().get_nodes_in_group("enemies"):
+		var e := n as Enemy
+		if e and not e.prop and not e.boss and not e.has_meta(&"omen_hp"):
+			e.set_meta(&"omen_hp", true)
+			e.max_hp *= m
+			e.hp *= m
+
+func _add_fall(p: Player, ri: int, m: Dictionary, kind: String) -> void:
+	var rc := lr.room_rect(ri) if ri >= 0 else Rect2(p.position - Vector2(400, 400), Vector2(800, 800))
+	var nx := float(m.get("near_x", 260))
+	var x := clampf(p.position.x + _rng.randf_range(-nx, nx), rc.position.x + lr.cell * 1.5, rc.end.x - lr.cell * 1.5)
+	var top := _ceiling_at(x, rc)
+	var fy := lr.floor_below(Vector2(x, top + lr.cell))
+	_falls.append({ "x": x, "y": top, "top": top, "floor": fy, "warn": float(m.get("warn", 0.8)), "dmg": float(m.get("dmg", 8)),
+		"r": float(m.get("radius", 30)), "v": float(m.get("fall_speed", 900)), "kind": kind })
+
+func _tick_falls(dt: float, p: Player) -> void:
+	var keep: Array = []
+	for f: Dictionary in _falls:
+		if float(f.warn) > 0.0:
+			f.warn = float(f.warn) - dt
+			keep.append(f)
+			continue
+		f.y = float(f.y) + float(f.v) * dt
+		if float(f.y) < float(f.floor):
+			keep.append(f)
+			continue
+		# Landed: hurts the hero and enemies under it.
+		var hit := Hit.make(Hit.Kind.SLAM, float(f.dmg), float(f.x), 120.0)
+		if absf(p.position.x - float(f.x)) < float(f.r) + 14.0 and absf(p.position.y - float(f.floor)) < 90.0:
+			p.hurt(hit)
+		for n in get_tree().get_nodes_in_group("enemies"):
+			var e := n as Enemy
+			if e and not e.prop and not e.dead and absf(e.position.x - float(f.x)) < float(f.r) + e.w * 0.5 and absf(e.position.y - float(f.floor)) < 90.0:
+				e.hurt(Hit.make(Hit.Kind.SLAM, float(f.dmg), float(f.x), 80.0))
+		world.add_shake(2.0 if String(f.kind) == "stone" else 1.0)
+	_falls = keep
+
+# ---------------------------------------------------------------- art
+
+func _draw() -> void:
+	var cell := lr.cell
+	for art: Dictionary in _art:
+		match String(art.id):
+			"flooded":
+				var hh := cell * float(_mut("flooded").get("water_h", 0.9))
+				for r: Array in art.runs:
+					var a: Vector2i = r[0]
+					var b: Vector2i = r[1]
+					var y := (a.y + 1) * cell
+					var rect := Rect2(a.x * cell, y - hh, (b.x - a.x + 1) * cell, hh)
+					draw_rect(rect, Color(0.16, 0.24, 0.42, 0.62))
+					var wave := PackedVector2Array()
+					var x := rect.position.x
+					while x <= rect.end.x:
+						wave.append(Vector2(x, rect.position.y + sin(x * 0.05 + _t * 2.0) * 3.0))
+						x += 12.0
+					draw_polyline(wave, INK, 4.0)
+					draw_polyline(wave, Color("#9fb8ff", 0.8), 1.5)
+					for k in int(rect.size.x / 90.0):
+						var gx := rect.position.x + 40.0 + k * 90.0 + fmod(_t * 14.0, 30.0)
+						draw_line(Vector2(gx, rect.position.y + 12), Vector2(gx + 22, rect.position.y + 12), Color("#c8d4ff", 0.35), 2.0)
+			"overgrown":
+				for v: Vector3 in art.pts:
+					var fy := lr.floor_below(Vector2(v.x, v.y + cell))
+					var vl := maxf(cell * 2.0, (fy - v.y) * (0.35 + v.z * 0.4))
+					var pts := PackedVector2Array()
+					for k in 9:
+						var s := float(k) / 8.0
+						pts.append(Vector2(v.x + sin(s * 5.0 + _t * 1.3 + v.x) * 8.0 * s, v.y + s * vl))
+					draw_polyline(pts, INK, 9.0)
+					draw_polyline(pts, Color("#3f6a4c"), 5.0)
+					for k in 4:
+						var q: Vector2 = pts[1 + k * 2]
+						draw_circle(q + Vector2(5, 0), 5.0, INK)
+						draw_circle(q + Vector2(5, 0), 3.5, Color("#5a8a5e"))
+				for c: Vector2i in art.get("floor", []):
+					var base := lr.cell_floor(c)
+					for k in 4:
+						var tip := base + Vector2(-12 + k * 8, -18 - (k % 2) * 10)
+						draw_line(base + Vector2(-8 + k * 5, 0), tip, INK, 4.0)
+						draw_line(base + Vector2(-8 + k * 5, 0), tip, Color("#4d7a52"), 2.0)
+			"collapse":
+				for c: Vector2i in art.get("floor", []):
+					var base2 := lr.cell_floor(c)
+					var pile := PackedVector2Array([base2 + Vector2(-40, 0), base2 + Vector2(-28, -20), base2 + Vector2(-6, -32), base2 + Vector2(18, -22), base2 + Vector2(40, 0)])
+					draw_colored_polygon(pile, Color("#4a4658"))
+					pile.append(pile[0])
+					draw_polyline(pile, INK, 4.0)
+					for j in 3:
+						var sc := base2 + Vector2(-20 + j * 20, -14 - (j % 2) * 10)
+						draw_circle(sc, 9.0, INK)
+						draw_circle(sc, 6.5, Color("#6a6478"))
+				for v: Vector3 in art.pts:
+					draw_line(Vector2(v.x - 10, v.y), Vector2(v.x + 4, v.y + 26 * v.z), INK, 3.0)
+					draw_line(Vector2(v.x + 4, v.y + 26 * v.z), Vector2(v.x - 4, v.y + 44 * v.z), INK, 2.0)
+			"dark":
+				var rc: Rect2 = art.rc
+				for corner: Vector2 in [rc.position + Vector2(cell, cell), Vector2(rc.end.x - cell, rc.position.y + cell)]:
+					var dir := 1.0 if corner.x < rc.get_center().x else -1.0
+					for k in 4:
+						var a2 := float(k) / 3.0 * PI * 0.5
+						draw_line(corner, corner + Vector2(cos(a2) * 70.0 * dir, sin(a2) * 70.0), Color("#c8ccdc", 0.5), 1.5)
+					for rr in [22.0, 44.0, 64.0]:
+						draw_arc(corner, rr, 0.0 if dir > 0 else PI * 0.5, PI * 0.5 if dir > 0 else PI, 6, Color("#c8ccdc", 0.4), 1.2)
+	_draw_hints()
+	for f: Dictionary in _falls:
+		var x := float(f.x)
+		if float(f.warn) > 0.0:
+			var k := 1.0 - clampf(float(f.warn), 0.0, 1.0)
+			draw_set_transform(Vector2(x, float(f.floor) - 2.0), 0.0, Vector2(1.0, 0.25))
+			draw_circle(Vector2.ZERO, float(f.r) * (0.5 + k * 0.6), Color(0, 0, 0, 0.35 + k * 0.3))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			draw_line(Vector2(x - float(f.r), float(f.floor)), Vector2(x + float(f.r), float(f.floor)), Color(1, 0.4, 0.2, 0.3 + k * 0.5), 4.0)
+			for j in 3:
+				draw_circle(Vector2(x - 8 + j * 8, float(f.top) + 6 + fmod(_t * 60.0 + j * 9, 30.0)), 2.5, Color("#b8b0a0", 0.7))
+			continue
+		if String(f.kind) == "stone":
+			draw_circle(Vector2(x, float(f.y)), 16.0, INK)
+			draw_circle(Vector2(x, float(f.y)), 12.0, Color("#6a6478"))
+		else:
+			draw_line(Vector2(x, float(f.y) - 26), Vector2(x, float(f.y)), Color("#ff9a3a", 0.6), 6.0)
+			draw_circle(Vector2(x, float(f.y)), 8.0, INK)
+			draw_circle(Vector2(x, float(f.y)), 5.5, Color("#ffd27a"))
+
+func _draw_hints() -> void:
+	var cell := lr.cell
+	for h: Dictionary in hints:
+		var wl: Dictionary = level.walls[int(h.wall)]
+		var c0: Vector2i = wl.c0
+		var c1: Vector2i = wl.c1
+		match String(h.kind):
+			"zarubki":
+				# Three axe notches on the cracked wall's face, toward the hero.
+				var fx := (c1.x + 0.5) * cell + float(h.side) * cell * 0.5
+				var y0 := (c0.y + c1.y + 1) * 0.5 * cell
+				for k in 3:
+					var y := y0 - 20 + k * 16
+					draw_line(Vector2(fx - 9, y - 6), Vector2(fx + 9, y + 6), INK, 5.0)
+					draw_line(Vector2(fx - 9, y - 6), Vector2(fx + 9, y + 6), Color("#e8d8b0"), 2.0)
+			"soroka":
+				var at := lr.cell_floor(h.c) + Vector2(0, -2.0 - absf(sin(_t * 3.0)) * 6.0)
+				var face := -float(h.side)
+				draw_colored_polygon(PackedVector2Array([at + Vector2(-14 * face, -10), at + Vector2(-34 * face, -16), at + Vector2(-30 * face, -6)]), INK)
+				draw_circle(at + Vector2(0, -14), 11.0, INK)
+				draw_circle(at + Vector2(0, -14), 8.0, Color("#f0f0f4"))
+				draw_circle(at + Vector2(9 * face, -24), 7.0, INK)
+				draw_circle(at + Vector2(11 * face, -25), 1.6, Color("#9fe0ff"))
+				draw_line(at + Vector2(15 * face, -24), at + Vector2(22 * face, -22), INK, 3.0)
+			"gnilushka":
+				var at2 := lr.cell_floor(h.c)
+				var pulse := 0.5 + 0.5 * sin(_t * 1.6)
+				draw_circle(at2 + Vector2(0, -14), 42.0, Color(0.5, 1.0, 0.6, 0.06 + pulse * 0.06))
+				var stump := PackedVector2Array([at2 + Vector2(-16, 0), at2 + Vector2(-12, -26), at2 + Vector2(10, -28), at2 + Vector2(16, 0)])
+				draw_colored_polygon(stump, Color("#3a2c22"))
+				stump.append(stump[0])
+				draw_polyline(stump, INK, 3.5)
+				for k in 4:
+					draw_circle(at2 + Vector2(-8 + k * 5, -10 - (k % 2) * 9), 2.6, Color(0.6, 1.0, 0.7, 0.6 + pulse * 0.4))

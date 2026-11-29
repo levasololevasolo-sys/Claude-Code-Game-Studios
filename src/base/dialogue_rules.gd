@@ -181,11 +181,17 @@ func pick_visit(order: Array, meta: MetaState) -> Dictionary:
 				best_key = key
 				best_ev = ei
 		if best.is_empty() and not ambient.is_empty():
+			# The first line not heard lately; when all were, the one heard longest ago.
 			best = ambient[0]
+			var oldest := recent.size() + 1
 			for l: Dictionary in ambient:
-				if not recent.has(l.id):
+				var at := recent.find(l.id)
+				if at < 0:
 					best = l
 					break
+				if at < oldest:
+					oldest = at
+					best = l
 		if best.is_empty():
 			continue
 		if best_ev >= 0 and bool(events[best_ev].get("fresh", false)):

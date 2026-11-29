@@ -434,7 +434,7 @@ func _draw_card(font: Font, r: Rect2, id: String, i: int) -> void:
 		for k in gr.size():
 			var gc := r.position + Vector2(r.size.x / 2.0 + (k - (gr.size() - 1) / 2.0) * 120.0, 150)
 			GodGlyph.draw(self, String(gr[k]), gc, 52.0, Enemy.god_colour(String(gr[k])))
-	draw_string(font, r.position + Vector2(0, 240 + dy), card_head(gr, god, mode, build.level(id) if mode != "forge" else -1, _god_name),
+	draw_string(font, r.position + Vector2(0, 240 + dy), card_head(gr, god, mode, build.level(id) if mode != "forge" and not build.slot_of(id) in ["duo", "legend", "rest"] else -1, _god_name),
 		HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 24, Color(col, 0.9))
 	draw_string(font, r.position + Vector2(0, 290 + dy * 0.8), String(row.get("name", id)), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 34, Color("#f4ecd8"))
 	draw_multiline_string(font, r.position + Vector2(24, 345 + dy * 0.6), String(row.get("desc", "")), HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 48, 24, 4, Color(0.85, 0.85, 0.8))

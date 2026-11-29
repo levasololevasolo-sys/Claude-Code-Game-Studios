@@ -8,6 +8,10 @@
     "label": "Горн Сварога: перековка",
     "colour": "#ff8a3a"
   },
+  "meet": {
+    "label": "Встреча на тропе",
+    "colour": "#a8b8ff"
+  },
   "rod": {
     "label": "Руна Рода",
     "colour": "#e0c080"
@@ -39,6 +43,10 @@
   "next_loc": {
     "label": "Дальше: %s",
     "colour": "#8fd3ff"
+  },
+  "miniboss": {
+    "label": "Опасно: %s",
+    "colour": "#d8322a"
   },
   "crossroads": {
     "label": "Перекрёсток Недоли",

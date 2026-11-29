@@ -194,6 +194,11 @@ static func door_icon(ci: CanvasItem, type: String, god: String, c: Vector2, s: 
 			for k in 3:
 				var x := (k - 1) * s * 0.3
 				ci.draw_colored_polygon(PackedVector2Array([c + Vector2(x - s * 0.18, s * 0.45), c + Vector2(x, -s * 0.5 + absf(k - 1) * s * 0.25), c + Vector2(x + s * 0.18, s * 0.45)]), col)
+		"meet":
+			# У-11 «Встреча»: a hooded wanderer with a staff
+			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-s * 0.45, s * 0.6), c + Vector2(-s * 0.12, -s * 0.2), c + Vector2(s * 0.12, -s * 0.2), c + Vector2(s * 0.45, s * 0.6)]), col)
+			ci.draw_circle(c + Vector2(0, -s * 0.35), s * 0.22, col)
+			ci.draw_line(c + Vector2(s * 0.55, s * 0.6), c + Vector2(s * 0.45, -s * 0.6), col, 4.0)
 		"base":
 			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-s * 0.55, 0), c + Vector2(0, -s * 0.55), c + Vector2(s * 0.55, 0)]), col)
 			ci.draw_rect(Rect2(c + Vector2(-s * 0.4, 0), Vector2(s * 0.8, s * 0.5)), col)

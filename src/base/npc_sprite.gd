@@ -79,12 +79,14 @@ func _ready() -> void:
 	var k := 1.0 / float(registry().get("px_per_world", 2.0))
 	var org: Array = _meta.get("origin", [0, 0])
 	_sprite = _make(k, org)
+	# a registry "tint" recolours reused sheets (БС-5 Морена wears Сова's art)
+	_sprite.modulate = Color(String(_meta.get("tint", "#ffffff")))
 	add_child(_sprite)
 	if lit > 0.0:
 		_lit = _make(k, org)
 		_lit.z_as_relative = false
 		_lit.z_index = Darkness.Z + 1
-		_lit.modulate = Color(1, 1, 1, lit)
+		_lit.modulate = Color(_sprite.modulate, lit)
 		add_child(_lit)
 	_set_anim("idle")
 

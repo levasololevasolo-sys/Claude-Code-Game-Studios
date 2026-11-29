@@ -112,6 +112,10 @@ static func station_open(row: Dictionary, m: MetaState) -> bool:
 			return m != null and not m.bosses.is_empty()
 		"win":
 			return m != null and m.wins > 0
+	# БС-5: "freed:<boss>" — a Хозяин who comes to the yard after the first defeat
+	var need := String(row.get("needs", ""))
+	if need.begins_with("freed:"):
+		return m != null and (m.story.get("flags", {}) as Dictionary).has(MeetingRules.freed_flag(need.trim_prefix("freed:")))
 	return true
 
 ## The hero's line after `key` (StoryRules.hero_line), floating over him.
@@ -330,12 +334,24 @@ func _open_menu(kind: String) -> void:
 			scr.rows_fn = func() -> Array:
 				var r := _amulet_rows(base, ids)
 				r.append({ "text": "Летопись Нави", "sub": "боги, нечисть, места, грамоты и нити, что ты нашёл", "enabled": true })
+				r.append({ "text": "Гостинцы", "sub": "дары жителей за поручения: один возьми с собой в Навь", "enabled": true })  # С-11
 				return r
 			scr.pick_fn = func(i: int) -> void:
-				if i >= ids.size():
+				if i > ids.size():
+					scr.close()
+					_open_menu.call_deferred("gifts")
+				elif i >= ids.size():
 					scr.close()
 					_open_menu.call_deferred("codex")
 				elif ShopRules.take_amulet(meta, ids[i], base):
+					_changed()
+		"gifts":
+			var gt := GiftRules.table()
+			var gids := GiftRules.ids(gt)
+			scr.title = "Гостинцы — один бери с собой"
+			scr.rows_fn = func() -> Array: return gift_rows(meta, gt)
+			scr.pick_fn = func(i: int) -> void:
+				if i < gids.size() and GiftRules.choose(meta, gids[i], gt):
 					_changed()
 		"kapishe":
 			var base := Tune.table("base")
@@ -355,6 +371,25 @@ func _open_menu(kind: String) -> void:
 					_changed()
 	scr.closed.connect(func() -> void: screen = null)
 	_show(scr)
+
+## С-11: the Гостинцы menu rows: an earned gift can be taken (the carried one
+## is marked), the others show their errand and progress. Pure over `meta`.
+static func gift_rows(meta: MetaState, gt: Dictionary) -> Array:
+	var names: Dictionary = Tune.table("dialogue").get("names", {})
+	var have := GiftRules.carried(meta, gt)
+	var out: Array = []
+	for id in GiftRules.ids(gt):
+		var r := GiftRules.row(id, gt)
+		var who := String(names.get(String(r.get("giver", "")), r.get("giver", "")))
+		if GiftRules.earned(meta, id, gt):
+			out.append({ "text": "%s%s — от: %s" % ["[с собой] " if id == have else "", String(r.get("name", id)), who],
+				"sub": "%s Растёт с каждыми %d комнатами забега." % [String(r.get("desc", "")), int(GiftRules.cfg(gt).get("rooms_per_level", 4))],
+				"enabled": true })
+		else:
+			var pr := GiftRules.progress(meta, id, gt)
+			out.append({ "text": "%s — поручение: %s" % [String(r.get("name", id)), who],
+				"sub": "%s (%d/%d)" % [String((r.get("errand", {}) as Dictionary).get("text", "")), pr[0], pr[1]], "enabled": false })
+	return out
 
 func _title() -> String:
 	var titles: Array = Tune.table("armor").get("titles", [])

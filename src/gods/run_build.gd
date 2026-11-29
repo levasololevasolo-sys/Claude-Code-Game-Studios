@@ -281,6 +281,7 @@ func dash_cd(tune: Dictionary, dash_dur: float, legs: float = 0.0, vow: float = 
 	var raw := float(tune.get("dash_cooldown", 0.55)) * value("swift", "cd", 1.0) * (1.0 - legs) * vow
 	if slots.dash != "":
 		raw *= float(row(slots.dash).get("dash_cd_mult", 1.0))
+	raw *= GodLegends.mult(self, "dash_cd_mult")  # С-13 «Сто ветров»
 	return maxf(maxf(float(tune.get("dash_cd_floor", 0.25)), dash_dur + float(tune.get("dash_gap", 0.2))), raw)
 
 ## Damage multipliers for Hit.mods (DamageRules.status_mult). `strike` adds edge.
@@ -319,12 +320,28 @@ func ctx(tune: Dictionary) -> Dictionary:
 		"thread_max": int(value("mokosh_s", "links", float(tune.get("thread_max", 3)))), "thread_share": share,
 		"thread_pass": value("mokosh_p", "pass_r", 0.0), "steam_k": value("kupala_d", "steam_k", 1.0),
 		"gloom_mult": value("chernobog_p", "gloom_mult", 1.0) }
+	if not legends.is_empty():  # С-13 god legends change the rules of the statuses
+		_ctx.jumps_bonus = int(_ctx.jumps_bonus) + int(GodLegends.plus(self, "jumps_plus"))
+		_ctx.root_mult = float(_ctx.root_mult) * GodLegends.mult(self, "root_mult")
+		_ctx.thread_max = int(_ctx.thread_max) + int(GodLegends.plus(self, "thread_plus"))
+		_ctx.thread_share = float(_ctx.thread_share) * GodLegends.mult(self, "share_mult")
+		_ctx.steam_k = float(_ctx.steam_k) * GodLegends.mult(self, "steam_mult")
 	return _ctx
 
 ## Statuses the rune in combat `slot` puts on one enemy (§3.5, §3.10), plus the
 ## Гнев богов second status (§3.12) unless `nested`. `power` = Flare power P
 ## (1 for strikes and dashes); `finisher` = last swing of the combo.
+## Held god legends (С-13, GodLegends.adds) put their statuses on top, whatever
+## rune sits in the slot.
 func payload(slot: String, power: float, tune: Dictionary, finisher: bool = false, nested: bool = false) -> Dictionary:
+	var p := _rune_payload(slot, power, tune, finisher, nested)
+	if not nested and not legends.is_empty():
+		var a := GodLegends.adds(self, slot)
+		for st: String in a:
+			_add_status(p, st, float(a[st]), tune)
+	return p
+
+func _rune_payload(slot: String, power: float, tune: Dictionary, finisher: bool, nested: bool) -> Dictionary:
 	var id: String = slots.get(slot, "")
 	if id == "":
 		return {}
@@ -388,10 +405,12 @@ func slot_value(slot: String, key: String, fallback: float = 0.0) -> float:
 
 ## Yarilo's rage (gods-expansion §3.7): 1 + k × (1 − hp / hp_max) for the
 ## Yarilo rune in `slot`; 1 when the slot holds no Yarilo rune.
+## С-13 «Ярая сила»: a slot without a Yarilo rune uses the legend's yar_k.
 func yar_mult(slot: String, hp: float, hp_max: float) -> float:
-	if slot_god(slot) != "yarilo":
+	var k := slot_value(slot, "k", 0.0) if slot_god(slot) == "yarilo" else GodLegends.plus(self, "yar_k")
+	if k <= 0.0:
 		return 1.0
-	return 1.0 + slot_value(slot, "k", 0.0) * clampf(1.0 - hp / maxf(hp_max, 1.0), 0.0, 1.0)
+	return 1.0 + k * clampf(1.0 - hp / maxf(hp_max, 1.0), 0.0, 1.0)
 
 ## Gods with a held rune of any slot (the Semargl dog, Khors orbit), not Rod.
 func has_god(god: String) -> bool:

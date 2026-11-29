@@ -72,6 +72,12 @@ var poster_on: bool = false
 var poster_t: float = 0.0
 ## The cache in the arena with the finisher's folk weapon (FinisherCache), or null.
 var cache: FinisherCache
+## Mini-boss trophy (TrophyRules.arm_boss, design/gdd/mini-boss-rewards.md):
+## the phase from which the weakness label shows (0 = the last phase), and the
+## trophy shown on the bar ("" = none).
+var weak_from: int = 0
+var trophy_name: String = ""
+var trophy_colour: Color = Color.WHITE
 var _fx: Node2D
 var _ui: Node2D
 
@@ -754,7 +760,9 @@ func _draw_ui() -> void:
 		_ui.draw_string_outline(font, at + Vector2(-bw / 2.0, -6), title, HORIZONTAL_ALIGNMENT_CENTER, bw, 18, 4, Color.BLACK)
 		_ui.draw_string(font, at + Vector2(-bw / 2.0, -6), title, HORIZONTAL_ALIGNMENT_CENTER, bw, 18, Color("#e8dcb8"))
 		# БС-4: in the last phase her folk weakness shows under the bar.
-		if finisher_on and phase >= last_phase():
+		if trophy_name != "":
+			TrophyRules.draw_badge(_ui, at + Vector2(-bw / 2.0 - 30.0, 4.0), trophy_name, trophy_colour)
+		if finisher_on and phase >= (weak_from if weak_from > 0 else last_phase()):
 			var weak := "Слабость: " + String(BossFinisher.row_for(Tune.table(BossFinisher.TABLE), boss_id).get("title", "")).to_lower()
 			var wa := 0.75 + 0.25 * sin(anim * 4.0)
 			_ui.draw_string_outline(font, at + Vector2(-bw, 30), weak, HORIZONTAL_ALIGNMENT_CENTER, bw * 2.0, 16, 4, Color(0, 0, 0, wa))

@@ -75,11 +75,18 @@ var cross_tiers: Array = []
 var peddler: Dictionary = {}
 ## Доля kept at the gate (redesign С-7, fates.json card id), "" = none.
 var fate: String = ""
+## Хозяева мест (design/gdd/mini-boss-rewards.md): trophies held this run
+## [{id, zavet}] (TrophyRules) and the tiers where the dangerous door showed.
+var trophies: Array = []
+var mb_tiers: Array = []
+## «Встреча» (redesign У-11): tiers where its door showed, event ids met this run.
+var meet_tiers: Array = []
+var met: Array = []
 
 const FIELDS: Array[String] = ["run_seed", "tier", "room_k", "stage", "hp", "max_hp", "charge", "amulet",
 	"build", "embers", "res", "since_god", "gap_need", "reward", "rooms_cleared", "kills", "bosses",
 	"killed_by", "killed_how", "killer_id", "rng_states", "arm", "sub", "spare", "arms_auto", "story_ev", "needle", "revives_used", "forge_tiers",
-	"forge_shown", "forge_paid", "patrons", "duo_dry", "curse", "gifts", "cross_tiers", "peddler", "fate", "death_sec", "grudge_ev"]
+	"forge_shown", "forge_paid", "patrons", "duo_dry", "curse", "gifts", "cross_tiers", "peddler", "fate", "death_sec", "grudge_ev", "trophies", "mb_tiers", "meet_tiers", "met"]
 
 func to_dict() -> Dictionary:
 	var d := {}

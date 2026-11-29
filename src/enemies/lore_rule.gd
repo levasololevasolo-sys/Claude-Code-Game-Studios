@@ -324,7 +324,7 @@ func shown_rules() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if enemy == null or enemy.mark == "" or enemy.asleep:
 		return out
-	var lit := _lit()
+	var lit := _lit() or not TrophyRules.passive(enemy.world, "see_signs").is_empty()  # Железное веко (БС-1)
 	var over := _over()
 	for r in rules:
 		if (window_t > 0.0 and r == window_rule) or sign_visible(String(r.get("reveal", "light")), lit, over, level_of(meta, String(r.id)), int(_cfg().get("sign_level", 1))):

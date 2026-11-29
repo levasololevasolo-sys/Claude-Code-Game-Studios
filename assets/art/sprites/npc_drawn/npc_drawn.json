@@ -295,6 +295,46 @@
     "warm": "prorok/prorok_portrait_warm.png"
    },
    "height_world": 135.5
+  },
+  "morena": {
+   "cell": [
+    230,
+    264
+   ],
+   "origin": [
+    96.0,
+    249.6
+   ],
+   "flip": true,
+   "anims": {
+    "idle": {
+     "sheet": "sova/sova_idle.png",
+     "frames": 16,
+     "fps": 8,
+     "loop": true,
+     "cols": 8,
+     "rows": 2
+    },
+    "talk": {
+     "sheet": "sova/sova_talk.png",
+     "frames": 8,
+     "fps": 8,
+     "loop": true,
+     "cols": 8,
+     "rows": 1
+    },
+    "react": {
+     "sheet": "sova/sova_react.png",
+     "frames": 10,
+     "fps": 10,
+     "loop": false,
+     "cols": 8,
+     "rows": 2
+    }
+   },
+   "height_world": 106.0,
+   "tint": "#a8c4ff",
+   "_note": "БС-5 Морена at the Застава: reuses the Сова sheets with an icy tint (NpcSprite modulate) until her own art exists; no portrait."
   }
  }
 }

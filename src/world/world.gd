@@ -97,7 +97,7 @@ var first_run: bool = false
 var hero_armor: Dictionary = {}
 
 ## Flags that start the old single-room checks instead of a run.
-const LEGACY_FLAGS: Array[String] = ["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--finisher-check=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--bestiary-check=", "--frost-check=", "--vfx-check=", "--outfit-check=", "--boss-fight=", "--crossroads-check=", "--wave2-check=", "--swap-check=", "--lore-check=", "--encounter-check=", "--feel-check="]
+const LEGACY_FLAGS: Array[String] = ["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--finisher-check=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--bestiary-check=", "--frost-check=", "--vfx-check=", "--outfit-check=", "--boss-fight=", "--crossroads-check=", "--wave2-check=", "--swap-check=", "--lore-check=", "--encounter-check=", "--feel-check=", "--miniboss-check=", "--gods3-check=", "--meet-check=", "--features-check="]
 
 ## Camera framing offset in world units (prototype px): the hero sits below centre.
 const CAM_OFFSET: Vector2 = Vector2(0, -120)
@@ -208,6 +208,14 @@ func _ready() -> void:
 			var w2: Node = (load("res://tests/integration/run/wave2_check_driver.gd") as GDScript).new()
 			w2.set("out_dir", a.trim_prefix("--wave2-check="))
 			add_child(w2)
+		elif a.begins_with("--gods3-check="):  # redesign С-13, Н-6, С-11 look check
+			var g3: Node = (load("res://tests/integration/gods/gods3_check_driver.gd") as GDScript).new()
+			g3.set("out_dir", a.trim_prefix("--gods3-check="))
+			add_child(g3)
+		elif a.begins_with("--meet-check="):  # redesign У-11, БС-5, Н-5
+			var mc: Node = (load("res://tests/integration/run/meet_check_driver.gd") as GDScript).new()
+			mc.set("out_dir", a.trim_prefix("--meet-check="))
+			add_child(mc)
 		elif a.begins_with("--crossroads-check="):
 			var xc: Node = (load("res://tests/integration/run/crossroads_check_driver.gd") as GDScript).new()
 			xc.set("out_dir", a.trim_prefix("--crossroads-check="))
@@ -232,6 +240,10 @@ func _ready() -> void:
 			var bf: Node = (load("res://tests/integration/enemies/boss_fight_check_driver.gd") as GDScript).new()
 			bf.set("out_dir", a.trim_prefix("--boss-fight="))
 			add_child(bf)
+		elif a.begins_with("--miniboss-check="):  # redesign БС-1
+			var mbc: Node = (load("res://tests/integration/enemies/miniboss_check_driver.gd") as GDScript).new()
+			mbc.set("out_dir", a.trim_prefix("--miniboss-check="))
+			add_child(mbc)
 		elif a.begins_with("--boss-check="):
 			var bc: Node = (load("res://tests/integration/enemies/boss_check_driver.gd") as GDScript).new()
 			bc.set("out_dir", a.trim_prefix("--boss-check="))
@@ -272,6 +284,10 @@ func _ready() -> void:
 			var ec: Node = (load("res://tests/integration/world/encounter_check_driver.gd") as GDScript).new()
 			ec.set("out_dir", a.trim_prefix("--encounter-check="))
 			add_child(ec)
+		elif a.begins_with("--features-check="):  # redesign У-8, У-13, У-10, А-10
+			var ftc: Node = (load("res://tests/integration/world/features_check_driver.gd") as GDScript).new()
+			ftc.set("out_dir", a.trim_prefix("--features-check="))
+			add_child(ftc)
 		elif a.begins_with("--base-check="):
 			var bc: Node = (load("res://tests/integration/base/base_check_driver.gd") as GDScript).new()
 			bc.set("out_dir", a.trim_prefix("--base-check="))
@@ -284,6 +300,10 @@ func _ready() -> void:
 			var sc: Node = (load("res://tests/integration/story/story_check_driver.gd") as GDScript).new()
 			sc.set("out_dir", a.trim_prefix("--story-check="))
 			add_child(sc)
+		elif a.begins_with("--finale-check="):  # redesign Н-1 / Н-3
+			var fnl: Node = (load("res://tests/integration/story/finale_check_driver.gd") as GDScript).new()
+			fnl.set("out_dir", a.trim_prefix("--finale-check="))
+			add_child(fnl)
 		elif a.begins_with("--run-check="):
 			var rc: Node = (load("res://tests/integration/run/run_check_driver.gd") as GDScript).new()
 			rc.set("out_dir", a.trim_prefix("--run-check="))
@@ -292,6 +312,10 @@ func _ready() -> void:
 			var l2: Node = (load("res://tests/integration/run/level2_check_driver.gd") as GDScript).new()
 			l2.set("out_dir", a.trim_prefix("--level2-check="))
 			add_child(l2)
+		elif a.begins_with("--mbrun-check="):  # redesign БС-1: door, trophy, share
+			var mbr: Node = (load("res://tests/integration/run/miniboss_run_check_driver.gd") as GDScript).new()
+			mbr.set("out_dir", a.trim_prefix("--mbrun-check="))
+			add_child(mbr)
 		elif a.begins_with("--swap-check="):
 			var swc: Node = (load("res://tests/integration/combat/swap_check_driver.gd") as GDScript).new()
 			swc.set("out_dir", a.trim_prefix("--swap-check="))
@@ -920,6 +944,7 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 		if String(m.ch) == "P":
 			start = lr.cell_floor(m.c)
 	_add_hero(loc, vis, start, Rect2i(0, 0, int(lr.cols * lr.cell), int(lr.rows * lr.cell)))
+	LevelFeatures.attach(self, level, lr, rng.seed)  # У-8 приметы, У-13 мутаторы, У-10 секреты, А-10
 	# Darkness grows with depth (level-structure §3.8 item 4) — LevelFlow updates it per band.
 	cam.reset_smoothing()
 
