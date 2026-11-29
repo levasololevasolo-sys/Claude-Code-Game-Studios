@@ -1,0 +1,10 @@
+OK   slot 1: Слот 1 · забегов 12 · угли 340 · Былина
+OK   slot 2: Слот 2 · повреждён
+OK   slot 3: Слот 3 · восстановлен из резервной копии
+OK   slot 4: Слот 4 · из новой версии игры (не трогаем)
+OK   slot 5: Слот 5 · повреждён
+OK   slot 3 (restored from its copy) can be loaded
+OK   slot 2 (broken, no copy) is not offered to «Продолжить»
+OK   the menu moved no file
+screenshot menu-slots-damaged.png
+ALL OK

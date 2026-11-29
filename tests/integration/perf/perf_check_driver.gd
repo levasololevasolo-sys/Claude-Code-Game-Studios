@@ -178,12 +178,19 @@ func _disable(what: String) -> void:
 		"room": nodes = [_w.room]
 		"enemies", "enemy_draw": nodes = get_tree().get_nodes_in_group("enemies")
 		"player_draw": nodes = [_w.player]
+		"lights":  # every 2D light off (each one re-draws the items it touches)
+			for l in _w.find_children("*", "Light2D", true, false):
+				(l as Light2D).enabled = false
+				nodes.append(l)
+			_note("lights off: %d" % nodes.size())
+			return
 		"layers":
 			for c in _w.get_children():
 				if c is CanvasLayer:
 					nodes.append(c)
 		_:
-			for c in _w.get_children() + (_w.room.get_children() if _w.room else []):
+			# a script class or engine class anywhere under the world
+			for c in _w.find_children("*", "", true, false):
 				if (c.get_script() and c.get_script().get_global_name() == what) or c.get_class() == what:
 					nodes.append(c)
 	_note("disabling %d nodes for %s" % [nodes.size(), what])
@@ -246,6 +253,22 @@ func _call_costs(groups: Dictionary) -> Array:
 	for o: Array in out:
 		_note("  calls %-24s x%-3d %5.0f draw calls" % [o[0], (o[1] as Array).size(), o[2]])
 	return out
+
+## Draw calls of each child of `n` (by name), `depth` levels down for the
+## children that hold 30+ (QA-07: which part of the backdrop is costly).
+func _drill(n: Node, depth: int) -> void:
+	var kids := {}
+	for c in n.get_children():
+		if c is CanvasItem:
+			kids["%s/%s" % [n.name, c.name]] = [c]
+	if kids.is_empty():
+		return
+	_note("draw calls inside %s (%d children)" % [n.name, kids.size()])
+	var costs := await _call_costs(kids)
+	if depth > 1:
+		for o: Array in costs.slice(0, 3):
+			if float(o[2]) >= 30.0:
+				await _drill(o[1][0] as Node, depth - 1)
 
 func _run() -> void:
 	# wait for the run's first room
@@ -343,6 +366,10 @@ func _run() -> void:
 					cand.append(c)
 		_note("draw calls per class (%d nodes)" % cand.size())
 		var costs := await _call_costs(group_by_class(cand))
+		# drill into a single node that holds many draw calls: its children, two levels
+		for o: Array in costs.slice(0, 3):
+			if float(o[2]) >= 50.0 and (o[1] as Array).size() == 1:
+				await _drill(o[1][0] as Node, 2)
 		for o: Array in costs.slice(0, FULL_TOP):
 			if float(o[2]) > 0.0:
 				each.append([String(o[0]), o[1]])

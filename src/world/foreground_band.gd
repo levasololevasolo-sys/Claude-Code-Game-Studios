@@ -54,9 +54,15 @@ static func visible_range(off: float, w: float, step: float) -> Vector2i:
 	var s := maxf(step, 1.0)
 	return Vector2i(floori(off / s) - 1, floori((off + w) / s) + 1)
 
+## The whole band as one triangle array, one draw call (perf ТЗ 29.11: the
+## draw_polygon / draw_colored_polygon / draw_polyline mix broke the 2D batch
+## on every part, ~290 of the frame's ~540 draw calls).
+var _b := TriBatch.new()
+
 func _draw() -> void:
 	if spec.is_empty():
 		return
+	_b.clear()
 	var band := float(spec.get("h", 130.0))
 	var ink := Color(String(spec.get("ink", "#0e0a08")), float(spec.get("ink_a", 0.92)))
 	var rim := Color(String(spec.get("rim", "#6f7fb8")), float(spec.get("rim_a", 0.35)))
@@ -66,18 +72,20 @@ func _draw() -> void:
 	# Fog veil: transparent at the band top, fog_a at the bottom edge, with a
 	# slow wavy top so it is not a ruler line.
 	var top := VIEW.y - band
-	var pts := PackedVector2Array()
-	var cols := PackedColorArray()
 	var n := 24
+	var c0 := Color(fog, 0.0)
+	var c1 := Color(fog, fa)
+	var prev := Vector2.ZERO
 	for i in n + 1:
 		var x := VIEW.x * float(i) / n
 		var u := (x + _cam_x * 0.6) * 0.004
-		pts.append(Vector2(x, top + band * 0.25 + sin(u) * 14.0 + sin(u * 2.3 + 1.0) * 8.0))
-		cols.append(Color(fog, 0.0))
-	for i in range(n, -1, -1):
-		pts.append(Vector2(VIEW.x * float(i) / n, VIEW.y))
-		cols.append(Color(fog, fa))
-	draw_polygon(pts, cols)
+		var p := Vector2(x, top + band * 0.25 + sin(u) * 14.0 + sin(u * 2.3 + 1.0) * 8.0)
+		if i > 0:
+			var b0 := Vector2(prev.x, VIEW.y)
+			var b1 := Vector2(x, VIEW.y)
+			_b.tri3(prev, p, b1, c0, c0, c1)
+			_b.tri3(prev, b1, b0, c0, c1, c1)
+		prev = p
 	# Ink silhouettes along the strip.
 	var per := maxf(float(spec.get("reeds", 22.0)), 1.0)
 	var step := 1000.0 / per
@@ -107,37 +115,36 @@ func _draw() -> void:
 				var sh := hh * 0.45
 				var poly := PackedVector2Array([base + Vector2(-sw * 0.6, 0), base + Vector2(-sw * 0.45, -sh), base + Vector2(-sw * 0.1, -sh - 6.0),
 					base + Vector2(sw * 0.2, -sh + 2.0), base + Vector2(sw * 0.45, -sh - 3.0), base + Vector2(sw * 0.6, 0)])
-				draw_colored_polygon(poly, ink)
-				draw_line(base + Vector2(-sw * 0.45, -sh), base + Vector2(-sw * 0.1, -sh - 6.0), rim, 2.0)
+				for k in range(1, poly.size() - 1):  # a fan from the left root
+					_b.tri(poly[0], poly[k], poly[k + 1], ink)
+				_b.line(base + Vector2(-sw * 0.45, -sh), base + Vector2(-sw * 0.1, -sh - 6.0), rim, 2.0)
 				if dress == "frost":
-					draw_line(base + Vector2(-sw * 0.45, -sh - 1.0), base + Vector2(sw * 0.45, -sh - 4.0), Color(0.9, 0.95, 1.0, 0.6), 4.0)
+					_b.line(base + Vector2(-sw * 0.45, -sh - 1.0), base + Vector2(sw * 0.45, -sh - 4.0), Color(0.9, 0.95, 1.0, 0.6), 4.0)
 			"snag":
 				var tip := _blade(base, hh * 0.9, lean, 9.0, ink, rim)
 				_blade(base + (tip - base) * 0.55, hh * 0.35, lean + 0.7, 4.0, ink, rim)
+	_b.flush(get_canvas_item())
 
 ## One tapering curved blade from `base`, `hh` px tall, leaning `lean` rad,
 ## `w` px wide at the root; ink body and a thin moonlit rim. Returns the tip.
 func _blade(base: Vector2, hh: float, lean: float, w: float, ink: Color, rim: Color) -> Vector2:
-	var pts := PackedVector2Array()
-	var left := PackedVector2Array()
 	var steps := 6
 	var tip := base
+	var pl := base
+	var pr := base
 	for s in steps + 1:
 		var k := float(s) / steps
 		var p := base + Vector2(sin(lean * k * 1.6) * hh * k, -cos(lean * k) * hh * k)
 		var half := w * 0.5 * (1.0 - k * 0.9)
-		pts.append(p + Vector2(half, 0))
-		left.append(p - Vector2(half, 0))
+		var l := p - Vector2(half, 0)
+		var r := p + Vector2(half, 0)
+		if s > 0:
+			_b.quad(pl, pr, r, l, ink)
+			_b.line(pl, l, rim, 1.2)
+		pl = l
+		pr = r
 		tip = p
-	for s in range(steps, -1, -1):
-		pts.append(left[s])
-	draw_colored_polygon(pts, ink)
-	draw_polyline(left, rim, 1.2)
 	return tip
 
 func _ellipse(c: Vector2, rx: float, ry: float, col: Color) -> void:
-	var pts := PackedVector2Array()
-	for i in 12:
-		var a := TAU * float(i) / 12.0
-		pts.append(c + Vector2(cos(a) * rx, sin(a) * ry))
-	draw_colored_polygon(pts, col)
+	_b.disc(c, rx, col, 12, ry / maxf(rx, 0.001))

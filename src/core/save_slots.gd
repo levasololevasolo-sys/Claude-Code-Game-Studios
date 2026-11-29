@@ -16,8 +16,10 @@ static func slot_path(i: int) -> String:
 
 ## Short facts of slot `i` for the menu, {} when the slot is empty:
 ## {runs, wins, embers, difficulty, run_on}.
-static func slot_summary(i: int) -> Dictionary:
-	var path := slot_path(i)
+## `path` replaces the slot's file (checks and tests read fixture copies).
+static func slot_summary(i: int, path: String = "") -> Dictionary:
+	if path == "":
+		path = slot_path(i)
 	if SaveFile.status(path) == "missing":
 		return {}
 	# QA-08: a broken file with no usable copy read as {} and showed «Пусто»,
