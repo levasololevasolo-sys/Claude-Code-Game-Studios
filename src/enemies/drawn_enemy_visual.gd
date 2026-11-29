@@ -163,7 +163,7 @@ func _make_rim() -> void:
 	_rim.offset = _sprite.offset
 	_rim.scale = _sprite.scale
 	_rim.z_as_relative = false
-	_rim.z_index = Darkness.Z + 1
+	_rim.z_index = Darkness.Z + 2  # CD-3: z 52, over the darkness
 	_rim_mat = ShaderMaterial.new()
 	_rim_mat.shader = load(RIM_SHADER) as Shader
 	_rim_mat.set_shader_parameter("rim_col", Color(String(rim.get("col", "#b8e0c4"))))
@@ -187,21 +187,45 @@ static func threat_rim(winding: bool, last: bool, threat: Color, rest: Color, re
 		mult = float((GameSettings.access_table().get("hc_windup", {}) as Dictionary).get("rim_mult", 3.0))
 	return { "col": Color(1.0, 0.97, 0.92) if last else threat, "alpha": 1.0, "width": rest_w * mult }
 
+## CD-3 silhouette rule, the rim at rest by light: "lit" = the plain rim (ink
+## outline + back light); "dark" = an ordinary enemy outside light: a thin
+## outline in the location edge colour at edge_a; "nav" = an unrevealed Навий
+## outside light: no rim at all, only the eyes (emit) read. Pure.
+static func light_rim(state: String, rest: Dictionary, edge: Color, edge_a: float) -> Dictionary:
+	match state:
+		"dark":
+			return { "col": edge, "alpha": edge_a, "width": float(rest.width), "back": 0.0 }
+		"nav":
+			return { "col": rest.col, "alpha": 0.0, "width": float(rest.width), "back": 0.0 }
+	return { "col": rest.col, "alpha": float(rest.alpha), "width": float(rest.width), "back": float(rest.back) }
+
+## "lit", "dark" or "nav" for the shown enemy now (see light_rim).
+func light_state() -> String:
+	if enemy == null or enemy.world == null:
+		return "lit"
+	if enemy.is_nav() and not enemy.revealed():
+		return "nav"
+	return "lit" if enemy.in_light() else "dark"
+
 var _rim_rest: Dictionary = {}
 var _rim_was: String = ""
 
 func _threat_rim(winding: bool, last: bool) -> void:
 	if _rim_rest.is_empty():
 		_rim_rest = { "col": _rim_mat.get_shader_parameter("rim_col"), "alpha": _rim_mat.get_shader_parameter("rim_alpha"),
-			"width": _rim_mat.get_shader_parameter("width") }
-	var key := "%s%s%s%s" % [winding, last, GameSettings.threat(), GameSettings.hc_windups_on]
+			"width": _rim_mat.get_shader_parameter("width"), "back": _rim_mat.get_shader_parameter("back_alpha") }
+	var ls := light_state()
+	var key := "%s%s%s%s%s%d" % [winding, last, GameSettings.threat(), GameSettings.hc_windups_on, ls, GameSettings.dark_depth]
 	if key == _rim_was:
 		return
 	_rim_was = key
-	var r := threat_rim(winding, last, GameSettings.threat(), _rim_rest.col, float(_rim_rest.alpha), float(_rim_rest.width))
+	var edge: Color = enemy.world.darkness.edge if enemy and enemy.world and enemy.world.darkness else Color("#4f6d5c")
+	var rest := light_rim(ls, _rim_rest, edge, float(LightRules.depth(GameSettings.dark_depth, GameSettings.access_table()).get("edge_a", 0.45)))
+	var r := threat_rim(winding, last, GameSettings.threat(), rest.col, float(rest.alpha), float(rest.width))
 	_rim_mat.set_shader_parameter("rim_col", r.col)
 	_rim_mat.set_shader_parameter("rim_alpha", r.alpha)
 	_rim_mat.set_shader_parameter("width", r.width)
+	_rim_mat.set_shader_parameter("back_alpha", float(rest.back) if not winding else float(_rim_rest.back))
 
 func _exit_tree() -> void:
 	if enemy and is_instance_valid(enemy):

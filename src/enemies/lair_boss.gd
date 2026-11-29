@@ -847,12 +847,8 @@ func bar_info() -> Dictionary:
 	if stage_i > 0:
 		bar_c = stage_look.glow
 	var ttl := Loc.t(title) if stage_i <= 0 else "%s · %s" % [Loc.t(title), Loc.t(String(stage_row.get("name", "")))]
+	# CD-5 / SD-02: the «Слабость:» line is gone (glyphs in light instead).
 	var weak := ""
-	# БС-4: in the last phase her folk weakness shows by the name.
-	if finisher_on and phase >= (weak_from if weak_from > 0 else last_phase()):
-		var wt := String(BossFinisher.row_for(Tune.table(BossFinisher.TABLE), boss_id).get("title", "")).to_lower()
-		if wt != "":
-			weak = Loc.t("Слабость: " + wt)
 	return { "name": ttl, "weak": weak, "colour": bar_c, "marks": stats.get("phase_marks", []),
 		"hp_k": maxf(hp, 0.0) / maxf(max_hp, 1.0), "trophy": trophy_name, "trophy_colour": trophy_colour }
 
@@ -863,6 +859,8 @@ func bubble_anchor() -> Vector2:
 ## Over-the-darkness world layer: only the Навь entry ring now (the bar, the
 ## name and the line moved to the screen BossBar, UX-5).
 func _draw_ui() -> void:
+	# CD-5 / SD-02: no «Слабость:» line; the remedies' glyphs float over the
+	# boss inside light (BossLore) from phase weak_from.
 	_draw_stage_ring(_ui)
 
 # ---------------- context ----------------

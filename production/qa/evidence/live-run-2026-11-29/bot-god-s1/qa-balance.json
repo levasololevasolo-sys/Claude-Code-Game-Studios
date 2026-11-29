@@ -1,0 +1,101 @@
+[
+  {
+    "boss": "kikimora",
+    "boss_s": 19.7166666666667,
+    "died": false,
+    "dmg": 176.399997711182,
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 83.8666666666667,
+    "levels": {
+      "dash": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 0,
+    "t_in": 37.45,
+    "t_out": 141.033333333333,
+    "tier": 1
+  },
+  {
+    "boss": "likho",
+    "boss_s": 25.0166666666667,
+    "died": false,
+    "dmg": 216.036804676056,
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 135.566666666667,
+    "levels": {
+      "dash": 2,
+      "strike": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 1,
+    "t_in": 192.133333333333,
+    "t_out": 352.716666666667,
+    "tier": 2
+  },
+  {
+    "boss": "morena",
+    "boss_s": 28.45,
+    "died": false,
+    "dmg": 221.671201229095,
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 164.016666666667,
+    "levels": {
+      "aura": 1,
+      "dash": 2,
+      "strike": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 0,
+    "t_in": 381.5,
+    "t_out": 573.966666666667,
+    "tier": 3
+  },
+  {
+    "boss": "gorynych",
+    "boss_s": 163.533333333333,
+    "died": false,
+    "dmg": 871.215983867645,
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 173.816666666667,
+    "levels": {
+      "aura": 1,
+      "dash": 2,
+      "flare": 1,
+      "strike": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 0,
+    "t_in": 608.633333333333,
+    "t_out": 945.983333333333,
+    "tier": 4
+  },
+  {
+    "boss": "",
+    "boss_s": -1.0,
+    "died": false,
+    "dmg": 15546.3640851974,
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 105.166666666667,
+    "levels": {
+      "aura": 1,
+      "dash": 2,
+      "flare": 1,
+      "strike": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 0,
+    "t_in": 976.716666666667,
+    "t_out": -1.0,
+    "tier": 5
+  }
+]

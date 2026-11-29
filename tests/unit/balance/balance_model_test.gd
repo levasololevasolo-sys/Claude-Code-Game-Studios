@@ -5,7 +5,7 @@
 ## combined run burden bounded, full armor price).
 extends GdUnitTestSuite
 
-const FILES := ["tuning", "runes", "rune_rarity", "weapons", "enemies", "bosses", "mini_bosses", "boss_weak", "ash",
+const FILES := ["tuning", "runes", "rune_rarity", "weapons", "enemies", "bosses", "mini_bosses", "ash",
 	"fates", "crossroads", "gifts", "peddler", "armor", "difficulty", "locations", "base", "mutators"]
 
 func _T() -> Dictionary:
@@ -81,7 +81,13 @@ func test_weak_mult_trophy_bonus_is_held_to_its_range() -> void:
 	var rw: Dictionary = T.mini_bosses.reward
 	var m := BalanceModel.weak_mult(T, "kikimora", ["dazhbog", "perun", "dazhbog", "perun", "perun", "dazhbog"], true)
 	assert_float(m).is_less_equal(float(rw.weak_hi))
-	assert_float(BalanceModel.weak_mult(T, "kikimora", [], false)).is_equal(1.0)
+	# CD-5 / SD-02: a Flare opens the light window with no rune, so a bare build gets ≈ ×1.08;
+	# the window mean never reaches the old passive ×1.3.
+	var bare := BalanceModel.weak_mult(T, "kikimora", [], false)
+	assert_float(bare).is_between(1.0, 1.1)
+	assert_float(m).is_greater(bare)
+	assert_float(m).is_less(1.15)
+	assert_float(BalanceModel.weak_mult(T, "nobody", ["perun"], false)).is_equal(1.0)
 
 # ---------------- shipped-data limits of the pass ----------------
 

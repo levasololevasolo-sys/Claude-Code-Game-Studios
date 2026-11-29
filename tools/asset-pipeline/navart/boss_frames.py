@@ -34,6 +34,7 @@ FORMS = {
     'gorynych_head2': ('gorynych', 'head2', 250, 0.55, {}),
     'gorynych_head3': ('gorynych', 'head3', 260, 0.55, {}),
     'gorynych_death': ('gorynych', 'death', 260, 0.9, {}),
+    'char_mb_vodyanoy': ('mb_vodyanoy', 'vodyanoy', 200, 0.97, {}),
     'koschei_quest': ('koschei', 'quest', 56, 0.95,
                       {'chest_closed': 'chest', 'hare_run': 'hare', 'duck_fly': 'duck'}),
 }
@@ -42,6 +43,10 @@ FPS = {'idle': 6, 'walk': 9, 'run': 12, 'fly': 8, 'move': 9, 'hare': 12, 'duck':
 ONCE = {'death', 'collapse', 'jump_in', 'land', 'intro', 'kneel', 'chest_open', 'down',
         'bite', 'stomp', 'kick', 'pestle', 'brew', 'dive', 'hurt'}
 PAD = 8
+# Per-sheet size fixes (the generator draws each sheet at its own scale): the
+# quest egg came out taller than the chest, the needle as long as the hare
+# runs. Factor on the cut figures, before the cells are laid out.
+SHEET_SCALE = {('koschei_quest', 'egg'): 0.43, ('koschei_quest', 'needle'): 0.48}
 
 
 def cut(path):
@@ -86,6 +91,9 @@ def build(src, ident):
         b = os.path.basename(path)
         anim = (b[3:] if b.startswith('bf_') else b)[len(ident) + 1:-4]
         figs = cut(path)
+        k = SHEET_SCALE.get((ident, anim), 1.0)
+        if k != 1.0:
+            figs = [im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS) for im in figs]
         if figs:
             anims[ren.get(anim, anim)] = figs
     if not anims:
