@@ -33,6 +33,9 @@ var mortal_t: float = 0.0
 ## The needle came out of the egg in this fight (redesign Н-1: the run's
 ## needle, RunState.needle, set by RunDirector when he falls).
 var needle_broken: bool = false
+## LD-3: RunState.needle_stage carried in from the oak trail; the first quest of
+## phase 2 starts at quest_start(needle_stage), later ones from the chest.
+var needle_stage: String = ""
 var quest_wait: float = 0.0
 var oak_x: float = 0.0
 ## Phase 3: wall inner edges, wall state (close, hold, open, rest) and timer,
@@ -49,6 +52,22 @@ var wall_hit_cd: float = 0.0
 var _sheets: BossSheets
 
 # ---------------- pure helpers (tests) ----------------
+
+## Order of RunState.needle_stage values (LD-3).
+const TRAIL: Array[String] = ["", "chest", "hare", "duck", "egg"]
+
+## First quest stage of phase 2 for a hero who reached `needle_stage` on the oak
+## trail: "" -> chest, chest -> hare, hare -> duck, duck -> egg, egg -> egg (the
+## egg in hand: one hit breaks the needle). Unknown values start at the chest. Pure.
+static func quest_start(needle_stage: String) -> String:
+	match needle_stage:
+		"chest":
+			return "hare"
+		"hare":
+			return "duck"
+		"duck", "egg":
+			return "egg"
+	return "chest"
 
 ## Next stage of the quest chain after `stage` ("" after the needle). Pure.
 static func next_stage(stage: String) -> String:
@@ -206,6 +225,10 @@ func _tick_quest(dt: float, hp_pos: Vector2) -> void:
 		oak_x = cx
 		quest = { "stage": "chest", "x": cx, "y": g - stat("p2_chest_y"), "vx": 0.0, "vy": 0.0, "hits": 0, "flash": 0.6 }
 		say(String((stats.get("lines", {}) as Dictionary).get("chest", "")), 1.6)
+		var first := quest_start(needle_stage)
+		needle_stage = ""
+		if first != "chest":
+			_quest_to(first)
 	var q := quest
 	q.flash = maxf(float(q.flash) - dt, 0.0)
 	match String(q.stage):
@@ -232,6 +255,7 @@ func _tick_quest(dt: float, hp_pos: Vector2) -> void:
 			quest_wait -= dt
 			if quest_wait <= 0.0:
 				quest.clear()
+				note_lapse()
 
 func _tick_walls(dt: float, hp_pos: Vector2) -> void:
 	var rw := room_w if room_w > 0.0 else 1800.0
@@ -992,3 +1016,37 @@ func _draw_stage_fx(c: CanvasItem) -> void:
 		var txt2 := "игла ×%d" % (int(needle.need) - int(needle.hits))
 		c.draw_string_outline(font, at2 + Vector2(-60, -52), txt2, HORIZONTAL_ALIGNMENT_CENTER, 120, 16, 5, ink)
 		c.draw_string(font, at2 + Vector2(-60, -52), txt2, HORIZONTAL_ALIGNMENT_CENTER, 120, 16, Color("#d8ff9a"))
+
+# ---------------- koschei_fled (narrative N-4 option Б) ----------------
+
+## Chain cycles of phase 2 he outlived in this fight: the needle came out of the
+## egg, its mortal window ran out and the chain started over with him alive.
+var chain_lapses: int = 0
+## Events.story_beat("koschei_fled") already sent in this fight.
+var fled_sent: bool = false
+
+## True when `lapses` outlived chain cycles reach `need` (tuning
+## koschei_fled_cycles) on Навий виток `navi_level` >= `from_level`
+## (koschei_fled_from). Pure.
+static func fled_due(lapses: int, need: int, navi_level: int, from_level: int) -> bool:
+	return need > 0 and lapses >= need and navi_level >= from_level
+
+## One chain cycle of phase 2 ended with him alive (the needle went away):
+## counts it, and on the koschei_fled_cycles-th one on a Навий виток sends
+## Events.story_beat("koschei_fled") once; RunDirector keeps it for Пряха.
+func note_lapse() -> void:
+	chain_lapses += 1
+	attack_log.append("chain_lapse")
+	if not fled_sent and fled_due(chain_lapses, int(Tune.f("koschei_fled_cycles")), Navi.level, int(Tune.f("koschei_fled_from"))):
+		fled_sent = true
+		Events.story_beat.emit("koschei_fled")
+
+## The hero brought the egg from the Дубовая тропа (RunState.needle_stage
+## "egg", level-designer LD-3; RunDirector sets it before the fight).
+var egg_carried: bool = false
+
+## The needle of his boss lines (when.needle, narrative N-4): true once the
+## needle came out of the egg in this fight (defeat lines), or when the hero
+## walked in with the egg (kos_intro_needle).
+func story_needle() -> bool:
+	return needle_broken or egg_carried

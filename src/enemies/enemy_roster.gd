@@ -52,8 +52,10 @@ static func base_of(kind: String, table: Dictionary) -> String:
 ## Витки Нави (navi-turns.md §3.4): the kinds opened for the location's land at
 ## виток `navi_n` (-1 = Navi.level) join roster and intro from room 1; at виток 0
 ## the locations.json lists themselves come back, unchanged.
+## The row is the location the active route plays at `tier` (RunRoute.key,
+## TZ LD-4); with no run bound that is str(tier).
 static func for_tier(tier: int, locs: Dictionary, t: Dictionary, navi_n: int = -1) -> Dictionary:
-	var row: Dictionary = locs.get(str(tier), {})
+	var row: Dictionary = locs.get(RunRoute.key(tier), {})
 	var out := { "roster": row.get("roster", t.get("swamp_roster", [])), "late": row.get("late", t.get("swamp_late", [])),
 		"intro": row.get("intro", {}) }
 	var nk := navi_kinds(tier, locs, navi_n)
@@ -74,7 +76,7 @@ static func for_tier(tier: int, locs: Dictionary, t: Dictionary, navi_n: int = -
 ## Land id of location `tier` (locations.json "land" = navi.json kinds
 ## "location"); "" when the row has none. Pure.
 static func land_of(tier: int, locs: Dictionary) -> String:
-	var row: Variant = locs.get(str(tier), {})
+	var row: Variant = locs.get(RunRoute.key(tier), {})
 	return String((row as Dictionary).get("land", "")) if row is Dictionary else ""
 
 ## Navi kinds of location `tier` at виток `navi_n` (-1 = Navi.level; `nt` {} =

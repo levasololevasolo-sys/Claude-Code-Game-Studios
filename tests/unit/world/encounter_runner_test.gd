@@ -143,7 +143,7 @@ func test_socket_rect_matches_level_gen_cells() -> void:
 static func _local(enc: Dictionary, loc: int) -> Array[String]:
 	var out: Array[String] = []
 	for row: Dictionary in enc.list:
-		if (row.get("loc", []) as Array).any(func(x: Variant) -> bool: return int(x) == loc):
+		if (row.get("loc", []) as Array).has(EncounterRunner.land_of(loc)):
 			out.append(String(row.id))
 	return out
 
@@ -158,12 +158,12 @@ func test_candidates_of_each_location_hold_its_own_encounters_only() -> void:
 			for row: Dictionary in EncounterRunner.candidates(enc, loc, stage):
 				ids.append(String(row.id))
 				var locs: Array = row.get("loc", [])
-				assert_bool(locs.is_empty() or locs.any(func(x: Variant) -> bool: return int(x) == loc)) \
+				assert_bool(locs.is_empty() or locs.has(EncounterRunner.land_of(loc))) \
 					.override_failure_message("%s in loc %d" % [row.id, loc]).is_true()
 		for id: String in want[loc]:
 			assert_bool(ids.has(id)).override_failure_message("%s missing in loc %d" % [id, loc]).is_true()
 		# A route order that plays location `loc` at another tier still finds them.
-		var at5: Array = EncounterRunner.candidates(enc, 5, "zaslon", loc).map(func(r: Dictionary) -> String: return String(r.id))
+		var at5: Array = EncounterRunner.candidates(enc, 5, "zaslon", EncounterRunner.land_of(loc)).map(func(r: Dictionary) -> String: return String(r.id))
 		for id: String in want[loc]:
 			if (EncounterRunner.row(enc, id).stages as Array).has("zaslon"):
 				assert_bool(at5.has(id)).is_true()
@@ -171,6 +171,7 @@ func test_candidates_of_each_location_hold_its_own_encounters_only() -> void:
 func test_location_id_maps_the_linear_route() -> void:
 	for tier in range(1, 6):
 		assert_int(EncounterRunner.location_id(tier)).is_equal(tier)
+		assert_int(EncounterRunner.land_id(EncounterRunner.land_of(tier))).is_equal(tier)
 
 func test_generic_encounters_weigh_half_in_bridge_and_koschei() -> void:
 	var enc := _enc()

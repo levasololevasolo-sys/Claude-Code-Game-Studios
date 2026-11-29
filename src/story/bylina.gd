@@ -13,7 +13,10 @@ const SLOTS: Array[String] = ["begin", "middle", "end"]
 ## killer (name), killer_id, role, boss_killer, boss, hero.
 static func facts(summary: Dictionary, gods: Array, hero: String = "Нитка") -> Dictionary:
 	var run: Dictionary = summary.get("run", {})
-	var tier := int(run.get("tier", 1))
+	# «tier» of the bayun.json lines names the place: the location row the run's
+	# route played at its last tier (RunRoute, LD-4), e.g. 3 = Царство Морены.
+	var route: Array = run.get("route", []) if run.get("route") is Array else []
+	var tier := int(RunRoute.key_in(route, int(run.get("tier", 1))))
 	var runs := int((summary.get("bank_after", {}) as Dictionary).get("runs", 1))
 	var kid := String(run.get("killer_id", ""))
 	var locs := Tune.table("locations")

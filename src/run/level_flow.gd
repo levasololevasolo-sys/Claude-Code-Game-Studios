@@ -117,7 +117,7 @@ func setup(p_world: World) -> void:
 			add_child(spring)
 			spring_node = spring
 	lair_door = Door.new()
-	lair_door.info = { "type": "lair", "god": "", "arg": String((Tune.table("locations").get(str(world.tier), {}) as Dictionary).get("boss_name", "")) }
+	lair_door.info = { "type": "lair", "god": "", "arg": String((world.director.loc_row() if world.director else RunRoute.row(world.tier)).get("boss_name", "")) }
 	lair_door.position = lair_pos
 	add_child(lair_door)
 	# «До третьих петухов» (redesign-plan У-9): the hut with the clock before the lair.

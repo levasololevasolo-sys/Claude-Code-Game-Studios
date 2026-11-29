@@ -10,6 +10,10 @@ signal changed(field: StringName)
 var run_seed: int = 0
 ## Location number 1..5 and combat room 1..rooms_per_loc.
 var tier: int = 1
+## Маршрут (TZ GD-01 / LD-4, RunRoute): location keys of locations.json played
+## at tiers 1..5, e.g. ["1","3","2","4","5"]; [] = linear. Content follows it,
+## difficulty follows `tier`.
+var route: Array = []
 var room_k: int = 1
 ## "room" (combat), "lair" or "haven".
 var stage: String = "room"
@@ -47,10 +51,15 @@ var spare: Dictionary = {}
 ## Weapons dropped by "auto" sources this run (arms_auto_cap, §3.8).
 var arms_auto: int = 0
 ## Story events of this run (StoryRules: rune_first, duo_first, weapon_found,
-## needle_found); they become fresh base events at endRun.
+## needle_found, koschei_fled); they become fresh base events at endRun.
 var story_ev: Array = []
-## The needle of Кощей was found this run (stub until location 5).
+## The needle of Кощей was broken this run and he fell (set by
+## RunDirector._on_enemy_killed; win_scenes reads it for the true end).
 var needle: bool = false
+## How far the hero got on the oak trail «Дубовая тропа» this run (LD-3):
+## "" < "chest" (chest on the oak opened) < "hare" (hare caught) < "duck" (duck
+## downed) < "egg" (the egg in hand). KoscheiBoss starts its phase-2 quest past it.
+var needle_stage: String = ""
 ## Нить Мокоши tokens spent this run (GDD difficulty F5).
 var revives_used: int = 0
 ## Locations (tiers) where a Горн Сварога door already showed this run (§3.12).
@@ -108,8 +117,8 @@ var daily: int = 0
 
 const FIELDS: Array[String] = ["run_seed", "tier", "room_k", "stage", "hp", "max_hp", "charge", "amulet",
 	"build", "embers", "res", "since_god", "gap_need", "reward", "rooms_cleared", "kills", "bosses",
-	"killed_by", "killed_how", "killer_id", "rng_states", "arm", "sub", "spare", "arms_auto", "story_ev", "needle", "revives_used", "forge_tiers",
-	"forge_shown", "forge_paid", "patrons", "duo_dry", "curse", "gifts", "cross_tiers", "peddler", "fate", "death_sec", "grudge_ev", "trophies", "mb_tiers", "meet_tiers", "met", "legacy", "rerolls_used", "surica_shown", "path", "path_bump", "time", "daily"]
+	"killed_by", "killed_how", "killer_id", "rng_states", "arm", "sub", "spare", "arms_auto", "story_ev", "needle", "needle_stage", "revives_used", "forge_tiers",
+	"forge_shown", "forge_paid", "patrons", "duo_dry", "curse", "gifts", "cross_tiers", "peddler", "fate", "death_sec", "grudge_ev", "trophies", "mb_tiers", "meet_tiers", "met", "legacy", "rerolls_used", "surica_shown", "route", "path", "path_bump", "time", "daily"]
 
 func to_dict() -> Dictionary:
 	var d := {}

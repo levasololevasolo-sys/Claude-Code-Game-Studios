@@ -56,7 +56,7 @@ static func entries(embers: int, res: Dictionary, bank: int = -1, always: String
 
 ## Resource id the location of tier `tier` yields (locations.json "res"), "" if none.
 static func loc_res(tier: int) -> String:
-	var row: Variant = Tune.table("locations").get(str(tier), {})
+	var row: Variant = RunRoute.row(tier)
 	return String((row as Dictionary).get("res", "")) if row is Dictionary else ""
 
 ## Rises since `last` (key -> int): [{key, n}] for every entry that grew. With

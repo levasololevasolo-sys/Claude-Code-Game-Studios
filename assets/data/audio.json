@@ -1365,14 +1365,18 @@
 		"base": "amb_base",
 		"swamp": "amb_swamp",
 		"forest": "amb_forest",
-		"frost": "amb_frost"
+		"frost": "amb_frost",
+		"bridge": "amb_swamp",
+		"koschei": "amb_swamp"
 	},
 	"ambient_fade": 1.5,
 	"surfaces": {
 		"base": "step_wood",
 		"swamp": "step_mud",
 		"forest": "step_dirt",
-		"frost": "step_snow"
+		"frost": "step_snow",
+		"bridge": "step_dirt",
+		"koschei": "step_dirt"
 	},
 	"states": {
 		"crawler": {
@@ -1577,7 +1581,7 @@
 	},
 	"count_ticks": 8,
 	"music": {
-		"_note": "Background music, src/core/music.gd, design/audio/music.md. Files assets/audio/music/<file>.ogg from tools/asset-pipeline/audio/build_music.py. tracks.<key>: file = theme, cave = underground stem (same length, played in sync, faded in while the hero is in a room with depth band != 0), db = theme level. Keys: location lib, base, title, boss_<locations.boss>. haven = theme of the rest stop. fade = cross-fade between themes (s), cave_fade = stem swap, boss_out_fade = battle theme -> location after the boss falls (after_boss_under: the cave stem then), poll = hero room check period (s). The ambient beds (amb_*) keep playing under the music.",
+		"_note": "Background music, src/core/music.gd, design/audio/music.md. Files assets/audio/music/<file>.ogg from tools/asset-pipeline/audio/build_music.py. tracks.<key>: file = theme, cave = underground stem (same length, played in sync, faded in while the hero is in a room with depth band != 0), db = theme level. Keys: location theme (locations.json music, else lib), base, title, boss_<locations.boss / alt_boss.boss>. haven = theme of the rest stop. fade = cross-fade between themes (s), cave_fade = stem swap, boss_out_fade = battle theme -> location after the boss falls (after_boss_under: the cave stem then), poll = hero room check period (s). The ambient beds (amb_*) keep playing under the music.",
 		"db": -10.0,
 		"fade": 2.5,
 		"cave_fade": 3.0,
@@ -1619,6 +1623,28 @@
 			},
 			"boss_morena": {
 				"file": "mus_boss_morena",
+				"db": -9.0
+			},
+			"bridge": {
+				"file": "mus_bridge",
+				"cave": "mus_bridge_cave",
+				"db": -10.0
+			},
+			"koschei": {
+				"file": "mus_koschei",
+				"cave": "mus_koschei_cave",
+				"db": -10.0
+			},
+			"boss_gorynych": {
+				"file": "mus_boss_gorynych",
+				"db": -9.0
+			},
+			"boss_koschei": {
+				"file": "mus_boss_koschei",
+				"db": -9.0
+			},
+			"boss_yaga": {
+				"file": "mus_boss_yaga",
 				"db": -9.0
 			}
 		}

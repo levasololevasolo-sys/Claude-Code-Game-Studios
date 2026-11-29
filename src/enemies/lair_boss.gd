@@ -188,6 +188,11 @@ static func pick_line(lines: Dictionary, moment: String, beaten: int) -> String:
 	var key := moment + ("_first" if beaten <= 0 else "_repeat")
 	return String(lines.get(key, ""))
 
+## The `needle` of the boss line context (when.needle): only Кощей has one
+## (KoscheiBoss: the needle is out of the egg, or the hero brought the egg).
+func story_needle() -> bool:
+	return false
+
 ## The line for `moment` (intro, defeat, hero_death): dialogue.json boss_lines
 ## by StoryRules.boss_line (kills = beaten before this fight, deaths to it,
 ## flags; repeat-visit variants by count), else the bosses.json row text. Only
@@ -197,7 +202,7 @@ static func pick_line(lines: Dictionary, moment: String, beaten: int) -> String:
 func story_line(moment: String) -> String:
 	var meta: MetaState = _meta()
 	if meta != null and Tune.table("bosses").has(boss_id):
-		var l := StoryRules.boss_line(StoryRules.boss_bank(), boss_id, moment, StoryRules.boss_ctx(meta, boss_id, maxi(beaten_before, 0)))
+		var l := StoryRules.boss_line(StoryRules.boss_bank(), boss_id, moment, StoryRules.boss_ctx(meta, boss_id, maxi(beaten_before, 0), story_needle()))
 		if not l.is_empty():
 			if bool(l.get("once", false)):
 				meta.story.said[String(l.id)] = true
@@ -257,6 +262,7 @@ func _load_stats() -> void:
 	w = stat("w")
 	h = stat("h")
 	max_hp = stat("hp")
+	_route_scale()
 	# БС-2: the drawn body is vis_scale × (2.5-4 hero heights); the box she is
 	# hit in grows with it (hurt_rect), her touch keeps the old fair box.
 	vis_scale = float(stats.get("vis_scale", 1.0))
@@ -872,8 +878,21 @@ func _draw_ui() -> void:
 
 # ---------------- context ----------------
 
+## Маршрут (TZ GD-01): a lair boss fought off its bosses.json home_tier gets
+## hp × RunRoute.boss_k(home, tier, boss_route_k) and dmg × (…, boss_route_k_dmg),
+## before tier_hp / tier_dmg of the tier. Only when the active route moved a
+## location onto this tier (RunRoute.key(tier) != tier): rows without home_tier,
+## linear runs, checks and tests that spawn a boss at another tier stay as they are.
+func _route_scale() -> void:
+	var home := int(stats.get("home_tier", 0))
+	if home <= 0 or home == tier or RunRoute.key(tier) == str(tier):
+		return
+	max_hp *= RunRoute.boss_k(home, tier, Tune.f("boss_route_k"))
+	if stats.has("dmg"):
+		stats["dmg"] = float(stats.dmg) * RunRoute.boss_k(home, tier, Tune.f("boss_route_k_dmg"))
+
 func _location_boss() -> String:
-	var row: Dictionary = Tune.table("locations").get(str(tier), {})
+	var row: Dictionary = RunRoute.row(tier)
 	return String(row.get("boss", FALLBACK_ID))
 
 ## NG+ (artifacts-and-secrets §3.7, F1-F3): the boss_ng.json moves of `id`

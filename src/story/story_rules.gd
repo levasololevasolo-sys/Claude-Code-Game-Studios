@@ -2,7 +2,7 @@
 ## prologue-and-endings.md §1-2, §7; dialogue/bosses.md §0, gods.md §0, hero.md;
 ## living-world.md §1.2). Pure logic over MetaState / RunState dictionaries and
 ## the dialogue.json arrays boss_lines, god_lines, hero_lines:
-## - run events (rune_first, duo_first, weapon_found, needle_found, win_no_needle)
+## - run events (rune_first, duo_first, weapon_found, needle_found, koschei_fled)
 ##   collect in RunState.story_ev and become fresh base events at endRun;
 ## - base events (embers_spent) wait in meta.story.pending for the next visit;
 ## - death_streak lives in meta.story.death_streak (save field);
@@ -38,10 +38,21 @@ static func note_weapon(meta: MetaState, run_ev: Array, id: String) -> void:
 	meta.story.weapons_found = int(meta.story.weapons_found) + 1
 	run_ev.append({ "event": "weapon_found", "n": int(meta.story.weapons_found), "weapon": id })
 
-## The needle of Кощей was found (stub: location 5 is not built, nothing calls it yet).
+## The needle of Кощей was broken and he fell (RunDirector._on_enemy_killed on a
+## KoscheiBoss with needle_broken, redesign Н-1): needle_found, n = needles in the save.
 static func note_needle(meta: MetaState, run_ev: Array) -> void:
 	meta.story.needles = int(meta.story.needles) + 1
 	run_ev.append({ "event": "needle_found", "n": int(meta.story.needles) })
+
+## Кощей outlived the chain of phase 2 `koschei_fled_cycles` times on a Навий
+## виток (KoscheiBoss.note_lapse, narrative N-4 option Б): koschei_fled once per
+## run, n = such runs in the save. Пряха answers it at the base.
+static func note_koschei_fled(meta: MetaState, run_ev: Array) -> void:
+	for e: Dictionary in run_ev:
+		if String(e.get("event", "")) == "koschei_fled":
+			return
+	meta.story.koschei_fled = int(meta.story.get("koschei_fled", 0)) + 1
+	run_ev.append({ "event": "koschei_fled", "n": int(meta.story.koschei_fled) })
 
 ## Embers were spent at the base: the event waits for the next visit.
 static func note_embers_spent(meta: MetaState, amount: int) -> void:
@@ -53,8 +64,7 @@ static func note_embers_spent(meta: MetaState, amount: int) -> void:
 
 ## endRun part of the story (call after DialogueRules.record_run, which set
 ## fresh and counted the win): adds the run's events, the waiting base events,
-## death_streak (deaths in a row with no boss beaten), win_no_needle and the
-## history entry. `run` is RunState.to_dict(). Returns the fresh list.
+## death_streak (deaths in a row with no boss beaten) and the history entry. `run` is RunState.to_dict(). Returns the fresh list.
 static func record_run(meta: MetaState, outcome: String, run: Dictionary, max_history: int = 20) -> Array:
 	var st := meta.story
 	var ev: Array = st.fresh
@@ -67,9 +77,6 @@ static func record_run(meta: MetaState, outcome: String, run: Dictionary, max_hi
 		ev.append({ "event": "death_streak", "n": int(st.death_streak) })
 	elif outcome != "quit":
 		st.death_streak = 0
-	if outcome == "win" and not bool(run.get("needle", false)):
-		st.wins_no_needle = int(st.wins_no_needle) + 1
-		ev.append({ "event": "win_no_needle", "n": int(st.wins_no_needle) })
 	var hist: Array = st.history
 	hist.append({ "run": meta.runs, "outcome": outcome, "tier": int(run.get("tier", 1)),
 		"killer": String(run.get("killer_id", "")), "wins": meta.wins,
@@ -402,6 +409,12 @@ static func note_kill(meta: MetaState, kind: String) -> void:
 	var met: Dictionary = meta.story.get("met", {})
 	met[kind] = int(met.get(kind, 0)) + 1
 	meta.story["met"] = met
+
+## The codex place key of tier `tier` (dialogue.json "locations": "5" -> kingdom),
+## "" when the table has none. RunDirector notes it on entering every room and
+## level of the tier, so the codex «Места» page reaches 5/5 in tier 5. Pure.
+static func place_of_tier(tier: int, dialogue: Dictionary) -> String:
+	return String((dialogue.get("locations", {}) as Dictionary).get(str(tier), ""))
 
 ## The hero entered location `location`: it opens in the codex.
 static func note_place(meta: MetaState, location: String) -> void:

@@ -180,21 +180,39 @@ func done() -> bool:
 static func location_id(tier: int) -> int:
 	return tier
 
+## The land (locations.json "land") of location id `lid`; "" when unknown.
+static func land_of(lid: int) -> String:
+	return String((Tune.table("locations").get(str(lid), {}) as Dictionary).get("land", ""))
+
+## The location id (locations.json key) whose home land is `land`; 0 when
+## unknown. Used to index per-location tables such as generic_weight.
+static func land_id(land: String) -> int:
+	for k: String in Tune.table("locations").keys():
+		var row: Variant = Tune.table("locations")[k]
+		if row is Dictionary and String((row as Dictionary).get("land", "")) == land and k.is_valid_int():
+			return int(k)
+	return 0
+
 ## Encounters of the table (`enc` = encounters.json) open for `tier` at stage
-## role `stage` (zaslon / elite) in location `loc` (-1 = location_id(tier)).
-## Rows with loc [] are generic: in a location whose per_tier.generic_weight
-## entry is > 0 they come with that weight instead of their own (LD-6: local
-## encounters show more often in Л4/Л5). Pure; rows are copied when reweighted.
-static func candidates(enc: Dictionary, tier: int, stage: String, loc: int = -1) -> Array:
+## role `stage` (zaslon / elite) in the location of land `land` ("" = the
+## land of `tier` on the linear route). A row's `loc` lists location lands
+## (locations.json "land": swamp, forest, frost, bridge, koschei; LD-4: the
+## route moves a land between tiers); a number in it is still read as a tier
+## for old rows. Rows with loc [] are generic: in a land whose
+## per_tier.generic_weight entry (indexed by the land's home location id) is
+## > 0 they come with that weight instead of their own (LD-6: local encounters
+## show more often in Л4/Л5). Pure; rows are copied when reweighted.
+static func candidates(enc: Dictionary, tier: int, stage: String, land: String = "") -> Array:
 	var out: Array = []
-	var lid := location_id(tier) if loc < 0 else loc
+	var ld := land if land != "" else land_of(tier)
+	var lid := land_id(ld)
 	var gw: Array = (enc.get("per_tier", {}) as Dictionary).get("generic_weight", [])
 	var g := float(gw[clampi(lid - 1, 0, gw.size() - 1)]) if not gw.is_empty() else 0.0
 	for row: Dictionary in enc.get("list", []):
 		if int(row.get("tier_min", 1)) > tier:
 			continue
 		var locs: Array = row.get("loc", [])
-		if not locs.is_empty() and not locs.any(func(x: Variant) -> bool: return int(x) == lid):
+		if not loc_ok(locs, tier, ld):
 			continue
 		if (row.get("stages", []) as Array).has(stage):
 			if locs.is_empty() and g > 0.0:
@@ -228,6 +246,18 @@ static func for_runs(enc: Dictionary, runs: int) -> Dictionary:
 ## off). Pure.
 static func carry_step(progress: float, near: int, dt: float) -> float:
 	return progress + dt if near > 0 else maxf(0.0, progress - dt)
+
+## True when an encounter `loc` list admits the location of land `land` at
+## `tier`: empty, or it holds `land`, or (old rows) the tier number. Pure.
+static func loc_ok(locs: Array, tier: int, land: String) -> bool:
+	if locs.is_empty():
+		return true
+	for x: Variant in locs:
+		if x is String and String(x) != "" and String(x) == land:
+			return true
+		if (x is int or x is float) and int(x) == tier:
+			return true
+	return false
 
 ## Weighted pick of one encounter id among `rows`; "" when empty. Pure given `rng`.
 static func pick_id(rng: RandomNumberGenerator, rows: Array) -> String:

@@ -52,7 +52,8 @@ static func record_run(meta: MetaState, outcome: String, run: Dictionary, bosses
 	var st := meta.story
 	var ev: Array = []
 	var locs: Dictionary = p_data.get("locations", {})
-	var loc := String(locs.get(str(int(run.get("tier", 1))), ""))
+	# the place of the tier on the run's route (RunRoute, LD-4), not row tier
+	var loc := String(locs.get(RunRoute.key_in(run.get("route", []) if run.get("route") is Array else [], int(run.get("tier", 1))), ""))
 	if outcome == "dead":
 		var killer := String(run.get("killer_id", ""))
 		ev.append({ "event": "death", "location": loc, "killer": killer })
@@ -106,7 +107,7 @@ static func merge_fresh(old: Variant, ev: Array, cap: int) -> Array:
 
 ## Events dropped first when the fresh list is over its cap.
 const MINOR_EVENTS: Array[String] = ["boss_beaten", "rune_first", "killed_by", "death", "death_streak",
-	"win_no_needle", "embers_spent", "return_home"]
+	"embers_spent", "return_home"]
 
 ## `out` cut to `cap` events (see merge_fresh); changes and returns `out`.
 static func trim_fresh(out: Array, cap: int) -> Array:

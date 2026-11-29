@@ -45,7 +45,7 @@ func _initialize() -> void:
 				seen[id] = int(seen.get(id, 0)) + 1
 		var line := PackedStringArray()
 		for row: Dictionary in enc.list:
-			if (row.get("loc", []) as Array).any(func(x: Variant) -> bool: return int(x) == EncounterRunner.location_id(tier)):
+			if (row.get("loc", []) as Array).has(EncounterRunner.land_of(tier)):
 				line.append("%s %d/%d" % [row.id, int(seen.get(String(row.id), 0)), int(total.get(String(row.id), 0))])
 		print("  loc %d: %s" % [tier, ", ".join(line)])
 	# GD-08: 200 seeds × 3 runs (runs 0..2), every location.

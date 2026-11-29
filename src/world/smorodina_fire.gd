@@ -1,0 +1,91 @@
+## Огонь Смородины (LD-1, legend `f`): the fire river on the bottom edge of the
+## bridge rooms. Touching it costs fire_dmg_frac of max hp and puts the hero
+## back on the last solid ledge he stood on (like a fall onto thorns), so a
+## missed jump costs health, never the run. One node per level holds every
+## run of `f` and keeps the hero's last safe ledge.
+class_name SmorodinaFire
+extends Node2D
+
+var world: World
+var lr: LevelRoom
+## Fire rectangles (world px).
+var rects: Array = []
+## Last floor point (feet) on solid ground or plain planks, away from fire.
+var safe: Vector2 = Vector2.ZERO
+var _cd: float = 0.0
+var _t: float = 0.0
+var _glow: Node2D
+
+## Damage of one touch for a hero of `max_hp` (pure).
+static func touch_damage(max_hp: float, lv: Dictionary) -> float:
+	return max_hp * float(lv.get("fire_dmg_frac", 0.15))
+
+## True when the cell under the feet is a safe ledge: solid earth or a plain
+## platform (not a crumbling span), with no fire right under it or beside it.
+static func safe_floor(at: Callable, c: Vector2i) -> bool:
+	var ch: String = at.call(c)
+	if ch != "#" and ch != "=":
+		return false
+	for dx in [-1, 0, 1]:
+		if String(at.call(c + Vector2i(dx, 0))) == "f" or String(at.call(c + Vector2i(dx, -1))) == "f":
+			return false
+	return true
+
+func _ready() -> void:
+	z_index = 2
+	_glow = Node2D.new()
+	_glow.z_as_relative = false
+	_glow.z_index = Darkness.Z + 1
+	_glow.draw.connect(_draw_glow)
+	add_child(_glow)
+
+func _physics_process(dt: float) -> void:
+	_t += dt
+	_cd = maxf(0.0, _cd - dt)
+	var p := world.player if world else null
+	if p == null or not is_instance_valid(p) or p.dead:
+		return
+	if safe == Vector2.ZERO:
+		safe = p.position
+	if p.is_on_floor():
+		var c := lr.cell_of(p.position + Vector2(0, 4))
+		if safe_floor(lr.at, c):
+			safe = p.position
+	if _cd > 0.0:
+		return
+	for r: Rect2 in rects:
+		if r.grow(-4.0).has_point(p.position - Vector2(0, 6)):
+			_burn(p)
+			break
+	queue_redraw()
+	_glow.queue_redraw()
+
+func _burn(p: Player) -> void:
+	var lv: Dictionary = Tune.data.get("level", {}) if Tune.data.get("level") is Dictionary else {}
+	_cd = float(lv.get("fire_back_cd", 0.6))
+	var h := Hit.make(Hit.Kind.CONTACT, touch_damage(Legacy.max_hp(), lv), p.position.x, 0.0)
+	h.source = self
+	p.inv = 0.0
+	p.hurt(h)
+	p.position = safe
+	p.velocity = Vector2.ZERO
+	if world:
+		world.add_ring(p.position + Vector2(0, -30), 60.0)
+
+## Player-facing name (the run summary's «killed by»).
+func title() -> String:
+	return "Огонь Смородины"
+
+func _draw() -> void:
+	for r: Rect2 in rects:
+		draw_rect(r, Color("#7a1e08"))
+		var n := int(r.size.x / 10.0)
+		for i in n:
+			var x := r.position.x + i * 10.0 + 5.0
+			var hgt := 10.0 + 8.0 * absf(sin(_t * 4.0 + i * 1.7))
+			draw_colored_polygon(PackedVector2Array([Vector2(x - 6, r.end.y), Vector2(x + 6, r.end.y), Vector2(x, r.end.y - r.size.y * 0.4 - hgt)]), Color("#e0662e"))
+
+func _draw_glow() -> void:
+	for r: Rect2 in rects:
+		_glow.draw_rect(Rect2(r.position.x, r.position.y + r.size.y * 0.5, r.size.x, r.size.y * 0.5), Color(1.0, 0.45, 0.15, 0.35 + 0.1 * sin(_t * 3.0)))
+		_glow.draw_line(Vector2(r.position.x, r.position.y + 6), Vector2(r.end.x, r.position.y + 6), Color(1.0, 0.7, 0.3, 0.5), 2.0)
