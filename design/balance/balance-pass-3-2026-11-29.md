@@ -46,7 +46,7 @@ Sim: `tools/balance/run_sim.tscn`; before `sim-baseline-2026-11-29.txt`, after
 | code | `Legacy.bank_run` | fern in the bank stranded | banked as `overflow_embers` once the tree is full |
 | peddler.json | `embers_frac` dead_water / cheap_charm | 0.15 / 0.2 | 0.05 / 0.07 |
 | tuning.json | `rune_level_dmg` (new, `RunBuild.level_k`) | — | [1.0, 1.35, 1.7] on the slot's own hit (Удар, Рывок, Вспышка) |
-| tuning.json | `surica_min_bosses` (new), `svarog_per_run` | 1 (hard-coded), 2 | 0 (Сурица from the first run), 3 |
+| tuning.json | `surica_min_bosses` (new) | 1 (hard-coded) | 0 (Сурица from the first run). `svarog_per_run` 2 → 3 was reverted: the forge stands only in locations 2 and 4, one free upgrade a visit, so the 3rd was unreachable and blocked the paid third (rerate 2026-11-29) |
 | tuning.json | `tier_hp` | 0.06 | 0.10 |
 | bosses.json | hp kikimora/likho/morena/gorynych/koschei/yaga | 935/1030/1280/1355/1510/790 | 1010/1230/1520/1700/1945/1150 |
 | mini_bosses.json | hp vodyanoy/leshy/metelitsa/solovey/viy | 684/760/829/936/996 | 610/730/830/945/1040 |

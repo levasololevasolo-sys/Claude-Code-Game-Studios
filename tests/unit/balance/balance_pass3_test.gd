@@ -209,3 +209,11 @@ func test_vitki_steps_are_softer_than_before() -> void:
 	assert_float(float(st.enemy_dmg)).is_less_equal(0.03)
 	assert_float(float(st.boss_hp)).is_less_equal(0.01)
 	assert_int(int(Navi.table().reinforce.n)).is_equal(1)
+
+## Rerate 2026-11-29: the forge stands once in each of svarog_locs and gives
+## one free upgrade a visit, so svarog_per_run above that count is unreachable
+## and shuts the paid third (DoorRules.svarog_third_ok waits for taken == per_run).
+func test_free_forge_upgrades_are_reachable() -> void:
+	var locs: Array = Tune.data.get("svarog_locs", [])
+	assert_int(int(Tune.f("svarog_per_run"))).is_less_equal(locs.size())
+	assert_bool(DoorRules.svarog_third_ok(locs.size(), false, Tune.data) or float(Tune.data.get("svarog_third_hp", 0.0)) <= 0.0).is_true()
