@@ -1001,8 +1001,8 @@ func request_hitstop(t: float) -> void:
 
 ## Shakes the screen with strength `s` px; the stronger shake wins.
 func add_shake(s: float) -> void:
-	if GameSettings.shake_on:
-		shake = maxf(shake, s)
+	if GameSettings.shake_on:  # «Меньше движения» (И-10) weakens it
+		shake = maxf(shake, s * GameSettings.shake_mult(GameSettings.reduce_motion_on, GameSettings.access_table()))
 
 ## Slows the world to `scale` for `t` real seconds (Flare breath). The stronger
 ## (smaller) slow and the longer time win; never summed.

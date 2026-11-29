@@ -943,8 +943,10 @@ func _draw_windup_outline(points: PackedVector2Array) -> void:
 		return
 	var closed := points.duplicate()
 	closed.append(points[0])
-	draw_polyline(closed, Color(0.05, 0.0, 0.0, 0.9), 7.0)  # dark edge first: reads on any ground
-	draw_polyline(closed, Color(1.0, 0.95, 0.9) if t <= Tune.f("windup_blink") else GameSettings.threat(), 5.0)
+	# «Контрастные замахи» (И-10, accessibility.json hc_windup) thicken both lines.
+	var hc: Dictionary = (GameSettings.access_table().get("hc_windup", {}) as Dictionary) if GameSettings.hc_windups_on else {}
+	draw_polyline(closed, Color(0.05, 0.0, 0.0, 0.9), float(hc.get("edge", 7.0)))  # dark edge first: reads on any ground
+	draw_polyline(closed, Color(1.0, 0.95, 0.9) if t <= Tune.f("windup_blink") else GameSettings.threat(), float(hc.get("line", 5.0)))
 
 ## Draws the hp bar, the "!" sign, the state name and the damage numbers.
 ## Call from _draw() with the transform reset.
@@ -1012,6 +1014,9 @@ func draw_numbers(ci: CanvasItem) -> void:
 		var stack := float(numbers.size() - 1 - i) * 18.0  # older numbers sit higher
 		# a crit is a big gold number with «!» (overhaul plan Б-3, И-14)
 		var crit := bool(n.get("crit", false))
+		# И-14: small numbers are an option (off by default); crits always show.
+		if not crit and not GameSettings.numbers_on:
+			continue
 		var fs := 30 if crit else 22
 		var txt := (str(n.v) + "!") if crit else str(n.v)
 		# UX review 2026-11-29: numbers faded into the bright Flare ring; a thick
