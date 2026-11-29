@@ -116,6 +116,8 @@ const HUD_WEAPON_POS: Vector2 = Vector2(360, 30)
 const HUD_BARS_POS: Vector2 = Vector2(30, 172)
 ## Run loot line (RunHud) under the health and shield bars.
 const HUD_RUN_POS: Vector2 = Vector2(36, 266)
+## Build bar (И-4, BuildBar): bottom-left, clear of the bars and the minimap.
+const HUD_BUILD_POS: Vector2 = Vector2(36, 948)
 ## Debug text shown (F3 toggles; kept across rooms). `--debug-hud` starts with it on.
 static var debug_hud: bool = false
 ## Current camera look-ahead, world px (visual-upgrade-plan §2.7).
@@ -548,6 +550,11 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	weapon_hud.hero = player
 	weapon_hud.position = HUD_WEAPON_POS
 	layer.add_child(weapon_hud)
+	var bb := BuildBar.new()  # И-4: rune slots flash in the god's colour
+	bb.name = "BuildBar"
+	bb.hero = player
+	bb.position = HUD_BUILD_POS
+	layer.add_child(bb)
 	run_hud = RunHud.new()
 	run_hud.get_run = func() -> RunState: return director.run if director and director.phase != "base" else null
 	run_hud.get_bank = func() -> int: return int(get_node("/root/Game").meta.embers) if has_node("/root/Game") else -1

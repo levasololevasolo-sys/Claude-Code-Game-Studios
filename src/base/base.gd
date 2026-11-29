@@ -182,6 +182,7 @@ func _physics_process(_dt: float) -> void:
 	var n := nearest()
 	for s in stations:
 		s.near = s == n
+		s.afford = StationMarks.affordable(String(s.row.get("kind", "")), meta, Tune.table("base"), Tune.table("armor"))  # И-8 «⟡»
 		if world and world.player:
 			s.face = signf(world.player.position.x - s.position.x) if world.player.position.x != s.position.x else 1.0
 	if n and screen == null and not world.player.scripted and Input.is_action_just_pressed(&"interact"):
