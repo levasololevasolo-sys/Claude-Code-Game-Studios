@@ -132,7 +132,7 @@ class Tag:
 			return
 		var font: Font = ThemeDB.fallback_font
 		var ink := Color("#0e0a08")
-		var y := -e.h - 74.0
+		var y := -e.h - 104.0  # above the elite mark word, clear of the knot label
 		draw_string_outline(font, Vector2(-200, y), text, HORIZONTAL_ALIGNMENT_CENTER, 400, 22, 7, ink)
 		draw_string(font, Vector2(-200, y), text, HORIZONTAL_ALIGNMENT_CENTER, 400, 22, Color("#ff5a40"))
 		if rule != "":
