@@ -80,7 +80,7 @@ func card_rects() -> Array:
 	var total := gods.size() * CARD.x + (gods.size() - 1) * GAP
 	var x0 := (size.x - total) / 2.0
 	for i in gods.size():
-		out.append(Rect2(Vector2(x0 + i * (CARD.x + GAP), TOP), CARD))
+		out.append(Rect2(Vector2(x0 + i * (CARD.x + GAP), TOP), CARD + Vector2(0.0, UiFont.lift(130))))
 	return out
 
 ## Chooses card `i` and closes.
@@ -160,7 +160,7 @@ func _draw() -> void:
 		var g := gods[i]
 		var row: Dictionary = Tune.table("gods").get(g, {})
 		var col := Enemy.god_colour(g)
-		var r := Rect2((rects[i] as Rect2).position - Vector2(0, 16.0 if i == selected else 0.0), CARD)
+		var r := Rect2((rects[i] as Rect2).position - Vector2(0, 16.0 if i == selected else 0.0), (rects[i] as Rect2).size)
 		if UiArt.draw_panel(self, r, "panel_card", Color(1, 1, 1, 1) if i == selected else Color(0.78, 0.78, 0.78)):
 			if i == selected:
 				draw_rect(r.grow(-14.0), Color(col, 0.9), false, 4.0)
@@ -175,17 +175,22 @@ func _draw_card(font: Font, r: Rect2, g: String, row: Dictionary, col: Color) ->
 	var cx := r.position.x + r.size.x / 2.0
 	var pad := 28.0
 	var inner := r.size.x - pad * 2.0
+	# UX-1: larger text spreads the card's rows by k from the name down (the
+	# card grows, card_rects) and shrinks the portrait to make room above.
+	var k := GameSettings.text_mult
+	var ny := 222.0 - UiFont.lift(37)
+	var yy := func(v: float) -> float: return ny + (v - 222.0) * k
 	if gods.size() > 1:
 		draw_string(font, r.position + Vector2(0, 46), Loc.t("%d" % (gods.find(g) + 1)), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(28), col)
-	if not GodGlyph.draw_portrait(self, g, Vector2(cx, r.position.y + 115), 70.0):
-		GodGlyph.draw(self, g, Vector2(cx, r.position.y + 115), 56.0, col)
-	draw_string(font, r.position + Vector2(0, 222), Loc.t(String(row.get("name", g))), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(40), Color("#f4ecd8"))
-	draw_string(font, r.position + Vector2(0, 256), Loc.t(String(row.get("word", ""))), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(26), col)
+	if not GodGlyph.draw_portrait(self, g, Vector2(cx, r.position.y + 115 - UiFont.lift(15)), 70.0 - UiFont.lift(25)):
+		GodGlyph.draw(self, g, Vector2(cx, r.position.y + 115 - UiFont.lift(15)), 56.0 - UiFont.lift(20), col)
+	draw_string(font, r.position + Vector2(0, ny), Loc.t(String(row.get("name", g))), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.fit(font, Loc.t(String(row.get("name", g))), inner, 40), Color("#f4ecd8"))
+	draw_string(font, r.position + Vector2(0, float(yy.call(256.0))), Loc.t(String(row.get("word", ""))), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.fit(font, Loc.t(String(row.get("word", ""))), inner, 26), col)
 	var desc := Loc.t(String(row.get("word_desc", "")))
 	if desc != "":
-		draw_multiline_string(font, r.position + Vector2(pad, 286), desc, HORIZONTAL_ALIGNMENT_CENTER, inner, UiFont.px(20), 2, Color(0.86, 0.84, 0.78))
+		draw_multiline_string(font, r.position + Vector2(pad, float(yy.call(286.0))), desc, HORIZONTAL_ALIGNMENT_CENTER, inner, UiFont.px(20), 2, Color(0.86, 0.84, 0.78))
 	var pv := preview(build, g, Tune.table("gods"), boss_mark_of(g))
-	var y := r.position.y + 340.0
+	var y := r.position.y + float(yy.call(340.0))
 	for sr: Dictionary in pv.slots:
 		var ic := Vector2(r.position.x + pad + 24.0, y)
 		if bool(sr.have):
@@ -194,7 +199,7 @@ func _draw_card(font: Font, r: Rect2, g: String, row: Dictionary, col: Color) ->
 			draw_circle(ic, 20.0, Color(col, 0.35))
 		var tx := r.position.x + pad + 60.0
 		var tw := r.end.x - pad - tx
-		draw_string(font, Vector2(tx, y - 4), Loc.t(String(sr.label)) + " · " + Loc.t(String(sr.name)), HORIZONTAL_ALIGNMENT_LEFT, tw, UiFont.px(18), Color("#f4ecd8"))
+		draw_string(font, Vector2(tx, y - 4), Loc.t(String(sr.label)) + " · " + Loc.t(String(sr.name)), HORIZONTAL_ALIGNMENT_LEFT, tw, UiFont.fit(font, Loc.t(String(sr.label)) + " · " + Loc.t(String(sr.name)), tw, 18), Color("#f4ecd8"))
 		var sub := ""
 		var sc := Color(0.7, 0.72, 0.68)
 		if bool(sr.have):
@@ -202,9 +207,9 @@ func _draw_card(font: Font, r: Rect2, g: String, row: Dictionary, col: Color) ->
 			sc = C_GOLD
 		elif String(sr.replace) != "":
 			sub = Loc.t("заменит: %s ур.%d") % [Loc.t(String(sr.replace)), int(sr.replace_level)]
-		draw_string(font, Vector2(tx, y + 18), sub, HORIZONTAL_ALIGNMENT_LEFT, tw, UiFont.px(18), sc)
-		y += 54.0
-	y = r.position.y + 568.0
+		draw_string(font, Vector2(tx, y + 18 * k), sub, HORIZONTAL_ALIGNMENT_LEFT, tw, UiFont.fit(font, sub, tw, 18), sc)
+		y += 54.0 * k
+	y = r.position.y + float(yy.call(568.0))
 	if not (pv.duos as Array).is_empty():
 		var dx := r.position.x + pad
 		draw_string(font, Vector2(dx, y), Loc.t("Дуэты:"), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(18), Color(0.8, 0.8, 0.75))
@@ -215,7 +220,7 @@ func _draw_card(font: Font, r: Rect2, g: String, row: Dictionary, col: Color) ->
 		if int(pv.duo_more) > 0:
 			draw_string(font, Vector2(dx - 6, y), "+%d" % int(pv.duo_more), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(18), Color(0.8, 0.8, 0.75))
 	if String(pv.legend) != "":
-		draw_string(font, Vector2(r.position.x + pad, y), Loc.t("Легенда: %s") % Loc.t(String(pv.legend)), HORIZONTAL_ALIGNMENT_RIGHT, inner, UiFont.px(18), C_GOLD)
+		draw_string(font, Vector2(r.position.x + pad, y), Loc.t("Легенда: %s") % Loc.t(String(pv.legend)), HORIZONTAL_ALIGNMENT_RIGHT, inner, UiFont.fit(font, Loc.t("Легенда: %s") % Loc.t(String(pv.legend)), inner * 0.6, 18), C_GOLD)
 	if String(pv.against) != "":
-		draw_string(font, Vector2(r.position.x + pad, y + 30), Loc.t(String(pv.against)), HORIZONTAL_ALIGNMENT_CENTER, inner, UiFont.px(20), C_GOLD)
-	draw_string(font, r.position + Vector2(pad, r.size.y - 34), Loc.t(String(pv.consequence)), HORIZONTAL_ALIGNMENT_CENTER, inner, UiFont.px(20), Color(0.8, 0.88, 0.78) if int(pv.runes_held) == 0 else C_GOLD)
+		draw_string(font, Vector2(r.position.x + pad, y + 30 * k), Loc.t(String(pv.against)), HORIZONTAL_ALIGNMENT_CENTER, inner, UiFont.fit(font, Loc.t(String(pv.against)), inner, 20), C_GOLD)
+	draw_string(font, r.position + Vector2(pad, r.size.y - 34), Loc.t(String(pv.consequence)), HORIZONTAL_ALIGNMENT_CENTER, inner, UiFont.fit(font, Loc.t(String(pv.consequence)), inner, 20), Color(0.8, 0.88, 0.78) if int(pv.runes_held) == 0 else C_GOLD)

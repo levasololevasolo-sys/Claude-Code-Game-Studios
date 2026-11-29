@@ -90,3 +90,17 @@ static func rescale_tree(n: Node) -> void:
 		(n as CanvasItem).queue_redraw()
 	for ch in n.get_children():
 		rescale_tree(ch)
+
+## Font size for one line of `text` in `width` px: px(`base`), shrunk a pixel
+## at a time until it fits, never under `floor_px` (UX-1: a fixed-width card
+## keeps its one-line title whole at 150 % instead of cutting it).
+static func fit(font: Font, text: String, width: float, base: float, floor_px: int = 18) -> int:
+	var fs := px(base)
+	while fs > floor_px and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > width:
+		fs -= 1
+	return fs
+
+## Extra vertical room a header block needs at the current text scale:
+## `per_step` px for every +50 % of text (0 at 100 %).
+static func lift(per_step: float) -> float:
+	return (GameSettings.text_mult - 1.0) * 2.0 * per_step

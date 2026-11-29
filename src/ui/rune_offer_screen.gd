@@ -131,7 +131,7 @@ func card_rects() -> Array:
 	var total := ids.size() * cw + (ids.size() - 1) * GAP
 	var x0 := (size.x - total) / 2.0
 	for i in ids.size():
-		out.append(Rect2(Vector2(x0 + i * (cw + GAP), TOP), Vector2(cw, CARD.y)))
+		out.append(Rect2(Vector2(x0 + i * (cw + GAP), TOP + UiFont.lift(70)), Vector2(cw, CARD.y)))
 	return out
 
 ## Takes card `i`: the rune goes into the build, the screen closes.
@@ -413,14 +413,14 @@ func _draw() -> void:
 	if voice_text != "":
 		var vc := Enemy.god_colour(voice_god)
 		if voice_god != god:  # D26: the title names the giving god already
-			draw_string(font, Vector2(0, 58), Loc.t(_god_name(voice_god)), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(24), Color(vc, 0.9))
-		draw_string_outline(font, Vector2(0, 98), Loc.t("«%s»" % voice_text), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(32), 6, Color(0, 0, 0, 0.8))
-		draw_string(font, Vector2(0, 98), Loc.t("«%s»" % voice_text), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(32), vc.lerp(Color("#f4ecd8"), 0.55))
-	draw_string(font, Vector2(0, 150), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(48), Color("#f0e2c0"))
+			draw_string(font, Vector2(0, 58 + UiFont.lift(4)), Loc.t(_god_name(voice_god)), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(24), Color(vc, 0.9))
+		draw_string_outline(font, Vector2(0, 98 + UiFont.lift(14)), Loc.t("«%s»" % voice_text), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.fit(font, Loc.t("«%s»" % voice_text), size.x - 80.0, 32), 6, Color(0, 0, 0, 0.8))
+		draw_string(font, Vector2(0, 98 + UiFont.lift(14)), Loc.t("«%s»" % voice_text), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.fit(font, Loc.t("«%s»" % voice_text), size.x - 80.0, 32), vc.lerp(Color("#f4ecd8"), 0.55))
+	draw_string(font, Vector2(0, 150 + UiFont.lift(40)), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(48), Color("#f0e2c0"))
 	var hint := Loc.t("← → / крестовина или 1–%d · Enter / E / A / щелчок — взять" % ids.size())
 	if mode == "take" and rerolls > 0:
 		hint += Loc.t(" · R / Y — переброс (осталось %d)" % rerolls)
-	draw_string(font, Vector2(0, 200), hint, HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(24), Color(0.7, 0.7, 0.65))
+	draw_string(font, Vector2(0, 200 + UiFont.lift(62)), hint, HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.fit(font, hint, size.x - 80.0, 24), Color(0.7, 0.7, 0.65))
 	var rects := card_rects()
 	for i in ids.size():
 		var r: Rect2 = rects[i]
@@ -449,8 +449,8 @@ func _draw_card(font: Font, r: Rect2, id: String, i: int) -> void:
 	if rar != "":
 		draw_rarity_frame(self, r, RuneRarity.rank(rar, _rar_tbl), RuneRarity.colour(rar, _rar_tbl), i == selected)
 		var rn := RuneRarity.display_name(rar, _rar_tbl)
-		draw_string_outline(font, r.position + Vector2(0, 44), Loc.t(rn), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(26), 7, INK)
-		draw_string(font, r.position + Vector2(0, 44), Loc.t(rn), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(26), RuneRarity.colour(rar, _rar_tbl))
+		draw_string_outline(font, r.position + Vector2(0, 44), Loc.t(rn), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.fit(font, Loc.t(rn), r.size.x - 40.0, 26), 7, INK)
+		draw_string(font, r.position + Vector2(0, 44), Loc.t(rn), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.fit(font, Loc.t(rn), r.size.x - 40.0, 26), RuneRarity.colour(rar, _rar_tbl))
 	var gr := row.get("gods", [g]) as Array
 	var dy := 0.0
 	if id == LEAVE:
@@ -474,7 +474,7 @@ func _draw_card(font: Font, r: Rect2, id: String, i: int) -> void:
 			GodGlyph.draw(self, String(gr[k]), gc, 52.0, Enemy.god_colour(String(gr[k])))
 	draw_string(font, r.position + Vector2(0, 240 + dy), Loc.t(card_head(gr, god, mode, build.level(id) if mode != "forge" and not build.slot_of(id) in ["duo", "legend", "rest"] else -1, _god_name)),
 		HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(24), Color(col, 0.9))
-	draw_string(font, r.position + Vector2(0, 290 + dy * 0.8), Loc.t(String(row.get("name", id))), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(34), Color("#f4ecd8"))
+	draw_string(font, r.position + Vector2(0, 290 + dy * 0.8), Loc.t(String(row.get("name", id))), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.fit(font, Loc.t(String(row.get("name", id))), r.size.x - 40.0, 34), Color("#f4ecd8"))
 	draw_multiline_string(font, r.position + Vector2(24, 345 + dy * 0.6), Loc.t(String(row.get("desc", ""))), HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 48, UiFont.px(24), 4, Color(0.85, 0.85, 0.8))
 	if mode == "forge" and hp_cost > 0 and id != LEAVE:
 		draw_string(font, r.position + Vector2(0, r.size.y - 64), Loc.t("Цена: %d здоровья" % hp_cost), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(22), Color("#ff6a6a"))
@@ -482,27 +482,28 @@ func _draw_card(font: Font, r: Rect2, id: String, i: int) -> void:
 		# С-3: the numbers of this card's rarity
 		var nl := nums_line(RuneRarity.scaled_row(row, rar, _rar_tbl) if rar != "" else row, build.level(id), _nums_cfg, Tune.data, id)
 		if nl != "":
-			draw_string(font, r.position + Vector2(16, r.size.y - (98 if not (build.price(id) if mode == "take" else {}).is_empty() else 68)), Loc.t(nl), HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 32, UiFont.px(22), Color("#ffe6a0"))
+			draw_string(font, r.position + Vector2(16, r.size.y - (98 if not (build.price(id) if mode == "take" else {}).is_empty() else 68)), Loc.t(nl), HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 32, UiFont.fit(font, Loc.t(nl), r.size.x - 40.0, 22), Color("#ffe6a0"))
 	var pr := build.price(id) if mode == "take" else {}
 	if not pr.is_empty():
-		draw_string(font, r.position + Vector2(0, r.size.y - 64), Loc.t("Цена: " + price_text(pr)), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(22), Color("#ff6a6a"))
+		draw_string(font, r.position + Vector2(0, r.size.y - 64), Loc.t("Цена: " + price_text(pr)), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.fit(font, Loc.t("Цена: " + price_text(pr)), r.size.x - 40.0, 22), Color("#ff6a6a"))
 	if mode != "forge" and id != LEAVE:  # С-14: «против Кикиморы» under the card
 		var wm := BossWeakRules.mark(BossWeakRules.rune_tags(row), BossWeakRules.target, BossWeakRules.table())
 		if wm != "":
-			draw_weak_mark(self, font, Vector2(r.position.x + r.size.x / 2.0, r.end.y + 34), wm)
+			draw_weak_mark(self, font, Vector2(r.position.x + r.size.x / 2.0, r.end.y + 34), wm, r.size.x - 8.0)
 	var line := replace_line(id)
 	var lc := Color("#ffb070") if line.begins_with("Заменит") or line.begins_with("Уровень") else Color(0.7, 0.8, 0.7)
 	# long «Заменит: …» lines shrink to fit the card (review P1-4)
-	var fs := 24
-	while fs > 15 and font.get_string_size(Loc.t(line), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(fs)).x > r.size.x - 24:
-		fs -= 1
-	draw_string(font, r.position + Vector2(0, r.size.y - 30), Loc.t(line), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(fs), lc)
+	var fs := UiFont.fit(font, Loc.t(line), r.size.x - 24, 24)
+	draw_string(font, r.position + Vector2(0, r.size.y - 30), Loc.t(line), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, fs, lc)
 
 ## The С-14 ribbon «против X» (gold on green) or «не против X» (dull red), centred at `c`.
-static func draw_weak_mark(ci: CanvasItem, font: Font, c: Vector2, text: String) -> void:
+## `max_w` caps the ribbon (a card's width): larger text shrinks to fit (UX-1).
+static func draw_weak_mark(ci: CanvasItem, font: Font, c: Vector2, text: String, max_w: float = INF) -> void:
 	var good := not text.begins_with("не ")
-	var w := font.get_string_size(Loc.t(text), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(24)).x + 36.0
-	var rr := Rect2(c - Vector2(w / 2.0, 20), Vector2(w, 34))
+	var fs := UiFont.fit(font, Loc.t(text), max_w - 36.0, 24)
+	var w := minf(font.get_string_size(Loc.t(text), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 36.0, max_w)
+	var h := maxf(34.0, font.get_height(fs) + 6.0)
+	var rr := Rect2(c - Vector2(w / 2.0, h * 0.6), Vector2(w, h))
 	ci.draw_rect(rr.grow(3.0), INK)
 	ci.draw_rect(rr, Color("#2c3a24") if good else Color("#3a2224"))
-	ci.draw_string(font, Vector2(rr.position.x, c.y + 6), Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, w, UiFont.px(24), Color("#e8d070") if good else Color("#d08a80"))
+	ci.draw_string(font, Vector2(rr.position.x, rr.position.y + (h + font.get_ascent(fs) - font.get_descent(fs)) * 0.5), Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, w, fs, Color("#e8d070") if good else Color("#d08a80"))
