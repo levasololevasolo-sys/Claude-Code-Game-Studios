@@ -343,14 +343,8 @@ func _run_morena(id: String = "morena") -> void:
 	_ok(ok, "ceiling spears: %d" % _boss.hazards.size())
 	ok = await _fight(func() -> bool: return _boss.minions.size() > 0, 1800)
 	_ok(ok, "summon at 65%%: %d minions (hp %d)" % [_boss.minions.size(), _boss.hp])
-	ok = await _fight(func() -> bool: return _boss.phase >= 2, 1800)
-	_ok(ok and _boss.st == "roar", "rage below 50%%: phase %d, line «%s»" % [_boss.phase, _boss.line])
-	p.position.x = _boss.position.x - 300.0
-	ok = await _fight(func() -> bool: return _boss.hazards.any(func(hz: Dictionary) -> bool: return hz.kind == "clone" and float(hz.t) > 0.5), 3000, 0.0)
-	_ok(ok, "ice double in phase 2: %s" % [_boss.attack_log])
-	_w.cam.reset_smoothing()
-	await _shot("boss-%s-phase2.png" % id)
 	# The pillar fight (§3.11): a pillar under the dive breaks, she is stuck longer.
+	# Phase 1: the three-phase fight has no dive in phase 2 (morena weights).
 	ok = await _fight(func() -> bool: return _boss.st == "dive", 3000, 0.0)
 	if ok and mb.pillar_near(mb.pillars, mb.dive_x, float(row.pillar_hit_r)) < 0:
 		if mb.pillars.size() >= int(row.pillar_max):
@@ -358,6 +352,13 @@ func _run_morena(id: String = "morena") -> void:
 		mb.pillars.append(mb.dive_x)
 	ok = ok and await _fight(func() -> bool: return _boss.st == "stuck", 300, 0.0)
 	_ok(ok and mb.pillar_breaks >= 1 and absf(_boss.t - float(row.dive_stuck_pillar)) < 0.2 and mb.stuck_k > 1.0, "dive into a pillar: breaks %d, stuck %.2f s, ×%.1f damage" % [mb.pillar_breaks, _boss.t, mb.stuck_k])
+	ok = await _fight(func() -> bool: return _boss.phase >= 2, 1800)
+	_ok(ok and _boss.st == "roar", "rage below 50%%: phase %d, line «%s»" % [_boss.phase, _boss.line])
+	p.position.x = _boss.position.x - 300.0
+	ok = await _fight(func() -> bool: return _boss.hazards.any(func(hz: Dictionary) -> bool: return hz.kind == "clone" and float(hz.t) > 0.5), 3000, 0.0)
+	_ok(ok, "ice double in phase 2: %s" % [_boss.attack_log])
+	_w.cam.reset_smoothing()
+	await _shot("boss-%s-phase2.png" % id)
 	ok = await _fight(func() -> bool: return _distinct(_boss.attack_log) >= 5, 3000, 0.0)
 	_ok(ok, "5 different attacks: %s" % [_boss.attack_log])
 	ok = await _fight(func() -> bool: return _boss.summons_done >= 2, 1800)
