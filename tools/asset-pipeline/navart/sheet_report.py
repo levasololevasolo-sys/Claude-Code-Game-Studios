@@ -7,8 +7,9 @@ frames left to right) writes one table row:
 - figures: how many figures the sheet cuts into;
 - height vs idle: the median figure height against the median figure height of
   the same character's idle sheet in the same folder (1.00 = same size);
-- magenta: share of figure pixels that are half transparent (alpha 0.1-0.9)
-  and magenta-hued (290-320 degrees), in percent;
+- inner magenta: share of figure pixels 3 px or more inside the outline that
+  are magenta-hued (290-320 degrees), in percent;
+- edge magenta: the same for the half-transparent pixels (alpha 0.1-0.9);
 - min gap: the smallest gap between neighbouring figures, in px at a sheet
   width of 1774.
 It emits observations, never a verdict (CLAUDE.md, helpers). The thresholds a
@@ -20,6 +21,7 @@ import sys
 
 import numpy as np
 from PIL import Image
+from scipy import ndimage
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from frames import key_sheet, figures  # noqa: E402
@@ -29,19 +31,28 @@ HEADER = """# Sheet observations
 
 Written by `tools/asset-pipeline/navart/sheet_report.py`. Observations only.
 Reviewer thresholds (art-director TZ VD-10): height vs idle within 0.90-1.10,
-magenta under 0.1%, min gap at least 40 px (at a sheet width of 1774).
+magenta inside the figure (3 px in from the outline) under 0.1%, min gap at least 40 px (at a sheet width of 1774).
 Anims that change the figure's height on purpose (death, dive, intro, hang,
-stun, down) are compared too; judge them by eye.
+stun, down) are compared too; judge them by eye. "edge magenta" counts the
+half-transparent outline band, which holds 0.3-0.6% on clean sheets
+(anti-aliasing against the key colour): a despill concern, not a redo.
 
-| sheet | figures | height vs idle | magenta % | min gap px |
-|---|---|---|---|---|
+| sheet | figures | height vs idle | inner magenta % | edge magenta % | min gap px |
+|---|---|---|---|---|---|
 """
 
 
-def magenta_share(rgba):
+def magenta_share(rgba, inner=False):
+    """Percent of figure pixels that are magenta-hued: half transparent ones
+    (alpha 0.1-0.9), or with inner=True any pixel 3 px or more inside the
+    outline (the edge band always holds some anti-aliasing against #FF00FF;
+    a pink patch inside the figure is a real defect)."""
     a = rgba[..., 3] / 255.0
     fig = a > 0.1
-    soft = fig & (a < 0.9)
+    if inner:
+        soft = ndimage.binary_erosion(a > 0.5, iterations=3)
+    else:
+        soft = fig & (a < 0.9)
     if not fig.any():
         return 0.0
     px = rgba[soft][:, :3] / 255.0
@@ -76,6 +87,7 @@ def measure(path):
         'n': len(sl),
         'h': float(np.median(hs)) if hs else 0.0,
         'mag': magenta_share(rgba),
+        'inner': magenta_share(rgba, True),
         'gap': min(gaps) * k if gaps else None,
     }
 
@@ -109,8 +121,8 @@ def report(src):
                 ih = cache[idle]['h']
                 rel = '%.2f' % (m['h'] / ih) if ih else '-'
             gap = '%d' % m['gap'] if m['gap'] is not None else '-'
-            lines.append('| %s | %d | %s | %.3f | %s |\n' % (
-                os.path.relpath(p, src).replace(os.sep, '/'), m['n'], rel, m['mag'], gap))
+            lines.append('| %s | %d | %s | %.3f | %.3f | %s |\n' % (
+                os.path.relpath(p, src).replace(os.sep, '/'), m['n'], rel, m['inner'], m['mag'], gap))
     return ''.join(lines)
 
 

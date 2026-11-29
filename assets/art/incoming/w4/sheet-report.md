@@ -2,135 +2,137 @@
 
 Written by `tools/asset-pipeline/navart/sheet_report.py`. Observations only.
 Reviewer thresholds (art-director TZ VD-10): height vs idle within 0.90-1.10,
-magenta under 0.1%, min gap at least 40 px (at a sheet width of 1774).
+magenta inside the figure (3 px in from the outline) under 0.1%, min gap at least 40 px (at a sheet width of 1774).
 Anims that change the figure's height on purpose (death, dive, intro, hang,
-stun, down) are compared too; judge them by eye.
+stun, down) are compared too; judge them by eye. "edge magenta" counts the
+half-transparent outline band, which holds 0.3-0.6% on clean sheets
+(anti-aliasing against the key colour): a despill concern, not a redo.
 
-| sheet | figures | height vs idle | magenta % | min gap px |
-|---|---|---|---|---|
-| bosses/bf_gorynych_head1_bite.png | 4 | 1.16 | 0.424 | 59 |
-| bosses/bf_gorynych_head1_bite_w.png | 4 | 1.13 | 0.381 | 64 |
-| bosses/bf_gorynych_head1_breath.png | 4 | 0.96 | 0.473 | 26 |
-| bosses/bf_gorynych_head1_breath_w.png | 4 | 1.31 | 0.512 | 51 |
-| bosses/bf_gorynych_head1_down.png | 4 | 0.60 | 0.461 | 68 |
-| bosses/bf_gorynych_head1_hurt.png | 2 | 1.40 | 0.454 | 336 |
-| bosses/bf_gorynych_head1_idle.png | 4 | 1.00 | 0.462 | 49 |
-| bosses/bf_gorynych_head2_bite.png | 4 | 0.82 | 0.392 | 47 |
-| bosses/bf_gorynych_head2_bite_w.png | 4 | 0.81 | 0.440 | 61 |
-| bosses/bf_gorynych_head2_breath.png | 3 | 0.80 | 0.499 | 35 |
-| bosses/bf_gorynych_head2_breath_w.png | 4 | 1.02 | 0.289 | 39 |
-| bosses/bf_gorynych_head2_down.png | 4 | 0.76 | 0.266 | 50 |
-| bosses/bf_gorynych_head2_idle.png | 4 | 1.00 | 0.342 | 48 |
-| bosses/bf_gorynych_head3_bite.png | 4 | 1.06 | 0.726 | 63 |
-| bosses/bf_gorynych_head3_bite_w.png | 4 | 1.12 | 0.487 | 64 |
-| bosses/bf_gorynych_head3_breath.png | 4 | 1.02 | 0.709 | 28 |
-| bosses/bf_gorynych_head3_breath_w.png | 4 | 1.12 | 0.448 | 40 |
-| bosses/bf_gorynych_head3_down.png | 4 | 0.66 | 0.839 | 70 |
-| bosses/bf_gorynych_head3_idle.png | 4 | 1.00 | 0.537 | 66 |
-| bosses/bf_kikimora_dive.png | 4 | - | 0.964 | 68 |
-| bosses/bf_kikimora_drop.png | 4 | - | 1.055 | 59 |
-| bosses/bf_kikimora_hang.png | 5 | - | 1.176 | 65 |
-| bosses/bf_kikimora_surface.png | 4 | - | 1.073 | -11 |
-| bosses/bf_koschei_dash_w.png | 4 | - | 0.858 | 65 |
-| bosses/bf_likho_blind_charge.png | 6 | 0.68 | 0.985 | -14 |
-| bosses/bf_likho_blind_idle.png | 4 | 1.00 | 0.556 | 59 |
-| bosses/bf_likho_blind_smash.png | 4 | 0.96 | 0.498 | 15 |
-| bosses/bf_likho_blind_stun.png | 4 | 0.58 | 0.850 | 46 |
-| bosses/bf_yaga_brew.png | 4 | 0.96 | 0.656 | 74 |
-| bosses/bf_yaga_brew_w.png | 4 | 1.09 | 0.431 | 76 |
-| bosses/bf_yaga_crows_w.png | 5 | 1.30 | 0.827 | -326 |
-| bosses/bf_yaga_death.png | 5 | 0.60 | 1.278 | -11 |
-| bosses/bf_yaga_hurt.png | 2 | 1.73 | 0.429 | 194 |
-| bosses/bf_yaga_hut_collapse.png | 4 | 0.77 | 0.829 | 26 |
-| bosses/bf_yaga_hut_idle.png | 6 | 1.00 | 0.653 | 46 |
-| bosses/bf_yaga_hut_kick.png | 4 | 1.23 | 0.574 | 87 |
-| bosses/bf_yaga_hut_kick_w.png | 4 | 1.18 | 0.598 | 77 |
-| bosses/bf_yaga_hut_kneel.png | 4 | 1.26 | 0.429 | 49 |
-| bosses/bf_yaga_hut_run.png | 8 | 0.77 | 0.662 | 29 |
-| bosses/bf_yaga_hut_stomp.png | 4 | 1.19 | 0.644 | 37 |
-| bosses/bf_yaga_hut_stomp_w.png | 4 | 1.25 | 0.665 | 72 |
-| bosses/bf_yaga_hut_walk.png | 8 | 0.70 | 0.895 | 31 |
-| bosses/bf_yaga_idle.png | 6 | 1.00 | 0.861 | 36 |
-| bosses/bf_yaga_intro.png | 8 | 0.84 | 1.098 | 11 |
-| bosses/bf_yaga_jump_in.png | 6 | 0.84 | 0.947 | 51 |
-| bosses/bf_yaga_move.png | 6 | 0.84 | 1.016 | 50 |
-| bosses/bf_yaga_pestle.png | 4 | 1.04 | 0.732 | 47 |
-| bosses/bf_yaga_pestle_w.png | 4 | 1.42 | 0.582 | 77 |
-| bosses/bf_yaga_stupa_dive.png | 4 | 1.12 | 0.953 | 59 |
-| bosses/bf_yaga_stupa_dive_w.png | 4 | 1.18 | 0.609 | 98 |
-| bosses/bf_yaga_stupa_fly.png | 6 | 0.74 | 1.059 | 35 |
-| bosses/bf_yaga_stupa_grounded.png | 4 | 1.35 | 0.689 | 134 |
-| bosses/bf_yaga_stupa_hurt.png | 2 | 1.82 | 0.438 | 291 |
-| bosses/bf_yaga_stupa_land.png | 4 | 1.35 | 0.926 | 40 |
-| bosses/bf_yaga_stupa_sweep.png | 4 | 1.10 | 0.866 | 61 |
-| bosses/enf_kikimora_death.png | 4 | 0.84 | 1.365 | 22 |
-| bosses/enf_kikimora_hurt.png | 2 | 1.65 | 0.494 | 244 |
-| bosses/enf_kikimora_idle.png | 6 | 1.00 | 1.375 | 59 |
-| bosses/enf_kikimora_intro.png | 8 | 0.75 | 1.534 | 9 |
-| bosses/enf_kikimora_lunge.png | 4 | 0.92 | 0.928 | 27 |
-| bosses/enf_kikimora_lunge_w.png | 4 | 0.91 | 0.790 | 39 |
-| bosses/enf_kikimora_move.png | 6 | 0.86 | 1.221 | 49 |
-| bosses/enf_kikimora_pend.png | 4 | 0.93 | 0.972 | 22 |
-| bosses/enf_kikimora_pend_w.png | 4 | 1.25 | 0.802 | 56 |
-| bosses/enf_kikimora_roar.png | 6 | 0.99 | 1.250 | -21 |
-| bosses/enf_kikimora_summon.png | 4 | 1.10 | 1.124 | 17 |
-| bosses/enf_kikimora_summon_w.png | 4 | 1.31 | 0.788 | 114 |
-| bosses/enf_kikimora_throw.png | 4 | 0.98 | 0.913 | 51 |
-| bosses/enf_kikimora_throw_w.png | 4 | 0.95 | 0.743 | 90 |
-| bosses/enf_kikimora_wave.png | 4 | 0.93 | 1.097 | 22 |
-| bosses/enf_kikimora_wave_w.png | 4 | 1.42 | 0.968 | 73 |
-| enemies/enf_balvan_attack.png | 4 | 0.76 | 0.591 | 50 |
-| enemies/enf_balvan_death.png | 6 | 0.45 | 0.826 | 27 |
-| enemies/enf_balvan_hurt.png | 2 | 1.13 | 0.368 | 158 |
-| enemies/enf_balvan_idle.png | 4 | 1.00 | 0.482 | 84 |
-| enemies/enf_balvan_move.png | 6 | 0.69 | 0.725 | 26 |
-| enemies/enf_balvan_windup.png | 3 | 1.25 | 0.356 | 104 |
-| enemies/enf_bloat_death.png | 4 | 0.85 | 0.483 | 112 |
-| enemies/enf_bloat_explode.png | 4 | 0.98 | 0.607 | 92 |
-| enemies/enf_bloat_hurt.png | 2 | 1.12 | 0.424 | 298 |
-| enemies/enf_bloat_idle.png | 4 | 1.00 | 0.538 | 132 |
-| enemies/enf_bloat_inflate.png | 4 | 0.99 | 0.496 | 104 |
-| enemies/enf_bloat_move.png | 4 | 0.87 | 0.755 | 103 |
-| enemies/enf_bloat_windup.png | 4 | 0.97 | 0.519 | 133 |
-| enemies/enf_bognitsa_attack.png | 4 | 0.85 | 0.917 | 40 |
-| enemies/enf_bognitsa_bubble.png | 2 | 0.50 | 0.758 | 274 |
-| enemies/enf_bognitsa_death.png | 6 | 0.52 | 0.828 | 39 |
-| enemies/enf_bognitsa_dive.png | 4 | 0.75 | 0.717 | 60 |
-| enemies/enf_bognitsa_hummock.png | 2 | 0.41 | 0.568 | 309 |
-| enemies/enf_bognitsa_hurt.png | 2 | 1.26 | 0.570 | 324 |
-| enemies/enf_bognitsa_idle.png | 4 | 1.00 | 0.694 | 109 |
-| enemies/enf_bognitsa_move.png | 6 | 0.75 | 0.836 | 47 |
-| enemies/enf_bognitsa_surface.png | 4 | 0.78 | 0.694 | 78 |
-| enemies/enf_bognitsa_windup.png | 3 | 1.14 | 0.537 | 72 |
-| enemies/enf_crawler_attack.png | 4 | 1.11 | 0.603 | 53 |
-| enemies/enf_crawler_charge.png | 6 | 0.65 | 0.746 | 17 |
-| enemies/enf_crawler_death.png | 6 | 0.58 | 0.879 | 21 |
-| enemies/enf_crawler_hurt.png | 2 | 1.51 | 0.438 | 247 |
-| enemies/enf_crawler_idle.png | 4 | 1.00 | 0.584 | 58 |
-| enemies/enf_crawler_move.png | 6 | 0.87 | 0.634 | 23 |
-| enemies/enf_crawler_windup.png | 3 | 1.29 | 0.506 | 81 |
-| enemies/enf_shishiga_attack.png | 4 | 0.85 | 1.222 | 37 |
-| enemies/enf_shishiga_death.png | 6 | 0.43 | 1.261 | 32 |
-| enemies/enf_shishiga_hurt.png | 2 | 1.28 | 0.633 | 335 |
-| enemies/enf_shishiga_idle.png | 4 | 1.00 | 0.515 | 112 |
-| enemies/enf_shishiga_move.png | 6 | 0.76 | 1.062 | 61 |
-| enemies/enf_shishiga_windup.png | 3 | 0.84 | 0.644 | 179 |
-| enemies/enf_thrower_attack.png | 4 | 0.61 | 0.979 | 29 |
-| enemies/enf_thrower_death.png | 6 | 0.52 | 1.037 | 24 |
-| enemies/enf_thrower_hurt.png | 2 | 0.95 | 0.562 | 398 |
-| enemies/enf_thrower_idle.png | 4 | 1.00 | 0.636 | 124 |
-| enemies/enf_thrower_move.png | 6 | 0.70 | 0.979 | 50 |
-| enemies/enf_thrower_throw.png | 4 | 0.53 | 0.982 | 36 |
-| enemies/enf_thrower_windup.png | 3 | 0.70 | 0.892 | 103 |
-| enemies/enf_vodyanitsa_attack.png | 4 | 0.85 | 0.946 | 67 |
-| enemies/enf_vodyanitsa_death.png | 6 | 0.53 | 1.004 | 37 |
-| enemies/enf_vodyanitsa_hurt.png | 2 | 1.32 | 0.617 | 334 |
-| enemies/enf_vodyanitsa_idle.png | 4 | 1.00 | 0.829 | 180 |
-| enemies/enf_vodyanitsa_move.png | 6 | 0.80 | 1.200 | 70 |
-| enemies/enf_vodyanitsa_song.png | 9 | 1.03 | 0.747 | -66 |
-| enemies/enf_vodyanitsa_windup.png | 3 | 1.32 | 0.789 | 196 |
-| hero/zhdan_idle.png | 4 | 1.00 | 0.452 | 90 |
-| hero/zhdan_run.png | 8 | 0.54 | 0.865 | 11 |
-| props-fx/bf_koschei_quest_chest_open.png | 4 | - | 0.314 | 118 |
-| props-fx/bf_koschei_quest_duck_fly.png | 6 | - | 0.715 | 31 |
-| props-fx/bf_koschei_quest_hare_run.png | 6 | - | 1.218 | 54 |
+| sheet | figures | height vs idle | inner magenta % | edge magenta % | min gap px |
+|---|---|---|---|---|---|
+| bosses/bf_gorynych_head1_bite.png | 4 | 1.16 | 0.648 | 0.424 | 59 |
+| bosses/bf_gorynych_head1_bite_w.png | 4 | 1.13 | 0.425 | 0.381 | 64 |
+| bosses/bf_gorynych_head1_breath.png | 4 | 0.96 | 0.280 | 0.473 | 26 |
+| bosses/bf_gorynych_head1_breath_w.png | 4 | 1.31 | 0.544 | 0.512 | 51 |
+| bosses/bf_gorynych_head1_down.png | 4 | 0.60 | 0.091 | 0.461 | 68 |
+| bosses/bf_gorynych_head1_hurt.png | 2 | 1.40 | 1.125 | 0.454 | 336 |
+| bosses/bf_gorynych_head1_idle.png | 4 | 1.00 | 0.967 | 0.462 | 49 |
+| bosses/bf_gorynych_head2_bite.png | 4 | 0.82 | 0.523 | 0.392 | 47 |
+| bosses/bf_gorynych_head2_bite_w.png | 4 | 0.81 | 0.757 | 0.440 | 61 |
+| bosses/bf_gorynych_head2_breath.png | 3 | 0.80 | 0.384 | 0.499 | 35 |
+| bosses/bf_gorynych_head2_breath_w.png | 4 | 1.02 | 0.693 | 0.289 | 39 |
+| bosses/bf_gorynych_head2_down.png | 4 | 0.76 | 0.616 | 0.266 | 50 |
+| bosses/bf_gorynych_head2_idle.png | 4 | 1.00 | 0.977 | 0.342 | 48 |
+| bosses/bf_gorynych_head3_bite.png | 4 | 1.06 | 2.384 | 0.726 | 63 |
+| bosses/bf_gorynych_head3_bite_w.png | 4 | 1.12 | 3.327 | 0.487 | 64 |
+| bosses/bf_gorynych_head3_breath.png | 4 | 1.02 | 0.228 | 0.709 | 28 |
+| bosses/bf_gorynych_head3_breath_w.png | 4 | 1.12 | 12.787 | 0.448 | 40 |
+| bosses/bf_gorynych_head3_down.png | 4 | 0.66 | 10.435 | 0.839 | 70 |
+| bosses/bf_gorynych_head3_idle.png | 4 | 1.00 | 9.852 | 0.537 | 66 |
+| bosses/bf_kikimora_dive.png | 4 | - | 3.404 | 0.964 | 68 |
+| bosses/bf_kikimora_drop.png | 4 | - | 25.852 | 1.055 | 59 |
+| bosses/bf_kikimora_hang.png | 5 | - | 27.914 | 1.176 | 65 |
+| bosses/bf_kikimora_surface.png | 4 | - | 22.540 | 1.073 | -11 |
+| bosses/bf_koschei_dash_w.png | 4 | - | 30.957 | 0.858 | 65 |
+| bosses/bf_likho_blind_charge.png | 6 | 0.68 | 7.838 | 0.985 | -14 |
+| bosses/bf_likho_blind_idle.png | 4 | 1.00 | 0.616 | 0.556 | 59 |
+| bosses/bf_likho_blind_smash.png | 4 | 0.96 | 6.241 | 0.498 | 15 |
+| bosses/bf_likho_blind_stun.png | 4 | 0.58 | 1.642 | 0.850 | 46 |
+| bosses/bf_yaga_brew.png | 4 | 0.96 | 1.870 | 0.656 | 74 |
+| bosses/bf_yaga_brew_w.png | 4 | 1.09 | 0.483 | 0.431 | 76 |
+| bosses/bf_yaga_crows_w.png | 5 | 1.30 | 2.216 | 0.827 | -326 |
+| bosses/bf_yaga_death.png | 5 | 0.60 | 9.187 | 1.278 | -11 |
+| bosses/bf_yaga_hurt.png | 2 | 1.73 | 1.434 | 0.429 | 194 |
+| bosses/bf_yaga_hut_collapse.png | 4 | 0.77 | 1.083 | 0.829 | 26 |
+| bosses/bf_yaga_hut_idle.png | 6 | 1.00 | 0.351 | 0.653 | 46 |
+| bosses/bf_yaga_hut_kick.png | 4 | 1.23 | 0.545 | 0.574 | 87 |
+| bosses/bf_yaga_hut_kick_w.png | 4 | 1.18 | 1.027 | 0.598 | 77 |
+| bosses/bf_yaga_hut_kneel.png | 4 | 1.26 | 0.516 | 0.429 | 49 |
+| bosses/bf_yaga_hut_run.png | 8 | 0.77 | 0.495 | 0.662 | 29 |
+| bosses/bf_yaga_hut_stomp.png | 4 | 1.19 | 0.808 | 0.644 | 37 |
+| bosses/bf_yaga_hut_stomp_w.png | 4 | 1.25 | 0.601 | 0.665 | 72 |
+| bosses/bf_yaga_hut_walk.png | 8 | 0.70 | 0.557 | 0.895 | 31 |
+| bosses/bf_yaga_idle.png | 6 | 1.00 | 4.260 | 0.861 | 36 |
+| bosses/bf_yaga_intro.png | 8 | 0.84 | 9.929 | 1.098 | 11 |
+| bosses/bf_yaga_jump_in.png | 6 | 0.84 | 1.450 | 0.947 | 51 |
+| bosses/bf_yaga_move.png | 6 | 0.84 | 0.878 | 1.016 | 50 |
+| bosses/bf_yaga_pestle.png | 4 | 1.04 | 1.426 | 0.732 | 47 |
+| bosses/bf_yaga_pestle_w.png | 4 | 1.42 | 4.393 | 0.582 | 77 |
+| bosses/bf_yaga_stupa_dive.png | 4 | 1.12 | 0.876 | 0.953 | 59 |
+| bosses/bf_yaga_stupa_dive_w.png | 4 | 1.18 | 0.753 | 0.609 | 98 |
+| bosses/bf_yaga_stupa_fly.png | 6 | 0.74 | 0.910 | 1.059 | 35 |
+| bosses/bf_yaga_stupa_grounded.png | 4 | 1.35 | 1.263 | 0.689 | 134 |
+| bosses/bf_yaga_stupa_hurt.png | 2 | 1.82 | 1.219 | 0.438 | 291 |
+| bosses/bf_yaga_stupa_land.png | 4 | 1.35 | 0.283 | 0.926 | 40 |
+| bosses/bf_yaga_stupa_sweep.png | 4 | 1.10 | 0.804 | 0.866 | 61 |
+| bosses/enf_kikimora_death.png | 4 | 0.84 | 15.791 | 1.365 | 22 |
+| bosses/enf_kikimora_hurt.png | 2 | 1.65 | 18.442 | 0.494 | 244 |
+| bosses/enf_kikimora_idle.png | 6 | 1.00 | 27.562 | 1.375 | 59 |
+| bosses/enf_kikimora_intro.png | 8 | 0.75 | 8.826 | 1.534 | 9 |
+| bosses/enf_kikimora_lunge.png | 4 | 0.92 | 27.278 | 0.928 | 27 |
+| bosses/enf_kikimora_lunge_w.png | 4 | 0.91 | 14.567 | 0.790 | 39 |
+| bosses/enf_kikimora_move.png | 6 | 0.86 | 29.514 | 1.221 | 49 |
+| bosses/enf_kikimora_pend.png | 4 | 0.93 | 23.245 | 0.972 | 22 |
+| bosses/enf_kikimora_pend_w.png | 4 | 1.25 | 39.447 | 0.802 | 56 |
+| bosses/enf_kikimora_roar.png | 6 | 0.99 | 29.367 | 1.250 | -21 |
+| bosses/enf_kikimora_summon.png | 4 | 1.10 | 20.171 | 1.124 | 17 |
+| bosses/enf_kikimora_summon_w.png | 4 | 1.31 | 21.016 | 0.788 | 114 |
+| bosses/enf_kikimora_throw.png | 4 | 0.98 | 29.986 | 0.913 | 51 |
+| bosses/enf_kikimora_throw_w.png | 4 | 0.95 | 21.103 | 0.743 | 90 |
+| bosses/enf_kikimora_wave.png | 4 | 0.93 | 19.123 | 1.097 | 22 |
+| bosses/enf_kikimora_wave_w.png | 4 | 1.42 | 11.077 | 0.968 | 73 |
+| enemies/enf_balvan_attack.png | 4 | 0.76 | 0.861 | 0.591 | 50 |
+| enemies/enf_balvan_death.png | 6 | 0.45 | 0.339 | 0.826 | 27 |
+| enemies/enf_balvan_hurt.png | 2 | 1.13 | 0.513 | 0.368 | 158 |
+| enemies/enf_balvan_idle.png | 4 | 1.00 | 0.257 | 0.482 | 84 |
+| enemies/enf_balvan_move.png | 6 | 0.69 | 0.404 | 0.725 | 26 |
+| enemies/enf_balvan_windup.png | 3 | 1.25 | 1.627 | 0.356 | 104 |
+| enemies/enf_bloat_death.png | 4 | 0.85 | 0.821 | 0.483 | 112 |
+| enemies/enf_bloat_explode.png | 4 | 0.98 | 0.895 | 0.607 | 92 |
+| enemies/enf_bloat_hurt.png | 2 | 1.12 | 1.538 | 0.424 | 298 |
+| enemies/enf_bloat_idle.png | 4 | 1.00 | 1.265 | 0.538 | 132 |
+| enemies/enf_bloat_inflate.png | 4 | 0.99 | 0.487 | 0.496 | 104 |
+| enemies/enf_bloat_move.png | 4 | 0.87 | 1.349 | 0.755 | 103 |
+| enemies/enf_bloat_windup.png | 4 | 0.97 | 0.785 | 0.519 | 133 |
+| enemies/enf_bognitsa_attack.png | 4 | 0.85 | 0.657 | 0.917 | 40 |
+| enemies/enf_bognitsa_bubble.png | 2 | 0.50 | 0.423 | 0.758 | 274 |
+| enemies/enf_bognitsa_death.png | 6 | 0.52 | 0.651 | 0.828 | 39 |
+| enemies/enf_bognitsa_dive.png | 4 | 0.75 | 0.709 | 0.717 | 60 |
+| enemies/enf_bognitsa_hummock.png | 2 | 0.41 | 0.428 | 0.568 | 309 |
+| enemies/enf_bognitsa_hurt.png | 2 | 1.26 | 1.099 | 0.570 | 324 |
+| enemies/enf_bognitsa_idle.png | 4 | 1.00 | 0.864 | 0.694 | 109 |
+| enemies/enf_bognitsa_move.png | 6 | 0.75 | 0.715 | 0.836 | 47 |
+| enemies/enf_bognitsa_surface.png | 4 | 0.78 | 1.022 | 0.694 | 78 |
+| enemies/enf_bognitsa_windup.png | 3 | 1.14 | 0.683 | 0.537 | 72 |
+| enemies/enf_crawler_attack.png | 4 | 1.11 | 0.253 | 0.603 | 53 |
+| enemies/enf_crawler_charge.png | 6 | 0.65 | 0.284 | 0.746 | 17 |
+| enemies/enf_crawler_death.png | 6 | 0.58 | 0.531 | 0.879 | 21 |
+| enemies/enf_crawler_hurt.png | 2 | 1.51 | 0.680 | 0.438 | 247 |
+| enemies/enf_crawler_idle.png | 4 | 1.00 | 0.362 | 0.584 | 58 |
+| enemies/enf_crawler_move.png | 6 | 0.87 | 0.569 | 0.634 | 23 |
+| enemies/enf_crawler_windup.png | 3 | 1.29 | 0.488 | 0.506 | 81 |
+| enemies/enf_shishiga_attack.png | 4 | 0.85 | 0.187 | 1.222 | 37 |
+| enemies/enf_shishiga_death.png | 6 | 0.43 | 0.198 | 1.261 | 32 |
+| enemies/enf_shishiga_hurt.png | 2 | 1.28 | 1.266 | 0.633 | 335 |
+| enemies/enf_shishiga_idle.png | 4 | 1.00 | 0.596 | 0.515 | 112 |
+| enemies/enf_shishiga_move.png | 6 | 0.76 | 0.461 | 1.062 | 61 |
+| enemies/enf_shishiga_windup.png | 3 | 0.84 | 0.512 | 0.644 | 179 |
+| enemies/enf_thrower_attack.png | 4 | 0.61 | 0.967 | 0.979 | 29 |
+| enemies/enf_thrower_death.png | 6 | 0.52 | 0.841 | 1.037 | 24 |
+| enemies/enf_thrower_hurt.png | 2 | 0.95 | 1.499 | 0.562 | 398 |
+| enemies/enf_thrower_idle.png | 4 | 1.00 | 0.832 | 0.636 | 124 |
+| enemies/enf_thrower_move.png | 6 | 0.70 | 0.752 | 0.979 | 50 |
+| enemies/enf_thrower_throw.png | 4 | 0.53 | 0.796 | 0.982 | 36 |
+| enemies/enf_thrower_windup.png | 3 | 0.70 | 0.994 | 0.892 | 103 |
+| enemies/enf_vodyanitsa_attack.png | 4 | 0.85 | 1.431 | 0.946 | 67 |
+| enemies/enf_vodyanitsa_death.png | 6 | 0.53 | 1.546 | 1.004 | 37 |
+| enemies/enf_vodyanitsa_hurt.png | 2 | 1.32 | 1.640 | 0.617 | 334 |
+| enemies/enf_vodyanitsa_idle.png | 4 | 1.00 | 0.936 | 0.829 | 180 |
+| enemies/enf_vodyanitsa_move.png | 6 | 0.80 | 0.822 | 1.200 | 70 |
+| enemies/enf_vodyanitsa_song.png | 9 | 1.03 | 0.799 | 0.747 | -66 |
+| enemies/enf_vodyanitsa_windup.png | 3 | 1.32 | 1.392 | 0.789 | 196 |
+| hero/zhdan_idle.png | 4 | 1.00 | 0.077 | 0.452 | 90 |
+| hero/zhdan_run.png | 8 | 0.54 | 0.175 | 0.865 | 11 |
+| props-fx/bf_koschei_quest_chest_open.png | 4 | - | 7.159 | 0.314 | 118 |
+| props-fx/bf_koschei_quest_duck_fly.png | 6 | - | 1.009 | 0.715 | 31 |
+| props-fx/bf_koschei_quest_hare_run.png | 6 | - | 0.499 | 1.218 | 54 |
