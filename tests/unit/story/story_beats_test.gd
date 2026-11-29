@@ -28,7 +28,7 @@ func test_real_pool_has_a_line_for_every_built_boss_and_location() -> void:
 		var loc := String(dlg.locations[t])
 		var boss := String(Tune.table("locations")[t].boss)
 		assert_str(String(StoryRules.death_pull_line(dlg.death_pull_lines, loc, boss, 0).get("killer", ""))).is_equal(boss)
-		assert_str(String(StoryRules.death_pull_line(dlg.death_pull_lines, loc, "bat", 0).get("location", ""))).is_equal(loc)
+		assert_str(String(StoryRules.death_pull_line(dlg.death_pull_lines, loc, "nobody", 0).get("location", ""))).is_equal(loc)
 
 func test_lift_waits_for_the_thread_then_eases_in() -> void:
 	assert_float(DeathPull.lift_at(0.3, 2.6, 260.0)).is_equal(0.0)
