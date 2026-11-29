@@ -1583,7 +1583,7 @@
 		"master_limiter": { "ceiling_db": -1.0, "pre_gain_db": 0.0, "release": 0.1 }
 	},
 	"music": {
-		"_note": "Background music, src/core/music.gd, design/audio/music.md. Files assets/audio/music/<file>.ogg from tools/asset-pipeline/audio/build_music.py. tracks.<key>: file = theme, cave = underground stem (same length, played in sync, faded in while the hero is in a room with depth band != 0), db = theme level. Keys: location lib, base, title, boss_<locations.boss>. haven = theme of the rest stop. fade = cross-fade between themes (s), cave_fade = stem swap, boss_out_fade = battle theme -> location after the boss falls (after_boss_under: the cave stem then), poll = hero room check period (s). The ambient beds (amb_*) keep playing under the music.",
+		"_note": "Background music, src/core/music.gd, design/audio/music.md. Files assets/audio/music/<file>.ogg from tools/asset-pipeline/audio/build_music.py. tracks.<key>: file = theme, cave = underground stem (same length, played in sync, faded in while the hero is in a room with depth band != 0), db = theme level (A-08: set so file LUFS + db is equal for the location themes and +2 LU for the boss themes, haven -2 LU; tools/asset-pipeline/audio/loudness_report.py --music-db). Keys: location lib, base, title, boss_<locations.boss>. haven = theme of the rest stop. fade = cross-fade between themes (s), cave_fade = stem swap, boss_out_fade = battle theme -> location after the boss falls (after_boss_under: the cave stem then), poll = hero room check period (s). The ambient beds (amb_*) keep playing under the music.",
 		"db": -10.0,
 		"fade": 2.5,
 		"cave_fade": 3.0,
@@ -1629,15 +1629,15 @@
 		"tracks": {
 			"title": {
 				"file": "mus_title",
-				"db": -9.0
+				"db": -10.0
 			},
 			"base": {
 				"file": "mus_base",
-				"db": -11.0
+				"db": -9.8
 			},
 			"haven": {
 				"file": "mus_haven",
-				"db": -12.0
+				"db": -11.0
 			},
 			"swamp": {
 				"file": "mus_swamp",
@@ -1649,28 +1649,28 @@
 				"file": "mus_forest",
 				"cave": "mus_forest_cave",
 				"fight": "mus_forest_fight",
-				"db": -10.0
+				"db": -9.7
 			},
 			"frost": {
 				"file": "mus_frost",
 				"cave": "mus_frost_cave",
 				"fight": "mus_frost_fight",
-				"db": -10.0
+				"db": -11.2
 			},
 			"boss_kikimora": {
 				"file": "mus_boss_kikimora",
 				"p2": "mus_boss_kikimora_p2",
-				"db": -9.0
+				"db": -10.4
 			},
 			"boss_likho": {
 				"file": "mus_boss_likho",
 				"p2": "mus_boss_likho_p2",
-				"db": -9.0
+				"db": -10.2
 			},
 			"boss_morena": {
 				"file": "mus_boss_morena",
 				"p2": "mus_boss_morena_p2",
-				"db": -9.0
+				"db": -8.4
 			}
 		}
 	}
