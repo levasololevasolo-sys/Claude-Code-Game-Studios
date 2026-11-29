@@ -163,10 +163,10 @@ func _draw() -> void:
 	var col := Enemy.god_colour(world.build.god_of(ids[0]))
 	var ink := Color("#0e0a08")
 	var k := 0.6 + 0.4 * sin(_ph * 2.2)
-	draw_arc(c, r, 0.0, TAU, 96, Color(ink, 0.55), 5.0)
-	draw_arc(c, r, 0.0, TAU, 96, Color(col, 0.35 * k), 2.5)
+	draw_arc(c, r, 0.0, TAU, 96, Color(ink, 0.7), 7.0)
+	draw_arc(c, r, 0.0, TAU, 96, Color(col, 0.6 * k), 3.5)
 	for i in 10:
 		var a := _ph * 0.5 + i * TAU / 10.0
 		var q := c + Vector2(cos(a), sin(a)) * r
-		draw_circle(q, 5.0, Color(ink, 0.7))
-		draw_circle(q, 3.2, Color(col, 0.85 * k))
+		draw_circle(q, 7.0, Color(ink, 0.8))
+		draw_circle(q, 4.5, Color(col, 0.95 * k))
