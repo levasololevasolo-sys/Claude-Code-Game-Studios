@@ -145,6 +145,8 @@ func _run() -> void:
 	_w.cam.reset_smoothing()
 	await _wait(func() -> bool: return _boss.introduced and not _boss.asleep, 120)
 	await _wait(func() -> bool: return false, 30)
+	# The boss's own first form before the stage (drawn sheets when present).
+	await _shot("boss-%s%s-first-form.png" % [boss_id, _level_tag])
 	for k in range(1, rows.size() + 1):
 		var row: Dictionary = rows[k - 1]
 		# down to just under the stage mark in one blow (the bosses' own gates off)

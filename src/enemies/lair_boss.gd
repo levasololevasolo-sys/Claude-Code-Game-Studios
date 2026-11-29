@@ -865,9 +865,17 @@ func _draw_ui() -> void:
 	_draw_stage_ring(_ui)
 	if line_t > 0.0 and line != "":
 		var a := clampf(line_t * 2.0, 0.0, 1.0)
-		var lp := at + Vector2(-360, -34)
-		_ui.draw_string_outline(font, lp, Loc.t("«%s»" % line), HORIZONTAL_ALIGNMENT_CENTER, 720, 26, 6, Color(0, 0, 0, a))
-		_ui.draw_string(font, lp, Loc.t("«%s»" % line), HORIZONTAL_ALIGNMENT_CENTER, 720, 26, Color(0.85, 1.0, 0.75, a))
+		# Wrapped, grown upward and kept on screen: a long line by a boss near
+		# the arena edge used to run off the view (w4 screenshot review).
+		var s := Loc.t("«%s»" % line)
+		var lw := 620.0
+		var tall := font.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_CENTER, lw, 26, 3).y
+		var inv := _ui.get_canvas_transform().affine_inverse()
+		var left := (inv * Vector2.ZERO).x + 16.0
+		var right := (inv * Vector2(_ui.get_viewport_rect().size.x, 0.0)).x - 16.0
+		var lp := Vector2(clampf(at.x - lw * 0.5, left, maxf(right - lw, left)), at.y - 34.0 - maxf(tall - 30.0, 0.0))
+		_ui.draw_multiline_string_outline(font, lp, s, HORIZONTAL_ALIGNMENT_CENTER, lw, 26, 3, 6, Color(0, 0, 0, a))
+		_ui.draw_multiline_string(font, lp, s, HORIZONTAL_ALIGNMENT_CENTER, lw, 26, 3, Color(0.85, 1.0, 0.75, a))
 
 # ---------------- context ----------------
 

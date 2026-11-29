@@ -6,6 +6,26 @@
      "fps": 6,
      "frames": 6,
      "loop": true
+    },
+    "kick_w": {
+     "fps": 8,
+     "frames": 4,
+     "loop": true
+    },
+    "run": {
+     "fps": 12,
+     "frames": 8,
+     "loop": true
+    },
+    "stomp_w": {
+     "fps": 8,
+     "frames": 4,
+     "loop": true
+    },
+    "walk": {
+     "fps": 9,
+     "frames": 8,
+     "loop": true
     }
    },
    "cell_h": 534,
