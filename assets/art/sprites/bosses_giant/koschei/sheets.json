@@ -1,0 +1,36 @@
+{
+ "forms": {
+  "quest": {
+   "anims": {
+    "chest_open": {
+     "fps": 8,
+     "frames": 4,
+     "loop": false
+    },
+    "duck": {
+     "fps": 10,
+     "frames": 6,
+     "loop": true
+    },
+    "egg": {
+     "fps": 8,
+     "frames": 1,
+     "loop": true
+    },
+    "hare": {
+     "fps": 12,
+     "frames": 6,
+     "loop": true
+    },
+    "needle": {
+     "fps": 8,
+     "frames": 1,
+     "loop": true
+    }
+   },
+   "cell_h": 362,
+   "foot": 0.95,
+   "h": 56
+  }
+ }
+}

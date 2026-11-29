@@ -2,7 +2,7 @@
 ## Pure static functions over the shipped data tables: no nodes, no autoloads,
 ## so a gdUnit test and the headless runner (tools/balance/run_sim.gd) call it
 ## the same way. `T` is a dictionary of parsed tables keyed by file name
-## (tuning, runes, rune_rarity, weapons, enemies, bosses, mini_bosses, boss_weak,
+## (tuning, runes, rune_rarity, weapons, enemies, bosses, mini_bosses,
 ## ash, fates, crossroads, gifts, peddler, armor, difficulty, locations, base)
 ## plus "model" = tools/balance/model_cfg.json (the player-behaviour assumptions:
 ## blows a second, uptime, hit chance, career depth). Every gameplay number is
@@ -211,25 +211,26 @@ static func _slot_status(T: Dictionary, R: Dictionary, slot: String) -> Dictiona
 			out[String(row.status)] = rv(T, R, id, "amount", 1.0)
 	return out
 
-## Boss weakness multiplier (BossWeakRules / TrophyRules.weak_mult): clamp(1 +
-## step × n_weak − step × n_resist + trophy bonus, lo, hi).
+## Boss weakness multiplier, «Чем светить» (CD-5 / SD-02): the mean of the
+## light window over a long fight, 1 + (dmg_mult − 1) × T_win / (T_win + cd),
+## T_win = t0 + weak_step_t × min(n_weak, n_max); n_weak = held gods in the
+## boss weak_tags (+1 with the trophy Слово). A Flare opens it with no rune
+## too, so a bare build still gets the 3 s window. Resists are left out (they
+## only touch the resisted hits). Assumes the boss is lit when struck in melee.
 static func weak_mult(T: Dictionary, boss_id: String, gods: Array, trophy: bool) -> float:
-	var bw: Dictionary = T.boss_weak
-	var row: Dictionary = (bw.get("bosses", {}) as Dictionary).get(boss_id, {})
-	var nw := 0
-	var nr := 0
+	var bw: Variant = T.get("boss_weak")
+	if not bw is Dictionary:
+		bw = BossWeakRules.from_enemies(T.enemies)
+	var row: Dictionary = ((bw as Dictionary).get("bosses", {}) as Dictionary).get(boss_id, {})
+	if row.is_empty():
+		return 1.0
+	var n := 1 if trophy else 0
 	for g: Variant in gods:
 		if String(g) in (row.get("weak_tags", []) as Array):
-			nw += 1
-		if String(g) in (row.get("resist", []) as Array):
-			nr += 1
-	var m := 1.0 + float(bw.weak_step) * nw - float(bw.resist_step) * nr
-	var lo := float((bw.clamp as Array)[0])
-	var hi := float((bw.clamp as Array)[1])
-	if trophy:
-		var rw: Dictionary = (T.mini_bosses as Dictionary).get("reward", {})
-		return clampf(m + float(rw.get("weak_bonus", 0.0)), float(rw.get("weak_lo", lo)), float(rw.get("weak_hi", hi)))
-	return clampf(m, lo, hi)
+			n += 1
+	var eff: Dictionary = ((T.tuning.get("lore", {}) as Dictionary).get("effects", {}) as Dictionary).get("boss_open", {})
+	var t := BossWeakRules.window_time(n, float(eff.get("time", 3.0)), bw)
+	return BossWeakRules.mean_mult(t, float(eff.get("dmg_mult", 1.3)), float(eff.get("cd", 8.0)))
 
 ## Lair boss max hp at `tier` (Enemy._load_stats order): row hp × tier_mult ×
 ## difficulty enemy_hp × Пепел enemy_hp × Пепел boss_hp, that product held at

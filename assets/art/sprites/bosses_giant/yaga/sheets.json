@@ -12,6 +12,11 @@
      "frames": 6,
      "loop": true
     },
+    "kick": {
+     "fps": 8,
+     "frames": 4,
+     "loop": false
+    },
     "kick_w": {
      "fps": 8,
      "frames": 4,
@@ -49,6 +54,11 @@
   },
   "stupa": {
    "anims": {
+    "death": {
+     "fps": 8,
+     "frames": 5,
+     "loop": false
+    },
     "dive": {
      "fps": 8,
      "frames": 4,

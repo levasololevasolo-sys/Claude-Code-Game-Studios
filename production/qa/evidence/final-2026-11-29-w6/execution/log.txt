@@ -1,0 +1,100 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_server.cpp:258)
+
+[run] patrons: ["kupala", "stribog", "veles", "zhiva"] (duo pairs 6)
+[run] new run seed 633833679, finished runs 1, gods open ["kupala", "stribog", "veles", "zhiva"], door types ["god", "loot", "heal", "rod", "arms", "surica"]
+[run] enter level tier 1 seed 659725708: 41 rooms, 2 forks (2,2 trails), 13 packs, 7 chests, attempts 1, reward 1 { "type": "loot", "god": "" }
+[run] start offer: stribog
+[run] god voice stribog: Не держись за землю.
+[run] bark loc_enter: Дальше. Пост сам себя не сторожит.
+[run] rune taken: stribog_a (offer ["stribog_a", "stribog_s", "stribog_d"])
+[execution-check] thorns: knight at (940.0, 1040.0), near ["thorns 0", "fire 2930", "fire 6139", "fire 7735", "fire 7404", "fire 8643", "fire 11325", "fire 13409", "fire 14698", "fire 17341"]
+[run] knight killed at x 940: reward stones laid
+[execution-check] thorns: executed as 'thorns', knight dead true, hitstop 0.12, ember_mult 1.0
+[execution-check] fx thorns t 0.21 screen (419.2562, 934.1169) visible true paused false
+[execution-check] hero screen (179.2562, 934.1137)
+[execution-check] screenshot exec-thorns-0.png
+[execution-check] fx thorns t 0.81 screen (419.9999, 929.9999) visible true paused false
+[execution-check] hero screen (179.9999, 929.9968)
+[execution-check] screenshot exec-thorns-1.png
+[execution-check] fire: knight at (940.0, 1040.0), near ["fire 2930", "fire 6139", "fire 7735", "fire 7404", "fire 8643", "fire 11325", "fire 13409", "fire 14698", "fire 17341", "fire 90"]
+[run] knight killed at x 940: reward stones laid
+[execution-check] fire: executed as 'fire', knight dead true, hitstop 0.12, ember_mult 1.0
+[execution-check] fx fire t 0.21 screen (411.004, 920.4285) visible true paused false
+[execution-check] hero screen (171.004, 920.4254)
+[execution-check] screenshot exec-fire-0.png
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] ring (res://src/vfx/ink_stroke.gd:69)
+       [1] _draw_fire (res://src/combat/env_execution.gd:225)
+       [2] _draw (res://src/combat/env_execution.gd:184)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] ring (res://src/vfx/ink_stroke.gd:69)
+       [1] _draw_fire (res://src/combat/env_execution.gd:225)
+       [2] _draw (res://src/combat/env_execution.gd:184)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] ring (res://src/vfx/ink_stroke.gd:69)
+       [1] _draw_fire (res://src/combat/env_execution.gd:225)
+       [2] _draw (res://src/combat/env_execution.gd:184)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] ring (res://src/vfx/ink_stroke.gd:69)
+       [1] _draw_fire (res://src/combat/env_execution.gd:225)
+       [2] _draw (res://src/combat/env_execution.gd:184)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] ring (res://src/vfx/ink_stroke.gd:69)
+       [1] _draw_fire (res://src/combat/env_execution.gd:225)
+       [2] _draw (res://src/combat/env_execution.gd:184)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] ring (res://src/vfx/ink_stroke.gd:69)
+       [1] _draw_fire (res://src/combat/env_execution.gd:225)
+       [2] _draw (res://src/combat/env_execution.gd:184)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] ring (res://src/vfx/ink_stroke.gd:69)
+       [1] _draw_fire (res://src/combat/env_execution.gd:225)
+       [2] _draw (res://src/combat/env_execution.gd:184)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] ring (res://src/vfx/ink_stroke.gd:69)
+       [1] _draw_fire (res://src/combat/env_execution.gd:225)
+       [2] _draw (res://src/combat/env_execution.gd:184)
+[execution-check] fx fire t 0.81 screen (419.9999, 929.9999) visible true paused false
+[execution-check] hero screen (179.9999, 929.9968)
+[execution-check] screenshot exec-fire-1.png
+[execution-check] bog water in the level: true
+[execution-check] bog: knight at (4480.0, 680.0), near ["fire 632", "fire 2713", "fire 4264", "fire 3862", "fire 5101", "fire 8109", "fire 10357", "fire 11474", "fire 14399", "bog 60"]
+[run] knight killed at x 4480: reward stones laid
+[execution-check] bog: executed as 'bog', knight dead true, hitstop 0.12, ember_mult 2.0
+[execution-check] fx bog t 0.20 screen (1534.299, 662.9238) visible true paused false
+[execution-check] hero screen (1334.244, 662.8116)
+[execution-check] screenshot exec-bog-0.png
+[execution-check] fx bog t 0.81 screen (1530.0, 660.0) visible true paused false
+[execution-check] hero screen (1329.945, 659.8877)
+[execution-check] screenshot exec-bog-1.png

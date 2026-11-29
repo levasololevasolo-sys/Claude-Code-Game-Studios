@@ -1,7 +1,8 @@
 ## Scripted check of «Закон нечисти» (redesign-plan СВ-2, У-7) and «До третьих
 ## петухов» (У-9). Real hero, real elites in a dark room:
 ## a Заслон elite's signs show inside the amulet light and hide in the dark;
-## a Зов elite's light_over sign shows only in overcharge; a poppy hit opens the
+## a Зов elite's sign shows in light like every other (CD-5: one light mode);
+## a poppy in the dark opens nothing (CD-5 «Чем светить»); a poppy hit in light opens the
 ## window (ward down), a Flare finishes the elite «по закону»; the rooster crow
 ## stuns an awake Навья creature; reaching the hut in time lays a rich cache.
 ## Saves lore-sign-light.png, lore-overcharge.png, lore-window.png,
@@ -84,6 +85,7 @@ func _run() -> void:
 	_clear()
 	Game.meta.lore_level["upyr"] = 1
 	Game.meta.lore_level["mark_ward"] = 1
+	Game.meta.lore_level["mark_call"] = 1
 	var p := _w.player
 	p.amulet.charge = 50.0
 	_hero_at(HERO_X)
@@ -99,11 +101,14 @@ func _run() -> void:
 	e.stun = 10.0
 	await _ticks(10)
 	_ok(_ids(e).is_empty(), "elite in the dark shows no sign %s (light r %.0f)" % [str(_ids(e)), _w.darkness.light_r])
-	# 3. Overcharge shows the light_over rule of a Зов elite.
+	# CD-5 «Чем светить»: the remedy in the dark opens no window.
+	e.hurt(_remedy("poppy"))
+	_ok(e.lore.window_t <= 0.0, "poppy in the dark opened nothing: t %.1f" % e.lore.window_t)
+	# 3. The Зов elite's sign shows in light too (light_over is gone); overcharge shows every sign.
 	var c := _elite("thrower", "call", HERO_X + 260.0, 12)
 	c.stun = 10.0
 	await _ticks(5)
-	_ok(not "mark_call" in _ids(c), "call elite in light, no overcharge: light_over hidden %s" % str(_ids(c)))
+	_ok("mark_call" in _ids(c), "call elite in light shows its sign %s" % str(_ids(c)))
 	p.amulet.charge = 140.0
 	await _ticks(20)
 	_ok("mark_call" in _ids(c) and "mark_ward" in _ids(e), "overcharge shows every sign: call %s, far ward %s" % [str(_ids(c)), str(_ids(e))])

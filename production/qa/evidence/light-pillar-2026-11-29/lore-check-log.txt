@@ -1,0 +1,18 @@
+OK   ward elite in light shows its signs ["mark_ward", "upyr"]
+screenshot lore-sign-light.png
+OK   elite in the dark shows no sign [] (light r 375)
+OK   poppy in the dark opened nothing: t 0.0
+OK   call elite in light shows its sign ["mark_call", "upyr"]
+OK   overcharge shows every sign: call ["mark_call", "upyr"], far ward ["mark_ward", "upyr"]
+screenshot lore-overcharge.png
+OK   poppy opened the window: t 2.5, ward 0, stun 1.0
+screenshot lore-window.png
+OK   Flare in the window finished the elite по закону
+screenshot lore-finish.png
+OK   finish opened the full tale of mark_ward (step 3)
+OK   Мара is a Навья creature here
+OK   first crow: crows 1, Мара stun 1.43
+screenshot rooster-crow.png
+OK   reached the hut in time: rich cache
+screenshot rooster-hut.png
+DONE: 0 failed checks

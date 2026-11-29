@@ -1014,5 +1014,165 @@
   "status": "ok",
   "file": "props-fx/bf_koschei_quest_duck_fly.png",
   "note": "source out/bf_koschei_quest_duck_fly.png; "
+ },
+ {
+  "name": "bf_koschei_quest_egg",
+  "queue_index": 425,
+  "tries": 1,
+  "status": "ok",
+  "file": "props-fx/bf_koschei_quest_egg.png",
+  "note": "source out/bf_koschei_quest_egg.png; "
+ },
+ {
+  "name": "bf_koschei_quest_needle",
+  "queue_index": 426,
+  "tries": 1,
+  "status": "ok",
+  "file": "props-fx/bf_koschei_quest_needle.png",
+  "note": "source out/bf_koschei_quest_needle.png; "
+ },
+ {
+  "name": "bf_morena_brazier_lit",
+  "queue_index": 427,
+  "tries": 1,
+  "status": "ok",
+  "file": "props-fx/bf_morena_brazier_lit.png",
+  "note": "source out/bf_morena_brazier_lit.png; "
+ },
+ {
+  "name": "bf_gorynych_head2_hurt",
+  "queue_index": 399,
+  "tries": 4,
+  "status": "ok",
+  "file": "bosses/bf_gorynych_head2_hurt.png",
+  "note": "source out/bf_gorynych_head2_hurt.png; redo after art review"
+ },
+ {
+  "name": "bf_yaga_stupa_death",
+  "queue_index": 385,
+  "tries": 3,
+  "status": "ok",
+  "file": "bosses/bf_yaga_stupa_death.png",
+  "note": "source out/bf_yaga_stupa_death.png; redo after art review"
+ },
+ {
+  "name": "mb_vodyanoy_idle",
+  "queue_index": 431,
+  "tries": 2,
+  "status": "ok",
+  "file": "minibosses/char_mb_vodyanoy_idle.png",
+  "note": "source out/mb_vodyanoy_idle_n.png; scale-normalised x0.711 to 256px standing height"
+ },
+ {
+  "name": "mb_vodyanoy_hurt",
+  "queue_index": 435,
+  "tries": 1,
+  "status": "ok",
+  "file": "minibosses/char_mb_vodyanoy_hurt.png",
+  "note": "source out/mb_vodyanoy_hurt_n.png; scale-normalised x0.390 to 256px"
+ },
+ {
+  "name": "mb_vodyanoy_kneel",
+  "queue_index": 436,
+  "tries": 1,
+  "status": "ok",
+  "file": "minibosses/char_mb_vodyanoy_kneel.png",
+  "note": "source out/mb_vodyanoy_kneel_n.png; scale-normalised x0.512 to 256px"
+ },
+ {
+  "name": "mb_vodyanoy_attack3",
+  "queue_index": 434,
+  "tries": 1,
+  "status": "ok",
+  "file": "minibosses/char_mb_vodyanoy_attack3.png",
+  "note": "source out/mb_vodyanoy_attack3.png; no rescale (267px, within 10% of 256px)"
+ },
+ {
+  "name": "mb_vodyanoy_move",
+  "queue_index": 558,
+  "tries": 1,
+  "status": "ok",
+  "file": "minibosses/char_mb_vodyanoy_move.png",
+  "note": "source out/mb_vodyanoy_move_r_n.png; frames re-laid with 80px gaps (lossless), then scale-normalised x0.800 to 256px"
+ },
+ {
+  "name": "mb_vodyanoy_death",
+  "queue_index": 559,
+  "tries": 1,
+  "status": "ok",
+  "file": "minibosses/char_mb_vodyanoy_death.png",
+  "note": "source out/mb_vodyanoy_death_r_n.png; frames re-laid with 80px gaps (lossless), then scale-normalised x0.810 to 256px"
+ },
+ {
+  "name": "mb_vodyanoy_attack2",
+  "queue_index": 433,
+  "tries": 1,
+  "status": "ok",
+  "file": "minibosses/char_mb_vodyanoy_attack2.png",
+  "note": "source out/mb_vodyanoy_attack2_r.png; frames re-laid with 80px gaps (lossless); 277px, within 10% of 256px"
+ },
+ {
+  "name": "mb_viy_attack3",
+  "queue_index": 458,
+  "tries": 1,
+  "status": "ok",
+  "file": "minibosses/char_mb_viy_attack3.png",
+  "note": "source out/mb_viy_attack3_r.png; frames re-laid with 80px gaps (lossless); 301px standing = Viy reference height"
+ },
+ {
+  "name": "mb_viy_death",
+  "queue_index": 561,
+  "tries": 1,
+  "status": "ok",
+  "file": "minibosses/char_mb_viy_death.png",
+  "note": "source out/mb_viy_death_r_n.png; frames re-laid with 80px gaps, then scale-normalised to 301px"
+ },
+ {
+  "name": "bf_koschei_teleport",
+  "queue_index": 412,
+  "tries": 4,
+  "status": "failed",
+  "file": null,
+  "note": "4 tries; the crumbling effect always comes out bright magenta/pink, which keys out; last try in out/bf_koschei_teleport.png"
+ },
+ {
+  "name": "mb_vodyanoy_attack1",
+  "queue_index": 432,
+  "tries": 2,
+  "status": "ok",
+  "file": "minibosses/char_mb_vodyanoy_attack1.png",
+  "note": "source out/mb_vodyanoy_attack1.png; redo after art review; 234px standing (within 10% of 256px)"
+ },
+ {
+  "name": "bf_koschei_dash",
+  "queue_index": 414,
+  "tries": 4,
+  "status": "ok",
+  "file": "bosses/bf_koschei_dash.png",
+  "note": "source out/bf_koschei_dash.png; redo after art review; interior-purple metric reads his approved dark purple robe, not chroma bleed"
+ },
+ {
+  "name": "bf_gorynych_head3_hurt",
+  "queue_index": 406,
+  "tries": 4,
+  "status": "ok",
+  "file": "bosses/bf_gorynych_head3_hurt.png",
+  "note": "source out/bf_gorynych_head3_hurt.png; redo after art review"
+ },
+ {
+  "name": "bf_kikimora_surface_w",
+  "queue_index": 417,
+  "tries": 3,
+  "status": "ok",
+  "file": "bosses/bf_kikimora_surface_w.png",
+  "note": "source out/bf_kikimora_surface_w.png; redo after art review"
+ },
+ {
+  "name": "bf_gorynych_death",
+  "queue_index": 407,
+  "tries": 4,
+  "status": "failed",
+  "file": null,
+  "note": "4 tries: head comes out off-model/small and never lies on the bridge; last try in out/bf_gorynych_death.png"
  }
 ]

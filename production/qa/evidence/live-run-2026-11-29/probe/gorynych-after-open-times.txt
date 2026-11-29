@@ -1,0 +1,6 @@
+[uptime] reference crawler accept 1.000
+[uptime] gorynych hp 1657, blow 9.2 every 12 frames
+[uptime] phase 1: 21.8 s, reach 0.47, accept 1.00, uptime 0.468
+[uptime] phase 2: 25.6 s, reach 0.43, accept 1.05, uptime 0.449
+[uptime] phase 3: 21.8 s, reach 0.43, accept 1.00, uptime 0.431
+[uptime] gorynych: beaten in 69.2 s, reach 0.44, accept 1.02, uptime 0.449
