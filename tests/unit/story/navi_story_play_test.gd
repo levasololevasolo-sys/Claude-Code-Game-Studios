@@ -163,15 +163,34 @@ func test_real_queue_chains_by_flags_and_waits_for_the_finale() -> void:
 func test_no_scene_before_win_6() -> void:
 	assert_str(NaviStory.next_scene(Tune.table("navi_scenes"), "base_visit", _meta(5))).is_equal("")
 
-func test_true_ending_triggers_on_a_win_on_turn_15_only() -> void:
-	var t := Tune.table("navi_scenes")
-	var m := _meta(20, 15)
-	for f: String in ["finale_seen", "nv_s13_seen", "nv_v15_ready"]:
+func _dedy_flags(m: MetaState) -> MetaState:
+	for f: String in ["finale_seen", "nv_b19_seen", "nv_v15_ready"]:
 		m.story.flags[f] = true
+	return m
+
+func test_true_ending_plays_on_the_20th_clear_counting_the_win_in_progress() -> void:
+	# meta.wins is 19 while the 20th win is scored (record_run adds it later)
+	var t := Tune.table("navi_scenes")
+	var m := _dedy_flags(_meta(19, 19))
 	assert_str(NaviStory.next_scene(t, "win", m)).is_equal("nv_true_dedy")
-	assert_str(NaviStory.next_scene(t, "win", _meta(20, 14))).is_equal("")
+	assert_str(NaviStory.next_scene(t, "win", _dedy_flags(_meta(18, 19)))).is_equal("")
+	assert_str(NaviStory.next_scene(t, "win", _dedy_flags(_meta(19, 18)))).is_equal("")
 	m.story.flags["nv_true_end"] = true
 	assert_str(NaviStory.next_scene(t, "win", m)).is_equal("")
+
+func test_win_moment_counts_the_current_win_but_base_visit_does_not() -> void:
+	var t := { "scenes": { "w": { "trigger": { "on": "win", "win_n": 3 } }, "b": { "trigger": { "win_n": 3 } } } }
+	assert_str(NaviStory.next_scene(t, "win", _meta(2))).is_equal("w")
+	assert_str(NaviStory.next_scene(t, "base_visit", _meta(2))).is_equal("")
+	assert_str(NaviStory.next_scene(t, "base_visit", _meta(3))).is_equal("b")
+
+func test_lair_scene_needs_its_boss() -> void:
+	var t := Tune.table("navi_scenes")
+	var m := _meta(12, 11)
+	m.story.flags["finale_seen"] = true
+	assert_str(NaviStory.next_scene(t, "lair", m, "koschei")).is_equal("nv_b12_sunduk")
+	assert_str(NaviStory.next_scene(t, "lair", m, "likho")).is_equal("")
+	assert_str(NaviStory.next_scene(t, "base_visit", m)).is_equal("nv_s06_ne_seichas")
 
 func test_navi_for_returns_null_without_a_ready_scene() -> void:
 	assert_object(StoryScene.navi_for(null, _meta(0), "base_visit")).is_null()
@@ -190,9 +209,14 @@ func test_hero_bank_holds_both_files() -> void:
 func test_boss_bank_holds_both_files_and_finds_navi_stage() -> void:
 	var bank := StoryRules.boss_bank()
 	assert_int(bank.size()).is_equal((Tune.table("dialogue").boss_lines as Array).size() + NaviStory.boss_lines().size())
-	var m := _meta(15, 15)
+	var m := _meta(19, 19)
 	var l := StoryRules.boss_line(bank, "koschei", "navi_stage", StoryRules.boss_ctx(m, "koschei", 0))
 	assert_str(String(l.get("id", ""))).is_equal("nv_kos_stage_15")
+	m.extra["navi"] = { "max": 20, "pick": 20 }
+	m.story.flags["nv_true_end"] = true
+	m.story.flags["nv_koschei_named"] = true
+	l = StoryRules.boss_line(bank, "koschei", "navi_stage", StoryRules.boss_ctx(m, "koschei", 0))
+	assert_str(String(l.get("id", ""))).is_equal("nv_kos_stage_20")
 
 func test_omen_line_by_boss_and_never_a_base_line() -> void:
 	assert_str(NaviStory.omen_line("likho")).contains("глаз")
@@ -205,9 +229,40 @@ func test_summary_line_per_turn() -> void:
 	assert_str(NaviStory.summary_line(0)).is_equal("")
 	var scr: RunSummaryScreen = auto_free(RunSummaryScreen.new())
 	scr.summary = { "outcome": "win", "navi_after": 15 }
-	assert_str(scr.navi_line()).is_equal("Виток 15. Посмотри вниз.")
+	assert_str(scr.navi_line()).is_equal("Виток 15. " + NaviStory.summary_line(15))
 	scr.summary = { "outcome": "dead", "navi_after": 3 }
 	assert_str(scr.navi_line()).is_equal("")
+
+func test_epilogue_line_rotates_after_the_true_end() -> void:
+	var epi: Array = Tune.table("navi_lines").epilogue_lines
+	var fl := { "nv_true_end": true }
+	assert_str(NaviStory.epilogue_line(20, fl)).is_equal("")
+	assert_str(NaviStory.epilogue_line(21, {})).is_equal("")
+	assert_str(NaviStory.epilogue_line(21, fl)).is_equal(String(epi[0].ru))
+	assert_str(NaviStory.epilogue_line(21 + epi.size(), fl)).is_equal(String(epi[0].ru))
+	assert_str(NaviStory.epilogue_line(22, fl)).is_equal(String(epi[1].ru))
+
+func test_summary_shows_the_epilogue_instead_of_the_turn_line() -> void:
+	var scr: RunSummaryScreen = auto_free(RunSummaryScreen.new())
+	scr.summary = { "outcome": "win", "navi_after": 20, "bank_after": { "wins": 22, "story": { "flags": { "nv_true_end": true } } } }
+	assert_str(scr.navi_line()).is_equal(NaviStory.epilogue_line(22, { "nv_true_end": true }))
+	scr.summary.bank_after.wins = 20
+	assert_str(scr.navi_line()).is_equal("Виток 20. " + NaviStory.summary_line(20))
+
+func test_ofenya_leaves_the_base_after_the_true_end_with_his_girl() -> void:
+	var cfg := Tune.table("base")
+	var row: Dictionary = (cfg.stations as Array).filter(func(r: Dictionary) -> bool: return r.id == "ofenya")[0]
+	var m := _meta(22)
+	m.bosses = { "kikimora": 1 }
+	m.story.flags["nv_true_end"] = true
+	assert_bool(Base.station_open(row, m)).is_true()
+	assert_array(Base.present(cfg, m)).contains(["ofenya"])
+	m.story.flags["nv_girl_found"] = true
+	assert_bool(Base.station_open(row, m)).is_false()
+	assert_array(Base.present(cfg, m)).not_contains(["ofenya"])
+	assert_array(Base.present(cfg, m)).contains(["dolya", "potap"])
+	var picked := DialogueRules.make(Tune.table("dialogue")).pick_visit(Base.present(cfg, m), m)
+	assert_bool(picked.has("ofenya")).is_false()
 
 func test_when_keys_of_the_layers_check_the_save() -> void:
 	var m := _meta(6, 4)
@@ -274,7 +329,7 @@ func test_navi_files_parse_and_lines_fit_the_box() -> void:
 		if not d is Dictionary:
 			continue
 		var texts: Array = []
-		for k: String in ["lines", "hero_lines", "summary_lines", "boss_lines"]:
+		for k: String in ["lines", "hero_lines", "summary_lines", "epilogue_lines", "boss_lines"]:
 			for l: Dictionary in (d as Dictionary).get(k, []):
 				texts.append(String(l.get("ru", "")))
 		for sc: Dictionary in ((d as Dictionary).get("scenes", {}) as Dictionary).values():

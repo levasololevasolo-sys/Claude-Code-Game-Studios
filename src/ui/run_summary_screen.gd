@@ -113,10 +113,16 @@ func lines() -> PackedStringArray:
 
 ## Сюжет слоями (story-layers §8, navi_lines.json summary_lines): after a win,
 ## the one-liner of the виток it opened («Виток 1. Навь запомнила твой шаг»);
+## after the true ending the epilogue rotation instead (NaviStory.epilogue_line);
 ## "" otherwise or on виток 0.
 func navi_line() -> String:
 	if String(summary.get("outcome", "")) != "win":
 		return ""
+	var bank: Dictionary = summary.get("bank_after", {}) if summary.get("bank_after") is Dictionary else {}
+	var st: Dictionary = bank.get("story", {}) if bank.get("story") is Dictionary else {}
+	var epi := NaviStory.epilogue_line(int(bank.get("wins", 0)), st.get("flags", {}) if st.get("flags") is Dictionary else {})
+	if epi != "":
+		return epi
 	var n := int(summary.get("navi_after", 0))
 	var l := NaviStory.summary_line(n)
 	return "Виток %d. %s" % [n, l] if l != "" else ""

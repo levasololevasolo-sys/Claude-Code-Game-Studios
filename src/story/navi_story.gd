@@ -16,6 +16,15 @@ static func lines() -> Array:
 static func boss_lines() -> Array:
 	return Tune.table("navi_boss_lines").get("boss_lines", [])
 
+## The run-summary line of a clear after the true ending (navi_lines.json
+## epilogue_lines, story-layers §6.1): with flag nv_true_end and `wins` > 20 the
+## rotation epilogue_lines[(wins - 21) % size]; "" otherwise.
+static func epilogue_line(wins: int, flags: Dictionary) -> String:
+	var epi: Array = Tune.table("navi_lines").get("epilogue_lines", [])
+	if epi.is_empty() or not flags.has("nv_true_end") or wins <= 20:
+		return ""
+	return String((epi[(wins - 21) % epi.size()] as Dictionary).get("ru", ""))
+
 ## Hero answers of the layers (dialogue.json `hero_lines` shape).
 static func hero_lines() -> Array:
 	return Tune.table("navi_lines").get("hero_lines", [])
@@ -82,9 +91,12 @@ static func scene_ready(id: String, sc: Dictionary, on: String, meta: MetaState,
 		return false
 	if (meta.story.get("navi_scenes", {}) as Dictionary).has(id):
 		return false
-	if trg.has("win_n") and meta.wins != int(trg.win_n):
+	# On "win" the win being scored is not in meta.wins yet (record_run adds it
+	# after the scene): it counts here, so «Деды» wins_min 20 plays on the 20th.
+	var wins := meta.wins + (1 if on == "win" else 0)
+	if trg.has("win_n") and wins != int(trg.win_n):
 		return false
-	if trg.has("wins_min") and meta.wins < int(trg.wins_min):
+	if trg.has("wins_min") and wins < int(trg.wins_min):
 		return false
 	if trg.has("navi") and Navi.picked(meta) != int(trg.navi):
 		return false

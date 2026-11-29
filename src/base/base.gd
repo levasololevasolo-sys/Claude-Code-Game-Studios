@@ -37,7 +37,7 @@ func setup(p_world: World, p_meta: MetaState) -> void:
 	meta = p_meta
 	z_index = -1
 	rules = DialogueRules.make(Tune.table("dialogue"))
-	picked = rules.pick_visit(Tune.table("base").get("order", []), meta)
+	picked = rules.pick_visit(present(Tune.table("base"), meta), meta)
 	rules.apply_visit(picked, meta)
 	for row: Dictionary in Tune.table("base").get("stations", []):
 		if not station_open(row, meta):
@@ -115,10 +115,37 @@ func _streak_line() -> void:
 		await get_tree().create_timer(2.0, false).timeout
 		hero_say("death_streak")
 
+## The talk order of base.json without the NPCs who left for good (rows whose
+## gone_flags all hold): their lines, ambient ones too, are never picked.
+static func present(cfg: Dictionary, m: MetaState) -> Array:
+	var out: Array = []
+	for id: String in cfg.get("order", []):
+		var gone_row := false
+		for row: Dictionary in cfg.get("stations", []):
+			if String(row.get("id", "")) == id and gone(row, m):
+				gone_row = true
+		if not gone_row:
+			out.append(id)
+	return out
+
+## True when every flag of the row's "gone_flags" is set (an empty list: never).
+static func gone(row: Dictionary, m: MetaState) -> bool:
+	var fl: Array = row.get("gone_flags", [])
+	if m == null or fl.is_empty():
+		return false
+	for f: String in fl:
+		if not m.story.flags.has(f):
+			return false
+	return true
+
 ## True when the station of `row` stands in the yard now: rows with
+## "gone_flags" (all set) are gone (Офеня leaves with his daughter after «Деды»,
+## story-layers §6.1 step 14); rows with
 ## "needs": "boss" (Офеня, characters.md 3.3) come after the first boss win,
 ## "needs": "win" (Пророк, gods-expansion §3.13) after the first clear.
 static func station_open(row: Dictionary, m: MetaState) -> bool:
+	if gone(row, m):
+		return false
 	match String(row.get("needs", "")):
 		"boss":
 			return m != null and not m.bosses.is_empty()

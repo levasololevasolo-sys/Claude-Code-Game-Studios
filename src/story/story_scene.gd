@@ -37,6 +37,9 @@ var colours: Dictionary = {}
 ## True: the tree stays paused for the whole scene (cues and prompts too), so
 ## the base or the lair does not move between the lines (navi() scenes).
 var hold: bool = false
+## Seconds the scene waits unpaused before its first step (the new room's
+## camera settles); navi() scenes over the base / lair: tuning navi_scene_delay.
+var delay: float = 0.0
 ## Option index of the last choice step (-1 = none yet).
 var last_choice: int = -1
 var _back: CanvasLayer
@@ -68,6 +71,7 @@ static func navi(p_world: Node, p_meta: MetaState, id: String) -> StoryScene:
 	var on := String((row.get("trigger", {}) as Dictionary).get("on", "base_visit"))
 	s.black = not on in ["base_visit", "lair"]
 	s.hold = true
+	s.delay = 0.0 if s.black else Tune.f("navi_scene_delay")
 	s.names = (Tune.table("scenes").get("names", {}) as Dictionary).merged(t.get("names", {}), true)
 	s.colours = (Tune.table("scenes").get("colours", {}) as Dictionary).merged(t.get("colours", {}), true)
 	return s
@@ -115,7 +119,7 @@ func _ready() -> void:
 	if names.is_empty():
 		names = Tune.table("scenes").get("names", {})
 		colours = Tune.table("scenes").get("colours", {})
-	if hold and is_inside_tree():
+	if hold and delay <= 0.0 and is_inside_tree():
 		get_tree().paused = true
 	if black:
 		_back = CanvasLayer.new()
@@ -129,6 +133,10 @@ func _ready() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
+	if delay > 0.0:
+		await get_tree().create_timer(delay, false).timeout
+		if hold:
+			get_tree().paused = true
 	for i in steps.size():
 		if not step_ok(steps[i], meta.story.flags):
 			continue

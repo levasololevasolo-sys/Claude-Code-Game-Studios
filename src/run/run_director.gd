@@ -274,7 +274,9 @@ func enter_room() -> void:
 		world.spawn_enemy(boss, Vector2(layout.w * 0.6, Tune.f("ground_y")), 0, true, rng.randi())
 		# before the boss wakes; seen goes to the save at the run's end (a save
 		# here would overwrite the haven's resume point)
-		_navi_scene("lair", func() -> void: pass, boss.boss_id)
+		# the boss sleeps through the scene's settle delay: its intro comes after
+		if _navi_scene("lair", func() -> void: boss.process_mode = Node.PROCESS_MODE_INHERIT, boss.boss_id):
+			boss.process_mode = Node.PROCESS_MODE_DISABLED
 	phase = "fight"
 	_clear_t = Tune.f("clear_delay")
 	_note("enter %s tier %d room %d (w %d, packs %d), reward %s, hp %d" % [run.stage, run.tier, run.room_k, int(layout.w), (layout.packs as Array).size(), run.reward, roundi(run.hp)])

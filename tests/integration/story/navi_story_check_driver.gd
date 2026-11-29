@@ -70,7 +70,7 @@ func _play(sc: StoryScene, shots: Dictionary, stop_at_prompt: bool) -> Array:
 			txt = "card " + (o as StoryCard).text
 		elif o is StoryPrompt:
 			txt = "prompt " + (o as StoryPrompt).label
-		_note("  " + txt)
+		_note("  " + txt + ("   [hero %s, paused %s]" % [_w.player.position if _w.player else Vector2.ZERO, get_tree().paused]))
 		for frag: String in shots:
 			if frag != "@cue" and txt.contains(frag):
 				await _shot(String(shots[frag]))
@@ -114,7 +114,8 @@ func _run() -> void:
 	_check(sc.scene_id == "nv_s06_ne_seichas", "it is «Не сейчас» (%s)" % sc.scene_id)
 	var seen := await _play(sc, { "@cue": "story-s06-cue.png", "Сядь.": "story-s06-potap.png",
 		"Не сейчас. Тебя ждут": "story-s06-morena.png", "card Не сейчас": "story-s06-card.png" }, false)
-	await _frames(10)
+	await _frames(60)
+	await _shot("story-s06-after.png")
 	_check(m.story.flags.has("nv_s06_seen") and m.story.flags.has("nv_child_known"), "scene flags set")
 	_check((m.story.get("navi_scenes", {}) as Dictionary).has("nv_s06_ne_seichas"), "scene marked seen")
 	_check(_d.base.story == null, "the base is free to talk again")
@@ -124,12 +125,12 @@ func _run() -> void:
 	_check(sd.get("meta") is Dictionary and ((sd.meta.story as Dictionary).get("navi_scenes", {}) as Dictionary).has("nv_s06_ne_seichas"), "the save holds the seen scene")
 	_check(StoryScene.navi_for(_w, m, "base_visit") == null, "one scene per visit: the next waits for win 7")
 	# Деды: force the flags, play to the prompt
-	m.wins = 20
-	m.extra["navi"] = { "max": 15, "pick": 15 }
-	for f: String in ["nv_s13_seen", "nv_v15_ready", "nv_girl_found", "nv_koschei_named"]:
+	m.wins = 19  # the 20th clear is being scored
+	m.extra["navi"] = { "max": 19, "pick": 19 }
+	for f: String in ["nv_b19_seen", "nv_v15_ready", "nv_girl_found", "nv_koschei_named"]:
 		m.story.flags[f] = true
 	var id := NaviStory.next_scene(Tune.table("navi_scenes"), "win", m)
-	_check(id == "nv_true_dedy", "a win on виток 15 with the flags gives «Деды» (%s)" % id)
+	_check(id == "nv_true_dedy", "the 20th clear on виток 19 with the flags gives «Деды» (%s)" % id)
 	var dd := StoryScene.navi(_w, m, "nv_true_dedy")
 	_w.add_child(dd)
 	await _play(dd, { "card Деды": "story-dedy-card.png", "prompt Посмотреть вниз": "story-dedy-prompt.png" }, true)
