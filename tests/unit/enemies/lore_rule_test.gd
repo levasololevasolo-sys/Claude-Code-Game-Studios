@@ -185,3 +185,10 @@ func test_an_ordinary_member_gets_a_shorter_stun_and_no_finisher() -> void:
 	assert_float(e.stun).is_less(full)
 	e.hurt(Hit.make(Hit.Kind.FLARE, 1.0, 0.0, 0.0))
 	assert_bool(e.dead).is_false()
+
+func test_a_kill_by_the_rule_opens_the_full_tale_in_meta() -> void:
+	var e := _elite("thrower", "ward")
+	e.hurt(_remedy("poppy"))
+	e.hurt(Hit.make(Hit.Kind.FLARE, 1.0, 0.0, 0.0))
+	assert_int(LoreRule.level_of(e.lore.meta, "mark_ward")).is_equal(3)
+	assert_int(int(e.lore.meta.lore_kills.upyr)).is_equal(1)

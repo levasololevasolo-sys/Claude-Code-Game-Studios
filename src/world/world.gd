@@ -90,7 +90,7 @@ var first_run: bool = false
 var hero_armor: Dictionary = {}
 
 ## Flags that start the old single-room checks instead of a run.
-const LEGACY_FLAGS: Array[String] = ["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--finisher-check=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--bestiary-check=", "--frost-check=", "--vfx-check=", "--outfit-check=", "--boss-fight="]
+const LEGACY_FLAGS: Array[String] = ["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--finisher-check=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--bestiary-check=", "--frost-check=", "--lore-check=", "--vfx-check=", "--outfit-check=", "--boss-fight="]
 
 ## Camera framing offset in world units (prototype px): the hero sits below centre.
 const CAM_OFFSET: Vector2 = Vector2(0, -120)
@@ -225,6 +225,10 @@ func _ready() -> void:
 			var bsc: Node = (load("res://tests/integration/enemies/bestiary_check_driver.gd") as GDScript).new()
 			bsc.set("out_dir", a.trim_prefix("--bestiary-check="))
 			add_child(bsc)
+		elif a.begins_with("--lore-check="):
+			var lrc: Node = (load("res://tests/integration/enemies/lore_check_driver.gd") as GDScript).new()
+			lrc.set("out_dir", a.trim_prefix("--lore-check="))
+			add_child(lrc)
 		elif a.begins_with("--frost-check="):
 			var fsc: Node = (load("res://tests/integration/enemies/frost_check_driver.gd") as GDScript).new()
 			fsc.set("out_dir", a.trim_prefix("--frost-check="))

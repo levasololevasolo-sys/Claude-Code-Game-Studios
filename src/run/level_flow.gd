@@ -31,6 +31,8 @@ var lair_door: Door
 ## The spring (родник) on the lairgate's H, null when the room has none.
 var spring_node: Shrine
 var lair_pos: Vector2 = Vector2.ZERO
+## The rooster hut before the lair (У-9).
+var hut: RoosterHut
 var minimap: Minimap
 var cur_room: int = -1
 var _cam_margins: Vector2 = Vector2.ZERO
@@ -118,6 +120,11 @@ func setup(p_world: World) -> void:
 	lair_door.info = { "type": "lair", "god": "", "arg": String((Tune.table("locations").get(str(world.tier), {}) as Dictionary).get("boss_name", "")) }
 	lair_door.position = lair_pos
 	add_child(lair_door)
+	# «До третьих петухов» (redesign-plan У-9): the hut with the clock before the lair.
+	hut = RoosterHut.new()
+	hut.world = world
+	hut.position = lair_pos + Vector2(float((Tune.data.get("rooster", {}) as Dictionary).get("hut_dx", -260.0)), 0.0)
+	add_child(hut)
 	var layer := CanvasLayer.new()
 	layer.layer = PostFx.LAYER + 2
 	layer.add_to_group("hud_extra")  # hides with the HUD under modal screens

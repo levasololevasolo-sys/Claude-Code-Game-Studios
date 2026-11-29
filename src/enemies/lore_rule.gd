@@ -213,7 +213,14 @@ static func attach(e: Enemy) -> LoreRule:
 	c.meta = Game.meta if Game else null
 	c.name = "LoreRule"
 	e.add_child(c)
+	e.died.connect(c._on_died)
 	return c
+
+## A kill counts for every rule of the enemy (a finish by the rule opens the tale).
+func _on_died(_e: Enemy, hit: Hit) -> void:
+	var fin := hit != null and bool(hit.mods.get("lore_finish", false))
+	for r in rules:
+		note_kill(meta, String(r.id), fin, _cfg())
 
 func _cfg() -> Dictionary:
 	var c: Variant = Tune.data.get("lore", {})
@@ -337,12 +344,16 @@ func _process(dt: float) -> void:
 	if finished:
 		want = 1.0 if _anim < 0.8 else 0.0
 	sign_a = move_toward(sign_a, want, float(_cfg().get("sign_fade", 5.0)) * dt)
-	global_position = enemy.global_position + Vector2(0, -enemy.h - 78.0)
+	global_position = enemy.global_position + Vector2(0, -enemy.h - 175.0)
 	visible = sign_a > 0.01
 	queue_redraw()
 
 func _draw() -> void:
-	var shown := shown_rules() if not finished else rules
+	var shown: Array[Dictionary] = []
+	for r in (shown_rules() if not finished else rules):
+		# One sign per remedy (a mark rule and a family rule may share it).
+		if not shown.any(func(o: Dictionary) -> bool: return o.trigger == r.trigger):
+			shown.append(r)
 	if shown.is_empty():
 		return
 	var s := float(_cfg().get("sign_size", 20.0))
@@ -364,8 +375,8 @@ func _draw() -> void:
 			draw_arc(at, s * 1.5, -PI / 2.0, -PI / 2.0 + TAU * window_t / maxf(float(_effect(r).get("time", 1.0)), 0.01), 32, Color(col, sign_a), 3.0)
 		draw_glyph(self, trig, at, s, sign_a)
 		var nm := String((rem.get(trig, {}) as Dictionary).get("name", trig))
-		draw_string_outline(font, at + Vector2(-60, s + 18), nm, HORIZONTAL_ALIGNMENT_CENTER, 120, 15, 5, Color(INK, sign_a))
-		draw_string(font, at + Vector2(-60, s + 18), nm, HORIZONTAL_ALIGNMENT_CENTER, 120, 15, Color(col, sign_a))
+		draw_string_outline(font, at + Vector2(-60, -s - 10), nm, HORIZONTAL_ALIGNMENT_CENTER, 120, 16, 5, Color(INK, sign_a))
+		draw_string(font, at + Vector2(-60, -s - 10), nm, HORIZONTAL_ALIGNMENT_CENTER, 120, 16, Color(col, sign_a))
 
 ## Draws the glyph of remedy `kind` (poppy, salt, aspen, wormwood, mirror,
 ## flare) at `at`, size `s`, alpha `a`: thick ink outline, moonlit colours.
