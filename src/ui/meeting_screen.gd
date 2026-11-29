@@ -193,8 +193,13 @@ func _figure(c: Vector2, body: Color, trim: Color, bob: float) -> void:
 	draw_circle(top + Vector2(0, 80), 78.0, INK)
 	draw_circle(top + Vector2(0, 80), 70.0, body.darkened(0.25))
 	_ink_poly(PackedVector2Array([top + Vector2(-90, 110), top + Vector2(0, -20), top + Vector2(90, 110)]), body.darkened(0.1))
-	for sx in [-1.0, 1.0]:
-		draw_circle(top + Vector2(24 * sx, 90), 9.0, trim)
+	if int((event.get("art", {}) as Dictionary).get("eyes", 2)) == 1:  # Лихо Одноглазое
+		draw_circle(top + Vector2(0, 88), 22.0, INK)
+		draw_circle(top + Vector2(0, 88), 16.0, trim)
+		draw_circle(top + Vector2(0, 88), 6.0, INK)
+	else:
+		for sx in [-1.0, 1.0]:
+			draw_circle(top + Vector2(24 * sx, 90), 9.0, trim)
 	draw_line(c + Vector2(-110, -40), c + Vector2(110, -40), trim, 6.0)
 	draw_line(c + Vector2(190, 0), c + Vector2(170, -470 + bob), INK, 14.0)
 	draw_line(c + Vector2(190, 0), c + Vector2(170, -470 + bob), trim.darkened(0.3), 7.0)

@@ -76,5 +76,20 @@ func _run() -> void:
 		scr.get_parent().queue_free()
 		await _ticks(2)
 	_note("freed pool at tier 2: %s" % [MeetingRules.pool(tbl, 2, ["likho"], [])])
+	# БС-5: Морена's station (Сова's sheets, icy tint) as it stands in the yard.
+	var row: Dictionary = {}
+	for r: Dictionary in Tune.table("base").stations:
+		if String(r.id) == "morena":
+			row = r
+	var m := MetaState.new()
+	m.story.flags[MeetingRules.freed_flag("morena")] = true
+	_note("morena station open when freed: %s, before: %s" % [Base.station_open(row, m), Base.station_open(row, MetaState.new())])
+	var st := Station.new()
+	st.row = row
+	st.near = true
+	st.position = Vector2(p.position.x + 220.0, Tune.f("ground_y"))
+	_main.add_child(st)
+	await _ticks(20)
+	await _shot("morena-yard.png")
 	_note("done")
 	get_tree().quit()
