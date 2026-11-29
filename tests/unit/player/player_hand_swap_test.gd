@@ -4,12 +4,14 @@ extends GdUnitTestSuite
 
 const DT := 1.0 / 60.0
 
-func _hero() -> Player:
+## `intercept` = Перехват switched on in the hero's hand cfg (off ships).
+func _hero(intercept: bool = true) -> Player:
 	var p: Player = auto_free(Player.new())
 	p.scripted = true
 	add_child(p)
 	p.weapon = Weapon.make("blade")
 	p.hands.spare = Weapon.make("spear")
+	p.hands.cfg["intercept"] = intercept
 	return p
 
 func _tick(p: Player, keys: Dictionary = {}) -> void:
@@ -65,3 +67,16 @@ func test_the_swap_strike_does_not_open_a_new_window() -> void:
 	_tick(p, { &"swap": true })
 	_tick(p, { &"swap": true })
 	assert_bool(p.hands.in_window()).is_false()
+
+func test_intercept_off_finisher_swap_is_a_plain_swap() -> void:
+	var p := _hero(false)
+	p.amulet.charge = 60.0
+	_finisher(p)
+	_tick(p, { &"swap": true })
+	_tick(p, { &"swap": true })
+	assert_str(p.weapon.id).is_equal("spear")
+	assert_str(p.hands.spare.id).is_equal("blade")
+	assert_bool(p.swap_now).is_false()
+	assert_bool(p.hands.fresh()).is_false()
+	assert_int(p.combo).is_equal(0)
+	assert_float(p.amulet.charge).is_equal(60.0)

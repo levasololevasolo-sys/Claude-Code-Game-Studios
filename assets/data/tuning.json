@@ -21,7 +21,7 @@
   "player_hp": 100,
   "strike_dmg": 11,
   "crit_popup": { "_note": "Crit by condition popup (overhaul plan Б-3): the word drawn over a crit's damage number, its colour (moonlit cyan, apart from the gold numbers) and font size.", "word": "Крит!", "colour": "#7fe3ff", "size": 20 },
-  "hand_swap": { "_note": "Two hands and Перехват (overhaul plan Б-2, СВ-4; src/combat/hand_swap.gd). window = s after the combo finisher swing ends in which a swap still intercepts (the finisher swing itself always counts); fresh_time / fresh_dmg / fresh_charge = «свежая рука» after a Перехват (+15% damage, x2 charge); flare_cost = charge a tapped Перехват spends when charge >= it, releasing a small Flare (flare_scale of the shape, flare_dmg_k of the damage, power flare_power) with the Flare-slot god's element; hold = s the swap key is held for a free Перехват (no charge, no flare); cd = s between swaps; word_time = s the «Перехват!» word shows.", "window": 0.3, "fresh_time": 3.0, "fresh_dmg": 0.15, "fresh_charge": 2.0, "flare_cost": 30, "flare_scale": 0.35, "flare_dmg_k": 0.35, "flare_power": 1.0, "hold": 0.25, "cd": 0.25, "word_time": 0.7 },
+  "hand_swap": { "_note": "Two hands and Перехват (overhaul plan Б-2, СВ-4; src/combat/hand_swap.gd). window = s after the combo finisher swing ends in which a swap still intercepts (the finisher swing itself always counts); fresh_time / fresh_dmg / fresh_charge = «свежая рука» after a Перехват (+15% damage, x2 charge); flare_cost = charge a tapped Перехват spends when charge >= it, releasing a small Flare (flare_scale of the shape, flare_dmg_k of the damage, power flare_power) with the Flare-slot god's element; hold = s the swap key is held for a free Перехват (no charge, no flare); cd = s between swaps; word_time = s the «Перехват!» word shows. intercept = Перехват on/off (false: cut per the creative-director ТЗ «Что вырезать»; every swap is a plain hand swap).", "intercept": false, "window": 0.3, "fresh_time": 3.0, "fresh_dmg": 0.15, "fresh_charge": 2.0, "flare_cost": 30, "flare_scale": 0.35, "flare_dmg_k": 0.35, "flare_power": 1.0, "hold": 0.25, "cd": 0.25, "word_time": 0.7 },
   "knockback": 260,
   "hitstop": 0.045,
   "pogo_speed": 760,
@@ -771,5 +771,5 @@
   "_note_udal": "Удаль (redesign-plan Б-6; src/run/udal_rules.gd). Kills without losing hp inside one заслон (a fight room, or a whole graph level) count up; a kill during a rooster crow window counts rooster.udal_mult. Crossing steps[i] pays once per streak: charge_hits[i] × charge_per_hit of Вспышка charge and embers[i] embers (× difficulty embers multiplier). Any hp lost resets the count; a new заслон starts at 0. Shown under the amulet ring.",
   "_note_haven_weak": "С-14: seconds the Привал toast with the next boss's weakness stays up (assets/data/boss_weak.json).",
   "haven_weak_time": 9.0,
-  "udal": { "steps": [5, 10, 20], "charge_hits": [2, 4, 8], "embers": [5, 12, 30] }
+  "udal": { "enabled": false, "steps": [5, 10, 20], "charge_hits": [2, 4, 8], "embers": [5, 12, 30] }
 }
