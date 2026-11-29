@@ -970,6 +970,10 @@ func _note(s: String) -> void:
 	print("[run] ", s)
 	noted.emit(s)
 
+## The location row of this run's tier, with the alt boss merged in on its turn.
+func loc_row() -> Dictionary:
+	return _loc()
+
 func _loc() -> Dictionary:
 	var tier := run.tier if run else 1
 	var row: Dictionary = Tune.table("locations").get(str(tier), {})
