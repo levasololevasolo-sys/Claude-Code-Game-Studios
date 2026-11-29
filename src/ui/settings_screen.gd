@@ -141,6 +141,17 @@ func _sound_tab() -> Control:
 			set_volume(b, val / 100.0))
 		grid.add_child(s)
 		grid.add_child(pct)
+	# «Фильтр тьмы» (З-6, accessibility): off = the music never goes dull in the dark.
+	var dl := Label.new()
+	dl.text = "Фильтр тьмы"
+	grid.add_child(dl)
+	var dc := CheckButton.new()
+	dc.name = "dark_filter"
+	dc.text = "Глухой звук при малом заряде"
+	dc.button_pressed = bool(settings.get("dark_filter")) if settings else true
+	dc.toggled.connect(func(on: bool) -> void: set_toggle("dark_filter", on))
+	grid.add_child(dc)
+	grid.add_child(Control.new())
 	return grid
 
 func _screen_tab() -> Control:
@@ -283,7 +294,7 @@ func set_volume(bus: String, v: float) -> void:
 		settings.apply_audio()
 		settings.save()
 
-## Sets "shake" or "flash", applies and saves.
+## Sets "shake", "flash" or "dark_filter", applies and saves.
 func set_toggle(key: String, on: bool) -> void:
 	if settings:
 		settings.set(key, on)

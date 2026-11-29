@@ -33,6 +33,8 @@ const BUS_LABELS: Dictionary = { "Master": "Общая громкость", "SFX
 static var shake_on: bool = true
 ## Full screen flashes on (World.add_flash reads it); off = flash × flash_off_mult.
 static var flash_on: bool = true
+## «Фильтр тьмы» (З-6): low charge muffles music and ambience (DarkAudio reads it).
+static var dark_filter_on: bool = true
 ## «Частицы» level: 2 много, 1 мало, 0 выкл (VfxRules; Vfx and Atmosphere read it).
 static var particles_level: int = 2
 ## «Цвет телеграфов» (fix-plan P1-2): one threat colour for every enemy wind-up
@@ -51,6 +53,7 @@ var bindings: Dictionary = {}
 var volumes: Dictionary = {}
 var shake: bool = true
 var flash: bool = true
+var dark_filter: bool = true
 var particles: int = 2
 var threat_col: int = 0
 
@@ -94,6 +97,7 @@ func reset_all() -> void:
 	for b in BUSES:
 		volumes[b] = 1.0
 	shake = true
+	dark_filter = true
 	flash = true
 	particles = 2
 
@@ -237,6 +241,7 @@ func to_config() -> ConfigFile:
 		cfg.set_value("audio", b, float(volumes.get(b, 1.0)))
 	cfg.set_value("screen", "shake", shake)
 	cfg.set_value("screen", "flash", flash)
+	cfg.set_value("audio", "dark_filter", dark_filter)
 	cfg.set_value("screen", "particles", particles)
 	cfg.set_value("screen", "threat", threat_col)
 	return cfg
@@ -262,6 +267,7 @@ func from_config(cfg: ConfigFile) -> void:
 		volumes[b] = clampf(float(cfg.get_value("audio", b, 1.0)), 0.0, 1.0)
 	shake = bool(cfg.get_value("screen", "shake", true))
 	flash = bool(cfg.get_value("screen", "flash", true))
+	dark_filter = bool(cfg.get_value("audio", "dark_filter", true))
 	particles = VfxRules.clamp_level(int(cfg.get_value("screen", "particles", 2)))
 	threat_col = clampi(int(cfg.get_value("screen", "threat", 0)), 0, THREATS.size() - 1)
 
@@ -293,6 +299,7 @@ func apply() -> void:
 	apply_audio()
 	shake_on = shake
 	flash_on = flash
+	dark_filter_on = dark_filter
 	particles_level = particles
 	threat_index = threat_col
 	changed.emit()

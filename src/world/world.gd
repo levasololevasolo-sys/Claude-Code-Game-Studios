@@ -214,6 +214,10 @@ func _ready() -> void:
 			var fc: Node = (load("res://tests/integration/amulet/flare_check_driver.gd") as GDScript).new()
 			fc.set("out_dir", a.trim_prefix("--flare-check="))
 			add_child(fc)
+		elif a.begins_with("--dark-audio-check="):  # run with --room=1 (a legacy room)
+			var dac: Node = (load("res://tests/integration/amulet/dark_audio_check_driver.gd") as GDScript).new()
+			dac.set("out_dir", a.trim_prefix("--dark-audio-check="))
+			add_child(dac)
 		elif a.begins_with("--weapon-check="):
 			var wc: Node = (load("res://tests/integration/loot/weapon_check_driver.gd") as GDScript).new()
 			wc.set("out_dir", a.trim_prefix("--weapon-check="))
@@ -566,6 +570,9 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	darkness.ash_level = Ash.dark()  # Пепел «Навь темнее»
 	darkness.tint = Color(String(vis.get("dark_tint", "#00000000")))
 	add_child(darkness)
+	var dark_audio := DarkAudio.new()  # З-6/З-4/З-7/З-11: lives and dies with the darkness
+	dark_audio.world = self
+	darkness.add_child(dark_audio)
 	nav_light = NavLight.new()
 	nav_light.world = self
 	add_child(nav_light)
