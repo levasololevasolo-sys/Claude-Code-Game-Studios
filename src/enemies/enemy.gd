@@ -100,6 +100,8 @@ var eye_size: float = 0.0
 var status: StatusSet = StatusSet.new()
 ## Seconds until the next wall / enemy slam may count (movement-and-combat §3.8).
 var wall_cd: float = 0.0
+## Seconds since this enemy last slammed into a wall (crit «wall», overhaul plan Б-3).
+var since_wall: float = 99.0
 ## Ослоп (weapons-and-loot §3.3): {mult, r} while the hero's knockback carries
 ## this enemy; the next wall slam is ×mult and hits all within r. {} = none.
 var slam_boost: Dictionary = {}
@@ -789,6 +791,7 @@ func _physics_process(dt: float) -> void:
 		queue_redraw()
 		return
 	wall_cd -= dt
+	since_wall += dt
 	if tina_t > 0.0:
 		tina_t -= dt
 		if tina_t <= 0.0:
@@ -1014,6 +1017,15 @@ func draw_numbers(ci: CanvasItem) -> void:
 		var at := Vector2(n.x - 8, -h - 26 - stack - (life - n.t) * 60.0)
 		ci.draw_string_outline(font, at, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5 if crit else 4, Color(0.1, 0.05, 0.0, n.t / life))
 		ci.draw_string(font, at, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+		if crit:
+			# «Крит!» over the number in its own colour (Б-3; tuning.json "crit_popup")
+			var cp: Dictionary = Tune.data.get("crit_popup", {})
+			var cc := Color(String(cp.get("colour", "#7fe3ff")))
+			cc.a = n.t / life
+			var cfs := int(cp.get("size", 20))
+			var wat := at - Vector2(0, fs - 2)
+			ci.draw_string_outline(font, wat, String(cp.get("word", "Крит!")), HORIZONTAL_ALIGNMENT_LEFT, -1, cfs, 5, Color(0.055, 0.04, 0.03, n.t / life))
+			ci.draw_string(font, wat, String(cp.get("word", "Крит!")), HORIZONTAL_ALIGNMENT_LEFT, -1, cfs, cc)
 
 ## Adds `v` to the floating numbers: within `window` s of the newest one it is
 ## summed into it (fast hits read as one number, review P1-2), else a new one.
@@ -1308,6 +1320,7 @@ func _check_slams(at_wall: int) -> void:
 	if at_wall != 0 and signi(int(signf(kb))) == at_wall:
 		var speed := absf(kb)
 		wall_cd = Tune.f("wall_slam_cd")
+		since_wall = 0.0
 		if spring:
 			status.break_roots()
 		cut_burst(2.0 if spring else 1.0)

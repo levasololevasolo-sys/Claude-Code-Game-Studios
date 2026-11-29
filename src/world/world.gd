@@ -76,6 +76,8 @@ var director: RunDirector
 ## Player default (Меч-кладенец ★, legacy checks); sub_arm null = empty slot.
 var arm: Weapon
 var sub_arm: Weapon
+## The hero's second main weapon (overhaul plan Б-2); null = one hand.
+var spare_arm: Weapon
 var weapon_hud: WeaponHud
 ## The painted health / shield bars (HUD).
 var hero_bars: HeroBars
@@ -94,7 +96,7 @@ var first_run: bool = false
 var hero_armor: Dictionary = {}
 
 ## Flags that start the old single-room checks instead of a run.
-const LEGACY_FLAGS: Array[String] = ["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--finisher-check=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--bestiary-check=", "--frost-check=", "--vfx-check=", "--outfit-check=", "--boss-fight=", "--crossroads-check=", "--lore-check="]
+const LEGACY_FLAGS: Array[String] = ["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--finisher-check=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--bestiary-check=", "--frost-check=", "--vfx-check=", "--outfit-check=", "--boss-fight=", "--crossroads-check=", "--swap-check=", "--lore-check="]
 
 ## Camera framing offset in world units (prototype px): the hero sits below centre.
 const CAM_OFFSET: Vector2 = Vector2(0, -120)
@@ -152,6 +154,8 @@ func _ready() -> void:
 			arm = Weapon.from_dict({ "id": a.trim_prefix("--weapon=") })
 		elif a.begins_with("--sub="):
 			sub_arm = Weapon.from_dict({ "id": a.trim_prefix("--sub="), "kind": Weapon.SUB })
+		elif a.begins_with("--spare="):
+			spare_arm = Weapon.from_dict({ "id": a.trim_prefix("--spare=") })
 	if build == null:
 		build = RunBuild.make()
 	offer_rng.seed = seed_value * 7919 + 17
@@ -273,6 +277,10 @@ func _ready() -> void:
 			var l2: Node = (load("res://tests/integration/run/level2_check_driver.gd") as GDScript).new()
 			l2.set("out_dir", a.trim_prefix("--level2-check="))
 			add_child(l2)
+		elif a.begins_with("--swap-check="):
+			var swc: Node = (load("res://tests/integration/combat/swap_check_driver.gd") as GDScript).new()
+			swc.set("out_dir", a.trim_prefix("--swap-check="))
+			add_child(swc)
 		elif a.begins_with("--aim-check="):
 			var ac: Node = (load("res://tests/integration/loot/aim_check_driver.gd") as GDScript).new()
 			ac.set("out_dir", a.trim_prefix("--aim-check="))
@@ -463,12 +471,15 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	player.build = build
 	player.weapon = arm
 	player.sub = sub_arm
+	player.hands = HandSwap.make(Tune.data)
+	player.hands.spare = spare_arm
 	player.roll_rng.seed = seed_value * 31 + tier * 7 + room_k
 	player.weapon_changed.connect(func(slot: String) -> void:
 		if slot == Weapon.SUB:
 			sub_arm = player.sub
 		else:
-			arm = player.weapon)
+			arm = player.weapon
+			spare_arm = player.hands.spare)
 	# The charge stays between rooms of one location (amulet-and-flare §3.1).
 	player.amulet.charge = minf(keep_charge, player.amulet.cap)
 	player.position = at

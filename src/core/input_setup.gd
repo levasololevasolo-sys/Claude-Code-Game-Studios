@@ -13,6 +13,8 @@ const KEYS := {
 	"flare": [KEY_L],
 	"interact": [KEY_E],
 	"sub": [KEY_U],
+	# Смена руки (overhaul plan Б-2): the plan asks Q / LB, both taken (aim, sub).
+	"swap": [KEY_TAB],
 	"parry": [KEY_I],
 	"aim": [KEY_Q],
 	"map": [KEY_M],
@@ -32,7 +34,7 @@ const PADS := { "jump": JOY_BUTTON_A, "strike": JOY_BUTTON_X, "dash": JOY_BUTTON
 const MOUSE := { "strike": MOUSE_BUTTON_LEFT, "flare": MOUSE_BUTTON_RIGHT, "sub": MOUSE_BUTTON_MIDDLE, "parry": MOUSE_BUTTON_XBUTTON1,
 	"aim": MOUSE_BUTTON_XBUTTON2 }
 ## Pad triggers bound as buttons (GameSettings code "padaxis:<axis>"); rebindable.
-const PAD_AXES := { "aim": JOY_AXIS_TRIGGER_LEFT }
+const PAD_AXES := { "aim": JOY_AXIS_TRIGGER_LEFT, "swap": JOY_AXIS_TRIGGER_RIGHT }
 ## Left stick directions; never rebound (GameSettings keeps them).
 const AXES := { "move_left": [JOY_AXIS_LEFT_X, -1.0], "move_right": [JOY_AXIS_LEFT_X, 1.0],
 	"move_up": [JOY_AXIS_LEFT_Y, -1.0], "move_down": [JOY_AXIS_LEFT_Y, 1.0] }

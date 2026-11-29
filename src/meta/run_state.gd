@@ -37,6 +37,8 @@ var rng_states: Dictionary = {}
 ## Weapons in hand (weapons-and-loot §3.9 p.6): Weapon.to_dict(), {} = empty.
 var arm: Dictionary = {}
 var sub: Dictionary = {}
+## The second main weapon (overhaul plan Б-2), {} = one hand only.
+var spare: Dictionary = {}
 ## Weapons dropped by "auto" sources this run (arms_auto_cap, §3.8).
 var arms_auto: int = 0
 ## Story events of this run (StoryRules: rune_first, duo_first, weapon_found,
@@ -66,7 +68,7 @@ var cross_tiers: Array = []
 
 const FIELDS: Array[String] = ["run_seed", "tier", "room_k", "stage", "hp", "max_hp", "charge", "amulet",
 	"build", "embers", "res", "since_god", "gap_need", "reward", "rooms_cleared", "kills", "bosses",
-	"killed_by", "killed_how", "killer_id", "rng_states", "arm", "sub", "arms_auto", "story_ev", "needle", "revives_used", "forge_tiers",
+	"killed_by", "killed_how", "killer_id", "rng_states", "arm", "sub", "spare", "arms_auto", "story_ev", "needle", "revives_used", "forge_tiers",
 	"forge_shown", "forge_paid", "patrons", "duo_dry", "curse", "gifts", "cross_tiers"]
 
 func to_dict() -> Dictionary:
