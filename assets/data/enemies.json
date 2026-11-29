@@ -56,9 +56,9 @@
       "churki": {"name": "Чурки и лешачата", "kinds": ["balvan", "rootling", "suchkovik", "ringer", "blud"], "lore_rule": {"trigger": "flare", "effect": "burn", "reveal": "light"},
         "habit": "Деревянная нечисть тлеет от живого огня: Вспышка занимается на ней.",
         "tale": "Баюн мурлычет: «Чурбан ни соли, ни мака не боится — он и считать не умеет. А вот огонька боится: сухое дерево помнит костёр». Вспышка поджигает чурку."},
-      "vityazi": {"name": "Навьи витязи", "kinds": ["knight", "statue"], "lore_rule": {"trigger": "salt", "effect": "circle", "reveal": "light_over"},
+      "vityazi": {"name": "Навьи витязи", "kinds": ["knight", "statue"], "lore_rule": {"trigger": "salt", "effect": "circle", "reveal": "light"},
         "habit": "Навий витязь не переступит круга соли: встанет у черты и опустит меч.",
-        "tale": "Баюн мурлычет: «Витязь Нави клятву давал — живых не трогать за солью. Клятву он помнит, а живых забыл». Соль (праща) очерчивает круг: витязь замирает. Знак его виден лишь в перезаряде."},
+        "tale": "Баюн мурлычет: «Витязь Нави клятву давал — живых не трогать за солью. Клятву он помнит, а живых забыл». Соль (праща) очерчивает круг: витязь замирает."},
       "stuzha": {"name": "Стужа", "kinds": ["karachun", "snezhnitsa", "sosulnik", "jelly", "wolf", "vyuzhnitsa"], "lore_rule": {"trigger": "salt", "effect": "thaw", "reveal": "light"},
         "habit": "Морозная нечисть тает от соли: лёд на ней течёт и трескается.",
         "tale": "Баюн мурлычет: «Карачун соль на дорогах ненавидит: где соль, там и оттепель». Соль (праща) — и лёд на нём течёт."},
@@ -70,18 +70,32 @@
       "fire": {"name": "Закон Пламени", "lore_rule": {"trigger": "salt", "effect": "douse", "reveal": "light"},
         "habit": "Навий огонь гаснет под солью: элита Пламени перестаёт жечь след.",
         "tale": "Баюн мурлычет: «Солью огонь не тушат, скажешь? Наш тушат — он не дровяной, а навий». Соль (праща) сбивает Пламя, а Вспышка или добивающий удар в это окно добивают элиту."},
-      "blink": {"name": "Закон Морока", "lore_rule": {"trigger": "mirror", "effect": "unmask", "reveal": "light_over"},
+      "blink": {"name": "Закон Морока", "lore_rule": {"trigger": "mirror", "effect": "unmask", "reveal": "light"},
         "habit": "Морок не обманет зеркальце: в нём видно, где он настоящий.",
-        "tale": "Баюн мурлычет: «Морок глаза отводит, а зеркальцу глаз не отведёшь». Зеркальце (жезл-перескок) срывает Морок. Знак его виден лишь в перезаряде."},
+        "tale": "Баюн мурлычет: «Морок глаза отводит, а зеркальцу глаз не отведёшь». Зеркальце (жезл-перескок) срывает Морок."},
       "blast": {"name": "Закон Взрыва", "lore_rule": {"trigger": "aspen", "effect": "pin", "reveal": "light"},
         "habit": "Пригвождённый осиной не лопнет: добей его в окне — и взрыва не будет.",
         "tale": "Баюн мурлычет: «Нечисть лопается, когда ей некуда деться. Прижми осиной — и лопнуть станет нечем». Осиновый кол, затем Вспышка — и Взрыв не грянет."},
       "ward": {"name": "Закон Заслона", "lore_rule": {"trigger": "poppy", "effect": "unward", "reveal": "light"},
         "habit": "Заслон держится счётом: рассыпь мак — собьётся и уронит щит.",
         "tale": "Баюн мурлычет: «Щит у Нави не из железа, а из счёта: раз-два-три — и стоит. Собей счёт маком — и щита нет». Мак (капкан, свирель) снимает Заслон."},
-      "call": {"name": "Закон Зова", "lore_rule": {"trigger": "wormwood", "effect": "hush", "reveal": "light_over"},
+      "call": {"name": "Закон Зова", "lore_rule": {"trigger": "wormwood", "effect": "hush", "reveal": "light"},
         "habit": "Дым полыни глушит зов: родня его не услышит.",
-        "tale": "Баюн мурлычет: «Воет Зов, а полынь горькая горло дерёт — и вой застревает». Полынный дым (лук, горшок) глушит Зов. Знак его виден лишь в перезаряде."}
+        "tale": "Баюн мурлычет: «Воет Зов, а полынь горькая горло дерёт — и вой застревает». Полынный дым (лук, горшок) глушит Зов."}
+    },
+    "boss_rules": {
+      "_note": "«Чем светить» (status/tz CD-5 + SD-02; src/enemies/boss_lore.gd, src/run/boss_weak_rules.gd; was boss_weak.json). One rule for all: a weakness works only while the target is lit. For a lair boss the remedy is a hit whose god (a rune status, the Flare element) or secondary lore_tag is in weak_tags, or a Flare: on a lit boss it opens the boss_open window (tuning lore.effects.boss_open: dmg_mult, break_fill to Надлом, cd s after the window). Window time T_win = boss_open.time + weak_step_t × min(n_weak, weak_n_max), n_weak = held runes + the secondary with a weak tag (+1 with the trophy Слово). A resist tag on a lit boss deals resist_mult and opens nothing. against / accus = the genitive / accusative of the offer cards («раскрывает Кикимору») and the Привал line; tale = the folk weakness the Привал names.",
+      "weak_step_t": 0.5,
+      "weak_n_max": 4,
+      "resist_mult": 0.85,
+      "bosses": {
+      "kikimora": {"against": "Кикиморы", "tale": "Кикимора сохнет от солнца и грома, а от полыни бежит. Огонь в её болоте гаснет.", "weak_tags": ["dazhbog", "perun", "wormwood"], "resist": ["kupala"], "accus": "Кикимору"},
+      "likho": {"against": "Лиха", "tale": "У Лиха один глаз: его слепит свет и зеркальце, а соль не пускает за порог.", "weak_tags": ["dazhbog", "mirror", "salt"], "resist": ["veles"], "accus": "Лихо"},
+      "yaga": {"against": "Яги", "tale": "Ягу берёт огонь её же печи и осиновый кол. Пряжу Мокоши она сама прядёт.", "weak_tags": ["kupala", "aspen"], "resist": ["mokosh"], "accus": "Ягу"},
+      "morena": {"against": "Морены", "tale": "Морена тает от купальского огня и весеннего Ярилы. Ветер — её слуга.", "weak_tags": ["kupala", "yarilo", "dazhbog"], "resist": ["stribog"], "accus": "Морену"},
+      "gorynych": {"against": "Горыныча", "tale": "Змея рубят громом Перуна, а солью присыпают раны, чтобы головы не росли. Огонь ему родня.", "weak_tags": ["perun", "salt"], "resist": ["kupala"], "accus": "Горыныча"},
+      "koschei": {"against": "Кощея", "tale": "Смерть Кощея — на конце иглы. Мокошь держит нить его смерти, осина бьёт нежить.", "weak_tags": ["mokosh", "aspen"], "resist": ["veles"], "accus": "Кощея"}
+      }
     }
   }
 }

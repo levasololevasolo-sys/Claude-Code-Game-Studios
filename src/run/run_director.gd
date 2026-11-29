@@ -63,6 +63,7 @@ static var level_seed_override: int = -1
 func _ready() -> void:
 	Events.enemy_killed.connect(_on_enemy_killed)
 	Events.player_hurt.connect(_on_hurt_udal)
+	Events.player_hurt.connect(_on_hurt_light)
 	Events.rune_taken.connect(_on_rune_taken)
 
 ## Story events of a taken rune (StoryRules.note_rune: rune_first, duo_first).
@@ -314,9 +315,9 @@ func enter_room() -> void:
 		var boss := LairBoss.make(String(_loc().get("boss", LairBoss.FALLBACK_ID)))
 		boss.title = String(_loc().get("boss_name", "Хозяин"))
 		boss.poster_on = true
-		boss.weak_mult = _weak_mult(String(_loc().get("boss", "")))
 		world.spawn_enemy(boss, Vector2(layout.w * 0.6, Tune.f("ground_y")), 0, true, rng.randi())
 		var tid := TrophyRules.arm_boss(boss, run.trophies)  # the Слово против хозяина
+		_boss_lore(boss, String(_loc().get("boss", "")))  # CD-5 / SD-02 «Чем светить»
 		if tid != "":
 			_note("trophy %s arms the lair boss %s" % [tid, boss.boss_id])
 		# before the boss wakes; seen goes to the save at the run's end (a save
@@ -1450,6 +1451,13 @@ func _say(s: String) -> void:
 	_toast = s
 	_toast_t = 3.0
 
+## A toast line for `t` s from outside the director (CD-4 Сова's hint).
+func say(s: String, t: float = 3.0) -> void:
+	if s == "":
+		return
+	_toast = s
+	_toast_t = t
+
 func _note(s: String) -> void:
 	print("[run] ", s)
 	noted.emit(s)
@@ -1629,6 +1637,18 @@ func _udal_reset() -> void:
 	udal = UdalRules.fresh()
 	_udal_show()
 
+## CD-3 «unseen_hits»: a hit from an enemy that was outside light and not
+## self-lit (no wind-up glow, not a shot) when the attack began.
+func _on_hurt_light(amount: float, hit: RefCounted) -> void:
+	var h := hit as Hit
+	if run == null or h == null or amount <= 0.0 or not (h.source is Enemy) or not is_instance_valid(h.source):
+		return
+	var e := h.source as Enemy
+	run.hero_hits += 1
+	if LightRules.unseen(h.kind, e.in_light(), e.glow_t):
+		run.unseen_hits += 1
+		_note("unseen hit from %s (%s)" % [e.kind_id, Hit.Kind.keys()[h.kind]])
+
 func _on_hurt_udal(amount: float, _hit: RefCounted) -> void:
 	var steal := int(Ash.add("steal_embers"))  # Пепел «Тать» (БЛ-2)
 	if amount > 0.0 and steal > 0 and run and run.embers > 0:
@@ -1659,21 +1679,19 @@ func _udal_show() -> void:
 
 # ---------------- Слабость хозяина (redesign-plan С-14) ----------------
 
-## M_weak of the hero's build against boss `id` (held runes + secondary weapon).
-func _weak_mult(id: String) -> float:
+## CD-5 / SD-02 «Чем светить»: the boss answers to its remedies only in light
+## (BossLore); the build lengthens the window (n_weak = held runes + the
+## secondary with a weak tag, +1 with this boss's trophy Слово).
+func _boss_lore(boss: Enemy, id: String) -> void:
 	var rows: Array = build.held().map(func(r: String) -> Dictionary: return build.row(r)) if build else []
 	var p := world.player if world else null
 	var tag := String(p.sub.row().get("lore_tag", "")) if p and p.sub else ""
-	var bw := BossWeakRules.table()
-	var m := BossWeakRules.dmg_mult(rows, tag, id, bw)
-	# «Слово против хозяина»: the trophy of this boss adds its bonus (mini-boss-rewards.md).
 	var tid := TrophyRules.trophy_for(id, Tune.table(MiniBossRules.TABLE))
-	if tid != "" and not TrophyRules.held_entry(run.trophies, tid).is_empty():
-		var lim: Array = bw.get("clamp", [0.7, 1.3])
-		var cfg: Dictionary = Tune.table(MiniBossRules.TABLE).get("reward", {})
-		m = TrophyRules.weak_mult(m, float(cfg.get("weak_bonus", 0.15)), float(lim[0]), float(lim[1]))
-	_note("boss %s weakness mult %.2f" % [id, m])
-	return m
+	var word := tid != "" and not TrophyRules.held_entry(run.trophies, tid).is_empty()
+	var n := BossWeakRules.n_weak(rows, tag, id, BossWeakRules.table(), word)
+	var bl := BossLore.attach_boss(boss, id, n)
+	if bl:
+		_note("boss %s light window %.1f s (n_weak %d)" % [id, bl.t_win, n])
 
 ## The Привал names the next location's boss weakness (its row, the alt boss on its turn).
 func _haven_weakness() -> void:
@@ -1683,7 +1701,8 @@ func _haven_weakness() -> void:
 	if alt_turn(nxt, game.meta.bosses if game and game.meta else {}):
 		nxt = nxt.duplicate()
 		nxt.merge(nxt.alt_boss as Dictionary, true)
-	var line := BossWeakRules.haven_line(String(nxt.get("boss", "")), String(nxt.get("boss_name", "хозяина")), BossWeakRules.table())
+	var line := BossWeakRules.haven_line(String(nxt.get("boss", "")), String(nxt.get("boss_name", "хозяина")), BossWeakRules.table(),
+		Tune.table("gods"), (Tune.data.get("lore", {}) as Dictionary).get("remedies", {}))
 	if line != "":
 		_say(_toast + "\n" + line)
 		_toast_t = Tune.f("haven_weak_time")

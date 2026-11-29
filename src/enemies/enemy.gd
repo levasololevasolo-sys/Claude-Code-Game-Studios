@@ -275,10 +275,25 @@ func _after_hurt(_hit: Hit) -> void:
 
 ## 0 = shown in full, 1 = the dim silhouette of an unrevealed Навь.
 var nav_k: float = 0.0
+## Seconds the wind-up glow still counts (CD-3 unseen hits; tuning unseen_grace).
+var glow_t: float = 0.0
 
 ## A Навья creature (enemies.json "nav"), outside the first run (overhaul plan Б-4).
+## The scripted first-run Навий (CD-4, meta first_nav) is one in the first run too.
 func is_nav() -> bool:
-	return bool(stats.get("nav", false)) and world != null and not world.first_run and world.nav_light != null
+	if world == null or world.nav_light == null:
+		return false
+	if has_meta(&"first_nav"):
+		return true
+	return bool(stats.get("nav", false)) and not world.first_run
+
+## CD-4: the first-run Навий has been lit by a Flare or a parry spark (not the
+## hero's own circle), so it may fall.
+var first_lit: bool = false
+
+## CD-4: damage the first-run Навий may take now: it holds at 1 hp until lit once. Pure.
+static func first_nav_dmg(dmg: float, hp_now: float, lit_once: bool) -> float:
+	return dmg if lit_once else minf(dmg, maxf(0.0, hp_now - 1.0))
 
 ## True unless this is a Навья creature outside every light (NavLight.revealed).
 func revealed() -> bool:
@@ -291,6 +306,16 @@ func _nav_look(dt: float) -> void:
 	nav_k = move_toward(nav_k, 0.0 if revealed() else 1.0, float(c.fade) * dt)
 	var sil := Color(String(c.silhouette))
 	modulate = Color.WHITE.lerp(Color(sil, float(c.silhouette_a)), nav_k)
+
+## CD-4: notes the first Flare / spark light on the first-run Навий and says Сова's line once it wakes.
+func _first_nav_tick() -> void:
+	if not first_lit and world.nav_light.lit_by_flare_or_spark(center()):
+		first_lit = true
+	if not asleep and not has_meta(&"first_nav_said"):
+		set_meta(&"first_nav_said", true)
+		var cfg: Dictionary = Tune.table("encounters").get("first_nav", {})
+		if world.director:
+			world.director.say(String(cfg.get("hint", "")), float(cfg.get("hint_time", 5.0)))
 
 var _brk: BreakMeter
 var _brk_checked: bool = false
@@ -559,6 +584,8 @@ func hurt(hit: Hit) -> float:
 		dmg = maxf(dmg, hp + tina + ward)
 	if lm < 0.0:
 		dmg = (hp + tina + ward) * 2.0 + 1.0  # finished «по закону» (LoreRule)
+	if has_meta(&"first_nav"):
+		dmg = first_nav_dmg(dmg, hp, first_lit)
 	# Limb zones (limb-zones §3.2-3.3, F2): the cutting hit is re-checked here, so a
 	# part is never cut twice; a plain hit keeps its damage.
 	# Only the head is cut by a strike (§3.3); the arm only by a parry (parried()).
@@ -881,8 +908,12 @@ func _physics_process(dt: float) -> void:
 		_brk.tick(dt)
 	if is_nav():
 		_nav_look(dt)
+		if has_meta(&"first_nav"):
+			_first_nav_tick()
 	anim += dt
 	flash -= dt
+	# CD-3: the wind-up glow counts as «seen» for unseen_grace s after it ends.
+	glow_t = Tune.f("unseen_grace") if is_winding() else maxf(0.0, glow_t - dt)
 	alert = maxf(0.0, alert - dt)
 	for n: Dictionary in numbers:
 		n.t -= dt
@@ -1041,9 +1072,26 @@ func light_spots() -> Array[Vector4]:
 	for p: Vector2 in eye_pts:
 		out.append(Vector4(position.x + p.x, position.y + p.y, r, 1.0))
 	if is_winding():
+		# CD-3: the whole body glows for the whole wind-up, big enemies too.
 		var c := center()
-		out.append(Vector4(c.x, c.y, Tune.f("windup_glow_r"), Tune.f("windup_glow_a")))
+		out.append(Vector4(c.x, c.y, LightRules.windup_glow_r(w, h, Tune.data), Tune.f("windup_glow_a")))
+	elif is_nav() and world.nav_light.reveal_t > 0.0:
+		# CD-2: a Flare-revealed Навий glows, so the reveal is seen, not only counted.
+		var bc := center()
+		out.append(Vector4(bc.x, bc.y, maxf(w, h) * 0.9, 0.8))
 	return out
+
+## True when the hero's light (circle, sparks, braziers, a Flare's reveal) reaches
+## this enemy's centre. Read by the rim (CD-3), the weakness rule (CD-5) and the
+## unseen-hit count (CD-3).
+func in_light() -> bool:
+	if world == null or world.player == null or not is_instance_valid(world.player):
+		return true
+	if world.nav_light and world.nav_light.reveal_t > 0.0:
+		return true
+	var r := world.darkness.light_r if world.darkness else 1.0e9
+	var extra: Array[Vector3] = world.nav_light.circles() if world.nav_light else ([] as Array[Vector3])
+	return NavLight.in_light(center(), world.player.position - Vector2(0, Player.H / 2.0), r, extra)
 
 ## Two glowing eyes of the kind's colour; closed slits while asleep. `flip` is the
 ## x scale of the current draw transform (kinds that mirror with face pass it),

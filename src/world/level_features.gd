@@ -248,8 +248,8 @@ func _physics_process(dt: float) -> void:
 	_tick_falls(dt, p)
 	queue_redraw()
 
-## Darkness: the flow's base (depth band) + omen + dark room + event.
-func _tick_dark(mut: String) -> void:
+## Darkness: the flow's base (depth band) + omen + event; the omen light_base_mult.
+func _tick_dark(_mut_id: String) -> void:
 	var dk := world.darkness
 	if dk == null:
 		return
@@ -257,8 +257,9 @@ func _tick_dark(mut: String) -> void:
 		_dark_flow = dk.base
 	var flow := _dark_flow if _dark_flow >= 0.0 else Tune.f("darkness")
 	var add := Omens.num(omen, "dark_add", 0.0) + float(event.get("dark_add", 0.0)) * BiomeEventRules.strength(event, ev_state)
-	if mut == "dark":
-		add += float(_mut("dark").get("dark_add", 0.18))
+	# Новолуние (CD-1): the omen scales the hero light_base instead of a darker room.
+	if world.player and world.player.amulet:
+		world.player.amulet.omen_light = Omens.num(omen, "light_base_mult", 1.0)
 	if is_zero_approx(add) and _dark_flow < 0.0:
 		return
 	dk.base = clampf(flow + add, 0.0, 0.97)

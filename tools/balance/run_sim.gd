@@ -7,7 +7,7 @@
 ## through BalanceModel (tools/balance/balance_model.gd).
 extends Node
 
-const FILES := ["navi", "navi_legacy", "tuning", "runes", "rune_rarity", "weapons", "enemies", "bosses", "mini_bosses", "boss_weak", "ash",
+const FILES := ["navi", "navi_legacy", "tuning", "runes", "rune_rarity", "weapons", "enemies", "bosses", "mini_bosses", "ash",
 	"fates", "crossroads", "gifts", "peddler", "armor", "difficulty", "locations", "base", "mutators", "encounters", "artifacts"]
 const SLOTS := ["strike", "dash", "flare", "passive"]
 
