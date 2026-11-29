@@ -47,9 +47,10 @@
     "col": "#120d12",
     "alpha": 0.8,
     "width": 4.0,
-    "back": "#e8f4c8",
-    "back_alpha": 0.15,
-    "emit": 1.0
+    "back": "#c9d2ff",
+    "back_alpha": 0.34,
+    "emit": 1.0,
+    "_note": "final review 2026-11-29: enemies sank into dark rooms; a cool moonlit top edge (master image moonlight) lifts them without a halo"
   },
   "forest": {
     "fog": "#3e5878",

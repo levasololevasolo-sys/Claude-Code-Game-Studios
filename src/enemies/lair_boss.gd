@@ -693,16 +693,33 @@ func _draw_fx() -> void:
 					# over the warning, an opaque 4 px edge, white in the last blink
 					var k := float(hz.t) / warn
 					var th := threat_col(warn - float(hz.t))
-					var zr := Rect2(px - hw, top, hw * 2.0, ground - top)
-					_fx.draw_rect(zr, Color(th, zone_fill(k)))
-					_fx.draw_rect(zr, Color(0.03, 0.0, 0.0, 0.9), false, 7.0)
-					_fx.draw_rect(zr, th, false, 4.0)
-					_fx.draw_circle(Vector2(px, ground - 6.0), 10.0 + 8.0 * k, Color(th, 0.8))
+					# final review: no flat debug box — a light shaft that fades
+					# upward, inked side edges and a mark on the ground
+					var fa := zone_fill(k)
+					var clear := Color(th, 0.0)
+					_fx.draw_polygon(PackedVector2Array([Vector2(px - hw, top), Vector2(px + hw, top), Vector2(px + hw, ground), Vector2(px - hw, ground)]),
+						PackedColorArray([clear, clear, Color(th, fa), Color(th, fa)]))
+					for ex: float in [px - hw, px + hw]:
+						_fx.draw_polygon(PackedVector2Array([Vector2(ex - 3.5, top), Vector2(ex + 3.5, top), Vector2(ex + 3.5, ground), Vector2(ex - 3.5, ground)]),
+							PackedColorArray([Color(0.03, 0, 0, 0), Color(0.03, 0, 0, 0), Color(0.03, 0, 0, 0.9), Color(0.03, 0, 0, 0.9)]))
+						_fx.draw_polygon(PackedVector2Array([Vector2(ex - 2.0, top), Vector2(ex + 2.0, top), Vector2(ex + 2.0, ground), Vector2(ex - 2.0, ground)]),
+							PackedColorArray([clear, clear, th, th]))
+					var mr := hw * (0.55 + 0.45 * k)
+					_fx.draw_set_transform(Vector2(px, ground - 4.0), 0.0, Vector2(1.0, 0.28))
+					_fx.draw_circle(Vector2.ZERO, mr + 4.0, Color(0.03, 0.0, 0.0, 0.7))
+					_fx.draw_circle(Vector2.ZERO, mr, Color(th, 0.85))
+					_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 				else:
 					var k2 := clampf((float(hz.t) - warn) / float(hz.get("act", stat("pend_act"))), 0.0, 1.0)
 					var by := lerpf(top, ground - 30.0, minf(k2 * 2.0, 1.0))
-					_fx.draw_line(Vector2(px, top), Vector2(px, by), Color("#5a4a35"), 4.0)
-					_fx.draw_colored_polygon(PackedVector2Array([Vector2(px - hw, by), Vector2(px + hw, by), Vector2(px, by + 34.0)]), Color("#b9c7a8"))
+					_fx.draw_line(Vector2(px, top), Vector2(px, by), Color("#0e0a08"), 6.0)
+					_fx.draw_line(Vector2(px, top), Vector2(px, by), Color("#8a7448"), 3.0)
+					# a sharpened bog stake, inked like the master image
+					var stake := PackedVector2Array([Vector2(px - hw, by), Vector2(px + hw, by), Vector2(px, by + 34.0)])
+					var ink := PackedVector2Array([Vector2(px - hw - 4.0, by - 3.0), Vector2(px + hw + 4.0, by - 3.0), Vector2(px, by + 40.0)])
+					_fx.draw_colored_polygon(ink, Color("#0e0a08"))
+					_fx.draw_colored_polygon(stake, Color("#6b4a2a"))
+					_fx.draw_colored_polygon(PackedVector2Array([Vector2(px - hw, by), Vector2(px - hw * 0.2, by), Vector2(px, by + 34.0)]), Color("#9a7448"))
 			"wave":
 				var wx := float(hz.x)
 				var wh := float(hz.get("h", stat("wave_h")))

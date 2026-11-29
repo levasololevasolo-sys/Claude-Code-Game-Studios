@@ -147,8 +147,39 @@ func _draw() -> void:
 			draw_rect(Rect2(0, -4, width, 4), warn)
 	else:
 		var y := -150.0 if phase != "active" else -150.0 + minf(1.0, (Tune.f("trap_active") - t) / 0.15) * 110.0
-		draw_line(Vector2(width / 2.0, -200), Vector2(width / 2.0, y), Color("#6b5a3a"), 2.0)
-		draw_rect(Rect2(0, y, width, 36), Color("#6b4524"))
+		_draw_log(y)
 		if phase == "warn":
 			draw_rect(Rect2(0, y, width, 36), warn, false, 3.0)
 			draw_rect(Rect2(0, -6, width, 6), Color(warn, 0.4))
+
+
+## The hanging log in the comic style of the master image (final review: it
+## was a flat brown box): two ropes, a round-ended trunk with a thick dark
+## ink line, bark stripes, a lit top edge and sawn end rings.
+func _draw_log(y: float) -> void:
+	var ink := Color("#0e0a08")
+	var rope := Color("#8a7448")
+	for rx: float in [width * 0.25, width * 0.75]:
+		draw_line(Vector2(rx, -200), Vector2(rx, y + 4), ink, 4.0)
+		draw_line(Vector2(rx, -200), Vector2(rx, y + 4), rope, 2.0)
+	var h := 36.0
+	var r := h / 2.0
+	var body := Rect2(r, y, maxf(0.0, width - h), h)
+	# ink outline first, one pass wider than the trunk
+	draw_rect(body.grow_individual(0, 3, 0, 3), ink)
+	draw_circle(Vector2(r, y + r), r + 3.0, ink)
+	draw_circle(Vector2(width - r, y + r), r + 3.0, ink)
+	draw_rect(body, Color("#5a3a20"))
+	draw_circle(Vector2(width - r, y + r), r, Color("#5a3a20"))
+	draw_rect(Rect2(body.position.x, y + 4, body.size.x, 7), Color("#8a5e34"))  # moonlit top
+	var n := int(body.size.x / 14.0)
+	for i in n:
+		var x := r + 7.0 + i * 14.0
+		var j := Room._h(i, int(position.x)) * 6.0
+		draw_line(Vector2(x, y + 14 + j * 0.3), Vector2(x + 9, y + 15 + j * 0.3), Color("#2e1d10"), 2.0)
+		draw_line(Vector2(x - 4, y + 24 + j * 0.5), Vector2(x + 5, y + 26 + j * 0.5), Color("#2e1d10"), 2.0)
+	# the sawn end: light wood with rings
+	draw_circle(Vector2(r, y + r), r, Color("#c8a06a"))
+	draw_arc(Vector2(r, y + r), r * 0.62, 0.0, TAU, 20, Color("#8a6238"), 2.0)
+	draw_arc(Vector2(r, y + r), r * 0.3, 0.0, TAU, 14, Color("#8a6238"), 2.0)
+	draw_arc(Vector2(r, y + r), r, 0.0, TAU, 24, ink, 3.0)
