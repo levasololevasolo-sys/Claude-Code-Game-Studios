@@ -28,7 +28,7 @@ func test_swapped_route_tier2_takes_frost_content() -> void:
 	var row := RunRoute.loc_row(r)
 	var frost: Dictionary = Tune.table("locations")["3"]
 	assert_str(String(row.land)).is_equal("frost")
-	assert_float(float(row.darkness)).is_equal_approx(0.32, 0.0001)
+	assert_float(float(row.darkness)).is_equal_approx(float(frost.darkness), 0.0001)  # frost's own darkness, not the tier's
 	assert_array(EnemyRoster.for_tier(2, Tune.table("locations"), Tune.data, 0).roster).is_equal(frost.roster)
 	assert_str(EnemyRoster.land_of(2, Tune.table("locations"))).is_equal("frost")
 	assert_str(RunRoute.row(3).get("land", "")).is_equal("forest")
@@ -72,7 +72,7 @@ func test_unlocked_needs_runs_and_a_boss() -> void:
 	assert_bool(RunRoute.unlocked(2, 1, t)).is_true()
 
 func test_boss_hp_scales_off_home_tier() -> void:
-	# GD-01 §5: Морена on Л2 1520 x 0.75 = 1140, Лихо on Л3 1230 x 1.25 = 1537.5
+	# GD-01 §5: Морена on Л2 takes x0.75, Лихо on Л3 x1.25 (hp read from bosses.json)
 	assert_float(RunRoute.boss_k(3, 2, 0.25)).is_equal_approx(0.75, 0.0001)
 	assert_float(RunRoute.boss_k(2, 3, 0.25)).is_equal_approx(1.25, 0.0001)
 	assert_float(RunRoute.boss_k(0, 3, 0.25)).is_equal(1.0)
@@ -81,15 +81,17 @@ func test_boss_hp_scales_off_home_tier() -> void:
 	b.stats = (Tune.table("bosses")["morena"] as Dictionary).duplicate(true)
 	b.tier = 2
 	b.max_hp = float(b.stats.hp)
+	var morena_hp := float(b.stats.hp)
 	b._route_scale()
-	assert_float(b.max_hp).is_equal_approx(1140.0, 0.01)
+	assert_float(b.max_hp).is_equal_approx(morena_hp * 0.75, 0.01)
 	assert_float(float(b.stats.dmg)).is_equal_approx(19.0 * 0.9, 0.001)
 	var l: LairBoss = auto_free(LairBoss.new())
 	l.stats = (Tune.table("bosses")["likho"] as Dictionary).duplicate(true)
 	l.tier = 3
 	l.max_hp = float(l.stats.hp)
+	var likho_hp := float(l.stats.hp)
 	l._route_scale()
-	assert_float(l.max_hp).is_equal_approx(1537.5, 0.01)
+	assert_float(l.max_hp).is_equal_approx(likho_hp * 1.25, 0.01)
 
 func test_boss_off_home_on_linear_route_is_unchanged() -> void:
 	# a check or test that spawns Морена at tier 1 on a linear route: no scaling
