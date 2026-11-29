@@ -10,9 +10,9 @@ signal chosen(god: String)
 
 ## UX-4 / SD-03: the card grew 120 px in height (and 60 in width) for the
 ## status line, the four slot runes, duos, legend and the consequence.
-const CARD: Vector2 = Vector2(440, 640)
+const CARD: Vector2 = Vector2(440, 680)
 const GAP: float = 48.0
-const TOP: float = 270.0
+const TOP: float = 256.0
 ## Slots listed on a card, in order (SD-03: Удар, Рывок, Вспышка, Свойство).
 const PREVIEW_SLOTS: Array[String] = ["strike", "dash", "flare", "passive"]
 const C_GOLD: Color = Color("#FFC94A")
@@ -185,7 +185,7 @@ func _draw_card(font: Font, r: Rect2, g: String, row: Dictionary, col: Color) ->
 	if desc != "":
 		draw_multiline_string(font, r.position + Vector2(pad, 286), desc, HORIZONTAL_ALIGNMENT_CENTER, inner, 20, 2, Color(0.86, 0.84, 0.78))
 	var pv := preview(build, g, Tune.table("gods"), boss_mark_of(g))
-	var y := r.position.y + 350.0
+	var y := r.position.y + 340.0
 	for sr: Dictionary in pv.slots:
 		var ic := Vector2(r.position.x + pad + 24.0, y)
 		if bool(sr.have):
@@ -203,9 +203,8 @@ func _draw_card(font: Font, r: Rect2, g: String, row: Dictionary, col: Color) ->
 		elif String(sr.replace) != "":
 			sub = Loc.t("заменит: %s ур.%d") % [Loc.t(String(sr.replace)), int(sr.replace_level)]
 		draw_string(font, Vector2(tx, y + 18), sub, HORIZONTAL_ALIGNMENT_LEFT, tw, 18, sc)
-		y += 58.0
-	y = r.position.y + 590.0 - 36.0
-	var extra: Array[String] = []
+		y += 54.0
+	y = r.position.y + 568.0
 	if not (pv.duos as Array).is_empty():
 		var dx := r.position.x + pad
 		draw_string(font, Vector2(dx, y), Loc.t("Дуэты:"), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.8, 0.8, 0.75))
@@ -216,9 +215,7 @@ func _draw_card(font: Font, r: Rect2, g: String, row: Dictionary, col: Color) ->
 		if int(pv.duo_more) > 0:
 			draw_string(font, Vector2(dx - 6, y), "+%d" % int(pv.duo_more), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.8, 0.8, 0.75))
 	if String(pv.legend) != "":
-		extra.append(Loc.t("Легенда: %s") % Loc.t(String(pv.legend)))
+		draw_string(font, Vector2(r.position.x + pad, y), Loc.t("Легенда: %s") % Loc.t(String(pv.legend)), HORIZONTAL_ALIGNMENT_RIGHT, inner, 18, C_GOLD)
 	if String(pv.against) != "":
-		extra.append(Loc.t(String(pv.against)))
-	if not extra.is_empty():
-		draw_string(font, Vector2(r.position.x + pad, y), " · ".join(extra), HORIZONTAL_ALIGNMENT_RIGHT, inner, 18, C_GOLD)
-	draw_string(font, r.position + Vector2(pad, r.size.y - 26), Loc.t(String(pv.consequence)), HORIZONTAL_ALIGNMENT_CENTER, inner, 20, Color(0.8, 0.88, 0.78) if int(pv.runes_held) == 0 else C_GOLD)
+		draw_string(font, Vector2(r.position.x + pad, y + 30), Loc.t(String(pv.against)), HORIZONTAL_ALIGNMENT_CENTER, inner, 20, C_GOLD)
+	draw_string(font, r.position + Vector2(pad, r.size.y - 34), Loc.t(String(pv.consequence)), HORIZONTAL_ALIGNMENT_CENTER, inner, 20, Color(0.8, 0.88, 0.78) if int(pv.runes_held) == 0 else C_GOLD)
