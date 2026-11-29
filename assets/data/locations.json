@@ -1,5 +1,5 @@
 {
-  "_note": "Locations by tier, land = location id of navi.json kinds (Витки Нави, Navi.kinds_at), GDD room-generation-and-doors §3.1, enemies-and-elites §3.3, art-bible §4.1. lib = chunk library chunks_<lib>.json; roster/late = pack kinds; look = room colours (sky = clear colour, far/mid = parallax layers with their scroll factor par_far/par_mid, near = ground, plat, accent = eyes/glow, props = background props kind) and darkness = base darkness of the room (amulet-and-flare F5 'darkness'). Tiers 4-5 reuse the swamp until their content exists. intro (bestiary §3.6) = room number k from which a kind joins packs; a location with intro builds packs by EnemyRoster.pack_kinds_intro (role caps §3.7) and ignores late.",
+  "_note": "Locations by tier, land = location id of navi.json kinds (Витки Нави, Navi.kinds_at), GDD room-generation-and-doors §3.1, enemies-and-elites §3.3, art-bible §4.1. lib = chunk library chunks_<lib>.json; roster/late = pack kinds; look = room colours (sky = clear colour, far/mid = parallax layers with their scroll factor par_far/par_mid, near = ground, plat, accent = eyes/glow, props = background props kind) and darkness = base darkness of the room (amulet-and-flare F5 'darkness'). Tiers 4-5 have their own graph libraries (bridge, koschei: LD-1, LD-2). intro (bestiary §3.6) = room number k from which a kind joins packs; a location with intro builds packs by EnemyRoster.pack_kinds_intro (role caps §3.7) and ignores late.",
   "1": {
     "land": "swamp",
     "name": "Топь Кикиморы",
@@ -177,7 +177,7 @@
     "boss_name": "Кощей Бессмертный",
     "res": "pearls",
     "res_name": "иней-камень",
-    "lib": "swamp",
+    "lib": "koschei",
     "roster": [
       "bone_warrior",
       "kostnik",

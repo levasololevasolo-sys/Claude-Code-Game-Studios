@@ -58,7 +58,7 @@ func circles() -> Array[Vector3]:
 	for b in get_tree().get_nodes_in_group(Brazier.GROUP):
 		var bz := b as Brazier
 		if bz and bz.lit:
-			out.append(Vector3(bz.position.x, bz.position.y - 30.0, float(cfg.brazier_r)))
+			out.append(Vector3(bz.position.x, bz.position.y - 30.0, bz.light_r if bz.light_r > 0.0 else float(cfg.brazier_r)))
 	return out
 
 ## Spots for the Darkness shader.

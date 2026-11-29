@@ -25,8 +25,8 @@ import sys
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 KINDS = {"entry", "corr", "bridge", "arena", "hall", "shaft", "climb", "nook", "secret", "gauntlet",
-         "fork", "altar", "junction", "lairgate", "seal"}
-MARKS = set("EFCHPGLKIZOVjUYTM")
+         "fork", "altar", "junction", "lairgate", "seal", "secret_trail"}
+MARKS = set("EFCHPGLKIZOVjUYTMoaw")
 
 
 def socket_cells(side, k, w, h, mw, mh):

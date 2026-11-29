@@ -23,7 +23,7 @@ const REPEATABLE: Array[String] = ["shaft", "climb"]
 ## Marker characters a template grid may hold; they become "." in the composed grid.
 ## Late locations (LD-1, LD-2): j fire vent, U landmark «Щит героя», Y svetets,
 ## T Istukan spot, M chain pendulum.
-const MARKS: String = "EFCHPGLKIZOVjUYTM"
+const MARKS: String = "EFCHPGLKIZOVjUYTMoaw"
 
 static var _libs: Dictionary = {}
 

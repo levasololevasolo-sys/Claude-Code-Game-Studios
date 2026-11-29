@@ -190,7 +190,7 @@ func span_at(p: Vector2) -> Dictionary:
 	var wall_l := false
 	while true:
 		var n := Vector2i(l - 1, c.y)
-		if solid(n) or at(n) == "S" or at(n) == "A":
+		if solid(n) or at(n) == "S" or at(n) == "A" or at(n) == "Q":
 			wall_l = true
 			break
 		if not floor_cell(Vector2i(l - 1, fy)) or at(n) == "^":
@@ -200,7 +200,7 @@ func span_at(p: Vector2) -> Dictionary:
 	var wall_r := false
 	while true:
 		var n := Vector2i(r + 1, c.y)
-		if solid(n) or at(n) == "S" or at(n) == "A":
+		if solid(n) or at(n) == "S" or at(n) == "A" or at(n) == "Q":
 			wall_r = true
 			break
 		if not floor_cell(Vector2i(r + 1, fy)) or at(n) == "^":
