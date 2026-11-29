@@ -18,7 +18,12 @@
     "frost": { "root": -1, "mode": "minor", "bpm": 52 },
     "boss_kikimora": { "root": 2, "mode": "minor", "bpm": 104 },
     "boss_likho": { "root": 4, "mode": "minor", "bpm": 116 },
-    "boss_morena": { "root": -1, "mode": "minor", "bpm": 92 }
+    "boss_morena": { "root": -1, "mode": "minor", "bpm": 92 },
+    "bridge": { "root": 5, "mode": "minor", "bpm": 66 },
+    "koschei": { "root": 0, "mode": "minor", "bpm": 48 },
+    "boss_gorynych": { "root": 5, "mode": "minor", "bpm": 132 },
+    "boss_koschei": { "root": 0, "mode": "minor", "bpm": 96 },
+    "boss_yaga": { "root": -3, "mode": "minor", "bpm": 140 }
   },
   "motif": { "db": -5.0, "bus": "UI", "offer_db": -10.0 },
   "flare_motif": { "db": -2.0, "bus": "SFX" },

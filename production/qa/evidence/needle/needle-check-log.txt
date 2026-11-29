@@ -1,0 +1,53 @@
+OK   a run started
+  rune taken: kupala_p (offer ["kupala_p", "kupala_d", "kupala_a"])
+OK   the run starts without the needle
+  enter level tier 5 seed 2096808931: 46 rooms, 2 forks (2,2 trails), 16 packs, 7 chests, attempts 1, reward 1 { "type": "loot", "god": "" }
+screenshot needle-01-tier5.png
+OK   entering tier 5 opens the codex place «kingdom» (Места 2/5)
+OK   tier 5 plays as a level (phase level)
+  lair door entered
+  boss koschei weakness mult 1.00
+  enter lair tier 5 room 1 (w 2200, packs 0), reward {  }, hp 100
+OK   the lair of tier 5 holds KoscheiBoss
+  bark lair: Хозяин дома. Постучу.
+phase 2 chain: chest (attack log tail ["teleport"])
+screenshot needle-02-chest.png
+phase 2 chain: hare (attack log tail ["teleport", "hare"])
+screenshot needle-03-hare.png
+phase 2 chain: duck (attack log tail ["hare", "spears", "duck"])
+screenshot needle-04-duck.png
+phase 2 chain: egg (attack log tail ["duck", "breath", "egg"])
+screenshot needle-05-egg.png
+phase 2 chain: needle (attack log tail ["breath", "egg", "needle"])
+screenshot needle-06-needle.png
+  boss koschei killed: +40 embers
+hero stepped up to a running chain item 0 times (position only; every chain step is a real swing)
+OK   the hero's swings broke the chain to the needle (needle_broken)
+OK   chain step chest reached (attack log ["hare", "duck", "egg", "needle"])
+OK   chain step hare reached (attack log ["hare", "duck", "egg", "needle"])
+OK   chain step duck reached (attack log ["hare", "duck", "egg", "needle"])
+OK   chain step egg reached (attack log ["hare", "duck", "egg", "needle"])
+OK   chain step needle reached (attack log ["hare", "duck", "egg", "needle"])
+OK   Кощей fell in 769 frames (phase 3)
+screenshot needle-06b-kneel.png
+OK   run.needle is true after Кощей fell (set by RunDirector, not by the check)
+OK   run.story_ev holds needle_found: ["rune_first", "needle_found"]
+OK   win_scenes(1, needle, …) = ["koschei_truth"] holds koschei_truth
+OK   win_scenes(wins_before 4, needle, …) = ["koschei_truth", "bridge_whole"]
+  cleared lair 1 -> reward { "type": "lair", "god": "" } at x 1550 (room w 2200)
+OK   the lair clears (phase reward)
+  lair gods offered: ["veles", "zhiva", "kupala"]
+  lair god chosen: veles (of ["veles", "zhiva", "kupala"])
+  god voice veles: Мёртвые мои. Ты пока нет.
+  rune taken: veles_d (offer ["veles_d", "veles_a", "veles_f"])
+  bark rune: Беру. Спасибо, боги.
+  doors (since_god 0, gap_need 2): Привал
+OK   the lair opens the haven door
+  enter door 0: Привал
+  win: last built boss of tier 5 beaten (wins before 4, needle true)
+  win scenes: koschei_truth, bridge_whole
+screenshot needle-07-koschei-truth.png
+OK   koschei_truth played before the finale
+OK   the Finale (bridge_whole) starts after the needle win with meta.wins = 4
+screenshot needle-08-finale.png
+DONE: 0 failed checks

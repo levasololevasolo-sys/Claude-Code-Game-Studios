@@ -41,10 +41,11 @@ func test_vfx_grass_freed_leaves_nothing() -> void:
 	add_child(g)
 	await get_tree().process_frame
 	var o0 := _objects()
+	var orphans0 := _orphans()  # earlier suites may have left their own
 	g.queue_free()
 	await get_tree().process_frame
 	await get_tree().process_frame
 	# the node, its front child, the material, the two multimeshes, the mesh,
 	# the lean image and texture all go
 	assert_int(_objects()).is_less(o0)
-	assert_int(_orphans()).is_equal(0)
+	assert_int(_orphans()).is_less_equal(orphans0)

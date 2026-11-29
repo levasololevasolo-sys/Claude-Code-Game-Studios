@@ -155,6 +155,8 @@ func plate_lines(a: float) -> Array[Dictionary]:
 	var col := colour().lightened(0.25)
 	col.a = a
 	out.append({ "text": Loc.t(label()), "size": FS_REWARD, "colour": col })
+	for l: Variant in info.get("lines", []):  # next_loc of the route choice: boss, resource (LD-4)
+		out.append({ "text": Loc.t(String(l)), "size": FS_HEAD, "colour": Color(1, 1, 1, a) })
 	if note != "":
 		out.append({ "text": Loc.t(note), "size": FS_KEY, "colour": Color(1, 1, 1, a) })
 	elif near and active:
@@ -251,10 +253,52 @@ func _draw_lines(font: Font, text_y: float, a: float) -> void:
 		draw_string_outline(font, Vector2(r.position.x, base), String(l.text), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, fs, 4, Color(0.05, 0.03, 0.04, 0.9 * a))
 		draw_string(font, Vector2(r.position.x, base), String(l.text), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, fs, l.colour)
 		y += hs[i]
+	var icons: Array = info.get("icons", [])
+	if not icons.is_empty():  # route door (LD-4): roster icons over the plate
+		_draw_icons(icons, Vector2(r.get_center().x, r.position.y - ICON_PX * 0.5 - 4.0), a)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 ## Local y of the plate's bottom from the last draw (neighbours lay out with it).
 var _plate_y: float = -H - 100.0
+
+## Size of one enemy icon on a route door, px.
+const ICON_PX: float = 44.0
+
+## Route door (TZ LD-4): the first idle frame of up to three roster kinds of
+## the location behind it, side by side, centred on `c`. A kind without drawn
+## art gets a small dark disc.
+func _draw_icons(ids: Array, c: Vector2, a: float) -> void:
+	var n := ids.size()
+	var gap := ICON_PX + 8.0
+	for i in n:
+		var p := c + Vector2((float(i) - (n - 1) * 0.5) * gap, 0.0)
+		draw_circle(p, ICON_PX * 0.56, Color(0.03, 0.04, 0.05, 0.75 * a))
+		var fr := Door.icon_frame(String(ids[i]))
+		if fr.is_empty():
+			draw_circle(p, ICON_PX * 0.2, Color(0.6, 0.6, 0.6, a))
+			continue
+		var cell: Vector2 = fr.cell
+		var k := ICON_PX / maxf(cell.x, cell.y)
+		var sz := cell * k
+		draw_texture_rect_region(fr.tex, Rect2(p - sz * 0.5, sz), Rect2(Vector2.ZERO, cell), Color(1, 1, 1, a))
+
+static var _icon_cache: Dictionary = {}
+
+## {tex, cell} of kind `id`'s first idle frame (DrawnEnemyVisual registry),
+## {} when it has no drawn sheet.
+static func icon_frame(id: String) -> Dictionary:
+	if _icon_cache.has(id):
+		return _icon_cache[id]
+	var out := {}
+	var sk := DrawnEnemyVisual.sheet_kind(id)
+	if sk != "":
+		var row: Dictionary = (DrawnEnemyVisual.registry().get("kinds", {}) as Dictionary).get(sk, {})
+		var path := DrawnEnemyVisual.ROOT + "%s/%s_idle.png" % [sk, sk]
+		var cell: Array = row.get("cell", [])
+		if cell.size() == 2 and ResourceLoader.exists(path):
+			out = { "tex": load(path) as Texture2D, "cell": Vector2(float(cell[0]), float(cell[1])) }
+	_icon_cache[id] = out
+	return out
 
 ## Опасная дверь (redesign-plan БС-1): a dark gate with claw-torn planks and a
 ## red ink-outlined warning sign above it, pulsing; the Хозяин's eyes in the gap.

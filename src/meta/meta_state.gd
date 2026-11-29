@@ -32,7 +32,7 @@ var lantern: String = "ring"
 ## Dialogue memory (living-world §1.4): said, flags, deaths_by, killed_by_count,
 ## fresh (events of the last run), visits, last (repeat line -> visit), ambient_recent;
 ## story wiring (StoryRules): gods_seen, duos_seen, weapons_found, needles,
-## death_streak, embers_spent (+_total), wins_no_needle, pending (base events for
+## death_streak, embers_spent (+_total), koschei_fled, pending (base events for
 ## the next visit), god_seen / god_recent (god lines), history (last runs);
 ## Пепел (Ash): vows (id -> rank), ash (their points), ash_best (most points won with);
 ## codex (fix-plan P1-14): met (enemy kind -> kills), places (location -> true),
@@ -74,7 +74,7 @@ static func story_defaults() -> Dictionary:
 	return { "said": {}, "flags": {}, "deaths_by": {}, "killed_by_count": {}, "fresh": [],
 		"visits": 0, "last": {}, "ambient_recent": [],
 		"gods_seen": {}, "duos_seen": {}, "weapons_found": 0, "needles": 0, "death_streak": 0,
-		"embers_spent": 0, "embers_spent_total": 0, "wins_no_needle": 0, "pending": [],
+		"embers_spent": 0, "embers_spent_total": 0, "koschei_fled": 0, "pending": [],
 		"god_seen": {}, "god_recent": [], "history": [], "deaths": 0,
 		"vows": {}, "ash": 0, "ash_best": 0,
 		"met": {}, "places": {}, "threads": {}, "threads_k": {} }
@@ -141,7 +141,7 @@ static func from_dict(d: Dictionary) -> MetaState:
 	if not st.get("threads_k") is Dictionary:
 		st["threads_k"] = {}  # ТЗ N-2: a save from before the killer threads
 	st.visits = int(st.visits)
-	for k: String in ["weapons_found", "needles", "death_streak", "embers_spent", "embers_spent_total", "wins_no_needle"]:
+	for k: String in ["weapons_found", "needles", "death_streak", "embers_spent", "embers_spent_total", "koschei_fled"]:
 		st[k] = int(st[k])
 	m.story = st
 	m.difficulty = String(d.get("difficulty", "")) if d.get("difficulty") is String else ""
