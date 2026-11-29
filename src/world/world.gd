@@ -282,6 +282,10 @@ func _ready() -> void:
 			var l2: Node = (load("res://tests/integration/run/level2_check_driver.gd") as GDScript).new()
 			l2.set("out_dir", a.trim_prefix("--level2-check="))
 			add_child(l2)
+		elif a.begins_with("--mbrun-check="):  # redesign БС-1: door, trophy, share
+			var mbr: Node = (load("res://tests/integration/run/miniboss_run_check_driver.gd") as GDScript).new()
+			mbr.set("out_dir", a.trim_prefix("--mbrun-check="))
+			add_child(mbr)
 		elif a.begins_with("--swap-check="):
 			var swc: Node = (load("res://tests/integration/combat/swap_check_driver.gd") as GDScript).new()
 			swc.set("out_dir", a.trim_prefix("--swap-check="))
