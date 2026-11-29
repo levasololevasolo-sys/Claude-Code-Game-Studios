@@ -35,6 +35,7 @@ func test_boss_on_vitok_zero_gives_no_fern() -> void:
 func test_boss_fern_grows_every_five_vitki() -> void:
 	assert_int(int(Legacy.earn(5, 1, false, 0, false, _t()).boss)).is_equal(2)
 	assert_int(int(Legacy.earn(15, 1, false, 0, false, _t()).boss)).is_equal(4)
+	assert_int(int(Legacy.earn(20, 1, false, 0, false, _t()).boss)).is_equal(5)
 	assert_int(int(Legacy.earn(4, 2, false, 0, false, _t()).boss)).is_equal(2)
 
 func test_first_win_of_the_game_gives_twelve() -> void:
@@ -43,9 +44,9 @@ func test_first_win_of_the_game_gives_twelve() -> void:
 	assert_int(int(g.embers)).is_equal(0)
 
 func test_first_win_on_vitok_six_with_ash_seven() -> void:
-	# AC 4: 2 + 3 + 2 + 4 = 11 (bosses not counted here) and +600 embers.
+	# AC 4: 2 + 2 + 2 + 4 = 10 (bosses not counted here) and +600 embers.
 	var g := Legacy.earn(6, 0, true, 7, true, _t())
-	assert_int(int(g.fern)).is_equal(11)
+	assert_int(int(g.fern)).is_equal(10)
 	assert_int(int(g.embers)).is_equal(600)
 
 func test_bank_run_second_win_on_same_vitok_has_no_bonus() -> void:
@@ -58,13 +59,13 @@ func test_bank_run_second_win_on_same_vitok_has_no_bonus() -> void:
 	assert_int(Legacy.fern(m)).is_equal(int(a.fern) + int(b.fern))
 
 func test_bank_run_full_tree_banks_fern_as_embers() -> void:
-	var m := _meta(15)
+	var m := _meta(20)
 	var ranks := {}
 	for n: Dictionary in Legacy.nodes(_t()):
 		ranks[n.id] = Legacy.max_rank(n)
 	(m.extra[Legacy.SAVE_KEY] as Dictionary)["ranks"] = ranks
 	var e0 := m.embers
-	var g := Legacy.bank_run(m, 15, 1, false, 0, [], _t())
+	var g := Legacy.bank_run(m, 20, 1, false, 0, [], _t())
 	assert_int(Legacy.fern(m)).is_equal(0)
 	assert_int(m.embers - e0).is_equal(int(g.fern) * 100)
 
@@ -110,7 +111,7 @@ func test_gift_buys_exactly_every_vitok_one_node() -> void:
 	assert_int(Legacy.fern(m)).is_equal(0)
 
 func test_table_totals_match_design() -> void:
-	# AC 12: 24 nodes, 260 fern, 13 000 embers, embers = 50 × fern.
+	# AC 12: 28 nodes, 374 fern, 18 700 embers, embers = 50 × fern.
 	var f := 0
 	var e := 0
 	for n: Dictionary in Legacy.nodes(_t()):
@@ -119,14 +120,14 @@ func test_table_totals_match_design() -> void:
 			f += int(c.fern)
 			e += int(c.embers)
 			assert_int(int(c.embers)).is_equal(int(c.fern) * 50)
-	assert_int(Legacy.nodes(_t()).size()).is_equal(24)
-	assert_int(f).is_equal(260)
-	assert_int(e).is_equal(13000)
+	assert_int(Legacy.nodes(_t()).size()).is_equal(28)
+	assert_int(f).is_equal(374)
+	assert_int(e).is_equal(18700)
 
 # ---------------- effects ----------------
 
 func test_effects_sum_per_rank() -> void:
-	var m := _meta(15)
+	var m := _meta(20)
 	(m.extra[Legacy.SAVE_KEY] as Dictionary)["ranks"] = { "root_hp": 3, "trunk_arm": 2, "root_second": 1 }
 	var fx := Legacy.effects(m, _t())
 	assert_float(float(fx.hero_hp)).is_equal_approx(45.0, 0.001)
@@ -154,6 +155,14 @@ func test_toggle_unbought_node_does_nothing() -> void:
 	var m := _meta(1)
 	assert_bool(Legacy.toggle(m, "root_hp")).is_false()
 	assert_bool(Legacy.is_off(m, "root_hp")).is_false()
+
+func test_start_quality_sums_and_caps_at_three_stars() -> void:
+	Legacy.fx = { "start_quality": 2.0 }
+	assert_int(Legacy.start_q()).is_equal(3)
+	Legacy.fx = { "start_quality": 5.0 }
+	assert_int(Legacy.start_q()).is_equal(3)
+	Legacy.fx = {}
+	assert_int(Legacy.start_q()).is_equal(1)
 
 func test_location_charge_caps_at_ready() -> void:
 	Legacy.fx = { "flare_charge_start": 25.0 }

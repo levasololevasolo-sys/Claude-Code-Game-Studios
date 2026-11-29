@@ -1,0 +1,26 @@
+OK   start rune offer
+  rune taken: kupala_p (offer ["kupala_p", "kupala_s", "kupala_f"])
+OK   empty tree: max hp 100
+  prebuild level tier 1 seed 587150457 on a worker thread
+  artifacts granted: vereteno_doli, arkan, svarogov_molot, razryv_trava, zhaleyka, gromovaya_strelka, kresalo, son_trava, pero_zhar_ptitsy, klubok, greben
+  run ended (win): Где: Топь Кикиморы, комната 1 | Сложность: Былина | Комнат зачищено: 0   Убито врагов: 0   Хозяев логова повержено: 1 | Дары богов в этом забеге: |   Свойство — Купальский жар (ур. 1) | Добыча забега: угли 0    | Банк углей: 0 → 0   (забегов всего: 1) | Открыт виток 1: Закон Обмана — |    Нечисть научилась ложному замаху: не бей на первый блеск. | Жар-цвет: +12   (победа 2, Дар Доли 10) | Цель у Потапа: Голова, ярус 1. Не хватает: угли: есть 0 из 150, болотное железо: есть 0 из 12
+OK   summary after the win
+OK   summary names the opened виток: ["Где: Топь Кикиморы, комната 1", "Сложность: Былина", "Комнат зачищено: 0   Убито врагов: 0   Хозяев логова повержено: 1", "Дары богов в этом забеге:", "  Свойство — Купальский жар (ур. 1)", "Добыча забега: угли 0   ", "Банк углей: 0 → 0   (забегов всего: 1)", "Открыт виток 1: Закон Обмана —", "   Нечисть научилась ложному замаху: не бей на первый блеск.", "Жар-цвет: +12   (победа 2, Дар Доли 10)", "Цель у Потапа: Голова, ярус 1. Не хватает: угли: есть 0 из 150, болотное железо: есть 0 из 12"]
+OK   first win banks 12 Жар-цвет: 12
+screenshot legacy-summary-win.png
+  enter base: visit 1, lines ["dolya", "potap", "sova", "bayun", "chur", "prorok"], save true
+OK   the base opens after the summary
+OK   the tree stands in the yard after a win
+screenshot legacy-base-tree.png
+OK   the tree menu opens
+screenshot legacy-tree-menu.png
+OK   Корни opens from the branch list
+OK   «Сок корня» 1: fern 9, embers 4850
+OK   «Сок корня» switched off
+OK   back on: max hp 115
+screenshot legacy-tree-roots.png
+OK   the Пророк opens «Виток Нави»
+OK   витки 0..4 listed and the next one shown: 6
+OK   виток 2 picked: Navi.level 2
+screenshot legacy-prophet-vitki.png
+DONE: 0 failed checks

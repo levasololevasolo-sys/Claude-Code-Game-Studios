@@ -223,7 +223,8 @@ func _apply_patrons() -> void:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash([run.run_seed, "patrons"])
 		var pairs := Patrons.duo_pairs(build.table)
-		keep = Patrons.pick(rng, open, pairs, int(Tune.f("patrons_n")), int(Tune.f("patrons_min_duos")))
+		# Родовое древо «Пятый покровитель»: one more patron (Patrons.pick keeps it within the open gods).
+		keep = Patrons.pick(rng, open, pairs, int(Tune.f("patrons_n")) + roundi(Legacy.add("patrons")), int(Tune.f("patrons_min_duos")))
 		run.patrons = Array(keep)
 		if keep.size() > 1:
 			_note("patrons: %s (duo pairs %d)" % [keep, Patrons.pairs_in(keep, pairs)])
@@ -757,7 +758,7 @@ func _offer(god: String, done: Callable) -> void:
 	# Родовое древо: «Широкая крона» (+cards), «Сродство» (+duo chance).
 	var opts := { "duos_open": duos_open, "embers": run.embers if run else 0,
 		"duo_force": Patrons.duo_forced(dry, int(Tune.f("duo_pity"))), "loc": run.tier if run else 1,
-		"extra": roundi(Legacy.add("rune_choices")), "duo_add": Legacy.add("duo_chance") }
+		"extra": roundi(Legacy.add("rune_choices")), "duo_add": Legacy.add("duo_chance"), "legend_add": Legacy.add("legend_chance") }
 	var first := build.take_log.is_empty()
 	var scr := world.open_rune_offer(god, false, opts)
 	if run:
@@ -854,7 +855,7 @@ func _save_build() -> void:
 func _start_weapons() -> void:
 	var m: MetaState = game.meta
 	# Родовое древо «Добрая заготовка»: the bought weapon leaves the gate at ★★.
-	var w := Weapon.from_dict({ "id": m.weapon, "q": 1 + roundi(Legacy.add("start_quality")) })
+	var w := Weapon.from_dict({ "id": m.weapon, "q": Legacy.start_q() })
 	if w == null:
 		w = Weapon.make("blade" if bool(m.weapons.get("blade", false)) else "stick")
 	world.arm = w

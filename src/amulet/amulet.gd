@@ -41,7 +41,8 @@ static func make(p_id: String, p_tune: Dictionary, p_row: Dictionary = {}, p_lev
 	a.tune = p_tune
 	a.row = p_row if not p_row.is_empty() else Tune.row("amulets", p_id)
 	a.level = p_level
-	a.cap = AmuletRules.cap_for(p_level, first_run, p_tune)
+	# Родовое древо «Чаша света» (charge_cap) widens the cap like the c_cap_add mod.
+	a.cap = AmuletRules.cap_for(p_level, first_run, p_tune) + Legacy.add("charge_cap")
 	a.base_cap = a.cap
 	return a
 

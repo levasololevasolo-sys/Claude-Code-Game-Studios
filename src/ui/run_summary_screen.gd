@@ -119,7 +119,9 @@ static func legacy_lines(s: Dictionary, nt: Dictionary, lt: Dictionary) -> Packe
 	var mx := int(s.get("navi_max_after", 0))
 	if won and mx > int(s.get("navi_max_before", mx)):
 		var law := Navi.law_of(mx, nt)
-		out.append("Открыт виток %d: %s — %s" % [mx, String(law.get("name", "")), String(law.get("desc", ""))])
+		# two lines: the long law text would shrink the whole line (review of legacy-summary-win.png)
+		out.append("Открыт виток %d: %s —" % [mx, String(law.get("name", ""))])
+		out.append("   " + String(law.get("desc", "")))
 	var f: Dictionary = s.get("fern", {}) if s.get("fern") is Dictionary else {}
 	var nm := String((lt.get("currency", {}) as Dictionary).get("name", "Жар-цвет"))
 	if int(f.get("overflow", 0)) > 0:

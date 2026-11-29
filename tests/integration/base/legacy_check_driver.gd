@@ -127,7 +127,7 @@ func _run() -> void:
 	_check(ok, "the Пророк opens «Виток Нави»")
 	if ok:
 		var nv := b.screen as ShopScreen
-		_check(nv.rows.size() == 5, "витки 0..4 listed: %d" % nv.rows.size())
+		_check(nv.rows.size() == 6, "витки 0..4 listed and the next one shown: %d" % nv.rows.size())
 		nv.pick(2)
 		_check(Navi.picked(game.meta) == 2 and Navi.level == 2, "виток 2 picked: Navi.level %d" % Navi.level)
 		nv.sel = 2

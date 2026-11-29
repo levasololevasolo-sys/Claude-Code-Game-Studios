@@ -37,6 +37,14 @@ static func mult(key: String) -> float:
 static func on(key: String) -> bool:
 	return add(key) > 0.0
 
+## Highest weapon quality (★★★, Заветное; weapons-and-loot 4.3).
+const Q_MAX: int = 3
+
+## Quality of the bought weapon a run starts with: ★ + start_quality, summed over
+## «Добрая заготовка» and «Заветный клинок», never above ★★★.
+static func start_q() -> int:
+	return clampi(1 + roundi(add("start_quality")), 1, Q_MAX)
+
 ## The hero's maximum health: tuning player_hp + hero_hp («Сок корня»).
 static func max_hp() -> float:
 	return Tune.f("player_hp") + add("hero_hp")

@@ -570,13 +570,12 @@ func _legacy_changed() -> void:
 static func navi_row(m: MetaState, t: Dictionary) -> Dictionary:
 	return { "text": "Виток Нави", "sub": "сейчас: %s · открыто до витка %d" % [Navi.title_of(Navi.picked(m), t), Navi.reached(m)], "enabled": true }
 
-## «следующий: Закон … — …» or the line for the last виток. Pure.
+## «следующий: Виток N · Закон …» or the line for the last виток. Pure.
 static func navi_next(m: MetaState, t: Dictionary) -> String:
 	var nx := Navi.reached(m) + 1
-	var law := Navi.law_of(nx, t)
-	if nx > Navi.cap(t) or law.is_empty():
+	if nx > Navi.cap(t) or Navi.law_of(nx, t).is_empty():
 		return "все витки открыты"
-	return "следующий: %s — %s" % [String(law.get("name", "")), String(law.get("desc", ""))]
+	return "следующий: " + Navi.title_of(nx, t)
 
 ## Bank line of the виток list. Pure.
 static func navi_bank(m: MetaState, t: Dictionary) -> String:
@@ -595,6 +594,12 @@ static func navi_rows(m: MetaState, t: Dictionary) -> Array:
 		if n > 1:
 			sub += " · и законы витков 1–%d" % (n - 1)
 		out.append({ "text": text, "sub": sub, "enabled": true })
+	# the next виток's law, not pickable yet: what the next win brings
+	var nx := Navi.reached(m) + 1
+	var nl := Navi.law_of(nx, t)
+	if nx <= Navi.cap(t) and not nl.is_empty():
+		out.append({ "text": "Следующий: " + Navi.title_of(nx, t), "sub": String(nl.get("desc", "")), "enabled": false,
+			"note": "откроется победой на витке %d" % Navi.reached(m) })
 	return out
 
 # ---------------- Родовое древо ----------------
@@ -654,8 +659,10 @@ static func legacy_node_rows(m: MetaState, t: Dictionary, ns: Array) -> Array:
 			"max":
 				sub += " · все ступени"
 			"locked":
-				sub += " · откроется на витке %d" % Legacy.rank_level(n, r + 1)
-				note = "Откроется на витке %d" % Legacy.rank_level(n, r + 1)
+				# the disabled row shows the note after the sub; an enabled (bought) one in the sub
+				note = "откроется на витке %d" % Legacy.rank_level(n, r + 1)
+				if r > 0:
+					sub += " · ступень %d %s" % [r + 1, note]
 			_:
 				var c := Legacy.cost(n, r + 1, t)
 				sub += " · ступень %d" % (r + 1)
