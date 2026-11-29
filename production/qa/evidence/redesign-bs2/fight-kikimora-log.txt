@@ -1,0 +1,28 @@
+screenshot fight-kikimora-poster.png
+OK   poster of kikimora shown and gone (92 frames)
+OK   kikimora runs kikimora_boss.gd, hp 510
+screenshot fight-kikimora-start.png
+screenshot fight-kikimora-p1-arena.png
+screenshot fight-kikimora-p1-warn.png
+phase 1 attacks: ["throw", "pend"]
+-> phase 2 at hp 342 (line «Кикимора: «В топь, в тину, ко дну!»»)
+screenshot fight-kikimora-p2-roar.png
+screenshot fight-kikimora-p2-arena.png
+screenshot fight-kikimora-p2-attack.png
+screenshot fight-kikimora-p2-warn.png
+screenshot fight-kikimora-p2-open.png
+phase 2 attacks: ["grab", "grab"]
+-> phase 3 at hp 169 (line «Кикимора: «Запутаю! Кудель моя крепкая!»»)
+screenshot fight-kikimora-p3-roar.png
+screenshot fight-kikimora-p3-arena.png
+screenshot fight-kikimora-p3-warn.png
+screenshot fight-kikimora-p3-attack.png
+screenshot fight-kikimora-p3-open.png
+phase 3 attacks: ["strands", "strands", "strands", "strands", "drop"]
+OK   kikimora beaten in 1844 frames, all 3 phases (reached 3)
+OK   three phases reached
+OK   phase 2 brings new attacks ["grab"] (phase 1 had ["throw", "pend"])
+OK   phase 3 brings new attacks ["strands", "drop"] (phase 2 had ["grab"])
+screenshot fight-kikimora-dead.png
+hero hp lost (kept topped up): 100
+DONE: 0 failed checks

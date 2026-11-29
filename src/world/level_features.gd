@@ -52,6 +52,9 @@ static func attach(w: World, p_level: Dictionary, p_lr: LevelRoom, p_seed: int) 
 	f.tier = w.tier
 	f.lseed = int(p_level.get("seed", p_seed))
 	w.add_child(f)
+	# The level room is freed when the world leaves the level (the base, the
+	# next location); the features go with it (a freed lr crashed the base check).
+	p_lr.tree_exiting.connect(f.queue_free)
 	f.setup()
 	return f
 
@@ -209,12 +212,14 @@ func _found() -> void:
 ## Mutator id of the room the hero stands in ("" when none).
 func hero_mut() -> String:
 	var p := world.player
-	if p == null or not is_instance_valid(p):
+	if p == null or not is_instance_valid(p) or lr == null or not is_instance_valid(lr):
 		return ""
 	return String(muts.get(lr.room_at(p.position - Vector2(0, 20)), ""))
 
 func _physics_process(dt: float) -> void:
 	_t += dt
+	if lr == null or not is_instance_valid(lr):
+		return
 	var p := world.player
 	if p == null or not is_instance_valid(p):
 		return

@@ -5,6 +5,10 @@
 ## assets/art/sprites/boss_posters/<id>.png + boss_posters.json (built by
 ## tools/asset-pipeline/navart/posters.py). The boss holds still while it shows
 ## (LairBoss.poster_t). Timings: tuning.json boss_poster_time, boss_poster_in.
+## Redesign БС-3: about 1.5 s, a procedural lubok frame (LubokInk: ink, red
+## ochre, corner rosettes, halftone at the band's edges) around the card, and
+## skippable: jump, strike or interact after boss_poster_skip_after s ends it
+## (the boss wakes at once).
 class_name BossPoster
 extends CanvasLayer
 
@@ -65,11 +69,31 @@ func _ready() -> void:
 	_canvas.draw.connect(_draw_poster)
 	add_child(_canvas)
 
+## Actions that skip the poster.
+const SKIP_ACTIONS: Array[StringName] = [&"jump", &"strike", &"interact"]
+
+## Time the poster jumps to when skipped at `at`: straight into its fade-out
+## (never back in time). Pure (tested).
+static func skip_to(at: float, p_total: float) -> float:
+	return maxf(at, p_total - OUT_TIME)
+
+## Skips the poster: it fades out now and the boss stops holding still.
+func skip() -> void:
+	t = skip_to(t, total)
+	var b := get_parent() as LairBoss
+	if b and is_instance_valid(b):
+		b.poster_t = minf(b.poster_t, total - t)
+
 func _process(dt: float) -> void:
 	t += dt
 	if t >= total:
 		queue_free()
 		return
+	if t >= Tune.f("boss_poster_skip_after") and t < total - OUT_TIME:
+		for a in SKIP_ACTIONS:
+			if InputMap.has_action(a) and Input.is_action_just_pressed(a):
+				skip()
+				break
 	_canvas.queue_redraw()
 
 func _meta() -> Dictionary:
@@ -81,8 +105,12 @@ func _draw_poster() -> void:
 	if a <= 0.0:
 		return
 	var vp := Vector2(1920, 1080)
-	# A dark band across the screen so the card reads over any room.
-	_canvas.draw_rect(Rect2(0, 180, vp.x, 720), Color(0.02, 0.02, 0.03, 0.62 * a))
+	# A dark band across the screen so the card reads over any room, inked
+	# and framed like a lubok sheet, halftone fading in from its edges.
+	var band := Rect2(0, 180, vp.x, 720)
+	_canvas.draw_rect(band, Color(0.02, 0.02, 0.03, 0.62 * a))
+	LubokInk.halftone(_canvas, band, 26.0, 0.55 * a, Color("#2a2440"))
+	LubokInk.border(_canvas, band.grow_individual(-24.0, 0.0, -24.0, 0.0), 14.0, a)
 	var size := Vector2(1280, 640)
 	var meta := _m
 	if meta.has("size"):
@@ -97,10 +125,12 @@ func _draw_poster() -> void:
 			var q: Array = meta.plaque
 			plaque = Rect2(at + Vector2(float(q[0]), float(q[1])), Vector2(float(q[2]), float(q[3])))
 	else:
-		_canvas.draw_rect(plaque.grow(30), Color(0.85, 0.72, 0.5, a))
+		LubokInk.plaque(_canvas, plaque.grow(20), a)
 	var font: Font = UiFont.get_font()
 	var w := plaque.size.x
 	_canvas.draw_string(font, plaque.position + Vector2(0, 46), title, HORIZONTAL_ALIGNMENT_CENTER, w, 48, Color(NAME_COL, a))
 	_canvas.draw_string(font, plaque.position + Vector2(0, 84), String(row.get("nick", "")), HORIZONTAL_ALIGNMENT_CENTER, w, 24, Color(NICK_COL, a))
 	_canvas.draw_line(plaque.position + Vector2(w * 0.25, 100), plaque.position + Vector2(w * 0.75, 100), Color(NAME_COL, 0.6 * a), 2.0)
 	_canvas.draw_multiline_string(font, plaque.position + Vector2(10, 134), "«%s»" % String(row.get("line", "")), HORIZONTAL_ALIGNMENT_CENTER, w - 20, 22, 3, Color(LINE_COL, a))
+	if t >= Tune.f("boss_poster_skip_after"):
+		_canvas.draw_string(font, Vector2(vp.x - 440, 870), "прыжок / удар — дальше", HORIZONTAL_ALIGNMENT_RIGHT, 340, 18, Color(0.85, 0.8, 0.7, 0.55 * a))

@@ -1,7 +1,8 @@
 {
   "_note": "Armor slots and tier prices, GDD armor-and-hero-progression §3.2, §3.4, §4.1. embers(T) = round(e1 * g^(T-1) * cost_scale), resource(T) = round(r1 * gr^(T-1) * cost_scale), hearts(T) = hearts[T-1]. Tier 1 is paid in res1, tiers 2-4 in res. even_gap: tier T needs every slot at T - even_gap or higher. parts: HeroVisual slots dressed by this armor slot; the visual tier is the bought tier + 1 (art bible 5.6). titles: the lowest tier names the hero.",
   "e1": 150, "g": 2.0, "r1": 12, "gr": 2.0, "hearts": [0, 0, 1, 2], "hearts_res": "cores",
-  "cost_scale": 1.0, "max_tier": 4, "even_gap": 2,
+  "cost_scale": 2.0, "max_tier": 4, "even_gap": 2,
+  "_note_cost_scale": "balance pass 2026-11-29 (design/balance/balance-pass-2026-11-29.md): cost_scale 1.0 -> 2.0 (full armor at about run 28 on Былина in the model, see the doc). At 1.0 the full set (11250 embers, 228 gears, 336 pearls, 336 bronze, 15 cores) was bought by run 19 on Былина (target 25-40); embers were the binding price.",
   "titles": ["Павший", "Странник", "Ополченец", "Витязь", "Богатырь"],
   "slots": {
     "head":  { "name": "Голова", "res1": "gears", "res": "pearls", "bonus": "меньше урона", "parts": ["helmet", "aventail"],

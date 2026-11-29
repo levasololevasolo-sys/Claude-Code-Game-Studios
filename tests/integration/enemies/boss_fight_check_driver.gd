@@ -69,10 +69,22 @@ func _run() -> void:
 	p.hp = 400.0
 	_boss = LairBoss.make(boss_id)
 	_boss.title = String(Tune.row("bosses", boss_id).get("name", boss_id))
+	_boss.poster_on = true  # БС-3: the lubok poster on the wake
 	_w.spawn_enemy(_boss, Vector2(lw * 0.6, Tune.f("ground_y")), 0, true, 4242)
 	p.position = Vector2(lw * 0.25, Tune.f("ground_y"))
 	_w.cam.reset_smoothing()
 	await get_tree().physics_frame
+	# БС-3: wake her and catch the poster at full opacity, then let it go.
+	p.position.x = _boss.position.x - 360.0
+	for i in 45:
+		await get_tree().physics_frame
+	await _shot("fight-%s-poster.png" % boss_id)
+	var waited := 0
+	while _boss.poster_t > 0.0 and waited < 300:
+		waited += 1
+		await get_tree().physics_frame
+	_ok(_boss.poster_t <= 0.0 and waited < 300, "poster of %s shown and gone (%d frames)" % [boss_id, 45 + waited])
+	p.position.x = lw * 0.25
 	_ok(_boss.get_script().resource_path.get_file() != "lair_boss.gd" or boss_id == "kikimora", "%s runs %s, hp %d" % [boss_id, _boss.get_script().resource_path.get_file(), _boss.max_hp])
 	await _shot("fight-%s-start.png" % boss_id)
 	var frames := 0
@@ -81,6 +93,7 @@ func _run() -> void:
 	var hp0 := p.hp
 	var phase_frames := 0
 	var cur_seen := 1
+	var arena_at := 40
 	while is_instance_valid(_boss) and not _boss.dead and frames < PHASE_FRAMES * 3:
 		frames += 1
 		p.hp = maxf(p.hp, 300.0)
@@ -90,6 +103,10 @@ func _run() -> void:
 			_note("-> phase %d at hp %d (line «%s»)" % [cur, _boss.hp, _boss.line])
 			await get_tree().physics_frame
 			await _shot("fight-%s-p%d-roar.png" % [boss_id, cur])
+			arena_at = frames + 80
+		# БС-2: the phase arena once it settled (the banner still up).
+		if frames == arena_at:
+			await _shot("fight-%s-p%d-arena.png" % [boss_id, cur])
 		var log: Array = _phase_attacks.get_or_add(cur, [])
 		if _boss.attack_log.size() > 0 and (log.is_empty() or _boss.attack_log.size() > int(_phase_attacks.get("n_%d" % cur, 0))):
 			for i in range(int(_phase_attacks.get("n_seen", 0)), _boss.attack_log.size()):

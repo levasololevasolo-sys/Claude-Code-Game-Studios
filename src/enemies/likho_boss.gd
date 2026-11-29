@@ -131,7 +131,7 @@ func per_phase(key: String) -> float:
 
 ## Eye position in world space.
 func eye_pos() -> Vector2:
-	return position + Vector2(face * w * 0.12, -h * stat("gaze_eye_y"))
+	return position + Vector2(face * w * 0.12, -h * maxf(vis_scale, 1.0) * stat("gaze_eye_y"))
 
 func _enter_rage() -> void:
 	super()

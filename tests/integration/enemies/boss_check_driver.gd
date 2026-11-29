@@ -88,11 +88,14 @@ func _run() -> void:
 		_w.add_child(nd)
 		queue_free()
 		return
-	if boss_id == "likho" or boss_id == "gorynych":  # Змей Горыныч: a reskin of Лихо
+	if boss_id == "likho":
 		await _run_likho(boss_id)
 		return
-	if boss_id == "morena" or boss_id == "koschei":  # Кощей: a reskin of Морена
+	if boss_id == "morena":
 		await _run_morena(boss_id)
+		return
+	if boss_id == "gorynych" or boss_id == "koschei":  # own scripts since the three-phase fights
+		await _run_phases(boss_id)
 		return
 	var lw := Tune.f("lair_room_w")
 	var layout := { "w": lw, "plats": LairBoss.arena_plats(), "packs": [], "portal": false, "lair": true }
@@ -197,16 +200,25 @@ func _run_likho(id: String = "likho") -> void:
 	await _frames(20)
 	await _shot("boss-%s-intro.png" % id)
 	await _poster_check(id)
-	ok = await _fight(func() -> bool: return _boss.st == "gaze", 2400, 0.0)
-	_ok(ok, "gaze beam tracks: %s" % [_boss.attack_log])
-	await _frames(25)
-	await _shot("boss-%s-gaze.png" % id)
+	# The gaze is a phase-2 move when its phase-1 weight is 0 (bosses.json
+	# weights, boss-fights.md §3.2): then it is checked after the rage.
+	var gaze_p1 := float((row.weights as Array)[0][1]) > 0.0
+	if gaze_p1:
+		ok = await _fight(func() -> bool: return _boss.st == "gaze", 2400, 0.0)
+		_ok(ok, "gaze beam tracks: %s" % [_boss.attack_log])
+		await _frames(25)
+		await _shot("boss-%s-gaze.png" % id)
 	ok = await _fight(func() -> bool: return _boss.hazards.any(func(hz: Dictionary) -> bool: return hz.kind == "woe"), 3600, 0.0)
 	_ok(ok, "woe zones: %d" % _boss.hazards.size())
 	ok = await _fight(func() -> bool: return _boss.minions.size() > 0, 1800)
 	_ok(ok, "summon at 65%%: %d minions (hp %d)" % [_boss.minions.size(), _boss.hp])
 	ok = await _fight(func() -> bool: return _boss.phase >= 2, 1800)
 	_ok(ok and _boss.st == "roar", "rage below 50%%: phase %d, line «%s»" % [_boss.phase, _boss.line])
+	if not gaze_p1:
+		ok = await _fight(func() -> bool: return _boss.st == "gaze", 3000, 0.0)
+		_ok(ok, "gaze beam tracks in phase 2: %s" % [_boss.attack_log])
+		await _frames(25)
+		await _shot("boss-%s-gaze.png" % id)
 	ok = await _fight(func() -> bool: return lk.dark_state == "dark" and lk.dark_left < float(row.dark_time) - float(row.dark_fade) - 0.1, 900, 0.0)
 	await _frames(2)
 	var lmin := AmuletRules.light_min(Tune.data)
@@ -418,3 +430,56 @@ func _frost_rooms() -> void:
 	for e in get_tree().get_nodes_in_group("enemies"):
 		(e as Enemy).remove_from_group("enemies")
 		e.queue_free()
+
+## Горыныч and Кощей (own three-phase scripts, boss-fights.md §3.4-3.5; their
+## moves are checked by --boss-fight): the lair on the boss's tier, intro line
+## and the lubok poster (БС-3), attacks with wind-ups, every phase entered below
+## its own hp mark with the roar telegraph and the arena shift (БС-2), death into
+## the finisher's kneel and the cleanup. gate_off lets the scripted blows past
+## the heads-down / needle gates. Saves boss-<id>-intro/-poster/-p2/-p3/-dead.png.
+func _run_phases(id: String) -> void:
+	_w.tier = 4 if id == "gorynych" else 5
+	var row := Tune.row("bosses", id)
+	var lw := LairBoss.arena_w(id)
+	var layout := { "w": lw, "plats": LairBoss.arena_plats(id), "packs": [], "portal": false, "lair": true }
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1
+	_w.start_room(layout, rng)
+	await _frames(2)
+	var p := _w.player
+	p.scripted = true
+	p.hp = 500.0
+	_boss = LairBoss.make(id)
+	_boss.title = String(row.get("name", id))
+	_boss.poster_on = true
+	_boss.gate_off = true
+	_w.spawn_enemy(_boss, Vector2(lw * 0.6, Tune.f("ground_y")), 0, true, 4545)
+	await _frames(3)
+	_ok(_boss.asleep and _boss.max_hp >= float(row.hp) and _boss.arena != null, "%s sleeps, hp %d, arena %s" % [id, _boss.max_hp, _boss.arena != null])
+	p.position = Vector2(_boss.position.x - 420.0, Tune.f("ground_y"))
+	_w.cam.reset_smoothing()
+	var ok := await _fight(func() -> bool: return _boss.line_t > 0.0 and _boss.line != "", 120, 0.0)
+	_ok(ok, "intro line: %s" % _boss.line)
+	await _frames(20)
+	await _shot("boss-%s-intro.png" % id)
+	await _poster_check(id)
+	ok = await _fight(func() -> bool: return _distinct(_boss.attack_log) >= 2, 2400, 0.0)
+	_ok(ok, "attacks in phase 1: %s" % [_boss.attack_log])
+	var marks := BossArena.marks_of(row.phases)
+	for ph: int in [2, 3]:
+		ok = await _fight(func() -> bool: return _boss.phase >= ph, 3000)
+		var hp_k := _boss.hp / maxf(_boss.max_hp, 1.0)
+		_ok(ok and _boss.st == "roar" and _boss.arena.phase == ph and hp_k < float(marks[ph - 2]), "phase %d below %.2f (hp %.2f), roar, arena %d" % [ph, float(marks[ph - 2]), hp_k, _boss.arena.phase])
+		await _frames(70)
+		await _shot("boss-%s-p%d.png" % [id, ph])
+	ok = await _fight(func() -> bool: return _boss.dead, 3000, BLOW * 2.0)
+	_ok(ok, "%s dies" % id)
+	await _frames(30)
+	await _shot("boss-%s-dead.png" % id)
+	_ok(_boss.line != "" and _boss.finisher != null, "kneels for the finisher: %s" % _boss.line)
+	var left := 0
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if not (e as Enemy).dead:
+			left += 1
+	_ok(left == 0 and _boss.hazards.is_empty(), "minions and hazards vanished: %d enemies left" % left)
+	_finish()

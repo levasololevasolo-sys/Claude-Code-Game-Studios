@@ -78,6 +78,8 @@ var cache: FinisherCache
 var weak_from: int = 0
 var trophy_name: String = ""
 var trophy_colour: Color = Color.WHITE
+## БС-2: the phase arena behind the fight (BossArena), null without "phases".
+var arena: BossArena
 var _fx: Node2D
 var _ui: Node2D
 
@@ -237,10 +239,17 @@ func _load_stats() -> void:
 		stats = (t.get(boss_id, t.get(FALLBACK_ID, {})) as Dictionary).duplicate(true)
 		if not t.has(boss_id):
 			stats["lines"] = {}
+	# БС-2: a row's "phases" list owns the phase hp marks (later stages can be
+	# appended to it); phase_marks stays the derived view the code reads.
+	if stats.get("phases") is Array and not (stats.phases as Array).is_empty():
+		stats["phase_marks"] = BossArena.marks_of(stats.phases)
 	kind_id = boss_id
 	w = stat("w")
 	h = stat("h")
 	max_hp = stat("hp")
+	# БС-2: the drawn body is vis_scale × (2.5-4 hero heights); the box she is
+	# hit in grows with it (hurt_rect), her touch keeps the old fair box.
+	vis_scale = float(stats.get("vis_scale", 1.0))
 	weight = stat("weight")
 	drag = Tune.f("enemy_drag")
 	boss = true
@@ -266,6 +275,7 @@ func _ready() -> void:
 	_ui.draw.connect(_draw_ui)
 	add_child(_ui)
 	_place_cache.call_deferred()
+	arena = BossArena.attach(self)
 
 ## Puts the finisher's cache into the arena (once, after the boss is placed).
 func _place_cache() -> void:
@@ -274,6 +284,31 @@ func _place_cache() -> void:
 
 func is_winding() -> bool:
 	return not dead and (st.ends_with("_w") or st == "roar")
+
+## БС-2: the box blows land in: the body's w/h grown by the drawn scale
+## around her feet (what the player sees is what he hits). Pure on w, h, scale.
+static func scaled_box(pos: Vector2, bw: float, bh: float, k: float) -> Rect2:
+	var sw := bw * maxf(k, 1.0)
+	var sh := bh * maxf(k, 1.0)
+	return Rect2(pos.x - sw / 2.0, pos.y - sh, sw, sh)
+
+func hurt_rect() -> Rect2:
+	return scaled_box(position, w, h, vis_scale)
+
+## The box her body touches the hero with: the unscaled w/h (fair to dodge).
+func touch_rect() -> Rect2:
+	return Rect2(position.x - w / 2.0, position.y - h, w, h)
+
+func _touch_hero() -> void:
+	var c := contact_damage()
+	if passive_touch():
+		c *= Tune.f("contact_idle_mult")
+	var p := hero()
+	if c <= 0.0 or p == null or p.dead:
+		return
+	var pr := Rect2(p.position.x - Player.W / 2.0, p.position.y - Player.H, Player.W, Player.H)
+	if pr.intersects(touch_rect()):
+		hurt_hero(c, Hit.Kind.CONTACT)
 
 ## dmg ×contact_mult, in the lunge ×lunge_contact_mult (§3.8).
 func contact_damage() -> float:
@@ -486,6 +521,8 @@ func on_finisher_done() -> void:
 	finisher = null
 
 func _enter_rage() -> void:
+	if arena:
+		arena.shift(phase)
 	if phase >= 3 and finisher_on and stage_rows.is_empty():
 		BossFinisher.show_hint(self)
 	st = "roar"
@@ -783,7 +820,7 @@ static func threat_col(left: float) -> Color:
 ## Floating line and the wide boss bar, above the darkness.
 func _draw_ui() -> void:
 	var font: Font = ThemeDB.fallback_font
-	var at := position + Vector2(0, -h - 40)
+	var at := position + Vector2(0, -h * maxf(vis_scale, 1.0) - 40)
 	if not dead:
 		var bw := 220.0
 		_ui.draw_rect(Rect2(at.x - bw / 2.0, at.y, bw, 8), Color(0, 0, 0, 0.7))
