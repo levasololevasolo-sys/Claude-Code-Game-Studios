@@ -1,0 +1,183 @@
+{
+  "_note": "Хозяева мест, redesign-plan БС-1 (src/enemies/mini_boss.gd, src/run/miniboss_rules.gd). One optional mini-boss per location behind a «dangerous door» with a red sign on a fork gate. Rows keyed by id; tier = the location (1..5). Each row merges over defaults. phases: [{from (hp fraction the phase starts below; phase 1 = 1.0), moves [[move id, weight]...], fast (timer speed-up), line (said on entry)}]. moves.<id>: kind (zone, line, pull, summon, swap, veil, volley, cone, dive, charge, beam) + wind (telegraph s, never below min_windup after the phase speed-up), rest (s after it) and the kind's own numbers; anim = the sheet anim it plays once skins exist. TTK: ttk.* estimates seconds to kill at baseline damage (MiniBoss.ttk_estimate): the blade combo dps from tuning strike_dmg and weapon_bodies blade (mult over times) × uptime (share of the fight the hero is swinging, not dodging), growing dps_growth per location for runes and weapons, against hp × the tier hp multiplier (tuning tier_hp). Target lo..hi s (plan: 45-70). sheet = res:// folder of a BossSheets sheet (empty = the procedural placeholder look). look = the placeholder's shape id and moonlit palette, ink outline #0e0a08.",
+  "ttk": { "uptime": 0.25, "dps_growth": 0.3, "lo": 45, "hi": 70 },
+  "door": {
+    "_note": "The dangerous door: on fork pref_fork (0-based; clamped to the last fork), on a trail that is not the knight's, only on a fork with 2+ gates. reward: embers by tier and a rune offer from a patron god with every card raised to at least rune_floor rarity.",
+    "pref_fork": 1,
+    "colour": "#d8322a",
+    "embers": [40, 55, 70, 85, 100],
+    "rune_floor": "gold"
+  },
+  "knight": {
+    "_note": "redesign-plan У-14: Навий витязь guards only these tiers, and every tier while a Пепел vow is taken.",
+    "tiers": [1, 2]
+  },
+  "defaults": {
+    "sheet": "",
+    "weight": 4.0,
+    "embers": 30,
+    "rest": 0.9,
+    "min_windup": 0.5,
+    "contact_mult": 0.5,
+    "lunge_contact_mult": 1.0,
+    "walk_speed": 90,
+    "walk_keep": 260,
+    "roar_time": 1.1,
+    "phase_hitstop": 0.12,
+    "phase_shake": 10,
+    "phase_flash": 0.25,
+    "death_hitstop": 0.18,
+    "death_shake": 14,
+    "line_time": 3.0,
+    "death_linger": 1.6,
+    "hazard_glow_r": 70,
+    "hazard_glow_a": 0.55,
+    "water_h": 0,
+    "water_rise": 1.0,
+    "summon_marks": [],
+    "squash": 0.12,
+    "bob": 4.0
+  },
+  "vodyanoy": {
+    "tier": 1,
+    "name": "Водяной",
+    "nick": "дед омутовый, хозяин мельничной запруды",
+    "line": "Сидит дедушка под колесом мельничным, тину чешет, а кто к омуту подойдёт — того за ногу да на дно.",
+    "lore": "Водяной держит Топь под водой: мельницы, запруды и всех, кто в них утонул. Зовёт к себе водоворотом, бьёт струёй из-под ног, а утопленники встают за него сами. Не стой у края омута, когда вода закружилась.",
+    "w": 120, "h": 132, "hp": 700, "dmg": 16,
+    "look": { "shape": "vodyanoy", "body": "#355468", "belly": "#7f9e93", "accent": "#a9d6c4", "hair": "#4c6b3a", "eye": "#c8f07a", "rage_eye": "#ff9a5a" },
+    "lines": {
+      "intro_first": "Чего забыл у моей запруды, светлячок?",
+      "intro_repeat": "Опять пришёл? Омут помнит тебя.",
+      "death_first": "Ушла вода... ушла...",
+      "death_repeat": "Не последний омут в Топи.",
+      "hero_death": "Ложись на дно, тут тихо.",
+      "rage_2": "Поднимайтесь, утопленнички!"
+    },
+    "phases": [
+      { "from": 1.0, "fast": 1.0, "moves": [["pull", 30], ["spout", 40], ["drowners", 20]] },
+      { "from": 0.5, "fast": 1.2, "moves": [["pull", 25], ["spouts", 35], ["wave", 30], ["drowners", 15]] }
+    ],
+    "moves": {
+      "pull": { "kind": "pull", "anim": "attack1", "wind": 0.8, "act": 1.5, "force": 240, "r": 130, "dmgk": 1.3, "rest": 0.9 },
+      "spout": { "kind": "zone", "anim": "attack2", "look": "spout", "from": "hero", "offsets": [0], "w": 110, "h": 300, "warn": 0.95, "act": 0.45, "dmgk": 1.0, "wind": 0.6, "rest": 0.5 },
+      "spouts": { "kind": "zone", "anim": "attack2", "look": "spout", "from": "hero", "offsets": [-230, 0, 230], "step": 0.18, "w": 110, "h": 300, "warn": 0.9, "act": 0.45, "dmgk": 1.0, "wind": 0.6, "rest": 0.6 },
+      "drowners": { "kind": "summon", "anim": "attack3", "kinds": ["bloat", "crawler"], "cap": 3, "dx": 180, "fly_dy": 160, "wind": 1.0, "rest": 1.2 },
+      "wave": { "kind": "line", "anim": "attack1", "look": "wave", "both": true, "speed": 420, "w": 34, "h": 54, "life": 3.0, "pre": 0.5, "dmgk": 0.8, "wind": 0.8, "rest": 0.7 }
+    }
+  },
+  "leshy": {
+    "tier": 2,
+    "name": "Леший",
+    "nick": "хозяин тёмного бора, водитель по кругу",
+    "line": "Аукнет за спиной, ухнет справа, а оглянешься — стоит сосна, и та, что была сосной, уже идёт к тебе.",
+    "lore": "Леший водит путников кругами и меняет местами тропы и деревья. Корни у него ползут по земле прямой бороздой; деревья-обманки бьют сучьями, когда к ним подойдёшь. Где он встал, там тебя только что не было.",
+    "w": 100, "h": 150, "hp": 700, "dmg": 18,
+    "look": { "shape": "leshy", "body": "#3a3f2e", "belly": "#5f6b45", "accent": "#9fb46a", "hair": "#2b3a24", "eye": "#e6ff8a", "rage_eye": "#ff8a4a" },
+    "lines": {
+      "intro_first": "Ау-у... Заблудился, светлячок?",
+      "intro_repeat": "Снова на моей тропе. Кругом пойдём.",
+      "death_first": "Расступитесь, сосны... отпустите...",
+      "death_repeat": "Бор вырастет снова.",
+      "hero_death": "Вот и пророс.",
+      "rage_2": "Весь лес на тебя встанет!"
+    },
+    "phases": [
+      { "from": 1.0, "fast": 1.0, "moves": [["swap", 25], ["roots", 40], ["decoys", 30]] },
+      { "from": 0.5, "fast": 1.2, "moves": [["swap", 25], ["roots2", 30], ["decoys3", 25], ["rush", 25]] }
+    ],
+    "moves": {
+      "swap": { "kind": "swap", "anim": "attack1", "wind": 1.0, "post_warn": 0.7, "act": 0.35, "w": 170, "h": 170, "dmgk": 1.1, "rest": 0.7 },
+      "roots": { "kind": "line", "anim": "attack2", "look": "roots", "both": false, "speed": 360, "w": 40, "h": 70, "life": 3.2, "pre": 0.45, "dmgk": 0.9, "wind": 0.75, "rest": 0.6 },
+      "roots2": { "kind": "line", "anim": "attack2", "look": "roots", "both": true, "speed": 400, "w": 40, "h": 70, "life": 3.0, "pre": 0.45, "dmgk": 0.9, "wind": 0.7, "rest": 0.6 },
+      "decoys": { "kind": "zone", "anim": "attack3", "look": "tree", "from": "hero", "offsets": [-240, 240], "w": 150, "h": 170, "warn": 1.2, "act": 0.4, "dmgk": 1.0, "wind": 0.7, "rest": 0.5 },
+      "decoys3": { "kind": "zone", "anim": "attack3", "look": "tree", "from": "hero", "offsets": [-260, 0, 260], "step": 0.25, "w": 150, "h": 170, "warn": 1.1, "act": 0.4, "dmgk": 1.0, "wind": 0.7, "rest": 0.6 },
+      "rush": { "kind": "charge", "anim": "attack1", "speed": 640, "time": 0.7, "dmgk": 1.2, "wind": 0.8, "rest": 0.9 }
+    }
+  },
+  "metelitsa": {
+    "tier": 3,
+    "name": "Метелица",
+    "nick": "вьюжная дева, сестрица Морозова",
+    "line": "Махнёт рукавом — и белым-бело, ни следа, ни дороги; а из белого летят ей иглы ледяные.",
+    "lore": "Метелица закрывает свет снежной пеленой: пока она в пелене, видно только её глаза да летящие иглы. Ледяные пики бегут к тебе из-под снега рядом. Пелена тает сама; не жди её у стены.",
+    "w": 90, "h": 140, "hp": 680, "dmg": 18,
+    "flies_h": 40,
+    "look": { "shape": "metelitsa", "body": "#7d8fb8", "belly": "#c6d4f0", "accent": "#e8f2ff", "hair": "#dfe8ff", "eye": "#9ae6ff", "rage_eye": "#ffffff" },
+    "lines": {
+      "intro_first": "Холодно тебе, светлячок? Сейчас станет теплее... под снегом.",
+      "intro_repeat": "Опять пришёл в мою вьюгу.",
+      "death_first": "Стихает... стихаю...",
+      "death_repeat": "Будет ещё зима.",
+      "hero_death": "Спи. Замету.",
+      "rage_2": "Вьюга, вставай стеной!"
+    },
+    "phases": [
+      { "from": 1.0, "fast": 1.0, "moves": [["veil", 25], ["spikes", 40], ["shards", 35]] },
+      { "from": 0.5, "fast": 1.2, "moves": [["veil", 20], ["spikes", 30], ["shards", 25], ["drift", 25]] }
+    ],
+    "moves": {
+      "veil": { "kind": "veil", "anim": "attack1", "wind": 0.9, "time": 4.5, "cap": 150, "every": 0.9, "n": 1, "speed": 320, "r": 12, "life": 3.0, "dmgk": 0.6, "rest": 0.3 },
+      "spikes": { "kind": "zone", "anim": "attack2", "look": "spike", "from": "self_to_hero", "offsets": [140, 280, 420, 560, 700], "step": 0.14, "w": 90, "h": 130, "warn": 0.7, "act": 0.4, "dmgk": 1.0, "wind": 0.6, "rest": 0.6 },
+      "shards": { "kind": "volley", "anim": "attack3", "n": 5, "spread": 0.5, "speed": 520, "r": 11, "life": 2.4, "dmgk": 0.7, "wind": 0.7, "rest": 0.6 },
+      "drift": { "kind": "line", "anim": "attack1", "look": "frost", "both": true, "speed": 300, "w": 46, "h": 60, "life": 3.6, "pre": 0.5, "dmgk": 0.8, "wind": 0.8, "rest": 0.7 }
+    }
+  },
+  "solovey": {
+    "tier": 4,
+    "name": "Соловей-разбойник",
+    "nick": "свистун с девяти дубов, сторож Калинова моста",
+    "line": "Как засвищет он по-соловьиному, как закричит по-звериному — все травушки-муравы уплетаются, лазоревы цветочки отсыпаются.",
+    "lore": "Соловей сидит в гнезде на дубах у моста. Свист его — конус: кто в нём, того отбросит и оглушит. Из гнезда он падает на того, над кем повисла его тень, а кистенём бьёт с разбега. От свиста уходи вбок или за спину, не назад.",
+    "w": 100, "h": 136, "hp": 680, "dmg": 20,
+    "look": { "shape": "solovey", "body": "#5a3e36", "belly": "#a07a5a", "accent": "#d9b46a", "hair": "#2e2420", "eye": "#ffd36a", "rage_eye": "#ff5a3a" },
+    "lines": {
+      "intro_first": "Кто по моему мосту без поклона идёт?!",
+      "intro_repeat": "А, старый знакомый. Уши заткнул?",
+      "death_first": "Не свистеть мне больше...",
+      "death_repeat": "Дубы мои ещё стоят!",
+      "hero_death": "Свистнул — и нет тебя.",
+      "rage_2": "А ну, по-змеиному!"
+    },
+    "phases": [
+      { "from": 1.0, "fast": 1.0, "moves": [["whistle", 35], ["dive", 30], ["flail", 30]] },
+      { "from": 0.5, "fast": 1.2, "moves": [["whistle2", 30], ["dive", 25], ["flail", 20], ["feathers", 25]] }
+    ],
+    "moves": {
+      "whistle": { "kind": "cone", "anim": "attack1", "len": 620, "half": 0.32, "act": 0.6, "push": 760, "stun": 0.7, "dmgk": 0.7, "wind": 1.0, "rest": 0.8 },
+      "whistle2": { "kind": "cone", "anim": "attack1", "len": 720, "half": 0.38, "act": 0.8, "push": 820, "stun": 0.8, "dmgk": 0.8, "wind": 0.95, "rest": 0.8 },
+      "dive": { "kind": "dive", "anim": "attack2", "up": 300, "up_t": 0.5, "hang": 0.75, "fall_t": 0.28, "r": 120, "dmgk": 1.3, "shake": 14, "wind": 0.5, "rest": 0.9 },
+      "flail": { "kind": "charge", "anim": "attack3", "speed": 680, "time": 0.6, "dmgk": 1.2, "wind": 0.8, "rest": 0.8 },
+      "feathers": { "kind": "volley", "anim": "attack2", "n": 4, "spread": 0.35, "speed": 600, "r": 10, "life": 2.2, "dmgk": 0.7, "wind": 0.7, "rest": 0.6 }
+    }
+  },
+  "viy": {
+    "tier": 5,
+    "name": "Вий",
+    "nick": "железный старик, начальник гномов",
+    "line": "Поднимите мне веки: не вижу! — и подняли ему веки, и глянул он, и не стало от взгляда того укрытия.",
+    "lore": "Вий сам веки не поднимает: их тянут его слуги. Пока веки ползут вверх, ищи могильную плиту и садись за неё, или уходи рывком сквозь взгляд. Кого увидит открытым — того взгляд сожжёт. Железной рукой он бьёт землю вокруг себя.",
+    "w": 130, "h": 150, "hp": 700, "dmg": 20,
+    "look": { "shape": "viy", "body": "#3e3a40", "belly": "#6b6266", "accent": "#b9a37a", "hair": "#262225", "eye": "#ff4a2a", "rage_eye": "#ffffff" },
+    "covers": { "offsets": [-420, 420], "w": 70, "h": 92 },
+    "lines": {
+      "intro_first": "Поднимите мне веки...",
+      "intro_repeat": "Я тебя уже видел. Увижу и теперь.",
+      "death_first": "Темно... опустите... веки...",
+      "death_repeat": "Глаза мои ещё откроются.",
+      "hero_death": "Вот и увидел.",
+      "rage_2": "Выше веки! Выше!"
+    },
+    "phases": [
+      { "from": 1.0, "fast": 1.0, "moves": [["gaze", 35], ["slam", 35], ["servants", 20]] },
+      { "from": 0.5, "fast": 1.15, "moves": [["gaze2", 35], ["slam", 25], ["servants", 15], ["quake", 25]] }
+    ],
+    "moves": {
+      "gaze": { "kind": "beam", "anim": "attack1", "wind": 1.6, "act": 1.1, "sweep": 0.35, "half_w": 26, "dmgk": 1.4, "rest": 1.0 },
+      "gaze2": { "kind": "beam", "anim": "attack1", "wind": 1.4, "act": 1.6, "sweep": 0.55, "half_w": 28, "dmgk": 1.4, "rest": 1.0 },
+      "slam": { "kind": "zone", "anim": "attack2", "look": "slam", "from": "self", "offsets": [-150, 150], "w": 200, "h": 120, "warn": 0.8, "act": 0.35, "dmgk": 1.2, "wind": 0.5, "rest": 0.7 },
+      "servants": { "kind": "summon", "anim": "attack3", "kinds": ["anchutka", "bone_warrior"], "cap": 3, "dx": 200, "fly_dy": 160, "wind": 1.0, "rest": 1.0 },
+      "quake": { "kind": "line", "anim": "attack2", "look": "earth", "both": true, "speed": 460, "w": 38, "h": 56, "life": 2.8, "pre": 0.5, "dmgk": 0.9, "wind": 0.8, "rest": 0.8 }
+    }
+  }
+}
