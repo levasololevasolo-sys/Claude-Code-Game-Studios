@@ -83,6 +83,9 @@ func lines() -> PackedStringArray:
 	var loc: Dictionary = Tune.table("locations").get(str(int(run.get("tier", 1))), {})
 	var where := "%s, %s" % [loc.get("name", "?"), "логово" if run.get("stage") == "lair" else ("привал" if run.get("stage") == "haven" else "комната %d" % int(run.get("room_k", 1)))]
 	out.append("Где: " + where)
+	var navi := navi_line()
+	if navi != "":
+		out.append(navi)
 	out.append("Сложность: " + Difficulty.name_of(String(summary.get("difficulty", Difficulty.DEFAULT)), Difficulty.table())
 		+ ("   Пепел %d" % int(summary.ash) if int(summary.get("ash", 0)) > 0 else ""))
 	if String(run.get("killed_by", "")) != "":
@@ -152,6 +155,21 @@ static func legacy_lines(s: Dictionary, nt: Dictionary, lt: Dictionary) -> Packe
 	if int(f.get("embers", 0)) > 0:
 		out.append("Виток %d покорён: +%d углей" % [int(s.get("navi_before", 0)), int(f.embers)])
 	return out
+## Сюжет слоями (story-layers §8, navi_lines.json summary_lines): after a win,
+## the one-liner of the виток it opened («Виток 1. Навь запомнила твой шаг»);
+## after the true ending the epilogue rotation instead (NaviStory.epilogue_line);
+## "" otherwise or on виток 0.
+func navi_line() -> String:
+	if String(summary.get("outcome", "")) != "win":
+		return ""
+	var bank: Dictionary = summary.get("bank_after", {}) if summary.get("bank_after") is Dictionary else {}
+	var st: Dictionary = bank.get("story", {}) if bank.get("story") is Dictionary else {}
+	var epi := NaviStory.epilogue_line(int(bank.get("wins", 0)), st.get("flags", {}) if st.get("flags") is Dictionary else {})
+	if epi != "":
+		return epi
+	var n := int(summary.get("navi_after", 0))
+	var l := NaviStory.summary_line(n)
+	return "Виток %d. %s" % [n, l] if l != "" else ""
 
 func _draw() -> void:
 	var font: Font = UiFont.get_font()

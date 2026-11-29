@@ -28,6 +28,8 @@ var screen: Control
 var on_change: Callable
 ## Bank embers last seen (embers_spent detection).
 var _embers: int = 0
+## The story-layer scene playing on this visit (navi_scenes.json), null when none.
+var story: StoryScene
 
 ## Builds the yard for `p_world` and `p_meta`; picks and records this visit's lines.
 func setup(p_world: World, p_meta: MetaState) -> void:
@@ -35,7 +37,7 @@ func setup(p_world: World, p_meta: MetaState) -> void:
 	meta = p_meta
 	z_index = -1
 	rules = DialogueRules.make(Tune.table("dialogue"))
-	picked = rules.pick_visit(Tune.table("base").get("order", []), meta)
+	picked = rules.pick_visit(present(Tune.table("base"), meta), meta)
 	rules.apply_visit(picked, meta)
 	if meta.wins > 0:
 		Legacy.state(meta)  # an old winning save gets its tree (navi-legacy §5 edge 2)
@@ -57,6 +59,21 @@ func setup(p_world: World, p_meta: MetaState) -> void:
 	_embers = meta.embers
 	_streak_line.call_deferred()
 	_mokosh_offer.call_deferred()
+	_navi_scene.call_deferred()
+
+## Сюжет слоями (design/narrative/story-layers.md §1): at most one scene of
+## navi_scenes.json per visit, the first ready one in file order, before the
+## NPCs talk (use() waits for it). Its end marks it seen; the save is written.
+func _navi_scene() -> void:
+	if not is_inside_tree() or world == null:
+		return
+	story = StoryScene.navi_for(world, meta, "base_visit")
+	if story == null:
+		return
+	story.finished.connect(func() -> void:
+		story = null
+		_changed())
+	world.add_child(story)
 
 ## Redesign И-3: after `streak` deaths in a row Доля offers «Нить Мокоши»
 ## (difficulty.json mokosh_offer; MokoshOffer rules). «Вплести нить» switches
@@ -72,7 +89,7 @@ func _mokosh_offer() -> void:
 	if not offer or not is_inside_tree():
 		return
 	await get_tree().create_timer(float(r.delay), false).timeout
-	while screen != null and is_inside_tree():
+	while (screen != null or story != null) and is_inside_tree():
 		await get_tree().process_frame
 	if not is_inside_tree():
 		return
@@ -114,10 +131,37 @@ static func station_rows() -> Array:
 		out.append(oak)
 	return out
 
+## The talk order of base.json without the NPCs who left for good (rows whose
+## gone_flags all hold): their lines, ambient ones too, are never picked.
+static func present(cfg: Dictionary, m: MetaState) -> Array:
+	var out: Array = []
+	for id: String in cfg.get("order", []):
+		var gone_row := false
+		for row: Dictionary in cfg.get("stations", []):
+			if String(row.get("id", "")) == id and gone(row, m):
+				gone_row = true
+		if not gone_row:
+			out.append(id)
+	return out
+
+## True when every flag of the row's "gone_flags" is set (an empty list: never).
+static func gone(row: Dictionary, m: MetaState) -> bool:
+	var fl: Array = row.get("gone_flags", [])
+	if m == null or fl.is_empty():
+		return false
+	for f: String in fl:
+		if not m.story.flags.has(f):
+			return false
+	return true
+
 ## True when the station of `row` stands in the yard now: rows with
+## "gone_flags" (all set) are gone (Офеня leaves with his daughter after «Деды»,
+## story-layers §6.1 step 14); rows with
 ## "needs": "boss" (Офеня, characters.md 3.3) come after the first boss win,
 ## "needs": "win" (Пророк, gods-expansion §3.13) after the first clear.
 static func station_open(row: Dictionary, m: MetaState) -> bool:
+	if gone(row, m):
+		return false
 	match String(row.get("needs", "")):
 		"boss":
 			return m != null and not m.bosses.is_empty()
@@ -131,7 +175,7 @@ static func station_open(row: Dictionary, m: MetaState) -> bool:
 
 ## The hero's line after `key` (StoryRules.hero_line), floating over him.
 func hero_say(key: String, force: bool = false) -> String:
-	var l := StoryRules.hero_line(Tune.table("dialogue").get("hero_lines", []), key, meta.story.said)
+	var l := StoryRules.hero_line(StoryRules.hero_bank(), key, meta.story.said)
 	if l.is_empty() or world == null:
 		return ""
 	if HeroBark.say(world, String(l.get("ru", "")), force) == null:
@@ -205,12 +249,12 @@ func _physics_process(_dt: float) -> void:
 		s.afford = StationMarks.affordable(String(s.row.get("kind", "")), meta, Tune.table("base"), Tune.table("armor"))  # И-8 «⟡»
 		if world and world.player:
 			s.face = signf(world.player.position.x - s.position.x) if world.player.position.x != s.position.x else 1.0
-	if n and screen == null and not world.player.scripted and Input.is_action_just_pressed(&"interact"):
+	if n and screen == null and story == null and not world.player.scripted and Input.is_action_just_pressed(&"interact"):
 		use(n.id())
 
 ## Uses station `id`: the gate, or the NPC's line (once per visit) and then its menu.
 func use(id: String) -> void:
-	if screen != null:
+	if screen != null or story != null:
 		return
 	var st := _station(id)
 	if st == null:

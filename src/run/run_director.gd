@@ -319,6 +319,11 @@ func enter_room() -> void:
 		var tid := TrophyRules.arm_boss(boss, run.trophies)  # the Слово против хозяина
 		if tid != "":
 			_note("trophy %s arms the lair boss %s" % [tid, boss.boss_id])
+		# before the boss wakes; seen goes to the save at the run's end (a save
+		# here would overwrite the haven's resume point)
+		# the boss sleeps through the scene's settle delay: its intro comes after
+		if _navi_scene("lair", func() -> void: boss.process_mode = Node.PROCESS_MODE_INHERIT, boss.boss_id):
+			boss.process_mode = Node.PROCESS_MODE_DISABLED
 	phase = "fight"
 	_clear_t = Tune.f("clear_delay")
 	_note("enter %s tier %d room %d (w %d, packs %d), reward %s, hp %d" % [run.stage, run.tier, run.room_k, int(layout.w), (layout.packs as Array).size(), run.reward, roundi(run.hp)])
@@ -1200,7 +1205,25 @@ func _win() -> void:
 			world.add_child(s)
 			await s.finished
 	scene = null
-	finish("win")
+	# Сюжет слоями (story-layers §6): a navi scene on "win" after the base ones.
+	if not _navi_scene("win", func() -> void: finish("win")):
+		finish("win")
+
+## Сюжет слоями (design/narrative/story-layers.md §1, §6): plays the first ready
+## navi_scenes.json scene of moment `on` ("win", "summary", "lair"; `boss` =
+## lair boss id), then calls `then`. Its end marks it seen. False (and `then`
+## is not called) when no scene is ready.
+func _navi_scene(on: String, then: Callable, boss: String = "") -> bool:
+	var sc := StoryScene.navi_for(world, game.meta, on, boss)
+	if sc == null:
+		return false
+	_note("navi scene %s (%s)" % [sc.scene_id, on])
+	scene = sc
+	sc.finished.connect(func() -> void:
+		scene = null
+		then.call())
+	world.add_child(sc)
+	return true
 
 ## endRun (economy-and-meta §3.7) and the summary; closing it starts a new run.
 func finish(outcome: String) -> void:
@@ -1227,15 +1250,21 @@ func _show_summary(summary: Dictionary, b: RunBuild) -> void:
 	scr.summary = summary
 	scr.build = b
 	scr.closed.connect(func() -> void:
-		if scr.quick:  # «сразу в бой» (review P0-8): the save is written, the base skipped
-			game.write_save()
-			_note("summary: straight into a new run")
-			new_run.call_deferred()
-		else:
-			enter_base.call_deferred())
+		var after := func() -> void: _after_summary(scr.quick)
+		if String(summary.get("outcome", "")) != "win" or not _navi_scene("summary", after):
+			after.call())
 	_note("run ended (%s): %s" % [String(summary.get("outcome", "")), " | ".join(scr.lines())])
 	_note("bylina: %s" % " / ".join(scr.bylina()))
 	_show(scr, 30)
+
+## The summary closed: «сразу в бой» or the base.
+func _after_summary(quick: bool) -> void:
+	if quick:  # «сразу в бой» (review P0-8): the save is written, the base skipped
+		game.write_save()
+		_note("summary: straight into a new run")
+		new_run.call_deferred()
+	else:
+		enter_base.call_deferred()
 
 ## The base between runs (economy-and-meta §3.6): the yard is a room without
 ## enemies, the hero walks it; this visit's lines are picked and the save

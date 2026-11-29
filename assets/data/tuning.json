@@ -290,6 +290,7 @@
   "lore_per_level": 2,
   "enter_sleep_delay": 0.9,
   "screen_input_lock": 0.4,
+  "navi_scene_delay": 0.35, "_navi_scene_delay": "s a story-layer scene over the live base / lair waits before it holds the pause, so the new room's camera settles first (navi_scenes.json, StoryScene.delay)",
   "_note_loot": "Weapons and loot, weapons-and-loot §3.1, §3.5-3.10, §4, §7. Rows in weapons.json, subweapons.json, affixes.json, bodies in weapon_bodies.json. arms_sources: chance / quality bonus / counts toward arms_auto_cap (§3.8; owners room-generation and enemies GDDs).",
   "rar_w": {
     "c": 50,

@@ -21,6 +21,7 @@
 ## `--vfx-check=<dir>` the game-feel VFX check (design/art/vfx-spec.md).
 ## `--story-check=<dir>` plays the prologue with scripted input and a god line
 ## (tests/integration/story); a new save starts with the Prologue otherwise.
+## `--navi-story-check=<dir>` plays the story-layer scenes «Не сейчас» and «Деды».
 ## `--hero-shots=<dir>` saves hero rig poses (with `--hero-tier=1..5`, HeroVisual).
 ## Run mode (default when none of the legacy check flags above is given): a
 ## RunDirector child plays the run of GDD room-generation-and-doors (rooms, doors,
@@ -311,6 +312,10 @@ func _ready() -> void:
 			var fnl: Node = (load("res://tests/integration/story/finale_check_driver.gd") as GDScript).new()
 			fnl.set("out_dir", a.trim_prefix("--finale-check="))
 			add_child(fnl)
+		elif a.begins_with("--navi-story-check="):  # story-layers §6: the navi scenes
+			var nsc: Node = (load("res://tests/integration/story/navi_story_check_driver.gd") as GDScript).new()
+			nsc.set("out_dir", a.trim_prefix("--navi-story-check="))
+			add_child(nsc)
 		elif a.begins_with("--run-check="):
 			var rc: Node = (load("res://tests/integration/run/run_check_driver.gd") as GDScript).new()
 			rc.set("out_dir", a.trim_prefix("--run-check="))
