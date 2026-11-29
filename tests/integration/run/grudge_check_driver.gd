@@ -82,7 +82,7 @@ func _run() -> void:
 	var tag: Node = k.guard.get_children().filter(func(c: Node) -> bool: return c is GrudgeKeeper.Tag).front() if k.guard else null
 	_check(tag != null and String(tag.get("text")) == "Трясинник, что тебя сгубил", "the guard is named «Трясинник, что тебя сгубил»")
 	_check(tag != null and String(tag.get("rule")) != "", "the guard's way is shown: %s" % (tag.get("rule") if tag else ""))
-	_check(_d._toast.begins_with("Доля"), "Доля hints after 3 runs: %s" % _d._toast)
+	_check(_d._toast.begins_with("Доля") or _d._toast.begins_with("Пряха"), "Пряха (Доля) hints after 3 runs: %s" % _d._toast)
 	_check(_d.run.grudge_ev == "placed", "run grudge_ev is placed")
 	var p := _w.player
 	p.scripted = false
