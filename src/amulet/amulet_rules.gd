@@ -87,10 +87,12 @@ static func light_min(tune: Dictionary) -> float:
 
 ## F4: R_light = max(light_min, light_base + min(c,100)/100 × light_gain)
 ## + over_glow × max(0, c − 100)/100; × 1.4 at the base (`hub_mult`).
-static func light_radius(c: float, tune: Dictionary, hub_mult: float = 1.0) -> float:
+## `base_mult` (Перекрёсток light_base_mult, С-9 / СВ-6) scales light_base and
+## the light_min floor alike: under «Купальская ночь» only the charge lights.
+static func light_radius(c: float, tune: Dictionary, hub_mult: float = 1.0, base_mult: float = 1.0) -> float:
 	var ready := float(tune.get("charge_ready", 100.0))
-	var base := float(tune.get("light_base", 360.0)) + minf(c, ready) / ready * float(tune.get("light_gain", 200.0))
-	var r := maxf(light_min(tune), base) + float(tune.get("over_glow", 60.0)) * maxf(0.0, c - ready) / ready
+	var base := float(tune.get("light_base", 360.0)) * base_mult + minf(c, ready) / ready * float(tune.get("light_gain", 200.0))
+	var r := maxf(light_min(tune) * base_mult, base) + float(tune.get("over_glow", 60.0)) * maxf(0.0, c - ready) / ready
 	return r * hub_mult
 
 ## `base` >= 0 replaces tuning "darkness" (per-location darkness, locations.json).

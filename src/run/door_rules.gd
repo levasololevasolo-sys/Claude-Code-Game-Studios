@@ -75,6 +75,9 @@ static func make_fork(rng: RandomNumberGenerator, ctx: Dictionary, t: Dictionary
 				at = i
 				break
 		doors[at] = { "type": "svarog", "god": "svarog" }
+	# Перекрёсток (redesign С-9): ctx.crossroads = crossroads.json "door" when it may show.
+	if ctx.get("crossroads") is Dictionary and not (ctx.crossroads as Dictionary).is_empty():
+		CrossroadsRules.place(doors, rng, ctx.crossroads)
 	return doors
 
 ## Горн Сварога roll (gods-expansion §3.12, F): svarog_chance, × svarog_dry_mult
