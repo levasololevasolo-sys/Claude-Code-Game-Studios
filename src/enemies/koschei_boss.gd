@@ -27,6 +27,9 @@ var tele_x: float = 0.0
 ## Phase 2 quest item {stage, x, y, vx, vy, hits, flash}; mortal time left.
 var quest: Dictionary = {}
 var mortal_t: float = 0.0
+## The needle came out of the egg in this fight (redesign Н-1: the run's
+## needle, RunState.needle, set by RunDirector when he falls).
+var needle_broken: bool = false
 var quest_wait: float = 0.0
 var oak_x: float = 0.0
 ## Phase 3: wall inner edges, wall state (close, hold, open, rest) and timer,
@@ -169,6 +172,7 @@ func _quest_to(stage: String) -> void:
 	elif stage == "egg":
 		quest.vy = 0.0
 	elif stage == "needle":
+		needle_broken = true
 		mortal_t = stat("p2_mortal_t")
 		quest_wait = mortal_t + stat("p2_reset_t")
 		say(String(ls.get("needle", "")), 1.6)
