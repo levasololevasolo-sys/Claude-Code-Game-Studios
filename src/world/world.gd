@@ -270,6 +270,10 @@ func _ready() -> void:
 			var sc: Node = (load("res://tests/integration/story/story_check_driver.gd") as GDScript).new()
 			sc.set("out_dir", a.trim_prefix("--story-check="))
 			add_child(sc)
+		elif a.begins_with("--finale-check="):  # redesign Н-1 / Н-3
+			var fnl: Node = (load("res://tests/integration/story/finale_check_driver.gd") as GDScript).new()
+			fnl.set("out_dir", a.trim_prefix("--finale-check="))
+			add_child(fnl)
 		elif a.begins_with("--run-check="):
 			var rc: Node = (load("res://tests/integration/run/run_check_driver.gd") as GDScript).new()
 			rc.set("out_dir", a.trim_prefix("--run-check="))
