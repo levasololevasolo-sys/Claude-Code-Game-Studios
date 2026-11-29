@@ -40,7 +40,7 @@ func think(dt: float, hp_pos: Vector2) -> void:
 			vel.x = face * stat("speed") if absf(dx) > stat("swing_range") * 0.6 else 0.0
 			if cd <= 0.0 and SwampRules.in_reach(dx, hp_pos.y - position.y, stat("swing_range"), stat("range_y")):
 				st = "wind"
-				t = stat("wind")
+				t = navi_wind(stat("wind"))  # Витки Нави law 1: may be a feint
 				vel.x = 0.0
 		"wind":
 			vel.x = 0.0

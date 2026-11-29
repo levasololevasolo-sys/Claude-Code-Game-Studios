@@ -51,6 +51,7 @@ func think(dt: float, hp_pos: Vector2) -> void:
 				st = "crouch"
 				t = stat("crouch")
 				vel.x = 0.0
+				_navi_chain_call()
 		"crouch":
 			vel.x = 0.0
 			if t <= 0.0:
@@ -177,3 +178,38 @@ func _draw() -> void:
 	_draw_windup_outline(body)
 	_draw_eyes(head + Vector2(1, 0), head + Vector2(6, 0), 2.2, face)
 	_draw_overlay()
+
+# ---------------- Витки Нави (design/gdd/navi-turns.md §3.3) ----------------
+
+## Anim time before which this imp leads or joins no chain (chain_cd).
+var _chain_at: float = -INF
+
+## Law 2 (chain_leap): an imp crouching calls up to max_chain - 1 free imps of
+## the habit within group_r; they crouch in turn, `gap` s apart, and leap after it.
+func _navi_chain_call() -> void:
+	if not navi_on("chain_leap") or anim < _chain_at:
+		return
+	var b := Navi.behaviour("chain_leap")
+	_chain_at = anim + float(b.chain_cd)
+	var mates: Array[Shishiga] = []
+	var xs: Array[float] = []
+	for o in _around(float(b.group_r)):
+		var s := o as Shishiga
+		if s and s.st == "walk" and not s.asleep and s.stun <= 0.0 and s.navi_wait <= 0.0 and s.anim >= s._chain_at and s.navi_on("chain_leap"):
+			mates.append(s)
+			xs.append(s.position.x)
+	var pick := NaviHabits.chain_pick(position.x, xs, float(b.group_r), int(b.max_chain))
+	var delays := NaviHabits.chain_delays(pick.size() + 1, float(b.gap))
+	for i in pick.size():
+		var m := mates[pick[i]]
+		m._chain_at = m.anim + float(b.chain_cd)
+		m.navi_queue(delays[i + 1], m._navi_chain_crouch)
+
+## A chain member's own crouch (after its turn's hold): faces the hero, leaps
+## when the crouch ends.
+func _navi_chain_crouch() -> void:
+	var dx := hero_pos().x - position.x
+	face = int(signf(dx)) if dx != 0.0 else face
+	st = "crouch"
+	t = stat("crouch")
+	vel.x = 0.0

@@ -12,6 +12,8 @@ extends Enemy
 var left: int = 0
 var gap: float = 0.0
 var _hooked: Player = null
+## Витки Нави law 4: this volley leads the hero (rolled at the cast's end).
+var _navi_lead: bool = false
 
 func _load_stats() -> void:
 	kind_id = "snezhnitsa"
@@ -43,7 +45,7 @@ func _on_hero_hurt(_amount: float, hit: Hit) -> void:
 ## Fires one needle at the hero's chest.
 func needle(hp_pos: Vector2) -> EnemyShot:
 	var from := position + Vector2(face * w * 0.6, -stat("muzzle_y"))
-	var to := hp_pos - Vector2(0, Player.H * 0.55)
+	var to := navi_aim(hp_pos - Vector2(0, Player.H * 0.55), _navi_lead)
 	var v := (to - from).normalized() * stat("needle_speed")
 	var s := FrostNeedle.new()
 	s.position = from
@@ -74,6 +76,7 @@ func think(dt: float, hp_pos: Vector2) -> void:
 			vel.x = 0.0
 			if t <= 0.0:
 				st = "volley"
+				_navi_lead = navi_lead_roll()
 				left = int(stat("needles"))
 				gap = 0.0
 		"volley":

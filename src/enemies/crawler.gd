@@ -39,6 +39,7 @@ func think(dt: float, hp_pos: Vector2) -> void:
 				st = "wind"
 				t = stat("wind")
 				vel.x = 0.0
+				_navi_pair_call(hp_pos)
 		"wind":
 			vel.x = 0.0
 			if t <= 0.0:
@@ -85,3 +86,38 @@ func _draw() -> void:
 	_draw_windup_outline(body)
 	_draw_eyes(Vector2(w / 2 - 12, -h * 0.75 - rear), Vector2(w / 2 - 4, -h * 0.6 - rear), 3.0, face)
 	_draw_overlay()
+
+# ---------------- Витки Нави (design/gdd/navi-turns.md §3.3) ----------------
+
+## Anim time before which this ram calls no partner (pair_charge cd).
+var _pair_at: float = -INF
+
+## Law 2 (pair_charge): a ram winding up calls the nearest free ram of the
+## habit within pair_r; it rears up follow_gap s later and rams the same line.
+func _navi_pair_call(hp_pos: Vector2) -> void:
+	if not navi_on("pair_charge") or anim < _pair_at:
+		return
+	var b := Navi.behaviour("pair_charge")
+	_pair_at = anim + float(b.cd)
+	var best: Crawler = null
+	for o in _around(float(b.pair_r)):
+		var c := o as Crawler
+		if c == null or c.st != "walk" or c.asleep or c.stun > 0.0 or c.navi_wait > 0.0 or not c.navi_on("pair_charge"):
+			continue
+		if best == null or absf(c.position.x - position.x) < absf(best.position.x - position.x):
+			best = c
+	if best == null:
+		return
+	best._pair_at = best.anim + float(b.cd)
+	best.face = 1 if hp_pos.x > best.position.x else -1
+	best.navi_queue(float(b.follow_gap), best._navi_pair_wind)
+
+## The partner's own wind-up (after its hold): rears up, then rams.
+func _navi_pair_wind() -> void:
+	st = "wind"
+	t = stat("wind")
+	vel.x = 0.0
+
+## Law 8 (death_echo): a bog puddle where it died.
+func _death_echo() -> void:
+	navi_bog()
