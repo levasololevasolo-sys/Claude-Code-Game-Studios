@@ -70,12 +70,16 @@ static func lay(d: RunDirector, layout: Dictionary = {}) -> SoulKnot:
 			tag.text = GrudgeRules.title(g, cfg)
 			tag.rule = GrudgeRules.rule(String(row.get("role", "")), cfg)
 			guard.add_child(tag)
+			guard.grudge_tag = tag
 	var knot := SoulKnot.new()
 	knot.world = d.world
 	knot.embers = int(g.get("embers", 0))
 	knot.guard = guard
 	knot.reach = float(cfg.get("reach", 70))
 	knot.position = Vector2(gx.y, at.y)
+	if guard:
+		# The guard's tag carries the knot line while it stands (one label stack).
+		(guard.grudge_tag as Tag).knot = knot
 	d.world.add_child(knot)
 	knot.picked.connect(func(k: SoulKnot) -> void: _on_picked(d, k))
 	run.grudge_ev = "placed"
@@ -122,9 +126,18 @@ class Tag:
 	extends Node2D
 	var text: String = ""
 	var rule: String = ""
+	## The knot this guard holds: its «Узел гибели · N углей» line is drawn here.
+	var knot: SoulKnot
 
 	func _process(_dt: float) -> void:
 		queue_redraw()
+
+	## Lines (bottom up): knot, way, name. Height in the enemy's label stack.
+	func stack_height() -> float:
+		return 24.0 + (20.0 if rule != "" else 0.0) + (20.0 if _knot_line() != "" else 0.0)
+
+	func _knot_line() -> String:
+		return SoulKnot.label_of(knot.embers) if knot != null and is_instance_valid(knot) and not knot.taken else ""
 
 	func _draw() -> void:
 		var e := get_parent() as Enemy
@@ -132,12 +145,19 @@ class Tag:
 			return
 		var font: Font = ThemeDB.fallback_font
 		var ink := Color("#0e0a08")
-		var y := -e.h - 104.0  # above the elite mark word, clear of the knot label
+		# Bottom up in the guard's label stack (Enemy.label_y): knot, way, name.
+		var y := e.label_y("grudge") - 4.0
+		var kl := _knot_line()
+		if kl != "":
+			draw_string_outline(font, Vector2(-200, y), kl, HORIZONTAL_ALIGNMENT_CENTER, 400, 16, 6, ink)
+			draw_string(font, Vector2(-200, y), kl, HORIZONTAL_ALIGNMENT_CENTER, 400, 16, Color("#f0d8a8"))
+			y -= 20.0
+		if rule != "":
+			draw_string_outline(font, Vector2(-220, y), rule, HORIZONTAL_ALIGNMENT_CENTER, 440, 16, 6, ink)
+			draw_string(font, Vector2(-220, y), rule, HORIZONTAL_ALIGNMENT_CENTER, 440, 16, Color("#ffe2a0"))
+			y -= 20.0
 		draw_string_outline(font, Vector2(-200, y), text, HORIZONTAL_ALIGNMENT_CENTER, 400, 22, 7, ink)
 		draw_string(font, Vector2(-200, y), text, HORIZONTAL_ALIGNMENT_CENTER, 400, 22, Color("#ff5a40"))
-		if rule != "":
-			draw_string_outline(font, Vector2(-220, y + 20), rule, HORIZONTAL_ALIGNMENT_CENTER, 440, 16, 6, ink)
-			draw_string(font, Vector2(-220, y + 20), rule, HORIZONTAL_ALIGNMENT_CENTER, 440, 16, Color("#ffe2a0"))
 		# A red thread round the feet: the grudge ties it to the hero.
 		var r := maxf(e.w, 40.0) * 0.75
 		draw_arc(Vector2(0, -4), r, PI * 0.05, PI * 0.95, 20, ink, 7.0)

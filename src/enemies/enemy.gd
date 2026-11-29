@@ -154,6 +154,21 @@ var art_skin: bool = false
 var last_part: LimbPart
 ## «Закон нечисти» component (СВ-2 У-7, src/enemies/lore_rule.gd); null = no rule.
 var lore: LoreRule
+## The grudge guard's name tag (GrudgeKeeper.Tag), null on other enemies.
+var grudge_tag: Node2D
+
+## Bottom y (local, up = negative) of the world-space label `key` over this
+## enemy: "mark", "grudge", "sign", "words" — one stack, one owner, so the
+## labels never overlap (LabelStack).
+func label_y(key: String) -> float:
+	var sign_h := 0.0
+	if lore and lore.sign_a > 0.01:
+		sign_h = lore.stack_height()
+	var tag_h := 0.0
+	if grudge_tag and is_instance_valid(grudge_tag) and not dead:
+		tag_h = float(grudge_tag.call("stack_height"))
+	var st := LabelStack.layout(-h - 36.0, [["mark", 28.0 if mark != "" else 0.0], ["grudge", tag_h], ["sign", sign_h], ["words", 0.0]])
+	return float(st.get(key, -h - 36.0))
 
 func _ready() -> void:
 	add_to_group("enemies")
@@ -1441,7 +1456,7 @@ func _draw_status(font: Font) -> void:
 			"dry":
 				draw_rect(Rect2(-w * 0.5, top * 0.5, w, -top * 0.5), Color(0.5, 0.35, 0.2, 0.4), false, 2.0)
 	# Words sit above the damage numbers (which rise from -h - 26 for ~42 px).
-	var y0 := -h - 78.0
+	var y0 := minf(-h - 78.0, label_y("words") - 4.0)
 	for wd: Dictionary in status.words:
 		var col := Color(god_colour(String(wd.god)), clampf(float(wd.t) * 3.0, 0.0, 1.0))
 		draw_string_outline(font, Vector2(-110, y0), String(wd.text), HORIZONTAL_ALIGNMENT_CENTER, 220, 22, 5, Color(0, 0, 0, col.a))
@@ -1585,8 +1600,9 @@ func _draw_mark(font: Font) -> void:
 	if mark == "blast" and dead:
 		draw_circle(Vector2(0, -h / 2.0), Tune.f("death_blast_r") * mark_blast_t / maxf(Tune.f("death_blast_delay"), 0.01), Color(c, 0.25 if int(mark_blast_t * 12.0) % 2 == 0 else 0.45))
 	var word := String(inf.name)
-	draw_string_outline(font, Vector2(-80, -h - 40), word, HORIZONTAL_ALIGNMENT_CENTER, 160, 24, 6, Color(0, 0, 0, 0.85))
-	draw_string(font, Vector2(-80, -h - 40), word, HORIZONTAL_ALIGNMENT_CENTER, 160, 24, c)
+	var wy := label_y("mark") - 4.0
+	draw_string_outline(font, Vector2(-80, wy), word, HORIZONTAL_ALIGNMENT_CENTER, 160, 24, 6, Color(0, 0, 0, 0.85))
+	draw_string(font, Vector2(-80, wy), word, HORIZONTAL_ALIGNMENT_CENTER, 160, 24, c)
 	# Bar pattern: striped in the mark colour, always shown for elites.
 	draw_rect(Rect2(-26, -h - 20, 52, 7), Color(0, 0, 0, 0.7))
 	draw_rect(Rect2(-26, -h - 20, 52 * maxf(hp, 0.0) / maxf(max_hp, 1.0), 7), Color("#e05a4a"))
