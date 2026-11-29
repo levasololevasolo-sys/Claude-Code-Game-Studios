@@ -263,11 +263,11 @@ func _physics_process(dt: float) -> void:
 		_tap_dash = true
 	if _tapped(&"flare"):
 		_tap_flare = true
-	if _tapped(&"sub"):
+	if _tapped(&"sub") and UnlockFlow.open("sub"):  # И-2 onboarding gate
 		_tap_sub = true
 	if _tapped(&"swap"):
 		_tap_swap = true
-	if _tapped(&"parry"):
+	if _tapped(&"parry") and UnlockFlow.open("parry"):  # И-2 onboarding gate
 		_tap_parry = true
 	if world and world.hitstop > 0.0:
 		_end_tick()

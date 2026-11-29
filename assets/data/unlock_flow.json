@@ -1,0 +1,12 @@
+{
+  "_note": "Onboarding over the first runs (redesign-plan И-2, UX-2). A mechanic opens when MetaState.runs (finished runs) >= its run. The first run teaches only movement, strike, dash and the Flare; the rest open one at a time, each announced by its Застава teacher (a «!» over the station and the line `line` the next time the hero talks to them) and taught in the first run where it is open by the TutorialHint steps listed in `lessons` (tutorial.json step ids). gates: player actions or offers refused while closed (parry, sub, duos — duos also keep their old unlock_all_gods_runs rule). Only enforced in a real run (UnlockFlow.enforce, never under a -check flag), so checks and tests see everything open.",
+  "mechanics": [
+    { "id": "core", "run": 0, "lessons": ["jump", "strike", "dash", "flare"] },
+    { "id": "parry", "run": 1, "teacher": "dolya", "gates": ["parry"], "lessons": ["parry"], "line": "Ты уже держишь удар — теперь лови его. В миг, когда враг бьёт, отведи его клинок: парирование открыто." },
+    { "id": "sever", "run": 2, "teacher": "bayun", "lessons": ["sever"], "line": "Мур... Голова у нечисти держится плохо, пока та замахивается. Бей по ней — и швыряй её в остальных." },
+    { "id": "sub", "run": 2, "teacher": "potap", "gates": ["sub"], "lessons": ["sub"], "line": "Одной рукой много не навоюешь. Бери в другую доп. оружие — я подсоблю." },
+    { "id": "duos", "run": 3, "teacher": "chur", "gates": ["duos"], "line": "Боги начали замечать друг друга. Возьмёшь дары двух — получишь их союз." },
+    { "id": "armor", "run": 4, "teacher": "potap", "line": "Кузня раскалена. Неси железо — скую доспех." },
+    { "id": "ash", "run": 5, "teacher": "prorok", "line": "Пепел помнит каждую твою победу. Чем гуще он, тем злее Навь — и тем щедрее." }
+  ]
+}

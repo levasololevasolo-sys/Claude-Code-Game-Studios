@@ -37,6 +37,11 @@ func setup(p_world: World, p_meta: MetaState) -> void:
 	rules = DialogueRules.make(Tune.table("dialogue"))
 	picked = rules.pick_visit(Tune.table("base").get("order", []), meta)
 	rules.apply_visit(picked, meta)
+	# И-2: a teacher with a newly opened mechanic says its line first (UnlockFlow).
+	if UnlockFlow.enforce:
+		var nw := UnlockFlow.news(meta.runs, UnlockFlow.table(), meta.story.flags)
+		for teacher: String in nw:
+			picked[teacher] = { "id": "unlock_" + String(nw[teacher].id), "ru": String(nw[teacher].line), "priority": 100, "unlock": String(nw[teacher].id) }
 	for row: Dictionary in Tune.table("base").get("stations", []):
 		if not station_open(row, meta):
 			continue
@@ -203,6 +208,8 @@ func use(id: String) -> void:
 	if not line.is_empty() and (not heard.has(id) or kind == "talk"):
 		heard[id] = true
 		st.spark = false
+		if line.has("unlock"):
+			meta.story.flags["told_" + String(line.unlock)] = true
 		var box := DialogueBox.new()
 		box.speaker = String(st.row.get("name", id))
 		box.text = DialogueRules.text_of(line, meta, Tune.table("armor").get("titles", []))

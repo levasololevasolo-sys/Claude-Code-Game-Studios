@@ -166,9 +166,24 @@ func new_run(run_seed: int = -1) -> void:
 	_note("start offer: %s" % god)
 	_offer(god, func() -> void: _save_build())
 
-## First run, lessons not done: the HUD lesson line (TutorialHint, review P0-10).
+## Onboarding gate (И-2, UnlockFlow): on in a real run, off under checks
+## (`--unlock-flow` turns it on for a check).
+func _set_unlocks() -> void:
+	UnlockFlow.enforce = not _check_args() or "--unlock-flow" in OS.get_cmdline_user_args()
+	UnlockFlow.runs = game.meta.runs
+
+## Lessons of the mechanics open now and not yet taught: the HUD lesson line
+## (TutorialHint, review P0-10; И-2 spreads them over the first runs).
 func _maybe_tutorial() -> void:
-	if game.meta.runs > 0 or game.meta.story.flags.has("tutorial_done") or _check_args():
+	_set_unlocks()
+	if not UnlockFlow.enforce:
+		return
+	var flags: Dictionary = game.meta.story.flags
+	if flags.has("tutorial_done"):  # saves from before И-2 learned the first run's set
+		for l: String in ["jump", "strike", "dash", "flare"]:
+			flags["lesson_" + l] = true
+	var todo := UnlockFlow.lessons(game.meta.runs, UnlockFlow.table(), flags)
+	if todo.is_empty():
 		return
 	if _tut_layer and is_instance_valid(_tut_layer):
 		return
@@ -176,10 +191,12 @@ func _maybe_tutorial() -> void:
 	_tut_layer.layer = PostFx.LAYER + 2
 	var hint := TutorialHint.new()
 	hint.world = world
+	hint.only = todo
 	# Top centre, under the weapon panel: at 860 it lay over the hero (bot QA 2026-11-28).
 	hint.position = Vector2(960, float(Tune.table("tutorial").get("hint_y", 210)))
 	hint.finished.connect(func() -> void:
-		game.meta.story.flags["tutorial_done"] = true
+		for l: String in todo:
+			game.meta.story.flags["lesson_" + l] = true
 		_note("tutorial done")
 		_tut_layer.queue_free())
 	_tut_layer.add_child(hint)
@@ -675,7 +692,7 @@ static func forge_ids(b: RunBuild, family: String, rng: RandomNumberGenerator, c
 	return out
 
 func _offer(god: String, done: Callable) -> void:
-	var duos_open: bool = game.meta.runs >= int(Tune.f("unlock_all_gods_runs"))
+	var duos_open: bool = game.meta.runs >= int(Tune.f("unlock_all_gods_runs")) and UnlockFlow.open("duos")  # И-2
 	var dry := run.duo_dry if run else 0
 	# С-2 duo pity: a window counts when a duo could show at this door.
 	var possible: bool = god != "rod" and duos_open and not build.duos_for(god).is_empty()
@@ -961,6 +978,7 @@ func _show_summary(summary: Dictionary, b: RunBuild) -> void:
 ## written. The gate (Base.gate_used) starts the next run.
 func enter_base() -> void:
 	phase = "base"
+	_set_unlocks()
 	run = null
 	orb = null
 	doors.clear()

@@ -34,3 +34,8 @@ func test_needs_full_step_waits_for_full_ring() -> void:
 
 func test_step_text_puts_the_key() -> void:
 	assert_str(TutorialRules.step_text({ "text": "{key} — прыжок" }, "Пробел")).is_equal("Пробел — прыжок")
+
+func test_only_keeps_this_runs_lessons() -> void:
+	var r := TutorialRules.make(_data(), ["dash"] as Array[String])
+	assert_int(r.steps.size()).is_equal(1)
+	assert_str(String(r.current().id)).is_equal("dash")

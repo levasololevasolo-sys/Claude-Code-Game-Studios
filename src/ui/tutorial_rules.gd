@@ -11,9 +11,10 @@ var i: int = 0
 ## Seconds the current step has been shown.
 var t: float = 0.0
 
-static func make(data: Dictionary) -> TutorialRules:
+## `only`: step ids to keep (И-2: this run's lessons), empty = every step.
+static func make(data: Dictionary, only: Array[String] = []) -> TutorialRules:
 	var r := TutorialRules.new()
-	r.steps = data.get("steps", [])
+	r.steps = (data.get("steps", []) as Array).filter(func(s: Dictionary) -> bool: return only.is_empty() or String(s.get("id", "")) in only)
 	r.step_timeout = float(data.get("step_timeout", 25.0))
 	return r
 
