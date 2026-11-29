@@ -41,7 +41,7 @@ func _ready() -> void:
 	bg.size = size
 	add_child(bg)
 	var title := Label.new()
-	title.text = "Настройки"
+	title.text = Loc.t("Настройки")
 	title.add_theme_font_size_override("font_size", 52)
 	title.add_theme_color_override("font_color", Color("#f0e2c0"))
 	title.position = Vector2(160, 60)
@@ -58,13 +58,13 @@ func _ready() -> void:
 	for i in TABS.size():
 		tabs.set_tab_title(i, TABS[i])
 	var back := Button.new()
-	back.text = "Назад"
+	back.text = Loc.t("Назад")
 	back.custom_minimum_size = Vector2(260, 64)
 	back.position = Vector2(1500, 960)
 	back.pressed.connect(close)
 	add_child(back)
 	var hint := Label.new()
-	hint.text = "LB / RB или Q / R: вкладки · Esc / B: назад"
+	hint.text = Loc.t("LB / RB или Q / R: вкладки · Esc / B: назад")
 	hint.add_theme_font_size_override("font_size", 22)
 	hint.add_theme_color_override("font_color", Color(0.7, 0.7, 0.65))
 	hint.position = Vector2(160, 975)
@@ -91,12 +91,12 @@ func _controls_tab() -> Control:
 	grid.add_theme_constant_override("v_separation", 6)
 	for h: String in ["Действие", "Клавиша", "Вторая", "Геймпад"]:
 		var l := Label.new()
-		l.text = h
+		l.text = Loc.t(h)
 		l.add_theme_color_override("font_color", Color(0.75, 0.72, 0.6))
 		grid.add_child(l)
 	for a: String in GameSettings.ACTIONS:
 		var l := Label.new()
-		l.text = String(GameSettings.LABELS[a])
+		l.text = Loc.t(String(GameSettings.LABELS[a]))
 		l.custom_minimum_size = Vector2(420, 0)
 		grid.add_child(l)
 		for spec: Array in [["kbm", 0], ["kbm", 1], ["pad", 0]]:
@@ -109,7 +109,7 @@ func _controls_tab() -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 24)
 	var reset := Button.new()
-	reset.text = "Сбросить управление"
+	reset.text = Loc.t("Сбросить управление")
 	reset.pressed.connect(reset_controls)
 	row.add_child(reset)
 	status = Label.new()
@@ -127,7 +127,7 @@ func _sound_tab() -> Control:
 	grid.add_theme_constant_override("v_separation", 30)
 	for b: String in GameSettings.BUSES:
 		var l := Label.new()
-		l.text = String(GameSettings.BUS_LABELS[b])
+		l.text = Loc.t(String(GameSettings.BUS_LABELS[b]))
 		l.custom_minimum_size = Vector2(380, 0)
 		grid.add_child(l)
 		var s := HSlider.new()
@@ -138,19 +138,19 @@ func _sound_tab() -> Control:
 		s.custom_minimum_size = Vector2(700, 40)
 		s.value = roundf(float(settings.volumes.get(b, 1.0)) * 100.0) if settings else 100.0
 		var pct := Label.new()
-		pct.text = "%d%%" % int(s.value)
+		pct.text = Loc.t("%d%%" % int(s.value))
 		s.value_changed.connect(func(val: float) -> void:
-			pct.text = "%d%%" % int(val)
+			pct.text = Loc.t("%d%%" % int(val))
 			set_volume(b, val / 100.0))
 		grid.add_child(s)
 		grid.add_child(pct)
 	# «Фильтр тьмы» (З-6, accessibility): off = the music never goes dull in the dark.
 	var dl := Label.new()
-	dl.text = "Фильтр тьмы"
+	dl.text = Loc.t("Фильтр тьмы")
 	grid.add_child(dl)
 	var dc := CheckButton.new()
 	dc.name = "dark_filter"
-	dc.text = "Глухой звук при малом заряде"
+	dc.text = Loc.t("Глухой звук при малом заряде")
 	dc.button_pressed = bool(settings.get("dark_filter")) if settings else true
 	dc.toggled.connect(func(on: bool) -> void: set_toggle("dark_filter", on))
 	grid.add_child(dc)
@@ -164,7 +164,7 @@ func _screen_tab() -> Control:
 	for spec: Array in [["shake", "Тряска экрана"], ["flash", "Яркие вспышки (выкл.: приглушены)"]]:
 		var c := CheckButton.new()
 		c.name = String(spec[0])
-		c.text = String(spec[1])
+		c.text = Loc.t(String(spec[1]))
 		c.button_pressed = bool(settings.get(spec[0])) if settings else true
 		c.toggled.connect(func(on: bool) -> void: set_toggle(String(spec[0]), on))
 		v.add_child(c)
@@ -172,7 +172,7 @@ func _screen_tab() -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 24)
 	var lab := Label.new()
-	lab.text = "Частицы"
+	lab.text = Loc.t("Частицы")
 	row.add_child(lab)
 	var ob := OptionButton.new()
 	ob.name = "particles"
@@ -186,7 +186,7 @@ func _screen_tab() -> Control:
 	var trow := HBoxContainer.new()
 	trow.add_theme_constant_override("separation", 24)
 	var tlab := Label.new()
-	tlab.text = "Цвет угрозы (замахи врагов)"
+	tlab.text = Loc.t("Цвет угрозы (замахи врагов)")
 	trow.add_child(tlab)
 	var tb := OptionButton.new()
 	tb.name = "threat"
@@ -214,6 +214,12 @@ func _screen_tab() -> Control:
 		if settings and int(caps[i]) == settings.fps_cap:
 			cur = i
 	v.add_child(_option("fps_cap", "Предел кадров в секунду", names, cur, func(i: int) -> void: set_value("fps_cap", int(caps[i]))))
+	var langs: Array[String] = []
+	for l: String in Loc.LANGS:
+		langs.append(String(Loc.LANG_NAMES.get(l, l)))
+	v.add_child(_option("language", "Язык / Language", langs, Loc.LANGS.find(settings.language) if settings else 0, func(i: int) -> void:
+		set_value("language", Loc.LANGS[i])
+		queue_redraw()))
 	v.add_child(_check("low_vfx", "Меньше эффектов (реже трава, меньше частиц при ударах)", func(on: bool) -> void: set_value("low_vfx", on)))
 	return v
 
@@ -241,7 +247,7 @@ func _access_tab() -> Control:
 	var srow := HBoxContainer.new()
 	srow.add_theme_constant_override("separation", 24)
 	var sl := Label.new()
-	sl.text = "Скорость игры"
+	sl.text = Loc.t("Скорость игры")
 	sl.custom_minimum_size = Vector2(380, 0)
 	srow.add_child(sl)
 	var s := HSlider.new()
@@ -252,9 +258,9 @@ func _access_tab() -> Control:
 	s.custom_minimum_size = Vector2(600, 40)
 	s.value = roundf((settings.game_speed if settings else 1.0) * 100.0)
 	var pct := Label.new()
-	pct.text = "%d%%" % int(s.value)
+	pct.text = Loc.t("%d%%" % int(s.value))
 	s.value_changed.connect(func(val: float) -> void:
-		pct.text = "%d%%" % int(val)
+		pct.text = Loc.t("%d%%" % int(val))
 		set_value("game_speed", val / 100.0))
 	srow.add_child(s)
 	srow.add_child(pct)
@@ -267,7 +273,7 @@ func _access_tab() -> Control:
 func _check(key: String, text: String, cb: Callable) -> CheckButton:
 	var c := CheckButton.new()
 	c.name = key
-	c.text = text
+	c.text = Loc.t(text)
 	c.button_pressed = bool(settings.get(key)) if settings else false
 	c.toggled.connect(cb)
 	return c
@@ -277,7 +283,7 @@ func _option(key: String, text: String, items: Array[String], selected: int, cb:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 24)
 	var lab := Label.new()
-	lab.text = text
+	lab.text = Loc.t(text)
 	row.add_child(lab)
 	var ob := OptionButton.new()
 	ob.name = key
@@ -312,7 +318,7 @@ func _difficulty_tab() -> Control:
 	var group := ButtonGroup.new()
 	for id in Difficulty.order(t):
 		var b := Button.new()
-		b.text = Difficulty.name_of(id, t)
+		b.text = Loc.t(Difficulty.name_of(id, t))
 		b.toggle_mode = true
 		b.button_group = group
 		b.custom_minimum_size = Vector2(320, 80)
@@ -325,7 +331,7 @@ func _difficulty_tab() -> Control:
 	_diff_desc.custom_minimum_size = Vector2(1400, 0)
 	v.add_child(_diff_desc)
 	var note := Label.new()
-	note.text = "Сменить можно в любой момент. Враги, что уже в комнате, сохраняют своё здоровье. Пепел после победы действует поверх сложности."
+	note.text = Loc.t("Сменить можно в любой момент. Враги, что уже в комнате, сохраняют своё здоровье. Пепел после победы действует поверх сложности.")
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size = Vector2(1400, 0)
 	note.add_theme_font_size_override("font_size", 22)
@@ -339,7 +345,7 @@ func _difficulty_tab() -> Control:
 func begin_capture(action: String, device: String, slot: int) -> void:
 	capture = { "action": action, "device": device, "slot": slot }
 	(_slot_buttons["%s:%s:%d" % [action, device, slot]] as Button).text = "Нажмите…"
-	status.text = "«%s»: нажмите %s (Esc: отмена)" % [GameSettings.LABELS[action], "клавишу или кнопку мыши" if device == "kbm" else "кнопку геймпада"]
+	status.text = Loc.t("«%s»: нажмите %s (Esc: отмена)" % [GameSettings.LABELS[action], "клавишу или кнопку мыши" if device == "kbm" else "кнопку геймпада"])
 
 ## Feeds one event to a running capture; true when it was used.
 func feed_capture(ev: InputEvent) -> bool:
@@ -353,23 +359,23 @@ func feed_capture(ev: InputEvent) -> bool:
 		return false
 	if PauseMenu.is_open_event(ev) or (ev is InputEventJoypadButton and capture.device == "kbm" and (ev as InputEventJoypadButton).button_index == JOY_BUTTON_B):
 		capture = {}
-		status.text = "Отменено"
+		status.text = Loc.t("Отменено")
 		refresh()
 		return true
 	var code := GameSettings.code_of(ev)
 	if GameSettings.device_of(code) != capture.device:
-		status.text = "Это не %s" % ("клавиатура или мышь" if capture.device == "kbm" else "геймпад")
+		status.text = Loc.t("Это не %s" % ("клавиатура или мышь" if capture.device == "kbm" else "геймпад"))
 		return true
 	var c := capture
 	capture = {}
 	var r := settings.rebind(c.action, c.slot, code, c.device)
 	if not r.ok:
-		status.text = "Эта кнопка занята меню" if r.reason == "reserved" else "Не получилось назначить"
+		status.text = Loc.t("Эта кнопка занята меню" if r.reason == "reserved" else "Не получилось назначить")
 	elif not (r.swapped as Dictionary).is_empty():
 		var sw: Dictionary = r.swapped
-		status.text = "«%s» было у «%s» — теперь у него «%s»" % [GameSettings.label_of(code), GameSettings.LABELS[sw.action], GameSettings.label_of(String(sw.code))]
+		status.text = Loc.t("«%s» было у «%s» — теперь у него «%s»" % [GameSettings.label_of(code), GameSettings.LABELS[sw.action], GameSettings.label_of(String(sw.code))])
 	else:
-		status.text = "«%s»: %s" % [GameSettings.LABELS[c.action], GameSettings.label_of(code)]
+		status.text = Loc.t("«%s»: %s" % [GameSettings.LABELS[c.action], GameSettings.label_of(code)])
 	refresh()
 	return true
 
@@ -378,7 +384,7 @@ func reset_controls() -> void:
 	settings.reset_controls()
 	settings.apply()
 	settings.save()
-	status.text = "Управление сброшено"
+	status.text = Loc.t("Управление сброшено")
 	refresh()
 
 ## Sets a bus volume (0..1), applies and saves.
@@ -418,12 +424,12 @@ func refresh() -> void:
 			(_slot_buttons[key] as Button).text = GameSettings.label_of(settings.code_at(p[0], p[1], int(p[2])))
 		var un := settings.unbound_actions()
 		if not un.is_empty() and status.text == "":
-			status.text = "Без клавиши: " + ", ".join(un.map(func(a: String) -> String: return String(GameSettings.LABELS[a])))
+			status.text = Loc.t("Без клавиши: " + ", ".join(un.map(func(a: String) -> String: return String(GameSettings.LABELS[a]))))
 	var t := Difficulty.table()
 	for id: String in _diff_buttons:
 		var b := _diff_buttons[id] as Button
 		b.set_pressed_no_signal(id == Difficulty.current)
-		b.text = ("● " if id == Difficulty.current else "") + Difficulty.name_of(id, t)
+		b.text = Loc.t(("● " if id == Difficulty.current else "") + Difficulty.name_of(id, t))
 	if _diff_desc:
 		var lv: Dictionary = (t.get("levels", {}) as Dictionary).get(Difficulty.current, {})
 		_diff_desc.text = "Сейчас: %s. %s\n%s" % [Difficulty.name_of(Difficulty.current, t), String(lv.get("desc", "")),

@@ -75,4 +75,4 @@ func _draw() -> void:
 	elif _say_t > 0.0:
 		txt = "Зарок сдержан: +%d углей" % int(cfg.get("bonus_embers", 40)) if vow_state == "kept" else "Зарок нарушен: синий огонь жжёт"
 	if txt != "":
-		draw_string(font, Vector2(-260, -100), txt, HORIZONTAL_ALIGNMENT_CENTER, 520, 15, Color("#bfe0ff"))
+		draw_string(font, Vector2(-260, -100), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 520, 15, Color("#bfe0ff"))

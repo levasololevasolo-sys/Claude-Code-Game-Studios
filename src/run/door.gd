@@ -132,7 +132,7 @@ func _draw_lines(font: Font, text_y: float, a: float) -> void:
 		lines.append("E — войти")
 	for i in lines.size():
 		var fs := 13 if i == 0 and is_reward_door() else 15
-		draw_string(font, Vector2(-90, text_y - (lines.size() - 1 - i) * 18), lines[i], HORIZONTAL_ALIGNMENT_CENTER, 180, fs, Color(1, 1, 1, a) if i > 0 or not is_reward_door() else Color(0.8, 0.8, 0.75, a))
+		draw_string(font, Vector2(-90, text_y - (lines.size() - 1 - i) * 18), Loc.t(lines[i]), HORIZONTAL_ALIGNMENT_CENTER, 180, fs, Color(1, 1, 1, a) if i > 0 or not is_reward_door() else Color(0.8, 0.8, 0.75, a))
 
 ## Опасная дверь (redesign-plan БС-1): a dark gate with claw-torn planks and a
 ## red ink-outlined warning sign above it, pulsing; the Хозяин's eyes in the gap.

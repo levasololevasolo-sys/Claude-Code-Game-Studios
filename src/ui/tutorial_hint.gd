@@ -90,5 +90,5 @@ func _draw() -> void:
 		return
 	var w := 900.0
 	draw_rect(Rect2(-w / 2.0, -30, w, 56), Color(0.05, 0.04, 0.03, 0.62))
-	draw_string_outline(font, Vector2(-w / 2.0, 10), txt, HORIZONTAL_ALIGNMENT_CENTER, w, 30, 6, Color(0.08, 0.04, 0.02))
-	draw_string(font, Vector2(-w / 2.0, 10), txt, HORIZONTAL_ALIGNMENT_CENTER, w, 30, col)
+	draw_string_outline(font, Vector2(-w / 2.0, 10), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, w, 30, 6, Color(0.08, 0.04, 0.02))
+	draw_string(font, Vector2(-w / 2.0, 10), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, w, 30, col)

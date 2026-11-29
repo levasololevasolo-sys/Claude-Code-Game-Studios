@@ -80,7 +80,7 @@ func _draw() -> void:
 	if weapon.kind == Weapon.SUB:  # С-14: the remedy against this location's boss
 		var wm := BossWeakRules.mark([String(weapon.row().get("lore_tag", ""))], BossWeakRules.target, BossWeakRules.table())
 		label += (" · " + wm) if wm != "" else ""
-	draw_string(font, Vector2(-160, -60), label, HORIZONTAL_ALIGNMENT_CENTER, 320, 15, col)
+	draw_string(font, Vector2(-160, -60), Loc.t(label), HORIZONTAL_ALIGNMENT_CENTER, 320, 15, col)
 	draw_stars(self, Vector2(-22, -48), weapon.q, 6.0)
 	if near:
 		_draw_card(font)
@@ -102,21 +102,21 @@ func _draw_card(font: Font) -> void:
 	draw_rect(Rect2(x0, top, CARD_W, 220), Color(0.04, 0.06, 0.07, 0.9))
 	draw_rect(Rect2(x0, top, CARD_W, 220), Color(weapon.colour(), 0.8), false, 2.0)
 	var cx := [x0 + 130.0, x0 + 300.0]
-	draw_string(font, Vector2(x0 + 12, top + 22), "E — взять", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.75))
-	draw_string(font, Vector2(cx[0], top + 22), "в руках", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.6))
-	draw_string(font, Vector2(cx[1], top + 22), "на полу", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.6))
+	draw_string(font, Vector2(x0 + 12, top + 22), Loc.t("E — взять"), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.75))
+	draw_string(font, Vector2(cx[0], top + 22), Loc.t("в руках"), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.6))
+	draw_string(font, Vector2(cx[1], top + 22), Loc.t("на полу"), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.6))
 	var ws: Array = [cur, weapon]
 	for i in 2:
 		var w: Weapon = ws[i]
 		if w == null:
-			draw_string(font, Vector2(cx[i], top + 46), "пусто", HORIZONTAL_ALIGNMENT_LEFT, 150, 14, Color(1, 1, 1, 0.5))
+			draw_string(font, Vector2(cx[i], top + 46), Loc.t("пусто"), HORIZONTAL_ALIGNMENT_LEFT, 150, 14, Color(1, 1, 1, 0.5))
 			continue
-		draw_string(font, Vector2(cx[i], top + 46), String(w.row().get("name", w.id)), HORIZONTAL_ALIGNMENT_LEFT, 160, 15, w.colour())
+		draw_string(font, Vector2(cx[i], top + 46), Loc.t(String(w.row().get("name", w.id))), HORIZONTAL_ALIGNMENT_LEFT, 160, 15, w.colour())
 		draw_stars(self, Vector2(cx[i], top + 60), w.q, 6.0)
 		var af := String(w.affix_row().get("name", "—"))
-		draw_string(font, Vector2(cx[i], top + 172), af, HORIZONTAL_ALIGNMENT_LEFT, 160, 13, Color("#ffd27a") if w.affix != "" else Color(1, 1, 1, 0.4))
+		draw_string(font, Vector2(cx[i], top + 172), Loc.t(af), HORIZONTAL_ALIGNMENT_LEFT, 160, 13, Color("#ffd27a") if w.affix != "" else Color(1, 1, 1, 0.4))
 		if w.kind == Weapon.ARM:
-			draw_string(font, Vector2(cx[i], top + 185), CritRules.describe(w.crit()), HORIZONTAL_ALIGNMENT_LEFT, 170, 12, Color("#f0c24a"))
+			draw_string(font, Vector2(cx[i], top + 185), Loc.t(CritRules.describe(w.crit())), HORIZONTAL_ALIGNMENT_LEFT, 170, 12, Color("#f0c24a"))
 	var a: Dictionary = cur.card_stats() if cur else { "dmg": 0.0, "speed": 0.0, "reach": 0.0 }
 	var b: Dictionary = weapon.card_stats()
 	var rows := [["Урон", "dmg", "%.1f"], ["Скорость", "speed", "%.2f/с"]]
@@ -125,10 +125,10 @@ func _draw_card(font: Font) -> void:
 	for j in rows.size():
 		var ry := top + 92 + j * 24.0
 		var key: String = rows[j][1]
-		draw_string(font, Vector2(x0 + 12, ry), rows[j][0], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.8))
+		draw_string(font, Vector2(x0 + 12, ry), Loc.t(rows[j][0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.8))
 		var fmt: String = rows[j][2]
-		draw_string(font, Vector2(cx[0], ry), (fmt % (int(a[key]) if key == "reach" else a[key])) if cur else "—", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
-		draw_string(font, Vector2(cx[1], ry), fmt % (int(b[key]) if key == "reach" else b[key]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
+		draw_string(font, Vector2(cx[0], ry), Loc.t((fmt % (int(a[key]) if key == "reach" else a[key])) if cur else "—"), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
+		draw_string(font, Vector2(cx[1], ry), Loc.t(fmt % (int(b[key]) if key == "reach" else b[key])), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
 		if not is_equal_approx(float(a[key]), float(b[key])):
 			_arrow(self, Vector2(cx[1] + 100, ry - 5), float(b[key]) > float(a[key]))
 	var tip := String(weapon.row().get("tip", ""))
@@ -141,9 +141,9 @@ func _draw_card(font: Font) -> void:
 	if need != "" and world and world.player and not need in world.player.build.gods_taken():
 		tip += " · нужен " + String((Tune.table("gods").get(need, {}) as Dictionary).get("name", need))
 		tcol = Color("#ff7a6a")
-	draw_string(font, Vector2(x0 + 12, top + 200), tip, HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 24, 12, tcol)
+	draw_string(font, Vector2(x0 + 12, top + 200), Loc.t(tip), HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 24, 12, tcol)
 	# fix-plan P1-14: the weapon's line of lore (dialogue.json item_lines) under the card.
 	var lore := item_line(weapon.id)
 	if lore != "":
 		draw_rect(Rect2(x0, top + 220, CARD_W, 26), Color(0.04, 0.06, 0.07, 0.9))
-		draw_string(font, Vector2(x0 + 12, top + 238), "«%s»" % lore, HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 24, 12, Color("#c8b890"))
+		draw_string(font, Vector2(x0 + 12, top + 238), Loc.t("«%s»" % lore), HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 24, 12, Color("#c8b890"))

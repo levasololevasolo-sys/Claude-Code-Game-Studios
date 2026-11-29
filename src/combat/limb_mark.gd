@@ -47,5 +47,5 @@ func _draw() -> void:
 		var font: Font = ThemeDB.fallback_font
 		var a := clampf(word_t * 3.0, 0.0, 1.0)
 		var y := -h - 104.0 - (1.0 - a) * 10.0
-		draw_string_outline(font, Vector2(-120, y), word, HORIZONTAL_ALIGNMENT_CENTER, 240, 26, 6, Color(0, 0, 0, a))
-		draw_string(font, Vector2(-120, y), word, HORIZONTAL_ALIGNMENT_CENTER, 240, 26, Color(1.0, 0.35, 0.3, a))
+		draw_string_outline(font, Vector2(-120, y), Loc.t(word), HORIZONTAL_ALIGNMENT_CENTER, 240, 26, 6, Color(0, 0, 0, a))
+		draw_string(font, Vector2(-120, y), Loc.t(word), HORIZONTAL_ALIGNMENT_CENTER, 240, 26, Color(1.0, 0.35, 0.3, a))

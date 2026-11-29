@@ -307,5 +307,5 @@ func _draw_banner() -> void:
 				line = "%s  Гнездо: %d" % [line, nest.hits_max - nest.hits]
 	if line.strip_edges() == "":
 		return
-	draw_string_outline(font, base, line.strip_edges(), HORIZONTAL_ALIGNMENT_CENTER, 800, 30, 10, INK)
-	draw_string(font, base, line.strip_edges(), HORIZONTAL_ALIGNMENT_CENTER, 800, 30, MOON)
+	draw_string_outline(font, base, Loc.t(line.strip_edges()), HORIZONTAL_ALIGNMENT_CENTER, 800, 30, 10, INK)
+	draw_string(font, base, Loc.t(line.strip_edges()), HORIZONTAL_ALIGNMENT_CENTER, 800, 30, MOON)

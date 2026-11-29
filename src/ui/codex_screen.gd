@@ -185,34 +185,34 @@ func _draw() -> void:
 	var font := UiFont.get_font()
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.025, 0.02, 0.96))
 	draw_rect(Rect2(160, 70, 1600, 940), Color("#B3262E"), false, 4.0)
-	draw_string(font, Vector2(0, 140), "Летопись Нави", HORIZONTAL_ALIGNMENT_CENTER, size.x, 56, C_GOLD)
+	draw_string(font, Vector2(0, 140), Loc.t("Летопись Нави"), HORIZONTAL_ALIGNMENT_CENTER, size.x, 56, C_GOLD)
 	var x := 260.0
 	for i in TABS.size():
 		var lst := page(TABS[i], meta) if meta else ([] as Array[Dictionary])
 		var c := counts(lst)
 		var label := "%s %d/%d" % [TAB_NAME[TABS[i]], c.x, c.y]
-		var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x + 40
+		var w := font.get_string_size(Loc.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x + 40
 		var r := Rect2(x, 170, w, 48)
 		if i == tab:
 			draw_rect(r, Color(1.0, 0.79, 0.29, 0.16))
 			draw_rect(r, C_GOLD, false, 2.0)
-		draw_string(font, r.position + Vector2(20, 34), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, C_LINEN if i == tab else C_DIM)
+		draw_string(font, r.position + Vector2(20, 34), Loc.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, C_LINEN if i == tab else C_DIM)
 		x += w + 16
 	for i in range(top_i, mini(entries.size(), top_i + ROWS)):
 		var e: Dictionary = entries[i]
 		var y := TOP + 20 + (i - top_i) * ROW_H
 		if i == sel:
 			draw_rect(Rect2(LIST_X, y - 30, LIST_W, ROW_H - 4), Color(1.0, 0.79, 0.29, 0.14))
-		draw_string(font, Vector2(LIST_X + 14, y), String(e.title) if e.known else "???", HORIZONTAL_ALIGNMENT_LEFT, LIST_W - 28, 26, C_LINEN if e.known else C_DIM)
+		draw_string(font, Vector2(LIST_X + 14, y), Loc.t(String(e.title) if e.known else "???"), HORIZONTAL_ALIGNMENT_LEFT, LIST_W - 28, 26, C_LINEN if e.known else C_DIM)
 	if top_i + ROWS < entries.size():
-		draw_string(font, Vector2(LIST_X + 14, TOP + 20 + ROWS * ROW_H), "▼ ещё %d" % (entries.size() - top_i - ROWS), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, C_GOLD)
+		draw_string(font, Vector2(LIST_X + 14, TOP + 20 + ROWS * ROW_H), Loc.t("▼ ещё %d" % (entries.size() - top_i - ROWS)), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, C_GOLD)
 	if sel < entries.size():
 		var e: Dictionary = entries[sel]
 		var dx := LIST_X + LIST_W + 60
 		draw_rect(Rect2(dx - 30, TOP - 20, 1700 - dx, 700), Color(0.09, 0.07, 0.05, 0.9))
-		draw_string(font, Vector2(dx, TOP + 30), String(e.title) if e.known else "???", HORIZONTAL_ALIGNMENT_LEFT, 1640 - dx, 36, C_GOLD if e.known else C_DIM)
+		draw_string(font, Vector2(dx, TOP + 30), Loc.t(String(e.title) if e.known else "???"), HORIZONTAL_ALIGNMENT_LEFT, 1640 - dx, 36, C_GOLD if e.known else C_DIM)
 		var body := String(e.text) if e.known else "Ещё не встречено. Нить приведёт."
 		if e.known and String(e.get("glyph", "")) != "":
 			LoreRule.draw_glyph(self, String(e.glyph), Vector2(1600, TOP + 20), 30.0, 1.0)
-		draw_multiline_string(font, Vector2(dx, TOP + 90), body, HORIZONTAL_ALIGNMENT_LEFT, 1640 - dx, 28, -1, C_LINEN if e.known else C_DIM)
-	draw_string(font, Vector2(0, 1040), "←→ / Q E — страница · ↑↓ — запись · Esc — закрыть", HORIZONTAL_ALIGNMENT_CENTER, size.x, 24, C_DIM)
+		draw_multiline_string(font, Vector2(dx, TOP + 90), Loc.t(body), HORIZONTAL_ALIGNMENT_LEFT, 1640 - dx, 28, -1, C_LINEN if e.known else C_DIM)
+	draw_string(font, Vector2(0, 1040), Loc.t("←→ / Q E — страница · ↑↓ — запись · Esc — закрыть"), HORIZONTAL_ALIGNMENT_CENTER, size.x, 24, C_DIM)

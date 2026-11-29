@@ -794,21 +794,21 @@ func _draw_ui() -> void:
 		for m: Variant in stats.get("phase_marks", []):
 			var mx := at.x - bw / 2.0 + bw * float(m)
 			_ui.draw_line(Vector2(mx, at.y - 2), Vector2(mx, at.y + 10), Color.WHITE, 2.0)
-		_ui.draw_string_outline(font, at + Vector2(-bw / 2.0, -6), title, HORIZONTAL_ALIGNMENT_CENTER, bw, 18, 4, Color.BLACK)
-		_ui.draw_string(font, at + Vector2(-bw / 2.0, -6), title, HORIZONTAL_ALIGNMENT_CENTER, bw, 18, Color("#e8dcb8"))
+		_ui.draw_string_outline(font, at + Vector2(-bw / 2.0, -6), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, bw, 18, 4, Color.BLACK)
+		_ui.draw_string(font, at + Vector2(-bw / 2.0, -6), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, bw, 18, Color("#e8dcb8"))
 		# БС-4: in the last phase her folk weakness shows under the bar.
 		if trophy_name != "":
 			TrophyRules.draw_badge(_ui, at + Vector2(-bw / 2.0 - 30.0, 4.0), trophy_name, trophy_colour)
 		if finisher_on and phase >= (weak_from if weak_from > 0 else last_phase()):
 			var weak := "Слабость: " + String(BossFinisher.row_for(Tune.table(BossFinisher.TABLE), boss_id).get("title", "")).to_lower()
 			var wa := 0.75 + 0.25 * sin(anim * 4.0)
-			_ui.draw_string_outline(font, at + Vector2(-bw, 30), weak, HORIZONTAL_ALIGNMENT_CENTER, bw * 2.0, 16, 4, Color(0, 0, 0, wa))
-			_ui.draw_string(font, at + Vector2(-bw, 30), weak, HORIZONTAL_ALIGNMENT_CENTER, bw * 2.0, 16, Color(1.0, 0.85, 0.45, wa))
+			_ui.draw_string_outline(font, at + Vector2(-bw, 30), Loc.t(weak), HORIZONTAL_ALIGNMENT_CENTER, bw * 2.0, 16, 4, Color(0, 0, 0, wa))
+			_ui.draw_string(font, at + Vector2(-bw, 30), Loc.t(weak), HORIZONTAL_ALIGNMENT_CENTER, bw * 2.0, 16, Color(1.0, 0.85, 0.45, wa))
 	if line_t > 0.0 and line != "":
 		var a := clampf(line_t * 2.0, 0.0, 1.0)
 		var lp := at + Vector2(-360, -34)
-		_ui.draw_string_outline(font, lp, "«%s»" % line, HORIZONTAL_ALIGNMENT_CENTER, 720, 26, 6, Color(0, 0, 0, a))
-		_ui.draw_string(font, lp, "«%s»" % line, HORIZONTAL_ALIGNMENT_CENTER, 720, 26, Color(0.85, 1.0, 0.75, a))
+		_ui.draw_string_outline(font, lp, Loc.t("«%s»" % line), HORIZONTAL_ALIGNMENT_CENTER, 720, 26, 6, Color(0, 0, 0, a))
+		_ui.draw_string(font, lp, Loc.t("«%s»" % line), HORIZONTAL_ALIGNMENT_CENTER, 720, 26, Color(0.85, 1.0, 0.75, a))
 
 # ---------------- context ----------------
 

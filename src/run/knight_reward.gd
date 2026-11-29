@@ -52,11 +52,11 @@ func take(i: int) -> void:
 func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	if not ready_now:
-		draw_string(font, Vector2(-100, -110), "награда ждёт", HORIZONTAL_ALIGNMENT_CENTER, 200, 18, Color("#ff8a8a"))
+		draw_string(font, Vector2(-100, -110), Loc.t("награда ждёт"), HORIZONTAL_ALIGNMENT_CENTER, 200, 18, Color("#ff8a8a"))
 		return
 	for i in 3:
 		var c := Color(COLOURS[i])
 		var p := Vector2((i - 1) * Tune.f("knight_stone_gap"), -40 + sin(_t * 3.0 + i) * 5.0)
 		draw_circle(p, 34, Color(c, 0.18))
 		draw_colored_polygon(PackedVector2Array([p + Vector2(0, -24), p + Vector2(18, 0), p + Vector2(0, 24), p + Vector2(-18, 0)]), c)
-		draw_string(font, p + Vector2(-70, -40), LABELS[i], HORIZONTAL_ALIGNMENT_CENTER, 140, 15, Color(1, 1, 1, 0.9))
+		draw_string(font, p + Vector2(-70, -40), Loc.t(LABELS[i]), HORIZONTAL_ALIGNMENT_CENTER, 140, 15, Color(1, 1, 1, 0.9))

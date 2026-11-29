@@ -37,7 +37,7 @@ static func say(world: Node, p_text: String, force: bool = false) -> HeroBark:
 		if c is HeroBark:
 			c.queue_free()
 	var b := HeroBark.new()
-	b.text = p_text
+	b.text = Loc.t(p_text)
 	b.t = Tune.f("hero_line_time")
 	b.target = world.player
 	world.add_child(b)
@@ -60,5 +60,5 @@ func _draw() -> void:
 	var font: Font = ThemeDB.fallback_font
 	var a := clampf(t * 2.0, 0.0, 1.0)
 	var s := "«%s»" % text
-	draw_string_outline(font, Vector2(-360, 0), s, HORIZONTAL_ALIGNMENT_CENTER, 720, 26, 6, Color(0, 0, 0, a))
-	draw_string(font, Vector2(-360, 0), s, HORIZONTAL_ALIGNMENT_CENTER, 720, 26, Color(0.93, 0.9, 0.82, a))
+	draw_string_outline(font, Vector2(-360, 0), Loc.t(s), HORIZONTAL_ALIGNMENT_CENTER, 720, 26, 6, Color(0, 0, 0, a))
+	draw_string(font, Vector2(-360, 0), Loc.t(s), HORIZONTAL_ALIGNMENT_CENTER, 720, 26, Color(0.93, 0.9, 0.82, a))

@@ -1120,7 +1120,7 @@ func _physics_process(dt: float) -> void:
 	var ring_time := Tune.f("ring_time")
 	rings.assign(rings.filter(func(r: Dictionary) -> bool: return r.t < ring_time))
 	if hud and player and director:
-		hud.text = director.hud_text()
+		hud.text = Loc.t(director.hud_text())
 	elif hud and player:
 		var awake := 0
 		var total := 0
@@ -1128,7 +1128,7 @@ func _physics_process(dt: float) -> void:
 			total += 1
 			if not (e as Enemy).asleep:
 				awake += 1
-		hud.text = "Навь — проверка основы (Godot)    Комната %d, ширина %d px    Враги: %d (не спят %d)    HP %d  Щит %d\n%s\nA/D бег · Пробел прыжок · J удар (W вверх, S в воздухе вниз) · Shift перекат/рывок · L Вспышка · U доп. оружие · E взять" % [room_k, int(room.layout.w), total, awake, roundi(player.hp), roundi(player.shield), build.hud_text()]
+		hud.text = Loc.t("Навь — проверка основы (Godot)    Комната %d, ширина %d px    Враги: %d (не спят %d)    HP %d  Щит %d\n%s\nA/D бег · Пробел прыжок · J удар (W вверх, S в воздухе вниз) · Shift перекат/рывок · L Вспышка · U доп. оружие · E взять" % [room_k, int(room.layout.w), total, awake, roundi(player.hp), roundi(player.shield), build.hud_text()])
 	queue_redraw()
 
 func _draw() -> void:

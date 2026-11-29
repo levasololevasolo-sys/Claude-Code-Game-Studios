@@ -121,6 +121,10 @@ var low_vfx: bool = false
 var fullscreen: bool = false
 var vsync: bool = true
 var fps_cap: int = 0
+## Language of the text (Т-12): "ru" source, "en" from assets/l10n/strings.csv.
+## `--lang=<code>` on the command line overrides it for one run (checks).
+var language: String = "ru"
+var _lang_override: String = ""
 
 func _init() -> void:
 	reset_all()
@@ -130,6 +134,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--settings="):
 			path = a.trim_prefix("--settings=")
+		elif a.begins_with("--lang="):
+			_lang_override = a.trim_prefix("--lang=")
 	InputSetup.register()
 	load_file(path)
 	apply()
@@ -173,6 +179,7 @@ func reset_all() -> void:
 	low_vfx = false
 	fullscreen = false
 	vsync = true
+	language = "ru"
 	fps_cap = 0
 
 ## Key bindings back to the defaults (the «Сбросить» button).
@@ -327,6 +334,7 @@ func to_config() -> ConfigFile:
 	cfg.set_value("display", "fullscreen", fullscreen)
 	cfg.set_value("display", "vsync", vsync)
 	cfg.set_value("display", "fps_cap", fps_cap)
+	cfg.set_value("display", "language", language)
 	return cfg
 
 ## Reads a ConfigFile over the defaults: missing or malformed values keep the
@@ -363,6 +371,9 @@ func from_config(cfg: ConfigFile) -> void:
 	fullscreen = bool(cfg.get_value("display", "fullscreen", false))
 	vsync = bool(cfg.get_value("display", "vsync", true))
 	fps_cap = maxi(0, int(cfg.get_value("display", "fps_cap", 0)))
+	language = String(cfg.get_value("display", "language", "ru"))
+	if not Loc.LANGS.has(language):
+		language = "ru"
 
 ## Loads `p`; a missing or broken file leaves the defaults. True when read.
 func load_file(p: String) -> bool:
@@ -399,6 +410,7 @@ func apply() -> void:
 	reduce_motion_on = reduce_motion
 	hc_windups_on = hc_windups
 	low_vfx_on = low_vfx
+	Loc.set_lang(_lang_override if _lang_override != "" else language)
 	particles_level = particles_of(particles, low_vfx, access_table())
 	speed = clamp_speed(game_speed, access_table())
 	if is_inside_tree():
