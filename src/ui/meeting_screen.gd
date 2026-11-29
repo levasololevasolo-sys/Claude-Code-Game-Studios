@@ -25,6 +25,7 @@ var embers: int = 0
 var selected: int = 0
 var input: ChoiceInput
 var _t: float = 0.0
+var _tex: Texture2D
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -164,7 +165,9 @@ func _draw_npc(pr: Rect2, id: String, tint: Color) -> bool:
 	var path := NpcSprite.ROOT + String(idle.get("sheet", ""))
 	if not ResourceLoader.exists(path):
 		return false
-	var tex := load(path) as Texture2D
+	if _tex == null:
+		_tex = load(path) as Texture2D  # kept: a texture freed after the draw call renders white
+	var tex := _tex
 	var cols := maxi(1, int(idle.get("cols", 1)))
 	var rows := maxi(1, int(idle.get("rows", 1)))
 	var frames := maxi(1, int(idle.get("frames", 1)))
