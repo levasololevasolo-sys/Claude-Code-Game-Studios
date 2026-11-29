@@ -56,6 +56,8 @@ func _play(sc: StoryScene, shots: Dictionary, stop_at_prompt: bool) -> Array:
 			break
 		if cue_shot != "" and not seen.is_empty() and (seen.back() as Dictionary).has("cue"):
 			await _frames(30)
+			if sc.caption != null and is_instance_valid(sc.caption):
+				_note("  caption «%s» at %s size %s alpha %.2f" % [sc.caption.text, sc.caption.position, sc.caption.size, sc.caption.modulate.a])
 			await _shot(cue_shot)
 			cue_shot = ""
 		var o := sc.current
@@ -123,7 +125,10 @@ func _run() -> void:
 	_check(skipped.is_empty(), "the potap_forgiven branch is skipped without the flag")
 	var sd := SaveFile.read(game.save_path)
 	_check(sd.get("meta") is Dictionary and ((sd.meta.story as Dictionary).get("navi_scenes", {}) as Dictionary).has("nv_s06_ne_seichas"), "the save holds the seen scene")
-	_check(StoryScene.navi_for(_w, m, "base_visit") == null, "one scene per visit: the next waits for win 7")
+	# one scene per visit: «Не сейчас» is done, «Лица» waits for win 7 (only the
+	# post-finale hook nv_s05_dalshe may be next)
+	var nxt := NaviStory.next_scene(Tune.table("navi_scenes"), "base_visit", m)
+	_check(nxt in ["", "nv_s05_dalshe"], "one scene per visit: the next is not s06/s07 (%s)" % nxt)
 	# Деды: force the flags, play to the prompt
 	m.wins = 19  # the 20th clear is being scored
 	m.extra["navi"] = { "max": 19, "pick": 19 }
@@ -133,7 +138,7 @@ func _run() -> void:
 	_check(id == "nv_true_dedy", "the 20th clear on виток 19 with the flags gives «Деды» (%s)" % id)
 	var dd := StoryScene.navi(_w, m, "nv_true_dedy")
 	_w.add_child(dd)
-	await _play(dd, { "card Деды": "story-dedy-card.png", "prompt Посмотреть вниз": "story-dedy-prompt.png" }, true)
+	await _play(dd, { "@cue": "storyfix-cue-dedy.png", "card Деды": "story-dedy-card.png", "prompt Посмотреть вниз": "story-dedy-prompt.png" }, true)
 	_check(is_instance_valid(dd) and dd.current is StoryPrompt, "«Деды» waits on [E] Посмотреть вниз")
 	if is_instance_valid(dd):
 		await _frames(60)
@@ -141,6 +146,36 @@ func _run() -> void:
 		(dd.current as StoryPrompt).press()
 		await _frames(10)
 		_check(not (dd.current is StoryPrompt), "the press moves the scene on")
+		# the cue steps after the prompt now show their text (review: cues were invisible)
+		var cues := [0]
+		dd.step_started.connect(func(_i: int, st: Dictionary) -> void:
+			if st.has("cue"):
+				cues[0] += 1)
+		await _play(dd, { "@cue": "storyfix-cue-caption.png" }, false)
+		_check(cues[0] > 0, "the rest of «Деды» played %d cue captions" % cues[0])
+	get_tree().paused = false
+	await _frames(5)
+	# The Горыныч choice (review canon #1): due once won_4 is scored and neither flag is set.
+	for s in get_tree().root.find_children("*", "StoryCaption", true, false):
+		s.queue_free()
+	m.story.flags.erase("gorynych_freed")
+	m.story.flags.erase("gorynych_killed")
+	m.story.said.erase("choice:gor_choice")
+	m.story.said.erase("gor_choice")
+	m.story.flags["won_4"] = true
+	var offer := StoryRules.gor_choice_offer(m, StoryRules.boss_bank(), 3)
+	_check(String(offer.get("id", "")) == "gor_choice", "the Змей's choice is due after win 4 (%s)" % offer.get("id", ""))
+	_d.call("_gor_choice", offer)
+	var box_ok := await _wait(func() -> bool: return _d.screen is DialogueBox and (_d.screen as DialogueBox).options.size() == 2, 300)
+	_check(box_ok, "the choice shows two buttons")
+	if box_ok:
+		await _frames(20)
+		_note("  choice: %s / %s" % [(_d.screen as DialogueBox).text, ", ".join((_d.screen as DialogueBox).options)])
+		await _shot("storyfix-gor-choice.png")
+		(_d.screen as DialogueBox).confirm()
+		await _frames(10)
+		_check(m.story.flags.has("gorynych_freed"), "«Порвать цепь» sets gorynych_freed")
+		_check(StoryRules.gor_choice_offer(m, StoryRules.boss_bank(), 3).is_empty(), "the choice is not offered again")
 	get_tree().paused = false
 	_finish()
 

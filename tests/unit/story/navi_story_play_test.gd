@@ -68,7 +68,8 @@ func test_scene_skips_steps_whose_if_fails() -> void:
 	s.finished.connect(func() -> void: done[0] = true)
 	# Act
 	add_child(s)
-	for i in 120:
+	# the cue caption stays at least tuning navi_cue_min s (it is read now)
+	for i in 600:
 		if done[0]:
 			break
 		await get_tree().process_frame
@@ -228,8 +229,9 @@ func test_summary_line_per_turn() -> void:
 	assert_str(NaviStory.summary_line(1)).is_equal("Навь запомнила твой шаг.")
 	assert_str(NaviStory.summary_line(0)).is_equal("")
 	var scr: RunSummaryScreen = auto_free(RunSummaryScreen.new())
-	scr.summary = { "outcome": "win", "navi_after": 15 }
-	assert_str(scr.navi_line()).is_equal("Виток 15. " + NaviStory.summary_line(15))
+	# the win that conquered виток 4 (no scene of its own) and opened 5
+	scr.summary = { "outcome": "win", "navi_before": 4, "navi_after": 5, "navi_max_before": 4, "navi_max_after": 5 }
+	assert_str(scr.navi_line()).is_equal("Виток 4. " + NaviStory.summary_line(4))
 	scr.summary = { "outcome": "dead", "navi_after": 3 }
 	assert_str(scr.navi_line()).is_equal("")
 

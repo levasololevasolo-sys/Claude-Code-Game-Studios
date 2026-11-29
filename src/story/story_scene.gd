@@ -7,7 +7,7 @@
 ## meta.story.flags at the end.
 ## The story-layer scenes (assets/data/navi_scenes.json, design/narrative/
 ## story-layers.md §6) play through navi(): the same step kinds plus {cue, t}
-## (a staging direction: a faint tint for t s), {prompt: label} (waits for the
+## (a staging direction: a dusk tint and its text as an italic caption), {prompt: label} (waits for the
 ## interact key, StoryPrompt), {choice: [{label, ru, sets}]} (two buttons, the
 ## hero says the picked ru, its flags are set) and an optional `if`
 ## {flags_all, flags_none} on any step (the step is skipped when it fails).
@@ -164,6 +164,10 @@ func _run() -> void:
 		played.append(steps[i])
 		step_started.emit(i, steps[i])
 		await play_step(steps[i])
+		# a step's own "sets" land as soon as it played (first_win: Доля names
+		# him, so his answer at step 12 is already Ждан's, not Нитка's)
+		for f: String in (steps[i] as Dictionary).get("sets", []):
+			meta.story.flags[f] = true
 		if hold:
 			get_tree().paused = true
 	for f: String in sets:
@@ -181,7 +185,7 @@ func play_step(step: Dictionary) -> void:
 		await get_tree().create_timer(float(step.wait), hold).timeout
 		return
 	if step.has("cue"):
-		await _cue(float(step.get("t", 1.0)))
+		await _cue(float(step.get("t", 1.0)), String(step.cue))
 		return
 	if step.has("prompt"):
 		var p := StoryPrompt.new()
@@ -212,7 +216,7 @@ func play_step(step: Dictionary) -> void:
 		if l.is_empty():
 			return
 		StoryRules.note_hero_line(meta, l)
-		speaker = hero_name if hero_name != "" else ("Ждан" if meta.story.flags.has("hero_named") else "Нитка")
+		speaker = hero_speaker(hero_name, meta.story.flags)
 		text = String(l.get("ru", ""))
 		col = Color("#9FC6E0")
 	else:
@@ -235,6 +239,14 @@ func play_step(step: Dictionary) -> void:
 			StoryRules.choose(meta, String(step.choice), String(ids[k]))
 		return
 	await _line(speaker, text, col)
+
+## The hero's name over his line: «Ждан» once hero_named is set (also over a
+## scene that started as «Нитка»), else `fixed` (the prologue's «Страж»), else
+## «Нитка». Pure.
+static func hero_speaker(fixed: String, flags: Dictionary) -> String:
+	if flags.has("hero_named") and fixed in ["", "Нитка"]:
+		return "Ждан"
+	return fixed if fixed != "" else "Нитка"
 
 ## One line in the dialogue box; returns when it closed.
 func _line(speaker: String, text: String, col: Color, options: PackedStringArray = []) -> int:
@@ -268,9 +280,22 @@ func _choice(step: Dictionary) -> void:
 	if String(o.get("ru", "")) != "":
 		await _line(hero, String(o.ru), Color("#9FC6E0"))
 
-## A staging direction: a faint dusk tint over the scene for `t` s (the stand-in
-## for the camera and light of story-layers §6).
-func _cue(t: float) -> void:
+## The cue caption shown last (checks and tests read it), null before any.
+var caption: StoryCaption
+
+## A staging direction: a faint dusk tint over the scene and the cue's `text` as
+## an italic narration caption (StoryCaption; review engagement #2: the payoffs
+## carried by cues were invisible), for the step's `t` s, stretched to tuning
+## navi_cue_min / the reading speed navi_cue_cps when the text is long.
+func _cue(t: float, text: String = "") -> void:
+	if text != "":
+		t = StoryCaption.duration(text, t, Tune.f("navi_cue_min"), Tune.f("navi_cue_cps"))
+		var cl := CanvasLayer.new()
+		cl.layer = 25
+		caption = StoryCaption.make(text, t, black)
+		cl.add_child(caption)
+		add_child(cl)
+		caption.tree_exited.connect(cl.queue_free)
 	if _tint == null:
 		var cl := CanvasLayer.new()
 		cl.layer = 23

@@ -90,8 +90,18 @@ static func record_run(meta: MetaState, outcome: String, run: Dictionary, bosses
 	for b: String in meta.bosses:
 		if int(meta.bosses[b]) > int(bosses_before.get(b, 0)):
 			ev.append({ "event": "boss_beaten", "boss": b, "n": int(meta.bosses[b]) })
-	st.fresh = ev
+	st.fresh = merge_fresh(st.get("fresh", []), ev, int(Tune.f("story_fresh_max")))
 	return ev
+
+## The unconsumed fresh events plus this run's `ev` (review logic #5: a skipped
+## base visit, «Сразу в бой», keeps its win / death news for the next visit),
+## the newest `cap` kept (cap <= 0: no limit). Pure.
+static func merge_fresh(old: Variant, ev: Array, cap: int) -> Array:
+	var out: Array = (old as Array).duplicate() if old is Array else []
+	out.append_array(ev)
+	while cap > 0 and out.size() > cap:
+		out.pop_front()
+	return out
 
 ## Every event of this visit: fresh ones, first_visit, then the persistent ones.
 static func events_of(meta: MetaState) -> Array:
@@ -188,17 +198,7 @@ func pick_visit(order: Array, meta: MetaState) -> Dictionary:
 				best_key = key
 				best_ev = ei
 		if best.is_empty() and not ambient.is_empty():
-			# The first line not heard lately; when all were, the one heard longest ago.
-			best = ambient[0]
-			var oldest := recent.size() + 1
-			for l: Dictionary in ambient:
-				var at := recent.find(l.id)
-				if at < 0:
-					best = l
-					break
-				if at < oldest:
-					oldest = at
-					best = l
+			best = ambient_pick(ambient, recent)
 		if best.is_empty():
 			continue
 		if best_ev >= 0 and bool(events[best_ev].get("fresh", false)):
@@ -221,11 +221,31 @@ func apply_visit(picked: Dictionary, meta: MetaState) -> void:
 			st.last[l.id] = int(st.visits)
 		if String((l.get("when", {}) as Dictionary).get("event", "")) == "ambient":
 			var rec: Array = st.ambient_recent
+			rec.erase(l.id)  # one entry per line: its place is the last time it was heard
 			rec.append(l.id)
 			while rec.size() > mem:
 				rec.pop_front()
 	st.visits = int(st.visits) + 1
 	st.fresh = []
+
+## The ambient line of `ambient` (file order) to say now: the first one not in
+## `recent` (ids heard, oldest first); when all were heard, the one whose LAST
+## hearing is the oldest (review logic #16: the first hearing kept one line
+## "oldest" forever). So an NPC cycles through every ambient line before any
+## repeats. {} when `ambient` is empty. Pure.
+static func ambient_pick(ambient: Array, recent: Array) -> Dictionary:
+	if ambient.is_empty():
+		return {}
+	var best: Dictionary = ambient[0]
+	var oldest := recent.size() + 1
+	for l: Dictionary in ambient:
+		var at := recent.rfind(l.id)
+		if at < 0:
+			return l
+		if at < oldest:
+			oldest = at
+			best = l
+	return best
 
 ## True when the NPC's line lights the spark (§1.3 step 6).
 func spark(line: Dictionary) -> bool:

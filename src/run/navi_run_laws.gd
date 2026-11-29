@@ -225,7 +225,11 @@ static func boss_wind_k(base_total: float, navi_w: float, t: Dictionary) -> floa
 ## the law of exactly `n` is a boss law with fx.omen; among its boss_stages the
 ## boss of `first_boss` (the run's first location) wins, else the first one.
 ## The id is a key of boss_stages ("koschei_2" -> "koschei"). "" when none. Pure.
-static func omen_boss(n: int, t: Dictionary, first_boss: String = "") -> String:
+## A law with fx.omen_boss "first_land" and no boss_stages (law 15 zloba) gives
+## `first_boss` (its sign is the first land's boss). `roll` >= 0 (e.g. the run
+## count) rotates the omen among the law's bosses (law 3: Кикимора, Лихо, Яга),
+## so each boss's omen shows; -1 keeps the first-land rule.
+static func omen_boss(n: int, t: Dictionary, first_boss: String = "", roll: int = -1) -> String:
 	if n <= 0:
 		return ""
 	var law := Navi.law_of(n, t)
@@ -236,8 +240,27 @@ static func omen_boss(n: int, t: Dictionary, first_boss: String = "") -> String:
 	for b: Variant in fx.get("boss_stages", []):
 		ids.append(stage_boss(String(b), t))
 	if ids.is_empty():
-		return ""
+		return first_boss if String(fx.get("omen_boss", "")) == "first_land" else ""
+	if roll >= 0:
+		return ids[roll % ids.size()]
 	return first_boss if first_boss in ids else ids[0]
+
+## The key of the omen line on виток `n` (navi_lines.json "omen_<key>"): the
+## law's id for a law without boss stages (law 15: "zloba"), the raw
+## boss_stages entry otherwise ("koschei_2" on law 19, so its own omen shows,
+## not the виток 11 one) — `boss` (omen_boss) picks the entry. "" when none. Pure.
+static func omen_key(n: int, t: Dictionary, boss: String) -> String:
+	if boss == "":
+		return ""
+	var law := Navi.law_of(n, t)
+	var fx: Dictionary = law.get("fx", {})
+	var raw: Array = fx.get("boss_stages", [])
+	if raw.is_empty():
+		return String(law.get("id", boss))
+	for b: Variant in raw:
+		if stage_boss(String(b), t) == boss:
+			return String(b)
+	return boss
 
 ## Boss key in boss_stages for a law's entry ("koschei_2" -> "koschei"). Pure.
 static func stage_boss(id: String, t: Dictionary) -> String:
@@ -250,6 +273,8 @@ static func stage_boss(id: String, t: Dictionary) -> String:
 ## The omen line of `boss` at виток `n`: navi_lines.json `omen_<boss>` (a string,
 ## an array of strings, {text}, or a row of `lines` with id/key omen_<boss>),
 ## else the line of the boss stage opened at `n` (or the last open stage). Pure.
+## `boss` may be an omen_key ("koschei_2", "zloba"): its stage fallback reads
+## the stage_boss of it, a law without stages falls back to the law's desc.
 static func omen_line(boss: String, n: int, t: Dictionary, lines_t: Dictionary) -> String:
 	var key := "omen_" + boss
 	var v: Variant = lines_t.get(key)
@@ -261,7 +286,9 @@ static func omen_line(boss: String, n: int, t: Dictionary, lines_t: Dictionary) 
 			s = _text_of(row)
 			if s != "":
 				return s
-	var stages := Navi.boss_stages_at(boss, n, t)
+	var stages := Navi.boss_stages_at(stage_boss(boss, t), n, t)
+	if stages.is_empty() and String(Navi.law_of(n, t).get("id", "")) == boss:
+		return String(Navi.law_of(n, t).get("desc", ""))
 	for st: Dictionary in stages:
 		if int(st.get("from", 0)) == n:
 			return String(st.get("line", ""))
@@ -274,7 +301,9 @@ static func _text_of(v: Variant) -> String:
 		return _text_of((v as Array)[0])
 	if v is Dictionary:
 		var d: Dictionary = v
-		for k in ["text", "line"]:
+		# "ru" first: navi_lines.json rows carry "text" as the localisation key
+		# (OMEN_ZLOBA), so "text" before "ru" showed the key on the omen post.
+		for k in ["ru", "text", "line"]:
 			if d.get(k) is String:
 				return d[k]
 		if d.get("lines") is Array:

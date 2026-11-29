@@ -89,6 +89,8 @@ var _ui: Node2D
 ## once in _load_stats; empty on виток 0 and for a boss whose script does not
 ## plug stage moves (navi_plugged()).
 var stage_rows: Array = []
+## Ids of the navi_stage lines said in this fight (stage_line: one per stage, no repeats).
+var stage_said: Array = []
 ## Number of the boss row's own phase marks (before the stages were added).
 var base_marks: int = 0
 ## Current stage, 1.. (0 = still in the old phases), its row and the move being played.
@@ -1059,17 +1061,25 @@ func stage_mark(k: int) -> float:
 	var i := base_marks + k - 1
 	return float(ms[i]) if k >= 1 and i < ms.size() else 0.0
 
+## The navi_stage lines of `bank` that may play on stage `stage_id`: a line
+## with "stage" must name it, and a line already said in this fight (`used`
+## ids) never plays again — Кощей's two stages on виток 19 do not both say
+## «Сломаешь иглу…» (review logic #6). Pure.
+static func stage_bank(bank: Array, stage_id: String, used: Array) -> Array:
+	return bank.filter(func(l: Dictionary) -> bool:
+		return (not l.has("stage") or String(l.stage) == stage_id) and not String(l.get("id", "")) in used)
+
 ## The line the boss says on entering stage `k`: navi_boss_lines.json moment
-## "navi_stage" (a line with "stage" must name this stage id) by
+## "navi_stage" (stage_bank: this stage's lines not yet said in this fight) by
 ## StoryRules.boss_line, else the stage row's `line`.
 func stage_line(k: int) -> String:
 	var row: Dictionary = stage_rows[k - 1] if k >= 1 and k <= stage_rows.size() else {}
 	var meta: MetaState = _meta()
 	if meta != null:
-		var bank: Array = NaviStory.boss_lines().filter(func(l: Dictionary) -> bool:
-			return not l.has("stage") or String(l.stage) == String(row.get("id", "")))
+		var bank := stage_bank(NaviStory.boss_lines(), String(row.get("id", "")), stage_said)
 		var l := StoryRules.boss_line(bank, boss_id, "navi_stage", StoryRules.boss_ctx(meta, boss_id, maxi(beaten_before, 0)))
 		if not l.is_empty():
+			stage_said.append(String(l.get("id", "")))
 			if bool(l.get("once", false)):
 				meta.story.said[String(l.id)] = true
 			return String(l.get("ru", ""))

@@ -155,21 +155,13 @@ static func legacy_lines(s: Dictionary, nt: Dictionary, lt: Dictionary) -> Packe
 	if int(f.get("embers", 0)) > 0:
 		out.append("Виток %d покорён: +%d углей" % [int(s.get("navi_before", 0)), int(f.embers)])
 	return out
-## Сюжет слоями (story-layers §8, navi_lines.json summary_lines): after a win,
-## the one-liner of the виток it opened («Виток 1. Навь запомнила твой шаг»);
-## after the true ending the epilogue rotation instead (NaviStory.epilogue_line);
-## "" otherwise or on виток 0.
+## Сюжет слоями (story-layers §8, navi_lines.json summary_lines): after a win
+## that opened a new виток, the one-liner of the виток just conquered, once its
+## scene has played («Виток 6. …» recaps «Не сейчас», never spoils it); on the
+## «Деды» clear the closing line; after it the epilogue rotation
+## (NaviStory.summary_for). "" otherwise or on виток 0.
 func navi_line() -> String:
-	if String(summary.get("outcome", "")) != "win":
-		return ""
-	var bank: Dictionary = summary.get("bank_after", {}) if summary.get("bank_after") is Dictionary else {}
-	var st: Dictionary = bank.get("story", {}) if bank.get("story") is Dictionary else {}
-	var epi := NaviStory.epilogue_line(int(bank.get("wins", 0)), st.get("flags", {}) if st.get("flags") is Dictionary else {})
-	if epi != "":
-		return epi
-	var n := int(summary.get("navi_after", 0))
-	var l := NaviStory.summary_line(n)
-	return "Виток %d. %s" % [n, l] if l != "" else ""
+	return NaviStory.summary_for(summary)
 
 func _draw() -> void:
 	var font: Font = UiFont.get_font()

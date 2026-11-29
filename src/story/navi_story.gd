@@ -16,14 +16,92 @@ static func lines() -> Array:
 static func boss_lines() -> Array:
 	return Tune.table("navi_boss_lines").get("boss_lines", [])
 
+## Clear count of the save's «Деды» (story.true_end_wins, written by
+## mark_seen); an older save that saw it before the field existed: 20.
+const TRUE_END_WINS_DEFAULT := 20
+
 ## The run-summary line of a clear after the true ending (navi_lines.json
-## epilogue_lines, story-layers §6.1): with flag nv_true_end and `wins` > 20 the
-## rotation epilogue_lines[(wins - 21) % size]; "" otherwise.
-static func epilogue_line(wins: int, flags: Dictionary) -> String:
+## epilogue_lines, story-layers §6.1): with flag nv_true_end and `wins` past the
+## clear of «Деды» (`true_end_wins`, the clear it played on) the rotation
+## epilogue_lines[(wins - true_end_wins - 1) % size]; "" otherwise — so the
+## rotation starts at the first line for a player who got there late (review
+## logic #17), and the «Деды» clear itself shows no post-game line.
+static func epilogue_line(wins: int, flags: Dictionary, true_end_wins: int = TRUE_END_WINS_DEFAULT) -> String:
 	var epi: Array = Tune.table("navi_lines").get("epilogue_lines", [])
-	if epi.is_empty() or not flags.has("nv_true_end") or wins <= 20:
+	if epi.is_empty() or not flags.has("nv_true_end") or wins <= true_end_wins:
 		return ""
-	return String((epi[(wins - 21) % epi.size()] as Dictionary).get("ru", ""))
+	return String((epi[(wins - true_end_wins - 1) % epi.size()] as Dictionary).get("ru", ""))
+
+## The run-summary one-liner of a win (review canon #10, logic #28/#29): the
+## line of the виток the run CONQUERED (`s.navi_before`), shown only on the
+## win that opened a new виток (no repeats for a player who went back down) and
+## only once the scene of that виток has played (summary_scene), so the line
+## recaps a scene instead of giving it away. On the «Деды» clear: the line of
+## the last виток (navi_after) as the closing line; after it the epilogue
+## rotation. `s` = Game.end_run summary. "" when nothing fits. Pure.
+static func summary_for(s: Dictionary) -> String:
+	if String(s.get("outcome", "")) != "win":
+		return ""
+	var bank: Dictionary = s.get("bank_after", {}) if s.get("bank_after") is Dictionary else {}
+	var st: Dictionary = bank.get("story", {}) if bank.get("story") is Dictionary else {}
+	var flags: Dictionary = st.get("flags", {}) if st.get("flags") is Dictionary else {}
+	var wins := int(bank.get("wins", 0))
+	var te := int(st.get("true_end_wins", TRUE_END_WINS_DEFAULT))
+	if flags.has("nv_true_end"):
+		if wins > te:
+			return epilogue_line(wins, flags, te)
+		if wins == te:
+			var last := int(s.get("navi_after", 0))
+			var cl := summary_line(last)
+			return "Виток %d. %s" % [last, cl] if cl != "" else ""
+	var mx := int(s.get("navi_max_after", 0))
+	if mx <= int(s.get("navi_max_before", mx)):
+		return ""
+	var n := int(s.get("navi_before", 0))
+	var l := summary_line(n)
+	if l == "":
+		return ""
+	var sc := summary_scene(n, Tune.table("navi_lines"), Tune.table("navi_scenes"))
+	var seen: Dictionary = st.get("navi_scenes", {}) if st.get("navi_scenes") is Dictionary else {}
+	if sc != "" and not seen.has(sc):
+		return ""
+	return "Виток %d. %s" % [n, l]
+
+## The scene a summary line of виток `n` waits for: the summary_lines row's
+## `scene` (an id of navi_scenes.json) when set, else the scene whose trigger
+## wins_min == n (the scene of clear n), else "" (no wait). Pure.
+static func summary_scene(n: int, lines_t: Dictionary, scenes_t: Dictionary) -> String:
+	for r: Dictionary in lines_t.get("summary_lines", []):
+		if int(r.get("navi", -1)) == n and r.has("scene"):
+			return String(r.scene)
+	var all := scenes(scenes_t)
+	for id: String in all:
+		var trg: Dictionary = (all[id] as Dictionary).get("trigger", {})
+		if trg.has("wins_min") and int(trg.wins_min) == n:
+			return id
+	return ""
+
+## A win opened виток `after` (> `before`): the fresh base-visit event
+## {event: "navi_new", n: after} for the Пророк's виток lines, so they follow the
+## виток opened, not the clear count (review logic #8). Game.end_run calls it
+## after Navi.on_win; nothing when no new виток opened.
+static func note_new(meta: MetaState, before: int, after: int) -> void:
+	if after > before:
+		_fresh(meta, { "event": "navi_new", "n": after })
+
+## The player picked виток `now` at the Пророк (was `was`): the fresh event
+## {event: "navi_pick", n: now, from: was} for the next base visit, with
+## "up": true when the pick went back up. Nothing when it did not change.
+static func note_pick(meta: MetaState, was: int, now: int) -> void:
+	if now == was:
+		return
+	var e := { "event": "navi_pick", "n": now, "from": was }
+	if now > was:
+		e["up"] = true
+	_fresh(meta, e)
+
+static func _fresh(meta: MetaState, e: Dictionary) -> void:
+	meta.story["fresh"] = DialogueRules.merge_fresh(meta.story.get("fresh", []), [e], int(Tune.f("story_fresh_max")))
 
 ## Hero answers of the layers (dialogue.json `hero_lines` shape).
 static func hero_lines() -> Array:
@@ -132,3 +210,7 @@ static func mark_seen(id: String, sc: Dictionary, meta: MetaState) -> void:
 	meta.story["navi_scenes"] = seen
 	for f: String in sc.get("sets", []):
 		(meta.story.flags as Dictionary)[f] = true
+	if "nv_true_end" in sc.get("sets", []) and not meta.story.has("true_end_wins"):
+		# the clear «Деды» played on: a "win" scene plays before record_run counts it
+		var on_win := String((sc.get("trigger", {}) as Dictionary).get("on", "")) == "win"
+		meta.story["true_end_wins"] = meta.wins + (1 if on_win else 0)

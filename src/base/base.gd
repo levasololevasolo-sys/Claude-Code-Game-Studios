@@ -37,20 +37,21 @@ func setup(p_world: World, p_meta: MetaState) -> void:
 	meta = p_meta
 	z_index = -1
 	rules = DialogueRules.make(Tune.table("dialogue"))
-	picked = rules.pick_visit(present(Tune.table("base"), meta), meta)
+	# И-2: a teacher with a newly opened mechanic says its line first (UnlockFlow).
+	# The news is taken BEFORE the pick and the teacher is left out of it, so no
+	# once-line of the bank is marked said and then hidden by the news (review logic #3).
+	var nw := UnlockFlow.news(meta.runs, UnlockFlow.table(), meta.story.flags) if UnlockFlow.enforce else {}
+	picked = rules.pick_visit(talk_order(Tune.table("base"), meta, nw.keys()), meta)
 	rules.apply_visit(picked, meta)
 	if meta.wins > 0:
 		Legacy.state(meta)  # an old winning save gets its tree (navi-legacy §5 edge 2)
-	# И-2: a teacher with a newly opened mechanic says its line first (UnlockFlow).
-	if UnlockFlow.enforce:
-		var nw := UnlockFlow.news(meta.runs, UnlockFlow.table(), meta.story.flags)
-		for teacher: String in nw:
-			picked[teacher] = { "id": "unlock_" + String(nw[teacher].id), "ru": String(nw[teacher].line), "priority": 100, "unlock": String(nw[teacher].id) }
+	for teacher: String in nw:
+		picked[teacher] = { "id": "unlock_" + String(nw[teacher].id), "ru": String(nw[teacher].line), "priority": 100, "unlock": String(nw[teacher].id) }
 	for row: Dictionary in station_rows():
 		if not station_open(row, meta):
 			continue
 		var s := Station.new()
-		s.row = row
+		s.row = named_row(row, meta)
 		s.position = Vector2(float(row.x), Tune.f("ground_y"))
 		s.spark = rules.spark(picked.get(row.id, {}))
 		add_child(s)
@@ -131,17 +132,42 @@ static func station_rows() -> Array:
 		out.append(oak)
 	return out
 
-## The talk order of base.json without the NPCs who left for good (rows whose
-## gone_flags all hold): their lines, ambient ones too, are never picked.
+## The talk order of base.json with only the NPCs standing in the yard now
+## (station_open: not gone for good, and their `needs` met — review logic #4:
+## a line of an NPC not yet in the yard was picked and burned, e.g. the
+## Пророк's prorok_meet before his station opened). Their lines, ambient ones
+## too, are never picked.
 static func present(cfg: Dictionary, m: MetaState) -> Array:
 	var out: Array = []
 	for id: String in cfg.get("order", []):
-		var gone_row := false
+		var open := true
 		for row: Dictionary in cfg.get("stations", []):
-			if String(row.get("id", "")) == id and gone(row, m):
-				gone_row = true
-		if not gone_row:
+			if String(row.get("id", "")) == id and not station_open(row, m):
+				open = false
+		if open:
 			out.append(id)
+	return out
+
+## present() without `skip` (the teachers who give unlock news this visit:
+## nothing is picked, so nothing is burned, for them). Pure.
+static func talk_order(cfg: Dictionary, m: MetaState, skip: Array) -> Array:
+	return present(cfg, m).filter(func(id: String) -> bool: return not id in skip)
+
+## The station row with its name for now: base.json `name_after` {flag: name}
+## renames the NPC once the flag is set (the last listed flag that holds wins;
+## e.g. the Пряха after «Сёстры»). The row itself when nothing applies. Pure.
+static func named_row(row: Dictionary, m: MetaState) -> Dictionary:
+	var na: Variant = row.get("name_after")
+	if not (na is Dictionary) or m == null:
+		return row
+	var out := row
+	var copied := false
+	for f: String in (na as Dictionary):
+		if (m.story.flags as Dictionary).has(f):
+			if not copied:
+				out = row.duplicate()
+				copied = true
+			out["name"] = String(na[f])
 	return out
 
 ## True when every flag of the row's "gone_flags" is set (an empty list: never).
@@ -337,12 +363,14 @@ func _open_menu(kind: String) -> void:
 		nv.rows_fn = func() -> Array: return navi_rows(meta, nt)
 		nv.sel = Navi.picked(meta)
 		nv.pick_fn = func(i: int) -> void:
+			var was := Navi.picked(meta)
 			var game := get_node_or_null("/root/Game")
 			if game and game.has_method("pick_navi"):
 				game.call("pick_navi", i)
 			else:
 				Navi.pick(meta, i)
 				Navi.level = Navi.picked(meta)
+			NaviStory.note_pick(meta, was, Navi.picked(meta))
 			nv.status = ""
 			_changed()
 		nv.closed.connect(func() -> void: screen = null)

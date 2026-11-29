@@ -669,6 +669,12 @@ func _door_x(i: int, n: int) -> float:
 	return float(world.room.layout.w) - 120.0 - (n - 1 - i) * Tune.f("door_gap")
 
 func _on_cleared() -> void:
+	if run.stage == "lair":
+		var offer := gor_offer()
+		if not offer.is_empty():
+			phase = "busy"
+			_gor_choice.call_deferred(offer)
+			return  # the Змей's choice first; it calls _on_cleared again when answered
 	run.rooms_cleared += 1
 	_curse_tick()
 	_gift_tick()
@@ -682,6 +688,60 @@ func _on_cleared() -> void:
 	world.add_child(orb)
 	phase = "reward"
 	_note("cleared %s %d -> reward %s at x %d (room w %d)" % [run.stage, run.room_k, info, int(orb.position.x), int(w)])
+
+## Review canon #1 / logic #14: at the Горыныч defeat, once the 4th win is
+## scored (won_4) and neither gorynych_freed nor gorynych_killed is set, the Змей
+## asks (StoryRules.gor_choice_offer: dialogue.json boss line moment "choice")
+## and the hero answers with two buttons («Порвать цепь» / «Добить», or the
+## line's `options`). StoryRules.choose sets the flag, the hero says his
+## gor_choice:<key> line, the Змей answers with a "choice_<key>" line if the bank
+## has one, then the lair clears as usual.
+func _gor_choice(offer: Dictionary) -> void:
+	var meta: MetaState = game.meta
+	var bank := StoryRules.boss_bank()
+	var kills := int(meta.bosses.get("gorynych", 0))
+	if String(offer.id) != "":
+		meta.story.said[String(offer.id)] = true
+	var opts: Array = offer.options
+	var labels: PackedStringArray = []
+	for o: Dictionary in opts:
+		labels.append(String(o.get("label", "")))
+	var name := String((Tune.table("bosses").get("gorynych", {}) as Dictionary).get("name", _loc().get("boss_name", "")))
+	var box := DialogueBox.new()
+	box.speaker = name
+	box.text = String(offer.ru)
+	box.options = labels
+	var pick := [0]
+	box.picked.connect(func(i: int) -> void: pick[0] = i)
+	_note("gor choice offered: %s" % ", ".join(labels))
+	_show(box, 26)
+	await box.closed
+	var key := String((opts[clampi(pick[0], 0, opts.size() - 1)] as Dictionary).get("key", "free"))
+	StoryRules.choose(meta, "gor_choice", key)
+	_note("gor choice: %s" % key)
+	var hl := StoryRules.hero_line(StoryRules.hero_bank(), "gor_choice:" + key, meta.story.said)
+	if not hl.is_empty() and world.player:
+		StoryRules.note_hero_line(meta, hl)
+		HeroBark.say(world, String(hl.get("ru", "")), true)
+	var ans := StoryRules.gor_choice_answer(meta, bank, key, kills)
+	if not ans.is_empty():
+		if bool(ans.get("once", false)):
+			meta.story.said[String(ans.id)] = true
+		var ab := DialogueBox.new()
+		ab.speaker = name
+		ab.text = String(ans.get("ru", ""))
+		_show(ab, 26)
+		await ab.closed
+	if run != null and phase == "busy":
+		phase = "fight"
+		_on_cleared()
+
+## The Змей's choice due in this lair (StoryRules.gor_choice_offer), {} when
+## the lair is not Горыныч's or the choice is not due.
+func gor_offer() -> Dictionary:
+	if run == null or String(_loc().get("boss", "")) != "gorynych" or game.meta == null:
+		return {}
+	return StoryRules.gor_choice_offer(game.meta, StoryRules.boss_bank(), int(game.meta.bosses.get("gorynych", 0)))
 
 func _collect() -> void:
 	if orb:

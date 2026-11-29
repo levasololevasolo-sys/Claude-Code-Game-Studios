@@ -171,7 +171,10 @@ func _setup_omen() -> void:
 	if world.tier != 1 or world.first_run:
 		return
 	var first_boss := String((Tune.table("locations").get("1", {}) as Dictionary).get("boss", ""))
-	var boss := NaviRunLaws.omen_boss(Navi.level, _t, first_boss)
+	# the run count rotates the omen among the law's bosses (each one's omen shows)
+	var game := get_node_or_null("/root/Game")
+	var roll: int = int(game.meta.runs) if game != null and "meta" in game and game.meta != null else -1
+	var boss := NaviRunLaws.omen_boss(Navi.level, _t, first_boss, roll)
 	if boss == "":
 		return
 	var at := Vector2.ZERO
@@ -194,7 +197,7 @@ func _setup_omen() -> void:
 	var bt: Dictionary = Tune.table("bosses").get(boss, {})
 	omen = { "boss": boss, "room": key, "at": at, "glyph": NaviRunLaws.omen_glyph(boss, _t),
 		"colour": Color(String(bt.get("color", "#6a4a8a"))),
-		"line": NaviRunLaws.omen_line(boss, Navi.level, _t, Tune.table("navi_lines")) }
+		"line": NaviRunLaws.omen_line(NaviRunLaws.omen_key(Navi.level, _t, boss), Navi.level, _t, Tune.table("navi_lines")) }
 
 func _tick_omen(dt: float) -> void:
 	if omen.is_empty():
