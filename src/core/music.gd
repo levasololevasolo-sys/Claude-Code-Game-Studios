@@ -100,7 +100,7 @@ func on_room(stage: String, dir: Node) -> void:
 	_director = weakref(dir) if stage != "base" else null
 	_boss_down = false
 	var run: Object = dir.get("run") if dir != null else null
-	var tier := str(int(run.get("tier"))) if run != null else "1"
+	var tier := RunRoute.key(int(run.get("tier"))) if run != null else "1"  # the route's location (LD-4)
 	var loc: Dictionary = Tune.table("locations").get(tier, {})
 	# boss-fights.md §3.6: the lair's boss this run (the alt boss takes turns);
 	# it plays its own theme when it has one, else the location boss's theme
@@ -118,7 +118,7 @@ func on_boss_killed() -> void:
 	if current.begins_with("boss_"):
 		var d: Node = _director.get_ref() as Node if _director != null else null
 		var run: Object = d.get("run") if d != null else null
-		var tier := str(int(run.get("tier"))) if run != null else "1"
+		var tier := RunRoute.key(int(run.get("tier"))) if run != null else "1"  # the route's location (LD-4)
 		var lib := String((Tune.table("locations").get(tier, {}) as Dictionary).get("lib", "swamp"))
 		play_theme(lib, float(cfg.get("boss_out_fade", 4.0)))
 		_set_under(bool(cfg.get("after_boss_under", true)), 0.01)

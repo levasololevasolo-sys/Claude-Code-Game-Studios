@@ -332,6 +332,10 @@ func _ready() -> void:
 			var nl: Node = (load("res://tests/integration/run/navi_late_check_driver.gd") as GDScript).new()
 			nl.set("out_dir", a.trim_prefix("--navi-late-check="))
 			add_child(nl)
+		elif a.begins_with("--route-check="):  # TZ GD-01 / LD-4: the route choice, both orders
+			var rtc: Node = (load("res://tests/integration/run/route_check_driver.gd") as GDScript).new()
+			rtc.set("out_dir", a.trim_prefix("--route-check="))
+			add_child(rtc)
 		elif a.begins_with("--mbrun-check="):  # redesign БС-1: door, trophy, share
 			var mbr: Node = (load("res://tests/integration/run/miniboss_run_check_driver.gd") as GDScript).new()
 			mbr.set("out_dir", a.trim_prefix("--mbrun-check="))
@@ -484,7 +488,7 @@ func start_room(layout: Dictionary = {}, p_rng: RandomNumberGenerator = null) ->
 		layout = RoomGen.generate(rng, room_k, tier, Tune.data, false)
 	# Location look (art-bible §4.1, locations.json "look" / "darkness");
 	# layout "look_tier" borrows another location's look (the prologue's bridge).
-	var loc: Dictionary = Tune.table("locations").get(str(int(layout.get("look_tier", tier))), {})
+	var loc: Dictionary = RunRoute.row(int(layout.get("look_tier", tier)))
 	room = Room.new()
 	room.look = loc.get("look", {})
 	var vis := visuals_for(layout, room.look)
@@ -721,7 +725,7 @@ func level_flow() -> LevelFlow:
 ## level's), so the level's other draws stay as they were.
 func _spawn_lore(level: Dictionary, lr: LevelRoom, meta: MetaState, lseed: int) -> void:
 	var dlg := Tune.table("dialogue")
-	var loc := String((dlg.get("locations", {}) as Dictionary).get(str(tier), ""))
+	var loc := String((dlg.get("locations", {}) as Dictionary).get(RunRoute.key(tier), ""))
 	var pool := StoryRules.lore_pool(dlg.get("lore_lines", []), loc, meta.story.said, DialogueRules.title_of(meta.armor))
 	if pool.is_empty():
 		return
@@ -815,7 +819,7 @@ static func shot_blocked(w: World, p: Vector2, below: float) -> bool:
 ## breakable walls, thorns; the hero on P; the camera on both axes inside the level.
 func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 	_clear_room()
-	var loc: Dictionary = Tune.table("locations").get(str(tier), {})
+	var loc: Dictionary = RunRoute.row(tier)
 	var lr := LevelRoom.new()
 	lr.look = loc.get("look", {})
 	var vis := visuals_for({}, lr.look)

@@ -257,6 +257,7 @@ func _load_stats() -> void:
 	w = stat("w")
 	h = stat("h")
 	max_hp = stat("hp")
+	_route_scale()
 	# БС-2: the drawn body is vis_scale × (2.5-4 hero heights); the box she is
 	# hit in grows with it (hurt_rect), her touch keeps the old fair box.
 	vis_scale = float(stats.get("vis_scale", 1.0))
@@ -879,8 +880,21 @@ func _draw_ui() -> void:
 
 # ---------------- context ----------------
 
+## Маршрут (TZ GD-01): a lair boss fought off its bosses.json home_tier gets
+## hp × RunRoute.boss_k(home, tier, boss_route_k) and dmg × (…, boss_route_k_dmg),
+## before tier_hp / tier_dmg of the tier. Only when the active route moved a
+## location onto this tier (RunRoute.key(tier) != tier): rows without home_tier,
+## linear runs, checks and tests that spawn a boss at another tier stay as they are.
+func _route_scale() -> void:
+	var home := int(stats.get("home_tier", 0))
+	if home <= 0 or home == tier or RunRoute.key(tier) == str(tier):
+		return
+	max_hp *= RunRoute.boss_k(home, tier, Tune.f("boss_route_k"))
+	if stats.has("dmg"):
+		stats["dmg"] = float(stats.dmg) * RunRoute.boss_k(home, tier, Tune.f("boss_route_k_dmg"))
+
 func _location_boss() -> String:
-	var row: Dictionary = Tune.table("locations").get(str(tier), {})
+	var row: Dictionary = RunRoute.row(tier)
 	return String(row.get("boss", FALLBACK_ID))
 
 ## NG+ (artifacts-and-secrets §3.7, F1-F3): the boss_ng.json moves of `id`

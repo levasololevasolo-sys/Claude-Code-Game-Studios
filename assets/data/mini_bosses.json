@@ -1,5 +1,5 @@
 {
-  "_note": "Хозяева мест, redesign-plan БС-1 (src/enemies/mini_boss.gd, src/run/miniboss_rules.gd). One optional mini-boss per location behind a «dangerous door» with a red sign on a fork gate. Rows keyed by id; tier = the location (1..5). Each row merges over defaults. phases: [{from (hp fraction the phase starts below; phase 1 = 1.0), moves [[move id, weight]...], fast (timer speed-up), line (said on entry)}]. moves.<id>: kind (zone, line, pull, summon, swap, veil, volley, cone, dive, charge, beam) + wind (telegraph s, never below min_windup after the phase speed-up), rest (s after it) and the kind's own numbers; anim = the sheet anim it plays once skins exist. TTK: ttk.* estimates seconds to kill at baseline damage (MiniBoss.ttk_estimate), the same model as the lair bosses (tests/unit/enemies/boss_ttk_test.gd): tuning strike_dmg × the blade weapon dmg × blows_per_s × uptime (share of the fight spent hitting), growing dps_growth per location (runes, weapons; = tuning tier_hp, so the tier hp multiplier is matched), against hp × the tier hp multiplier. Target lo..hi s (plan: 45-70); the lair bosses sit at 60-90 s, so a mini-boss is shorter than its location boss. sheet = res:// folder of a BossSheets sheet (empty = the procedural placeholder look). look = the placeholder's shape id and moonlit palette, ink outline #0e0a08.",
+  "_note": "Хозяева мест, redesign-plan БС-1 (src/enemies/mini_boss.gd, src/run/miniboss_rules.gd). One optional mini-boss per location behind a «dangerous door» with a red sign on a fork gate. Rows keyed by id; land = the location they live in (locations.json land; the route of TZ LD-4 moves a land between tiers, MiniBossRules.id_for_land), tier = its home tier (TTK estimate, codex order). Each row merges over defaults. phases: [{from (hp fraction the phase starts below; phase 1 = 1.0), moves [[move id, weight]...], fast (timer speed-up), line (said on entry)}]. moves.<id>: kind (zone, line, pull, summon, swap, veil, volley, cone, dive, charge, beam) + wind (telegraph s, never below min_windup after the phase speed-up), rest (s after it) and the kind's own numbers; anim = the sheet anim it plays once skins exist. TTK: ttk.* estimates seconds to kill at baseline damage (MiniBoss.ttk_estimate), the same model as the lair bosses (tests/unit/enemies/boss_ttk_test.gd): tuning strike_dmg × the blade weapon dmg × blows_per_s × uptime (share of the fight spent hitting), growing dps_growth per location (runes, weapons; = tuning tier_hp, so the tier hp multiplier is matched), against hp × the tier hp multiplier. Target lo..hi s (plan: 45-70); the lair bosses sit at 60-90 s, so a mini-boss is shorter than its location boss. sheet = res:// folder of a BossSheets sheet (empty = the procedural placeholder look). look = the placeholder's shape id and moonlit palette, ink outline #0e0a08.",
   "ttk": {
     "blows_per_s": 1.6,
     "uptime": 0.4,
@@ -51,6 +51,7 @@
   },
   "vodyanoy": {
     "tier": 1,
+    "land": "swamp",
     "name": "Водяной",
     "nick": "дед омутовый, хозяин мельничной запруды",
     "line": "Сидит дедушка под колесом мельничным, тину чешет, а кто к омуту подойдёт — того за ногу да на дно.",
@@ -214,6 +215,7 @@
   },
   "leshy": {
     "tier": 2,
+    "land": "forest",
     "name": "Леший",
     "nick": "хозяин тёмного бора, водитель по кругу",
     "line": "Аукнет за спиной, ухнет справа, а оглянешься — стоит сосна, и та, что была сосной, уже идёт к тебе.",
@@ -389,6 +391,7 @@
   },
   "metelitsa": {
     "tier": 3,
+    "land": "frost",
     "name": "Метелица",
     "nick": "вьюжная дева, сестрица Морозова",
     "line": "Махнёт рукавом — и белым-бело, ни следа, ни дороги; а из белого летят ей иглы ледяные.",
@@ -539,6 +542,7 @@
   },
   "solovey": {
     "tier": 4,
+    "land": "bridge",
     "name": "Соловей-разбойник",
     "nick": "свистун с девяти дубов у Калинова моста",
     "line": "Как засвищет он по-соловьиному, как закричит по-звериному — все травушки-муравы уплетаются, лазоревы цветочки отсыпаются.",
@@ -686,6 +690,7 @@
   },
   "viy": {
     "tier": 5,
+    "land": "koschei",
     "name": "Вий",
     "nick": "железный старик, начальник гномов",
     "line": "Поднимите мне веки: не вижу! — и подняли ему веки, и глянул он, и не стало от взгляда того укрытия.",

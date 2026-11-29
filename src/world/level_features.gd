@@ -69,7 +69,7 @@ func setup() -> void:
 	hints = RoomMutators.hints(level, mtbl, lseed, omen)
 	cursed = RoomMutators.cursed_chest(level, mtbl, lseed, omen)
 	secrets_total = RoomMutators.secret_total(level, cursed)
-	event = BiomeEventRules.row(Tune.table(BiomeEventRules.TABLE), tier)
+	event = BiomeEventRules.row(Tune.table(BiomeEventRules.TABLE), int(RunRoute.key(tier)))  # the route's location (LD-4)
 	ev_state = BiomeEventRules.start(event, Omens.num(omen, "event_mult", 1.0), _rng.randf())
 	_build_art()
 	_spawn()
@@ -85,7 +85,7 @@ func setup() -> void:
 ## Template base id -> allowed mutator ids, from the raw template files.
 func _allow() -> Dictionary:
 	var out := {}
-	var lib := String((Tune.table("locations").get(str(tier), {}) as Dictionary).get("lib", "swamp"))
+	var lib := String(RunRoute.row(tier).get("lib", "swamp"))
 	var path := LevelGen.LIB_PATH % lib
 	if not FileAccess.file_exists(path):
 		return out

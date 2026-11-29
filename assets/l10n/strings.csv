@@ -218,7 +218,7 @@
 "bayun.json:begin[b_tier_2]/ru","Дошёл {hero} до Тёмного бора. Там деревья слушают, а Лихо считает шаги.","{hero} reached the Dark Pinewood. There the trees listen, and Likho counts footsteps.","bayun.json:begin[b_tier_2]/ru"
 "bayun.json:begin[b_tier_2b]/ru","Ушёл {hero} дальше топи, в бор, где тропы сами путаются.","{hero} went on past the mire, into the pinewood, where the paths tangle by themselves.","bayun.json:begin[b_tier_2b]/ru"
 "bayun.json:begin[b_tier_3]/ru","Добрался {hero} до Царства Морены. Там снег не тает, а слова замерзают в горле.","{hero} reached Morena's Realm. There the snow does not melt, and words freeze in the throat.","bayun.json:begin[b_tier_3]/ru"
-"bayun.json:begin[b_tier_3b]/ru","Прошёл {hero} и топь, и бор, и вышел на лёд. Лёд под ним пел.","{hero} passed the mire and the pinewood, and came out onto the ice. The ice sang under him.","bayun.json:begin[b_tier_3b]/ru"
+"bayun.json:begin[b_tier_3b]/ru","Прошёл {hero} топь и вышел на лёд. Лёд под ним пел.","{hero} passed the mire and came out onto the ice. The ice sang under him.","bayun.json:begin[b_tier_3b]/ru"
 "bayun.json:begin[b_tier_4]/ru","Вышел {hero} к Калинову мосту. Под мостом огонь, на мосту пролом.","{hero} came to Kalinov Bridge. Fire under the bridge, a breach on the bridge.","bayun.json:begin[b_tier_4]/ru"
 "bayun.json:begin[b_tier_4b]/ru","Четыре земли прошёл {hero}, четвёртая горела. Это мост был.","{hero} passed four lands, and the fourth was burning. That was the bridge.","bayun.json:begin[b_tier_4b]/ru"
 "bayun.json:begin[b_tier_5]/ru","Дошёл {hero} до Кощеева царства. Там всё золотое и всё чужое.","{hero} reached Koshchei's Kingdom. Everything there is golden and everything belongs to someone else.","bayun.json:begin[b_tier_5]/ru"

@@ -10,6 +10,10 @@ signal changed(field: StringName)
 var run_seed: int = 0
 ## Location number 1..5 and combat room 1..rooms_per_loc.
 var tier: int = 1
+## Маршрут (TZ GD-01 / LD-4, RunRoute): location keys of locations.json played
+## at tiers 1..5, e.g. ["1","3","2","4","5"]; [] = linear. Content follows it,
+## difficulty follows `tier`.
+var route: Array = []
 var room_k: int = 1
 ## "room" (combat), "lair" or "haven".
 var stage: String = "room"
@@ -95,7 +99,7 @@ var rerolls_used: int = 0
 const FIELDS: Array[String] = ["run_seed", "tier", "room_k", "stage", "hp", "max_hp", "charge", "amulet",
 	"build", "embers", "res", "since_god", "gap_need", "reward", "rooms_cleared", "kills", "bosses",
 	"killed_by", "killed_how", "killer_id", "rng_states", "arm", "sub", "spare", "arms_auto", "story_ev", "needle", "revives_used", "forge_tiers",
-	"forge_shown", "forge_paid", "patrons", "duo_dry", "curse", "gifts", "cross_tiers", "peddler", "fate", "death_sec", "grudge_ev", "trophies", "mb_tiers", "meet_tiers", "met", "legacy", "rerolls_used", "surica_shown"]
+	"forge_shown", "forge_paid", "patrons", "duo_dry", "curse", "gifts", "cross_tiers", "peddler", "fate", "death_sec", "grudge_ev", "trophies", "mb_tiers", "meet_tiers", "met", "legacy", "rerolls_used", "surica_shown", "route"]
 
 func to_dict() -> Dictionary:
 	var d := {}

@@ -117,9 +117,9 @@ func _physics_process(dt: float) -> void:
 ## they arrive after reinforce.warn s.
 func call_for(k: int) -> void:
 	var c := NaviRunLaws.reinforce_cfg(_t)
-	var loc: Dictionary = Tune.table("locations").get(str(world.tier), {})
+	var loc: Dictionary = RunRoute.row(world.tier)
 	var ros := EnemyRoster.for_tier(world.tier, Tune.table("locations"), Tune.data)
-	var pool := NaviRunLaws.reinforce_pool(ros.roster, Navi.kinds_at(NaviRunLaws.location_key(world.tier, loc, _t), Navi.level, _t))
+	var pool := NaviRunLaws.reinforce_pool(ros.roster, Navi.kinds_at(NaviRunLaws.location_key(int(RunRoute.key(world.tier)), loc, _t), Navi.level, _t))
 	var table := Tune.table("enemies")
 	# Kinds with a spawn spot (bog, ceiling) stay on their markers, never walk in.
 	pool.assign(pool.filter(func(id: String) -> bool: return table.get(id) is Dictionary and String((table[id] as Dictionary).get("spot", "")) == ""))
