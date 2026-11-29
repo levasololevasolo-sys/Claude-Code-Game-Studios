@@ -1,18 +1,30 @@
-## Review P1-3: a location boss takes 60-90 s with the base sword on Былина.
-## Model: strike_dmg x the sword's dmg, BLOWS_PER_S swings while in reach,
-## UPTIME share of the fight spent hitting (the rest is dodging and waiting).
+## Review P1-3, balance pass 2 (design/balance/balance-pass-2-2026-11-29.md):
+## a location boss takes 60-120 s on Былина with the median build of the
+## balance sim. The built dps of location 1 and its growth a location are read
+## from mini_bosses.json ttk (build_dps1, dps_growth, uptime: the share of the
+## fight spent hitting); the boss of location t is locations.json t .boss.
 extends GdUnitTestSuite
 
-## About 1.6 swings a second in a 3-hit combo with its recovery.
-const BLOWS_PER_S: float = 1.6
-## The hero hits about 40% of the fight (boss wind-ups, jumps, summons).
-const UPTIME: float = 0.4
+## The lair-boss band of the review (seconds, median build).
+const LO: float = 60.0
+const HI: float = 120.0
 
-func _ttk(id: String) -> float:
+func _ttk(id: String, tier: int) -> float:
+	var cfg: Dictionary = Tune.table("mini_bosses").ttk
 	var hp := float(Tune.table("bosses")[id].hp)
-	var dmg := Tune.f("strike_dmg") * float(Tune.table("weapons").blade.dmg)
-	return hp / (dmg * BLOWS_PER_S * UPTIME)
+	return MiniBoss.ttk_estimate(hp, tier, Tune.f("tier_hp"), float(cfg.build_dps1) * float(cfg.uptime), float(cfg.dps_growth))
 
-func test_location_one_to_three_bosses_take_60_to_90_s() -> void:
-	for id in ["kikimora", "likho", "morena"]:
-		assert_float(_ttk(id)).is_between(60.0, 90.0)
+func test_every_location_boss_takes_60_to_120_s() -> void:
+	var locs: Dictionary = Tune.table("locations")
+	for t in range(1, 6):
+		var id := String((locs[str(t)] as Dictionary).boss)
+		var s := _ttk(id, t)
+		assert_float(s).override_failure_message("%s ttk %.1f" % [id, s]).is_between(LO, HI)
+
+func test_bosses_ramp_up_by_location() -> void:
+	var locs: Dictionary = Tune.table("locations")
+	var prev := 0.0
+	for t in range(1, 6):
+		var s := _ttk(String((locs[str(t)] as Dictionary).boss), t)
+		assert_float(s).is_greater(prev)
+		prev = s
