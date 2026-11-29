@@ -48,18 +48,21 @@ func test_same_seed_same_attack_sequence() -> void:
 	assert_array(a).is_equal(b)
 
 func test_all_four_attacks_appear_and_wind_up_long_enough() -> void:
-	var e := _boss(3)
+	# boss-fights.md §3.2: phase 1 leaps, lunges and calls woe; the gaze comes in phase 2
 	var hero := Vector2(900, G)
 	var seen := {}
 	var mw := float(row().min_windup)
-	for i in roundi(120.0 / EnemyFixtures.DT):
-		var before := e.st
-		e.think(EnemyFixtures.DT, hero)
-		if before == "idle" and e.st.ends_with("_w"):
-			seen[e.st] = true
-			assert_float(e.t).is_greater_equal(mw - 0.0001)
+	for ph in [1, 2]:
+		var e := _boss(3)
+		e.phase = ph
+		for i in roundi(120.0 / EnemyFixtures.DT):
+			var before := e.st
+			e.think(EnemyFixtures.DT, hero)
+			if before == "idle" and e.st.ends_with("_w"):
+				seen[e.st] = true
+				assert_float(e.t).is_greater_equal(mw - 0.0001)
 	for s: String in ["leap_w", "gaze_w", "lunge_w", "woe_w"]:
-		assert_bool(seen.has(s)).is_true()
+		assert_bool(seen.has(s)).override_failure_message("never saw %s: %s" % [s, seen.keys()]).is_true()
 
 func test_gaze_turns_at_most_gaze_turn_per_second() -> void:
 	var a := 0.0
@@ -88,7 +91,8 @@ func test_woe_zones_count_per_phase_and_inside_the_room() -> void:
 func test_rage_below_half_and_darkness_cycle() -> void:
 	var e := _boss()
 	var r := row()
-	_hit(e, e.max_hp * 0.45)
+	# boss-fights.md §3.2: phase 2 from 67 % hp (phase_marks)
+	_hit(e, e.max_hp * 0.3)
 	assert_int(e.phase).is_equal(1)
 	assert_float(e.light_cap()).is_equal(0.0)
 	_hit(e, e.max_hp * 0.1)

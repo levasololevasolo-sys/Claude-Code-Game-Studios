@@ -220,7 +220,7 @@ func enter_room() -> void:
 	var layout: Dictionary
 	match run.stage:
 		"lair":
-			layout = { "w": Tune.f("lair_room_w"), "plats": LairBoss.arena_plats(String(_loc().get("boss", LairBoss.FALLBACK_ID))), "packs": [], "portal": false, "lair": true }
+			layout = { "w": LairBoss.arena_w(String(_loc().get("boss", LairBoss.FALLBACK_ID))), "plats": LairBoss.arena_plats(String(_loc().get("boss", LairBoss.FALLBACK_ID))), "packs": [], "portal": false, "lair": true }
 		"haven":
 			layout = { "w": Tune.f("haven_room_w"), "plats": [], "packs": [], "portal": false, "haven": true }
 		_:
@@ -971,7 +971,33 @@ func _note(s: String) -> void:
 	noted.emit(s)
 
 func _loc() -> Dictionary:
-	return Tune.table("locations").get(str(run.tier if run else 1), {})
+	var tier := run.tier if run else 1
+	var row: Dictionary = Tune.table("locations").get(str(tier), {})
+	if not row.has("alt_boss"):
+		return row
+	# boss-fights.md §3.6: the second master (Баба Яга) takes the lair in turn,
+	# decided once per run and tier so the kill itself does not flip it.
+	var key := "%d:%d" % [run.run_seed if run else 0, tier]
+	if not _alt_pick.has(key):
+		_alt_pick[key] = alt_turn(row, game.meta.bosses if game and game.meta else {})
+	if not bool(_alt_pick[key]):
+		return row
+	var out := row.duplicate()
+	out.merge(row.alt_boss as Dictionary, true)
+	return out
+
+## Per run and tier: true when the location's alt_boss takes the lair this run.
+var _alt_pick: Dictionary = {}
+
+## The alt boss's turn: its main boss was beaten at least alt_after times and
+## the alt boss has fewer wins than it (so they take turns). Pure (tested).
+static func alt_turn(row: Dictionary, bosses: Dictionary) -> bool:
+	var alt: Dictionary = row.get("alt_boss", {})
+	if alt.is_empty():
+		return false
+	var main_w := int(bosses.get(String(row.get("boss", "")), 0))
+	var alt_w := int(bosses.get(String(alt.get("boss", "")), 0))
+	return main_w >= int(alt.get("after", 1)) and alt_w < main_w
 
 ## Display name of a resource id (locations.json res_name; cores = сердца).
 static func res_name(k: String) -> String:

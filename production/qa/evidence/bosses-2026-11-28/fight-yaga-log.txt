@@ -1,0 +1,23 @@
+OK   yaga runs yaga_boss.gd, hp 837
+screenshot fight-yaga-start.png
+screenshot fight-yaga-p1-warn.png
+phase 1 attacks: ["pestle", "brew"]
+-> phase 2 at hp 548 (line «Избушка, избушка, стань ко мне передом!»)
+screenshot fight-yaga-p2-roar.png
+screenshot fight-yaga-p2-warn.png
+screenshot fight-yaga-p2-attack.png
+screenshot fight-yaga-p2-open.png
+phase 2 attacks: ["run", "stomp", "window", "stomp", "run", "stomp", "kick", "window", "kick"]
+-> phase 3 at hp 241 (line «Яга: «Ступа моя, неси!»»)
+screenshot fight-yaga-p3-roar.png
+screenshot fight-yaga-p3-warn.png
+screenshot fight-yaga-p3-attack.png
+screenshot fight-yaga-p3-open.png
+phase 3 attacks: ["dive", "sweep"]
+OK   yaga beaten in 2808 frames, all 3 phases (reached 3)
+OK   three phases reached
+OK   phase 2 brings new attacks ["run", "stomp", "window", "kick"] (phase 1 had ["pestle", "brew"])
+OK   phase 3 brings new attacks ["dive", "sweep"] (phase 2 had ["run", "stomp", "window", "kick"])
+screenshot fight-yaga-dead.png
+hero hp lost (kept topped up): 100
+DONE: 0 failed checks

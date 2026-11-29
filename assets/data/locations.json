@@ -46,7 +46,7 @@
   "2": {
     "name": "Тёмный бор",
     "boss": "likho",
-    "boss_name": "Лихо Одноглазое",
+    "alt_boss": {"boss": "yaga", "boss_name": "Баба Яга", "beaten": "повержена", "after": 1}, "boss_name": "Лихо Одноглазое",
     "res": "bronze",
     "res_name": "живица",
     "lib": "forest",

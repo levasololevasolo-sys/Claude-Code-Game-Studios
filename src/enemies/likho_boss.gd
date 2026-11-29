@@ -26,6 +26,15 @@ var dark_left: float = 0.0
 var dark_t: float = 0.0
 ## Leap target x and airborne time.
 var leap_x: float = 0.0
+## Phase 3 «Слепое Лихо» (boss-fights.md §3.2): the eye is out, it hunts by
+## sound. `ring` = the hero's noise heard so far (0..), decays when he is
+## quiet; at p3_hear it charges at `noise_x`, the last place a noise came from.
+var blind: bool = false
+var ring: float = 0.0
+var noise_x: float = 0.0
+## Sound rings to draw: {p, t}.
+var sound_rings: Array[Dictionary] = []
+var _hooked: bool = false
 
 # ---------------- pure helpers (unit-tested) ----------------
 
@@ -56,7 +65,29 @@ static func woe_xs(rng: RandomNumberGenerator, hx: float, n: int, gap: float, ro
 
 # ---------------- Enemy hooks ----------------
 
+## Noise of one hero action (boss-fights.md §4): a jump, a swing, a landing,
+## a dash are loud, a roll is quiet. Pure.
+static func noise_of(action: String, tbl: Dictionary) -> float:
+	return float((tbl.get("noise", {}) as Dictionary).get(action, 0.0))
+
+## Phase 3 hears the hero: each action adds its noise, at his feet.
+func on_hero_acted(action: StringName, _power: float) -> void:
+	if not blind or dead:
+		return
+	var n := noise_of(String(action), stats)
+	if n <= 0.0:
+		return
+	hear(n, hero_pos())
+
+func hear(n: float, at: Vector2) -> void:
+	ring += n
+	noise_x = at.x
+	sound_rings.append({ "p": at - Vector2(0, Player.H * 0.5), "t": 0.0, "n": n })
+
 func _behave(dt: float) -> void:
+	if not _hooked:
+		_hooked = true
+		Events.hero_acted.connect(on_hero_acted)
 	if intro_hold(dt):
 		return
 	think(dt, hero_pos())
@@ -70,7 +101,7 @@ func _dead_tick(dt: float) -> void:
 
 ## The leap and the lunge hit harder on touch.
 func contact_damage() -> float:
-	return stat("dmg") * (stat("lunge_contact_mult") if st == "lunge" or st == "leap" else stat("contact_mult"))
+	return stat("dmg") * (stat("lunge_contact_mult") if st == "lunge" or st == "leap" or st == "charge" else stat("contact_mult"))
 
 ## Cap of the hero's light radius right now (0 = none): light_min while dark,
 ## eased over dark_fade at both ends.
@@ -95,11 +126,19 @@ func eye_pos() -> Vector2:
 func _enter_rage() -> void:
 	super()
 	dark_t = stat("dark_first")
+	if phase >= 3:
+		blind = true
+		dark_state = ""
+		hazards.clear()
+		ring = 0.0
 
 # ---------------- behaviour ----------------
 
 ## One tick of the state machine, the darkness cycle and the hazards.
 func think(dt: float, hp_pos: Vector2) -> void:
+	if blind and st != "roar" and not st.begins_with("summon"):
+		_think_blind(dt, hp_pos)
+		return
 	t -= dt
 	line_t -= dt
 	gaze_cd -= dt
@@ -271,7 +310,7 @@ func _ng_tick(dt: float, hp_pos: Vector2) -> void:
 
 ## Phase 2 «гаснет свет»: off -> blink (telegraph) -> dark -> off, every dark_every s.
 func _tick_dark(dt: float) -> void:
-	if (phase < 2 and dark_state != "dark") or dead:
+	if (phase < 2 and dark_state != "dark") or dead or blind:
 		dark_state = ""
 		return
 	match dark_state:
@@ -318,6 +357,110 @@ func _tick_hazards(dt: float, hp_pos: Vector2) -> void:
 		if hz.kind == "woe":
 			return float(hz.t) < float(hz.get("warn", stat("woe_warn"))) + float(hz.get("act", stat("woe_act"))) + 0.25
 		return float(hz.t) > 0.0))
+
+# ---------------- phase 3: blind, hunting by sound ----------------
+
+func _think_blind(dt: float, hp_pos: Vector2) -> void:
+	t -= dt
+	line_t -= dt
+	ring = maxf(ring - stat("p3_ring_decay") * dt, 0.0)
+	var p := hero()
+	# running is noisy too (its own steady noise), standing still is silent
+	if p and not p.dead and absf(p.velocity.x) > stat("p3_quiet_speed") and p.dash_t <= 0.0:
+		ring += stat("p3_noise_run") * dt
+		noise_x = hp_pos.x
+		if int(anim * 3.0) != int((anim - dt) * 3.0):
+			sound_rings.append({ "p": hp_pos - Vector2(0, 6), "t": 0.0, "n": 0.4 })
+	for r in sound_rings:
+		r.t = float(r.t) + dt
+	sound_rings.assign(sound_rings.filter(func(r: Dictionary) -> bool: return float(r.t) < 0.9))
+	match st:
+		"idle", "listen", "gaze", "gaze_w", "leap", "leap_w", "lunge_w", "woe_w":
+			st = "listen" if st != "idle" or ring > 0.0 else st
+			# sniffs about slowly, toward the last noise
+			var to := noise_x - position.x
+			vel.x = signf(to) * stat("p3_sniff_speed") if absf(to) > 60.0 else 0.0
+			if vel.x != 0.0:
+				face = int(signf(vel.x))
+			if ring >= stat("p3_hear"):
+				attack_log.append("charge")
+				st = "charge_w"
+				t = windup(stat("p3_charge_wind"), fast(), stat("min_windup"))
+				face = int(signf(noise_x - position.x)) if noise_x != position.x else face
+				leap_x = noise_x
+				vel.x = 0.0
+			elif t <= 0.0:
+				# blind flailing around itself now and then
+				attack_log.append("flail")
+				for x in [position.x - stat("p3_flail_dx"), position.x + stat("p3_flail_dx")]:
+					hazards.append({ "kind": "woe", "x": x, "t": 0.0, "hit": false, "warn": stat("p3_flail_warn") })
+				t = stat("p3_flail_every")
+		"charge_w":
+			vel.x = 0.0
+			if t <= 0.0:
+				st = "charge"
+				t = stat("p3_charge_time")
+				ldir = face
+		"charge":
+			vel.x = ldir * stat("p3_charge_speed")
+			var wall := room_w > 0.0 and ((ldir < 0 and position.x < stat("lunge_wall")) or (ldir > 0 and position.x > room_w - stat("lunge_wall")))
+			var past := (ldir > 0 and position.x >= leap_x + stat("p3_overrun")) or (ldir < 0 and position.x <= leap_x - stat("p3_overrun"))
+			if wall:
+				# crashes into the wall: stunned, open to blows
+				vel.x = 0.0
+				ring = 0.0
+				if world:
+					world.add_shake(stat("lunge_shake") * 1.5)
+				st = "stun"
+				t = stat("p3_stun")
+				attack_log.append("stun")
+			elif past or t <= 0.0:
+				vel.x = 0.0
+				ring = 0.0
+				# smashes the spot it heard: two ground waves
+				for d: int in [-1, 1]:
+					hazards.append({ "kind": "wave", "x": position.x + d * w * 0.5, "dir": d, "t": stat("wave_life"), "hit": false, "v": per_phase("wave_speed") })
+				if world:
+					world.add_shake(stat("leap_shake"))
+				st = "smash"
+				t = stat("p3_smash_rest")
+		"smash", "stun":
+			vel.x = 0.0
+			if t <= 0.0:
+				st = "listen"
+				t = stat("p3_flail_every")
+		_:
+			st = "listen"
+	_tick_hazards(dt, hp_pos)
+
+## Blows on the stunned blind Лихо hit harder (p3_stun_mult).
+func hurt(hit: Hit) -> float:
+	if blind and st == "stun":
+		hit.dmg *= stat("p3_stun_mult")
+	var d := super(hit)
+	if blind and d > 0.0 and st != "stun":
+		hear(stat("p3_noise_hit_taken"), hero_pos())
+	return d
+
+## The charge rams on touch.
+func passive_touch() -> bool:
+	return st != "charge" and super()
+
+## What the fight shows now (boss check screenshots).
+func check_moment() -> String:
+	if blind:
+		if st == "stun":
+			return "open"
+		if st == "charge_w":
+			return "warn"
+		if st == "charge":
+			return "attack"
+		return "listen" if not sound_rings.is_empty() else ""
+	if dark_state == "dark":
+		return "dark"
+	if st.ends_with("_w") and t < 0.3:
+		return "warn"
+	return ""
 
 # ---------------- light and drawing ----------------
 
@@ -414,6 +557,8 @@ static func _ellipse(c: Vector2, rx: float, ry: float) -> PackedVector2Array:
 	return pts
 
 func _draw_fx() -> void:
+	if blind:
+		_draw_blind_fx()
 	var ground := ground()
 	var eye := Color(String(stats.rage_eye)) if phase >= 2 else Color(String(stats.eye))
 	if st == "gaze_w" or st == "gaze":
@@ -460,3 +605,34 @@ func _draw_fx() -> void:
 					_fx.draw_line(Vector2(px - hw, by - 10.0), Vector2(px + hw, by + 6.0), bark, 12.0)
 					_fx.draw_line(Vector2(px - hw * 0.3, by - 6.0), Vector2(px - hw * 0.6, by - 30.0), bark, 5.0)
 					_fx.draw_line(Vector2(px + hw * 0.4, by + 2.0), Vector2(px + hw * 0.7, by - 22.0), bark, 5.0)
+
+## Phase 3 marks: the bandage over the eye, the hero's sound rings, the «звон»
+## meter over the head, and the charge's line on the floor.
+func _draw_blind_fx() -> void:
+	var g := ground()
+	for r in sound_rings:
+		var k := float(r.t) / 0.9
+		var rad := 20.0 + 90.0 * k * (0.6 + float(r.n))
+		_fx.draw_arc(r.p, rad, 0.0, TAU, 32, Color(1.0, 0.95, 0.75, 0.8 * (1.0 - k)), 4.0)
+	if dead:
+		return
+	var e := eye_pos()
+	var bc := Color("#d8cfc0")
+	_fx.draw_line(e + Vector2(-46, -20), e + Vector2(46, 18), Color(0.03, 0.02, 0.03), 26.0)
+	_fx.draw_line(e + Vector2(-46, -20), e + Vector2(46, 18), bc, 18.0)
+	_fx.draw_circle(e + Vector2(4, 2), 9.0, Color("#8a1c1c"))
+	var top := position + Vector2(-60, -h - 30.0)
+	var k2 := clampf(ring / maxf(stat("p3_hear"), 0.01), 0.0, 1.0)
+	_fx.draw_rect(Rect2(top, Vector2(120, 10)), Color(0, 0, 0, 0.7))
+	_fx.draw_rect(Rect2(top, Vector2(120 * k2, 10)), Color(1.0, 0.85, 0.4).lerp(Color(1.0, 0.25, 0.15), k2))
+	_fx.draw_rect(Rect2(top, Vector2(120, 10)), Color(0.03, 0.02, 0.03), false, 2.0)
+	if st == "charge_w":
+		var th := threat_col(t)
+		var x0 := position.x
+		var x1 := leap_x + face * stat("p3_overrun")
+		_fx.draw_rect(Rect2(minf(x0, x1), g - 90.0, absf(x1 - x0), 90.0), Color(th, 0.22))
+		_fx.draw_rect(Rect2(minf(x0, x1), g - 90.0, absf(x1 - x0), 90.0), th, false, 4.0)
+	if st == "stun":
+		for i in 3:
+			var a := anim * 4.0 + i * TAU / 3.0
+			_fx.draw_circle(position + Vector2(cos(a) * 34.0, -h - 10.0 + sin(a) * 8.0), 7.0, Color(1.0, 0.95, 0.5))

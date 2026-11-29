@@ -1,0 +1,21 @@
+OK   kikimora runs kikimora_boss.gd, hp 510
+screenshot fight-kikimora-start.png
+screenshot fight-kikimora-p1-warn.png
+phase 1 attacks: ["throw", "lunge"]
+-> phase 2 at hp 315 (line «Кикимора в ярости»)
+screenshot fight-kikimora-p2-roar.png
+screenshot fight-kikimora-p2-attack.png
+screenshot fight-kikimora-p2-warn.png
+phase 2 attacks: ["grab"]
+-> phase 3 at hp 168 (line «Кикимора: «Утоплю! Вся топь — моя!»»)
+screenshot fight-kikimora-p3-roar.png
+screenshot fight-kikimora-p3-warn.png
+screenshot fight-kikimora-p3-attack.png
+phase 3 attacks: ["strands", "strands", "strands", "strands", "drop"]
+OK   kikimora beaten in 1272 frames, all 3 phases (reached 3)
+OK   three phases reached
+OK   phase 2 brings new attacks ["grab"] (phase 1 had ["throw", "lunge"])
+OK   phase 3 brings new attacks ["strands", "drop"] (phase 2 had ["grab"])
+screenshot fight-kikimora-dead.png
+hero hp lost (kept topped up): 100
+DONE: 0 failed checks
