@@ -21,7 +21,9 @@ const STEP: Dictionary = { "L": Vector2i(-1, 0), "R": Vector2i(1, 0), "T": Vecto
 ## Kinds that may repeat inside one section (§3.4 step 2).
 const REPEATABLE: Array[String] = ["shaft", "climb"]
 ## Marker characters a template grid may hold; they become "." in the composed grid.
-const MARKS: String = "EFCHPGLKIZOV"
+## Late locations (LD-1, LD-2): j fire vent, U landmark «Щит героя», Y svetets,
+## T Istukan spot, M chain pendulum.
+const MARKS: String = "EFCHPGLKIZOVjUYTM"
 
 static var _libs: Dictionary = {}
 
@@ -114,6 +116,13 @@ static func prepare(raw: Dictionary) -> Dictionary:
 			"socks": [], "reach": {}, "grid": PackedStringArray(src.grid), "mirrored": false }
 		if src.has("seal"):
 			tp["seal"] = String(src.seal)
+		# LD-1: a unique room (the hall landmark) stands at most once a level.
+		if bool(src.get("unique", false)):
+			tp["unique"] = true
+		# LD-2: reach while the light grates Q are shut (no svetets lit).
+		if src.has("reach_dark"):
+			tp["reach_dark"] = (src.reach_dark as Dictionary).duplicate(true)
+			tp["dark_cut"] = (src.get("dark_cut", []) as Array).duplicate()
 		for s: Dictionary in src.get("sockets", []):
 			(tp.socks as Array).append("%s%d" % [s.side, int(s.module)])
 		for k: String in src.get("reach", {}):
@@ -144,6 +153,14 @@ static func mirror(tp: Dictionary) -> Dictionary:
 			list.append(_mirror_sock(s, w))
 		reach[_mirror_sock(k, w)] = list
 	m.reach = reach
+	if tp.has("reach_dark"):
+		var rd := {}
+		for k: String in tp.reach_dark:
+			var list: Array = []
+			for s: String in tp.reach_dark[k]:
+				list.append(_mirror_sock(s, w))
+			rd[_mirror_sock(k, w)] = list
+		m.reach_dark = rd
 	return m
 
 static func _mirror_sock(s: String, w: int) -> String:
@@ -247,6 +264,8 @@ static func _attach_options(st: St, room: R, s: String, kinds: Array) -> Array:
 	var want: String = OPP[s[0]]
 	var opts: Array = []
 	for tp: Dictionary in _by_kind(st, kinds):
+		if bool(tp.get("unique", false)) and _placed(st, String(tp.base)):
+			continue
 		for ts: String in tp.socks:
 			if ts[0] != want:
 				continue
@@ -262,6 +281,18 @@ static func _attach_options(st: St, room: R, s: String, kinds: Array) -> Array:
 			if _fits(st, tp, x, y):
 				opts.append([tp, x, y, ts])
 	return opts
+
+## Index of the fork of `level` whose gates include the oak trail «Дубовая
+## тропа» (LD-3), -1 when the level has none.
+static func oak_fork(level: Dictionary) -> int:
+	return int(level.get("oak_fork", -1))
+
+## True when a room of template base `base` is already in the level.
+static func _placed(st: St, base: String) -> bool:
+	for r in st.rooms:
+		if String(r.t.base) == base:
+			return true
+	return false
 
 static func _dock(st: St, room: R, s: String, tp: Dictionary, x: int, y: int, ts: String, role: String, sec: int, path: String) -> R:
 	var r := _put(st, R.new(tp, x, y, role, sec, path))

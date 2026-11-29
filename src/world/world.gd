@@ -372,6 +372,10 @@ func _ready() -> void:
 			var mc: Node = (load("res://tests/integration/core/menu_check_driver.gd") as GDScript).new()
 			mc.set("out_dir", a.trim_prefix("--menu-check="))
 			add_child(mc)
+		elif a.begins_with("--late-shots="):
+			var lsd: Node = (load("res://tests/integration/world/late_levels_shot_driver.gd") as GDScript).new()
+			lsd.set("out_dir", a.trim_prefix("--late-shots="))
+			add_child(lsd)
 		elif a.begins_with("--look-check="):
 			var lkc: Node = (load("res://tests/integration/visual/look_check_driver.gd") as GDScript).new()
 			lkc.set("out_dir", a.trim_prefix("--look-check="))
@@ -671,7 +675,8 @@ func _clear_room() -> void:
 		if c is Room or c is Player or c is Enemy or c is EnemyShot or c is Camera2D or c is CanvasLayer \
 				or c is Flare or c is Darkness or c is Door or c is RewardOrb or c is WeaponDrop or c is HeroShot \
 				or c is Chest or c is Trap or c is FireTrail or c is KnightReward or c is Atmosphere or c is ArtSlice \
-				or c is LevelFlow or c is Seal or c is BreakableWall or c is NavLight or c is Brazier or c is NaviRun:
+				or c is LevelFlow or c is Seal or c is BreakableWall or c is NavLight or c is Brazier or c is NaviRun \
+				or c.is_in_group(LateHazards.GROUP):
 			if c is Enemy:
 				c.remove_from_group("enemies")
 			c.queue_free()
@@ -974,6 +979,7 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 		trap.position = Vector2(r.position.x, r.end.y)
 		add_child(trap)
 		nt += 1
+	LateHazards.spawn(self, level, lr)  # LD-1 / LD-2: R, f, j, U, Y, Q, T, M
 	_spawn_braziers(level, lr)
 	var start := lr.cell_floor(Vector2i(2, 2))
 	for m: Dictionary in level.marks:

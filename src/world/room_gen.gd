@@ -30,10 +30,15 @@ static func generate(rng: RandomNumberGenerator, k: int, tier: int, t: Dictionar
 		lib = library(String(opts.get("loc", "swamp")))
 	return chunk_room(rng, k, tier, t, lib, opts)
 
-## Parsed chunk library of a location (cached).
+## Parsed chunk library of a location (cached). The legacy `rooms` mode only:
+## a location without its own chunks_<loc>.json (bridge, koschei: graph-mode
+## libraries, GD-06) plays the Forest's dry chunks, never the Swamp's bog.
 static func library(loc: String) -> Dictionary:
 	if not _libs.has(loc):
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(LIB_PATH % loc))
+		var path := LIB_PATH % loc
+		if not FileAccess.file_exists(path):
+			path = LIB_PATH % "forest"
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 		_libs[loc] = parsed if parsed is Dictionary else {}
 	return _libs[loc]
 

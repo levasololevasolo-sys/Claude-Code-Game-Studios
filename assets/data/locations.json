@@ -135,7 +135,7 @@
     "boss_name": "Змей Горыныч",
     "res": "gears",
     "res_name": "болотное железо",
-    "lib": "swamp",
+    "lib": "bridge",
     "roster": [
       "polkan",
       "anchutka",
