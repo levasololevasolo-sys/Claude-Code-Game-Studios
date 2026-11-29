@@ -1,0 +1,1267 @@
+{
+ "_note": "Рецепты стай (redesign plan У-3; level-designer §4; src/enemies/pack_recipes.gd). Each location (loc = tier) has 10+ recipes «front + ranged + nuisance»: members in spawn order with slot front (front row on the floor), back (back row, a step behind the front, away from the room's entry) or high (flyers above the back row). A recipe is open in room k when every member kind is open there (locations.json intro). weight = pick weight. answers = what the player reads: parry (what is parried), dodge (only dodged), punish (the punish window). Members past the room's threat budget are cut from the end (src/run/threat_budget.gd). Spot kinds (Болотница, Сосульник) stay on their markers, never in recipes. Formation and share: tuning.json recipes.",
+ "recipes": [
+  {
+   "loc": 1,
+   "id": "t1_clay_imps",
+   "name": "Болванчики и шишиги",
+   "members": [
+    {
+     "kind": "balvan",
+     "slot": "front"
+    },
+    {
+     "kind": "balvan",
+     "slot": "front"
+    },
+    {
+     "kind": "shishiga",
+     "slot": "back"
+    },
+    {
+     "kind": "shishiga",
+     "slot": "back"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "взмах дубины Болванчика: отбив рубит руку",
+    "dodge": "прыжок Шишиги: перекатом сквозь, сбросить рывком",
+    "punish": "Болванчик стоит после взмаха: бей в спину"
+   }
+  },
+  {
+   "loc": 1,
+   "id": "t1_ram_imps",
+   "name": "Трясинник с шишигами",
+   "members": [
+    {
+     "kind": "crawler",
+     "slot": "front"
+    },
+    {
+     "kind": "shishiga",
+     "slot": "back"
+    },
+    {
+     "kind": "shishiga",
+     "slot": "back"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "прыжок Шишиги: отбив оглушает",
+    "dodge": "таран Трясинника: только уходить в сторону или вверх",
+    "punish": "Трясинник отдыхает после тарана: окно в 1 с"
+   }
+  },
+  {
+   "loc": 1,
+   "id": "t1_clay_bomb",
+   "name": "Болванчики и Утопленник",
+   "members": [
+    {
+     "kind": "balvan",
+     "slot": "front"
+    },
+    {
+     "kind": "balvan",
+     "slot": "front"
+    },
+    {
+     "kind": "bloat",
+     "slot": "high"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "взмах Болванчика",
+    "dodge": "взрыв Утопленника: отойти, пока он раздувается",
+    "punish": "раздутый Утопленник у Болванчиков: взрыв бьёт и их"
+   }
+  },
+  {
+   "loc": 1,
+   "id": "t1_ram_bomb",
+   "name": "Трясинник и Утопленник",
+   "members": [
+    {
+     "kind": "crawler",
+     "slot": "front"
+    },
+    {
+     "kind": "bloat",
+     "slot": "high"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "нечего, тут только уклоняться",
+    "dodge": "таран и взрыв: держись сбоку",
+    "punish": "после тарана Трясинник стоит: удар с отскоком"
+   }
+  },
+  {
+   "loc": 1,
+   "id": "t1_drowned_rain",
+   "name": "Дождь утопленников",
+   "members": [
+    {
+     "kind": "crawler",
+     "slot": "front"
+    },
+    {
+     "kind": "bloat",
+     "slot": "high"
+    },
+    {
+     "kind": "bloat",
+     "slot": "high"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "нечего",
+    "dodge": "два взрыва подряд: не стой между ними",
+    "punish": "убей Утопленника издали, пока он плывёт"
+   }
+  },
+  {
+   "loc": 1,
+   "id": "t1_ram_stones",
+   "name": "Трясинник и два метателя",
+   "members": [
+    {
+     "kind": "crawler",
+     "slot": "front"
+    },
+    {
+     "kind": "thrower",
+     "slot": "back"
+    },
+    {
+     "kind": "thrower",
+     "slot": "back"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "толчок метателя у стены: отбив рубит метательную руку",
+    "dodge": "камни по дуге: шаг вперёд под дугу",
+    "punish": "зайди за спину Трясиннику, пока летят камни, и прижми метателя к стене"
+   }
+  },
+  {
+   "loc": 1,
+   "id": "t1_clay_stones",
+   "name": "Болванчики и метатель",
+   "members": [
+    {
+     "kind": "balvan",
+     "slot": "front"
+    },
+    {
+     "kind": "balvan",
+     "slot": "front"
+    },
+    {
+     "kind": "thrower",
+     "slot": "back"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "взмах Болванчика и толчок метателя",
+    "dodge": "камень по дуге",
+    "punish": "метатель после броска опускает руку: рывок к нему"
+   }
+  },
+  {
+   "loc": 1,
+   "id": "t1_singer_ram",
+   "name": "Трясинники и Водяница",
+   "members": [
+    {
+     "kind": "crawler",
+     "slot": "front"
+    },
+    {
+     "kind": "crawler",
+     "slot": "front"
+    },
+    {
+     "kind": "vodyanitsa",
+     "slot": "back"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "водяной толчок Водяницы: отбив рубит руку",
+    "dodge": "таран Трясинника",
+    "punish": "прерви песню ударом: щит тины не ляжет на Трясинников"
+   }
+  },
+  {
+   "loc": 1,
+   "id": "t1_singer_clay",
+   "name": "Болванчики под песней",
+   "members": [
+    {
+     "kind": "balvan",
+     "slot": "front"
+    },
+    {
+     "kind": "balvan",
+     "slot": "front"
+    },
+    {
+     "kind": "vodyanitsa",
+     "slot": "back"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "взмах Болванчика, толчок Водяницы",
+    "dodge": "кольца песни не бьют, но дают щит: не жди их",
+    "punish": "сначала Водяница за спинами, потом Болванчики без щита"
+   }
+  },
+  {
+   "loc": 1,
+   "id": "t1_imp_bomb",
+   "name": "Шишиги и Утопленник",
+   "members": [
+    {
+     "kind": "shishiga",
+     "slot": "front"
+    },
+    {
+     "kind": "shishiga",
+     "slot": "front"
+    },
+    {
+     "kind": "bloat",
+     "slot": "high"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "прыжок Шишиги",
+    "dodge": "взрыв Утопленника, когда на плечах Шишига",
+    "punish": "сбрось Шишиг рывком прямо у раздутого Утопленника"
+   }
+  },
+  {
+   "loc": 2,
+   "id": "t2_au_burrow",
+   "name": "Аука и Лешачонок",
+   "members": [
+    {
+     "kind": "ringer",
+     "slot": "front"
+    },
+    {
+     "kind": "rootling",
+     "slot": "back"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "удар Ауки из-за спины: кольцо показывает, где она выйдет",
+    "dodge": "бугор Лешачонка: сойти с него",
+    "punish": "Лешачонок вылез и стоит: окно наказания"
+   }
+  },
+  {
+   "loc": 2,
+   "id": "t2_burrow_pair",
+   "name": "Лешачата и Аука",
+   "members": [
+    {
+     "kind": "rootling",
+     "slot": "front"
+    },
+    {
+     "kind": "rootling",
+     "slot": "front"
+    },
+    {
+     "kind": "ringer",
+     "slot": "back"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "удар Ауки",
+    "dodge": "два бугра подряд: не стой на месте",
+    "punish": "Аука после удара восстанавливается: бей"
+   }
+  },
+  {
+   "loc": 2,
+   "id": "t2_au_bat",
+   "name": "Аука и Нетопырь",
+   "members": [
+    {
+     "kind": "ringer",
+     "slot": "front"
+    },
+    {
+     "kind": "bat",
+     "slot": "high"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "удар Ауки",
+    "dodge": "пике Нетопыря по прямой",
+    "punish": "Нетопырь после пике низко: удар вверх"
+   }
+  },
+  {
+   "loc": 2,
+   "id": "t2_burrow_bats",
+   "name": "Лешачонок и нетопыри",
+   "members": [
+    {
+     "kind": "rootling",
+     "slot": "front"
+    },
+    {
+     "kind": "bat",
+     "slot": "high"
+    },
+    {
+     "kind": "bat",
+     "slot": "high"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "нечего",
+    "dodge": "пике нетопырей и бугор: двигайся",
+    "punish": "вылезший Лешачонок"
+   }
+  },
+  {
+   "loc": 2,
+   "id": "t2_shield_spear",
+   "name": "Щитник и Сучковик",
+   "members": [
+    {
+     "kind": "sentry",
+     "slot": "front"
+    },
+    {
+     "kind": "suchkovik",
+     "slot": "back"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "удар щитом: отбив оглушает, щит не держит",
+    "dodge": "копьё Сучковика по линии: прыжок, копьё станет ступенькой",
+    "punish": "встань на копьё и бей щитника сверху, за щитом"
+   }
+  },
+  {
+   "loc": 2,
+   "id": "t2_shield_spear_bat",
+   "name": "Щитник, Сучковик и Нетопырь",
+   "members": [
+    {
+     "kind": "sentry",
+     "slot": "front"
+    },
+    {
+     "kind": "suchkovik",
+     "slot": "back"
+    },
+    {
+     "kind": "bat",
+     "slot": "high"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "удар щитом",
+    "dodge": "копьё и пике",
+    "punish": "оглушённый щитник без щита"
+   }
+  },
+  {
+   "loc": 2,
+   "id": "t2_shields_whistle",
+   "name": "Щитники под свистом",
+   "members": [
+    {
+     "kind": "sentry",
+     "slot": "front"
+    },
+    {
+     "kind": "sentry",
+     "slot": "front"
+    },
+    {
+     "kind": "lesavka",
+     "slot": "back"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "удар щитом (под свистом быстрее)",
+    "dodge": "нечего",
+    "punish": "Лесавка бежит от тебя: догони у стены, свист оборвётся"
+   }
+  },
+  {
+   "loc": 2,
+   "id": "t2_au_shield_whistle",
+   "name": "Аука, щитник и Лесавка",
+   "members": [
+    {
+     "kind": "sentry",
+     "slot": "front"
+    },
+    {
+     "kind": "ringer",
+     "slot": "front"
+    },
+    {
+     "kind": "lesavka",
+     "slot": "back"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "удар щитом и удар Ауки",
+    "dodge": "нечего",
+    "punish": "сначала Лесавка: без свиста Аука медленнее"
+   }
+  },
+  {
+   "loc": 2,
+   "id": "t2_shield_spears",
+   "name": "Щитник и два Сучковика",
+   "members": [
+    {
+     "kind": "sentry",
+     "slot": "front"
+    },
+    {
+     "kind": "suchkovik",
+     "slot": "back"
+    },
+    {
+     "kind": "suchkovik",
+     "slot": "back"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "удар щитом",
+    "dodge": "копья с двух сторон: прыгай по ним",
+    "punish": "Сучковик не ходит: подойди вплотную по копьям"
+   }
+  },
+  {
+   "loc": 2,
+   "id": "t2_roots_spear_bat",
+   "name": "Корни, копьё и крыло",
+   "members": [
+    {
+     "kind": "rootling",
+     "slot": "front"
+    },
+    {
+     "kind": "rootling",
+     "slot": "front"
+    },
+    {
+     "kind": "suchkovik",
+     "slot": "back"
+    },
+    {
+     "kind": "bat",
+     "slot": "high"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "нечего",
+    "dodge": "бугры и копьё",
+    "punish": "вылезший Лешачонок стоит под копьём: бей с копья"
+   }
+  },
+  {
+   "loc": 3,
+   "id": "t3_staff_wolves",
+   "name": "Карачун и волки",
+   "members": [
+    {
+     "kind": "karachun",
+     "slot": "front"
+    },
+    {
+     "kind": "wolf",
+     "slot": "back"
+    },
+    {
+     "kind": "wolf",
+     "slot": "back"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "тычок посохом: отбив забирает посох",
+    "dodge": "ледяная волна по полу: прыжок",
+    "punish": "волки отскакивают после укуса: бей в отскок"
+   }
+  },
+  {
+   "loc": 3,
+   "id": "t3_wolves_spirit",
+   "name": "Волки и Студёный дух",
+   "members": [
+    {
+     "kind": "wolf",
+     "slot": "front"
+    },
+    {
+     "kind": "wolf",
+     "slot": "front"
+    },
+    {
+     "kind": "jelly",
+     "slot": "high"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "укус волка",
+    "dodge": "дух сверху",
+    "punish": "волк в отскоке"
+   }
+  },
+  {
+   "loc": 3,
+   "id": "t3_staff_maiden",
+   "name": "Карачун и Снежница",
+   "members": [
+    {
+     "kind": "karachun",
+     "slot": "front"
+    },
+    {
+     "kind": "snezhnitsa",
+     "slot": "back"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "иглы Снежницы: отбив отражает их в неё",
+    "dodge": "волна Карачуна",
+    "punish": "отражённая игла останавливает Снежницу: рывок к ней"
+   }
+  },
+  {
+   "loc": 3,
+   "id": "t3_staff_maidens",
+   "name": "Карачун и две Снежницы",
+   "members": [
+    {
+     "kind": "karachun",
+     "slot": "front"
+    },
+    {
+     "kind": "snezhnitsa",
+     "slot": "back"
+    },
+    {
+     "kind": "snezhnitsa",
+     "slot": "back"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "иглы и тычок",
+    "dodge": "волна и веер игл: не стой на линии",
+    "punish": "Карачун замахнулся на волну: 0.9 с до удара, бей сзади"
+   }
+  },
+  {
+   "loc": 3,
+   "id": "t3_wolves_maiden",
+   "name": "Волки и Снежница",
+   "members": [
+    {
+     "kind": "wolf",
+     "slot": "front"
+    },
+    {
+     "kind": "wolf",
+     "slot": "front"
+    },
+    {
+     "kind": "snezhnitsa",
+     "slot": "back"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "иглы Снежницы",
+    "dodge": "укусы с двух сторон",
+    "punish": "волк в отскоке"
+   }
+  },
+  {
+   "loc": 3,
+   "id": "t3_staff_spirits",
+   "name": "Карачун и духи",
+   "members": [
+    {
+     "kind": "karachun",
+     "slot": "front"
+    },
+    {
+     "kind": "jelly",
+     "slot": "high"
+    },
+    {
+     "kind": "jelly",
+     "slot": "high"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "тычок посохом",
+    "dodge": "духи и волна разом",
+    "punish": "Карачун после волны стоит"
+   }
+  },
+  {
+   "loc": 3,
+   "id": "t3_pack_mara",
+   "name": "Волки, Карачун и Мара",
+   "members": [
+    {
+     "kind": "wolf",
+     "slot": "front"
+    },
+    {
+     "kind": "wolf",
+     "slot": "front"
+    },
+    {
+     "kind": "karachun",
+     "slot": "front"
+    },
+    {
+     "kind": "mara",
+     "slot": "back"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "тычок, царапина Мары",
+    "dodge": "волна",
+    "punish": "прерви подъём ударом: Мара поднимает павших изо льда"
+   }
+  },
+  {
+   "loc": 3,
+   "id": "t3_staffs_mara",
+   "name": "Два Карачуна и Мара",
+   "members": [
+    {
+     "kind": "karachun",
+     "slot": "front"
+    },
+    {
+     "kind": "karachun",
+     "slot": "front"
+    },
+    {
+     "kind": "mara",
+     "slot": "back"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "тычок посохом",
+    "dodge": "две волны",
+    "punish": "убей Мару первой: иначе павший Карачун встанет ледяным"
+   }
+  },
+  {
+   "loc": 3,
+   "id": "t3_staff_maiden_spirit",
+   "name": "Карачун, Снежница и дух",
+   "members": [
+    {
+     "kind": "karachun",
+     "slot": "front"
+    },
+    {
+     "kind": "snezhnitsa",
+     "slot": "back"
+    },
+    {
+     "kind": "jelly",
+     "slot": "high"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "иглы",
+    "dodge": "волна и дух",
+    "punish": "Снежница остановлена своей иглой"
+   }
+  },
+  {
+   "loc": 3,
+   "id": "t3_wolves_maiden_mara",
+   "name": "Волки, Снежница и Мара",
+   "members": [
+    {
+     "kind": "wolf",
+     "slot": "front"
+    },
+    {
+     "kind": "wolf",
+     "slot": "front"
+    },
+    {
+     "kind": "snezhnitsa",
+     "slot": "back"
+    },
+    {
+     "kind": "mara",
+     "slot": "back"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "иглы, царапина",
+    "dodge": "укусы",
+    "punish": "Мара в замахе подъёма: 0.8 с"
+   }
+  },
+  {
+   "loc": 4,
+   "id": "t4_hound_imps",
+   "name": "Полкан и анчутки",
+   "members": [
+    {
+     "kind": "polkan",
+     "slot": "front"
+    },
+    {
+     "kind": "anchutka",
+     "slot": "back"
+    },
+    {
+     "kind": "anchutka",
+     "slot": "back"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "прыжок анчутки",
+    "dodge": "таран Полкана",
+    "punish": "Полкан отдыхает после тарана"
+   }
+  },
+  {
+   "loc": 4,
+   "id": "t4_shul_imp",
+   "name": "Шуликуны и анчутка",
+   "members": [
+    {
+     "kind": "shulikun",
+     "slot": "front"
+    },
+    {
+     "kind": "shulikun",
+     "slot": "front"
+    },
+    {
+     "kind": "anchutka",
+     "slot": "back"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "взмах Шуликуна",
+    "dodge": "прыжок анчутки",
+    "punish": "Шуликун после взмаха"
+   }
+  },
+  {
+   "loc": 4,
+   "id": "t4_hound_shul_fly",
+   "name": "Полкан, Шуликун и Летавец",
+   "members": [
+    {
+     "kind": "polkan",
+     "slot": "front"
+    },
+    {
+     "kind": "shulikun",
+     "slot": "front"
+    },
+    {
+     "kind": "letavets",
+     "slot": "high"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "взмах Шуликуна",
+    "dodge": "пике Летавца и таран",
+    "punish": "низкий Летавец после пике"
+   }
+  },
+  {
+   "loc": 4,
+   "id": "t4_hound_snakes",
+   "name": "Полкан и змеёныши",
+   "members": [
+    {
+     "kind": "polkan",
+     "slot": "front"
+    },
+    {
+     "kind": "zmeyonysh",
+     "slot": "back"
+    },
+    {
+     "kind": "zmeyonysh",
+     "slot": "back"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "толчок змеёныша: отбив рубит руку",
+    "dodge": "плевки по дуге",
+    "punish": "за спину Полкану и к змеёнышам"
+   }
+  },
+  {
+   "loc": 4,
+   "id": "t4_shul_snake_fly",
+   "name": "Шуликуны, змеёныш и Летавец",
+   "members": [
+    {
+     "kind": "shulikun",
+     "slot": "front"
+    },
+    {
+     "kind": "shulikun",
+     "slot": "front"
+    },
+    {
+     "kind": "zmeyonysh",
+     "slot": "back"
+    },
+    {
+     "kind": "letavets",
+     "slot": "high"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "взмах Шуликуна",
+    "dodge": "плевок и пике",
+    "punish": "змеёныш после броска"
+   }
+  },
+  {
+   "loc": 4,
+   "id": "t4_hounds_fire",
+   "name": "Полканы и Огневица",
+   "members": [
+    {
+     "kind": "polkan",
+     "slot": "front"
+    },
+    {
+     "kind": "polkan",
+     "slot": "front"
+    },
+    {
+     "kind": "ognevitsa",
+     "slot": "back"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "толчок Огневицы",
+    "dodge": "таран",
+    "punish": "прерви песню Огневицы: щит не ляжет"
+   }
+  },
+  {
+   "loc": 4,
+   "id": "t4_full_den",
+   "name": "Полкан, анчутка, Огневица и змеёныш",
+   "members": [
+    {
+     "kind": "polkan",
+     "slot": "front"
+    },
+    {
+     "kind": "anchutka",
+     "slot": "back"
+    },
+    {
+     "kind": "ognevitsa",
+     "slot": "back"
+    },
+    {
+     "kind": "zmeyonysh",
+     "slot": "back"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "толчки",
+    "dodge": "таран, плевок",
+    "punish": "сначала порви песню Огневицы"
+   }
+  },
+  {
+   "loc": 4,
+   "id": "t4_shul_flyers",
+   "name": "Шуликуны и летавцы",
+   "members": [
+    {
+     "kind": "shulikun",
+     "slot": "front"
+    },
+    {
+     "kind": "shulikun",
+     "slot": "front"
+    },
+    {
+     "kind": "letavets",
+     "slot": "high"
+    },
+    {
+     "kind": "letavets",
+     "slot": "high"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "взмах Шуликуна",
+    "dodge": "пике с двух сторон",
+    "punish": "Летавец внизу после пике"
+   }
+  },
+  {
+   "loc": 4,
+   "id": "t4_hound_snake_fly",
+   "name": "Полкан, змеёныш и Летавец",
+   "members": [
+    {
+     "kind": "polkan",
+     "slot": "front"
+    },
+    {
+     "kind": "zmeyonysh",
+     "slot": "back"
+    },
+    {
+     "kind": "letavets",
+     "slot": "high"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "толчок змеёныша",
+    "dodge": "таран, пике",
+    "punish": "змеёныш у стены"
+   }
+  },
+  {
+   "loc": 4,
+   "id": "t4_hound_shul_fire",
+   "name": "Полкан, Шуликун, Огневица и анчутка",
+   "members": [
+    {
+     "kind": "polkan",
+     "slot": "front"
+    },
+    {
+     "kind": "shulikun",
+     "slot": "front"
+    },
+    {
+     "kind": "ognevitsa",
+     "slot": "back"
+    },
+    {
+     "kind": "anchutka",
+     "slot": "back"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "взмах, толчок",
+    "dodge": "таран",
+    "punish": "Огневица за спинами: рывок сквозь"
+   }
+  },
+  {
+   "loc": 5,
+   "id": "t5_bone_archers",
+   "name": "Костяной воин и два лучника",
+   "members": [
+    {
+     "kind": "bone_warrior",
+     "slot": "front"
+    },
+    {
+     "kind": "bone_archer",
+     "slot": "back"
+    },
+    {
+     "kind": "bone_archer",
+     "slot": "back"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "удар щитом воина",
+    "dodge": "стрелы по дуге",
+    "punish": "зайди за спину воину, пока летят стрелы"
+   }
+  },
+  {
+   "loc": 5,
+   "id": "t5_kostnik_archer",
+   "name": "Костники и лучник",
+   "members": [
+    {
+     "kind": "kostnik",
+     "slot": "front"
+    },
+    {
+     "kind": "kostnik",
+     "slot": "front"
+    },
+    {
+     "kind": "bone_archer",
+     "slot": "back"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "нечего",
+    "dodge": "бугры костников",
+    "punish": "вылезший Костник"
+   }
+  },
+  {
+   "loc": 5,
+   "id": "t5_wall_kostnik_archer",
+   "name": "Воин, Костник и лучник",
+   "members": [
+    {
+     "kind": "bone_warrior",
+     "slot": "front"
+    },
+    {
+     "kind": "kostnik",
+     "slot": "back"
+    },
+    {
+     "kind": "bone_archer",
+     "slot": "back"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "удар щитом",
+    "dodge": "бугор и стрелы",
+    "punish": "лучник у стены"
+   }
+  },
+  {
+   "loc": 5,
+   "id": "t5_bone_vran",
+   "name": "Костяной воин и Вран",
+   "members": [
+    {
+     "kind": "bone_warrior",
+     "slot": "front"
+    },
+    {
+     "kind": "vran",
+     "slot": "high"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "удар щитом",
+    "dodge": "пике Врана",
+    "punish": "Вран низко после пике"
+   }
+  },
+  {
+   "loc": 5,
+   "id": "t5_statue_vrans",
+   "name": "Истукан и враны",
+   "members": [
+    {
+     "kind": "statue",
+     "slot": "front"
+    },
+    {
+     "kind": "vran",
+     "slot": "high"
+    },
+    {
+     "kind": "vran",
+     "slot": "high"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "тычок Истукана",
+    "dodge": "враны за спиной: обернёшься — Истукан идёт",
+    "punish": "Истукан после волны стоит"
+   }
+  },
+  {
+   "loc": 5,
+   "id": "t5_kladovik_archer_vran",
+   "name": "Кладовик, лучник и Вран",
+   "members": [
+    {
+     "kind": "kladovik",
+     "slot": "front"
+    },
+    {
+     "kind": "bone_archer",
+     "slot": "back"
+    },
+    {
+     "kind": "vran",
+     "slot": "high"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "удар Кладовика",
+    "dodge": "стрелы, пике",
+    "punish": "Кладовик после удара"
+   }
+  },
+  {
+   "loc": 5,
+   "id": "t5_bones_kladovik",
+   "name": "Два воина и Кладовик",
+   "members": [
+    {
+     "kind": "bone_warrior",
+     "slot": "front"
+    },
+    {
+     "kind": "bone_warrior",
+     "slot": "front"
+    },
+    {
+     "kind": "kladovik",
+     "slot": "back"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "удары щитом",
+    "dodge": "нечего",
+    "punish": "оглушённый воин без щита"
+   }
+  },
+  {
+   "loc": 5,
+   "id": "t5_statue_archers",
+   "name": "Истукан и лучники",
+   "members": [
+    {
+     "kind": "statue",
+     "slot": "front"
+    },
+    {
+     "kind": "bone_archer",
+     "slot": "back"
+    },
+    {
+     "kind": "bone_archer",
+     "slot": "back"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "тычок Истукана",
+    "dodge": "волна и стрелы",
+    "punish": "лучник у стены"
+   }
+  },
+  {
+   "loc": 5,
+   "id": "t5_kostniks_kladovik_vran",
+   "name": "Костники, Кладовик и Вран",
+   "members": [
+    {
+     "kind": "kostnik",
+     "slot": "front"
+    },
+    {
+     "kind": "kostnik",
+     "slot": "front"
+    },
+    {
+     "kind": "kladovik",
+     "slot": "back"
+    },
+    {
+     "kind": "vran",
+     "slot": "high"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "удар Кладовика",
+    "dodge": "бугры и пике",
+    "punish": "вылезший Костник"
+   }
+  },
+  {
+   "loc": 5,
+   "id": "t5_statue_bone_archer",
+   "name": "Истукан, воин и лучник",
+   "members": [
+    {
+     "kind": "statue",
+     "slot": "front"
+    },
+    {
+     "kind": "bone_warrior",
+     "slot": "front"
+    },
+    {
+     "kind": "bone_archer",
+     "slot": "back"
+    }
+   ],
+   "weight": 1.0,
+   "answers": {
+    "parry": "тычок и удар щитом",
+    "dodge": "волна",
+    "punish": "лучник за спинами: рывок по краю"
+   }
+  }
+ ]
+}

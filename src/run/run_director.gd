@@ -356,7 +356,7 @@ func level_params(run_seed: int, tier: int, lib_id: String, unl: Dictionary) -> 
 	lt["elite_chance"] = float(lt.get("elite_chance", 0.18)) * Ash.mult("elite")  # Пепел «Отборная стая»
 	return { "seed": level_seed_override if level_seed_override >= 0 else LevelGen.level_seed(run_seed, tier),
 		"lib_id": lib_id, "lib": LevelGen.library(lib_id), "tier": tier,
-		"lt": LevelGen.with_seals(lt, Tune.table("artifacts"), tier), "opts": opts }
+		"lt": LevelGen.with_encounters(LevelGen.with_seals(lt, Tune.table("artifacts"), tier), Tune.table(EncounterRunner.TABLE)), "opts": opts }
 
 ## Identity of a level request: equal keys build the same level (pure, tested).
 static func level_key(prm: Dictionary) -> int:
