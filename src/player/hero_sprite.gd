@@ -319,6 +319,10 @@ func _show(anim_name: String) -> void:
 	_cur = anim_name
 	_frame_f = 0.0
 	var a: Dictionary = anims[anim_name]
+	if not bakes_weapon:
+		# whole-frame sheets with the weapon in the far fist ("behind"): the
+		# Player's weapon goes under the body, the fist overlay over it
+		show_behind_parent = not bool(a.get("behind", false))
 	_sprite.texture = _texture(anim_name)
 	_sprite.hframes = int(a.cols)
 	_sprite.vframes = int(a.rows)

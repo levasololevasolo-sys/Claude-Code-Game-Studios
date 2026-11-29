@@ -2,7 +2,9 @@
 2026-11-28: the hero glued from parts looked broken; every frame is now one
 drawing of the whole hero).
 
-    python3 tools/asset-pipeline/navart/frames.py LOOK_TIER ANIM SHEET.png [--frames N] [--preview DIR]
+    python3 tools/asset-pipeline/navart/frames.py LOOK_TIER ANIM SHEET.png [--frames N] [--far]
+
+--far: the rod is in the far fist; the game draws the weapon under the body.
 
 A sheet holds the frames of one animation left to right on a magenta #FF00FF
 background. The near fist grips a flat cyan #00FFFF rod: the rod gives the
@@ -95,6 +97,33 @@ def rod_grip(cyan, body_alpha):
     return float(grip[0]), float(grip[1]), float(np.arctan2(v[1], v[0]))
 
 
+def own_rods(cyan, alpha, sl):
+    """Per figure, the cyan pieces that belong to it: frames sit close, so a
+    figure's box can take in its neighbour's rod. Each rod piece goes to the
+    figure whose body pixels are nearest to it."""
+    lab, k = ndimage.label(ndimage.binary_dilation(cyan, iterations=2))
+    out = [np.zeros_like(cyan) for _ in sl]
+    body = alpha > 128
+    for j, piece in enumerate(ndimage.find_objects(lab)):
+        if piece is None:
+            continue
+        m = (lab == j + 1) & cyan
+        ys, xs = np.where(m)
+        if not len(xs):
+            continue
+        cy, cx = ys.mean(), xs.mean()
+        best, bd = 0, 1e18
+        for i, s in enumerate(sl):
+            by, bx = np.where(body[s])
+            if not len(bx):
+                continue
+            d = np.min((by + s[0].start - cy) ** 2 + (bx + s[1].start - cx) ** 2)
+            if d < bd:
+                best, bd = i, d
+        out[best] |= m
+    return out
+
+
 def body_x(alpha):
     """The torso's centre column (rows 30-60% of the figure)."""
     rows = np.where(alpha.max(1) > 128)[0]
@@ -109,7 +138,7 @@ def body_x(alpha):
 ANIM_FPS = {'idle': (6, True), 'run': (12, True), 'jump': (10, False), 'fall': (10, True), 'death': (10, False), 'hurt': (12, False)}
 
 
-def save_anim(tier, anim, k, n, cols, rows, grips):
+def save_anim(tier, anim, k, n, cols, rows, grips, behind=False):
     """hero_drawn_frames.json "t<N>": the scale per anim and the anim rows
     HeroSprite lays over hero_drawn_sheets.json (frames, cols, rows, fps, loop,
     hand = the grip points)."""
@@ -122,7 +151,10 @@ def save_anim(tier, anim, k, n, cols, rows, grips):
     t['scale'][anim] = round(k, 5)
     fps, loop = ANIM_FPS.get(anim, (12, False))
     hand = [[g[0], g[1]] if g else [160.0, 170.0] for g in grips]
-    t.setdefault('anims', {})[anim] = {'frames': n, 'cols': cols, 'rows': rows, 'fps': fps, 'loop': loop, 'hand': hand}
+    row = {'frames': n, 'cols': cols, 'rows': rows, 'fps': fps, 'loop': loop, 'hand': hand}
+    if behind:
+        row['behind'] = True  # weapon in the far fist: drawn under the body
+    t.setdefault('anims', {})[anim] = row
     json.dump(d, open(f, 'w'), indent=1)
 
 
@@ -142,7 +174,7 @@ def match_colours(arr, tier):
         arr[..., c] = np.clip((arr[..., c] - a.mean()) / max(a.std(), 1e-3) * b.std() + b.mean(), 0, 255)
 
 
-def build(tier, anim, sheet, n=None):
+def build(tier, anim, sheet, n=None, behind=False):
     arr, cyan = key_sheet(Image.open(sheet))
     sl = figures(arr[..., 3], n)
     # every sheet is scaled on its own (the generator draws each at its own
@@ -157,9 +189,15 @@ def build(tier, anim, sheet, n=None):
     big = Image.new('RGBA', (CELL[0] * cols, CELL[1] * rows))
     fist = Image.new('RGBA', big.size)
     grips = []
+    own = own_rods(cyan, arr[..., 3], sl)
+    lab, _ = ndimage.label(ndimage.binary_dilation(arr[..., 3] > 60, iterations=10))
     for i, s in enumerate(sl):
         fa = arr[s].copy()
-        fc = cyan[s]
+        # keep only this figure: a neighbour's pelt or boot may reach into its box
+        ids, cnt = np.unique(lab[s][lab[s] > 0], return_counts=True)
+        if len(ids):
+            fa[..., 3] = np.where(lab[s] == ids[np.argmax(cnt)], fa[..., 3], 0)
+        fc = own[i][s]
         g = rod_grip(fc, fa[..., 3])
         im = Image.fromarray(np.clip(fa, 0, 255).astype(np.uint8), 'RGBA')
         a = fa[..., 3]
@@ -191,7 +229,7 @@ def build(tier, anim, sheet, n=None):
     meta = json.load(open(fj)) if os.path.exists(fj) else {}
     meta.setdefault('grip', {}).setdefault('t%d' % tier, {})[anim] = grips
     json.dump(meta, open(fj, 'w'))
-    save_anim(tier, anim, k, len(sl), cols, rows, grips)
+    save_anim(tier, anim, k, len(sl), cols, rows, grips, behind)
     return big, grips, cols, rows
 
 
@@ -199,7 +237,7 @@ def main():
     args = sys.argv[1:]
     tier, anim, sheet = int(args[0]), args[1], args[2]
     n = int(args[args.index('--frames') + 1]) if '--frames' in args else None
-    big, grips, cols, rows = build(tier, anim, sheet, n)
+    big, grips, cols, rows = build(tier, anim, sheet, n, '--far' in args)
     print('t%d %s: %d frames, grips %s' % (tier, anim, len(grips), sum(1 for g in grips if g)))
 
 
