@@ -1104,7 +1104,7 @@ func add_shield(v: float) -> void:
 ## takes rune_dash_dmg, the god's status and gives 1 amulet charge.
 func _dash_hits() -> void:
 	var id: String = build.slots.dash
-	if id == "" or not is_inside_tree():
+	if (id == "" and GodLegends.adds(build, "dash").is_empty()) or not is_inside_tree():  # С-13 legends open dash hits
 		return
 	var me := Rect2(position.x - W / 2.0, position.y - H, W, H)
 	for e: Enemy in _enemies():
