@@ -87,7 +87,10 @@ func _one(id: String) -> void:
 	p.position = Vector2(boss.position.x - 520.0, Tune.f("ground_y"))
 	_w.cam.reset_smoothing()
 	await _frames(30)
-	# Down through the phases to the last one (the weakness hint shows).
+	# Down through the phases to the last one (the weakness hint shows). The
+	# bosses' own gates (boss-fights.md §3: Горыныч's heads, Кощей's needle) are
+	# skipped: this checks the finisher, the fights have boss_fight_check_driver.
+	boss.gate_off = true
 	for frac: float in [0.45, 0.15]:
 		p.hp = 500.0
 		p.inv = 99.0
@@ -114,6 +117,11 @@ func _one(id: String) -> void:
 	if fin == null:
 		return
 	_ok(BossFinisher.busy(get_tree()), "%s: lair not cleared while kneeling" % id)
+	# the hero stands well away from where the boss kneels (Кощей's dash can end anywhere)
+	var lw2 := Tune.f("lair_room_w")
+	p.position = Vector2(boss.position.x - 520.0 if boss.position.x > lw2 * 0.5 else boss.position.x + 520.0, Tune.f("ground_y"))
+	p.velocity = Vector2.ZERO
+	await _frames(5)
 	_ok(not fin.near and fin.state == "wait", "%s: far hero, no prompt, waits" % id)
 	await _frames(200)
 	_ok(fin.state == "wait" and is_instance_valid(boss), "%s: still kneels after 3 s with a real hero away" % id)

@@ -95,7 +95,7 @@ func hurt_rect() -> Rect2:
 	return head_box(hd.p, stat("head_w"), stat("head_h"))
 
 func hurt(hit: Hit) -> float:
-	if not dead and down_head().is_empty() and hit.kind != Hit.Kind.TICK:
+	if not dead and not gate_off and down_head().is_empty() and hit.kind != Hit.Kind.TICK:
 		return 0.0
 	var d := super(hit)
 	var hd := down_head()

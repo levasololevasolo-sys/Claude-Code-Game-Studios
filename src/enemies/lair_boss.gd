@@ -44,6 +44,9 @@ var introduced: bool = false
 var ldir: int = 1
 ## Every attack started, in order (debug log and the boss check).
 var attack_log: Array[String] = []
+## Checks only: blows skip the bosses' own damage gates (heads down, the
+## needle, the hut legs) so a driver can take the boss to a phase directly.
+var gate_off: bool = false
 ## Indices of the last attacks (roll_attack), newest last.
 var _hist: Array = []
 ## How many times this boss was beaten before this fight (picks the lines).

@@ -75,7 +75,7 @@ static func hare_dir(x: float, hx: float, room_w: float, edge: float) -> int:
 # ---------------- hooks ----------------
 
 func hurt(hit: Hit) -> float:
-	if phase == 2 and not dead:
+	if phase == 2 and not dead and not gate_off:
 		hit.dmg = koschei_dmg(hit.dmg, phase, mortal_t > 0.0, stat("p2_mortal_mult"))
 		if hit.dmg <= 0.0:
 			flash = 0.06
@@ -301,6 +301,17 @@ func _tick_dash(dt: float, hp_pos: Vector2) -> void:
 				t = stat("p3_dash_rest")
 				if world:
 					world.add_shake(8.0)
+
+## Dead: the walls and bones go, and a dash that ended at the edge does not
+## leave him kneeling over the finisher's cache (the hero must reach both).
+func _dead_tick(dt: float) -> void:
+	bones.clear()
+	wall_l = 0.0
+	wall_r = room_w
+	tele_t = 0.0
+	if room_w > 0.0:
+		position.x = move_toward(position.x, clampf(position.x, room_w * 0.35, room_w * 0.7), 1600.0 * dt)
+	super(dt)
 
 func contact_damage() -> float:
 	if st == "dash" or st == "dash_w":
