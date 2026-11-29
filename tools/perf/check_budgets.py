@@ -12,11 +12,11 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 
 
 def parse(line):
-    """{'p95', 'process', 'physics', 'calls', 'nodes'} from one log line, or None."""
-    m = re.search(r'p95 ([\d.]+).*?\| process\s+([\d.]+) ms \| physics\s+([\d.]+) ms \| draw calls\s+(\d+) \| nodes (\d+)', line)
+    """{'frame', 'p95', 'process', 'physics', 'calls', 'nodes'} from one log line, or None."""
+    m = re.search(r'frame\s+([\d.]+) ms \(p50 [\d.]+, p95 ([\d.]+).*?\| process\s+([\d.]+) ms \| physics\s+([\d.]+) ms \| draw calls\s+(\d+) \| nodes (\d+)', line)
     if not m:
         return None
-    return dict(zip(('p95', 'process', 'physics', 'calls', 'nodes'), map(float, m.groups())))
+    return dict(zip(('frame', 'p95', 'process', 'physics', 'calls', 'nodes'), map(float, m.groups())))
 
 
 def check(line, budget, mode):
@@ -26,7 +26,7 @@ def check(line, budget, mode):
         return ['unparsable line: ' + line.strip()]
     lim = budget[mode]
     if mode == 'headless':
-        pairs = (('process_ms', 'process'), ('physics_ms', 'physics'))
+        pairs = (('frame_ms', 'frame'), ('p95_ms', 'p95'))
     else:
         pairs = (('p95_ms', 'p95'), ('draw_calls', 'calls'), ('nodes', 'nodes'))
     out = []

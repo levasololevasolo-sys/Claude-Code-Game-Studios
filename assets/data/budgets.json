@@ -1,8 +1,8 @@
 {
-  "_note": "Content and performance budgets (redesign Т-7). Read by tools/perf/perf_gate.sh and tools/perf/check_budgets.py from the perf-check-log.txt lines of tests/integration/perf/perf_check_driver.gd. 'headless' limits are CPU ms per frame without rendering (the cloud CI has no GPU); 'gpu' limits are for the nightly Windows runner with a video card (tools/perf/perf_windows.bat). Entities: per active room. Raise a number only with a reason in the commit.",
+  "_note": "Content and performance budgets (redesign Т-7). Read by tools/perf/perf_gate.sh and tools/perf/check_budgets.py from the perf-check-log.txt lines of tests/integration/perf/perf_check_driver.gd. 'headless' limits are wall ms per frame (mean and p95) without rendering (the cloud CI has no GPU); 'gpu' limits are for the nightly Windows runner with a video card (tools/perf/perf_windows.bat). Entities: per active room. Raise a number only with a reason in the commit.",
   "scenes": {
     "everything on": {
-      "headless": { "process_ms": 12.0, "physics_ms": 6.0 },
+      "headless": { "frame_ms": 10.0, "p95_ms": 14.0 },
       "gpu": { "p95_ms": 16.6, "draw_calls": 1200, "nodes": 6000 }
     }
   },
