@@ -50,7 +50,7 @@ func test_kikimora_marks_match_f4_example() -> void:
 	assert_float(NaviStage.hp_mult(rows)).is_equal_approx(1.3, 0.0001)
 
 func test_koschei_two_stages_marks_match_f4_example() -> void:
-	var rows := Navi.boss_stages_at("koschei", 15, _tbl("navi"))
+	var rows := Navi.boss_stages_at("koschei", 19, _tbl("navi"))
 	assert_int(rows.size()).is_equal(2)
 	var sm := NaviStage.stage_marks(rows)
 	assert_float(float(sm[0])).is_equal_approx(0.333, 0.001)
@@ -74,7 +74,7 @@ func test_stage_lists_by_vitok() -> void:
 	assert_int(Navi.boss_stages_at("morena", 3, t).size()).is_equal(0)
 	assert_int(Navi.boss_stages_at("morena", 7, t).size()).is_equal(1)
 	assert_int(Navi.boss_stages_at("koschei", 11, t).size()).is_equal(1)
-	assert_int(Navi.boss_stages_at("koschei", 15, t).size()).is_equal(2)
+	assert_int(Navi.boss_stages_at("koschei", 19, t).size()).is_equal(2)
 
 func test_law_of_navi_speeds_stages_from_15_only() -> void:
 	var t := _tbl("navi")
