@@ -74,7 +74,7 @@ func _process(dt: float) -> void:
 	# a modal screen (rune offer, summary, shop) or the base hides the lesson
 	# (QA: «I в миг удара врага — парирование» hung over the base and «Пал»)
 	visible = shown(world.director.screen if world and world.director else null,
-		String(world.director.phase) if world and world.director else "", get_tree().paused)
+		String(world.director.phase) if world and world.director else "", get_tree().paused) and not BossBar.banner_showing()  # UX-5: the phase banner owns y 200
 	if get_tree().paused:
 		return
 	_done_t = maxf(0.0, _done_t - dt)

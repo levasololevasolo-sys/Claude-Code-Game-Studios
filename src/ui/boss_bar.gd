@@ -35,6 +35,9 @@ const C_WEAK: Color = Color("#FFC94A")
 const C_NAME: Color = Color("#f4ecd8")
 const C_BANNER_INK: Color = Color("#7a1e16")
 
+## Msec time a banner was last drawn (banner_showing()).
+static var _banner_ms: int = -100000
+
 ## The boss shown.
 var boss: LairBoss
 ## Seconds the current line has been shown, and the line it belongs to.
@@ -189,7 +192,13 @@ func _draw_bubble(lay: Dictionary, k: float, font: Font) -> void:
 static func draw_banner(ci: CanvasItem, r: Rect2, text: String, a: float) -> void:
 	if a <= 0.0 or text == "":
 		return
+	_banner_ms = Time.get_ticks_msec()
 	var font: Font = UiFont.get_font()
 	LubokInk.plaque(ci, r, a)
 	var fs := int(round(40.0 * r.size.y / BANNER_H))
 	ci.draw_string(font, r.position + Vector2(0, r.size.y * 0.69), text, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, fs, Color(C_BANNER_INK, a))
+
+## True while a phase / stage banner is on screen (drawn in the last 0.15 s):
+## the HUD lesson line (TutorialHint, y 180-236) steps aside for it.
+static func banner_showing() -> bool:
+	return Time.get_ticks_msec() - _banner_ms < 150
