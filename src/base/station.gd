@@ -19,6 +19,8 @@ const GATE_ART: String = "res://assets/art/props/gate_door.webp"
 var row: Dictionary = {}
 var near: bool = false
 var spark: bool = false
+## Something here is affordable now (И-8 «⟡», StationMarks.affordable; set by Base).
+var afford: bool = false
 ## -1 = faces left, 1 = right (towards the hero).
 var face: float = 1.0
 var _t: float = 0.0
@@ -80,8 +82,12 @@ func _draw_tag() -> void:
 	_tag.draw_rect(Rect2(-w / 2.0 - 14, -h - 100, w + 28, 40), Color(0.06, 0.04, 0.03, 0.72))
 	_tag.draw_string_outline(font, Vector2(-200, -h - 70), label, HORIZONTAL_ALIGNMENT_CENTER, 400, 28, 6, Color(0.06, 0.04, 0.03))
 	_tag.draw_string(font, Vector2(-200, -h - 70), label, HORIZONTAL_ALIGNMENT_CENTER, 400, 28, C_LINEN)
+	# И-8: «!» new line, «⟡» something affordable, above the plate.
+	var mk := StationMarks.marks(spark, afford)
+	for i in mk.size():
+		_draw_mark(Vector2((i - (mk.size() - 1) / 2.0) * 44.0, -h - 128 + sin(_t * 4.0 + i) * 4.0), mk[i])
 	if near:
-		var b := Rect2(-22, -h - 150 if spark else -h - 120 - 26, 44, 40)
+		var b := Rect2(-22, -h - 196 if not mk.is_empty() else -h - 146, 44, 40)
 		_tag.draw_rect(b, Color("#21170F", 0.95))
 		_tag.draw_rect(b, C_GOLD, false, 2.5)
 		_tag.draw_string(font, b.position + Vector2(0, 30), "E", HORIZONTAL_ALIGNMENT_CENTER, b.size.x, 28, C_GOLD)
@@ -183,10 +189,26 @@ func _draw() -> void:
 				for k in cols.size():
 					var a := _t * 0.8 + k * TAU / maxf(cols.size(), 1.0)
 					draw_circle(eye + Vector2(cos(a) * 48, sin(a) * 18), 5, Color(cols[k], 0.85))
-	if spark:
-		var sp := Vector2(0, -h - 112 + sin(_t * 4.0) * 5.0)
-		draw_circle(sp, 14, Color(C_GOLD, 0.25))
-		draw_colored_polygon(PackedVector2Array([sp + Vector2(0, -12), sp + Vector2(4, -4), sp + Vector2(12, 0), sp + Vector2(4, 4), sp + Vector2(0, 12), sp + Vector2(-4, 4), sp + Vector2(-12, 0), sp + Vector2(-4, -4)]), C_GOLD)
+
+## One station mark at `c` on the tag layer: "news" = a gold «!» medallion,
+## "afford" = a moon-blue four-point «⟡» star; thick ink outlines.
+func _draw_mark(c: Vector2, kind: String) -> void:
+	var ink := Color("#0e0a08")
+	var col := C_GOLD if kind == "news" else Color("#9fd8ff")
+	_tag.draw_circle(c, 21.0, Color(col, 0.22))
+	_tag.draw_circle(c, 16.0, ink)
+	_tag.draw_circle(c, 13.0, Color("#21170F"))
+	if kind == "news":
+		_tag.draw_rect(Rect2(c + Vector2(-3, -9), Vector2(6, 11)), col)
+		_tag.draw_circle(c + Vector2(0, 7), 3.2, col)
+	else:
+		var pts := PackedVector2Array()
+		for k in 8:
+			var a := k * TAU / 8.0 - PI / 2.0
+			pts.append(c + Vector2.from_angle(a) * (11.0 if k % 2 == 0 else 4.0))
+		_tag.draw_colored_polygon(pts, col)
+		pts.append(pts[0])
+		_tag.draw_polyline(pts, ink, 1.5)
 
 func _box(r: Rect2, c: Color) -> void:
 	draw_rect(r.grow(3), C_LINE)

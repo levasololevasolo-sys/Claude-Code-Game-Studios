@@ -1,0 +1,10 @@
+{
+  "_note": "HUD build bar (redesign-plan И-4, UX-4): one medallion per rune slot of the run (RunBuild.slots). A slot's icon flashes in its god's colour for flash_time s when it fires (strike on a swing, dash on a dash / roll, flare on the Flare); dash shows its cooldown ring, flare its charge ring. r = medallion radius px (1080p), gap = space between medallions, ring_w = ring width px, flash_grow = extra radius of the flash halo at its peak (0 under «Меньше движения»). labels = slot captions under the medallions.",
+  "slots": ["strike", "dash", "flare", "aura"],
+  "labels": { "strike": "Удар", "dash": "Рывок", "flare": "Вспышка", "aura": "Аура" },
+  "r": 26.0,
+  "gap": 22.0,
+  "ring_w": 5.0,
+  "flash_time": 0.45,
+  "flash_grow": 14.0
+}

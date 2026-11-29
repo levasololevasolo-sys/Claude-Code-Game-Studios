@@ -164,7 +164,10 @@ func _make_rim() -> void:
 static func threat_rim(winding: bool, last: bool, threat: Color, rest: Color, rest_alpha: float, rest_w: float) -> Dictionary:
 	if not winding:
 		return { "col": rest, "alpha": rest_alpha, "width": rest_w }
-	return { "col": Color(1.0, 0.97, 0.92) if last else threat, "alpha": 1.0, "width": rest_w * 1.8 }
+	var mult := 1.8
+	if GameSettings.hc_windups_on:  # «Контрастные замахи» (И-10)
+		mult = float((GameSettings.access_table().get("hc_windup", {}) as Dictionary).get("rim_mult", 3.0))
+	return { "col": Color(1.0, 0.97, 0.92) if last else threat, "alpha": 1.0, "width": rest_w * mult }
 
 var _rim_rest: Dictionary = {}
 var _rim_was: String = ""
@@ -173,7 +176,7 @@ func _threat_rim(winding: bool, last: bool) -> void:
 	if _rim_rest.is_empty():
 		_rim_rest = { "col": _rim_mat.get_shader_parameter("rim_col"), "alpha": _rim_mat.get_shader_parameter("rim_alpha"),
 			"width": _rim_mat.get_shader_parameter("width") }
-	var key := "%s%s%d" % [winding, last, GameSettings.threat_index]
+	var key := "%s%s%s%s" % [winding, last, GameSettings.threat(), GameSettings.hc_windups_on]
 	if key == _rim_was:
 		return
 	_rim_was = key

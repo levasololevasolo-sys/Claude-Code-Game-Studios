@@ -63,9 +63,17 @@ func _draw() -> void:
 		draw_circle(sp, 3.5, INK)
 		draw_circle(sp, 2.2, EMBER)
 	var font: Font = ThemeDB.fallback_font
-	var label := "Узел гибели · %d углей" % embers
+	# While the guard stands its tag carries the knot line (one label stack per
+	# enemy, QA 2026-11-29 r2 grudge-guard); here only the refusal shows, low.
+	if guarded():
+		if near:
+			draw_string_outline(font, Vector2(-140, -86), "Сначала одолей сторожа", HORIZONTAL_ALIGNMENT_CENTER, 280, 16, 5, INK)
+			draw_string(font, Vector2(-140, -86), "Сначала одолей сторожа", HORIZONTAL_ALIGNMENT_CENTER, 280, 16, Color("#ff8a70"))
+		return
+	var label := label_of(embers)
 	draw_string_outline(font, Vector2(-120, -86), label, HORIZONTAL_ALIGNMENT_CENTER, 240, 18, 6, INK)
 	draw_string(font, Vector2(-120, -86), label, HORIZONTAL_ALIGNMENT_CENTER, 240, 18, Color("#f0d8a8"))
-	if near and guarded():
-		draw_string_outline(font, Vector2(-140, -108), "Сначала одолей сторожа", HORIZONTAL_ALIGNMENT_CENTER, 280, 16, 5, INK)
-		draw_string(font, Vector2(-140, -108), "Сначала одолей сторожа", HORIZONTAL_ALIGNMENT_CENTER, 280, 16, Color("#ff8a70"))
+
+## The knot's line «Узел гибели · N углей». Pure.
+static func label_of(n: int) -> String:
+	return "Узел гибели · %d углей" % n

@@ -116,6 +116,8 @@ const HUD_WEAPON_POS: Vector2 = Vector2(360, 30)
 const HUD_BARS_POS: Vector2 = Vector2(30, 172)
 ## Run loot line (RunHud) under the health and shield bars.
 const HUD_RUN_POS: Vector2 = Vector2(36, 266)
+## Build bar (И-4, BuildBar): bottom-left, clear of the bars and the minimap.
+const HUD_BUILD_POS: Vector2 = Vector2(36, 948)
 ## Debug text shown (F3 toggles; kept across rooms). `--debug-hud` starts with it on.
 static var debug_hud: bool = false
 ## Current camera look-ahead, world px (visual-upgrade-plan §2.7).
@@ -556,6 +558,11 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	weapon_hud.hero = player
 	weapon_hud.position = HUD_WEAPON_POS
 	layer.add_child(weapon_hud)
+	var bb := BuildBar.new()  # И-4: rune slots flash in the god's colour
+	bb.name = "BuildBar"
+	bb.hero = player
+	bb.position = HUD_BUILD_POS
+	layer.add_child(bb)
 	run_hud = RunHud.new()
 	run_hud.get_run = func() -> RunState: return director.run if director and director.phase != "base" else null
 	run_hud.get_bank = func() -> int: return int(get_node("/root/Game").meta.embers) if has_node("/root/Game") else -1
@@ -1012,8 +1019,8 @@ func request_hitstop(t: float) -> void:
 
 ## Shakes the screen with strength `s` px; the stronger shake wins.
 func add_shake(s: float) -> void:
-	if GameSettings.shake_on:
-		shake = maxf(shake, s)
+	if GameSettings.shake_on:  # «Меньше движения» (И-10) weakens it
+		shake = maxf(shake, s * GameSettings.shake_mult(GameSettings.reduce_motion_on, GameSettings.access_table()))
 
 ## Slows the world to `scale` for `t` real seconds (Flare breath). The stronger
 ## (smaller) slow and the longer time win; never summed.

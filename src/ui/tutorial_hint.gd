@@ -11,6 +11,9 @@ signal finished
 var world: World
 var hero: Player
 var rules: TutorialRules
+## Step ids to teach this run (И-2, UnlockFlow.lessons); empty = every step.
+var only: Array[String] = []
+var _sub_cd: float = 0.0
 var _done_t: float = 0.0
 var _done_text: String = ""
 var _done_show: float = 0.9
@@ -20,7 +23,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	process_mode = Node.PROCESS_MODE_ALWAYS  # to hide itself under a pausing screen
 	var data: Dictionary = Tune.table("tutorial")
-	rules = TutorialRules.make(data)
+	rules = TutorialRules.make(data, only)
 	_done_show = float(data.get("done_show", 0.9))
 	Events.hero_acted.connect(func(a: StringName, _p: float) -> void: _act(String(a)))
 	Events.limb_cut.connect(func(_e: Node2D, l: String) -> void: _act("sever_" + l))
@@ -54,6 +57,11 @@ func _process(dt: float) -> void:
 	if p != hero and p != null and is_instance_valid(p):
 		hero = p
 		hero.parry_started.connect(func() -> void: _act("parry"))
+	# the sub weapon has no act signal: its cooldown starting is the act
+	if hero and is_instance_valid(hero):
+		if hero.sub_cd > _sub_cd + 0.01:
+			_act("sub")
+		_sub_cd = maxf(hero.sub_cd, 0.0)
 	# a modal screen (rune offer, summary, shop) or the base hides the lesson
 	# (QA: «I в миг удара врага — парирование» hung over the base and «Пал»)
 	visible = shown(world.director.screen if world and world.director else null,

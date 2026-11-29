@@ -1,0 +1,27 @@
+OK   run starts with a rune offer
+  rune taken: zhiva_f (offer ["zhiva_f", "zhiva_a", "zhiva_s"])
+OK   the Swamp is one graph level
+OK   one soul knot is laid (1)
+OK   the knot is guarded by an elite Трясинник
+OK   the guard is named «Трясинник, что тебя сгубил»
+OK   the guard's way is shown: бросается рывком: отскочи вбок и бей в спину
+OK   Доля hints after 3 runs: Доля: «Трясинник сторожит твой узел в месте «Топь Кикиморы». Помни: бросается рывком: отскочи вбок и бей в спину.»
+OK   run grudge_ev is placed
+screenshot grudge-guard.png
+OK   the knot cannot be taken while the guard lives
+  grudge: knot picked (answered), +23 embers
+OK   beating the guard and touching the knot answers the grudge
+OK   embers came back (3 -> 33)
+OK   Баюн's revenge line: Баюн: «Был у богатыря обидчик — да весь вышел. Узел развязан, угли твои.»
+screenshot grudge-picked.png
+OK   a Трясинник is left in the level to kill the hero
+  hero died in room 1, killed by Трясинник
+  run ended (dead): Где: Топь Кикиморы, комната 1 | Сложность: Былина | Кто убил: Трясинник (касание, 50 урона) | Совет: бросается рывком: отскочи вбок и бей в спину | Комнат зачищено: 0   Убито врагов: 3   Хозяев логова повержено: 0 | Дары богов в этом забеге: |   Вспышка — Живая вода (ур. 1) | Добыча забега: угли 33   болотное железо 2 | Угли забега: 10 потеряно в Нави, 23 донесено в банк | Банк углей: 0 → 23   (забегов всего: 5) | Цель у Потапа: Голова, ярус 1. Не хватает: угли: есть 23 из 150, болотное железо: есть 2 из 12 | Обида снята: узел подобран, угли вернулись | На месте гибели остался узел: 5 углей, его сторожит Трясинник
+OK   the run summary opens after death
+OK   the summary says the grudge is answered
+OK   the summary gives the killer's advice
+OK   the summary says a new knot stays
+OK   the towel holds grudge_off, knot, death: ["god", "grudge_off", "knot", "death"]
+OK   the new grudge is the Трясинник, age 0: { "kind": "crawler", "name": "Трясинник", "loc": 1, "section": 1, "embers": 5, "age": 0 }
+screenshot grudge-summary.png
+DONE: 0 failed checks

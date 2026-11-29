@@ -1,0 +1,14 @@
+{
+  "_note": "Accessibility and display settings (redesign-plan И-10 basics, И-14). Read by GameSettings (src/core/settings.gd) and the settings screen. profiles: colourblind threat profiles; index 0 keeps the player's own «Цвет угрозы» pick, the others override the wind-up / danger-zone colour with one chosen to stay apart from the moonlit blue-violet world for that vision type. game_speed: slider range in percent (Engine.time_scale). reduce_motion_shake: screen-shake multiplier under «Меньше движения» (the parry screen wave and HUD pulses are skipped too). hc_windup: wind-up outline widths under «Контрастные замахи» (normal: line 5, edge 7 in enemy.gd; drawn-skin rim ×1.8). low_vfx: the «Меньше эффектов» preset — grass spacing multiplier (2.5 = 40 % of the tufts) and the particle level cap (1 = мало). fps_caps: FPS limit choices, 0 = no limit.",
+  "profiles": [
+    { "id": "none", "name": "Выкл. (свой цвет угрозы)" },
+    { "id": "deutan", "name": "Дейтеранопия", "threat": "#ffd21f" },
+    { "id": "protan", "name": "Протанопия", "threat": "#fff06a" },
+    { "id": "tritan", "name": "Тританопия", "threat": "#ff2a6d" }
+  ],
+  "game_speed": { "min": 60, "max": 100, "step": 5 },
+  "reduce_motion_shake": 0.3,
+  "hc_windup": { "line": 10.0, "edge": 15.0, "rim_mult": 3.0 },
+  "low_vfx": { "grass_every_mult": 2.5, "particles_cap": 1 },
+  "fps_caps": [0, 30, 60, 120, 144]
+}
