@@ -459,13 +459,17 @@ static func run_seed_args() -> bool:
 ## Puts DoorRules rewards over the gates of fork `fi` (one per trail; §3.8-3.9 pacing).
 func _set_fork(fi: int) -> void:
 	var n: int = (flow.forks[fi].gates as Array).size()
-	var infos: Array[Dictionary] = DoorRules.make_fork(_doors_rng(), _ctx(), Tune.data)
-	_note_forge_shown(infos)
+	var ctx := _ctx()
+	var infos: Array[Dictionary] = DoorRules.make_fork(_doors_rng(), ctx, Tune.data)
 	while infos.size() < n:
 		infos.append(DoorRules.ordinary(_doors_rng(), infos, _unl.get("types", []), Tune.data))
 	infos.resize(n)
 	_note_crossroads(infos)
 	_place_mb_door(fi, infos)
+	# Balance pass 4: the guaranteed Сурица survives the cut to n gates and the
+	# dangerous door; it (and the forge) is marked shown only once it really stands.
+	DoorRules.ensure_surica(infos, ctx, _unl.get("types", []))
+	_note_forge_shown(infos)
 	_note_meet(infos)
 	flow.set_gates(fi, infos)
 	_note("fork %d gates: %s" % [fi + 1, ", ".join(PackedStringArray(infos.map(func(d: Dictionary) -> String: return "%s %s" % [d.type, d.god])))])

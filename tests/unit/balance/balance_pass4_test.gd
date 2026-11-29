@@ -250,3 +250,40 @@ func test_shipped_late_bosses_never_heal() -> void:
 		for mv: Dictionary in row.get("moves", []):
 			heals += float(mv.get("heal_if_missed", 0.0))
 	assert_float(heals).is_equal(0.0)
+
+# ---- rerate pass 4 bug: the guaranteed Сурица was cut off with the third door ----
+
+func _due_ctx() -> Dictionary:
+	return { "god_time": true, "gods": GODS, "types": TYPES, "can_surica": true, "surica_due": true }
+
+func test_surica_survives_the_cut_to_two_gates() -> void:
+	var t := _t()
+	var r := _rng(21)
+	for i in 400:
+		var f := DoorRules.make_fork(r, _due_ctx(), t)
+		f.resize(2)
+		assert_bool(DoorRules.ensure_surica(f, _due_ctx(), TYPES)).is_true()
+		assert_int(f.filter(func(d: Dictionary) -> bool: return d.type == "surica").size()).is_equal(1)
+		assert_str(String(f[0].type)).is_equal("god")
+
+func test_forge_due_does_not_overwrite_the_surica() -> void:
+	var t := _t()
+	var r := _rng(5)
+	var ctx := _due_ctx()
+	ctx["svarog_ok"] = true
+	ctx["svarog_due"] = true
+	for i in 300:
+		var f := DoorRules.make_fork(r, ctx, t)
+		var types := f.map(func(d: Dictionary) -> String: return String(d.type))
+		assert_bool("svarog" in types).is_true()
+		if f.size() == 3:
+			assert_bool("surica" in types).override_failure_message(str(types)).is_true()
+
+func test_surica_never_replaces_a_danger_or_forge_door() -> void:
+	var f: Array = [{ "type": "god", "god": "perun" }, { "type": "miniboss", "god": "" }]
+	assert_bool(DoorRules.ensure_surica(f, _due_ctx(), TYPES)).is_false()
+	assert_str(String(f[1].type)).is_equal("miniboss")
+	var g: Array = [{ "type": "god", "god": "perun" }, { "type": "svarog", "god": "svarog" }, { "type": "loot", "god": "" }]
+	assert_bool(DoorRules.ensure_surica(g, _due_ctx(), TYPES)).is_true()
+	assert_str(String(g[2].type)).is_equal("surica")
+	assert_str(String(g[1].type)).is_equal("svarog")

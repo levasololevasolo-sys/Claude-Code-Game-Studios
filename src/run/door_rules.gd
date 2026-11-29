@@ -69,15 +69,6 @@ static func make_fork(rng: RandomNumberGenerator, ctx: Dictionary, t: Dictionary
 	else:
 		while doors.size() < n:
 			doors.append(ordinary(rng, doors, types, t))
-	# Balance pass 4: the guaranteed Сурица of this location (surica_due), on a
-	# non-god door, when the hero holds a rune to raise and none shows yet.
-	if bool(ctx.get("surica_due", false)) and "surica" in types and bool(ctx.get("can_surica", false)) and not _has(doors, "surica"):
-		var si := doors.size() - 1
-		for i in range(doors.size() - 1, -1, -1):
-			if doors[i].type != "god":
-				si = i
-				break
-		doors[si] = { "type": "surica", "god": "" }
 	if bool(ctx.get("svarog_ok", false)) and (bool(ctx.get("svarog_due", false)) or svarog_roll(rng, int(ctx.get("svarog_dry", 0)), t)):
 		var at := doors.size() - 1
 		for i in range(doors.size() - 1, -1, -1):
@@ -85,6 +76,7 @@ static func make_fork(rng: RandomNumberGenerator, ctx: Dictionary, t: Dictionary
 				at = i
 				break
 		doors[at] = { "type": "svarog", "god": "svarog" }
+	ensure_surica(doors, ctx, types)
 	# Перекрёсток (redesign С-9): ctx.crossroads = crossroads.json "door" when it may show.
 	if ctx.get("crossroads") is Dictionary and not (ctx.crossroads as Dictionary).is_empty():
 		CrossroadsRules.place(doors, rng, ctx.crossroads)
@@ -100,6 +92,30 @@ static func svarog_roll(rng: RandomNumberGenerator, dry: int, t: Dictionary) -> 
 	if dry >= int(t.get("svarog_dry_runs", 3)):
 		c *= float(t.get("svarog_dry_mult", 2.0))
 	return rng.randf() < c
+
+## Puts the guaranteed Сурица of this location (balance pass 4, ctx.surica_due)
+## on `doors` when the hero holds a rune to raise and none shows yet: on the
+## first door from the end that is no god, forge, mini-boss, crossroads or
+## meeting door, else on the last god door but the first; none such = left out. The caller runs it again after it cuts
+## the fork to its gates. Returns true when a Сурица door is on `doors`.
+static func ensure_surica(doors: Array, ctx: Dictionary, types: Array) -> bool:
+	if _has(doors, "surica"):
+		return true
+	if not (bool(ctx.get("surica_due", false)) and "surica" in types and bool(ctx.get("can_surica", false))):
+		return false
+	for i in range(doors.size() - 1, -1, -1):
+		if not (String(doors[i].type) in KEEP_OVER_SURICA):
+			doors[i] = { "type": "surica", "god": "" }
+			return true
+	# Only gods and kept doors: the last god door but the first takes it.
+	for i in range(doors.size() - 1, 0, -1):
+		if String(doors[i].type) == "god":
+			doors[i] = { "type": "surica", "god": "" }
+			return true
+	return false
+
+## Door types the guaranteed Сурица never replaces.
+const KEEP_OVER_SURICA: Array[String] = ["god", "svarog", "miniboss", "crossroads", "meet"]
 
 ## Is the guaranteed Сурица of location `tier` still to show (balance pass 4)?
 ## True from tuning surica_due_from (0 = never) when no Сурица door was put in
