@@ -76,6 +76,6 @@ func _draw() -> void:
 		draw_rect(Rect2(0, sy + 6, W, 10), Color(0.05, 0.08, 0.12, 0.8))
 		draw_rect(Rect2(0, sy + 6, W * sk, 10), Color("#3a7ee0"))
 	var stxt := "Щит %d" % int(ceil(maxf(hero.shield, 0.0)))  # review r2 D16: a number even at 0
-	var scol := Color("#bcd8ff") if hero.shield > 0.0 else Color(0.75, 0.8, 0.9, 0.55)
-	draw_string_outline(font, Vector2(0, sy + sh * 0.5 + 7), stxt, HORIZONTAL_ALIGNMENT_RIGHT, W * FILL_X1 - 10, 18, 5, Color(0.02, 0.04, 0.08))
-	draw_string(font, Vector2(0, sy + sh * 0.5 + 7), stxt, HORIZONTAL_ALIGNMENT_RIGHT, W * FILL_X1 - 10, 18, scol)
+	var scol := Color("#bcd8ff") if hero.shield > 0.0 else Color(0.8, 0.85, 0.95, 0.85)  # UX review 2026-11-29: was 18 px at 55%
+	draw_string_outline(font, Vector2(0, sy + sh * 0.5 + 8), stxt, HORIZONTAL_ALIGNMENT_RIGHT, W * FILL_X1 - 10, 22, 5, Color(0.02, 0.04, 0.08))
+	draw_string(font, Vector2(0, sy + sh * 0.5 + 8), stxt, HORIZONTAL_ALIGNMENT_RIGHT, W * FILL_X1 - 10, 22, scol)

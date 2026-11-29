@@ -21,6 +21,8 @@ const C_RED: Color = Color("#B3262E")
 const C_LINEN: Color = Color("#F2EAD8")
 const C_DIM: Color = Color("#A99C86")
 const C_GOLD: Color = Color("#FFC94A")
+## A currency the bank is short of (price tags).
+const C_SHORT: Color = Color("#E0604A")
 
 ## Menu title, e.g. "Кузнец Потап — Доспех".
 var title: String = ""
@@ -141,6 +143,27 @@ func pick(i: int) -> void:
 			pick_fn.call(i)
 	refresh()
 
+## Draws a row's price tags right-aligned on its name line (UX review
+## 2026-11-29, affordability): `parts` = ShopRules.price_parts. A currency
+## the bank holds: a filled gold diamond and linen text; a short one: a hollow
+## red diamond and red «have/need» (shape and colour both differ).
+func _draw_price(font: Font, r: Rect2, parts: Array) -> void:
+	var x := r.end.x - 20.0
+	for i in range(parts.size() - 1, -1, -1):
+		var p: Dictionary = parts[i]
+		var ok := bool(p.get("ok", true))
+		var txt := String(p.get("text", ""))
+		var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
+		x -= tw
+		draw_string(font, Vector2(x, r.position.y + 37), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, C_LINEN if ok else C_SHORT)
+		var c := Vector2(x - 14.0, r.position.y + 28)
+		var dia := PackedVector2Array([c + Vector2(0, -8), c + Vector2(7, 0), c + Vector2(0, 8), c + Vector2(-7, 0), c + Vector2(0, -8)])
+		if ok:
+			draw_colored_polygon(dia, C_GOLD)
+		else:
+			draw_polyline(dia, C_SHORT, 2.5)
+		x -= 36.0
+
 ## Leaves the menu and unpauses.
 func close() -> void:
 	get_tree().paused = false
@@ -174,6 +197,7 @@ func _draw() -> void:
 			draw_rect(r, Color(1.0, 0.79, 0.29, 0.14))
 			draw_rect(r, C_GOLD, false, 3.0)
 		draw_string(font, r.position + Vector2(20, 38), String(row.get("text", "")), HORIZONTAL_ALIGNMENT_LEFT, WIDTH - 40, 30, C_LINEN if en else C_DIM)
+		_draw_price(font, r, row.get("price", []))
 		var sub := String(row.get("sub", ""))
 		if not en and String(row.get("note", "")) != "":
 			sub += "   — " + String(row.note)

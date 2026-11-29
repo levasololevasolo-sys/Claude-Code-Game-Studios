@@ -29,8 +29,9 @@
 ## (GDD level-structure, LevelMode, `--levels=rooms` for the old chain);
 ## `--level2-check=<dir>` walks it scripted.
 ## Esc / pad Start opens the pause menu (PauseMenu: Продолжить, Настройки, На
-## заставу). A new save asks for the difficulty first (DifficultyChoiceScreen,
-## GDD difficulty §3.2), never under a check flag. `--settings-check=<dir>` runs
+## заставу). A new save starts on «Былина» with no difficulty
+## screen (redesign И-3; difficulty.json ask_on_new_save brings the
+## DifficultyChoiceScreen of GDD difficulty §3.2 back), never under a check flag. `--settings-check=<dir>` runs
 ## the scripted settings check (tests/integration/core).
 class_name World
 extends Node2D
@@ -328,7 +329,11 @@ func _launch() -> void:
 			start_prologue()
 		else:
 			director.begin.call_deferred()
-	if wants_difficulty_choice(args, director.game.meta, has_run):
+	if wants_difficulty_choice(args, director.game.meta, has_run) and not bool(Difficulty.table().get("ask_on_new_save", false)):
+		# Redesign И-3: no difficulty screen on a new save, «Былина» at once.
+		director.game.set_difficulty(String(Difficulty.table().get("default", Difficulty.DEFAULT)))
+		go.call()
+	elif wants_difficulty_choice(args, director.game.meta, has_run):
 		var dc := DifficultyChoiceScreen.new()
 		dc.chosen.connect(func(id: String) -> void:
 			director.game.set_difficulty(id)

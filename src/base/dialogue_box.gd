@@ -20,6 +20,18 @@ const OPT: Vector2 = Vector2(360, 56)
 ## Portrait frame (dialogue-box.md §2: 240x280, 80 px above the box).
 const PORTRAIT: Rect2 = Rect2(Vector2(284, 650), Vector2(240, 280))
 
+## Top edge of the box when `top` is set, px.
+const TOP_Y: float = 48.0
+## Left inset of the speaker name on the painted parchment: the header tab
+## carries a knot emblem at its left end (UX review 2026-11-29: the name ran
+## over it), px from the box edge.
+const NAME_X_PAPER: float = 178.0
+
+## True: the box sits at the top of the screen (in-world story scenes, where
+## the speakers stand in the lower third the bottom box would cover; UX review
+## 2026-11-29. The dialogue-box.md §2 camera lift cannot work there: the room's
+## camera limit holds the floor at the bottom).
+var top: bool = false
 ## Speaker name and the line.
 var speaker: String = ""
 var text: String = ""
@@ -37,7 +49,6 @@ var _label: Label
 ## True when the painted parchment box is drawn (dark ink then).
 var _paper: bool = false
 const INK: Color = Color("#2b1a10")
-const INK_DIM: Color = Color("#6b5638")
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -46,8 +57,8 @@ func _ready() -> void:
 	if pause:
 		get_tree().paused = true
 	_label = Label.new()
-	_label.position = BOX.position + Vector2(40 + _text_dx(), 90)
-	_label.size = Vector2(BOX.size.x - 80 - _text_dx(), 130 if options.is_empty() else 80)
+	_label.position = box().position + Vector2(40 + _text_dx(), 90)
+	_label.size = Vector2(box().size.x - 80 - _text_dx(), 130 if options.is_empty() else 80)
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label.add_theme_font_size_override("font_size", 34)
 	# painted parchment (approved art): dark ink; loaded here, not in _draw
@@ -62,6 +73,28 @@ func _ready() -> void:
 
 func _process(dt: float) -> void:
 	input.tick(dt)
+
+func _input(ev: InputEvent) -> void:
+	var was := InputGlyph.pad_first()
+	InputGlyph.note(ev)
+	if InputGlyph.pad_first() != was:
+		queue_redraw()
+
+## The box rect on screen, px (bottom, or the top with `top`).
+func box() -> Rect2:
+	return Rect2(Vector2(BOX.position.x, TOP_Y), BOX.size) if top else BOX
+
+## The portrait frame on screen, px (rises 80 px above the box; hangs below a top box).
+func portrait_rect() -> Rect2:
+	if top:
+		return Rect2(Vector2(PORTRAIT.position.x, TOP_Y + 60.0), PORTRAIT.size)
+	return PORTRAIT
+
+## Left inset of the speaker name, px from the box edge.
+func _name_x() -> float:
+	if portrait:
+		return 40.0 + _text_dx()
+	return NAME_X_PAPER if _paper else 40.0
 
 func _unhandled_input(ev: InputEvent) -> void:
 	var r := input.read(ev, maxi(options.size(), 1))
@@ -81,7 +114,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 				confirm()
 
 func _gui_input(ev: InputEvent) -> void:
-	var rects: Array = option_rects() if not options.is_empty() else [BOX]
+	var rects: Array = option_rects() if not options.is_empty() else [box()]
 	var r := input.read(ev, maxi(options.size(), 1), rects)
 	if r.act == ChoiceInput.Act.PICK:
 		accept_event()
@@ -94,15 +127,15 @@ func _gui_input(ev: InputEvent) -> void:
 
 ## Left shift of the name and text when a portrait is shown, px.
 func _text_dx() -> float:
-	return PORTRAIT.end.x - BOX.position.x - 10.0 if portrait else 0.0
+	return portrait_rect().end.x - box().position.x - 10.0 if portrait else 0.0
 
 ## Button rects of the options, screen px.
 func option_rects() -> Array:
 	var out: Array = []
 	var total := options.size() * OPT.x + (options.size() - 1) * 40.0
-	var x0 := BOX.position.x + (BOX.size.x - total) / 2.0
+	var x0 := box().position.x + (box().size.x - total) / 2.0
 	for i in options.size():
-		out.append(Rect2(Vector2(x0 + i * (OPT.x + 40.0), BOX.end.y - OPT.y - 44.0), OPT))
+		out.append(Rect2(Vector2(x0 + i * (OPT.x + 40.0), box().end.y - OPT.y - 44.0), OPT))
 	return out
 
 ## Confirms: picks the selected option (if any) and closes.
@@ -120,15 +153,12 @@ func close() -> void:
 
 func _draw() -> void:
 	var font: Font = ThemeDB.fallback_font
-	var dim := Color("#A99C86")
-	if _paper and UiArt.draw_panel(self, BOX, "dialogue_box"):
-		dim = INK_DIM
-	else:
-		draw_rect(BOX, Color("#21170F", 0.93))
-		draw_rect(BOX, Color("#B3262E"), false, 4.0)
-		draw_rect(BOX.grow(-8), Color("#E9DFC9", 0.5), false, 1.5)
+	if not (_paper and UiArt.draw_panel(self, box(), "dialogue_box")):
+		draw_rect(box(), Color("#21170F", 0.93))
+		draw_rect(box(), Color("#B3262E"), false, 4.0)
+		draw_rect(box().grow(-8), Color("#E9DFC9", 0.5), false, 1.5)
 	if portrait:
-		var pr := PORTRAIT
+		var pr := portrait_rect()
 		draw_rect(pr.grow(4), Color("#120D12"))
 		draw_rect(pr, Color("#2A1E18"))
 		var ts := portrait.get_size()
@@ -138,10 +168,12 @@ func _draw() -> void:
 			draw_rect(pr, Color("#B3262E"), false, 4.0)
 			draw_rect(pr.grow(-7), Color("#E9DFC9", 0.45), false, 1.5)
 	# the name sits on the parchment's dark header tab: light either way
-	draw_string_outline(font, BOX.position + Vector2(40 + _text_dx(), 62), speaker, HORIZONTAL_ALIGNMENT_LEFT, -1, 36, 6, Color(0.08, 0.05, 0.03))
-	draw_string(font, BOX.position + Vector2(40 + _text_dx(), 62), speaker, HORIZONTAL_ALIGNMENT_LEFT, -1, 36, speaker_colour)
+	draw_string_outline(font, box().position + Vector2(_name_x(), 62), speaker, HORIZONTAL_ALIGNMENT_LEFT, -1, 36, 6, Color(0.08, 0.05, 0.03))
+	draw_string(font, box().position + Vector2(_name_x(), 62), speaker, HORIZONTAL_ALIGNMENT_LEFT, -1, 36, speaker_colour)
 	if options.is_empty():
-		draw_string(font, BOX.position + Vector2(0, BOX.size.y - (46.0 if _paper else 22.0)), "Enter / E / A — дальше", HORIZONTAL_ALIGNMENT_RIGHT, BOX.size.x - (110.0 if _paper else 40.0), 22, dim)
+		# UX review 2026-11-29: the old «Enter / E / A — дальше» read faint;
+		# now the key and pad glyphs in full ink, the last-used device bright.
+		_draw_hint("дальше", "", 0.0)
 		return
 	var rects := option_rects()
 	for i in options.size():
@@ -152,4 +184,19 @@ func _draw() -> void:
 			draw_rect(r, Color("#FFC94A") if on else Color("#A99C86", 0.6), false, 3.0 if on else 1.5)
 		draw_string_outline(font, r.position + Vector2(0, 38), options[i], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 28, 5, Color(0.08, 0.05, 0.03))
 		draw_string(font, r.position + Vector2(0, 38), options[i], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 28, Color("#F2EAD8"))
-	draw_string(font, BOX.position + Vector2(0, BOX.size.y - 14), "← → выбрать · Enter / E / A — решить", HORIZONTAL_ALIGNMENT_RIGHT, BOX.size.x - 40, 20, dim)
+	_draw_hint("решить", "← → выбрать ·", 26.0)
+
+## Draws the confirm hint at the box's lower right: `pre` text, then the E key
+## and pad A glyphs and `what`. `dy` moves it down, px.
+func _draw_hint(what: String, pre: String, dy: float) -> void:
+	var font: Font = ThemeDB.fallback_font
+	var fs := 30
+	var col := INK if _paper else Color("#F2EAD8")
+	var right := box().end.x - (110.0 if _paper else 40.0)
+	var y := box().end.y - (58.0 if _paper else 30.0) + dy
+	var w := InputGlyph.prompt_w("E", "A", what, fs)
+	var x := right - w
+	if pre != "":
+		var pw := font.get_string_size(pre + " ", HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		draw_string(font, Vector2(x - pw, y + fs * 0.32), pre, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+	InputGlyph.draw_prompt(self, Vector2(x, y), "E", "A", what, fs, col)

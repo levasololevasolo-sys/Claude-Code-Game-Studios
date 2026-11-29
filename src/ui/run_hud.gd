@@ -12,6 +12,8 @@ const POP_TIME: float = 1.3
 ## Gap between two entries, px.
 const GAP: float = 34.0
 const FONT: int = 22
+## «в запасе N» beside the embers (UX review 2026-11-29: 18 px read as ~10 at 720p).
+const NOTE_FONT: int = 21
 const EMBER_COL: Color = Color("#ff9a4a")
 const RES_COL: Color = Color("#d8cfb4")
 
@@ -115,9 +117,9 @@ func _draw() -> void:
 		var note := String(e.get("note", ""))
 		if note != "":
 			var nx := x + 22 + w + 10
-			draw_string_outline(font, Vector2(nx, 26), note, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT - 4, 5, Color(0, 0, 0, 0.85))
-			draw_string(font, Vector2(nx, 26), note, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT - 4, Color(col, 0.6))
-			w += 10 + font.get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT - 4).x
+			draw_string_outline(font, Vector2(nx, 26), note, HORIZONTAL_ALIGNMENT_LEFT, -1, NOTE_FONT, 5, Color(0, 0, 0, 0.85))
+			draw_string(font, Vector2(nx, 26), note, HORIZONTAL_ALIGNMENT_LEFT, -1, NOTE_FONT, Color(col, 0.85))
+			w += 10 + font.get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, NOTE_FONT).x
 		xs[e.key] = x + 22 + w
 		x += 22 + w + GAP
 	for p: Dictionary in _pops:
