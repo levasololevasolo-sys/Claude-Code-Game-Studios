@@ -983,11 +983,14 @@ func enter_door(i: int) -> void:
 func _enter_haven() -> void:
 	var p := world.player
 	var add := roundf(Difficulty.heal(run.max_hp * Tune.f("haven_heal")) * Ash.mult("haven_heal"))
+	var before := p.hp
 	p.hp = minf(run.max_hp, p.hp + add)
+	add = maxf(p.hp - before, 0.0)
 	run.hp = p.hp
 	_save_build()
 	var ok: bool = game.write_save()
-	_say("Привал: +%d здоровья, забег сохранён" % int(add))
+	# The healed amount after the max-hp clamp (honest-review r3 BUG-b).
+	_say("Привал: +%d здоровья, забег сохранён" % int(add) if add >= 1.0 else "Привал: здоровье полное, забег сохранён")
 	_haven_weakness()
 	_place_peddler()
 	_note("haven: healed +%d to %d, save written %s to %s" % [int(add), roundi(p.hp), ok, game.save_path])

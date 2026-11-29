@@ -10,6 +10,8 @@ var step_timeout: float = 25.0
 var i: int = 0
 ## Seconds the current step has been shown.
 var t: float = 0.0
+## Ids of steps that already timed out once (they came back at the end).
+var retried: Array[String] = []
 
 ## `only`: step ids to keep (И-2: this run's lessons), empty = every step.
 static func make(data: Dictionary, only: Array[String] = []) -> TutorialRules:
@@ -43,12 +45,18 @@ func on_act(act: String) -> bool:
 	return true
 
 ## Advances the shown time; a step left undone for step_timeout is skipped
-## (true when that happened). A waiting needs_full step does not time out.
+## (true when that happened). A skipped step comes back once, after the
+## others (honest-review r3: a missed lesson was lost for good). A waiting
+## needs_full step does not time out.
 func tick(dt: float, charge_full: bool) -> bool:
 	if not showing(charge_full):
 		return false
 	t += dt
 	if t >= step_timeout:
+		var id := String(current().get("id", ""))
+		if not (id in retried):
+			retried.append(id)
+			steps.append(current())
 		i += 1
 		t = 0.0
 		return true

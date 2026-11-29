@@ -106,4 +106,6 @@ static func status_mult(hit: Hit, view: Dictionary, tune: Dictionary) -> float:
 		m *= float(tune.get("expose_back", 1.25))
 	if hit.mods.has("pact") and (hit.kind == Hit.Kind.STRIKE or hit.kind == Hit.Kind.SLAM):
 		m *= float(hit.mods["pact"])
-	return m
+	# The product never passes status_mult_cap (tuning.json), so no stack of
+	# vulnerability runes turns one strike into a one-shot.
+	return minf(m, float(tune.get("status_mult_cap", 2.5)))

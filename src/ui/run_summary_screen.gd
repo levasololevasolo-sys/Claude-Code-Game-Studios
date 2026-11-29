@@ -81,8 +81,10 @@ func lines() -> PackedStringArray:
 	var run: Dictionary = summary.get("run", {})
 	var out: PackedStringArray = []
 	var loc: Dictionary = Tune.table("locations").get(str(int(run.get("tier", 1))), {})
-	var where := "%s, %s" % [loc.get("name", "?"), "логово" if run.get("stage") == "lair" else ("привал" if run.get("stage") == "haven" else "комната %d" % int(run.get("room_k", 1)))]
-	out.append("Где: " + where)
+	# Pieces are translated before they are joined (honest-review r3 BUG-a):
+	# a joined line has no row of its own in assets/l10n/strings.csv.
+	var where := "%s, %s" % [Loc.t(String(loc.get("name", "?"))), Loc.t("логово") if run.get("stage") == "lair" else (Loc.t("привал") if run.get("stage") == "haven" else Loc.t("комната %d") % int(run.get("room_k", 1)))]
+	out.append(Loc.t("Где: ") + where)
 	out.append("Сложность: " + Difficulty.name_of(String(summary.get("difficulty", Difficulty.DEFAULT)), Difficulty.table())
 		+ ("   Пепел %d" % int(summary.ash) if int(summary.get("ash", 0)) > 0 else ""))
 	if String(run.get("killed_by", "")) != "":
@@ -91,7 +93,7 @@ func lines() -> PackedStringArray:
 		var krow: Variant = Tune.table("enemies").get(String(run.get("killer_id", "")), null)
 		if krow is Dictionary:  # И-7: the killer card's advice (grudge.json rules)
 			var gcfg := Tune.table("grudge")
-			out.append(String((gcfg.get("summary", {}) as Dictionary).get("advice", "%s")) % GrudgeRules.rule(String((krow as Dictionary).get("role", "")), gcfg))
+			out.append(Loc.t(String((gcfg.get("summary", {}) as Dictionary).get("advice", "%s"))) % Loc.t(GrudgeRules.rule(String((krow as Dictionary).get("role", "")), gcfg)))
 	out.append("Комнат зачищено: %d   Убито врагов: %d   Хозяев логова повержено: %d" % [int(run.get("rooms_cleared", 0)), int(run.get("kills", 0)), int(run.get("bosses", 0))])
 	var tro := trophy_line(run.get("trophies", []))
 	if tro != "":
@@ -104,8 +106,8 @@ func lines() -> PackedStringArray:
 	var res: Dictionary = run.get("res", {})
 	var res_txt: PackedStringArray = []
 	for k: String in res:
-		res_txt.append("%s %d" % [RunDirector.res_name(k), int(res[k])])
-	out.append("Добыча забега: угли %d   %s" % [int(run.get("embers", 0)), ", ".join(res_txt)])
+		res_txt.append("%s %d" % [Loc.t(RunDirector.res_name(k)), int(res[k])])
+	out.append(Loc.t("Добыча забега: угли %d   %s") % [int(run.get("embers", 0)), ", ".join(res_txt)])
 	if int(summary.get("embers_lost", 0)) > 0:
 		out.append("Угли забега: %d потеряно в Нави, %d донесено в банк" % [int(summary.embers_lost), int(summary.get("embers_banked", 0))])
 	var b0: Dictionary = summary.get("bank_before", {})

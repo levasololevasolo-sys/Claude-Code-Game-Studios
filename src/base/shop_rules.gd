@@ -88,7 +88,7 @@ static func armor_block(meta: MetaState, slot: String, cfg: Dictionary) -> Strin
 			return "Сначала нужен ярус %d для части «%s»" % [need, String(cfg.slots[s].name)]
 	var miss := missing(meta, armor_price(slot, t, cfg))
 	if not miss.is_empty():
-		return "Не хватает: " + have_need_text(meta, armor_price(slot, t, cfg), miss)
+		return Loc.t("Не хватает: ") + have_need_text(meta, armor_price(slot, t, cfg), miss)
 	return ""
 
 ## "угли: есть 49 из 150, болотное железо: есть 11 из 12" for the lacking
@@ -100,7 +100,7 @@ static func have_need_text(meta: MetaState, cost: Dictionary, miss: Dictionary) 
 	for k: String in miss:
 		var have := meta.embers if k == "embers" else int(meta.res.get(k, 0))
 		var need := int(cost.get("embers", 0)) if k == "embers" else int(res.get(k, 0))
-		parts.append("%s: есть %d из %d" % ["угли" if k == "embers" else RunDirector.res_name(k), have, need])
+		parts.append(Loc.t("%s: есть %d из %d") % [Loc.t("угли") if k == "embers" else Loc.t(RunDirector.res_name(k)), have, need])
 	return ", ".join(parts)
 
 ## The nearest armor goal for the run summary (review P0-8): "Можно купить у
@@ -117,14 +117,14 @@ static func next_goal(meta: MetaState, cfg: Dictionary) -> String:
 		var name := String(cfg.slots[s].name)
 		var block := armor_block(meta, s, cfg)
 		if block == "":
-			return "Можно купить у Потапа: %s, ярус %d" % [name, t]
-		if not block.begins_with("Не хватает"):
+			return Loc.t("Можно купить у Потапа: %s, ярус %d") % [Loc.t(name), t]
+		if not block.begins_with(Loc.t("Не хватает: ")):
 			continue
 		var miss := missing(meta, armor_price(s, t, cfg))
 		var gap := int(miss.get("embers", 0)) * 4 + (miss.size() - (1 if miss.has("embers") else 0)) * 50
 		if gap < best_gap:
 			best_gap = gap
-			best = "Цель у Потапа: %s, ярус %d. %s" % [name, t, block]
+			best = Loc.t("Цель у Потапа: %s, ярус %d. %s") % [Loc.t(name), t, block]
 	return best
 
 ## Buys the next tier of `slot`; false when armor_block() says no.

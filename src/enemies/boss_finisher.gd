@@ -1176,7 +1176,10 @@ class FinisherHint extends Node2D:
 		if p == null:
 			return
 		var a := clampf(_t / 0.3, 0.0, 1.0) * clampf((life - _t) / 0.6, 0.0, 1.0)
-		var at := p.position + Vector2(-300, -Player.H - 70)
 		var font: Font = ThemeDB.fallback_font
-		draw_string_outline(font, at, Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, 600, 22, 6, Color(0, 0, 0, a))
-		draw_string(font, at, Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, 600, 22, Color(1.0, 0.92, 0.7, a))
+		var s := Loc.t(text)
+		# Wrapped, never clipped: the block grows upward from above the head.
+		var tall := font.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_CENTER, 560, 22, 3).y
+		var at := p.position + Vector2(-280, -Player.H - 70 - maxf(tall - 26.0, 0.0))
+		draw_multiline_string_outline(font, at, s, HORIZONTAL_ALIGNMENT_CENTER, 560, 22, 3, 6, Color(0, 0, 0, a))
+		draw_multiline_string(font, at, s, HORIZONTAL_ALIGNMENT_CENTER, 560, 22, 3, Color(1.0, 0.92, 0.7, a))

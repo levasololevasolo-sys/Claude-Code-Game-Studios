@@ -801,9 +801,13 @@ func _draw_ui() -> void:
 			TrophyRules.draw_badge(_ui, at + Vector2(-bw / 2.0 - 30.0, 4.0), trophy_name, trophy_colour)
 		if finisher_on and phase >= (weak_from if weak_from > 0 else last_phase()):
 			var weak := "Слабость: " + String(BossFinisher.row_for(Tune.table(BossFinisher.TABLE), boss_id).get("title", "")).to_lower()
-			var wa := 0.75 + 0.25 * sin(anim * 4.0)
-			_ui.draw_string_outline(font, at + Vector2(-bw, 30), Loc.t(weak), HORIZONTAL_ALIGNMENT_CENTER, bw * 2.0, 16, 4, Color(0, 0, 0, wa))
-			_ui.draw_string(font, at + Vector2(-bw, 30), Loc.t(weak), HORIZONTAL_ALIGNMENT_CENTER, bw * 2.0, 16, Color(1.0, 0.85, 0.45, wa))
+			var wa := 0.88 + 0.12 * sin(anim * 4.0)
+			var wt := Loc.t(weak)
+			var ww := font.get_string_size(wt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 20.0
+			# a dark plate under the line so it reads over the boss and the swamp
+			_ui.draw_rect(Rect2(at.x - ww / 2.0, at.y + 14, ww, 24), Color(0.04, 0.03, 0.02, 0.72 * wa))
+			_ui.draw_string_outline(font, at + Vector2(-bw, 32), wt, HORIZONTAL_ALIGNMENT_CENTER, bw * 2.0, 18, 4, Color(0, 0, 0, wa))
+			_ui.draw_string(font, at + Vector2(-bw, 32), wt, HORIZONTAL_ALIGNMENT_CENTER, bw * 2.0, 18, Color(1.0, 0.86, 0.42, wa))
 	if line_t > 0.0 and line != "":
 		var a := clampf(line_t * 2.0, 0.0, 1.0)
 		var lp := at + Vector2(-360, -34)

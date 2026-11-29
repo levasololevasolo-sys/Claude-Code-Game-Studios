@@ -154,3 +154,22 @@ func test_split_shield_no_shield_all_to_hp() -> void:
 	var s := DamageRules.split_shield(7.0, 0.0)
 	assert_float(s.x).is_equal(0.0)
 	assert_float(s.y).is_equal_approx(7.0, 0.0001)
+
+# ---- status multiplier cap (honest-review r3) --------------------------------
+
+func test_status_mult_stack_is_capped() -> void:
+	# Arrange: a cursed, stunned, burning target hit by edge + reaper + heat runes
+	var hit := _hit(Hit.Kind.STRIKE, 10.0, 0.0)
+	hit.mods = { "edge": 1.5, "reaper": 1.5, "heat": 1.3 }
+	var view := _view({ "clean": true, "stunned": true, "cursed": true, "burning": true })
+	var tune := { "curse_mult": 1.3, "status_mult_cap": 2.5 }
+	# Act
+	var m := DamageRules.status_mult(hit, view, tune)
+	# Assert: 1.5 x 1.5 x 1.3 x 1.3 = 3.80 is cut to the cap
+	assert_float(m).is_equal_approx(2.5, 0.0001)
+
+func test_status_mult_under_cap_is_unchanged() -> void:
+	var hit := _hit(Hit.Kind.STRIKE, 10.0, 0.0)
+	hit.mods = { "heat": 1.3 }
+	var m := DamageRules.status_mult(hit, _view({ "burning": true }), { "status_mult_cap": 2.5 })
+	assert_float(m).is_equal_approx(1.3, 0.0001)

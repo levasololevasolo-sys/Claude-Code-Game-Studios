@@ -39,3 +39,17 @@ func test_only_keeps_this_runs_lessons() -> void:
 	var r := TutorialRules.make(_data(), ["dash"] as Array[String])
 	assert_int(r.steps.size()).is_equal(1)
 	assert_str(String(r.current().id)).is_equal("dash")
+
+func test_timed_out_step_comes_back_once_after_the_others() -> void:
+	# Arrange
+	var r := TutorialRules.make(_data())
+	# Act: jump times out, dash and flare are done
+	r.tick(10.5, false)
+	r.on_act("dash")
+	r.on_act("flare")
+	# Assert: jump is shown again, last
+	assert_str(String(r.current().id)).is_equal("jump")
+	# Act: it times out a second time
+	r.tick(10.5, false)
+	# Assert: gone for good, the lessons end
+	assert_bool(r.finished()).is_true()

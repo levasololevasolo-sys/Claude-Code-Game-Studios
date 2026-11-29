@@ -15,12 +15,15 @@ ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
 WARNING: All audio drivers failed, falling back to the dummy driver.
      at: initialize (servers/audio/audio_server.cpp:258)
 
-[run] new run seed 2091224665, finished runs 0, gods open ["kupala"], door types ["god", "loot", "heal"]
-[run] enter level tier 1 seed 1161824864: 41 rooms, 2 forks (2,2 trails), 13 packs, 6 chests, attempts 1, reward 1 { "type": "loot", "god": "" }
+[run] new run seed 1641873884, finished runs 0, gods open ["kupala"], door types ["god", "loot", "heal"]
+[run] enter level tier 1 seed 1133393204: 42 rooms, 2 forks (2,2 trails), 12 packs, 4 chests, attempts 3, reward 1 { "type": "loot", "god": "" }
 [run] start offer: kupala
 [run] god voice kupala: Огонь и вода не враги. Они просто встретились.
-[run] bark loc_enter: Опять туман. Ладно.
 l10n-check: saved menu-en.png (lang en)
 l10n-check: saved settings-en.png (lang en)
 l10n-check: saved rune-offer-en.png (lang en)
 l10n-check: saved run-summary-en.png (lang en)
+WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
