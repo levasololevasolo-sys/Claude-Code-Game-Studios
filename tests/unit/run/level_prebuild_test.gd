@@ -1,0 +1,26 @@
+## Т-6: the background level build. The request key decides whether a prebuilt
+## level may be used, and LevelGen.build must give the same level on a worker
+## thread as in place (it is pure).
+extends GdUnitTestSuite
+
+func _prm(seed_value: int, elites: bool) -> Dictionary:
+	return { "seed": seed_value, "tier": 1, "lib_id": "swamp", "lt": { "gen_attempts": 50 },
+		"opts": { "knight": true, "secret_ok": false, "elites_ok": elites } }
+
+func test_equal_requests_share_a_key() -> void:
+	assert_int(RunDirector.level_key(_prm(5, false))).is_equal(RunDirector.level_key(_prm(5, false)))
+
+func test_a_changed_seed_or_option_changes_the_key() -> void:
+	assert_bool(RunDirector.level_key(_prm(5, false)) == RunDirector.level_key(_prm(6, false))).is_false()
+	assert_bool(RunDirector.level_key(_prm(5, false)) == RunDirector.level_key(_prm(5, true))).is_false()
+
+func test_worker_thread_builds_the_same_level_as_in_place() -> void:
+	var lib := LevelGen.library("swamp")
+	var t := LevelGen.tuning_for(Tune.data)
+	var seed_value := LevelGen.level_seed(12345, 1)
+	var here := LevelGen.build(seed_value, 1, lib, t, {})
+	var holder: Array = [{}]
+	var task := WorkerThreadPool.add_task(func() -> void: holder[0] = LevelGen.build(seed_value, 1, lib, t, {}))
+	WorkerThreadPool.wait_for_task_completion(task)
+	assert_int(hash(holder[0])).is_equal(hash(here))
+	assert_int((holder[0].rooms as Array).size()).is_equal((here.rooms as Array).size())

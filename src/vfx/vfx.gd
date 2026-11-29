@@ -59,6 +59,10 @@ static func add_cost(k: String, us: int) -> void:
 	cost_us += us
 	cost_parts[k] = int(cost_parts.get(k, 0)) + us
 
+## Screen centre (world) for the distance LOD, and particles emitted this frame.
+var _focus: Vector2 = Vector2.ZERO
+var _emitted: int = 0
+
 func _ready() -> void:
 	if data.is_empty():
 		data = Tune.table("vfx")
@@ -138,6 +142,15 @@ func _emit(spec: Dictionary, at: Vector2, dir: Vector2, heavy: bool, ctx: Dictio
 	var n := VfxRules.count(spec, level(), heavy, data, float(ctx.get("extra", 1.0)))
 	if n <= 0:
 		return 0
+	# distance LOD and the per-frame cap (a spec with "always" stays readable)
+	if not bool(spec.get("always", false)):
+		var lod: Dictionary = data.get("lod", {})
+		if not lod.is_empty():
+			n = roundi(n * VfxRules.lod_mult(at.distance_to(_focus), lod))
+			n = VfxRules.frame_allow(n, _emitted, int(lod.get("emit_cap_frame", 0)))
+			if n <= 0:
+				return 0
+	_emitted += n
 	var pool := addp if String(spec.get("layer", "norm")) == "add" else norm
 	var shp := _shape_of(String(spec.get("shape", "mist")))
 	var cols: Array = spec.get("col", ["#ffffff", "#ffffff"])
@@ -341,6 +354,7 @@ func _process(dt: float) -> void:
 	add_cost("tick", Time.get_ticks_usec() - t0)
 
 func _tick(dt: float) -> void:
+	_emitted = 0
 	if fixed_dt > 0.0:
 		dt = fixed_dt
 	var k := 1.0
@@ -356,12 +370,14 @@ func _tick(dt: float) -> void:
 	if cam:
 		var half := get_viewport_rect().size / (2.0 * cam.zoom.x)
 		var view := Rect2(cam.get_screen_center_position() - half, half * 2.0).grow(VIEW_MARGIN)
+		_focus = cam.get_screen_center_position()
 		for l in _layers:
 			l.set_view(view)
 		if grass:
 			grass.view = view
 		if lamps:
 			lamps.view = view
+			lamps.lamp_far = float((data.get("lod", {}) as Dictionary).get("lamp_far", 1800.0))
 	for l in _layers:
 		l.tick_redraw()
 	_tick_hero(dt)

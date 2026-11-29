@@ -129,7 +129,8 @@ static func starts_at_base(args: PackedStringArray) -> bool:
 ## A new run on `run_seed` (-1 = --seed= or a fresh random seed).
 func new_run(run_seed: int = -1) -> void:
 	if run_seed < 0:
-		run_seed = randi() % 2147483647
+		run_seed = _next_seed if _next_seed >= 0 else randi() % 2147483647
+		_next_seed = -1
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("--seed=") and game.meta.runs == 0:
 				run_seed = int(a.trim_prefix("--seed="))
@@ -283,15 +284,10 @@ func enter_room() -> void:
 ## reward, each fork's gates show DoorRules rewards, the chosen trail's shrine
 ## gives it, the lair door at the bottom leads to the lair.
 func _enter_level(rng: RandomNumberGenerator) -> void:
-	var types: Array = _unl.get("types", [])
-	var opts := { "knight": knight_tier != run.tier, "secret_ok": "cache" in types,
-		"elites_ok": run.tier >= int(Tune.f("elite_from_tier")) and game.meta.bosses_beaten() > 0 }
-	var lib_id := String(_loc().get("lib", "swamp"))
-	var lib := LevelGen.library(lib_id)
-	var lseed := level_seed_override if level_seed_override >= 0 else LevelGen.level_seed(run.run_seed, run.tier)
-	var lt := LevelGen.tuning_for(Tune.data)
-	lt["elite_chance"] = float(lt.get("elite_chance", 0.18)) * Ash.mult("elite")  # Пепел «Отборная стая»
-	level = LevelGen.build(lseed, run.tier, lib, LevelGen.with_seals(lt, Tune.table("artifacts"), run.tier), opts)
+	var prm := level_params(run.run_seed, run.tier, String(_loc().get("lib", "swamp")), _unl)
+	level = _take_prebuilt(prm)
+	if level.is_empty():
+		level = LevelGen.build(prm.seed, run.tier, prm.lib, prm.lt, prm.opts)
 	if not (level.get("knight", {}) as Dictionary).is_empty():
 		knight_tier = run.tier
 	world.nav_mult = CrossroadsRules.mod(_fate(), "nav_mult")
@@ -320,6 +316,79 @@ func _enter_level(rng: RandomNumberGenerator) -> void:
 		",".join(PackedStringArray((level.forks as Array).map(func(f: Dictionary) -> String: return str((f.trails as Array).size())))),
 		(level.packs as Array).size(), (level.chests as Array).size(), int(level.attempts), " FALLBACK" if bool(level.fallback) else "", run.reward])
 	room_started.emit("level", run.room_k)
+
+## Everything LevelGen.build needs for the level of `tier` in a run on `run_seed`
+## (graph mode): {seed, lib, lib_id, lt, opts}. `unl` is DoorRules.unlocks.
+func level_params(run_seed: int, tier: int, lib_id: String, unl: Dictionary) -> Dictionary:
+	var types: Array = unl.get("types", [])
+	var opts := { "knight": knight_tier != tier, "secret_ok": "cache" in types,
+		"elites_ok": tier >= int(Tune.f("elite_from_tier")) and game.meta.bosses_beaten() > 0 }
+	var lt := LevelGen.tuning_for(Tune.data)
+	lt["elite_chance"] = float(lt.get("elite_chance", 0.18)) * Ash.mult("elite")  # Пепел «Отборная стая»
+	return { "seed": level_seed_override if level_seed_override >= 0 else LevelGen.level_seed(run_seed, tier),
+		"lib_id": lib_id, "lib": LevelGen.library(lib_id), "tier": tier,
+		"lt": LevelGen.with_seals(lt, Tune.table("artifacts"), tier), "opts": opts }
+
+## Identity of a level request: equal keys build the same level (pure, tested).
+static func level_key(prm: Dictionary) -> int:
+	return hash([prm.seed, prm.tier, prm.lib_id, prm.lt, prm.opts])
+
+## Redesign Т-6: starts building the tier-`tier` level of a run on `run_seed` on a
+## WorkerThreadPool thread (LevelGen.build is pure: it reads only its arguments),
+## so the run summary and the base hide the cost. A new request waits for the old one.
+func prebuild(run_seed: int, tier: int) -> void:
+	var lib_id := String((Tune.table("locations").get(str(tier), {}) as Dictionary).get("lib", "swamp"))
+	if not LevelMode.graph_for(lib_id):
+		return
+	_drop_prebuilt()
+	var prm := level_params(run_seed, tier, lib_id, DoorRules.unlocks(game.meta.runs, game.meta.bosses_beaten(), _all_gods(), Tune.data))
+	var holder: Array = [{}]
+	var t0 := Time.get_ticks_msec()
+	var task := WorkerThreadPool.add_task(func() -> void:
+		holder[0] = LevelGen.build(prm.seed, prm.tier, prm.lib, prm.lt, prm.opts))
+	_pre = { "key": level_key(prm), "task": task, "out": holder, "t0": t0 }
+	_note("prebuild level tier %d seed %d on a worker thread" % [tier, int(prm.seed)])
+
+## The prebuilt level when it answers exactly `prm`, else {} (built in place).
+## Waits for the worker when it is still running (counted in the note).
+func _take_prebuilt(prm: Dictionary) -> Dictionary:
+	if _pre.is_empty():
+		return {}
+	var pre := _pre
+	_pre = {}
+	var w0 := Time.get_ticks_msec()
+	WorkerThreadPool.wait_for_task_completion(int(pre.task))
+	if int(pre.key) != level_key(prm):
+		_note("prebuilt level discarded: the request changed")
+		return {}
+	_note("prebuilt level used (waited %d ms, built in the background)" % (Time.get_ticks_msec() - w0))
+	return (pre.out as Array)[0]
+
+func _exit_tree() -> void:
+	_drop_prebuilt()  # never free the director under a running worker
+
+func _drop_prebuilt() -> void:
+	if not _pre.is_empty():
+		WorkerThreadPool.wait_for_task_completion(int(_pre.task))
+		_pre = {}
+
+## Pending background level: {key, task, out, t0}; the seed the next run will use.
+var _pre: Dictionary = {}
+var _next_seed: int = -1
+
+## Decides the next run's seed and starts building its first level (summary / base).
+func _prebuild_next_run() -> void:
+	if game == null or run_seed_args():
+		return
+	_next_seed = randi() % 2147483647
+	prebuild(_next_seed, 1)
+
+## True when a --seed= argument fixes the seed (scripted checks): no pre-pick.
+static func run_seed_args() -> bool:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--seed="):
+			return true
+	return false
 
 ## Puts DoorRules rewards over the gates of fork `fi` (one per trail; §3.8-3.9 pacing).
 func _set_fork(fi: int) -> void:
@@ -929,6 +998,7 @@ func finish(outcome: String) -> void:
 	_save_build()
 	var b := build
 	var summary: Dictionary = game.end_run(outcome)
+	_prebuild_next_run()  # Т-6: the next level builds while the summary is read
 	var fresh: Array = summary.get("artifacts_new", [])
 	if not fresh.is_empty():
 		# The first full clear: every artifact at once (artifacts-and-secrets).
@@ -975,6 +1045,8 @@ func enter_base() -> void:
 	base.on_change = func() -> void: game.write_save()
 	base.screen_opened.connect(func(scr: Control) -> void: screen_opened.emit(scr))
 	var ok: bool = game.write_save()
+	if _next_seed < 0:
+		_prebuild_next_run()
 	_note("enter base: visit %d, lines %s, save %s" % [int(game.meta.story.visits), base.picked.keys(), ok])
 	room_started.emit("base", 0)
 

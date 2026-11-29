@@ -74,3 +74,22 @@ static func hit_point(feet: Vector2, w: float, h: float, from_x: float) -> Vecto
 ## Settings level clamped to 0..2.
 static func clamp_level(v: int) -> int:
 	return clampi(v, LEVEL_OFF, LEVEL_HIGH)
+
+## Distance LOD of a burst (vfx.json "lod"): 1 up to `near` px from the focus,
+## falling linearly to `min` at `far` px, 0 beyond `far`. Pure.
+static func lod_mult(dist: float, lod: Dictionary) -> float:
+	var near := float(lod.get("near", 900.0))
+	var far := float(lod.get("far", 2200.0))
+	var mn := float(lod.get("min", 0.25))
+	if dist <= near:
+		return 1.0
+	if dist >= far:
+		return 0.0
+	return lerpf(1.0, mn, (dist - near) / maxf(far - near, 1.0))
+
+## Particles a burst may still emit this frame: `n` cut to what is left of the
+## per-frame cap `cap` after `used` (cap <= 0 = no cap). Pure.
+static func frame_allow(n: int, used: int, cap: int) -> int:
+	if cap <= 0:
+		return n
+	return clampi(cap - used, 0, n)

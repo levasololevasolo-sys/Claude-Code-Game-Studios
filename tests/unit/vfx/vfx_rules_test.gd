@@ -133,3 +133,14 @@ func test_settings_particles_round_trip() -> void:
 	var t: GameSettings = auto_free(GameSettings.new())
 	t.from_config(s.to_config())
 	assert_int(t.particles).is_equal(1)
+
+func test_lod_mult_full_near_scaled_mid_zero_far() -> void:
+	var lod := { "near": 1000.0, "far": 2000.0, "min": 0.2 }
+	assert_float(VfxRules.lod_mult(500.0, lod)).is_equal(1.0)
+	assert_float(VfxRules.lod_mult(1500.0, lod)).is_equal_approx(0.6, 0.0001)
+	assert_float(VfxRules.lod_mult(2500.0, lod)).is_equal(0.0)
+
+func test_frame_allow_cuts_to_what_is_left_of_the_cap() -> void:
+	assert_int(VfxRules.frame_allow(50, 0, 0)).is_equal(50)
+	assert_int(VfxRules.frame_allow(50, 180, 220)).is_equal(40)
+	assert_int(VfxRules.frame_allow(50, 230, 220)).is_equal(0)

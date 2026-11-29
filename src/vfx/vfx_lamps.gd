@@ -12,6 +12,8 @@ const SPAWN_CLEAR: float = 320.0
 ## The "lamps" block of a vfx.json world style.
 var spec: Dictionary = {}
 var view: Rect2 = Rect2(-1e6, -1e6, 2e6, 2e6)
+## Glow LOD distance from the view centre, px (vfx.json lod.lamp_far).
+var lamp_far: float = 1800.0
 ## Lamp feet positions.
 var at: Array[Vector2] = []
 var _t: float = 0.0
@@ -145,6 +147,8 @@ func _draw_glow() -> void:
 		var p := _flame(i)
 		if not view.has_point(p):
 			continue
+		if view.size.x < 1e5 and p.distance_to(view.get_center()) > lamp_far:
+			continue  # distance LOD: far lamps skip the glow quads
 		var r := g * flick(i)
 		_glow.draw_texture_rect(tex, Rect2(p - Vector2(r, r), Vector2(r, r) * 2.0), false, Color(col, 0.32))
 		_glow.draw_texture_rect(tex, Rect2(p - Vector2(r, r) * 0.3, Vector2(r, r) * 0.6), false, Color(col, 0.5))

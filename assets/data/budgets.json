@@ -1,0 +1,13 @@
+{
+  "_note": "Content and performance budgets (redesign Т-7). Read by tools/perf/perf_gate.sh and tools/perf/check_budgets.py from the perf-check-log.txt lines of tests/integration/perf/perf_check_driver.gd. 'headless' limits are CPU ms per frame without rendering (the cloud CI has no GPU); 'gpu' limits are for the nightly Windows runner with a video card (tools/perf/perf_windows.bat). Entities: per active room. Raise a number only with a reason in the commit.",
+  "scenes": {
+    "everything on": {
+      "headless": { "process_ms": 12.0, "physics_ms": 6.0 },
+      "gpu": { "p95_ms": 16.6, "draw_calls": 1200, "nodes": 6000 }
+    }
+  },
+  "systems_ms": { "vfx": 2.0, "ai": 2.0, "ui": 1.0 },
+  "entities": { "enemies_active_room": 24, "projectiles": 60, "particles_norm": 700, "particles_add": 400, "drawables": 1500 },
+  "vram_mb_per_biome": 600,
+  "texture_max_px_per_anim_frame": 512
+}

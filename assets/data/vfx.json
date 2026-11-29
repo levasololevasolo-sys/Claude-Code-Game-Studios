@@ -140,5 +140,6 @@
       "lamps": { "every": 1300, "kind": "torch", "post": "#2c3b52", "post_h": 70, "col": "#ff8a3d", "core": "#ffe8b0", "glow": 110, "light": 150, "light_a": 0.9, "flicker": 0.3 },
       "gusts": { "every": [4.0, 8.0], "time": 1.4, "power": 0.55, "air_push": 160, "streaks": 26, "col": "#ffffff" }
     }
-  }
+  },
+  "lod": { "_note": "Distance LOD (redesign Т-7). A burst farther than near px from the screen centre gets its count scaled down linearly to min at far px; no burst is emitted beyond far px unless the spec is always. emit_cap_frame caps particles emitted in one frame (a swarm hit at once); lamp_far is the distance beyond which a lamp skips its glow quad.", "near": 900, "far": 2200, "min": 0.25, "emit_cap_frame": 220, "lamp_far": 1800 }
 }
