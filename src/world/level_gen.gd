@@ -1053,8 +1053,8 @@ static func _fill(st: St, out: Dictionary, tier: int, t: Dictionary, opts: Dicti
 	stage_roles(out)
 	out.encounters = assign_encounters(out, t, tier, st.rng.seed * 53 + 11)
 
-## Kinds a заслон (stage zaslon / elite) may stand in.
-const ZASLON_KINDS: Array[String] = ["arena", "hall", "bridge"]
+## Kinds a заслон (stage zaslon / elite) may stand in, best first.
+const ZASLON_KINDS: Array[String] = ["arena", "hall", "bridge", "corr"]
 
 ## Stage roles of the level's rooms (redesign plan У-1: «вход → заслон →
 ## переход → развилка → заслон → святилище → элитный заслон → логово»), set as
@@ -1068,21 +1068,32 @@ static func stage_roles(out: Dictionary) -> void:
 	for m: Dictionary in out.get("marks", []):
 		if String(m.ch) == "E":
 			has_e[int(m.room)] = true
-	var first_sec0 := -1
-	var trail_first := {}
-	var elite := -1
+	# Best room per group: by ZASLON_KINDS order (arena first, a corridor last),
+	# then the earliest; only rooms with pack markers.
+	var best := {}
 	for room: Dictionary in out.rooms:
 		var ri := int(room.i)
-		var kind := String(room.kind)
-		var zk := ZASLON_KINDS.has(kind) and has_e.has(ri)
-		if String(room.path) == "main" and int(room.sec) == 0 and zk and first_sec0 < 0:
-			first_sec0 = ri
-		elif String(room.path) == "trail" and zk:
-			var key := str(room.trail)
-			if not trail_first.has(key):
-				trail_first[key] = ri
-		elif String(room.path) == "main" and int(room.sec) == nf and zk and kind != "bridge":
-			elite = ri
+		var pri := ZASLON_KINDS.find(String(room.kind))
+		if pri < 0 or not has_e.has(ri):
+			continue
+		var key := ""
+		if String(room.path) == "main" and int(room.sec) == 0:
+			key = "sec0"
+		elif String(room.path) == "trail":
+			key = "trail" + str(room.trail)
+		elif String(room.path) == "main" and int(room.sec) == nf:
+			key = "elite"
+		if key == "":
+			continue
+		var score := pri * 1000 + ri
+		if not best.has(key) or score < int((best[key] as Array)[0]):
+			best[key] = [score, ri]
+	var first_sec0 := int((best.get("sec0", [0, -1]) as Array)[1])
+	var elite := int((best.get("elite", [0, -1]) as Array)[1])
+	var trail_first := {}
+	for key: String in best:
+		if key.begins_with("trail"):
+			trail_first[key] = int((best[key] as Array)[1])
 	for room: Dictionary in out.rooms:
 		var ri := int(room.i)
 		var stage := "transit"
