@@ -33,6 +33,14 @@ static func strike_damage(strike_dmg: float, combo_mults: Array, combo: int) -> 
 static func is_finisher(combo: int, combo_len: int) -> bool:
 	return combo >= combo_len
 
+## GD-07: true when `hit` (a combo finisher strike) cancels the wind-up of an
+## enemy of `weight` that is `winding` now: weight <= tune fin_interrupt_weight
+## (absent = never). `heavy` = an elite or a boss: never interrupted. Pure.
+static func fin_interrupts(hit: Hit, weight: float, winding: bool, heavy: bool, tune: Dictionary) -> bool:
+	if hit == null or not hit.finisher or hit.kind != Hit.Kind.STRIKE or not winding or heavy:
+		return false
+	return weight <= float(tune.get("fin_interrupt_weight", -1.0)) + 0.0001
+
 ## F8 kb_src for a weapon strike: knockback × finisher multiplier.
 static func strike_knockback(knockback: float, finisher: bool, finisher_mult: float) -> float:
 	return knockback * (finisher_mult if finisher else 1.0)

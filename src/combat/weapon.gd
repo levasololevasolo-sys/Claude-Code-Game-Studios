@@ -57,10 +57,80 @@ func row() -> Dictionary:
 	var t := _t("weapons" if kind == ARM else "subweapons")
 	return t.get(id, {}) if t.get(id) is Dictionary else {}
 
-## The strike body row of a main weapon.
+## Keys a weapons.json row's `moves` may set over its body (GD-04).
+const MOVE_KEYS: Array[String] = ["times", "mult", "win", "lunge", "reach", "box", "arc_deg", "down", "up",
+	"quake", "fin_kb", "hitstop", "shake", "fin", "hold"]
+
+var _merged: Dictionary = {}
+var _merged_key: String = ""
+
+## The strike body row of a main weapon, with the row's own `moves` laid over
+## it (shallow merge, GD-04 «Своя связка»). An unknown move key is logged and
+## ignored.
 func body() -> Dictionary:
 	var b := _t("weapon_bodies")
-	return b.get(String(row().get("body", "blade")), {})
+	var base: Dictionary = b.get(String(row().get("body", "blade")), {})
+	var mv := moves()
+	if mv.is_empty():
+		return base
+	var key := "%s|%s" % [id, String(row().get("body", "blade"))]
+	if key == _merged_key:
+		return _merged
+	for k: String in bad_move_keys(mv):
+		push_error("weapons.json %s: unknown moves key '%s'" % [id, k])
+	_merged = merge_moves(base, mv)
+	_merged_key = key
+	return _merged
+
+## The row's own `moves` ({} = plays its body as is).
+func moves() -> Dictionary:
+	var m: Variant = row().get("moves")
+	return m if m is Dictionary else {}
+
+## True when the weapon has its own moveset («Своя связка» badge).
+func own_moves() -> bool:
+	return not moves().is_empty()
+
+## `body` with the allowed keys of `mv` laid over it (shallow). Pure.
+static func merge_moves(body_row: Dictionary, mv: Dictionary) -> Dictionary:
+	var out := body_row.duplicate()
+	for k: String in mv:
+		if k in MOVE_KEYS:
+			out[k] = mv[k]
+	return out
+
+## Keys of `mv` that are not move keys (`_`-prefixed notes allowed). Pure.
+static func bad_move_keys(mv: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	for k: String in mv:
+		if not k in MOVE_KEYS and not k.begins_with("_"):
+			out.append(k)
+	return out
+
+## The finisher type of `body_row` ("" = the plain last swing): its `fin`
+## {type: dash_slash | reap | spin, ...}. Pure.
+static func fin_type(body_row: Dictionary) -> String:
+	var f: Variant = body_row.get("fin")
+	return String((f as Dictionary).get("type", "")) if f is Dictionary else ""
+
+## The charged-strike row the weapon's own `hold` gives (GD-04), in the form of
+## a Горн `charged` hook: hold (s to charge), time, mult, pierce, kb, stun,
+## reach_px, box, gods_x, and spin {dur, tick, k, pull_end}. `forge` = the
+## Горн `charged` hook ({} = none): with one, mult × forge_k on top. {} when
+## the body has no hold. Pure.
+static func hold_row(body_row: Dictionary, forge: Dictionary, forge_k: float) -> Dictionary:
+	var h: Variant = body_row.get("hold")
+	if not (h is Dictionary) or (h as Dictionary).is_empty():
+		return {}
+	var d: Dictionary = h
+	var out := d.duplicate(true)
+	out["hold"] = float(d.get("t", 0.5))
+	out["time"] = float(d.get("time", d.get("dur", 0.3)))
+	out["mult"] = float(d.get("mult", d.get("k", 2.0))) * (forge_k if not forge.is_empty() else 1.0)
+	if d.has("k"):
+		out["k"] = float(d.k) * (forge_k if not forge.is_empty() else 1.0)
+	out["own"] = true
+	return out
 
 ## Crit by condition (overhaul plan Б-3): the row's "crit", else the body's
 ## unless the weapon's mech already pays for that situation; {} = none.

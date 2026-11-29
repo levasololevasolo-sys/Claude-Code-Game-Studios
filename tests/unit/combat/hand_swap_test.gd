@@ -1,13 +1,35 @@
-## Two hands and Перехват (overhaul plan Б-2, СВ-4): HandSwap.
+## Two hands and Перехват (overhaul plan Б-2, СВ-4): HandSwap. The rule is
+## tested with the flag on (TUNE); the shipped default (intercept false, cut per
+## the creative-director ТЗ) is tested by the *_off tests.
 extends GdUnitTestSuite
 
-const TUNE := { "hand_swap": { "window": 0.3, "fresh_time": 3.0, "fresh_dmg": 0.15, "fresh_charge": 2.0,
+const TUNE := { "hand_swap": { "intercept": true, "window": 0.3, "fresh_time": 3.0, "fresh_dmg": 0.15, "fresh_charge": 2.0,
 	"flare_cost": 30, "hold": 0.25, "cd": 0.25 } }
 
 func _two_hands() -> HandSwap:
 	var h := HandSwap.make(TUNE)
 	h.spare = Weapon.make("spear")
 	return h
+
+func _off_hands(tune: Dictionary) -> HandSwap:
+	var h := HandSwap.make(tune)
+	h.spare = Weapon.make("spear")
+	return h
+
+func test_intercept_off_by_default_finisher_swap_is_plain() -> void:
+	var h := _off_hands({})
+	h.open_window(0.3)
+	assert_bool(h.in_window()).is_false()
+	var r := h.press()
+	assert_bool(bool(r.intercept)).is_false()
+	assert_bool(h.fresh()).is_false()
+	assert_str(h.tick(0.05, false, 100.0)).is_equal(HandSwap.NONE)
+	assert_float(h.word_t).is_equal(0.0)
+
+func test_intercept_off_in_shipped_tuning() -> void:
+	var h := _off_hands(Tune.data)
+	h.open_window(0.3)
+	assert_bool(bool(h.press().intercept)).is_false()
 
 func test_no_spare_means_no_swap() -> void:
 	var h := HandSwap.make(TUNE)

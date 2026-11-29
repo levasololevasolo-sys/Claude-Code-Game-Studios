@@ -1641,9 +1641,9 @@ func _on_hurt_udal(amount: float, _hit: RefCounted) -> void:
 ## A kill adds to the streak (×2 in a rooster crow window); a crossed step pays
 ## charge and embers.
 func _udal_kill(e: Enemy) -> void:
-	if e.ice_copy or e.prop:
-		return
 	var c := UdalRules.cfg(Tune.data)
+	if e.ice_copy or e.prop or not UdalRules.enabled(c):
+		return
 	for i in UdalRules.add_kill(udal, RoosterHut.udal_mult_now(get_tree()), c):
 		var p := world.player if world else null
 		if p and is_instance_valid(p) and p.amulet:

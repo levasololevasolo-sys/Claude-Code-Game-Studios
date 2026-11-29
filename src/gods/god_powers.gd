@@ -568,7 +568,7 @@ func _draw() -> void:
 		draw_line(cp - Vector2(0, cw), cp + Vector2(0, cw), Color(vc, al), 10.0 * al + 2.0)
 	# Горн Сварога: the charge ring.
 	if hero.charging:
-		var cg := hero.forge_hook("charged")
+		var cg := hero.charged_row()
 		var k5 := clampf(hero.charge_t / maxf(float(cg.get("hold", 0.5)), 0.01), 0.0, 1.0)
 		var sc := Enemy.god_colour("svarog")
 		var hc := hero.position - Vector2(0, Player.H * 0.5)
