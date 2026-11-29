@@ -574,7 +574,7 @@ func _draw_head(hd: Dictionary, v: Rect2, g: float, th: Color) -> void:
 		_fx.draw_arc(q, nw * 0.36, 0.0, PI, 6, Color(0.02, 0.02, 0.04, 0.6), 3.0)
 	# 3) the head: sheet frame when the art is in, else outlined code shapes
 	var mod := Color(1, 1, 1) if float(hd.hurt_t) <= 0.0 else Color(1.8, 1.8, 1.8)
-	if not _sheets.draw(_fx, "head%d" % look, anim_for(String(hd.st)), float(hd.get("at", 0.0)), p, -side if side != 0 else 1, 1.0, mod, PI * 0.5 if side == 0 else 0.0):
+	if not _sheets.draw(_fx, "head%d" % look, _sheets.fallback("head%d" % look, anim_for(String(hd.st))), float(hd.get("at", 0.0)), p, -side if side != 0 else 1, 1.0, mod, PI * 0.5 if side == 0 else 0.0):
 		_draw_code_head(hd, p, side, look, col)
 	# 4) fire of the breath over everything
 	if hd.st == "breath":

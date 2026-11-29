@@ -41,6 +41,19 @@ func tex(form: String, anim: String) -> Texture2D:
 		_tex[key] = load(path) if not anim_row(form, anim).is_empty() and ResourceLoader.exists(path) else null
 	return _tex[key]
 
+## Anim drawn for `anim` while a form's art is partial: the anim itself, else
+## its strike for a wind-up ("pestle_w" -> "pestle") or its wind-up for a strike,
+## else the form's idle, so a drawn form never drops back to code shapes
+## mid-fight (`anim` back when the form has no idle either).
+func fallback(form: String, anim: String) -> String:
+	if has(form, anim):
+		return anim
+	if anim.ends_with("_w") and has(form, anim.trim_suffix("_w")):
+		return anim.trim_suffix("_w")
+	if not anim.ends_with("_w") and has(form, anim + "_w"):
+		return anim + "_w"
+	return "idle" if has(form, "idle") else anim
+
 ## Frame index at `time` s into the anim (loops or holds the last frame). Pure.
 static func frame_at(time: float, frames: int, fps: float, loop: bool) -> int:
 	var n := maxi(frames, 1)

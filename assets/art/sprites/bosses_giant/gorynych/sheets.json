@@ -1,0 +1,115 @@
+{
+ "forms": {
+  "head1": {
+   "anims": {
+    "bite": {
+     "fps": 8,
+     "frames": 4,
+     "loop": false
+    },
+    "bite_w": {
+     "fps": 8,
+     "frames": 4,
+     "loop": true
+    },
+    "breath": {
+     "fps": 8,
+     "frames": 4,
+     "loop": true
+    },
+    "breath_w": {
+     "fps": 8,
+     "frames": 4,
+     "loop": true
+    },
+    "hurt": {
+     "fps": 8,
+     "frames": 2,
+     "loop": false
+    },
+    "idle": {
+     "fps": 6,
+     "frames": 4,
+     "loop": true
+    }
+   },
+   "cell_h": 478,
+   "foot": 0.55,
+   "h": 240
+  },
+  "head2": {
+   "anims": {
+    "bite": {
+     "fps": 8,
+     "frames": 4,
+     "loop": false
+    },
+    "bite_w": {
+     "fps": 8,
+     "frames": 4,
+     "loop": true
+    },
+    "breath": {
+     "fps": 8,
+     "frames": 3,
+     "loop": true
+    },
+    "breath_w": {
+     "fps": 8,
+     "frames": 4,
+     "loop": true
+    },
+    "down": {
+     "fps": 8,
+     "frames": 4,
+     "loop": false
+    },
+    "idle": {
+     "fps": 6,
+     "frames": 4,
+     "loop": true
+    }
+   },
+   "cell_h": 616,
+   "foot": 0.55,
+   "h": 250
+  },
+  "head3": {
+   "anims": {
+    "bite": {
+     "fps": 8,
+     "frames": 4,
+     "loop": false
+    },
+    "bite_w": {
+     "fps": 8,
+     "frames": 4,
+     "loop": true
+    },
+    "breath": {
+     "fps": 8,
+     "frames": 4,
+     "loop": true
+    },
+    "breath_w": {
+     "fps": 8,
+     "frames": 4,
+     "loop": true
+    },
+    "down": {
+     "fps": 8,
+     "frames": 4,
+     "loop": false
+    },
+    "idle": {
+     "fps": 6,
+     "frames": 4,
+     "loop": true
+    }
+   },
+   "cell_h": 502,
+   "foot": 0.55,
+   "h": 260
+  }
+ }
+}

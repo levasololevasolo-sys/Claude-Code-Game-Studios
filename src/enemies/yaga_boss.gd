@@ -610,25 +610,12 @@ func sheet_anim() -> String:
 			return "intro"
 	return st
 
-## Anim drawn for `anim` while a form's art is partial: the anim itself, else
-## its strike for a wind-up ("pestle_w" -> "pestle") or its wind-up for a strike,
-## else the form's idle, so a
-## drawn form never drops back to code shapes mid-fight. Pure on `sheets`.
-static func sheet_fallback(sheets: BossSheets, form: String, anim: String) -> String:
-	if sheets.has(form, anim):
-		return anim
-	if anim.ends_with("_w") and sheets.has(form, anim.trim_suffix("_w")):
-		return anim.trim_suffix("_w")
-	if not anim.ends_with("_w") and sheets.has(form, anim + "_w"):
-		return anim + "_w"
-	return "idle" if sheets.has(form, "idle") else anim
-
 func _draw() -> void:
 	if _sheets == null:
 		_sheets = BossSheets.open(ART_ROOT)
 	var mod := Color(1.8, 1.8, 1.8) if flash > 0.0 else Color.WHITE
 	var form := { "foot": "yaga", "hut": "hut", "stupa": "stupa" }[mode] as String
-	if _sheets.draw(self, form, sheet_fallback(_sheets, form, sheet_anim()), st_t, Vector2.ZERO, face, 1.0, mod):
+	if _sheets.draw(self, form, _sheets.fallback(form, sheet_anim()), st_t, Vector2.ZERO, face, 1.0, mod):
 		_draw_overlay()
 		return
 	match mode:
