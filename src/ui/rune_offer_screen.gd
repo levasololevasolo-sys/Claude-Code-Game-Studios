@@ -254,7 +254,7 @@ func replace_line(id: String) -> String:
 		return "Уровень %d → %d" % [build.level(id), build.level(id) + 1]
 	var slot := build.slot_of(id)
 	match slot:
-		"strike", "dash", "flare":
+		"strike", "dash", "flare", "aura":
 			var old: String = build.slots[slot]
 			if old == "":
 				return "Слот пуст"

@@ -37,7 +37,7 @@ static func _pool(b: RunBuild, god: String, embers: int = 1 << 30) -> Array[Stri
 		var r := b.row(id)
 		if not bool(r.get("implemented", true)):  # no code behind it yet: never offered
 			continue
-		if String(r.get("god", "")) == god and String(r.get("slot", "")) in ["strike", "dash", "flare", "passive"] \
+		if String(r.get("god", "")) == god and String(r.get("slot", "")) in ["strike", "dash", "flare", "aura", "passive"] \
 				and not b.has(id) and int(b.price(id).get("embers", 0)) <= embers:
 			out.append(id)
 	out.sort()

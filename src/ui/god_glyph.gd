@@ -129,6 +129,26 @@ static func svarog_icon(ci: CanvasItem, c: Vector2, s: float, col: Color) -> voi
 	ci.draw_line(c + Vector2(s * 0.1, -s * 0.05), c + Vector2(s * 0.62, -s * 0.62), Color(0.55, 0.36, 0.2, col.a), 5.0)
 	ci.draw_colored_polygon(PackedVector2Array([c + Vector2(s * 0.42, -s * 0.78), c + Vector2(s * 0.78, -s * 0.42), c + Vector2(s * 0.62, -s * 0.28), c + Vector2(s * 0.28, -s * 0.62)]), iron)
 
+## Перекрёсток sign (redesign С-9): Недоля's black thread crossing itself on a
+## dark medallion, a knot at the cross, a spindle tip below. Procedural, comic
+## ink outline #0e0a08 on a moonlit violet ring.
+static func thread_icon(ci: CanvasItem, c: Vector2, s: float, col: Color) -> void:
+	var ink := Color("#0e0a08", col.a)
+	var thread := Color(0.08, 0.05, 0.1, col.a)
+	ci.draw_circle(c, s * 1.08, ink)
+	ci.draw_circle(c, s, Color(0.16, 0.12, 0.24, 0.95 * col.a))
+	ci.draw_arc(c, s * 0.9, 0.0, TAU, 48, col, 3.0)
+	for sgn in [-1.0, 1.0]:
+		var pts := PackedVector2Array()
+		for j in 13:
+			var f := float(j) / 12.0
+			pts.append(c + Vector2(lerpf(-s * 0.7, s * 0.7, f) * sgn, -s * 0.6 + f * s * 1.2 + sin(f * TAU) * s * 0.12))
+		ci.draw_polyline(pts, Color(col, 0.9), 7.0)
+		ci.draw_polyline(pts, thread, 3.5)
+	ci.draw_circle(c, s * 0.2, ink)
+	ci.draw_circle(c, s * 0.13, Color(col, 0.95))
+	ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-s * 0.1, s * 0.62), c + Vector2(s * 0.1, s * 0.62), c + Vector2(0, s * 0.95)]), ink)
+
 ## Icon of a door / reward type (god doors use draw()).
 static func door_icon(ci: CanvasItem, type: String, god: String, c: Vector2, s: float, col: Color) -> void:
 	match type:
@@ -145,6 +165,9 @@ static func door_icon(ci: CanvasItem, type: String, god: String, c: Vector2, s: 
 		svarog_icon(ci, c, s, col)
 		return
 	if draw_icon(ci, "door", type, c, s * SIGN_SCALE, col.a):
+		return
+	if type == CrossroadsRules.TYPE:
+		thread_icon(ci, c, s, col)
 		return
 	ci.draw_circle(c, s, Color(col, 0.12))
 	ci.draw_arc(c, s, 0.0, TAU, 48, col, 3.0)

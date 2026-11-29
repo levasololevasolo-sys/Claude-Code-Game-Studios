@@ -9,9 +9,11 @@ extends RefCounted
 
 ## Combat slots in Гнев богов order (§3.12: Удар → Рывок → Вспышка → Удар).
 const COMBAT_SLOTS: Array[String] = ["strike", "dash", "flare"]
+## One-rune slots: the combat slots and «Сияние» (redesign С-5, src/gods/light_aura.gd).
+const SINGLE_SLOTS: Array[String] = ["strike", "dash", "flare", "aura"]
 ## Slot labels shown to the player.
 const SLOT_LABEL: Dictionary = { "strike": "Удар", "dash": "Рывок", "flare": "Вспышка",
-	"passive": "Свойство", "duo": "Союз", "legend": "Легенда", "rest": "Отдых" }
+	"passive": "Свойство", "aura": "Сияние", "duo": "Союз", "legend": "Легенда", "rest": "Отдых" }
 const MAX_LEVEL: int = 3
 ## Timer statuses of gods-expansion §3.2: amount × tune["<status>_time"] seconds.
 const TIMER_STATUSES: Array[String] = ["wet", "thread", "blind", "halo", "yar", "gloom", "prey", "expose"]
@@ -21,7 +23,7 @@ const RENAMED: Dictionary = { "svarog_s": "kupala_s", "svarog_d": "kupala_d", "s
 ## Rows of runes.json (id -> row). Injected in tests.
 var table: Dictionary = {}
 ## Rune id per combat slot, "" = empty.
-var slots: Dictionary = { "strike": "", "dash": "", "flare": "" }
+var slots: Dictionary = { "strike": "", "dash": "", "flare": "", "aura": "" }
 ## Level of every taken slot rune and passive (duos/legend have none).
 var levels: Dictionary = {}
 var passives: Array[String] = []
@@ -116,7 +118,7 @@ func raisable() -> Array[String]:
 ## Every held rune id: slots, passives, duos, legend.
 func held() -> Array[String]:
 	var out: Array[String] = []
-	for s in COMBAT_SLOTS:
+	for s in SINGLE_SLOTS:
 		if slots[s] != "":
 			out.append(slots[s])
 	out.append_array(passives + duos + legends)
@@ -144,7 +146,7 @@ func take(id: String, rar: String = "") -> String:
 		return ""
 	var old := ""
 	match slot:
-		"strike", "dash", "flare":
+		"strike", "dash", "flare", "aura":
 			old = slots[slot]
 			if old != "":
 				levels.erase(old)
@@ -539,8 +541,10 @@ func kb_mult(slot: String) -> float:
 ## Short text of the build for the HUD: slot names with level dots.
 func hud_text() -> String:
 	var parts: PackedStringArray = []
-	for s in COMBAT_SLOTS:
+	for s in SINGLE_SLOTS:
 		var id: String = slots[s]
+		if s == "aura" and id == "":
+			continue
 		parts.append("%s: %s" % [SLOT_LABEL[s], "—" if id == "" else "%s %s" % [row(id).get("name", id), "●".repeat(level(id))]])
 	if not passives.is_empty() or not duos.is_empty():
 		var extra: PackedStringArray = []

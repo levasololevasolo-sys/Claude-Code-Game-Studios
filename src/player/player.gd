@@ -320,7 +320,7 @@ func _step(dt: float) -> void:
 		rolling = on_floor
 		dash_dur = Tune.f("roll_time") if rolling else Tune.f("dash_time")
 		dash_t = dash_dur
-		dash_cd = build.dash_cd(Tune.data, dash_dur)
+		dash_cd = build.dash_cd(Tune.data, dash_dur) * (amulet.mod("dash_cd_mult") if amulet else 1.0)  # Перекрёсток (С-9)
 		if build.slot_god("dash") == "yarilo" and hp < Tune.f("player_hp") * build.slot_value("dash", "low", 0.35):
 			dash_cd = maxf(Tune.f("dash_cd_floor"), dash_cd * build.slot_value("dash", "low_cd", 1.0))
 		dash_set.clear()
@@ -1162,7 +1162,7 @@ func hurt(hit: Hit) -> float:
 	if ParryRules.catches(parry_t, hit.kind, hit.source is Enemy):
 		_parry_success(hit.source as Enemy)
 		return 0.0
-	var dmg_in := hit.dmg * (build.hurt_mult() if build else 1.0)
+	var dmg_in := hit.dmg * (build.hurt_mult() if build else 1.0) * (amulet.mod("hurt_mult") if amulet else 1.0)  # Перекрёсток (С-9)
 	if build and build.has("svyatovit_p") and position.x != hit.from_x and signf(hit.from_x - position.x) != float(face):
 		dmg_in *= build.value("svyatovit_p", "back_hurt", 1.0)
 	var split := DamageRules.split_shield(dmg_in, shield)

@@ -27,6 +27,11 @@ var cap: float = 150.0
 var level: int = 1
 ## Seconds of the icon shake after a fizzle.
 var fizzle_t: float = 0.0
+## Cap before the Перекрёсток mods (c_cap_add).
+var base_cap: float = 150.0
+## Перекрёсток curse / gift mods in force (CrossroadsRules.active_mods; redesign
+## С-9, СВ-6): charge_mult, over_spill, c_cap_add, light_base_mult, glow_mult...
+var mods: Dictionary = {}
 
 ## Builds an amulet of row `p_id` with the tuning `p_tune`; `p_row` is injected in
 ## tests, empty reads amulets.json through Tune.
@@ -37,7 +42,19 @@ static func make(p_id: String, p_tune: Dictionary, p_row: Dictionary = {}, p_lev
 	a.row = p_row if not p_row.is_empty() else Tune.row("amulets", p_id)
 	a.level = p_level
 	a.cap = AmuletRules.cap_for(p_level, first_run, p_tune)
+	a.base_cap = a.cap
 	return a
+
+## Puts the Перекрёсток mods on (С-9): the cap becomes base_cap + c_cap_add and
+## the charge is held under it.
+func set_mods(m: Dictionary) -> void:
+	mods = m
+	cap = base_cap + CrossroadsRules.mod(mods, "c_cap_add")
+	charge = minf(charge, cap)
+
+## Mod `key` in force (1 for *_mult keys when absent, else `fallback`).
+func mod(key: String, fallback: float = 0.0) -> float:
+	return CrossroadsRules.mod(mods, key, fallback)
 
 ## 100: the ready threshold.
 func ready_at() -> float:
@@ -71,7 +88,7 @@ func _set_charge(v: float) -> void:
 ## F1 for a landed hit: `f` = source factor (1 strike, 0.5 shield / slam, 2 slam
 ## with Волна), `k_weapon` = the weapon's charge multiplier.
 func add_hit(f: float, k_weapon: float = 1.0, k_kindling: float = 1.0, chg_amulet: float = 0.0) -> void:
-	var g := AmuletRules.hit_gain(float(tune.get("charge_per_hit", 10.0)), f, k_weapon, k_kindling, chg_amulet)
+	var g := AmuletRules.hit_gain(float(tune.get("charge_per_hit", 10.0)), f, k_weapon, k_kindling, chg_amulet) * mod("charge_mult")
 	_add(g)
 
 ## F1 flat gain (Луч per dash, Узел per kill): no other multipliers.
@@ -96,7 +113,7 @@ func kill_charge() -> float:
 ## F2: the hero lost health (not shield). Call only for hits that reached hp.
 func on_health_damage() -> void:
 	var before := charge
-	charge = AmuletRules.after_health_hit(charge, ready_at(), float(tune.get("over_spill", 30.0)), bool(row.get("keeps_ready", false)))
+	charge = AmuletRules.after_health_hit(charge, ready_at(), mod("over_spill", float(tune.get("over_spill", 30.0))), bool(row.get("keeps_ready", false)))
 	if charge != before:
 		spilled.emit(before, charge)
 
@@ -118,4 +135,4 @@ func tick(dt: float) -> void:
 
 ## Light radius around the hero right now (F4).
 func light_radius() -> float:
-	return AmuletRules.light_radius(charge, tune)
+	return AmuletRules.light_radius(charge, tune, 1.0, mod("light_base_mult"))

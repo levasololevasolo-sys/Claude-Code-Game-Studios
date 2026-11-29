@@ -58,10 +58,16 @@ var patrons: Array = []
 ## Offer windows with a possible duo that showed none (С-2 duo pity).
 var duo_dry: int = 0
 
+## Перекрёсток (redesign С-9): the running curse {id, left} ({} = none), the
+## curse ids whose gift was earned, the tiers where its door already showed.
+var curse: Dictionary = {}
+var gifts: Array = []
+var cross_tiers: Array = []
+
 const FIELDS: Array[String] = ["run_seed", "tier", "room_k", "stage", "hp", "max_hp", "charge", "amulet",
 	"build", "embers", "res", "since_god", "gap_need", "reward", "rooms_cleared", "kills", "bosses",
 	"killed_by", "killed_how", "killer_id", "rng_states", "arm", "sub", "arms_auto", "story_ev", "needle", "revives_used", "forge_tiers",
-	"forge_shown", "forge_paid", "patrons", "duo_dry"]
+	"forge_shown", "forge_paid", "patrons", "duo_dry", "curse", "gifts", "cross_tiers"]
 
 func to_dict() -> Dictionary:
 	var d := {}

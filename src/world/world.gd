@@ -61,6 +61,10 @@ var slow_t: float = 0.0
 var darkness: Darkness
 ## Extra lights and the Flare reveal of «Явь и Навь» (overhaul plan Б-4).
 var nav_light: NavLight
+## «Сияние» (redesign С-5): what the hero's light does with the aura rune.
+var light_aura: LightAura
+## Перекрёсток (С-9 / СВ-6): Навьи spawn nav_mult times over (set by RunDirector).
+var nav_mult: float = 1.0
 var amulet_hud: AmuletHud
 ## The hero's runes for this run; kept across rooms (gods-and-runes §3.2).
 var build: RunBuild
@@ -90,7 +94,7 @@ var first_run: bool = false
 var hero_armor: Dictionary = {}
 
 ## Flags that start the old single-room checks instead of a run.
-const LEGACY_FLAGS: Array[String] = ["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--finisher-check=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--bestiary-check=", "--frost-check=", "--vfx-check=", "--outfit-check=", "--boss-fight="]
+const LEGACY_FLAGS: Array[String] = ["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--finisher-check=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--bestiary-check=", "--frost-check=", "--vfx-check=", "--outfit-check=", "--boss-fight=", "--crossroads-check="]
 
 ## Camera framing offset in world units (prototype px): the hero sits below centre.
 const CAM_OFFSET: Vector2 = Vector2(0, -120)
@@ -193,6 +197,10 @@ func _ready() -> void:
 			var gc: Node = (load("res://tests/integration/gods/god_check_driver.gd") as GDScript).new()
 			gc.set("out_dir", a.trim_prefix("--god-check="))
 			add_child(gc)
+		elif a.begins_with("--crossroads-check="):
+			var xc: Node = (load("res://tests/integration/run/crossroads_check_driver.gd") as GDScript).new()
+			xc.set("out_dir", a.trim_prefix("--crossroads-check="))
+			add_child(xc)
 		elif a.begins_with("--flare-check="):
 			var fc: Node = (load("res://tests/integration/amulet/flare_check_driver.gd") as GDScript).new()
 			fc.set("out_dir", a.trim_prefix("--flare-check="))
@@ -521,6 +529,9 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	nav_light = NavLight.new()
 	nav_light.world = self
 	add_child(nav_light)
+	light_aura = LightAura.new()
+	light_aura.world = self
+	add_child(light_aura)
 	atmosphere = Atmosphere.new()
 	atmosphere.world = self
 	atmosphere.vis = vis
@@ -904,7 +915,20 @@ func spawn_enemy(e: Enemy, at: Vector2, pack_id: int, sleeping: bool, rng_seed: 
 	if level_room:
 		level_room.fit_enemy(e)
 	add_child(e)
+	_nav_twins(e, at, pack_id, sleeping, rng_seed)
 	return e
+
+## «Купальская ночь» (С-9 / СВ-6): a Навий gets nav_mult - 1 twins beside it.
+func _nav_twins(e: Enemy, at: Vector2, pack_id: int, sleeping: bool, rng_seed: int) -> void:
+	var n := CrossroadsRules.nav_twins({ "nav_mult": nav_mult })
+	if n <= 0 or e.boss or e.has_meta(&"nav_twin") or first_run or not bool(e.stats.get("nav", false)):
+		return
+	for i in n:
+		var t := EnemyRoster.make(e.skin_id if e.skin_id != "" else e.kind_id)
+		if t == null:
+			return
+		t.set_meta(&"nav_twin", true)
+		spawn_enemy(t, at + Vector2(70.0 * (i + 1) * (1 if i % 2 == 0 else -1), -4.0), pack_id, sleeping, rng_seed + 7919 * (i + 1))
 
 ## Wakes every sleeping enemy of one pack (room-generation §3.5: only that pack).
 func wake_pack(pack_id: int) -> void:
