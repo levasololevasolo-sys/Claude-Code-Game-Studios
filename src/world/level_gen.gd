@@ -114,6 +114,8 @@ static func prepare(raw: Dictionary) -> Dictionary:
 			"socks": [], "reach": {}, "grid": PackedStringArray(src.grid), "mirrored": false }
 		if src.has("seal"):
 			tp["seal"] = String(src.seal)
+		if bool(src.get("landmark", false)):
+			tp["landmark"] = true  # LD-7: a distinctive room, labelled on the full map
 		for s: Dictionary in src.get("sockets", []):
 			(tp.socks as Array).append("%s%d" % [s.side, int(s.module)])
 		for k: String in src.get("reach", {}):
@@ -317,6 +319,8 @@ static func _grow(st: St, room: R, roles: Array, sec: int, path: String, dirs: A
 	for s: String in frees:
 		fk.append(float(dirs.find(s[0])))
 	frees = _sort_by(frees, fk)
+	# LD-7: no more than corr_run_max corridors in a row.
+	var no_corr := _corr_run(st, room) >= int(st.t.get("corr_run_max", 2))
 	var used_ids := {}
 	if path == "main":
 		for r in st.rooms:
@@ -326,8 +330,15 @@ static func _grow(st: St, room: R, roles: Array, sec: int, path: String, dirs: A
 		var opts: Array = []
 		for o: Array in _attach_options(st, room, s, kinds):
 			var tp: Dictionary = o[0]
+			if no_corr and String(tp.kind) == "corr":
+				continue
 			if not used_ids.has(String(tp.base)) or String(tp.kind) in REPEATABLE:
 				opts.append(o)
+		# GD-03: a fork docks where it has three ways on when it can (room for a third gate).
+		if "fork" in kinds:
+			var wide: Array = opts.filter(func(o: Array) -> bool: return fork_outs(o[0], o[3]) >= 3)
+			if not wide.is_empty():
+				opts = wide
 		shuffle(opts, st.rng)
 		var ok: Array = []
 		for o: Array in opts:
@@ -340,6 +351,29 @@ static func _grow(st: St, room: R, roles: Array, sec: int, path: String, dirs: A
 				return [room] + tail
 			_undock(st, room, s, r)
 	return []
+
+## Ways on (side or bottom sockets) of template `tp` entered through `ts`.
+static func fork_outs(tp: Dictionary, ts: String) -> int:
+	var n := 0
+	for s: String in tp.socks:
+		if s != ts and s[0] in ["R", "B", "L"] and exit_ok(tp, ts, s):
+			n += 1
+	return n
+
+## Corridors docked one after another ending at `r` (r itself counted), along
+## the edges back toward the entry.
+static func _corr_run(st: St, r: R) -> int:
+	var n := 0
+	var cur: R = r
+	while cur != null and String(cur.t.kind) == "corr":
+		n += 1
+		var up: R = null
+		for e: Array in st.edges:
+			if e[1] == cur:
+				up = e[0]
+				break
+		cur = up
+	return n
 
 ## BFS on free module cells, moves left/right/down only (a forward trail never
 ## needs climbing), at most `max_len` cells. Returns the cells or [].
@@ -487,41 +521,44 @@ static func _build(st: St, tier: int) -> bool:
 		var want := 3 if rng.randf() < float(t.get("fork_three", 0.45)) else 2
 		# У-1: a trail is one заслон, sometimes two (trail_combat_late from tier 4).
 		var combat := int(t.get("trail_combat_t1", 1)) if tier == 1 else (rng.randi_range(1, int(t.get("trail_combat_late", 2))) if tier >= 4 else 1 + rng.randi_range(0, 1))
+		var tried := 0
 		for s: String in outs:
 			if trails.size() == want:
 				break
-			var roles: Array = []
-			for i in combat:
-				roles.append([["arena", "hall", "bridge"][rng.randi_range(0, 2)]])
-			roles.append(["altar"])
-			var first_kinds: Array = ["shaft", "climb", "hall"] if s[0] in ["L", "R"] else ["shaft", "hall", "arena", "bridge"]
-			var opts := _attach_options(st, fork, s, first_kinds)
-			var keys: Array = []
-			for o: Array in opts:
-				keys.append(rng.randf())
-			opts = _sort_by(opts, keys)
-			var got: Array = []
-			for o: Array in opts:
-				var r := _dock(st, fork, s, o[0], o[1], o[2], o[3], "trail", stage, "trail")
-				var tail := _grow(st, r, roles, stage, "trail", ["B", "R", "L"] if s[0] != "L" else ["B", "L", "R"])
-				if not tail.is_empty():
-					got = [r] + tail.slice(1)
-					break
-				_undock(st, fork, s, r)
-			if not got.is_empty():
-				for q: R in got:
-					q.trail = [stage, trails.size()]
-				trails.append({ "sock": s, "rooms": got })
+			tried += 1
+			var tr := _grow_trail(st, fork, s, stage, combat, trails.size(), want == 3)
+			if not tr.is_empty():
+				trails.append(tr)
 		if trails.size() < 2:
 			st.why = "trails st%d %d" % [stage, trails.size()]
 			return false
 		# Junction below all trails (§3.4 step 4, F7). Three trails may take longer
-		# links (link_max_three); if they still do not meet, the third is dropped and
+		# links (link_max_three); if they still do not meet, the third trail is
+		# tried again up to three_retry times (GD-03): from the fork's other free
+		# sockets, then its own socket with a new layout; then it is dropped and
 		# its gate sealed (edge case 2).
-		var bestc: Array = _place_junction(st, trails, stage, int(t.get("link_max_three", link_max)) if trails.size() == 3 else link_max)
+		var link3 := int(t.get("link_max_three", link_max))
+		var bestc: Array = _place_junction(st, trails, stage, link3 if trails.size() == 3 else link_max)
+		var dropped := false
 		if bestc.is_empty() and trails.size() == 3:
+			dropped = true
+			var again: Array = outs.slice(tried) + [String(trails[2].sock)]
 			_drop_trail(st, trails[2])
 			trails.resize(2)
+			var left := int(t.get("three_retry", 0))
+			for s: String in again:
+				if left <= 0 or not bestc.is_empty():
+					break
+				left -= 1
+				var tr := _grow_trail(st, fork, s, stage, combat, 2, true)
+				if tr.is_empty():
+					continue
+				trails.append(tr)
+				bestc = _place_junction(st, trails, stage, link3)
+				if bestc.is_empty():
+					_drop_trail(st, tr)
+					trails.resize(2)
+		if bestc.is_empty() and dropped and trails.size() == 2:
 			bestc = _place_junction(st, trails, stage, link_max)
 		if bestc.is_empty():
 			st.why = "junction st%d" % stage
@@ -563,7 +600,9 @@ static func _build(st: St, tier: int) -> bool:
 				# Two-way only: the hero walks from the host's entry to the branch and back.
 				if h.entry != "" and not exit_ok(h.t, h.entry, s):
 					continue
-				var pick := _pick_w(rng, bw)
+				# LD-7: the second branch of a section is a depth-2 dead end with a
+				# reward at its end (gauntlet or climb, then a nook with a chest).
+				var pick := _pick_w(rng, bw if done == 0 else t.get("branch2_w", { "gauntlet": 0.5, "climb": 0.5 }))
 				var kinds: Array = [["nook"]]
 				match pick:
 					"secret":
@@ -577,6 +616,36 @@ static func _build(st: St, tier: int) -> bool:
 					break
 	_add_vaults(st, stages)
 	return true
+
+## One trail of fork `fork` through its socket `s` (§3.4 step 3): a first room,
+## `combat` fight rooms, the shrine altar; its rooms get trail [stage, idx].
+## Returns {sock, rooms} or {} (nothing docked) when no layout fits.
+static func _grow_trail(st: St, fork: R, s: String, stage: int, combat: int, idx: int, three: bool = false) -> Dictionary:
+	var rng := st.rng
+	var roles: Array = []
+	# GD-03: a trail of a three-gate fork opens straight into its fight room
+	# (one room shorter), so three shrines stay close enough to share a junction.
+	for i in (mini(combat, int(st.t.get("trail_combat_three", 1))) - 1 if three else combat):
+		roles.append([["arena", "hall", "bridge"][rng.randi_range(0, 2)]])
+	roles.append(["altar"])
+	var first_kinds: Array = ["shaft", "climb", "hall"] if s[0] in ["L", "R"] else ["shaft", "hall", "arena", "bridge"]
+	if three:
+		first_kinds = ["hall"] if s[0] in ["L", "R"] else ["hall", "arena"]
+	var opts := _attach_options(st, fork, s, first_kinds)
+	var keys: Array = []
+	for o: Array in opts:
+		keys.append(rng.randf())
+	opts = _sort_by(opts, keys)
+	for o: Array in opts:
+		var r := _dock(st, fork, s, o[0], o[1], o[2], o[3], "trail", stage, "trail")
+		var tail := _grow(st, r, roles, stage, "trail", ["B", "R", "L"] if s[0] != "L" else ["B", "L", "R"])
+		if not tail.is_empty():
+			var got: Array = [r] + tail.slice(1)
+			for q: R in got:
+				q.trail = [stage, idx]
+			return { "sock": s, "rooms": got }
+		_undock(st, fork, s, r)
+	return {}
 
 ## Seal rooms (artifacts-and-secrets §3.3): seal_min..seal_max dead-end side
 ## rooms of kind "seal", never in section 0, each of a different seal kind from
@@ -661,30 +730,15 @@ static func _place_junction(st: St, trails: Array, stage: int, link_max: int) ->
 				for s: String in jt.socks:
 					if s[0] == "T":
 						tops.append(s)
-				var blocked := {}
 				var plan: Array = []
-				var okj := true
-				var taken := {}
-				for tr: Dictionary in trails:
-					var alt: R = (tr.rooms as Array)[-1]
-					var best: Array = []
-					for e: String in alt.free_socks():
-						if not (e[0] in ["B", "R", "L"] and exit_ok(alt.t, alt.entry, e)):
-							continue
-						for ts: String in tops:
-							if taken.has(ts):
-								continue
-							var gc := j.sock_cell(ts)
-							var p := _route(st, alt.sock_cell(e), e[0], Vector2i(gc.x, gc.y - 1), blocked, link_max)
-							if not p.is_empty() and (best.is_empty() or p.size() < (best[0] as Array).size()):
-								best = [p, alt, e, ts]
-					if best.is_empty():
-						okj = false
+				var okj := false
+				# GD-03: links are planned greedily, so a trail may take the hole or
+				# the cells another needs; three trails try every order.
+				for order: Array in (ORDERS3 if trails.size() == 3 else [range(trails.size())]):
+					plan = _plan_links(st, j, trails, order, tops, link_max)
+					okj = not plan.is_empty()
+					if okj:
 						break
-					plan.append(best)
-					taken[best[3]] = true
-					for c: Vector2i in best[0]:
-						blocked[c] = true
 				_remove(st, j)
 				if okj:
 					var cost := float(dy) + rng.randf()
@@ -698,6 +752,37 @@ static func _place_junction(st: St, trails: Array, stage: int, link_max: int) ->
 		if float(c[0]) < float(bestc[0]):
 			bestc = c
 	return bestc
+
+## Orders in which _place_junction plans the links of three trails.
+const ORDERS3: Array = [[0, 1, 2], [1, 0, 2], [2, 0, 1], [0, 2, 1], [1, 2, 0], [2, 1, 0]]
+
+## Links from every trail's shrine (in `order`) to its own top hole of junction
+## `j`, each through at most `link_max` free modules, routes never crossing.
+## Returns [[path, altar, sock, hole], ...] or [] when one trail cannot reach.
+static func _plan_links(st: St, j: R, trails: Array, order: Array, tops: Array, link_max: int) -> Array:
+	var blocked := {}
+	var plan: Array = []
+	var taken := {}
+	for ti: int in order:
+		var alt: R = (trails[ti].rooms as Array)[-1]
+		var best: Array = []
+		for e: String in alt.free_socks():
+			if not (e[0] in ["B", "R", "L"] and exit_ok(alt.t, alt.entry, e)):
+				continue
+			for ts: String in tops:
+				if taken.has(ts):
+					continue
+				var gc := j.sock_cell(ts)
+				var p := _route(st, alt.sock_cell(e), e[0], Vector2i(gc.x, gc.y - 1), blocked, link_max)
+				if not p.is_empty() and (best.is_empty() or p.size() < (best[0] as Array).size()):
+					best = [p, alt, e, ts]
+		if best.is_empty():
+			return []
+		plan.append(best)
+		taken[best[3]] = true
+		for c: Vector2i in best[0]:
+			blocked[c] = true
+	return plan
 
 ## Takes trail `tr` (its rooms, newest first) off the fork again.
 static func _drop_trail(st: St, tr: Dictionary) -> void:
@@ -825,6 +910,11 @@ static func _validate(st: St, t: Dictionary) -> bool:
 	if low - entry.y < int(t.get("depth_min", 20)):
 		st.why = "depth %d" % (low - entry.y)
 		return false
+	# GD-03 / LD-7: a level keeps rooms_min..rooms_max rooms (links counted).
+	var nr := st.rooms.size()
+	if nr < int(t.get("rooms_min", 0)) or nr > int(t.get("rooms_max", 1000000)):
+		st.why = "rooms %d" % nr
+		return false
 	return true
 
 # ---------------------------------------------------------------- export
@@ -895,7 +985,8 @@ static func _export(st: St, lib: Dictionary, tier: int, t: Dictionary, opts: Dic
 				sealed.append(s)
 		rooms.append({ "i": r.i, "id": String(r.t.id), "name": String(r.t.get("name", "")), "kind": String(r.t.kind), "seal": String(r.t.get("seal", "")),
 			"x": r.x + ox, "y": r.y + oy, "w": int(r.t.w), "h": int(r.t.h), "role": r.role, "sec": r.sec, "path": r.path,
-			"band": band_of(r.sec, r.path), "used": r.used.keys(), "entry": r.entry, "trail": r.trail.duplicate(), "sealed": sealed })
+			"band": band_of(r.sec, r.path), "used": r.used.keys(), "entry": r.entry, "trail": r.trail.duplicate(), "sealed": sealed,
+			"landmark": bool(r.t.get("landmark", false)) })
 	var out_grid := PackedStringArray()
 	for row in grid:
 		out_grid.append(row.get_string_from_ascii())
@@ -1190,6 +1281,24 @@ static func room_at_module(level: Dictionary, m: Vector2i) -> int:
 		if m.x >= int(r.x) and m.x < int(r.x) + int(r.w) and m.y >= int(r.y) and m.y < int(r.y) + int(r.h):
 			return int(r.i)
 	return -1
+
+## Longest run of `corr` rooms docked one after another in exported `level`
+## (LD-7: at most corr_run_max). Pure.
+static func corr_run_max(level: Dictionary) -> int:
+	var rooms: Array = level.get("rooms", [])
+	var parent := {}
+	for e: Array in level.get("edges", []):
+		if not parent.has(int(e[1])):
+			parent[int(e[1])] = int(e[0])
+	var best := 0
+	for r: Dictionary in rooms:
+		var n := 0
+		var i := int(r.i)
+		while i >= 0 and String((rooms[i] as Dictionary).kind) == "corr":
+			n += 1
+			i = int(parent.get(i, -1))
+		best = maxi(best, n)
+	return best
 
 ## Signature of the main path (template ids and places) for comparing two seeds.
 static func main_signature(level: Dictionary) -> String:

@@ -24,6 +24,9 @@ var chosen: Dictionary = {}
 var opened: Dictionary = {}
 ## Wall index (level.walls) -> true once hit.
 var hit_walls: Dictionary = {}
+## Fork room index -> the gate infos of its trails, in trail order (LD-7: the
+## meeting and forge doors show on their trails' shrines).
+var doors: Dictionary = {}
 var _nbrs: Dictionary = {}
 
 func _init(p_level: Dictionary = {}) -> void:
@@ -68,8 +71,16 @@ func choose(fork_room: int, info: Dictionary, closed_rooms: Array) -> void:
 	for r: int in closed_rooms:
 		closed[r] = true
 
+## The gates of fork room `fork_room` got their rewards (`infos`, one per trail).
+func set_doors(fork_room: int, infos: Array) -> void:
+	doors[fork_room] = infos.duplicate()
+
 ## Icons to draw: [{kind, at (Vector2, module units from the level's top-left),
-## room, grey (bool), info}]. Kinds: fork, shrine, chest, wall, spring, lair.
+## room, grey (bool), info}]. Kinds: fork, shrine, chest, wall, spring, lair,
+## and (LD-7) encounter / elite (a заслон's «!» shows once its room is seen),
+## seal, lore (level.lore, put by World), meet / forge (on the shrine of a
+## trail whose gate holds a meeting or the forge, once the fork was seen),
+## landmark (rooms of a template flagged "landmark"; info.name).
 func icons() -> Array:
 	var out: Array = []
 	var mw := float(level.get("module_w", 16))
@@ -105,7 +116,61 @@ func icons() -> Array:
 		if hit_walls.has(i):
 			var c: Vector2i = (walls[i] as Dictionary).c0
 			out.append({ "kind": "wall", "at": Vector2((c.x + 0.5) / mw, (c.y + 2.0) / mh), "room": int((walls[i] as Dictionary).room), "grey": false, "info": {} })
+	_more_icons(out, rooms, mw, mh)
 	return out
+
+## LD-7 icons (see icons()).
+func _more_icons(out: Array, rooms: Array, mw: float, mh: float) -> void:
+	var fight := {}
+	for en: Dictionary in level.get("encounters", []):
+		var ri := int(en.room)
+		if ri >= rooms.size() or state(ri) == "hidden":
+			continue
+		fight[ri] = true
+		var kind := "elite" if String(en.get("stage", "")) == "elite" else "encounter"
+		out.append({ "kind": kind, "at": _centre(rooms[ri]), "room": ri, "grey": closed.has(ri), "info": {} })
+	for pk: Dictionary in level.get("packs", []):
+		var ri := int(pk.room)
+		if fight.has(ri) or (pk.get("elites", []) as Array).is_empty() or state(ri) == "hidden":
+			continue
+		fight[ri] = true
+		out.append({ "kind": "elite", "at": _centre(rooms[ri]), "room": ri, "grey": closed.has(ri), "info": {} })
+	for sl: Dictionary in level.get("seals", []):
+		var ri := int(sl.room)
+		if state(ri) == "hidden":
+			continue
+		var z: Vector2i = sl.get("z", Vector2i(-1, -1))
+		var at := Vector2((z.x + 0.5) / mw, (z.y + 0.5) / mh) if z.x >= 0 else _centre(rooms[ri])
+		out.append({ "kind": "seal", "at": at, "room": ri, "grey": false, "info": { "seal": String(sl.get("kind", "")) } })
+	for lo: Dictionary in level.get("lore", []):
+		var ri := int(lo.room)
+		if visited.has(ri):
+			var c: Vector2i = lo.c
+			out.append({ "kind": "lore", "at": Vector2((c.x + 0.5) / mw, (c.y + 0.5) / mh), "room": ri, "grey": false, "info": {} })
+	var shrine_h := {}
+	for m: Dictionary in level.get("marks", []):
+		if String(m.ch) == "H":
+			shrine_h[int(m.room)] = m.c
+	for f: Dictionary in level.get("forks", []):
+		var infos: Array = doors.get(int(f.room), [])
+		var trails: Array = f.get("trails", [])
+		for ti in mini(infos.size(), trails.size()):
+			var ty := String((infos[ti] as Dictionary).get("type", ""))
+			var kind := "meet" if ty == "meet" else ("forge" if ty == "svarog" else "")
+			if kind == "":
+				continue
+			var sr := int((trails[ti] as Dictionary).shrine)
+			var c: Vector2i = shrine_h.get(sr, Vector2i(-1, -1))
+			var at := Vector2((c.x + 0.5) / mw + 0.35, (c.y + 0.5) / mh - 0.35) if c.x >= 0 else _centre(rooms[sr])
+			out.append({ "kind": kind, "at": at, "room": sr, "grey": closed.has(sr), "info": {} })
+	for r: Dictionary in rooms:
+		if bool(r.get("landmark", false)) and state(int(r.i)) != "hidden":
+			out.append({ "kind": "landmark", "at": Vector2(float(r.x) + float(r.w) * 0.5, float(r.y) + 0.3), "room": int(r.i), "grey": false,
+				"info": { "name": String(r.get("name", "")) } })
+
+## Centre of exported room `r` in module units.
+static func _centre(r: Dictionary) -> Vector2:
+	return Vector2(float(r.x) + float(r.w) * 0.5, float(r.y) + float(r.h) * 0.5)
 
 ## True when the map shows the lair (an icon of kind "lair").
 func shows_lair() -> bool:

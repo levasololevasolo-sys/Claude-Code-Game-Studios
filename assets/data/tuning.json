@@ -377,13 +377,20 @@
     "gap_dash_cells": 8,
     "forks_per_loc": 2,
     "_forks_per_loc": "redesign У-1 (wave 3): 3 forks, 0.4 second branches, 0.45 three-trail forks, links up to 6/9 and 2 fights a late trail gave 60-90 rooms a level; these values give 38-50 (mean 43-45, tests/integration/qa/room_count_probe.gd)",
-    "fork_three": 0.1,
+    "fork_three": 0.6, "_fork_three": "GD-03: 0.1 -> 0.6 (the spec's 0.5 gave 44% three-gate forks under rooms_max 55, 0.6 gives 49%) with link_max_three 6 -> 7, three_retry, trail_combat_three; tests/integration/qa/fork_map_probe.gd",
     "trail_combat_late": 1,
+    "trail_combat_three": 1, "_trail_combat_three": "GD-03: fight rooms on a trail of a three-gate fork (its first room is the fight room), so three shrines meet at one junction and the level does not grow",
     "trail_combat_t1": 1,
     "sec1_rooms_t1": 2,
     "link_max": 5,
-    "link_max_three": 6,
-    "branch_second": 0.0,
+    "link_max_three": 7,
+    "three_retry": 3, "_three_retry": "GD-03: a third trail whose links miss the junction is tried from up to this many other fork sockets before it is dropped",
+    "branch_second": 0.25, "_branch_second": "LD-7: 0.0 -> 0.25; the second branch of a section is a depth-2 dead end ending in a nook with a chest (branch2_w)",
+    "branch2_w": {
+      "gauntlet": 0.5,
+      "climb": 0.5
+    },
+    "corr_run_max": 2, "_corr_run_max": "LD-7: no more than this many corr rooms in a row (LevelGen._grow)",
     "branch_w": {
       "nook": 0.35,
       "secret": 0.25,
@@ -391,6 +398,8 @@
       "climb": 0.2
     },
     "depth_min": 20,
+    "rooms_min": 38,
+    "rooms_max": 55, "_rooms_max": "GD-03 / LD-7: an attempt outside rooms_min..rooms_max rooms (links counted) is rebuilt; mean 48-49 over 200 seeds x 5 tiers",
     "gen_attempts": 50,
     "fallback_seed": 7007,
     "trail_budget_base": 6,
