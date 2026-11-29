@@ -49,7 +49,7 @@ func _draw() -> void:
 		var title := Loc.t(banner_line(om))
 		var tw := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, BANNER_FONT).x
 		var bw := clampf(tw + 110.0, 520.0, sz.x - 2.0 * SAFE)
-		var r := Rect2(sz.x * 0.5 - bw * 0.5, 120, bw, 72)
+		var r := Rect2(sz.x * 0.5 - bw * 0.5, 104, bw, 72)
 		draw_rect(r, Color(0.05, 0.05, 0.1, 0.9 * a))
 		draw_rect(r, Color(INK, a), false, 6.0)
 		draw_rect(r.grow(-5), Color(MOON, 0.8 * a), false, 2.0)

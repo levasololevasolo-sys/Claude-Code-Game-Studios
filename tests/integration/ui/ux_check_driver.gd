@@ -138,6 +138,8 @@ func _run() -> void:
 		await _frames(3)
 		_check(fl.cur_room == 1, "the hero is in room 2")
 		for h in get_tree().get_nodes_in_group(RoosterHut.GROUP):
+			h._shown_t = minf(h._shown_t, 0.5)  # software GL: frames are slow, show the hint's first second
+			h._hud.queue_redraw()
 			_note("rooster: rooms seen %d, hint shown %.2f s, staged %s, flag %s" % [h._rooms_seen.size(), h._shown_t, HudReveal.staged(), HudReveal.flags().has("hint_rooster")])
 	await _shot("firstrun/room2.png")
 	# --- doors
@@ -186,10 +188,11 @@ func _run() -> void:
 	await _shot("modal/summary-clean.png")
 	if is_instance_valid(wd):
 		wd.queue_free()
-	var scr := _d.screen as RunSummaryScreen
-	if scr:
-		scr.closed.emit()
-		scr.queue_free()
+	for i in 20:  # close it the player's way (Enter: «на заставу»)
+		if not (_d.screen is RunSummaryScreen):
+			break
+		await _press(KEY_ENTER)
+		await _frames(5)
 	ok = await _wait(func() -> bool: return _d.phase == "base" and _d.base != null and _d.base.planned, 900)
 	_check(ok, "the base after the summary")
 	await _frames(60)
@@ -204,6 +207,12 @@ func _run() -> void:
 	# the base fades in after the summary; wait for it and for any story scene
 	await _wait(func() -> bool: return _d.base.story == null and _d.base.screen == null, 900)
 	await _frames(150)
+	_note("base view: darkness %s, cam %s, hero %s, modal %d, scene %s" % [
+		(_w.darkness.base if _w.darkness else -9.0), (_w.cam.get_screen_center_position() if _w.cam else Vector2.ZERO),
+		_w.player.position, get_tree().get_nodes_in_group("modal_screens").size(), is_instance_valid(_w.scene_node)])
+	for c in _w.get_children():
+		if c is CanvasLayer:
+			_note("  layer %s %d visible %s kids %s" % [c.name, (c as CanvasLayer).layer, (c as CanvasLayer).visible, c.get_children().map(func(k: Node) -> String: return k.get_class() + ":" + String(k.name))])
 	await _shot("base/first-visit.png")
 	_d.base.use("dolya")
 	await _frames(10)
