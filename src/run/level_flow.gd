@@ -120,6 +120,7 @@ func setup(p_world: World) -> void:
 	add_child(lair_door)
 	var layer := CanvasLayer.new()
 	layer.layer = PostFx.LAYER + 2
+	layer.add_to_group("hud_extra")  # hides with the HUD under modal screens
 	minimap = Minimap.new()
 	minimap.map = map
 	minimap.flow = self

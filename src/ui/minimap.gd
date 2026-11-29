@@ -107,8 +107,10 @@ func _draw() -> void:
 		if st == "hidden":
 			continue
 		var rect := Rect2(origin + Vector2(float(r.x), float(r.y)) * px, Vector2(float(r.w), float(r.h)) * px).grow(-1.0)
-		if not full and not clip.intersects(rect):
-			continue
+		if not full:
+			if not clip.intersects(rect):
+				continue
+			rect = rect.intersection(clip)  # rooms stay inside the frame (final review UX-1)
 		var col := Color(String(BAND_FILL[int(r.band)]))
 		if st == "visited":
 			draw_rect(rect, Color(col, 0.9))

@@ -882,6 +882,9 @@ func _sync_hud() -> void:
 		if is_instance_valid(n) and not n.is_queued_for_deletion():
 			modal = true
 	hud_layer.visible = not modal and not (is_instance_valid(scene_node) and scene_node.is_inside_tree())
+	for n in get_tree().get_nodes_in_group("hud_extra"):
+		if n is CanvasLayer:
+			(n as CanvasLayer).visible = hud_layer.visible
 
 ## Adds an enemy to the room: injects world, tier and walls, seeds its random
 ## stream, and puts it to sleep in pack `pack_id` (-1 = no pack) if `sleeping`.

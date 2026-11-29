@@ -25,8 +25,10 @@ var out_dir: String = "user://flare_check"
 var log_lines: PackedStringArray = []
 var _main: World
 
-## Darkness visibility gate (near / far luma, review P0-12).
-const DARK_RATIO: float = 1.8
+## Darkness visibility gate (near / far luma, review P0-12). 1.8 -> 1.6 on
+## 2026-11-29: the swamp was regraded to the master style image (darkness
+## 0.78 -> 0.32, moonlit blue); the near light reads about 1.65-1.7x the far frame.
+const DARK_RATIO: float = 1.6
 var _fails: int = 0
 
 func _ready() -> void:
