@@ -108,6 +108,11 @@ var slam_boost: Dictionary = {}
 ## Navi mark of an elite ("" = not an elite; enemies-and-elites §3.6). Set before
 ## the enemy enters the tree; setup() applies the elite numbers.
 var mark: String = ""
+## Second mark of an elite from виток 14 (Закон Сговора, NaviRunLaws.second_mark;
+## "" = one mark). Never equal to `mark`; set with it before setup().
+var mark2: String = ""
+## Seconds until the next pulse of the elite's haste aura (law 14).
+var aura_t: float = 0.0
 ## Not a foe (breakable wall): skipped by the room-clear count.
 var prop: bool = false
 ## Colour of the "!" sign (red for the knight).
@@ -168,18 +173,34 @@ func setup() -> void:
 		rng.randomize()
 	_load_stats()
 	# GDD difficulty F1/F2: hp and wind-ups of the level (identity at «Былина»).
-	stats = Difficulty.scale_windups(stats, Difficulty.current, Difficulty.table(), Ash.mult("windup") * Navi.mult("windup"))
-	max_hp *= tier_mult(tier, Tune.f("tier_hp")) * Difficulty.f("enemy_hp")
+	stats = Difficulty.scale_windups(stats, Difficulty.current, Difficulty.table(), Ash.mult("windup") * _navi_wind())
+	# Витки F1 / F4: bosses take step.boss_hp instead of step.enemy_hp (never both).
+	max_hp *= tier_mult(tier, Tune.f("tier_hp")) * (Difficulty.f("enemy_hp") if Navi.level <= 0 or not boss \
+		else Difficulty.value(Difficulty.current, "enemy_hp", Difficulty.table()) * Ash.mult("enemy_hp") * NaviRunLaws.hp_step(true, Navi.level, Navi.table()))
 	if mark != "":
 		max_hp *= Tune.f("elite_hp")
 		w *= Tune.f("elite_size")
 		h *= Tune.f("elite_size")
-		if mark == "ward":
+		if has_mark("ward"):
 			ward_max = max_hp * Tune.f("shield_frac")
 			ward = ward_max
 	hp = max_hp
 	t = _range("enemy_first_t")
 	cd = _range("enemy_first_cd")
+
+## The виток's wind-up factor; a boss's total (difficulty × Пепел × NG+ × виток)
+## is held at step.boss_wind_total_floor (F5, NaviRunLaws.boss_wind_k).
+func _navi_wind() -> float:
+	var nw := Navi.mult("windup")
+	if not boss or Navi.level <= 0:
+		return nw
+	var ng: Variant = get("ng_wind")
+	var base := Difficulty.value(Difficulty.current, "windup", Difficulty.table()) * Ash.mult("windup") * (float(ng) if ng != null else 1.0)
+	return NaviRunLaws.boss_wind_k(base, nw, Navi.table())
+
+## True when this elite carries mark `m` (first or second mark).
+func has_mark(m: String) -> bool:
+	return m != "" and (mark == m or mark2 == m)
 
 ## Sets w, h, max_hp, weight, flies... of the kind. Called once from setup().
 @abstract func _load_stats() -> void
@@ -468,7 +489,7 @@ func hurt(hit: Hit) -> float:
 		nick = int(limb_hits[limb])
 		limb = ""
 	dmg *= LimbRules.bonus_mult(limb, Tune.data)
-	if mark == "ward":
+	if has_mark("ward"):
 		var wa := EliteMarks.ward_absorb(ward, dmg, hit.kind == Hit.Kind.SLAM or hit.kind == Hit.Kind.WALL, Tune.f("shield_break_mult"))
 		ward -= wa.x
 		ward_t = 0.0
@@ -781,7 +802,7 @@ func _physics_process(dt: float) -> void:
 		n.t -= dt
 	numbers.assign(numbers.filter(func(n: Dictionary) -> bool: return n.t > 0.0))
 	if dead:
-		if mark == "blast" and mark_blast_t >= 0.0:
+		if has_mark("blast") and mark_blast_t >= 0.0:
 			mark_blast_t += dt
 			if mark_blast_t < Tune.f("death_blast_delay"):
 				queue_redraw()
@@ -1496,7 +1517,34 @@ func _draw_new_status(c: Vector2, top: float) -> void:
 ## One tick of the mark. Returns true when the mark takes the whole tick (howl,
 ## blink fade): the kind's behaviour is skipped.
 func _mark_tick(dt: float) -> bool:
-	match mark:
+	if mark2 != "" or Navi.level > 0:
+		_aura_tick(dt)
+	if _mark_tick_one(mark, dt):
+		return true
+	return mark2 != "" and _mark_tick_one(mark2, dt)
+
+## Law 14 (Закон Сговора): every aura pulse s the elite hastes its allies within
+## aura_r (aura_haste, cooldowns × aura_cd_mult) for a little over one pulse,
+## the same haste as Лесавка's whistle; a longer haste already on stays.
+func _aura_tick(dt: float) -> void:
+	var a := NaviRunLaws.aura(Navi.level, Navi.table())
+	if a.is_empty() or world == null or not is_inside_tree():
+		return
+	aura_t -= dt
+	if aura_t > 0.0:
+		return
+	var pulse := float(a.pulse)
+	aura_t = pulse
+	for n in get_tree().get_nodes_in_group("enemies"):
+		var e := n as Enemy
+		if e == null or e == self or e.dead or e.boss or e.prop or e.haste_t > pulse * 2.0:
+			continue
+		if ForestRules.in_aura(center(), e.center(), float(a.r)):
+			e.give_haste(float(a.haste), float(a.cd_mult), pulse * 2.0)
+
+## One mark's tick (see _mark_tick).
+func _mark_tick_one(which: String, dt: float) -> bool:
+	match which:
 		"ward":
 			ward_t += dt
 			if ward < ward_max and ward_t >= Tune.f("shield_regrow"):
@@ -1575,11 +1623,23 @@ func _draw_mark(font: Font) -> void:
 		a *= 2.0
 	draw_circle(Vector2(0, -h / 2.0), maxf(w, h) * 0.85, Color(c, a * 0.6))
 	draw_arc(Vector2(0, -h / 2.0), maxf(w, h) * 0.85, 0.0, TAU, 40, Color(c, 0.8), 3.0)
-	if mark == "ward" and ward > 0.0:
+	if mark2 != "":
+		# Second mark (law 14): an outer ring in its colour.
+		var c2 := Color(String(EliteMarks.info(mark2, Tune.data).colour))
+		draw_arc(Vector2(0, -h / 2.0), maxf(w, h) * 0.85 + 7.0, 0.0, TAU, 40, Color(c2, 0.9), 3.0)
+	var au := NaviRunLaws.aura(Navi.level, Navi.table()) if Navi.level > 0 else {}
+	if not au.is_empty() and not dead:
+		# Haste aura (law 14): a thin dashed ring of aura_r in the mark colour.
+		for i in 24:
+			var a0 := i * TAU / 24.0 + anim * 0.4
+			draw_arc(Vector2(0, -h / 2.0), float(au.r), a0, a0 + TAU / 48.0, 4, Color(c, 0.6), 3.0)
+	if has_mark("ward") and ward > 0.0:
 		draw_arc(Vector2(0, -h / 2.0), maxf(w, h) * 0.7, 0.0, TAU * ward / maxf(ward_max, 1.0), 40, Color(c, 0.95), 5.0)
-	if mark == "blast" and dead:
+	if has_mark("blast") and dead:
 		draw_circle(Vector2(0, -h / 2.0), Tune.f("death_blast_r") * mark_blast_t / maxf(Tune.f("death_blast_delay"), 0.01), Color(c, 0.25 if int(mark_blast_t * 12.0) % 2 == 0 else 0.45))
 	var word := String(inf.name)
+	if mark2 != "":
+		word += " · " + String(EliteMarks.info(mark2, Tune.data).name)
 	draw_string_outline(font, Vector2(-80, -h - 40), word, HORIZONTAL_ALIGNMENT_CENTER, 160, 24, 6, Color(0, 0, 0, 0.85))
 	draw_string(font, Vector2(-80, -h - 40), word, HORIZONTAL_ALIGNMENT_CENTER, 160, 24, c)
 	# Bar pattern: striped in the mark colour, always shown for elites.

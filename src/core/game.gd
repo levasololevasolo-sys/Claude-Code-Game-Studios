@@ -18,10 +18,21 @@ var run: RunState = null
 var rng: RunRng = null
 ## Meta as it was when the run started (summary «было → стало»).
 var meta_before: Dictionary = {}
+## `--navi=N` (debug and checks): the виток of this session, -1 = the save's
+## pick. Never written to the save (navi-turns.md; NaviRunLaws).
+var navi_override: int = -1
+
+## The виток named by `--navi=N` in `args` (clamped to 0..`cap`), -1 when absent. Pure.
+static func navi_from_args(args: PackedStringArray, cap: int) -> int:
+	for a in args:
+		if a.begins_with("--navi="):
+			return clampi(int(a.trim_prefix("--navi=")), 0, cap)
+	return -1
 
 func _ready() -> void:
 	UiFont.apply()
 	var fresh := false
+	navi_override = navi_from_args(OS.get_cmdline_user_args(), Navi.cap(Navi.table()))
 	for a in OS.get_cmdline_user_args():
 		if a == "--fresh":
 			fresh = true
@@ -75,6 +86,8 @@ func _sync_difficulty() -> void:
 	Difficulty.current = Difficulty.normalize(meta.difficulty, Difficulty.table())
 	Ash.vows = (meta.story.get("vows", {}) as Dictionary).duplicate()
 	Navi.level = Navi.picked(meta)  # Витки Нави (design/gdd/navi-turns.md)
+	if navi_override >= 0:
+		Navi.level = navi_override  # --navi=N: this session only, the save keeps its pick
 
 ## Writes meta and the run snapshot (with stream states). Points of writing:
 ## haven entry, end of run (ADR-0003); never mid-room.

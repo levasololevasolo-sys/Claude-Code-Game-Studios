@@ -27,7 +27,8 @@
 ## lair, haven, summary) on the Game autoload's RunState. `--run-check=<dir>`
 ## plays it scripted and saves screenshots. The Swamp is one graph level
 ## (GDD level-structure, LevelMode, `--levels=rooms` for the old chain);
-## `--level2-check=<dir>` walks it scripted.
+## `--level2-check=<dir>` walks it scripted. `--navi-check=<dir>` with `--navi=N`
+## (Game: the виток of the session, the save untouched) checks the витки run laws.
 ## Esc / pad Start opens the pause menu (PauseMenu: Продолжить, Настройки, На
 ## заставу). A new save starts on «Былина» with no difficulty
 ## screen (redesign И-3; difficulty.json ask_on_new_save brings the
@@ -124,6 +125,8 @@ var _look: float = 0.0
 var atmosphere: Atmosphere
 ## The whole-location level in graph mode (GDD level-structure), null in a single room.
 var level_room: LevelRoom
+## Витки run laws of this room (null at виток 0).
+var navi_run: NaviRun
 ## Extra vertical camera offset while falling fast (level-structure §3.5), world px.
 var _fall_look: float = 0.0
 
@@ -278,6 +281,10 @@ func _ready() -> void:
 			var l2: Node = (load("res://tests/integration/run/level2_check_driver.gd") as GDScript).new()
 			l2.set("out_dir", a.trim_prefix("--level2-check="))
 			add_child(l2)
+		elif a.begins_with("--navi-check="):  # Витки run laws (with --navi=N)
+			var nc: Node = (load("res://tests/integration/run/navi_check_driver.gd") as GDScript).new()
+			nc.set("out_dir", a.trim_prefix("--navi-check="))
+			add_child(nc)
 		elif a.begins_with("--swap-check="):
 			var swc: Node = (load("res://tests/integration/combat/swap_check_driver.gd") as GDScript).new()
 			swc.set("out_dir", a.trim_prefix("--swap-check="))
@@ -463,6 +470,7 @@ func start_room(layout: Dictionary = {}, p_rng: RandomNumberGenerator = null) ->
 			# Elites (enemies-and-elites §3.6): the layout picks who, the mark fits the kind.
 			if [i, j] in (layout.get("elites", []) as Array):
 				e.mark = EliteMarks.pick(rng, kinds[j], Tune.data)
+				e.mark2 = NaviRunLaws.second_mark(rng, kinds[j], e.mark, Navi.level, Navi.table(), Tune.data)  # law 14
 			var y := Tune.f("ground_y")
 			if bool(table[kinds[j]].get("flies", false)):
 				y = rng.randf_range(float(fly_y[0]), float(fly_y[1]))
@@ -481,6 +489,7 @@ func start_room(layout: Dictionary = {}, p_rng: RandomNumberGenerator = null) ->
 	_spawn_props(layout, rng)
 	_add_hero(loc, vis, Vector2(Tune.f("hero_spawn_x"), Tune.f("ground_y")),
 		Rect2i(0, mini(-400, int(float(layout.get("top", 0.0)) - 40.0)), int(layout.w), int(Tune.f("ground_y") + 220) - mini(-400, int(float(layout.get("top", 0.0)) - 40.0))))
+	_add_navi_run(layout)
 
 ## The hero (keeps the amulet charge), the camera with its limits `lim`, the HUD,
 ## darkness and the room air. Shared by start_room() and start_level().
@@ -588,7 +597,7 @@ func _clear_room() -> void:
 		if c is Room or c is Player or c is Enemy or c is EnemyShot or c is Camera2D or c is CanvasLayer \
 				or c is Flare or c is Darkness or c is Door or c is RewardOrb or c is WeaponDrop or c is HeroShot \
 				or c is Chest or c is Trap or c is FireTrail or c is KnightReward or c is Atmosphere or c is ArtSlice \
-				or c is LevelFlow or c is Seal or c is BreakableWall or c is NavLight or c is Brazier:
+				or c is LevelFlow or c is Seal or c is BreakableWall or c is NavLight or c is Brazier or c is NaviRun:
 			if c is Enemy:
 				c.remove_from_group("enemies")
 			c.queue_free()
@@ -778,6 +787,7 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 			var e := EnemyRoster.make(kinds[j])
 			if j in (pk.elites as Array):
 				e.mark = EliteMarks.pick(rng, kinds[j], Tune.data)
+				e.mark2 = NaviRunLaws.second_mark(rng, kinds[j], e.mark, Navi.level, Navi.table(), Tune.data)  # law 14
 			var x := clampf(at.x + (j - (kinds.size() - 1) / 2.0) * gap, float(sp.x0) + 30.0, float(sp.x1) - 30.0)
 			var y := at.y
 			if bool(table[kinds[j]].get("flies", false)):
@@ -875,6 +885,17 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 	_add_hero(loc, vis, start, Rect2i(0, 0, int(lr.cols * lr.cell), int(lr.rows * lr.cell)))
 	# Darkness grows with depth (level-structure §3.8 item 4) — LevelFlow updates it per band.
 	cam.reset_smoothing()
+	_add_navi_run({})
+
+## Витки Нави run laws (NaviRun: law 12 reinforcements, the boss-law omen post),
+## only on a виток above 0.
+func _add_navi_run(layout: Dictionary) -> void:
+	if Navi.level <= 0:
+		return
+	navi_run = NaviRun.new()
+	navi_run.world = self
+	navi_run.layout = layout
+	add_child(navi_run)
 
 ## БЛ-1: threat budget still free per room (room index; -1 = the chunk room).
 var _threat_left: Dictionary = {}

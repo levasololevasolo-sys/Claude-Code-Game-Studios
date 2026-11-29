@@ -216,7 +216,7 @@ static func chunk_room(rng: RandomNumberGenerator, k: int, tier: int, t: Diction
 	# Elites (enemies-and-elites §3.6): elite_chance x 0.5 per member, at most elite_max.
 	var force := int(opts.get("elite_force", 0))
 	if bool(opts.get("elites_ok", false)) or force > 0:
-		var cap := maxi(int(t.get("elite_max", 2)), force)
+		var cap := maxi(int(t.get("elite_max", 2)) + int(opts.get("elite_max_add", 0)), force)
 		for pi in out.packs.size():
 			for j in (out.packs[pi] as Array).size():
 				if out.elites.size() >= cap:

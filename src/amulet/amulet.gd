@@ -133,6 +133,8 @@ func try_fire(ember_rest: float = 0.0) -> float:
 func tick(dt: float) -> void:
 	fizzle_t = maxf(0.0, fizzle_t - dt)
 
-## Light radius around the hero right now (F4).
+## Light radius around the hero right now (F4), × the виток's law 9
+## (NaviRunLaws.light_mult, 1.0 below виток 9).
 func light_radius() -> float:
-	return AmuletRules.light_radius(charge, tune, 1.0, mod("light_base_mult"))
+	var r := AmuletRules.light_radius(charge, tune, 1.0, mod("light_base_mult"))
+	return r * NaviRunLaws.light_mult() if Navi.level > 0 else r

@@ -321,10 +321,17 @@ func _enter_level(rng: RandomNumberGenerator) -> void:
 ## (graph mode): {seed, lib, lib_id, lt, opts}. `unl` is DoorRules.unlocks.
 func level_params(run_seed: int, tier: int, lib_id: String, unl: Dictionary) -> Dictionary:
 	var types: Array = unl.get("types", [])
+	var nt := Navi.table()
 	var opts := { "knight": knight_tier != tier, "secret_ok": "cache" in types,
-		"elites_ok": tier >= int(Tune.f("elite_from_tier")) and game.meta.bosses_beaten() > 0 }
+		"elites_ok": NaviRunLaws.elites_ok(tier, int(Tune.f("elite_from_tier")), game.meta.bosses_beaten(), Navi.level, nt) }
 	var lt := LevelGen.tuning_for(Tune.data)
 	lt["elite_chance"] = float(lt.get("elite_chance", 0.18)) * Ash.mult("elite")  # Пепел «Отборная стая»
+	if Navi.level > 0:
+		# Витки laws 6 / F3 (navi-turns.md §3.5): more elites, one more per pack, the first room.
+		lt["elite_chance"] = NaviRunLaws.elite_chance(float(lt.elite_chance), Navi.level, nt)
+		lt["elite_max"] = NaviRunLaws.elite_max(int(lt.get("elite_max", 2)), Navi.level, nt)
+		if NaviRunLaws.first_room_elite(Navi.level, nt):
+			opts["first_elite"] = true
 	return { "seed": level_seed_override if level_seed_override >= 0 else LevelGen.level_seed(run_seed, tier),
 		"lib_id": lib_id, "lib": LevelGen.library(lib_id), "tier": tier,
 		"lt": LevelGen.with_seals(lt, Tune.table("artifacts"), tier), "opts": opts }
@@ -497,10 +504,19 @@ func room_opts() -> Dictionary:
 	if knight:
 		knight_tier = run.tier
 	var types: Array = _unl.get("types", [])
-	return { "knight": knight,
-		"elites_ok": run.tier >= int(Tune.f("elite_from_tier")) and game.meta.bosses_beaten() > 0,
+	var nt := Navi.table()
+	var o := { "knight": knight,
+		"elites_ok": NaviRunLaws.elites_ok(run.tier, int(Tune.f("elite_from_tier")), game.meta.bosses_beaten(), Navi.level, nt),
 		"secret_ok": not (run.tier == 1 and run.room_k == 1) and "cache" in types,
 		"loc": String(_loc().get("lib", "swamp")), "elite_mult": Ash.mult("elite") }
+	if Navi.level > 0:
+		# Витки law 6 / F3 (navi-turns.md §3.5): chance, one more per pack, the first room.
+		var c0 := Tune.f("elite_chance")
+		o["elite_mult"] = NaviRunLaws.elite_chance(c0 * Ash.mult("elite"), Navi.level, nt) / maxf(c0, 0.0001)
+		o["elite_max_add"] = NaviRunLaws.elite_max(0, Navi.level, nt)
+		if NaviRunLaws.first_room_elite(Navi.level, nt) and run.room_k == 1:
+			o["elite_force"] = 1
+	return o
 
 ## A chest was opened (§3.13): ordinary 18 embers, 3 resource, drop_from("chest");
 ## secret pocket 40 embers, 6 resource, drop_from("cache"), 50% heal 20.

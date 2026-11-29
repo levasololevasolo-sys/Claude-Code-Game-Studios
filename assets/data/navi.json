@@ -13,7 +13,12 @@
  "omen": {
   "_note": "Boss laws (type boss): in the first combat room of the run a Навья вешка (code-drawn sign of the boss that just changed) stands at the room centre for show_time s; the line comes from navi_lines.json key omen_<boss> (narrative thread), fallback = the stage line below.",
   "show_time": 4.0,
-  "r": 60
+  "r": 60,
+  "_glyphs": "Glyph carved on the post per boss (NaviOmen draws it in the boss colour, bosses.json color): wave, eye, hut, snow, heads, needle. fade = s of fade in/out; rise = px the line floats up over show_time; post_h = post height px.",
+  "glyphs": { "kikimora": "wave", "likho": "eye", "yaga": "hut", "morena": "snow", "gorynych": "heads", "koschei": "needle" },
+  "fade": 0.5,
+  "rise": 40,
+  "post_h": 150
  },
  "levels": [
   {"n": 1, "id": "obman", "name": "Закон Обмана", "desc": "Нечисть научилась ложному замаху: не бей на первый блеск.", "type": "behaviour", "fx": {"behaviours": ["feint"]}},
@@ -65,7 +70,11 @@
   "n": 2,
   "warn": 0.8,
   "pool": "location_roster+new_kinds",
-  "not_in": ["boss", "mini_boss", "shrine", "first_run"]
+  "not_in": ["boss", "mini_boss", "shrine", "first_run"],
+  "_loc_keys": "navi kinds `location` key per location tier when it differs from locations.json lib (tiers 4 and 5 reuse the swamp lib). edge_inset = px inside the view edge where they appear; dust_w = dust stripe width px.",
+  "loc_keys": { "4": "bridge", "5": "koschei" },
+  "edge_inset": 60,
+  "dust_w": 90
  },
  "elite": {
   "_note": "Elite rules by виток, on top of tuning.json elite_*. chance = min(chance_cap, elite_chance + chance_per_level*N + chance_from_6*[N>=6]). From 6: elite_from_tier -> 1, the first combat room of each location has a guaranteed elite (first_room_elite), max +1. From 14: second_mark_chance of a second mark (not forbidden, not equal), aura haste on allies.",
@@ -81,7 +90,8 @@
   "aura_from": 14,
   "aura_r": 240,
   "aura_haste": 1.15,
-  "aura_cd_mult": 0.87
+  "aura_cd_mult": 0.87,
+  "aura_pulse": 0.25
  },
  "boss_stages": {
   "_note": "Навья стадия = an extra phase after the last phase. Boss max hp H' = H*(1+s) with s = sum of hp_share of the open stages; old phase marks m -> (s+m)/(1+s); stage mark = s_rest/(1+s). The finisher (on_break) moves to the last open stage. moves: wind = wind-up s (before the wind multipliers, never under bosses.json min_windup), sign = telegraph, dmg_* = x boss dmg, weights = [stage]. rest = s between moves.",
