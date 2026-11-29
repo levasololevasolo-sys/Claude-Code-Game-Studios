@@ -1,0 +1,14 @@
+OK   the main menu opens
+OK   a run is on (phase level)
+OK   tier 1 Топь Кикиморы, level: current=swamp (playing true, mus_swamp.ogg + cave stem)
+OK   tier 1 lair of kikimora: current=boss_kikimora (playing true, mus_boss_kikimora.ogg)
+OK   tier 2 Тёмный бор, level: current=forest (playing true, mus_forest.ogg + cave stem)
+OK   tier 2 lair of likho: current=boss_likho (playing true, mus_boss_likho.ogg)
+OK   tier 2 lair of the alt boss yaga: current=boss_yaga (playing true, mus_boss_yaga.ogg)
+OK   tier 3 Царство Морены, level: current=frost (playing true, mus_frost.ogg + cave stem)
+OK   tier 3 lair of morena: current=boss_morena (playing true, mus_boss_morena.ogg)
+OK   tier 4 Калинов мост, level: current=bridge (playing true, mus_bridge.ogg + cave stem)
+OK   tier 4 lair of gorynych: current=boss_gorynych (playing true, mus_boss_gorynych.ogg)
+OK   tier 5 Кощеево царство, level: current=koschei (playing true, mus_koschei.ogg + cave stem)
+OK   tier 5 lair of koschei: current=boss_koschei (playing true, mus_boss_koschei.ogg)
+DONE: 0 failed checks
