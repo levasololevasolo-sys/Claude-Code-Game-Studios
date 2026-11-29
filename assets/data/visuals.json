@@ -12,6 +12,53 @@
     "drag_up": 80,
     "drag_down": 40
   },
+  "hit_react": {
+    "_note": "А-3 lite: drawn enemy body on a landed blow (DrawnEnemyVisual._on_hit_react, EnemyFeel.hit_react): squash = share the body flattens at the hit (it then overshoots into a small stretch), push = px the sprite recoils along the blow and eases back (the hit box does not move: real knockback stays in DamageRules), time s. heavy_mult for finishers and crits, boss_mult for bosses. Visual only.",
+    "time": 0.2,
+    "squash": 0.2,
+    "push": 9.0,
+    "heavy_mult": 1.5,
+    "boss_mult": 0.35
+  },
+  "build_tint": {
+    "_note": "А-6: the swing trails (WeaponSmear, the rig's smear) and the hero's amulet glow, Flare breath ring and light circle (darkness.gdshader light_tint, light_mix) take the colour of the dominant god of the run build (BuildTint.dominant: most runes held, ties to the latest taken, Rod never). min_runes = runes of that god before the tint shows; *_mix = share of the god colour (gods.json colour) mixed in.",
+    "min_runes": 1,
+    "smear_mix": 0.6,
+    "glow_mix": 0.55,
+    "light_mix": 0.22
+  },
+  "backdrop_vary": {
+    "_note": "А-5 lite: painted tex_list layers (Backdrop._variants) break their visible repeat: each laid tile is a seeded (variant, mirror) look never equal to either of the two before it, mirrored tiles keep the feathered seam on their left (backdrop_tile.gdshader), and each tile sits jitter_y px up or down (the stretched caps hide the edge).",
+    "mirror": true,
+    "jitter_y": 34
+  },
+  "foreground": {
+    "_note": "А-5 lite: procedural foreground band at the bottom of the screen (src/world/foreground_band.gd), in front of the room and under the HUD: dark ink reeds / grass / stumps and a fog veil, parallax par x the camera. h = band height px (1080p screen), reeds per 1000 screen px, reed_h [min, max] px, fog_a = veil alpha at the bottom edge, ink = silhouette colour, fog = veil colour per style (missing = the style fog).",
+    "h": 130,
+    "par": 1.25,
+    "reeds": 22,
+    "reed_h": [40, 120],
+    "fog_a": 0.55,
+    "ink": "#0e0a08",
+    "ink_a": 0.92,
+    "rim": "#6f7fb8",
+    "rim_a": 0.35,
+    "fog": {
+      "ruins": "#4a5a7a",
+      "forest": "#3e4a6a",
+      "frost": "#7a8ab8",
+      "bridge": "#4a4a6a",
+      "koschei": "#3a3050"
+    }
+  },
+  "ink_ring": {
+    "_note": "Inked painterly rings (src/vfx/ink_stroke.gd) for the Перехват / Flare ring and the execution rings and thorns: wobble = share of the radius the brush line wanders, pressure = how much the stroke width swells and thins along the ring (0..1), gaps = dry-brush breaks per ring, ink_k = ink underlay width over the colour stroke, splat = ink flecks thrown outside the ring.",
+    "wobble": 0.035,
+    "pressure": 0.55,
+    "gaps": 3,
+    "ink_k": 2.0,
+    "splat": 9
+  },
   "parry_wave": {
     "_note": "Parry shock wave in the post layer (src/world/post_fx.gd shockwave, post_fx.gdshader): dur s (real time), radius and width as shares of the screen height, amp = how far the ring bends the picture (screen uv).",
     "dur": 0.35,

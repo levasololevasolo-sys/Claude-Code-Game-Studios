@@ -291,7 +291,7 @@ func _apply_glow() -> void:
 	var fill := 0.0
 	if player.amulet:
 		fill = clampf(player.amulet.charge / maxf(player.amulet.ready_at(), 0.001), 0.0, 1.5)
-	_glow.modulate = Color(GLOW_COLOR, 0.35 + 0.35 * fill)
+	_glow.modulate = Color(BuildTint.for_hero(player, GLOW_COLOR, "glow_mix"), 0.35 + 0.35 * fill)
 	_glow.scale = Vector2.ONE * (0.22 + 0.16 * fill)
 
 ## Samples the weapon line over the last SMEAR_SPAN of progress by seeking the
@@ -318,10 +318,11 @@ func _sample_smear(anim_name: String, k: float, length: float) -> void:
 
 func _draw_smear() -> void:
 	var n := _smear_pts.size() / 2
+	var sc := BuildTint.for_hero(player, SMEAR_COLOR, "smear_mix")
 	for i in n - 1:
 		var a := 0.42 * (1.0 - float(i) / float(n - 1))
 		var quad := PackedVector2Array([_smear_pts[i * 2], _smear_pts[i * 2 + 2], _smear_pts[i * 2 + 3], _smear_pts[i * 2 + 1]])
-		_smear.draw_colored_polygon(quad, Color(SMEAR_COLOR, a))
+		_smear.draw_colored_polygon(quad, Color(sc, a))
 
 ## Dash ghosts (world space, from Player.ghosts) and the Flare breath ring.
 func _draw_fx() -> void:
@@ -335,7 +336,7 @@ func _draw_fx() -> void:
 	_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if player.flare_t > 0.0:
 		var k := player.flare_t / maxf(Tune.f("flare_windup"), 0.01)
-		_fx.draw_arc(_glow.global_position, 12.0 + 80.0 * k, 0.0, TAU, 40, Color(GLOW_COLOR, 0.9), 3.0)
+		_fx.draw_arc(_glow.global_position, 12.0 + 80.0 * k, 0.0, TAU, 40, Color(BuildTint.for_hero(player, GLOW_COLOR, "glow_mix"), 0.9), 3.0)
 
 func _on_hurt(_amount: float, _hit: Hit) -> void:
 	_hurt_t = HURT_TIME

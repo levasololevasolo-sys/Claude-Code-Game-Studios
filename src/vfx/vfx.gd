@@ -202,6 +202,8 @@ func death_fx(material: String, at: Vector2, dir: Vector2, body: Rect2, body_col
 	if paint and level() > 0:
 		paint.death(material, at, floor_y, body.size.x)
 	var made := emit_specs(m.get("death", []), at, dir, true, ctx)
+	# А-3 lite: the location's own death matter (mud, wood chips, ice shards).
+	made += emit_specs(VfxRules.biome_death(style, data), at, dir, true, ctx)
 	ctx.extra = maxf(1.0, body.size.x * body.size.y / 2600.0)
 	return made + emit_specs(data.get("dissolve", []), at, Vector2.UP, false, ctx)
 

@@ -119,7 +119,7 @@ func _ready() -> void:
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	var origin: Array = _meta.get("origin", [0, 0])
 	_sprite.offset = -Vector2(float(origin[0]), float(origin[1]))
-	_sprite.scale = Vector2.ONE / maxf(float(registry().get("px_per_world", 1.5)), 0.01)
+	_sprite.scale = Vector2.ONE / maxf(float(registry().get("px_per_world", 1.5)), 0.01) * (enemy.vis_scale if enemy else 1.0)
 	add_child(_sprite)
 	_make_rim()
 	if enemy:
@@ -128,6 +128,7 @@ func _ready() -> void:
 		enemy.limb_severed.connect(_on_limb_severed)
 		if _meta.has("block"):
 			enemy.damaged.connect(_on_damaged)
+		enemy.damaged.connect(_on_hit_react)
 		_prev_st = enemy.st
 	_show("idle")
 	_ice_look()
@@ -256,7 +257,10 @@ func _process(dt: float) -> void:
 	var done := _advance(dt, a, k)
 	if done and _oneshot == anim:
 		_oneshot = ""
-	scale.x = float(enemy.face)
+	_react_t += dt
+	var r := EnemyFeel.hit_react(_react_t, float(_react.get("time", 0.0)), float(_react.get("squash", 0.0)), float(_react.get("push", 0.0)))
+	scale = Vector2(float(enemy.face) * r.x, r.y)
+	position.x = r.z * _react_dir
 	if _rim:
 		_rim.frame = _sprite.frame
 		_rim_mat.set_shader_parameter("fade", 0.0 if enemy.dead else 1.0)
@@ -376,8 +380,30 @@ func _on_limb_severed(_e: Enemy, limb: String) -> void:
 	if limb == "head":
 		# The head part flies about its centre (LimbPart puts the origin there).
 		pivot = tex.get_size() * 0.5
-	part.use_sprite(tex, pivot, 1.0 / maxf(float(registry().get("px_per_world", 1.5)), 0.01), enemy.face)
+	part.use_sprite(tex, pivot, enemy.vis_scale / maxf(float(registry().get("px_per_world", 1.5)), 0.01), enemy.face)
 
+
+## Hit reaction now playing (А-3 lite): visuals.json "hit_react" scaled for
+## this blow ({} = none), seconds since it began, recoil direction (+1 = right).
+var _react: Dictionary = {}
+var _react_t: float = 99.0
+var _react_dir: float = 0.0
+
+## Starts the squash-and-recoil of a landed blow (visuals.json "hit_react":
+## time, squash, push px; heavy_mult for finishers and crits, boss_mult for
+## bosses). Ticks (burn, bleed) and fully blocked hits do not react.
+func _on_hit_react(_e: Enemy, amount: float, hit: Hit) -> void:
+	if hit == null or enemy.dead or hit.kind == Hit.Kind.TICK or amount <= 0.01:
+		return
+	var cfg: Dictionary = Tune.table("visuals").get("hit_react", {})
+	if cfg.is_empty():
+		return
+	var k := float(cfg.get("heavy_mult", 1.5)) if hit.finisher or bool(hit.mods.get("crit", false)) else 1.0
+	if enemy.boss:
+		k *= float(cfg.get("boss_mult", 0.35))
+	_react = { "time": float(cfg.get("time", 0.2)), "squash": float(cfg.get("squash", 0.2)) * k, "push": float(cfg.get("push", 8.0)) * k }
+	_react_t = 0.0
+	_react_dir = signf(enemy.position.x - hit.from_x) if enemy.position.x != hit.from_x else -float(enemy.face)
 
 ## Front shield took the hit (registry "block", the shield-bearer): the block one-shot.
 func _on_damaged(_e: Enemy, _amount: float, hit: Hit) -> void:

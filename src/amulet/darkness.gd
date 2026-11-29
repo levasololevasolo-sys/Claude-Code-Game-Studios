@@ -80,6 +80,7 @@ func _process(_dt: float) -> void:
 	_mat.set_shader_parameter("light_r", light_r)
 	_mat.set_shader_parameter("spots", arr)
 	_mat.set_shader_parameter("spot_count", spot_count)
+	_mat.set_shader_parameter("light_tint", BuildTint.for_hero(p, Color.WHITE, "light_mix"))
 	queue_redraw()
 
 func _draw() -> void:

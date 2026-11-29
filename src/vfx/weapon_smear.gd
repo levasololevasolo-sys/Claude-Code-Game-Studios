@@ -61,6 +61,7 @@ func _draw() -> void:
 	var inner: Dictionary = spec.inner
 	var r0 := length * float(inner.get(hero.weapon.body_id(), 0.3))
 	var col := hero.weapon.colour().lerp(Color(String(spec.col)), float(spec.col_mix))
+	col = BuildTint.for_hero(hero, col, "smear_mix")  # А-6: the dominant god's colour
 	var hand := hero.weapon_hand()
 	var pts := ribbon(hand, dirs, r0, length)
 	var q := pts.size() / 4
