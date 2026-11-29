@@ -183,6 +183,8 @@ var spin_t: float = 0.0
 var _spin_k: float = 0.0
 var _spin_move: float = 1.0
 var _spin_pull: bool = false
+## Knockback of a spin tick as × knockback (the spin row's kb; not the finisher's).
+var _spin_kb: float = 1.0
 ## Own moveset: the finisher mover (dash_slash / reap) seconds left and px/s,
 ## where the dash started (its sweep is hit), and the reap's front half.
 var _mv_t: float = 0.0
@@ -541,8 +543,16 @@ func _update_attack(dt: float, on_floor: bool) -> void:
 			if combo == times.size() and not swap_now:
 				_start_fin_move(b)
 	if _mv_t > 0.0:
+		# the last tick covers only what is left; then the mover stops dead, or its
+		# speed was left on the hero and dash_slash slid ~320 px instead of 220
+		velocity.x = _mv_v * minf(dt, _mv_t) / maxf(dt, 0.0001)
 		_mv_t -= dt
-		velocity.x = _mv_v
+		if not is_nan(_mv_from):
+			# dash_slash leaves the dash's ghosts, so the cut path reads
+			ghosts.append({ "p": position, "t": Tune.f("ghost_life"), "face": face })
+	elif _mv_v != 0.0:
+		velocity.x = 0.0
+		_mv_v = 0.0
 	if atk_t > 0.0:
 		atk_t -= dt
 		if _fin_hits_left > 0:
@@ -579,6 +589,7 @@ func _reset_moves() -> void:
 	if spin_t > 0.0:
 		_end_spin()
 	_mv_t = 0.0
+	_mv_v = 0.0
 	_mv_from = NAN
 	_reap = false
 	_reap_front = false
@@ -615,6 +626,7 @@ func _start_spin(row: Dictionary) -> void:
 	_spin_k = float(row.get("k", 0.5))
 	_spin_move = float(row.get("move", 1.0))
 	_spin_pull = bool(row.get("pull_end", false))
+	_spin_kb = float(row.get("kb", 1.0))
 	_fin_hits_left = int(floorf(dur / tick + 0.001)) - 1
 	_fin_hits_t = tick
 	_fin_hits_gap = tick
@@ -815,8 +827,11 @@ func _strike_hits() -> void:
 		var hit := Hit.make(Hit.Kind.STRIKE,
 			base,
 			position.x if atk_dir == "side" else e.position.x - face,
-			DamageRules.strike_knockback(Tune.f("knockback"), fin, fin_kb) * float(b.get("kb_mult", 1.0)))
+			DamageRules.strike_knockback(Tune.f("knockback"), fin and spin_t <= 0.0, fin_kb) * float(b.get("kb_mult", 1.0)))
 		hit.finisher = fin
+		if spin_t > 0.0:
+			# a spin tick (GD-04) pushes lightly, or the foes fly out of the spin
+			hit.kb *= _spin_kb
 		hit.source = self
 		if cm > 1.0:
 			hit.mods["crit"] = true
@@ -830,7 +845,7 @@ func _strike_hits() -> void:
 			hit.kb *= float(b.get("fin_kb_x", 1.0))
 		if charged_now:
 			var cg := charged_row()
-			hit.kb *= float(cg.get("kb", 1.0))
+			hit.kb *= float(cg.get("kb", 1.0)) if spin_t <= 0.0 else 1.0
 			hit.stun = maxf(hit.stun, float(cg.get("stun", 0.0)))
 			hit.pierce = hit.pierce or bool(cg.get("pierce", false))
 		# Limb zones (limb-zones F1): which part the blade meets on this enemy.
@@ -866,9 +881,10 @@ func _strike_hits() -> void:
 		if world:
 			# weight per strike body (review P1-1): hammer heavy, sickles light
 			var br := _body()
-			world.request_hitstop(float(br.get("hitstop", Tune.f("hitstop"))) * (1.5 if fin else 1.0))
+			var heavy := fin and spin_t <= 0.0  # spin ticks hit as plain strikes
+			world.request_hitstop(float(br.get("hitstop", Tune.f("hitstop"))) * (1.5 if heavy else 1.0))
 			var sh := float(br.get("shake", Tune.f("shake_hit")))
-			world.add_shake(sh * 2.0 if fin else sh)
+			world.add_shake(sh * 2.0 if heavy else sh)
 		hit_landed.emit(e, dealt)
 
 # ---------------- weapon mechanics (weapons-and-loot §3.3, §3.6) ----------------
