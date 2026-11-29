@@ -23,7 +23,26 @@ var black: bool = false
 var hero_name: String = ""
 ## Open box or card, null when none.
 var current: Control
+## The needle was broken this run (steps with "if": {"needle": ...}).
+var needle: bool = false
+## Steps actually played, in order (checks and tests read it).
+var played: Array = []
 var _back: CanvasLayer
+
+## Scene `id` of scenes.json (its "steps" and "sets") for `p_world`; `p_black`
+## puts it on black. Redesign Н-1: koschei_first, koschei_truth, ending,
+## epilogue_base and first_win all go through here.
+static func named(p_world: Node, p_meta: MetaState, id: String, p_black: bool = true, p_needle: bool = false) -> StoryScene:
+	var row: Dictionary = Tune.table("scenes").get(id, {})
+	var s := StoryScene.new()
+	s.name = "StoryScene_" + id
+	s.world = p_world
+	s.meta = p_meta
+	s.steps = row.get("steps", [])
+	s.sets = row.get("sets", [])
+	s.black = p_black
+	s.needle = p_needle
+	return s
 
 ## The first-win scene (§2) for `p_world`, black backdrop.
 static func first_win(p_world: Node, p_meta: MetaState) -> StoryScene:
@@ -52,6 +71,11 @@ func _ready() -> void:
 
 func _run() -> void:
 	for i in steps.size():
+		# Redesign Н-1: "if" (flags_all / flags_none / needle) skips a step;
+		# flags are read live, so a choice earlier in the scene steers later steps.
+		if not StoryRules.step_ok(steps[i], meta.story.flags, needle):
+			continue
+		played.append(steps[i])
 		step_started.emit(i, steps[i])
 		await play_step(steps[i])
 	for f: String in sets:
@@ -94,6 +118,14 @@ func play_step(step: Dictionary) -> void:
 		if cs != "":
 			col = Color(cs)
 	var box := DialogueBox.new()
+	var ids: Array = []
+	if step.has("choice"):  # §4.3.11: the one two-button choice («перейти / остаться»)
+		for o: Dictionary in step.get("options", []):
+			ids.append(String(o.get("id", "")))
+			box.options.append(String(o.get("ru", "")))
+		box.picked.connect(func(k: int) -> void:
+			if k >= 0 and k < ids.size():
+				StoryRules.choose(meta, String(step.choice), String(ids[k])))
 	box.speaker = speaker
 	box.text = text
 	box.speaker_colour = col

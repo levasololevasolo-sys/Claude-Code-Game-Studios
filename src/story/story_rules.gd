@@ -263,3 +263,43 @@ static func note_thread(meta: MetaState, location: String, max_k: int) -> int:
 	th[location] = k
 	meta.story["threads"] = th
 	return k
+
+# ---------------- main line scenes (redesign Н-1) ----------------
+
+## prologue-and-endings §2-4: the story scenes a won run plays, in order.
+## `wins_before` = meta.wins before this win, `needle` = the needle was broken
+## this run, `flags` = meta.story.flags, `trig` = scenes.json "triggers"
+## (truth_wins_min, ending_wins_min). First win: koschei_first then first_win
+## (end of act I). A needle win with wins_before >= ending_wins_min and no
+## finale_seen: the true end «bridge_whole» (its own ending and epilogue_base
+## follow inside it), after koschei_truth if that was never seen. A needle win
+## with wins_before >= truth_wins_min: koschei_truth once. Otherwise none.
+static func win_scenes(wins_before: int, needle: bool, flags: Dictionary, trig: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	if wins_before <= 0:
+		out.append_array(["koschei_first", "first_win"])
+		return out
+	if not needle or flags.has("finale_seen"):
+		return out
+	var truth_ok := wins_before >= int(trig.get("truth_wins_min", 1)) and not flags.has("koschei_truth_seen")
+	if wins_before >= int(trig.get("ending_wins_min", 4)):
+		if truth_ok:
+			out.append("koschei_truth")
+		out.append("bridge_whole")
+	elif truth_ok:
+		out.append("koschei_truth")
+	return out
+
+## True when a scene step's optional `if` holds: flags_all / flags_none against
+## `flags`, `needle` (bool) against `needle`. A step without `if` always plays.
+static func step_ok(step: Dictionary, flags: Dictionary, needle: bool = false) -> bool:
+	var w: Dictionary = step.get("if", {})
+	for f: String in w.get("flags_all", []):
+		if not flags.has(f):
+			return false
+	for f: String in w.get("flags_none", []):
+		if flags.has(f):
+			return false
+	if w.has("needle") and bool(w.needle) != needle:
+		return false
+	return true

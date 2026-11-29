@@ -1007,22 +1007,36 @@ func _death_pull() -> void:
 	dp.lift = Tune.f("death_pull_lift")
 	world.add_child(dp)
 
-## The run is won: the first win plays StoryScene "first_win" (a text sequence),
-## then endRun with outcome "win".
+## The run is won: the main line scenes of this win (StoryRules.win_scenes,
+## redesign Н-1: koschei_first + first_win, koschei_truth, the true end
+## bridge_whole staged by Finale) play in order, then endRun with outcome "win".
 func _win() -> void:
 	phase = "busy"
-	_note("win: last built boss of tier %d beaten (wins before %d)" % [run.tier, game.meta.wins])
+	_note("win: last built boss of tier %d beaten (wins before %d, needle %s)" % [run.tier, game.meta.wins, run.needle])
 	if win_hook.is_valid():
 		win_hook.call()
 		return
-	if game.meta.wins == 0:
-		scene = StoryScene.first_win(world, game.meta)
-		scene.finished.connect(func() -> void:
-			scene = null
-			finish("win"))
-		world.add_child(scene)
-	else:
-		finish("win")
+	var ids := StoryRules.win_scenes(game.meta.wins, run.needle, game.meta.story.flags,
+		Tune.table("scenes").get("triggers", {}))
+	_note("win scenes: %s" % ", ".join(PackedStringArray(ids)))
+	for id in ids:
+		if id == "bridge_whole":
+			var fin := Finale.new()
+			fin.world = world
+			fin.meta = game.meta
+			scene = fin
+			world.scene_node = fin
+			world.add_child(fin)
+			await fin.finished
+		else:
+			var s := StoryScene.named(world, game.meta, id, true, run.needle)
+			if id == "first_win":
+				s.hero_name = "Нитка"
+			scene = s
+			world.add_child(s)
+			await s.finished
+	scene = null
+	finish("win")
 
 ## endRun (economy-and-meta §3.7) and the summary; closing it starts a new run.
 func finish(outcome: String) -> void:
@@ -1056,6 +1070,7 @@ func _show_summary(summary: Dictionary, b: RunBuild) -> void:
 		else:
 			enter_base.call_deferred())
 	_note("run ended (%s): %s" % [String(summary.get("outcome", "")), " | ".join(scr.lines())])
+	_note("bylina: %s" % " / ".join(scr.bylina()))
 	_show(scr, 30)
 
 ## The base between runs (economy-and-meta §3.6): the yard is a room without
@@ -1098,6 +1113,9 @@ func _on_enemy_killed(enemy: Node2D, _hit: RefCounted) -> void:
 	var e := enemy as Enemy
 	run.kills += 1
 	_udal_kill(e)
+	if e is KoscheiBoss and (e as KoscheiBoss).needle_broken and not run.needle:  # redesign Н-1
+		run.needle = true
+		StoryRules.note_needle(game.meta, run.story_ev)
 	StoryRules.note_kill(game.meta, String(_loc().get("boss", "boss")) if e.boss else e.kind_id)
 	if _hit is Hit and bool((_hit as Hit).mods.get("lore_finish", false)):  # «Закон нечисти» finisher bonus (СВ-2 У-7)
 		run.embers += int((Tune.data.get("lore", {}) as Dictionary).get("finish_embers", 0))
