@@ -117,8 +117,8 @@ func _run() -> void:
 	(b.screen as DialogueBox).close()
 	await _frames(3)
 	# Капище
-	game.meta.embers = 20000
-	game.meta.res = { "gears": 400, "bronze": 400, "pearls": 400, "cores": 20 }
+	game.meta.embers = 50000
+	game.meta.res = { "gears": 1000, "bronze": 1000, "pearls": 1000, "cores": 40 }
 	await _walk_to(_station_x("chur"))
 	b.use("chur")
 	await _wait(func() -> bool: return b.screen is DialogueBox, 60)
@@ -127,7 +127,7 @@ func _run() -> void:
 	ok = await _wait(func() -> bool: return b.screen is ShopScreen, 60)
 	_check(ok, "Капище menu opens after Чур's line")
 	(b.screen as ShopScreen).pick(0)
-	_check(int(game.meta.up.reroll) == 1 and game.meta.embers == 20000 - 60, "Второй взгляд bought: reroll %d, embers %d" % [int(game.meta.up.reroll), game.meta.embers])
+	_check(int(game.meta.up.reroll) == 1 and game.meta.embers == 50000 - 60, "Второй взгляд bought: reroll %d, embers %d" % [int(game.meta.up.reroll), game.meta.embers])
 	# fix-plan P1-6: «Крепкая сума» and the endless offering to Род.
 	var kap := b.screen as ShopScreen
 	var kids: Array = (Tune.table("base").kapishe as Dictionary).keys()
@@ -151,7 +151,7 @@ func _run() -> void:
 	ok = await _wait(func() -> bool: return b.screen is ShopScreen, 60)
 	var amulets: Array = (Tune.table("base").amulets as Dictionary).keys()
 	(b.screen as ShopScreen).pick(amulets.find("beam"))
-	_check(game.meta.lantern == "beam" and game.meta.lanterns.has("beam") and int(game.meta.res.cores) == 19, "Луч bought and worn at Сова")
+	_check(game.meta.lantern == "beam" and game.meta.lanterns.has("beam") and int(game.meta.res.cores) == 39, "Луч bought and worn at Сова")
 	# fix-plan P1-14: «Летопись Нави» behind Сова's last row.
 	StoryRules.note_kill(game.meta, "bat")
 	StoryRules.note_kill(game.meta, "crawler")
@@ -182,7 +182,7 @@ func _run() -> void:
 	var slots: Array = (Tune.table("armor").slots as Dictionary).keys()
 	var before: int = game.meta.embers
 	shop.pick(slots.find("torso"))
-	_check(int(game.meta.armor.torso) == 1 and game.meta.embers == before - 150, "torso tier 1 for 150 embers")
+	_check(int(game.meta.armor.torso) == 1 and game.meta.embers == before - _tier1_embers(), "torso tier 1 for %d embers" % _tier1_embers())
 	shop.pick(slots.find("torso"))
 	shop.pick(slots.find("torso"))
 	_check(int(game.meta.armor.torso) == 2 and shop.status.begins_with("Сначала"), "even growth blocks torso 3: «%s»" % shop.status)
@@ -293,3 +293,9 @@ func _look_tier() -> int:
 		var h := int(hv.tiers.get("helmet", 0))
 		return h if h == int(hv.tiers.get("torso_armor", 0)) else 0
 	return int(vis.get("tier")) if vis and vis.get("tier") != null else 0
+
+
+## Tier-1 armor price in embers from armor.json: round(e1 × cost_scale).
+func _tier1_embers() -> int:
+	var t: Dictionary = Tune.table("armor")
+	return roundi(float(t.get("e1", 150)) * float(t.get("cost_scale", 1.0)))

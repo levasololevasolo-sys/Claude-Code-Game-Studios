@@ -1,0 +1,15 @@
+OK   DarkAudio lives under the room's Darkness
+OK   generic flare / rune_chime muted while the room is live
+OK   charge 0: Music low-pass on at 912 Hz (target 900, charge 0.0, time_scale 1.00)
+OK   charge 0: Amb low-pass on
+OK   wolf outside the light heard: 1 voice(s), growl loop true
+screenshot dark-audio-0.png
+OK   charge steps play the ladder note
+OK   charge 100 plays the full-charge chord
+OK   charge 100: Music filter open (off), cutoff 19857 Hz
+OK   Flare dawn: filter off at charge 0, reverb wet 0.36
+OK   Flare plays Перун's Flare motif
+screenshot dark-audio-dawn.png
+OK   rune taken: Жива motif + epic sting
+OK   duo: two motifs at once
+DONE: 0 failed checks

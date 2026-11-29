@@ -148,7 +148,8 @@ func _run() -> void:
 	var fl := _d.flow
 	_w.player.scripted = true
 	_w.player.inv = 1.0e6
-	_check((lv.forks as Array).size() == 3, "3 forks: trails %s" % [(lv.forks as Array).map(func(f: Dictionary) -> int: return (f.trails as Array).size())])
+	var want_forks := int((Tune.table("tuning").get("level", {}) as Dictionary).get("forks_per_loc", 2))
+	_check((lv.forks as Array).size() == want_forks, "%d forks: trails %s" % [want_forks, str((lv.forks as Array).map(func(f: Dictionary) -> int: return (f.trails as Array).size()))])
 	var edges := {}
 	for e: Array in lv.edges:
 		edges["%d-%d" % [e[0], e[1]]] = true
