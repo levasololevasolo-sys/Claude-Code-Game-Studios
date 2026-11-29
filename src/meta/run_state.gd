@@ -48,10 +48,14 @@ var needle: bool = false
 var revives_used: int = 0
 ## Locations (tiers) where a Горн Сварога door already showed this run (§3.12).
 var forge_tiers: Array = []
+## Узел гибели (GrudgeRules): section where the hero fell, and what became of the
+## knot this run ("", "placed", "answered", "found", "burned").
+var death_sec: int = 1
+var grudge_ev: String = ""
 
 const FIELDS: Array[String] = ["run_seed", "tier", "room_k", "stage", "hp", "max_hp", "charge", "amulet",
 	"build", "embers", "res", "since_god", "gap_need", "reward", "rooms_cleared", "kills", "bosses",
-	"killed_by", "killed_how", "killer_id", "rng_states", "arm", "sub", "arms_auto", "story_ev", "needle", "revives_used", "forge_tiers"]
+	"killed_by", "killed_how", "killer_id", "rng_states", "arm", "sub", "arms_auto", "story_ev", "needle", "revives_used", "forge_tiers", "death_sec", "grudge_ev"]
 
 func to_dict() -> Dictionary:
 	var d := {}

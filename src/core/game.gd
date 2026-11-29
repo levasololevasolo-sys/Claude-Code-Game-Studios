@@ -119,6 +119,13 @@ func end_run(outcome: String) -> Dictionary:
 		meta.best_rooms = maxi(meta.best_rooms, run.rooms_cleared)
 		# Горн Сварога pity (gods-expansion §3.12): runs in a row without a forge door.
 		meta.svarog_dry = 0 if not run.forge_tiers.is_empty() else meta.svarog_dry + 1
+		# Узел гибели (redesign Н-8 / СВ-5): settle the old grudge, tie a new one on death.
+		var gcfg := Tune.table("grudge")
+		summary["grudge_before"] = meta.grudge.duplicate()
+		var gs := GrudgeRules.settle(meta.grudge, run.grudge_ev,
+			GrudgeRules.make(outcome, summary.run, int(summary.embers_lost), Tune.table("enemies"), gcfg))
+		meta.grudge = gs.grudge
+		summary["grudge"] = gs
 	meta.runs += 1
 	# living-world §1.2: the run's fresh events wait for the next base visit.
 	var before_bosses: Dictionary = before.get("bosses", {}) if before.get("bosses") is Dictionary else {}

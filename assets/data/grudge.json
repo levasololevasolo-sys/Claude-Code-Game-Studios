@@ -1,0 +1,48 @@
+{
+  "_note": "Узел гибели и кровная обида (redesign-plan Н-8 / СВ-5). On death a knot of the hero's thread keeps embers_share of the embers lost in Навь; next run the killer kind guards it in the same location and section as a named elite. hint_after = runs the grudge may hang unanswered before Доля gives a hint. skip_roles = kinds that cannot stand guard on open ground (the knot then lies unguarded). guard_hp = extra hp multiplier on top of elite_hp. reach = px to pick the knot up. rules = the killer's way, by enemies.json role, shown over the guard and on the summary; rule_default when a role is missing. Text: title (%s = kind name), revenge_lines (Баюн), burn_line, hint_line (%s kind, %s location, %s rule).",
+  "embers_share": 0.5,
+  "hint_after": 3,
+  "guard_hp": 1.25,
+  "reach": 70,
+  "skip_roles": ["ceiling_drop", "false_floor", "knight"],
+  "title": "%s, что тебя сгубил",
+  "rules": {
+    "ram": "бросается рывком: отскочи вбок и бей в спину",
+    "plain_swing": "бьёт с замаха: жди замах и отвечай",
+    "thrower": "мечет издали: сокращай дистанцию",
+    "air_harrier": "пикирует сверху: бей вверх, когда снижается",
+    "pack_runner": "водит стаю: не стой в кольце",
+    "flanker": "заходит со спины: держи его перед собой",
+    "living_bomb": "взрывается: добивай издали",
+    "zone": "держит место: не стой в его круге",
+    "cling": "цепляется: стряхни рывком",
+    "shield_bearer": "прикрыт щитом: бей сверху или о стену",
+    "ward_song": "поёт заслон: убей певца первым",
+    "burrower": "уходит под землю: жди, где вылезет",
+    "freeze_stack": "морозит: не давай холоду копиться",
+    "raise_frozen": "поднимает мёрзлых: бей его, а не их",
+    "ground_wave": "пускает волну по земле: прыгай",
+    "haste_aura": "торопит своих: убей первым",
+    "spear_platform": "колет с уступа: обходи снизу"
+  },
+  "rule_default": "его закон ты уже знаешь: не повтори ошибку",
+  "revenge_lines": [
+    "Баюн: «Был у богатыря обидчик — да весь вышел. Узел развязан, угли твои.»",
+    "Баюн: «Кто сгубил — тот и сгинул. Так и в сказке сказано.»",
+    "Баюн: «Нить твоя опять цела. Обида снята, мур.»"
+  ],
+  "burn_line": "Узел гибели сгорел у логова: %d углей ушли в Навь",
+  "hint_line": "Доля: «%s сторожит твой узел в месте «%s». Помни: %s.»",
+  "unguarded_line": "Узел гибели: %d углей твоей нити",
+  "_summary": "Run summary lines by GrudgeRules.settle event; fresh_guarded: %d embers, %s kind name; fresh_free: %d embers; advice: %s the killer's way.",
+  "summary": {
+    "answered": "Обида снята: узел подобран, угли вернулись",
+    "found": "Узел гибели подобран, угли вернулись",
+    "burned": "Узел гибели сгорел у логова",
+    "lost": "Старый узел пропал: новая смерть завязала новый",
+    "kept": "Узел гибели ждёт: обида не отвечена",
+    "fresh_guarded": "На месте гибели остался узел: %d углей, его сторожит %s",
+    "fresh_free": "На месте гибели остался узел: %d углей",
+    "advice": "Совет: %s"
+  }
+}
