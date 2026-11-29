@@ -201,8 +201,15 @@ func _vfx_stats() -> void:
 		_note("vfx stats: no vfx")
 		return
 	var g := fx.grass
-	var blades := g.blade_count() if g else 0
-	var drawn := g.drawn_blades() if g else 0
+	# (the older VfxGrass without a window: every blade is drawn)
+	var blades := 0
+	var drawn := 0
+	if g and g.has_method("blade_count"):
+		blades = g.call("blade_count")
+		drawn = g.call("drawn_blades")
+	elif g:
+		blades = (g.get("_mm_back") as MultiMesh).instance_count + (g.get("_mm_front") as MultiMesh).instance_count
+		drawn = blades
 	_note("vfx stats | grass tufts %d | blades %d | blades drawn %d | lamps %d | particles %d+%d | painted %d" % [
 		g.x.size() if g else 0, blades, drawn, fx.lamps.at.size() if fx.lamps else 0,
 		fx.norm.alive(), fx.addp.alive(), fx.paint.items.size() if fx.paint else 0])
