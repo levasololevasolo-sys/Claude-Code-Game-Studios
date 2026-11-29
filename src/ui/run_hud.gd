@@ -139,21 +139,21 @@ func _draw() -> void:
 	for e: Dictionary in _entries:
 		var col := EMBER_COL if e.key == "embers" else RES_COL
 		var txt := "%s %d" % [e.label, int(e.n)]
-		var w := font.get_string_size(Loc.t(txt), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT).x
+		var w := font.get_string_size(Loc.t(txt), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(FONT)).x
 		# a small diamond token before the text
 		var c := Vector2(x + 8, 18)
 		var ps := HudReveal.pop_scale(float(_born.get(e.key, 999.0)), float(HudReveal.live().ember_pop_s), GameSettings.reduce_motion_on)
 		if ps != 1.0:
 			draw_set_transform(Vector2(x, 18) * (1.0 - ps), 0.0, Vector2(ps, ps))
 		draw_colored_polygon(PackedVector2Array([c + Vector2(0, -8), c + Vector2(7, 0), c + Vector2(0, 8), c + Vector2(-7, 0)]), col)
-		draw_string_outline(font, Vector2(x + 22, 26), Loc.t(txt), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT, 5, Color(0, 0, 0, 0.85))
-		draw_string(font, Vector2(x + 22, 26), Loc.t(txt), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT, col)
+		draw_string_outline(font, Vector2(x + 22, 26), Loc.t(txt), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(FONT), 5, Color(0, 0, 0, 0.85))
+		draw_string(font, Vector2(x + 22, 26), Loc.t(txt), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(FONT), col)
 		var note := String(e.get("note", ""))
 		if note != "":
 			var nx := x + 22 + w + 10
-			draw_string_outline(font, Vector2(nx, 26), Loc.t(note), HORIZONTAL_ALIGNMENT_LEFT, -1, NOTE_FONT, 5, Color(0, 0, 0, 0.85))
-			draw_string(font, Vector2(nx, 26), Loc.t(note), HORIZONTAL_ALIGNMENT_LEFT, -1, NOTE_FONT, Color(col, 0.85))
-			w += 10 + font.get_string_size(Loc.t(note), HORIZONTAL_ALIGNMENT_LEFT, -1, NOTE_FONT).x
+			draw_string_outline(font, Vector2(nx, 26), Loc.t(note), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(NOTE_FONT), 5, Color(0, 0, 0, 0.85))
+			draw_string(font, Vector2(nx, 26), Loc.t(note), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(NOTE_FONT), Color(col, 0.85))
+			w += 10 + font.get_string_size(Loc.t(note), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(NOTE_FONT)).x
 		draw_set_transform(Vector2.ZERO)
 		xs[e.key] = x + 22 + w
 		x += 22 + w + GAP
@@ -161,8 +161,8 @@ func _draw() -> void:
 		var nc := Vector2(x + 8, 18)
 		draw_arc(nc, 7.0, 0.0, TAU, 16, Color(0, 0, 0, 0.85), 5.0)
 		draw_arc(nc, 7.0, 0.0, TAU, 16, NAVI_COL, 2.5)
-		draw_string_outline(font, Vector2(x + 22, 26), navi_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, NOTE_FONT, 5, Color(0, 0, 0, 0.85))
-		draw_string(font, Vector2(x + 22, 26), navi_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, NOTE_FONT, NAVI_COL)
+		draw_string_outline(font, Vector2(x + 22, 26), navi_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(NOTE_FONT), 5, Color(0, 0, 0, 0.85))
+		draw_string(font, Vector2(x + 22, 26), navi_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(NOTE_FONT), NAVI_COL)
 	for p: Dictionary in _pops:
 		if not xs.has(p.key):
 			continue
@@ -170,9 +170,9 @@ func _draw() -> void:
 		var a := clampf(1.6 - k * 1.6, 0.0, 1.0)
 		var s := "+%d" % int(p.n)
 		# drops in under its entry, off the bars above (review r2 D19)
-		var pw := font.get_string_size(Loc.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT - 2).x
+		var pw := font.get_string_size(Loc.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(FONT - 2)).x
 		var pos := Vector2(float(xs[p.key]) - pw, 50 + 8 * k)
 		var col := Color("#ffd27a") if p.key == "embers" else Color("#f0e6c8")
 		col.a = a
-		draw_string_outline(font, pos, Loc.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT - 2, 5, Color(0, 0, 0, 0.85 * a))
-		draw_string(font, pos, Loc.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT - 2, col)
+		draw_string_outline(font, pos, Loc.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(FONT - 2), 5, Color(0, 0, 0, 0.85 * a))
+		draw_string(font, pos, Loc.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(FONT - 2), col)

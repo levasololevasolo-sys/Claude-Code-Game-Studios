@@ -81,10 +81,10 @@ func _draw_tag() -> void:
 	var font := ThemeDB.fallback_font
 	var h := top_h()
 	var label := String(row.get("name", ""))
-	var w := font.get_string_size(Loc.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
+	var w := font.get_string_size(Loc.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(28)).x
 	_tag.draw_rect(Rect2(-w / 2.0 - 14, -h - 100, w + 28, 40), Color(0.06, 0.04, 0.03, 0.72))
-	_tag.draw_string_outline(font, Vector2(-200, -h - 70), Loc.t(label), HORIZONTAL_ALIGNMENT_CENTER, 400, 28, 6, Color(0.06, 0.04, 0.03))
-	_tag.draw_string(font, Vector2(-200, -h - 70), Loc.t(label), HORIZONTAL_ALIGNMENT_CENTER, 400, 28, C_LINEN)
+	_tag.draw_string_outline(font, Vector2(-200, -h - 70), Loc.t(label), HORIZONTAL_ALIGNMENT_CENTER, 400, UiFont.px(28), 6, Color(0.06, 0.04, 0.03))
+	_tag.draw_string(font, Vector2(-200, -h - 70), Loc.t(label), HORIZONTAL_ALIGNMENT_CENTER, 400, UiFont.px(28), C_LINEN)
 	# И-8: «!» new line, «⟡» something affordable, above the plate.
 	var mk := StationMarks.marks(spark and news_mark != "dot", afford)
 	var bm: Dictionary = UnlockFlow.table().get("base_marks", {})
@@ -106,7 +106,7 @@ func _draw_tag() -> void:
 		var b := Rect2(-22, -h - 196 if not mk.is_empty() else -h - 146, 44, 40)
 		_tag.draw_rect(b, Color("#21170F", 0.95))
 		_tag.draw_rect(b, C_GOLD, false, 2.5)
-		_tag.draw_string(font, b.position + Vector2(0, 30), Loc.t("E"), HORIZONTAL_ALIGNMENT_CENTER, b.size.x, 28, C_GOLD)
+		_tag.draw_string(font, b.position + Vector2(0, 30), Loc.t("E"), HORIZONTAL_ALIGNMENT_CENTER, b.size.x, UiFont.px(28), C_GOLD)
 
 ## Height the plate and the drawing are laid from: the drawn NPC's own height
 ## when it has art (bot QA 2026-11-28: plates hung at base.json heights, far

@@ -610,7 +610,7 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	hud = Label.new()
 	hud.visible = debug_hud
 	hud.position = HUD_MARGIN
-	hud.add_theme_font_size_override("font_size", HUD_FONT_SIZE)
+	UiFont.size_to(hud, HUD_FONT_SIZE)
 	layer.add_child(hud)
 	amulet_hud = AmuletHud.new()
 	amulet_hud.amulet = player.amulet

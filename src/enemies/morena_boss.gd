@@ -494,7 +494,7 @@ func _draw_phase_fx() -> void:
 			else:
 				_fx.draw_rect(Rect2(bx - 22, g - 56, 44, 8), Color(0.85, 0.95, 1.0))
 				var need := int(stat("p3_relight_hits")) - int(b.hits)
-				_fx.draw_string(ThemeDB.fallback_font, Vector2(bx - 30, g - 70), Loc.t("удар ×%d" % need), HORIZONTAL_ALIGNMENT_CENTER, 60, 14, Color(1.0, 0.85, 0.5))
+				_fx.draw_string(ThemeDB.fallback_font, Vector2(bx - 30, g - 70), Loc.t("удар ×%d" % need), HORIZONTAL_ALIGNMENT_CENTER, 60, UiFont.px(14), Color(1.0, 0.85, 0.5))
 			if i == douse_i:
 				var th := threat_col(douse_t)
 				_fx.draw_dashed_line(mouth(), Vector2(bx, g - 50.0), th, 4.0, 12.0)

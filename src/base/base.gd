@@ -107,8 +107,8 @@ func _draw_focus_arrow(c: Control) -> void:
 	var font := UiFont.get_font()
 	var nm := Loc.t(String(st.row.get("name", "")))
 	var tp := at - dir * sz * 1.4 + Vector2(0, 8)
-	c.draw_string_outline(font, tp - Vector2(120, 0), nm, HORIZONTAL_ALIGNMENT_CENTER, 240, 22, 6, Color("#0e0a08"))
-	c.draw_string(font, tp - Vector2(120, 0), nm, HORIZONTAL_ALIGNMENT_CENTER, 240, 22, Station.C_LINEN)
+	c.draw_string_outline(font, tp - Vector2(120, 0), nm, HORIZONTAL_ALIGNMENT_CENTER, 240, UiFont.px(22), 6, Color("#0e0a08"))
+	c.draw_string(font, tp - Vector2(120, 0), nm, HORIZONTAL_ALIGNMENT_CENTER, 240, UiFont.px(22), Station.C_LINEN)
 
 ## Сюжет слоями (design/narrative/story-layers.md §1): at most one scene of
 ## navi_scenes.json per visit, the first ready one in file order, before the

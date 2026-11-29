@@ -208,8 +208,8 @@ static func separate(rects: Array[Rect2]) -> Array[float]:
 func _screen_plate(font: Font, text_y: float, lines: Array[Dictionary], hs: Array[float]) -> Rect2:
 	var ws: Array[float] = []
 	for l in lines:
-		ws.append(font.get_string_size(String(l.text), HORIZONTAL_ALIGNMENT_LEFT, -1, int(l.size)).x)
-		hs.append(font.get_height(int(l.size)))
+		ws.append(font.get_string_size(String(l.text), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(int(l.size))).x)
+		hs.append(font.get_height(UiFont.px(int(l.size))))
 	var at := get_global_transform_with_canvas() * Vector2(0, text_y)
 	return plate_rect(at.x, at.y, plate_size(ws, hs), get_viewport_rect().size)
 
@@ -247,9 +247,9 @@ func _draw_lines(font: Font, text_y: float, a: float) -> void:
 	for i in lines.size():
 		var l: Dictionary = lines[i]
 		var fs := int(l.size)
-		var base := y + font.get_ascent(fs)
-		draw_string_outline(font, Vector2(r.position.x, base), String(l.text), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, fs, 4, Color(0.05, 0.03, 0.04, 0.9 * a))
-		draw_string(font, Vector2(r.position.x, base), String(l.text), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, fs, l.colour)
+		var base := y + font.get_ascent(UiFont.px(fs))
+		draw_string_outline(font, Vector2(r.position.x, base), String(l.text), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(fs), 4, Color(0.05, 0.03, 0.04, 0.9 * a))
+		draw_string(font, Vector2(r.position.x, base), String(l.text), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(fs), l.colour)
 		y += hs[i]
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 

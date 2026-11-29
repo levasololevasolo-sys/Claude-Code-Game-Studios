@@ -47,17 +47,17 @@ func _draw() -> void:
 		# UX-2: one line for omen_line_s s (the «Секреты» count moved to «Сборка»).
 		var a := clampf(_banner_t, 0.0, 1.0) * clampf((_banner_max - _banner_t) * 3.0, 0.0, 1.0)
 		var title := Loc.t(banner_line(om))
-		var tw := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, BANNER_FONT).x
+		var tw := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(BANNER_FONT)).x
 		var bw := clampf(tw + 110.0, 520.0, sz.x - 2.0 * SAFE)
 		var r := Rect2(sz.x * 0.5 - bw * 0.5, 104, bw, 72)
 		draw_rect(r, Color(0.05, 0.05, 0.1, 0.9 * a))
 		draw_rect(r, Color(INK, a), false, 6.0)
 		draw_rect(r.grow(-5), Color(MOON, 0.8 * a), false, 2.0)
 		_moon(r.position + Vector2(40, 36), 1.0, a, String(om.get("id", "")))
-		draw_string(font, r.position + Vector2(80, 46), title, HORIZONTAL_ALIGNMENT_LEFT, bw - 96.0, BANNER_FONT, Color(1.0, 0.93, 0.78, a))
+		draw_string(font, r.position + Vector2(80, 46), title, HORIZONTAL_ALIGNMENT_LEFT, bw - 96.0, UiFont.px(BANNER_FONT), Color(1.0, 0.93, 0.78, a))
 	elif not om.is_empty():
 		# UX-2: after the banner the omen folds into a moon icon left of the timer.
-		var tw2 := font.get_string_size(Loc.t("До третьих петухов 0:00"), HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
+		var tw2 := font.get_string_size(Loc.t("До третьих петухов 0:00"), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(30)).x
 		_moon(Vector2(sz.x * 0.5 - tw2 * 0.5 - 34.0, 54), 0.7, 1.0, String(om.get("id", "")))
 	if _counter_t > 0.0:
 		var a2 := clampf(_counter_t, 0.0, 1.0)
@@ -65,7 +65,7 @@ func _draw() -> void:
 		draw_rect(r2, Color(0.05, 0.05, 0.1, 0.88 * a2))
 		draw_rect(r2, Color(INK, a2), false, 5.0)
 		draw_rect(r2.grow(-4), Color("#bfe0ff", 0.8 * a2), false, 1.5)
-		draw_string(font, r2.position + Vector2(16, 30), Loc.t(RoomMutators.counter_text(features.secrets_found, features.secrets_total)), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(1, 1, 1, a2))
+		draw_string(font, r2.position + Vector2(16, 30), Loc.t(RoomMutators.counter_text(features.secrets_found, features.secrets_total)), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(20), Color(1, 1, 1, a2))
 
 ## The banner's single line: «Примета: Имя — строка», or the quiet day. Pure.
 static func banner_line(om: Dictionary) -> String:
@@ -89,7 +89,7 @@ func _draw_event(sz: Vector2) -> void:
 		return
 	var font := ThemeDB.fallback_font
 	if String(st.state) == BiomeEventRules.WARN:
-		draw_string(font, Vector2(0, 90), Loc.t(String(ev.get("name", "")) + "…"), HORIZONTAL_ALIGNMENT_CENTER, sz.x, 22, Color(0.85, 0.88, 1.0, 0.4 + k))
+		draw_string(font, Vector2(0, 90), Loc.t(String(ev.get("name", "")) + "…"), HORIZONTAL_ALIGNMENT_CENTER, sz.x, UiFont.px(22), Color(0.85, 0.88, 1.0, 0.4 + k))
 	match String(ev.get("id", "")):
 		"fog_wave":
 			# A wall of fog rolling from left to right across the screen.

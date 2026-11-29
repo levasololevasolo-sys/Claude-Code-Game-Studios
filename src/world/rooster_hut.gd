@@ -221,8 +221,8 @@ func _draw_timer_hint(font: Font, at: Vector2, hc: Dictionary) -> void:
 	_shown_t += get_process_delta_time()
 	var a := clampf((dur - _shown_t) * 2.0, 0.0, 1.0)
 	var line := Loc.t(String(hc.timer_hint))
-	_hud.draw_string_outline(font, at + Vector2(-400, 66), line, HORIZONTAL_ALIGNMENT_CENTER, 800, 22, 6, Color(INK, a))
-	_hud.draw_string(font, at + Vector2(-400, 66), line, HORIZONTAL_ALIGNMENT_CENTER, 800, 22, Color(1.0, 0.93, 0.8, a))
+	_hud.draw_string_outline(font, at + Vector2(-400, 66), line, HORIZONTAL_ALIGNMENT_CENTER, 800, UiFont.px(22), 6, Color(INK, a))
+	_hud.draw_string(font, at + Vector2(-400, 66), line, HORIZONTAL_ALIGNMENT_CENTER, 800, UiFont.px(22), Color(1.0, 0.93, 0.8, a))
 
 func _draw_hud() -> void:
 	var font: Font = UiFont.get_font()
@@ -237,8 +237,8 @@ func _draw_hud() -> void:
 		return
 	var at := Vector2(960, 64)
 	_draw_timer_hint(font, at, hc)
-	_hud.draw_string_outline(font, at + Vector2(-300, 0), Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, 600, 30, 8, INK)
-	_hud.draw_string(font, at + Vector2(-300, 0), Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, 600, 30, DAWN if crows < 3 or in_time else Color("#8a7f6c"))
+	_hud.draw_string_outline(font, at + Vector2(-300, 0), Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, 600, UiFont.px(30), 8, INK)
+	_hud.draw_string(font, at + Vector2(-300, 0), Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, 600, UiFont.px(30), DAWN if crows < 3 or in_time else Color("#8a7f6c"))
 	for i in 3:
 		var p := at + Vector2(-36 + i * 36, 22)
 		_hud.draw_circle(p, 11.0, INK)

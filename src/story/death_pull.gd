@@ -28,7 +28,7 @@ func _ready() -> void:
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label.position = Vector2(0, 880)
 	_label.size = Vector2(1920, 80)
-	_label.add_theme_font_size_override("font_size", 38)
+	UiFont.size_to(_label, 38)
 	_label.add_theme_color_override("font_color", Color("#f0d8c8"))
 	_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	_label.add_theme_constant_override("outline_size", 10)

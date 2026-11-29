@@ -48,3 +48,45 @@ static func get_font() -> Font:
 		if f:
 			return with_symbols(f)
 	return ThemeDB.fallback_font
+
+# ---------------- text scale (UX-1) ----------------
+
+## Meta key holding a Control's / Theme's unscaled font size.
+const META_BASE: StringName = &"ui_font_base"
+
+## `base` font size under the player's «Размер текста» (GameSettings.text_mult:
+## 1.0 / 1.15 / 1.3 / 1.5). Every draw_string and font-size override goes
+## through it. Takes a float so computed sizes pass straight in.
+static func px(base: float) -> int:
+	return px_at(base, GameSettings.text_mult)
+
+## `base` scaled by `k`, rounded. Pure (tests).
+static func px_at(base: float, k: float) -> int:
+	return roundi(base * k)
+
+## Sets `c`'s "font_size" override to px(`base`) and remembers `base`, so
+## rescale_tree() can re-size it when the text scale changes. Returns `c`.
+static func size_to(c: Control, base: float) -> Control:
+	c.set_meta(META_BASE, base)
+	c.add_theme_font_size_override("font_size", px(base))
+	return c
+
+## Sets `th.default_font_size` to px(`base`) and remembers `base`. Returns `th`.
+static func theme_size(th: Theme, base: float) -> Theme:
+	th.set_meta(META_BASE, base)
+	th.default_font_size = px(base)
+	return th
+
+## Applies a changed text scale live (Settings.apply calls it): every tracked
+## Control and Theme under `n` gets its size again and every CanvasItem redraws.
+static func rescale_tree(n: Node) -> void:
+	if n is Control:
+		var c := n as Control
+		if c.has_meta(META_BASE):
+			c.add_theme_font_size_override("font_size", px(float(c.get_meta(META_BASE))))
+		if c.theme and c.theme.has_meta(META_BASE):
+			c.theme.default_font_size = px(float(c.theme.get_meta(META_BASE)))
+	if n is CanvasItem:
+		(n as CanvasItem).queue_redraw()
+	for ch in n.get_children():
+		rescale_tree(ch)

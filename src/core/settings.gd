@@ -56,6 +56,19 @@ static var reduce_motion_on: bool = false
 static var hc_windups_on: bool = false
 ## «Меньше эффектов» preset (И-10): fewer grass tufts, particles capped.
 static var low_vfx_on: bool = false
+## «Размер текста» (UX-1): multiplier every UI font size goes through
+## (UiFont.px). Applied copy of `text_scale`.
+static var text_mult: float = 1.0
+## The allowed text sizes, 100 / 115 / 130 / 150 % (docs/ui-style-guide.md §5).
+const TEXT_SCALES: Array[float] = [1.0, 1.15, 1.3, 1.5]
+
+## Nearest allowed text scale to `v` (a broken or hand-edited value snaps). Pure.
+static func clamp_text_scale(v: float) -> float:
+	var best := TEXT_SCALES[0]
+	for t in TEXT_SCALES:
+		if absf(t - v) < absf(best - v):
+			best = t
+	return best
 
 ## The current threat colour: a colourblind profile's when one is on, else the
 ## player's pick (THREATS[threat_index]).
@@ -117,6 +130,8 @@ var game_speed: float = 1.0
 var reduce_motion: bool = false
 var hc_windups: bool = false
 var low_vfx: bool = false
+## Text size multiplier, one of TEXT_SCALES (saved as access/text_scale).
+var text_scale: float = 1.0
 ## Display: 0 windowed, 1 fullscreen; VSync; FPS cap (0 = none).
 var fullscreen: bool = false
 var vsync: bool = true
@@ -177,6 +192,7 @@ func reset_all() -> void:
 	reduce_motion = false
 	hc_windups = false
 	low_vfx = false
+	text_scale = 1.0
 	fullscreen = false
 	vsync = true
 	language = "ru"
@@ -330,6 +346,7 @@ func to_config() -> ConfigFile:
 	cfg.set_value("access", "game_speed", game_speed)
 	cfg.set_value("access", "reduce_motion", reduce_motion)
 	cfg.set_value("access", "hc_windups", hc_windups)
+	cfg.set_value("access", "text_scale", text_scale)
 	cfg.set_value("display", "low_vfx", low_vfx)
 	cfg.set_value("display", "fullscreen", fullscreen)
 	cfg.set_value("display", "vsync", vsync)
@@ -367,6 +384,7 @@ func from_config(cfg: ConfigFile) -> void:
 	game_speed = clamp_speed(float(cfg.get_value("access", "game_speed", 1.0)), at)
 	reduce_motion = bool(cfg.get_value("access", "reduce_motion", false))
 	hc_windups = bool(cfg.get_value("access", "hc_windups", false))
+	text_scale = clamp_text_scale(float(cfg.get_value("access", "text_scale", 1.0)))
 	low_vfx = bool(cfg.get_value("display", "low_vfx", false))
 	fullscreen = bool(cfg.get_value("display", "fullscreen", false))
 	vsync = bool(cfg.get_value("display", "vsync", true))
@@ -410,6 +428,8 @@ func apply() -> void:
 	reduce_motion_on = reduce_motion
 	hc_windups_on = hc_windups
 	low_vfx_on = low_vfx
+	var text_was := text_mult
+	text_mult = clamp_text_scale(text_scale)
 	Loc.set_lang(_lang_override if _lang_override != "" else language)
 	particles_level = particles_of(particles, low_vfx, access_table())
 	speed = clamp_speed(game_speed, access_table())
@@ -417,6 +437,10 @@ func apply() -> void:
 		Engine.time_scale = speed
 		apply_display()
 	changed.emit()
+	# Live text size (UX-1): re-size every tracked Control and theme, redraw
+	# every custom-drawn node. Only when the size actually changed.
+	if is_inside_tree() and text_mult != text_was:
+		UiFont.rescale_tree(get_tree().root)
 
 ## Window mode, VSync and the FPS cap (И-10 display settings). Touches the
 ## window only when it differs, and never under a headless run.

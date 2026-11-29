@@ -153,18 +153,18 @@ func _draw_bar(lay: Dictionary, k: float, font: Font) -> void:
 	var wfs := int(round(WEAK_FS * k))
 	var nm := String(info.name)
 	var weak := String(info.weak)
-	var nw := font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, nfs).x
+	var nw := font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(nfs)).x
 	var gap := 28.0 * k
-	var ww := font.get_string_size(weak, HORIZONTAL_ALIGNMENT_LEFT, -1, wfs).x if weak != "" else 0.0
+	var ww := font.get_string_size(weak, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(wfs)).x if weak != "" else 0.0
 	var total := nw + (gap + ww if weak != "" else 0.0)
 	var x := nr.position.x + maxf((nr.size.x - total) * 0.5, 0.0)
-	draw_string_outline(font, Vector2(x, base_y), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, nfs, int(6 * k), Color.BLACK)
-	draw_string(font, Vector2(x, base_y), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, nfs, C_NAME)
+	draw_string_outline(font, Vector2(x, base_y), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(nfs), int(6 * k), Color.BLACK)
+	draw_string(font, Vector2(x, base_y), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(nfs), C_NAME)
 	if weak != "":
 		var wx := x + nw + gap
 		var wcol: Color = info.get("weak_colour", C_WEAK)
-		draw_string_outline(font, Vector2(wx, base_y), weak, HORIZONTAL_ALIGNMENT_LEFT, nr.end.x - wx, wfs, int(5 * k), Color.BLACK)
-		draw_string(font, Vector2(wx, base_y), weak, HORIZONTAL_ALIGNMENT_LEFT, nr.end.x - wx, wfs, wcol)
+		draw_string_outline(font, Vector2(wx, base_y), weak, HORIZONTAL_ALIGNMENT_LEFT, nr.end.x - wx, UiFont.px(wfs), int(5 * k), Color.BLACK)
+		draw_string(font, Vector2(wx, base_y), weak, HORIZONTAL_ALIGNMENT_LEFT, nr.end.x - wx, UiFont.px(wfs), wcol)
 	if String(info.trophy) != "":
 		TrophyRules.draw_badge(self, Vector2(bar.position.x - 30.0 * k, bar.get_center().y), String(info.trophy), info.trophy_colour)
 
@@ -177,7 +177,7 @@ func _draw_bubble(lay: Dictionary, k: float, font: Font) -> void:
 	var s := bubble_text(Loc.t(boss.line))
 	var fs := int(round(BUBBLE_FS * k))
 	var w := BUBBLE_W * k
-	var tsz := font.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_CENTER, w, fs, 2)
+	var tsz := font.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_CENTER, w, UiFont.px(fs), 2)
 	var sz := Vector2(minf(tsz.x, w) + 36.0 * k, tsz.y + 22.0 * k)
 	var head := get_viewport().get_canvas_transform() * boss.bubble_anchor()
 	var r := bubble_rect(head, sz, lay.hint)
@@ -189,7 +189,7 @@ func _draw_bubble(lay: Dictionary, k: float, font: Font) -> void:
 	draw_colored_polygon(PackedVector2Array([tail[0] + Vector2(-3, 0), tail[1] + Vector2(3, 0), tail[2] + Vector2(0, 4)]), ink)
 	draw_rect(r, paper)
 	draw_colored_polygon(tail, paper)
-	draw_multiline_string(font, r.position + Vector2(18.0 * k, 11.0 * k + font.get_ascent(fs)), s, HORIZONTAL_ALIGNMENT_CENTER, sz.x - 36.0 * k, fs, 2, Color(0.16, 0.09, 0.05, a))
+	draw_multiline_string(font, r.position + Vector2(18.0 * k, 11.0 * k + font.get_ascent(UiFont.px(fs))), s, HORIZONTAL_ALIGNMENT_CENTER, sz.x - 36.0 * k, UiFont.px(fs), 2, Color(0.16, 0.09, 0.05, a))
 
 ## The lubok plaque banner with `text` in `r` at opacity `a` (phase and stage).
 static func draw_banner(ci: CanvasItem, r: Rect2, text: String, a: float) -> void:
@@ -199,7 +199,7 @@ static func draw_banner(ci: CanvasItem, r: Rect2, text: String, a: float) -> voi
 	var font: Font = UiFont.get_font()
 	LubokInk.plaque(ci, r, a)
 	var fs := int(round(40.0 * r.size.y / BANNER_H))
-	ci.draw_string(font, r.position + Vector2(0, r.size.y * 0.69), text, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, fs, Color(C_BANNER_INK, a))
+	ci.draw_string(font, r.position + Vector2(0, r.size.y * 0.69), text, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(fs), Color(C_BANNER_INK, a))
 
 ## True while a phase / stage banner is on screen (drawn in the last 0.15 s):
 ## the HUD lesson line (TutorialHint, y 180-236) steps aside for it.

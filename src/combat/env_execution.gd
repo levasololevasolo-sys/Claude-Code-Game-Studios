@@ -266,5 +266,5 @@ func _draw_title(fade: float) -> void:
 	var pop := 1.0 + 0.35 * maxf(0.0, 1.0 - t / 0.15)
 	var size := int(34.0 * pop)
 	var y := to_local(from).y - (enemy.h if enemy and is_instance_valid(enemy) else 60.0) - 120.0 - t * 14.0
-	draw_string_outline(font, Vector2(-260, y), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 520, size, 9, Color(INK, a))
-	draw_string(font, Vector2(-260, y), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 520, size, Color(_col().lightened(0.35), a))
+	draw_string_outline(font, Vector2(-260, y), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 520, UiFont.px(size), 9, Color(INK, a))
+	draw_string(font, Vector2(-260, y), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 520, UiFont.px(size), Color(_col().lightened(0.35), a))

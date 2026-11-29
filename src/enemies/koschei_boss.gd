@@ -526,8 +526,8 @@ func _draw_quest_hint(at: Vector2, stage: String) -> void:
 			text = "игла сломана!"
 	var font := ThemeDB.fallback_font
 	var pos := at + Vector2(-60, -48)
-	_fx.draw_string_outline(font, pos, Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, 120, 16, 5, Color(0.03, 0.02, 0.05))
-	_fx.draw_string(font, pos, Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, 120, 16, Color("#d8ff9a"))
+	_fx.draw_string_outline(font, pos, Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, 120, UiFont.px(16), 5, Color(0.03, 0.02, 0.05))
+	_fx.draw_string(font, pos, Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, 120, UiFont.px(16), Color("#d8ff9a"))
 
 func _draw_walls(g: float, ink: Color, bone: Color) -> void:
 	var top := g - 720.0
@@ -974,8 +974,8 @@ func _draw_stage_fx(c: CanvasItem) -> void:
 		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		var left := int(egg.bounces) - int(egg.b)
 		var txt := "яйцо! бей ×%d" % left
-		c.draw_string_outline(font, at + Vector2(-70, -40), txt, HORIZONTAL_ALIGNMENT_CENTER, 140, 16, 5, ink)
-		c.draw_string(font, at + Vector2(-70, -40), txt, HORIZONTAL_ALIGNMENT_CENTER, 140, 16, Color("#d8ff9a"))
+		c.draw_string_outline(font, at + Vector2(-70, -40), txt, HORIZONTAL_ALIGNMENT_CENTER, 140, UiFont.px(16), 5, ink)
+		c.draw_string(font, at + Vector2(-70, -40), txt, HORIZONTAL_ALIGNMENT_CENTER, 140, UiFont.px(16), Color("#d8ff9a"))
 		c.draw_colored_polygon(Room._oval(Vector2(at.x, g - 2.0), 26.0, 6.0), Color(0, 0, 0, 0.4))
 	# the needle: a glowing needle on the duck's path, swings it still needs
 	if not needle.is_empty():
@@ -990,5 +990,5 @@ func _draw_stage_fx(c: CanvasItem) -> void:
 		var kt := t / maxf(nvv("needle_time", 6.0), 0.01) if st == "nv_needle" else 0.0
 		c.draw_arc(at2, 42.0, -PI * 0.5, -PI * 0.5 + TAU * kt, 32, Color(acid, 0.9), 3.0)
 		var txt2 := "игла ×%d" % (int(needle.need) - int(needle.hits))
-		c.draw_string_outline(font, at2 + Vector2(-60, -52), txt2, HORIZONTAL_ALIGNMENT_CENTER, 120, 16, 5, ink)
-		c.draw_string(font, at2 + Vector2(-60, -52), txt2, HORIZONTAL_ALIGNMENT_CENTER, 120, 16, Color("#d8ff9a"))
+		c.draw_string_outline(font, at2 + Vector2(-60, -52), txt2, HORIZONTAL_ALIGNMENT_CENTER, 120, UiFont.px(16), 5, ink)
+		c.draw_string(font, at2 + Vector2(-60, -52), txt2, HORIZONTAL_ALIGNMENT_CENTER, 120, UiFont.px(16), Color("#d8ff9a"))

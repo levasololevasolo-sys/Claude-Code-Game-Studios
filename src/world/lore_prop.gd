@@ -46,12 +46,12 @@ func _draw() -> void:
 	if not read:
 		draw_circle(Vector2(0, -84), 34.0 + sin(Time.get_ticks_msec() / 300.0) * 3.0, Color(1.0, 0.85, 0.5, 0.08))
 	if near and not read:
-		draw_string(font, Vector2(-80, -122), Loc.t("E — прочесть"), HORIZONTAL_ALIGNMENT_CENTER, 160, 16, Color(1, 1, 1, 0.85))
+		draw_string(font, Vector2(-80, -122), Loc.t("E — прочесть"), HORIZONTAL_ALIGNMENT_CENTER, 160, UiFont.px(16), Color(1, 1, 1, 0.85))
 	if read and (near or _show_t > 0.0):
 		var txt := String(line.get("ru", ""))
-		var h := font.get_multiline_string_size(Loc.t(txt), HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 28, 16).y + 44
+		var h := font.get_multiline_string_size(Loc.t(txt), HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 28, UiFont.px(16)).y + 44
 		var r := Rect2(-CARD_W / 2.0, -128 - h, CARD_W, h)
 		draw_rect(r, Color(0.06, 0.05, 0.04, 0.92))
 		draw_rect(r, Color("#c8a878"), false, 2.0)
-		draw_string(font, r.position + Vector2(14, 22), Loc.t("Грамота"), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#c8a878"))
-		draw_multiline_string(font, r.position + Vector2(14, 44), Loc.t(txt), HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 28, 16, -1, Color("#f0e6d0"))
+		draw_string(font, r.position + Vector2(14, 22), Loc.t("Грамота"), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(13), Color("#c8a878"))
+		draw_multiline_string(font, r.position + Vector2(14, 44), Loc.t(txt), HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 28, UiFont.px(16), -1, Color("#f0e6d0"))

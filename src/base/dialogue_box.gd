@@ -60,7 +60,7 @@ func _ready() -> void:
 	_label.position = box().position + Vector2(40 + _text_dx(), 90)
 	_label.size = Vector2(box().size.x - 80 - _text_dx(), 130 if options.is_empty() else 80)
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_label.add_theme_font_size_override("font_size", 34)
+	UiFont.size_to(_label, 34)
 	# painted parchment (approved art): dark ink; loaded here, not in _draw
 	_paper = UiArt.style("dialogue_box") != null
 	UiArt.style("portrait_frame")
@@ -168,8 +168,8 @@ func _draw() -> void:
 			draw_rect(pr, Color("#B3262E"), false, 4.0)
 			draw_rect(pr.grow(-7), Color("#E9DFC9", 0.45), false, 1.5)
 	# the name sits on the parchment's dark header tab: light either way
-	draw_string_outline(font, box().position + Vector2(_name_x(), 62), Loc.t(speaker), HORIZONTAL_ALIGNMENT_LEFT, -1, 36, 6, Color(0.08, 0.05, 0.03))
-	draw_string(font, box().position + Vector2(_name_x(), 62), Loc.t(speaker), HORIZONTAL_ALIGNMENT_LEFT, -1, 36, speaker_colour)
+	draw_string_outline(font, box().position + Vector2(_name_x(), 62), Loc.t(speaker), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(36), 6, Color(0.08, 0.05, 0.03))
+	draw_string(font, box().position + Vector2(_name_x(), 62), Loc.t(speaker), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(36), speaker_colour)
 	if options.is_empty():
 		# UX review 2026-11-29: the old «Enter / E / A — дальше» read faint;
 		# now the key and pad glyphs in full ink, the last-used device bright.
@@ -182,8 +182,8 @@ func _draw() -> void:
 		if not UiArt.draw_panel(self, r, "button_hover" if on else "button_normal"):
 			draw_rect(r, Color("#3A2616") if on else Color("#21170F"))
 			draw_rect(r, Color("#FFC94A") if on else Color("#A99C86", 0.6), false, 3.0 if on else 1.5)
-		draw_string_outline(font, r.position + Vector2(0, 38), Loc.t(options[i]), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 28, 5, Color(0.08, 0.05, 0.03))
-		draw_string(font, r.position + Vector2(0, 38), Loc.t(options[i]), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 28, Color("#F2EAD8"))
+		draw_string_outline(font, r.position + Vector2(0, 38), Loc.t(options[i]), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(28), 5, Color(0.08, 0.05, 0.03))
+		draw_string(font, r.position + Vector2(0, 38), Loc.t(options[i]), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(28), Color("#F2EAD8"))
 	_draw_hint("решить", "← → выбрать ·", 26.0)
 
 ## Draws the confirm hint at the box's lower right: `pre` text, then the E key
@@ -197,6 +197,6 @@ func _draw_hint(what: String, pre: String, dy: float) -> void:
 	var w := InputGlyph.prompt_w("E", "A", what, fs)
 	var x := right - w
 	if pre != "":
-		var pw := font.get_string_size(Loc.t(pre + " "), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		draw_string(font, Vector2(x - pw, y + fs * 0.32), Loc.t(pre), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+		var pw := font.get_string_size(Loc.t(pre + " "), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(fs)).x
+		draw_string(font, Vector2(x - pw, y + fs * 0.32), Loc.t(pre), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(fs), col)
 	InputGlyph.draw_prompt(self, Vector2(x, y), "E", "A", what, fs, col)

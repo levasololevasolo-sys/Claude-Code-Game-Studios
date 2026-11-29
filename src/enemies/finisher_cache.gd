@@ -225,5 +225,5 @@ func _draw_ui() -> void:
 		_ui.draw_colored_polygon(PackedVector2Array([tp + Vector2(-7, -10), tp + Vector2(7, -10), tp]), Color(1.0, 0.86, 0.55, a))
 	if near:
 		var txt := String(cfg.get("prompt", "[E] Взять"))
-		_ui.draw_string_outline(font, top + Vector2(-200, -22), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 400, 22, 6, Color(0, 0, 0, 0.95))
-		_ui.draw_string(font, top + Vector2(-200, -22), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 400, 22, Color(1.0, 0.9, 0.6))
+		_ui.draw_string_outline(font, top + Vector2(-200, -22), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 400, UiFont.px(22), 6, Color(0, 0, 0, 0.95))
+		_ui.draw_string(font, top + Vector2(-200, -22), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 400, UiFont.px(22), Color(1.0, 0.9, 0.6))

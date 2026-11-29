@@ -92,7 +92,7 @@ func _draw() -> void:
 	# Band labels on the full map.
 	if full:
 		var font := UiFont.get_font()
-		draw_string(font, Vector2(0, 70), Loc.t("Карта уровня"), HORIZONTAL_ALIGNMENT_CENTER, 1920, 44, Color("#f0e2c0"))
+		draw_string(font, Vector2(0, 70), Loc.t("Карта уровня"), HORIZONTAL_ALIGNMENT_CENTER, 1920, UiFont.px(44), Color("#f0e2c0"))
 		var band_top := [1000000.0, 1000000.0, 1000000.0]
 		for r: Dictionary in rooms:
 			if map.state(int(r.i)) != "hidden":
@@ -101,7 +101,7 @@ func _draw() -> void:
 			if band_top[b] < 999999.0:
 				var y: float = origin.y + band_top[b] * px
 				draw_line(Vector2(60, y), Vector2(1860, y), Color(1, 1, 1, 0.12), 1.0)
-				draw_string(font, Vector2(70, y + 26), Loc.t(BAND_NAME[b]), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(String(BAND_FILL[b])).lightened(0.4))
+				draw_string(font, Vector2(70, y + 26), Loc.t(BAND_NAME[b]), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(22), Color(String(BAND_FILL[b])).lightened(0.4))
 	for r: Dictionary in rooms:
 		var st := map.state(int(r.i))
 		if st == "hidden":
@@ -117,7 +117,7 @@ func _draw() -> void:
 			draw_rect(rect, Color(col.lightened(0.35), 1.0), false, 1.5)
 		else:
 			draw_rect(rect, Color(0.8, 0.8, 0.75, 0.7), false, 1.5)
-			draw_string(UiFont.get_font(), rect.get_center() + Vector2(-px * 0.25, px * 0.3), Loc.t("?"), HORIZONTAL_ALIGNMENT_LEFT, -1, int(maxf(10.0, px * 0.9)), Color(0.9, 0.9, 0.85, 0.85))
+			draw_string(UiFont.get_font(), rect.get_center() + Vector2(-px * 0.25, px * 0.3), Loc.t("?"), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(int(maxf(10.0, px * 0.9))), Color(0.9, 0.9, 0.85, 0.85))
 		if map.closed.has(int(r.i)):
 			draw_line(rect.position, rect.end, Color(0.55, 0.55, 0.55, 0.9), 2.0)
 			draw_line(Vector2(rect.position.x, rect.end.y), Vector2(rect.end.x, rect.position.y), Color(0.55, 0.55, 0.55, 0.9), 2.0)
@@ -136,8 +136,8 @@ func _draw() -> void:
 		_legend()
 	else:  # the way to the whole map, under the frame (review r2 D7)
 		var font := UiFont.get_font()
-		draw_string_outline(font, Vector2(0, size.y + 24), Loc.t("M — вся карта"), HORIZONTAL_ALIGNMENT_RIGHT, size.x, 18, 4, Color(0, 0, 0, 0.85))
-		draw_string(font, Vector2(0, size.y + 24), Loc.t("M — вся карта"), HORIZONTAL_ALIGNMENT_RIGHT, size.x, 18, Color(0.85, 0.82, 0.72, 0.8))
+		draw_string_outline(font, Vector2(0, size.y + 24), Loc.t("M — вся карта"), HORIZONTAL_ALIGNMENT_RIGHT, size.x, UiFont.px(18), 4, Color(0, 0, 0, 0.85))
+		draw_string(font, Vector2(0, size.y + 24), Loc.t("M — вся карта"), HORIZONTAL_ALIGNMENT_RIGHT, size.x, UiFont.px(18), Color(0.85, 0.82, 0.72, 0.8))
 
 func _icon(kind: String, p: Vector2, s: float, grey: bool, info: Dictionary) -> void:
 	match kind:
@@ -170,4 +170,4 @@ func _legend() -> void:
 	var lines := PackedStringArray(["Не открыто:", "сундуков: %d" % chests, "замеченных проходов: %d" % passes,
 		"", "M / удержание View, Esc или B — закрыть", "колесо или курки — масштаб, мышь — сдвиг"])
 	for i in lines.size():
-		draw_string(font, Vector2(70, 900 + i * 28), Loc.t(lines[i]), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(0.85, 0.85, 0.8))
+		draw_string(font, Vector2(70, 900 + i * 28), Loc.t(lines[i]), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(22), Color(0.85, 0.85, 0.8))

@@ -54,7 +54,7 @@ static func is_open_event(ev: InputEvent) -> bool:
 ## Shared look of the functional menus: bigger default font, readable buttons.
 static func make_theme() -> Theme:
 	var th := Theme.new()
-	th.default_font_size = 30
+	UiFont.theme_size(th, 30)
 	th.default_font = UiFont.get_font()
 	UiArt.skin(th)
 	return th
@@ -70,7 +70,7 @@ func _ready() -> void:
 	add_child(bg)
 	var title := Label.new()
 	title.text = Loc.t("Пауза")
-	title.add_theme_font_size_override("font_size", 64)
+	UiFont.size_to(title, 64)
 	title.add_theme_color_override("font_color", Color("#f0e2c0"))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.position = Vector2(0, 220)
@@ -99,7 +99,7 @@ func _ready() -> void:
 		q.tooltip_text = "Вы уже в заставе"
 	var hint := Label.new()
 	hint.text = Loc.t("Esc / Start: вернуться в игру")
-	hint.add_theme_font_size_override("font_size", 22)
+	UiFont.size_to(hint, 22)
 	hint.add_theme_color_override("font_color", Color(0.7, 0.7, 0.65))
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	# Review r2 D27: the hint sits under the last button (in the column, after
@@ -283,7 +283,7 @@ class MovesPage extends Control:
 		var pr := Rect2(360, 150, 1200, 780)
 		if not UiArt.draw_panel(self, pr, "panel_card"):
 			draw_rect(pr, Color(0.07, 0.09, 0.1, 0.96))
-		draw_string(font, Vector2(pr.position.x, pr.position.y + 80), Loc.t("Приёмы"), HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, 48, Color("#f0e2c0"))
+		draw_string(font, Vector2(pr.position.x, pr.position.y + 80), Loc.t("Приёмы"), HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, UiFont.px(48), Color("#f0e2c0"))
 		var y := pr.position.y + 150.0
 		var pad := InputGlyph.pad_first()
 		for r: Dictionary in rows:
@@ -292,10 +292,10 @@ class MovesPage extends Control:
 			x += InputGlyph.draw_glyph(self, Vector2(x, y), key, 26, pad) + 20.0
 			var txt := Loc.t(String(r.text)).replace("\n", " — ").replace("{key}", key)
 			var done := bool(r.done)
-			draw_string(font, Vector2(x, y + 9), txt, HORIZONTAL_ALIGNMENT_LEFT, pr.end.x - 250.0 - x, 24, Color("#f4ecd8") if not done else Color(0.75, 0.8, 0.72))
+			draw_string(font, Vector2(x, y + 9), txt, HORIZONTAL_ALIGNMENT_LEFT, pr.end.x - 250.0 - x, UiFont.px(24), Color("#f4ecd8") if not done else Color(0.75, 0.8, 0.72))
 			if done:
-				draw_string(font, Vector2(pr.end.x - 220, y + 10), "✓", HORIZONTAL_ALIGNMENT_RIGHT, 150, 34, Color("#9dd67a"))
+				draw_string(font, Vector2(pr.end.x - 220, y + 10), "✓", HORIZONTAL_ALIGNMENT_RIGHT, 150, UiFont.px(34), Color("#9dd67a"))
 			else:
-				draw_string(font, Vector2(pr.end.x - 300, y + 8), Loc.t("ещё не получилось"), HORIZONTAL_ALIGNMENT_RIGHT, 230, 20, Color("#FFC94A"))
+				draw_string(font, Vector2(pr.end.x - 300, y + 8), Loc.t("ещё не получилось"), HORIZONTAL_ALIGNMENT_RIGHT, 230, UiFont.px(20), Color("#FFC94A"))
 			y += 74.0
-		draw_string(font, Vector2(pr.position.x, pr.end.y - 40), Loc.t("Esc / B: назад"), HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, 22, Color(0.7, 0.7, 0.65))
+		draw_string(font, Vector2(pr.position.x, pr.end.y - 40), Loc.t("Esc / B: назад"), HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, UiFont.px(22), Color(0.7, 0.7, 0.65))

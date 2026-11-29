@@ -274,10 +274,10 @@ func _draw_omen() -> void:
 	if line != "":
 		var font := UiFont.get_font()
 		var rise := float(o.get("rise", 40.0)) * omen_t / maxf(show, 0.01)
-		var tw := font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
+		var tw := font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(26)).x
 		var tp := at - Vector2(tw / 2.0, ph + 60.0 + rise)
-		draw_string_outline(font, tp, line, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, 7, Color(0, 0, 0, 0.9 * a))
-		draw_string(font, tp, line, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(col.lightened(0.6), a))
+		draw_string_outline(font, tp, line, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(26), 7, Color(0, 0, 0, 0.9 * a))
+		draw_string(font, tp, line, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(26), Color(col.lightened(0.6), a))
 
 func _draw_glyph(g: String, c: Vector2, s: float, fg: Color, ink: Color) -> void:
 	match g:

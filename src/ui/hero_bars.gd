@@ -63,8 +63,8 @@ func _draw() -> void:
 	var txt := "%d/%d" % [int(ceil(minf(hero.hp, cap))), int(cap)]  # a test driver's 1e6 never shows
 	var low := k < 0.25
 	var col := Color("#ffd0c0") if not low else Color(1, 0.5 + 0.5 * absf(sin(Time.get_ticks_msec() * 0.006)), 0.5)
-	draw_string_outline(font, Vector2(0, h * 0.5 + 8), Loc.t(txt), HORIZONTAL_ALIGNMENT_RIGHT, W * FILL_X1 - 10, 22, 5, Color(0.1, 0.03, 0.02))
-	draw_string(font, Vector2(0, h * 0.5 + 8), Loc.t(txt), HORIZONTAL_ALIGNMENT_RIGHT, W * FILL_X1 - 10, 22, col)
+	draw_string_outline(font, Vector2(0, h * 0.5 + 8), Loc.t(txt), HORIZONTAL_ALIGNMENT_RIGHT, W * FILL_X1 - 10, UiFont.px(22), 5, Color(0.1, 0.03, 0.02))
+	draw_string(font, Vector2(0, h * 0.5 + 8), Loc.t(txt), HORIZONTAL_ALIGNMENT_RIGHT, W * FILL_X1 - 10, UiFont.px(22), col)
 	# The shield bar is always there (empty when the hero has none), so the HUD
 	# shows its two bars from the start (developer report 2026-11-28).
 	# UX-2: in the first run the shield bar shows only while there is shield.
@@ -80,5 +80,5 @@ func _draw() -> void:
 		draw_rect(Rect2(0, sy + 6, W * sk, 10), Color("#3a7ee0"))
 	var stxt := "Щит %d" % int(ceil(maxf(hero.shield, 0.0)))  # review r2 D16: a number even at 0
 	var scol := Color("#bcd8ff") if hero.shield > 0.0 else Color(0.8, 0.85, 0.95, 0.85)  # UX review 2026-11-29: was 18 px at 55%
-	draw_string_outline(font, Vector2(0, sy + sh * 0.5 + 8), Loc.t(stxt), HORIZONTAL_ALIGNMENT_RIGHT, W * FILL_X1 - 10, 22, 5, Color(0.02, 0.04, 0.08))
-	draw_string(font, Vector2(0, sy + sh * 0.5 + 8), Loc.t(stxt), HORIZONTAL_ALIGNMENT_RIGHT, W * FILL_X1 - 10, 22, scol)
+	draw_string_outline(font, Vector2(0, sy + sh * 0.5 + 8), Loc.t(stxt), HORIZONTAL_ALIGNMENT_RIGHT, W * FILL_X1 - 10, UiFont.px(22), 5, Color(0.02, 0.04, 0.08))
+	draw_string(font, Vector2(0, sy + sh * 0.5 + 8), Loc.t(stxt), HORIZONTAL_ALIGNMENT_RIGHT, W * FILL_X1 - 10, UiFont.px(22), scol)

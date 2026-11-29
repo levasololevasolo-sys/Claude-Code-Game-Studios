@@ -131,5 +131,5 @@ func _draw() -> void:
 	for k in lines.size():
 		var y := 10.0 + 38.0 * k
 		var sz := 30 if k == 0 else 26
-		draw_string_outline(font, Vector2(-w / 2.0, y), lines[k], HORIZONTAL_ALIGNMENT_CENTER, w, sz, 6, Color(0.08, 0.04, 0.02))
-		draw_string(font, Vector2(-w / 2.0, y), lines[k], HORIZONTAL_ALIGNMENT_CENTER, w, sz, col)
+		draw_string_outline(font, Vector2(-w / 2.0, y), lines[k], HORIZONTAL_ALIGNMENT_CENTER, w, UiFont.px(sz), 6, Color(0.08, 0.04, 0.02))
+		draw_string(font, Vector2(-w / 2.0, y), lines[k], HORIZONTAL_ALIGNMENT_CENTER, w, UiFont.px(sz), col)

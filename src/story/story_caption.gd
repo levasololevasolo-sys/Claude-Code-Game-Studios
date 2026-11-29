@@ -83,7 +83,7 @@ func _ready() -> void:
 	fv.base_font = base
 	fv.variation_transform = Transform2D(Vector2(1, 0), Vector2(ITALIC, 1), Vector2.ZERO)
 	label.add_theme_font_override("font", fv)
-	label.add_theme_font_size_override("font_size", 34)
+	UiFont.size_to(label, 34)
 	label.add_theme_color_override("font_color", INK)
 	add_child(label)
 	modulate.a = 0.0

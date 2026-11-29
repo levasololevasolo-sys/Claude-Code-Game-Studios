@@ -1086,13 +1086,13 @@ func _draw_ui() -> void:
 		var ok := has_item()
 		if ok:
 			var txt := String(row.get("prompt", "[E] Добить"))
-			_ui.draw_string_outline(font, top + Vector2(-260, -26), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 520, 28, 7, Color(0, 0, 0, 0.95))
-			_ui.draw_string(font, top + Vector2(-260, -26), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 520, 28, Color(1.0, 0.9, 0.6))
+			_ui.draw_string_outline(font, top + Vector2(-260, -26), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 520, UiFont.px(28), 7, Color(0, 0, 0, 0.95))
+			_ui.draw_string(font, top + Vector2(-260, -26), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 520, UiFont.px(28), Color(1.0, 0.9, 0.6))
 		elif _need_t > 0.0:
 			var a := clampf(_need_t / 0.3, 0.0, 1.0)
 			var txt := String((row.get("cache", {}) as Dictionary).get("need", "Нужно оружие"))
-			_ui.draw_string_outline(font, top + Vector2(-300, -26), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 600, 24, 6, Color(0, 0, 0, 0.95 * a))
-			_ui.draw_string(font, top + Vector2(-300, -26), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 600, 24, Color(0.8, 0.85, 1.0, a))
+			_ui.draw_string_outline(font, top + Vector2(-300, -26), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 600, UiFont.px(24), 6, Color(0, 0, 0, 0.95 * a))
+			_ui.draw_string(font, top + Vector2(-300, -26), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 600, UiFont.px(24), Color(0.8, 0.85, 1.0, a))
 
 ## Letterbox, the title and the defeat line, in screen space.
 func _draw_screen() -> void:
@@ -1128,15 +1128,15 @@ func _draw_screen() -> void:
 	if ta > 0.0:
 		var title := String(row.get("title", ""))
 		var y := bh + vs.y * 0.1
-		_screen.draw_string_outline(font, Vector2(0, y), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, vs.x, 40, 8, Color(0, 0, 0, ta))
-		_screen.draw_string(font, Vector2(0, y), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, vs.x, 40, Color(Color("#d9bf78"), ta))
+		_screen.draw_string_outline(font, Vector2(0, y), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, vs.x, UiFont.px(40), 8, Color(0, 0, 0, ta))
+		_screen.draw_string(font, Vector2(0, y), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, vs.x, UiFont.px(40), Color(Color("#d9bf78"), ta))
 	var la := clampf((t - (end - 1.4)) / 0.3, 0.0, 1.0) * bk
 	if la > 0.0 and defeat_line != "":
 		var ly := vs.y - bh - vs.y * 0.05
-		_screen.draw_string_outline(font, Vector2(0, ly), Loc.t("«%s»" % defeat_line), HORIZONTAL_ALIGNMENT_CENTER, vs.x, 26, 6, Color(0, 0, 0, la))
-		_screen.draw_string(font, Vector2(0, ly), Loc.t("«%s»" % defeat_line), HORIZONTAL_ALIGNMENT_CENTER, vs.x, 26, Color(0.86, 0.9, 0.8, la))
+		_screen.draw_string_outline(font, Vector2(0, ly), Loc.t("«%s»" % defeat_line), HORIZONTAL_ALIGNMENT_CENTER, vs.x, UiFont.px(26), 6, Color(0, 0, 0, la))
+		_screen.draw_string(font, Vector2(0, ly), Loc.t("«%s»" % defeat_line), HORIZONTAL_ALIGNMENT_CENTER, vs.x, UiFont.px(26), Color(0.86, 0.9, 0.8, la))
 	if not bool(_saved.get("scripted", false)) and t >= float(row.get("skip_after", 1.0)) and t < end:
-		_screen.draw_string(font, Vector2(vs.x - 260, vs.y - bh * 0.35), Loc.t("[E] пропустить"), HORIZONTAL_ALIGNMENT_RIGHT, 240, 16, Color(0.8, 0.8, 0.8, 0.45 * bk))
+		_screen.draw_string(font, Vector2(vs.x - 260, vs.y - bh * 0.35), Loc.t("[E] пропустить"), HORIZONTAL_ALIGNMENT_RIGHT, 240, UiFont.px(16), Color(0.8, 0.8, 0.8, 0.45 * bk))
 
 
 ## БС-3: the lubok freeze-frame over the frozen game image: a warm paper
@@ -1151,7 +1151,7 @@ func _draw_freeze(vs: Vector2) -> void:
 		var font: Font = UiFont.get_font()
 		var pr := Rect2(vs.x * 0.5 - 300.0, vs.y - 170.0, 600.0, 70.0)
 		LubokInk.plaque(_screen, pr, 1.0)
-		_screen.draw_string(font, pr.position + Vector2(0, 48), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, 36, Color("#7a1e16"))
+		_screen.draw_string(font, pr.position + Vector2(0, 48), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, UiFont.px(36), Color("#7a1e16"))
 
 ## A line over the hero for a few seconds (the boss's weakness at its last phase).
 class FinisherHint extends Node2D:
@@ -1179,7 +1179,7 @@ class FinisherHint extends Node2D:
 		var font: Font = ThemeDB.fallback_font
 		var s := Loc.t(text)
 		# Wrapped, never clipped: the block grows upward from above the head.
-		var tall := font.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_CENTER, 560, 22, 3).y
+		var tall := font.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_CENTER, 560, UiFont.px(22), 3).y
 		var at := p.position + Vector2(-280, -Player.H - 70 - maxf(tall - 26.0, 0.0))
 		# UX-5: kept inside BossBar's hint band, off the HUD, the banner and the bar.
 		var ct := get_canvas_transform()
@@ -1188,5 +1188,5 @@ class FinisherHint extends Node2D:
 		var lo := band.position.y
 		var hi := maxf(band.end.y - tall, lo)
 		at.y += (clampf(top, lo, hi) - top) / maxf(ct.get_scale().y, 0.01)
-		draw_multiline_string_outline(font, at, s, HORIZONTAL_ALIGNMENT_CENTER, 560, 22, 3, 6, Color(0, 0, 0, a))
-		draw_multiline_string(font, at, s, HORIZONTAL_ALIGNMENT_CENTER, 560, 22, 3, Color(1.0, 0.92, 0.7, a))
+		draw_multiline_string_outline(font, at, s, HORIZONTAL_ALIGNMENT_CENTER, 560, UiFont.px(22), 3, 6, Color(0, 0, 0, a))
+		draw_multiline_string(font, at, s, HORIZONTAL_ALIGNMENT_CENTER, 560, UiFont.px(22), 3, Color(1.0, 0.92, 0.7, a))

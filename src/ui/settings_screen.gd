@@ -42,7 +42,7 @@ func _ready() -> void:
 	add_child(bg)
 	var title := Label.new()
 	title.text = Loc.t("Настройки")
-	title.add_theme_font_size_override("font_size", 52)
+	UiFont.size_to(title, 52)
 	title.add_theme_color_override("font_color", Color("#f0e2c0"))
 	title.position = Vector2(160, 60)
 	add_child(title)
@@ -65,7 +65,7 @@ func _ready() -> void:
 	add_child(back)
 	var hint := Label.new()
 	hint.text = Loc.t("LB / RB или Q / R: вкладки · Esc / B: назад")
-	hint.add_theme_font_size_override("font_size", 22)
+	UiFont.size_to(hint, 22)
 	hint.add_theme_color_override("font_color", Color(0.7, 0.7, 0.65))
 	hint.position = Vector2(160, 975)
 	add_child(hint)
@@ -113,7 +113,7 @@ func _controls_tab() -> Control:
 	reset.pressed.connect(reset_controls)
 	row.add_child(reset)
 	status = Label.new()
-	status.add_theme_font_size_override("font_size", 24)
+	UiFont.size_to(status, 24)
 	status.add_theme_color_override("font_color", Color("#e0c27a"))
 	row.add_child(status)
 	v.add_child(row)
@@ -227,6 +227,7 @@ func _access_tab() -> Control:
 	var v := VBoxContainer.new()
 	v.name = "access"
 	v.add_theme_constant_override("separation", 24)
+	v.add_child(_text_scale_row())
 	v.add_child(_check("numbers", "Цифры урона (крит виден всегда)", func(on: bool) -> void: set_value("numbers", on)))
 	var profs: Array = GameSettings.access_table().get("profiles", [])
 	var names: Array[String] = []
@@ -268,6 +269,52 @@ func _access_tab() -> Control:
 	v.add_child(_check("reduce_motion", "Меньше движения (слабая тряска, без волны парирования и пульсаций)", func(on: bool) -> void: set_value("reduce_motion", on)))
 	v.add_child(_check("hc_windups", "Контрастные замахи (толстый контур угрозы)", func(on: bool) -> void: set_value("hc_windups", on)))
 	return v
+
+## «Размер текста» (UX-1): a switcher 100 / 115 / 130 / 150 % (←/→ or the
+## d-pad on it, a click steps forward) and a live sample at 22·k.
+func _text_scale_row() -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 24)
+	var l := Label.new()
+	l.text = Loc.t("Размер текста")
+	l.custom_minimum_size = Vector2(380, 0)
+	row.add_child(l)
+	var b := Button.new()
+	b.name = "text_scale"
+	b.custom_minimum_size = Vector2(220, 0)
+	b.text = text_scale_label(settings.text_scale if settings else 1.0)
+	b.pressed.connect(func() -> void: step_text_scale(1))
+	b.gui_input.connect(func(ev: InputEvent) -> void:
+		if ev.is_action_pressed("ui_left"):
+			step_text_scale(-1)
+			b.accept_event()
+		elif ev.is_action_pressed("ui_right"):
+			step_text_scale(1)
+			b.accept_event())
+	row.add_child(b)
+	var sample := Label.new()
+	sample.name = "text_sample"
+	sample.text = Loc.t("Слабость: куриный бог")
+	UiFont.size_to(sample, 22)
+	sample.add_theme_color_override("font_color", Color("#FFC94A"))
+	row.add_child(sample)
+	return row
+
+## «‹ 130 % ›» for text scale `k`.
+static func text_scale_label(k: float) -> String:
+	return "‹ %d %% ›" % roundi(k * 100.0)
+
+## Moves the text scale `dir` steps through GameSettings.TEXT_SCALES (wraps),
+## applies and saves; the whole UI re-sizes live (UiFont.rescale_tree).
+func step_text_scale(dir: int) -> void:
+	if settings == null:
+		return
+	var vals := GameSettings.TEXT_SCALES
+	var i := vals.find(GameSettings.clamp_text_scale(settings.text_scale))
+	set_value("text_scale", vals[posmod(i + dir, vals.size())])
+	var b := find_child("text_scale", true, false) as Button
+	if b:
+		b.text = text_scale_label(settings.text_scale)
 
 ## A named CheckButton bound to the model field `key`.
 func _check(key: String, text: String, cb: Callable) -> CheckButton:
@@ -334,7 +381,7 @@ func _difficulty_tab() -> Control:
 	note.text = Loc.t("Сменить можно в любой момент. Враги, что уже в комнате, сохраняют своё здоровье. Пепел после победы действует поверх сложности.")
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size = Vector2(1400, 0)
-	note.add_theme_font_size_override("font_size", 22)
+	UiFont.size_to(note, 22)
 	note.add_theme_color_override("font_color", Color(0.7, 0.7, 0.65))
 	v.add_child(note)
 	return v

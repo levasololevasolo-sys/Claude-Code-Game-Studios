@@ -153,20 +153,20 @@ func _draw() -> void:
 	draw_rect(panel, C_PANEL)
 	draw_rect(panel, C_VIOLET, false, 4.0)
 	draw_rect(panel.grow(-8), Color("#E9DFC9", 0.4), false, 1.5)
-	draw_string(font, Vector2(panel.position.x + 40, 160), Loc.t("Пророк — кого звать в забег"), HORIZONTAL_ALIGNMENT_LEFT, -1, 44, C_GOLD)
+	draw_string(font, Vector2(panel.position.x + 40, 160), Loc.t("Пророк — кого звать в забег"), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(44), C_GOLD)
 	var on := ProphetRules.on_count(meta, tbl)
 	draw_string(font, Vector2(panel.position.x + 40, 206),
 		Loc.t("Призваны: %d из %d  ·  не меньше %d. Изгнанный бог не встретится в забеге." % [on, ids.size(), min_on]),
-		HORIZONTAL_ALIGNMENT_LEFT, panel.size.x - 80, 24, C_DIM)
+		HORIZONTAL_ALIGNMENT_LEFT, panel.size.x - 80, UiFont.px(24), C_DIM)
 	for i in ids.size():
 		_card(font, rects[i], ids[i], i == sel)
 	var hot := sel >= ids.size()
 	draw_rect(last, Color(1.0, 0.79, 0.29, 0.14) if hot else Color("#2A2030"))
 	draw_rect(last, C_GOLD if hot else C_DIM, false, 3.0 if hot else 1.5)
-	draw_string(font, last.position + Vector2(0, 42), Loc.t("Уйти"), HORIZONTAL_ALIGNMENT_CENTER, last.size.x, 30, C_LINEN)
+	draw_string(font, last.position + Vector2(0, 42), Loc.t("Уйти"), HORIZONTAL_ALIGNMENT_CENTER, last.size.x, UiFont.px(30), C_LINEN)
 	if status != "":
-		draw_string(font, Vector2(0, panel.end.y + 40), Loc.t(status), HORIZONTAL_ALIGNMENT_CENTER, size.x, 28, C_RED)
-	draw_string(font, Vector2(0, 1050), Loc.t("Стрелки — выбрать · Enter / E / A — призвать или изгнать · Esc — уйти"), HORIZONTAL_ALIGNMENT_CENTER, size.x, 22, C_DIM)
+		draw_string(font, Vector2(0, panel.end.y + 40), Loc.t(status), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(28), C_RED)
+	draw_string(font, Vector2(0, 1050), Loc.t("Стрелки — выбрать · Enter / E / A — призвать или изгнать · Esc — уйти"), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(22), C_DIM)
 
 func _card(font: Font, r: Rect2, g: String, hot: bool) -> void:
 	var row: Dictionary = tbl.get(g, {})
@@ -183,14 +183,14 @@ func _card(font: Font, r: Rect2, g: String, hot: bool) -> void:
 		GodGlyph.draw(self, g, c, 48.0, Color(col, a))
 	var tx := r.position.x + 140
 	var tw := r.size.x - 150
-	draw_string(font, Vector2(tx, r.position.y + 46), Loc.t(String(row.get("name", g))), HORIZONTAL_ALIGNMENT_LEFT, tw, 32, Color(C_LINEN, a))
-	draw_string(font, Vector2(tx, r.position.y + 76), Loc.t(String(row.get("word", ""))), HORIZONTAL_ALIGNMENT_LEFT, tw, 20, Color(col, a))
+	draw_string(font, Vector2(tx, r.position.y + 46), Loc.t(String(row.get("name", g))), HORIZONTAL_ALIGNMENT_LEFT, tw, UiFont.px(32), Color(C_LINEN, a))
+	draw_string(font, Vector2(tx, r.position.y + 76), Loc.t(String(row.get("word", ""))), HORIZONTAL_ALIGNMENT_LEFT, tw, UiFont.px(20), Color(col, a))
 	var tip := String(row.get("tip", ""))
 	var lines := _wrap(font, tip, tw, 18)
 	for k in mini(lines.size(), 3):
-		draw_string(font, Vector2(tx, r.position.y + 106 + k * 22), Loc.t(lines[k]), HORIZONTAL_ALIGNMENT_LEFT, tw, 18, Color(C_DIM, a))
+		draw_string(font, Vector2(tx, r.position.y + 106 + k * 22), Loc.t(lines[k]), HORIZONTAL_ALIGNMENT_LEFT, tw, UiFont.px(18), Color(C_DIM, a))
 	var state := "призван" if lit else "изгнан"
-	draw_string(font, Vector2(r.position.x, r.end.y - 14), Loc.t(state), HORIZONTAL_ALIGNMENT_CENTER, 148, 20, C_GOLD if lit else C_RED)
+	draw_string(font, Vector2(r.position.x, r.end.y - 14), Loc.t(state), HORIZONTAL_ALIGNMENT_CENTER, 148, UiFont.px(20), C_GOLD if lit else C_RED)
 	if not lit:
 		draw_line(c + Vector2(-40, -40), c + Vector2(40, 40), Color(C_RED, 0.8), 4.0)
 
@@ -200,7 +200,7 @@ static func _wrap(font: Font, text: String, w: float, fs: int) -> PackedStringAr
 	var cur := ""
 	for word in text.split(" ", false):
 		var t := word if cur == "" else cur + " " + word
-		if font.get_string_size(Loc.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > w and cur != "":
+		if font.get_string_size(Loc.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(fs)).x > w and cur != "":
 			out.append(cur)
 			cur = word
 		else:

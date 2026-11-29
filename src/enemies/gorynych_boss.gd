@@ -922,8 +922,8 @@ func _draw_stage_fx(c: CanvasItem) -> void:
 			c.draw_arc(p, stat("head_w") * (0.4 + 0.5 * (1.0 - kr)), 0.0, TAU, 40, Color(0.5, 1.0, 0.4, kr), 8.0)
 		var heal_k := float((stage_row.get("regrow", {}) as Dictionary).get("hp_heal", 0.02))
 		if float(hd.get("regrow_t", 0.0)) > 0.0 and heal_k > 0.0:
-			c.draw_string_outline(font, p + Vector2(-60, -stat("head_h") * 0.7), "+%d%%" % roundi(100.0 * float((stage_row.get("regrow", {}) as Dictionary).get("hp_heal", 0.02))), HORIZONTAL_ALIGNMENT_CENTER, 120, 20, 5, ink)
-			c.draw_string(font, p + Vector2(-60, -stat("head_h") * 0.7), "+%d%%" % roundi(100.0 * float((stage_row.get("regrow", {}) as Dictionary).get("hp_heal", 0.02))), HORIZONTAL_ALIGNMENT_CENTER, 120, 20, Color("#9dff8a"))
+			c.draw_string_outline(font, p + Vector2(-60, -stat("head_h") * 0.7), "+%d%%" % roundi(100.0 * float((stage_row.get("regrow", {}) as Dictionary).get("hp_heal", 0.02))), HORIZONTAL_ALIGNMENT_CENTER, 120, UiFont.px(20), 5, ink)
+			c.draw_string(font, p + Vector2(-60, -stat("head_h") * 0.7), "+%d%%" % roundi(100.0 * float((stage_row.get("regrow", {}) as Dictionary).get("hp_heal", 0.02))), HORIZONTAL_ALIGNMENT_CENTER, 120, UiFont.px(20), Color("#9dff8a"))
 	if st != "nv_w":
 		if st == "nv_bridge" and nv_step == "push":
 			var th := Color(1.0, 0.85, 0.4)
@@ -943,7 +943,7 @@ func _draw_stage_fx(c: CanvasItem) -> void:
 				var at: Vector2 = m[0]
 				c.draw_circle(at, 24.0, ink)
 				c.draw_circle(at, 20.0, Color(th2, 0.85))
-				c.draw_string(font, at + Vector2(-20, 8), String(m[1]), HORIZONTAL_ALIGNMENT_CENTER, 40, 24, Color(0.05, 0.02, 0.0))
+				c.draw_string(font, at + Vector2(-20, 8), String(m[1]), HORIZONTAL_ALIGNMENT_CENTER, 40, UiFont.px(24), Color(0.05, 0.02, 0.0))
 		"gor_n_fire_river":
 			# glow under the bridge, sparks above
 			c.draw_rect(Rect2(v.position.x, g - 18.0, v.size.x, 22.0), Color(1.0, 0.45, 0.1, 0.35 + 0.25 * sin(anim * 9.0)))
