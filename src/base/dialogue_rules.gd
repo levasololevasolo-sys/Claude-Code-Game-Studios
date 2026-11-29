@@ -28,7 +28,8 @@ static func make(p_data: Dictionary) -> DialogueRules:
 	r.lines = (p_data.get("lines", []) as Array).duplicate()
 	# Витки Нави (design/narrative/story-layers.md): the layered lines live in
 	# their own file and join the bank after the base lines (file order = tie break).
-	r.lines.append_array(NaviStory.lines())
+	# The omens (npc "omen") are run-level, never a base NPC's line.
+	r.lines.append_array(NaviStory.base_lines())
 	for l: Dictionary in r.lines:
 		for k: String in (l.get("when", {}) as Dictionary):
 			if not k in WHEN_KEYS:

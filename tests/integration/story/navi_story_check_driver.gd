@@ -1,0 +1,151 @@
+## Scripted check of the story-layer scenes (design/narrative/story-layers.md
+## §6): sets a save on win 6 / виток 6, enters the base «Застава» and plays
+## «Не сейчас» (nv_s06_ne_seichas) through, confirming every box and card;
+## then forces the flags of «Деды» (nv_true_dedy) and plays it up to the
+## «[E] Посмотреть вниз» prompt. Saves <out_dir>/story-s06-cue.png (the first
+## staging tint), story-s06-potap.png, story-s06-morena.png, story-s06-card.png,
+## story-dedy-prompt.png and navi-story-check-log.txt. Started by world.gd with
+## `-- --navi-story-check=<dir>`; run with `--fresh --save=user://navi_story_check.json`.
+extends Node
+
+var out_dir: String = "user://navi_story_check"
+var _w: World
+var _d: RunDirector
+var _log: PackedStringArray = []
+var _fail: int = 0
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_w = get_parent() as World
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	_run.call_deferred()
+
+func _note(s: String) -> void:
+	_log.append(s)
+	print("[navi-story-check] ", s)
+
+func _check(ok: bool, what: String) -> void:
+	_note(("OK   " if ok else "FAIL ") + what)
+	if not ok:
+		_fail += 1
+
+func _shot(file: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(out_dir.path_join(file))
+	_note("screenshot %s" % file)
+
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+func _wait(cond: Callable, max_frames: int = 900) -> bool:
+	for i in max_frames:
+		if cond.call():
+			return true
+		await get_tree().process_frame
+	return false
+
+## Plays `sc` through: each box / card is closed after a moment, `shots` maps a
+## step text fragment to a screenshot file; stops at a prompt when `stop_at_prompt`.
+func _play(sc: StoryScene, shots: Dictionary, stop_at_prompt: bool) -> Array:
+	var seen: Array = []
+	var cue_shot := String(shots.get("@cue", ""))
+	sc.step_started.connect(func(_i: int, st: Dictionary) -> void: seen.append(st))
+	for i in 20000:
+		if not is_instance_valid(sc):
+			break
+		if cue_shot != "" and not seen.is_empty() and (seen.back() as Dictionary).has("cue"):
+			await _frames(30)
+			await _shot(cue_shot)
+			cue_shot = ""
+		var o := sc.current
+		if o == null or not is_instance_valid(o):
+			await get_tree().process_frame
+			continue
+		await _frames(20)
+		var txt := ""
+		if o is DialogueBox:
+			txt = (o as DialogueBox).speaker + ": " + (o as DialogueBox).text
+		elif o is StoryCard:
+			txt = "card " + (o as StoryCard).text
+		elif o is StoryPrompt:
+			txt = "prompt " + (o as StoryPrompt).label
+		_note("  " + txt)
+		for frag: String in shots:
+			if frag != "@cue" and txt.contains(frag):
+				await _shot(String(shots[frag]))
+				shots.erase(frag)
+				break
+		if o is StoryPrompt and stop_at_prompt:
+			return seen
+		if not is_instance_valid(o):
+			continue
+		if o is DialogueBox:
+			(o as DialogueBox).confirm()
+		elif o is StoryCard:
+			(o as StoryCard).close()
+		elif o is StoryPrompt:
+			(o as StoryPrompt).press()
+		await _frames(3)
+	return seen
+
+func _run() -> void:
+	_d = _w.director
+	var game: Node = get_node("/root/Game")
+	var ok := await _wait(func() -> bool: return _d.screen is RuneOfferScreen)
+	if ok:
+		(_d.screen as RuneOfferScreen).take(0)
+	await _frames(5)
+	# Arrange: a veteran on win 6, виток 6
+	var m: MetaState = game.meta
+	m.wins = 6
+	m.runs = 28
+	m.bosses = { "kikimora": 6, "likho": 6, "yaga": 6, "morena": 6, "gorynych": 6, "koschei": 6 }
+	m.extra["navi"] = { "max": 6, "pick": 6 }
+	for f: String in ["prologue_seen", "first_win_seen", "hero_named", "finale_seen", "ending_stayed"]:
+		m.story.flags[f] = true
+	m.story["visits"] = 30
+	_d.enter_base()
+	ok = await _wait(func() -> bool: return _d.base != null and _d.base.story != null, 300)
+	_check(ok, "the base visit on win 6 plays a navi scene")
+	if not ok:
+		return _finish()
+	var sc: StoryScene = _d.base.story
+	_check(sc.scene_id == "nv_s06_ne_seichas", "it is «Не сейчас» (%s)" % sc.scene_id)
+	var seen := await _play(sc, { "@cue": "story-s06-cue.png", "Сядь.": "story-s06-potap.png",
+		"Не сейчас. Тебя ждут": "story-s06-morena.png", "card Не сейчас": "story-s06-card.png" }, false)
+	await _frames(10)
+	_check(m.story.flags.has("nv_s06_seen") and m.story.flags.has("nv_child_known"), "scene flags set")
+	_check((m.story.get("navi_scenes", {}) as Dictionary).has("nv_s06_ne_seichas"), "scene marked seen")
+	_check(_d.base.story == null, "the base is free to talk again")
+	var skipped := seen.filter(func(st: Dictionary) -> bool: return String(st.get("ru", "")).begins_with("Один раз донёс"))
+	_check(skipped.is_empty(), "the potap_forgiven branch is skipped without the flag")
+	var sd := SaveFile.read(game.save_path)
+	_check(sd.get("meta") is Dictionary and ((sd.meta.story as Dictionary).get("navi_scenes", {}) as Dictionary).has("nv_s06_ne_seichas"), "the save holds the seen scene")
+	_check(StoryScene.navi_for(_w, m, "base_visit") == null, "one scene per visit: the next waits for win 7")
+	# Деды: force the flags, play to the prompt
+	m.wins = 20
+	m.extra["navi"] = { "max": 15, "pick": 15 }
+	for f: String in ["nv_s13_seen", "nv_v15_ready", "nv_girl_found", "nv_koschei_named"]:
+		m.story.flags[f] = true
+	var id := NaviStory.next_scene(Tune.table("navi_scenes"), "win", m)
+	_check(id == "nv_true_dedy", "a win on виток 15 with the flags gives «Деды» (%s)" % id)
+	var dd := StoryScene.navi(_w, m, "nv_true_dedy")
+	_w.add_child(dd)
+	await _play(dd, { "card Деды": "story-dedy-card.png", "prompt Посмотреть вниз": "story-dedy-prompt.png" }, true)
+	_check(is_instance_valid(dd) and dd.current is StoryPrompt, "«Деды» waits on [E] Посмотреть вниз")
+	if is_instance_valid(dd):
+		await _frames(60)
+		_check(dd.current is StoryPrompt, "the prompt still waits after 60 frames")
+		(dd.current as StoryPrompt).press()
+		await _frames(10)
+		_check(not (dd.current is StoryPrompt), "the press moves the scene on")
+	get_tree().paused = false
+	_finish()
+
+func _finish() -> void:
+	_note("DONE: %d failed checks" % _fail)
+	var f := FileAccess.open(out_dir.path_join("navi-story-check-log.txt"), FileAccess.WRITE)
+	f.store_string("\n".join(_log) + "\n")
+	f.close()
+	get_tree().quit(1 if _fail > 0 else 0)

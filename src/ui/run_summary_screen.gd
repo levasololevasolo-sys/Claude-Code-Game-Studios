@@ -73,6 +73,9 @@ func lines() -> PackedStringArray:
 	var loc: Dictionary = Tune.table("locations").get(str(int(run.get("tier", 1))), {})
 	var where := "%s, %s" % [loc.get("name", "?"), "логово" if run.get("stage") == "lair" else ("привал" if run.get("stage") == "haven" else "комната %d" % int(run.get("room_k", 1)))]
 	out.append("Где: " + where)
+	var navi := navi_line()
+	if navi != "":
+		out.append(navi)
 	out.append("Сложность: " + Difficulty.name_of(String(summary.get("difficulty", Difficulty.DEFAULT)), Difficulty.table())
 		+ ("   Пепел %d" % int(summary.ash) if int(summary.get("ash", 0)) > 0 else ""))
 	if String(run.get("killed_by", "")) != "":
@@ -107,6 +110,16 @@ func lines() -> PackedStringArray:
 	if not bool(summary.get("saved", false)):
 		out.append("Сохранение НЕ записано — см. журнал")
 	return out
+
+## Сюжет слоями (story-layers §8, navi_lines.json summary_lines): after a win,
+## the one-liner of the виток it opened («Виток 1. Навь запомнила твой шаг»);
+## "" otherwise or on виток 0.
+func navi_line() -> String:
+	if String(summary.get("outcome", "")) != "win":
+		return ""
+	var n := int(summary.get("navi_after", 0))
+	var l := NaviStory.summary_line(n)
+	return "Виток %d. %s" % [n, l] if l != "" else ""
 
 func _draw() -> void:
 	var font: Font = UiFont.get_font()

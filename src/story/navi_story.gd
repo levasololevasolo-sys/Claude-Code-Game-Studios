@@ -16,6 +16,31 @@ static func lines() -> Array:
 static func boss_lines() -> Array:
 	return Tune.table("navi_boss_lines").get("boss_lines", [])
 
+## Hero answers of the layers (dialogue.json `hero_lines` shape).
+static func hero_lines() -> Array:
+	return Tune.table("navi_lines").get("hero_lines", [])
+
+## The run-summary one-liner of виток `n` (navi_lines.json summary_lines row
+## with navi == n; "" when none, so виток 0 shows nothing).
+static func summary_line(n: int) -> String:
+	for r: Dictionary in Tune.table("navi_lines").get("summary_lines", []):
+		if int(r.get("navi", -1)) == n:
+			return String(r.get("ru", ""))
+	return ""
+
+## The omen of `boss` (navi_lines.json line id "omen_<boss>", npc "omen"): the
+## run-level warning on a виток that changes the boss. "" when none.
+static func omen_line(boss: String) -> String:
+	for l: Dictionary in lines():
+		if String(l.get("npc", "")) == "omen" and String(l.get("id", "")) == "omen_" + boss:
+			return String(l.get("ru", ""))
+	return ""
+
+## Base NPC lines of the layers without the omens (npc "omen" is not a base
+## speaker: the run shows those through omen_line()).
+static func base_lines() -> Array:
+	return lines().filter(func(l: Dictionary) -> bool: return String(l.get("npc", "")) != "omen")
+
 ## True when the виток / win keys of `w` hold for `meta` (missing keys hold).
 static func when_ok(w: Dictionary, meta: MetaState) -> bool:
 	if w.is_empty():

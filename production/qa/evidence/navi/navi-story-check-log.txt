@@ -1,0 +1,39 @@
+OK   the base visit on win 6 plays a navi scene
+OK   it is «Не сейчас» (nv_s06_ne_seichas)
+  Потап: Сядь. Не к печи. Ко мне. Сегодня я скажу, а ты не перебивай.
+screenshot story-s06-potap.png
+  Потап: Ты был маленький. Мать твоя пошла к мосту. Лихорадка, срок пришёл. Морена её вела.
+  Потап: А ты побежал следом. Босой. Я с башни видел. Ты уже на мосту был, у самого края.
+screenshot story-s06-cue.png
+  Морена: Не сейчас. Тебя ждут.
+screenshot story-s06-morena.png
+  Потап: Она тебя повернула. А я донёс. Ты лягался. Кричал: пусти. Пусти к мамке.
+  Ждан: ...Пусти.
+  Потап: Вот. Потому ты деда и пустил. Ты помнил, как это, когда не пускают.
+  Потап: Тогда я тебя донёс. В ту ночь бросил. Два раза ты у меня на мосту был.
+  Ждан: Донёс. Запомню это. Остальное потом.
+  card Не сейчас
+screenshot story-s06-card.png
+OK   scene flags set
+OK   scene marked seen
+OK   the base is free to talk again
+OK   the potap_forgiven branch is skipped without the flag
+OK   the save holds the seen scene
+OK   one scene per visit: the next waits for win 7
+OK   a win on виток 15 with the flags gives «Деды» (nv_true_dedy)
+  card Деды
+screenshot story-dedy-card.png
+  Потап: Кутья. Мёд, зерно. Пар идёт. Мёртвым пар, как нам хлеб. Так положено.
+  Чур: Чур не стена. Чур это порог. Входите, деды.
+  Ждан: Мёртвых пускаю. Сегодня всех.
+  Сова: Буду читать. Громко. Кого назову, тот садись.
+  Кот Баюн: Говори громче. Их много. Я подпою, чтоб не страшно.
+  Сова: ...и пастух из-под Топи. И плакса. И та, что звала маму. Всех. Почти всех.
+  Морена: Ждан. Середина моста. Ты знаешь, зачем.
+  Потап: Пряжку держу. В этот раз держу. Смотри спокойно.
+  prompt Посмотреть вниз
+screenshot story-dedy-prompt.png
+OK   «Деды» waits on [E] Посмотреть вниз
+OK   the prompt still waits after 60 frames
+OK   the press moves the scene on
+DONE: 0 failed checks

@@ -152,12 +152,12 @@ static func pick_line(lines: Dictionary, moment: String, beaten: int) -> String:
 ## by StoryRules.boss_line (kills = beaten before this fight, deaths to it,
 ## flags; repeat-visit variants by count), else the bosses.json row text. Only
 ## bosses with a row of their own speak from the bank (the stand-ins stay mute).
-## A `once` line is remembered in meta.story.said.
+## A `once` line is remembered in meta.story.said. The bank holds the story
+## layers' lines too (StoryRules.boss_bank: moment navi_stage and the secrets).
 func story_line(moment: String) -> String:
 	var meta: MetaState = _meta()
 	if meta != null and Tune.table("bosses").has(boss_id):
-		var bank: Array = Tune.table("dialogue").get("boss_lines", [])
-		var l := StoryRules.boss_line(bank, boss_id, moment, StoryRules.boss_ctx(meta, boss_id, maxi(beaten_before, 0)))
+		var l := StoryRules.boss_line(StoryRules.boss_bank(), boss_id, moment, StoryRules.boss_ctx(meta, boss_id, maxi(beaten_before, 0)))
 		if not l.is_empty():
 			if bool(l.get("once", false)):
 				meta.story.said[String(l.id)] = true

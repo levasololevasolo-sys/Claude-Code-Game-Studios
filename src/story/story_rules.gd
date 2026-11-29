@@ -183,6 +183,20 @@ static func note_god_line(meta: MetaState, god: String, line: Dictionary, keep: 
 
 # ---------------- hero lines ----------------
 
+## The hero line bank: dialogue.json hero_lines, then the story layers'
+## (navi_lines.json hero_lines; ids never clash, file order = preference).
+static func hero_bank() -> Array:
+	var bank: Array = (Tune.table("dialogue").get("hero_lines", []) as Array).duplicate()
+	bank.append_array(NaviStory.hero_lines())
+	return bank
+
+## The boss line bank: dialogue.json boss_lines, then the story layers'
+## (navi_boss_lines.json: moment navi_stage, the secrets' defeat / hero_death).
+static func boss_bank() -> Array:
+	var bank: Array = (Tune.table("dialogue").get("boss_lines", []) as Array).duplicate()
+	bank.append_array(NaviStory.boss_lines())
+	return bank
+
 ## hero.md: the hero's line after `key` (an NPC line id, "first_visit:dolya",
 ## "death_streak", "prologue:old_man", "scene:first_win:2.4"...). `after` may hold
 ## several keys split by "|". Each line once per save except death_streak.

@@ -5,6 +5,12 @@
 ## for its spoken parts and on its own for the first-win scene (§2, minimal
 ## text version). Emits `finished` and frees itself; `sets` flags go to
 ## meta.story.flags at the end.
+## The story-layer scenes (assets/data/navi_scenes.json, design/narrative/
+## story-layers.md §6) play through navi(): the same step kinds plus {cue, t}
+## (a staging direction: a faint tint for t s), {prompt: label} (waits for the
+## interact key, StoryPrompt), {choice: [{label, ru, sets}]} (two buttons, the
+## hero says the picked ru, its flags are set) and an optional `if`
+## {flags_all, flags_none} on any step (the step is skipped when it fails).
 class_name StoryScene
 extends Node
 
@@ -23,7 +29,18 @@ var black: bool = false
 var hero_name: String = ""
 ## Open box or card, null when none.
 var current: Control
+## Id of the navi_scenes.json scene (navi() scenes), "" for the old ones.
+var scene_id: String = ""
+## Speaker names / colours: navi_scenes.json first, scenes.json as fallback.
+var names: Dictionary = {}
+var colours: Dictionary = {}
+## True: the tree stays paused for the whole scene (cues and prompts too), so
+## the base or the lair does not move between the lines (navi() scenes).
+var hold: bool = false
+## Option index of the last choice step (-1 = none yet).
+var last_choice: int = -1
 var _back: CanvasLayer
+var _tint: ColorRect
 
 ## The first-win scene (§2) for `p_world`, black backdrop.
 static func first_win(p_world: Node, p_meta: MetaState) -> StoryScene:
@@ -37,8 +54,69 @@ static func first_win(p_world: Node, p_meta: MetaState) -> StoryScene:
 	s.hero_name = "Нитка"
 	return s
 
+## Scene `id` of navi_scenes.json for `p_world`. Black backdrop unless it
+## plays over the base or the lair (trigger on base_visit / lair). Its `sets`
+## are not applied here: the caller runs NaviStory.mark_seen on `finished`.
+static func navi(p_world: Node, p_meta: MetaState, id: String) -> StoryScene:
+	var t := Tune.table("navi_scenes")
+	var row: Dictionary = NaviStory.scenes(t).get(id, {})
+	var s := StoryScene.new()
+	s.world = p_world
+	s.meta = p_meta
+	s.scene_id = id
+	s.steps = row.get("steps", [])
+	var on := String((row.get("trigger", {}) as Dictionary).get("on", "base_visit"))
+	s.black = not on in ["base_visit", "lair"]
+	s.hold = true
+	s.names = (Tune.table("scenes").get("names", {}) as Dictionary).merged(t.get("names", {}), true)
+	s.colours = (Tune.table("scenes").get("colours", {}) as Dictionary).merged(t.get("colours", {}), true)
+	return s
+
+## The next ready navi scene for moment `on` (NaviStory.next_scene: file
+## order, one per call), or null when none. Its end marks it seen (mark_seen,
+## its `sets` flags); the caller adds it to the tree and writes the save.
+static func navi_for(p_world: Node, p_meta: MetaState, on: String, boss: String = "") -> StoryScene:
+	var id := NaviStory.next_scene(Tune.table("navi_scenes"), on, p_meta, boss)
+	return navi(p_world, p_meta, id) if id != "" else null
+
+## True when the step's `if` {flags_all, flags_none} holds for `flags`
+## (a step without `if` always plays). Pure.
+static func step_ok(step: Dictionary, flags: Dictionary) -> bool:
+	var c: Dictionary = step.get("if", {})
+	for f: String in c.get("flags_all", []):
+		if not flags.has(f):
+			return false
+	for f: String in c.get("flags_none", []):
+		if flags.has(f):
+			return false
+	return true
+
+## Kind of a step: wait, card, cue, prompt, choice, hero (hero_lines key) or
+## line ({who, ru}). Pure.
+static func step_kind(step: Dictionary) -> String:
+	for k: String in ["wait", "card", "cue", "prompt", "choice", "hero"]:
+		if step.has(k):
+			return k
+	return "line"
+
+## A choice step was answered with option `i`: sets the option's flags in
+## meta.story.flags and returns it ({label, ru, sets}; {} when out of range).
+static func apply_choice(step: Dictionary, i: int, p_meta: MetaState) -> Dictionary:
+	var opts: Array = step.get("choice", [])
+	if i < 0 or i >= opts.size():
+		return {}
+	var o: Dictionary = opts[i]
+	for f: String in o.get("sets", []):
+		(p_meta.story.flags as Dictionary)[f] = true
+	return o
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if names.is_empty():
+		names = Tune.table("scenes").get("names", {})
+		colours = Tune.table("scenes").get("colours", {})
+	if hold and is_inside_tree():
+		get_tree().paused = true
 	if black:
 		_back = CanvasLayer.new()
 		_back.layer = 24
@@ -52,17 +130,39 @@ func _ready() -> void:
 
 func _run() -> void:
 	for i in steps.size():
+		if not step_ok(steps[i], meta.story.flags):
+			continue
 		step_started.emit(i, steps[i])
 		await play_step(steps[i])
+		if hold:
+			get_tree().paused = true
 	for f: String in sets:
 		meta.story.flags[f] = true
+	if scene_id != "":
+		NaviStory.mark_seen(scene_id, NaviStory.scenes(Tune.table("navi_scenes")).get(scene_id, {}), meta)
+	if hold:
+		get_tree().paused = false
 	finished.emit()
 	queue_free()
 
 ## Plays one step; returns when it is over.
 func play_step(step: Dictionary) -> void:
 	if step.has("wait"):
-		await get_tree().create_timer(float(step.wait), false).timeout
+		await get_tree().create_timer(float(step.wait), hold).timeout
+		return
+	if step.has("cue"):
+		await _cue(float(step.get("t", 1.0)))
+		return
+	if step.has("prompt"):
+		var p := StoryPrompt.new()
+		p.label = String(step.prompt)
+		current = p
+		_show(p, 26)
+		await p.closed
+		current = null
+		return
+	if step.has("choice"):
+		await _choice(step)
 		return
 	if step.has("card"):
 		var c := StoryCard.new()
@@ -78,7 +178,7 @@ func play_step(step: Dictionary) -> void:
 	var text := ""
 	var col := Color("#FFC94A")
 	if step.has("hero"):
-		var l := StoryRules.hero_line(Tune.table("dialogue").get("hero_lines", []), String(step.hero), meta.story.said)
+		var l := StoryRules.hero_line(StoryRules.hero_bank(), String(step.hero), meta.story.said)
 		if l.is_empty():
 			return
 		StoryRules.note_hero_line(meta, l)
@@ -87,23 +187,65 @@ func play_step(step: Dictionary) -> void:
 		col = Color("#9FC6E0")
 	else:
 		var who := String(step.get("who", ""))
-		var t := Tune.table("scenes")
-		speaker = String((t.get("names", {}) as Dictionary).get(who, who))
+		speaker = String(names.get(who, who))
 		text = String(step.get("ru", ""))
-		var cs := String((t.get("colours", {}) as Dictionary).get(who, ""))
+		var cs := String(colours.get(who, ""))
 		if cs != "":
 			col = Color(cs)
+		elif who == "hero":
+			col = Color("#9FC6E0")
+	await _line(speaker, text, col)
+
+## One line in the dialogue box; returns when it closed.
+func _line(speaker: String, text: String, col: Color, options: PackedStringArray = []) -> int:
 	var box := DialogueBox.new()
 	box.speaker = speaker
 	box.text = text
 	box.speaker_colour = col
+	box.options = options
 	# UX review 2026-11-29: over the live scene the bottom box hid the speakers.
 	box.top = not black
+	var pick := [0]
+	box.picked.connect(func(i: int) -> void: pick[0] = i)
 	current = box
 	_show(box, 26)
 	await box.closed
 	current = null
-	await get_tree().create_timer(0.05, false).timeout
+	if hold:
+		get_tree().paused = true
+	await get_tree().create_timer(0.05, hold).timeout
+	return pick[0]
+
+## A choice step: the hero's two buttons, then the hero says the picked line.
+func _choice(step: Dictionary) -> void:
+	var labels: PackedStringArray = []
+	for o: Dictionary in step.get("choice", []):
+		labels.append(String(o.get("label", "")))
+	var hero := String(names.get("hero", "Ждан"))
+	var i := await _line(hero, "", Color("#9FC6E0"), labels)
+	last_choice = i
+	var o := apply_choice(step, i, meta)
+	if String(o.get("ru", "")) != "":
+		await _line(hero, String(o.ru), Color("#9FC6E0"))
+
+## A staging direction: a faint dusk tint over the scene for `t` s (the stand-in
+## for the camera and light of story-layers §6).
+func _cue(t: float) -> void:
+	if _tint == null:
+		var cl := CanvasLayer.new()
+		cl.layer = 23
+		_tint = ColorRect.new()
+		_tint.color = Color(0.04, 0.06, 0.12, 0.0)
+		_tint.size = Vector2(1920, 1080)
+		_tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cl.add_child(_tint)
+		add_child(cl)
+	var tw := create_tween()
+	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw.tween_property(_tint, "color:a", 0.22, t * 0.4)
+	tw.tween_interval(t * 0.2)
+	tw.tween_property(_tint, "color:a", 0.0, t * 0.4)
+	await get_tree().create_timer(t, hold).timeout
 
 func _show(c: Control, layer: int) -> void:
 	if world and world.has_method("show_screen"):
