@@ -74,16 +74,18 @@ func test_run_events_and_pending_embers_join_the_fresh_list() -> void:
 	assert_array(m.story.pending).is_empty()
 	assert_int(int(m.story.embers_spent_total)).is_equal(30)
 
-func test_win_without_needle_records_win_no_needle_and_history() -> void:
+func test_win_records_history_without_a_win_no_needle_event() -> void:
+	# N-4: a win always has the needle (Кощей cannot fall without it), so the
+	# old win_no_needle branch is gone (koschei_fled replaced it).
 	var m := MetaState.new()
 	m.wins = 1
 	m.story.fresh = [{ "event": "win", "n": 1 }]
 	StoryRules.record_run(m, "win", { "bosses": 1, "needle": false, "tier": 3 })
 	var hist: Array = m.story.history
-	assert_int(int(m.story.wins_no_needle)).is_equal(1)
+	assert_bool(m.story.has("wins_no_needle")).is_false()
 	assert_int(hist.size()).is_equal(1)
 	assert_str(String(hist[0].outcome)).is_equal("win")
-	assert_array(hist[0].events).contains(["win", "win_no_needle"])
+	assert_array(hist[0].events).is_equal(["win"])
 
 func test_history_keeps_only_the_last_entries() -> void:
 	var m := MetaState.new()

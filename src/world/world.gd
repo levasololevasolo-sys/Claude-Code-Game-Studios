@@ -22,6 +22,7 @@
 ## `--story-check=<dir>` plays the prologue with scripted input and a god line
 ## (tests/integration/story); a new save starts with the Prologue otherwise.
 ## `--navi-story-check=<dir>` plays the story-layer scenes «Не сейчас» and «Деды».
+## `--needle-check=<dir>` wins a tier-5 run on the real Кощей chain (needle, N-4).
 ## `--hero-shots=<dir>` saves hero rig poses (with `--hero-tier=1..5`, HeroVisual).
 ## Run mode (default when none of the legacy check flags above is given): a
 ## RunDirector child plays the run of GDD room-generation-and-doors (rooms, doors,
@@ -312,6 +313,10 @@ func _ready() -> void:
 			var fnl: Node = (load("res://tests/integration/story/finale_check_driver.gd") as GDScript).new()
 			fnl.set("out_dir", a.trim_prefix("--finale-check="))
 			add_child(fnl)
+		elif a.begins_with("--needle-check="):  # narrative N-4 / LD-3: the needle, live
+			var ndc: Node = (load("res://tests/integration/story/needle_real_check.gd") as GDScript).new()
+			ndc.set("out_dir", a.trim_prefix("--needle-check="))
+			add_child(ndc)
 		elif a.begins_with("--navi-story-check="):  # story-layers §6: the navi scenes
 			var nsc: Node = (load("res://tests/integration/story/navi_story_check_driver.gd") as GDScript).new()
 			nsc.set("out_dir", a.trim_prefix("--navi-story-check="))

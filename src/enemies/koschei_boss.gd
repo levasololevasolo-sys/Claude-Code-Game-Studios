@@ -232,6 +232,7 @@ func _tick_quest(dt: float, hp_pos: Vector2) -> void:
 			quest_wait -= dt
 			if quest_wait <= 0.0:
 				quest.clear()
+				note_lapse()
 
 func _tick_walls(dt: float, hp_pos: Vector2) -> void:
 	var rw := room_w if room_w > 0.0 else 1800.0
@@ -992,3 +993,37 @@ func _draw_stage_fx(c: CanvasItem) -> void:
 		var txt2 := "игла ×%d" % (int(needle.need) - int(needle.hits))
 		c.draw_string_outline(font, at2 + Vector2(-60, -52), txt2, HORIZONTAL_ALIGNMENT_CENTER, 120, 16, 5, ink)
 		c.draw_string(font, at2 + Vector2(-60, -52), txt2, HORIZONTAL_ALIGNMENT_CENTER, 120, 16, Color("#d8ff9a"))
+
+# ---------------- koschei_fled (narrative N-4 option Б) ----------------
+
+## Chain cycles of phase 2 he outlived in this fight: the needle came out of the
+## egg, its mortal window ran out and the chain started over with him alive.
+var chain_lapses: int = 0
+## Events.story_beat("koschei_fled") already sent in this fight.
+var fled_sent: bool = false
+
+## True when `lapses` outlived chain cycles reach `need` (tuning
+## koschei_fled_cycles) on Навий виток `navi_level` >= `from_level`
+## (koschei_fled_from). Pure.
+static func fled_due(lapses: int, need: int, navi_level: int, from_level: int) -> bool:
+	return need > 0 and lapses >= need and navi_level >= from_level
+
+## One chain cycle of phase 2 ended with him alive (the needle went away):
+## counts it, and on the koschei_fled_cycles-th one on a Навий виток sends
+## Events.story_beat("koschei_fled") once; RunDirector keeps it for Пряха.
+func note_lapse() -> void:
+	chain_lapses += 1
+	attack_log.append("chain_lapse")
+	if not fled_sent and fled_due(chain_lapses, int(Tune.f("koschei_fled_cycles")), Navi.level, int(Tune.f("koschei_fled_from"))):
+		fled_sent = true
+		Events.story_beat.emit("koschei_fled")
+
+## The hero brought the egg from the Дубовая тропа (RunState.needle_stage
+## "egg", level-designer LD-3; RunDirector sets it before the fight).
+var egg_carried: bool = false
+
+## The needle of his boss lines (when.needle, narrative N-4): true once the
+## needle came out of the egg in this fight (defeat lines), or when the hero
+## walked in with the egg (kos_intro_needle).
+func story_needle() -> bool:
+	return needle_broken or egg_carried

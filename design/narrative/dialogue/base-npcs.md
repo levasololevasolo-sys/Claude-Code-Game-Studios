@@ -14,7 +14,7 @@
   ставят `won_1`..`won_5` (и `hero_named` на первой). Всё «после первой победы» висит на `+won_1`.
   **[нужно решение: lead-programmer, флаги `won_N` ставит сцена, а не Чур]**
 - **Ключи, которых код ещё не шлёт** (строки лежат в данных и молчат): `rune_first`, `duo_first`,
-  `weapon_found`, `needle_found`, `death_streak`, `embers_spent`, `win_no_needle`, флаги
+  `weapon_found`, `needle_found`, `death_streak`, `embers_spent`, флаги
   `potap_forgiven`, `potap_silent`, `ofenya_told`, `ofenya_kept`, `gorynych_freed`,
   `gorynych_killed`, `finale_seen`. **[нужно решение: lead-programmer]**
 - Цепочки темпа: приоритет 55, `after` предыдущей, `-won_1`, разнесены по `runs`.
@@ -53,12 +53,14 @@
 | dolya_win_2 | `win` n=2, chorus | 90 | раз | Первый пролёт. Я слышала, как он лёг. Тихо, как ладонь на стол. |
 | dolya_win_3 | `win` n=3, chorus | 90 | раз | Второй пролёт. Сядь потом у веретена. Расскажу про себя, пока руки помнят. |
 | dolya_win_4 | `win` n=4, chorus | 90 | раз | Мост цел. Смерть пойдёт по нему, когда будет за кем. |
-| dolya_win_no_needle | `win_no_needle`, every 2 | 70 | повтор | Тело свалил. Вернётся скорее. |
-| dolya_win5_no_needle | `win_no_needle` n≥5 | 100 | раз | Мост цел. Смерть пришла и не нашла. Принеси ей иглу. |
+| dolya_koschei_fled | `koschei_fled` | 100 | раз | Цепь прошла трижды, а игла ушла. Он помнит, где прятал. И ты запомни. |
 | dolya_win_after | `win` n≥6, every 3 | 45 | повтор | Опять пошёл и вернулся. Мост держит, нить держит. А я всё пряду. Привычка. |
 
-`dolya_win_no_needle` стоит на новом ключе `win_no_needle`: матчер не проверяет поле `needle`,
-и на обычном `win` строка соврала бы после победы с иглой.
+N-4 (2026-11-29): `win_no_needle` снят — победы без иглы не бывает (Кощея во 2-й фазе не убить
+без иглы), обе его реплики были недостижимы. Вместо них `koschei_fled` (вариант Б): на Навьем
+витке (`koschei_fled_from`) Кощей во 2-й фазе пережил `koschei_fled_cycles` = 3 цикла цепи
+(игла вышла, окно смертности кончилось, цепь пошла заново) — `KoscheiBoss.note_lapse`, раз за забег.
+Ключи `needle_found`, `rune_first`, `duo_first`, `weapon_found`, `death_streak`, `embers_spent` код шлёт.
 
 ### 1.3 Смерть от хозяина
 

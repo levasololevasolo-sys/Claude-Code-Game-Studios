@@ -29,3 +29,9 @@ signal limb_cut(enemy: Node2D, limb: String)
 ## A broken (Надлом) enemy was killed: the Добивание (overhaul plan Б-1).
 @warning_ignore("unused_signal")
 signal break_finished(enemy: Node2D)
+
+## A story beat happened in a fight (StoryRules run events the director keeps
+## in RunState.story_ev): `event` id, e.g. "koschei_fled" (Кощей outlived the
+## chain of phase 2 three times, narrative N-4 option Б).
+@warning_ignore("unused_signal")
+signal story_beat(event: String)

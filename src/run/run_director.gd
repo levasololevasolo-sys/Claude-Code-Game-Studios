@@ -64,6 +64,7 @@ func _ready() -> void:
 	Events.enemy_killed.connect(_on_enemy_killed)
 	Events.player_hurt.connect(_on_hurt_udal)
 	Events.rune_taken.connect(_on_rune_taken)
+	Events.story_beat.connect(_on_story_beat)
 
 ## Story events of a taken rune (StoryRules.note_rune: rune_first, duo_first).
 func _on_rune_taken(id: String, slot: String, _replaced: String) -> void:
@@ -304,7 +305,7 @@ func enter_room() -> void:
 		GrudgeKeeper.burn(self)  # redesign Н-8: a knot not taken burns at the lair
 	else:
 		GrudgeKeeper.lay(self, layout)
-	StoryRules.note_place(game.meta, String((Tune.table("dialogue").get("locations", {}) as Dictionary).get(str(run.tier), "")))
+	StoryRules.note_place(game.meta, StoryRules.place_of_tier(run.tier, Tune.table("dialogue")))
 	world.player.hp = run.hp
 	world.player.died.connect(_on_died)
 	# GDD difficulty F5 + Капище «Крепкая нить» + Родовое древо «Вторая нить»: tokens left this run.
@@ -315,6 +316,9 @@ func enter_room() -> void:
 		boss.title = String(_loc().get("boss_name", "Хозяин"))
 		boss.poster_on = true
 		boss.weak_mult = _weak_mult(String(_loc().get("boss", "")))
+		if boss is KoscheiBoss:  # N-4: kos_intro_needle when the egg came along (LD-3 needle_stage)
+			var ns: Variant = run.get("needle_stage")
+			(boss as KoscheiBoss).egg_carried = ns is String and String(ns) == "egg"
 		world.spawn_enemy(boss, Vector2(layout.w * 0.6, Tune.f("ground_y")), 0, true, rng.randi())
 		var tid := TrophyRules.arm_boss(boss, run.trophies)  # the Слово против хозяина
 		if tid != "":
@@ -350,7 +354,7 @@ func _enter_level(rng: RandomNumberGenerator) -> void:
 	# Родовое древо «Тлеющий уголь»: the amulet enters each location with more charge.
 	if world.player and world.player.amulet:
 		world.player.amulet.charge = Legacy.location_charge(world.player.amulet.charge, world.player.amulet.ready_at())
-	StoryRules.note_place(game.meta, String((Tune.table("dialogue").get("locations", {}) as Dictionary).get(str(run.tier), "")))
+	StoryRules.note_place(game.meta, StoryRules.place_of_tier(run.tier, Tune.table("dialogue")))
 	_bark.call_deferred("loc_enter")
 	flow = LevelFlow.new()
 	world.add_child(flow)
@@ -1114,9 +1118,9 @@ func enter_door(i: int) -> void:
 			run.stage = "lair"
 			run.reward = {}
 		"haven":
-			# Locations 4-5 are not built: beating the last built lair boss is the win
-			# for now (prologue-and-endings §2 trigger stand-in), the first one plays
-			# the first-win scene instead of the haven.
+			# The win (prologue-and-endings §2): the haven after the lair of the last
+			# built location (tier 5, Кощей; last_built) ends the run in _win, whose
+			# win_scenes read run.needle (set when Кощей falls with the needle broken).
 			if last_built(run.tier) and run.bosses > 0:
 				_win()
 				return
@@ -1371,6 +1375,15 @@ func leave_base() -> void:
 	base = null
 	_note("gate: new run")
 	new_run.call_deferred()
+
+## A story beat from a fight (Events.story_beat): koschei_fled goes to the
+## run's story events once (StoryRules.note_koschei_fled).
+func _on_story_beat(event: String) -> void:
+	if run == null:
+		return
+	if event == "koschei_fled":
+		StoryRules.note_koschei_fled(game.meta, run.story_ev)
+		_note("story beat koschei_fled")
 
 func _on_enemy_killed(enemy: Node2D, _hit: RefCounted) -> void:
 	if run == null or not enemy is Enemy:

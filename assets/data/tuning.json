@@ -583,6 +583,7 @@
   "hero_line_time": 3.5,
   "god_line_recent": 3,
   "story_history_max": 20,
+  "koschei_fled_cycles": 3, "koschei_fled_from": 1, "_koschei_fled": "narrative N-4 option Б: on Навий виток >= koschei_fled_from, Кощей outliving this many chain cycles of phase 2 (needle out, mortal window over, he lives) sends koschei_fled once per run; Пряха's dolya_koschei_fled answers it at the base (KoscheiBoss.note_lapse)",
   "story_fresh_max": 24, "_story_fresh_max": "fresh base-visit events kept while visits are skipped («Сразу в бой»): DialogueRules.record_run appends to the unconsumed list, the oldest drop first",
   "navi_cue_min": 3.0, "_navi_cue_min": "s a story-layer cue caption stays at least (StoryScene._cue): max(t, navi_cue_min, chars / navi_cue_cps)",
   "navi_cue_grace": 0.8, "_navi_cue_grace": "s a fresh cue caption ignores the interact key (at most 30% of its time): the [E] that closed the box before does not end it unread (review3 engagement B8)",
