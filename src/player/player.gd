@@ -726,6 +726,7 @@ func crit_ctx(e: Enemy) -> Dictionary:
 		"since_dash": since_dash, "stunned": e.stun > 0.0 or e.status.rooted(),
 		"airborne": DamageRules.is_airborne(e.position.y, e.ground(), Tune.f("air_target_margin")),
 		"hp_k": e.hp / maxf(e.max_hp, 1.0), "broken": bm != null and bm.broken(), "hero_air": not is_on_floor(),
+		"frozen": e.status.rooted(), "since_wall": e.since_wall,
 	}
 
 func _mech_mult(e: Enemy) -> float:

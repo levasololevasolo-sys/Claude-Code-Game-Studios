@@ -9,11 +9,13 @@
 ## airborne — the enemy is in the air;
 ## low_hp   — the enemy is below below (0.3) of its max hp;
 ## broken   — the enemy is under Надлом;
-## hero_air — the hero strikes from the air.
+## hero_air — the hero strikes from the air;
+## frozen   — the enemy is held fast (roots, ice, a trap: StatusSet.rooted());
+## wall     — within window (0.8) s after the enemy hit a wall (Enemy.since_wall).
 class_name CritRules
 extends RefCounted
 
-const WHENS: Array[String] = ["windup", "behind", "after_dash", "stunned", "airborne", "low_hp", "broken", "hero_air"]
+const WHENS: Array[String] = ["windup", "behind", "after_dash", "stunned", "airborne", "low_hp", "broken", "hero_air", "frozen", "wall"]
 
 ## True when `crit` (the body's crit row) holds for `ctx`. Pure.
 static func holds(crit: Dictionary, ctx: Dictionary) -> bool:
@@ -34,6 +36,10 @@ static func holds(crit: Dictionary, ctx: Dictionary) -> bool:
 			return bool(ctx.get("broken", false))
 		"hero_air":
 			return bool(ctx.get("hero_air", false))
+		"frozen":
+			return bool(ctx.get("frozen", false))
+		"wall":
+			return float(ctx.get("since_wall", 99.0)) <= float(crit.get("window", 0.8))
 	return false
 
 ## Damage multiplier: crit.mult when it holds, else 1. Pure.
@@ -42,7 +48,7 @@ static func mult(crit: Dictionary, ctx: Dictionary) -> float:
 
 ## Weapon mechs that already pay for a crit's situation: the crit is off on
 ## them, so a Сулица (after_dash) does not take 1.8 x 1.6.
-const MECH_SAME: Dictionary = { "after_dash": "after_dash", "juggle": "airborne", "vs_held": "stunned", "execute": "low_hp" }
+const MECH_SAME: Dictionary = { "after_dash": "after_dash", "juggle": "airborne", "vs_held": "stunned", "execute": "low_hp", "wall_boost": "wall" }
 
 ## The crit row a weapon with `mech` really uses: {} when the mech already
 ## covers the same situation. Pure.
@@ -67,4 +73,6 @@ static func describe(crit: Dictionary) -> String:
 		"low_hp": return "Крит %s: враг ниже %d%%" % [k, int(float(crit.get("below", 0.3)) * 100.0)]
 		"broken": return "Крит %s: надлом" % k
 		"hero_air": return "Крит %s: в прыжке" % k
+		"frozen": return "Крит %s: враг скован" % k
+		"wall": return "Крит %s: после удара о стену" % k
 	return ""
