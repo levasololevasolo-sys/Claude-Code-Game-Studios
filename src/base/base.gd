@@ -459,7 +459,7 @@ func _offering_row(off: Dictionary) -> Dictionary:
 ## «Пепел 4 из 6 · углей ×1.4» for the Пророк's bank line.
 func _ash_line(at: Dictionary) -> String:
 	var v: Dictionary = meta.story.get("vows", {})
-	return "Пепел %d из %d · угли в забеге ×%.1f · лучшая победа: Пепел %d" % [Ash.points_of(v, at), Ash.cap(meta.wins, at),
+	return "Пепел %d из %d · угли в забеге ×%.1f · лучшая победа: Пепел %d" % [Ash.points_of(v, at), Ash.cap(meta.wins, at, meta.bosses_beaten()),
 		Ash.embers_of(v, at), int(meta.story.get("ash_best", 0))]
 
 func _ash_rows(at: Dictionary, vids: Array[String]) -> Array:
@@ -469,11 +469,12 @@ func _ash_rows(at: Dictionary, vids: Array[String]) -> Array:
 		var row: Dictionary = (at.vows as Dictionary)[id]
 		var r := int(v.get(id, 0))
 		var mx := int(row.get("max", 1))
-		var nxt := Ash.next_rank(v, id, meta.wins, at)
+		var nxt := Ash.next_rank(v, id, meta.wins, at, meta.bosses_beaten())
 		var marks := "●".repeat(r) + "○".repeat(mx - r)
+		var kind := "правило · " if bool(row.get("rule", false)) else ""
 		var hint := " · выбрать — снять" if nxt == 0 and r > 0 else (" · выбрать — ступень %d" % nxt if nxt > 0 else "")
-		out.append({ "text": "%s  %s" % [row.get("name", id), marks], "sub": "%s · вес %d%s" % [row.get("desc", ""), int(row.get("weight", 1)), hint],
-			"enabled": nxt > 0 or r > 0, "note": "Пепел исчерпан: победите ещё раз" })
+		out.append({ "text": "%s  %s" % [row.get("name", id), marks], "sub": "%s%s · вес %d%s" % [kind, row.get("desc", ""), int(row.get("weight", 1)), hint],
+			"enabled": nxt > 0 or r > 0, "note": "Пепел исчерпан: победите ещё раз" if meta.wins > 0 or meta.bosses_beaten() > 0 else "Узлы откроются после первого хозяина" })
 	return out
 
 func _changed() -> void:

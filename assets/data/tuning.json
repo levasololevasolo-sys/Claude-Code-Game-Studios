@@ -729,5 +729,9 @@
   "rooster": {
     "deadline_base": 150.0, "deadline_per_tier": 15.0, "deadline_min": 150.0, "deadline_max": 210.0,
     "hut_dx": -260.0, "reach": 90.0, "stun": 1.5, "wave_r": 2200.0, "wave_speed": 1800.0, "udal_mult": 2.0, "udal_time": 6.0
-  }
+  },
+  "_note_udal": "Удаль (redesign-plan Б-6; src/run/udal_rules.gd). Kills without losing hp inside one заслон (a fight room, or a whole graph level) count up; a kill during a rooster crow window counts rooster.udal_mult. Crossing steps[i] pays once per streak: charge_hits[i] × charge_per_hit of Вспышка charge and embers[i] embers (× difficulty embers multiplier). Any hp lost resets the count; a new заслон starts at 0. Shown under the amulet ring.",
+  "_note_haven_weak": "С-14: seconds the Привал toast with the next boss's weakness stays up (assets/data/boss_weak.json).",
+  "haven_weak_time": 9.0,
+  "udal": { "steps": [5, 10, 20], "charge_hits": [2, 4, 8], "embers": [5, 12, 30] }
 }

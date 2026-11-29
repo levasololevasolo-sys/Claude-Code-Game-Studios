@@ -3,7 +3,9 @@
 ## parameters. A door {type: "crossroads", god: "nedolya"} replaces a non-god
 ## door of a fork once per location from crossroads.json door.min_loc; entering
 ## it costs HP and lays a curse on the next door.rooms cleared fights (заслоны);
-## then the curse's gift holds until the end of the run. Curses and gifts carry
+## then the curse's gift holds until the end of that location (balance fix
+## 2026-11-29: a whole-run gift outweighed a 3-fight curse; door.gift_scope =
+## "run" brings the old rule back). Curses and gifts carry
 ## `mods` that the rest of the game reads through mod(). Data: crossroads.json.
 class_name CrossroadsRules
 extends RefCounted
@@ -70,6 +72,11 @@ static func tick(run_curse: Dictionary) -> String:
 	run_curse.clear()
 	return id
 
+## Gifts kept when the hero goes on to the next location: none under
+## door.gift_scope "location" (default), all of them under "run". Pure.
+static func gifts_after_location(gifts: Array, cfg: Dictionary) -> Array:
+	return gifts.duplicate() if String(cfg.get("gift_scope", "location")) == "run" else []
+
 ## Combines mod dictionaries: *_mult multiply, REPLACE_KEYS take the last one,
 ## everything else adds.
 static func combine(list: Array) -> Dictionary:
@@ -85,7 +92,7 @@ static func combine(list: Array) -> Dictionary:
 				out[k] = float(out[k]) + v
 	return out
 
-## Every mod in force: the running curse plus the gifts earned this run.
+## Every mod in force: the running curse plus the gifts earned in this location.
 static func active_mods(run_curse: Dictionary, gifts: Array, tbl: Dictionary) -> Dictionary:
 	var curses: Dictionary = tbl.get("curses", {})
 	var list: Array = []

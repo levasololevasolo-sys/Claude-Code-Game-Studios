@@ -57,6 +57,7 @@ static var level_seed_override: int = -1
 
 func _ready() -> void:
 	Events.enemy_killed.connect(_on_enemy_killed)
+	Events.player_hurt.connect(_on_hurt_udal)
 	Events.rune_taken.connect(_on_rune_taken)
 
 ## Story events of a taken rune (StoryRules.note_rune: rune_first, duo_first).
@@ -154,6 +155,13 @@ func new_run(run_seed: int = -1) -> void:
 	run.reward = DoorRules.first_room_reward(_doors_rng(), _ctx(), Tune.data)
 	enter_room()
 	_maybe_tutorial()
+	if FateRules.open(game.meta.runs, FateRules.table()) and (not _check_args() or "--fates" in OS.get_cmdline_user_args()):
+		_deal_fates()  # С-7: the Доли come first, the start rune after the choice
+		return
+	_start_offer()
+
+## The start rune offer of a new run (gods-and-runes §3.3).
+func _start_offer() -> void:
 	var gods: Array = _unl.gods
 	var god := String(gods[game.rng.stream("boons").randi_range(0, gods.size() - 1)])
 	# Review P0-10: on the very first run the hero first learns to hit; the
@@ -239,6 +247,7 @@ func enter_room() -> void:
 	doors.clear()
 	world.tier = run.tier
 	world.room_k = run.room_k
+	BossWeakRules.target = String(_loc().get("boss", ""))
 	world.first_run = game.meta.runs == 0
 	var rng: RandomNumberGenerator = game.rng.for_room(run.tier, run.room_k if run.stage == "room" else (10 if run.stage == "lair" else 11))
 	var layout: Dictionary
@@ -265,16 +274,18 @@ func enter_room() -> void:
 	world.player.hp = run.hp
 	world.player.died.connect(_on_died)
 	# GDD difficulty F5: Нить Мокоши tokens left this run.
-	world.player.revives = maxi(0, Difficulty.revives_for(Difficulty.current, Difficulty.table()) - run.revives_used)
+	world.player.revives = maxi(0, Difficulty.revives_for(Difficulty.current, Difficulty.table()) - run.revives_used) * (0 if Ash.add("no_revive") > 0.0 else 1)  # «Кощеева игла»
 	world.player.revived.connect(_on_revived)
 	if run.stage == "lair":
 		var boss := LairBoss.make(String(_loc().get("boss", LairBoss.FALLBACK_ID)))
 		boss.title = String(_loc().get("boss_name", "Хозяин"))
 		boss.poster_on = true
+		boss.weak_mult = _weak_mult(String(_loc().get("boss", "")))
 		world.spawn_enemy(boss, Vector2(layout.w * 0.6, Tune.f("ground_y")), 0, true, rng.randi())
 	phase = "fight"
 	_clear_t = Tune.f("clear_delay")
 	_note("enter %s tier %d room %d (w %d, packs %d), reward %s, hp %d" % [run.stage, run.tier, run.room_k, int(layout.w), (layout.packs as Array).size(), run.reward, roundi(run.hp)])
+	_udal_reset()
 	room_started.emit(run.stage, run.room_k)
 	if run.stage == "haven":
 		_enter_haven()
@@ -308,13 +319,14 @@ func _enter_level(rng: RandomNumberGenerator) -> void:
 	GrudgeKeeper.lay(self)  # redesign Н-8: the killer guards the knot of the last death
 	world.player.hp = run.hp
 	world.player.died.connect(_on_died)
-	world.player.revives = maxi(0, Difficulty.revives_for(Difficulty.current, Difficulty.table()) - run.revives_used)
+	world.player.revives = maxi(0, Difficulty.revives_for(Difficulty.current, Difficulty.table()) - run.revives_used) * (0 if Ash.add("no_revive") > 0.0 else 1)  # «Кощеева игла»
 	world.player.revived.connect(_on_revived)
 	phase = "level"
 	_note("enter level tier %d seed %d: %d rooms, %d forks (%s trails), %d packs, %d chests, attempts %d%s, reward 1 %s" % [run.tier,
 		int(level.seed), (level.rooms as Array).size(), (level.forks as Array).size(),
 		",".join(PackedStringArray((level.forks as Array).map(func(f: Dictionary) -> String: return str((f.trails as Array).size())))),
 		(level.packs as Array).size(), (level.chests as Array).size(), int(level.attempts), " FALLBACK" if bool(level.fallback) else "", run.reward])
+	_udal_reset()
 	room_started.emit("level", run.room_k)
 
 ## Everything LevelGen.build needs for the level of `tier` in a run on `run_seed`
@@ -892,6 +904,7 @@ func enter_door(i: int) -> void:
 			game.write_save()
 			game.run = keep
 			run.tier += 1
+			run.gifts = CrossroadsRules.gifts_after_location(run.gifts, CrossroadsRules.door_cfg(_cross_tbl()))  # gifts end with the location
 			run.stage = "room"
 			run.room_k = 1
 			_unl = DoorRules.unlocks(game.meta.runs, game.meta.bosses_beaten(), _all_gods(), Tune.data)
@@ -919,6 +932,8 @@ func _enter_haven() -> void:
 	_save_build()
 	var ok: bool = game.write_save()
 	_say("Привал: +%d здоровья, забег сохранён" % int(add))
+	_haven_weakness()
+	_place_peddler()
 	_note("haven: healed +%d to %d, save written %s to %s" % [int(add), roundi(p.hp), ok, game.save_path])
 	_open_doors()
 
@@ -1064,6 +1079,7 @@ func _on_enemy_killed(enemy: Node2D, _hit: RefCounted) -> void:
 		return
 	var e := enemy as Enemy
 	run.kills += 1
+	_udal_kill(e)
 	StoryRules.note_kill(game.meta, String(_loc().get("boss", "boss")) if e.boss else e.kind_id)
 	if _hit is Hit and bool((_hit as Hit).mods.get("lore_finish", false)):  # «Закон нечисти» finisher bonus (СВ-2 У-7)
 		run.embers += int((Tune.data.get("lore", {}) as Dictionary).get("finish_embers", 0))
@@ -1202,7 +1218,8 @@ func _cross_tbl() -> Dictionary:
 
 ## Curse and gift mods in force this run.
 func _fate() -> Dictionary:
-	return CrossroadsRules.active_mods(run.curse, run.gifts, _cross_tbl()) if run else {}
+	return CrossroadsRules.combine([CrossroadsRules.active_mods(run.curse, run.gifts, _cross_tbl()), Ash.mods(),
+		FateRules.mods(run.fate, FateRules.table()) if run.fate != "" else {}]) if run else {}  # + Пепел rule vows (БЛ-2), Доля (С-7)  # + Пепел rule vows (БЛ-2)
 
 ## Puts the mods on the hero's amulet and the spawner (after a room is built
 ## and whenever the curse starts or ends).
@@ -1241,7 +1258,7 @@ func _curse_tick() -> void:
 		return
 	run.gifts.append(done)
 	var gift: Dictionary = ((_cross_tbl().get("curses", {}) as Dictionary).get(done, {}) as Dictionary).get("gift", {})
-	_say("Недоля отпускает. Дар «%s» до конца забега: %s" % [gift.get("name", "?"), gift.get("desc", "")])
+	_say("Недоля отпускает. Дар «%s» до конца локации: %s" % [gift.get("name", "?"), gift.get("desc", "")])
 	_note("curse %s ended: gift %s" % [done, gift.get("name", "?")])
 	_apply_fate()
 
@@ -1282,3 +1299,178 @@ func _hero_weapon() -> Weapon:
 	if world and world.player and world.player.weapon:
 		return world.player.weapon
 	return world.arm if world else null
+
+# ---------------- Удаль (redesign-plan Б-6) ----------------
+
+## The streak of this заслон (UdalRules state).
+var udal: Dictionary = UdalRules.fresh()
+
+func _udal_reset() -> void:
+	udal = UdalRules.fresh()
+	_udal_show()
+
+func _on_hurt_udal(amount: float, _hit: RefCounted) -> void:
+	var steal := int(Ash.add("steal_embers"))  # Пепел «Тать» (БЛ-2)
+	if amount > 0.0 and steal > 0 and run and run.embers > 0:
+		run.embers = maxi(0, run.embers - steal)
+	if amount > 0.0 and float(udal.get("n", 0.0)) > 0.0:
+		UdalRules.hurt(udal)
+		_udal_show()
+
+## A kill adds to the streak (×2 in a rooster crow window); a crossed step pays
+## charge and embers.
+func _udal_kill(e: Enemy) -> void:
+	if e.ice_copy or e.prop:
+		return
+	var c := UdalRules.cfg(Tune.data)
+	for i in UdalRules.add_kill(udal, RoosterHut.udal_mult_now(get_tree()), c):
+		var p := world.player if world else null
+		if p and is_instance_valid(p) and p.amulet:
+			p.amulet.add_flat(UdalRules.charge_of(i, c, Tune.f("charge_per_hit")))
+		var em := roundi(UdalRules.embers_of(i, c) * Difficulty.embers_mult() * CrossroadsRules.mod(_fate(), "embers_mult"))
+		run.embers += em
+		_say("Удаль %d! Вспышка полнее, +%d углей" % [int((c.steps as Array)[i]), em])
+		_note("udal step %d reached: +%d embers" % [int((c.steps as Array)[i]), em])
+	_udal_show()
+
+func _udal_show() -> void:
+	if world and world.player and is_instance_valid(world.player) and world.player.amulet:
+		world.player.amulet.udal_text = UdalRules.hud(udal, UdalRules.cfg(Tune.data), RoosterHut.udal_mult_now(get_tree()))
+
+# ---------------- Слабость хозяина (redesign-plan С-14) ----------------
+
+## M_weak of the hero's build against boss `id` (held runes + secondary weapon).
+func _weak_mult(id: String) -> float:
+	var rows: Array = build.held().map(func(r: String) -> Dictionary: return build.row(r)) if build else []
+	var p := world.player if world else null
+	var tag := String(p.sub.row().get("lore_tag", "")) if p and p.sub else ""
+	var m := BossWeakRules.dmg_mult(rows, tag, id, BossWeakRules.table())
+	_note("boss %s weakness mult %.2f" % [id, m])
+	return m
+
+## The Привал names the next location's boss weakness (its row, the alt boss on its turn).
+func _haven_weakness() -> void:
+	var nxt: Dictionary = Tune.table("locations").get(str(run.tier + 1), {})
+	if nxt.is_empty():
+		return
+	if alt_turn(nxt, game.meta.bosses if game and game.meta else {}):
+		nxt = nxt.duplicate()
+		nxt.merge(nxt.alt_boss as Dictionary, true)
+	var line := BossWeakRules.haven_line(String(nxt.get("boss", "")), String(nxt.get("boss_name", "хозяина")), BossWeakRules.table())
+	if line != "":
+		_say(_toast + "\n" + line)
+		_toast_t = Tune.f("haven_weak_time")
+		_note("haven weakness: " + line)
+
+# ---------------- Коробейник (redesign-plan С-10) ----------------
+
+var peddler: Peddler
+
+## The goods of this location (deterministic per run and tier).
+func peddler_goods() -> Array[String]:
+	return PeddlerRules.pick_goods(game.rng.for_room(run.tier, 12), PeddlerRules.table())
+
+func _peddler_sold() -> Array:
+	if int(run.peddler.get("tier", 0)) != run.tier:
+		run.peddler = { "tier": run.tier, "sold": [] }
+	return run.peddler.sold
+
+## Puts the Коробейник into the Привал room, left of the doors.
+func _place_peddler() -> void:
+	var tbl := PeddlerRules.table()
+	if tbl.is_empty() or world.room == null:
+		return
+	peddler = Peddler.new()
+	peddler.world = world
+	peddler.reach = float(tbl.get("reach", 110.0))
+	peddler.left = peddler_goods().size() - _peddler_sold().size()
+	peddler.position = Vector2(float(world.room.layout.w) * float(tbl.get("at_x", 0.3)), Tune.f("ground_y"))
+	peddler.used.connect(open_peddler)
+	world.add_child(peddler)
+
+## Opens the Коробейник's goods (ShopScreen rows; the last row leaves).
+func open_peddler() -> void:
+	if screen != null and is_instance_valid(screen):
+		return
+	var tbl := PeddlerRules.table()
+	var ids := peddler_goods()
+	var scr := ShopScreen.new()
+	scr.title = "Коробейник — товар с подвохом"
+	scr.bank_fn = func() -> String: return "Угли забега %d" % run.embers
+	scr.rows_fn = func() -> Array:
+		return ids.map(func(id: String) -> Dictionary: return PeddlerRules.row_of(id, run.tier, run.embers, _peddler_sold(), not build.raisable().is_empty(), tbl))
+	scr.pick_fn = func(i: int) -> void:
+		if i < 0 or i >= ids.size() or not PeddlerRules.can_buy(ids[i], run.embers, run.tier, _peddler_sold(), not build.raisable().is_empty(), tbl):
+			return
+		if (PeddlerRules.good(ids[i], tbl).get("effect", {}) as Dictionary).has("offer"):
+			scr.close()
+		_peddler_buy(ids[i], tbl)
+		scr.refresh()
+	scr.closed.connect(func() -> void:
+		if screen == scr:
+			screen = null)
+	_show(scr)
+
+## Pays for good `id` and applies its effect and catch.
+func _peddler_buy(id: String, tbl: Dictionary) -> void:
+	var fx: Dictionary = PeddlerRules.good(id, tbl).get("effect", {})
+	var p := world.player
+	run.embers -= PeddlerRules.price(id, run.tier, tbl)
+	run.embers -= PeddlerRules.catch_embers(id, run.embers, tbl)
+	_peddler_sold().append(id)
+	var lost := PeddlerRules.catch_hp(id, p.hp, run.max_hp, tbl)
+	p.hp -= lost
+	if fx.has("heal_frac"):
+		p.hp = minf(run.max_hp, p.hp + roundf(Difficulty.heal(run.max_hp * float(fx.heal_frac))))
+	if fx.has("charge_hits") and p.amulet:
+		p.amulet.add_flat(float(fx.charge_hits) * Tune.f("charge_per_hit"))
+	if fx.has("raise"):
+		var r := build.raisable()
+		if not r.is_empty():
+			build.level_up(r[game.rng.stream("boons").randi_range(0, r.size() - 1)])
+	if fx.has("weapon"):
+		drop_from(String(fx.weapon), p.position + Vector2(80, 0))
+	run.hp = p.hp
+	_save_build()
+	if peddler:
+		peddler.left -= 1
+	_note("peddler sold %s (-%d hp), embers left %d" % [id, int(lost), run.embers])
+	if fx.has("offer") and not run.patrons.is_empty():
+		var g := String(run.patrons[game.rng.stream("boons").randi_range(0, run.patrons.size() - 1)])
+		_offer.call_deferred(g, func() -> void: _save_build())
+
+# ---------------- Доли (redesign-plan С-7) ----------------
+
+## Deals the Доли cards at the gate; the kept one sets the weapon, the gift,
+## the flaw and M_fate, then the start rune offer follows.
+func _deal_fates() -> void:
+	var tbl := FateRules.table()
+	var scr := FateScreen.new()
+	scr.tbl = tbl
+	scr.ids = FateRules.deal(game.rng.stream("boons"), tbl)
+	scr.chosen.connect(func(id: String) -> void:
+		screen = null
+		take_fate(id)
+		_start_offer.call_deferred())
+	_note("fates dealt: %s" % [scr.ids])
+	_show(scr)
+
+## Applies Доля `id` to the run (also used by checks).
+func take_fate(id: String) -> void:
+	var tbl := FateRules.table()
+	var c := FateRules.card(id, tbl)
+	if c.is_empty():
+		return
+	run.fate = id
+	var w := Weapon.make(String(c.get("weapon", "")))
+	if w and world.player:
+		world.arm = w
+		world.player.equip(w)
+	var p := world.player
+	if p:
+		p.hp = minf(p.hp, FateRules.start_hp(id, run.max_hp, tbl))
+		run.hp = p.hp
+	_apply_fate()
+	_save_build()
+	_say("Доля: %s — %s; %s (угли ×%.1f)" % [c.get("name", id), (c.gift as Dictionary).get("name", ""), (c.flaw as Dictionary).get("name", ""), FateRules.m_fate([id], tbl)])
+	_note("fate taken: %s, weapon %s" % [id, c.get("weapon", "")])
