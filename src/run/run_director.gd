@@ -823,6 +823,7 @@ func enter_door(i: int) -> void:
 			game.write_save()
 			game.run = keep
 			run.tier += 1
+			run.gifts = CrossroadsRules.gifts_after_location(run.gifts, CrossroadsRules.door_cfg(_cross_tbl()))  # gifts end with the location
 			run.stage = "room"
 			run.room_k = 1
 			_unl = DoorRules.unlocks(game.meta.runs, game.meta.bosses_beaten(), _all_gods(), Tune.data)
@@ -1169,7 +1170,7 @@ func _curse_tick() -> void:
 		return
 	run.gifts.append(done)
 	var gift: Dictionary = ((_cross_tbl().get("curses", {}) as Dictionary).get(done, {}) as Dictionary).get("gift", {})
-	_say("Недоля отпускает. Дар «%s» до конца забега: %s" % [gift.get("name", "?"), gift.get("desc", "")])
+	_say("Недоля отпускает. Дар «%s» до конца локации: %s" % [gift.get("name", "?"), gift.get("desc", "")])
 	_note("curse %s ended: gift %s" % [done, gift.get("name", "?")])
 	_apply_fate()
 
