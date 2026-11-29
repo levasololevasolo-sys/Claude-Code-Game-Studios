@@ -1804,6 +1804,8 @@ func _spawn_mb(id: String, tr: Dictionary) -> void:
 	miniboss = MiniBoss.make_mb(id)
 	miniboss.poster_on = true
 	world.spawn_enemy(miniboss, lr.cell_floor(cell), 900, true, game.rng.stream("doors").randi())
+	if world.navi_run:
+		world.navi_run.mini_boss_in(room)  # витки: no Навьи пятна in the Хозяин's arena
 	_note("mini-boss %s waits in room %d" % [id, room])
 
 ## A Хозяин fell: the first kill seals it on the save at once (MetaState.hosts,

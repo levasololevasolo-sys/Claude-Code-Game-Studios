@@ -480,6 +480,8 @@ func fire(from: Vector2, v: Vector2, radius: float, dmg: float, life: float) -> 
 
 ## Hit box in world space.
 func hurt_rect() -> Rect2:
+	if navi_hidden:
+		return Rect2(position.x - w / 2.0, position.y - h * 0.15, w, h * 0.15)  # law 20: the earth over it
 	return Rect2(position.x - w / 2.0, position.y - h, w, h)
 
 ## What DamageRules needs to know about this enemy right now.
@@ -499,6 +501,16 @@ func hit_view() -> Dictionary:
 func hurt(hit: Hit) -> float:
 	if dead:
 		return 0.0
+	if navi_hidden:
+		# Law 20: a hidden one is not hurt — the blow only wakes it.
+		ambush_rise()
+		return 0.0
+	if navi_down >= 0.0:
+		# Law 13: a blow on the glowing body finishes it for good (hp is 0).
+		if not NaviLateLaws.body_breaks(hit.kind, Navi.behaviour("rise_again")):
+			return 0.0
+		navi_down = -1.0
+		rotation = 0.0
 	var view := hit_view()
 	var ctx := status_ctx()
 	var dmg := DamageRules.final(hit, view, Tune.data)
@@ -563,6 +575,8 @@ func hurt(hit: Hit) -> float:
 		_wake_my_pack()
 	if bm and hp > 0.0 and dmg > 0.0:
 		add_break(bm.fill_for(hit.kind, float(hit.mods.get("flare_power", 1.0)), bool(hit.mods.get("limb_part", false))))
+	if hp <= 0.0 and not dead and _navi_lay_down(hit):
+		return dmg
 	if hp <= 0.0 and not dead:
 		hp = 0.0
 		dead = true
@@ -850,6 +864,9 @@ func _physics_process(dt: float) -> void:
 		_dead_tick(dt)
 		queue_redraw()
 		return
+	if (navi_hidden or navi_emerge > 0.0 or navi_down >= 0.0 or navi_rise > 0.0) and _navi_late_tick(dt):
+		queue_redraw()
+		return
 	wall_cd -= dt
 	since_wall += dt
 	if tina_t > 0.0:
@@ -975,6 +992,14 @@ func light_cap() -> float:
 ## windup_glow_r spot at windup_glow_a over the body.
 func light_spots() -> Array[Vector4]:
 	var out: Array[Vector4] = []
+	if navi_hidden:
+		# Law 20: only the two eye glints over the earth read in the dark.
+		for s in [-1.0, 1.0]:
+			out.append(Vector4(position.x + s * w * 0.14, position.y - 12.0, 26.0, 1.0))
+		return out
+	if navi_down >= 0.0:
+		var bc := center()
+		out.append(Vector4(bc.x, bc.y, maxf(w, h) * 0.9, 0.8))  # law 13: the glowing body
 	var r := eye_size * Tune.f("eye_glow_mult")
 	for p: Vector2 in eye_pts:
 		out.append(Vector4(position.x + p.x, position.y + p.y, r, 1.0))
@@ -1993,6 +2018,7 @@ func _draw_navi(ci: CanvasItem) -> void:
 			for i in 2:
 				var kk := fmod(k + i * 0.5, 1.0)
 				ci.draw_arc(Vector2(0, -h * 0.6), maxf(w, h) * (0.5 + kk), 0.0, TAU, 32, Color(rc, 0.9 * (1.0 - kk)), 4.0)
+	_draw_navi_late(ci, ink)
 	if echo_t >= 0.0:
 		# Death echo: the body glows before the revenge.
 		var gc := Color(String(Navi.behaviour("death_echo").glow))
@@ -2015,3 +2041,183 @@ func _navi_sign_make() -> void:
 	_navi_sign.z_index = 1
 	_navi_sign.draw.connect(func() -> void: _draw_navi(_navi_sign))
 	add_child(_navi_sign)
+
+# ---------------- Витки Нави late laws (navi-turns.md laws 13 and 20) ----------------
+# Law 13 «Восстание» (rise_again): a listed kind killed not by a finisher lies
+# glowing down_time s (alive for the room); any blow on the body finishes it,
+# else it rises once with rise_hp of its hp over rise_wind s.
+# Law 20 «Засада» (ambush): NaviRun lays up to per_room enemies under the floor
+# (ambush_hide); two eye glints show the spot; they rise when the hero comes
+# within trigger_r, after max_hide s, or when hit (rise_warn s, then the first
+# attack no sooner than first_attack_delay). Rules in NaviLateLaws. Off at виток 0.
+
+## Law 13: seconds the body still lies glowing (< 0 = not lying).
+var navi_down: float = -1.0
+## Law 13: seconds of the getting up left (0 = none); the rise is used once.
+var navi_rise: float = 0.0
+var navi_rise_used: bool = false
+## Law 20: true while it waits under the floor; seconds hidden; s of the emerging left.
+var navi_hidden: bool = false
+var navi_hide_t: float = 0.0
+var navi_emerge: float = 0.0
+## Children hidden with the body while it waits under the floor.
+var _hid_kids: Array[CanvasItem] = []
+
+## Law 13: lays the body down instead of dying when the habit is on, unused,
+## and the blow was no finisher (Надлом or the combo finisher). True = lying.
+func _navi_lay_down(hit: Hit) -> bool:
+	if navi_rise_used or not navi_on("rise_again"):
+		return false
+	var p := Navi.behaviour("rise_again")
+	if not NaviLateLaws.rise_due(true, navi_rise_used, hit.finisher or (_brk != null and _brk.broken()), p):
+		return false
+	navi_rise_used = true
+	hp = 0.0
+	navi_down = float(p.get("down_time", 2.0))
+	stun = 0.0
+	vel.x = 0.0
+	kb = 0.0
+	alert = 0.0
+	return true
+
+## Law 20: puts this enemy under the floor (NaviRun calls it at room start).
+func ambush_hide() -> void:
+	if dead or navi_hidden:
+		return
+	navi_hidden = true
+	navi_hide_t = 0.0
+	self_modulate.a = 0.0
+	_hid_kids.clear()
+	for c in get_children():
+		var ci := c as CanvasItem
+		if ci and ci != _navi_sign and ci.visible:
+			ci.visible = false
+			_hid_kids.append(ci)
+	if _navi_sign == null:
+		_navi_sign_make()
+
+## Law 20: starts the rise from under the floor (the hero came near, the time
+## ran out, or a blow woke it).
+func ambush_rise() -> void:
+	if not navi_hidden:
+		return
+	navi_hidden = false
+	navi_emerge = float(Navi.behaviour("ambush").get("rise_warn", 0.5))
+	self_modulate.a = 1.0
+	for ci in _hid_kids:
+		if is_instance_valid(ci):
+			ci.visible = true
+	_hid_kids.clear()
+	scale = Vector2(1.0, 0.1)
+	asleep = false
+	_wake_my_pack()
+	if is_inside_tree():
+		Audio.play_at(&"wolf_growl", position)
+
+## The room key of point `p` (the level room, else 0).
+func _navi_room_of(p: Vector2) -> int:
+	if world and world.level_room:
+		return world.level_room.room_at(p - Vector2(0, 20))
+	return 0
+
+## One tick of the late-law states (hidden, emerging, lying, getting up).
+## True = this tick is spent on them (no behaviour, no touch).
+func _navi_late_tick(dt: float) -> bool:
+	if navi_hidden:
+		vel = Vector2.ZERO
+		kb = 0.0
+		for c in get_children():
+			var ci := c as CanvasItem
+			if ci and ci != _navi_sign and ci.visible:
+				ci.visible = false  # a skin added after the hiding (ArtSlice) hides too
+				_hid_kids.append(ci)
+		var p := Navi.behaviour("ambush")
+		var hr := hero()
+		var dist := INF
+		if hr:
+			dist = hr.position.distance_to(position)
+			if _navi_room_of(hr.position) == _navi_room_of(position):
+				navi_hide_t += dt
+		if NaviLateLaws.ambush_rises(dist, navi_hide_t, false, p):
+			ambush_rise()
+		return true
+	if navi_emerge > 0.0:
+		var p2 := Navi.behaviour("ambush")
+		navi_emerge -= dt
+		vel.x = 0.0
+		var k := 1.0 - navi_emerge / maxf(float(p2.get("rise_warn", 0.5)), 0.01)
+		scale = Vector2(1.0, clampf(0.1 + 0.9 * k, 0.1, 1.0))
+		if navi_emerge <= 0.0:
+			navi_emerge = 0.0
+			scale = Vector2.ONE
+			cd = maxf(cd, float(p2.get("first_attack_delay", 0.4)))
+			t = maxf(t, float(p2.get("first_attack_delay", 0.4)))
+		return true
+	var r := Navi.behaviour("rise_again")
+	var lie := -float(face) * PI * 0.5
+	if navi_down >= 0.0:
+		navi_down -= dt
+		vel.x = 0.0
+		kb = 0.0
+		rotation = move_toward(rotation, lie, dt * TAU * 2.0)
+		_move(dt)
+		if navi_down < 0.0:
+			navi_down = -1.0
+			navi_rise = float(r.get("rise_wind", 0.5))
+			hp = NaviLateLaws.rise_hp(max_hp, r)
+			if is_inside_tree():
+				Audio.play_at(&"wolf_growl", position)
+		return true
+	if navi_rise > 0.0:
+		navi_rise -= dt
+		vel.x = 0.0
+		rotation = lie * clampf(navi_rise / maxf(float(r.get("rise_wind", 0.5)), 0.01), 0.0, 1.0)
+		if navi_rise <= 0.0:
+			navi_rise = 0.0
+			rotation = 0.0
+			cd = maxf(cd, float(r.get("rise_wind", 0.5)))
+		return true
+	return false
+
+## Signs of the late laws on `ci` (NaviSign): the eye glints over a hidden one
+## and its trembling earth; the green glow of a lying body.
+func _draw_navi_late(ci: CanvasItem, ink: Color) -> void:
+	if navi_hidden:
+		var p := Navi.behaviour("ambush")
+		var gc := Color(String(p.get("glint", "#ffd36a")))
+		var tr := float(p.get("tremble", 3.0))
+		# trembling clods of earth over it
+		for i in 5:
+			var x := (float(i) - 2.0) * w * 0.22 + sin(anim * 31.0 + i * 1.9) * tr
+			var y := -4.0 - absf(sin(anim * 23.0 + i)) * tr
+			ci.draw_circle(Vector2(x, y), 7.0, ink)
+			ci.draw_circle(Vector2(x, y), 4.5, Color(0.36, 0.28, 0.2))
+		ci.draw_line(Vector2(-w * 0.55, -1.0), Vector2(w * 0.55, -1.0), ink, 5.0)
+		# two eye glints, always visible
+		var blink := 1.0 if fmod(anim, 2.6) > 0.15 else 0.2
+		for s in [-1.0, 1.0]:
+			var e := Vector2(s * w * 0.14, -12.0)
+			_navi_glow(ci, e, 16.0, gc, 0.9 * blink)
+			ci.draw_circle(e, 5.0, ink)
+			ci.draw_circle(e, 3.2 * blink, gc)
+	if navi_down >= 0.0:
+		var rc := Color(String(Navi.behaviour("rise_again").get("glow", "#7dff6a")))
+		var pulse := 0.55 + 0.45 * sin(anim * 14.0)
+		_navi_glow(ci, Vector2(0, -h / 2.0), maxf(w, h) * 0.85, rc, pulse)
+		var r := Rect2(-w / 2.0 - 4.0, -h - 4.0, w + 8.0, h + 6.0)
+		ci.draw_rect(r, Color(rc, 0.18 * pulse), true)
+		ci.draw_rect(r, ink, false, 5.0)
+		ci.draw_rect(r, Color(rc, pulse), false, 3.0)
+		# souls rising off the body, straight up in the world (the node lies rotated)
+		var c := Vector2(0, -h / 2.0)
+		ci.draw_set_transform(c, -rotation, Vector2.ONE)
+		var left := clampf(navi_down / maxf(float(Navi.behaviour("rise_again").get("down_time", 2.0)), 0.01), 0.0, 1.0)
+		for i in 5:
+			var ph := fmod(anim * 0.9 + i * 0.2, 1.0)
+			var at := Vector2((float(i) - 2.0) * h * 0.18 + sin(anim * 4.0 + i) * 5.0, -ph * h * 1.1)
+			ci.draw_circle(at, 7.0 * (1.0 - ph) + 2.0, Color(ink, 0.7 * (1.0 - ph)))
+			ci.draw_circle(at, 5.0 * (1.0 - ph) + 1.0, Color(rc, 0.9 * (1.0 - ph)))
+		# the window to finish it: a shrinking ring over the body
+		ci.draw_arc(Vector2(0, -h * 0.45), 18.0, -PI / 2.0, -PI / 2.0 + TAU * left, 24, ink, 7.0)
+		ci.draw_arc(Vector2(0, -h * 0.45), 18.0, -PI / 2.0, -PI / 2.0 + TAU * left, 24, rc, 3.5)
+		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

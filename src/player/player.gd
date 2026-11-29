@@ -73,6 +73,10 @@ var dash_dir: int = 1
 var rolling: bool = false
 ## Шишиги hanging on the hero now (bestiary §3.2, B7); each slows the run.
 var cling_n: int = 0
+## Витки law 16 (NaviHazards): run speed and jump height multipliers of the
+## Навье пятно the hero stands in; 1.0 = none (виток 0 never sets them).
+var navi_slow: float = 1.0
+var navi_jump: float = 1.0
 ## Снежница frost (bestiary §3.4, B5): marks on the hero, decay clock, freeze
 ## left (no walking, striking, dashing or parrying, edge case 7), freeze guard left.
 var frost: int = 0
@@ -378,6 +382,7 @@ func _step(dt: float) -> void:
 		if bog:
 			var bog_k := float((Tune.data.get("level", {}) as Dictionary).get("bog_speed_mult", 0.6))
 			slow *= float(TrophyRules.passive(world, "water").get("slow", bog_k))  # Ключ-родник (БС-1)
+		slow *= navi_slow  # law 16: a Навье пятно
 		var target := mx * Tune.f("run_speed") * slow * build.value("stribog_p", "run", 1.0)
 		velocity.x += (target - velocity.x) * minf(1.0, dt * (Tune.f("accel_ground") if on_floor else Tune.f("accel_air")))
 		if mx != 0 and atk_t <= 0.0:
@@ -391,7 +396,7 @@ func _step(dt: float) -> void:
 				drop_t = Tune.f("drop_time")
 				jump_buf = 0.0
 			elif on_floor or coyote_t > 0.0:
-				velocity.y = -Tune.f("jump_speed")
+				velocity.y = -Tune.f("jump_speed") * (NaviLateLaws.jump_speed_mult(navi_jump) if navi_jump != 1.0 else 1.0)
 				if bog:
 					var lv: Dictionary = Tune.data.get("level", {})
 					velocity.y = -minf(Tune.f("jump_speed"), sqrt(2.0 * Tune.f("gravity") * float(lv.get("bog_jump_cells", 2)) * Tune.f("cell") + 1.0))
@@ -1061,7 +1066,7 @@ func living_enemies() -> Array[Enemy]:
 	if not is_inside_tree():
 		return out
 	for e in _enemies():
-		if not e.dead:
+		if not e.dead and not e.navi_hidden:  # law 20: hidden ones are no target
 			out.append(e)
 	return out
 

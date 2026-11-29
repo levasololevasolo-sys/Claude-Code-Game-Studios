@@ -278,6 +278,9 @@ func _kill(e: Enemy, finisher: bool = false) -> void:
 	var h := Hit.make(Hit.Kind.STRIKE, 9999.0, e.position.x - 10.0, 0.0)
 	h.finisher = finisher
 	e.hurt(h)
+	if e.navi_down >= 0.0:
+		# Law 13 (виток 13+): the body lies glowing; a second blow finishes it.
+		e.hurt(Hit.make(Hit.Kind.STRIKE, 1.0, e.position.x - 10.0, 0.0))
 	# A death without a world keeps its flying part here: free it with the test.
 	for part in e.orphan_parts:
 		auto_free(part)

@@ -19,6 +19,10 @@ var rooms: Dictionary = {}
 var pending: Array[Dictionary] = []
 ## Enemies this node brought in (checks read them).
 var brought: Array[Enemy] = []
+## Law 16: the Навьи пятна of the level (null below the law).
+var hazards: NaviHazards
+## Law 20: enemies laid under the floor (checks read them).
+var ambushed: Array[Enemy] = []
 ## The omen post (null = none in this room / gone).
 var omen: Dictionary = {}
 ## Seconds the omen has stood so far (-1 = not raised yet).
@@ -55,9 +59,11 @@ func scan() -> void:
 		rooms[k].spawned = int(rooms[k].spawned) + 1
 		if e.boss:
 			_tag(k, "boss")
-		if e.has_meta(&"mini_boss") or bool(e.stats.get("mini_boss", false)):
+		if e.has_meta(&"mini_boss") or bool(e.stats.get("mini_boss", false)) or e is MiniBoss:
 			_tag(k, "mini_boss")
 	_setup_omen()
+	_setup_ambush()
+	_setup_hazards()
 
 func _tag(k: int, tag: String) -> void:
 	if not tag in (rooms[k].tags as Array):
@@ -95,7 +101,7 @@ func _physics_process(dt: float) -> void:
 	var hk := room_key(world.player.position)
 	if rooms.has(hk):
 		var r: Dictionary = rooms[hk]
-		if not bool(r.used) and not NaviRunLaws.reinforce_blocked(r.tags, _t) \
+		if not bool(r.used) and not NaviRunLaws.reinforce_blocked(r.tags, _t) and not _hiding_in(hk) \
 				and NaviRunLaws.reinforce_due(Navi.level, _t, false, int(r.spawned), alive_in(hk)):
 			r.used = true
 			call_for(hk)
@@ -306,3 +312,128 @@ func _draw_glyph(g: String, c: Vector2, s: float, fg: Color, ink: Color) -> void
 			draw_arc(c + Vector2(s * 0.8, -s * 0.65), s * 0.2, 0.0, TAU, 12, fg, 2.5)
 		_:
 			draw_circle(c, s * 0.5, fg)
+
+# ---------------- laws 16 and 20 (NaviLateLaws) ----------------
+
+## True while an enemy of room `k` still waits under the floor (edge case 16:
+## the reinforcements wait until all are up).
+func _hiding_in(k: int) -> bool:
+	for e in ambushed:
+		if is_instance_valid(e) and e.navi_hidden and room_key(e.position) == k:
+			return true
+	return false
+
+## World point where the hero enters room `k` (the level room's entry socket;
+## the chain room: the hero's spawn).
+func entry_of(k: int) -> Vector2:
+	if world.level_room and k >= 0 and k < (world.level_room.level.rooms as Array).size():
+		var lr := world.level_room
+		var row: Dictionary = lr.level.rooms[k]
+		return NaviLateLaws.entry_point(lr.room_rect(k), String(row.get("entry", "")), lr.mw, lr.mh, lr.cell)
+	return Vector2(Tune.f("hero_spawn_x"), Tune.f("ground_y"))
+
+func _late_rng(salt: int) -> RandomNumberGenerator:
+	var r := RandomNumberGenerator.new()
+	r.seed = (world.seed_value if world else 1) * 7919 + (world.tier if world else 1) * 131 + (world.room_k if world else 1) * 17 + salt
+	return r
+
+## Law 20: up to per_room enemies of each room of ≥ min_room lie in ambush.
+func _setup_ambush() -> void:
+	if not NaviLateLaws.ambush_on(Navi.level, _t):
+		return
+	var p := Navi.behaviour("ambush")
+	var rng := _late_rng(20)
+	var by_room := {}
+	for n in get_tree().get_nodes_in_group("enemies"):
+		var e := n as Enemy
+		if not _living(e):
+			continue
+		var k := room_key(e.position)
+		if not by_room.has(k):
+			by_room[k] = []
+		(by_room[k] as Array).append(e)
+	var keys: Array = by_room.keys()
+	keys.sort()
+	for k: int in keys:
+		if not rooms.has(k) or NaviLateLaws.blocked(rooms[k].tags, p):
+			continue
+		var es: Array = by_room[k]
+		var cands: Array = []
+		for i in es.size():
+			var e: Enemy = es[i]
+			var in_bog := bool(e.get("in_bog")) if "in_bog" in e else false
+			var ok: bool = e.navi_on("ambush") and not e.flies and not in_bog
+			cands.append({ "i": i, "at": e.position, "ok": ok })
+		for i in NaviLateLaws.ambush_pick(cands, es.size(), entry_of(k), p, rng):
+			var e: Enemy = es[i]
+			e.ambush_hide()
+			ambushed.append(e)
+
+## Law 16: n Навьи пятна in each combat room (not boss / mini-boss / shrine /
+## first run), clear of the entry, the spawns, water, pits and fires.
+func _setup_hazards() -> void:
+	if not NaviLateLaws.hazards_on(Navi.level, _t):
+		return
+	var cfg := NaviLateLaws.hazards_cfg(_t)
+	hazards = NaviHazards.new()
+	hazards.world = world
+	hazards.cfg = cfg
+	hazards.mud = NaviLateLaws.patch_colour(EnemyRoster.land_of(world.tier, Tune.table("locations")), cfg)
+	add_child(hazards)
+	var rng := _late_rng(16)
+	var spawns_by := {}
+	for n in get_tree().get_nodes_in_group("enemies"):
+		var e := n as Enemy
+		if _living(e):
+			var k := room_key(e.position)
+			spawns_by[k] = (spawns_by.get(k, []) as Array) + [e.position]
+	var avoid: Array = []
+	for b in get_tree().get_nodes_in_group(Brazier.GROUP):
+		avoid.append((b as Node2D).position)
+	var keys: Array = rooms.keys()
+	keys.sort()
+	for k: int in keys:
+		if NaviLateLaws.blocked(rooms[k].tags, cfg) or int(rooms[k].spawned) <= 0:
+			continue
+		var cands := _floor_points(k, float(cfg.get("cand_step", 40.0)), avoid)
+		hazards.add(NaviLateLaws.place_patches(cands, entry_of(k), spawns_by.get(k, []), avoid, cfg, rng), k)
+
+## Floor points of room `k` every `step` px where a patch may lie (not bog
+## water, not thorns); `avoid` gets the bog and trap spots of a chain room.
+func _floor_points(k: int, step: float, avoid: Array) -> Array:
+	var out: Array = []
+	var lr := world.level_room
+	if lr:
+		var rr := lr.room_rect(k)
+		var cs := maxi(1, roundi(step / lr.cell))
+		for y in range(int(rr.position.y / lr.cell), int(rr.end.y / lr.cell)):
+			for x in range(int(rr.position.x / lr.cell) + 1, int(rr.end.x / lr.cell) - 1, cs):
+				var c := Vector2i(x, y)
+				if lr.solid(c) or lr.solid(c + Vector2i(0, -1)) or not lr.floor_cell(c + Vector2i(0, 1)) or lr.floor_cell(c):
+					continue
+				var at := lr.cell_floor(c)
+				if lr.in_bog(at) or lr.at(c) == "^" or lr.at(c + Vector2i(0, 1)) == "^":
+					continue
+				out.append(at)
+		return out
+	var wv := float(layout.get("w", 2000.0))
+	for b: Variant in layout.get("bogs", []):
+		avoid.append(b as Vector2 if b is Vector2 else Vector2(float(b), Tune.f("ground_y")))
+	for tr: Variant in layout.get("traps", []):
+		if tr is Dictionary and (tr as Dictionary).has("x"):
+			avoid.append(Vector2(float(tr.x), Tune.f("ground_y")))
+	var x0 := step
+	while x0 < wv - step:
+		out.append(Vector2(x0, Tune.f("ground_y")))
+		x0 += step
+	return out
+
+## A Хозяин места came into room `k` after the scan (the dangerous door): the
+## room is a mini-boss room now — its patches go, no reinforcements come.
+func mini_boss_in(k: int) -> void:
+	if not rooms.has(k):
+		rooms[k] = { "spawned": 1, "used": false, "tags": [] }
+	_tag(k, "mini_boss")
+	if hazards:
+		hazards.patches.assign(hazards.patches.filter(func(p: Dictionary) -> bool: return int(p.room) != k))
+		hazards.queue_redraw()
