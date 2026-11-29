@@ -102,7 +102,14 @@ func on_room(stage: String, dir: Node) -> void:
 	var run: Object = dir.get("run") if dir != null else null
 	var tier := str(int(run.get("tier"))) if run != null else "1"
 	var loc: Dictionary = Tune.table("locations").get(tier, {})
-	play_theme(theme_for(stage, String(loc.get("lib", "swamp")), String(loc.get("boss", "")), false, cfg))
+	# boss-fights.md §3.6: the lair's boss this run (the alt boss takes turns);
+	# it plays its own theme when it has one, else the location boss's theme
+	var boss := String(loc.get("boss", ""))
+	if dir != null and dir.has_method("loc_row"):
+		var alt := String((dir.call("loc_row") as Dictionary).get("boss", boss))
+		if (cfg.get("tracks", {}) as Dictionary).has("boss_" + alt):
+			boss = alt
+	play_theme(theme_for(stage, String(loc.get("lib", "swamp")), boss, false, cfg))
 	_set_under(false, 0.01)
 
 ## A boss fell: the battle theme gives way to the location's underground stem.

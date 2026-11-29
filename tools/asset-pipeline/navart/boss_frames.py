@@ -3,7 +3,7 @@
 
     python3 tools/asset-pipeline/navart/boss_frames.py SRC [--preview OUT.png]
 
-SRC holds <id>/<id>_<anim>.png: the frames of one animation left to right on a
+SRC holds <id>/<id>_<anim>.png or <boss>/<id>_<anim>.png (bf_ prefix allowed): the frames of one animation left to right on a
 magenta #FF00FF background, the figure facing LEFT. Every known id (FORMS) is
 cut into figures, flipped to face RIGHT, put into equal cells (one cell size
 per form: the largest figure, feet on one line, centred) and written to
@@ -55,18 +55,39 @@ def cut(path):
     return out
 
 
+def owner(fname):
+    """The longest known id the file name starts with (yaga_hut_walk -> yaga_hut)."""
+    best = None
+    for i in FORMS:
+        if fname.startswith(i + '_') and (best is None or len(i) > len(best)):
+            best = i
+    return best
+
+
+def sheet_files(src, ident):
+    """Sheets of `ident` in SRC/<id>/ or SRC/<boss>/ (publish_frames.py puts the
+    hut and the stupa into yaga/, the heads into gorynych/), bf_ prefix allowed."""
+    out = {}
+    for sub in (ident, FORMS[ident][0]):
+        d = os.path.join(src, sub)
+        if not os.path.isdir(d):
+            continue
+        for f in sorted(os.listdir(d)):
+            name = f[3:] if f.startswith('bf_') else f
+            if name.endswith('.png') and owner(name) == ident:
+                out.setdefault(name, os.path.join(d, f))
+    return [out[k] for k in sorted(out)]
+
+
 def build(src, ident):
     boss, form, h, foot, ren = FORMS[ident]
-    d = os.path.join(src, ident)
-    if not os.path.isdir(d):
-        return None
     anims = {}
-    for f in sorted(os.listdir(d)):
-        if f.startswith(ident + '_') and f.endswith('.png'):
-            anim = f[len(ident) + 1:-4]
-            figs = cut(os.path.join(d, f))
-            if figs:
-                anims[ren.get(anim, anim)] = figs
+    for path in sheet_files(src, ident):
+        b = os.path.basename(path)
+        anim = (b[3:] if b.startswith('bf_') else b)[len(ident) + 1:-4]
+        figs = cut(path)
+        if figs:
+            anims[ren.get(anim, anim)] = figs
     if not anims:
         return None
     cw = max(im.width for figs in anims.values() for im in figs) + PAD * 2
