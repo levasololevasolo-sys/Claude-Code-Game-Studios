@@ -240,6 +240,10 @@ func pick_leads(order: Array, meta: MetaState, picked: Dictionary = {}) -> Dicti
 		for l: Dictionary in lines:
 			if String(l.npc) == npc and bool(l.get("lead", false)) and match_event(l, events, meta, also) >= 0:
 				got.append(l)
+		# Review4: one lead line per NPC per visit (the Пророк's виток lines
+		# excepted), so no NPC piles up unrelated lines in a row.
+		if not got.is_empty() and npc != "prorok":
+			got = [got[0]]
 		if not got.is_empty():
 			out[npc] = got
 	return out

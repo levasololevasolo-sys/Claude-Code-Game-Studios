@@ -179,3 +179,22 @@ func test_dedy_prompt_does_not_read_as_skip() -> void:
 	var prompts := steps.filter(func(st: Dictionary) -> bool: return st.has("prompt")).map(func(st: Dictionary) -> String: return String(st.prompt))
 	assert_array(prompts).contains(["Пустить"])
 	assert_array(prompts).not_contains(["Пропустить"])
+
+# ---------------- review 4: lead cap, Потап's own fall line ----------------
+
+func test_an_npc_says_at_most_one_lead_line_per_visit() -> void:
+	# Arrange: a mid-game save where several Потап seeds are open at once
+	for wins: int in [1, 3, 6, 12]:
+		var m := _meta(wins)
+		var r := DialogueRules.make(Tune.table("dialogue"))
+		# Act
+		var leads := r.pick_leads(["potap", "sova", "dolya", "bayun", "chur", "ofenya"], m, r.pick_visit(["potap", "sova", "dolya", "bayun", "chur", "ofenya"], m))
+		# Assert
+		for npc: String in leads:
+			assert_int((leads[npc] as Array).size()).override_failure_message("%s at %d wins" % [npc, wins]).is_less_equal(1)
+
+func test_potap_tells_the_fall_himself_when_the_cat_never_did() -> void:
+	var l := _line("potap_fall_own")
+	assert_array(l.get("sets", [])).contains(["fall_told"])
+	assert_array(l.when.get("flags_none", [])).contains(["fall_told"])
+	assert_int(int(l.when.get("wins_min", 0))).is_equal(4)

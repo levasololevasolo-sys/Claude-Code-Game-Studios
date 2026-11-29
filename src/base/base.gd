@@ -414,7 +414,15 @@ func _talk(id: String, q: Array, kind: String, main: Dictionary) -> void:
 			if not is_inside_tree():
 				return
 		else:
+			_hero_said = ""
 			hero_say(String(l.get("id", "")), true)
+			# Review4: a lead line's hero answer gets its NPC reply too (nv_potap_s06b).
+			var reply := reply_to(_hero_said, meta.story.said) if _hero_said != "" else {}
+			if not reply.is_empty() and _station(id) != null:
+				StoryRules.note_hero_line(meta, reply)
+				await _npc_box(id, String(reply.get("ru", "")))
+				if not is_inside_tree():
+					return
 		await get_tree().process_frame
 	_talking = false
 	_changed()
