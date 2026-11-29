@@ -33,7 +33,8 @@
     "jitter_y": 34
   },
   "foreground": {
-    "_note": "А-5 lite: procedural foreground band at the bottom of the screen (src/world/foreground_band.gd), in front of the room and under the HUD: dark ink reeds / grass / stumps and a fog veil, parallax par x the camera. h = band height px (1080p screen), reeds per 1000 screen px, reed_h [min, max] px, fog_a = veil alpha at the bottom edge, ink = silhouette colour, fog = veil colour per style (missing = the style fog).",
+    "_note": "А-5 lite: procedural foreground band at the bottom of the screen (src/world/foreground_band.gd), in front of the room and under the HUD: dark ink reeds / grass / stumps and a fog veil, parallax par x the camera. h = band height px (1080p screen), reeds per 1000 screen px, reed_h [min, max] px, fog_a = veil alpha at the bottom edge, ink = silhouette colour, fog = veil colour per level_backdrop.json dress key (missing = the style fog); kinds per dress key: reed, cattail, tuft, stump, snag (missing = tuft, stump).",
+    "kinds": {"swamp": ["reed", "reed", "cattail", "tuft"], "forest": ["tuft", "tuft", "stump", "snag"], "frost": ["tuft", "snag", "stump"], "bridge": ["reed", "tuft", "snag"], "koschei": ["snag", "tuft", "stump"]},
     "h": 130,
     "par": 1.25,
     "reeds": 22,
@@ -44,7 +45,7 @@
     "rim": "#6f7fb8",
     "rim_a": 0.35,
     "fog": {
-      "ruins": "#4a5a7a",
+      "swamp": "#4a5a7a",
       "forest": "#3e4a6a",
       "frost": "#7a8ab8",
       "bridge": "#4a4a6a",

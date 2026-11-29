@@ -50,6 +50,19 @@ func build(l: LevelRoom, vis: Dictionary, s: Dictionary) -> void:
 		if float(li.scale) <= 0.4:
 			_tinted.append(li.par)
 	_build_cave()
+	_add_foreground(vis)
+
+## The foreground band of ink reeds and fog at the bottom of the screen (А-5 lite).
+func _add_foreground(vis: Dictionary) -> void:
+	var fs: Dictionary = Tune.table("visuals").get("foreground", {})
+	if fs.is_empty():
+		return
+	var fg := ForegroundBand.new()
+	fg.spec = fs
+	fg.dress = String(spec.get("dress", "swamp"))
+	fg.fog_fallback = Color(String(vis.get("fog", "#4a5a7a")))
+	fg.seed_i = int(lr.level.get("seed", 1)) % 100000 + 5
+	add_child(fg)
 
 func _col(key: String, def: String) -> Color:
 	return Color(String(spec.get(key, def)))
