@@ -217,7 +217,7 @@ func _screen_tab() -> Control:
 	var langs: Array[String] = []
 	for l: String in Loc.LANGS:
 		langs.append(String(Loc.LANG_NAMES.get(l, l)))
-	v.add_child(_option("language", "Язык / Language", langs, Loc.LANGS.find(settings.language) if settings else 0, func(i: int) -> void:
+	v.add_child(_option("language", "Язык / Language", langs, Loc.lang_index(), func(i: int) -> void:
 		set_value("language", Loc.LANGS[i])
 		queue_redraw()))
 	v.add_child(_check("low_vfx", "Меньше эффектов (реже трава, меньше частиц при ударах)", func(on: bool) -> void: set_value("low_vfx", on)))

@@ -360,6 +360,10 @@ func _ready() -> void:
 			var exc: Node = (load("res://tests/integration/combat/execution_check_driver.gd") as GDScript).new()
 			exc.set("out_dir", a.trim_prefix("--execution-check="))
 			add_child(exc)
+		elif a.begins_with("--l10n-check="):  # redesign Т-12 / И-12 English screens
+			var l10n: Node = (load("res://tests/integration/l10n/l10n_check_driver.gd") as GDScript).new()
+			l10n.set("out_dir", a.trim_prefix("--l10n-check="))
+			add_child(l10n)
 		elif a.begins_with("--settings-check="):
 			var stc: Node = (load("res://tests/integration/core/settings_check_driver.gd") as GDScript).new()
 			stc.set("out_dir", a.trim_prefix("--settings-check="))

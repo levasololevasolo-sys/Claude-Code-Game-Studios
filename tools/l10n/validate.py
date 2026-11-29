@@ -31,7 +31,7 @@ def text_keys(root):
         found = []
         with open(p, encoding="utf-8") as fh:
             extract.walk_json(f, json.load(fh), "", found)
-        out += [k for k, _ru, _c in found if ":" not in k]
+        out += [(k, ru) for k, ru, _c in found if ":" not in k]
     return out
 
 
@@ -42,7 +42,7 @@ def main(argv):
     miss = [r for r in rows if not r["en"]]
     bad = [r["key"] for r in rows if r["en"] and SPEC.findall(r["ru"]) != SPEC.findall(r["en"])]
     stale = [r["key"] for r in rows if r["context"].startswith("STALE")]
-    unknown = [k for k in text_keys(".") if k not in have]
+    unknown = [k for k, ru in text_keys(".") if k not in have and ru not in have_ru]
     by_src = collections.Counter(r["context"].replace("STALE ", "").split(":")[0] for r in miss)
     done = len(rows) - len(miss)
     print("validate: %d rows, %d translated (%.1f%%)" % (len(rows), done, 100.0 * done / max(1, len(rows))))
@@ -57,7 +57,6 @@ def main(argv):
     if "--list" in argv:
         for r in miss:
             print("  todo: %s\t%s" % (r["key"], r["ru"][:80]))
-    del have_ru
     return 1 if (bad or unknown or ("--strict" in argv and miss)) else 0
 
 

@@ -203,7 +203,7 @@ func _draw_legend(font: Font, ms: Array[Dictionary], cfg: Dictionary) -> void:
 		draw_rect(Rect2(x - 4, y - 22, 48, 44), Color(String(cfg.get("linen", "#e6d8ba"))))
 		draw_rect(Rect2(x - 4, y - 22, 48, 44), Color(String(cfg.get("ink", "#0e0a08"))), false, 3.0)
 		RunTowel.motif(self, id, Vector2(x + 20, y), 15.0, red, Color(String(cfg.get("dark", "#3a1410"))))
-		draw_string(font, Vector2(x + 58, y + 9), Loc.t("%s ×%d" % [String(names.get(id, id)), int(count[id])]), HORIZONTAL_ALIGNMENT_LEFT, 340, 22, Color("#f0ead8"))
+		draw_string(font, Vector2(x + 58, y + 9), Loc.t(String(names.get(id, id))) + " ×%d" % int(count[id]), HORIZONTAL_ALIGNMENT_LEFT, 340, 22, Color("#f0ead8"))
 		y += 54.0
 
 

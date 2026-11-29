@@ -61,3 +61,11 @@ func test_shipped_csv_parses_with_header() -> void:
 	var rows := Loc.read_csv(Loc.CSV_PATH)
 	assert_bool(rows.size() > 1).is_true()
 	assert_str(String((rows[0] as PackedStringArray)[0])).is_equal("key")
+
+func test_prefix_rows_translate_concatenations() -> void:
+	Loc.load_rows([PackedStringArray(["key", "ru", "en", "context"]),
+		PackedStringArray(["gd:p", "против ", "vs ", "boss_weak"]),
+		PackedStringArray(["bw", "Кикиморы", "Kikimora", "boss_weak.json"])])
+	Loc.lang = "en"
+	assert_str(Loc.t("против Кикиморы")).is_equal("vs Kikimora")
+	assert_str(Loc.t("против Лиха")).is_equal("vs Лиха")

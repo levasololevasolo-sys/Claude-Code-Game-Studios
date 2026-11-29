@@ -8,7 +8,9 @@
 ##   2. template hit: rows whose Russian holds %d / %s / %.1f / {name} become
 ##      patterns, so "Слот 3 · Пусто" finds "Слот %d · Пусто"; captured %s and
 ##      {name} parts are translated again (a rune or god name inside a line);
-##   3. otherwise the Russian text is returned (missing en falls back to ru).
+##   3. prefix hit: a row ending in a space ("Цена: ", "против ") is the head
+##      of a concatenation; the rest of the text is looked up again;
+##   4. otherwise the Russian text is returned (missing en falls back to ru).
 ## Results are memoised per text. The same table is registered with the
 ## TranslationServer, so Controls (Label, Button, OptionButton, tab titles)
 ## translate their exact text without any call.
@@ -82,7 +84,7 @@ static func lookup(text: String, lng: String, table: Dictionary, templates: Arra
 	if stripped != text and stripped != "" and table.has(stripped):
 		return text.replace(stripped, String(table[stripped]))
 	for tp: Dictionary in templates:
-		if not text.contains(String(tp.need)):
+		if tp.has("prefix") or not text.contains(String(tp.need)):
 			continue
 		var m: RegExMatch = (tp.re as RegEx).search(text)
 		if m == null:
@@ -92,6 +94,9 @@ static func lookup(text: String, lng: String, table: Dictionary, templates: Arra
 			var c := m.get_string(gi)
 			caps.append(lookup(c, lng, table, templates) if _has_cyrillic(c) else c)
 		return fill(String(tp.en), caps)
+	for tp: Dictionary in templates:
+		if tp.has("prefix") and text.begins_with(String(tp.prefix)) and text.length() > String(tp.prefix).length():
+			return String(tp.en) + lookup(text.substr(String(tp.prefix).length()), lng, table, templates)
 	return text
 
 ## Puts `caps` into the placeholders of `tmpl` in order (%d, %s, %.Nf, {name}).
@@ -177,6 +182,9 @@ static func build(rows: Array, col: String = "en") -> Dictionary:
 			var tp := make_template(ru, tr_txt)
 			if not tp.is_empty():
 				temps.append(tp)
+			elif ru.ends_with(" ") and ru.strip_edges().length() >= 2 and _has_cyrillic(ru):
+				# A concatenation head ("Цена: " + text): the rest is looked up again.
+				temps.append({ "prefix": ru, "en": tr_txt, "need": ru })
 	# Longer fixed text first: "Заменит: %s (ур. %d)" before "%s (ур. %d)".
 	temps.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a.need).length() > String(b.need).length())
 	return { "table": table, "templates": temps }

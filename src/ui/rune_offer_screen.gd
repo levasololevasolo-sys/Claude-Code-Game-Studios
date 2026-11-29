@@ -391,7 +391,7 @@ func _draw() -> void:
 		# lifted card's label ran into the hint line)
 		var g := _card_god(ids[i])
 		var slot := "forge" if mode == "forge" else build.slot_of(ids[i])
-		var lbl := ("Уйти" if ids[i] == LEAVE else "Перековка") if mode == "forge" else String(RunBuild.SLOT_LABEL.get(slot, slot))
+		var lbl := ("Уйти" if ids[i] == LEAVE else "Перековка") if mode == "forge" else Loc.t(String(RunBuild.SLOT_LABEL.get(slot, slot)))
 		draw_string(font, r.position + Vector2(0, -16), Loc.t("%d · %s" % [i + 1, lbl]),
 			HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 26, Enemy.god_colour(g))
 
