@@ -289,6 +289,10 @@ func _ready() -> void:
 			var lkc: Node = (load("res://tests/integration/visual/look_check_driver.gd") as GDScript).new()
 			lkc.set("out_dir", a.trim_prefix("--look-check="))
 			add_child(lkc)
+		elif a.begins_with("--execution-check="):
+			var exc: Node = (load("res://tests/integration/combat/execution_check_driver.gd") as GDScript).new()
+			exc.set("out_dir", a.trim_prefix("--execution-check="))
+			add_child(exc)
 		elif a.begins_with("--settings-check="):
 			var stc: Node = (load("res://tests/integration/core/settings_check_driver.gd") as GDScript).new()
 			stc.set("out_dir", a.trim_prefix("--settings-check="))
