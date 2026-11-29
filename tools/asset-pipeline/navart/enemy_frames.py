@@ -49,10 +49,11 @@ HANG = {'hang'}
 # Sheets cut as equal columns (registry frame count), per kind: their frames
 # split or touch, so figure finding miscounts them.
 # Kinds whose new sheets have no idle of their own: this anim stands for the
-# idle when the scale is measured (its old idle sheet is kept).
-REF = {'likho': 'blind_idle'}
-GRID = {'kikimora': {'dive', 'surface', 'hang', 'drop'}}
-ANIM_H = {'blind_smash': 0.92, 'blind_stun': 0.62, 'hummock': 0.35, 'bubble': 0.35, 'surface': 1.0, 'cling': 1.0, 'charge': 0.9}
+# idle when the scale is measured (its old idle sheet is kept), at this share
+# of the idle's height (a crouched wind-up is lower than standing).
+REF = {'likho': ('blind_idle', 1.0), 'koschei': ('dash_w', 0.72)}
+GRID = {'kikimora': {'dive', 'surface', 'surface_w', 'hang', 'drop'}}
+ANIM_H = {'dash': 0.68, 'surface_w': 0.3, 'blind_smash': 0.92, 'blind_stun': 0.62, 'hummock': 0.35, 'bubble': 0.35, 'surface': 1.0, 'cling': 1.0, 'charge': 0.9}
 
 
 def registry_row(kind):
@@ -192,7 +193,7 @@ def build(kind, src, preview=None):
     anims = row['anims']
     got = {a: os.path.join(src, '%s_%s.png' % (kind, a)) for a in anims}
     got = {a: p for a, p in got.items() if os.path.exists(p)}
-    ref_a = REF.get(kind, 'idle') if 'idle' not in got else 'idle'
+    ref_a, ref_k = REF.get(kind, ('idle', 1.0)) if 'idle' not in got else ('idle', 1.0)
     if ref_a not in got:
         raise SystemExit('%s: no idle sheet in %s' % (kind, src))
     grid = GRID.get(kind, set())
@@ -202,7 +203,7 @@ def build(kind, src, preview=None):
     hs = [alpha_rows(f[..., 3]) for f in raw[ref_a]]
     h = float(np.median([r.max() - r.min() for r in hs if len(r)]))
     w = float(np.median([np.ptp(np.where(f[..., 3].max(0) > 128)[0]) for f in raw[ref_a]]))
-    k = old_idle_height(kind, row) / h
+    k = old_idle_height(kind, row) * ref_k / h
     k = min(k, float(row['cell'][0]) * 0.98 / max(w, 1), float(row['origin'][1]) * 0.98 / h)
     fly = bool(row.get('fly', False))
     idle_foot = float(np.median([alpha_rows(f[..., 3]).max() for f in raw[ref_a]]))
@@ -218,7 +219,7 @@ def build(kind, src, preview=None):
             hh = [alpha_rows(f[..., 3]) for f in frames]
             ha = float(ref.max() - ref.min()) if ref is not None and len(ref) else \
                 float(np.median([r.max() - r.min() for r in hh if len(r)]))
-            ka = k * h * ANIM_H.get(a, 1.0) / max(ha, 1.0)
+            ka = k * h / ref_k * ANIM_H.get(a, 1.0) / max(ha, 1.0)
         else:
             ka = k
         # flyers keep the idle foot line; a death falls to the ground

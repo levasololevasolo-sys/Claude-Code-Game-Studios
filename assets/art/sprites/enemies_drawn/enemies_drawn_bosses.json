@@ -205,6 +205,16 @@
      "variants": [
       "rage"
      ]
+    },
+    "surface_w": {
+     "frames": 4,
+     "fps": 6,
+     "loop": true,
+     "cols": 4,
+     "rows": 1,
+     "variants": [
+      "rage"
+     ]
     }
    },
    "parts": {},
@@ -270,6 +280,9 @@
     },
     "down": {
      "anim": "drop"
+    },
+    "surface_w": {
+     "anim": "surface_w"
     }
    },
    "intro": "intro"

@@ -61,6 +61,7 @@
     "hp": 765,
     "_hp5": "balance pass 5 (design/balance/balance-pass-5-2026-11-29.md): was 610; run_sim median on Былина was 40-52 s, GD-02 asks 45-70", "_hp": "design/balance/balance-pass-3-2026-11-29.md: was 684; хозяева мест a bit shorter than half a lair boss (40-52 s, band 35-55) under the raised build growth. Before: design/balance/balance-pass-2-2026-11-29.md: was 456; median built TTK on Былина 48-64 s (band 45-70)",
     "dmg": 16,
+    "sheet": "res://assets/art/sprites/bosses_giant/mb_vodyanoy/",
     "look": {
       "shape": "vodyanoy",
       "body": "#5a86a0",
