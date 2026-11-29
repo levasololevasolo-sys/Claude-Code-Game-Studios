@@ -68,8 +68,8 @@ func _draw() -> void:
 		draw_polyline(closed, INK, 4.0)
 		draw_circle(c + Vector2(-4, -6), 4.0, Color(1, 1, 1, 0.6))
 		var label := String(r.get("name", "Трофей")) + ("" if i == 0 else " — заветный")
-		draw_string_outline(font, c + Vector2(-110, -36), label, HORIZONTAL_ALIGNMENT_CENTER, 220, 16, 4, INK)
-		draw_string(font, c + Vector2(-110, -36), label, HORIZONTAL_ALIGNMENT_CENTER, 220, 16, col.lightened(0.35))
+		draw_string_outline(font, c + Vector2(-110, -36), Loc.t(label), HORIZONTAL_ALIGNMENT_CENTER, 220, 16, 4, INK)
+		draw_string(font, c + Vector2(-110, -36), Loc.t(label), HORIZONTAL_ALIGNMENT_CENTER, 220, 16, col.lightened(0.35))
 		if p and is_instance_valid(p) and absf(p.position.x - slot_x(i)) < Tune.f("door_reach"):
-			draw_string_outline(font, c + Vector2(-80, 46), "E — взять", HORIZONTAL_ALIGNMENT_CENTER, 160, 15, 4, INK)
-			draw_string(font, c + Vector2(-80, 46), "E — взять", HORIZONTAL_ALIGNMENT_CENTER, 160, 15, Color.WHITE)
+			draw_string_outline(font, c + Vector2(-80, 46), Loc.t("E — взять"), HORIZONTAL_ALIGNMENT_CENTER, 160, 15, 4, INK)
+			draw_string(font, c + Vector2(-80, 46), Loc.t("E — взять"), HORIZONTAL_ALIGNMENT_CENTER, 160, 15, Color.WHITE)

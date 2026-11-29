@@ -86,16 +86,16 @@ func _draw() -> void:
 	_draw_icon(bc, amulet.id, FILL, BADGE_R - 6.0)
 	# The meter has one name in every amulet: it charges the Flare (not «Коло
 	# 20%» with one amulet and «Луч 20%» with another).
-	draw_string_outline(font, o + Vector2(RADIUS + WIDTH + 12, 10), meter_text(c), HORIZONTAL_ALIGNMENT_LEFT, -1, 27, 5, Color(0.1, 0.05, 0.0))
-	draw_string(font, o + Vector2(RADIUS + WIDTH + 12, 10), meter_text(c),
+	draw_string_outline(font, o + Vector2(RADIUS + WIDTH + 12, 10), Loc.t(meter_text(c)), HORIZONTAL_ALIGNMENT_LEFT, -1, 27, 5, Color(0.1, 0.05, 0.0))
+	draw_string(font, o + Vector2(RADIUS + WIDTH + 12, 10), Loc.t(meter_text(c)),
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 27, Color.WHITE)
 	if amulet.udal_text != "":  # Удаль (Б-6): the no-hit kill streak under the ring
 		var up := o + Vector2(RADIUS + WIDTH + 12, 74 if amulet.is_ready() else 44)
-		draw_string_outline(font, up, amulet.udal_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 7, Color("#0e0a08"))
-		draw_string(font, up, amulet.udal_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color("#b8c8ff") if not amulet.udal_text.contains("×") else OVER)
+		draw_string_outline(font, up, Loc.t(amulet.udal_text), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 7, Color("#0e0a08"))
+		draw_string(font, up, Loc.t(amulet.udal_text), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color("#b8c8ff") if not amulet.udal_text.contains("×") else OVER)
 	if amulet.is_ready():
-		draw_string_outline(font, o + Vector2(RADIUS + WIDTH + 12, 44), "%s — Вспышка" % _flare_key(), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 5, Color(0.1, 0.05, 0.0))
-		draw_string(font, o + Vector2(RADIUS + WIDTH + 12, 44), "%s — Вспышка" % _flare_key(), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, FILL)
+		draw_string_outline(font, o + Vector2(RADIUS + WIDTH + 12, 44), Loc.t("%s — Вспышка" % _flare_key()), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 5, Color(0.1, 0.05, 0.0))
+		draw_string(font, o + Vector2(RADIUS + WIDTH + 12, 44), Loc.t("%s — Вспышка" % _flare_key()), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, FILL)
 
 ## Key of the Flare on the device in use.
 func _flare_key() -> String:

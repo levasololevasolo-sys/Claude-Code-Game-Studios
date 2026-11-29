@@ -62,7 +62,7 @@ func _ready() -> void:
 	bg.size = size
 	add_child(bg)
 	var title := Label.new()
-	title.text = "Пауза"
+	title.text = Loc.t("Пауза")
 	title.add_theme_font_size_override("font_size", 64)
 	title.add_theme_color_override("font_color", Color("#f0e2c0"))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -88,7 +88,7 @@ func _ready() -> void:
 	if not can_quit:
 		q.tooltip_text = "Вы уже в заставе"
 	var hint := Label.new()
-	hint.text = "Esc / Start: вернуться в игру"
+	hint.text = Loc.t("Esc / Start: вернуться в игру")
 	hint.add_theme_font_size_override("font_size", 22)
 	hint.add_theme_color_override("font_color", Color(0.7, 0.7, 0.65))
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -102,7 +102,7 @@ func _ready() -> void:
 
 func _add(text: String, cb: Callable) -> Button:
 	var b := Button.new()
-	b.text = text
+	b.text = Loc.t(text)
 	b.custom_minimum_size = Vector2(400, 72)
 	b.pressed.connect(cb)
 	_box.add_child(b)
@@ -127,17 +127,17 @@ func ask_quit() -> void:
 	confirm_box.position = Vector2(660, 420)
 	confirm_box.custom_minimum_size = Vector2(600, 0)
 	var l := Label.new()
-	l.text = CONFIRM_TEXT
+	l.text = Loc.t(CONFIRM_TEXT)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.add_theme_color_override("font_color", Color("#e0c27a"))
 	confirm_box.add_child(l)
 	var yes := Button.new()
-	yes.text = "Да, на заставу"
+	yes.text = Loc.t("Да, на заставу")
 	yes.custom_minimum_size = Vector2(600, 72)
 	yes.pressed.connect(_quit)
 	confirm_box.add_child(yes)
 	var no := Button.new()
-	no.text = "Остаться"
+	no.text = Loc.t("Остаться")
 	no.custom_minimum_size = Vector2(600, 72)
 	no.pressed.connect(cancel_quit)
 	confirm_box.add_child(no)

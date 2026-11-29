@@ -205,8 +205,8 @@ func _draw_hud() -> void:
 		if t > 0.0 and chest and chest.is_open:
 			return
 	var at := Vector2(960, 64)
-	_hud.draw_string_outline(font, at + Vector2(-300, 0), text, HORIZONTAL_ALIGNMENT_CENTER, 600, 30, 8, INK)
-	_hud.draw_string(font, at + Vector2(-300, 0), text, HORIZONTAL_ALIGNMENT_CENTER, 600, 30, DAWN if crows < 3 or in_time else Color("#8a7f6c"))
+	_hud.draw_string_outline(font, at + Vector2(-300, 0), Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, 600, 30, 8, INK)
+	_hud.draw_string(font, at + Vector2(-300, 0), Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, 600, 30, DAWN if crows < 3 or in_time else Color("#8a7f6c"))
 	for i in 3:
 		var p := at + Vector2(-36 + i * 36, 22)
 		_hud.draw_circle(p, 11.0, INK)

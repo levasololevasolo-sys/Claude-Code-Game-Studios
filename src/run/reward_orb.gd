@@ -18,4 +18,4 @@ func _draw() -> void:
 	var c := Vector2(0, -60 + sin(_t * 3.0) * 6.0)
 	draw_circle(c, 46, Color(col, 0.15))
 	GodGlyph.door_icon(self, String(info.get("type", "")), g, c, 28.0, col)
-	draw_string(ThemeDB.fallback_font, Vector2(-80, -122), "награда", HORIZONTAL_ALIGNMENT_CENTER, 160, 14, Color(1, 1, 1, 0.8))
+	draw_string(ThemeDB.fallback_font, Vector2(-80, -122), Loc.t("награда"), HORIZONTAL_ALIGNMENT_CENTER, 160, 14, Color(1, 1, 1, 0.8))

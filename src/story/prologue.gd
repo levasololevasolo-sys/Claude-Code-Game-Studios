@@ -260,8 +260,8 @@ func _draw() -> void:
 			draw_circle(lamp, 40, Color("#FFB040", 0.16))
 			draw_circle(lamp, 10, Color("#FFC870"))
 		if _old_say_t > 0.0 and _old_say != "":
-			draw_string_outline(font, o + Vector2(-300, -150), "«%s»" % _old_say, HORIZONTAL_ALIGNMENT_CENTER, 600, 24, 6, Color.BLACK)
-			draw_string(font, o + Vector2(-300, -150), "«%s»" % _old_say, HORIZONTAL_ALIGNMENT_CENTER, 600, 24, Color("#E8DCC0"))
+			draw_string_outline(font, o + Vector2(-300, -150), Loc.t("«%s»" % _old_say), HORIZONTAL_ALIGNMENT_CENTER, 600, 24, 6, Color.BLACK)
+			draw_string(font, o + Vector2(-300, -150), Loc.t("«%s»" % _old_say), HORIZONTAL_ALIGNMENT_CENTER, 600, 24, Color("#E8DCC0"))
 	# the Змей: three heads rising out of the fire at the middle
 	if serpent > 0.0 and _serp and _serp_cell.x > 0.0:
 		# Змей Горыныч rises out of the fire, dark against it, eyes lit by the glow

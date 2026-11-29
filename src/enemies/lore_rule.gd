@@ -370,7 +370,7 @@ func _draw() -> void:
 	var total := 0.0
 	for r in shown:
 		var nm0 := String((rem.get(String(r.get("trigger", "")), {}) as Dictionary).get("name", r.get("trigger", "")))
-		ws.append(maxf(s * 2.6, font.get_string_size(nm0, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 12.0))
+		ws.append(maxf(s * 2.6, font.get_string_size(Loc.t(nm0), HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 12.0))
 		total += ws[-1]
 	var cx := -total / 2.0
 	for i in shown.size():
@@ -388,8 +388,8 @@ func _draw() -> void:
 			draw_arc(at, s * 1.5, -PI / 2.0, -PI / 2.0 + TAU * window_t / maxf(float(_effect(r).get("time", 1.0)), 0.01), 32, Color(col, sign_a), 3.0)
 		draw_glyph(self, trig, at, s, sign_a)
 		var nm := String((rem.get(trig, {}) as Dictionary).get("name", trig))
-		draw_string_outline(font, at + Vector2(-ws[i] / 2.0, -s - 10), nm, HORIZONTAL_ALIGNMENT_CENTER, ws[i], 16, 5, Color(INK, sign_a))
-		draw_string(font, at + Vector2(-ws[i] / 2.0, -s - 10), nm, HORIZONTAL_ALIGNMENT_CENTER, ws[i], 16, Color(col, sign_a))
+		draw_string_outline(font, at + Vector2(-ws[i] / 2.0, -s - 10), Loc.t(nm), HORIZONTAL_ALIGNMENT_CENTER, ws[i], 16, 5, Color(INK, sign_a))
+		draw_string(font, at + Vector2(-ws[i] / 2.0, -s - 10), Loc.t(nm), HORIZONTAL_ALIGNMENT_CENTER, ws[i], 16, Color(col, sign_a))
 
 ## Draws the glyph of remedy `kind` (poppy, salt, aspen, wormwood, mirror,
 ## flare) at `at`, size `s`, alpha `a`: thick ink outline, moonlit colours.

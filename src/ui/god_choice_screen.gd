@@ -94,8 +94,8 @@ func _draw() -> void:
 	var font: Font = UiFont.get_font()
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.03, 0.04, 0.85))
 	var hd := heading(gods, title)
-	draw_string(font, Vector2(0, 160), String(hd.title), HORIZONTAL_ALIGNMENT_CENTER, size.x, 48, Color("#f0e2c0"))
-	draw_string(font, Vector2(0, 215), String(hd.hint), HORIZONTAL_ALIGNMENT_CENTER, size.x, 24, Color(0.7, 0.7, 0.65))
+	draw_string(font, Vector2(0, 160), Loc.t(String(hd.title)), HORIZONTAL_ALIGNMENT_CENTER, size.x, 48, Color("#f0e2c0"))
+	draw_string(font, Vector2(0, 215), Loc.t(String(hd.hint)), HORIZONTAL_ALIGNMENT_CENTER, size.x, 24, Color(0.7, 0.7, 0.65))
 	var rects := card_rects()
 	for i in gods.size():
 		var g := gods[i]
@@ -109,10 +109,10 @@ func _draw() -> void:
 			draw_rect(r, Color(0.07, 0.09, 0.1, 0.96))
 			draw_rect(r, col if i == selected else Color(col, 0.55), false, 6.0 if i == selected else 3.0)
 		if gods.size() > 1:
-			draw_string(font, r.position + Vector2(0, 46), "%d" % (i + 1), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 28, col)
+			draw_string(font, r.position + Vector2(0, 46), Loc.t("%d" % (i + 1)), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 28, col)
 		if not GodGlyph.draw_portrait(self, g, r.position + Vector2(r.size.x / 2.0, 180), 108.0):
 			GodGlyph.draw(self, g, r.position + Vector2(r.size.x / 2.0, 190), 80.0, col)
-		draw_string(font, r.position + Vector2(0, 340), String(row.get("name", g)), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 44, Color("#f4ecd8"))
-		draw_string(font, r.position + Vector2(0, 390), String(row.get("word", "")), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 26, col)
+		draw_string(font, r.position + Vector2(0, 340), Loc.t(String(row.get("name", g))), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 44, Color("#f4ecd8"))
+		draw_string(font, r.position + Vector2(0, 390), Loc.t(String(row.get("word", ""))), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 26, col)
 		var tag := "у тебя уже есть" if g in held else "новый бог"
-		draw_string(font, r.position + Vector2(0, r.size.y - 30), tag, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 24, Color(0.75, 0.8, 0.75))
+		draw_string(font, r.position + Vector2(0, r.size.y - 30), Loc.t(tag), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 24, Color(0.75, 0.8, 0.75))

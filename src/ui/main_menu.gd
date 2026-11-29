@@ -59,13 +59,13 @@ func _ready() -> void:
 	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(left)
 	var logo := Label.new()
-	logo.text = "Н А В Ь"
+	logo.text = Loc.t("Н А В Ь")
 	logo.add_theme_font_size_override("font_size", 140)
 	logo.add_theme_color_override("font_color", Color("#e0c27a"))
 	logo.position = Vector2(160, 150)
 	add_child(logo)
 	var sub := Label.new()
-	sub.text = "сказ о павшем богатыре"
+	sub.text = Loc.t("сказ о павшем богатыре")
 	sub.add_theme_font_size_override("font_size", 30)
 	sub.add_theme_color_override("font_color", Color(0.7, 0.68, 0.6))
 	sub.position = Vector2(170, 330)
@@ -130,7 +130,7 @@ func _clear() -> void:
 
 func _add(text: String, cb: Callable, small: bool = false) -> Button:
 	var b := Button.new()
-	b.text = text
+	b.text = Loc.t(text)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.custom_minimum_size = Vector2(760 if small else 480, 64)
 	b.pressed.connect(func() -> void:
@@ -156,7 +156,7 @@ func show_main() -> void:
 		first = _add("Продолжить", func() -> void: _go(cs, false))
 		first.tooltip_text = slot_line(cs, summary_of.call(cs))
 		var info := Label.new()
-		info.text = "   " + slot_line(cs, summary_of.call(cs))
+		info.text = Loc.t("   " + slot_line(cs, summary_of.call(cs)))
 		info.add_theme_font_size_override("font_size", 20)
 		info.add_theme_color_override("font_color", Color(0.65, 0.63, 0.56))
 		_box.add_child(info)
@@ -165,7 +165,7 @@ func show_main() -> void:
 		_add("Загрузить", func() -> void: show_slots("load"))
 	_add("Настройки", open_settings)
 	_add("Выйти", func() -> void: get_tree().quit())
-	_hint.text = "↑ ↓ / мышь / крестовина · Enter / A — выбрать"
+	_hint.text = Loc.t("↑ ↓ / мышь / крестовина · Enter / A — выбрать")
 	_focus.call_deferred(first if first else ng)
 
 ## The slot list: `mode` "new" (any slot; a full one asks to overwrite) or "load" (full slots).
@@ -173,7 +173,7 @@ func show_slots(mode: String) -> void:
 	_page = "slots"
 	_mode = mode
 	_clear()
-	_title.text = "Новая игра: выбери слот" if mode == "new" else "Загрузить: выбери слот"
+	_title.text = Loc.t("Новая игра: выбери слот" if mode == "new" else "Загрузить: выбери слот")
 	var first: Button = null
 	for i in range(1, SaveSlots.SLOTS + 1):
 		var s: Dictionary = summary_of.call(i)
@@ -183,7 +183,7 @@ func show_slots(mode: String) -> void:
 			b.disabled = true
 		elif first == null:
 			first = b
-	_hint.text = "Enter / A — выбрать · Delete / Y — удалить слот · Esc / B — назад"
+	_hint.text = Loc.t("Enter / A — выбрать · Delete / Y — удалить слот · Esc / B — назад")
 	if first:
 		_focus.call_deferred(first)
 
@@ -198,11 +198,11 @@ func _pick(i: int) -> void:
 func _ask(question: String, yes: String, cb: Callable) -> void:
 	_page = "confirm"
 	_clear()
-	_title.text = question
+	_title.text = Loc.t(question)
 	_add(yes, cb)
 	var no := _add("Отмена", func() -> void: show_slots(_mode))
 	_focus.call_deferred(no)
-	_hint.text = "Esc / B — отмена"
+	_hint.text = Loc.t("Esc / B — отмена")
 
 func _focus(b: Button) -> void:
 	if is_instance_valid(b) and b.is_inside_tree():

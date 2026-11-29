@@ -54,17 +54,17 @@ func _draw() -> void:
 		draw_circle(mc, 18.0, Color("#e8e4ff", a))
 		if String(om.get("id", "")) != "polnolunie":
 			draw_circle(mc + Vector2(9, -4), 16.0, Color(0.05, 0.05, 0.1, a))
-		draw_string(font, r.position + Vector2(84, 42), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color(1.0, 0.93, 0.78, a))
+		draw_string(font, r.position + Vector2(84, 42), Loc.t(title), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color(1.0, 0.93, 0.78, a))
 		if line != "":
-			draw_string(font, r.position + Vector2(84, 76), line, HORIZONTAL_ALIGNMENT_LEFT, 560, 18, Color(0.85, 0.88, 1.0, a))
-		draw_string(font, r.position + Vector2(84, r.size.y - 10), RoomMutators.counter_text(features.secrets_found, features.secrets_total), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(MOON, a))
+			draw_string(font, r.position + Vector2(84, 76), Loc.t(line), HORIZONTAL_ALIGNMENT_LEFT, 560, 18, Color(0.85, 0.88, 1.0, a))
+		draw_string(font, r.position + Vector2(84, r.size.y - 10), Loc.t(RoomMutators.counter_text(features.secrets_found, features.secrets_total)), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(MOON, a))
 	if _counter_t > 0.0:
 		var a2 := clampf(_counter_t, 0.0, 1.0)
 		var r2 := Rect2(sz.x - 250, 210, 220, 44)
 		draw_rect(r2, Color(0.05, 0.05, 0.1, 0.88 * a2))
 		draw_rect(r2, Color(INK, a2), false, 5.0)
 		draw_rect(r2.grow(-4), Color("#bfe0ff", 0.8 * a2), false, 1.5)
-		draw_string(font, r2.position + Vector2(16, 30), RoomMutators.counter_text(features.secrets_found, features.secrets_total), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(1, 1, 1, a2))
+		draw_string(font, r2.position + Vector2(16, 30), Loc.t(RoomMutators.counter_text(features.secrets_found, features.secrets_total)), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(1, 1, 1, a2))
 
 func _draw_event(sz: Vector2) -> void:
 	var ev := features.event
@@ -74,7 +74,7 @@ func _draw_event(sz: Vector2) -> void:
 		return
 	var font := ThemeDB.fallback_font
 	if String(st.state) == BiomeEventRules.WARN:
-		draw_string(font, Vector2(0, 90), String(ev.get("name", "")) + "…", HORIZONTAL_ALIGNMENT_CENTER, sz.x, 22, Color(0.85, 0.88, 1.0, 0.4 + k))
+		draw_string(font, Vector2(0, 90), Loc.t(String(ev.get("name", "")) + "…"), HORIZONTAL_ALIGNMENT_CENTER, sz.x, 22, Color(0.85, 0.88, 1.0, 0.4 + k))
 	match String(ev.get("id", "")):
 		"fog_wave":
 			# A wall of fog rolling from left to right across the screen.

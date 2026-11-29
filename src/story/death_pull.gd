@@ -24,7 +24,7 @@ func _ready() -> void:
 	layer.layer = 60
 	add_child(layer)
 	_label = Label.new()
-	_label.text = line
+	_label.text = Loc.t(line)
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label.position = Vector2(0, 880)
 	_label.size = Vector2(1920, 80)

@@ -125,8 +125,8 @@ func _draw() -> void:
 	var font: Font = UiFont.get_font()
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.02, 0.03, 0.92))
 	var outcome := String(OUTCOME.get(summary.get("outcome", "dead"), "Конец забега"))
-	draw_string(font, Vector2(0, 170), outcome, HORIZONTAL_ALIGNMENT_CENTER, size.x, 72, Color("#e8c48a"))
-	draw_string(font, Vector2(0, 225), "Итоги забега", HORIZONTAL_ALIGNMENT_CENTER, size.x, 28, Color(0.7, 0.7, 0.65))
+	draw_string(font, Vector2(0, 170), Loc.t(outcome), HORIZONTAL_ALIGNMENT_CENTER, size.x, 72, Color("#e8c48a"))
+	draw_string(font, Vector2(0, 225), Loc.t("Итоги забега"), HORIZONTAL_ALIGNMENT_CENTER, size.x, 28, Color(0.7, 0.7, 0.65))
 	# Рушник забега (redesign И-7): the towel on the left, its key on the right.
 	var tcfg := Tune.table("run_towel")
 	var tr: Array = tcfg.get("rect", [150, 96, 300, 900])
@@ -146,25 +146,25 @@ func _draw() -> void:
 		# before the towel key (it was cut off)
 		for part in split_long(l, font, fs, 920.0):
 			var lfs := fs
-			while lfs > 18 and font.get_string_size(part, HORIZONTAL_ALIGNMENT_LEFT, -1, lfs).x > 920.0:
+			while lfs > 18 and font.get_string_size(Loc.t(part), HORIZONTAL_ALIGNMENT_LEFT, -1, lfs).x > 920.0:
 				lfs -= 1
-			draw_string(font, Vector2(560, y), part, HORIZONTAL_ALIGNMENT_LEFT, 920, lfs, Color("#f0ead8"))
+			draw_string(font, Vector2(560, y), Loc.t(part), HORIZONTAL_ALIGNMENT_LEFT, 920, lfs, Color("#f0ead8"))
 			y += step
 	if not tale.is_empty():
 		var bcfg := Tune.table("bayun")
 		var bcol := Color(String(bcfg.get("colour", "#C8B0E8")))
 		y += 6.0
-		draw_string(font, Vector2(560, y), String(bcfg.get("heading", "Баюн сказывает:")), HORIZONTAL_ALIGNMENT_LEFT, 920, 24, bcol)
+		draw_string(font, Vector2(560, y), Loc.t(String(bcfg.get("heading", "Баюн сказывает:"))), HORIZONTAL_ALIGNMENT_LEFT, 920, 24, bcol)
 		y += 36.0
 		for t in tale:
 			var tfs := 24
-			while tfs > 16 and font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, tfs).x > 920.0:
+			while tfs > 16 and font.get_string_size(Loc.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, tfs).x > 920.0:
 				tfs -= 1
-			draw_string(font, Vector2(580, y), t, HORIZONTAL_ALIGNMENT_LEFT, 900, tfs, Color("#f0ead8").lerp(bcol, 0.35))
+			draw_string(font, Vector2(580, y), Loc.t(t), HORIZONTAL_ALIGNMENT_LEFT, 900, tfs, Color("#f0ead8").lerp(bcol, 0.35))
 			y += 36.0
 	draw_rect(BUTTON, Color(1.0, 0.82, 0.48, 0.22 if hover else 0.08))
 	draw_rect(BUTTON, Color("#ffd27a") if hover else Color(1.0, 0.82, 0.48, 0.45), false, 4.0 if hover else 2.0)
-	draw_string(font, Vector2(0, 1000), "Enter / E / A — на заставу     R / Y — сразу в бой", HORIZONTAL_ALIGNMENT_CENTER, size.x, 28, Color("#ffd27a"))
+	draw_string(font, Vector2(0, 1000), Loc.t("Enter / E / A — на заставу     R / Y — сразу в бой"), HORIZONTAL_ALIGNMENT_CENTER, size.x, 28, Color("#ffd27a"))
 
 ## Баюн's 3-line былина of this run (Bylina over assets/data/bayun.json).
 func bylina() -> PackedStringArray:
@@ -197,25 +197,25 @@ func _draw_legend(font: Font, ms: Array[Dictionary], cfg: Dictionary) -> void:
 	var x := float(cfg.get("legend_x", 1500))
 	var y := 330.0
 	var names: Dictionary = cfg.get("names", {})
-	draw_string(font, Vector2(x, y - 40), "Рушник забега", HORIZONTAL_ALIGNMENT_LEFT, 380, 26, Color("#e8c48a"))
+	draw_string(font, Vector2(x, y - 40), Loc.t("Рушник забега"), HORIZONTAL_ALIGNMENT_LEFT, 380, 26, Color("#e8c48a"))
 	var red := Color(String(cfg.get("red", "#b8231c")))
 	for id in order:
 		draw_rect(Rect2(x - 4, y - 22, 48, 44), Color(String(cfg.get("linen", "#e6d8ba"))))
 		draw_rect(Rect2(x - 4, y - 22, 48, 44), Color(String(cfg.get("ink", "#0e0a08"))), false, 3.0)
 		RunTowel.motif(self, id, Vector2(x + 20, y), 15.0, red, Color(String(cfg.get("dark", "#3a1410"))))
-		draw_string(font, Vector2(x + 58, y + 9), "%s ×%d" % [String(names.get(id, id)), int(count[id])], HORIZONTAL_ALIGNMENT_LEFT, 340, 22, Color("#f0ead8"))
+		draw_string(font, Vector2(x + 58, y + 9), Loc.t(String(names.get(id, id))) + " ×%d" % int(count[id]), HORIZONTAL_ALIGNMENT_LEFT, 340, 22, Color("#f0ead8"))
 		y += 54.0
 
 
 ## `l` as one line, or two (broken after its last ". " that keeps the first
 ## part within `w` px) when it is wider than `w` at size `fs`.
 static func split_long(l: String, font: Font, fs: int, w: float) -> PackedStringArray:
-	if font.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= w:
+	if font.get_string_size(Loc.t(l), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= w:
 		return PackedStringArray([l])
 	var cut := -1
 	var i := l.find(". ")
 	while i >= 0:
-		if font.get_string_size(l.substr(0, i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= w:
+		if font.get_string_size(Loc.t(l.substr(0, i + 1)), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= w:
 			cut = i
 		i = l.find(". ", i + 2)
 	if cut < 0:

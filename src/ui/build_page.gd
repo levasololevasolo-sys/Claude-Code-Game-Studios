@@ -83,7 +83,7 @@ func _ready() -> void:
 	add_child(bg)
 	bg.draw.connect(_paint.bind(bg))
 	_back = Button.new()
-	_back.text = "Назад"
+	_back.text = Loc.t("Назад")
 	_back.custom_minimum_size = Vector2(300, 64)
 	_back.position = Vector2(810, 960)
 	_back.pressed.connect(close)
@@ -105,7 +105,7 @@ func close() -> void:
 
 func _paint(ci: CanvasItem) -> void:
 	var font := UiFont.get_font()
-	ci.draw_string(font, Vector2(0, 130), "Сборка", HORIZONTAL_ALIGNMENT_CENTER, 1920, 56, Color("#f0e2c0"))
+	ci.draw_string(font, Vector2(0, 130), Loc.t("Сборка"), HORIZONTAL_ALIGNMENT_CENTER, 1920, 56, Color("#f0e2c0"))
 	var y := Y0
 	var rh := ROW_H
 	if _rows.size() * ROW_H > 920.0 - Y0:  # a big build: rows close up
@@ -113,7 +113,7 @@ func _paint(ci: CanvasItem) -> void:
 	for r: Dictionary in _rows:
 		if r.get("head", false):
 			y += 14
-			ci.draw_string(font, Vector2(X0, y + 26), String(r.text), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(0.75, 0.72, 0.62))
+			ci.draw_string(font, Vector2(X0, y + 26), Loc.t(String(r.text)), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(0.75, 0.72, 0.62))
 			ci.draw_line(Vector2(X0, y + 36), Vector2(X0 + 1000, y + 36), Color(1, 1, 1, 0.15), 2)
 			y += 46
 			continue
@@ -124,8 +124,8 @@ func _paint(ci: CanvasItem) -> void:
 		var tex: Texture2D = _icons.get(String(r.get("icon", "")))
 		if tex:
 			ci.draw_texture_rect(tex, Rect2(Vector2(X0 - 4, y - 4), Vector2(52, 52)), false)
-		ci.draw_string(font, Vector2(X0 + 56, y + 24), String(r.label), HORIZONTAL_ALIGNMENT_LEFT, 150, 22, Color(1, 1, 1, 0.55))
-		ci.draw_string(font, Vector2(X0 + 210, y + 24), String(r.text), HORIZONTAL_ALIGNMENT_LEFT, 790, 26, col)
+		ci.draw_string(font, Vector2(X0 + 56, y + 24), Loc.t(String(r.label)), HORIZONTAL_ALIGNMENT_LEFT, 150, 22, Color(1, 1, 1, 0.55))
+		ci.draw_string(font, Vector2(X0 + 210, y + 24), Loc.t(String(r.text)), HORIZONTAL_ALIGNMENT_LEFT, 790, 26, col)
 		if String(r.sub) != "":
-			ci.draw_string(font, Vector2(X0 + 210, y + 50), String(r.sub), HORIZONTAL_ALIGNMENT_LEFT, 790, 18, Color(1, 1, 1, 0.6))
+			ci.draw_string(font, Vector2(X0 + 210, y + 50), Loc.t(String(r.sub)), HORIZONTAL_ALIGNMENT_LEFT, 790, 18, Color(1, 1, 1, 0.6))
 		y += rh

@@ -77,7 +77,7 @@ func _mokosh_offer() -> void:
 	var st := _station("dolya")
 	var box := DialogueBox.new()
 	box.speaker = String(st.row.get("name", "dolya"))
-	box.text = String(r.ru)
+	box.text = Loc.t(String(r.ru))
 	box.options = PackedStringArray(r.options)
 	box.portrait = NpcSprite.portrait("dolya")
 	st.set_talking(true)
@@ -149,7 +149,7 @@ func _after_line(npc: String, line: Dictionary, kind: String) -> void:
 			hero_say("ofenya_confess", true)
 		var box := DialogueBox.new()
 		box.speaker = String(_station(npc).row.get("name", npc))
-		box.text = DialogueRules.text_of(line, meta, Tune.table("armor").get("titles", []))
+		box.text = Loc.t(DialogueRules.text_of(line, meta, Tune.table("armor").get("titles", [])))
 		box.options = opts
 		box.portrait = NpcSprite.portrait(npc)
 		var st := _station(npc)
@@ -216,7 +216,7 @@ func use(id: String) -> void:
 			meta.story.flags["told_" + String(line.unlock)] = true
 		var box := DialogueBox.new()
 		box.speaker = String(st.row.get("name", id))
-		box.text = DialogueRules.text_of(line, meta, Tune.table("armor").get("titles", []))
+		box.text = Loc.t(DialogueRules.text_of(line, meta, Tune.table("armor").get("titles", [])))
 		box.portrait = NpcSprite.portrait(id)
 		st.set_talking(true)
 		box.closed.connect(func() -> void:
