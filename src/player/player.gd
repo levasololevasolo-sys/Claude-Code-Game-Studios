@@ -761,8 +761,8 @@ func _mech_on_hit(e: Enemy, hit: Hit, fin: bool) -> void:
 		"perun_fin":
 			if fin and e.status.shock >= 1:
 				hit.discharge = true
-		"all_gods":
-			for g: String in build.gods_taken():
+		"last_gods":  # Рогатина Громовника (redesign-plan С-16): the gods of the last runes taken
+			for g: String in build.recent_gods(int(r.get("gods_n", 2))):
 				hit.add_payload(RunBuild.status_payload(_god_status(g), float(r.get("power", 0.4)), Tune.data))
 		"stun_cd":
 			var now := float(e.anim)

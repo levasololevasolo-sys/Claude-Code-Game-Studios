@@ -6,13 +6,14 @@ extends RefCounted
 
 ## Rune ids to show for `god` ("rod" for a Rod door). `count` = 3, or 4 for
 ## «Широкий выбор». `opts`: duos_open, legend_open (§3.13 unlocks, default true
-## / false). Never contains a held rune, except the repeatable "rest".
+## / false), duo_force (redesign-plan С-2 duo pity: an available duo is shown
+## without the duo_chance roll). Never contains a held rune, except the repeatable "rest".
 static func build_offer(god: String, b: RunBuild, rng: RandomNumberGenerator, tune: Dictionary,
 		count: int, opts: Dictionary = {}) -> Array[String]:
 	var out: Array[String] = []
 	if god != "rod" and bool(opts.get("duos_open", true)):
 		var ds := b.duos_for(god)
-		if not ds.is_empty() and rng.randf() < float(tune.get("duo_chance", 0.5)):
+		if not ds.is_empty() and (bool(opts.get("duo_force", false)) or rng.randf() < float(tune.get("duo_chance", 0.5))):
 			out.append(ds[rng.randi_range(0, ds.size() - 1)])
 	if god != "rod" and bool(opts.get("legend_open", false)) and b.table.has("wrath") \
 			and not b.has("wrath") and b.slot_gods() == 3 and rng.randf() < float(tune.get("legend_chance", 0.35)):
@@ -54,3 +55,10 @@ static func _fill(out: Array[String], pool: Array[String], count: int, rng: Rand
 			return
 		if not id in out:
 			out.append(id)
+
+## True when `ids` hold a duo card (С-2 pity bookkeeping). `b` reads the slots.
+static func has_duo(ids: Array[String], b: RunBuild) -> bool:
+	for id in ids:
+		if b.slot_of(id) == "duo":
+			return true
+	return false

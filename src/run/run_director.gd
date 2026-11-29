@@ -208,6 +208,28 @@ func _bind_build() -> void:
 	world.build = build
 	world.offer_rng = game.rng.stream("boons")
 	_unl = DoorRules.unlocks(game.meta.runs, game.meta.bosses_beaten(), _all_gods(), Tune.data)
+	_apply_patrons()
+
+## Redesign-plan С-2: the run's patrons (Patrons.pick, kept in RunState.patrons)
+## replace the open gods of every door, lair and start offer.
+func _apply_patrons() -> void:
+	if run == null:
+		return
+	var open: Array = _unl.get("gods", [])
+	var keep := Patrons.restore(run.patrons, open)
+	if keep.is_empty():
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash([run.run_seed, "patrons"])
+		var pairs := Patrons.duo_pairs(build.table)
+		keep = Patrons.pick(rng, open, pairs, int(Tune.f("patrons_n")), int(Tune.f("patrons_min_duos")))
+		run.patrons = Array(keep)
+		if keep.size() > 1:
+			_note("patrons: %s (duo pairs %d)" % [keep, Patrons.pairs_in(keep, pairs)])
+			var names := PackedStringArray()
+			for g in keep:
+				names.append(String((Tune.table("gods").get(g, {}) as Dictionary).get("name", g)))
+			_say("Покровители забега: " + ", ".join(names))
+	_unl["gods"] = keep
 
 ## Builds the room of run.stage and puts the hero in with the run's hp.
 func enter_room() -> void:
@@ -293,6 +315,7 @@ func _enter_level(rng: RandomNumberGenerator) -> void:
 func _set_fork(fi: int) -> void:
 	var n: int = (flow.forks[fi].gates as Array).size()
 	var infos: Array[Dictionary] = DoorRules.make_fork(_doors_rng(), _ctx(), Tune.data)
+	_note_forge_shown(infos)
 	while infos.size() < n:
 		infos.append(DoorRules.ordinary(_doors_rng(), infos, _unl.get("types", []), Tune.data))
 	infos.resize(n)
@@ -581,6 +604,34 @@ func _forge_offer(done: Callable) -> void:
 		StoryRules.note_god_line(game.meta, "svarog", l, int(Tune.f("god_line_recent")))
 	scr.chosen.connect(func(id: String) -> void:
 		_note("forge taken: %s (offer %s)" % [id, ids])
+		if DoorRules.svarog_third_ok(build.forge.size(), run.forge_paid, Tune.data):
+			_forge_third.call_deferred(done)
+		else:
+			done.call())
+	_show(scr)
+
+## С-4 «третья перековка»: after the last free upgrade the forge offers one
+## more for svarog_third_hp of max hp, or the hero leaves («Уйти»).
+func _forge_third(done: Callable) -> void:
+	var ids := forge_ids(build, RunBuild.family_of(_hero_weapon()), game.rng.stream("boons"), int(Tune.f("forge_offer")))
+	if ids.is_empty():
+		done.call()
+		return
+	var cost := DoorRules.svarog_third_cost(run.max_hp, Tune.data)
+	var scr := RuneOfferScreen.new()
+	scr.mode = "forge"
+	scr.build = build
+	scr.hero = world.player
+	scr.god = "svarog"
+	scr.hp_cost = cost
+	ids.append(RuneOfferScreen.LEAVE)
+	scr.ids.assign(ids)
+	scr.chosen.connect(func(id: String) -> void:
+		if id != RuneOfferScreen.LEAVE:
+			run.forge_paid = true
+			_note("forge third taken: %s for %d hp" % [id, cost])
+		else:
+			_note("forge third declined")
 		done.call())
 	_show(scr)
 
@@ -606,7 +657,14 @@ static func forge_ids(b: RunBuild, family: String, rng: RandomNumberGenerator, c
 	return out
 
 func _offer(god: String, done: Callable) -> void:
-	var scr := world.open_rune_offer(god, false, { "duos_open": game.meta.runs >= int(Tune.f("unlock_all_gods_runs")), "embers": run.embers if run else 0 })
+	var duos_open: bool = game.meta.runs >= int(Tune.f("unlock_all_gods_runs"))
+	var dry := run.duo_dry if run else 0
+	# С-2 duo pity: a window counts when a duo could show at this door.
+	var possible: bool = god != "rod" and duos_open and not build.duos_for(god).is_empty()
+	var scr := world.open_rune_offer(god, false, { "duos_open": duos_open, "embers": run.embers if run else 0,
+		"duo_force": Patrons.duo_forced(dry, int(Tune.f("duo_pity"))), "loc": run.tier if run else 1 })
+	if run:
+		run.duo_dry = Patrons.next_dry(dry, possible, RuneOffer.has_duo(scr.ids, build))
 	screen = scr
 	god_voice(scr)
 	scr.chosen.connect(func(id: String) -> void:
@@ -696,6 +754,7 @@ func _open_doors() -> void:
 		"room":
 			if run.room_k < per_loc:
 				infos = DoorRules.make_fork(_doors_rng(), _ctx(), Tune.data)
+				_note_forge_shown(infos)
 			else:
 				infos = [{ "type": "lair", "god": "", "arg": String(_loc().get("boss_name", "")) }]
 		"lair":
@@ -744,6 +803,7 @@ func enter_door(i: int) -> void:
 			run.stage = "room"
 			run.room_k = 1
 			_unl = DoorRules.unlocks(game.meta.runs, game.meta.bosses_beaten(), _all_gods(), Tune.data)
+			_apply_patrons()
 			run.reward = DoorRules.first_room_reward(_doors_rng(), _ctx(), Tune.data)
 		"base":
 			if _confirm_t > 0.0:
@@ -1023,7 +1083,12 @@ func _ctx() -> Dictionary:
 	return { "god_time": DoorRules.god_time(run.since_god, run.gap_need), "gods": _unl.gods,
 		"types": _unl.types, "can_surica": not build.raisable().is_empty(), "held": build.gods_taken(),
 		"svarog_ok": DoorRules.svarog_ok(m.runs >= int(Tune.f("unlock_all_gods_runs")), run.tier, run.forge_tiers, build.forge.size(), left, Tune.data),
-		"svarog_dry": m.svarog_dry }
+		"svarog_dry": m.svarog_dry, "svarog_due": DoorRules.svarog_due(run.tier, run.forge_shown, Tune.data) }
+
+## С-4: a forge door went into a fork of this location (the guaranteed one is spent).
+func _note_forge_shown(infos: Array[Dictionary]) -> void:
+	if infos.any(func(d: Dictionary) -> bool: return d.type == "svarog") and not run.tier in run.forge_shown:
+		run.forge_shown.append(run.tier)
 
 ## Rune gods this save may meet (gods-expansion §3.13-3.14): open by the
 ## unlock rows, minus the ones the Prophet switched off (at least gods_min_on).

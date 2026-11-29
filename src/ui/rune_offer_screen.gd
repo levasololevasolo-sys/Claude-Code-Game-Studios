@@ -13,6 +13,10 @@ signal chosen(id: String)
 const CARD: Vector2 = Vector2(400, 560)
 const GAP: float = 36.0
 const TOP: float = 272.0
+## The «Уйти» card id of the paid third reforge (redesign-plan С-4).
+const LEAVE: String = "_leave"
+## Comic ink of the frames (art bible: thick dark outline).
+const INK: Color = Color("#0e0a08")
 
 ## Build that receives the rune (injected).
 var build: RunBuild
@@ -34,10 +38,18 @@ var voice_text: String = ""
 var input: ChoiceInput
 ## rune_nums.json (labels of the number line).
 var _nums_cfg: Dictionary = {}
+## Rarity per card id (redesign-plan С-3, RuneRarity.roll_offer); a card
+## without one is Простая in take mode, the held rarity in surica mode.
+var rarity: Dictionary = {}
+## Health a forge card costs (С-4 third reforge, DoorRules.svarog_third_cost); 0 = free.
+var hp_cost: int = 0
+## rune_rarity.json.
+var _rar_tbl: Dictionary = {}
 
 func _ready() -> void:
 	UiArt.style("panel_card")  # load the card frame now, not in _draw
 	_nums_cfg = Tune.table("rune_nums")
+	_rar_tbl = Tune.table("rune_rarity")
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	size = Vector2(1920, 1080)
 	input = ChoiceInput.make(Tune.f("screen_input_lock"))
@@ -91,7 +103,10 @@ func card_rects() -> Array:
 func take(i: int) -> void:
 	var id := ids[i]
 	if mode == "forge":
-		build.take_forge(id)
+		if id != LEAVE:
+			build.take_forge(id)
+			if hp_cost > 0 and hero:  # С-4: the third reforge is paid in blood, never below 1 hp
+				hero.hp = maxf(1.0, hero.hp - float(hp_cost))
 		get_tree().paused = false
 		chosen.emit(id)
 		queue_free()
@@ -102,7 +117,7 @@ func take(i: int) -> void:
 		chosen.emit(id)
 		queue_free()
 		return
-	var replaced := build.take(id)
+	var replaced := build.take(id, String(rarity.get(id, "")))
 	if id == "rest" and hero:
 		hero.hp = minf(Tune.f("player_hp"), hero.hp + float(build.row(id).get("heal", Tune.f("rest_heal"))))
 	if hero and build.price(id).has("hp"):
@@ -230,6 +245,8 @@ static func card_head(gods: Array, title_god: String, card_mode: String, level: 
 ## Text of the "what happens to the slot" line of a card.
 func replace_line(id: String) -> String:
 	if mode == "forge":
+		if id == LEAVE:
+			return "Сохранить здоровье"
 		var fam := String(_row(id).get("family", "any"))
 		var fams: Dictionary = Tune.table("svarog").get("families", {})
 		return "Для любого оружия" if fam == "any" else "Для оружия: %s" % String(fams.get(fam, fam))
@@ -249,6 +266,57 @@ func replace_line(id: String) -> String:
 			return "Новое свойство"
 	return ""
 
+## The procedural card frame of rarity rank `rk` (redesign-plan С-3) in colour
+## `c` over a thick comic ink line: 0 Простая a plain bone line; 1 Светлая
+## adds corner studs; 2 Золотая a double line, corner diamonds and a kokoshnik
+## peak on top; 3 Былинная a glow, teeth along the top and bottom edges and
+## corner stars. `lit` = the selected card (full strength). Static, no state.
+static func draw_rarity_frame(ci: CanvasItem, r: Rect2, rk: int, c: Color, lit: bool) -> void:
+	var a := 1.0 if lit else 0.8
+	var fc := Color(c, a)
+	if rk >= 3:
+		for k in 4:
+			ci.draw_rect(r.grow(10.0 + k * 6.0), Color(c, 0.12 * a), false, 6.0)
+	ci.draw_rect(r.grow(2.0), INK, false, 11.0)
+	ci.draw_rect(r.grow(2.0), fc, false, 4.0 if rk == 0 else 5.5)
+	if rk >= 2:
+		var inner := r.grow(-10.0)
+		ci.draw_rect(inner, INK, false, 6.0)
+		ci.draw_rect(inner, fc, false, 2.5)
+		var top := Vector2(r.get_center().x, r.position.y)
+		var peak := PackedVector2Array([top + Vector2(-46, 2), top + Vector2(0, -34), top + Vector2(46, 2)])
+		ci.draw_colored_polygon(peak, fc)
+		ci.draw_polyline(PackedVector2Array([peak[0], peak[1], peak[2], peak[0]]), INK, 5.0)
+		ci.draw_circle(top + Vector2(0, -12), 6.0, INK)
+	if rk >= 3:
+		var step := 40.0
+		var n := int(r.size.x / step)
+		for k in n:
+			var x := r.position.x + (k + 0.5) * r.size.x / n
+			for edge: Array in [[r.position.y - 2.0, -1.0], [r.end.y + 2.0, 1.0]]:
+				var y: float = edge[0]
+				var s: float = edge[1]
+				var tooth := PackedVector2Array([Vector2(x - 9, y), Vector2(x, y + s * 16.0), Vector2(x + 9, y)])
+				ci.draw_colored_polygon(tooth, fc)
+				ci.draw_polyline(PackedVector2Array([tooth[0], tooth[1], tooth[2]]), INK, 3.0)
+	if rk >= 1:
+		for p: Vector2 in [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]:
+			if rk == 1:
+				ci.draw_circle(p, 12.0, INK)
+				ci.draw_circle(p, 7.5, fc)
+			else:
+				var s := 16.0 if rk == 2 else 21.0
+				var pts := PackedVector2Array()
+				var spikes := 4 if rk == 2 else 8
+				for k in spikes * 2:
+					var ang := PI * k / spikes - PI / 2.0
+					pts.append(p + Vector2.from_angle(ang) * (s if k % 2 == 0 else s * (0.45 if rk == 2 else 0.5)))
+				var ring := pts.duplicate()
+				ring.append(pts[0])
+				ci.draw_polyline(ring, INK, 7.0)
+				ci.draw_colored_polygon(pts, fc)
+				ci.draw_circle(p, 3.5, INK)
+
 ## Chernobog's price in words (gods-expansion §3.8).
 static func price_text(pr: Dictionary) -> String:
 	var parts: PackedStringArray = []
@@ -267,7 +335,20 @@ func _god_name(g: String) -> String:
 
 ## The card's row: a rune, or a forge upgrade in forge mode.
 func _row(id: String) -> Dictionary:
+	if id == LEAVE:
+		return { "name": "Уйти", "desc": "Горн остынет. Здоровье останется при тебе." }
 	return build.forge_row(id) if mode == "forge" else build.row(id)
+
+## Rarity shown on card `id` (С-3): the rolled one in take mode, the held one
+## in surica mode, "" for cards without rarity (duos, legend, rest, forge).
+func card_rarity(id: String) -> String:
+	if mode == "forge":
+		return ""
+	if mode == "surica":
+		return build.rarity_of(id)
+	if rarity.has(id):
+		return String(rarity[id])
+	return RuneRarity.BASE if build.slot_of(id) in RuneRarity.RARE_SLOTS else ""
 
 func _card_god(id: String) -> String:
 	if mode == "forge":
@@ -285,7 +366,7 @@ func _draw() -> void:
 	if mode == "surica":
 		title = "Сурица — подними уровень своей руны"
 	if mode == "forge":
-		title = "Горн Сварога — перекуй своё оружие"
+		title = "Горн Сварога — перекуй своё оружие" if hp_cost <= 0 else "Третья перековка — за %d здоровья" % hp_cost
 	if voice_text != "":
 		var vc := Enemy.god_colour(voice_god)
 		if voice_god != god:  # D26: the title names the giving god already
@@ -302,7 +383,8 @@ func _draw() -> void:
 		# lifted card's label ran into the hint line)
 		var g := _card_god(ids[i])
 		var slot := "forge" if mode == "forge" else build.slot_of(ids[i])
-		draw_string(font, r.position + Vector2(0, -16), "%d · %s" % [i + 1, "Перековка" if mode == "forge" else RunBuild.SLOT_LABEL.get(slot, slot)],
+		var lbl := ("Уйти" if ids[i] == LEAVE else "Перековка") if mode == "forge" else String(RunBuild.SLOT_LABEL.get(slot, slot))
+		draw_string(font, r.position + Vector2(0, -16), "%d · %s" % [i + 1, lbl],
 			HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 26, Enemy.god_colour(g))
 
 func _draw_card(font: Font, r: Rect2, id: String, i: int) -> void:
@@ -317,9 +399,19 @@ func _draw_card(font: Font, r: Rect2, id: String, i: int) -> void:
 		draw_rect(r, Color(0.07, 0.09, 0.1, 0.96))
 		draw_rect(r, col if i == selected else Color(col, 0.55), false, 6.0 if i == selected else 3.0)
 	draw_rect(Rect2(r.position + Vector2(14, 14), Vector2(r.size.x - 28, 40)), Color(col, 0.25))
+	var rar := card_rarity(id)
+	if rar != "":
+		draw_rarity_frame(self, r, RuneRarity.rank(rar, _rar_tbl), RuneRarity.colour(rar, _rar_tbl), i == selected)
+		var rn := RuneRarity.display_name(rar, _rar_tbl)
+		draw_string_outline(font, r.position + Vector2(0, 44), rn, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 26, 7, INK)
+		draw_string(font, r.position + Vector2(0, 44), rn, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 26, RuneRarity.colour(rar, _rar_tbl))
 	var gr := row.get("gods", [g]) as Array
 	var dy := 0.0
-	if mode == "forge":
+	if id == LEAVE:
+		draw_arc(r.position + Vector2(r.size.x / 2.0, 150), 64.0, PI * 0.2, PI * 1.8, 32, INK, 16.0)
+		draw_arc(r.position + Vector2(r.size.x / 2.0, 150), 64.0, PI * 0.2, PI * 1.8, 32, Color(0.75, 0.72, 0.66), 8.0)
+		dy = 10.0
+	elif mode == "forge":
 		# a painted forge picture per upgrade (boons_svarog sheet), else the sign
 		var pic := GodGlyph.art("boon_svarog_%d" % (absi(id.hash()) % 8))
 		if pic:
@@ -338,8 +430,11 @@ func _draw_card(font: Font, r: Rect2, id: String, i: int) -> void:
 		HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 24, Color(col, 0.9))
 	draw_string(font, r.position + Vector2(0, 290 + dy * 0.8), String(row.get("name", id)), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 34, Color("#f4ecd8"))
 	draw_multiline_string(font, r.position + Vector2(24, 345 + dy * 0.6), String(row.get("desc", "")), HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 48, 24, 4, Color(0.85, 0.85, 0.8))
+	if mode == "forge" and hp_cost > 0 and id != LEAVE:
+		draw_string(font, r.position + Vector2(0, r.size.y - 64), "Цена: %d здоровья" % hp_cost, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 22, Color("#ff6a6a"))
 	if mode != "forge":  # review P1-4: the numbers, and what the next level gives
-		var nl := nums_line(row, build.level(id), _nums_cfg, Tune.data, id)
+		# С-3: the numbers of this card's rarity
+		var nl := nums_line(RuneRarity.scaled_row(row, rar, _rar_tbl) if rar != "" else row, build.level(id), _nums_cfg, Tune.data, id)
 		if nl != "":
 			draw_string(font, r.position + Vector2(16, r.size.y - (98 if not (build.price(id) if mode == "take" else {}).is_empty() else 68)), nl, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 32, 22, Color("#ffe6a0"))
 	var pr := build.price(id) if mode == "take" else {}
