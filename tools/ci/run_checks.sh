@@ -44,6 +44,7 @@ for name in "${CHECKS[@]}"; do
 	mkdir -p "$dir"
 	extra=()
 	script=()
+	saves=("--save=user://ci_$name.json" "--fresh")
 	case "$name" in
 		boss-navi) flag="--boss-check=$dir"; extra=("--boss=kikimora" "--navi-stage") ;;
 		boss-fight) flag="--boss-fight=$dir"; extra=("--boss=kikimora") ;;
@@ -55,11 +56,13 @@ for name in "${CHECKS[@]}"; do
 		l10n) flag="--l10n-check=$dir"; extra=("--lang=en") ;;
 		music) flag="--out=$dir"; script=("-s" "res://tests/integration/core/music_check.gd") ;;
 		navi-habits) flag="--out=$dir"; script=("res://tests/integration/enemies/navi_habits_check.tscn") ;;
+		# a normal launch (no --save=) is what opens the menu; it uses the real slots
+		menu) flag="--menu-check=$dir"; saves=() ;;
 		*) flag="--$name-check=$dir" ;;
 	esac
 	timeout "$TIMEOUT" xvfb-run -a -s "-screen 0 1920x1080x24" "$GODOT" --path . \
 		--rendering-driver opengl3 --rendering-method gl_compatibility "${script[@]}" -- \
-		"$flag" "${extra[@]}" --save="user://ci_$name.json" --fresh \
+		"$flag" "${extra[@]}" "${saves[@]}" \
 		> "$dir/stdout.txt" 2>&1
 	code=$?
 	bad=0
