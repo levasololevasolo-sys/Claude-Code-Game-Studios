@@ -562,6 +562,9 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	darkness.ash_level = Ash.dark()  # Пепел «Навь темнее»
 	darkness.tint = Color(String(vis.get("dark_tint", "#00000000")))
 	add_child(darkness)
+	var dark_audio := DarkAudio.new()  # З-6/З-4/З-7/З-11: lives and dies with the darkness
+	dark_audio.world = self
+	darkness.add_child(dark_audio)
 	nav_light = NavLight.new()
 	nav_light.world = self
 	add_child(nav_light)
