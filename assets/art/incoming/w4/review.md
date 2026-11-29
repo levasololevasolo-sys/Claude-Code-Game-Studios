@@ -2,7 +2,7 @@
 
 Эталон: orders-w4/STYLE_MASTER_ref.png. Проверка: стиль, силуэт, масштаб и линия земли, сетка/обрезка/кадры, оригинальность, славянский миф.
 
-Листов проверено: 85. Сейчас REDO: 13.
+Листов проверено: 85. Сейчас REDO: 8.
 
 Розовые глаза не критичны: фон в игре вырезается заливкой от краёв.
 
@@ -31,11 +31,11 @@
 | enf_vodyanitsa_death | ACCEPT | 6 frames: kneel, collapse, melt into a puddle with the wreath. Legs and skirt suddenly turn bright teal-green in frames 2-3, a slight design jump. |  |
 | enf_bognitsa_idle | ACCEPT (решение владельца: утверждённый облик) | Bird-skull beak mask reads as a plague doctor or skull mask, not a Slavic bog woman. Otherwise consistent 4 frames with a blink and moss sway. |  |
 | bf_yaga_intro | ACCEPT | 8 frames, faces left, on-style, steady ground line. Notes: no doorway shadow at the start, and the apron and pestle differ slightly from the idle model. |  |
-| bf_yaga_hurt | REDO | Off-model vs idle: no apron, plain stick staff, different pestle, much larger scale. Frame 1 leans forward instead of recoiling backward to the right. |  |
+| bf_yaga_hurt | ACCEPT | Strong backward recoil with pained face, recovery frame reads well; good gaps. Note: boots instead of lapti, much larger source scale than other Yaga sheets. | REDO: Off-model vs idle: no apron, plain stick staff, different pestle, much larger scale. Frame 1 leans forward instead of recoiling backward to the right. |
 | bf_yaga_death | ACCEPT | 8 frames, on-model, faces left, clean fall to a crumbling heap on a steady ground line. Small note: final heap/skull reads a bit tiny. |  |
 | bf_yaga_hut_idle | ACCEPT | 6 frames, consistent, window Yaga present. Notes: legs thin and spindly, frames 4/6 read like walking steps; could serve as the hut model sheet. |  |
 | bf_yaga_hut_stomp_w | REDO | Hut design differs from the other hut sheets (squat cube, short legs). Leg not raised high, no lean back, and frame 4 drops back to neutral. |  |
-| bf_yaga_hut_stomp | REDO | Action and dust burst read well, but the hut is yet another design (dark logs, different roof and skull placement) that doesn't match idle or the other hut sheets. |  |
+| bf_yaga_hut_stomp | REDO | Hut has grown human arms with clawed hands, and its roof skull and cross differ from hut_idle. Off-model; stomp action itself is fine. | REDO: Action and dust burst read well, but the hut is yet another design (dark logs, different roof and skull placement) that doesn't match idle or the other hut sheets. |
 | bf_yaga_hut_kick_w | REDO | Frame 3 is a forward kick, not a wind-up. Off-model again (feathered thighs, brown roof) compared with the other hut sheets. |  |
 | bf_yaga_hut_kick | REDO | Window shows a crow instead of the Yaga silhouette. Hut design differs from the other sheets. The kick motion itself reads fine. |  |
 | enf_bognitsa_move | ACCEPT | Matches idle design and style, 6 frames, clean gaps. The shuffle is very subtle (frames nearly identical); legs and sway could read stronger. Polish only. | REDO: Off-model: a shorter, upright cloaked figure with visible legs, unlike the cone-robed Bognitsa in her other sheets. The 6 frames are almost identical, so the walk barely reads. |
@@ -56,8 +56,8 @@
 | enf_kikimora_lunge_w | ACCEPT | Crouch gets steadily lower with the spindle at the hip, ending fully cocked. Ground line stays put and the design matches. Frame 4's spindle tip is about 10px from the right edge. | REDO: Frame 3 raises the spindle overhead, which breaks the low crouch with the weapon at the hip. The coil doesn't build steadily, and frame 1 has a stray red smear. |
 | enf_kikimora_lunge | ACCEPT | Stab to the left reads, ground line consistent. Polish: the frame 1 spindle tip is very close to the left edge, and gaps between frames are tight. |  |
 | enf_kikimora_wave_w | ACCEPT | Both arms end high and the water rises clearly in solid green. Small design drift: extra wheel medallions on the belt compared with her other sheets. | REDO: Frame 4 drops back to a neutral pose with no water, so the wind-up doesn't end with both arms high. Frame 3 has only one arm raised. |
-| enf_kikimora_wave | REDO | Frame 1 shows two spindles, one in each hand (a doubled prop). She doesn't really slam both hands down. The wave itself is good. |  |
-| enf_kikimora_summon_w | REDO | Frame 3 thrusts the spindle forward instead of holding it to her chest, and its tip almost touches frame 2. The eye glow doesn't get brighter. |  |
+| enf_kikimora_wave | ACCEPT | Raise, slam, wave rising left all read clearly; one spindle, design consistent. Note: wave gaps to previous figure are tight (~20px). | REDO: Frame 1 shows two spindles, one in each hand (a doubled prop). She doesn't really slam both hands down. The wave itself is good. |
+| enf_kikimora_summon_w | ACCEPT | Spindle clutched to chest, hunched, eye glow builds; design matches idle. Minor: frames very similar, bead necklace inconsistent in frame 4. | REDO: Frame 3 thrusts the spindle forward instead of holding it to her chest, and its tip almost touches frame 2. The eye glow doesn't get brighter. |
 | enf_kikimora_summon | ACCEPT | Green swamp-light wisps rise well and on-style. Polish: only one arm is spread, and the frame 3 flames sit close to frame 2's hand. |  |
 | enf_kikimora_roar | ACCEPT | 6 frames, consistent scream build-up and scale. Polish: only one arm spreads, hair barely flies back, gaps are tight, and the frame 1 beak is near the left edge. |  |
 | enf_shishiga_hurt | ACCEPT | 2 frames, faces left, recoil with pained face then recovery, on-style ink and cel fill; reads well. Ground line is consistent. |  |
@@ -76,7 +76,7 @@
 | enf_balvan_idle | ACCEPT | Clean 4-frame breathing loop, faces left, consistent scale and ground, folk straw-idol look; the glowing-eyed hood is slightly Jawa-like. |  |
 | enf_balvan_move | ACCEPT | Readable stomping 6-frame walk that matches idle. Club barely swings; gaps are tight (~17px at 1200 px) and frame 1 is 12px from the left edge. | REDO: Walk cycle itself is good, but neighbouring frames are only 8-12 px apart (80 required); risk of merging. |
 | enf_balvan_windup | ACCEPT | 3 frames, club rises to full; one-handed rather than two-handed, and drawn about 15% larger than idle. Note only. |  |
-| enf_balvan_attack | REDO | Frame 1's debris sits only 6px from frame 2. Frame 4 copies frame 1 (club raised) instead of recovering. Topknot is missing in frames 1 and 4. | REDO: Frame 1 fist is about 7 px from frame 2's debris, so auto-slicing finds 5 pieces; frames 2 and 3 are near-identical, so no follow-through. |
+| enf_balvan_attack | ACCEPT | Club up, ground smash with dirt, follow-through, recover all readable and consistent with idle. Minor: frames 3 and 4 almost identical. | REDO: Frame 1 fist is about 7 px from frame 2's debris, so auto-slicing finds 5 pieces; frames 2 and 3 are near-identical, so no follow-through.; REDO: Frame 1's debris sits only 6px from frame 2. Frame 4 copies frame 1 (club raised) instead of recovering. Topknot is missing in frames 1 and 4. |
 | enf_balvan_death | ACCEPT | Topples forward left into a plank heap on the ground line, 6 frames; eyes still glow in last frames, and the figure is much smaller than other sheets. |  |
 | enf_thrower_idle | ACCEPT | Good 4-frame loop facing left, consistent ground; eyes are pure #FF00FF and will key out unless keyed by edge flood-fill or recoloured. |  |
 | enf_thrower_move | ACCEPT | Shambling 6-frame walk left, feet alternate, consistent scale; gaps about 50 px (a little tight), same magenta-eye keying risk. |  |
@@ -84,12 +84,12 @@
 | enf_thrower_attack | ACCEPT | Clear left claw rake in frame 2, on model with idle. Small pinkish smear between the arm and hip in frame 3; clean it up. | REDO: Frames 2 and 3 are only 8 px apart; the full claw reach lands on frame 3 instead of 2; magenta spill near the hip in frames 1 and 4. |
 | enf_kikimora_intro | ACCEPT | 8 frames, clean rise and ground line. Small note: frame 1 shows the head and eye, not just the headband feathers. |  |
 | bf_yaga_idle | ACCEPT | 6 frames, feet stay planted, on style. She leans on the pestle, not the bone staff. Gaps are tight; check they reach 80px at full size. |  |
-| bf_yaga_move | REDO | Off-model: purple sarafan and light embroidered blouse don't match the other Yaga sheets. Magenta shows through the legs in frames 3 and 6. |  |
+| bf_yaga_move | REDO | Front foot stays planted and legs never alternate; frames nearly identical, so she will slide. Not leaning on staff; boots/hem differ from idle. | REDO: Off-model: purple sarafan and light embroidered blouse don't match the other Yaga sheets. Magenta shows through the legs in frames 3 and 6. |
 | bf_yaga_pestle | ACCEPT | Slam lands on the left with dust and recovers. Frame 1 starts with the pestle low, which jumps from the overhead end of the wind-up. |  |
 | bf_yaga_pestle_w | ACCEPT | Clean build-up to a full overhead raise with both arms. Pinkish kerchief and white sleeves drift off-model; the kerchief is near magenta, so check keying. |  |
 | enf_kikimora_hurt | ACCEPT | 2 frames, faces left, clear recoil and pained face, design matches the other Kikimora sheets. |  |
 | enf_kikimora_death | ACCEPT | 8 frames: staggers, drops spindle, kneels, ends as a moss heap on the ground line. Gaps between frames 1-4 are tight. |  |
-| bf_yaga_brew_w | REDO | Frame 3 has a third hand at her chest with magenta bleeding through. She never puts the pestle away. |  |
+| bf_yaga_brew_w | ACCEPT | Clear sequence: pestle stowed, reaches into sarafan, vial out and raised; two hands only, good gaps. Small costume drift versus idle (patches/hem). | REDO: Frame 3 has a third hand at her chest with magenta bleeding through. She never puts the pestle away. |
 | bf_yaga_brew | ACCEPT | Vial leaves her hand in frames 2-3, faces left, consistent scale and ground line, on style. |  |
 | bf_yaga_crows_w | ACCEPT | Arms and staff raised, screeching, crows appear in frames 3-4. Frame 1 hem trim and pose differ slightly; minor. |  |
 | bf_yaga_jump_in | ACCEPT | 6 frames rising with legs tucked, allowed to leave the ground line. The dress is reddish-brown with an embroidered apron, off-model but minor in a fast jump. |  |
