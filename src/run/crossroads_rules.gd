@@ -102,6 +102,21 @@ static func active_mods(run_curse: Dictionary, gifts: Array, tbl: Dictionary) ->
 		list.append((curses.get(String(run_curse.get("id", "")), {}) as Dictionary).get("mods", {}))
 	return combine(list)
 
+## The combined run mods held to `caps` {key: [lo, hi]} (crossroads.json
+## mod_caps, balance pass 2026-11-29): Доля flaws, Перекрёсток curses and
+## gifts, Пепел rule vows and the Гостинец multiply, so their total burden
+## (hurt_mult, nav_mult, ...) and their embers_mult are bounded. Keys not in
+## `mods` stay absent (identity). Pure; the input is not changed.
+## E.g. clamp_mods({"nav_mult": 8.0}, {"nav_mult": [1, 3]}) == {"nav_mult": 3.0}.
+static func clamp_mods(mods: Dictionary, caps: Dictionary) -> Dictionary:
+	var out := mods.duplicate()
+	for k: String in caps:
+		if k.begins_with("_") or not out.has(k):
+			continue
+		var c: Array = caps[k]
+		out[k] = clampf(float(out[k]), float(c[0]), float(c[1]))
+	return out
+
 ## Mod `key` of `mods`; absent -> 1 for *_mult keys, else `fallback`.
 static func mod(mods: Dictionary, key: String, fallback: float = 0.0) -> float:
 	if mods.has(key):

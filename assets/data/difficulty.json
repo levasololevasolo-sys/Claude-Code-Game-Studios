@@ -11,6 +11,8 @@
     "options": ["Вплести нить", "Сам дойду"]
   },
   "order": ["skazka", "bylina", "nav"],
+  "embers_cap": 3.0,
+  "_note_embers_cap": "balance pass 2026-11-29 (design/balance/balance-pass-2026-11-29.md, tools/balance/run_sim.tscn): the total embers multiplier (tuning embers_mult × level embers × Пепел × the run mods embers_mult of Доля, Перекрёсток gift and Гостинец) never passes embers_cap (Difficulty.cap_embers). Before: Навь + Пепел 24 + Сирота + Сытая доля + Кошель Офени stacked to ×10.6; Навь + gifts alone ×3.0.",
   "windup_keys": ["wind", "aim", "appear", "call", "crouch", "fuse", "death_fuse"],
   "windup_suffixes": ["_wind", "_warn"],
   "windup_suffix": "_wind",

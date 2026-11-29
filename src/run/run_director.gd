@@ -1191,7 +1191,7 @@ func _on_enemy_killed(enemy: Node2D, _hit: RefCounted) -> void:
 		_nav_kill(e)
 		var em := CrossroadsRules.mod(_fate(), "embers_mult")
 		if not e.ice_copy and em > 0.0:
-			run.embers += maxi(1, roundi(float(e.stats.get("embers", 0)) * Difficulty.embers_mult() * em * EnvExecution.ember_mult(e)))
+			run.embers += maxi(1, roundi(float(e.stats.get("embers", 0)) * Difficulty.cap_embers(Difficulty.embers_mult() * em, Difficulty.table()) * EnvExecution.ember_mult(e)))
 		if game.rng.stream("loot").randf() < Tune.f("res_drop"):
 			run.add_res(res_id, 1)
 
@@ -1306,9 +1306,9 @@ func _gift_tick() -> void:
 
 ## Curse and gift mods in force this run.
 func _fate() -> Dictionary:
-	return CrossroadsRules.combine([CrossroadsRules.active_mods(run.curse, run.gifts, _cross_tbl()), Ash.mods(),
+	return CrossroadsRules.clamp_mods(CrossroadsRules.combine([CrossroadsRules.active_mods(run.curse, run.gifts, _cross_tbl()), Ash.mods(),
 		FateRules.mods(run.fate, FateRules.table()) if run.fate != "" else {},
-		GiftRules.mods(GiftRules.carried(game.meta, GiftRules.table()), run.rooms_cleared, GiftRules.table())]) if run else {}  # + Гостинец (С-11)  # + Пепел rule vows (БЛ-2), Доля (С-7)  # + Пепел rule vows (БЛ-2)
+		GiftRules.mods(GiftRules.carried(game.meta, GiftRules.table()), run.rooms_cleared, GiftRules.table())]), _cross_tbl().get("mod_caps", {})) if run else {}  # + Гостинец (С-11)  # + Пепел rule vows (БЛ-2), Доля (С-7)  # + Пепел rule vows (БЛ-2)
 
 ## Puts the mods on the hero's amulet and the spawner (after a room is built
 ## and whenever the curse starts or ends).
@@ -1417,7 +1417,7 @@ func _udal_kill(e: Enemy) -> void:
 		var p := world.player if world else null
 		if p and is_instance_valid(p) and p.amulet:
 			p.amulet.add_flat(UdalRules.charge_of(i, c, Tune.f("charge_per_hit")))
-		var em := roundi(UdalRules.embers_of(i, c) * Difficulty.embers_mult() * CrossroadsRules.mod(_fate(), "embers_mult"))
+		var em := roundi(UdalRules.embers_of(i, c) * Difficulty.cap_embers(Difficulty.embers_mult() * CrossroadsRules.mod(_fate(), "embers_mult"), Difficulty.table()))
 		run.embers += em
 		_say("Удаль %d! Вспышка полнее, +%d углей" % [int((c.steps as Array)[i]), em])
 		_note("udal step %d reached: +%d embers" % [int((c.steps as Array)[i]), em])
