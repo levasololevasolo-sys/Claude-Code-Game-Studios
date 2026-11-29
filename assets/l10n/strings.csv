@@ -3613,6 +3613,7 @@
 "gd:d661bb5232","Слот %d · Пусто","Slot %d · Empty","src/ui/main_menu.gd:113"
 "gd:36d2cb0278","Слот %d · из новой версии игры (не трогаем)","Slot %d · from a newer game version (left untouched)","src/ui/main_menu.gd:115"
 "gd:6cb339cde5","Слот %d · повреждён","Slot %d · damaged","src/ui/main_menu.gd:117"
+"gd:ba2cbe6757","Слот %d · восстановлен из резервной копии","Slot %d · restored from the backup copy","src/ui/main_menu.gd:119"
 "gd:345ce459ae","Слот %d","Slot %d","src/ui/main_menu.gd:121"
 "gd:aba4e33733","забегов %d","runs %d","src/ui/main_menu.gd:121"
 "gd:e9c3a648ce","Продолжить","Continue","src/ui/main_menu.gd:156 | src/ui/pause_menu.gd:77"
