@@ -35,10 +35,15 @@ func test_moves_unlock_one_per_clear() -> void:
 		for n in 4:
 			assert_int(LairBoss.ng_moves_for(t, id, n).size()).is_equal(mini(n, 3))
 
-func test_unknown_boss_uses_kikimora_moves() -> void:
+## Balance pass 4: a boss without rows no longer takes Кикимора's moves.
+func test_unknown_boss_has_no_moves_unless_it_names_a_model() -> void:
 	var t := _tbl("boss_ng")
-	assert_int(LairBoss.ng_moves_for(t, "gorynych", 2).size()).is_equal(2)
-	assert_str(String(LairBoss.ng_moves_for(t, "gorynych", 1)[0].id)).is_equal("kik_tide")
+	assert_array(LairBoss.ng_moves_for(t, "gorynych", 2)).is_empty()
+	assert_int(LairBoss.ng_moves_for(t, "koschei", 2, "morena").size()).is_equal(2)
+	assert_str(String(LairBoss.ng_moves_for(t, "koschei", 1, "morena")[0].id)).is_equal(String(t.morena[0].id))
+
+func test_koschei_fights_with_morena_moves() -> void:
+	assert_str(String(Tune.table("bosses").koschei.get("ng_as", ""))).is_equal("morena")
 
 ## Balance pass 3: hp_cap 0.3 -> 0.12 (the витки grow bosses too).
 func test_step_caps_at_12_percent_hp_and_20_percent_windup() -> void:

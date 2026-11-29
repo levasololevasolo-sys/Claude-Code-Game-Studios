@@ -11,8 +11,17 @@ const LATE: Dictionary = { "morena": 7, "gorynych": 7, "koschei": 11 }
 ## Head blows Горыныч's stage moves are made of (logged by GorynychBoss._start).
 const HEAD_BLOWS: Array[String] = ["bite", "breath", "slam", "cross"]
 
+var _runs: int = 0
+
+## A veteran's boss: the novice first-boss discount (balance pass 4,
+## ThreatBudget.novice_boss) is out of these tests.
+func before_test() -> void:
+	_runs = Game.meta.runs
+	Game.meta.runs = 10
+
 func after_test() -> void:
 	Navi.level = 0
+	Game.meta.runs = _runs
 
 static func _navi() -> Dictionary:
 	return Navi.table()
@@ -365,7 +374,8 @@ func test_frost_ring_glides_through_the_hero_and_lays_an_ice_path() -> void:
 
 # ---------------- Горыныч «Отрастающие головы» ----------------
 
-func test_head_that_lay_unstruck_regrows_and_heals_under_the_mark() -> void:
+func test_head_that_lay_unstruck_regrows_without_healing() -> void:
+	# Balance pass 4: regrow.hp_heal 0 — the head comes back, the boss's hp does not.
 	var e := _boss("gorynych", 7) as GorynychBoss
 	_to_stage(e)
 	_ticks(e, 2.0, Vector2(640, G))
@@ -375,8 +385,7 @@ func test_head_that_lay_unstruck_regrows_and_heals_under_the_mark() -> void:
 	assert_float(float(hd.t)).is_equal(3.0)
 	_ticks(e, 3.2, Vector2(640, G))
 	assert_int(e.regrows).is_equal(1)
-	assert_float(e.hp).is_greater(before)
-	assert_float(e.hp / e.max_hp).is_less(e.stage_mark(1))
+	assert_float(e.hp).is_less_equal(before)
 
 func test_struck_head_does_not_regrow() -> void:
 	var e := _boss("gorynych", 7) as GorynychBoss
@@ -548,7 +557,8 @@ func test_egg_makes_him_immortal_and_a_swing_makes_him_mortal() -> void:
 	e.hurt(Hit.make(Hit.Kind.STRIKE, 20.0, e.position.x - 50.0, 0.0))
 	assert_float(hp1 - e.hp).is_equal_approx(20.0 * float(e.nvv("mortal_mult")), 0.01)
 
-func test_missed_egg_bounces_three_times_and_heals_under_the_mark() -> void:
+func test_missed_egg_bounces_three_times_without_healing() -> void:
+	# Balance pass 4: heal_if_missed 0 — a missed egg only loses the mortal window.
 	var e := _boss("koschei", 11) as KoscheiBoss
 	_to_stage(e)
 	_ticks(e, 2.0, Vector2(800, G))
@@ -560,8 +570,7 @@ func test_missed_egg_bounces_three_times_and_heals_under_the_mark() -> void:
 		bounce_t += DT
 	assert_bool("egg_missed" in e.attack_log).is_true()
 	assert_bool(e.nv_immortal).is_false()
-	assert_float(e.hp).is_greater(hp0)
-	assert_float(e.hp / e.max_hp).is_less(e.stage_mark(1))
+	assert_float(e.hp).is_less_equal(hp0)
 	# the hero has time to reach it: it lands the third time after > 1.2 s
 	assert_float(bounce_t).is_greater(1.2)
 

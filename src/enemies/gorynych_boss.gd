@@ -928,6 +928,8 @@ func _draw_stage_fx(c: CanvasItem) -> void:
 		if float(hd.get("regrow_t", 0.0)) > 0.0:
 			var kr := float(hd.regrow_t) / 0.9
 			c.draw_arc(p, stat("head_w") * (0.4 + 0.5 * (1.0 - kr)), 0.0, TAU, 40, Color(0.5, 1.0, 0.4, kr), 8.0)
+		var heal_k := float((stage_row.get("regrow", {}) as Dictionary).get("hp_heal", 0.02))
+		if float(hd.get("regrow_t", 0.0)) > 0.0 and heal_k > 0.0:
 			c.draw_string_outline(font, p + Vector2(-60, -stat("head_h") * 0.7), "+%d%%" % roundi(100.0 * float((stage_row.get("regrow", {}) as Dictionary).get("hp_heal", 0.02))), HORIZONTAL_ALIGNMENT_CENTER, 120, 20, 5, ink)
 			c.draw_string(font, p + Vector2(-60, -stat("head_h") * 0.7), "+%d%%" % roundi(100.0 * float((stage_row.get("regrow", {}) as Dictionary).get("hp_heal", 0.02))), HORIZONTAL_ALIGNMENT_CENTER, 120, 20, Color("#9dff8a"))
 	if st != "nv_w":

@@ -54,9 +54,9 @@ func test_rise_due_only_when_on_unused_and_not_a_finisher() -> void:
 	assert_bool(NaviLateLaws.rise_due(true, true, false, p)).is_false()
 	assert_bool(NaviLateLaws.rise_due(true, false, true, p)).is_false()
 
-func test_rise_hp_is_40_percent_of_max() -> void:
+func test_rise_hp_is_30_percent_of_max() -> void:
 	assert_float(NaviLateLaws.rise_hp(50.0, Navi.behaviour("rise_again"))).is_equal_approx(50.0 * float(Navi.behaviour("rise_again").rise_hp), 0.0001)
-	assert_float(float(Navi.behaviour("rise_again").rise_hp)).is_equal_approx(0.4, 0.0001)
+	assert_float(float(Navi.behaviour("rise_again").rise_hp)).is_equal_approx(0.3, 0.0001)  # balance pass 4
 
 func test_any_blow_breaks_the_body_but_a_status_tick_does_not() -> void:
 	var p := Navi.behaviour("rise_again")

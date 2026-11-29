@@ -350,3 +350,94 @@ static func combine(list: Array) -> Dictionary:
 static func peddler_price(tbl: Dictionary, id: String, tier: int) -> int:
 	var g: Dictionary = (tbl.get("goods", {}) as Dictionary).get(id, {})
 	return roundi(float(g.get("price", 0)) * (1.0 + float(tbl.get("per_tier", 0.25)) * float(maxi(tier, 1) - 1)))
+
+# ---------------- Витки Нави (balance pass 4) ----------------
+# design/gdd/navi-legacy.md §4.1-4.2 and design/balance/audit-2026-11-29/
+# systems-designer.md D(N). T needs "navi", "navi_legacy", "tuning", "model".
+
+## Enemy threat of виток `n` against виток 0 (pure): hp step × damage step ×
+## elite factor (navi elite p(N), elite hp × dmg, normalised to виток 0) ×
+## Подмога (law 12: + reinforce.n of a pack) × Восставшие (law 13: share of
+## rising kinds × rise hp, less the tree's rise_hp_cut `cut`). Grants of the
+## laws (feint stun, dodge opening, break charge) are not credited.
+static func navi_threat(T: Dictionary, n: int, cut: float = 0.0) -> Dictionary:
+	var nv: Dictionary = T.navi
+	var st: Dictionary = nv.step
+	var tu: Dictionary = T.tuning
+	var m: Dictionary = T.model.navi
+	var hp_k := 1.0 + float(st.enemy_hp) * n
+	var dmg_k := 1.0 + float(st.enemy_dmg) * n
+	var el: Dictionary = nv.elite
+	var ex := float(tu.elite_hp) * float(tu.elite_dmg) - 1.0
+	var p0 := float(tu.elite_chance)
+	var p := minf(float(el.chance_cap), p0 + float(el.chance_per_level) * n + (float(el.chance_from_6) if n >= 6 else 0.0))
+	var e_k := (1.0 + p * ex) / (1.0 + p0 * ex)
+	var rf: Dictionary = nv.reinforce
+	var r_k := 1.0 + (float(rf.n) / float(m.pack) if n >= int(m.reinforce_from) else 0.0)
+	var ra: Dictionary = nv.behaviours.rise_again
+	var rise := maxf(minf(float(ra.rise_hp), float(ra.get("rise_hp_min", 0.1))), float(ra.rise_hp) - cut)
+	var u_k := 1.0 + (float(m.rise_share) * rise if n >= int(ra.from) else 0.0)
+	return { "hp": hp_k, "dmg": dmg_k, "elite": e_k, "reinforce": r_k, "rise": u_k,
+		"d": hp_k * dmg_k * e_k * r_k * u_k }
+
+## Ranks of the tree a player holds entering виток `n` (pure): every rank
+## whose rank_from <= n (the tree is held by витки, navi-legacy §4.4); of an
+## `excl` pair only the node listed first in the table (Вторая нить).
+static func tree_ranks(T: Dictionary, n: int) -> Dictionary:
+	var out := {}
+	var seen := {}
+	for nd: Dictionary in T.navi_legacy.nodes:
+		seen[String(nd.id)] = true
+		var ex := String(nd.get("excl", ""))
+		if ex != "" and seen.has(ex):
+			out[String(nd.id)] = 0
+			continue
+		var r := 0
+		for lv: Variant in nd.rank_from:
+			if int(lv) <= n:
+				r += 1
+		out[String(nd.id)] = r
+	return out
+
+## Hero power of виток `n` against the first win (pure, navi-legacy §4.2):
+## P = DMG · L / L_ref · C · A with the shipped node effects; armor tier 3
+## (model navi.hp_ref, dr_head, arms), «Крепкая нить» (revive_base).
+static func tree_power(T: Dictionary, n: int) -> Dictionary:
+	var m: Dictionary = T.model.navi
+	var rk := tree_ranks(T, n)
+	var fx := {}
+	for nd: Dictionary in T.navi_legacy.nodes:
+		var r := int(rk.get(String(nd.id), 0))
+		for k: String in nd.effects:
+			fx[k] = float(fx.get(k, 0.0)) + float(nd.effects[k]) * r
+	var arms := float(m.arms)
+	var q := 1.0
+	var sq := int(fx.get("start_quality", 0.0))
+	if sq >= 1:
+		q *= float(m.q_two_star)
+	if sq >= 2:
+		q *= float(m.q_three_star)
+	q *= 1.0 + float(m.q_per_quality) * float(fx.get("quality", 0.0))
+	var dmg := (1.0 + arms + float(fx.get("hero_dmg", 0.0))) / (1.0 + arms) \
+		* (1.0 + float(m.boss_share) * float(fx.get("boss_dmg", 0.0))) \
+		* (1.0 + float(m.finisher_share) * float(fx.get("finisher_dmg", 0.0))) * q \
+		* (1.0 + float(m.flare_share) * float(fx.get("flare_dmg", 0.0))) \
+		* (1.0 + float(m.sub_share) * float(fx.get("sub_dmg", 0.0)))
+	var hp := float(m.hp_ref) + float(fx.get("hero_hp", 0.0))
+	var heal := float(m.heal_run) * (1.0 + float(fx.get("heal", 0.0))) + float(m.havens) * float(fx.get("haven_heal", 0.0))
+	var rv := float(m.revive_base) + float(fx.get("revive_hp", 0.0)) + float(T.navi_legacy.revive_hp_frac) * float(fx.get("revives", 0.0))
+	var l_ref := float(m.hp_ref) * (1.0 + float(m.heal_run) + float(m.revive_base)) / (1.0 - float(m.dr_head))
+	var l := hp * (1.0 + heal + rv) / ((1.0 - float(m.dr_head)) * (1.0 - float(fx.get("hero_dr", 0.0))))
+	var c := 1.0
+	var cm: Dictionary = m.choice
+	for id: String in cm:
+		c *= pow(float(cm[id]), int(rk.get(id, 0)))
+	var a_tbl: Array = m.armor4
+	var a := 1.0 if n <= 0 else float(a_tbl[mini(n, a_tbl.size()) - 1])
+	return { "dmg": dmg, "life": l / l_ref, "choice": c, "armor4": a, "p": dmg * l / l_ref * c * a, "fx": fx }
+
+## r(N) = P(N) / D(N) (pure): how far the tree keeps ahead of виток `n`.
+static func navi_ratio(T: Dictionary, n: int) -> float:
+	var p := tree_power(T, n)
+	var d := navi_threat(T, n, float((p.fx as Dictionary).get("rise_hp_cut", 0.0)))
+	return float(p.p) / float(d.d)

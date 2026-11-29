@@ -148,12 +148,15 @@ func take(id: String, rar: String = "") -> String:
 	match slot:
 		"strike", "dash", "flare", "aura":
 			old = slots[slot]
+			# Balance pass 4: the new rune of a slot keeps the old one's level
+			# (tuning rune_level_carry), so a swap never burns a Сурица.
+			var carry := int(levels.get(old, 1)) if old != "" and bool(Tune.data.get("rune_level_carry", false)) else 1
 			if old != "":
 				levels.erase(old)
 				rarity.erase(old)
 				take_log.erase(old)
 			slots[slot] = id
-			levels[id] = 1
+			levels[id] = clampi(carry, 1, MAX_LEVEL)
 			_note_take(id, rar)
 		"passive":
 			passives.append(id)

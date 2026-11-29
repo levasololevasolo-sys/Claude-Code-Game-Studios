@@ -19,6 +19,16 @@ static func config(t: Dictionary = {}) -> Dictionary:
 	c.merge(t if not t.is_empty() else Tune.table(TABLE), true)
 	return c
 
+## Lair-boss hp multiplier for a novice (balance pass 4): novice_boss in the
+## first run (runs = 0) on locations 1..novice_boss_tiers, 1.0 from
+## novice_runs on, linear between; 1.0 elsewhere or with runs < 0 (unknown).
+## Pure.
+static func novice_boss(runs: int, tier: int, c: Dictionary) -> float:
+	if tier > int(c.get("novice_boss_tiers", 0)) or runs < 0:
+		return 1.0
+	var n := maxi(1, int(c.get("novice_runs", 4)))
+	return lerpf(float(c.get("novice_boss", 1.0)), 1.0, clampf(float(runs) / float(n), 0.0, 1.0))
+
 ## Novice multiplier N(r): novice_start with r = 0 finished runs, 1.0 from
 ## r = novice_runs (the fifth run), linear between. Pure.
 static func novice(runs: int, c: Dictionary) -> float:

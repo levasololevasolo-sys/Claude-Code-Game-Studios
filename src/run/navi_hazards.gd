@@ -51,7 +51,10 @@ func add(at: Array[Vector2], room: int) -> void:
 func _on_flare(_shape: String, _power: float) -> void:
 	var p := hero()
 	if p:
-		NaviLateLaws.burn(patches, p.position, float(cfg.get("flare_r", 420.0)), cfg)
+		# Родовое древо «Свет рода» (patch_burn): the flare's burn lasts longer.
+		var c := cfg.duplicate()
+		c["burn_time"] = float(cfg.get("burn_time", 5.0)) + Legacy.add("patch_burn")
+		NaviLateLaws.burn(patches, p.position, float(cfg.get("flare_r", 420.0)), c)
 
 func _physics_process(dt: float) -> void:
 	if world and world.hitstop > 0.0:

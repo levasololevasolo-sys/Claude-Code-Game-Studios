@@ -305,7 +305,9 @@
    "cd": 2.5,
    "min_windup": 0.25,
    "flash_time": 0.14,
-   "flash": "#fff4d6"
+   "flash": "#fff4d6",
+   "parry_stun_mult": 1.5,
+   "_reward": "balance pass 4: the real blow after a feint, parried, stuns parry_stun_mult times longer (NaviHabits.feint_parry_stun)"
   },
   "chain_leap": {
    "kinds": [
@@ -415,7 +417,10 @@
    "no_while_winding": true,
    "no_when_cornered": true,
    "reach": 170,
-   "sign": "#ffffff"
+   "sign": "#ffffff",
+   "open_time": 0.6,
+   "open_mult": 1.3,
+   "_reward": "balance pass 4: after the hop lands the enemy is open open_time s and takes open_mult damage (NaviHabits.open_mult; a white ring at its feet)"
   },
   "last_rage": {
    "kinds": [
@@ -522,13 +527,17 @@
    "primitive": "death -> down (gorynych regrow: down_time, body glow) -> revive",
    "down_time": 2.0,
    "glow": "#7dff6a",
-   "rise_hp": 0.4,
+   "rise_hp": 0.3,
+   "rise_hp_min": 0.1,
+   "_rise_hp": "balance pass 4: 0.4 -> 0.3 (BalanceModel.navi_ratio: r on витки 13-18 from about 1.05 to about 1.08); the tree's «Запасливый род» cuts 0.1 a rank, never under rise_hp_min",
    "rise_wind": 0.5,
    "once": true,
    "any_hit_kills": true,
    "not_on_finisher": true,
    "not_elite": false,
-   "counts_alive": true
+   "counts_alive": true,
+   "break_charge": 10,
+   "_reward": "balance pass 4: breaking the glowing body gives the hero break_charge Вспышка charge (NaviLateLaws.break_charge)"
   },
   "ambush": {
    "kinds": [
@@ -989,7 +998,8 @@
     "line": "С: Срубишь одну… Л: …три вырастут. П: Считай!",
     "regrow": {
      "down_time": 3.0,
-     "hp_heal": 0.02
+     "hp_heal": 0.0,
+     "_hp_heal": "balance pass 4 (rerate 2026-11-29 problem 4): 0.02 -> 0, a regrown head is threat enough; the boss never heals"
     },
     "moves": [
      {
@@ -1082,7 +1092,8 @@
       "sign": "the oak shakes, an egg falls and bounces",
       "bounces": 3,
       "immortal": true,
-      "heal_if_missed": 0.05,
+      "heal_if_missed": 0.0,
+      "_heal_if_missed": "balance pass 4: 0.05 -> 0, a missed egg only loses the mortal window",
       "mortal_t": 4.0,
       "mortal_mult": 1.5,
       "dmg": 0.0,

@@ -10,8 +10,17 @@ const STAGE_BOSSES: Array[String] = ["kikimora", "likho", "yaga"]
 static func _tbl(name: String) -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/%s.json" % name))
 
+var _runs: int = 0
+
+## A veteran's boss: the novice first-boss discount (balance pass 4,
+## ThreatBudget.novice_boss) is out of these tests.
+func before_test() -> void:
+	_runs = Game.meta.runs
+	Game.meta.runs = 10
+
 func after_test() -> void:
 	Navi.level = 0
+	Game.meta.runs = _runs
 
 func _boss(id: String, level: int, p_seed: int = 7) -> LairBoss:
 	Navi.level = level

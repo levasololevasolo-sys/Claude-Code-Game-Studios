@@ -9,13 +9,14 @@ const TUNE := { "burn_time": 3.0, "curse_time": 6.0, "root_time": 1.5, "shock_st
 func _b(arg: String = "") -> RunBuild:
 	return RunBuild.from_arg(arg) if arg != "" else RunBuild.make()
 
-func test_slot_replacement_drops_old_rune_and_level() -> void:
+func test_slot_replacement_drops_old_rune_and_carries_its_level() -> void:
+	# Balance pass 4 (tuning rune_level_carry): a swap keeps the slot's level.
 	var b := _b("kupala_s:2")
 	assert_int(b.level("kupala_s")).is_equal(2)
 	var old := b.take("perun_s")
 	assert_str(old).is_equal("kupala_s")
 	assert_str(b.slots.strike).is_equal("perun_s")
-	assert_int(b.level("perun_s")).is_equal(1)
+	assert_int(b.level("perun_s")).is_equal(2)
 	assert_bool(b.has("kupala_s")).is_false()
 	assert_int(b.level("kupala_s")).is_equal(0)
 

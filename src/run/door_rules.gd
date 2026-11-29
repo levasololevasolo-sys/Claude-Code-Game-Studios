@@ -69,6 +69,15 @@ static func make_fork(rng: RandomNumberGenerator, ctx: Dictionary, t: Dictionary
 	else:
 		while doors.size() < n:
 			doors.append(ordinary(rng, doors, types, t))
+	# Balance pass 4: the guaranteed Сурица of this location (surica_due), on a
+	# non-god door, when the hero holds a rune to raise and none shows yet.
+	if bool(ctx.get("surica_due", false)) and "surica" in types and bool(ctx.get("can_surica", false)) and not _has(doors, "surica"):
+		var si := doors.size() - 1
+		for i in range(doors.size() - 1, -1, -1):
+			if doors[i].type != "god":
+				si = i
+				break
+		doors[si] = { "type": "surica", "god": "" }
 	if bool(ctx.get("svarog_ok", false)) and (bool(ctx.get("svarog_due", false)) or svarog_roll(rng, int(ctx.get("svarog_dry", 0)), t)):
 		var at := doors.size() - 1
 		for i in range(doors.size() - 1, -1, -1):
@@ -91,6 +100,13 @@ static func svarog_roll(rng: RandomNumberGenerator, dry: int, t: Dictionary) -> 
 	if dry >= int(t.get("svarog_dry_runs", 3)):
 		c *= float(t.get("svarog_dry_mult", 2.0))
 	return rng.randf() < c
+
+## Is the guaranteed Сурица of location `tier` still to show (balance pass 4)?
+## True from tuning surica_due_from (0 = never) when no Сурица door was put in
+## a fork of `tier` yet (`shown` = RunState.surica_shown). Pure.
+static func surica_due(tier: int, shown: Array, t: Dictionary) -> bool:
+	var from := int(t.get("surica_due_from", 0))
+	return from > 0 and tier >= from and not shown.any(func(x: Variant) -> bool: return int(x) == tier)
 
 ## Is the guaranteed forge of location `tier` still to show (redesign-plan С-4)?
 ## True when `tier` is in svarog_locs and no forge door was put in a fork of it

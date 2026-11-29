@@ -7,7 +7,7 @@
 ## through BalanceModel (tools/balance/balance_model.gd).
 extends Node
 
-const FILES := ["tuning", "runes", "rune_rarity", "weapons", "enemies", "bosses", "mini_bosses", "boss_weak", "ash",
+const FILES := ["navi", "navi_legacy", "tuning", "runes", "rune_rarity", "weapons", "enemies", "bosses", "mini_bosses", "boss_weak", "ash",
 	"fates", "crossroads", "gifts", "peddler", "armor", "difficulty", "locations", "base", "mutators", "encounters", "artifacts"]
 const SLOTS := ["strike", "dash", "flare", "passive"]
 
@@ -36,6 +36,7 @@ func _ready() -> void:
 	_embers_table()
 	_career(lv)
 	_peddler(lv)
+	_navi_table()
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--json="):
 			var fa := FileAccess.open(a.get_slice("=", 1), FileAccess.WRITE)
@@ -125,13 +126,22 @@ func _build(t: int) -> Dictionary:
 		if pool.is_empty():
 			continue
 		var id := String(pool[rng.randi_range(0, pool.size() - 1)])
-		var lvl := 1
-		var rp := float((mc.raise_p as Array)[t - 1])
-		if rng.randf() < rp:
-			lvl += 1
-			if rng.randf() < rp:
-				lvl += 1
-		runes[id] = { "lv": lvl, "rarity": _rarity(t) }
+		runes[id] = { "lv": 1, "rarity": _rarity(t) }
+	# Balance pass 4: rune raises counted from the rules, not a share. One
+	# guaranteed Сурица a location from tuning surica_due_from (its first fork),
+	# plus a roll per location for an extra one (model surica_extra_p), each
+	# raise on a random held rune below level 3 (levels carry over swaps).
+	var raises := _raises(t)
+	for i in raises:
+		var low: Array = runes.keys().filter(func(x: String) -> bool: return int(runes[x].lv) < 3)
+		if low.is_empty():
+			break
+		var pick := String(low[rng.randi_range(0, low.size() - 1)])
+		# The Сурица card shows surica_count runes; a player mostly lifts the Удар rune.
+		var strike: Array = low.filter(func(x: String) -> bool: return String((T.runes[x] as Dictionary).get("slot", "")) == "strike")
+		if not strike.is_empty() and rng.randf() < float(T.model.get("raise_strike_p", 0.0)):
+			pick = String(strike[0])
+		runes[pick].lv = int(runes[pick].lv) + 1
 	var mains: Array = []
 	for id: String in T.weapons:
 		if T.weapons[id] is Dictionary and (T.weapons[id] as Dictionary).has("dmg"):
@@ -152,6 +162,15 @@ func _build(t: int) -> Dictionary:
 		if not opts.is_empty():
 			legend = String(opts[rng.randi_range(0, opts.size() - 1)])
 	return { "weapon": mains[rng.randi_range(0, mains.size() - 1)], "q": q, "runes": runes, "legend": legend, "gods": gods, "mods": {} }
+
+## Rune raises a build has when it fights location `t`'s boss (balance pass 4).
+func _raises(t: int) -> int:
+	var from := int(T.tuning.get("surica_due_from", 0))
+	var n := maxi(0, t - from + 1) if from > 0 else 0
+	for k in t:
+		if rng.randf() < float(T.model.get("surica_extra_p", 0.0)):
+			n += 1
+	return n
 
 func _held_gods(b: Dictionary) -> Array:
 	var g: Array = []
@@ -197,6 +216,8 @@ func _boss_table(builds: Dictionary) -> void:
 			for t in range(1, 6):
 				var boss := String((T.locations[str(t)] as Dictionary).boss)
 				var hp := BalanceModel.boss_hp(T, boss, t, lv, _ash_profiles()[ap])
+				# Balance pass 4: a boss's own share of the fight spent hitting it.
+				up = float(((T.bosses as Dictionary).get(boss, {}) as Dictionary).get("uptime", (T.model.uptime as Dictionary).boss))
 				var a: Array = []
 				var at: Array = []
 				for b: Dictionary in builds[t]:
@@ -431,3 +452,18 @@ func _peddler(lv: Dictionary) -> void:
 		rows[t] = { "loc_embers": inc.embers, "carried": cum, "prices": prices }
 		print("PEDDLER tier %d location embers %.0f carried at the Привал %.0f prices %s" % [t, float(inc.embers), cum, str(prices)])
 	out["peddler"] = rows
+
+# ---------------- Витки Нави (balance pass 4) ----------------
+
+## r(N) = P/D on витки 0..max: threat parts, hero power parts and the ratio.
+func _navi_table() -> void:
+	var rows: Array = []
+	for n in range(0, int(T.navi.max) + 1):
+		var p := BalanceModel.tree_power(T, n)
+		var d := BalanceModel.navi_threat(T, n, float((p.fx as Dictionary).get("rise_hp_cut", 0.0)))
+		var r := float(p.p) / float(d.d)
+		rows.append({ "n": n, "d": d.d, "p": p.p, "r": r })
+		print("NAVI %2d D %.3f (hp %.2f dmg %.2f elite %.3f reinf %.3f rise %.3f) P %.3f (dmg %.3f life %.3f choice %.3f a4 %.2f) r %.3f" % [
+			n, d.d, d.hp, d.dmg, d.elite, d.reinforce, d.rise, p.p, p.dmg, p.life, p.choice, p.armor4, r])
+	out["navi"] = rows
+

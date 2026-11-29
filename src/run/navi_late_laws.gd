@@ -23,14 +23,21 @@ static func rise_due(on: bool, used: bool, finisher: bool, p: Dictionary) -> boo
 		return false
 	return true
 
-## Hp a risen body comes back with: rise_hp × max_hp (F9). Pure.
-static func rise_hp(max_hp: float, p: Dictionary) -> float:
-	return max_hp * float(p.get("rise_hp", 0.4))
+## Hp a risen body comes back with: rise_hp × max_hp (F9), less `cut` (the
+## tree's «Запасливый род», balance pass 4), never under rise_hp_min. Pure.
+static func rise_hp(max_hp: float, p: Dictionary, cut: float = 0.0) -> float:
+	var base := float(p.get("rise_hp", 0.4))
+	return max_hp * maxf(minf(base, float(p.get("rise_hp_min", 0.1))), base - maxf(cut, 0.0))
 
 ## True when a hit of `kind` on a lying body destroys it (any blow; the slow
 ## ticks of a status do not count). Pure.
 static func body_breaks(kind: Hit.Kind, p: Dictionary) -> bool:
 	return bool(p.get("any_hit_kills", true)) and kind != Hit.Kind.TICK
+
+## Вспышка charge the hero gets for breaking a lying body (balance pass 4,
+## rise_again break_charge; 0 = none). Pure.
+static func break_charge(p: Dictionary) -> float:
+	return maxf(0.0, float(p.get("break_charge", 0.0)))
 
 # ---------------- law 16: room_hazards (§3.4а) ----------------
 

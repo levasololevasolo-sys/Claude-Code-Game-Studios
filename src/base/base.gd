@@ -905,6 +905,8 @@ static func legacy_node_rows(m: MetaState, t: Dictionary, ns: Array) -> Array:
 				note = "откроется на витке %d" % Legacy.rank_level(n, r + 1)
 				if r > 0:
 					sub += " · ступень %d %s" % [r + 1, note]
+			"excl":
+				note = "нельзя вместе с «%s»" % String(Legacy.node(String(n.excl), t).get("name", n.excl))
 			_:
 				var c := Legacy.cost(n, r + 1, t)
 				sub += " · ступень %d" % (r + 1)

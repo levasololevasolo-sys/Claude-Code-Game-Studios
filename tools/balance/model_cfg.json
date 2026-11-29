@@ -10,8 +10,10 @@
   "wall_slams_per_s": 0.12,
   "hit_rate": 0.045,
   "runes_at_tier": [2, 4, 5, 6, 7],
-  "raise_p": [0.15, 0.45, 0.6, 0.72, 0.8],
-  "_raise_p": "balance pass 3: was [0.0, 0.3, 0.5, 0.65, 0.75]; Сурица opens on the first run (tuning surica_min_bosses 0) and the forge gives 3 a run, so a rune can be raised already in location 1",
+  "surica_extra_p": 0.3,
+  "raise_strike_p": 0.6,
+  "_raise_strike_p": "balance pass 4: chance a raise goes to the Удар rune while it is below level 3 (the Сурица card offers surica_count 3 held runes; the Удар is the one most players lift), else a random held rune below 3.",
+  "_surica_extra_p": "balance pass 4 (rerate 2026-11-29 problem 1): raise_p (a share per rune, 0.8 at location 5 = about 10 raises a run) is gone. Raises are counted: one guaranteed Сурица a location from tuning surica_due_from, plus this chance per location of one more (a random Сурица door at surica_chance 0.35 on god forks, the peddler's whetstone, «Старая сила»), on a random held rune below level 3.",
   "q_share": [[0.0, 0.0], [0.25, 0.05], [0.4, 0.12], [0.45, 0.2], [0.45, 0.3]],
   "legend_p": [0.0, 0.05, 0.25, 0.4, 0.5],
   "loot_rooms_per_loc": 0.8,
@@ -30,5 +32,17 @@
     { "from": 26, "depth": 5, "win": 0.5 }
   ],
   "samples": 400,
-  "seed": 2911
+  "seed": 2911,
+  "_navi": "balance pass 4: the витки model (BalanceModel.navi_threat / tree_power / navi_ratio, navi-legacy §4.2). pack = mean pack size (DAMAGE table, tiers 1-5 mean 7.9 at Былина; 6.8 at tier 2 is the GDD figure); reinforce_from = law 12; rise_share = share of a room's threat in the rising kinds (balvan, shulikun, bone_warrior, sentry, knight, znamenosets: about 0.3 of the rosters). The hero side copies the §4.2 table: armor tier 3 hp_ref 160, dr_head 0.08, arms 0.10; heal_run 1.0 max hp a run; havens 2; revive_base 0.35 («Крепкая нить»); shares of damage 0.4 / 0.3 / 0.2 / 0.1; Q 1.04 / 1.035 / 0.003 a quality point; choice = the frugal C of each choice node a rank; armor4 = the tier-4 armor property by виток 1 / 2 / 3+.",
+  "navi": {
+    "pack": 6.8, "reinforce_from": 12, "rise_share": 0.3,
+    "hp_ref": 160, "dr_head": 0.08, "arms": 0.10, "heal_run": 1.0, "havens": 2, "revive_base": 0.35,
+    "boss_share": 0.4, "finisher_share": 0.3, "flare_share": 0.2, "sub_share": 0.1,
+    "q_two_star": 1.04, "q_three_star": 1.035, "q_per_quality": 0.003,
+    "choice": { "crown_path": 1.01, "crown_reroll": 1.01, "crown_old": 1.02, "crown_kin": 1.01, "crown_lair": 1.02,
+      "crown_heir": 1.04, "crown_wide": 1.04, "crown_patron": 1.03, "crown_legend": 1.02, "light_ember": 1.01,
+      "light_hunger": 1.015, "light_cup": 1.02, "light_dark": 1.01 },
+    "armor4": [1.03, 1.07, 1.10],
+    "band": [1.05, 1.35], "band_to": 16, "floor_late": 1.0
+  }
 }

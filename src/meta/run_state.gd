@@ -53,6 +53,9 @@ var forge_tiers: Array = []
 ## Locations where a forge door was put into a fork (redesign-plan С-4: the
 ## guaranteed forge shows once per svarog_locs location).
 var forge_shown: Array = []
+## Locations where a Сурица door was put into a fork (balance pass 4: one
+## guaranteed Сурица per location from surica_due_from).
+var surica_shown: Array = []
 ## The paid third reforge (С-4, svarog_third_hp) was used this run.
 var forge_paid: bool = false
 ## The run's patron gods (redesign-plan С-2, Patrons.pick); [] = not drawn yet.
@@ -92,7 +95,7 @@ var rerolls_used: int = 0
 const FIELDS: Array[String] = ["run_seed", "tier", "room_k", "stage", "hp", "max_hp", "charge", "amulet",
 	"build", "embers", "res", "since_god", "gap_need", "reward", "rooms_cleared", "kills", "bosses",
 	"killed_by", "killed_how", "killer_id", "rng_states", "arm", "sub", "spare", "arms_auto", "story_ev", "needle", "revives_used", "forge_tiers",
-	"forge_shown", "forge_paid", "patrons", "duo_dry", "curse", "gifts", "cross_tiers", "peddler", "fate", "death_sec", "grudge_ev", "trophies", "mb_tiers", "meet_tiers", "met", "legacy", "rerolls_used"]
+	"forge_shown", "forge_paid", "patrons", "duo_dry", "curse", "gifts", "cross_tiers", "peddler", "fate", "death_sec", "grudge_ev", "trophies", "mb_tiers", "meet_tiers", "met", "legacy", "rerolls_used", "surica_shown"]
 
 func to_dict() -> Dictionary:
 	var d := {}

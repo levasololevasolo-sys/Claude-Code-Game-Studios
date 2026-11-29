@@ -884,10 +884,12 @@ func _location_boss() -> String:
 	return String(row.get("boss", FALLBACK_ID))
 
 ## NG+ (artifacts-and-secrets §3.7, F1-F3): the boss_ng.json moves of `id`
-## with clear <= `n_clears` (a boss without rows uses kikimora's). Pure (tested).
-static func ng_moves_for(tbl: Dictionary, id: String, n_clears: int) -> Array:
+## with clear <= `n_clears`. A boss without rows uses the rows of `as_id` (its
+## bosses.json "ng_as", e.g. Кощей fights like Морена), else none: balance pass
+## 4, before it every such boss took Кикимора's water moves. Pure (tested).
+static func ng_moves_for(tbl: Dictionary, id: String, n_clears: int, as_id: String = "") -> Array:
 	var out: Array = []
-	var rows: Array = tbl.get(id) if tbl.get(id) is Array else (tbl.get(FALLBACK_ID) if tbl.get(FALLBACK_ID) is Array else [])
+	var rows: Array = tbl.get(id) if tbl.get(id) is Array else (tbl.get(as_id) if as_id != "" and tbl.get(as_id) is Array else [])
 	for r: Dictionary in rows:
 		if int(r.get("clear", 99)) <= n_clears:
 			out.append(r)
@@ -909,7 +911,7 @@ var ng_hp: float = 1.0
 var ng_said: Dictionary = {}
 
 func apply_ng(tbl: Dictionary) -> void:
-	ng_moves = ng_moves_for(tbl, boss_id, clears)
+	ng_moves = ng_moves_for(tbl, boss_id, clears, String(stats.get("ng_as", "")))
 	var k := ng_step(tbl, clears)
 	max_hp *= k.x
 	ng_hp = k.x  # balance pass 3: Enemy.setup caps it inside level x Пепел x виток

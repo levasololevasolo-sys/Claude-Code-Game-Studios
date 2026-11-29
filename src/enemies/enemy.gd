@@ -216,6 +216,9 @@ func setup() -> void:
 	var lair := is_lair_boss()
 	if lair:  # Пепел «Ярость хозяина» (БЛ-2): lair bosses only, not the хозяева мест
 		hp_k *= Ash.mult("boss_hp")
+		# Balance pass 4: the first lair boss is softer in a novice's first runs.
+		var runs := int(Game.meta.runs) if Game.meta != null else -1
+		hp_k *= ThreatBudget.novice_boss(runs, tier, ThreatBudget.config())
 		if stats.has("rest"):
 			stats["rest"] = float(stats.rest) * Ash.mult("boss_rest")
 	# Balance pass 3: level x Пепел x виток is held at its cap (difficulty.json).
@@ -535,11 +538,17 @@ func hurt(hit: Hit) -> float:
 			return 0.0
 		navi_down = -1.0
 		rotation = 0.0
+		# Law 13 reward: breaking the body feeds the hero's Вспышка.
+		var hr := hero()
+		if hr and hr.amulet:
+			hr.amulet.add_flat(NaviLateLaws.break_charge(Navi.behaviour("rise_again")))
 	var view := hit_view()
 	var ctx := status_ctx()
 	var dmg := DamageRules.final(hit, view, Tune.data)
 	var lm := lore.on_hit(hit) if lore else 1.0
 	dmg *= maxf(lm, 0.0) * weak_mult
+	if navi_open > 0.0:
+		dmg *= NaviHabits.open_mult(navi_open, Navi.behaviour("dodge"))
 	var bm := break_meter()
 	if bm:
 		dmg *= bm.mult()
@@ -721,6 +730,10 @@ func parried(from_x: float) -> String:
 	if not revealed():
 		return "dark"
 	var s := ParryRules.stun_for(boss, Tune.data)
+	if navi_feinted:
+		# Law 1 reward: the hero read the feint and parried the real blow.
+		s = NaviHabits.feint_parry_stun(s, true, Navi.behaviour("feint"))
+		navi_feinted = false
 	var bm := break_meter()
 	if bm:
 		add_break(float(bm.cfg.parry))
@@ -1758,6 +1771,11 @@ var navi_flash: float = 0.0
 ## Wind t left at each coming feint flash (empty = no feint in this wind-up).
 var _feint_marks: Array = []
 var _feint_cd: float = 0.0
+## The wind-up running now is a feint (balance pass 4: its real blow, parried,
+## stuns longer); set by navi_wind() on every wind-up.
+var navi_feinted: bool = false
+## Seconds of the opening left after a dodge hop (balance pass 4, open_time).
+var navi_open: float = 0.0
 ## Seconds a queued chain / pair member holds still before `_navi_then` runs.
 var navi_wait: float = 0.0
 var _navi_then: Callable
@@ -1797,11 +1815,13 @@ func _navi_hook() -> void:
 ## the habit is on and rolls; else `wind` unchanged. Kinds call it on entering
 ## their wind-up state.
 func navi_wind(wind: float) -> float:
+	navi_feinted = false
 	if not navi_on("feint"):
 		return wind
 	var p := Navi.behaviour("feint")
 	if not NaviHabits.feint_rolls(rng.randf(), float(p.chance), _feint_cd):
 		return wind
+	navi_feinted = true
 	var plan := NaviHabits.feint_plan(wind, p)
 	_feint_marks = (plan.flash_at as Array).duplicate()
 	_feint_cd = float(p.cd) + float(plan.total)
@@ -1858,6 +1878,8 @@ func _navi_busy(dt: float) -> bool:
 		vel.x = _dodge_dir * float(b.hop_dx) / maxf(float(b.hop_time), 0.01)
 		if dodge_hop <= 0.0:
 			vel.x = 0.0
+			# Law 10 reward: it lands open for open_time s.
+			navi_open = float(b.get("open_time", 0.0))
 		return true
 	return false
 
@@ -1866,6 +1888,7 @@ func _navi_tick(dt: float) -> void:
 	if Navi.level <= 0:
 		return
 	navi_flash = maxf(0.0, navi_flash - dt)
+	navi_open = maxf(0.0, navi_open - dt)
 	_feint_cd -= dt
 	_dodge_cd -= dt
 	if not _feint_marks.is_empty():
@@ -2025,6 +2048,11 @@ func _draw_navi(ci: CanvasItem) -> void:
 			var pts := PackedVector2Array([Vector2(-9, y + 7), Vector2(0, y), Vector2(9, y + 7)])
 			ci.draw_polyline(pts, ink, 6.0)
 			ci.draw_polyline(pts, sc, 3.0)
+	if navi_open > 0.0:
+		# Dodge reward: open after the hop — a white ring at its feet.
+		var oc := Color(String(Navi.behaviour("dodge").sign))
+		ci.draw_arc(Vector2(0, -2), w * 0.8, PI, TAU, 20, ink, 6.0)
+		ci.draw_arc(Vector2(0, -2), w * 0.8, PI, TAU, 20, oc, 3.0)
 	if navi_wait > 0.0:
 		# A queued chain / pair member: a gold ring at its feet.
 		ci.draw_arc(Vector2(0, -2), w * 0.7, PI, TAU, 20, ink, 5.0)
@@ -2188,7 +2216,7 @@ func _navi_late_tick(dt: float) -> bool:
 		if navi_down < 0.0:
 			navi_down = -1.0
 			navi_rise = float(r.get("rise_wind", 0.5))
-			hp = NaviLateLaws.rise_hp(max_hp, r)
+			hp = NaviLateLaws.rise_hp(max_hp, r, Legacy.add("rise_hp_cut"))  # − «Запасливый род»
 			if is_inside_tree():
 				Audio.play_at(&"wolf_growl", position)
 		return true

@@ -111,7 +111,9 @@ func _run() -> void:
 	_boss.poster_on = true  # БС-3
 	_w.spawn_enemy(_boss, Vector2(lw * 0.6, Tune.f("ground_y")), 0, true, 12345)
 	await _frames(3)
-	_ok(_boss.asleep and _boss.max_hp == float(Tune.row("bosses", "kikimora").hp), "she sleeps, hp %d" % _boss.max_hp)
+	# Balance pass 4: a first run's first boss carries the novice discount.
+	var nb := ThreatBudget.novice_boss(int(Game.meta.runs), 1, ThreatBudget.config())
+	_ok(_boss.asleep and is_equal_approx(_boss.max_hp, float(Tune.row("bosses", "kikimora").hp) * nb), "she sleeps, hp %d (novice x%.2f)" % [_boss.max_hp, nb])
 	p.position = Vector2(_boss.position.x - 420.0, Tune.f("ground_y"))
 	_w.cam.reset_smoothing()
 	var ok := await _fight(func() -> bool: return _boss.line_t > 0.0 and _boss.line != "", 120, 0.0)

@@ -139,5 +139,5 @@ func tick(dt: float) -> void:
 ## Light radius around the hero right now (F4), × the виток's law 9
 ## (NaviRunLaws.light_mult, 1.0 below виток 9).
 func light_radius() -> float:
-	var r := AmuletRules.light_radius(charge, tune, 1.0, mod("light_base_mult")) * Legacy.mult("light_radius")  # «Свет сквозь Навь»
+	var r := AmuletRules.light_radius(charge, tune, 1.0, mod("light_base_mult")) * Legacy.mult("light_radius")  # tree key, no node since balance pass 4 (light_dark is patch_burn)
 	return r * NaviRunLaws.light_mult() if Navi.level > 0 else r

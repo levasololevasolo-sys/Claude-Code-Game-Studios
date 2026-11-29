@@ -1504,6 +1504,7 @@ func _ctx() -> Dictionary:
 		"types": _unl.types, "can_surica": not build.raisable().is_empty(), "held": build.gods_taken(),
 		"svarog_ok": DoorRules.svarog_ok(m.runs >= int(Tune.f("unlock_all_gods_runs")), run.tier, run.forge_tiers, build.forge.size(), left, Tune.data),
 		"svarog_dry": m.svarog_dry, "svarog_due": DoorRules.svarog_due(run.tier, run.forge_shown, Tune.data),
+		"surica_due": DoorRules.surica_due(run.tier, run.surica_shown, Tune.data),
 		"crossroads": CrossroadsRules.door_cfg(_cross_tbl()) if CrossroadsRules.door_ok(m.runs >= int(Tune.f("unlock_all_gods_runs")), run.tier, run.cross_tiers, run.curse, CrossroadsRules.door_cfg(_cross_tbl())) else {},
 		"meet": MeetingRules.door_cfg(_meet_tbl()) if MeetingRules.door_ok(m.runs, run.tier, run.meet_tiers, MeetingRules.door_cfg(_meet_tbl())) else {} }
 
@@ -1512,6 +1513,9 @@ func _ctx() -> Dictionary:
 func _note_forge_shown(infos: Array[Dictionary]) -> void:
 	if infos.any(func(d: Dictionary) -> bool: return d.type == "svarog") and not run.tier in run.forge_shown:
 		run.forge_shown.append(run.tier)
+	# Balance pass 4: the guaranteed Сурица of this location is spent too.
+	if infos.any(func(d: Dictionary) -> bool: return d.type == "surica") and not run.tier in run.surica_shown:
+		run.surica_shown.append(run.tier)
 
 # ---------------- Перекрёсток (redesign-plan С-9, СВ-6) ----------------
 

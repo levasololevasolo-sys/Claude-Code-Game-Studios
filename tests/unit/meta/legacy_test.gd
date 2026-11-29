@@ -113,7 +113,8 @@ func test_gift_buys_exactly_every_vitok_one_node() -> void:
 	assert_int(Legacy.fern(m)).is_equal(0)
 
 func test_table_totals_match_design() -> void:
-	# AC 12: 28 nodes, 374 fern, 18 700 embers, embers = 50 × fern.
+	# AC 12: 28 nodes, 388 fern, 19 400 embers, embers = 50 × fern (balance
+	# pass 4 added «Сок корня» IV on виток 19: 14 fern, 700 embers).
 	var f := 0
 	var e := 0
 	for n: Dictionary in Legacy.nodes(_t()):
@@ -123,8 +124,8 @@ func test_table_totals_match_design() -> void:
 			e += int(c.embers)
 			assert_int(int(c.embers)).is_equal(int(c.fern) * 50)
 	assert_int(Legacy.nodes(_t()).size()).is_equal(28)
-	assert_int(f).is_equal(374)
-	assert_int(e).is_equal(18700)
+	assert_int(f).is_equal(388)
+	assert_int(e).is_equal(19400)
 
 # ---------------- effects ----------------
 

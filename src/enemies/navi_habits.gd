@@ -30,6 +30,11 @@ static func feint_plan(wind: float, p: Dictionary) -> Dictionary:
 	var first := wind * float(p.get("stop_at", 0.5))
 	return { "total": first + pause + re, "flash_at": [pause + re, re] }
 
+## Parry stun `s` of the real blow after a feint (balance pass 4): times
+## parry_stun_mult of the feint row when `feinted`, else `s`. Pure.
+static func feint_parry_stun(s: float, feinted: bool, p: Dictionary) -> float:
+	return s * float(p.get("parry_stun_mult", 1.0)) if feinted else s
+
 # ---------------- chain_leap (виток 2) ----------------
 
 ## Extra delays of a leap chain of `n` imps, `gap` s apart: [0, gap, 2·gap...].
@@ -99,5 +104,10 @@ static func dodge_wants(x: float, hero_x: float, hero_face: int, reach: float, w
 
 ## True when the rage starts: this enemy is the only one left alive (`alive`
 ## counts it) of a group that once held at least `min_n`. Pure.
+## Damage multiplier on an enemy `open_left` s into its opening after a
+## dodge hop (balance pass 4): open_mult of the dodge row while it lasts. Pure.
+static func open_mult(open_left: float, p: Dictionary) -> float:
+	return float(p.get("open_mult", 1.0)) if open_left > 0.0 else 1.0
+
 static func rage_due(alive: int, peak: int, min_n: int) -> bool:
 	return alive == 1 and peak >= min_n

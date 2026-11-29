@@ -11,8 +11,11 @@ const HI: float = 120.0
 
 func _ttk(id: String, tier: int) -> float:
 	var cfg: Dictionary = Tune.table("mini_bosses").ttk
-	var hp := float(Tune.table("bosses")[id].hp)
-	return MiniBoss.ttk_estimate(hp, tier, Tune.f("tier_hp"), float(cfg.build_dps1) * float(cfg.uptime), float(cfg.dps_growth))
+	var row: Dictionary = Tune.table("bosses")[id]
+	# Balance pass 4: a boss row's own uptime (Горыныч hit only lying, Кощей
+	# only in his window, Яга x0.25 in the air) over the table's default.
+	var up := float(row.get("uptime", cfg.uptime))
+	return MiniBoss.ttk_estimate(float(row.hp), tier, Tune.f("tier_hp"), float(cfg.build_dps1) * up, float(cfg.dps_growth))
 
 func test_every_location_boss_takes_60_to_120_s() -> void:
 	var locs: Dictionary = Tune.table("locations")

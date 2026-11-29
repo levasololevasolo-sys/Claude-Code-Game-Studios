@@ -166,7 +166,9 @@ static func cost(n: Dictionary, r: int, t: Dictionary) -> Dictionary:
 		"fern": roundi(float(f[i]) * sc) if i >= 0 and i < f.size() else 0 }
 
 ## Why the next rank of `id` cannot be bought now: "" (it can), "unknown",
-## "max", "locked" (its виток is not reached), "fern", "embers". Pure over meta.
+## "max", "locked" (its виток is not reached), "excl" (its `excl` node is
+## bought: «Вторая нить» or «Память рода», balance pass 4), "fern", "embers".
+## Pure over meta.
 static func block(meta: MetaState, id: String, t: Dictionary) -> String:
 	var n := node(id, t)
 	if n.is_empty():
@@ -176,6 +178,8 @@ static func block(meta: MetaState, id: String, t: Dictionary) -> String:
 		return "max"
 	if Navi.reached(meta) < rank_level(n, r + 1):
 		return "locked"
+	if String(n.get("excl", "")) != "" and rank(meta, String(n.excl)) > 0:
+		return "excl"
 	var c := cost(n, r + 1, t)
 	if fern(meta) < int(c.fern):
 		return "fern"
