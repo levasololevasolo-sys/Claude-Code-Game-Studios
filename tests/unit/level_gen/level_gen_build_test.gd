@@ -81,12 +81,14 @@ func test_different_seeds_build_different_main_paths() -> void:
 		sigs[LevelGen.main_signature(_build(s))] = true
 	assert_int(sigs.size()).is_equal(SEEDS.size())
 
-func test_levels_have_three_forks_with_two_or_three_trails() -> void:
+func test_levels_have_forks_per_loc_forks_with_two_or_three_trails() -> void:
+	# У-1 (redesign wave 3): forks_per_loc went 3 -> 2; the count follows the data.
+	var want := int(_t().forks_per_loc)
 	for s in SEEDS:
 		var l := _build(s)
 		assert_bool(bool(l.ok)).is_true()
 		assert_bool(bool(l.fallback)).is_false()
-		assert_int((l.forks as Array).size()).is_equal(3)
+		assert_int((l.forks as Array).size()).is_equal(want)
 		for f: Dictionary in l.forks:
 			assert_int((f.trails as Array).size()).is_between(2, 3)
 			for tr: Dictionary in f.trails:
