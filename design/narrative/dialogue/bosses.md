@@ -114,7 +114,6 @@
 | kos_ash3_death | hero_death | ash ≥3, -finale_seen | | Лёг. Взял бы с тебя за постой, да нечего. Всё твоё на заставе держат. |
 | kos_death | hero_death | -finale_seen | | Ты тоже не умер. Только тебя держат за нитку, а я держусь сам. |
 | kos_ash_hot | defeat | ash ≥5, -finale_seen | раз | Горячим встал. Горячим и лёг. Ну и что? Мост не цел. |
-| kos_defeat_plain | defeat | needle: false, -finale_seen | | Тело взял. Смерть моя при мне. Встану. |
 | kos_defeat_2b | defeat | kills ≥3, -finale_seen | | Запиши за мной. Ещё одно падение. Я плачу аккуратно, ты знаешь. |
 | kos_defeat_2 | defeat | kills ≥2, -finale_seen | | Опять. Ну ничего. Пепел тёплый. |
 

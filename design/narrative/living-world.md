@@ -53,7 +53,8 @@
 `locations.json`: `kikimora`, `likho`, `morena`, `gorynych`, `koschei`.
 
 Новые ключи writer (2026-11-27, код их ещё не шлёт): `death_streak` (`n` смертей подряд),
-`embers_spent` (`n` трат углей у Чура), `win_no_needle` (победа без иглы, `n` = `save.wins`).
+`embers_spent` (`n` трат углей у Чура). `win_no_needle` снят в N-4 (победы без иглы нет); вместо него
+`koschei_fled` (Кощей пережил 3 цикла цепи 2-й фазы на Навьем витке, `n` = таких забегов).
 Подробно: `dialogue/base-npcs.md` 0.
 
 ### 1.3 Приоритеты и правило выбора

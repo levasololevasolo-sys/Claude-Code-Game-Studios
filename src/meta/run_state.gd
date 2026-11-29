@@ -42,9 +42,10 @@ var spare: Dictionary = {}
 ## Weapons dropped by "auto" sources this run (arms_auto_cap, §3.8).
 var arms_auto: int = 0
 ## Story events of this run (StoryRules: rune_first, duo_first, weapon_found,
-## needle_found); they become fresh base events at endRun.
+## needle_found, koschei_fled); they become fresh base events at endRun.
 var story_ev: Array = []
-## The needle of Кощей was found this run (stub until location 5).
+## The needle of Кощей was broken this run and he fell (set by
+## RunDirector._on_enemy_killed; win_scenes reads it for the true end).
 var needle: bool = false
 ## Нить Мокоши tokens spent this run (GDD difficulty F5).
 var revives_used: int = 0

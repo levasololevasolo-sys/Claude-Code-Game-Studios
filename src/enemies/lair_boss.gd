@@ -188,6 +188,11 @@ static func pick_line(lines: Dictionary, moment: String, beaten: int) -> String:
 	var key := moment + ("_first" if beaten <= 0 else "_repeat")
 	return String(lines.get(key, ""))
 
+## The `needle` of the boss line context (when.needle): only Кощей has one
+## (KoscheiBoss: the needle is out of the egg, or the hero brought the egg).
+func story_needle() -> bool:
+	return false
+
 ## The line for `moment` (intro, defeat, hero_death): dialogue.json boss_lines
 ## by StoryRules.boss_line (kills = beaten before this fight, deaths to it,
 ## flags; repeat-visit variants by count), else the bosses.json row text. Only
@@ -197,7 +202,7 @@ static func pick_line(lines: Dictionary, moment: String, beaten: int) -> String:
 func story_line(moment: String) -> String:
 	var meta: MetaState = _meta()
 	if meta != null and Tune.table("bosses").has(boss_id):
-		var l := StoryRules.boss_line(StoryRules.boss_bank(), boss_id, moment, StoryRules.boss_ctx(meta, boss_id, maxi(beaten_before, 0)))
+		var l := StoryRules.boss_line(StoryRules.boss_bank(), boss_id, moment, StoryRules.boss_ctx(meta, boss_id, maxi(beaten_before, 0), story_needle()))
 		if not l.is_empty():
 			if bool(l.get("once", false)):
 				meta.story.said[String(l.id)] = true
