@@ -82,6 +82,8 @@ var trophy_colour: Color = Color.WHITE
 var arena: BossArena
 var _fx: Node2D
 var _ui: Node2D
+## The screen boss bar, banner and line bubble (UX-5, src/ui/boss_bar.gd).
+var bar: BossBar
 
 # ---------------- Навьи стадии (design/gdd/navi-turns.md §3.6, F4) ----------------
 
@@ -284,6 +286,7 @@ func _ready() -> void:
 	_ui.z_index = Darkness.Z + 2
 	_ui.draw.connect(_draw_ui)
 	add_child(_ui)
+	bar = BossBar.attach(self)
 	_place_cache.call_deferred()
 	arena = BossArena.attach(self)
 
@@ -833,49 +836,30 @@ static func zone_fill(k: float) -> float:
 static func threat_col(left: float) -> Color:
 	return Color(1.0, 0.97, 0.92) if left <= Tune.f("windup_blink") else GameSettings.threat()
 
-## Floating line and the wide boss bar, above the darkness.
+## What the screen boss bar shows (UX-5, BossBar): {name, weak, colour,
+## marks, hp_k, trophy, trophy_colour}. Display data only.
+func bar_info() -> Dictionary:
+	var bar_c := Color("#c8503e") if phase >= 2 else Color("#7fae5a")
+	if stage_i > 0:
+		bar_c = stage_look.glow
+	var ttl := Loc.t(title) if stage_i <= 0 else "%s · %s" % [Loc.t(title), Loc.t(String(stage_row.get("name", "")))]
+	var weak := ""
+	# БС-4: in the last phase her folk weakness shows by the name.
+	if finisher_on and phase >= (weak_from if weak_from > 0 else last_phase()):
+		var wt := String(BossFinisher.row_for(Tune.table(BossFinisher.TABLE), boss_id).get("title", "")).to_lower()
+		if wt != "":
+			weak = Loc.t("Слабость: " + wt)
+	return { "name": ttl, "weak": weak, "colour": bar_c, "marks": stats.get("phase_marks", []),
+		"hp_k": maxf(hp, 0.0) / maxf(max_hp, 1.0), "trophy": trophy_name, "trophy_colour": trophy_colour }
+
+## World point the line bubble points at: just over the head.
+func bubble_anchor() -> Vector2:
+	return position + Vector2(0, -h * maxf(vis_scale, 1.0) - 16.0)
+
+## Over-the-darkness world layer: only the Навь entry ring now (the bar, the
+## name and the line moved to the screen BossBar, UX-5).
 func _draw_ui() -> void:
-	var font: Font = ThemeDB.fallback_font
-	var at := position + Vector2(0, -h * maxf(vis_scale, 1.0) - 40)
-	if not dead:
-		var bw := 220.0
-		_ui.draw_rect(Rect2(at.x - bw / 2.0, at.y, bw, 8), Color(0, 0, 0, 0.7))
-		var bar_c := Color("#c8503e") if phase >= 2 else Color("#7fae5a")
-		if stage_i > 0:
-			bar_c = stage_look.glow
-		_ui.draw_rect(Rect2(at.x - bw / 2.0, at.y, bw * maxf(hp, 0.0) / maxf(max_hp, 1.0), 8), bar_c)
-		for m: Variant in stats.get("phase_marks", []):
-			var mx := at.x - bw / 2.0 + bw * float(m)
-			_ui.draw_line(Vector2(mx, at.y - 2), Vector2(mx, at.y + 10), Color.WHITE, 2.0)
-		var ttl := Loc.t(title) if stage_i <= 0 else "%s · %s" % [Loc.t(title), Loc.t(String(stage_row.get("name", "")))]
-		_ui.draw_string_outline(font, at + Vector2(-bw, -6), ttl, HORIZONTAL_ALIGNMENT_CENTER, bw * 2.0, 18, 4, Color.BLACK)
-		_ui.draw_string(font, at + Vector2(-bw, -6), ttl, HORIZONTAL_ALIGNMENT_CENTER, bw * 2.0, 18, Color("#e8dcb8"))
-		# БС-4: in the last phase her folk weakness shows under the bar.
-		if trophy_name != "":
-			TrophyRules.draw_badge(_ui, at + Vector2(-bw / 2.0 - 30.0, 4.0), trophy_name, trophy_colour)
-		if finisher_on and phase >= (weak_from if weak_from > 0 else last_phase()):
-			var weak := "Слабость: " + String(BossFinisher.row_for(Tune.table(BossFinisher.TABLE), boss_id).get("title", "")).to_lower()
-			var wa := 0.88 + 0.12 * sin(anim * 4.0)
-			var wt := Loc.t(weak)
-			var ww := font.get_string_size(wt, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 20.0
-			# a dark plate under the line so it reads over the boss and the swamp
-			_ui.draw_rect(Rect2(at.x - ww / 2.0, at.y + 14, ww, 24), Color(0.04, 0.03, 0.02, 0.72 * wa))
-			_ui.draw_string_outline(font, at + Vector2(-bw, 32), wt, HORIZONTAL_ALIGNMENT_CENTER, bw * 2.0, 18, 4, Color(0, 0, 0, wa))
-			_ui.draw_string(font, at + Vector2(-bw, 32), wt, HORIZONTAL_ALIGNMENT_CENTER, bw * 2.0, 18, Color(1.0, 0.86, 0.42, wa))
 	_draw_stage_ring(_ui)
-	if line_t > 0.0 and line != "":
-		var a := clampf(line_t * 2.0, 0.0, 1.0)
-		# Wrapped, grown upward and kept on screen: a long line by a boss near
-		# the arena edge used to run off the view (w4 screenshot review).
-		var s := Loc.t("«%s»" % line)
-		var lw := 620.0
-		var tall := font.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_CENTER, lw, 26, 3).y
-		var inv := _ui.get_canvas_transform().affine_inverse()
-		var left := (inv * Vector2.ZERO).x + 16.0
-		var right := (inv * Vector2(_ui.get_viewport_rect().size.x, 0.0)).x - 16.0
-		var lp := Vector2(clampf(at.x - lw * 0.5, left, maxf(right - lw, left)), at.y - 34.0 - maxf(tall - 30.0, 0.0))
-		_ui.draw_multiline_string_outline(font, lp, s, HORIZONTAL_ALIGNMENT_CENTER, lw, 26, 3, 6, Color(0, 0, 0, a))
-		_ui.draw_multiline_string(font, lp, s, HORIZONTAL_ALIGNMENT_CENTER, lw, 26, 3, Color(0.85, 1.0, 0.75, a))
 
 # ---------------- context ----------------
 
@@ -1334,8 +1318,4 @@ func _draw_stage_ring(c: CanvasItem) -> void:
 	c.draw_arc(center(), r, 0.0, TAU, 64, Color(0.02, 0.02, 0.05, 0.8 * (1.0 - k)), 16.0)
 	c.draw_arc(center(), r, 0.0, TAU, 64, Color(glow, 0.9 * (1.0 - k)), 9.0)
 	c.draw_arc(center(), r * 0.6, 0.0, TAU, 48, Color(stage_look.tint, 0.6 * (1.0 - k)), 5.0)
-	var font: Font = ThemeDB.fallback_font
-	var nm := String(stage_row.get("name", ""))
-	var at := position + Vector2(-300, -h - 120)
-	c.draw_string_outline(font, at, nm, HORIZONTAL_ALIGNMENT_CENTER, 600, 34, 8, Color(0, 0, 0, 1.0 - k * 0.5))
-	c.draw_string(font, at, nm, HORIZONTAL_ALIGNMENT_CENTER, 600, 34, Color(glow, 1.0 - k * 0.5))
+	# the stage name shows on the BossBar banner (UX-5: nothing over the head)

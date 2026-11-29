@@ -671,31 +671,21 @@ func _draw_code_head(hd: Dictionary, p: Vector2, side: int, look: int, col: Colo
 		var pk := 0.6 + 0.4 * sin(anim * 8.0)
 		_fx.draw_arc(p, hw * 0.55, 0.0, TAU, 40, Color(1.0, 0.95, 0.5, 0.5 * pk), 5.0)
 
-## Boss bar and lines at the top of the view (the body is beyond the frame).
+## The bubble points at the heads (the body is beyond the frame): over the
+## middle of the living heads.
+func bubble_anchor() -> Vector2:
+	var sum := Vector2.ZERO
+	var n := 0
+	for hd: Dictionary in heads:
+		if String(hd.get("st", "")) != "dead":
+			sum += hd.p as Vector2
+			n += 1
+	if n == 0:
+		return super()
+	return sum / n + Vector2(0, -stat("head_h") * 0.6)
+
+## The bar, name and line are the screen BossBar (UX-5); only the Навь ring here.
 func _draw_ui() -> void:
-	var v := view_rect()
-	var font: Font = ThemeDB.fallback_font
-	var at := Vector2(v.get_center().x, v.position.y + 70.0)
-	if not dead:
-		var bw := 420.0
-		_ui.draw_rect(Rect2(at.x - bw / 2.0, at.y, bw, 10), Color(0, 0, 0, 0.7))
-		var bar_c := Color("#c8503e") if phase >= 2 else Color("#7fae5a")
-		if in_stage():
-			bar_c = stage_look.glow
-		_ui.draw_rect(Rect2(at.x - bw / 2.0, at.y, bw * maxf(hp, 0.0) / maxf(max_hp, 1.0), 10), bar_c)
-		for m: Variant in stats.get("phase_marks", []):
-			var mx := at.x - bw / 2.0 + bw * float(m)
-			_ui.draw_line(Vector2(mx, at.y - 2), Vector2(mx, at.y + 12), Color.WHITE, 2.0)
-		var ttl := Loc.t(title) if not in_stage() else "%s · %s" % [Loc.t(title), Loc.t(String(stage_row.get("name", "")))]
-		_ui.draw_string_outline(font, at + Vector2(-bw / 2.0, -6), ttl, HORIZONTAL_ALIGNMENT_CENTER, bw, 18, 4, Color.BLACK)
-		_ui.draw_string(font, at + Vector2(-bw / 2.0, -6), ttl, HORIZONTAL_ALIGNMENT_CENTER, bw, 18, Color("#e8dcb8"))
-		if trophy_name != "":
-			TrophyRules.draw_badge(_ui, at + Vector2(-bw / 2.0 - 30.0, 5.0), trophy_name, trophy_colour)
-	if line_t > 0.0 and line != "":
-		var al :=clampf(line_t * 2.0, 0.0, 1.0)
-		var lp := at + Vector2(-360, 50)
-		_ui.draw_string_outline(font, lp, Loc.t("«%s»" % line), HORIZONTAL_ALIGNMENT_CENTER, 720, 24, 6, Color(0, 0, 0, al))
-		_ui.draw_string(font, lp, Loc.t("«%s»" % line), HORIZONTAL_ALIGNMENT_CENTER, 720, 24, Color(1.0, 0.85, 0.6, al))
 	_draw_stage_ring(_ui)
 
 ## What the fight shows now, for the boss check's screenshots: "warn" while an
