@@ -25,6 +25,9 @@ var base: float = -1.0
 var tint: Color = Color(0, 0, 0, 0)
 ## Ash level "Навь темнее" open (0/1).
 var ash_level: int = 0
+## Darkness held at least at this by a room event until it ends (GD-08 lamp
+## encounter: the lamp went out), 0 = none.
+var hold: float = 0.0
 ## Last values sent to the shader (read by checks and the HUD).
 var light_r: float = 0.0
 var dk: float = 0.0
@@ -53,6 +56,7 @@ func _process(_dt: float) -> void:
 	dk = AmuletRules.darkness(Tune.data, calm, ash_level, world.flash, base)
 	if p.flare_t > 0.0:
 		dk = minf(Tune.f("darkness_max"), dk + Tune.f("windup_dim"))
+	dk = maxf(dk, hold)
 	var spots: Array[Vector4] = []
 	for n in get_tree().get_nodes_in_group("enemies"):
 		var e := n as Enemy

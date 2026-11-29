@@ -9,7 +9,11 @@
 ## Kinds: ambush (waves, win when every wave is out and dead), defend (hold
 ## the чур `survive` s while nearby enemies drain it; drained = failed),
 ## bombard (ranged waves on the high ledge), nest (broods while the nest
-## stands; broken nest = won). Not won by time_max = failed (roots open).
+## stands; broken nest = won), lamp (a defend whose чур is a lamp: drained, it
+## goes out — the room goes dark — and the hold goes on), hunt (an elite quarry
+## that leaves at time_max; killed = won), guard (клад: win the waves while
+## the enemies carry off at most items - keep_min of the items). Not won by
+## time_max = failed (roots open).
 class_name EncounterRunner
 extends RefCounted
 
@@ -28,14 +32,21 @@ var next_wave: int = 0
 var clear_t: float = 0.0
 var chur_hp: float = 0.0
 var brood_t: float = 0.0
-## Why it failed ("time", "chur"), "" otherwise.
+## Why it failed ("time", "chur", "fled", "carried"), "" otherwise.
 var why: String = ""
+## Lamp kind: the lamp went out (the room is dark until the fight ends).
+var lamp_out: bool = false
+
+## Win rules that keep the hold going when the чур is drained.
+const LAMP_KEY: String = "lamp"
 
 ## Runner of encounter `row` with the kinds table `kinds` (encounters.json "kinds").
 static func make(row: Dictionary, kinds: Dictionary) -> EncounterRunner:
 	var r := EncounterRunner.new()
 	r.def = row
-	r.kind_row = kinds.get(String(row.get("kind", "")), {})
+	r.kind_row = (kinds.get(String(row.get("kind", "")), {}) as Dictionary).duplicate()
+	# A row's "tune" overrides its kind's numbers (drake_nest nest_hits, kladovaya time_max).
+	r.kind_row.merge(row.get("tune", {}) as Dictionary, true)
 	r.chur_hp = float(r.kind_row.get("chur_hp", 0.0))
 	return r
 
@@ -53,7 +64,7 @@ func _go(to: String) -> bool:
 func start() -> bool:
 	return _go("active")
 
-## The kind's win rule: "waves", "survive" or "nest".
+## The kind's win rule: "waves", "survive", "nest", "hunt" or "keep".
 func win_rule() -> String:
 	return String(kind_row.get("win", "waves"))
 
@@ -62,9 +73,11 @@ func waves() -> Array:
 	return def.get("waves", [])
 
 ## One tick of `dt` s. ctx: alive (encounter enemies alive), attackers (alive
-## enemies within chur_r of the чур), nest_broken (bool). Returns the events
-## in order: {ev: "spawn", wave: i}, {ev: "brood"}, {ev: "won"},
-## {ev: "failed", why}. Pure apart from the runner's own state.
+## enemies within chur_r of the чур), nest_broken (bool), quarry_dead (hunt;
+## absent = every spawned enemy dead), lost (guard: items carried off).
+## Returns the events in order: {ev: "spawn", wave: i}, {ev: "brood"},
+## {ev: "lamp_out"}, {ev: "won"}, {ev: "failed", why}. Pure apart from the
+## runner's own state.
 func tick(dt: float, ctx: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if state != "active":
@@ -96,7 +109,13 @@ func tick(dt: float, ctx: Dictionary) -> Array[Dictionary]:
 	match win_rule():
 		"survive":
 			chur_hp -= float(ctx.get("attackers", 0)) * float(kind_row.get("chur_dps", 0.0)) * dt
-			if chur_hp <= 0.0:
+			if chur_hp <= 0.0 and bool(kind_row.get(LAMP_KEY, false)):
+				# Lamp: out, the room goes dark, the hold goes on (no fail).
+				chur_hp = 0.0
+				if not lamp_out:
+					lamp_out = true
+					out.append({ "ev": "lamp_out" })
+			elif chur_hp <= 0.0:
 				chur_hp = 0.0
 				why = "chur"
 				_go("failed")
@@ -116,6 +135,27 @@ func tick(dt: float, ctx: Dictionary) -> Array[Dictionary]:
 				brood_t = 0.0
 				if int(ctx.get("alive", 0)) < int(kind_row.get("brood_max", 5)):
 					out.append({ "ev": "brood" })
+		"hunt":
+			var dead_q := bool(ctx.get("quarry_dead", int(ctx.get("alive", 0)) == 0))
+			if next_wave >= ws.size() and dead_q and out.is_empty():
+				_go("won")
+				out.append({ "ev": "won" })
+				return out
+			if t >= float(kind_row.get("time_max", 20.0)):
+				why = "fled"
+				_go("failed")
+				out.append({ "ev": "failed", "why": why })
+				return out
+		"keep":
+			if int(ctx.get("lost", 0)) > int(kind_row.get("items", 3)) - int(kind_row.get("keep_min", 2)):
+				why = "carried"
+				_go("failed")
+				out.append({ "ev": "failed", "why": why })
+				return out
+			if next_wave >= ws.size() and int(ctx.get("alive", 0)) == 0 and out.is_empty():
+				_go("won")
+				out.append({ "ev": "won" })
+				return out
 		_:
 			if next_wave >= ws.size() and int(ctx.get("alive", 0)) == 0 and out.is_empty():
 				_go("won")
@@ -133,19 +173,61 @@ func done() -> bool:
 
 # ------------------------------------------------------------- level helpers
 
+## Location id (locations.json key: 1 swamp, 2 forest, 3 frost, 4 bridge,
+## 5 koschei) played at route position `tier`. The route is linear today, so
+## the id is the tier; a route-order system swaps it here only (encounters
+## "loc" lists location ids). Pure.
+static func location_id(tier: int) -> int:
+	return tier
+
 ## Encounters of the table (`enc` = encounters.json) open for `tier` at stage
-## role `stage` (zaslon / elite). Pure.
-static func candidates(enc: Dictionary, tier: int, stage: String) -> Array:
+## role `stage` (zaslon / elite) in location `loc` (-1 = location_id(tier)).
+## Rows with loc [] are generic: in a location whose per_tier.generic_weight
+## entry is > 0 they come with that weight instead of their own (LD-6: local
+## encounters show more often in Л4/Л5). Pure; rows are copied when reweighted.
+static func candidates(enc: Dictionary, tier: int, stage: String, loc: int = -1) -> Array:
 	var out: Array = []
+	var lid := location_id(tier) if loc < 0 else loc
+	var gw: Array = (enc.get("per_tier", {}) as Dictionary).get("generic_weight", [])
+	var g := float(gw[clampi(lid - 1, 0, gw.size() - 1)]) if not gw.is_empty() else 0.0
 	for row: Dictionary in enc.get("list", []):
 		if int(row.get("tier_min", 1)) > tier:
 			continue
 		var locs: Array = row.get("loc", [])
-		if not locs.is_empty() and not locs.has(tier):
+		if not locs.is_empty() and not locs.any(func(x: Variant) -> bool: return int(x) == lid):
 			continue
 		if (row.get("stages", []) as Array).has(stage):
-			out.append(row)
+			if locs.is_empty() and g > 0.0:
+				var r2 := row.duplicate()
+				r2["weight"] = g
+				out.append(r2)
+			else:
+				out.append(row)
 	return out
+
+## `enc` with per_tier.trail_chance cut for a save of `runs` finished runs
+## (GD-08): the first location's trails hold encounters only from
+## per_tier.trail_l1_runs runs on. Returns `enc` itself when nothing changes,
+## else a copy. Pure.
+static func for_runs(enc: Dictionary, runs: int) -> Dictionary:
+	var pt: Dictionary = enc.get("per_tier", {})
+	var ch: Array = pt.get("trail_chance", [])
+	if ch.is_empty() or runs >= int(pt.get("trail_l1_runs", 0)) or float(ch[0]) == 0.0:
+		return enc
+	var o := enc.duplicate()
+	var pt2 := pt.duplicate()
+	var ch2 := ch.duplicate()
+	ch2[0] = 0.0
+	pt2["trail_chance"] = ch2
+	o["per_tier"] = pt2
+	return o
+
+## Guard (клад) item carry step: `progress` s an enemy has stood at an item
+## grows by `dt` while `near` > 0 enemies are within grab_r, and falls back
+## at the same rate otherwise; returns the new progress (>= grab_t = carried
+## off). Pure.
+static func carry_step(progress: float, near: int, dt: float) -> float:
+	return progress + dt if near > 0 else maxf(0.0, progress - dt)
 
 ## Weighted pick of one encounter id among `rows`; "" when empty. Pure given `rng`.
 static func pick_id(rng: RandomNumberGenerator, rows: Array) -> String:
@@ -170,7 +252,7 @@ static func row(enc: Dictionary, id: String) -> Dictionary:
 
 ## Kinds of the roster open in room `k` (`intro` = locations.json intro) whose
 ## pack role passes `pool` ("ranged": ranged; "front": front roles of
-## recipes; "fodder": fodder and flyers), without spot kinds. Pure.
+## recipes; "fodder": fodder and flyers; "flyer": flyers), without spot kinds. Pure.
 static func pool_kinds(pool: String, k: int, intro: Dictionary, table: Dictionary, rc: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	for id: String in intro:
@@ -185,6 +267,8 @@ static func pool_kinds(pool: String, k: int, intro: Dictionary, table: Dictionar
 				ok = (rc.get("front_roles", []) as Array).has(role)
 			"fodder":
 				ok = role == "fodder" or role == "flyer"
+			"flyer":
+				ok = role == "flyer"
 		if ok:
 			out.append(id)
 	return out
@@ -202,7 +286,13 @@ static func wave_kinds(rng: RandomNumberGenerator, wave: Dictionary, tier: int, 
 	var kinds: Array[String] = []
 	var slots: Array[String] = []
 	var pool := String(wave.get("pack", "recipe"))
-	var max_n := int(tune.get("encounter_wave_max", 6))
+	var max_n := mini(int(tune.get("encounter_wave_max", 6)), int(wave.get("max", 99)))
+	var only: Array[String] = []
+	for id: Variant in wave.get("kinds", []):
+		if intro.has(String(id)) and int(intro[String(id)]) <= k and table.has(String(id)):
+			only.append(String(id))
+	if not only.is_empty():
+		pool = "only"
 	if pool == "recipe":
 		var always := rc.duplicate()
 		always["share"] = 1.0
@@ -213,7 +303,7 @@ static func wave_kinds(rng: RandomNumberGenerator, wave: Dictionary, tier: int, 
 		else:
 			pool = "front"
 	if kinds.is_empty():
-		var ids := pool_kinds(pool, k, intro, table, rc)
+		var ids := only if pool == "only" else pool_kinds(pool, k, intro, table, rc)
 		if ids.is_empty():
 			ids = pool_kinds("front", k, intro, table, rc)
 		if ids.is_empty():
