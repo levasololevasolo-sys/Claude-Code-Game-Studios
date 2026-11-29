@@ -9,6 +9,6 @@
     { "id": "sever", "action": "strike", "text": "Бей ({key}) в голову, пока враг замахивается: голова полетит во врагов", "done": ["sever_head"] },
     { "id": "dash", "action": "dash", "text": "{key} — перекат: сквозь удар и снаряд", "done": ["dash", "roll"] },
     { "id": "parry", "action": "parry", "text": "{key} в миг удара врага — парирование", "done": ["parry"] },
-    { "id": "flare", "action": "flare", "text": "Коло полно — {key}: Вспышка", "done": ["flare"], "needs_full": true }
+    { "id": "flare", "action": "flare", "text": "Круг Вспышки полон — {key}: Вспышка", "done": ["flare"], "needs_full": true }
   ]
 }

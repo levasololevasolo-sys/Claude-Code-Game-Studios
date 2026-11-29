@@ -419,10 +419,13 @@ func _weapon_rows(ids: Array) -> Array:
 		var owned: bool = (meta.subs if it.sub else meta.weapons).get(it.id, false)
 		var cost := ShopRules.weapon_price(row)
 		var worn: bool = (meta.sub if it.sub else meta.weapon) == it.id
-		var state := ("в руках на старте" + (" — снять" if it.sub else "")) if worn else ("куплено — взять на старт" if owned else ShopRules.cost_text(cost))
+		var state := ("в руках на старте" + (" — снять" if it.sub else "")) if worn else ("куплено — взять на старт" if owned else "")
 		var ok: bool = owned or ShopRules.can_pay(meta, cost)
+		# UX review 2026-11-29: the price sits right of the name, each currency
+		# marked as there / short (ShopScreen draws `price`).
 		out.append({ "text": "%s%s" % [row.get("name", it.id), "  (доп.)" if it.sub else ""],
-			"sub": "%s · %s" % [row.get("tip", ""), state], "enabled": ok, "note": "" if ok else "Не хватает" })
+			"sub": String(row.get("tip", "")) + ((" · " + state) if state != "" else ""), "enabled": ok, "note": "" if ok else "Не хватает",
+			"price": [] if owned else ShopRules.price_parts(meta, cost), "owned": owned })
 	return out
 
 ## Офеня's barter pairs [from, to] over cfg.ids.

@@ -150,6 +150,9 @@ func press_pass() -> void:
 	if stage == "ask" and not _passed:
 		_passed = true
 
+func _input(ev: InputEvent) -> void:
+	InputGlyph.note(ev)
+
 func _unhandled_input(ev: InputEvent) -> void:
 	if ev.is_action_pressed(&"ui_cancel") and skip_allowed() and not _done:
 		get_viewport().set_input_as_handled()
@@ -224,7 +227,9 @@ func _draw() -> void:
 		draw_circle(Vector2(tx + 40, g - 450), 12, Color("#FFC870"))
 		draw_rect(Rect2(tx - 40, g - 480, 46, 90), Color("#140E0A"))
 	if stage in ["watch", "meet", "ask", "pass", "walk"]:
-		draw_line(Vector2(tx + 70, g - 300), Vector2(mid, g + 30), Color("#6E6A62"), 5.0)
+		# UX review 2026-11-29: the bare grey line read as a stray stroke; now
+		# a sagging iron chain in ink, link by link.
+		_draw_chain(Vector2(tx + 70, g - 300), Vector2(mid, g - 60), 60.0)
 	# the post with a carved face
 	var px := float(_row.get("post_x", 1400))
 	if _post:
@@ -274,7 +279,35 @@ func _draw() -> void:
 			draw_circle(Vector2(hx + sin(tm * 2.0 + k) * 30.0 + 14, top - 6), 6, Color("#FF6A1A"))
 	# the «Пропустить» prompt over the hero
 	if stage == "ask" and world.player:
-		var hp := world.player.position + Vector2(0, -Player.H - 60.0)
-		var s := String(_row.get("prompt", "[E] Пропустить"))
-		draw_string_outline(font, hp + Vector2(-200, 0), s, HORIZONTAL_ALIGNMENT_CENTER, 400, 30, 6, Color.BLACK)
-		draw_string(font, hp + Vector2(-200, 0), s, HORIZONTAL_ALIGNMENT_CENTER, 400, 30, Color("#FFC94A"))
+		# UX review 2026-11-29: key and pad glyphs (interact = E / pad B), well
+		# clear of the hero's head.
+		var hp := world.player.position + Vector2(0, -Player.H - float(_row.get("prompt_lift", 150)))
+		var s := String(_row.get("prompt", "Пропустить"))
+		var pw := InputGlyph.prompt_w("E", "B", s, 30)
+		InputGlyph.draw_prompt(self, hp - Vector2(pw * 0.5, 0.0), "E", "B", s, 30, Color("#FFC94A"), 6)
+
+## A sagging iron chain from `a` to `b` (`sag` px at the middle): ink under
+## iron, then the links as small outlined ovals.
+func _draw_chain(a: Vector2, b: Vector2, sag: float) -> void:
+	var pts := PackedVector2Array()
+	var n := 48
+	for i in n + 1:
+		var t := float(i) / n
+		pts.append(a.lerp(b, t) + Vector2(0, sag * 4.0 * t * (1.0 - t)))
+	draw_polyline(pts, InputGlyph.INK, 9.0)
+	draw_polyline(pts, Color("#4E4A52"), 4.0)
+	const STEP := 22.0
+	var walked := 0.0
+	var next := 0.0
+	for i in n:
+		var p0 := pts[i]
+		var d := pts[i + 1] - p0
+		var seg := d.length()
+		while next <= walked + seg:
+			var c := p0 + d / seg * (next - walked)
+			draw_set_transform(c, d.angle(), Vector2(1.0, 0.55))
+			draw_arc(Vector2.ZERO, 9.0, 0.0, TAU, 12, InputGlyph.INK, 4.0)
+			draw_arc(Vector2.ZERO, 9.0, 0.0, TAU, 12, Color("#7A7682"), 2.0)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			next += STEP
+		walked += seg

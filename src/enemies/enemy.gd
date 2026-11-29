@@ -1003,9 +1003,12 @@ func draw_numbers(ci: CanvasItem) -> void:
 		var crit := bool(n.get("crit", false))
 		var fs := 30 if crit else 22
 		var txt := (str(n.v) + "!") if crit else str(n.v)
-		var col := Color(1.0, 0.78, 0.2, n.t / life) if crit else Color(1, 0.9, 0.5, n.t / life)
+		# UX review 2026-11-29: numbers faded into the bright Flare ring; a thick
+		# ink outline now, and the number stays solid until its last third.
+		var a := clampf(3.0 * n.t / life, 0.0, 1.0)
+		var col := Color(1.0, 0.78, 0.2, a) if crit else Color(1, 0.9, 0.5, a)
 		var at := Vector2(n.x - 8, -h - 26 - stack - (life - n.t) * 60.0)
-		ci.draw_string_outline(font, at, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5 if crit else 4, Color(0.1, 0.05, 0.0, n.t / life))
+		ci.draw_string_outline(font, at, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 9 if crit else 8, Color(0.055, 0.04, 0.03, a))
 		ci.draw_string(font, at, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 
 ## Adds `v` to the floating numbers: within `window` s of the newest one it is

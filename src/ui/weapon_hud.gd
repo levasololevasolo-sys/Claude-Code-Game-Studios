@@ -8,6 +8,13 @@ extends Control
 var hero: Player
 
 const W: float = 420.0
+## Weapon icon size, px, and the text column right of it.
+const ICON: float = 54.0
+const TEXT_X: float = 102.0
+## Smallest text size on the panel, 1080p px (UX review 2026-11-29).
+const SMALL: int = 22
+## Empty secondary slot line.
+const NO_SUB: String = "доп. оружия нет"
 const ICONS: String = "res://assets/art/icons/weapons/weapon_icons.json"
 static var _icons: Dictionary = {}
 
@@ -35,28 +42,42 @@ func _process(_dt: float) -> void:
 func _draw() -> void:
 	if hero == null or not is_instance_valid(hero):
 		return
+	# UX review 2026-11-29: the icon sits right beside the name (it floated at
+	# the far edge), the panel hugs its content, small texts at 22 px or more
+	# (about 15 px at 720p).
 	var font := UiFont.get_font()
-	draw_rect(Rect2(0, 0, W, 118), Color(0.03, 0.05, 0.06, 0.72))
 	var w := hero.weapon
-	key_cap(self, font, Vector2(8, 10), "J")
+	var s := hero.sub
+	var kind := String(w.row().get("kind_name", w.body().get("name", ""))) if w else ""
+	var wide := TEXT_X + 120.0
+	if w:
+		wide = maxf(wide, TEXT_X + font.get_string_size(w.title(), HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x)
+		wide = maxf(wide, TEXT_X + 70.0 + font.get_string_size(kind, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL).x)
+	if s:
+		wide = maxf(wide, TEXT_X + font.get_string_size(s.title(), HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x + 70.0)
+	else:
+		wide = maxf(wide, 40.0 + font.get_string_size(NO_SUB, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL).x)
+	wide = minf(wide + 14.0, W)
+	draw_rect(Rect2(0, 0, wide, 124), Color(0.03, 0.05, 0.06, 0.72))
+	key_cap(self, font, Vector2(8, 18), "J")
 	if w:
 		if _wi:
-			draw_texture_rect(_wi, Rect2(W - 64, 4, 56, 56), false)
-		draw_string(font, Vector2(40, 30), w.title(), HORIZONTAL_ALIGNMENT_LEFT, 300, 26, w.colour() if w.q < 3 else Color("#ffd27a"))
-		WeaponDrop.draw_stars(self, Vector2(40, 46), w.q, 8.0)
-		draw_string(font, Vector2(110, 54), String(w.row().get("kind_name", w.body().get("name", ""))), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.92, 0.9, 0.84, 0.85))
-	var s := hero.sub
-	key_cap(self, font, Vector2(8, 72), "U")
+			draw_texture_rect(_wi, Rect2(40, 4, ICON, ICON), false)
+		draw_string(font, Vector2(TEXT_X, 28), w.title(), HORIZONTAL_ALIGNMENT_LEFT, W - TEXT_X, 26, w.colour() if w.q < 3 else Color("#ffd27a"))
+		WeaponDrop.draw_stars(self, Vector2(TEXT_X, 44), w.q, 8.0)
+		draw_string(font, Vector2(TEXT_X + 70, 54), kind, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL, Color(0.95, 0.93, 0.87, 0.92))
+	key_cap(self, font, Vector2(8, 80), "U")
 	if s == null:
-		draw_string(font, Vector2(40, 92), "доп. оружия нет", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.92, 0.9, 0.84, 0.7))
+		draw_string(font, Vector2(40, 101), NO_SUB, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL, Color(0.95, 0.93, 0.87, 0.85))
 		return
 	if _si:
-		draw_texture_rect(_si, Rect2(W - 64, 68, 56, 56), false)
-	draw_string(font, Vector2(40, 92), s.title(), HORIZONTAL_ALIGNMENT_LEFT, 260, 24, s.colour() if s.q < 3 else Color("#ffd27a"))
-	WeaponDrop.draw_stars(self, Vector2(310, 86), s.q, 7.0)
+		draw_texture_rect(_si, Rect2(40, 66, ICON, ICON), false)
+	draw_string(font, Vector2(TEXT_X, 92), s.title(), HORIZONTAL_ALIGNMENT_LEFT, W - TEXT_X - 70, 24, s.colour() if s.q < 3 else Color("#ffd27a"))
+	WeaponDrop.draw_stars(self, Vector2(wide - 70, 86), s.q, 7.0)
 	var k := clampf(1.0 - hero.sub_cd / maxf(s.cooldown(), 0.01), 0.0, 1.0)
-	draw_rect(Rect2(40, 102, 360, 8), Color(1, 1, 1, 0.15))
-	draw_rect(Rect2(40, 102, 360 * k, 8), Color("#ffd27a") if k >= 1.0 else Color(0.8, 0.8, 0.8, 0.7))
+	var bw := wide - TEXT_X - 14.0
+	draw_rect(Rect2(TEXT_X, 104, bw, 8), Color(1, 1, 1, 0.15))
+	draw_rect(Rect2(TEXT_X, 104, bw * k, 8), Color("#ffd27a") if k >= 1.0 else Color(0.8, 0.8, 0.8, 0.7))
 
 ## A key drawn as a small key cap at `pos` (top left), so «I» or «J» never read
 ## as a bare stroke (review r2 D11). Static: other HUD pieces reuse it.

@@ -97,6 +97,8 @@ func play_step(step: Dictionary) -> void:
 	box.speaker = speaker
 	box.text = text
 	box.speaker_colour = col
+	# UX review 2026-11-29: over the live scene the bottom box hid the speakers.
+	box.top = not black
 	current = box
 	_show(box, 26)
 	await box.closed

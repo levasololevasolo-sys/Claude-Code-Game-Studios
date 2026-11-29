@@ -45,6 +45,23 @@ static func cost_text(cost: Dictionary) -> String:
 		parts.append("%s %d" % [RunDirector.res_name(k), int(res[k])])
 	return ", ".join(parts) if not parts.is_empty() else "даром"
 
+## Price tags of `cost` against the bank of `meta` (UX review 2026-11-29: the
+## weapon rack did not show what the player can afford): one {text, ok} per
+## currency; a short one reads «болотное железо 3/8». Pure.
+static func price_parts(meta: MetaState, cost: Dictionary) -> Array:
+	var out: Array = []
+	var e := int(cost.get("embers", 0))
+	if e > 0:
+		var ok := meta.embers >= e
+		out.append({ "text": ("угли %d" % e) if ok else ("угли %d/%d" % [meta.embers, e]), "ok": ok })
+	var res: Dictionary = cost.get("res", {})
+	for k: String in res:
+		var need := int(res[k])
+		var have := int(meta.res.get(k, 0))
+		var ok := have >= need
+		out.append({ "text": ("%s %d" % [RunDirector.res_name(k), need]) if ok else ("%s %d/%d" % [RunDirector.res_name(k), have, need]), "ok": ok })
+	return out
+
 # ---------------- armor (Потап) ----------------
 
 ## Price of tier `t` (1..max) of `slot` (armor §4.1).
