@@ -12,9 +12,19 @@
      "frames": 6,
      "loop": true
     },
+    "egg": {
+     "fps": 8,
+     "frames": 1,
+     "loop": true
+    },
     "hare": {
      "fps": 12,
      "frames": 6,
+     "loop": true
+    },
+    "needle": {
+     "fps": 8,
+     "frames": 1,
      "loop": true
     }
    },

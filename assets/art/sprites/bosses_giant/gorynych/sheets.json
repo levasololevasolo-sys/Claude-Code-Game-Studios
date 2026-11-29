@@ -69,6 +69,11 @@
      "frames": 4,
      "loop": false
     },
+    "hurt": {
+     "fps": 8,
+     "frames": 2,
+     "loop": false
+    },
     "idle": {
      "fps": 6,
      "frames": 4,
@@ -104,6 +109,11 @@
     "down": {
      "fps": 8,
      "frames": 4,
+     "loop": false
+    },
+    "hurt": {
+     "fps": 8,
+     "frames": 2,
      "loop": false
     },
     "idle": {

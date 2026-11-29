@@ -54,6 +54,11 @@
   },
   "stupa": {
    "anims": {
+    "death": {
+     "fps": 8,
+     "frames": 5,
+     "loop": false
+    },
     "dive": {
      "fps": 8,
      "frames": 4,

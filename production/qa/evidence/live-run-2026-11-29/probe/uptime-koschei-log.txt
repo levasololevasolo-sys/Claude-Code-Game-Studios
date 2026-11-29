@@ -1,0 +1,6 @@
+reference crawler accept 1.000
+koschei hp 2177, blow 12.1 every 12 frames
+phase 1: 10.4 s, reach 0.88, accept 1.00, uptime 0.885
+phase 2: 9.8 s, reach 0.67, accept 1.82, uptime 1.224
+phase 3: 11.8 s, reach 0.75, accept 1.00, uptime 0.746
+koschei: beaten in 32.0 s, reach 0.77, accept 1.22, uptime 0.938
