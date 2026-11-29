@@ -15,6 +15,12 @@
 ##   with the broom (a fire trail), pounds from above (a shadow). After every
 ##   series of 2-3 attacks she LANDS and sits for ground_t s: full damage;
 ##   in the air ×air_mult.
+## - Навья стадия «Навья Яга» (виток 3+, design/gdd/navi-turns.md §3.6): she
+##   sets the stupa down on the floor in the Навь tint (full damage there);
+##   Избушка, к лесу задом (a chicken-foot shadow follows the hero, locks, the
+##   hut's foot comes down, ×3), Помело-круг (stripes at both edges, she sweeps
+##   the floor there and back leaving fire in segments), Котёл (she stirs a
+##   cauldron: a fan of flasks and two crows). Numbers: navi.json boss_stages.yaga.
 ## All numbers: bosses.json "yaga". Sheets: BossSheets forms yaga / hut / stupa.
 class_name YagaBoss
 extends LairBoss
@@ -113,7 +119,7 @@ func hurt(hit: Hit) -> float:
 	if mode == "hut" and st == "kneel":
 		hit.dmg *= stat("door_mult")
 	if mode == "stupa":
-		hit.dmg = stupa_dmg(hit.dmg, st == "grounded", stat("air_mult"))
+		hit.dmg = stupa_dmg(hit.dmg, st == "grounded" or (in_stage() and not st in ["nv_sweep", "nv_turn"]), stat("air_mult"))
 	return super(hit)
 
 func _move(dt: float) -> void:
@@ -147,12 +153,14 @@ func _to(s: String, time: float) -> void:
 	t = time
 
 func think(dt: float, hp_pos: Vector2) -> void:
-	t -= dt
-	line_t -= dt
 	if st != _prev_st:
 		_prev_st = st
 		st_t = 0.0
 	st_t += dt
+	if navi_think(dt, hp_pos):
+		return
+	t -= dt
+	line_t -= dt
 	var dx := hp_pos.x - position.x
 	var mw := stat("min_windup")
 	match mode:
@@ -415,14 +423,6 @@ func _enter_rage() -> void:
 	elif phase >= 3 and mode == "hut":
 		_to("collapse", stat("collapse_time"))
 
-## The view in world space (the arena out of a world).
-func view_rect() -> Rect2:
-	if world and is_inside_tree() and get_viewport():
-		var r := get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect()
-		if r.size.x > 10.0:
-			return r
-	return Rect2(0.0, ground() - 640.0, room_w if room_w > 0.0 else 1280.0, 720.0)
-
 static func edge_x(v: Rect2, side: int) -> float:
 	return v.end.x if side > 0 else v.position.x
 
@@ -436,22 +436,29 @@ func _pestle(hp_pos: Vector2) -> void:
 	if world:
 		world.add_shake(stat("pestle_shake"))
 
-func _flasks(from: Vector2, hp_pos: Vector2, n: int) -> void:
+## Flasks in arcs at the hero, `gap` px apart (brew_gap by default); `dmgk`
+## (×boss dmg of a direct hit) overrides brew_dmg_mult when >= 0.
+func _flasks(from: Vector2, hp_pos: Vector2, n: int, gap: float = -1.0, dmgk: float = -1.0) -> void:
 	for i in n:
-		var target_x := hp_pos.x + (float(i) - float(n - 1) / 2.0) * stat("brew_gap")
+		var target_x := hp_pos.x + (float(i) - float(n - 1) / 2.0) * (stat("brew_gap") if gap < 0.0 else gap)
 		var ft := stat("brew_flight") + i * 0.08
 		var kind := "poison" if (i + attack_log.size()) % 2 == 0 else "slow"
 		hazards.append({ "kind": "flask", "p": from, "v": Vector2((target_x - from.x) / ft, -stat("brew_up")), "t": 4.0, "brew": kind })
+		if dmgk >= 0.0:
+			hazards[-1]["dmgk"] = dmgk
 
-func _crows(hp_pos: Vector2) -> void:
+## Crows from the view edges (crows_n by default); `dmgk` overrides crow_dmg_mult when >= 0.
+func _crows(hp_pos: Vector2, count: int = -1, dmgk: float = -1.0) -> void:
 	var v := view_rect()
-	var n := int(stat("crows_n"))
+	var n := int(stat("crows_n")) if count < 0 else count
 	for i in n:
 		var side := 1 if i % 2 == 0 else -1
 		var y := v.position.y + 120.0 + i * 70.0
 		var from := Vector2(edge_x(v, side) + side * 60.0, y)
 		hazards.append({ "kind": "crow", "p": from, "side": side, "t": -i * stat("crow_step"), "warn": stat("crow_warn"),
 			"aim": hp_pos + Vector2(0, -Player.H / 2.0), "hit": false, "life": 3.0 })
+		if dmgk >= 0.0:
+			hazards[-1]["dmgk"] = dmgk
 
 # ---------------- hazards ----------------
 
@@ -469,7 +476,7 @@ func _tick_hazards(dt: float, hp_pos: Vector2) -> void:
 				hz.v = vv
 				hz.p = (hz.p as Vector2) + vv * dt
 				if (hz.p as Vector2).distance_to(hc) < stat("brew_r") + 14.0 and _hero_open():
-					hurt_hero(dmg * stat("brew_dmg_mult"), Hit.Kind.PROJECTILE)
+					hurt_hero(dmg * float(hz.get("dmgk", stat("brew_dmg_mult"))), Hit.Kind.PROJECTILE)
 					hz.t = 0.0
 				if (hz.p as Vector2).y >= g - 4.0:
 					hz.t = 0.0
@@ -483,7 +490,7 @@ func _tick_hazards(dt: float, hp_pos: Vector2) -> void:
 					hz.p = (hz.p as Vector2) + (hz.dir as Vector2) * stat("crow_speed") * dt
 					if not hz.hit and (hz.p as Vector2).distance_to(hc) < 26.0 and _hero_open():
 						hz.hit = true
-						hurt_hero(dmg * stat("crow_dmg_mult"), Hit.Kind.PROJECTILE)
+						hurt_hero(dmg * float(hz.get("dmgk", stat("crow_dmg_mult"))), Hit.Kind.PROJECTILE)
 					hz.life = float(hz.life) - dt
 			"fire":
 				hz.t = float(hz.t) - dt
@@ -533,6 +540,8 @@ func _tick_puddles(dt: float, hp_pos: Vector2) -> void:
 
 ## What the fight shows now (boss check screenshots).
 func check_moment() -> String:
+	if in_stage():
+		return stage_moment()
 	if st in ["kneel", "grounded"]:
 		return "open"
 	if st == "hut_enter":
@@ -582,6 +591,8 @@ func sheet_anim() -> String:
 					return "collapse"
 			return st
 		"stupa":
+			if in_stage():
+				return "sweep" if st in ["nv_sweep", "nv_turn"] else ("fly" if st == "nv_land" else "grounded")
 			match st:
 				"dive_out", "roar":
 					return "fly"
@@ -849,3 +860,186 @@ func _draw_fx() -> void:
 			var by := g - stat("leg_len") - 18.0
 			_fx.draw_rect(Rect2(bx, by, 60.0, 7.0), Color(0, 0, 0, 0.7))
 			_fx.draw_rect(Rect2(bx, by, 60.0 * legs[li] / maxf(stat("leg_hp"), 1.0), 7.0), Color("#ffb347"))
+
+# ---------------- Навья стадия «Навья Яга» ----------------
+
+## Seconds left of the hut's foot coming down (drawn), and the sweep's start x.
+var foot_t: float = 0.0
+var sweep_x0: float = 0.0
+
+func navi_plugged() -> bool:
+	return true
+
+func _on_stage_enter(_k: int) -> void:
+	if mode != "stupa":
+		mode = "stupa"
+		_apply_form()
+	position.y = ground()
+	vel = Vector2.ZERO
+	foot_t = 0.0
+
+func _stage_face_locked() -> bool:
+	return st in ["nv_sweep", "nv_turn"]
+
+func _stage_begin(id: String, hp_pos: Vector2) -> void:
+	match id:
+		"yaga_n_hut_call":
+			tx = hp_pos.x
+		"yaga_n_broom_ring":
+			dive_side = -1 if position.x < view_rect().get_center().x else 1
+
+func _stage_windup(_dt: float, hp_pos: Vector2) -> void:
+	match String(stage_move.get("id", "")):
+		"yaga_n_hut_call":
+			tx = hp_pos.x
+		"yaga_n_broom_ring":
+			var v := view_rect()
+			var lowp := Vector2(edge_x(v, dive_side) - dive_side * 100.0, ground() - stat("sweep_y"))
+			vel = (lowp - position) * 4.0
+			face = -dive_side
+
+func _stage_fire(id: String, hp_pos: Vector2) -> void:
+	match id:
+		"yaga_n_hut_call":
+			ng_n = int(nvv("stomps"))
+			st = "nv_lock"
+			t = maxf(nvv("warn"), stat("min_windup"))
+		"yaga_n_broom_ring":
+			ng_n = int(nvv("sweeps"))
+			sweep_x0 = position.x
+			st = "nv_sweep"
+			t = 3.0
+		"yaga_n_cauldron":
+			var from := Vector2(position.x + face * 110.0, ground() - 70.0)
+			_flasks(from, hp_pos, int(nvv("flasks")), stat("brew_gap") * nvv("fan"), nvv("dmg_flask"))
+			_crows(hp_pos, int(nvv("crows")), nvv("dmg_crow"))
+			_rest(stat("crow_warn"))
+		_:
+			_rest(0.0)
+
+func _stage_tick(dt: float, hp_pos: Vector2) -> void:
+	var g := ground()
+	var v := view_rect()
+	match st:
+		"nv_track":
+			vel = Vector2.ZERO
+			tx = hp_pos.x
+			if t <= 0.0:
+				st = "nv_lock"
+				t = maxf(nvv("warn"), stat("min_windup"))
+		"nv_lock":
+			vel = Vector2.ZERO
+			if t <= 0.0:
+				foot_t = stat("stomp_act")
+				if absf(hp_pos.x - tx) < nvv("w") / 2.0 + Player.W / 2.0 and hp_pos.y > g - stat("stomp_h") and _hero_open():
+					hurt_hero(nv_dmg("dmg"), Hit.Kind.STRIKE)
+				if world:
+					world.add_shake(stat("stomp_shake"))
+				ng_n -= 1
+				st = "nv_stomp"
+				t = stat("stomp_act")
+		"nv_stomp":
+			vel = Vector2.ZERO
+			if t <= 0.0:
+				if ng_n > 0:
+					st = "nv_track"
+					t = nvv("gap")
+				else:
+					_rest(0.0)
+		"nv_sweep":
+			vel = Vector2(-dive_side * nvv("sweep_speed"), 0.0)
+			position.y = g - stat("sweep_y")
+			_body_hit(hp_pos, nvv("dmg"))
+			var d := absf(position.x - sweep_x0)
+			if fmod(d, nvv("trail_on") + nvv("trail_off")) < nvv("trail_on") and int(st_t / 0.06) != int((st_t - dt) / 0.06):
+				hazards.append({ "kind": "fire", "x": position.x, "t": nvv("trail_time"), "hit": false })
+			if (dive_side > 0 and position.x < v.position.x + 80.0) or (dive_side < 0 and position.x > v.end.x - 80.0) or t <= 0.0:
+				vel = Vector2.ZERO
+				ng_n -= 1
+				if ng_n > 0:
+					dive_side = -dive_side
+					face = -dive_side
+					st = "nv_turn"
+					t = nvv("sweep_gap")
+				else:
+					st = "nv_land"
+					t = 2.0
+		"nv_turn":
+			vel = Vector2.ZERO
+			if t <= 0.0:
+				sweep_x0 = position.x
+				st = "nv_sweep"
+				t = 3.0
+		"nv_land":
+			var spot := Vector2(position.x, g)
+			vel = (spot - position) * 6.0
+			if position.distance_to(spot) < 6.0 or t <= 0.0:
+				position = spot
+				vel = Vector2.ZERO
+				_rest(0.0)
+		_:
+			_rest(0.0)
+
+func _stage_hazards(dt: float, hp_pos: Vector2) -> void:
+	foot_t -= dt
+	_tick_hazards(dt, hp_pos)
+	_tick_puddles(dt, hp_pos)
+
+func _draw_stage_fx(c: CanvasItem) -> void:
+	var g := ground()
+	var v := view_rect()
+	var glow: Color = stage_look.get("glow", Color.WHITE)
+	var id := String(stage_move.get("id", ""))
+	# Избушка: the chicken-foot shadow under the hero, then the foot
+	var hut := (st == "nv_w" and id == "yaga_n_hut_call") or st in ["nv_track", "nv_lock", "nv_stomp"]
+	if hut:
+		var locked := st == "nv_lock"
+		var th := threat_col(t) if locked else Color(glow, 0.8)
+		var hw := nvv("w") / 2.0
+		c.draw_set_transform(Vector2(tx, g - 4.0), 0.0, Vector2(1.0, 0.28))
+		c.draw_circle(Vector2.ZERO, hw + 6.0, Color(0.02, 0.01, 0.03, 0.7))
+		c.draw_circle(Vector2.ZERO, hw, Color(th, 0.55 if locked else 0.3))
+		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		for k in 3:
+			var toe := Vector2(-0.8 + k * 0.8, -1.0).normalized() * hw * 0.9
+			c.draw_line(Vector2(tx, g - 4.0), Vector2(tx + toe.x, g - 4.0 + toe.y * 0.28), th, 6.0)
+	if foot_t > 0.0 or st == "nv_lock":
+		var k2 := 1.0 if foot_t > 0.0 else 1.0 - clampf(t / maxf(nvv("warn"), 0.01), 0.0, 1.0)
+		var top := v.position.y - 40.0
+		var fy := g if foot_t > 0.0 else lerpf(top, g - 150.0, k2 * k2)
+		var lc := Color("#c98a2e")
+		c.draw_line(Vector2(tx + 30.0, top), Vector2(tx, fy - 40.0), INK, 34.0)
+		c.draw_line(Vector2(tx + 30.0, top), Vector2(tx, fy - 40.0), lc, 24.0)
+		for k in 3:
+			var toe2 := Vector2(tx - 50.0 + k * 50.0, fy - 6.0)
+			c.draw_line(Vector2(tx, fy - 40.0), toe2, INK, 16.0)
+			c.draw_line(Vector2(tx, fy - 40.0), toe2, lc.darkened(0.2), 9.0)
+	# Помело-круг: stripes at both edges at the broom's height
+	if (st == "nv_w" and id == "yaga_n_broom_ring") or st == "nv_turn":
+		var th2 := threat_col(t)
+		var y := g - stat("sweep_y") - 40.0
+		for side: int in [-1, 1]:
+			var ex := edge_x(v, side)
+			var band := Rect2(minf(ex, ex - side * 260.0), y, 260.0, 50.0)
+			c.draw_rect(band, Color(th2, 0.35))
+			c.draw_rect(band, INK, false, 6.0)
+			c.draw_rect(band, th2, false, 3.0)
+	# Котёл: the glowing cauldron she stirs; the edges glow where crows come in
+	if st == "nv_w" and id == "yaga_n_cauldron":
+		var cp := Vector2(position.x + face * 110.0, g)
+		var k3 := 1.0 - clampf(t / maxf(nvv("wind"), 0.01), 0.0, 1.0)
+		c.draw_circle(cp + Vector2(0, -60), 70.0 + 20.0 * k3, Color(glow, 0.25))
+		c.draw_colored_polygon(PackedVector2Array([cp + Vector2(-60, -70), cp + Vector2(60, -70), cp + Vector2(44, -6), cp + Vector2(-44, -6)]), INK)
+		c.draw_colored_polygon(PackedVector2Array([cp + Vector2(-52, -66), cp + Vector2(52, -66), cp + Vector2(38, -12), cp + Vector2(-38, -12)]), Color("#2a2a34"))
+		c.draw_set_transform(cp + Vector2(0, -68), 0.0, Vector2(1.0, 0.3))
+		c.draw_circle(Vector2.ZERO, 50.0, Color("#7dff6a").lerp(glow, 0.4))
+		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		var sp := cp + Vector2(cos(anim * 6.0) * 30.0, -70.0)
+		c.draw_line(sp, sp + Vector2(-face * 30.0, -90.0), INK, 10.0)
+		c.draw_line(sp, sp + Vector2(-face * 30.0, -90.0), Color("#9a7a4a"), 5.0)
+		for i in int(nvv("crows")):
+			var side2 := 1 if i % 2 == 0 else -1
+			var ey := v.position.y + 120.0 + i * 70.0
+			var ex2 := edge_x(v, side2) - side2 * 26.0
+			c.draw_circle(Vector2(ex2, ey), 26.0, Color(threat_col(t), 0.25 + 0.4 * k3))
+			c.draw_arc(Vector2(ex2, ey), 26.0, 0.0, TAU, 20, threat_col(t), 4.0)

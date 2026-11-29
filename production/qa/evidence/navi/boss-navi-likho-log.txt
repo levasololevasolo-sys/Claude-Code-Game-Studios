@@ -1,0 +1,12 @@
+OK   виток 3: likho has 1 stage, hp 1242 (base 600), marks [0.74615384615385, 0.49230769230769, 0.23076923076923]
+OK   stage «Лихо Навье» entered: phase 4/4, line «Одно око у меня. Зато навье.»
+OK   Навь tint: (0.91, 0.8948, 1.0, 1.0)
+screenshot boss-likho-stage.png
+OK   likho_n_eclipse «Затмение»: wind-up 0.62 s, seen nv_sig
+screenshot boss-likho-eclipse.png
+OK   likho_n_twin_gaze «Два взгляда»: wind-up 0.69 s, seen nv_gaze
+screenshot boss-likho-twin_gaze.png
+OK   likho_n_woe_rain «Лихолетье»: wind-up 0.55 s, seen nv_woe
+screenshot boss-likho-woe_rain.png
+OK   the break finishes her in the last stage
+DONE: 0 failed checks

@@ -752,7 +752,9 @@
       "dmg": 1.4,
       "dodge": "roll after the ripple turns white; she is open for stuck s"
      }
-    ]
+    ],
+    "tint": "#6fd0c0",
+    "glow": "#b8fff0"
    }
   ],
   "likho": [
@@ -808,7 +810,9 @@
       "dmg": 1.0,
       "dodge": "stand on an even sigil for wave 1, step to an odd one for wave 2"
      }
-    ]
+    ],
+    "tint": "#a090ff",
+    "glow": "#d8b8ff"
    }
   ],
   "yaga": [
@@ -844,7 +848,10 @@
       "sweep_speed": 700,
       "trail_time": 2.0,
       "dmg": 0.8,
-      "dodge": "jump each sweep; do not stand in the fire trail"
+      "dodge": "jump each sweep; do not stand in the fire trail",
+      "trail_on": 200,
+      "trail_off": 160,
+      "sweep_gap": 0.6
      },
      {
       "id": "yaga_n_cauldron",
@@ -859,7 +866,9 @@
       "dmg_crow": 0.7,
       "dodge": "step between puddles, duck the crow line"
      }
-    ]
+    ],
+    "tint": "#8fa8ff",
+    "glow": "#ff9de0"
    }
   ],
   "morena": [
@@ -1071,7 +1080,15 @@
      }
     ]
    }
-  ]
+  ],
+  "_style": {
+   "_note": "Навь look of a boss in its stage (drawn in code): body colours lerp tint_k toward tint, glow = the aura, wisps and the entry ring; a stage row may carry its own tint/glow/tint_k. entry_ring_r = px of the entry ring, wisps = aura flames.",
+   "tint": "#8fa8ff",
+   "glow": "#7dffe0",
+   "tint_k": 0.6,
+   "entry_ring_r": 520,
+   "wisps": 7
+  }
  },
  "mini_bosses": {
   "_note": "Хозяева мест (mini_bosses.json, neighbour thread), move_from spread 4/6/9/13/16: hp x(1+hp_per_level*N), dmg x(1+dmg_per_level*N) instead of the plain step; move added at Navi.level >= move_from. wind before multipliers.",

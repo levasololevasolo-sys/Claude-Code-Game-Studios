@@ -13,6 +13,11 @@
 ## every dark_every s the eye blinks for dark_blink s, then for dark_time s the
 ## hero's light shrinks to light_min (Darkness reads light_cap()); the eye, the
 ## wind-ups and the hazards still glow. All numbers: bosses.json "likho".
+## Навья стадия «Лихо Навье» (виток 3+, design/gdd/navi-turns.md §3.6): the eye
+## comes back in the Навь tint; Затмение (the room goes dark, two leaps, each
+## onto a sigil shown first), Два взгляда (two beams from eyes at both arena
+## edges turn after the hero), Лихолетье (7 eye sigils strike in two waves).
+## Numbers: navi.json boss_stages.likho.
 class_name LikhoBoss
 extends LairBoss
 
@@ -35,6 +40,10 @@ var noise_x: float = 0.0
 ## Sound rings to draw: {p, t}.
 var sound_rings: Array[Dictionary] = []
 var _hooked: bool = false
+## Length of the current darkness, s (0 = the bosses.json dark_time).
+var dark_total: float = 0.0
+## Лихо Навье: beam angles of the two edge eyes (Два взгляда).
+var twin_ang: Array[float] = [0.0, 0.0]
 
 # ---------------- pure helpers (unit-tested) ----------------
 
@@ -101,14 +110,15 @@ func _dead_tick(dt: float) -> void:
 
 ## The leap and the lunge hit harder on touch.
 func contact_damage() -> float:
-	return stat("dmg") * (stat("lunge_contact_mult") if st == "lunge" or st == "leap" or st == "charge" else stat("contact_mult"))
+	return stat("dmg") * (stat("lunge_contact_mult") if st == "lunge" or st == "leap" or st == "charge" or st == "nv_leap" else stat("contact_mult"))
 
 ## Cap of the hero's light radius right now (0 = none): light_min while dark,
 ## eased over dark_fade at both ends.
 func light_cap() -> float:
 	if dead or dark_state != "dark":
 		return 0.0
-	var k := clampf(minf(stat("dark_time") - dark_left, dark_left) / maxf(stat("dark_fade"), 0.01), 0.0, 1.0)
+	var total := dark_total if dark_total > 0.0 else stat("dark_time")
+	var k := clampf(minf(total - dark_left, dark_left) / maxf(stat("dark_fade"), 0.01), 0.0, 1.0)
 	return lerpf(2000.0, AmuletRules.light_min(Tune.data), k)
 
 ## Per-phase value of a [p1, p2] stat.
@@ -136,6 +146,8 @@ func _enter_rage() -> void:
 
 ## One tick of the state machine, the darkness cycle and the hazards.
 func think(dt: float, hp_pos: Vector2) -> void:
+	if navi_think(dt, hp_pos):
+		return
 	if blind and st != "roar" and not st.begins_with("summon"):
 		_think_blind(dt, hp_pos)
 		return
@@ -448,6 +460,8 @@ func passive_touch() -> bool:
 
 ## What the fight shows now (boss check screenshots).
 func check_moment() -> String:
+	if in_stage():
+		return stage_moment()
 	if blind:
 		if st == "stun":
 			return "open"
@@ -486,6 +500,12 @@ func light_spots() -> Array[Vector4]:
 		for i in range(1, 9):
 			var p := e + dir * (stat("gaze_len") * i / 9.0)
 			out.append(Vector4(p.x, p.y, 46.0 if st == "gaze" else 26.0, a))
+	if in_stage():
+		for i in 2:
+			var o := twin_eye(i)
+			out.append(Vector4(o.x, o.y, 60.0, 0.9))
+		if st == "nv_sig":
+			out.append(Vector4(leap_x, ground() - 20.0, r * 1.4, 0.9))
 	return out
 
 func _draw() -> void:
@@ -636,3 +656,178 @@ func _draw_blind_fx() -> void:
 		for i in 3:
 			var a := anim * 4.0 + i * TAU / 3.0
 			_fx.draw_circle(position + Vector2(cos(a) * 34.0, -h - 10.0 + sin(a) * 8.0), 7.0, Color(1.0, 0.95, 0.5))
+
+# ---------------- Навья стадия «Лихо Навье» ----------------
+
+func navi_plugged() -> bool:
+	return true
+
+func _on_stage_enter(_k: int) -> void:
+	blind = false
+	ring = 0.0
+	sound_rings.clear()
+	dark_state = ""
+	dark_total = 0.0
+	ng_gaze = false
+
+func _stage_face_locked() -> bool:
+	return st == "nv_leap"
+
+## World position of edge eye `i` (0 = left view edge, 1 = right) of Два взгляда.
+func twin_eye(i: int) -> Vector2:
+	var v := view_rect()
+	var e := stat("woe_edge")
+	return Vector2(v.position.x + e if i == 0 else v.end.x - e, ground() - h * stat("gaze_eye_y"))
+
+## Лихолетье sigil xs: n at `spacing` round the hero, shifted to fit the room. Pure.
+static func woe_rain_xs(hx: float, n: int, spacing: float, room_w: float, edge: float) -> Array[float]:
+	var span := spacing * (n - 1)
+	var x0 := hx - span / 2.0
+	if room_w > 0.0:
+		x0 = clampf(x0, edge, maxf(edge, room_w - edge - span))
+	var out: Array[float] = []
+	for i in n:
+		out.append(x0 + spacing * i)
+	return out
+
+func _stage_begin(id: String, hp_pos: Vector2) -> void:
+	if id == "likho_n_twin_gaze":
+		var hc := hp_pos - Vector2(0, Player.H / 2.0)
+		for i in 2:
+			twin_ang[i] = (hc - twin_eye(i)).angle()
+
+func _stage_windup(_dt: float, hp_pos: Vector2) -> void:
+	if String(stage_move.get("id", "")) == "likho_n_twin_gaze":
+		_stage_begin("likho_n_twin_gaze", hp_pos)
+
+func _sigil(hp_pos: Vector2) -> void:
+	leap_x = hp_pos.x if room_w <= 0.0 else clampf(hp_pos.x, w, room_w - w)
+	st = "nv_sig"
+	t = maxf(nvv("warn"), stat("min_windup"))
+
+func _stage_fire(id: String, hp_pos: Vector2) -> void:
+	match id:
+		"likho_n_eclipse":
+			dark_state = "dark"
+			dark_left = nvv("dark")
+			dark_total = nvv("dark")
+			ng_n = int(nvv("leaps"))
+			_sigil(hp_pos)
+		"likho_n_twin_gaze":
+			st = "nv_gaze"
+			t = nvv("time")
+			gaze_cd = 0.0
+		"likho_n_woe_rain":
+			var xs := woe_rain_xs(hp_pos.x, int(nvv("n")), nvv("spacing"), room_w, stat("woe_edge"))
+			var warn := maxf(nvv("warn"), stat("min_windup"))
+			for i in xs.size():
+				var second := i % 2 == 1
+				hazards.append({ "kind": "woe", "x": xs[i], "t": -(nvv("act") + nvv("wave_gap")) if second else 0.0, "hit": false,
+					"warn": warn, "act": nvv("act"), "w": nvv("w"), "dmgk": nvv("dmg") })
+			st = "nv_woe"
+			t = warn + nvv("act") * 2.0 + nvv("wave_gap") + warn
+		_:
+			_rest(0.0)
+
+func _stage_tick(dt: float, hp_pos: Vector2) -> void:
+	var hc := hp_pos - Vector2(0, Player.H / 2.0)
+	match st:
+		"nv_sig":
+			vel.x = 0.0
+			if t <= 0.0:
+				var up := stat("leap_up")
+				var air := 2.0 * up / maxf(Tune.f("gravity"), 1.0)
+				vel.y = -up
+				vel.x = (leap_x - position.x) / air
+				face = int(signf(vel.x)) if vel.x != 0.0 else face
+				st = "nv_leap"
+				t = air
+		"nv_leap":
+			var air2 := 2.0 * stat("leap_up") / maxf(Tune.f("gravity"), 1.0)
+			if (on_ground() and vel.y >= 0.0 and t < air2 - stat("leap_land")) or t < -stat("leap_land"):
+				vel = Vector2.ZERO
+				for d: int in [-1, 1]:
+					hazards.append({ "kind": "wave", "x": position.x + d * w * 0.5, "dir": d, "t": stat("wave_life"), "hit": false,
+						"v": per_phase("wave_speed"), "dmgk": nvv("dmg_wave") })
+				if absf(hp_pos.x - position.x) < w * 0.7 and hp_pos.y > ground() - h and _hero_open():
+					hurt_hero(nv_dmg("dmg_land"), Hit.Kind.STRIKE)
+				if world:
+					world.add_shake(stat("leap_shake"))
+				ng_n -= 1
+				if ng_n > 0:
+					st = "nv_gap"
+					t = nvv("gap")
+				else:
+					_rest(0.0)
+		"nv_gap":
+			vel.x = 0.0
+			if t <= 0.0:
+				_sigil(hp_pos)
+		"nv_gaze":
+			vel.x = 0.0
+			gaze_cd -= dt
+			for i in 2:
+				twin_ang[i] = turn_toward(twin_ang[i], (hc - twin_eye(i)).angle(), nvv("turn") * dt)
+				if gaze_cd <= 0.0 and ray_dist(twin_eye(i), twin_ang[i], nvv("len"), hc) < nvv("w") / 2.0 + Player.W / 2.0 and _hero_open():
+					gaze_cd = nvv("hit_cd")
+					hurt_hero(nv_dmg("dmg"), Hit.Kind.PROJECTILE)
+			if t <= 0.0:
+				_rest(stat("gaze_rest_add"))
+		"nv_woe":
+			vel.x = 0.0
+			if t <= 0.0:
+				_rest(0.0)
+		_:
+			_rest(0.0)
+
+## The stage's darkness runs out on its own; then LikhoBoss hazards.
+func _stage_hazards(dt: float, hp_pos: Vector2) -> void:
+	if dark_state == "dark":
+		dark_left -= dt
+		if dark_left <= 0.0:
+			dark_state = ""
+			dark_total = 0.0
+	_tick_hazards(dt, hp_pos)
+
+func _draw_stage_fx(c: CanvasItem) -> void:
+	var g := ground()
+	var glow: Color = stage_look.get("glow", Color.WHITE)
+	var id := String(stage_move.get("id", ""))
+	# the two Навьи eyes at the arena edges (Два взгляда)
+	var twin := st == "nv_gaze" or (st == "nv_w" and id == "likho_n_twin_gaze")
+	if twin and not dead:
+		for i in 2:
+			var o := twin_eye(i)
+			var dir := Vector2.from_angle(twin_ang[i])
+			var length := nvv("len")
+			if dir.y > 0.001:
+				length = minf(length, (g - o.y) / dir.y)
+			var end := o + dir * length
+			if st == "nv_w":
+				var th := threat_col(t)
+				c.draw_line(o, end, Color(0.02, 0.01, 0.03, 0.6), 6.0)
+				c.draw_dashed_line(o, end, th, 3.0, 14.0)
+			else:
+				c.draw_line(o, end, Color(glow, 0.3), nvv("w") * 1.8)
+				c.draw_line(o, end, Color(glow, 0.9), nvv("w") * 0.7)
+				c.draw_line(o, end, Color("#fff4ff"), 4.0)
+			c.draw_colored_polygon(_ellipse(o, 30.0, 18.0), Color(0.02, 0.01, 0.03))
+			c.draw_colored_polygon(_ellipse(o, 25.0, 14.0), Color("#f3e6c8"))
+			c.draw_circle(o + dir * 6.0, 9.0, glow)
+			c.draw_circle(o + dir * 7.0, 4.0, Color.BLACK)
+	# Затмение: the closed eye in the wind-up, the landing sigil
+	if st == "nv_w" and id == "likho_n_eclipse":
+		var e := eye_pos()
+		c.draw_line(e + Vector2(-24, 0), e + Vector2(24, 0), Color(0.02, 0.01, 0.03), 9.0)
+		c.draw_line(e + Vector2(-22, 0), e + Vector2(22, 0), threat_col(t), 4.0)
+	if st == "nv_sig" or st == "nv_leap":
+		var k := 1.0 - clampf(t / maxf(nvv("warn"), 0.01), 0.0, 1.0) if st == "nv_sig" else 1.0
+		var th2 := threat_col(t) if st == "nv_sig" else Color(1.0, 0.97, 0.92)
+		var r := w * 0.7
+		c.draw_set_transform(Vector2(leap_x, g - 4.0), 0.0, Vector2(1.0, 0.3))
+		c.draw_circle(Vector2.ZERO, r * (0.5 + 0.5 * k), Color(th2, zone_fill(k)))
+		c.draw_arc(Vector2.ZERO, r, 0.0, TAU, 32, Color(0.02, 0.01, 0.03, 0.9), 16.0)
+		c.draw_arc(Vector2.ZERO, r, 0.0, TAU, 32, th2, 10.0)
+		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		c.draw_colored_polygon(_ellipse(Vector2(leap_x, g - 16.0), 20.0, 9.0), Color(glow, 0.9))
+		c.draw_circle(Vector2(leap_x, g - 16.0), 5.0, Color.BLACK)

@@ -1,0 +1,12 @@
+OK   виток 3: kikimora has 1 stage, hp 782 (base 510), marks [0.74615384615385, 0.49230769230769, 0.23076923076923]
+OK   stage «Омутница» entered: phase 4/4, line «Не уйдёшь от воды. Я теперь сама — вода.»
+OK   Навь tint: (0.8976, 0.9666, 0.9552, 1.0)
+screenshot boss-kikimora-stage.png
+OK   kik_n_whirl «Омут»: wind-up 0.62 s, seen nv_whirl
+screenshot boss-kikimora-whirl.png
+OK   kik_n_reeds «Тростниковый частокол»: wind-up 0.55 s, seen nv_reeds
+screenshot boss-kikimora-reeds.png
+OK   kik_n_drown «Утянуть»: wind-up 1.00 s, seen nv_w
+screenshot boss-kikimora-drown.png
+OK   the break finishes her in the last stage
+DONE: 0 failed checks
