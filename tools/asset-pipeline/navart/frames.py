@@ -40,6 +40,13 @@ FIST_R = 20.0
 ANIM_H = {'run': 0.97, 'roll': 0.6, 'dash': 0.9, 'jump': 1.0, 'fall': 1.0, 'death': 0.7}
 
 
+# Painted glow kept by key_sheet: share of flat background pixels below, mean
+# green above (flat #FC04FC has ~4), size below (px of the generated sheet).
+GLOW_MAX_FLAT = 0.05
+GLOW_MIN_G = 12.0
+GLOW_MAX_PX = 900
+
+
 def key_sheet(im):
     """(rgba float array, cyan rod mask) with magenta keyed out."""
     a = np.asarray(im.convert('RGB')).astype(np.float32)
@@ -57,6 +64,29 @@ def key_sheet(im):
     near = ndimage.binary_dilation(cyan, iterations=6)
     cyan_all = cyan | (tint & near)
     alpha = np.where(ndimage.binary_dilation(cyan_all, iterations=1), 0.0, alpha)
+    # Keep painted magenta glow inside a figure (eyes, w4 art review): a keyed
+    # patch not joined to the sheet edge whose pixels are almost never the flat
+    # background colour is glow; an enclosed gap (under an arm) still holds
+    # flat background and is keyed out as before.
+    o = np.asarray(im.convert('RGB')).astype(np.float32)
+    keyed = alpha < 0.5
+    lab, n = ndimage.label(keyed)
+    if n:
+        edge = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
+        flat = (o[..., 1] < 15) & (o[..., 0] > 240) & (o[..., 2] > 240)
+        idx = np.arange(1, n + 1)
+        size = ndimage.sum(np.ones_like(lab), lab, index=idx)
+        flat_share = ndimage.sum(flat, lab, index=idx) / np.maximum(size, 1)
+        mean_g = ndimage.mean(o[..., 1], lab, index=idx)
+        keep = np.zeros(n + 1, bool)
+        keep[1:] = (flat_share < GLOW_MAX_FLAT) & (mean_g > GLOW_MIN_G) & (size < GLOW_MAX_PX)
+        keep[edge] = False
+        glow = keep[lab]
+        if glow.any():
+            r = np.where(glow, o[..., 0], r)
+            g = np.where(glow, o[..., 1], g)
+            b = np.where(glow, o[..., 2], b)
+            alpha = np.where(glow, 1.0, alpha)
     out = np.dstack([r, g, b, alpha * 255.0])
     return out, cyan
 

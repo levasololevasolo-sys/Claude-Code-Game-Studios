@@ -36,7 +36,11 @@ REGS = ['enemies_drawn', 'enemies_drawn_forest', 'enemies_drawn_frost', 'enemies
         'enemies_drawn_bridge', 'enemies_drawn_koschei']
 NECK = 0.22  # share of the figure height above the neck cut
 # Anims scaled by their first frame (they start standing, end lying down).
-FIRST_FRAME = {'death', 'intro', 'dive', 'explode'}
+FIRST_FRAME = {'death', 'dive', 'explode'}
+# Anims scaled by their last frame (they rise out of the ground, end standing).
+LAST_FRAME = {'intro', 'surface'}
+# A cut figure under this share of the median ink is a loose bit of its neighbour.
+BIT_SHARE = 0.3
 # Figure height of an anim against the idle (a crouch, a hummock).
 ANIM_H = {'hummock': 0.35, 'bubble': 0.35, 'surface': 1.0, 'cling': 1.0, 'charge': 0.9}
 
@@ -63,10 +67,30 @@ def old_idle_height(kind, row):
     return float(r.max() - r.min()) if len(r) else ch * 0.8
 
 
+def merge_bits(sl, alpha):
+    """Figures with a loose bit (a dropped spindle beside a falling body) as one
+    frame: a figure under BIT_SHARE of the median ink joins its nearest one."""
+    ink = [float((alpha[s] > 60).sum()) for s in sl]
+    if len(sl) < 3:
+        return sl
+    med = float(np.median(ink))
+    big = [i for i, v in enumerate(ink) if v >= med * BIT_SHARE]
+    out = {i: (sl[i][0], sl[i][1]) for i in big}
+    for i, v in enumerate(ink):
+        if i in out:
+            continue
+        cx = (sl[i][1].start + sl[i][1].stop) / 2
+        j = min(big, key=lambda b: min(abs(cx - sl[b][1].start), abs(cx - sl[b][1].stop)))
+        a, b = out[j]
+        out[j] = (slice(min(a.start, sl[i][0].start), max(a.stop, sl[i][0].stop)),
+                  slice(min(b.start, sl[i][1].start), max(b.stop, sl[i][1].stop)))
+    return [out[i] for i in sorted(out, key=lambda i: out[i][1].start)]
+
+
 def cut_frames(sheet):
     arr, _ = key_sheet(Image.open(sheet))
     out = []
-    for s in figures(arr[..., 3]):
+    for s in merge_bits(figures(arr[..., 3]), arr[..., 3]):
         f = arr[s].copy()
         f = f[:, ::-1]  # faces left in the sheet, right in the game
         out.append(f)
@@ -151,7 +175,8 @@ def build(kind, src, preview=None):
         # so its figure stands as tall as the idle one (a death or intro by
         # its first, still standing frame; a dive or hummock by its own height)
         if a != 'idle':
-            ref = alpha_rows(frames[0][..., 3]) if a in FIRST_FRAME else None
+            ref = alpha_rows(frames[0][..., 3]) if a in FIRST_FRAME else \
+                (alpha_rows(frames[-1][..., 3]) if a in LAST_FRAME else None)
             hh = [alpha_rows(f[..., 3]) for f in frames]
             ha = float(ref.max() - ref.min()) if ref is not None and len(ref) else \
                 float(np.median([r.max() - r.min() for r in hh if len(r)]))

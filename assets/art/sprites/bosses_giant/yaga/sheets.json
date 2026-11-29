@@ -1,0 +1,63 @@
+{
+ "forms": {
+  "hut": {
+   "anims": {
+    "idle": {
+     "fps": 6,
+     "frames": 6,
+     "loop": true
+    }
+   },
+   "cell_h": 534,
+   "foot": 0.97,
+   "h": 420
+  },
+  "yaga": {
+   "anims": {
+    "brew": {
+     "fps": 8,
+     "frames": 4,
+     "loop": false
+    },
+    "crows_w": {
+     "fps": 8,
+     "frames": 5,
+     "loop": true
+    },
+    "death": {
+     "fps": 8,
+     "frames": 5,
+     "loop": false
+    },
+    "idle": {
+     "fps": 6,
+     "frames": 6,
+     "loop": true
+    },
+    "intro": {
+     "fps": 8,
+     "frames": 8,
+     "loop": false
+    },
+    "jump_in": {
+     "fps": 8,
+     "frames": 6,
+     "loop": false
+    },
+    "pestle": {
+     "fps": 8,
+     "frames": 4,
+     "loop": false
+    },
+    "pestle_w": {
+     "fps": 8,
+     "frames": 4,
+     "loop": true
+    }
+   },
+   "cell_h": 428,
+   "foot": 0.97,
+   "h": 160
+  }
+ }
+}
