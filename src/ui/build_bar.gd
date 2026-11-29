@@ -117,5 +117,5 @@ func _draw() -> void:
 			if ch > 0.0:
 				draw_arc(c, r + rw, -PI / 2.0, -PI / 2.0 + TAU * ch, 40, Color(gc, 0.95), rw)
 		var lab := String(labels.get(slot, slot))
-		draw_string_outline(font, Vector2(c.x - 60.0, c.y + r + rw + 22.0), Loc.t(lab), HORIZONTAL_ALIGNMENT_CENTER, 120, UiFont.px(17), 5, INK)
-		draw_string(font, Vector2(c.x - 60.0, c.y + r + rw + 22.0), Loc.t(lab), HORIZONTAL_ALIGNMENT_CENTER, 120, UiFont.px(17), Color("#d8cfb4") if id != "" else Color(0.6, 0.6, 0.6))
+		draw_string_outline(font, Vector2(c.x - 60.0, c.y + r + rw + 22.0), Loc.t(lab), HORIZONTAL_ALIGNMENT_CENTER, 120, UiFont.px(18), 5, INK)
+		draw_string(font, Vector2(c.x - 60.0, c.y + r + rw + 22.0), Loc.t(lab), HORIZONTAL_ALIGNMENT_CENTER, 120, UiFont.px(18), Color("#d8cfb4") if id != "" else Color(0.6, 0.6, 0.6))

@@ -140,6 +140,8 @@ var fps_cap: int = 0
 ## `--lang=<code>` on the command line overrides it for one run (checks).
 var language: String = "ru"
 var _lang_override: String = ""
+## `--text-scale=<k>` overrides the saved text size for one run (UX-1 checks); 0 = none.
+var _text_override: float = 0.0
 
 func _init() -> void:
 	reset_all()
@@ -151,6 +153,8 @@ func _ready() -> void:
 			path = a.trim_prefix("--settings=")
 		elif a.begins_with("--lang="):
 			_lang_override = a.trim_prefix("--lang=")
+		elif a.begins_with("--text-scale="):
+			_text_override = clamp_text_scale(float(a.trim_prefix("--text-scale=")))
 	InputSetup.register()
 	load_file(path)
 	apply()
@@ -429,7 +433,7 @@ func apply() -> void:
 	hc_windups_on = hc_windups
 	low_vfx_on = low_vfx
 	var text_was := text_mult
-	text_mult = clamp_text_scale(text_scale)
+	text_mult = _text_override if _text_override > 0.0 else clamp_text_scale(text_scale)
 	Loc.set_lang(_lang_override if _lang_override != "" else language)
 	particles_level = particles_of(particles, low_vfx, access_table())
 	speed = clamp_speed(game_speed, access_table())

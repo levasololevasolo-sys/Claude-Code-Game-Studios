@@ -76,7 +76,7 @@ func _draw() -> void:
 		ArtifactIcon.draw_icon(self, String(r.get("icon", "rhombus")), rc.position + Vector2(64, 70), 40.0, Color(c, k), _t)
 		draw_string(font, rc.position + Vector2(124, 46), Loc.t(String(r.get("name", ""))), HORIZONTAL_ALIGNMENT_LEFT, rc.size.x - 136, UiFont.px(24), Color(1, 0.94, 0.8, k))
 		var desc := String(r.get("desc", ""))
-		draw_multiline_string(font, rc.position + Vector2(124, 78), Loc.t(desc), HORIZONTAL_ALIGNMENT_LEFT, rc.size.x - 136, UiFont.px(17), 5, Color(0.8, 0.78, 0.72, k))
+		draw_multiline_string(font, rc.position + Vector2(124, 78), Loc.t(desc), HORIZONTAL_ALIGNMENT_LEFT, rc.size.x - 136, UiFont.px(18), 5, Color(0.8, 0.78, 0.72, k))
 	draw_multiline_string(font, Vector2(260, 935), Loc.t(foot), HORIZONTAL_ALIGNMENT_CENTER, 1400, UiFont.px(20), 2, Color(0.75, 0.72, 0.66))
 	draw_rect(BUTTON, Color(1.0, 0.82, 0.48, 0.22 if hover else 0.08))
 	draw_rect(BUTTON, Color("#ffd27a") if hover else Color(1.0, 0.82, 0.48, 0.45), false, 2.0)
