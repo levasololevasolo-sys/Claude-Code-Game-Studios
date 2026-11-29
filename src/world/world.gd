@@ -240,6 +240,10 @@ func _ready() -> void:
 			var wc: Node = (load("res://tests/integration/loot/weapon_check_driver.gd") as GDScript).new()
 			wc.set("out_dir", a.trim_prefix("--weapon-check="))
 			add_child(wc)
+		elif a.begins_with("--weapons-check="):  # ТЗ GD-04 own movesets; run with --room=1
+			var wmc: Node = (load("res://tests/integration/loot/weapons_moves_check_driver.gd") as GDScript).new()
+			wmc.set("out_dir", a.trim_prefix("--weapons-check="))
+			add_child(wmc)
 		elif a.begins_with("--finisher-check="):
 			var fnc: Node = (load("res://tests/integration/enemies/finisher_check_driver.gd") as GDScript).new()
 			fnc.set("out_dir", a.trim_prefix("--finisher-check="))

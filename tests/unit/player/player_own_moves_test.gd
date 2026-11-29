@@ -66,3 +66,47 @@ func test_thunderpike_hold_line_reach_px() -> void:
 func test_weapon_without_hold_has_no_charged_row() -> void:
 	var p := _hero("blade")
 	assert_dict(p.charged_row()).is_empty()
+
+## The x distance the hero is driven over `n` ticks after a finisher starts
+## (velocity × DT per tick; move_and_slide uses the engine delta, not DT).
+func _driven_x(p: Player, n: int) -> float:
+	var sum := p.velocity.x * DT
+	for i in n:
+		_tick(p)
+		sum += p.velocity.x * DT
+	return sum
+
+func test_perunsword_dash_slash_covers_its_px_and_stops() -> void:
+	# Regression (GD-04 look check): the dash speed was left on the hero after
+	# the dash, so it slid on to ~320 px instead of 220.
+	var p := _hero("perunsword")
+	p.face = 1
+	_finisher(p)
+	var f: Dictionary = p.weapon.body().fin
+	assert_float(_driven_x(p, 40)).is_equal_approx(float(f.px), 2.0)
+
+func test_marascythe_reap_steps_back_its_px_and_stops() -> void:
+	var p := _hero("marascythe")
+	p.face = 1
+	_finisher(p)
+	var f: Dictionary = p.weapon.body().fin
+	assert_float(_driven_x(p, 40)).is_equal_approx(-float(f.back), 2.0)
+
+func test_whirlsickles_spin_ticks_push_lightly() -> void:
+	# Regression (GD-04 look check): every spin tick hit with the finisher
+	# knockback, so the foes were thrown out of the spin after two ticks of eight.
+	var p := _hero("whirlsickles")
+	p.position = Vector2(500.0, 300.0)
+	p.face = 1
+	var e := auto_free(EnemyRoster.make("crawler")) as Enemy
+	e.position = Vector2(550.0, 300.0)
+	add_child(e)
+	e.max_hp = 1.0e6
+	e.hp = 1.0e6
+	var kbs: Array = []
+	e.damaged.connect(func(_e: Enemy, _a: float, h: Hit) -> void: kbs.append(h.kb))
+	var cg := p.charged_row()
+	p._fire_charged(cg)
+	_tick(p)
+	assert_int(kbs.size()).is_equal(1)
+	assert_float(float(kbs[0])).is_equal_approx(Tune.f("knockback") * float(cg.kb), 0.01)
