@@ -15,15 +15,15 @@ ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
 WARNING: All audio drivers failed, falling back to the dummy driver.
      at: initialize (servers/audio/audio_server.cpp:258)
 
-[run] patrons: ["kupala", "stribog", "veles", "zhiva"] (duo pairs 6)
-[run] new run seed 1828799075, finished runs 4, gods open ["kupala", "stribog", "veles", "zhiva"], door types ["god", "loot", "heal", "rod", "arms"]
+[run] patrons: ["kupala", "perun", "stribog", "zhiva"] (duo pairs 6)
+[run] new run seed 1432941673, finished runs 4, gods open ["kupala", "perun", "stribog", "zhiva"], door types ["god", "loot", "heal", "rod", "arms"]
 [run] grudge: knot laid in section 1 (pack 5), 23 embers, guard crawler
 [run] grudge: Доля hint (age 3)
-[run] enter level tier 1 seed 7007: 82 rooms, 3 forks (3,2,2 trails), 21 packs, 13 chests, attempts 5, reward 1 { "type": "loot", "god": "" }
-[run] start offer: zhiva
-[run] god voice zhiva: Дыши. Это не просьба.
+[run] enter level tier 1 seed 7007: 82 rooms, 3 forks (3,2,2 trails), 21 packs, 13 chests, attempts 5, reward 1 { "type": "arms", "god": "" }
+[run] start offer: stribog
+[run] god voice stribog: Не держись за землю.
 [grudge-check] OK   run starts with a rune offer
-[run] rune taken: zhiva_s (offer ["zhiva_s", "zhiva_a", "zhiva_p"])
+[run] rune taken: stribog_f (offer ["stribog_f", "stribog_d", "stribog_a"])
 [grudge-check] OK   the Swamp is one graph level
 [grudge-check] OK   one soul knot is laid (1)
 [grudge-check] OK   the knot is guarded by an elite Трясинник
@@ -36,11 +36,11 @@ WARNING: All audio drivers failed, falling back to the dummy driver.
 [run] grudge: knot picked (answered), +23 embers
 [grudge-check] OK   beating the guard and touching the knot answers the grudge
 [grudge-check] OK   embers came back (0 -> 26)
-[grudge-check] OK   Баюн's revenge line: Баюн: «Кто сгубил — тот и сгинул. Так и в сказке сказано.»
+[grudge-check] OK   Баюн's revenge line: Баюн: «Был у богатыря обидчик — да весь вышел. Узел развязан, угли твои.»
 [grudge-check] screenshot grudge-picked.png
 [grudge-check] OK   a Трясинник is left in the level to kill the hero
 [run] hero died in room 1, killed by Трясинник
-[run] run ended (dead): Где: Топь Кикиморы, комната 1 | Сложность: Былина | Кто убил: Трясинник (касание, 50 урона) | Совет: бросается рывком: отскочи вбок и бей в спину | Комнат зачищено: 0   Убито врагов: 1   Хозяев логова повержено: 0 | Дары богов в этом забеге: |   Удар — Удар Живы (ур. 1) | Добыча забега: угли 26    | Угли забега: 8 потеряно в Нави, 18 донесено в банк | Банк углей: 0 → 18   (забегов всего: 5) | Цель у Потапа: Голова, ярус 1. Не хватает: угли: есть 18 из 150, болотное железо: есть 0 из 12 | Обида снята: узел подобран, угли вернулись | На месте гибели остался узел: 4 углей, его сторожит Трясинник
+[run] run ended (dead): Где: Топь Кикиморы, комната 1 | Сложность: Былина | Кто убил: Трясинник (касание, 50 урона) | Совет: бросается рывком: отскочи вбок и бей в спину | Комнат зачищено: 0   Убито врагов: 1   Хозяев логова повержено: 0 | Дары богов в этом забеге: |   Вспышка — Буйный ветер (ур. 1) | Добыча забега: угли 26    | Угли забега: 8 потеряно в Нави, 18 донесено в банк | Банк углей: 0 → 18   (забегов всего: 5) | Цель у Потапа: Голова, ярус 1. Не хватает: угли: есть 18 из 150, болотное железо: есть 0 из 12 | Обида снята: узел подобран, угли вернулись | На месте гибели остался узел: 4 углей, его сторожит Трясинник
 [grudge-check] OK   the run summary opens after death
 [grudge-check] OK   the summary says the grudge is answered
 [grudge-check] OK   the summary gives the killer's advice

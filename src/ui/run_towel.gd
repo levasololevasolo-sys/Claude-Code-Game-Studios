@@ -113,20 +113,25 @@ static func motif(ci: CanvasItem, m: String, c: Vector2, s: float, red: Color, d
 				for k in 3:
 					var fx := (k - 1) * s * 0.5
 					_poly(ci, [c + Vector2(fx - s * 0.18, -s * 0.35), c + Vector2(fx, -s), c + Vector2(fx + s * 0.18, -s * 0.35)], dark, w * 0.8)
-		"death":  # крест-оберег with hooked ends, in dark thread
-			for d: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
-				var e := c + d * s * 0.8
-				ci.draw_line(c, e, dark, w * 1.2)
-				ci.draw_line(e, e + Vector2(-d.y, d.x) * s * 0.35, dark, w * 1.2)
+		"death":  # оборванная нить: a thread cut in the middle, frayed ends,
+			# in dark thread (no hooked cross: it reads as a banned symbol)
+			ci.draw_line(c + Vector2(0, -s), c + Vector2(0, -s * 0.22), dark, w * 1.2)
+			ci.draw_line(c + Vector2(0, s * 0.22), c + Vector2(0, s), dark, w * 1.2)
+			for k in [-1.0, 0.0, 1.0]:
+				ci.draw_line(c + Vector2(0, -s * 0.22), c + Vector2(k * s * 0.22, -s * 0.05), dark, w * 0.6)
+				ci.draw_line(c + Vector2(0, s * 0.22), c + Vector2(k * s * 0.22, s * 0.05), dark, w * 0.6)
+			ci.draw_circle(c + Vector2(0, -s), w * 1.1, dark)
+			ci.draw_circle(c + Vector2(0, s), w * 1.1, dark)
 		"home":  # изба: a roof over a door
 			_poly(ci, [c + Vector2(-s, -s * 0.1), c + Vector2(0, -s), c + Vector2(s, -s * 0.1)], red, w, false)
 			_poly(ci, [c + Vector2(-s * 0.7, -s * 0.1), c + Vector2(s * 0.7, -s * 0.1), c + Vector2(s * 0.7, s), c + Vector2(-s * 0.7, s)], red, w)
 			ci.draw_rect(Rect2(c + Vector2(-s * 0.2, s * 0.3), Vector2(s * 0.4, s * 0.7)), red)
-		_:  # win — коло: the sun with eight rays
+		_:  # win — the sun with eight straight rays (no bent rays: they read as a
+			# rotating sun cross)
 			ci.draw_arc(c, s * 0.45, 0, TAU, 16, red, w)
 			for k in 8:
 				var a := k * TAU / 8.0
-				ci.draw_line(c + Vector2.from_angle(a) * s * 0.6, c + Vector2.from_angle(a + 0.3) * s, red, w)
+				ci.draw_line(c + Vector2.from_angle(a) * s * 0.6, c + Vector2.from_angle(a) * s, red, w)
 
 static func _poly(ci: CanvasItem, pts: Array, col: Color, w: float, closed: bool = true) -> void:
 	var p := PackedVector2Array(pts)

@@ -1,5 +1,5 @@
 OK   run starts with a rune offer
-  rune taken: zhiva_s (offer ["zhiva_s", "zhiva_a", "zhiva_p"])
+  rune taken: stribog_f (offer ["stribog_f", "stribog_d", "stribog_a"])
 OK   the Swamp is one graph level
 OK   one soul knot is laid (1)
 OK   the knot is guarded by an elite Трясинник
@@ -12,11 +12,11 @@ OK   the knot cannot be taken while the guard lives
   grudge: knot picked (answered), +23 embers
 OK   beating the guard and touching the knot answers the grudge
 OK   embers came back (0 -> 26)
-OK   Баюн's revenge line: Баюн: «Кто сгубил — тот и сгинул. Так и в сказке сказано.»
+OK   Баюн's revenge line: Баюн: «Был у богатыря обидчик — да весь вышел. Узел развязан, угли твои.»
 screenshot grudge-picked.png
 OK   a Трясинник is left in the level to kill the hero
   hero died in room 1, killed by Трясинник
-  run ended (dead): Где: Топь Кикиморы, комната 1 | Сложность: Былина | Кто убил: Трясинник (касание, 50 урона) | Совет: бросается рывком: отскочи вбок и бей в спину | Комнат зачищено: 0   Убито врагов: 1   Хозяев логова повержено: 0 | Дары богов в этом забеге: |   Удар — Удар Живы (ур. 1) | Добыча забега: угли 26    | Угли забега: 8 потеряно в Нави, 18 донесено в банк | Банк углей: 0 → 18   (забегов всего: 5) | Цель у Потапа: Голова, ярус 1. Не хватает: угли: есть 18 из 150, болотное железо: есть 0 из 12 | Обида снята: узел подобран, угли вернулись | На месте гибели остался узел: 4 углей, его сторожит Трясинник
+  run ended (dead): Где: Топь Кикиморы, комната 1 | Сложность: Былина | Кто убил: Трясинник (касание, 50 урона) | Совет: бросается рывком: отскочи вбок и бей в спину | Комнат зачищено: 0   Убито врагов: 1   Хозяев логова повержено: 0 | Дары богов в этом забеге: |   Вспышка — Буйный ветер (ур. 1) | Добыча забега: угли 26    | Угли забега: 8 потеряно в Нави, 18 донесено в банк | Банк углей: 0 → 18   (забегов всего: 5) | Цель у Потапа: Голова, ярус 1. Не хватает: угли: есть 18 из 150, болотное железо: есть 0 из 12 | Обида снята: узел подобран, угли вернулись | На месте гибели остался узел: 4 углей, его сторожит Трясинник
 OK   the run summary opens after death
 OK   the summary says the grudge is answered
 OK   the summary gives the killer's advice

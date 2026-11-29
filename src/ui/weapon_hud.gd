@@ -39,6 +39,8 @@ func _process(_dt: float) -> void:
 		_si = icon(hero.sub.id) if hero.sub else null
 	queue_redraw()
 
+var _wide: float = 0.0
+
 func _draw() -> void:
 	if hero == null or not is_instance_valid(hero):
 		return
@@ -58,6 +60,7 @@ func _draw() -> void:
 	else:
 		wide = maxf(wide, 40.0 + font.get_string_size(NO_SUB, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL).x)
 	wide = minf(wide + 14.0, W)
+	_wide = wide
 	draw_rect(Rect2(0, 0, wide, 124), Color(0.03, 0.05, 0.06, 0.72))
 	key_cap(self, font, Vector2(8, 18), "J")
 	if w:
@@ -86,17 +89,18 @@ func _draw_spare(font: Font) -> void:
 	var hs := hero.hands
 	if hs == null or hs.spare == null:
 		return
-	# a strip under the main panel (merged with the UX resize of 2026-11-29)
-	var y := 130.0
+	# a box to the right of the main panel (under it, it covered the HP bar)
+	var x := _wide + 8.0
 	var fresh := hs.fresh()
-	draw_rect(Rect2(0, y, 330, 40 if not fresh else 52), Color(0.03, 0.05, 0.06, 0.72))
-	key_cap(self, font, Vector2(8, y + 7), "Tab", 16)
-	draw_string(font, Vector2(64, y + 28), hs.spare.title(), HORIZONTAL_ALIGNMENT_LEFT, 256, SMALL, hs.spare.colour().lerp(Color(0.6, 0.6, 0.7), 0.35))
+	draw_rect(Rect2(x, 0, 300, 52 if not fresh else 66), Color(0.03, 0.05, 0.06, 0.72))
+	key_cap(self, font, Vector2(x + 8, 6), "Tab", 16)
+	draw_string(font, Vector2(x + 8, 46), hs.spare.title(), HORIZONTAL_ALIGNMENT_LEFT, 284, SMALL, hs.spare.colour().lerp(Color(0.6, 0.6, 0.7), 0.35))
+	draw_string(font, Vector2(x + 64, 26), "запасная рука", HORIZONTAL_ALIGNMENT_LEFT, 228, 16, Color(0.85, 0.82, 0.72, 0.8))
 	if fresh:
 		var k := hs.fresh_t / maxf(float(hs.cfg.fresh_time), 0.01)
-		draw_rect(Rect2(64, y + 38, 140, 6), Color(0.05, 0.04, 0.03, 0.8))
-		draw_rect(Rect2(64, y + 38, 140 * k, 6), Color("#7fe3ff"))
-		draw_string(font, Vector2(212, y + 46), "свежая рука", HORIZONTAL_ALIGNMENT_LEFT, 116, 16, Color("#7fe3ff"))
+		draw_rect(Rect2(x + 8, 54, 150, 6), Color(0.05, 0.04, 0.03, 0.8))
+		draw_rect(Rect2(x + 8, 54, 150 * k, 6), Color("#7fe3ff"))
+		draw_string(font, Vector2(x + 166, 62), "свежая рука", HORIZONTAL_ALIGNMENT_LEFT, 130, 16, Color("#7fe3ff"))
 
 ## A key drawn as a small key cap at `pos` (top left), so «I» or «J» never read
 ## as a bare stroke (review r2 D11). Static: other HUD pieces reuse it.

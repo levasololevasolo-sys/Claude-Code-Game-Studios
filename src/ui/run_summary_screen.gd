@@ -121,13 +121,21 @@ func _draw() -> void:
 	RunTowel.draw(self, Rect2(float(tr[0]), float(tr[1]), float(tr[2]), float(tr[3])), ms, tcfg)
 	_draw_legend(font, ms, tcfg)
 	# Lines shrink a little when there are many, so the button stays clear.
-	var ls := lines()
+	var ls := PackedStringArray()
+	for l0 in lines():
+		ls.append_array(split_long(l0, font, 30, 920.0))
 	var step := minf(46.0, 610.0 / maxf(1.0, ls.size()))
 	var fs := clampi(int(step * 0.66), 22, 30)
 	var y := 320.0
 	for l in ls:
-		draw_string(font, Vector2(560, y), l, HORIZONTAL_ALIGNMENT_LEFT, 900, fs, Color("#f0ead8"))
-		y += step
+		# a long line breaks after a sentence and then shrinks a little to fit
+		# before the towel key (it was cut off)
+		for part in split_long(l, font, fs, 920.0):
+			var lfs := fs
+			while lfs > 18 and font.get_string_size(part, HORIZONTAL_ALIGNMENT_LEFT, -1, lfs).x > 920.0:
+				lfs -= 1
+			draw_string(font, Vector2(560, y), part, HORIZONTAL_ALIGNMENT_LEFT, 920, lfs, Color("#f0ead8"))
+			y += step
 	draw_rect(BUTTON, Color(1.0, 0.82, 0.48, 0.22 if hover else 0.08))
 	draw_rect(BUTTON, Color("#ffd27a") if hover else Color(1.0, 0.82, 0.48, 0.45), false, 4.0 if hover else 2.0)
 	draw_string(font, Vector2(0, 1000), "Enter / E / A — на заставу     R / Y — сразу в бой", HORIZONTAL_ALIGNMENT_CENTER, size.x, 28, Color("#ffd27a"))
@@ -160,3 +168,19 @@ func _draw_legend(font: Font, ms: Array[Dictionary], cfg: Dictionary) -> void:
 		RunTowel.motif(self, id, Vector2(x + 20, y), 15.0, red, Color(String(cfg.get("dark", "#3a1410"))))
 		draw_string(font, Vector2(x + 58, y + 9), "%s ×%d" % [String(names.get(id, id)), int(count[id])], HORIZONTAL_ALIGNMENT_LEFT, 340, 22, Color("#f0ead8"))
 		y += 54.0
+
+
+## `l` as one line, or two (broken after its last ". " that keeps the first
+## part within `w` px) when it is wider than `w` at size `fs`.
+static func split_long(l: String, font: Font, fs: int, w: float) -> PackedStringArray:
+	if font.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= w:
+		return PackedStringArray([l])
+	var cut := -1
+	var i := l.find(". ")
+	while i >= 0:
+		if font.get_string_size(l.substr(0, i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= w:
+			cut = i
+		i = l.find(". ", i + 2)
+	if cut < 0:
+		return PackedStringArray([l])
+	return PackedStringArray([l.substr(0, cut + 1), "   " + l.substr(cut + 2)])
