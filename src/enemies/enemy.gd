@@ -503,6 +503,7 @@ func hurt(hit: Hit) -> float:
 		hp = 0.0
 		dead = true
 		if bm and bm.broken():
+			EnvExecution.try_execute(self)
 			Events.break_finished.emit(self)
 		if limb == "":
 			_death_variant(hit)
