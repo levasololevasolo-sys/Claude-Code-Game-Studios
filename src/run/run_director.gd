@@ -89,7 +89,16 @@ func god_voice(scr: RuneOfferScreen) -> void:
 	var st: Dictionary = game.meta.story
 	var ctx := { "seen": int((st.god_seen as Dictionary).get(scr.god, 0)), "union": union,
 		"recent": st.god_recent, "roll": game.rng.stream("story").randf() if game.rng else randf() }
-	var l := StoryRules.god_line(Tune.table("dialogue").get("god_lines", []), scr.god, ctx)
+	var bank: Array = Tune.table("dialogue").get("god_lines", [])
+	var l: Dictionary = {}
+	if int(ctx.seen) > 0:  # Н-6: the family speaks (feuds, unions, refusals, Недоля)
+		var fam := { "held": build.gods_taken() if build else [], "union": union, "curse": run != null and not run.curse.is_empty(),
+			"refused": int((st.get("god_refused", {}) as Dictionary).get(scr.god, 0)), "said": st.said,
+			"recent": st.god_recent, "roll": ctx.roll, "chance": Tune.f("god_family_chance") }
+		l = StoryRules.family_line(bank, scr.god, fam)
+		StoryRules.note_family_line(game.meta, l)
+	if l.is_empty():
+		l = StoryRules.god_line(bank, scr.god, ctx)
 	StoryRules.note_god_line(game.meta, scr.god, l, int(Tune.f("god_line_recent")))
 	if l.is_empty():
 		return
@@ -460,6 +469,7 @@ func _on_shrine(s: int) -> void:
 	flow.take_shrine(s)
 	run.rooms_cleared += 1
 	_curse_tick()
+	_gift_tick()
 	phase = "busy"
 	_note("shrine %d reached: reward %s" % [s + 1, run.reward])
 	_collect()
@@ -630,6 +640,7 @@ func _door_x(i: int, n: int) -> float:
 func _on_cleared() -> void:
 	run.rooms_cleared += 1
 	_curse_tick()
+	_gift_tick()
 	var w := float(world.room.layout.w)
 	var info: Dictionary = run.reward if run.stage == "room" else { "type": "lair", "god": "" }
 	orb = RewardOrb.new()
@@ -800,6 +811,7 @@ func _offer(god: String, done: Callable) -> void:
 	screen = scr
 	god_voice(scr)
 	scr.chosen.connect(func(id: String) -> void:
+		StoryRules.note_god_pick(game.meta, god, build.god_of(id), build.slot_of(id))  # Н-6 refusals
 		_note("rune taken: %s (offer %s)" % [id, scr.ids])
 		screen = null
 		done.call())
@@ -1270,10 +1282,19 @@ func _note_forge_shown(infos: Array[Dictionary]) -> void:
 func _cross_tbl() -> Dictionary:
 	return Tune.table("crossroads")
 
+## С-11: the carried Гостинец grew a level with this room: say so, put the mods on.
+func _gift_tick() -> void:
+	var tbl := GiftRules.table()
+	var id := GiftRules.carried(game.meta, tbl)
+	if id != "" and GiftRules.grew(run.rooms_cleared, GiftRules.cfg(tbl)):
+		_say("Гостинец подрос: %s" % GiftRules.label(id, run.rooms_cleared, tbl))
+		_apply_fate()
+
 ## Curse and gift mods in force this run.
 func _fate() -> Dictionary:
 	return CrossroadsRules.combine([CrossroadsRules.active_mods(run.curse, run.gifts, _cross_tbl()), Ash.mods(),
-		FateRules.mods(run.fate, FateRules.table()) if run.fate != "" else {}]) if run else {}  # + Пепел rule vows (БЛ-2), Доля (С-7)  # + Пепел rule vows (БЛ-2)
+		FateRules.mods(run.fate, FateRules.table()) if run.fate != "" else {},
+		GiftRules.mods(GiftRules.carried(game.meta, GiftRules.table()), run.rooms_cleared, GiftRules.table())]) if run else {}  # + Гостинец (С-11)  # + Пепел rule vows (БЛ-2), Доля (С-7)  # + Пепел rule vows (БЛ-2)
 
 ## Puts the mods on the hero's amulet and the spawner (after a room is built
 ## and whenever the curse starts or ends).
