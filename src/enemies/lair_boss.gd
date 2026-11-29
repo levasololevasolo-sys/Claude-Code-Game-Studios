@@ -497,10 +497,16 @@ func think(dt: float, hp_pos: Vector2) -> void:
 
 func _rest(extra: float) -> void:
 	st = "idle"
-	if stage_i > 0:
-		t = stage_rest_s + extra
-		return
-	t = (stat("rest") + extra) / fast()
+	t = rest_time(stat("rest"), extra, fast(), stage_rest_s if stage_i > 0 else -1.0, Tune.data)
+
+## The punish window after an attack (balance pass 3): (rest + extra) / fast,
+## or stage_rest + extra in a Навья стадия (stage_rest >= 0), never under the
+## tuning boss_rest_floor / boss_stage_rest_floor. Pure.
+## E.g. rest 0.9 x Ярость 0.55, fast 1.45 x NG 1/0.8 -> 0.27 s raw, 0.8 s held.
+static func rest_time(rest: float, extra: float, fast_k: float, stage_rest: float, tune: Dictionary) -> float:
+	if stage_rest >= 0.0:
+		return maxf(stage_rest + extra, float(tune.get("boss_stage_rest_floor", 0.0)))
+	return maxf((rest + extra) / maxf(fast_k, 0.01), float(tune.get("boss_rest_floor", 0.0)))
 
 ## Death sheet progress the skin shows (DrawnEnemyVisual): the finisher's
 ## while she kneels, -1 = the sheet plays on its own.
@@ -889,6 +895,8 @@ static func ng_step(tbl: Dictionary, n_clears: int) -> Vector2:
 
 ## Wind-up multiplier from the NG+ step (1 = none).
 var ng_wind: float = 1.0
+## Hp multiplier from the NG+ step (1 = none), already in max_hp after apply_ng.
+var ng_hp: float = 1.0
 ## NG+ moves already announced in this fight (the boss says its line once).
 var ng_said: Dictionary = {}
 
@@ -896,6 +904,7 @@ func apply_ng(tbl: Dictionary) -> void:
 	ng_moves = ng_moves_for(tbl, boss_id, clears)
 	var k := ng_step(tbl, clears)
 	max_hp *= k.x
+	ng_hp = k.x  # balance pass 3: Enemy.setup caps it inside level x Пепел x виток
 	hp = max_hp
 	ng_wind = k.y
 

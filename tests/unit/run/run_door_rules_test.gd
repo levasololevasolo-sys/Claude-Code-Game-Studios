@@ -86,8 +86,15 @@ func test_ordinary_weights_follow_f46() -> void:
 	assert_int(n.arms).is_between(1080, 1330)
 	assert_int(n.heal).is_between(770, 1000)
 
+## The Сурица gate itself (surica_min_bosses 1, the table before balance pass 3);
+## the shipped table opens it on the first run (balance_pass3_test).
+func _gated() -> Dictionary:
+	var t := _t().duplicate()
+	t["surica_min_bosses"] = 1
+	return t
+
 func test_first_run_opens_one_god_loot_and_heal_only() -> void:
-	var t := _t()
+	var t := _gated()
 	var u := DoorRules.unlocks(0, 0, GODS, t)
 	assert_array(u.gods).is_equal(["kupala"])
 	assert_array(u.types).contains_exactly_in_any_order(["god", "loot", "heal"])
@@ -99,7 +106,7 @@ func test_first_run_opens_one_god_loot_and_heal_only() -> void:
 				assert_str(String(d.god)).is_equal("kupala")
 
 func test_second_run_opens_all_gods_rod_arms_and_surica_after_a_boss() -> void:
-	var t := _t()
+	var t := _gated()
 	var u := DoorRules.unlocks(1, 0, GODS, t)
 	assert_array(u.gods).is_equal(GODS)
 	assert_array(u.types).contains(["rod", "arms"])

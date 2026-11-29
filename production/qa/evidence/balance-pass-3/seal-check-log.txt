@@ -1,0 +1,7 @@
+tier 1: 1 seals ["moroc"]
+  moroc (fade): OK — barrier gone
+tier 2: 1 seals ["bramble"]
+  bramble (vanish): OK — barrier gone
+tier 3: 1 seals ["ice_crust"]
+  ice_crust (vanish): OK — barrier gone
+fails: 0

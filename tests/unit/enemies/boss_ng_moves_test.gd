@@ -40,14 +40,15 @@ func test_unknown_boss_uses_kikimora_moves() -> void:
 	assert_int(LairBoss.ng_moves_for(t, "gorynych", 2).size()).is_equal(2)
 	assert_str(String(LairBoss.ng_moves_for(t, "gorynych", 1)[0].id)).is_equal("kik_tide")
 
-func test_step_caps_at_30_percent_hp_and_20_percent_windup() -> void:
+## Balance pass 3: hp_cap 0.3 -> 0.12 (the витки grow bosses too).
+func test_step_caps_at_12_percent_hp_and_20_percent_windup() -> void:
 	var t := _tbl("boss_ng")
 	assert_vector(LairBoss.ng_step(t, 3)).is_equal(Vector2(1.0, 1.0))
 	var k4 := LairBoss.ng_step(t, 4)
 	assert_float(k4.x).is_equal_approx(1.06, 0.0001)
 	assert_float(k4.y).is_equal_approx(0.96, 0.0001)
 	var k8 := LairBoss.ng_step(t, 8)
-	assert_float(k8.x).is_equal_approx(1.30, 0.0001)
+	assert_float(k8.x).is_equal_approx(1.12, 0.0001)
 	assert_float(k8.y).is_equal_approx(0.80, 0.0001)
 	assert_vector(LairBoss.ng_step(t, 20)).is_equal_approx(k8, Vector2(0.0001, 0.0001))
 
@@ -85,4 +86,4 @@ func test_ng_moves_return_to_idle() -> void:
 func test_eight_clears_raise_hp() -> void:
 	var base := _boss("likho", 0).max_hp
 	var e := _boss("likho", 8)
-	assert_float(e.max_hp).is_equal_approx(base * 1.3, 0.01)
+	assert_float(e.max_hp).is_equal_approx(base * (1.0 + float(_tbl("boss_ng").step.hp_cap)), 0.01)

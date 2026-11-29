@@ -34,7 +34,7 @@ func touch() -> void:
 	_show_t = SHOW
 	var p := world.player if world else null
 	if p and is_instance_valid(p):
-		p.hp = minf(Tune.f("player_hp"), p.hp + Tune.f("player_hp") * float(row.get("heal_pct", 0.0)))
+		p.hp = Legacy.heal_pct(p.hp, float(row.get("heal_pct", 0.0)))  # balance pass 3
 	var em := int(row.get("embers", 0))
 	if em > 0 and world and world.director and world.director.run:
 		world.director.run.embers += em

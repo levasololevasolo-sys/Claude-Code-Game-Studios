@@ -9,9 +9,10 @@
   },
   "station": {"id": "oak", "name": "Родовое древо", "kind": "legacy", "x": 1190, "body": "#4A3A22", "trim": "#FF6A3C", "h": 210, "needs": "win"},
   "_earn": "Жар-цвет per event, N = Navi.level of the run (the виток being played, not max). boss: each хозяин killed gives base + floor(N / per_levels), only when N >= min_level. win: a full win gives base + floor(N / per_levels) + floor(ash_points / ash_div). first_clear: extra on the FIRST win on виток N (meta.legacy.clears[N]); N = 0 (first win of the game) gives first_win_gift instead. Tuned for 20 clears (navi-legacy 4.4): the whole tree (374 цвета) is bought on entering виток 20, i.e. right after the 20th clear. Hearts / resources do not change. Difficulty level (Сказка/Былина/Навь) does not change Жар-цвет.",
+  "_balance": "design/balance/balance-pass-3-2026-11-29.md: earn.boss.per_levels 5 -> 10 (a win kills 5 хозяева, the model counted 3: fern came in about 35% over, the tree was bought out by виток 8); rank_from of root_bark r2 20 -> 14, trunk_master 19 -> 15, light_dark 19 -> 16, crown_legend 20 -> 17 (they opened after the виток-12 wall or after the ending). Fern left in the bank when the tree fills is banked as overflow_embers (Legacy.bank_run).",
   "earn": {
     "min_level": 1,
-    "boss": {"base": 1, "per_levels": 5},
+    "boss": {"base": 1, "per_levels": 10},
     "win": {"base": 2, "per_levels": 3},
     "ash_div": 3,
     "first_clear": 4,
@@ -70,7 +71,7 @@
   "nodes": [
     { "id": "root_hp", "name": "Сок корня", "desc": "+15 к здоровью за ступень", "branch": "roots", "from_level": 1, "rank_from": [1, 4, 8], "max_rank": 3,
       "cost": { "embers": [150, 350, 600], "fern": [3, 7, 12] }, "effects": { "hero_hp": 15 } },
-    { "id": "root_bark", "name": "Дубовая кора", "desc": "урон по герою −3% за ступень", "branch": "roots", "from_level": 1, "rank_from": [1, 20], "max_rank": 2,
+    { "id": "root_bark", "name": "Дубовая кора", "desc": "урон по герою −3% за ступень", "branch": "roots", "from_level": 1, "rank_from": [1, 14], "max_rank": 2,
       "cost": { "embers": [150, 700], "fern": [3, 14] }, "effects": { "hero_dr": 0.03 } },
     { "id": "root_store", "name": "Запасливый род", "desc": "+5% углей в банк за ступень", "branch": "roots", "from_level": 1, "rank_from": [1, 16], "max_rank": 2,
       "cost": { "embers": [50, 200], "fern": [1, 4] }, "effects": { "embers": 0.05 } },
@@ -95,7 +96,7 @@
       "cost": { "embers": [250], "fern": [5] }, "effects": { "sub_dmg": 0.15 } },
     { "id": "trunk_eye", "name": "Глаз кузнеца", "desc": "найденное оружие чаще «Добротное» и «Заветное» (+5 к броску качества)", "branch": "trunk", "from_level": 9, "rank_from": [9], "max_rank": 1,
       "cost": { "embers": [300], "fern": [6] }, "effects": { "quality": 5 } },
-    { "id": "trunk_master", "name": "Заветный клинок", "desc": "купленное оружие выходит из ворот «Заветным» (★★★) (вместе с «Доброй заготовкой»; без неё ★★)", "branch": "trunk", "from_level": 19, "rank_from": [19], "max_rank": 1,
+    { "id": "trunk_master", "name": "Заветный клинок", "desc": "купленное оружие выходит из ворот «Заветным» (★★★) (вместе с «Доброй заготовкой»; без неё ★★)", "branch": "trunk", "from_level": 15, "rank_from": [15], "max_rank": 1,
       "cost": { "embers": [1500], "fern": [30] }, "effects": { "start_quality": 1 } },
 
     { "id": "crown_path", "name": "Свой путь", "desc": "первый выбор рун забега: два бога на выбор", "branch": "crown", "from_level": 1, "rank_from": [1], "max_rank": 1,
@@ -114,7 +115,7 @@
       "cost": { "embers": [1300], "fern": [26] }, "effects": { "rune_choices": 1 } },
     { "id": "crown_patron", "name": "Пятый покровитель", "desc": "в забеге пять богов-покровителей вместо четырёх: шире выбор дверей и союзов", "branch": "crown", "from_level": 18, "rank_from": [18], "max_rank": 1,
       "cost": { "embers": [1600], "fern": [32] }, "effects": { "patrons": 1 } },
-    { "id": "crown_legend", "name": "Былинная руна", "desc": "«Гнев богов» приходит чаще (+15% к шансу легендарной руны)", "branch": "crown", "from_level": 20, "rank_from": [20], "max_rank": 1,
+    { "id": "crown_legend", "name": "Былинная руна", "desc": "«Гнев богов» приходит чаще (+15% к шансу легендарной руны)", "branch": "crown", "from_level": 17, "rank_from": [17], "max_rank": 1,
       "cost": { "embers": [1100], "fern": [22] }, "effects": { "legend_chance": 0.15 } },
 
     { "id": "light_ember", "name": "Тлеющий уголь", "desc": "оберег входит в каждую локацию с зарядом +25 за ступень", "branch": "light", "from_level": 5, "rank_from": [5, 10], "max_rank": 2,
@@ -123,7 +124,7 @@
       "cost": { "embers": [250, 400], "fern": [5, 8] }, "effects": { "flare_dmg": 0.1 } },
     { "id": "light_hunger", "name": "Голодный огонь", "desc": "+3 заряда оберега за каждое убийство", "branch": "light", "from_level": 14, "rank_from": [14], "max_rank": 1,
       "cost": { "embers": [300], "fern": [6] }, "effects": { "kill_charge": 3 } },
-    { "id": "light_dark", "name": "Свет сквозь Навь", "desc": "свет оберега шире на 15%", "branch": "light", "from_level": 19, "rank_from": [19], "max_rank": 1,
+    { "id": "light_dark", "name": "Свет сквозь Навь", "desc": "свет оберега шире на 15%", "branch": "light", "from_level": 16, "rank_from": [16], "max_rank": 1,
       "cost": { "embers": [500], "fern": [10] }, "effects": { "light_radius": 0.15 } },
     { "id": "light_cup", "name": "Полная чаша", "desc": "оберег копит заряд до 200 вместо 150: перезаряд для двойной Вспышки", "branch": "light", "from_level": 17, "rank_from": [17], "max_rank": 1,
       "cost": { "embers": [1200], "fern": [24] }, "effects": { "charge_cap": 50 } }

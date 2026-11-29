@@ -3,7 +3,8 @@
  "step": {
   "from_clear": 4,
   "hp_per_clear": 0.06,
-  "hp_cap": 0.3,
+  "hp_cap": 0.12,
+  "_hp_cap": "design/balance/balance-pass-3-2026-11-29.md: was 0.3; NG+ hp stacked on top of step.boss_hp of the витки (both count clears), Кощей on виток 19 was about 5400 hp",
   "wind_per_clear": 0.04,
   "wind_cap": 0.2
  },

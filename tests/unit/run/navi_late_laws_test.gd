@@ -206,9 +206,9 @@ func test_mini_multipliers_replace_the_plain_step() -> void:
 	var t := _t()
 	var n := 10
 	var m := Navi.mini_mult_at("vodyanoy", n, t)
-	assert_float(float(m.hp)).is_equal_approx(1.4, 0.0001)
+	assert_float(float(m.hp)).is_equal_approx(1.15, 0.0001)  # balance pass 3: hp_per_level 0.04 -> 0.015
 	assert_float(float(m.dmg)).is_equal_approx(1.35, 0.0001)
-	assert_float(NaviLateLaws.mini_fix("vodyanoy", "hp", n, t) * Navi.mult_at("boss_hp", n, t)).is_equal_approx(1.4, 0.0001)
+	assert_float(NaviLateLaws.mini_fix("vodyanoy", "hp", n, t) * Navi.mult_at("boss_hp", n, t)).is_equal_approx(1.15, 0.0001)
 	assert_float(NaviLateLaws.mini_fix("vodyanoy", "dmg", n, t) * Navi.mult_at("enemy_dmg", n, t)).is_equal_approx(1.35, 0.0001)
 
 func test_phases_with_adds_the_move_at_mean_weight_without_touching_the_source() -> void:
