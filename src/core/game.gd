@@ -74,6 +74,7 @@ func set_difficulty(id: String) -> void:
 func _sync_difficulty() -> void:
 	Difficulty.current = Difficulty.normalize(meta.difficulty, Difficulty.table())
 	Ash.vows = (meta.story.get("vows", {}) as Dictionary).duplicate()
+	Navi.level = Navi.picked(meta)  # Витки Нави (design/gdd/navi-turns.md)
 
 ## Writes meta and the run snapshot (with stream states). Points of writing:
 ## haven entry, end of run (ADR-0003); never mid-room.
@@ -131,6 +132,12 @@ func end_run(outcome: String) -> Dictionary:
 	var before_bosses: Dictionary = before.get("bosses", {}) if before.get("bosses") is Dictionary else {}
 	DialogueRules.record_run(meta, outcome, summary.run, before_bosses, Tune.table("dialogue"))
 	StoryRules.record_run(meta, outcome, summary.run, int(Tune.f("story_history_max")))
+	# Витки Нави: a win opens the next виток and picks it (the snowball).
+	summary["navi_before"] = Navi.picked(meta)
+	if outcome == "win":
+		Navi.on_win(meta, Navi.table())
+	summary["navi_after"] = Navi.picked(meta)
+	_sync_difficulty()
 	# The first full clear grants every artifact (artifacts-and-secrets).
 	summary["artifacts_new"] = Artifacts.grant_if_cleared(meta, Tune.table("artifacts"))
 	run = null

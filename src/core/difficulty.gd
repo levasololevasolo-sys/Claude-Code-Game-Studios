@@ -40,9 +40,9 @@ static func value(level: String, key: String, t: Dictionary) -> float:
 	var row: Dictionary = levels.get(normalize(level, t), {})
 	return float(row.get(key, 0.0 if key in ZERO_KEYS else 1.0))
 
-## Value of `key` at the current level, times the Пепел vows (Ash).
+## Value of `key` at the current level, times the Пепел vows (Ash) and the виток (Navi).
 static func f(key: String) -> float:
-	return value(current, key, table()) * Ash.mult(key)
+	return value(current, key, table()) * Ash.mult(key) * Navi.mult(key)
 
 ## Display name of `level` («Былина»).
 static func name_of(level: String, t: Dictionary) -> String:
@@ -63,7 +63,7 @@ static func embers_mult_for(base_mult: float, level: String, t: Dictionary) -> f
 
 ## Embers multiplier at the current level, times the Пепел bonus.
 static func embers_mult() -> float:
-	return embers_mult_for(Tune.f("embers_mult"), current, table()) * Ash.embers()
+	return embers_mult_for(Tune.f("embers_mult"), current, table()) * Ash.embers() * Navi.mult("embers")
 
 ## Revive tokens of one run at `level` (F5).
 static func revives_for(level: String, t: Dictionary) -> int:

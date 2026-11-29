@@ -98,7 +98,8 @@ static func chosen(meta: MetaState, choice: String) -> bool:
 ## (Пепел level, 0 until it exists), needle, flags, said.
 static func boss_ctx(meta: MetaState, boss: String, kills: int, needle: bool = false) -> Dictionary:
 	return { "kills": kills, "deaths": int((meta.story.deaths_by as Dictionary).get(boss, 0)),
-		"ash": int(meta.story.get("ash", 0)), "needle": needle, "flags": meta.story.flags, "said": meta.story.said }
+		"ash": int(meta.story.get("ash", 0)), "needle": needle, "flags": meta.story.flags, "said": meta.story.said,
+		"meta": meta }
 
 ## bosses.md §0: the line of `boss` for `moment` (intro, hero_death, defeat,
 ## choice): of the lines whose `when` holds, the most specific (most fields),
@@ -132,6 +133,8 @@ static func boss_when_ok(line: Dictionary, ctx: Dictionary) -> bool:
 	if int(ctx.get("ash", 0)) < int(w.get("ash_min", 0)):
 		return false
 	if w.has("needle") and bool(w.needle) != bool(ctx.get("needle", false)):
+		return false
+	if ctx.get("meta") is MetaState and not NaviStory.when_ok(w, ctx.meta):
 		return false
 	var flags: Dictionary = ctx.get("flags", {})
 	for f: String in w.get("flags_all", []):

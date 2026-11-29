@@ -11,7 +11,8 @@ extends RefCounted
 ## Fields a `when` block may hold (living-world §1.5, plus `every`).
 const WHEN_KEYS: Array[String] = ["event", "location", "boss", "enemy", "god", "n_min", "n_max",
 	"title_min", "title_max", "ash_min", "needle", "kills_min", "kills_max", "deaths_min",
-	"deaths_max", "flags_all", "flags_none", "every"]
+	"deaths_max", "flags_all", "flags_none", "every",
+	"navi_min", "navi_max", "navi_reached_min", "wins_min", "wins_max", "hosts_min"]
 ## Events that only exist in the save, not in the last run.
 const PERSISTENT: Array[String] = ["runs", "title", "ambient"]
 
@@ -24,7 +25,10 @@ var lines: Array = []
 static func make(p_data: Dictionary) -> DialogueRules:
 	var r := DialogueRules.new()
 	r.data = p_data
-	r.lines = p_data.get("lines", [])
+	r.lines = (p_data.get("lines", []) as Array).duplicate()
+	# Витки Нави (design/narrative/story-layers.md): the layered lines live in
+	# their own file and join the bank after the base lines (file order = tie break).
+	r.lines.append_array(NaviStory.lines())
 	for l: Dictionary in r.lines:
 		for k: String in (l.get("when", {}) as Dictionary):
 			if not k in WHEN_KEYS:
@@ -112,6 +116,8 @@ static func match_event(line: Dictionary, events: Array, meta: MetaState) -> int
 	for a: String in line.get("after", []):
 		if not st.said.has(a):
 			return -1
+	if not NaviStory.when_ok(w, meta):
+		return -1
 	var title := title_of(meta.armor)
 	if title < int(w.get("title_min", -1)) or (w.has("title_max") and title > int(w.title_max)):
 		return -1
