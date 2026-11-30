@@ -297,6 +297,17 @@ func _mini_boss(tier: int) -> void:
 	_check(on, "tier %d %s: the fork's junction (room %d) below the trail is reachable on foot" % [tier, id, jn])
 	# The shrine pays and the level goes on.
 	if si >= 0:
+		# The shrine opens once its rooms are clear (LevelFlow); a trail may hold
+		# a pack or the knight besides the host: clear them as a player would.
+		var left := 0
+		for e in get_tree().get_nodes_in_group("enemies"):
+			var en := e as Enemy
+			if en and not en.dead and not en.prop and _w.level_room.room_at(en.position) in fl.shrines[si].rooms:
+				en.hurt(Hit.make(Hit.Kind.STRIKE, en.hp + 10.0, en.position.x - 10.0, 0.0))
+				left += 1
+		if left > 0:
+			_note("tier %d: %d enemies besides the host cleared from the shrine's rooms %s" % [tier, left, fl.shrines[si].rooms])
+			await _frames(30)
 		var gold0 := _d.run.embers
 		_tp(fl.shrines[si].pos + Vector2(-40, 0))
 		var paid := await _wait(func() -> bool: return bool(fl.shrines[si].taken), 300)
