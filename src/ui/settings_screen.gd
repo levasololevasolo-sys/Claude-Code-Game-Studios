@@ -288,7 +288,7 @@ func _text_scale_row() -> HBoxContainer:
 	var b := Button.new()
 	b.name = "text_scale"
 	b.custom_minimum_size = Vector2(220, 0)
-	b.text = text_scale_label(settings.text_scale if settings else 1.0)
+	b.text = text_scale_label(GameSettings.text_mult)
 	b.pressed.connect(func() -> void: step_text_scale(1))
 	b.gui_input.connect(func(ev: InputEvent) -> void:
 		if ev.is_action_pressed("ui_left"):
@@ -320,7 +320,7 @@ func step_text_scale(dir: int) -> void:
 	set_value("text_scale", vals[posmod(i + dir, vals.size())])
 	var b := find_child("text_scale", true, false) as Button
 	if b:
-		b.text = text_scale_label(settings.text_scale)
+		b.text = text_scale_label(GameSettings.text_mult)
 
 ## A named CheckButton bound to the model field `key`.
 func _check(key: String, text: String, cb: Callable) -> CheckButton:
