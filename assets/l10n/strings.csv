@@ -4071,7 +4071,7 @@
 "gd:54460a8727","E ещё раз — на заставу","E once more — to the Outpost","src/run/run_director.gd:1263"
 "gd:b4ac8e5e2a","Привал: +%d здоровья, забег сохранён","Rest stop: +%d health, run saved","src/run/run_director.gd:1283"
 "gd:95d2374a3a","Привал: здоровье полное, забег сохранён","Rest stop: health full, run saved","src/run/run_director.gd:1283"
-"gd:3e8ad498ce","Узелок Пряхи удержал тебя на этом свете","","src/run/run_director.gd:1333"
+"gd:3e8ad498ce","Узелок Пряхи удержал тебя на этом свете","The Spinner's knot held you in this world","src/run/run_director.gd:1333"
 "gd:60953f05d8","удар","a blow","src/run/run_director.gd:1340 | src/run/run_director.gd:1342"
 "gd:bef02e8e21","удар сверху","a blow from above","src/run/run_director.gd:1340"
 "gd:92cca57204","выстрел","a shot","src/run/run_director.gd:1340"
