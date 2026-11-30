@@ -1,0 +1,24 @@
+{
+ "model": "seedream-5.5-uncensored",
+ "mode": "images/edits with STYLE_MASTER_ref as style reference",
+ "assets": [
+  {
+   "id": "E1",
+   "name": "room_swamp_izba_facade",
+   "file": "rooms/swamp/izba_facade.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "hut on stilts, warm windows",
+   "time": "2026-11-30T05:56"
+  },
+  {
+   "id": "E1",
+   "name": "room_swamp_izba_interior",
+   "file": "rooms/swamp/izba_interior.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "log wall, white stove, polati, bench, 2 warm windows",
+   "time": "2026-11-30T05:56"
+  }
+ ]
+}
