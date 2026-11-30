@@ -321,6 +321,10 @@ func _drop_check() -> void:
 	drop.weapon = Weapon.make("flail", Weapon.ARM, 3, "a_perun")
 	drop.position = Vector2(HERO_X + 30.0, Tune.f("ground_y"))
 	_w.add_child(drop)
+	# Two hands (overhaul plan Б-2): an empty second hand would take the old
+	# weapon; with both hands full it lies on the floor (AC 11)
+	if p.hands:
+		p.hands.spare = Weapon.make("stick")
 	await _frames(20)
 	_ok(drop.near, "the hero stands by the drop")
 	await _shot("weapon-compare-card.png")

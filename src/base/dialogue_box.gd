@@ -19,23 +19,22 @@ signal picked(i: int)
 
 const BOX: Rect2 = Rect2(Vector2(260, 730), Vector2(1400, 270))
 const OPT: Vector2 = Vector2(360, 56)
-## Extra height of a box with buttons, px.
-const OPT_EXTRA: float = 70.0
-## Buttons' bottom above the box's bottom edge, px (the hint row sits below them).
-const OPT_BOTTOM: float = 88.0
-## Portrait frame (dialogue-box.md §2: 240x280, 80 px above the box).
-## Lobby fix 2026-11-30: 220 wide, set 14 px further left, so the frame art
-## (drawn 14 px out) ends where the parchment begins.
+## Portrait frame (dialogue-box.md §2: 80 px above the box). Lobby fix
+## 2026-11-30: 220 wide, set 14 px further left, so the frame art (drawn 14 px
+## out) ends where the parchment begins.
 const PORTRAIT: Rect2 = Rect2(Vector2(270, 650), Vector2(220, 280))
-## Inset of the line from the parchment's sides, px (clear of the painted rim).
-const TEXT_X: float = 58.0
 ## Gap between the frame art and the parchment, px.
 const PANEL_GAP: float = 6.0
+## Inset of the line from the parchment's sides, px (clear of the painted rim;
+## fonts review 2026-11-30: at 40 the line ran onto the left rim).
+const TEXT_X: float = 58.0
 ## dialogue_box.webp: source px where the header tab ends, the art's width and
 ## its nine-patch side margins (ui.json) — the tab's on-screen end follows.
 const TAB_END_SRC: float = 360.0
 const ART_W: float = 900.0
 const ART_MARGIN: float = 70.0
+## Base size of the confirm hint under the buttons of a choice.
+const HINT_FS_CHOICE: int = 26
 
 ## Top edge of the box when `top` is set, px.
 const TOP_Y: float = 48.0
@@ -66,6 +65,11 @@ var _label: Label
 ## True when the painted parchment box is drawn (dark ink then).
 var _paper: bool = false
 const INK: Color = Color("#2b1a10")
+## Extra box height a choice needs for its wrapped line and buttons, px
+## (the bottom box grows up, the top box down; 0 for a plain line).
+var _grow: float = 0.0
+## Size of one option button at the current text scale, px.
+var _opt: Vector2 = OPT
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -74,8 +78,6 @@ func _ready() -> void:
 	if pause:
 		get_tree().paused = true
 	_label = Label.new()
-	_label.position = panel_rect().position + Vector2(TEXT_X, 90)
-	_label.size = Vector2(panel_rect().size.x - 2.0 * TEXT_X, 130 if options.is_empty() else box().size.y - 90.0 - OPT.y - OPT_BOTTOM - 8.0)
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	UiFont.size_to(_label, 34)
 	# painted parchment (approved art): dark ink; loaded here, not in _draw
@@ -87,6 +89,21 @@ func _ready() -> void:
 	_label.text = Loc.t(text)
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_label)
+	var tw := panel_rect().size.x - 2.0 * TEXT_X
+	var text_h := 130.0
+	if not options.is_empty():
+		# the line wraps to as many rows as it needs; the buttons sit under it
+		# and the box grows to hold both (death-scene-nd_kos2.png: they overlapped)
+		var font := _label.get_theme_font("font")
+		var fs := UiFont.px(34)
+		text_h = font.get_multiline_string_size(_label.text, HORIZONTAL_ALIGNMENT_LEFT, tw, fs).y + 6.0
+		var widest := 0.0
+		for o in options:
+			widest = maxf(widest, ThemeDB.fallback_font.get_string_size(Loc.t(o), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(28)).x)
+		_opt = Vector2(maxf(OPT.x, widest + 48.0), OPT.y * UiFont.px(28) / 28.0)
+		_grow = choice_box_h(text_h, _opt.y, _opt_margin()) - BOX.size.y
+	_label.position = panel_rect().position + Vector2(TEXT_X, 90)
+	_label.size = Vector2(tw, text_h)
 
 func _process(dt: float) -> void:
 	input.tick(dt)
@@ -99,23 +116,29 @@ func _input(ev: InputEvent) -> void:
 
 ## The box rect on screen, px (bottom, or the top with `top`).
 func box() -> Rect2:
-	return box_for(top, not options.is_empty())
+	var h := BOX.size.y + _grow
+	return Rect2(Vector2(BOX.position.x, TOP_Y if top else BOX.end.y - h), Vector2(BOX.size.x, h))
 
-## The box rect for a `at_top` box with (`choice`) or without buttons. A choice
-## box is OPT_EXTRA taller (upwards at the bottom), so the line, the buttons and
-## the hint below them each get their own row (fonts review 2026-11-30: at 150 %
-## the hint ran over «Walk away» and the lower rim). Pure.
-static func box_for(at_top: bool, choice: bool) -> Rect2:
-	var sz := BOX.size + (Vector2(0, OPT_EXTRA) if choice else Vector2.ZERO)
-	if at_top:
-		return Rect2(Vector2(BOX.position.x, TOP_Y), sz)
-	return Rect2(Vector2(BOX.position.x, BOX.end.y - sz.y), sz)
+## Height of a choice box: the 90 px header, the line (`text_h`), a 14 px gap,
+## the buttons (`opt_h`) and `margin` under them for the confirm hint — never
+## less than the plain box. Pure.
+static func choice_box_h(text_h: float, opt_h: float, margin: float) -> float:
+	return maxf(BOX.size.y, 90.0 + text_h + 14.0 + opt_h + margin)
+
+## Space under the option buttons for the «выбрать · решить» hint, px
+## (grows with the text scale).
+func _opt_margin() -> float:
+	return 80.0 + float(UiFont.px(HINT_FS_CHOICE) - HINT_FS_CHOICE) * 1.4
 
 ## The portrait frame on screen, px (rises 80 px above the box; hangs below a top box).
 func portrait_rect() -> Rect2:
 	if top:
 		return Rect2(Vector2(PORTRAIT.position.x, TOP_Y + 60.0), PORTRAIT.size)
-	return Rect2(Vector2(PORTRAIT.position.x, box().position.y - (BOX.position.y - PORTRAIT.position.y)), PORTRAIT.size)
+	return Rect2(Vector2(PORTRAIT.position.x, box().position.y + PORTRAIT.position.y - BOX.position.y), PORTRAIT.size)
+
+## Left inset of the speaker name, px from the box edge.
+func _name_x() -> float:
+	return NAME_X_PAPER if _paper else 40.0
 
 ## The parchment's rect: the box, or with a portrait the part of it right of
 ## the frame (so the header tab starts after the frame, not under it).
@@ -135,10 +158,6 @@ static func panel_for(b: Rect2, pr: Rect2) -> Rect2:
 static func name_room(w: float, name_x: float) -> float:
 	var tab_end := ART_MARGIN + (TAB_END_SRC - ART_MARGIN) * (w - 2.0 * ART_MARGIN) / (ART_W - 2.0 * ART_MARGIN)
 	return maxf(tab_end - name_x - 24.0, 80.0)
-
-## Left inset of the speaker name, px from the parchment's edge.
-func _name_x() -> float:
-	return NAME_X_PAPER if _paper else 40.0
 
 func _unhandled_input(ev: InputEvent) -> void:
 	var r := input.read(ev, maxi(options.size(), 1))
@@ -169,13 +188,19 @@ func _gui_input(ev: InputEvent) -> void:
 		selected = int(r.i)
 		queue_redraw()
 
+## Left shift of the name and text when a portrait is shown, px.
+func _text_dx() -> float:
+	return panel_rect().position.x - box().position.x
+
 ## Button rects of the options, screen px.
 func option_rects() -> Array:
 	var out: Array = []
-	var total := options.size() * OPT.x + (options.size() - 1) * 40.0
-	var x0 := panel_rect().position.x + (panel_rect().size.x - total) / 2.0
+	var total := options.size() * _opt.x + (options.size() - 1) * 40.0
+	# centred under the text (clear of the portrait)
+	var left := panel_rect().position.x + TEXT_X
+	var x0 := left + (box().end.x - TEXT_X - left - total) / 2.0
 	for i in options.size():
-		out.append(Rect2(Vector2(x0 + i * (OPT.x + 40.0), box().end.y - OPT.y - OPT_BOTTOM), OPT))
+		out.append(Rect2(Vector2(x0 + i * (_opt.x + 40.0), box().end.y - _opt.y - _opt_margin()), _opt))
 	return out
 
 ## Confirms: picks the selected option (if any) and closes.
@@ -209,8 +234,10 @@ func _draw() -> void:
 			draw_rect(pr, Color("#B3262E"), false, 4.0)
 			draw_rect(pr.grow(-7), Color("#E9DFC9", 0.45), false, 1.5)
 	# the name sits on the parchment's dark header tab: light either way
-	# the name fits the tab (150 % text: «Ведунья Сова» shrinks, never spills off it)
-	var nfs := UiFont.fit(UiFont.title(), Loc.t(speaker), name_room(pb.size.x, _name_x()), 36) if _paper else UiFont.fit(UiFont.title(), Loc.t(speaker), pb.size.x - 80.0, 36)
+	# the name fits the tab in the title font (150 %: «THE SPINNER», «Ведунья
+	# Сова» shrink instead of running off the tab)
+	var room := name_room(pb.size.x, _name_x()) if _paper else pb.size.x - 80.0
+	var nfs := UiFont.fit(UiFont.title(), Loc.t(speaker), room, 36)
 	draw_string_outline(UiFont.title(), pb.position + Vector2(_name_x(), 62), Loc.t(speaker), HORIZONTAL_ALIGNMENT_LEFT, -1, nfs, 6, Color(0.08, 0.05, 0.03))
 	draw_string(UiFont.title(), pb.position + Vector2(_name_x(), 62), Loc.t(speaker), HORIZONTAL_ALIGNMENT_LEFT, -1, nfs, speaker_colour)
 	if options.is_empty():
@@ -225,9 +252,11 @@ func _draw() -> void:
 		if not UiArt.draw_panel(self, r, "button_hover" if on else "button_normal"):
 			draw_rect(r, Color("#3A2616") if on else Color("#21170F"))
 			draw_rect(r, Color("#FFC94A") if on else Color("#A99C86", 0.6), false, 3.0 if on else 1.5)
-		draw_string_outline(font, r.position + Vector2(0, 38), Loc.t(options[i]), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(28), 5, Color(0.08, 0.05, 0.03))
-		draw_string(font, r.position + Vector2(0, 38), Loc.t(options[i]), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(28), Color("#F2EAD8"))
-	_draw_hint("решить", "← → выбрать ·", 0.0, 26)
+		var base := Vector2(0, r.size.y * 0.5 + UiFont.px(28) * 0.35)
+		draw_string_outline(font, r.position + base, Loc.t(options[i]), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(28), 5, Color(0.08, 0.05, 0.03))
+		draw_string(font, r.position + base, Loc.t(options[i]), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(28), Color("#F2EAD8"))
+	# its own row under the buttons, above the lower rim (fonts review 2026-11-30)
+	_draw_hint("решить", "← → выбрать ·", 0.0, HINT_FS_CHOICE)
 
 ## Draws the confirm hint at the box's lower right: `pre` text, then the E key
 ## and pad A glyphs and `what`. `dy` moves it down, px; `fs` base font size.

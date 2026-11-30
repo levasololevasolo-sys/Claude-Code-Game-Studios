@@ -20,6 +20,11 @@ const VERSION: int = 5
 const LATE_MOVES: Array = [["gorynych", "gears", "cinder"], ["koschei", "pearls", "gold"]]
 const LATE_SHARE: int = 40
 
+## `v` as an int when it is a number, else 0 (a hand-edited or foreign save
+## field must not stop the migration; QA-08). Pure.
+static func num_or_zero(v: Variant) -> int:
+	return int(v) if v is int or v is float else 0
+
 ## How much of late resource `res` the armor still needs: armor.json late.n
 ## for each slot taking `res` that is below late.tier (systems review
 ## 2026-11-30: a save that already bought tier 4 paid its own resource in full
@@ -30,7 +35,7 @@ static func late_need(armor: Dictionary, res: String) -> int:
 	var need := 0
 	for slot: String in cfg.get("slots", {}):
 		var row: Dictionary = cfg.slots[slot]
-		if String(row.get("late", "")) == res and int(armor.get(slot, 0)) < int(late.get("tier", 99)):
+		if String(row.get("late", "")) == res and num_or_zero(armor.get(slot, 0)) < int(late.get("tier", 99)):
 			need += int(late.get("n", 0))
 	return need
 
@@ -228,10 +233,13 @@ static func migrate(d: Dictionary) -> Dictionary:
 		var b5: Dictionary = meta5.get("bosses", {}) if meta5.get("bosses") is Dictionary else {}
 		var arm5: Dictionary = meta5.get("armor", {}) if meta5.get("armor") is Dictionary else {}
 		for row: Array in LATE_MOVES:
-			var have := int(res5.get(row[1], 0))
-			var n := mini(mini(have, int(b5.get(row[0], 0)) * LATE_SHARE), late_need(arm5, String(row[2])))
+			var hv: Variant = res5.get(row[1], 0)
+			if not (hv is int or hv is float):
+				continue  # a foreign field: left for the type check to report and reset
+			var have := int(hv)
+			var n := mini(mini(have, num_or_zero(b5.get(row[0], 0)) * LATE_SHARE), late_need(arm5, String(row[2])))
 			res5[row[1]] = have - n
-			res5[row[2]] = int(res5.get(row[2], 0)) + n
+			res5[row[2]] = num_or_zero(res5.get(row[2], 0)) + n
 		meta5["res"] = res5
 		out["meta"] = meta5
 		v = 5
