@@ -11,31 +11,31 @@
  "rows": [
   {
    "near": [
-    241.6,
-    246.8
+    248.8,
+    340.4
    ],
    "far": [
-    246.7,
-    286.1
+    282.7,
+    320.0
    ],
-   "angle": -1.7,
-   "far_angle": -1.7,
-   "layer": "front",
+   "angle": 2.6,
+   "far_angle": 2.6,
+   "layer": "back",
    "weapon": true,
    "two_hand": true,
-   "note": "gather"
+   "note": "gather: crouch, club drawn back low"
   },
   {
    "near": [
-    216.3,
-    145.7
+    212.8,
+    146.0
    ],
    "far": [
-    247.8,
-    169.8
+    246.7,
+    166.4
    ],
-   "angle": -2.4896,
-   "far_angle": -2.4896,
+   "angle": -2.6,
+   "far_angle": -2.6,
    "layer": "back",
    "weapon": true,
    "two_hand": true,
@@ -43,47 +43,47 @@
   },
   {
    "near": [
-    223.0,
-    116.3
+    227.2,
+    110.0
    ],
    "far": [
-    260.5,
-    129.1
+    265.6,
+    119.5
    ],
-   "angle": -2.8125,
-   "far_angle": -2.8125,
+   "angle": -2.9,
+   "far_angle": -2.9,
    "layer": "back",
    "weapon": true,
    "two_hand": true,
-   "note": "hold the peak (hop)"
+   "note": "peak: hop, feet off the ground, back arched"
   },
   {
    "near": [
-    296.1,
-    159.2
+    328.0,
+    189.2
    ],
    "far": [
-    294.6,
-    198.8
+    299.8,
+    217.0
    ],
-   "angle": -1.5328,
-   "far_angle": -1.5328,
+   "angle": -0.78,
+   "far_angle": -0.78,
    "layer": "front",
    "weapon": true,
    "two_hand": true,
-   "note": "slam: smear frame"
+   "note": "slam: body folds forward, club up-forward at 45 deg, smear"
   },
   {
    "near": [
-    347.4,
-    349.7
+    349.6,
+    376.4
    ],
    "far": [
-    318.6,
-    322.5
+    326.6,
+    344.2
    ],
-   "angle": 0.7576,
-   "far_angle": 0.7576,
+   "angle": 0.95,
+   "far_angle": 0.95,
    "layer": "front",
    "weapon": true,
    "two_hand": true,
@@ -92,11 +92,11 @@
   {
    "near": [
     349.6,
-    369.2
+    376.4
    ],
    "far": [
     326.6,
-    337.0
+    344.2
    ],
    "angle": 0.95,
    "far_angle": 0.95,
@@ -107,51 +107,51 @@
   },
   {
    "near": [
-    338.5,
-    358.1
+    328.0,
+    340.4
    ],
    "far": [
-    313.1,
-    327.8
+    297.7,
+    314.9
    ],
-   "angle": 0.8732,
-   "far_angle": 0.8732,
+   "angle": 0.7,
+   "far_angle": 0.7,
    "layer": "front",
    "weapon": true,
    "two_hand": true,
-   "note": "lift the club"
+   "note": "rise halfway, club lifted"
   },
   {
    "near": [
-    322.2,
-    349.0
+    306.4,
+    336.8
    ],
    "far": [
-    293.1,
-    322.1
+    272.6,
+    316.1
    ],
-   "angle": 0.7456,
-   "far_angle": 0.7456,
+   "angle": 0.55,
+   "far_angle": 0.55,
    "layer": "front",
    "weapon": true,
    "two_hand": true,
-   "note": "lift the club"
+   "note": "almost upright"
   },
   {
    "near": [
-    294.2,
-    336.4
+    284.8,
+    333.2
    ],
    "far": [
-    259.8,
-    316.8
+    248.3,
+    317.8
    ],
-   "angle": 0.52,
-   "far_angle": 0.52,
+   "angle": 0.4,
+   "far_angle": 0.4,
    "layer": "front",
    "weapon": true,
    "two_hand": true,
-   "note": "recover"
+   "note": "almost upright"
   }
  ]
 }
