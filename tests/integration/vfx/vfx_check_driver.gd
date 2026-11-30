@@ -4,7 +4,7 @@
 ##    shock wave -> vfx-parry-wave.png;
 ## 2. six consecutive frames of a blood hit and a metal spark hit -> vfx-strip.png;
 ## 3. emerge, wake and death -> vfx-spawn.png;
-## 4. the hero walking through grass by a lamp in each location -> vfx-world-swamp/forest/frost.png;
+## 4. the hero walking by a lamp (no grass since 2026-11-30) in each location -> vfx-world-swamp/forest/frost.png;
 ## 5. frame time with 20 enemies under constant hits, particles много vs выкл.
 ## Saves vfx-check-log.txt. Started by world.gd with `-- --vfx-check=<dir>`.
 extends Node
@@ -276,7 +276,8 @@ func _world_case(tier: int, name: String) -> void:
 	await _room(tier)
 	_clear()
 	var v := _vfx()
-	_ok(v.grass != null and v.grass.x.size() > 10, "%s: grass tufts %d" % [name, v.grass.x.size() if v.grass else 0])
+	# Owner 2026-11-30: the grass stalks are gone from every location.
+	_ok(v.grass == null, "%s: no grass stalks" % name)
 	_ok(v.lamps != null and not v.lamps.at.is_empty(), "%s: lamps %d" % [name, v.lamps.at.size() if v.lamps else 0])
 	var x := HERO_X
 	if v.lamps and not v.lamps.at.is_empty():
@@ -292,12 +293,7 @@ func _world_case(tier: int, name: String) -> void:
 	if name == "swamp":
 		_ok(v.addp.alive() > 0, "swamp: ripples / glow particles live in the bog")
 	if name == "frost":
-		_ok(v.grass.gust > 0.05, "frost: a wind gust is blowing (%.2f)" % v.grass.gust)
-	var bent := 0
-	for i in v.grass.x.size():
-		if absf(v.grass.a[i]) > 0.25:
-			bent += 1
-	_ok(bent > 0, "%s: %d tufts bent by the hero / wind" % [name, bent])
+		_ok(v._gust > 0.05, "frost: a wind gust is blowing (%.2f)" % v._gust)
 	await _shot("vfx-world-%s.png" % name)
 	_w.player.fake = {}
 

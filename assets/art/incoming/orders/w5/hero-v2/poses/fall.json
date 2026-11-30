@@ -1,0 +1,61 @@
+{
+ "anim": "fall",
+ "frames": 3,
+ "cell": 512,
+ "hero_px": 360,
+ "ground_y": 470,
+ "root_x": 220,
+ "fps": 9,
+ "loop": true,
+ "durations": null,
+ "rows": [
+  {
+   "near": [
+    281.2,
+    182.0
+   ],
+   "far": [
+    270.6,
+    220.2
+   ],
+   "angle": -1.3,
+   "far_angle": -1.3,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "falling, cape lifts up"
+  },
+  {
+   "near": [
+    281.2,
+    185.1
+   ],
+   "far": [
+    272.3,
+    223.7
+   ],
+   "angle": -1.3433,
+   "far_angle": -1.3433,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "falling, cape lifts up"
+  },
+  {
+   "near": [
+    281.2,
+    178.9
+   ],
+   "far": [
+    269.0,
+    216.5
+   ],
+   "angle": -1.2567,
+   "far_angle": -1.2567,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "falling, cape lifts up"
+  }
+ ]
+}

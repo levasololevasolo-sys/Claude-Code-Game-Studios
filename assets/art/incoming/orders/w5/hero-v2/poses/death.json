@@ -1,0 +1,173 @@
+{
+ "anim": "death",
+ "frames": 10,
+ "cell": 512,
+ "hero_px": 360,
+ "ground_y": 470,
+ "root_x": 220,
+ "fps": 10,
+ "loop": false,
+ "durations": null,
+ "rows": [
+  {
+   "near": [
+    248.8,
+    290.0
+   ],
+   "far": [
+    224.2,
+    259.0
+   ],
+   "angle": 0.9,
+   "far_angle": 0.9,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "mortal blow: thrown back"
+  },
+  {
+   "near": [
+    258.4,
+    334.3
+   ],
+   "far": [
+    260.1,
+    312.7
+   ],
+   "angle": 1.3922,
+   "far_angle": 1.3922,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "stagger back, the club slips"
+  },
+  {
+   "near": [
+    278.1,
+    371.9
+   ],
+   "far": [
+    282.6,
+    355.2
+   ],
+   "angle": 1.4941,
+   "far_angle": 1.4941,
+   "layer": "front",
+   "weapon": false,
+   "two_hand": true,
+   "note": "club falls away (no rod from here), knees buckle"
+  },
+  {
+   "near": [
+    265.4,
+    397.5
+   ],
+   "far": [
+    269.4,
+    384.5
+   ],
+   "angle": 1.5,
+   "far_angle": 1.5,
+   "layer": "front",
+   "weapon": false,
+   "two_hand": true,
+   "note": "drops onto the knees, body settles"
+  },
+  {
+   "near": [
+    252.0,
+    408.1
+   ],
+   "far": [
+    255.6,
+    396.6
+   ],
+   "angle": 1.5,
+   "far_angle": 1.5,
+   "layer": "front",
+   "weapon": false,
+   "two_hand": true,
+   "note": "drops onto the knees, body settles"
+  },
+  {
+   "near": [
+    236.0,
+    401.1
+   ],
+   "far": [
+    239.0,
+    380.2
+   ],
+   "angle": 1.5,
+   "far_angle": 1.5,
+   "layer": "front",
+   "weapon": false,
+   "two_hand": true,
+   "note": "on the knees, sways back, head lolls"
+  },
+  {
+   "near": [
+    301.6,
+    435.3
+   ],
+   "far": [
+    299.5,
+    402.2
+   ],
+   "angle": 1.5,
+   "far_angle": 1.5,
+   "layer": "front",
+   "weapon": false,
+   "two_hand": true,
+   "note": "topples forward"
+  },
+  {
+   "near": [
+    336.8,
+    451.1
+   ],
+   "far": [
+    334.0,
+    411.6
+   ],
+   "angle": 1.5,
+   "far_angle": 1.5,
+   "layer": "front",
+   "weapon": false,
+   "two_hand": true,
+   "note": "topples forward"
+  },
+  {
+   "near": [
+    364.8,
+    456.0
+   ],
+   "far": [
+    362.0,
+    416.5
+   ],
+   "angle": 1.5,
+   "far_angle": 1.5,
+   "layer": "front",
+   "weapon": false,
+   "two_hand": true,
+   "note": "hits the ground"
+  },
+  {
+   "near": [
+    371.2,
+    459.2
+   ],
+   "far": [
+    368.4,
+    419.7
+   ],
+   "angle": 1.5,
+   "far_angle": 1.5,
+   "layer": "front",
+   "weapon": false,
+   "two_hand": true,
+   "note": "face-down, still, the pelt over him"
+  }
+ ]
+}

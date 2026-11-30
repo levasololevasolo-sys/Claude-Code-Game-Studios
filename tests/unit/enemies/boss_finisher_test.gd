@@ -82,6 +82,28 @@ func test_finisher_sfx_ids_exist_in_the_sound_table() -> void:
 		for k: String in (t[id].sfx as Dictionary):
 			assert_bool(sounds.has(String(t[id].sfx[k]))).override_failure_message("%s sfx %s" % [id, t[id].sfx[k]]).is_true()
 
+## Playtest 2026-11-30: Водяной's finisher was the generic stand-in. Every
+## mini-boss of mini_bosses.json has a scene of its own, with sounds that exist.
+func test_every_mini_boss_has_its_own_finisher() -> void:
+	var t := Tune.table("finishers")
+	var sounds: Dictionary = Tune.table("audio").get("sounds", {})
+	var mbs: Dictionary = Tune.table("mini_bosses")
+	var styles: Array[String] = []
+	for id: String in mbs:
+		if not mbs[id] is Dictionary or not (mbs[id] as Dictionary).has("moves"):
+			continue
+		var r := BossFinisher.row_for(t, id)
+		assert_str(String(r.style)).override_failure_message("%s has no finisher of its own" % id).is_not_equal("generic")
+		assert_bool(styles.has(String(r.style))).override_failure_message("%s shares style %s" % [id, r.style]).is_false()
+		styles.append(String(r.style))
+		var b: Dictionary = r.beats
+		assert_float(float(b.strike)).is_less(float(b.burst))
+		assert_float(float(b.burst)).is_less(float(b.end))
+		assert_str(String(r.title)).is_not_empty()
+		var sfx: Dictionary = r.get("sfx", {})
+		for k: String in sfx:
+			assert_bool(sounds.has(String(sfx[k]))).override_failure_message("%s sfx %s" % [id, sfx[k]]).is_true()
+
 func test_busy_is_false_without_a_tree() -> void:
 	assert_bool(BossFinisher.busy(null)).is_false()
 
@@ -156,3 +178,36 @@ func test_finisher_waits_for_the_weapon_from_the_cache() -> void:
 	assert_bool(f.has_item()).is_false()
 	c.taken = true
 	assert_bool(f.has_item()).is_true()
+
+# ---------------- pass 6: the hero stays inside a narrow arena ----------------
+
+## Горыныч is a giant (w wider than half his 1280 px arena): the finisher mark
+## at his edge fell outside the room and the hero stuck at x 1494 below the
+## floor (bot run, balance pass 6).
+func test_finisher_mark_of_a_giant_stays_inside_the_arena() -> void:
+	var x := BossFinisher.stand_x(787.0, 1.0, 1300.0, 107.0, 0.6, 1280.0)
+	assert_float(x).is_between(40.0, 1240.0)
+
+func test_finisher_mark_flips_to_the_side_with_room() -> void:
+	# no room on the right of a boss at 1100: the hero stands on his left
+	var x := BossFinisher.stand_x(1100.0, 1.0, 200.0, 100.0, 0.6, 1280.0)
+	assert_float(x).is_equal_approx(1100.0 - (100.0 + 60.0), 0.001)
+
+func test_finisher_mark_with_room_is_unchanged() -> void:
+	var x := BossFinisher.stand_x(600.0, -1.0, 200.0, 100.0, 0.6, 2200.0)
+	assert_float(x).is_equal_approx(600.0 - 160.0, 0.001)
+
+func test_finisher_mark_without_a_room_width_is_unchanged() -> void:
+	var x := BossFinisher.stand_x(600.0, 1.0, 200.0, 100.0, 0.6, 0.0)
+	assert_float(x).is_equal_approx(760.0, 0.001)
+
+## The hero died while the boss knelt: the lair (and the boss) went away but the
+## finisher, a child of the World, waited on into the next run with its prompt
+## at the old spot (the bot walked into the wall at x 14 after it, pass 6).
+func test_waiting_finisher_of_a_gone_boss_frees_itself() -> void:
+	var f := BossFinisher.new()
+	f.state = "wait"
+	f.boss = null
+	f._physics_process(1.0 / 60.0)
+	assert_bool(f.is_queued_for_deletion()).is_true()
+	f.free()
