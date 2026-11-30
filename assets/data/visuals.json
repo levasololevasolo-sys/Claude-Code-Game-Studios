@@ -11,7 +11,7 @@
     "rise": 120,
     "look_ahead": 140,
     "look_time": 0.4,
-    "fall_lead": 200,
+    "fall_lead": 140,
     "fall_speed": 600,
     "fall_lead_time": 0.25,
     "dead_x": 40,

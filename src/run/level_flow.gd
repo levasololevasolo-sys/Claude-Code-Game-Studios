@@ -247,6 +247,8 @@ func _update_room() -> void:
 			fork_entered.emit(fi)
 
 func _physics_process(dt: float) -> void:
+	if is_queued_for_deletion():  # the level is being left (arena exit): no room updates
+		return
 	var p := world.player if world else null
 	if p == null or not is_instance_valid(p) or p.dead:
 		return

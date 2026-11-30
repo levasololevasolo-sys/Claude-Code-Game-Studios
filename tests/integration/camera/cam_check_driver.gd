@@ -167,6 +167,10 @@ func _run() -> void:
 	for n in _w.get_children():
 		if n is LevelFeatures:
 			feats = n
+	if feats and String(feats.event.get("id", "")) != "fog_wave":
+		for row: Variant in (Tune.table(BiomeEventRules.TABLE).get("events", {}) as Dictionary).values():
+			if row is Dictionary and String(row.get("id", "")) == "fog_wave":
+				feats.event = row
 	if feats and String(feats.event.get("id", "")) == "fog_wave":
 		feats.ev_state = { "state": BiomeEventRules.ACTIVE, "t": 1.0, "quiet_t": 30.0, "mult": 1.0 }
 		p.position = start - Vector2(0, 2)
