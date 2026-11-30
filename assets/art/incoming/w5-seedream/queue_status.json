@@ -50,7 +50,6 @@
    "portrait_rs_budimir",
    "portrait_rs_nezhdan"
   ],
-  "tema5 (to add to the queue): souls, family_tree, meetings yaga_hut + likho_deal, portraits gorynych/likho/kikimora/miron, Perun replacement, keyart": [],
   "mobs (reference mode, from in-game sprites)": [
    "lesavka set (15 more)",
    "bat (spit, death redo)",
@@ -66,7 +65,9 @@
    "caves (local ComfyUI)",
    "fx decoys/lamp/flash wave (local ComfyUI)",
    "Navi kinds x6 (cut)",
-   "Solovey, Koschei chains, Gorynych (wait for GPT)"
-  ]
+   "Solovey, Koschei chains, Gorynych (wait for GPT)",
+   "tema5 portraits gorynych/likho/kikimora/miron (done by another thread)"
+  ],
+  "tema5 (to add to the queue): souls, family_tree, meetings yaga_hut + likho_deal, Perun replacement, keyart": []
  }
 }
