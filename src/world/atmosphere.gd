@@ -8,9 +8,9 @@
 class_name Atmosphere
 extends Node2D
 
-## Above the darkness (Darkness.Z = 50), so lights stay lit.
+## Above the room layer (Ward.Z = 50), so lights stay lit.
 const Z_GLOW: int = 55
-## Ambient particles live under the darkness except the self-lit ones.
+## Ambient particles live under the overlays except the self-lit ones.
 const Z_AIR: int = 45
 ## Half size of the spawn box around the camera centre, world px.
 const BOX: Vector2 = Vector2(820, 460)
@@ -153,7 +153,7 @@ func _process(dt: float) -> void:
 	_glow.visible = ga > 0.001
 	_glow.modulate.a = ga
 	_glow.global_position = p.global_position - Vector2(0, Player.H * 0.6)
-	var r := world.darkness.light_r if world.darkness else 300.0
+	var r := world.ward.light_r if world.ward else 300.0
 	_glow.scale = Vector2.ONE * maxf(r, 120.0) * 0.85 / 32.0
 	# Landing and running dust.
 	var on := p.is_on_floor()

@@ -132,7 +132,7 @@ func _run() -> void:
 	await _frames(40)
 	var hp0 := nv.hp
 	nv.hurt(Hit.make(Hit.Kind.FLARE, 10.0, p.position.x, 0.0))
-	_note("nav dark: revealed %s, nav_k %.2f, 10 dmg took %.1f (light_r %.0f, dist %.0f, reveal_t %.1f)" % [nv.revealed(), nv.nav_k, hp0 - nv.hp, _w.darkness.light_r, nv.center().distance_to(p.position), _w.nav_light.reveal_t])
+	_note("nav dark: revealed %s, nav_k %.2f, 10 dmg took %.1f (light_r %.0f, dist %.0f, reveal_t %.1f)" % [nv.revealed(), nv.nav_k, hp0 - nv.hp, _w.ward.light_r, nv.center().distance_to(p.position), _w.nav_light.reveal_t])
 	img = await _img()
 	_save(img, "look-nav-dark.png")
 	bz.light()
@@ -192,4 +192,4 @@ func _run() -> void:
 	var f := FileAccess.open(out_dir.path_join("look-check-log.txt"), FileAccess.WRITE)
 	f.store_string("\n".join(_log) + "\n")
 	f.close()
-	get_tree().quit()
+	CheckExit.quit(self)

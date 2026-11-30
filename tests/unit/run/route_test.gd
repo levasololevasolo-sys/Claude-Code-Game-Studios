@@ -28,7 +28,7 @@ func test_swapped_route_tier2_takes_frost_content() -> void:
 	var row := RunRoute.loc_row(r)
 	var frost: Dictionary = Tune.table("locations")["3"]
 	assert_str(String(row.land)).is_equal("frost")
-	assert_float(float(row.darkness)).is_equal_approx(float(frost.darkness), 0.0001)  # frost's own darkness, not the tier's
+	assert_str(String(row.time)).is_equal(String(frost.time))  # frost's own time of day, not the tier's
 	assert_array(EnemyRoster.for_tier(2, Tune.table("locations"), Tune.data, 0).roster).is_equal(frost.roster)
 	assert_str(EnemyRoster.land_of(2, Tune.table("locations"))).is_equal("frost")
 	assert_str(RunRoute.row(3).get("land", "")).is_equal("forest")

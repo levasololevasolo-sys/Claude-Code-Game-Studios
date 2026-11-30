@@ -1,9 +1,9 @@
-## Door sign (route pass 2026-11-30): the sign draws above the darkness and
+## Door sign (route pass 2026-11-30): the sign draws above the over-everything layer (Ward.Z) and
 ## wraps a line wider than Door.SIGN_W instead of running into the next door.
 extends GdUnitTestSuite
 
-func test_sign_z_is_above_darkness() -> void:
-	assert_int(Door.SIGN_Z).is_greater(Darkness.Z)
+func test_sign_z_is_above_the_ward_layer() -> void:
+	assert_int(Door.SIGN_Z).is_greater(Ward.Z)
 
 func test_wrap_keeps_short_line_whole() -> void:
 	# Arrange

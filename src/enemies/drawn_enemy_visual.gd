@@ -29,7 +29,7 @@ var kind: String = ""
 var _meta: Dictionary = {}
 var _tex: Dictionary = {}
 var _sprite: Sprite2D
-## Outline + back-light copy above the Darkness layer (visuals.json enemy_rim).
+## Outline + back-light copy over the room (Ward.Z + 2; visuals.json enemy_rim).
 var _rim: Sprite2D
 var _rim_mat: ShaderMaterial
 var _cur: String = ""
@@ -165,7 +165,7 @@ func _make_rim() -> void:
 	_rim.offset = _sprite.offset
 	_rim.scale = _sprite.scale
 	_rim.z_as_relative = false
-	_rim.z_index = Darkness.Z + 2  # CD-3: z 52, over the darkness
+	_rim.z_index = Ward.Z + 2  # CD-3: z 52, over the room
 	_rim_mat = ShaderMaterial.new()
 	_rim_mat.shader = load(RIM_SHADER) as Shader
 	_rim_mat.set_shader_parameter("rim_col", Color(String(rim.get("col", "#b8e0c4"))))
@@ -190,7 +190,8 @@ static func threat_rim(winding: bool, last: bool, threat: Color, rest: Color, re
 	return { "col": Color(1.0, 0.97, 0.92) if last else threat, "alpha": 1.0, "width": rest_w * mult }
 
 ## CD-3 silhouette rule, the rim at rest by light: "lit" = the plain rim (ink
-## outline + back light); "dark" = an ordinary enemy outside light: a thin
+## outline + back light); "dark" = a veiled enemy (Лихо in the Навь, the snow
+## veil) outside the ward: a thin
 ## outline in the location edge colour at edge_a; "nav" = an unrevealed Навий
 ## outside light: no rim at all, only the eyes (emit) read. Pure.
 static func light_rim(state: String, rest: Dictionary, edge: Color, edge_a: float) -> Dictionary:
@@ -217,12 +218,13 @@ func _threat_rim(winding: bool, last: bool) -> void:
 		_rim_rest = { "col": _rim_mat.get_shader_parameter("rim_col"), "alpha": _rim_mat.get_shader_parameter("rim_alpha"),
 			"width": _rim_mat.get_shader_parameter("width"), "back": _rim_mat.get_shader_parameter("back_alpha") }
 	var ls := light_state()
-	var key := "%s%s%s%s%s%d" % [winding, last, GameSettings.threat(), GameSettings.hc_windups_on, ls, GameSettings.dark_depth]
+	var key := "%s%s%s%s%s" % [winding, last, GameSettings.threat(), GameSettings.hc_windups_on, ls]
 	if key == _rim_was:
 		return
 	_rim_was = key
-	var edge: Color = enemy.world.darkness.edge if enemy and enemy.world and enemy.world.darkness else Color("#8fa0d8")
-	var rest := light_rim(ls, _rim_rest, edge, float(LightRules.depth(GameSettings.dark_depth, GameSettings.access_table()).get("edge_a", 0.6)))
+	var edge: Color = enemy.world.ward.edge if enemy and enemy.world and enemy.world.ward else Color("#8fa0d8")
+	var edge_a := float(enemy.world.nav_light.cfg.get("veil_edge_a", 0.6)) if enemy and enemy.world and enemy.world.nav_light else 0.6
+	var rest := light_rim(ls, _rim_rest, edge, edge_a)
 	var r := threat_rim(winding, last, GameSettings.threat(), rest.col, float(rest.alpha), float(rest.width))
 	_rim_mat.set_shader_parameter("rim_col", r.col)
 	_rim_mat.set_shader_parameter("rim_alpha", r.alpha)

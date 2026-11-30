@@ -34,9 +34,6 @@ func _physics_process(dt: float) -> void:
 	flash -= dt
 	queue_redraw()
 
-func light_spots() -> Array[Vector4]:
-	return []
-
 ## Counts a hit; the wall_hits-th one breaks it. No damage numbers, no embers.
 func hurt(_hit: Hit) -> float:
 	if dead:

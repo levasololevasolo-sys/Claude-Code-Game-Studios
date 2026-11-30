@@ -13,7 +13,7 @@ signal struck(enemy: Enemy, dealt: float, hit: Hit)
 ## Emitted when the shape is done (knot: after its blast).
 signal finished
 
-## Draw order above the darkness layer (Darkness.Z), so the light shows.
+## Draw order above the room layer layer (Ward.Z), so the light shows.
 const Z: int = 60
 
 var shape: String = "ring"
@@ -206,7 +206,7 @@ func _strike(e: Enemy, from_x: float, kb: float) -> void:
 	hit_set.append(e)
 	var b: RunBuild = hero.build if hero else null
 	var k := kb * FlareElement.kb_mult(element, b) * (Tune.f("boss_flare_kb_mult") if e.boss else 1.0)
-	var hit := Hit.make(Hit.Kind.FLARE, dmg * Legacy.boss_k(e.boss), from_x, k)  # «На хозяина»
+	var hit := Hit.make(Hit.Kind.FLARE, dmg * Legacy.boss_k(e.boss) * nav_mult(e.is_nav(), e.boss, Tune.data), from_x, k)  # «На хозяина»
 	hit.source = hero
 	hit.mods["flare_power"] = power
 	if echo:
@@ -216,6 +216,12 @@ func _strike(e: Enemy, from_x: float, kb: float) -> void:
 		hit.stun = maxf(hit.stun, float(TrophyRules.passive(world, "flare_stun").get("stun", 0.0)))  # Звено (БС-1)
 	var dealt := e.hurt(hit)
 	struck.emit(e, dealt, hit)
+
+## «Оберег богов» (owner 2026-11-30): the Flare burns нечисть of the Навь
+## harder: × tuning flare_nav_mult on a Навья creature, never on a boss. Pure.
+## E.g. nav_mult(true, false, {"flare_nav_mult": 1.5}) == 1.5.
+static func nav_mult(nav: bool, boss: bool, tune: Dictionary) -> float:
+	return float(tune.get("flare_nav_mult", 1.0)) if nav and not boss else 1.0
 
 ## Number of enemies this Flare has touched so far.
 func touched() -> int:

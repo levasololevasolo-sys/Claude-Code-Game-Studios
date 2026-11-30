@@ -14,16 +14,10 @@ const CROP: Vector2i = Vector2i(1120, 640)
 func _fail(s: String) -> void:
 	_note("FAIL " + s)
 
-## Full-resolution crop of the screen around world point `at`, then the same
-## crop with the darkness off (`<file>-nodark.png`: shape and scale by eye).
+## Full-resolution crop of the screen around world point `at` (shape and scale
+## by eye; there is no darkness layer to hide any more, owner 2026-11-30).
 func _crop(file: String, at: Vector2) -> void:
 	await _grab(file, at)
-	var dk: CanvasItem = _w.get("darkness") as CanvasItem
-	if dk:
-		dk.visible = false
-		await _frames(2)
-		await _grab(file.trim_suffix(".png") + "-nodark.png", at)
-		dk.visible = true
 
 func _grab(file: String, at: Vector2) -> void:
 	await RenderingServer.frame_post_draw
@@ -77,7 +71,7 @@ func _run() -> void:
 	var kl := await _enter(5)
 	await _koschei_art(kl)
 	FileAccess.open(out_dir.path_join("ld9-shots-log.txt"), FileAccess.WRITE).store_string("\n".join(_log) + "\n")
-	get_tree().quit()
+	CheckExit.quit(self)
 
 func _bridge() -> void:
 	# B4 «Щит героя»
