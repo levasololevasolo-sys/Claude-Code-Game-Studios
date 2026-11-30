@@ -100,6 +100,15 @@ func build_level(l: Dictionary) -> void:
 		ed.lr = self
 		ed.loc = eloc
 		add_child(ed)
+	# LR-9: houses the hero walks into (h / d cells, r roofs).
+	IzbaHouse.attach(self)
+	# LR-24: a different idol at each crossroads.
+	ForkIdols.attach(self)
+	# LR-26: a flock of night birds over the surface now and then.
+	var nb := NightBirds.new()
+	nb.lr = self
+	nb.spec = bspec
+	add_child(nb)
 
 ## Rectangles (world px) covering every cell of `chars`, rows merged vertically.
 func merged_rects(chars: String) -> Array:

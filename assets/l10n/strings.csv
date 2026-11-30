@@ -4519,3 +4519,4 @@
 "gd:086798f933","Рассыпался…","Fell apart…","src/enemies/kostnik.gd:58"
 "gd:eb4bba6224","Унёс %d углей!","Stole %d embers!","src/enemies/vran.gd:46"
 "gd:3877e62f02","Улетел с добычей","Flew off with the loot","src/enemies/vran.gd:66"
+"gd:dd4a626763","E — выйти","E — leave","src/world/izba_house.gd"
