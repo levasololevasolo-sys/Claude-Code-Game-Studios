@@ -92,6 +92,7 @@ func test_prompt_step_waits_for_the_press() -> void:
 	var done := [false]
 	s.finished.connect(func() -> void: done[0] = true)
 	add_child(s)
+	await _until(func() -> bool: return s.current is StoryPrompt)
 	await _frames(30)
 	# Assert: still waiting, the prompt is shown with its label
 	assert_bool(done[0]).is_false()
@@ -99,7 +100,7 @@ func test_prompt_step_waits_for_the_press() -> void:
 	assert_str((s.current as StoryPrompt).label).is_equal("Посмотреть вниз")
 	# Act: the press
 	(s.current as StoryPrompt).press()
-	await _frames(5)
+	await _until(func() -> bool: return done[0])
 	assert_bool(done[0]).is_true()
 
 func test_choice_step_sets_flags_and_the_hero_says_the_pick() -> void:
@@ -126,7 +127,7 @@ func test_choice_step_sets_flags_and_the_hero_says_the_pick() -> void:
 	assert_bool(m.story.flags.has("nv_koschei_left")).is_true()
 	assert_bool(m.story.flags.has("nv_koschei_named")).is_false()
 	said.close()
-	await _frames(10)
+	await _until(func() -> bool: return done[0])
 	assert_bool(done[0]).is_true()
 	get_tree().paused = false
 
