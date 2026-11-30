@@ -44,11 +44,39 @@
    "note": "lossless webp"
   },
   {
-   "name": "edges for other lands",
+   "name": "koschei edge_1/edge_2 2048x256",
+   "file": "koschei/edge_1.webp, koschei/edge_2.webp",
+   "tries": 5,
+   "status": "ok",
+   "note": "drawn procedurally in the comic style, wraps on X, RGBA, bottom rows = last rows of earth_tile"
+  },
+  {
+   "name": "forest edge_1/edge_2 2048x256",
+   "file": "forest/edge_1.webp, forest/edge_2.webp",
+   "tries": 5,
+   "status": "ok",
+   "note": "drawn procedurally in the comic style, wraps on X, RGBA, bottom rows = last rows of earth_tile"
+  },
+  {
+   "name": "swamp edge_1/edge_2 2048x256",
+   "file": "swamp/edge_1.webp, swamp/edge_2.webp",
+   "tries": 5,
+   "status": "ok",
+   "note": "drawn procedurally in the comic style, wraps on X, RGBA, bottom rows = last rows of earth_tile"
+  },
+  {
+   "name": "frost edge_2",
+   "file": "frost/edge_2.webp",
+   "tries": 5,
+   "status": "ok",
+   "note": "procedural, icicles over the earth"
+  },
+  {
+   "name": "bridge edges",
    "file": "",
-   "tries": 3,
+   "tries": 5,
    "status": "rejected",
-   "note": "in progress"
+   "note": "planks being redrawn"
   }
  ]
 }
