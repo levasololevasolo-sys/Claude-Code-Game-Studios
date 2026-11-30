@@ -4,14 +4,14 @@
 # check log has a FAIL line, stdout has "SCRIPT ERROR", or a check exits non-zero.
 #
 # Usage: tools/ci/run_checks.sh [check-name ...]
-#   names: settings level base boss-kikimora boss-likho boss-morena vfx seal needle
+#   names: settings level base boss-kikimora boss-likho boss-morena vfx seal needle late-chunks
 #   no names = all of them. OUT (default /tmp/navi-checks) holds the logs.
 # Needs: godot (4.7) and xvfb-run on PATH. Not wired into CI workflows.
 set -u
 cd "$(dirname "$0")/../.." || exit 2
 OUT="${OUT:-/tmp/navi-checks}"
 GODOT="${GODOT:-godot}"
-ALL=(settings level base boss-kikimora boss-likho boss-morena vfx seal needle)
+ALL=(settings level base boss-kikimora boss-likho boss-morena vfx seal needle late-chunks)
 CHECKS=("$@")
 [ ${#CHECKS[@]} -eq 0 ] && CHECKS=("${ALL[@]}")
 failed=()

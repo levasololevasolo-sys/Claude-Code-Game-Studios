@@ -76,6 +76,88 @@ static func spawn(w: World, level: Dictionary, lr: LevelRoom) -> void:
 	KoscheiLights.spawn(w, level, lr)
 	OakTrail.spawn(w, level, lr)
 
+## Builds the late-location pieces of a chunk room (legacy `rooms` mode, GD-06):
+## `hazards` is RoomGen's layout "hazards" ([{ch, x, y, w?, h?}] world px).
+## The fire has no level grid there, so its safe ledge is any floor away from
+## the fire. Returns the number of nodes added.
+static func spawn_chunks(w: World, hazards: Array, cell: float) -> int:
+	var lv: Dictionary = Tune.data.get("level", {}) if Tune.data.get("level") is Dictionary else {}
+	var cfg := CrumbleSpan.timings(lv)
+	var fire_rects: Array = []
+	var n := 0
+	var nv := 0
+	var np := 0
+	var lights := false
+	for hz: Dictionary in hazards:
+		var at := Vector2(float(hz.x), float(hz.y))
+		match String(hz.ch):
+			"R":
+				for pc: Vector2i in pieces(roundi(float(hz.w) / cell), int(lv.get("bridge_piece_cells", 3))):
+					var sp := CrumbleSpan.new()
+					sp.world = w
+					sp.cfg = cfg
+					sp.width = pc.y * cell
+					sp.position = at + Vector2(pc.x * cell, 0.0)
+					_add(w, sp)
+					n += 1
+			"f":
+				fire_rects.append(Rect2(at, Vector2(float(hz.w), float(hz.h))))
+			"j":
+				var v := FireVent.new()
+				v.world = w
+				v.cell = cell
+				v.offset = nv * 1.1
+				v.position = at
+				_add(w, v)
+				nv += 1
+				n += 1
+			"Y":
+				var s := Svetets.new()
+				s.world = w
+				s.position = at
+				_add(w, s)
+				var tg := SvetetsTarget.new()
+				tg.lamp = s
+				tg.world = w
+				tg.position = at
+				_add(w, tg)
+				lights = true
+				n += 2
+			"M":
+				var pd := ChainPendulum.new()
+				pd.world = w
+				pd.cell = cell
+				pd.offset = np * 0.6
+				pd.position = at
+				_add(w, pd)
+				np += 1
+				n += 1
+			"Q":
+				var g := LightGrate.new()
+				g.world = w
+				g.rect = Rect2(at, Vector2(float(hz.w), float(hz.h)))
+				_add(w, g)
+				lights = true
+				n += 1
+			"T":
+				var e := EnemyRoster.make(String(lv.get("istukan_kind", "statue")))
+				if e:
+					w.spawn_enemy(e, at, 700 + n, true, roundi(at.x) * 31 + 7)
+					lights = true
+	if not fire_rects.is_empty():
+		var fire := SmorodinaFire.new()
+		fire.world = w
+		fire.rects = fire_rects
+		_add(w, fire)
+		n += 1
+	if lights:
+		var kl := KoscheiLights.new()
+		kl.world = w
+		kl.kind = String(lv.get("istukan_kind", "statue"))
+		_add(w, kl)
+		n += 1
+	return n
+
 ## Adds `n` to the world in GROUP.
 static func _add(w: World, n: Node) -> void:
 	n.add_to_group(GROUP)

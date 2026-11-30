@@ -9,6 +9,8 @@
   "dash_use": 0.35,
   "wall_slams_per_s": 0.12,
   "hit_rate": 0.045,
+  "boss_hit_rate": 0.1,
+  "_boss_hit_rate": "route pass 2026-11-30 (design/balance/route-ttk-2026-11-30.md): hits a lair boss lands on a dodging hero a second, used only by the ROUTE table (hero hp carried from a lair fight into the next location). An assumption, not a measurement: the honest bot does not dodge yet. The doc reports the LD-4 hp gap with it and with 0.",
   "runes_at_tier": [2, 4, 5, 6, 7],
   "surica_extra_p": 0.3,
   "raise_strike_p": 0.6,

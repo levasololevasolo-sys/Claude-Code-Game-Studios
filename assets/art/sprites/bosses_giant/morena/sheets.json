@@ -1,0 +1,16 @@
+{
+ "forms": {
+  "brazier": {
+   "anims": {
+    "lit": {
+     "fps": 8,
+     "frames": 4,
+     "loop": true
+    }
+   },
+   "cell_h": 483,
+   "foot": 0.9499,
+   "h": 84
+  }
+ }
+}

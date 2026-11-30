@@ -83,7 +83,9 @@ func test_boss_hp_scales_off_home_tier() -> void:
 	b.max_hp = float(b.stats.hp)
 	var morena_hp := float(b.stats.hp)
 	b._route_scale()
-	assert_float(b.max_hp).is_equal_approx(morena_hp * 0.75, 0.01)
+	# route pass 2026-11-30: the factor is tuning boss_route_k (0.15 after the sim)
+	var k := Tune.f("boss_route_k")
+	assert_float(b.max_hp).is_equal_approx(morena_hp * (1.0 - k), 0.01)
 	assert_float(float(b.stats.dmg)).is_equal_approx(19.0 * 0.9, 0.001)
 	var l: LairBoss = auto_free(LairBoss.new())
 	l.stats = (Tune.table("bosses")["likho"] as Dictionary).duplicate(true)
@@ -91,7 +93,7 @@ func test_boss_hp_scales_off_home_tier() -> void:
 	l.max_hp = float(l.stats.hp)
 	var likho_hp := float(l.stats.hp)
 	l._route_scale()
-	assert_float(l.max_hp).is_equal_approx(likho_hp * 1.25, 0.01)
+	assert_float(l.max_hp).is_equal_approx(likho_hp * (1.0 + k), 0.01)
 
 func test_boss_off_home_on_linear_route_is_unchanged() -> void:
 	# a check or test that spawns Морена at tier 1 on a linear route: no scaling
