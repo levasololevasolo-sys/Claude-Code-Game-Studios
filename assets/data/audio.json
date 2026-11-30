@@ -209,6 +209,7 @@
 			"cd": 0.08
 		},
 		"ground_slam": {
+			"prio": 3,
 			"files": [
 				"wall_slam"
 			],
@@ -416,6 +417,7 @@
 			"max": 2
 		},
 		"roots_close": {
+			"prio": 3,
 			"files": [
 				"branch_creak"
 			],
@@ -1534,6 +1536,7 @@
 			"cd": 0.3
 		},
 		"ice_wave": {
+			"prio": 3,
 			"bus": "SFX",
 			"pitch": 0.05,
 			"max": 3,
@@ -1629,6 +1632,7 @@
 			"cd": 0.3
 		},
 		"frozen_rise": {
+			"prio": 3,
 			"bus": "SFX",
 			"pitch": 0.05,
 			"max": 3,
@@ -1733,6 +1737,13 @@
 	},
 	"states": {
 		"koschei": {
+			"nv_tele": "spirit_vanish",
+			"nv_mirror": "spirit_appear",
+			"nv_inhale": "frost_charge",
+			"nv_breath": "frost_breath",
+			"nv_glide_w": "frost_charge",
+			"nv_glide": "ice_wave",
+			"nv_dive": "dive_whoosh",
 			"breath_w": "frost_charge",
 			"breath": "frost_breath",
 			"scythe_w": "scythe_windup",
@@ -1832,11 +1843,29 @@
 			"bite": "bite_snap"
 		},
 		"kikimora": {
+			"drop_w": "branch_creak",
+			"drop": "dive_whoosh",
+			"strand_w": "cling_latch",
+			"surface_w": "bog_bubble",
+			"surface": "bog_plunge",
+			"dive": "bog_plunge",
+			"nv_reeds": "roots_close",
+			"nv_whirl": "water_push",
 			"roar": "boss_roar",
 			"lunge": "lunge_whoosh",
 			"summon_w": "boss_summon"
 		},
 		"likho": {
+			"charge_w": "knight_windup",
+			"charge": "lunge_whoosh",
+			"gaze_w": "likho_gaze",
+			"smash": "ground_slam",
+			"stun": "heavy_thud",
+			"ng_leap": "lunge_whoosh",
+			"nv_leap": "lunge_whoosh",
+			"nv_gaze": "likho_gaze",
+			"nv_woe": "darkness_fall",
+			"nv_sig": "spirit_appear",
 			"gaze": "likho_gaze",
 			"dark": "darkness_fall",
 			"blink": "spirit_vanish",
@@ -1845,6 +1874,14 @@
 			"summon_w": "boss_summon"
 		},
 		"morena": {
+			"nv_breath": "frost_breath",
+			"nv_dive": "dive_whoosh",
+			"nv_glide_w": "frost_charge",
+			"nv_glide": "ice_wave",
+			"nv_inhale": "frost_charge",
+			"nv_mirror": "spirit_appear",
+			"nv_rise": "frozen_rise",
+			"nv_forest": "icicle_fall",
 			"breath_w": "frost_charge",
 			"breath": "frost_breath",
 			"scythe_w": "scythe_windup",

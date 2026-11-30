@@ -36,3 +36,28 @@ func test_every_state_sound_has_its_files() -> void:
 			assert_bool((cfg.sounds as Dictionary).has(id)).override_failure_message(id).is_true()
 			for f: Variant in cfg.sounds[id].files:
 				assert_bool(FileAccess.file_exists(AudioScript.file_path(String(f)))).override_failure_message(String(f)).is_true()
+
+## Audit 2026-11-30 (PLACEHOLDERS З2, З3): every wind-up (`*_w`) and every Навья
+## stage attack (`nv_*`, `ng_*`) a lair boss's code assigns has a sound. Read from
+## the boss scripts, so a new state without a row fails here. Pauses, gaps and
+## tracking states make no sound of their own.
+const QUIET: Array[String] = ["nv_stuck", "nv_spent", "nv_dash_gap", "nv_gap", "ng_gap", "nv_track", "nv_turn"]
+
+func _states_of(script: String) -> Array[String]:
+	var out: Array[String] = []
+	var re := RegEx.create_from_string("st = \"((?:nv_|ng_)?[a-z_0-9]+)\"")
+	for m: RegExMatch in re.search_all(FileAccess.get_file_as_string(script)):
+		var st := m.get_string(1)
+		if (st.ends_with("_w") or st.begins_with("nv_") or st.begins_with("ng_")) and not st in QUIET and not st in out:
+			out.append(st)
+	return out
+
+func test_every_lair_boss_windup_and_stage_attack_sounds() -> void:
+	var cfg := _cfg()
+	for kind: String in ["likho", "kikimora", "morena", "koschei", "yaga"]:
+		var states := _states_of("res://src/enemies/%s_boss.gd" % kind)
+		if kind == "koschei":  # Кощей runs Морена's Навья stage helpers (_nv_inhale, _nv_clone)
+			states.append_array(["nv_inhale", "nv_mirror"])
+		assert_int(states.size()).override_failure_message(kind).is_greater(0)
+		for st: String in states:
+			assert_str(AudioScript.state_sound(cfg, kind, st)).override_failure_message("%s %s is silent" % [kind, st]).is_not_empty()
