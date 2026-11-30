@@ -309,6 +309,8 @@ def build_giant(boss, preview=None):
                 os.makedirs(preview, exist_ok=True)
                 sheet.save(os.path.join(preview, '%s_%s.png' % (form, a)))
             row['anims'][a] = {'frames': len(fs), 'fps': bf.FPS.get(a, 8), 'loop': a not in bf.ONCE}
+            if boss == 'gorynych':
+                row['anims'][a]['stub'] = [stub(im, cw, base) for im in fs]
         row['cell_h'] = max(im.height for im in idle)
         print('%s/%s: cell %dx%d, %s' % (boss, form, cw, chh, ', '.join('%s %d' % (a, len(fs)) for a, fs in figs.items())))
     if boss == 'gorynych':
@@ -320,8 +322,21 @@ def build_giant(boss, preview=None):
 # game lays bone by bone along the neck (GorynychBoss._draw_neck). The painted
 # tiles from incoming/boss-redraw/gorynych/body/neck<h>.png when they are in,
 # else the stub of the neck cut off the right edge of the head's idle frame.
-NECK = {'attach': [0.40, 0.18], 'bones': 16, 'taper': 1.25, 'thick': 0.5, 'wave': 26.0, 'wave_len': 1.15,
+NECK = {'tuck': 0.3, 'collar': 0.3, 'bones': 16, 'taper': 1.35, 'wave': 26.0, 'wave_len': 1.15,
         'wave_speed': 0.55, 'breath': 0.05, 'breath_speed': 1.7, 'recoil': 70.0}
+
+
+def stub(im, cw, base):
+    """[x, y, h] in cell px of the cut end of the neck on a head frame that faces
+    right (the stub is its leftmost columns): its centre and its height."""
+    a = np.asarray(im)[..., 3] > 60
+    col = a[:, :10].any(1)
+    ys = np.flatnonzero(col)
+    if ys.size == 0:
+        return [0, 0, 0]
+    x0 = int(round(cw / 2.0 - body_cx(im)))
+    y0 = max(base - im.height, 0)  # as build_giant places it
+    return [x0 + 5, int(y0 + (ys[0] + ys[-1]) / 2), int(ys[-1] - ys[0])]
 
 
 def neck_tiles(od, meta):

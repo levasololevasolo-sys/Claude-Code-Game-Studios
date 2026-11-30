@@ -147,3 +147,9 @@ func test_gorynych_neck_edges_keep_the_back_on_top_both_ways() -> void:
 func test_gorynych_neck_is_thicker_at_the_body() -> void:
 	assert_float(GorynychBoss.neck_thick(0.0, 1.25, 0.0, 0.0, 1.0)).is_equal_approx(1.25, 0.001)
 	assert_float(GorynychBoss.neck_thick(1.0, 1.25, 0.0, 0.0, 1.0)).is_equal_approx(1.0, 0.001)
+
+func test_gorynych_neck_u_counts_tiles_from_the_head() -> void:
+	var u := GorynychBoss.neck_u(PackedVector2Array([Vector2(0, 0), Vector2(30, 0), Vector2(50, 0)]), 10.0)
+	assert_float(u[2]).is_equal_approx(0.0, 0.001)
+	assert_float(u[1]).is_equal_approx(2.0, 0.001)
+	assert_float(u[0]).is_equal_approx(5.0, 0.001)

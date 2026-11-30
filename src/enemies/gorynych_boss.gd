@@ -555,6 +555,7 @@ func _draw_head(hd: Dictionary, v: Rect2, g: float, th: Color) -> void:
 	# tiles laid bone by bone (else the old outlined curve)
 	var a := _anchor(hd, v, g)
 	var col := _skin(look)
+	_collar = {}
 	if not _draw_neck(hd, a, p, side, look):
 		var neck := PackedVector2Array()
 		var mid := (a + p) / 2.0 + Vector2(0, -120.0 if side != 0 else 0.0) + Vector2(60.0 * side, 0)
@@ -572,6 +573,8 @@ func _draw_head(hd: Dictionary, v: Rect2, g: float, th: Color) -> void:
 	var mod := Color(1, 1, 1) if float(hd.hurt_t) <= 0.0 else Color(1.8, 1.8, 1.8)
 	if not _sheets.draw(_fx, "head%d" % look, _sheets.fallback("head%d" % look, anim_for(String(hd.st))), float(hd.get("at", 0.0)), p, -side if side != 0 else 1, 1.0, mod, PI * 0.5 if side == 0 else 0.0):
 		_draw_code_head(hd, p, side, look, col)
+	else:
+		_draw_collar()
 	# 4) fire of the breath over everything
 	if hd.st == "breath":
 		var span2 := breath_span(edge_of(v, side), -side, stat("breath_sweep"), float(hd.k))
@@ -647,9 +650,11 @@ static func neck_bones(root: Vector2, bend: Vector2, tip: Vector2, n: int, t: fl
 	return out
 
 ## Thickness of the neck at joint `s` (0 body .. 1 head): `taper` x at the body,
-## 1 at the head, breathing by `breath` at `breath_speed` rad/s. Pure.
+## 1 at the head (the height of the head's own neck cut), breathing by `breath`
+## at `breath_speed` rad/s, still at the head so the join holds. Pure.
 static func neck_thick(s: float, taper: float, t: float, breath: float, breath_speed: float) -> float:
-	return lerpf(taper, 1.0, clampf(s, 0.0, 1.0)) * (1.0 + breath * sin(t * breath_speed - s * 2.0))
+	var k := clampf(s, 0.0, 1.0)
+	return lerpf(taper, 1.0, k) * (1.0 + breath * (1.0 - k) * sin(t * breath_speed - k * 2.0))
 
 ## The back (top) and belly (bottom) edges of a neck through `bones`: each
 ## joint pushed half its thickness (neck_thick of `h` px) to either side, the
@@ -670,7 +675,66 @@ static func neck_edges(bones: PackedVector2Array, h: float, taper: float, t: flo
 		bot.append(bones[i] - up * half)
 	return [top, bot]
 
+## The cut end of the neck on the frame a BossSheets.draw(form, anim, time,
+## feet, face, 1.0, _, rot) call shows: [world centre, unit vector from the cut
+## into the head, world height]. Height 0 when the sheets carry no "stub" row.
+static func neck_stub(sh: BossSheets, form: String, anim_name: String, time: float, feet: Vector2, face: int,
+		rot: float) -> Array:
+	var f: Dictionary = (sh.meta.get("forms", {}) as Dictionary).get(form, {})
+	var row := sh.anim_row(form, anim_name)
+	var stubs: Array = row.get("stub", [])
+	var t2 := sh.tex(form, anim_name)
+	if stubs.is_empty() or t2 == null:
+		return [feet, Vector2(face, 0).rotated(rot), 0.0]
+	var n := maxi(int(row.get("frames", 1)), 1)
+	var fi := clampi(BossSheets.frame_at(time, n, float(row.get("fps", 8)), bool(row.get("loop", true))), 0, stubs.size() - 1)
+	var fw := float(t2.get_width()) / n
+	var fh := float(t2.get_height())
+	var sc := float(f.get("h", fh)) / maxf(float(f.get("cell_h", fh)), 1.0)
+	var foot := float(f.get("foot", 0.95))
+	var c: Array = stubs[fi]
+	var local := Vector2((float(c[0]) - fw * 0.5) * sc * face, (float(c[1]) - fh * foot) * sc)
+	return [feet + local.rotated(rot), Vector2(face, 0).rotated(rot), float(c[2]) * sc]
+
+## Tile coordinate of each joint: the length along the bones from the head end
+## (u 0 at the cut, so the join shows the tile as cut) over `tile_w`. Pure.
+static func neck_u(bones: PackedVector2Array, tile_w: float) -> PackedFloat32Array:
+	var n := bones.size()
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var acc := 0.0
+	for j in n:
+		var i := n - 1 - j
+		if i < n - 1:
+			acc += bones[i].distance_to(bones[i + 1])
+		out[i] = acc / maxf(tile_w, 0.001)
+	return out
+
 var _neck_tex: Dictionary = {}
+## The join of the last neck drawn: {c, into, h, tex, w}, for _draw_collar.
+var _collar: Dictionary = {}
+
+## A short piece of neck over the line where the head's art was cut, opaque on
+## the line and fading to either side, so the head reads as growing from it.
+func _draw_collar() -> void:
+	if _collar.is_empty():
+		return
+	var c: Vector2 = _collar.c
+	var into: Vector2 = _collar.into
+	var h := float(_collar.h)
+	var w := h * float(_collar.w)
+	var up := Vector2(into.y, -into.x)
+	if up.y > 0.0 or (absf(up.y) < 0.2 and up.x > 0.0):
+		up = -up
+	var tex: Texture2D = _collar.tex
+	var clear := Color(1, 1, 1, 0)
+	for k: float in [-1.0, 1.0]:
+		var a := c + into * w * k
+		var pts := PackedVector2Array([a + up * h * 0.5, c + up * h * 0.5, c - up * h * 0.5, a - up * h * 0.5])
+		var u := 0.5 + 0.5 * k
+		_fx.draw_primitive(pts, PackedColorArray([clear, Color.WHITE, Color.WHITE, clear]),
+			PackedVector2Array([Vector2(u, 0.0), Vector2(0.5, 0.0), Vector2(0.5, 1.0), Vector2(u, 1.0)]), tex)
+	_collar = {}
 
 ## The scaled neck of head `hd`: bones from `root` to the back of the head at
 ## `p`, each bone a slice of the neck tile turned along it, back up, belly down.
@@ -687,33 +751,39 @@ func _draw_neck(hd: Dictionary, root: Vector2, p: Vector2, side: int, look: int)
 	if tex == null:
 		return false
 	var nk: Dictionary = _sheets.meta.get("neck", {})
-	var hgt := float(fm.get("h", 180.0))
-	var at: Array = nk.get("attach", [0.4, 0.18])
-	var tip := p + (Vector2(side * hgt * float(at[0]), hgt * float(at[1])) if side != 0 else Vector2(0.0, -hgt * float(at[0])))
-	var bend := (root + tip) / 2.0 + (Vector2(60.0 * side, -120.0) if side != 0 else Vector2.ZERO)
+	# where this frame's own cut of the neck is: the neck ends just inside it
+	var st := neck_stub(_sheets, form, _sheets.fallback(form, anim_for(String(hd.st))), float(hd.get("at", 0.0)), p,
+		-side if side != 0 else 1, PI * 0.5 if side == 0 else 0.0)
+	var stub_p: Vector2 = st[0]
+	var into: Vector2 = st[1]
+	var stub_h: float = st[2]
+	if stub_h <= 1.0:
+		return false
+	var tip := stub_p + into * stub_h * float(nk.get("tuck", 0.3))
+	_collar = { "c": stub_p, "into": into, "h": stub_h, "tex": tex, "w": float(nk.get("collar", 0.3)) }
+	var reach := clampf(absf(root.x - tip.x) * 0.55, 160.0, 640.0) if side != 0 else clampf(absf(root.y - tip.y) * 0.5, 120.0, 500.0)
+	var bend := tip - into * reach + (Vector2(0.0, -40.0) if side != 0 else Vector2.ZERO)
 	var hurt_k := clampf(float(hd.hurt_t) / 0.2, 0.0, 1.0)
-	var push := Vector2(side, 0.0) if side != 0 else Vector2(0.0, -1.0)
-	var n := int(nk.get("bones", 12))
+	var push := -into
+	var n := int(nk.get("bones", 16))
 	var tt := anim + float(look) * 0.7
 	var bones := neck_bones(root, bend, tip, n, tt, float(nk.get("wave", 26.0)), float(nk.get("wave_len", 1.15)),
 		float(nk.get("wave_speed", 0.55)), float(nk.get("recoil", 70.0)) * hurt_k, push)
-	var base_h := hgt * float(nk.get("thick", 0.5))
+	var base_h := stub_h
 	var mod := Color(1, 1, 1) if hurt_k <= 0.0 else Color(1.5, 1.5, 1.5)
-	var edges := neck_edges(bones, base_h, float(nk.get("taper", 1.25)), anim, float(nk.get("breath", 0.05)),
+	var edges := neck_edges(bones, base_h, float(nk.get("taper", 1.35)), anim, float(nk.get("breath", 0.05)),
 		float(nk.get("breath_speed", 1.7)))
 	var top: PackedVector2Array = edges[0]
 	var bot: PackedVector2Array = edges[1]
-	var ink := Color(0.03, 0.02, 0.03)
-	_fx.draw_polyline(top, ink, 9.0, true)
-	_fx.draw_polyline(bot, ink, 9.0, true)
+	# the tile repeats mirrored along the neck at its own proportions (one tile =
+	# its width at the cut's scale), so the scales are not stretched
+	if _fx.texture_repeat != CanvasItem.TEXTURE_REPEAT_MIRROR:
+		_fx.texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
+	var tile_w := maxf(float(tex.get_width()) * base_h / maxf(float(tex.get_height()), 1.0), 1.0)
+	var u := neck_u(bones, tile_w)
 	for i in n:
-		# one quad per bone; the tile runs forward then mirrored, so the joints match
-		var u0 := float(i % 2)
-		var u1 := 1.0 - u0
-		_fx.draw_polygon(PackedVector2Array([top[i], top[i + 1], bot[i + 1], bot[i]]), PackedColorArray([mod, mod, mod, mod]),
-			PackedVector2Array([Vector2(u0, 0.0), Vector2(u1, 0.0), Vector2(u1, 1.0), Vector2(u0, 1.0)]), tex)
-	_fx.draw_polyline(top, ink, 4.0, true)
-	_fx.draw_polyline(bot, ink, 4.0, true)
+		_fx.draw_primitive(PackedVector2Array([top[i], top[i + 1], bot[i + 1], bot[i]]), PackedColorArray([mod, mod, mod, mod]),
+			PackedVector2Array([Vector2(u[i], 0.0), Vector2(u[i + 1], 0.0), Vector2(u[i + 1], 1.0), Vector2(u[i], 1.0)]), tex)
 	return true
 
 static func _skin(look: int) -> Color:
