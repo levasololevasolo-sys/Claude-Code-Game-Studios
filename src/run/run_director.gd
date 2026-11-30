@@ -1361,6 +1361,9 @@ func _on_died(hit: Hit) -> void:
 	elif src is Trap:
 		run.killed_by = (src as Trap).title()
 		run.killer_id = "trap"
+	elif src == null and hit and hit.src_id != "":  # a shot whose shooter died first
+		run.killed_by = hit.src_name
+		run.killer_id = hit.src_id
 	elif hazard_killer(src) != []:
 		run.killer_id = hazard_killer(src)[0]
 		run.killed_by = hazard_killer(src)[1]

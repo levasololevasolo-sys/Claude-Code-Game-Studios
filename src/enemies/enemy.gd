@@ -531,6 +531,8 @@ func fire(from: Vector2, v: Vector2, radius: float, dmg: float, life: float) -> 
 	s.color = Color(String(stats.get("eye", "#ffffff")))
 	s.art = EnemyShot.art_for(kind_id)
 	s.source = self
+	s.source_id = kind_id
+	s.source_name = String(stats.get("name", kind_id))
 	s.world = world
 	if world:
 		world.add_child(s)
@@ -558,10 +560,21 @@ func hit_view() -> Dictionary:
 		"exposed": status.expose > StatusSet.EPS, "gloomed": status.gloom > StatusSet.EPS, "blind": status.blinded(),
 	}
 
+## True while the enemy takes no damage at all (LairBoss: its phase change).
+func damage_immune() -> bool:
+	return false
+
+## A blow that landed while damage_immune(): feedback only, no damage.
+func on_immune_hit(_hit: Hit) -> void:
+	pass
+
 ## The ONLY way to damage an enemy (GDD §3.7 order). Returns the damage taken.
 ## A hit on a sleeping enemy wakes its pack (room-generation §3.5).
 func hurt(hit: Hit) -> float:
 	if dead:
+		return 0.0
+	if damage_immune():
+		on_immune_hit(hit)
 		return 0.0
 	if navi_hidden:
 		# Law 20: a hidden one is not hurt — the blow only wakes it.
