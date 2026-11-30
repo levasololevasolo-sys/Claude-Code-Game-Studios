@@ -15,8 +15,7 @@ const BOSS_BAND := {
 ## the pass-5 doc records the 2-5 s shortfall.
 const MINI_BAND := [45.0, 70.0]
 
-## The uptimes the probe measured this pass (max share × 0.41 dodge factor).
-const MEASURED := { "kikimora": 0.40, "likho": 0.41, "morena": 0.39, "gorynych": 0.19, "koschei": 0.33, "yaga": 0.34 }
+## (Pass 6 replaced the pass-5 uptimes with the dodging probe: balance_pass6_test.)
 
 func _boss_ttk(id: String, tier: int) -> float:
 	var cfg: Dictionary = Tune.table("mini_bosses").ttk
@@ -38,11 +37,6 @@ func test_probe_summary_without_a_reference_counts_it_as_one() -> void:
 func test_probe_summary_with_no_blows_due_is_zero_not_a_division_error() -> void:
 	var s := Probe.summarize(0, 0, 0.0, 0.0, 1.0)
 	assert_float(float(s.uptime)).is_equal(0.0)
-
-func test_shipped_boss_uptimes_are_the_probe_measurement() -> void:
-	var bosses := Tune.table("bosses")
-	for id: String in MEASURED:
-		assert_float(float((bosses[id] as Dictionary).uptime)).override_failure_message(id).is_equal_approx(float(MEASURED[id]), 0.0001)
 
 func test_gorynych_heads_lie_long_enough_to_be_struck() -> void:
 	# Probe: 0.31 max uptime at bite_open 1.7 / breath_open 1.3, 0.45 at 3.4 / 2.8.

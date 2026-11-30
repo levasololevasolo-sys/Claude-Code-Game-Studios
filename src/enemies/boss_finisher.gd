@@ -25,6 +25,8 @@ const TABLE: String = "finishers"
 
 ## The kneeling boss.
 var boss: LairBoss
+## Px the finisher mark keeps from the arena walls (stand_x).
+const STAND_MARGIN: float = 40.0
 ## The boss's row merged over "defaults" (row_for()).
 var row: Dictionary = {}
 ## "wait" (kneeling, prompt), "play" (scene), "done".
@@ -444,7 +446,9 @@ func _hold_hero(_dt: float) -> void:
 	if p == null:
 		return
 	var side := _side()
-	var want := _boss_pos.x + side * (_bw() * 0.5 + _hh() * float(row.get("stand_k", 0.6)))
+	var want := stand_x(_boss_pos.x, side, _bw(), _hh(), float(row.get("stand_k", 0.6)), boss.room_w if boss else 0.0)
+	if boss and boss.room_w > 0.0 and absf(want - (_boss_pos.x + side * (_bw() * 0.5 + _hh() * float(row.get("stand_k", 0.6))))) > 0.5:
+		side = signf(want - _boss_pos.x) if want != _boss_pos.x else side
 	var k := clampf(t / maxf(float(row.get("bars_in", 0.35)), 0.01), 0.0, 1.0)
 	k = k * k * (3.0 - 2.0 * k)
 	# Lunge toward the boss around each blow: in fast, back slowly.
@@ -755,6 +759,24 @@ func _col(i: int) -> Color:
 	return Color(String(cs[clampi(i, 0, cs.size() - 1)]))
 
 ## -1 when the hero stands left of the boss, +1 right.
+## Pure: where the hero stands for the finisher, `side` (-1 / +1) of a boss
+## at `boss_x` that is `bw` wide, stand_k hero heights `hh` from its edge.
+## With a room width (> 0) the mark stays STAND_MARGIN inside it: the other
+## side when that one has room, else clamped (Горыныч, a giant wider than half
+## his 1280 px arena, put the hero at x 1494 under the floor; balance pass 6).
+static func stand_x(boss_x: float, side: float, bw: float, hh: float, stand_k: float, room_w: float) -> float:
+	var off := bw * 0.5 + hh * stand_k
+	var x := boss_x + side * off
+	if room_w <= 0.0:
+		return x
+	var lo := STAND_MARGIN
+	var hi := room_w - STAND_MARGIN
+	if x < lo or x > hi:
+		var other := boss_x - side * off
+		if other >= lo and other <= hi:
+			return other
+	return clampf(x, lo, hi)
+
 func _side() -> float:
 	return -1.0 if _hero_from < _boss_pos.x else 1.0
 

@@ -156,3 +156,25 @@ func test_finisher_waits_for_the_weapon_from_the_cache() -> void:
 	assert_bool(f.has_item()).is_false()
 	c.taken = true
 	assert_bool(f.has_item()).is_true()
+
+# ---------------- pass 6: the hero stays inside a narrow arena ----------------
+
+## Горыныч is a giant (w wider than half his 1280 px arena): the finisher mark
+## at his edge fell outside the room and the hero stuck at x 1494 below the
+## floor (bot run, balance pass 6).
+func test_finisher_mark_of_a_giant_stays_inside_the_arena() -> void:
+	var x := BossFinisher.stand_x(787.0, 1.0, 1300.0, 107.0, 0.6, 1280.0)
+	assert_float(x).is_between(40.0, 1240.0)
+
+func test_finisher_mark_flips_to_the_side_with_room() -> void:
+	# no room on the right of a boss at 1100: the hero stands on his left
+	var x := BossFinisher.stand_x(1100.0, 1.0, 200.0, 100.0, 0.6, 1280.0)
+	assert_float(x).is_equal_approx(1100.0 - (100.0 + 60.0), 0.001)
+
+func test_finisher_mark_with_room_is_unchanged() -> void:
+	var x := BossFinisher.stand_x(600.0, -1.0, 200.0, 100.0, 0.6, 2200.0)
+	assert_float(x).is_equal_approx(600.0 - 160.0, 0.001)
+
+func test_finisher_mark_without_a_room_width_is_unchanged() -> void:
+	var x := BossFinisher.stand_x(600.0, 1.0, 200.0, 100.0, 0.6, 0.0)
+	assert_float(x).is_equal_approx(760.0, 0.001)

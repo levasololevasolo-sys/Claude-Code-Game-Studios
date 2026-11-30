@@ -24,6 +24,13 @@ const CAP_S: float = 420.0
 
 var out_dir: String = "user://uptime_probe"
 var boss_id: String = "kikimora"
+## Pass 6: --probe-seed=N varies the lair and the boss AI (several seeds a boss).
+var probe_seed: int = 0
+## Pass 6: --probe-dodge: the hero rolls away DODGE_REACT frames after the boss
+## starts a wind-up (a human's ~250 ms), so the uptime is measured with the
+## dodging in it instead of a flat dodge factor.
+var probe_dodge: bool = false
+const DODGE_REACT: int = 15
 var _w: World
 var _lines: PackedStringArray = []
 
@@ -56,15 +63,19 @@ func _run() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--boss="):
 			boss_id = a.trim_prefix("--boss=")
+		elif a == "--probe-dodge":
+			probe_dodge = true
+		elif a.begins_with("--probe-seed="):
+			probe_seed = int(a.trim_prefix("--probe-seed="))
 	Game.meta.runs = maxi(Game.meta.runs, 10)  # no novice discount in a probe
 	var ref := await _probe_ref()
 	_note("reference crawler accept %.3f" % ref)
 	var res := await _probe_boss(ref)
 	res["accept_ref"] = ref
-	var f := FileAccess.open(out_dir.path_join("uptime-%s.json" % boss_id), FileAccess.WRITE)
+	var f := FileAccess.open(out_dir.path_join("uptime-%s%s%s.json" % [boss_id, "-dodge" if probe_dodge else "", "" if probe_seed == 0 else "-s%d" % probe_seed]), FileAccess.WRITE)
 	f.store_string(JSON.stringify(res, "  "))
 	f.close()
-	var lf := FileAccess.open(out_dir.path_join("uptime-%s-log.txt" % boss_id), FileAccess.WRITE)
+	var lf := FileAccess.open(out_dir.path_join("uptime-%s%s%s-log.txt" % [boss_id, "-dodge" if probe_dodge else "", "" if probe_seed == 0 else "-s%d" % probe_seed]), FileAccess.WRITE)
 	lf.store_string("\n".join(_lines) + "\n")
 	lf.close()
 	get_tree().quit(0 if bool(res.get("dead", false)) else 1)
@@ -110,7 +121,7 @@ func _probe_boss(ref: float) -> Dictionary:
 	var lw := LairBoss.arena_w(boss_id)
 	var layout := { "w": lw, "plats": LairBoss.arena_plats(boss_id), "packs": [], "portal": false, "lair": true }
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 7
+	rng.seed = 7 + probe_seed
 	_w.start_room(layout, rng)
 	await get_tree().physics_frame
 	var p := _w.player
@@ -118,7 +129,7 @@ func _probe_boss(ref: float) -> Dictionary:
 	p.hp = 400.0
 	var b := LairBoss.make(boss_id)
 	b.title = String(Tune.row("bosses", boss_id).get("name", boss_id))
-	_w.spawn_enemy(b, Vector2(lw * 0.6, Tune.f("ground_y")), 0, true, 4242)
+	_w.spawn_enemy(b, Vector2(lw * 0.6, Tune.f("ground_y")), 0, true, 4242 + 101 * probe_seed)
 	p.position = Vector2(b.position.x - 360.0, Tune.f("ground_y"))
 	_w.cam.reset_smoothing()
 	var waited := 0
@@ -129,6 +140,10 @@ func _probe_boss(ref: float) -> Dictionary:
 	_note("%s hp %d, blow %.1f every %d frames" % [boss_id, b.max_hp, blow, GAP])
 	var per: Dictionary = {}  # phase -> [due, in_reach, nominal, dealt, frames]
 	var frames := 0
+	var wind_f := -1
+	var roll_until := -1
+	var roll_dir := 0.0
+	var rolls := 0
 	while is_instance_valid(b) and not b.dead and frames < int(CAP_S * 60.0):
 		frames += 1
 		p.hp = maxf(p.hp, 300.0)
@@ -139,6 +154,16 @@ func _probe_boss(ref: float) -> Dictionary:
 		var tx := r.get_center().x if r.position.x > -50000.0 else b.position.x
 		var dx := tx - p.position.x
 		p.fake = { &"move_right": dx > 90.0, &"move_left": dx < -90.0 }
+		if probe_dodge:
+			wind_f = (wind_f if wind_f >= 0 else frames) if b.is_winding() else -1
+			if wind_f >= 0 and frames - wind_f == DODGE_REACT:
+				roll_dir = -signf(dx) if absf(dx) > 1.0 else 1.0
+				if (roll_dir < 0.0 and p.position.x < 160.0) or (roll_dir > 0.0 and p.position.x > lw - 160.0):
+					roll_dir = -roll_dir
+				roll_until = frames + 10
+				rolls += 1
+			if frames < roll_until:
+				p.fake = { &"move_right": roll_dir > 0.0, &"move_left": roll_dir < 0.0, &"dash": frames == roll_until - 10 }
 		if frames % GAP == 0:
 			row[0] = int(row[0]) + 1
 			if r.position.x > -50000.0 and _reach(p).intersects(r):
@@ -164,4 +189,4 @@ func _probe_boss(ref: float) -> Dictionary:
 	var dead := is_instance_valid(b) and b.dead
 	_note("%s: %s in %.1f s, reach %.2f, accept %.2f, uptime %.3f" % [boss_id, "beaten" if dead else "NOT beaten", frames / 60.0, all.reach, all.accept, all.uptime])
 	return { "boss": boss_id, "hp": b.max_hp if is_instance_valid(b) else 0.0, "seconds": frames / 60.0, "dead": dead,
-		"reach": all.reach, "accept": all.accept, "uptime": all.uptime, "phases": phases }
+		"reach": all.reach, "accept": all.accept, "uptime": all.uptime, "phases": phases, "dodge": probe_dodge, "rolls": rolls, "seed": probe_seed }
