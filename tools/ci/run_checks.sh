@@ -70,7 +70,7 @@ for name in "${CHECKS[@]}"; do
 	[ $code -ne 0 ] && bad=1
 	grep -q "SCRIPT ERROR" "$dir/stdout.txt" && bad=1
 	if ls "$dir"/*-log.txt > /dev/null 2>&1; then
-		grep -q "FAIL" "$dir"/*-log.txt && bad=1
+		grep -v -E "^\s*[0-9]+ FAILS?\s*$" "$dir"/*-log.txt | grep -q "FAIL" && bad=1  # a "0 FAIL" summary line is not a failure
 	else
 		bad=1
 		echo "  ($name: no *-log.txt written)"
@@ -82,7 +82,7 @@ for name in "${CHECKS[@]}"; do
 	if [ $bad -eq 1 ]; then
 		failed+=("$name")
 		echo "RED   $name (exit $code)"
-		grep -h "FAIL" "$dir"/*-log.txt 2>/dev/null | head -5 | sed 's/^/      /'
+		grep -h -v -E "^\s*[0-9]+ FAILS?\s*$" "$dir"/*-log.txt 2>/dev/null | grep "FAIL" | head -5 | sed "s/^/      /"
 		grep -h -A2 "SCRIPT ERROR" "$dir/stdout.txt" | head -6 | sed 's/^/      /'
 		grep -h -E "$LEAK_RE" "$dir/stdout.txt" | head -3 | sed 's/^/      leak: /'
 	else
