@@ -1732,7 +1732,9 @@ func _on_enemy_killed(enemy: Node2D, _hit: RefCounted) -> void:
 			ke = maxi(1, roundi(float(e.stats.get("embers", 0)) * Difficulty.cap_embers(Difficulty.embers_mult() * em * RodRunes.loot_mult(build), Difficulty.table()) * EnvExecution.ember_mult(e) * Tune.f("kill_embers_mult")))
 			run.embers += ke
 		var kr := 0
-		if game.rng.stream("loot").randf() < Tune.f("res_drop"):
+		# game.rng is null with no saved run behind the director (scripted checks
+		# such as `look` kill enemies with no run seed): no resource roll then.
+		if game.rng != null and game.rng.stream("loot").randf() < Tune.f("res_drop"):
 			run.add_res(res_id, 1)
 			kr = 1
 		# Loot-and-chests §3.1: the kill's embers and resource fly to the hero.

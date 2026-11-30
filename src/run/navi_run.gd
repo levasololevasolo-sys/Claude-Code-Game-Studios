@@ -404,12 +404,14 @@ func _setup_hazards() -> void:
 	for k: int in keys:
 		if NaviLateLaws.blocked(rooms[k].tags, cfg) or int(rooms[k].spawned) <= 0:
 			continue
-		var cands := _floor_points(k, float(cfg.get("cand_step", 40.0)), avoid)
+		var cands := _floor_points(k, float(cfg.get("cand_step", 40.0)), avoid, float(cfg.get("w", 140.0)) * 0.5)
 		hazards.add(NaviLateLaws.place_patches(cands, entry_of(k), spawns_by.get(k, []), avoid, cfg, rng), k)
 
 ## Floor points of room `k` every `step` px where a patch may lie (not bog
-## water, not thorns); `avoid` gets the bog and trap spots of a chain room.
-func _floor_points(k: int, step: float, avoid: Array) -> Array:
+## water, not thorns, flat floor for `half_w` px each side: no water, thorns,
+## drop or slope under the patch); `avoid` gets the bog and trap spots of a
+## chain room.
+func _floor_points(k: int, step: float, avoid: Array, half_w: float = 0.0) -> Array:
 	var out: Array = []
 	var lr := world.level_room
 	if lr:
@@ -422,6 +424,8 @@ func _floor_points(k: int, step: float, avoid: Array) -> Array:
 					continue
 				var at := lr.cell_floor(c)
 				if lr.in_bog(at) or lr.at(c) == "^" or lr.at(c + Vector2i(0, 1)) == "^":
+					continue
+				if _rough_for_patch(lr, c, ceili(half_w / lr.cell)):
 					continue
 				out.append(at)
 		return out
@@ -436,6 +440,25 @@ func _floor_points(k: int, step: float, avoid: Array) -> Array:
 		out.append(Vector2(x0, Tune.f("ground_y")))
 		x0 += step
 	return out
+
+## True when the patch on standing cell `c` would not lie flat: within `r`
+## columns (up to a wall) the floor row has water, thorns or a drop, or a ramp
+## slope starts by it. A patch at the edge of bog water let the hero stand in
+## the water past it, outside the patch.
+static func _rough_for_patch(lr: LevelRoom, c: Vector2i, r: int) -> bool:
+	for side: int in [-1, 1]:
+		for k in range(1, r + 1):
+			var a := c + Vector2i(side * k, 0)
+			if lr.solid(a):
+				break
+			var under := a + Vector2i(0, 1)
+			if not lr.floor_cell(under) or lr.at(a) in ["~", "^"] or lr.at(under) in ["~", "^"]:
+				return true
+	for dx in range(-r, r + 1):
+		for dy in range(-1, 3):
+			if lr.ramp_cells.has(c + Vector2i(dx, dy)):
+				return true
+	return false
 
 ## A Хозяин места came into room `k` after the scan (the dangerous door): the
 ## room is a mini-boss room now — its patches go, no reinforcements come.
