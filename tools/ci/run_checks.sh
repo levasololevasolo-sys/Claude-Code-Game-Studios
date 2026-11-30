@@ -26,7 +26,7 @@ ALL=(settings menu level level2 base legacy
 	boss-kikimora boss-likho boss-morena boss-navi boss-fight
 	vfx feel seal bg look
 	enemy finisher limb parry bestiary bestiary-navi bestiary-forest lore frost miniboss
-	god gods3 outfit aim weapon flare dark-audio execution swap
+	god gods3 outfit aim weapon flare dark-audio execution
 	run wave2 crossroads grudge meet mbrun navi navi-late
 	story navi-story finale encounter features l10n l10n-150 music navi-habits needle slot-damage late-chunks
 	death-story duo light route ux weapons)
