@@ -62,17 +62,17 @@ func _draw() -> void:
 		var sp := c + Vector2(cos(a), sin(a * 1.3)) * 22.0
 		draw_circle(sp, 3.5, INK)
 		draw_circle(sp, 2.2, EMBER)
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = UiFont.get_font()
 	# While the guard stands its tag carries the knot line (one label stack per
 	# enemy, QA 2026-11-29 r2 grudge-guard); here only the refusal shows, low.
 	if guarded():
 		if near:
-			draw_string_outline(font, Vector2(-140, -86), Loc.t("Сначала одолей сторожа"), HORIZONTAL_ALIGNMENT_CENTER, 280, 16, 5, INK)
-			draw_string(font, Vector2(-140, -86), Loc.t("Сначала одолей сторожа"), HORIZONTAL_ALIGNMENT_CENTER, 280, 16, Color("#ff8a70"))
+			draw_string_outline(font, Vector2(-140, -86), Loc.t("Сначала одолей сторожа"), HORIZONTAL_ALIGNMENT_CENTER, 280, UiFont.px(16), 5, INK)
+			draw_string(font, Vector2(-140, -86), Loc.t("Сначала одолей сторожа"), HORIZONTAL_ALIGNMENT_CENTER, 280, UiFont.px(16), Color("#ff8a70"))
 		return
 	var label := label_of(embers)
-	draw_string_outline(font, Vector2(-120, -86), Loc.t(label), HORIZONTAL_ALIGNMENT_CENTER, 240, 18, 6, INK)
-	draw_string(font, Vector2(-120, -86), Loc.t(label), HORIZONTAL_ALIGNMENT_CENTER, 240, 18, Color("#f0d8a8"))
+	draw_string_outline(font, Vector2(-120, -86), Loc.t(label), HORIZONTAL_ALIGNMENT_CENTER, 240, UiFont.px(18), 6, INK)
+	draw_string(font, Vector2(-120, -86), Loc.t(label), HORIZONTAL_ALIGNMENT_CENTER, 240, UiFont.px(18), Color("#f0d8a8"))
 
 ## The knot's line «Узел гибели · N углей». Pure.
 static func label_of(n: int) -> String:

@@ -203,7 +203,7 @@ func sub_dmg() -> float:
 func title() -> String:
 	var n := String(row().get("name", id))
 	var a := String(affix_row().get("name", ""))
-	return n if a == "" else "%s · %s" % [a, n]
+	return n if a == "" else "%s · %s" % [Loc.t(a), Loc.t(n)]  # QA-05: parts translated
 
 ## "★★☆" style quality string.
 func stars() -> String:

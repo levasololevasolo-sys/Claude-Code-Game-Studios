@@ -72,3 +72,28 @@ func test_menu_rows_mark_the_carried_gift() -> void:
 	var rows := Base.gift_rows(m, TBL)
 	assert_str(String(rows[0].text)).starts_with("[с собой]")
 	assert_bool(bool(rows[1].enabled)).is_false()
+
+func test_ransom_stat_earns_gift() -> void:
+	var m := _meta()
+	m.story["ransom"] = { "gorazd": { "n": 1, "paid": 20 } }
+	assert_int(GiftRules.stat(m, "ransom:gorazd")).is_equal(1)
+	assert_int(GiftRules.stat(m, "ransom:milava")).is_equal(0)
+
+func test_ransom_gifts_hidden_until_open() -> void:
+	var t := GiftRules.table()
+	var m := _meta()
+	var hidden := GiftRules.visible_ids(m, t)
+	for id in hidden:
+		assert_bool(bool(GiftRules.row(id, t).get("ransom", false))).override_failure_message(id).is_false()
+	m.wins = 1
+	var shown := GiftRules.visible_ids(m, t)
+	var ransom_ids: Array = GiftRules.ids(t).filter(func(id: String) -> bool: return bool(GiftRules.row(id, t).get("ransom", false)))
+	assert_int(ransom_ids.size()).is_equal(5)
+	assert_array(shown).is_equal(GiftRules.ids(t))
+	assert_array(shown.slice(shown.size() - 5)).is_equal(ransom_ids)
+
+func test_menu_rows_follow_visible_ids() -> void:
+	var m := _meta()
+	var t := GiftRules.table()
+	assert_int(Base.gift_rows(m, t).size()).is_equal(GiftRules.visible_ids(m, t).size())
+	assert_int(GiftRules.visible_ids(m, t).size()).is_equal(6)

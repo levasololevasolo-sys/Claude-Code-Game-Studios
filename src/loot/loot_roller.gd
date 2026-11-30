@@ -54,6 +54,7 @@ static func update_pity(pity: Dictionary, rar: String) -> void:
 ## 3.7: kinds that may drop, by rarity. `rows` = weapons.json or subweapons.json,
 ## `owned` = save.weapons / save.subs (id -> true), `exclude` = the kind in hand
 ## in this slot and the kinds lying on this room's floor.
+## late_price (Перековка) is never read here: a forged kind drops exactly as an unbought one.
 static func pool(rows: Dictionary, owned: Dictionary, exclude: Array) -> Dictionary:
 	var out := { "c": [], "r": [], "e": [], "l": [] }
 	var ids := rows.keys()

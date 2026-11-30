@@ -47,11 +47,10 @@
     "jitter_y": 34
   },
   "foreground": {
-    "_note": "А-5 lite: procedural foreground band at the bottom of the screen (src/world/foreground_band.gd), in front of the room and under the HUD: dark ink reeds / grass / stumps and a fog veil, parallax par x the camera. h = band height px (1080p screen), reeds per 1000 screen px, reed_h [min, max] px, fog_a = veil alpha at the bottom edge, ink = silhouette colour, fog = veil colour per level_backdrop.json dress key (missing = the style fog); kinds per dress key: reed, cattail, tuft, stump, snag (missing = tuft, stump). Blades (review r4 ТЗ-GG-01): blade_steps segments each, half width × (1 − height share × tip_taper), drawn as convex pieces; the silhouettes redraw only when the visible strip range changes, the fog veil at most fog_redraw_hz times a second.",
+    "_note": "А-5 lite: procedural foreground band at the bottom of the screen (src/world/foreground_band.gd), in front of the room and under the HUD: dark ink reeds / grass / stumps and a fog veil, parallax par x the camera. h = band height px (1080p screen), reeds per 1000 screen px, reed_h [min, max] px, fog_a = veil alpha at the bottom edge, ink = silhouette colour, fog = veil colour per level_backdrop.json dress key (missing = the style fog); kinds per dress key: reed, cattail, tuft, stump, snag (missing = tuft, stump). Blades (review r4 ТЗ-GG-01): blade_steps segments each, edges on the centre line normal, half width × (1 − height share × tip_taper).",
     "kinds": {"swamp": ["reed", "reed", "cattail", "tuft"], "forest": ["tuft", "tuft", "stump", "snag"], "frost": ["tuft", "snag", "stump"], "bridge": ["reed", "tuft", "snag"], "koschei": ["snag", "tuft", "stump"]},
     "tip_taper": 0.9,
     "blade_steps": 6,
-    "fog_redraw_hz": 15,
     "h": 130,
     "par": 1.25,
     "reeds": 22,

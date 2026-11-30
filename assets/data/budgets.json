@@ -3,10 +3,11 @@
   "scenes": {
     "everything on": {
       "headless": { "frame_ms": 10.0, "p95_ms": 14.0 },
-      "gpu": { "p95_ms": 16.6, "draw_calls": 1200, "nodes": 6000 }
+      "gpu": { "p95_ms": 5.5, "draw_calls": 1200, "nodes": 6000 }
     }
   },
   "systems_ms": { "vfx": 2.0, "ai": 2.0, "ui": 1.0 },
+  "_systems_note": "systems_ms: frame ms a subsystem may cost (the frame with it on minus off), from the 'system <name> <ms>' lines of perf_check_driver; check_budgets.py fails on a measured one over budget, an unmeasured one is reported, not failed. gpu p95_ms 5.5 = 180 FPS (decision 29.11: «кадры держим 180»).",
   "entities": { "enemies_active_room": 24, "projectiles": 60, "particles_norm": 700, "particles_add": 400, "drawables": 1500 },
   "vram_mb_per_biome": 600,
   "texture_max_px_per_anim_frame": 512

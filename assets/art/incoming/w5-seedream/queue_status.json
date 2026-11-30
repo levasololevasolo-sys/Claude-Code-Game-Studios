@@ -1,0 +1,72 @@
+{
+ "stopped_at": "2026-11-30T06:55",
+ "reason": "owner: stop all cloud generation until told it is fixed (Quanteex 502 image_generation_failed on GPT and Seedream)",
+ "seedream_spent_images": 77,
+ "seedream_spent_usd": 5.66,
+ "seedream_cap_usd": 25,
+ "skyfg_spent_usd": 0,
+ "skyfg_cap_usd": 2.4,
+ "pending": {
+  "skyfg (separate cap $2.40, spent $0)": [
+   "skyfg_c1_swamp",
+   "skyfg_c1_forest",
+   "skyfg_c1_morena",
+   "skyfg_c1_bridge",
+   "skyfg_c1_koschei",
+   "skyfg_b1_swamp",
+   "skyfg_b1_forest",
+   "skyfg_b1_morena",
+   "skyfg_b1_bridge",
+   "skyfg_b1_koschei",
+   "skyfg_a7_bridge",
+   "skyfg_a7_bridge_glow"
+  ],
+  "rooms batch 2b": [
+   "room_forest_idol_perun",
+   "room_forest_pine",
+   "room_forest_spruce",
+   "room_forest_dead_oak",
+   "room_forest_giant_oak",
+   "room_swamp_sunken_izba",
+   "room_morena_frozen_boat",
+   "room_bridge_fallen_span"
+  ],
+  "portraits": [
+   "portrait_dolya",
+   "portrait_dolya_sister",
+   "portrait_bayun",
+   "portrait_chur",
+   "portrait_potap",
+   "portrait_sova",
+   "portrait_morena",
+   "portrait_prorok",
+   "portrait_ofenya",
+   "portrait_yaga",
+   "portrait_koschei",
+   "portrait_voice",
+   "portrait_rs_gorazd",
+   "portrait_rs_milava",
+   "portrait_rs_ratibor",
+   "portrait_rs_budimir",
+   "portrait_rs_nezhdan"
+  ],
+  "tema5 (to add to the queue): souls, family_tree, meetings yaga_hut + likho_deal, portraits gorynych/likho/kikimora/miron, Perun replacement, keyart": [],
+  "mobs (reference mode, from in-game sprites)": [
+   "lesavka set (15 more)",
+   "bat (spit, death redo)",
+   "ringer",
+   "rootling",
+   "sentry",
+   "suchkovik",
+   "frost x6",
+   "bridge x6",
+   "koschei realm x6"
+  ],
+  "struck": [
+   "caves (local ComfyUI)",
+   "fx decoys/lamp/flash wave (local ComfyUI)",
+   "Navi kinds x6 (cut)",
+   "Solovey, Koschei chains, Gorynych (wait for GPT)"
+  ]
+ }
+}

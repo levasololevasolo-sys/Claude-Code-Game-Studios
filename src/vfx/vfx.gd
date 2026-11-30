@@ -246,7 +246,10 @@ func hero_hurt_fx(at: Vector2, dir: Vector2, floor_y: float) -> int:
 
 ## Rise from the ground (or fade in, flyers) with the location's burst.
 func emerge_fx(e: Enemy) -> int:
-	if e == null or not is_instance_valid(e) or e.dead:
+	# Props (walls, nests, bushes, the oak, svetets targets) stand there already:
+	# they do not rise from the ground like a monster (LD-9 QA: the chained oak
+	# was caught squashed at the rise's first frame).
+	if e == null or not is_instance_valid(e) or e.dead or e.prop:
 		return 0
 	var floor_y := e.position.y if not e.flies else e.center().y + e.h * 0.5
 	var made := emit_specs((data.get("emerge", {}) as Dictionary).get(style, []), e.position, Vector2.UP, false,

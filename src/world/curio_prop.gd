@@ -91,14 +91,14 @@ func _draw() -> void:
 			draw_line(Vector2(-8, -62), Vector2(8, -62), INK, 3.0)
 			for k in 3:
 				draw_line(Vector2(-14, -40 + k * 12), Vector2(14, -36 + k * 12), Color(INK, 0.6), 2.0)
-	var font := ThemeDB.fallback_font
+	var font := UiFont.get_font()
 	if near and not used:
-		draw_string(font, Vector2(-120, -130), Loc.t("E — %s" % String(row.get("name", "диковина"))), HORIZONTAL_ALIGNMENT_CENTER, 240, 16, Color(1, 1, 1, 0.9))
+		draw_string(font, Vector2(-120, -130), Loc.t("E — %s" % String(row.get("name", "диковина"))), HORIZONTAL_ALIGNMENT_CENTER, 240, UiFont.px(16), Color(1, 1, 1, 0.9))
 	if used and (near or _show_t > 0.0):
 		var txt := String(row.get("line", ""))
 		var r := Rect2(-220, -210, 440, 70)
 		draw_rect(r, Color(0.05, 0.05, 0.09, 0.92))
 		draw_rect(r, INK, false, 4.0)
 		draw_rect(r.grow(-3), Color("#8a90c8"), false, 1.5)
-		draw_string(font, r.position + Vector2(12, 20), Loc.t(String(row.get("name", ""))), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#a8b0ff"))
-		draw_multiline_string(font, r.position + Vector2(12, 40), Loc.t(txt), HORIZONTAL_ALIGNMENT_LEFT, 416, 15, -1, Color("#eee8dc"))
+		draw_string(font, r.position + Vector2(12, 20), Loc.t(String(row.get("name", ""))), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(13), Color("#a8b0ff"))
+		draw_multiline_string(font, r.position + Vector2(12, 40), Loc.t(txt), HORIZONTAL_ALIGNMENT_LEFT, 416, UiFont.px(15), -1, Color("#eee8dc"))

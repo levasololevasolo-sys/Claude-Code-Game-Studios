@@ -1,0 +1,8 @@
+perf-check 4.7.1-stable (official) | llvmpipe (LLVM 20.1.2, 256 bits) | forward_plus | frames 60
+screenshot perf-start.png
+everything on                frame  561.3 ms (p50 529.2, p95 825.0, p99 1184.7, ~2 FPS) | process 563.7 ms | physics  22.3 ms | draw calls   557 | nodes 813 | mem 161 MB | gpu 473.77 ms | prims 141034
+vfx stats | grass tufts 2394 | blades 10893 | blades drawn 10893 | lamps 38 | particles 18+0 | painted 0
+without vfx (grass, lamps, hits) frame  544.1 ms (p50 518.7, p95 878.2, p99 1191.4, ~2 FPS) | process 539.9 ms | physics  15.9 ms | draw calls   548 | nodes 812 | mem 161 MB | gpu 495.19 ms | prims 9991
+    -> saves 17.2 ms of frame, 23.8 ms of process, 8 draw calls
+system vfx 17.16
+DONE in 198 s

@@ -1100,10 +1100,10 @@ func _draw_swap_word() -> void:
 	if hands == null or hands.word_t <= 0.0:
 		return
 	var a := clampf(hands.word_t / maxf(float(hands.cfg.word_time), 0.01) * 1.5, 0.0, 1.0)
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = UiFont.get_font()
 	var at := Vector2(-60, -H - 34 - (float(hands.cfg.word_time) - hands.word_t) * 40.0)
-	draw_string_outline(font, at, Loc.t("Перехват!"), HORIZONTAL_ALIGNMENT_CENTER, 120, 24, 6, Color(0.055, 0.04, 0.03, a))
-	draw_string(font, at, Loc.t("Перехват!"), HORIZONTAL_ALIGNMENT_CENTER, 120, 24, Color(1.0, 0.86, 0.45, a))
+	draw_string_outline(font, at, Loc.t("Перехват!"), HORIZONTAL_ALIGNMENT_CENTER, 120, UiFont.px(24), 6, Color(0.055, 0.04, 0.03, a))
+	draw_string(font, at, Loc.t("Перехват!"), HORIZONTAL_ALIGNMENT_CENTER, 120, UiFont.px(24), Color(1.0, 0.86, 0.45, a))
 
 ## Puts `w` into its slot and returns what was there (null if empty). Main:
 ## the combo resets; sub: the cooldown is cleared.

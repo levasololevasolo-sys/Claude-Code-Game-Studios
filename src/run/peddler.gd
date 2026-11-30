@@ -53,7 +53,9 @@ func _draw() -> void:
 	if left > 0:
 		var k := 0.5 + 0.5 * sin(_t * 3.0)
 		draw_circle(bx.position + Vector2(bx.size.x / 2.0, -10), 10.0 + 3.0 * k, Color(0.55, 0.62, 1.0, 0.25 + 0.2 * k))
+	if DeathPull.showing():
+		return  # ТЗ N-3: no name tag over the death line
 	var tag := "Коробейник" + ("  [E] товар" if near and left > 0 else "")
 	var y := -h - 20.0
-	draw_string_outline(font, Vector2(-160, y), Loc.t(tag), HORIZONTAL_ALIGNMENT_CENTER, 320, 24, 6, INK)
-	draw_string(font, Vector2(-160, y), Loc.t(tag), HORIZONTAL_ALIGNMENT_CENTER, 320, 24, Color("#e8d8b8"))
+	draw_string_outline(font, Vector2(-160, y), Loc.t(tag), HORIZONTAL_ALIGNMENT_CENTER, 320, UiFont.px(24), 6, INK)
+	draw_string(font, Vector2(-160, y), Loc.t(tag), HORIZONTAL_ALIGNMENT_CENTER, 320, UiFont.px(24), Color("#e8d8b8"))

@@ -287,14 +287,11 @@ static func armor_total(T: Dictionary) -> Dictionary:
 	var em := 0
 	var res := {}
 	for slot: String in cfg.slots:
-		var s: Dictionary = cfg.slots[slot]
 		for t in range(1, int(cfg.max_tier) + 1):
-			em += roundi(float(cfg.e1) * pow(float(cfg.g), t - 1) * float(cfg.cost_scale))
-			var rid := String(s.res1 if t == 1 else s.res)
-			res[rid] = int(res.get(rid, 0)) + roundi(float(cfg.r1) * pow(float(cfg.gr), t - 1) * float(cfg.cost_scale))
-			var h: Array = cfg.hearts
-			if t - 1 < h.size() and int(h[t - 1]) > 0:
-				res[String(cfg.hearts_res)] = int(res.get(String(cfg.hearts_res), 0)) + int(h[t - 1])
+			var c := ShopRules.armor_price(slot, t, cfg)
+			em += int(c.embers)
+			for rid: String in c.res:
+				res[rid] = int(res.get(rid, 0)) + int(c.res[rid])
 	return { "embers": em, "res": res }
 
 ## Embers and resources one location `tier` gives on average (before banking),

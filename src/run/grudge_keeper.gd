@@ -143,21 +143,21 @@ class Tag:
 		var e := get_parent() as Enemy
 		if e == null or e.dead:
 			return
-		var font: Font = ThemeDB.fallback_font
+		var font: Font = UiFont.get_font()
 		var ink := Color("#0e0a08")
 		# Bottom up in the guard's label stack (Enemy.label_y): knot, way, name.
 		var y := e.label_y("grudge") - 4.0
 		var kl := _knot_line()
 		if kl != "":
-			draw_string_outline(font, Vector2(-200, y), Loc.t(kl), HORIZONTAL_ALIGNMENT_CENTER, 400, 16, 6, ink)
-			draw_string(font, Vector2(-200, y), Loc.t(kl), HORIZONTAL_ALIGNMENT_CENTER, 400, 16, Color("#f0d8a8"))
+			draw_string_outline(font, Vector2(-200, y), Loc.t(kl), HORIZONTAL_ALIGNMENT_CENTER, 400, UiFont.px(16), 6, ink)
+			draw_string(font, Vector2(-200, y), Loc.t(kl), HORIZONTAL_ALIGNMENT_CENTER, 400, UiFont.px(16), Color("#f0d8a8"))
 			y -= 20.0
 		if rule != "":
-			draw_string_outline(font, Vector2(-220, y), Loc.t(rule), HORIZONTAL_ALIGNMENT_CENTER, 440, 16, 6, ink)
-			draw_string(font, Vector2(-220, y), Loc.t(rule), HORIZONTAL_ALIGNMENT_CENTER, 440, 16, Color("#ffe2a0"))
+			draw_string_outline(font, Vector2(-220, y), Loc.t(rule), HORIZONTAL_ALIGNMENT_CENTER, 440, UiFont.px(16), 6, ink)
+			draw_string(font, Vector2(-220, y), Loc.t(rule), HORIZONTAL_ALIGNMENT_CENTER, 440, UiFont.px(16), Color("#ffe2a0"))
 			y -= 20.0
-		draw_string_outline(font, Vector2(-200, y), Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, 400, 22, 7, ink)
-		draw_string(font, Vector2(-200, y), Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, 400, 22, Color("#ff5a40"))
+		draw_string_outline(font, Vector2(-200, y), Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, 400, UiFont.px(22), 7, ink)
+		draw_string(font, Vector2(-200, y), Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, 400, UiFont.px(22), Color("#ff5a40"))
 		# A red thread round the feet: the grudge ties it to the hero.
 		var r := maxf(e.w, 40.0) * 0.75
 		draw_arc(Vector2(0, -4), r, PI * 0.05, PI * 0.95, 20, ink, 7.0)

@@ -18,6 +18,9 @@ var root: Window
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	root = get_tree().root
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--out="):  # tools/ci/run_checks.sh (QA-03)
+			out_dir = a.trim_prefix("--out=")
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	_run.call_deferred()
 

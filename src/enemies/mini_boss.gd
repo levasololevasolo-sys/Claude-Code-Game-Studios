@@ -1187,27 +1187,24 @@ func _line_fx(hz: Dictionary, g: float) -> void:
 	# the furrow it leaves
 	_fx.draw_line(Vector2(x - ww * d, g - 2.0), Vector2(x - (ww + 90.0) * d, g - 2.0), Color(col, 0.5), 4.0)
 
-## The boss bar: name, nickname under it, the phase mark, the floating line.
+## The screen BossBar (UX-5): the name, the nickname to its right (a mini
+## boss has no folk weakness), its own bar colours.
+func bar_info() -> Dictionary:
+	var d := super()
+	d.name = Loc.t(title)
+	d.colour = Color("#c8503e") if phase >= 2 else Color("#d8a34a")
+	if String(d.weak) == "":
+		d.weak = Loc.t(String(stats.get("nick", "")))
+		d.weak_colour = Color("#e8dcb8")
+	return d
+
+## The bubble points over the head (and the flight height of a flyer).
+func bubble_anchor() -> Vector2:
+	return position + Vector2(0, -h - 20.0 - float(stats.get("flies_h", 0.0)))
+
+## The bar, name and line are the screen BossBar (UX-5).
 func _draw_ui() -> void:
-	var font: Font = ThemeDB.fallback_font
-	var at := position + Vector2(0, -h - 46 - float(stats.get("flies_h", 0.0)))
-	if not dead:
-		var bw := 220.0
-		_ui.draw_rect(Rect2(at.x - bw / 2.0 - 2, at.y - 2, bw + 4, 12), INK)
-		_ui.draw_rect(Rect2(at.x - bw / 2.0, at.y, bw * maxf(hp, 0.0) / maxf(max_hp, 1.0), 8), Color("#c8503e") if phase >= 2 else Color("#d8a34a"))
-		for m: Variant in stats.get("phase_marks", []):
-			var mx := at.x - bw / 2.0 + bw * float(m)
-			_ui.draw_line(Vector2(mx, at.y - 2), Vector2(mx, at.y + 10), Color.WHITE, 2.0)
-		_ui.draw_string_outline(font, at + Vector2(-bw, -8), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, bw * 2.0, 20, 5, INK)
-		_ui.draw_string(font, at + Vector2(-bw, -8), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, bw * 2.0, 20, Color("#ffcf8a"))
-		var nick := String(stats.get("nick", ""))
-		_ui.draw_string_outline(font, at + Vector2(-bw, 26), Loc.t(nick), HORIZONTAL_ALIGNMENT_CENTER, bw * 2.0, 14, 4, INK)
-		_ui.draw_string(font, at + Vector2(-bw, 26), Loc.t(nick), HORIZONTAL_ALIGNMENT_CENTER, bw * 2.0, 14, Color("#e8dcb8"))
-	if line_t > 0.0 and line != "":
-		var a := clampf(line_t * 2.0, 0.0, 1.0)
-		var lp := at + Vector2(-360, -36)
-		_ui.draw_string_outline(font, lp, Loc.t("«%s»" % line), HORIZONTAL_ALIGNMENT_CENTER, 720, 26, 6, Color(0, 0, 0, a))
-		_ui.draw_string(font, lp, Loc.t("«%s»" % line), HORIZONTAL_ALIGNMENT_CENTER, 720, 26, Color(0.85, 1.0, 0.75, a))
+	pass
 
 # ---------------- Витки Нави (design/gdd/navi-turns.md §3.7, F7) ----------------
 # On a виток a Хозяин места takes hp ×(1 + hp_per_level·N) and damage

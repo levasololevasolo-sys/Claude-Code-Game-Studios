@@ -50,6 +50,12 @@ var dash_cd: float = 0.0
 var dash_to: float = 0.0
 var wall_hit_cd: float = 0.0
 var _sheets: BossSheets
+## The painted oak's own layer behind the hero (the _fx layer draws over him;
+## the 320 px tree would hide him at the chest). Drawn by _draw_oak_layer().
+var _oak_fx: Node2D
+## What _draw_phase_fx() asked of the oak this frame: Vector2(ground, shake), or
+## x = NAN when no oak is shown.
+var _oak_want: Vector2 = Vector2(NAN, 0.0)
 
 # ---------------- pure helpers (tests) ----------------
 
@@ -410,6 +416,7 @@ func light_spots() -> Array[Vector4]:
 # ---------------- drawing ----------------
 
 func _draw_phase_fx() -> void:
+	_oak_want = Vector2(NAN, 0.0)
 	if _sheets == null:
 		_sheets = BossSheets.open(ART_ROOT)
 	var g := ground()
@@ -458,7 +465,39 @@ func _draw_phase_fx() -> void:
 				var sx := position.x - face * (40.0 + i * 36.0)
 				_fx.draw_line(Vector2(sx, g - 20.0 - i * 9.0), Vector2(sx - face * 60.0, g - 20.0 - i * 9.0), Color(0.7, 1.0, 0.5, 0.6 - i * 0.08), 4.0)
 
+## LD-9 B8 art of the chained oak (shut chest / broken open), shared with the
+## oak trail's OakPiece; its chest hangs over oak_x.
+func oak_tex() -> Texture2D:
+	var shut := String(quest.get("stage", "")) == "chest"
+	return PieceArt.tex(OakPiece.ART_OAK + ("closed" if shut else "open"))
+
+func _ready() -> void:
+	super()
+	_oak_fx = Node2D.new()
+	_oak_fx.top_level = true
+	_oak_fx.z_as_relative = false
+	_oak_fx.z_index = -1
+	_oak_fx.draw.connect(_draw_oak_layer)
+	add_child(_oak_fx)
+
+func _redraw_fx() -> void:
+	super()
+	if _oak_fx:
+		_oak_fx.queue_redraw()
+
+## The painted oak on its back layer, where _draw_phase_fx() last asked for it.
+func _draw_oak_layer() -> void:
+	var art := oak_tex()
+	if art == null or is_nan(_oak_want.x):
+		return
+	var sz := PieceArt.size_of(art)
+	var hot := String(quest.get("stage", "")) == "chest" and float(quest.get("flash", 0.0)) > 0.0
+	_oak_fx.draw_texture_rect(art, Rect2(Vector2(oak_x - sz.x * OakPiece.OAK_CHEST.x + _oak_want.y, _oak_want.x - sz.y), sz), false, Color(1.5, 1.5, 1.5) if hot else Color.WHITE)
+
 func _draw_oak(g: float, shake: float = 0.0) -> void:
+	if oak_tex():  # painted: drawn behind the hero by _draw_oak_layer()
+		_oak_want = Vector2(g, shake)
+		return
 	var cx := oak_x - 50.0 + shake
 	var ink := Color(0.03, 0.02, 0.05)
 	var trunk := PackedVector2Array([Vector2(cx - 34, g), Vector2(cx - 22, g - 200), Vector2(cx - 60, g - 290), Vector2(cx - 10, g - 250),
@@ -491,6 +530,11 @@ func _draw_quest(g: float) -> void:
 		return
 	match stage:
 		"chest":
+			var oak := oak_tex()
+			if oak:  # the painted oak holds the chest; the hint goes over it
+				var lift := PieceArt.size_of(oak).y * (1.0 - OakPiece.OAK_CHEST.y)
+				_draw_quest_hint(Vector2(at.x, g - lift + 8.0), stage)
+				return
 			var cx := at.x
 			var r := Rect2(cx - 34, at.y - 22, 68, 44)
 			_fx.draw_rect(r, Color("#6b4423").lerp(lit, 0.2 if float(q.flash) > 0.0 else 0.0))
@@ -548,10 +592,10 @@ func _draw_quest_hint(at: Vector2, stage: String) -> void:
 			text = "яйцо"
 		"needle":
 			text = "игла сломана!"
-	var font := ThemeDB.fallback_font
+	var font := UiFont.get_font()
 	var pos := at + Vector2(-60, -48)
-	_fx.draw_string_outline(font, pos, Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, 120, 16, 5, Color(0.03, 0.02, 0.05))
-	_fx.draw_string(font, pos, Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, 120, 16, Color("#d8ff9a"))
+	_fx.draw_string_outline(font, pos, Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, 120, UiFont.px(16), 5, Color(0.03, 0.02, 0.05))
+	_fx.draw_string(font, pos, Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, 120, UiFont.px(16), Color("#d8ff9a"))
 
 func _draw_walls(g: float, ink: Color, bone: Color) -> void:
 	var top := g - 720.0
@@ -964,7 +1008,7 @@ func _draw_stage_fx(c: CanvasItem) -> void:
 	var g := ground()
 	var ink := Color(0.03, 0.02, 0.05)
 	var acid := Color("#b4ff3a")
-	var font := ThemeDB.fallback_font
+	var font := UiFont.get_font()
 	# the dash stripe on the floor (and the arrows of its way)
 	if st == "nv_dash_w":
 		var k := 1.0 - clampf(t / maxf(nv_wind(nvv("dash_warn", stat("p3_dash_warn"))), 0.01), 0.0, 1.0)
@@ -998,8 +1042,8 @@ func _draw_stage_fx(c: CanvasItem) -> void:
 		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		var left := int(egg.bounces) - int(egg.b)
 		var txt := "яйцо! бей ×%d" % left
-		c.draw_string_outline(font, at + Vector2(-70, -40), txt, HORIZONTAL_ALIGNMENT_CENTER, 140, 16, 5, ink)
-		c.draw_string(font, at + Vector2(-70, -40), txt, HORIZONTAL_ALIGNMENT_CENTER, 140, 16, Color("#d8ff9a"))
+		c.draw_string_outline(font, at + Vector2(-70, -40), txt, HORIZONTAL_ALIGNMENT_CENTER, 140, UiFont.px(16), 5, ink)
+		c.draw_string(font, at + Vector2(-70, -40), txt, HORIZONTAL_ALIGNMENT_CENTER, 140, UiFont.px(16), Color("#d8ff9a"))
 		c.draw_colored_polygon(Room._oval(Vector2(at.x, g - 2.0), 26.0, 6.0), Color(0, 0, 0, 0.4))
 	# the needle: a glowing needle on the duck's path, swings it still needs
 	if not needle.is_empty():
@@ -1014,8 +1058,8 @@ func _draw_stage_fx(c: CanvasItem) -> void:
 		var kt := t / maxf(nvv("needle_time", 6.0), 0.01) if st == "nv_needle" else 0.0
 		c.draw_arc(at2, 42.0, -PI * 0.5, -PI * 0.5 + TAU * kt, 32, Color(acid, 0.9), 3.0)
 		var txt2 := "игла ×%d" % (int(needle.need) - int(needle.hits))
-		c.draw_string_outline(font, at2 + Vector2(-60, -52), txt2, HORIZONTAL_ALIGNMENT_CENTER, 120, 16, 5, ink)
-		c.draw_string(font, at2 + Vector2(-60, -52), txt2, HORIZONTAL_ALIGNMENT_CENTER, 120, 16, Color("#d8ff9a"))
+		c.draw_string_outline(font, at2 + Vector2(-60, -52), txt2, HORIZONTAL_ALIGNMENT_CENTER, 120, UiFont.px(16), 5, ink)
+		c.draw_string(font, at2 + Vector2(-60, -52), txt2, HORIZONTAL_ALIGNMENT_CENTER, 120, UiFont.px(16), Color("#d8ff9a"))
 
 # ---------------- koschei_fled (narrative N-4 option Б) ----------------
 

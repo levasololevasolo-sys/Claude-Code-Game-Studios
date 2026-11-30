@@ -44,7 +44,7 @@ Settings="*res://src/core/settings.gd"
 
 [gui]
 
-theme/custom_font="res://assets/fonts/philosopher/Philosopher-Bold.ttf"
+theme/custom_font="res://assets/fonts/ptserif/PTSerif-Bold.ttf"
 
 [editor_plugins]
 

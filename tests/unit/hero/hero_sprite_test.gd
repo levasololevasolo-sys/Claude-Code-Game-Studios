@@ -85,7 +85,10 @@ func test_frame_at_time_loops_or_holds_the_last_pose() -> void:
 
 func test_t1_idle_breath_lasts_at_least_one_and_a_half_seconds() -> void:
 	var rows: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/sprites/hero_drawn/hero_drawn_frames.json"))
-	var idle: Dictionary = rows.t1.anims.idle
+	# The t1 set may be held back (_held_t1) until its full animation set is
+	# drawn; the rule guards whichever t1 set the file carries.
+	var t1: Dictionary = rows.get("t1", rows.get("_held_t1", {}))
+	var idle: Dictionary = t1.anims.idle
 	var total := 0.0
 	for d: Variant in idle.get("durations", []):
 		total += float(d)

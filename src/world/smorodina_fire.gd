@@ -17,6 +17,27 @@ var _cd: float = 0.0
 var _t: float = 0.0
 var _glow: Node2D
 
+## LD-9 B2 art (PieceArt): a 640 px strip of the fire river, an 8-frame loop,
+## tiled along each fire run.
+const ART: String = "bridge/fire_river"
+const ART_FRAMES: int = 8
+const ART_FPS: float = 9.0
+## Drawn size per game size of the art (640x45 read as a thin seam over the
+## 44 px fire row; evidence ld9-bridge-fire.png).
+const ART_SCALE: float = 1.5
+## Root of the art (tests point it elsewhere to check the fallback).
+var art_root: String = PieceArt.DIR
+var tex: Array[Texture2D] = []
+
+## Loads the painted river; false when any frame is missing (procedural fallback).
+func load_art() -> bool:
+	tex = PieceArt.frames(ART, ART_FRAMES, art_root)
+	return not tex.is_empty()
+
+## The river frame shown now (null without art).
+func current_tex() -> Texture2D:
+	return tex[PieceArt.frame_at(_t, tex.size(), ART_FPS)] if not tex.is_empty() else null
+
 ## Damage of one touch for a hero of `max_hp` (pure).
 static func touch_damage(max_hp: float, lv: Dictionary) -> float:
 	return max_hp * float(lv.get("fire_dmg_frac", 0.15))
@@ -42,6 +63,7 @@ static func safe_spot(feet: Vector2, fire: Array, margin: float) -> bool:
 
 func _ready() -> void:
 	z_index = 2
+	load_art()
 	_glow = Node2D.new()
 	_glow.z_as_relative = false
 	_glow.z_index = Darkness.Z + 1
@@ -88,6 +110,11 @@ func title() -> String:
 	return "Огонь Смородины"
 
 func _draw() -> void:
+	if current_tex():
+		# the river's body; the painted flames burn over it above the darkness
+		for r: Rect2 in rects:
+			draw_rect(Rect2(r.position.x, r.position.y + r.size.y * 0.35, r.size.x, r.size.y * 0.65), Color("#5a1606"))
+		return
 	for r: Rect2 in rects:
 		draw_rect(r, Color("#7a1e08"))
 		var n := int(r.size.x / 10.0)
@@ -97,6 +124,19 @@ func _draw() -> void:
 			draw_colored_polygon(PackedVector2Array([Vector2(x - 6, r.end.y), Vector2(x + 6, r.end.y), Vector2(x, r.end.y - r.size.y * 0.4 - hgt)]), Color("#e0662e"))
 
 func _draw_glow() -> void:
+	var art := current_tex()
+	if art:
+		var sz := PieceArt.size_of(art) * ART_SCALE
+		for r: Rect2 in rects:
+			# strips laid end to end from the run's left edge, the last one cut,
+			# standing on the run's bottom (the flames lick a little above it)
+			# (one frame for all strips: the strip's ends only meet within a frame)
+			var x := r.position.x
+			while x < r.end.x - 0.5:
+				var w := minf(sz.x, r.end.x - x)
+				_glow.draw_texture_rect_region(art, Rect2(x, r.end.y - sz.y, w, sz.y), Rect2(0, 0, w / (PieceArt.PX * ART_SCALE), art.get_height()))
+				x += sz.x
+		return
 	for r: Rect2 in rects:
 		_glow.draw_rect(Rect2(r.position.x, r.position.y + r.size.y * 0.5, r.size.x, r.size.y * 0.5), Color(1.0, 0.45, 0.15, 0.35 + 0.1 * sin(_t * 3.0)))
 		_glow.draw_line(Vector2(r.position.x, r.position.y + 6), Vector2(r.end.x, r.position.y + 6), Color(1.0, 0.7, 0.3, 0.5), 2.0)

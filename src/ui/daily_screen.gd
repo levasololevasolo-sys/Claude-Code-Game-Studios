@@ -72,8 +72,8 @@ func _draw() -> void:
 	for i in ls.size():
 		var fs := 46 if i == 0 else 32
 		var col := GOLD if i == 0 or (i == 3 and new_best) else Color(0.92, 0.9, 0.84)
-		draw_string_outline(font, Vector2(CARD.position.x, y), ls[i], HORIZONTAL_ALIGNMENT_CENTER, CARD.size.x, fs, 10, INK)
-		draw_string(font, Vector2(CARD.position.x, y), ls[i], HORIZONTAL_ALIGNMENT_CENTER, CARD.size.x, fs, col)
+		draw_string_outline(font, Vector2(CARD.position.x, y), ls[i], HORIZONTAL_ALIGNMENT_CENTER, CARD.size.x, UiFont.px(fs), 10, INK)
+		draw_string(font, Vector2(CARD.position.x, y), ls[i], HORIZONTAL_ALIGNMENT_CENTER, CARD.size.x, UiFont.px(fs), col)
 		y += 120.0 if i == 0 else 100.0
 	var hint := Loc.t("Enter / A — дальше")
-	draw_string(font, Vector2(CARD.position.x, CARD.end.y - 40.0), hint, HORIZONTAL_ALIGNMENT_CENTER, CARD.size.x, 24, Color(0.7, 0.68, 0.6))
+	draw_string(font, Vector2(CARD.position.x, CARD.end.y - 40.0), hint, HORIZONTAL_ALIGNMENT_CENTER, CARD.size.x, UiFont.px(24), Color(0.7, 0.68, 0.6))

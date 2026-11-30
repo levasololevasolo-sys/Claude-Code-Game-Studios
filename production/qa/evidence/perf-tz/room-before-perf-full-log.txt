@@ -1,0 +1,56 @@
+perf-check 4.7.1-stable (official) | llvmpipe (LLVM 20.1.2, 256 bits) | forward_plus | frames 20
+screenshot perf-start.png
+everything on                frame  495.5 ms (p50 451.1, p95 752.8, p99 767.2, ~2 FPS) | process 522.3 ms | physics  24.2 ms | draw calls   542 | nodes 813 | mem 166 MB | gpu 374.95 ms | prims 18480
+vfx stats | grass tufts 2394 | blades 10893 | blades drawn 741 | lamps 38 | particles 9+0 | painted 1
+without vfx (grass, lamps, hits) frame  338.6 ms (p50 321.4, p95 441.1, p99 585.8, ~3 FPS) | process 334.7 ms | physics   9.7 ms | draw calls   544 | nodes 814 | mem 166 MB | gpu 325.09 ms | prims 9535
+    -> saves 156.9 ms of frame, 187.6 ms of process, -2 draw calls
+system vfx 156.90
+without atmosphere (air, glow) frame  292.6 ms (p50 278.7, p95 409.8, p99 413.9, ~3 FPS) | process 311.6 ms | physics  10.9 ms | draw calls   553 | nodes 813 | mem 166 MB | gpu 250.23 ms | prims 10150
+    -> saves 202.8 ms of frame, 210.7 ms of process, -11 draw calls
+system atmosphere 202.84
+without darkness             frame  316.7 ms (p50 300.8, p95 412.1, p99 501.0, ~3 FPS) | process 332.6 ms | physics  19.6 ms | draw calls   558 | nodes 813 | mem 166 MB | gpu 267.24 ms | prims 19706
+    -> saves 178.8 ms of frame, 189.7 ms of process, -16 draw calls
+system darkness 178.81
+without room (terrain, backdrop) frame  161.1 ms (p50 151.7, p95 228.9, p99 235.6, ~6 FPS) | process 185.6 ms | physics   7.1 ms | draw calls   139 | nodes 813 | mem 166 MB | gpu 121.65 ms | prims 13031
+    -> saves 334.4 ms of frame, 336.7 ms of process, 403 draw calls
+system room 334.40
+without enemies              frame  250.2 ms (p50 240.2, p95 309.8, p99 344.2, ~4 FPS) | process 261.5 ms | physics  12.1 ms | draw calls   506 | nodes 813 | mem 166 MB | gpu 197.76 ms | prims 16775
+    -> saves 245.3 ms of frame, 260.8 ms of process, 36 draw calls
+system enemies 245.31
+draw calls per class (207 nodes)
+  calls LevelBackdrop            x1     350 draw calls
+  calls LevelArt                 x46     26 draw calls
+  calls LevelFlow                x1      10 draw calls
+  calls CurioProp                x2      10 draw calls
+  calls LevelDecor               x45      5 draw calls
+  calls Atmosphere               x1       5 draw calls
+  calls Crawler                  x8       3 draw calls
+  calls Shishiga                 x12      3 draw calls
+  calls Critters                 x45      2 draw calls
+  calls Darkness                 x1       1 draw calls
+  calls EncounterSite            x2       0 draw calls
+  calls SupportLinks             x1       0 draw calls
+  calls StaticBody2D             x2       0 draw calls
+  calls CursedChest              x1       0 draw calls
+  calls BerryBush                x2       0 draw calls
+  calls LevelFeatures            x1       0 draw calls
+  calls LightAura                x1       0 draw calls
+  calls NavLight                 x1       0 draw calls
+  calls Brazier                  x8       0 draw calls
+  calls Trap                     x2       0 draw calls
+  calls LoreProp                 x2       0 draw calls
+  calls Seal                     x2       0 draw calls
+  calls Chest                    x5       0 draw calls
+  calls Knight                   x1       0 draw calls
+  calls Vodyanitsa               x1       0 draw calls
+  calls Balvan                   x5       0 draw calls
+  calls Bloat                    x6       0 draw calls
+  calls EncounterNest            x1       0 draw calls
+  calls ArtSlice                 x1       0 draw calls
+time budget 1 s reached: 16 part measures skipped
+canvas layer @CanvasLayer@40 (layer 120) children 1
+canvas layer FpsLayer (layer 100) children 1
+canvas layer @CanvasLayer@612 (layer 1) children 1
+canvas layer @CanvasLayer@619 (layer 2) children 7
+screenshot perf-end.png
+DONE in 192 s

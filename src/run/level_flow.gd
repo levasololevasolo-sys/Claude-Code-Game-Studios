@@ -395,7 +395,7 @@ class Shrine:
 			var ic := Enemy.god_colour(g) if t == "god" and g != "" else col
 			GodGlyph.door_icon(self, t, g, Vector2(0, -170), 24.0, ic)
 		if blocked and not taken:
-			draw_string(ThemeDB.fallback_font, Vector2(-90, -200), Loc.t("сперва очисти тропу"), HORIZONTAL_ALIGNMENT_CENTER, 180, 15, Color(1, 0.8, 0.7))
+			draw_string(UiFont.get_font(), Vector2(-90, -200), Loc.t("сперва очисти тропу"), HORIZONTAL_ALIGNMENT_CENTER, 180, UiFont.px(15), Color(1, 0.8, 0.7))
 
 ## Roots growing over a closed gate's opening: a solid body and the vines.
 class Roots:

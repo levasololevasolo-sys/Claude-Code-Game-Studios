@@ -53,4 +53,4 @@ static func flag(omen: Dictionary, key: String) -> bool:
 static func banner(omen: Dictionary) -> String:
 	if omen.is_empty():
 		return ""
-	return "Примета: %s\n%s" % [String(omen.get("name", "")), String(omen.get("line", ""))]
+	return Loc.t("Примета: %s\n%s") % [Loc.t(String(omen.get("name", ""))), Loc.t(String(omen.get("line", "")))]
