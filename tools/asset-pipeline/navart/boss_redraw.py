@@ -126,6 +126,42 @@ def cells(path, n):
     return out
 
 
+def blobs(path, n=0):
+    """The figures of a sheet laid out freely (not on a grid), in reading order
+    (rows top to bottom, then left to right), cropped and facing right. n > 0
+    keeps the n largest. Small specks (sparks, smoke puffs apart from a figure)
+    are left out."""
+    from scipy import ndimage
+    rgba = key(Image.open(path))
+    al = rgba[..., 3] > 30
+    lab, k = ndimage.label(ndimage.binary_dilation(al, iterations=8))
+    sl = ndimage.find_objects(lab)
+    sz = ndimage.sum(al, lab, range(1, k + 1))
+    keep = [i for i in range(k) if sz[i] > 0.15 * sz.max()]
+    if n:
+        keep = sorted(keep, key=lambda i: -sz[i])[:n]
+    boxes = [(sl[i][0].start, sl[i][0].stop, sl[i][1].start, sl[i][1].stop, i) for i in keep]
+    boxes.sort(key=lambda b: (b[0] + b[1]) / 2.0)
+    rows, cur = [], []
+    for b in boxes:
+        if cur and (b[0] + b[1]) / 2.0 > max(c[1] for c in cur):
+            rows.append(cur)
+            cur = []
+        cur.append(b)
+    if cur:
+        rows.append(cur)
+    out = []
+    for r in rows:
+        for y0, y1, x0, x1, i in sorted(r, key=lambda b: b[2]):
+            c = rgba[y0:y1, x0:x1].copy()
+            c[..., 3] *= (lab[y0:y1, x0:x1] == i + 1)
+            m = c[..., 3] > 30
+            ys, xs = np.where(m)
+            c = c[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+            out.append(Image.fromarray(np.clip(c, 0, 255).astype(np.uint8), 'RGBA').transpose(Image.FLIP_LEFT_RIGHT))
+    return out
+
+
 def body_cx(im):
     """x of the alpha centre of mass of the bottom 60% of `im`."""
     a = np.asarray(im)[..., 3].astype(np.float32)
@@ -208,6 +244,10 @@ def build(kind, preview=None):
 # game sizes a form by its "h" over the idle cell height, so only the layout
 # matters here. boss -> {form: (incoming folder, {anim: frames}, stand-ins)}
 GIANT = {
+    # Горыныч's heads: free layouts (frames 0 = cut by blobs()), profile left
+    # with the neck leaving at the right; the game draws the neck itself.
+    'gorynych': {'head%d' % h: ('gorynych_head%d' % h, {a: 0 for a in ('idle', 'bite_w', 'bite', 'breath_w', 'breath',
+                                                                         'down', 'hurt')}, {}) for h in (1, 2, 3)},
     'yaga': {
         'yaga': ('yaga', {'idle': 6, 'move': 6, 'pestle_w': 8, 'pestle': 4, 'brew_w': 6, 'brew': 4,
                           'crows_w': 6, 'jump_in': 8, 'hurt': 3, 'death': 10}, {'intro': 'crows_w'}),
@@ -242,7 +282,8 @@ def build_giant(boss, preview=None):
     meta = json.load(open(meta_p))
     for form, (folder, frames, stand) in GIANT[boss].items():
         row = meta['forms'][form]
-        figs = {a: cells(os.path.join(SRC, folder, a + '.png'), n) for a, n in frames.items()}
+        figs = {a: (cells(os.path.join(SRC, folder, a + '.png'), n) if n else blobs(os.path.join(SRC, folder, a + '.png')))
+                for a, n in frames.items()}
         for a, k in GIANT_SCALE.get(boss, {}).get(form, {}).items():
             figs[a] = [im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
                        for im in figs[a]]

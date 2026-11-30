@@ -31,6 +31,9 @@ REPO = br.REPO
 SRC = br.SRC
 OUT = os.path.join(REPO, 'assets', 'art', 'fx', 'bosses')
 PAD = 4
+# Strips whose frames sit at the left of the cell instead of its centre: a jet
+# the game stretches from the mouth (left edge) along the blow.
+LEFT = {'fire_breath'}
 # The sheets are drawn about twice the game size (FX_ORDER.md, Формат).
 SHEET_K = 0.5
 
@@ -64,6 +67,10 @@ SPEC = {
         'fx.png': [('gaze', 10, {'in': 3, 'loop': 4, 'out': 3}), (None, 4, {}),
                    ('dead_hands', 9, {'in': 3, 'loop': 3, 'out': 3}), ('grave_slab', 4, {'whole': 1, 'crack': 3})],
         'fx2.png': [('fist_quake', 4, {})],
+    },
+    'gorynych': {
+        'fx.png': [('fire_breath', 9, {'loop': 6, 'out': 3}), ('fireball', 8, {'fall': 4, 'hit': 4}),
+                   ('fire_pool', 7, {'loop': 4, 'out': 3}), ('tail_sweep', 4, {})],
     },
     'yaga': {
         'fx.png': [('flask', 7, {'fly': 3, 'hit': 4}), ('puddle', 9, {'in': 3, 'loop': 3, 'out': 3}),
@@ -152,7 +159,7 @@ def build(boss, preview=None):
             strip = Image.new('RGBA', (cw * len(frames), ch), (0, 0, 0, 0))
             for i, f in enumerate(frames):
                 if f is not None:
-                    strip.alpha_composite(f, (i * cw + (cw - f.width) // 2, PAD))
+                    strip.alpha_composite(f, (i * cw + (PAD if name in LEFT else (cw - f.width) // 2), PAD))
             # trim the common empty top and bottom
             bb = strip.getchannel('A').getbbox()
             strip = strip.crop((0, max(0, bb[1] - PAD), strip.width, min(strip.height, bb[3] + PAD)))

@@ -14,12 +14,12 @@
     },
     "breath": {
      "fps": 8,
-     "frames": 4,
+     "frames": 6,
      "loop": true
     },
     "breath_w": {
      "fps": 8,
-     "frames": 4,
+     "frames": 6,
      "loop": true
     },
     "down": {
@@ -29,7 +29,7 @@
     },
     "hurt": {
      "fps": 8,
-     "frames": 2,
+     "frames": 3,
      "loop": false
     },
     "idle": {
@@ -38,9 +38,9 @@
      "loop": true
     }
    },
-   "cell_h": 478,
+   "cell_h": 283,
    "foot": 0.55,
-   "h": 240
+   "h": 180
   },
   "head2": {
    "anims": {
@@ -51,17 +51,17 @@
     },
     "bite_w": {
      "fps": 8,
-     "frames": 4,
+     "frames": 8,
      "loop": true
     },
     "breath": {
      "fps": 8,
-     "frames": 3,
+     "frames": 6,
      "loop": true
     },
     "breath_w": {
      "fps": 8,
-     "frames": 4,
+     "frames": 6,
      "loop": true
     },
     "down": {
@@ -71,18 +71,18 @@
     },
     "hurt": {
      "fps": 8,
-     "frames": 2,
+     "frames": 3,
      "loop": false
     },
     "idle": {
      "fps": 6,
-     "frames": 4,
+     "frames": 7,
      "loop": true
     }
    },
-   "cell_h": 616,
+   "cell_h": 283,
    "foot": 0.55,
-   "h": 250
+   "h": 180
   },
   "head3": {
    "anims": {
@@ -93,17 +93,17 @@
     },
     "bite_w": {
      "fps": 8,
-     "frames": 4,
+     "frames": 6,
      "loop": true
     },
     "breath": {
      "fps": 8,
-     "frames": 4,
+     "frames": 6,
      "loop": true
     },
     "breath_w": {
      "fps": 8,
-     "frames": 4,
+     "frames": 8,
      "loop": true
     },
     "down": {
@@ -113,18 +113,18 @@
     },
     "hurt": {
      "fps": 8,
-     "frames": 2,
+     "frames": 3,
      "loop": false
     },
     "idle": {
      "fps": 6,
-     "frames": 4,
+     "frames": 5,
      "loop": true
     }
    },
-   "cell_h": 502,
+   "cell_h": 300,
    "foot": 0.55,
-   "h": 260
+   "h": 180
   }
  }
 }

@@ -1,5 +1,74 @@
 {
  "_note": "Boss effect strips cut by tools/asset-pipeline/navart/boss_fx.py from the cloud sheets (art-requests/boss-redraw/FX_ORDER.md). frames = cells in the strip, cell = [w, h] px, phases = [name, count] runs of frames in order, k = game px per strip px.",
+ "gorynych": {
+  "fire_breath": {
+   "cell": [
+    237,
+    124
+   ],
+   "frames": 9,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/gorynych/fire_breath.png",
+   "phases": [
+    [
+     "loop",
+     6
+    ],
+    [
+     "out",
+     3
+    ]
+   ]
+  },
+  "fire_pool": {
+   "cell": [
+    203,
+    180
+   ],
+   "frames": 7,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/gorynych/fire_pool.png",
+   "phases": [
+    [
+     "loop",
+     4
+    ],
+    [
+     "out",
+     3
+    ]
+   ]
+  },
+  "fireball": {
+   "cell": [
+    196,
+    180
+   ],
+   "frames": 8,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/gorynych/fireball.png",
+   "phases": [
+    [
+     "fall",
+     4
+    ],
+    [
+     "hit",
+     4
+    ]
+   ]
+  },
+  "tail_sweep": {
+   "cell": [
+    358,
+    196
+   ],
+   "frames": 4,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/gorynych/tail_sweep.png",
+   "phases": []
+  }
+ },
  "kikimora": {
   "bog_wave": {
    "cell": [

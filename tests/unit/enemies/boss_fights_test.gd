@@ -111,3 +111,10 @@ func test_boss_sheets_frame_at_loops_or_holds() -> void:
 	assert_int(BossSheets.frame_at(1.0, 4, 6.0, true)).is_equal(2)
 	assert_int(BossSheets.frame_at(5.0, 4, 6.0, false)).is_equal(3)
 	assert_int(BossSheets.frame_at(-1.0, 4, 6.0, true)).is_equal(0)
+
+func test_gorynych_fire_tint_greens_the_first_head_and_keeps_the_middle_orange() -> void:
+	var t1 := GorynychBoss.fire_tint(1)
+	assert_bool(t1.g > t1.r and t1.b < t1.r).is_true()
+	assert_object(GorynychBoss.fire_tint(2)).is_equal(Color.WHITE)
+	var t3 := GorynychBoss.fire_tint(3)
+	assert_bool(t3.r > t3.g and is_equal_approx(t3.g, t3.b)).is_true()

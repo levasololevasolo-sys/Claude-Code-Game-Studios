@@ -416,6 +416,9 @@ func _tick_hazards(dt: float, hp_pos: Vector2) -> void:
 				if absf(float(hz.t) - warn) < dt and world:
 					world.add_shake(10.0)
 			"rain":
+				if not hz.get("boom", false) and hz.t >= warn:
+					hz.boom = true
+					fx_burst("fireball", Vector2(float(hz.x), g + 8.0), "hit", BossFx.FOOT, stat("rain_r") * 3.6)
 				if not hz.hit and hz.t > warn and hz.t < warn + 0.15 \
 						and absf(hp_pos.x - float(hz.x)) < stat("rain_r") + Player.W / 2.0 and hp_pos.y > g - stat("rain_r") * 2.0 and _hero_open():
 					hz.hit = true
@@ -465,8 +468,11 @@ func _draw_fx() -> void:
 						var cx := x - tw / 2.0 + tw * (float(i) + 0.5) / 4.0
 						_fx.draw_line(Vector2(cx, g), Vector2(cx + sin(i * 2.1) * 14.0, g - 18.0 * k), c, 4.0)
 				else:
-					var up := clampf((float(hz.t) - warn) / 0.12, 0.0, 1.0) * stat("tail_h")
-					_spike(Vector2(x, g), tw * 0.55, up)
+					var tr := BossFx.row(fx_id(), "tail_sweep")
+					var tk := (float(hz.t) - warn) / maxf(stat("tail_act"), 0.01)
+					if not BossFx.draw(_fx, fx_id(), "tail_sweep", BossFx.frame_k(tr, "", tk), Vector2(x, g + 6.0), stat("tail_h") * 1.1, 0.0, x > v.get_center().x):
+						var up := clampf((float(hz.t) - warn) / 0.12, 0.0, 1.0) * stat("tail_h")
+						_spike(Vector2(x, g), tw * 0.55, up)
 			"rain":
 				if float(hz.t) < 0.0:
 					continue
@@ -477,8 +483,10 @@ func _draw_fx() -> void:
 					# the falling ball, already in view for the last part of the warning
 					var by := lerpf(v.position.y - 60.0, g - r, maxf(0.0, (k - 0.55) / 0.45))
 					if k > 0.55:
-						_fireball(Vector2(x, by), r * 0.8)
-				else:
+						var fr := BossFx.row(fx_id(), "fireball")
+						if not BossFx.draw(_fx, fx_id(), "fireball", BossFx.frame_loop(fr, "fall", anim, 12.0), Vector2(x, by), r * 4.0, PI * 0.25, false, Vector2(0.8, 0.75)):
+							_fireball(Vector2(x, by), r * 0.8)
+				elif not BossFx.has(fx_id(), "fireball"):
 					_fx.draw_circle(Vector2(x, g - r * 0.6), r * 1.3, Color(1.0, 0.55, 0.15, 0.7))
 	for hd in heads:
 		_draw_head(hd, v, g, th)
@@ -567,16 +575,54 @@ func _draw_head(hd: Dictionary, v: Rect2, g: float, th: Color) -> void:
 		var span2 := breath_span(edge_of(v, side), -side, stat("breath_sweep"), float(hd.k))
 		var mouth := p + dirv * hw * 0.45 + Vector2(0, hh * 0.15)
 		var tip := Vector2(span2.x if side > 0 else span2.y, g - stat("fire_h") * 0.5)
+		var fz := Rect2(span2.x, g - stat("fire_h"), span2.y - span2.x, stat("fire_h"))
+		if _draw_breath_art(mouth, tip, fz, g, look):
+			return
 		for i in 5:
 			var wob := Vector2(0, sin(anim * 20.0 + i) * 10.0)
 			_fx.draw_line(mouth, tip + wob, Color(1.0, 0.4 + 0.1 * i, 0.1, 0.5), 46.0 - i * 7.0)
-		var fz := Rect2(span2.x, g - stat("fire_h"), span2.y - span2.x, stat("fire_h"))
 		_fx.draw_rect(fz, Color(1.0, 0.45, 0.1, 0.55))
 		var fx := fz.position.x
 		while fx < fz.end.x:
 			var fh := stat("fire_h") * (0.6 + 0.4 * sin(anim * 14.0 + fx * 0.05))
 			_fx.draw_colored_polygon(PackedVector2Array([Vector2(fx, g), Vector2(fx + 18.0, g - fh), Vector2(fx + 36.0, g)]), Color(1.0, 0.75, 0.25, 0.85))
 			fx += 30.0
+
+## The fire tint of head `look` over the orange painted fire: 1 green-yellow,
+## 2 orange, 3 red-white. Pure.
+static func fire_tint(look: int) -> Color:
+	match look:
+		1:
+			return Color(0.95, 1.08, 0.62)
+		3:
+			return Color(1.25, 0.85, 0.85)
+	return Color.WHITE
+
+## The painted breath: the jet stretched from the mouth to the tip of the
+## sweep, and burning planks along the fire zone. False when the art is missing.
+func _draw_breath_art(mouth: Vector2, tip: Vector2, fz: Rect2, g: float, look: int) -> bool:
+	var br := BossFx.row(fx_id(), "fire_breath")
+	var tex := BossFx.texture(br)
+	if tex == null:
+		return false
+	var tint := fire_tint(look)
+	var cell: Array = br.get("cell", [1, 1])
+	var cw := float(cell[0])
+	var ch := float(cell[1])
+	var d := tip - mouth
+	var f := BossFx.frame_loop(br, "loop", anim, 12.0)
+	_fx.draw_set_transform(mouth, d.angle(), Vector2(d.length() / cw, stat("fire_h") * 1.6 / ch))
+	_fx.draw_texture_rect_region(tex, Rect2(0.0, -ch * 0.5, cw, ch), Rect2(cw * f, 0.0, cw, ch), tint)
+	_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var pr := BossFx.row(fx_id(), "fire_pool")
+	var step := stat("fire_h") * 1.5
+	var x := fz.position.x + step * 0.5
+	var i := 0
+	while x < fz.end.x:
+		BossFx.draw(_fx, fx_id(), "fire_pool", BossFx.frame_loop(pr, "loop", anim + i * 0.13, 10.0), Vector2(x, g + 6.0), stat("fire_h") * 1.4, 0.0, i % 2 == 1, BossFx.FOOT, tint)
+		x += step
+		i += 1
+	return true
 
 static func _skin(look: int) -> Color:
 	match look:

@@ -138,6 +138,12 @@ func _hazards(id: String, boss: LairBoss, hx: float, g: float) -> Array[Dictiona
 			out.append({ "kind": "mzone", "look": "spout", "x": hx + 300.0, "w": 120.0, "h": 260.0, "t": 1.0 + 0.2, "warn": 1.0, "act": 0.6, "hit": true })
 		"viy":
 			out.append({ "kind": "mzone", "look": "slam", "x": hx + 300.0, "w": 200.0, "h": 120.0, "t": 1.0 + 0.15, "warn": 1.0, "act": 0.4, "hit": true })
+		"gorynych":
+			var tw := boss.stat("tail_warn")
+			out.append({ "kind": "tail", "x": hx + 260.0, "t": tw + boss.stat("tail_act") * 0.4, "warn": tw, "hit": true })
+			var rw := boss.stat("rain_warn")
+			out.append({ "kind": "rain", "x": hx - 240.0, "t": rw * 0.85, "warn": rw, "hit": true })
+			out.append({ "kind": "rain", "x": hx - 420.0, "t": rw * 0.65, "warn": rw, "hit": true })
 		"yaga":
 			out.append({ "kind": "flask", "p": Vector2(hx + 150.0, g - 260.0), "v": Vector2(200.0, -50.0), "t": 9.0, "brew": "poison" })
 			out.append({ "kind": "flask", "p": Vector2(hx + 300.0, g - 330.0), "v": Vector2(-260.0, 60.0), "t": 9.0, "brew": "slow", "win": true })
