@@ -7,6 +7,7 @@ class_name SmorodinaFire
 extends Node2D
 
 var world: World
+## The level grid (graph mode); null in a chunk room (rooms mode, GD-06).
 var lr: LevelRoom
 ## Fire rectangles (world px).
 var rects: Array = []
@@ -31,6 +32,14 @@ static func safe_floor(at: Callable, c: Vector2i) -> bool:
 			return false
 	return true
 
+## Rooms mode (no level grid, GD-06): the feet at `feet` are a safe ledge when
+## no fire rect grown by `margin` px holds them. Pure.
+static func safe_spot(feet: Vector2, fire: Array, margin: float) -> bool:
+	for r: Rect2 in fire:
+		if r.grow(margin).has_point(feet - Vector2(0, 6)):
+			return false
+	return true
+
 func _ready() -> void:
 	z_index = 2
 	_glow = Node2D.new()
@@ -48,8 +57,10 @@ func _physics_process(dt: float) -> void:
 	if safe == Vector2.ZERO:
 		safe = p.position
 	if p.is_on_floor():
-		var c := lr.cell_of(p.position + Vector2(0, 4))
-		if safe_floor(lr.at, c):
+		if lr:
+			if safe_floor(lr.at, lr.cell_of(p.position + Vector2(0, 4))):
+				safe = p.position
+		elif safe_spot(p.position, rects, 40.0):
 			safe = p.position
 	if _cd > 0.0:
 		return
