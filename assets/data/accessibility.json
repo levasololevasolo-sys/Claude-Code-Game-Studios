@@ -13,7 +13,7 @@
   "fps_caps": [0, 30, 60, 120, 144],
   "dark_depth": [
     { "id": "dusk", "name": "Сумрак", "dk": 0.65, "r": 1.25, "edge_a": 0.7, "_note": "CD-7 accessibility: the rule still reads (outside light ≤ 0.55 luma), it is never off. dk 0.65, not the ТЗ 0.6: with the Топь darkness 0.78 and its tint × dark_tint_k, ×0.6 keeps 0.57 > 0.55 (tests/unit/amulet/light_rules_test.gd)" },
-    { "id": "normal", "name": "Обычная", "dk": 1.0, "r": 1.0, "edge_a": 0.45 },
-    { "id": "pitch", "name": "Кромешная", "dk": 1.08, "r": 1.0, "edge_a": 0.45 }
+    { "id": "normal", "name": "Обычная", "dk": 1.0, "r": 1.0, "edge_a": 0.6 },
+    { "id": "pitch", "name": "Кромешная", "dk": 1.08, "r": 1.0, "edge_a": 0.6 }
   ]
 }

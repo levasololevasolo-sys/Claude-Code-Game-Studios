@@ -2,7 +2,7 @@
 ## each weapon: clears the room, equips it, puts straw dummies / stunned enemies
 ## in place, drives the move through the hero's real input (Player.fake) and
 ## saves <out_dir>/<weapon>-<move>.png at the move's most readable moment. Every
-## check line goes to the console and to <out_dir>/weapons-check.log as PASS or
+## check line goes to the console and to <out_dir>/weapons-check-log.txt as PASS or
 ## FAIL with the measured numbers (dash px, hits, bounce...).
 ## Started by world.gd with `-- --room=1 --weapons-check=<dir>`.
 extends Node
@@ -115,8 +115,8 @@ func _run() -> void:
 	await _whirlsickles()
 	await _jumphammer()
 	await _oslop()
-	_note("done: %d FAIL" % _fails)
-	var f := FileAccess.open(out_dir.path_join("weapons-check.log"), FileAccess.WRITE)
+	_note("%d FAIL" % _fails)
+	var f := FileAccess.open(out_dir.path_join("weapons-check-log.txt"), FileAccess.WRITE)
 	if f:
 		f.store_string("\n".join(_lines) + "\n")
 		f.close()

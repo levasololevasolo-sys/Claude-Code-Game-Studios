@@ -139,7 +139,9 @@ var mark_blast_t: float = 0.0
 ## Limb zones (GDD limb-zones): the attacking arm / the head is cut off.
 var arm_off: bool = false
 var head_off: bool = false
-## Cut parts spawned while not in a world (tests read and free them).
+## Cut parts spawned while not in a world (tests read them). Freed with the
+## enemy when still alive: a kill out of a world (a unit test) left the cut part
+## an orphan node (QA-03, lore_rule_test rc=101 on a random death cut).
 var orphan_parts: Array[LimbPart] = []
 var _limb_mark: LimbMark
 ## Precise hits landed per limb so far ({"arm": n, "head": n}; tough kinds, elites).
@@ -2374,3 +2376,10 @@ func _draw_navi_late(ci: CanvasItem, ink: Color) -> void:
 		ci.draw_arc(Vector2(0, -h * 0.45), 18.0, -PI / 2.0, -PI / 2.0 + TAU * left, 24, ink, 7.0)
 		ci.draw_arc(Vector2(0, -h * 0.45), 18.0, -PI / 2.0, -PI / 2.0 + TAU * left, 24, rc, 3.5)
 		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		for part in orphan_parts:
+			if is_instance_valid(part) and not part.is_inside_tree():
+				part.free()
+		orphan_parts.clear()

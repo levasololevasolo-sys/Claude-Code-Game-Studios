@@ -29,7 +29,7 @@ ALL=(settings menu level level2 base legacy
 	god gods3 outfit aim weapon flare dark-audio execution swap
 	run wave2 crossroads grudge meet mbrun navi navi-late
 	story navi-story finale encounter features l10n l10n-150 music navi-habits needle slot-damage late-chunks
-	death-story duo light route ux weapons)
+	death-story duo light route ux weapons arena-exit cam room-frame)
 if [ "${1:-}" = "--list" ]; then
 	printf '%s\n' "${ALL[@]}"
 	exit 0
@@ -69,7 +69,12 @@ for name in "${CHECKS[@]}"; do
 		menu) flag="--menu-check=$dir"; saves=() ;;
 		*) flag="--$name-check=$dir" ;;
 	esac
-	timeout "$TIMEOUT" xvfb-run -a -s "-screen 0 1920x1080x24" "$GODOT" --path . \
+	# arena-exit walks every mini-boss and lair of tiers 1-5 (exits after each finisher);
+	# room-frame walks every tall room of tiers 1-5 (the hero in the frame); run by
+	# name until the shafts pass (sw_shaft_01: the bottom is below the frame).
+	limit="$TIMEOUT"
+	case "$name" in arena-exit|room-frame) [ "$limit" -lt 1800 ] && limit=1800 ;; esac
+	timeout "$limit" xvfb-run -a -s "-screen 0 1920x1080x24" "$GODOT" --path . \
 		--rendering-driver opengl3 --rendering-method gl_compatibility "${script[@]}" -- \
 		"$flag" "${extra[@]}" "${saves[@]}" \
 		> "$dir/stdout.txt" 2>&1

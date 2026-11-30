@@ -65,8 +65,12 @@ func _tp(at: Vector2) -> void:
 	p.velocity = Vector2.ZERO
 	_w.cam.reset_smoothing()
 
-func _floor_at(x: float, y: float) -> Vector2:
-	return Vector2(x, _w.level_room.floor_below(Vector2(x, y - 120.0)))
+## The floor under x, searched from `up` px above y down. 120 px finds the floor
+## of a spot higher than y; the ambush passes a small `up`, so the hero stands at
+## the enemy's own level and not on a ledge above it (a ledge 120 px up put the
+## hero exactly 200 px away, on the trigger boundary, QA-03).
+func _floor_at(x: float, y: float, up: float = 120.0) -> Vector2:
+	return Vector2(x, _w.level_room.floor_below(Vector2(x, y - up)))
 
 func _living() -> Array[Enemy]:
 	var out: Array[Enemy] = []
@@ -146,12 +150,13 @@ func _ambush(nt: Dictionary) -> void:
 	var e: Enemy = hid[0]
 	var tr := float(Navi.behaviour("ambush").trigger_r)
 	var side := -1.0 if _w.level_room.span_at(e.position).x0 < e.position.x - tr - 80.0 else 1.0
-	_tp(_floor_at(e.position.x + side * (tr + 70.0), e.position.y))
+	_tp(_floor_at(e.position.x + side * (tr + 70.0), e.position.y, 24.0))
 	_w.player.face = -int(side)
 	await _frames(30)
 	_check(e.navi_hidden, "still hidden at %.0f px" % _w.player.position.distance_to(e.position))
 	await _shot("late-ambush.png")
-	_tp(_floor_at(e.position.x + side * (tr - 40.0), e.position.y))
+	_tp(_floor_at(e.position.x + side * (tr - 40.0), e.position.y, 24.0))
+	_note("ambush: hero at %.0f px from the hidden %s (dy %.0f)" % [_w.player.position.distance_to(e.position), e.kind_id, _w.player.position.y - e.position.y])
 	var ok := await _wait(func() -> bool: return not e.navi_hidden, 30)
 	_check(ok, "rises when the hero comes within %.0f px" % tr)
 	await _frames(int(float(Navi.behaviour("ambush").rise_warn) * 60.0 * 0.5))
