@@ -199,3 +199,21 @@ func test_zone_move_lays_a_telegraphed_column_at_the_hero() -> void:
 	assert_int(zs.size()).is_equal(1)
 	assert_float(float(zs[0].x)).is_equal_approx(700.0, 0.01)
 	assert_bool(zs[0].hit).is_false()
+
+## Every mini-boss of the pool ships in a release build: its row names a drawn
+## sheet set whose sheets.json holds the form of its id, idle at least
+## (Соловей was out of the pool until his sheet came).
+func test_every_mini_boss_ships_with_a_sheet() -> void:
+	for id in _ids():
+		assert_bool(MiniBossRules.shippable(_tbl(), id, true)).override_failure_message(id + " has no sheet").is_true()
+		var s := BossSheets.open(String(MiniBossRules.row(_tbl(), id).sheet))
+		assert_bool(s.has(id, "idle")).override_failure_message(id + " lacks idle").is_true()
+
+## The sets drawn in full keep every anim the fight asks for. Леший and
+## Метелица are partial (the PC redraw order, art-requests/boss-redraw/PC_ORDER.md):
+## add them here when their sheets land.
+func test_full_sheet_sets_have_every_fight_anim() -> void:
+	for id in ["vodyanoy", "solovey", "viy"]:
+		var s := BossSheets.open(String(MiniBossRules.row(_tbl(), id).sheet))
+		for a in ["idle", "move", "attack1", "attack2", "attack3", "death"]:
+			assert_bool(s.has(id, a)).override_failure_message("%s lacks %s" % [id, a]).is_true()
