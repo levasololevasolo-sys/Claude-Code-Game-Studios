@@ -54,6 +54,7 @@ func setup(p_world: World, p_meta: MetaState) -> void:
 	if meta.wins > 0:
 		Legacy.state(meta)  # an old winning save gets its tree (navi-legacy §5 edge 2)
 	var freed := _free_captives()
+	_add_dressing("back")
 	for row: Dictionary in station_rows():
 		if not station_open(row, meta):
 			continue
@@ -62,6 +63,7 @@ func setup(p_world: World, p_meta: MetaState) -> void:
 		s.position = Vector2(float(row.x), Tune.f("ground_y"))
 		add_child(s)
 		stations.append(s)
+	_add_dressing("front")
 	if NaviStory.next_scene(Tune.table("navi_scenes"), "base_visit", meta) == "":
 		plan_visit()
 	dress_hero()
@@ -72,6 +74,16 @@ func setup(p_world: World, p_meta: MetaState) -> void:
 	_navi_scene.call_deferred()
 	if not freed.is_empty():
 		_changed.call_deferred()
+
+## The yard's floor and NPC places (OutpostDressing, assets/data/outpost.json):
+## "back" goes under the stations, "front" over them. Skipped with the fallback yard.
+func _add_dressing(lay: String) -> void:
+	if not has_backdrop_art():
+		return
+	var d := OutpostDressing.new()
+	d.layer = lay
+	d.name = "Dressing_" + lay
+	add_child(d)
 
 ## Офеня left for good (ransom-captives.md §3.8, «Последнее даром»): the
 ## captives not yet ransomed go free for nothing. Returns the freed ids.
