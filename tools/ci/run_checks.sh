@@ -22,6 +22,7 @@
 #   `ERROR:` lines (local triage only). TIMEOUT (s) overrides every timeout_s.
 #   Slots checks (menu, music, slot-damage) delete save slots: refused without
 #   CI=1 or NAVI_CHECKS_ALLOW_SLOTS=1 (their user dir is sandboxed under OUT).
+# The editor version is checked against tools/ci/toolchain.env (WARN, exit 2 in CI).
 # Needs: godot (4.7), xvfb-run, python3 on PATH. CI: .github/workflows/tests.yml.
 set -u
 cd "$(dirname "$0")/../.." || exit 2
@@ -50,6 +51,15 @@ if [ ${#CHECKS[@]} -eq 0 ]; then
 		exit 0
 	fi
 	mapfile -t CHECKS < <($MAN list)
+fi
+# DO-02: the editor must be the pinned one; a mismatch is a warning on a dev
+# machine (also the first line of every *-log.txt) and exit 2 in CI
+vwarn=$(tools/ci/check_godot_version.sh "$GODOT")
+if [ -n "$vwarn" ]; then
+	echo "$vwarn"
+	if [ "${CI:-}" = "true" ] || [ "${CI:-}" = "1" ]; then
+		exit 2
+	fi
 fi
 LEAK_RE='ObjectDB instances (were )?leaked|resources still in use at exit'
 DUMMY_RE='falling back to the dummy driver'
@@ -119,6 +129,9 @@ for name in "${CHECKS[@]}"; do
 		post=("${M_POST[@]//\{dir\}/$dir}")
 		"${post[@]}" > "$dir/post.txt" 2>&1 || { bad=1; echo "  ($name: ${post[0]} ${post[1]} failed)"; sed 's/^/      /' "$dir/post.txt" | head -8; }
 	fi
+	if [ -n "$vwarn" ]; then
+		for lg in "$dir"/*-log.txt; do [ -f "$lg" ] && sed -i "1i $vwarn" "$lg"; done
+	fi
 	if grep -Eq "$LEAK_RE" "$dir/stdout.txt"; then
 		leaky+=("$name")
 		[ "$LEAK_GATE" = "1" ] && bad=1
@@ -142,6 +155,7 @@ for name in "${CHECKS[@]}"; do
 		status=GREEN
 	fi
 	printf '%-5s %s (exit %s, %s s)\n' "$status" "$name" "$code" "$secs"
+	printf '%s %s %s\n' "$status" "$code" "$secs" > "$dir/result.txt"  # read by scenario_summary.py
 	if [ "$status" != "GREEN" ]; then
 		grep -h -v -E "^\s*[0-9]+ FAILS?\s*$" "$dir"/*-log.txt 2>/dev/null | grep "FAIL" | head -5 | sed "s/^/      /"
 		grep -h -A2 "SCRIPT ERROR" "$dir/stdout.txt" | head -6 | sed 's/^/      /'
