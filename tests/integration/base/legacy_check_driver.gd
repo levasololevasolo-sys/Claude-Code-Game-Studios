@@ -142,4 +142,4 @@ func _finish() -> void:
 	var f := FileAccess.open(out_dir.path_join("legacy-check-log.txt"), FileAccess.WRITE)
 	f.store_string("\n".join(_log) + "\n")
 	f.close()
-	get_tree().quit(1 if _fail > 0 else 0)
+	CheckExit.quit(self, 1 if _fail > 0 else 0)

@@ -1352,7 +1352,7 @@ func wake_pack(pack_id: int) -> void:
 ## Freezes the action for `t` seconds. A running hitstop is extended to the
 ## larger of the two, never summed (GDD movement-and-combat §3.10, F13).
 func request_hitstop(t: float) -> void:
-	hitstop = maxf(hitstop, t)
+	hitstop = maxf(hitstop, t * GameSettings.hitstop_k)  # «Стоп-кадр при ударе» (Настройки)
 
 ## Shakes the screen with strength `s` px; the stronger shake wins.
 func add_shake(s: float) -> void:
@@ -1375,7 +1375,7 @@ func set_surface(on: bool) -> void:
 
 ## Flashes the screen (PostFx white flash, F5 `flash`); the stronger wins.
 func add_flash(v: float) -> void:
-	var m := 1.0 if GameSettings.flash_on else Tune.f("flash_off_mult")
+	var m := GameSettings.flash_k  # «Яркость вспышек» (Настройки), flash_off_mult..1
 	flash = clampf(maxf(flash, v * m), 0.0, 1.0)
 
 ## Adds a shock ring (down-strike slam) at a point.

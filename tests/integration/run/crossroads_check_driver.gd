@@ -36,7 +36,7 @@ func _finish() -> void:
 	f.close()
 	for i in 10:
 		await get_tree().process_frame
-	get_tree().quit(1 if _fails > 0 else 0)
+	CheckExit.quit(self, 1 if _fails > 0 else 0)
 
 func _shot(file: String) -> void:
 	await RenderingServer.frame_post_draw

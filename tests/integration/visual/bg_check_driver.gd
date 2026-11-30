@@ -121,4 +121,4 @@ func _run() -> void:
 	f.store_string("\n".join(_log) + "\n")
 	f.close()
 	_note("DONE")
-	get_tree().quit()
+	CheckExit.quit(self)

@@ -103,7 +103,7 @@ func _run() -> void:
 	var lr := _w.level_room
 	if lr == null:
 		_note("FAIL not a graph level")
-		get_tree().quit(1)
+		CheckExit.quit(self, 1)
 		return
 	var tall := 0
 	var wide := 0
@@ -184,4 +184,4 @@ func _run() -> void:
 	f.store_string("\n".join(_log) + "\n")
 	f.close()
 	_note("DONE fails %d" % _fails)
-	get_tree().quit(1 if _fails > 0 else 0)
+	CheckExit.quit(self, 1 if _fails > 0 else 0)

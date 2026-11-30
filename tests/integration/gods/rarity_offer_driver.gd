@@ -33,7 +33,7 @@ func _run() -> void:
 	var scr := _find()
 	if scr == null:
 		print("[rarity] FAIL no rune offer open")
-		get_tree().quit(1)
+		CheckExit.quit(self, 1)
 		return
 	scr.ids.assign(["perun_s", "perun_d", "perun_f", "perun_p"])
 	scr.rarity = { "perun_s": "simple", "perun_d": "light", "perun_f": "gold", "perun_p": "epic" }
@@ -64,4 +64,4 @@ func _run() -> void:
 	var f2 := out_dir.path_join("forge-third.png")
 	get_viewport().get_texture().get_image().save_png(f2)
 	print("[rarity] shot ", f2)
-	get_tree().quit(0)
+	CheckExit.quit(self, 0)
