@@ -89,7 +89,7 @@ OCCLUDED_K = 0.06
 FIST_K = 0.045
 
 
-def rod_grip(mask, guide_angle, fist_px):
+def rod_grip(mask, guide_angle, fist_px, fill=None):
     """(x, y, angle, through) of a grip rod: its pixels' main axis, the head end the one
     the guide's angle points to, the grip a fist radius behind the other end
     (the fist hides the rod's grip end), or the middle of the gap the fist
@@ -107,6 +107,16 @@ def rod_grip(mask, guide_angle, fist_px):
     # middle of the widest gap along the rod (cloud sheets, 2026-11-30)
     occ = np.zeros(int(t.max() - t.min()) + 2, bool)
     occ[np.round(t - t.min()).astype(int)] = True
+    if fill is not None:
+        # the other marker drawn on the rod's line (a lime piece inside the
+        # cyan rod, fin_raise) is no gap
+        fy, fx = np.where(fill)
+        if len(fx):
+            q = np.stack([fx, fy], 1).astype(np.float64) - c
+            tf = q @ d
+            off = np.abs(q @ np.array([-d[1], d[0]]))
+            j = np.round(tf[(off < 6) & (tf >= t.min()) & (tf <= t.max())] - t.min()).astype(int)
+            occ[j] = True
     best, run, start = (0, 0), 0, 0
     for j, on in enumerate(occ):
         if not on:
@@ -123,6 +133,34 @@ def rod_grip(mask, guide_angle, fist_px):
     else:
         g = c + d * t.min() - d * fist_px
     return float(g[0]), float(g[1]), float(math.atan2(d[1], d[0])), gap
+
+
+def fill_marker_holes(rgba, marks, reach=9):
+    """Repaint, in place, the marker pixels that lie over the figure (a rod
+    drawn across the legs, a lime stub over the chest): keying them leaves a
+    hole the game's weapon does not cover. A marker pixel is over the figure
+    when the figure closes over it (figure on both sides within `reach` px);
+    it gets the mean of its painted neighbours, peeled inwards ring by ring."""
+    fig = (rgba[..., 3] > 128) & ~marks
+    st = ndimage.generate_binary_structure(2, 1)
+    closed = ndimage.binary_closing(np.pad(fig, reach), structure=st, iterations=reach)[reach:-reach, reach:-reach]
+    hole = marks & closed & ~fig
+    if not hole.any():
+        return
+    known = fig.copy()
+    k = np.ones((3, 3), np.float32)
+    for _ in range(4 * reach):
+        if not hole.any():
+            break
+        w = ndimage.convolve(known.astype(np.float32), k, mode='constant')
+        ring = hole & (w > 0)
+        if not ring.any():
+            break
+        for c in range(4):
+            v = ndimage.convolve(np.where(known, rgba[..., c], 0.0), k, mode='constant')
+            rgba[..., c] = np.where(ring, v / np.maximum(w, 1e-6), rgba[..., c])
+        known |= ring
+        hole &= ~ring
 
 
 def grid_of(n, w, h):
@@ -176,6 +214,8 @@ def build_anim(name, path, ref_stats=None, colour_match=True):
     cyan = cyan | ndimage.binary_opening((tint > 60) & (o[..., 2] > 100))
     lime = lime_mask(np.asarray(src).astype(np.float32))
     rgba[..., 3] = np.where(ndimage.binary_dilation(lime, iterations=2), 0.0, rgba[..., 3])
+    marks = ndimage.binary_dilation(rod | cyan, iterations=2) | ndimage.binary_dilation(lime, iterations=3)
+    fill_marker_holes(rgba, marks)
     if colour_match and ref_stats is not None:
         m = rgba[..., 3] > 200
         for c in range(3):
@@ -229,8 +269,8 @@ def build_anim(name, path, ref_stats=None, colour_match=True):
         cell.paste(im, (int(round(ox)), int(round(oy))), im)
         big.alpha_composite(cell, (cx0, cy0))
         fist_px = FIST_K * HEIGHT_PX / k   # the fist radius in sheet px
-        g_near = rod_grip(cyan[y0:y1, x0:x1], r['angle'], fist_px)
-        g_far = rod_grip(lime[y0:y1, x0:x1], r['far_angle'], fist_px)
+        g_near = rod_grip(cyan[y0:y1, x0:x1], r['angle'], fist_px, lime[y0:y1, x0:x1])
+        g_far = rod_grip(lime[y0:y1, x0:x1], r['far_angle'], fist_px, cyan[y0:y1, x0:x1])
 
         def place(g, guide_pt, guide_a):
             gp = [round(guide_pt[0] * K, 1), round(guide_pt[1] * K, 1)]
