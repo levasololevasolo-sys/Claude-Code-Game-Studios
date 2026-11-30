@@ -58,12 +58,14 @@ static func page(tab_id: String, meta: MetaState) -> Array[Dictionary]:
 			var e: Dictionary = Tune.table("enemies")
 			var met: Dictionary = st.get("met", {})
 			var kb: Dictionary = st.get("killed_by_count", {})
+			var foes := Tune.table("codex_foes")
+			var lore_cfg: Dictionary = Tune.data.get("lore", {})
 			for id: String in e:
 				if id.begins_with("_") or not e[id] is Dictionary or id in ["statue", "kostnik"]:
 					continue
 				var n := int(met.get(id, 0))
 				out.append({ "title": String(e[id].get("name", id)), "known": n > 0,
-					"text": "Повержено: %d\nСколько раз убивал тебя: %d" % [n, int(kb.get(id, 0))] })
+					"text": foe_text(id, n, int(kb.get(id, 0)), foes, e, lore_cfg, meta.lore_level) })
 			# «Закон нечисти» (СВ-2 У-7): the rules open in steps (LoreRule).
 			out.append_array(LoreRule.codex_entries(meta, e, Tune.data.get("lore", {})))
 			var locs: Dictionary = Tune.table("locations")
@@ -73,7 +75,7 @@ static func page(tab_id: String, meta: MetaState) -> Array[Dictionary]:
 				var b := String(locs[t].get("boss", ""))
 				var n := int(met.get(b, 0))
 				out.append({ "title": String(locs[t].get("boss_name", b)), "known": n > 0,
-					"text": "Хозяин места «%s».\nПовержен: %d\nПобед над тобой: %d" % [locs[t].get("name", t), n, int((st.get("deaths_by", {}) as Dictionary).get(b, 0))] })
+					"text": "Хозяин. Владения: %s.\nПовержен: %d\nПобед над тобой: %d" % [locs[t].get("name", t), n, int((st.get("deaths_by", {}) as Dictionary).get(b, 0))] })
 			out.append_array(host_entries(meta))
 		"places":
 			var locs: Dictionary = Tune.table("locations")
@@ -109,8 +111,39 @@ static func page(tab_id: String, meta: MetaState) -> Array[Dictionary]:
 			out.append_array(RansomRules.codex_entries(meta, RansomRules.table()))
 	return out
 
-## «Сказ о хозяине» (design/gdd/mini-boss-rewards.md): one entry per Хозяин
-## места, open once its Печать is on the save (MetaState.hosts): the lore, the
+## r4 ТЗ-WB-02: the Летопись text of one kind of нечисть. Step 1 (killed at
+## least once): the omen (what the eye sees) and its family, with the family's
+## remedy once that law is read (lore step 2). Step 2 (n ≥ lore.habit_kills, the
+## same threshold as the family laws): the folk belief. Then the counters.
+## `foes` = codex_foes.json, `enemies` = enemies.json, `cfg` = tuning lore,
+## `fam_levels` = MetaState.lore_level. Each piece goes through Loc.t here, so
+## the joined text reads in one language. Pure.
+## Example: foe_text("crawler", 1, 0, foes, enemies, cfg, {}) ->
+## "Низкая туша…\nСемья: Заложные утопленники\nПовержено: 1\nСколько раз убивал тебя: 0".
+static func foe_text(id: String, n: int, killed_by: int, foes: Dictionary, enemies: Dictionary, cfg: Dictionary, fam_levels: Dictionary) -> String:
+	var row: Dictionary = foes.get(id, {}) if foes.get(id) is Dictionary else {}
+	var lines: PackedStringArray = []
+	if row.has("omen_ru"):
+		lines.append(Loc.t(String(row.omen_ru)))
+	var fam := LoreRule.family_of(id, enemies)
+	if fam == "":
+		lines.append(Loc.t("Семья: не разгадана"))
+	else:
+		var fr: Dictionary = (LoreRule.lore_table(enemies).get("families", {}) as Dictionary).get(fam, {})
+		var fl := Loc.t("Семья: %s") % Loc.t(String(fr.get("name", fam)))
+		if int(fam_levels.get(fam, 0)) >= 2:
+			var trig := String((fr.get("lore_rule", {}) as Dictionary).get("trigger", ""))
+			var rem: Dictionary = (cfg.get("remedies", {}) as Dictionary).get(trig, {})
+			if rem.has("name"):
+				fl += Loc.t(" — средство: %s") % Loc.t(String(rem.name))
+		lines.append(fl)
+	if n >= int(cfg.get("habit_kills", 10)) and row.has("folk_ru"):
+		lines.append(Loc.t(String(row.folk_ru)))
+	lines.append(Loc.t("Повержено: %d\nСколько раз убивал тебя: %d") % [n, killed_by])
+	return "\n".join(lines)
+
+## «Сказ о стороже» (design/gdd/mini-boss-rewards.md; r4 ТЗ-WB-01 renamed the
+## mini-boss category «Хозяин места» to «Сторож тропы»): one entry per Сторож, open once its Печать is on the save (MetaState.hosts): the lore, the
 ## trophy and the bylina line. Pure on meta and mini_bosses.json.
 static func host_entries(meta: MetaState) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -121,7 +154,7 @@ static func host_entries(meta: MetaState) -> Array[Dictionary]:
 			continue
 		var r := MiniBossRules.row(tbl, id)
 		var tr: Dictionary = r.get("trophy", {})
-		out.append({ "title": "Сказ о хозяине: %s" % r.get("name", id), "known": id in meta.hosts,
+		out.append({ "title": "Сказ о стороже: %s" % r.get("name", id), "known": id in meta.hosts,
 			"text": "%s\n\nТрофей: «%s».\n\n«%s»" % [r.get("lore", ""), tr.get("name", ""), r.get("line", "")] })
 	return out
 

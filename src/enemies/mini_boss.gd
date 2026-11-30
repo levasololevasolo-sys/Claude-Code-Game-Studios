@@ -186,7 +186,7 @@ func _load_stats() -> void:
 	weight = stat("weight")
 	drag = Tune.f("enemy_drag")
 	boss = true
-	title = String(stats.get("name", "Хозяин места"))
+	title = String(stats.get("name", Lexicon.ru("warden", "Сторож тропы")))
 	stats["name"] = title
 	stats["phase_marks"] = phase_marks_of(stats.get("phases", []))
 	stats["poster"] = { "nick": String(stats.get("nick", "")), "line": String(stats.get("line", "")) }

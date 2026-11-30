@@ -124,6 +124,12 @@ func test_vitok_below_the_stage_adds_nothing() -> void:
 		assert_bool(e.stage_rows.is_empty()).override_failure_message(id).is_true()
 		assert_int(e.last_phase()).is_equal(3)
 
+## The banner a stage row opens with: its line, or for a chorus row (r4 ТЗ-WR-01,
+## line_parts) the first head's part under its name.
+func _row_line(row: Dictionary) -> String:
+	if row.get("line_parts") is Array:
+		return StoryRules.chorus_banner(StoryRules.chorus_parts({ "parts": row.line_parts }, StoryRules.chorus_cfg())[0])
+	return String(row.line)
 func test_stage_vitok_adds_the_last_phase_and_enters_it() -> void:
 	for id: String in LATE:
 		var e := _boss(id, int(LATE[id]))
@@ -133,7 +139,7 @@ func test_stage_vitok_adds_the_last_phase_and_enters_it() -> void:
 		_to_stage(e)
 		assert_int(e.stage_i).override_failure_message(id).is_equal(1)
 		assert_str(e.st).is_equal("roar")
-		assert_str(e.line).is_equal(String(row.line))
+		assert_str(e.line).is_equal(_row_line(row))
 
 func test_koschei_19_enters_both_stages_in_order_and_breaks_only_in_the_last() -> void:
 	var e := _boss("koschei", 19)
@@ -158,8 +164,15 @@ func test_stage_entry_says_the_row_line_then_the_story_line() -> void:
 		var e := _boss(id, int(LATE[id]))
 		e.meta_override = _meta(int(LATE[id]))
 		_to_stage(e)
-		assert_str(e.line).is_equal(String(_stage_row(id, int(LATE[id])).line))
+		assert_str(e.line).is_equal(_row_line(_stage_row(id, int(LATE[id]))))
 		var lore: Dictionary = bank.filter(func(l: Dictionary) -> bool: return String(l.id) == String(want[id]))[0]
+		if _stage_row(id, int(LATE[id])).get("line_parts") is Array:
+			# r4 ТЗ-WR-01: a chorus entry plays its parts first, the story line queues after them
+			var first := String(lore.ru) if not lore.get("parts") is Array else StoryRules.chorus_banner(StoryRules.chorus_parts(lore, StoryRules.chorus_cfg())[0])
+			assert_bool(first in e.line_queue).override_failure_message(id).is_true()
+			_ticks(e, float(e.stat("line_time")) + e.line_gap * float(e.line_queue.find(first)) + 0.2, Vector2(900, G))
+			assert_str(e.line).override_failure_message(id).is_equal(first)
+			continue
 		assert_str(e.stage_line_next).override_failure_message(id).is_equal(String(lore.ru))
 		_ticks(e, float(e.stat("line_time")) + 0.1, Vector2(900, G))
 		assert_str(e.line).override_failure_message(id).is_equal(String(lore.ru))
