@@ -23,6 +23,15 @@ func _frames(n: int) -> void:
 	for i in n:
 		await get_tree().process_frame
 
+## Waits up to max_frames for cond (a slow CI runner needs more frames than a
+## fixed wait gives); true when it held.
+func _until(cond: Callable, max_frames: int = 300) -> bool:
+	for i in max_frames:
+		if cond.call():
+			return true
+		await get_tree().process_frame
+	return cond.call()
+
 # ---------------- step logic ----------------
 
 func test_step_ok_without_if_always_plays() -> void:
@@ -101,14 +110,14 @@ func test_choice_step_sets_flags_and_the_hero_says_the_pick() -> void:
 	var done := [false]
 	s.finished.connect(func() -> void: done[0] = true)
 	add_child(s)
-	await _frames(5)
+	await _until(func() -> bool: return s.current is DialogueBox)
 	var box := s.current as DialogueBox
 	assert_object(box).is_not_null()
 	assert_array(Array(box.options)).is_equal(["Записать", "Не писать"])
 	# Act: pick the second button
 	box.selected = 1
 	box.confirm()
-	await _frames(10)
+	await _until(func() -> bool: return s.current is DialogueBox and s.current != box)
 	var said := s.current as DialogueBox
 	# Assert
 	assert_object(said).is_not_null()
