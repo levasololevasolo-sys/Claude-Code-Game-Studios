@@ -4023,3 +4023,8 @@
 "gd:48543d0301"," · нужен %s"," · needs %s","src/loot/weapon_drop.gd tip"
 "gd:8802207dc5","Свойства: %s","Traits: %s","src/gods/run_build.gd hud_text"
 "gd:858669dbb4","Примета: %s","Omen: %s","src/world/features_overlay.gd banner_line"
+"gd:d00afb5913","ур. %d/%d","lv. %d/%d","src/base/base.gd shop rows"
+"gd:4ed70469b3","отдать: %s","give: %s","src/base/base.gd shop rows"
+"gd:c447a3a27c"," · вес %d"," · weight %d","src/base/base.gd shop rows"
+"gd:d90f26ddc5","следующий: %s","next: %s","src/base/base.gd shop rows"
+"gd:078aa3d2f0","Следующий: %s","Next: %s","src/base/base.gd shop rows"

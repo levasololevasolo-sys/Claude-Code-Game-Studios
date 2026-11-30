@@ -1550,8 +1550,8 @@ func _on_enemy_killed(enemy: Node2D, _hit: RefCounted) -> void:
 func hud_text() -> String:
 	if phase == "base" and base:
 		var n := base.nearest()
-		return "Застава    %s    Звание: %s\n%s" % [base._bank(), base._title(),
-			("E — " + String(n.row.get("name", ""))) if n else "Подойди к NPC и нажми E · Ворота — новый забег"]
+		return Loc.f("Застава    %s    Звание: %s\n%s", [base._bank(), base._title(),
+			Loc.f("E — %s", [String(n.row.get("name", ""))]) if n else "Подойди к NPC и нажми E · Ворота — новый забег"])
 	if run == null:
 		return ""
 	var p := world.player

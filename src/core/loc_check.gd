@@ -100,7 +100,7 @@ static func bare_literals(src: String) -> Array:
 	var out: Array = []
 	var sink := RegEx.create_from_string("draw_string|draw_string_outline|draw_multiline_string|draw_char|\\.(text|tooltip_text|placeholder_text)\\s*\\+?=|set_tab_title\\(|add_item\\(")
 	var lit := RegEx.create_from_string("\"((?:[^\"\\\\]|\\\\.)*)\"")
-	var cyr := RegEx.create_from_string("[А-Яа-яЁё]")
+	var cyr := RegEx.create_from_string("[\u0410-\u044F\u0401\u0451]")
 	var opener := RegEx.create_from_string("(Loc\\.t|Loc\\.key|\\btr)\\(")
 	var lines := src.split("\n")
 	for i in lines.size():

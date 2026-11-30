@@ -39,11 +39,11 @@ static func pay(meta: MetaState, cost: Dictionary) -> bool:
 static func cost_text(cost: Dictionary) -> String:
 	var parts: PackedStringArray = []
 	if int(cost.get("embers", 0)) > 0:
-		parts.append("угли %d" % int(cost.embers))
+		parts.append(Loc.f("угли %d", [int(cost.embers)]))
 	var res: Dictionary = cost.get("res", {})
 	for k: String in res:
-		parts.append("%s %d" % [RunDirector.res_name(k), int(res[k])])
-	return ", ".join(parts) if not parts.is_empty() else "даром"
+		parts.append("%s %d" % [Loc.t(RunDirector.res_name(k)), int(res[k])])
+	return ", ".join(parts) if not parts.is_empty() else Loc.t("даром")
 
 ## Price tags of `cost` against the bank of `meta` (UX review 2026-11-29: the
 ## weapon rack did not show what the player can afford): one {text, ok} per
@@ -53,13 +53,14 @@ static func price_parts(meta: MetaState, cost: Dictionary) -> Array:
 	var e := int(cost.get("embers", 0))
 	if e > 0:
 		var ok := meta.embers >= e
-		out.append({ "text": ("угли %d" % e) if ok else ("угли %d/%d" % [meta.embers, e]), "ok": ok })
+		out.append({ "text": Loc.f("угли %d", [e]) if ok else Loc.f("угли %d/%d", [meta.embers, e]), "ok": ok })
 	var res: Dictionary = cost.get("res", {})
 	for k: String in res:
 		var need := int(res[k])
 		var have := int(meta.res.get(k, 0))
 		var ok := have >= need
-		out.append({ "text": ("%s %d" % [RunDirector.res_name(k), need]) if ok else ("%s %d/%d" % [RunDirector.res_name(k), have, need]), "ok": ok })
+		var nm := Loc.t(RunDirector.res_name(k))
+		out.append({ "text": ("%s %d" % [nm, need]) if ok else ("%s %d/%d" % [nm, have, need]), "ok": ok })
 	return out
 
 # ---------------- armor (Потап) ----------------
@@ -85,7 +86,7 @@ static func armor_block(meta: MetaState, slot: String, cfg: Dictionary) -> Strin
 	var need := t - int(cfg.get("even_gap", 2))
 	for s: String in cfg.slots:
 		if int(meta.armor.get(s, 0)) < need:
-			return "Сначала нужен ярус %d для части «%s»" % [need, String(cfg.slots[s].name)]
+			return Loc.f("Сначала нужен ярус %d для части «%s»", [need, String(cfg.slots[s].name)])
 	var miss := missing(meta, armor_price(slot, t, cfg))
 	if not miss.is_empty():
 		return Loc.t("Не хватает: ") + have_need_text(meta, armor_price(slot, t, cfg), miss)
