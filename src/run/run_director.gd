@@ -764,19 +764,27 @@ func _gor_choice(offer: Dictionary) -> void:
 	var meta: MetaState = game.meta
 	var bank := StoryRules.boss_bank()
 	var kills := int(meta.bosses.get("gorynych", 0))
-	if String(offer.id) != "":
-		meta.story.said[String(offer.id)] = true
 	var opts: Array = offer.options
 	var labels: PackedStringArray = []
 	for o: Dictionary in opts:
 		labels.append(String(o.get("label", "")))
 	var name := String((Tune.table("bosses").get("gorynych", {}) as Dictionary).get("name", _loc().get("boss_name", "")))
+	# r4 ТЗ-WR-01: the three heads speak one after another, each under its own
+	# name and colour; the buttons come only with the last part.
+	var ccfg := StoryRules.chorus_cfg()
+	var parts := StoryRules.chorus_parts(offer, ccfg)
+	_note("[story] chorus gor_choice parts %d" % parts.size())
 	var key := ""
 	# no default (review2 logic B5): a box closed without a button is asked again
 	while key == "":
+		for pi in range(maxi(parts.size() - 1, 0)):
+			if not await _chorus_box(parts[pi], name):
+				return
 		var box := DialogueBox.new()
-		box.speaker = name
-		box.text = String(offer.ru)
+		box.speaker = String(parts[-1].name) if not parts.is_empty() else name
+		if not parts.is_empty():
+			box.speaker_colour = parts[-1].colour
+		box.text = String(parts[-1].text) if not parts.is_empty() else String(offer.ru)
 		box.options = labels
 		var pick := [-1]
 		box.picked.connect(func(i: int) -> void: pick[0] = i)
@@ -786,6 +794,9 @@ func _gor_choice(offer: Dictionary) -> void:
 		if not is_inside_tree():
 			return
 		key = StoryRules.gor_choice_key(opts, pick[0])
+	# a once line counts as said after its last part (r4 ТЗ-WR-01 rule 8)
+	if String(offer.id) != "":
+		meta.story.said[String(offer.id)] = true
 	StoryRules.choose(meta, "gor_choice", key)
 	_note("gor choice: %s" % key)
 	var hl := StoryRules.hero_line(StoryRules.hero_bank(), "gor_choice:" + key, meta.story.said)
@@ -794,16 +805,29 @@ func _gor_choice(offer: Dictionary) -> void:
 		HeroBark.say(world, String(hl.get("ru", "")), true)
 	var ans := StoryRules.gor_choice_answer(meta, bank, key, kills)
 	if not ans.is_empty():
+		var aparts := StoryRules.chorus_parts(ans, ccfg)
+		if aparts.is_empty():
+			aparts.append({ "name": name, "text": String(ans.get("ru", "")), "colour": Color("#FFC94A") })
+		for ap: Dictionary in aparts:
+			if not await _chorus_box(ap, name):
+				return
 		if bool(ans.get("once", false)):
 			meta.story.said[String(ans.id)] = true
-		var ab := DialogueBox.new()
-		ab.speaker = name
-		ab.text = String(ans.get("ru", ""))
-		_show(ab, 26)
-		await ab.closed
 	if run != null and phase == "busy":
 		phase = "fight"
 		_on_cleared()
+
+## One part of a chorus line in the dialogue box (r4 ТЗ-WR-01): the head's name
+## and colour over its words, closed with the usual «дальше». False when the
+## director left the tree meanwhile (the queue is dropped).
+func _chorus_box(part: Dictionary, fallback_name: String) -> bool:
+	var box := DialogueBox.new()
+	box.speaker = String(part.get("name", fallback_name))
+	box.speaker_colour = part.get("colour", Color("#FFC94A"))
+	box.text = String(part.get("text", ""))
+	_show(box, 26)
+	await box.closed
+	return is_inside_tree()
 
 ## The Змей's choice due in this lair (StoryRules.gor_choice_offer), {} when
 ## the lair is not Горыныч's or the choice is not due.

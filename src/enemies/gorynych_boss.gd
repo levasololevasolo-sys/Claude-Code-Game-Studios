@@ -306,6 +306,7 @@ func think(dt: float, hp_pos: Vector2) -> void:
 		return
 	t -= dt
 	line_t -= dt
+	_tick_line_queue()
 	vel = Vector2.ZERO
 	_tick_heads(dt, hp_pos)
 	_tick_combo(dt)
