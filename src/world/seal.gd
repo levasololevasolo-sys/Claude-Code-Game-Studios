@@ -244,7 +244,7 @@ func _draw() -> void:
 	if near:
 		var txt := prompt()
 		if txt != "":
-			draw_string(ThemeDB.fallback_font, Vector2(-220, -90), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 440, UiFont.px(18), Color(1, 0.95, 0.82, 0.95))
+			draw_string(UiFont.get_font(), Vector2(-220, -90), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 440, UiFont.px(18), Color(1, 0.95, 0.82, 0.95))
 
 func _draw_bar_cell(q: Vector2, c: Color, pulse: float, k: float) -> void:
 	var r := Rect2(q, Vector2(cell, cell))

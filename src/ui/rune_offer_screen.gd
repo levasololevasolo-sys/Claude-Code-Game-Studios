@@ -418,7 +418,7 @@ func _draw() -> void:
 			draw_string(font, Vector2(0, 58 + UiFont.lift(4)), Loc.t(_god_name(voice_god)), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(24), Color(vc, 0.9))
 		draw_string_outline(font, Vector2(0, 98 + UiFont.lift(14)), ("«%s»" % Loc.t(voice_text)), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.fit(font, ("«%s»" % Loc.t(voice_text)), size.x - 80.0, 32), 6, Color(0, 0, 0, 0.8))
 		draw_string(font, Vector2(0, 98 + UiFont.lift(14)), ("«%s»" % Loc.t(voice_text)), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.fit(font, ("«%s»" % Loc.t(voice_text)), size.x - 80.0, 32), vc.lerp(Color("#f4ecd8"), 0.55))
-	draw_string(font, Vector2(0, 150 + UiFont.lift(40)), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(48), Color("#f0e2c0"))
+	draw_string(UiFont.title(), Vector2(0, 150 + UiFont.lift(40)), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(48), Color("#f0e2c0"))
 	var hint := Loc.t("← → / крестовина или 1–%d · Enter / E / A / щелчок — взять" % ids.size())
 	if mode == "take" and rerolls > 0:
 		hint += Loc.t(" · R / Y — переброс (осталось %d)" % rerolls)

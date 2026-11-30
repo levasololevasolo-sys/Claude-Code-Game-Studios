@@ -209,7 +209,7 @@ func _draw() -> void:
 	var g := Tune.f("ground_y")
 	var w := float(_row.get("layout_w", 2600))
 	var tm := Time.get_ticks_msec() / 1000.0
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = UiFont.get_font()
 	# §4.2: whole bridge, the railing glows silver, faces on the posts like Чур's.
 	var rail := g - 64.0
 	draw_line(Vector2(-200, rail), Vector2(w + 200, rail), INK, 10.0)

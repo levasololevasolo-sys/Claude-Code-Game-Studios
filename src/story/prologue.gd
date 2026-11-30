@@ -188,7 +188,7 @@ func _physics_process(dt: float) -> void:
 func _draw() -> void:
 	var g := Tune.f("ground_y")
 	var w := float(_row.get("layout_w", 2600))
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = UiFont.get_font()
 	var tm := Time.get_ticks_msec() / 1000.0
 	var painted := _tower != null
 	# night sky and the river of fire under the bridge (the bridge look paints them)

@@ -113,7 +113,7 @@ func close() -> void:
 
 func _paint(ci: CanvasItem) -> void:
 	var font := UiFont.get_font()
-	ci.draw_string(font, Vector2(0, 130), Loc.t("Сборка"), HORIZONTAL_ALIGNMENT_CENTER, 1920, UiFont.px(56), Color("#f0e2c0"))
+	ci.draw_string(UiFont.title(), Vector2(0, 130), Loc.t("Сборка"), HORIZONTAL_ALIGNMENT_CENTER, 1920, UiFont.px(56), Color("#f0e2c0"))
 	var y := Y0
 	var k := GameSettings.text_mult  # UX-1: rows spread with the text size
 	var rh := ROW_H * k + 20.0 * (k - 1.0)
@@ -149,7 +149,7 @@ func _paint(ci: CanvasItem) -> void:
 		var tex: Texture2D = _icons.get(String(r.get("icon", "")))
 		if tex:
 			ci.draw_texture_rect(tex, Rect2(Vector2(x0 - 4, y - 4 + 12.0 * (k - 1.0)), Vector2(52, 52)), false)
-		ci.draw_string(font, Vector2(x0 + 56, y + 24 * k), Loc.t(String(r.label)), HORIZONTAL_ALIGNMENT_LEFT, 150, UiFont.px(22), Color(1, 1, 1, 0.55))
+		ci.draw_string(font, Vector2(x0 + 56, y + 24 * k), Loc.t(String(r.label)), HORIZONTAL_ALIGNMENT_LEFT, 150, UiFont.fit(font, Loc.t(String(r.label)), 136.0, 22), Color(1, 1, 1, 0.55))
 		ci.draw_string(font, Vector2(x0 + 210, y + 24 * k), Loc.t(String(r.text)), HORIZONTAL_ALIGNMENT_LEFT, tw, UiFont.px(26), col)
 		if String(r.sub) != "":
 			ci.draw_string(font, Vector2(x0 + 210, y + 50 * k), Loc.t(String(r.sub)), HORIZONTAL_ALIGNMENT_LEFT, tw, UiFont.px(18), Color(1, 1, 1, 0.6))

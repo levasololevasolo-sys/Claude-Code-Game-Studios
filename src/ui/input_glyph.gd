@@ -47,14 +47,14 @@ static func pad_first() -> bool:
 
 ## Width of a key cap / pad button glyph for `label` at font size `fs`.
 static func glyph_w(label: String, fs: int, is_pad: bool) -> float:
-	var f: Font = ThemeDB.fallback_font
+	var f: Font = UiFont.get_font()
 	var tw := f.get_string_size(Loc.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(fs)).x
 	return fs * 1.35 if is_pad else maxf(fs * 1.35, tw + fs * 0.8)
 
 ## Draws one glyph with its left edge at `pos.x`, vertically centred on
 ## `pos.y`; returns its width. `on` false draws it dimmed.
 static func draw_glyph(ci: CanvasItem, pos: Vector2, label: String, fs: int, is_pad: bool, on: bool = true) -> float:
-	var f: Font = ThemeDB.fallback_font
+	var f: Font = UiFont.get_font()
 	var w := glyph_w(label, fs, is_pad)
 	var h := fs * 1.35
 	var a := 1.0 if on else 0.62
@@ -77,14 +77,14 @@ static func draw_glyph(ci: CanvasItem, pos: Vector2, label: String, fs: int, is_
 
 ## Total width of a prompt: key glyph, pad glyph, gap, text.
 static func prompt_w(key: String, pad_label: String, text: String, fs: int) -> float:
-	var f: Font = ThemeDB.fallback_font
+	var f: Font = UiFont.get_font()
 	return glyph_w(key, fs, false) + fs * 0.35 + glyph_w(pad_label, fs, true) + fs * 0.5 + f.get_string_size(Loc.t(text), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(fs)).x
 
 ## Draws «[key] (pad) text» starting at `pos` (left, vertical centre); the
 ## glyph of the device used last is bright. `outline` > 0 rings the text with
 ## ink for drawing over the game world. Returns the width.
 static func draw_prompt(ci: CanvasItem, pos: Vector2, key: String, pad_label: String, text: String, fs: int, colour: Color, outline: int = 0) -> float:
-	var f: Font = ThemeDB.fallback_font
+	var f: Font = UiFont.get_font()
 	var pf := pad_first()
 	var x := pos.x
 	x += draw_glyph(ci, Vector2(x, pos.y), key, fs, false, not pf) + fs * 0.35

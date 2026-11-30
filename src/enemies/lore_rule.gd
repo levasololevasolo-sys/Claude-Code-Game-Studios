@@ -365,7 +365,7 @@ func _draw() -> void:
 		return
 	var s := float(_cfg().get("sign_size", 20.0))
 	var rem: Dictionary = _cfg().get("remedies", {})
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = UiFont.get_font()
 	# Each sign is as wide as its caption (QA r2: «осиновый кол» ran into «мак»).
 	var ws: Array[float] = []
 	var total := 0.0

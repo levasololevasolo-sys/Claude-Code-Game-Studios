@@ -143,7 +143,7 @@ class Tag:
 		var e := get_parent() as Enemy
 		if e == null or e.dead:
 			return
-		var font: Font = ThemeDB.fallback_font
+		var font: Font = UiFont.get_font()
 		var ink := Color("#0e0a08")
 		# Bottom up in the guard's label stack (Enemy.label_y): knot, way, name.
 		var y := e.label_y("grudge") - 4.0
