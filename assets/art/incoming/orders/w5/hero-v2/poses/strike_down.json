@@ -1,0 +1,109 @@
+{
+ "anim": "strike_down",
+ "frames": 6,
+ "cell": 512,
+ "hero_px": 360,
+ "ground_y": 470,
+ "root_x": 220,
+ "fps": 24,
+ "loop": false,
+ "durations": null,
+ "rows": [
+  {
+   "near": [
+    263.2,
+    160.4
+   ],
+   "far": [
+    260.4,
+    199.9
+   ],
+   "angle": -1.5,
+   "far_angle": -1.5,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "anticipation: club raised, knees tucked"
+  },
+  {
+   "near": [
+    263.2,
+    243.1
+   ],
+   "far": [
+    223.7,
+    240.9
+   ],
+   "angle": 0.0556,
+   "far_angle": 0.0556,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "drive: smear frame"
+  },
+  {
+   "near": [
+    253.2,
+    260.4
+   ],
+   "far": [
+    236.8,
+    255.9
+   ],
+   "angle": 1.085,
+   "far_angle": 1.085,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "impact: club points straight down below the boots"
+  },
+  {
+   "near": [
+    248.1,
+    261.2
+   ],
+   "far": [
+    244.8,
+    255.8
+   ],
+   "angle": 1.57,
+   "far_angle": 1.57,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "impact: club points straight down below the boots"
+  },
+  {
+   "near": [
+    248.7,
+    260.9
+   ],
+   "far": [
+    244.2,
+    255.5
+   ],
+   "angle": 1.5107,
+   "far_angle": 1.5107,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "hold"
+  },
+  {
+   "near": [
+    257.0,
+    257.2
+   ],
+   "far": [
+    241.0,
+    252.5
+   ],
+   "angle": 1.0,
+   "far_angle": 1.0,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "recover in the air"
+  }
+ ]
+}
