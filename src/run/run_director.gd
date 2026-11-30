@@ -35,8 +35,14 @@ var _confirm_t: float = 0.0
 var _toast: String = ""
 var _toast_t: float = 0.0
 var _unl: Dictionary = {}
-## Tier whose Навий витязь has already stood in a room (one per location, §3.6).
-var knight_tier: int = -1
+## Tier whose Навий витязь has already stood in a room (one per location, §3.6):
+## RunState.knight_tier (EP-02, r4 package 47), so it never outlives its run.
+var knight_tier: int:
+	get:
+		return run.knight_tier if run else -1
+	set(v):
+		if run:
+			run.knight_tier = v
 ## Хозяева мест (redesign-plan БС-1, design/gdd/mini-boss-rewards.md): the fork
 ## and trail of this location's dangerous door ((-1, -1) = none) and the
 ## mini-boss it leads to (null when not spawned or dead).
@@ -429,10 +435,13 @@ func _enter_level(rng: RandomNumberGenerator) -> void:
 
 ## Everything LevelGen.build needs for the level of `tier` in a run on `run_seed`
 ## (graph mode): {seed, lib, lib_id, lt, opts}. `unl` is DoorRules.unlocks.
-func level_params(run_seed: int, tier: int, lib_id: String, unl: Dictionary) -> Dictionary:
+## `fresh` = the request is for a run not started yet (the prebuild on the
+## summary / base): no knight has stood in it, whatever the ending run had (EP-02).
+func level_params(run_seed: int, tier: int, lib_id: String, unl: Dictionary, fresh: bool = false) -> Dictionary:
 	var types: Array = unl.get("types", [])
 	var nt := Navi.table()
-	var opts := { "knight": knight_tier != tier and MiniBossRules.knight_on(Tune.table(MiniBossRules.TABLE), tier, Ash.points_of(Ash.vows, Ash.table()) > 0), "secret_ok": "cache" in types,
+	var kt := -1 if fresh else knight_tier
+	var opts := { "knight": kt != tier and MiniBossRules.knight_on(Tune.table(MiniBossRules.TABLE), tier, Ash.points_of(Ash.vows, Ash.table()) > 0), "secret_ok": "cache" in types,
 		"elites_ok": NaviRunLaws.elites_ok(tier, int(Tune.f("elite_from_tier")), game.meta.bosses_beaten(), Navi.level, nt) }
 	var lt := LevelGen.tuning_for(Tune.data)
 	lt["elite_chance"] = float(lt.get("elite_chance", 0.18)) * Ash.mult("elite")  # Пепел «Отборная стая»
@@ -461,7 +470,7 @@ func prebuild(run_seed: int, tier: int) -> void:
 	if not LevelMode.graph_for(lib_id):
 		return
 	_drop_prebuilt()
-	var prm := level_params(run_seed, tier, lib_id, DoorRules.unlocks(game.meta.runs, game.meta.bosses_beaten(), _all_gods(), Tune.data))
+	var prm := level_params(run_seed, tier, lib_id, DoorRules.unlocks(game.meta.runs, game.meta.bosses_beaten(), _all_gods(), Tune.data), true)
 	var holder: Array = [{}]
 	var t0 := Time.get_ticks_msec()
 	var task := WorkerThreadPool.add_task(func() -> void:
@@ -1309,7 +1318,8 @@ func _set_revives() -> void:
 	world.player.revives = left.size()
 	world.player.revive_fracs = fr
 
-## The hero spent a revive token (GDD difficulty §3.5, Крепкая нить, Вторая нить).
+## The hero spent a revive token (GDD difficulty §3.5, Крепкий узелок, Второй
+## узелок, Узелок Пряхи — lexicon.json knot_*).
 func _on_revived() -> void:
 	var plan := revive_plan()
 	var src := String((plan[run.revives_used] as Dictionary).src) if run.revives_used < plan.size() else "mokosh"
@@ -1320,7 +1330,7 @@ func _on_revived() -> void:
 		"legacy":
 			_say(String(Legacy.table().get("revive_line", "")))
 		_:
-			_say("Нить Мокоши удержала тебя на этом свете")
+			_say("Узелок Пряхи удержал тебя на этом свете")
 	_note("revive: token spent (%d used)" % run.revives_used)
 
 ## Words for the killing blow of the run summary: "выстрел, 14 урона" (pure).
