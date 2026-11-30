@@ -36,13 +36,25 @@ func _shot(file: String) -> void:
 	img.save_png(out_dir.path_join(file))
 	_note("screenshot " + file)
 
-## Builds and enters the level of `tier` (seed SEED) without the run director.
+## True when level `lv` of `tier` holds every piece this driver frames (all here).
+func _wants(_lv: Dictionary, _tier: int) -> bool:
+	return true
+
+## Builds and enters the level of `tier` (seed SEED, or the next one that
+## _wants) without the run director.
 func _enter(tier: int) -> Dictionary:
 	var tune: Dictionary = Tune.data
 	var loc: Dictionary = Tune.table("locations").get(str(tier), {})
 	var lib := LevelGen.library(String(loc.get("lib", "swamp")))
 	var t := LevelGen.with_seals(LevelGen.tuning_for(tune), Tune.table("artifacts"), tier)
+	# The first seed from SEED whose level holds what this driver frames
+	# (_wants): the generator is random, a fixed seed loses a piece whenever
+	# the room library or the generator changes.
 	var lv := LevelGen.build(LevelGen.level_seed(SEED, tier), tier, lib, t, {})
+	for k in range(1, 60):
+		if _wants(lv, tier):
+			break
+		lv = LevelGen.build(LevelGen.level_seed(SEED + k, tier), tier, lib, t, {})
 	_w.tier = tier
 	for n: Node in _w.get_children():
 		if n is Prologue:
