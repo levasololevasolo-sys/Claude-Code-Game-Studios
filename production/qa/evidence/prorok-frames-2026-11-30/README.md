@@ -9,3 +9,4 @@ The lobby check now beats a boss before the first death, so the late stations
 
 Sheets: `tools/asset-pipeline/navart/prorok_frames.py` from
 `assets/art/incoming/w5-cloud/npc/prorok/` (idle 16, talk 8, react 10, cell 208x307).
+- `prologue-old-man.png`: the same frames as the old man in the prologue (`story` check, GREEN).
