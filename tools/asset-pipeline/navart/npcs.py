@@ -1,7 +1,8 @@
 """Застава NPC sheets and portraits from the approved «Навь» art: the painted
 full figure as a whole-body puppet (idle breathing, talk nods, react
 start-and-settle), written over assets/art/sprites/npc_drawn/<npc>/ keeping
-npc_drawn.json (cell, origin, frame counts); portraits (512 px busts) are the
+npc_drawn.json (cell, origin, frame counts); portraits (512 px busts; only rows that
+still list "portraits", none since 2026-11-30: dialogue uses assets/art/portraits) are the
 top of the figure, calm and a warmer "warm" one.
 
     python3 tools/asset-pipeline/navart/npcs.py [npc ...]

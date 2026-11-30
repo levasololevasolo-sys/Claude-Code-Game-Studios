@@ -1,5 +1,6 @@
 ## Drawn Застава NPCs (design/narrative/characters.md §2-3): the registry lists
-## every NPC station with idle/talk/react and a portrait, and Офеня's lоток
+## every NPC station with idle/talk/react, every speaker has a painted
+## portrait (assets/art/portraits, NPC portraits thread 2026-11-30), and Офеня's lоток
 ## appears only after the first boss win (characters.md 3.3).
 extends GdUnitTestSuite
 
@@ -15,8 +16,15 @@ func test_registry_has_every_npc_with_three_anims_and_portrait() -> void:
 			assert_bool((row.anims as Dictionary).has(a)).override_failure_message(id + " lacks " + a).is_true()
 		assert_bool(bool(row.anims.idle.loop)).is_true()
 		assert_bool(bool(row.anims.react.loop)).is_false()
-		assert_bool(ResourceLoader.exists(NpcSprite.ROOT + String(row.portraits.calm))).is_true()
+		assert_bool(ResourceLoader.exists(NpcPortrait.custom_path(id))).override_failure_message(id + " has no painted portrait").is_true()
 		assert_float(NpcSprite.height_of(id)).is_greater(40.0)
+
+func test_every_scene_speaker_has_a_painted_portrait() -> void:
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/navi_scenes.json"))
+	for id: String in ((d as Dictionary).get("names", {}) as Dictionary):
+		if id == "voice":  # the narrator's voice has no face
+			continue
+		assert_bool(ResourceLoader.exists(NpcPortrait.custom_path(id))).override_failure_message(id + " has no painted portrait").is_true()
 
 func test_every_talking_station_has_art() -> void:
 	for row: Dictionary in Tune.table("base").stations:
