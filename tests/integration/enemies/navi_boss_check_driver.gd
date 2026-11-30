@@ -120,6 +120,10 @@ func _run() -> void:
 		_finish()
 		return
 	Navi.level = level if level > 0 else int((all[0] as Dictionary).from)
+	# a player on a виток has won before: past the novice boss softening
+	# (balance pass 4, ThreatBudget.novice_boss), which the hp check leaves out
+	if Game.meta != null:
+		Game.meta.runs = maxi(int(Game.meta.runs), int(ThreatBudget.config().get("novice_runs", 4)))
 	if Navi.level != int((all[0] as Dictionary).from):
 		_level_tag = "-%d" % Navi.level
 	var rows := Navi.boss_stages_at(boss_id, Navi.level, tbl)

@@ -69,6 +69,11 @@ func _hero_at(at: Vector2) -> void:
 	p.face = 1
 	p.parry_cd = 0.0
 	p.parry_lock = 0.0
+	# QA-03: the ringer and wolf are Навь; unrevealed they slip a parry and a
+	# cut («dark», light is a combat rule, light_check covers it). The limb
+	# rules are checked in light: the room stays revealed.
+	if _w.nav_light:
+		_w.nav_light.reveal_t = 1e6
 	_w.cam.reset_smoothing()
 
 func _plain() -> float:
