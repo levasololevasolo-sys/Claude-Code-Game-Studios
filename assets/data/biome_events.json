@@ -4,7 +4,7 @@
     "1": { "id": "fog_wave", "name": "Туманная волна", "quiet": [26.0, 40.0], "warn": 2.0, "active": 7.0, "dark_add": 0.14, "push_x": 0.0, "drops": false },
     "2": { "id": "likho_eye", "name": "Глаз Лиха", "quiet": [30.0, 45.0], "warn": 2.5, "active": 6.0, "dark_add": 0.08, "push_x": 0.0, "drops": false },
     "3": { "id": "blizzard", "name": "Метель", "quiet": [24.0, 38.0], "warn": 2.0, "active": 8.0, "dark_add": 0.06, "push_x": -55.0, "drops": false },
-    "4": { "id": "fire_rain", "name": "Огненный дождь", "quiet": [28.0, 42.0], "warn": 2.0, "active": 6.0, "dark_add": -0.04, "push_x": 0.0, "drops": true, "drop_every": 0.55, "drop_dmg": 6, "drop_r": 22, "near_x": 420 },
+    "4": { "id": "fire_rain", "name": "Огненный дождь", "quiet": [28.0, 42.0], "warn": 2.0, "active": 6.0, "dark_add": -0.04, "push_x": 0.0, "drops": true, "drop_every": 0.8, "drop_warn": 0.8, "drop_dmg": 6, "drop_r": 22, "near_x": 420, "_drops": "drop_every 0.55 -> 0.8, drop_warn (the ember's shadow before it lands) 0.5 -> 0.8 (R5.2: the fire rain was 25 a level of L4 damage on 4 god seeds)" },
     "5": { "id": "chains", "name": "Цепи Кощея", "quiet": [30.0, 44.0], "warn": 2.5, "active": 7.0, "dark_add": 0.1, "push_x": 0.0, "drops": false }
   }
 }
