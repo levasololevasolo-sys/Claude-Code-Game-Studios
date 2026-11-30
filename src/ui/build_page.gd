@@ -22,6 +22,10 @@ var _icons: Dictionary = {}
 var _back: Button
 
 const X0: float = 460.0
+## Two-column layout at larger text (UX-1): column lefts and text width.
+const X1: float = 110.0
+const X2: float = 1000.0
+const TW1: float = 600.0
 const Y0: float = 200.0
 const ROW_H: float = 62.0
 
@@ -112,25 +116,41 @@ func _paint(ci: CanvasItem) -> void:
 	ci.draw_string(font, Vector2(0, 130), Loc.t("Сборка"), HORIZONTAL_ALIGNMENT_CENTER, 1920, UiFont.px(56), Color("#f0e2c0"))
 	var y := Y0
 	var k := GameSettings.text_mult  # UX-1: rows spread with the text size
-	var rh := ROW_H * k
-	if _rows.size() * rh > 960.0 - Y0:  # a big build: rows close up
-		rh = maxf(40.0 * k, (960.0 - Y0) / _rows.size())
+	var rh := ROW_H * k + 20.0 * (k - 1.0)
+	# Larger text (UX-1): two columns, «Руны» left and the rest right, so the
+	# page stays on one screen; text lines get the column's width.
+	var two := k > 1.0
+	var x0 := X1 if two else x0
+	var tw := TW1 if two else 790.0
+	var heads := 0
+	var rows_col := _rows.size()
+	if two:
+		rows_col = 0
+		for r: Dictionary in _rows:
+			rows_col += 1 if not r.get("head", false) else 0
+		rows_col = ceili(rows_col / 2.0) + 2
+	if rows_col * rh > 960.0 - Y0:  # a big build: rows close up
+		rh = maxf(40.0 * k, (960.0 - Y0) / rows_col)
 	for r: Dictionary in _rows:
 		if r.get("head", false):
+			heads += 1
+			if two and heads == 2:
+				x0 = X2
+				y = Y0
 			y += 14 * k
-			ci.draw_string(font, Vector2(X0, y + 26 * k), Loc.t(String(r.text)), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(26), Color(0.75, 0.72, 0.62))
-			ci.draw_line(Vector2(X0, y + 36 * k), Vector2(X0 + 1000, y + 36 * k), Color(1, 1, 1, 0.15), 2)
+			ci.draw_string(font, Vector2(x0, y + 26 * k), Loc.t(String(r.text)), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(26), Color(0.75, 0.72, 0.62))
+			ci.draw_line(Vector2(x0, y + 36 * k), Vector2(x0 + (TW1 + 210.0 if two else 1000.0), y + 36 * k), Color(1, 1, 1, 0.15), 2)
 			y += 46 * k
 			continue
 		var col: Color = r.colour
 		var g := String(r.god)
 		if g != "":
-			GodGlyph.draw(ci, g, Vector2(X0 + 22, y + 24 * k), 18, col)
+			GodGlyph.draw(ci, g, Vector2(x0 + 22, y + 24 * k), 18, col)
 		var tex: Texture2D = _icons.get(String(r.get("icon", "")))
 		if tex:
-			ci.draw_texture_rect(tex, Rect2(Vector2(X0 - 4, y - 4 + 12.0 * (k - 1.0)), Vector2(52, 52)), false)
-		ci.draw_string(font, Vector2(X0 + 56, y + 24 * k), Loc.t(String(r.label)), HORIZONTAL_ALIGNMENT_LEFT, 150, UiFont.px(22), Color(1, 1, 1, 0.55))
-		ci.draw_string(font, Vector2(X0 + 210, y + 24 * k), Loc.t(String(r.text)), HORIZONTAL_ALIGNMENT_LEFT, 790, UiFont.px(26), col)
+			ci.draw_texture_rect(tex, Rect2(Vector2(x0 - 4, y - 4 + 12.0 * (k - 1.0)), Vector2(52, 52)), false)
+		ci.draw_string(font, Vector2(x0 + 56, y + 24 * k), Loc.t(String(r.label)), HORIZONTAL_ALIGNMENT_LEFT, 150, UiFont.px(22), Color(1, 1, 1, 0.55))
+		ci.draw_string(font, Vector2(x0 + 210, y + 24 * k), Loc.t(String(r.text)), HORIZONTAL_ALIGNMENT_LEFT, tw, UiFont.px(26), col)
 		if String(r.sub) != "":
-			ci.draw_string(font, Vector2(X0 + 210, y + 50 * k), Loc.t(String(r.sub)), HORIZONTAL_ALIGNMENT_LEFT, 790, UiFont.px(18), Color(1, 1, 1, 0.6))
+			ci.draw_string(font, Vector2(x0 + 210, y + 50 * k), Loc.t(String(r.sub)), HORIZONTAL_ALIGNMENT_LEFT, tw, UiFont.px(18), Color(1, 1, 1, 0.6))
 		y += rh
