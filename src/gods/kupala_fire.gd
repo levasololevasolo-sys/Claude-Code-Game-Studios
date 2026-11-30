@@ -34,7 +34,6 @@ static func make(p: Player, at: Vector2, row: Dictionary) -> KupalaFire:
 
 func _ready() -> void:
 	z_index = 2
-	add_to_group(&"vfx_lights")
 
 func _physics_process(dt: float) -> void:
 	if hero and is_instance_valid(hero) and hero.world:
@@ -72,10 +71,6 @@ func pulse() -> void:
 	if hero and is_instance_valid(hero) and not hero.dead and hero.powers \
 			and touches(Rect2(hero.position.x - Player.W / 2.0, hero.position.y - Player.H, Player.W, Player.H)):
 		hero.powers.heal_capped("kupala_night", heal_tick, heal_cap)
-
-## Light of the fire for the darkness (vfx_lights).
-func light_spots() -> Array[Vector4]:
-	return [Vector4(position.x, position.y - 20.0, r + 30.0, 0.5)]
 
 func _draw() -> void:
 	var fc := Enemy.god_colour("kupala")

@@ -111,7 +111,7 @@ func _draw_event(sz: Vector2) -> void:
 		"fog_wave":
 			# Owner 2026-11-30: the screen-space fog discs (grey-blue circles
 			# with an ink rim over the frame and the HUD) are removed; the wave
-			# reads by its warning line and the darkness it adds (dark_add).
+			# reads by its warning line and the Навь it adds (dark_add, thins the ward).
 			pass
 		"likho_eye":
 			var c2 := Vector2(sz.x * 0.5, sz.y * 0.16)

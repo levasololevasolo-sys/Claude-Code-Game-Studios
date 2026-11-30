@@ -1,18 +1,16 @@
-## Scripted check of «Свет — это правило» (status/tz creative-director CD-1,
-## CD-2, CD-3, CD-7) in the location of `--tier=N`. Run with
-## `-- --light-check=<dir> --tier=N`; saves into <dir>:
-## - darkness-L<N>-<0|50|100|150>.png (hero centred) and the luma probe
-##   (tools/qa/luma_probe: the frame with the darkness against the same frame
-##   without it, inside 0.3 R, at 0.9 R and past R — observations, the gate is
-##   past R ≤ 0.30 and inside ≥ 0.95);
-## - silhouette-L<N>.png: an ordinary enemy at 1.2 R in the dark and a crawler
-##   wind-up at 1.2 R (the whole body glows);
-## - flare-L<N>-<t>.png at t = -0.1 / 0.1 / 0.5 / 1.5 s of one Flare with a
-##   Навий 900 px away (its glowing contour shows on 0.5), and the same with
+## Scripted check of «Оберег богов» (owner 2026-11-30: the darkness mechanic is
+## gone; it was the «Свет — это правило» check, CD-1/2/3/7) in the location of
+## `--tier=N`. Run with `-- --light-check=<dir> --tier=N`; saves into <dir>:
+## - ward-L<N>-<0|50|100|150>.png (hero centred): the ward radius per charge
+##   and no dimming anywhere (luma past R against inside it, an observation;
+##   the gate is past R ≥ 0.75 of the inside, the old darkness kept ≤ 0.33);
+## - veil-L<N>.png: an ordinary enemy and a Навий at 1.2 R: the ordinary one is
+##   in full, the Навий a ghost with the rune ring up; the same Навий at 0.5 R
+##   is «явлен»;
+## - flare-L<N>-<t>.png at t = 0.1 / 0.5 / 1.5 s of one Flare with the Навий
+##   outside the ward: it is revealed for reveal_time, and the same with
 ##   «Яркие вспышки» off (flare-L<N>-noflash-<t>.png);
-## - depth-L<N>-<dusk|normal|pitch>.png: «Глубина тьмы» at 0%.
-## - surface-L<N>-0.png: the moonlit surface at 0% (sections 1-4 force the cave
-##   darkness, owner 2026-11-30: dark only underground).
+## - L1 only: the first-run Навий (CD-4) and the boss glyphs (CD-5).
 ## Writes light-check-log.txt; exits 1 when a gate fails.
 extends Node
 
@@ -83,6 +81,15 @@ func _spawn(kind: String, dx: float) -> Enemy:
 	e.process_mode = Node.PROCESS_MODE_DISABLED
 	return e
 
+## `n` frames with enemies `es` frozen where they stand (their own AI is off:
+## the Аука teleports behind the hero), only their veil look ticking.
+func _hold(es: Array, n: int) -> void:
+	for i in n:
+		for e: Enemy in es:
+			if e.nav_k > 0.0 or e.veiled_kind():
+				e._nav_look(1.0 / 60.0)
+		await _frames(1)
+
 ## Screen position of world point `w` and the screen scale (px per world px).
 func _to_screen(img: Image, w: Vector2) -> Array:
 	var ct := get_viewport().get_canvas_transform()
@@ -103,33 +110,21 @@ func _luma(img: Image, c: Vector2, r0: float, r1: float) -> float:
 			n += 1
 	return sum / maxf(n, 1.0) if n > 0 else -1.0
 
-## tools/qa luma probe: darkness frame against the same frame without it.
+## Luma inside the ward (0.4-0.9 R, past the hero himself) against past R
+## (no darkness: both alike).
 func _probe(tag: String, gate: bool) -> void:
 	var p: Player = _main.player
-	var d := _main.darkness
-	var dark: Image = await _image()
-	d.visible = false
-	await _frames(2)
-	var plain: Image = await _image()
-	d.visible = true
-	var sp: Array = _to_screen(dark, p.position - Vector2(0, Player.H / 2.0))
+	var w := _main.ward
+	var img: Image = await _image()
+	var sp: Array = _to_screen(img, p.position - Vector2(0, Player.H / 2.0))
 	var c: Vector2 = sp[0]
-	var r := d.light_r * float(sp[1])
-	var ratios: Array[float] = []
-	for band: Array in [[0.0, 0.3], [0.85, 0.95], [1.05, 1.6]]:
-		var a := _luma(dark, c, r * float(band[0]), r * float(band[1]))
-		var b := _luma(plain, c, r * float(band[0]), r * float(band[1]))
-		ratios.append(a / b if a >= 0.0 and b > 0.001 else -1.0)
-	_note("%s: R %.0f px (screen %.0f), dk %.2f; luma dark/plain in 0.3R %.2f, at 0.9R %.2f, past R %.2f" % [tag, d.light_r, r, d.dk, ratios[0], ratios[1], ratios[2]])
-	if gate:
-		# The core is tinted by the dominant god's colour (А-6 light_tint), so the
-		# gate is 0.80, not the ТЗ 0.95: an untinted core keeps 1.0 in the shader.
-		_ok(ratios[0] >= 0.80, "%s: the lamp core keeps ≥ 0.80 (%.2f)" % [tag, ratios[0]])
-		# Location lamps (vfx_lights: hut windows, fireflies) stay self-lit by
-		# design and sit in the band, so the frame gate is 0.33 over the ТЗ 0.30
-		# (the shader alone keeps ≤ 0.30: tests/unit/amulet/light_rules_test.gd).
-		if ratios[2] >= 0.0:
-			_ok(ratios[2] <= 0.33, "%s: past R keeps ≤ 0.33 (%.2f)" % [tag, ratios[2]])
+	var r := w.light_r * float(sp[1])
+	var inside := _luma(img, c, r * 0.4, r * 0.9)
+	var past := _luma(img, c, r * 1.05, r * 1.6)
+	var ratio := past / inside if past >= 0.0 and inside > 0.001 else -1.0
+	_note("%s: ward R %.0f px (screen %.0f); luma inside 0.4-0.9R %.3f, past R %.3f, past/inside %.2f" % [tag, w.light_r, r, inside, past, ratio])
+	if gate and ratio >= 0.0:
+		_ok(ratio >= 0.75, "%s: nothing dims past the ward (%.2f ≥ 0.75)" % [tag, ratio])
 
 ## CD-4: the first-run Навий holds at 1 hp until a Flare lights it.
 func _first_nav() -> void:
@@ -154,9 +149,10 @@ func _first_nav() -> void:
 	await _shot("first-nav-before.png")
 	await _frames(1, { "flare": true })
 	var g := 0
-	while (_main.darkness.wave_t < 0.0 or _main.darkness.wave_t < 0.5) and g < 400:
+	while _main.nav_light.reveal_t <= 0.0 and g < 400:
 		await _frames(1)
 		g += 1
+	await _frames(30)
 	await _shot("first-nav-after.png")
 	var gone := not is_instance_valid(e) or e.dead
 	_ok(gone or e.first_lit, "the Flare lit the first-run Навий (first_lit %s)" % (true if gone else e.first_lit))
@@ -166,13 +162,10 @@ func _first_nav() -> void:
 		e.hurt(big2)
 	_ok(not is_instance_valid(e) or e.dead, "after the Flare it falls")
 	_main.first_run = false
-	var g2 := 0
-	while _main.darkness.wave_t >= 0.0 and g2 < 600:
-		await _frames(1)
-		g2 += 1
+	_main.nav_light.reveal_t = 0.0
 
-## CD-5 / SD-02: the boss glyphs show in light, hide in the dark; a remedy
-## opens the window only in light.
+## CD-5 / SD-02: Кикимора is not veiled, so with no darkness her glyphs show
+## and a remedy opens the window near the hero and far from him alike.
 func _boss_light() -> void:
 	var p: Player = _main.player
 	_clear()
@@ -200,9 +193,8 @@ func _boss_light() -> void:
 	var weak := Hit.make(Hit.Kind.STRIKE, 10.0, p.position.x, 0.0)
 	weak.shock = 1
 	weak.source = p
-	var m_dark := bl.on_hit(weak)
-	_ok(not b.in_light() and bl.sign_a < 0.1 and m_dark == 1.0 and bl.window_t <= 0.0, "in the dark: no glyph (a %.2f), Перун opens nothing (x%.2f)" % [bl.sign_a, m_dark])
-	await _shot("boss-sign-dark.png")
+	_ok(b.in_light() and bl.sign_a > 0.5, "far from the hero at 0%%: the glyphs still show (a %.2f)" % bl.sign_a)
+	await _shot("boss-sign-far.png")
 	_place_hero()
 	p.amulet.charge = 50.0
 	await _frames(10)
@@ -221,101 +213,72 @@ func _run() -> void:
 	var L := _main.tier
 	p.amulet.cap = 150.0
 	_place_hero()
-	# Owner 2026-11-30: the wave-1 darkness rule holds underground; the surface is
-	# moonlit (tuning surface_dark_mult). Sections 1-4 check the cave rule; 5 the surface.
-	_main.darkness.force_surface = 0
-	_main.darkness.surf_k = -1.0
-	_note("location %d: base darkness %.2f, edge %s, tint k %.2f" % [L, _main.darkness.base, _main.darkness.edge.to_html(false), Tune.f("dark_tint_k")])
-	# 1. CD-1: four charges, hero centred.
+	var w := _main.ward
+	w.navi = 0.0
+	_note("location %d (%s): ward navi %.2f, edge %s" % [L, _main.time_of_day, w.navi, w.edge.to_html(false)])
+	# 1. The ward per charge, hero centred; nothing dims past it.
 	for pct: float in [0.0, 50.0, 100.0, 150.0]:
 		p.amulet.charge = pct
 		_place_hero()
 		await _frames(30)
-		await _shot("darkness-L%d-%d.png" % [L, int(pct)])
-		await _probe("L%d %d%%" % [L, int(pct)], pct == 0.0)
-		_note("L%d %d%%: R %.0f (want %s)" % [L, int(pct), _main.darkness.base_r, {0.0: 210, 50.0: 375, 100.0: 540, 150.0: 600}[pct]])
-	# 2. CD-3: an ordinary enemy at 1.2 R in the dark, and a wind-up at 1.2 R.
+		await _shot("ward-L%d-%d.png" % [L, int(pct)])
+		await _probe("L%d %d%%" % [L, int(pct)], true)
+		var want := AmuletRules.light_radius(pct, Tune.data)
+		_ok(absf(w.light_r - want) < 1.0, "L%d %d%%: ward R %.0f (want %.0f)" % [L, int(pct), w.light_r, want])
+	# 2. Veils: an ordinary enemy and a Навий at 1.2 R.
 	p.amulet.charge = 0.0
-	await _frames(5)
-	var R := _main.darkness.base_r
-	var calm := _spawn("thrower", 1.2 * R)
-	var crawler := _spawn("crawler", -1.2 * R)
-	await _frames(3)
-	crawler.st = "wind"
-	crawler.t = 0.5
-	crawler.process_mode = Node.PROCESS_MODE_INHERIT
-	crawler.stun = 0.0
-	await _frames(2)
-	var vis := calm.find_children("*", "DrawnEnemyVisual", true, false)
-	_note("L%d silhouette: thrower at +%.0f in light %s rim %s; crawler %s at -%.0f glow r %.0f" % [L, 1.2 * R, calm.in_light(),
-		(vis[0] as DrawnEnemyVisual).light_state() if not vis.is_empty() else "(no drawn skin)", crawler.st, 1.2 * R, LightRules.windup_glow_r(crawler.w, crawler.h, Tune.data)])
-	_ok(not calm.in_light(), "L%d: enemy at 1.2 R is outside the light" % L)
-	await _shot("silhouette-L%d.png" % L)
+	_main.nav_light.reveal_t = 0.0
+	_main.nav_light.sparks.clear()
+	await _frames(30)  # the ward eases down from the 150% step
+	var R := AmuletRules.light_radius(0.0, Tune.data)
+	var calm := _spawn("thrower", -1.2 * R)
+	var nav := _spawn("ringer", 1.2 * R)
+	nav.asleep = false
+	calm.position.x = p.position.x - 1.2 * R  # spawn_enemy keeps a spawn gap from the hero
+	nav.position.x = p.position.x + 1.2 * R
+	await _hold([calm, nav], 40)
+	_note("L%d veil: thrower revealed %s a %.2f; Навий nav %s asleep %s at %+.0f revealed %s a %.2f; ward %.0f ring %.2f" % [L, calm.revealed(), calm.modulate.a, nav.is_nav(), nav.asleep, nav.position.x - p.position.x, nav.revealed(), nav.modulate.a, w.light_r, w.ring_k])
+	_ok(calm.revealed() and calm.modulate.a > 0.99, "L%d: an ordinary enemy past the ward is in full" % L)
+	_ok(not nav.revealed() and nav.modulate.a < 0.9, "L%d: the Навий past the ward is a ghost (a %.2f)" % [L, nav.modulate.a])
+	_ok(w.ring_k > 0.5, "L%d: the rune ring shows with a Навий near (%.2f)" % [L, w.ring_k])
+	await _shot("veil-L%d.png" % L)
+	nav.position.x = p.position.x + 0.5 * R
+	await _hold([calm, nav], 40)
+	_note("L%d veil in: Навий at %+.0f revealed %s a %.2f" % [L, nav.position.x - p.position.x, nav.revealed(), nav.modulate.a])
+	_ok(nav.revealed() and nav.modulate.a > 0.95, "L%d: the Навий inside the ward is «явлен» (a %.2f)" % [L, nav.modulate.a])
+	await _shot("veil-L%d-in.png" % L)
 	_clear()
 	await _frames(3)
-	# 3. CD-2: one Flare with a Навий 900 px away, flashes on and off.
+	# 3. One Flare with the Навий outside the ward, flashes on and off.
 	for flash_on: bool in [true, false]:
 		GameSettings.flash_on = flash_on
 		_clear()
+		_main.nav_light.reveal_t = 0.0
 		await _frames(2)
 		_place_hero()
-		var nav := _spawn("ringer", 520.0)
+		var far := 1.3 * AmuletRules.light_radius(100.0, Tune.data)
+		var nv := _spawn("ringer", far)
+		nv.asleep = false
+		nv.position.x = p.position.x + far
 		var tag := "flare-L%d%s" % [L, "" if flash_on else "-noflash"]
 		p.amulet.charge = 100.0
 		await _frames(20)
-		await _shot(tag + "-m0.1.png")
-		var r_before := _main.darkness.light_r
+		_ok(not nv.revealed(), "%s: before, the Навий is veiled" % tag)
 		await _frames(1, { "flare": true })
 		var wait := 0
-		while _main.darkness.wave_t < 0.0 and wait < 60:
+		while _main.nav_light.reveal_t <= 0.0 and wait < 120:
 			await _frames(1)
 			wait += 1
-		_ok(_main.darkness.wave_t >= 0.0, "%s: the light wave started" % tag)
-		# Timed by the wave's own clock (the software renderer of CI runs at a few fps).
+		var t0 := Time.get_ticks_msec()
 		for at: float in [0.1, 0.5, 1.5]:
-			var guard := 0
-			while _main.darkness.wave_t >= 0.0 and _main.darkness.wave_t < at and guard < 600:
+			while Time.get_ticks_msec() - t0 < int(at * 1000.0):
 				await _frames(1)
-				guard += 1
-			var img: Image = await _shot("%s-%.1f.png" % [tag, at])
-			_note("%s t=%.1f: R %.0f, dk %.3f, wave_t %.2f, fps %.0f, nav revealed %s, world flash %.2f" % [tag, at, _main.darkness.light_r, _main.darkness.dk,
-				_main.darkness.wave_t, Engine.get_frames_per_second(), nav.revealed(), _main.flash])
-			if at == 0.5:
-				_ok(_main.darkness.light_r >= 1300.0, "%s 0.5 s: the wave lights the room (R %.0f, before %.0f)" % [tag, _main.darkness.light_r, r_before])
-				_ok(nav.revealed(), "%s 0.5 s: the Навий is revealed" % tag)
-				var _unused := img
-		var g2 := 0
-		while _main.darkness.wave_t >= 0.0 and g2 < 600:
-			await _frames(1)
-			g2 += 1
-		_ok(_main.darkness.wave_t < 0.0, "%s: the wave is over after ~2 s (R %.0f)" % [tag, _main.darkness.light_r])
+			await _shot("%s-%.1f.png" % [tag, at])
+			_note("%s t=%.1f: reveal %.2f, nav revealed %s, world flash %.2f, fps %.0f" % [tag, at, _main.nav_light.reveal_t, nv.revealed() if is_instance_valid(nv) else true, _main.flash, Engine.get_frames_per_second()])
+		_ok(not is_instance_valid(nv) or nv.dead or nv.revealed(), "%s: the Flare reveals the Навий" % tag)
 	GameSettings.flash_on = true
 	_clear()
-	# 4. CD-7 «Глубина тьмы» at 0%.
-	for i in 3:
-		GameSettings.dark_depth = i
-		p.amulet.charge = 0.0
-		_place_hero()
-		await _frames(20)
-		var row := LightRules.depth(i, GameSettings.access_table())
-		await _shot("depth-L%d-%s.png" % [L, String(row.get("id", str(i)))])
-		await _probe("L%d depth %s" % [L, String(row.get("id", ""))], false)
-	GameSettings.dark_depth = LightRules.DEPTH_NORMAL
-	# 5. The moonlit surface at 0%: the scene reads past the light, the circle still shows.
-	_clear()
-	p.amulet.charge = 0.0
-	_main.darkness.force_surface = 1
-	_main.darkness.surf_k = -1.0
-	_place_hero()
-	var moon_e := _spawn("thrower", 1.2 * _main.darkness.base_r)
-	await _frames(30)
-	await _shot("surface-L%d-0.png" % L)
-	await _probe("L%d surface 0%%" % L, false)
-	_ok(_main.darkness.dk < Tune.f("darkness") * 0.5, "L%d surface: darkness %.2f is the moonlit one" % [L, _main.darkness.dk])
-	_ok(not moon_e.in_light(), "L%d surface: the light circle still decides who is lit" % L)
-	_clear()
-	_main.darkness.force_surface = 0
-	_main.darkness.surf_k = -1.0
+	_main.nav_light.reveal_t = 0.0
 	if L == 1:
 		await _first_nav()
 		await _boss_light()

@@ -167,7 +167,7 @@ func _bal_row() -> Dictionary:
 		if int(r.run) == _runs and int(r.tier) == tier:
 			return r
 	var r := { "run": _runs, "tier": tier, "dmg": 0.0, "hp_lair": -1.0, "max_lair": -1.0, "lair_s": -1.0, "boss_s": -1.0,
-		"boss": "", "surica": 0, "forge": 0, "levels": {}, "t_in": _game_frames / 60.0, "t_out": -1.0, "died": false }
+		"boss": "", "surica": 0, "forge": 0, "levels": {}, "t_in": _game_frames / 60.0, "t_out": -1.0, "died": false, "dmg_out": {}, "weapon": {} }
 	_bal.append(r)
 	return r
 
@@ -189,6 +189,36 @@ func _bal_track(p: Player) -> void:
 		r.dmg = float(r.dmg) + (_bal_hp - p.hp)
 	_bal_hp = p.hp
 
+## Pass 7: damage the hero deals, by Hit kind (the bot-vs-model build gap).
+var _boss_dmg: Dictionary = {}
+var _boss_hp: float = 0.0
+
+func _hook_damage() -> void:
+	for e: Enemy in get_tree().get_nodes_in_group("enemies"):
+		if is_instance_valid(e) and not e.has_meta("qa_dmg_hook"):
+			e.set_meta("qa_dmg_hook", true)
+			e.damaged.connect(_on_enemy_damaged)
+
+func _on_enemy_damaged(e: Enemy, amount: float, hit: Hit) -> void:
+	var k: String = Hit.Kind.keys()[hit.kind] if hit else "?"
+	if hit and hit.kind == Hit.Kind.STRIKE and world.player and world.player.weapon:
+		k = "STRIKE:" + world.player.weapon.id
+	if d and d.run:
+		var row := _bal_row()
+		var dout: Dictionary = row.get("dmg_out", {})
+		dout[k] = float(dout.get(k, 0.0)) + amount
+		row["dmg_out"] = dout
+		row["weapon"] = _weapon_info()
+	if e is LairBoss and not _boss_rec.is_empty():
+		_boss_dmg[k] = float(_boss_dmg.get(k, 0.0)) + amount
+		_boss_hp = maxf(_boss_hp, e.max_hp)
+
+func _weapon_info() -> Dictionary:
+	var p := world.player if world else null
+	if p == null or p.weapon == null:
+		return {}
+	return { "id": p.weapon.id, "q": p.weapon.q, "affix": p.weapon.affix, "dmg_mult": p.weapon.dmg_mult(), "quality_mult": p.weapon.quality_mult() }
+
 func _on_run_note(t: String) -> void:
 	_log.append("  [run] " + t)
 	if t.begins_with("boss ") and t.contains(" killed") and d.run:
@@ -196,7 +226,10 @@ func _on_run_note(t: String) -> void:
 			var fr := maxi(1, int(_boss_rec.frames))
 			_jl_ev("boss_end", { "boss": t.get_slice(" ", 1), "fight_ms": roundi((_game_frames - int(_boss_rec.f0)) * 1000.0 / 60.0),
 				"boss_uptime": float(_boss_rec.reach_f) / fr, "phase_reached": int(_boss_rec.phase), "loc": d.run.tier,
-				"hp_out": world.player.hp if world.player else -1.0, "assist": _run_assist })
+				"hp_out": world.player.hp if world.player else -1.0, "assist": _run_assist,
+				"dmg_src": _boss_dmg.duplicate(), "boss_hp": _boss_hp, "weapon": _weapon_info(), "runes": _bal_levels() })
+			_boss_dmg = {}
+			_boss_hp = 0.0
 			_boss_rec = {}
 		var r := _bal_row()
 		r.boss = t.get_slice(" ", 1)
@@ -270,6 +303,8 @@ func _on_room(stage: String, k: int) -> void:
 	_frame_ms.clear()
 	_calls_max = 0
 	if stage == "lair" and d.run and world.player:
+		_boss_dmg = {}  # a fight the hero died in never reached boss_end
+		_boss_hp = 0.0
 		_boss_rec = { "boss": String(d._loc().get("boss", "")), "f0": _game_frames, "reach_f": 0, "frames": 0, "phase": 1 }
 		_jl_ev("lair_enter", { "boss": _boss_rec.boss, "hp_in": world.player.hp, "max_hp": d.run.max_hp, "runes": _bal_levels(), "loc": d.run.tier })
 	if stage == "lair" and d.run and world.player:
@@ -295,6 +330,8 @@ func _physics_process(_dt: float) -> void:
 	if _done:
 		return
 	_frame += 1
+	if _frame % 30 == 0:
+		_hook_damage()
 	if _frame % 600 == 0:
 		_note("heartbeat: frame %d, game %.0f s, phase %s, rooms %d, deaths %d, paused %s, screen %s, ui %s" % [_frame, _game_frames / 60.0,
 			d.phase if d else "-", _rooms, _deaths, get_tree().paused, d.screen if d else null, _ui_names()])
@@ -1176,10 +1213,11 @@ func _on_hero_died(hit: Hit) -> void:
 	var wind := -1
 	if e and _wind_start.has(e.get_instance_id()):
 		wind = roundi((_game_frames - int(_wind_start[e.get_instance_id()])) * 1000.0 / 60.0)
-	var dk: Variant = world.darkness.base if world.darkness else null
+	var dk: Variant = world.ward.light_r if world.ward else null
 	_jl_ev("death", { "killer_id": d.run.killer_id if d.run else "", "hit_kind": Hit.Kind.keys()[hit.kind] if hit else "",
 		"damage": hit.dmg if hit else 0.0, "hp_before": (hit.dmg if hit else 0.0) + maxf(0.0, world.player.hp if world.player else 0.0),
 		"killer_on_screen": e != null and view.has_area() and view.intersects(e.hurt_rect()),
 		"killer_lit": e.revealed() if e else null, "windup_ms": wind, "iframes_left_ms": null,
-		"dark_mutator": null, "darkness": dk, "hits_last_3s": _hits3.size(), "loc": d.run.tier if d.run else 0,
-		"room_k": d.run.room_k if d.run else 0, "god": god, "assist": _run_assist })
+		"dark_mutator": null, "ward_r": dk, "hits_last_3s": _hits3.size(), "loc": d.run.tier if d.run else 0,
+		"room_k": d.run.room_k if d.run else 0, "god": god, "assist": _run_assist,
+		"killer_st": String(e.st) if e else "", "killer_phase": int(e.get("phase")) if e and e.get("phase") != null else 0 })

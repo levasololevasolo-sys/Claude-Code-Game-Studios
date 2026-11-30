@@ -83,11 +83,10 @@ func wanted() -> bool:
 func _ready() -> void:
 	_world = get_parent() as World
 	add_to_group(GROUP)
-	add_to_group(&"vfx_lights")
-	# The cache is part of the room, behind the hero (z -1, under the darkness):
+	# The cache is part of the room, behind the hero (z -1):
 	# a hero at the fire stands in front of it, never inside the flames (user
 	# report 2026-11-28). Its fire glow stays behind him too, lit through the
-	# darkness by light_spots(); only the marker and prompt go over it.
+	# room; only the marker and prompt go over it.
 	z_index = -1
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_glow = Node2D.new()
@@ -99,7 +98,7 @@ func _ready() -> void:
 	add_child(_glow)
 	_ui = Node2D.new()
 	_ui.z_as_relative = false
-	_ui.z_index = Darkness.Z + 2
+	_ui.z_index = Ward.Z + 2
 	_ui.draw.connect(_draw_ui)
 	add_child(_ui)
 	# Load the art now: a texture first loaded in _draw stays blank on the
@@ -134,17 +133,6 @@ func ping() -> void:
 func _hh() -> float:
 	var p := _hero()
 	return p.drawn_height() if p else 107.0
-
-## Light of the cache through the darkness: only a fire cache gives light.
-func light_spots() -> Array[Vector4]:
-	var out: Array[Vector4] = []
-	var la := float(cfg.get("light_a", 0.0))
-	if la > 0.0:
-		var fl := 0.9 + 0.1 * sin(_anim * 9.0)
-		out.append(Vector4(position.x + float(cfg.get("light_dx", 0.0)), position.y - _hh() * 0.3, _hh() * float(cfg.get("light_k", 1.6)) * fl, la))
-	if taken and String(cfg.get("kind", "")) == "chest" and _fly_t < 1.2:
-		out.append(Vector4(position.x, position.y - _hh() * 0.3, _hh() * 0.8, 0.4 * (1.0 - _fly_t / 1.2)))
-	return out
 
 # ---------------- drawing ----------------
 
