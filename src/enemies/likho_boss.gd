@@ -197,6 +197,7 @@ func think(dt: float, hp_pos: Vector2) -> void:
 				vel = Vector2.ZERO
 				for d: int in [-1, 1]:
 					hazards.append({ "kind": "wave", "x": position.x + d * w * 0.5, "dir": d, "t": stat("wave_life"), "hit": false, "v": per_phase("wave_speed") })
+				fx_burst("land_crack", Vector2(position.x, ground() + 14.0), "", BossFx.FOOT, w * 2.6, false, 10.0)
 				if world:
 					world.add_shake(stat("leap_shake"))
 				_rest(0.0)
@@ -564,7 +565,7 @@ func _draw_fx() -> void:
 		if st == "gaze_w":
 			var k := 1.0 - clampf(t / maxf(stat("gaze_wind"), 0.01), 0.0, 1.0)
 			_fx.draw_dashed_line(o, end, Color(eye, 0.35 + 0.5 * k), 2.0, 14.0)
-		else:
+		elif not _draw_gaze_art(o, end, dir):
 			_fx.draw_line(o, end, Color(eye, 0.25), stat("gaze_w") * 1.8)
 			_fx.draw_line(o, end, Color(eye, 0.85), stat("gaze_w") * 0.7)
 			_fx.draw_line(o, end, Color("#fff0d0"), 4.0)
@@ -574,6 +575,13 @@ func _draw_fx() -> void:
 				var wx := float(hz.x)
 				var wh := stat("wave_h")
 				var d := int(hz.dir)
+				var sr := BossFx.row(fx_id(), "shock_wave")
+				if not sr.is_empty():
+					var sf := BossFx.frame_loop(sr, "loop", anim, 12.0)
+					if float(hz.t) < 0.3:
+						sf = BossFx.frame_k(sr, "out", 1.0 - float(hz.t) / 0.3)
+					BossFx.draw(_fx, fx_id(), "shock_wave", sf, Vector2(wx, ground + 8.0), wh * 2.6, 0.0, d < 0)
+					continue
 				_fx.draw_colored_polygon(PackedVector2Array([Vector2(wx - stat("wave_w") * d, ground), Vector2(wx, ground - wh),
 					Vector2(wx + stat("wave_w") * 0.6 * d, ground)]), Color("#5a4a3a"))
 				_fx.draw_polyline(PackedVector2Array([Vector2(wx - stat("wave_w") * d, ground), Vector2(wx, ground - wh),
@@ -585,19 +593,44 @@ func _draw_fx() -> void:
 				var tt := float(hz.t)
 				if tt < 0.0:
 					continue
+				var wr := BossFx.row(fx_id(), "woe")
+				var act := float(hz.get("act", stat("woe_act")))
+				# the painted cloud: gathers over the warning, strikes in the blow
+				var wf := BossFx.frame_k(wr, "in", tt / warn) if tt < warn else \
+					BossFx.span(wr, "loop").x + clampi(int((tt - warn) / maxf(act, 0.01) * 7.0), 0, 6)
+				var painted := BossFx.draw(_fx, fx_id(), "woe", wf, Vector2(px, ground + 6.0), maxf(hw * 2.0, 90.0) * 1.9)
 				if tt < warn:
 					var k := tt / warn
 					_fx.draw_rect(Rect2(px - hw, ground - 8.0, hw * 2.0, 8.0), Color(eye, 0.2 + 0.4 * k))
 					_fx.draw_colored_polygon(_ellipse(Vector2(px, ground - 14.0), 22.0 + 10.0 * k, 9.0 + 4.0 * k), Color(eye, 0.35 + 0.5 * k))
 					_fx.draw_circle(Vector2(px, ground - 14.0), 5.0 + 3.0 * k, Color(0.05, 0.03, 0.02, 0.9))
 					_fx.draw_line(Vector2(px, stat("woe_top")), Vector2(px, ground - 30.0), Color(eye, 0.1 + 0.25 * k), 2.0)
-				else:
+				elif not painted:
 					var k2 := clampf((tt - warn) / float(hz.get("act", stat("woe_act"))), 0.0, 1.0)
 					var by := lerpf(stat("woe_top"), ground - 26.0, minf(k2 * 2.0, 1.0))
 					var bark := Color(String(stats.bark))
 					_fx.draw_line(Vector2(px - hw, by - 10.0), Vector2(px + hw, by + 6.0), bark, 12.0)
 					_fx.draw_line(Vector2(px - hw * 0.3, by - 6.0), Vector2(px - hw * 0.6, by - 30.0), bark, 5.0)
 					_fx.draw_line(Vector2(px + hw * 0.4, by + 2.0), Vector2(px + hw * 0.7, by - 22.0), bark, 5.0)
+
+## The painted gaze: one beam frame stretched from the eye to where it ends,
+## the flash where it strikes. False when there is no art.
+func _draw_gaze_art(o: Vector2, end: Vector2, dir: Vector2) -> bool:
+	var br := BossFx.row(fx_id(), "gaze_beam")
+	var tex := BossFx.texture(br)
+	if tex == null:
+		return false
+	var cell: Array = br.get("cell", [1, 1])
+	var cw := float(cell[0])
+	var ch := float(cell[1])
+	var len := o.distance_to(end)
+	var hgt := stat("gaze_w") * 2.2
+	var f := BossFx.frame_loop(br, "loop", anim, 12.0)
+	_fx.draw_set_transform(o, dir.angle(), Vector2(len / cw, hgt / ch))
+	_fx.draw_texture_rect_region(tex, Rect2(0.0, -ch * 0.5, cw, ch), Rect2(cw * f, 0.0, cw, ch))
+	_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	BossFx.draw(_fx, fx_id(), "gaze_hit", 2 + posmod(int(anim * 12.0), 3), end + Vector2(0, 10), 110.0, 0.0, dir.x < 0.0)
+	return true
 
 ## Phase 3 marks: the bandage over the eye, the hero's sound rings, the «звон»
 ## meter over the head, and the charge's line on the floor.

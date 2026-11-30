@@ -99,6 +99,18 @@ func _one(id: String, strips: Dictionary) -> void:
 		await _frames(2)
 		await _shot("bfx-%s-hazards.png" % id)
 		boss.hazards.clear()
+	# the boss's own moves whose body is a painted effect, held mid-blow
+	for mv: Dictionary in _moves(id, boss, p.position.x, g):
+		boss.st = String(mv.st)
+		boss.t = float(mv.get("t", 0.2))
+		for k: String in mv:
+			if k not in ["st", "t", "shot"]:
+				boss.set(k, mv[k])
+		boss.queue_redraw()
+		boss._fx.queue_redraw()
+		await _frames(2)
+		await _shot("bfx-%s-%s.png" % [id, String(mv.shot)])
+	boss.st = "idle"
 	boss.queue_free()
 	await _frames(2)
 
@@ -111,6 +123,16 @@ func _hazards(id: String, boss: LairBoss, hx: float, g: float) -> Array[Dictiona
 			out.append({ "kind": "pend", "x": hx + 420.0, "t": boss.stat("pend_warn") + boss.stat("pend_act") * 0.6, "hit": true })
 			out.append({ "kind": "wave", "x": hx - 260.0, "dir": 1, "t": boss.stat("wave_life") * 0.5, "hit": true })
 			out.append({ "kind": "pend", "x": hx - 520.0, "t": boss.stat("pend_warn") * 0.6, "hit": true })
+		"morena", "koschei":
+			var sw := boss.stat("spear_warn")
+			var act := boss.stat("spear_act")
+			out.append({ "kind": "spear", "x": hx + 200.0, "t": sw + act * 0.2, "hit": true, "done": true })
+			out.append({ "kind": "spear", "x": hx + 380.0, "t": sw + act * 0.7, "hit": true, "done": true })
+		"likho":
+			var ww := boss.stat("woe_warn")
+			out.append({ "kind": "woe", "x": hx + 220.0, "t": ww * 0.6, "hit": true })
+			out.append({ "kind": "woe", "x": hx + 450.0, "t": ww + boss.stat("woe_act") * 0.5, "hit": true })
+			out.append({ "kind": "wave", "x": hx - 250.0, "dir": -1, "t": 1.0, "hit": true, "v": 300.0 })
 		"yaga":
 			out.append({ "kind": "flask", "p": Vector2(hx + 150.0, g - 260.0), "v": Vector2(200.0, -50.0), "t": 9.0, "brew": "poison" })
 			out.append({ "kind": "flask", "p": Vector2(hx + 300.0, g - 330.0), "v": Vector2(-260.0, 60.0), "t": 9.0, "brew": "slow", "win": true })
@@ -119,4 +141,21 @@ func _hazards(id: String, boss: LairBoss, hx: float, g: float) -> Array[Dictiona
 			out.append({ "kind": "crow", "p": Vector2(hx - 200.0, g - 240.0), "side": -1, "t": 2.0, "warn": 0.5, "dir": Vector2(0.9, 0.4).normalized(), "aim": Vector2(hx, g), "hit": true, "life": 9.0 })
 			out.append({ "kind": "fire", "x": hx - 420.0, "t": 1.0, "hit": true })
 			out.append({ "kind": "wave", "x": hx - 300.0, "dir": -1, "t": 1.0, "hit": true })
+	return out
+
+## Poses {st, t, field: value..., shot} that show a painted move body.
+func _moves(id: String, boss: LairBoss, hx: float, g: float) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	match id:
+		"morena", "koschei":
+			boss.position = Vector2(hx + 380.0, g)
+			boss.face = -1
+			out.append({ "st": "breath", "t": 0.5, "breath_ang": PI + 0.15, "shot": "breath" })
+			out.append({ "st": "scythe", "t": boss.stat("scythe_time") * 0.5, "shot": "arc" })
+		"likho":
+			boss.position = Vector2(hx + 520.0, g)
+			boss.face = -1
+			out.append({ "st": "gaze", "t": 0.8, "gaze_ang": PI - 0.35, "shot": "gaze" })
+	if id == "koschei":
+		out.append({ "st": "idle", "t": 0.0, "tele_t": boss.stat("p1_tele_warn") * 0.5, "tele_x": hx - 260.0, "shot": "tele" })
 	return out
