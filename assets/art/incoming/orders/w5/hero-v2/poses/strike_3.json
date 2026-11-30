@@ -1,0 +1,157 @@
+{
+ "anim": "strike_3",
+ "frames": 9,
+ "cell": 512,
+ "hero_px": 360,
+ "ground_y": 470,
+ "root_x": 220,
+ "fps": 24,
+ "loop": false,
+ "durations": null,
+ "rows": [
+  {
+   "near": [
+    241.6,
+    246.8
+   ],
+   "far": [
+    246.7,
+    286.1
+   ],
+   "angle": -1.7,
+   "far_angle": -1.7,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "gather"
+  },
+  {
+   "near": [
+    216.3,
+    145.7
+   ],
+   "far": [
+    247.8,
+    169.8
+   ],
+   "angle": -2.4896,
+   "far_angle": -2.4896,
+   "layer": "back",
+   "weapon": true,
+   "two_hand": true,
+   "note": "anticipation: rear back, club behind the head, on the toes"
+  },
+  {
+   "near": [
+    223.0,
+    116.3
+   ],
+   "far": [
+    260.5,
+    129.1
+   ],
+   "angle": -2.8125,
+   "far_angle": -2.8125,
+   "layer": "back",
+   "weapon": true,
+   "two_hand": true,
+   "note": "hold the peak (hop)"
+  },
+  {
+   "near": [
+    296.1,
+    159.2
+   ],
+   "far": [
+    294.6,
+    198.8
+   ],
+   "angle": -1.5328,
+   "far_angle": -1.5328,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "slam: smear frame"
+  },
+  {
+   "near": [
+    347.4,
+    349.7
+   ],
+   "far": [
+    318.6,
+    322.5
+   ],
+   "angle": 0.7576,
+   "far_angle": 0.7576,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "impact: club head on the ground, deep squash"
+  },
+  {
+   "near": [
+    349.6,
+    369.2
+   ],
+   "far": [
+    326.6,
+    337.0
+   ],
+   "angle": 0.95,
+   "far_angle": 0.95,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "impact hold (shake)"
+  },
+  {
+   "near": [
+    338.5,
+    358.1
+   ],
+   "far": [
+    313.1,
+    327.8
+   ],
+   "angle": 0.8732,
+   "far_angle": 0.8732,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "lift the club"
+  },
+  {
+   "near": [
+    322.2,
+    349.0
+   ],
+   "far": [
+    293.1,
+    322.1
+   ],
+   "angle": 0.7456,
+   "far_angle": 0.7456,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "lift the club"
+  },
+  {
+   "near": [
+    294.2,
+    336.4
+   ],
+   "far": [
+    259.8,
+    316.8
+   ],
+   "angle": 0.52,
+   "far_angle": 0.52,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "recover"
+  }
+ ]
+}

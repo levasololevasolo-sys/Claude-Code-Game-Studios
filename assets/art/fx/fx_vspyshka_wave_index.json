@@ -1,0 +1,12 @@
+{
+ "model": "procedural (Python, numpy): light ring",
+ "sheets": [
+  {
+   "name": "Vspyshka light wave, 6 frames 512x512",
+   "file": "fx_vspyshka_wave.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "on #FF00FF; fx_vspyshka_wave_alpha.png is the same with a real alpha channel (soft glow keys cleaner)"
+  }
+ ]
+}

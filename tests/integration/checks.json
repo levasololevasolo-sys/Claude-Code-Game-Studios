@@ -501,6 +501,26 @@
 			"owner_feature": "perf budgets (T1)",
 			"est_s": 120
 		},
+		"arena-exit": {
+			"flag": "--arena-exit-check",
+			"args": [],
+			"timeout_s": 1800,
+			"owner_feature": "arena exit after every mini-boss and lair finisher, tiers 1-5 (Водяной dead end)",
+			"est_s": 1200
+		},
+		"room-frame": {
+			"flag": "--room-frame-check",
+			"args": [],
+			"timeout_s": 1800,
+			"owner_feature": "the hero in frame in every tall room, tiers 1-5",
+			"est_s": 1200
+		},
+		"cam": {
+			"flag": "--cam-check",
+			"args": [],
+			"owner_feature": "camera follow (CameraFollow) and fog wave discs",
+			"est_s": 120
+		},
 		"selftest-error": {
 			"flag": "--selftest-error-check",
 			"args": [],

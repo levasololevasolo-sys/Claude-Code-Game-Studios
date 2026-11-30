@@ -1,0 +1,116 @@
+{
+ "anim": "idle",
+ "frames": 6,
+ "cell": 512,
+ "hero_px": 360,
+ "ground_y": 470,
+ "root_x": 220,
+ "fps": 6,
+ "loop": true,
+ "durations": [
+  0.5,
+  0.35,
+  0.45,
+  0.5,
+  0.35,
+  0.45
+ ],
+ "rows": [
+  {
+   "near": [
+    265.9,
+    320.7
+   ],
+   "far": [
+    229.0,
+    312.5
+   ],
+   "angle": 0.3,
+   "far_angle": 0.3,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "breath"
+  },
+  {
+   "near": [
+    265.6,
+    322.2
+   ],
+   "far": [
+    228.7,
+    316.0
+   ],
+   "angle": 0.274,
+   "far_angle": 0.274,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "breath: chest down"
+  },
+  {
+   "near": [
+    265.6,
+    322.2
+   ],
+   "far": [
+    228.7,
+    316.0
+   ],
+   "angle": 0.274,
+   "far_angle": 0.274,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "breath: chest down"
+  },
+  {
+   "near": [
+    265.9,
+    320.7
+   ],
+   "far": [
+    229.0,
+    312.5
+   ],
+   "angle": 0.3,
+   "far_angle": 0.3,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "breath"
+  },
+  {
+   "near": [
+    266.2,
+    319.3
+   ],
+   "far": [
+    229.3,
+    309.0
+   ],
+   "angle": 0.326,
+   "far_angle": 0.326,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "breath: chest up"
+  },
+  {
+   "near": [
+    266.2,
+    319.3
+   ],
+   "far": [
+    229.3,
+    309.0
+   ],
+   "angle": 0.326,
+   "far_angle": 0.326,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "breath: chest up"
+  }
+ ]
+}
