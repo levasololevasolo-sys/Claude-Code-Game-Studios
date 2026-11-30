@@ -33,8 +33,8 @@
       "grave_posts",
       "sunken_tower"
     ],
-    "earth_tex": "res://assets/art/backgrounds/swamp/earth.webp",
-    "earth_tex_scale": 0.8,
+    "earth_tex": "res://assets/art/backgrounds/swamp/earth_tile.webp",
+    "earth_tex_scale": 0.45,
     "earth_tex_dark": 0.45,
     "earth_void_col": "#1e2148",
     "earth_void_near": 1.2,
@@ -85,8 +85,8 @@
       "dead_oak",
       "stone_circle"
     ],
-    "earth_tex": "res://assets/art/backgrounds/forest/earth.webp",
-    "earth_tex_scale": 0.8,
+    "earth_tex": "res://assets/art/backgrounds/forest/earth_tile.webp",
+    "earth_tex_scale": 0.45,
     "earth_tex_dark": 0.45,
     "earth_void_col": "#1f2a3a",
     "earth_void_near": 1.2,
@@ -137,8 +137,13 @@
       "ice_spire",
       "watchtower"
     ],
-    "earth_tex": "res://assets/art/backgrounds/frost/earth.webp",
-    "earth_tex_scale": 0.8,
+    "earth_tex": "res://assets/art/backgrounds/frost/earth_tile.webp",
+    "earth_tex_scale": 0.45,
+    "edge_tex": [
+      "res://assets/art/backgrounds/frost/edge_1.webp"
+    ],
+    "edge_surface": 60,
+    "edge_scale": 0.45,
     "earth_tex_dark": 0.45,
     "earth_void_col": "#26346a",
     "earth_void_near": 1.2,
