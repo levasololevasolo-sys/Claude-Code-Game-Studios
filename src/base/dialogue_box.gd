@@ -49,6 +49,11 @@ var _label: Label
 ## True when the painted parchment box is drawn (dark ink then).
 var _paper: bool = false
 const INK: Color = Color("#2b1a10")
+## Extra box height a choice needs for its wrapped line and buttons, px
+## (the bottom box grows up, the top box down; 0 for a plain line).
+var _grow: float = 0.0
+## Size of one option button at the current text scale, px.
+var _opt: Vector2 = OPT
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -57,8 +62,6 @@ func _ready() -> void:
 	if pause:
 		get_tree().paused = true
 	_label = Label.new()
-	_label.position = box().position + Vector2(40 + _text_dx(), 90)
-	_label.size = Vector2(box().size.x - 80 - _text_dx(), 130 if options.is_empty() else 80)
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	UiFont.size_to(_label, 34)
 	# painted parchment (approved art): dark ink; loaded here, not in _draw
@@ -70,6 +73,21 @@ func _ready() -> void:
 	_label.text = Loc.t(text)
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_label)
+	var tw := BOX.size.x - 80.0 - _text_dx()
+	var text_h := 130.0
+	if not options.is_empty():
+		# the line wraps to as many rows as it needs; the buttons sit under it
+		# and the box grows to hold both (death-scene-nd_kos2.png: they overlapped)
+		var font := _label.get_theme_font("font")
+		var fs := UiFont.px(34)
+		text_h = font.get_multiline_string_size(_label.text, HORIZONTAL_ALIGNMENT_LEFT, tw, fs).y + 6.0
+		var widest := 0.0
+		for o in options:
+			widest = maxf(widest, ThemeDB.fallback_font.get_string_size(Loc.t(o), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(28)).x)
+		_opt = Vector2(maxf(OPT.x, widest + 48.0), OPT.y * UiFont.px(28) / 28.0)
+		_grow = choice_box_h(text_h, _opt.y, _opt_margin()) - BOX.size.y
+	_label.position = box().position + Vector2(40 + _text_dx(), 90)
+	_label.size = Vector2(tw, text_h)
 
 func _process(dt: float) -> void:
 	input.tick(dt)
@@ -82,13 +100,25 @@ func _input(ev: InputEvent) -> void:
 
 ## The box rect on screen, px (bottom, or the top with `top`).
 func box() -> Rect2:
-	return Rect2(Vector2(BOX.position.x, TOP_Y), BOX.size) if top else BOX
+	var h := BOX.size.y + _grow
+	return Rect2(Vector2(BOX.position.x, TOP_Y if top else BOX.end.y - h), Vector2(BOX.size.x, h))
+
+## Height of a choice box: the 90 px header, the line (`text_h`), a 14 px gap,
+## the buttons (`opt_h`) and `margin` under them for the confirm hint — never
+## less than the plain box. Pure.
+static func choice_box_h(text_h: float, opt_h: float, margin: float) -> float:
+	return maxf(BOX.size.y, 90.0 + text_h + 14.0 + opt_h + margin)
+
+## Space under the option buttons for the «выбрать · решить» hint, px
+## (grows with the text scale).
+func _opt_margin() -> float:
+	return 44.0 + float(UiFont.px(30) - 30)
 
 ## The portrait frame on screen, px (rises 80 px above the box; hangs below a top box).
 func portrait_rect() -> Rect2:
 	if top:
 		return Rect2(Vector2(PORTRAIT.position.x, TOP_Y + 60.0), PORTRAIT.size)
-	return PORTRAIT
+	return Rect2(Vector2(PORTRAIT.position.x, box().position.y + PORTRAIT.position.y - BOX.position.y), PORTRAIT.size)
 
 ## Left inset of the speaker name, px from the box edge.
 func _name_x() -> float:
@@ -132,10 +162,12 @@ func _text_dx() -> float:
 ## Button rects of the options, screen px.
 func option_rects() -> Array:
 	var out: Array = []
-	var total := options.size() * OPT.x + (options.size() - 1) * 40.0
-	var x0 := box().position.x + (box().size.x - total) / 2.0
+	var total := options.size() * _opt.x + (options.size() - 1) * 40.0
+	# centred under the text (clear of the portrait)
+	var left := box().position.x + 40.0 + _text_dx()
+	var x0 := left + (box().end.x - 40.0 - left - total) / 2.0
 	for i in options.size():
-		out.append(Rect2(Vector2(x0 + i * (OPT.x + 40.0), box().end.y - OPT.y - 44.0), OPT))
+		out.append(Rect2(Vector2(x0 + i * (_opt.x + 40.0), box().end.y - _opt.y - _opt_margin()), _opt))
 	return out
 
 ## Confirms: picks the selected option (if any) and closes.
@@ -182,8 +214,9 @@ func _draw() -> void:
 		if not UiArt.draw_panel(self, r, "button_hover" if on else "button_normal"):
 			draw_rect(r, Color("#3A2616") if on else Color("#21170F"))
 			draw_rect(r, Color("#FFC94A") if on else Color("#A99C86", 0.6), false, 3.0 if on else 1.5)
-		draw_string_outline(font, r.position + Vector2(0, 38), Loc.t(options[i]), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(28), 5, Color(0.08, 0.05, 0.03))
-		draw_string(font, r.position + Vector2(0, 38), Loc.t(options[i]), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(28), Color("#F2EAD8"))
+		var base := Vector2(0, r.size.y * 0.5 + UiFont.px(28) * 0.35)
+		draw_string_outline(font, r.position + base, Loc.t(options[i]), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(28), 5, Color(0.08, 0.05, 0.03))
+		draw_string(font, r.position + base, Loc.t(options[i]), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(28), Color("#F2EAD8"))
 	_draw_hint("решить", "← → выбрать ·", 26.0)
 
 ## Draws the confirm hint at the box's lower right: `pre` text, then the E key

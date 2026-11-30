@@ -9,6 +9,7 @@ extends RefCounted
 ## Fallbacks for a table without "hud".
 const DEFAULTS: Dictionary = {
 	"res_always_from_run": 3, "omen_from_run": 1, "timer_from_room": 2,
+	"timer_always_from_run": 1,
 	"timer_hint_s": 4.0, "timer_hint": "Когда пропоют петухи, Навь станет злее",
 	"omen_line_s": 5.0, "ember_pop_s": 0.3, "empty_slots_from_run": 1,
 	"shield_always_from_run": 1, "sub_lesson": "sub",
@@ -65,9 +66,12 @@ static func shield(is_staged: bool, n_runs: int, amount: float, c: Dictionary) -
 static func sub_slot(is_staged: bool, has_sub: bool, f: Dictionary, c: Dictionary) -> bool:
 	return not is_staged or has_sub or f.has("lesson_" + String(c.sub_lesson))
 
-## «До третьих петухов»: from the timer_from_room-th room entered. Pure.
-static func timer(is_staged: bool, rooms_seen: int, c: Dictionary) -> bool:
-	return not is_staged or rooms_seen >= int(c.timer_from_room)
+## «До третьих петухов»: in the first runs (before timer_always_from_run
+## finished runs) from the timer_from_room-th room entered, later from the
+## start — so the omen's moon icon (omen_from_run) always stands by the timer
+## (UX-2 п.5 is a first-run rule, п.6 puts the moon next to the timer). Pure.
+static func timer(is_staged: bool, rooms_seen: int, c: Dictionary, n_runs: int = 0) -> bool:
+	return not is_staged or n_runs >= int(c.timer_always_from_run) or rooms_seen >= int(c.timer_from_room)
 
 ## An omen rolls (and its banner shows) from run omen_from_run. Pure.
 static func omen(is_staged: bool, n_runs: int, c: Dictionary) -> bool:

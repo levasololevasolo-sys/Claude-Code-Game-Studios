@@ -14,6 +14,9 @@ const FILL_X1: float = 0.9
 var hero: Player
 var _hp_tex: Texture2D
 var _sh_tex: Texture2D
+## Height the shield row adds under the health bar while it is hidden (UX-2:
+## the run loot line under the bars moves up into its place), px; 0 when shown.
+var lift: float = 0.0
 ## Shown health, easing to the real value (the lost part drains away).
 var _shown: float = -1.0
 
@@ -22,6 +25,12 @@ func _ready() -> void:
 	_hp_tex = UiArt.texture("bar_hp")
 	_sh_tex = UiArt.texture("bar_shield")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+## Height the shield bar adds below the health bar for a bar texture of
+## `tex_size` (Vector2.ZERO = the plain 14 px fallback bar), px. Pure.
+static func shield_row_h(tex_size: Vector2) -> float:
+	var sh := 14.0 if tex_size.x <= 0.0 else tex_size.y * W / tex_size.x
+	return maxf(sh - 4.0, 0.0)
 
 ## Fraction 0..1 of `v` of `cap` (pure).
 static func frac(v: float, cap: float) -> float:
@@ -69,7 +78,9 @@ func _draw() -> void:
 	# shows its two bars from the start (developer report 2026-11-28).
 	# UX-2: in the first run the shield bar shows only while there is shield.
 	if not HudReveal.shield(HudReveal.staged(), HudReveal.runs(), hero.shield, HudReveal.live()):
+		lift = shield_row_h(_sh_tex.get_size() if _sh_tex else Vector2.ZERO)
 		return
+	lift = 0.0
 	var sk := frac(hero.shield, cap)
 	var sy := h - 4.0
 	var sh := 14.0

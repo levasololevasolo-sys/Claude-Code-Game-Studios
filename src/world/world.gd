@@ -688,6 +688,8 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	run_hud.get_bank = func() -> int: return int(get_node("/root/Game").meta.embers) if has_node("/root/Game") else -1
 	run_hud.get_meta_state = func() -> MetaState: return get_node("/root/Game").meta if has_node("/root/Game") else null
 	run_hud.position = HUD_RUN_POS
+	run_hud.base_pos = HUD_RUN_POS
+	run_hud.get_lift = func() -> float: return hero_bars.lift if is_instance_valid(hero_bars) else 0.0
 	layer.add_child(run_hud)
 	add_child(layer)
 	hud_layer = layer

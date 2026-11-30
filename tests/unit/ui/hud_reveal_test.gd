@@ -2,7 +2,7 @@
 extends GdUnitTestSuite
 
 func _c() -> Dictionary:
-	return HudReveal.cfg({ "hud": { "res_always_from_run": 3, "timer_from_room": 2, "omen_from_run": 1, "empty_slots_from_run": 1, "shield_always_from_run": 1, "sub_lesson": "sub" } })
+	return HudReveal.cfg({ "hud": { "res_always_from_run": 3, "timer_from_room": 2, "timer_always_from_run": 1, "omen_from_run": 1, "empty_slots_from_run": 1, "shield_always_from_run": 1, "sub_lesson": "sub" } })
 
 func test_unstaged_shows_everything() -> void:
 	var c := _c()
@@ -54,3 +54,18 @@ func test_data_table_has_hud_block() -> void:
 	var c := HudReveal.cfg(UnlockFlow.table())
 	assert_int(int(c.res_always_from_run)).is_equal(3)
 	assert_str(String(c.timer_hint)).is_not_empty()
+
+func test_timer_waits_for_room_two_only_in_the_first_run() -> void:
+	# Arrange
+	var c := _c()
+	# Act / Assert: run 1 (0 finished) hides it in room 1, run 2 shows it at once
+	assert_bool(HudReveal.timer(true, 1, c, 0)).is_false()
+	assert_bool(HudReveal.timer(true, 1, c, 1)).is_true()
+	assert_bool(HudReveal.timer(true, 0, c, 3)).is_true()
+
+func test_hidden_shield_row_lifts_the_loot_line_by_its_height() -> void:
+	# Arrange: a 420x60 bar texture scales to 420 wide, 60 high
+	var tex := Vector2(420, 60)
+	# Act / Assert: the row adds its height less the 4 px overlap; the plain bar 10
+	assert_float(HeroBars.shield_row_h(tex)).is_equal_approx(56.0, 0.01)
+	assert_float(HeroBars.shield_row_h(Vector2.ZERO)).is_equal_approx(10.0, 0.01)

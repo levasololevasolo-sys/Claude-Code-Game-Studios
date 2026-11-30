@@ -70,11 +70,12 @@
       "line": "Пепел помнит каждую твою победу. Чем гуще он, тем злее Навь — и тем щедрее."
     }
   ],
-  "_note_hud": "UX-2 (ux-designer ТЗ): the run HUD opens element by element in a real run. res_always_from_run: the location resource shows at 0 only from this many finished runs; omen_from_run: omens roll from this run; timer_from_room: «До третьих петухов» shows from the n-th room entered, with timer_hint for timer_hint_s s the first time; omen_line_s: the omen banner's one line, then a moon icon by the timer; ember_pop_s: «Угли» pop when they appear; empty_slots_from_run: empty build-bar slots drawn from this run; shield_always_from_run: before it the shield bar shows only while shield > 0; sub_lesson: the U slot shows after lesson_<id>. See src/ui/hud_reveal.gd.",
+  "_note_hud": "UX-2 (ux-designer ТЗ): the run HUD opens element by element in a real run. res_always_from_run: the location resource shows at 0 only from this many finished runs; omen_from_run: omens roll from this run; timer_from_room: «До третьих петухов» shows from the n-th room entered (only before timer_always_from_run finished runs; later from the start, so the omen moon has its timer), with timer_hint for timer_hint_s s the first time; omen_line_s: the omen banner's one line, then a moon icon by the timer; ember_pop_s: «Угли» pop when they appear; empty_slots_from_run: empty build-bar slots drawn from this run; shield_always_from_run: before it the shield bar shows only while shield > 0; sub_lesson: the U slot shows after lesson_<id>. See src/ui/hud_reveal.gd.",
   "hud": {
     "res_always_from_run": 3,
     "omen_from_run": 1,
     "timer_from_room": 2,
+    "timer_always_from_run": 1,
     "timer_hint_s": 4.0,
     "timer_hint": "Когда пропоют петухи, Навь станет злее",
     "omen_line_s": 5.0,

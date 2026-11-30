@@ -26,6 +26,11 @@ var get_run: Callable
 var get_bank: Callable
 ## Returns the MetaState (home bank) or null. Injected by World.
 var get_meta_state: Callable
+## Returns how far up the line moves (px), injected by World: HeroBars.lift,
+## the hidden shield row's height (UX-2: «Угли» rise into its place).
+var get_lift: Callable
+## Top-left of the line with the shield bar shown, 1080p px (set by World).
+var base_pos: Vector2 = Vector2.ZERO
 ## Last seen value of each entry key (the first sight of a key does not pop).
 var _last: Dictionary = {}
 ## Active pops: {key, n, t}.
@@ -93,6 +98,8 @@ static func add_pop(pops: Array[Dictionary], key: String, n: int) -> void:
 	pops.append({ "key": key, "n": n, "t": 0.0 })
 
 func _process(dt: float) -> void:
+	if get_lift.is_valid():
+		position = base_pos - Vector2(0.0, float(get_lift.call()))
 	var run: RunState = get_run.call() if get_run.is_valid() else null
 	if run == null:
 		var meta: MetaState = get_meta_state.call() if get_meta_state.is_valid() else null

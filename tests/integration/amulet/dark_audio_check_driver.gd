@@ -83,7 +83,9 @@ func _run() -> void:
 	for i in 8:  # real frames: the first ones after the room load are long
 		await _wait(0.2)
 	var lp := _music_lp()
-	_note(lp != null and _lp_on(&"Music") and lp.cutoff_hz < 1100.0, "charge 0: Music low-pass on at %.0f Hz (target 900, charge %.1f, time_scale %.2f)" % [lp.cutoff_hz if lp else -1.0, p.amulet.charge, Engine.time_scale])
+	# the target is the data's (dark_audio.json filter.lo, A-07 raised it 900 -> 1600)
+	var lo_hz := DarkAudio.cutoff_for(0.0, _da.cfg.get("filter", {}) as Dictionary)
+	_note(lp != null and _lp_on(&"Music") and lp.cutoff_hz < lo_hz * 1.15, "charge 0: Music low-pass on at %.0f Hz (target %.0f, charge %.1f, time_scale %.2f)" % [lp.cutoff_hz if lp else -1.0, lo_hz, p.amulet.charge, Engine.time_scale])
 	_note(_lp_on(&"Amb"), "charge 0: Amb low-pass on")
 	_note(_da.heard.size() == 1 and _playing("presence_growl"), "wolf outside the light heard: %d voice(s), growl loop %s" % [_da.heard.size(), _playing("presence_growl")])
 	_text = "ЗАРЯД 0%%\nсрез Music %.0f Гц\nAmb %s\nслышно врагов: %d (%s)" % [lp.cutoff_hz, "фильтр" if _lp_on(&"Amb") else "открыт", _da.heard.size(), "рык" if _playing("presence_growl") else "—"]
