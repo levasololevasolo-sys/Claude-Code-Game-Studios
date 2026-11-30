@@ -437,8 +437,6 @@
     "depth_dark": 0.05,
     "gate_seal_cells": 3,
     "roots_time": 0.6,
-    "cam_fall_lead": 120,
-    "cam_fall_speed": 600,
     "minimap_px_per_module": 20, "_minimap_px_per_module": "review r2 D7: at 10 px a module the minimap showed 2-3 specks; 20 shows the rooms around the hero",
     "minimap_size": [
       320,
@@ -545,11 +543,11 @@
     "finish_inv": 0.6, "finish_charge": 40.0, "finish_heal": 5.0,
     "kinds": ["knight"]
   },
-  "_note_nav_light": "«Явь и Навь» (overhaul plan Б-4, Б-10, У-15; src/amulet/nav_light.gd, src/world/brazier.gd): enemies.json nav creatures outside light take dark_mult damage, lose no limbs and a parry does not catch them; a Flare reveals the room for reveal_time s; a parry in the dark strikes a spark of spark_r px for spark_time s; a brazier lit by a Flare within brazier_reach px keeps a brazier_r px light; unrevealed they fade to the silhouette colour at silhouette_a (fade = blend speed /s). braziers_per_room: fires stood in each combat room of a graph level (first run too).",
+  "_note_nav_light": "«Явь и Навь» (overhaul plan Б-4, Б-10, У-15; src/amulet/nav_light.gd, src/world/brazier.gd): enemies.json nav creatures outside light take dark_mult damage, lose no limbs and a parry does not catch them; a Flare reveals the room for reveal_time s; a parry strikes a spark of spark_r px for spark_time s, lit before the parry is decided when parry_reveals (CD-01, r4), so a parried Навья is caught; a brazier lit by a Flare within brazier_reach px keeps a brazier_r px light; unrevealed they fade to the silhouette colour at silhouette_a (fade = blend speed /s). braziers_per_room: fires stood in each combat room of a graph level (first run too).",
   "nav_light": {
     "dark_mult": 0.5, "reveal_time": 4.0, "spark_r": 160.0, "spark_time": 1.2,
     "brazier_r": 230.0, "brazier_reach": 420.0, "silhouette": "#4a5872", "silhouette_a": 0.3, "fade": 6.0,
-    "braziers_per_room": 1
+    "braziers_per_room": 1, "parry_reveals": true
   },
   "_note_dissolve": "Death dissolve (fix-plan P2-6, src/enemies/enemy.gd _dead_tick, assets/shaders/death_dissolve.gdshader): seconds an ordinary enemy burns away after death; 0 = removed at once. Bosses keep their own death.",
   "death_dissolve": 0.55,
@@ -684,7 +682,7 @@
   "limb_word_time": 1.6,
   "limb_shake": 9.0,
   "limb_elite_hits_needed": 3,
-  "death_sever_chance": 0.3,
+  "death_sever_chance": 0.0,
   "_parry_note": "Parry (GDD parry): window s from the press, cooldown s, whiff lock s (no strike, dash or parry), stun on the attacker s, stun on a boss s (0 = none), hit-stop s, shake, spark time s. Reflect (§3.5, P5-P7): a shot reaching the hero in the window flies back at its shooter at x parry_reflect_speed, deals x parry_reflect_dmg of its damage to enemies, knockback parry_reflect_kb px/s.",
   "parry_window": 0.18,
   "parry_cooldown": 0.6,
@@ -797,7 +795,8 @@
   "_route_paths": "ТЗ GD-05 «Тёмная тропа» (src/run/route_paths.gd): the rest stops of from_tiers get a second door into the same next location; chosen, RunState.path holds it to the end of that location: dark_add more darkness (the larger of it and a room's dark mutator, never the sum), elite_add on the elite chance, the location's first rune offer rar_bump rarity steps up, embers x embers_mult (inside embers_cap), surica_extra more guaranteed Сурица doors.",
   "rune_level_carry": true,
   "_surica_due": "balance pass 4 (design/balance/balance-pass-4-2026-11-29.md, rerate 2026-11-29 problem 1): from location surica_due_from on, the first fork of a location carries one Сурица door when a rune can be raised (DoorRules.surica_due, RunState.surica_shown); rune_level_carry: a combat-slot rune taken over another keeps the old one's level (RunBuild.take). Together the build reaches about 4 guaranteed raises a run, the level the sim's raise model assumes.",
-  "rune_level_dmg": [1.0, 1.35, 1.7],
+  "rune_level_dmg": [1.0, 1.5, 2.0],
+  "_rune_level_dmg": "balance pass 6 (design/balance/balance-pass-6-2026-11-30.md): was [1.0, 1.35, 1.7]; run_sim DPS Л5/Л1 was x1.82, GD-02 asks >= x2.0, now x2.03",
   "_build_growth": "balance pass 3 (design/balance/balance-pass-3-2026-11-29.md, developer decision 2026-11-29: raise build growth from +8.6% to about +15% a location). rune_level_dmg: the slot rune's level multiplies that slot's own hit (Удар, Рывок, Вспышка; RunBuild.level_k). surica_min_bosses 1 -> 0: the Сурица door opens on the first run (DoorRules.unlocks). svarog_per_run stays 2 (the forge stands in svarog_locs [2, 4], one free upgrade a visit, so a 3rd free one was unreachable and it shut the paid third; rerate 2026-11-29). tier_hp and the boss and mini-boss hp rows went up with it, measured by tools/balance/run_sim.tscn.",
   "svarog_dry_runs": 3,
   "svarog_dry_mult": 2.0,

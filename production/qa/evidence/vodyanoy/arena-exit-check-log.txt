@@ -1,0 +1,230 @@
+  rune taken: stribog_a (offer ["stribog_a", "stribog_f", "stribog_s"])
+OK   the run starts on a graph level
+  dangerous door: fork 2 gate 3 -> vodyanoy
+  fork 2 gates: arms , meet , miniboss 
+  mini-boss vodyanoy waits in room 25
+  gate 3 of fork 2 entered: { "type": "miniboss", "god": "", "id": "vodyanoy" }, others closed by roots
+tier 1: vodyanoy in room 25
+  mini-boss vodyanoy killed (first: sealed): trophy laid
+OK   tier 1 vodyanoy: falls at 0 hp
+OK   tier 1 vodyanoy: kneels and waits for the finisher
+OK   tier 1 vodyanoy: the finisher plays to its end on interact
+OK   tier 1 vodyanoy: control is back after the finisher (scripted false, scene <null>, paused false)
+screenshot arena-1-vodyanoy-after.png
+  trophy taken: vodyanoy
+OK   tier 1 vodyanoy: the trophy is taken with interact
+OK   tier 1 vodyanoy: the trail's shrine (room 26) is reachable on foot from where he fell
+reach from (142, 328): 340 stands, rooms [25, 26, 40, 39, 27, 41, 45, 46]
+OK   tier 1 vodyanoy: the fork's junction (room 27) below the trail is reachable on foot
+  shrine 6 reached: reward { "type": "miniboss", "god": "", "id": "vodyanoy", "first": true }
+  mini-boss share: +60 embers, +6 res
+OK   tier 1 vodyanoy: the shrine pays «Хозяйская доля» (+60)
+OK   tier 1 vodyanoy: the level goes on after the shrine (phase level)
+OK   tier 1 vodyanoy: the hero is in the frame on all 20 floor spots of the trail rooms [25, 26]
+screenshot arena-1-vodyanoy-lowest-floor.png
+  lair door entered
+  boss kikimora light window 3.5 s (n_weak 1)
+  trophy vodyanoy arms the lair boss kikimora
+  enter lair tier 1 room 3 (w 2200, packs 0), reward {  }, hp 100000
+OK   tier 1: the lair holds its boss
+  bark lair: Ну, здравствуй, хозяин.
+  arms drop (boss): sub totem ★☆☆ [], pity { "e": 0, "l": 1 }
+  boss kikimora killed: +40 embers
+OK   tier 1 kikimora: the finisher plays to its end on interact
+OK   tier 1 kikimora: control is back after the finisher (scripted false, scene <null>, paused false)
+  cleared lair 3 -> reward { "type": "lair", "god": "" } at x 1550 (room w 2200)
+OK   tier 1 kikimora: the lair clears after the finisher (phase reward)
+screenshot arena-1-kikimora-after.png
+  lair gods offered: ["perun", "veles", "stribog"]
+  lair god chosen: perun (of ["perun", "veles", "stribog"])
+  god voice perun: Бей, пока гремит. Потом поздно.
+  rune taken: perun_s (offer ["perun_s", "perun_a", "perun_p"])
+  doors (since_god 0, gap_need 2): Привал
+OK   tier 1 kikimora: the doors open after the reward (phase doors, 1 doors)
+OK   tier 1 kikimora: the hero is in the frame at every door []
+screenshot arena-1-kikimora-doors.png
+  enter door 0: Привал
+  enter haven tier 1 room 3 (w 1700, packs 0), reward {  }, hp 100000
+  haven weakness: Говорят про Лихо Одноглазое: У Лиха один глаз: его слепит свет и зеркальце, а соль не пускает за порог.
+Лихо раскрывают в свете: Дажбог, зеркальце, соль, Вспышка.
+  haven: healed +0 to 100, save written true to user://ci_arena-exit.json
+  doors (since_god 0, gap_need 2): Дальше: Тёмный бор, На заставу с добычей (E дважды)
+OK   tier 1 kikimora: interact at a door leads on (stage lair -> haven)
+  enter level tier 2 seed 304389271: 51 rooms, 2 forks (3,2 trails), 18 packs, 8 chests, attempts 1, reward 1 {  }
+  dangerous door: fork 2 gate 2 -> leshy
+  fork 2 gates: surica , miniboss 
+  mini-boss leshy waits in room 31
+  gate 2 of fork 2 entered: { "type": "miniboss", "god": "", "id": "leshy" }, others closed by roots
+tier 2: leshy in room 31
+  mini-boss leshy killed (first: sealed): trophy laid
+OK   tier 2 leshy: falls at 0 hp
+OK   tier 2 leshy: kneels and waits for the finisher
+OK   tier 2 leshy: the finisher plays to its end on interact
+OK   tier 2 leshy: control is back after the finisher (scripted false, scene <null>, paused false)
+screenshot arena-2-leshy-after.png
+  trophy taken: leshy
+OK   tier 2 leshy: the trophy is taken with interact
+OK   tier 2 leshy: the trail's shrine (room 32) is reachable on foot from where he fell
+reach from (142, 181): 384 stands, rooms [31, 32, 39, 40, 33, 41, 43, 42, 50, 44, 49]
+OK   tier 2 leshy: the fork's junction (room 33) below the trail is reachable on foot
+  shrine 6 reached: reward { "type": "miniboss", "god": "", "id": "leshy", "first": true }
+  mini-boss share: +60 embers, +6 res
+OK   tier 2 leshy: the shrine pays «Хозяйская доля» (+60)
+OK   tier 2 leshy: the level goes on after the shrine (phase level)
+OK   tier 2 leshy: the hero is in the frame on all 20 floor spots of the trail rooms [31, 32]
+screenshot arena-2-leshy-lowest-floor.png
+  lair door entered
+  boss likho light window 3.5 s (n_weak 1)
+  trophy leshy arms the lair boss likho
+  enter lair tier 2 room 3 (w 2200, packs 0), reward {  }, hp 100000
+OK   tier 2: the lair holds its boss
+  bark lair: Сюда. Он ждёт.
+  arms drop (boss): sub axes ★☆☆ [], pity { "e": 1, "l": 2 }
+  boss likho killed: +40 embers
+OK   tier 2 likho: the finisher plays to its end on interact
+OK   tier 2 likho: control is back after the finisher (scripted false, scene <null>, paused false)
+  cleared lair 3 -> reward { "type": "lair", "god": "" } at x 1550 (room w 2200)
+OK   tier 2 likho: the lair clears after the finisher (phase reward)
+screenshot arena-2-likho-after.png
+  lair gods offered: ["stribog", "veles", "perun"]
+  lair god chosen: stribog (of ["stribog", "veles", "perun"])
+  god voice stribog: Что взял, отпусти. Что отпустил, забудь.
+  rune taken: stribog_d (offer ["stribog_d", "stribog_f", "stribog_s"])
+  doors (since_god 0, gap_need 1): Привал
+OK   tier 2 likho: the doors open after the reward (phase doors, 1 doors)
+OK   tier 2 likho: the hero is in the frame at every door []
+screenshot arena-2-likho-doors.png
+  enter door 0: Привал
+  enter haven tier 2 room 3 (w 1700, packs 0), reward {  }, hp 100000
+  haven weakness: Говорят про Морена: Морена тает от купальского огня и весеннего Ярилы. Ветер — её слуга.
+Морену раскрывают в свете: Купала, Ярило, Дажбог, Вспышка.
+  haven: healed +0 to 100, save written true to user://ci_arena-exit.json
+  doors (since_god 0, gap_need 1): Дальше: Царство Морены, Тёмная тропа, На заставу с добычей (E дважды)
+OK   tier 2 likho: interact at a door leads on (stage lair -> haven)
+  enter level tier 3 seed 304389271: 51 rooms, 2 forks (3,2 trails), 18 packs, 6 chests, attempts 1, reward 1 {  }
+  dangerous door: fork 2 gate 2 -> metelitsa
+  fork 2 gates: surica , miniboss 
+  mini-boss metelitsa waits in room 31
+  gate 2 of fork 2 entered: { "type": "miniboss", "god": "", "id": "metelitsa" }, others closed by roots
+tier 3: metelitsa in room 31
+  mini-boss metelitsa killed (first: sealed): trophy laid
+OK   tier 3 metelitsa: falls at 0 hp
+OK   tier 3 metelitsa: kneels and waits for the finisher
+OK   tier 3 metelitsa: the finisher plays to its end on interact
+OK   tier 3 metelitsa: control is back after the finisher (scripted false, scene <null>, paused false)
+screenshot arena-3-metelitsa-after.png
+  trophy taken: metelitsa
+OK   tier 3 metelitsa: the trophy is taken with interact
+OK   tier 3 metelitsa: the trail's shrine (room 32) is reachable on foot from where he fell
+reach from (142, 181): 384 stands, rooms [31, 32, 39, 40, 33, 41, 43, 42, 50, 44, 49]
+OK   tier 3 metelitsa: the fork's junction (room 33) below the trail is reachable on foot
+  shrine 6 reached: reward { "type": "miniboss", "god": "", "id": "metelitsa", "first": true }
+  mini-boss share: +60 embers, +6 res
+OK   tier 3 metelitsa: the shrine pays «Хозяйская доля» (+60)
+OK   tier 3 metelitsa: the level goes on after the shrine (phase level)
+OK   tier 3 metelitsa: the hero is in the frame on all 20 floor spots of the trail rooms [31, 32]
+screenshot arena-3-metelitsa-lowest-floor.png
+  lair door entered
+  boss morena light window 3.5 s (n_weak 1)
+  trophy metelitsa arms the lair boss morena
+  enter lair tier 3 room 3 (w 2200, packs 0), reward {  }, hp 100000
+OK   tier 3: the lair holds its boss
+  bark lair: Чую его. Большой.
+  arms drop (boss): arm jumphammer ★★★ [a_stribog], pity { "e": 2, "l": 3 }
+  boss morena killed: +40 embers
+OK   tier 3 morena: the finisher plays to its end on interact
+OK   tier 3 morena: control is back after the finisher (scripted false, scene <null>, paused false)
+  cleared lair 3 -> reward { "type": "lair", "god": "" } at x 1550 (room w 2200)
+OK   tier 3 morena: the lair clears after the finisher (phase reward)
+screenshot arena-3-morena-after.png
+  lair gods offered: ["veles", "perun", "kupala"]
+  lair god chosen: veles (of ["veles", "perun", "kupala"])
+  god voice veles: Мёртвые мои. Ты пока нет.
+  rune taken: veles_f (offer ["veles_f", "veles_s", "veles_a"])
+  doors (since_god 0, gap_need 1): Привал
+OK   tier 3 morena: the doors open after the reward (phase doors, 1 doors)
+OK   tier 3 morena: the hero is in the frame at every door []
+screenshot arena-3-morena-doors.png
+  enter door 0: Привал
+  enter haven tier 3 room 3 (w 1700, packs 0), reward {  }, hp 100000
+  haven weakness: Говорят про Змей Горыныч: Змея рубят громом Перуна, а солью присыпают раны, чтобы головы не росли. Огонь ему родня.
+Горыныча раскрывают в свете: Перун, соль, Вспышка.
+  haven: healed +0 to 100, save written true to user://ci_arena-exit.json
+  doors (since_god 0, gap_need 1): Дальше: Калинов мост, Тёмная тропа, На заставу с добычей (E дважды)
+OK   tier 3 morena: interact at a door leads on (stage lair -> haven)
+  enter level tier 4 seed 304389271: 39 rooms, 2 forks (2,2 trails), 19 packs, 6 chests, attempts 1, reward 1 {  }
+  dangerous door: fork 2 gate 2 -> solovey
+  fork 2 gates: svarog svarog, miniboss 
+  mini-boss solovey waits in room 22
+  gate 2 of fork 2 entered: { "type": "miniboss", "god": "", "id": "solovey" }, others closed by roots
+tier 4: solovey in room 22
+  mini-boss solovey killed (first: sealed): trophy laid
+OK   tier 4 solovey: falls at 0 hp
+OK   tier 4 solovey: kneels and waits for the finisher
+OK   tier 4 solovey: the finisher plays to its end on interact
+OK   tier 4 solovey: control is back after the finisher (scripted false, scene <null>, paused false)
+screenshot arena-4-solovey-after.png
+  trophy taken: solovey
+OK   tier 4 solovey: the trophy is taken with interact
+OK   tier 4 solovey: the trail's shrine (room 23) is reachable on foot from where he fell
+reach from (158, 167): 438 stands, rooms [22, 23, 28, 29, 24, 30, 32, 31, 37, 33, 35, 36]
+OK   tier 4 solovey: the fork's junction (room 24) below the trail is reachable on foot
+  shrine 5 reached: reward { "type": "miniboss", "god": "", "id": "solovey", "first": true }
+  mini-boss share: +60 embers, +6 res
+OK   tier 4 solovey: the shrine pays «Хозяйская доля» (+60)
+OK   tier 4 solovey: the level goes on after the shrine (phase level)
+OK   tier 4 solovey: the hero is in the frame on all 20 floor spots of the trail rooms [22, 23]
+screenshot arena-4-solovey-lowest-floor.png
+  lair door entered
+  boss gorynych light window 4.0 s (n_weak 2)
+  trophy solovey arms the lair boss gorynych
+  enter lair tier 4 room 3 (w 1280, packs 0), reward {  }, hp 100000
+OK   tier 4: the lair holds its boss
+  bark lair: Хозяин дома. Постучу.
+  arms drop (boss): arm batog ★★☆ [], pity { "e": 3, "l": 4 }
+  boss gorynych killed: +40 embers
+OK   tier 4 gorynych: the finisher plays to its end on interact
+OK   tier 4 gorynych: control is back after the finisher (scripted false, scene <null>, paused false)
+  cleared lair 3 -> reward { "type": "lair", "god": "" } at x 630 (room w 1280)
+OK   tier 4 gorynych: the lair clears after the finisher (phase reward)
+screenshot arena-4-gorynych-after.png
+  lair gods offered: ["stribog", "veles", "kupala"]
+  lair god chosen: stribog (of ["stribog", "veles", "kupala"])
+  god voice stribog: Свистит? Значит, мимо тебя.
+  rune taken: stribog_s (offer ["stribog_s", "stribog_p", "stribog_f"])
+  doors (since_god 0, gap_need 1): Привал
+OK   tier 4 gorynych: the doors open after the reward (phase doors, 1 doors)
+OK   tier 4 gorynych: the hero is in the frame at every door []
+screenshot arena-4-gorynych-doors.png
+  enter door 0: Привал
+  enter haven tier 4 room 3 (w 1700, packs 0), reward {  }, hp 100000
+  haven weakness: Говорят про Кощей Бессмертный: Смерть Кощея — на конце иглы. Мокошь держит нить его смерти, осина бьёт нежить.
+Кощея раскрывают в свете: Мокошь, осиновый кол, Вспышка.
+  haven: healed +0 to 100, save written true to user://ci_arena-exit.json
+  doors (since_god 0, gap_need 1): Дальше: Кощеево царство, Тёмная тропа, На заставу с добычей (E дважды)
+OK   tier 4 gorynych: interact at a door leads on (stage lair -> haven)
+  enter level tier 5 seed 304389271: 49 rooms, 2 forks (3,2 trails), 12 packs, 6 chests, attempts 5, reward 1 {  }
+  dangerous door: fork 2 gate 2 -> viy
+  fork 2 gates: surica , miniboss 
+  mini-boss viy waits in room 27
+  gate 2 of fork 2 entered: { "type": "miniboss", "god": "", "id": "viy" }, others closed by roots
+tier 5: viy in room 27
+  mini-boss viy killed (first: sealed): trophy laid
+OK   tier 5 viy: falls at 0 hp
+OK   tier 5 viy: kneels and waits for the finisher
+OK   tier 5 viy: the finisher plays to its end on interact
+OK   tier 5 viy: control is back after the finisher (scripted false, scene <null>, paused false)
+screenshot arena-5-viy-after.png
+  trophy taken: viy
+OK   tier 5 viy: the trophy is taken with interact
+OK   tier 5 viy: the trail's shrine (room 28) is reachable on foot from where he fell
+reach from (115, 186): 587 stands, rooms [27, 24, 25, 28, 26, 36, 37, 29, 30, 31, 40, 41, 47, 32, 48, 42, 33, 34]
+OK   tier 5 viy: the fork's junction (room 29) below the trail is reachable on foot
+  shrine 6 reached: reward { "type": "miniboss", "god": "", "id": "viy", "first": true }
+  mini-boss share: +60 embers, +6 res
+OK   tier 5 viy: the shrine pays «Хозяйская доля» (+60)
+OK   tier 5 viy: the level goes on after the shrine (phase level)
+OK   tier 5 viy: the hero is in the frame on all 20 floor spots of the trail rooms [27, 28]
+screenshot arena-5-viy-lowest-floor.png
+tier 5: the lair is the finale, covered by needle_real_check
+DONE: 0 failed checks

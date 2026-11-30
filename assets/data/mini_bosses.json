@@ -3,8 +3,8 @@
   "ttk": {
     "blows_per_s": 1.6,
     "uptime": 0.4,
-    "dps_growth": 0.21,
-    "build_dps1": 37.7,
+    "dps_growth": 0.26,
+    "build_dps1": 38.1, "_build6": "design/balance/balance-pass-6-2026-11-30.md: rune_level_dmg 1.5/2.0; the sim median built boss dps 38.1/52.1/62.6/71.8/77.2 = +26%/location linear",
     "_build3": "design/balance/balance-pass-3-2026-11-29.md: the sim's median built boss dps is now 38.1/46.7/54.3/62.8/69.9 (rune_level_dmg, Сурица from run 1, svarog_per_run 3) = build_dps1 38.1 and +21%/location linear",
     "_build": "design/balance/balance-pass-2-2026-11-29.md: dps_growth was 0.35; the sim (tools/balance/run_sim.tscn) measures the median built boss dps 35.6/38.8/42.1/46.9/47.9 a location = +8.6%/location, and build_dps1 = that location-1 median. The TTK tests (mini_boss_test, boss_ttk_test) measure against it, not the bare sword",
     "lo": 45,
@@ -126,6 +126,7 @@
       "pull": {
         "kind": "pull",
         "anim": "attack1",
+        "sfx": { "wind": "vod_croak", "act": "vod_whirl" },
         "wind": 0.8,
         "act": 1.5,
         "force": 240,
@@ -136,6 +137,7 @@
       "spout": {
         "kind": "zone",
         "anim": "attack2",
+        "sfx": { "warn": "vod_spout_warn", "act": "vod_spout" },
         "look": "spout",
         "from": "hero",
         "offsets": [
@@ -152,6 +154,7 @@
       "spouts": {
         "kind": "zone",
         "anim": "attack2",
+        "sfx": { "warn": "vod_spout_warn", "act": "vod_spout" },
         "look": "spout",
         "from": "hero",
         "offsets": [
@@ -171,6 +174,8 @@
       "drowners": {
         "kind": "summon",
         "anim": "attack3",
+        "look": "drowned",
+        "sfx": { "wind": "vod_croak", "act": "vod_rise" },
         "kinds": [
           "bloat",
           "crawler"
@@ -184,6 +189,7 @@
       "wave": {
         "kind": "line",
         "anim": "attack1",
+        "sfx": { "wind": "vod_croak", "act": "vod_wave" },
         "look": "wave",
         "both": true,
         "speed": 420,
