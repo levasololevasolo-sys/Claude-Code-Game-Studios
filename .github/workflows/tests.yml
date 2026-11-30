@@ -36,7 +36,9 @@ jobs:
       # Two-way rooms (owner 2026-11-30): every door of a room reaches every
       # other door, and no pit in a room is left without a way back up.
       - name: Check rooms are two-way
-        run: python3 tools/level-proto/two_way.py .
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 tools/level-proto/two_way.py .
 
   unit:
     name: Run GdUnit4 Tests
