@@ -784,7 +784,8 @@ var _collar: Dictionary = {}
 ## A short piece of neck over the line where the head's art was cut, opaque on
 ## the line and fading to either side, so the head reads as growing from it.
 func _draw_collar() -> void:
-	if _collar.is_empty():
+	if _collar.is_empty() or float(_collar.w) <= 0.0:
+		_collar = {}
 		return
 	var c: Vector2 = _collar.c
 	var into: Vector2 = _collar.into
