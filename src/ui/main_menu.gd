@@ -95,6 +95,7 @@ func _ready() -> void:
 	_hint.add_theme_color_override("font_color", Color(0.6, 0.6, 0.55))
 	_hint.position = Vector2(160, 1000)
 	add_child(_hint)
+	BuildInfo.add_label(self)  # DO-02: the build stamp, bottom-right
 	show_main()
 
 ## True when any slot holds a save.

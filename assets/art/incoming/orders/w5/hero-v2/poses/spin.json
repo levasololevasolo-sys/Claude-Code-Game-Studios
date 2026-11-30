@@ -1,0 +1,109 @@
+{
+ "anim": "spin",
+ "frames": 6,
+ "cell": 512,
+ "hero_px": 360,
+ "ground_y": 470,
+ "root_x": 220,
+ "fps": 20,
+ "loop": true,
+ "durations": null,
+ "rows": [
+  {
+   "near": [
+    306.4,
+    261.2
+   ],
+   "far": [
+    266.8,
+    261.2
+   ],
+   "angle": 0.0,
+   "far_angle": 0.0,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "whirl 0 deg (club forward)"
+  },
+  {
+   "near": [
+    281.2,
+    261.2
+   ],
+   "far": [
+    241.6,
+    261.2
+   ],
+   "angle": 0.0,
+   "far_angle": 0.0,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "whirl 60 deg (club forward)"
+  },
+  {
+   "near": [
+    230.8,
+    261.2
+   ],
+   "far": [
+    270.4,
+    261.2
+   ],
+   "angle": 3.1416,
+   "far_angle": 3.1416,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "whirl 120 deg (club behind)"
+  },
+  {
+   "near": [
+    205.6,
+    261.2
+   ],
+   "far": [
+    245.2,
+    261.2
+   ],
+   "angle": 3.1416,
+   "far_angle": 3.1416,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "whirl 180 deg (club behind)"
+  },
+  {
+   "near": [
+    230.8,
+    261.2
+   ],
+   "far": [
+    270.4,
+    261.2
+   ],
+   "angle": 3.1416,
+   "far_angle": 3.1416,
+   "layer": "back",
+   "weapon": true,
+   "two_hand": true,
+   "note": "whirl 240 deg (club behind)"
+  },
+  {
+   "near": [
+    281.2,
+    261.2
+   ],
+   "far": [
+    241.6,
+    261.2
+   ],
+   "angle": 0.0,
+   "far_angle": 0.0,
+   "layer": "back",
+   "weapon": true,
+   "two_hand": true,
+   "note": "whirl 300 deg (club forward)"
+  }
+ ]
+}

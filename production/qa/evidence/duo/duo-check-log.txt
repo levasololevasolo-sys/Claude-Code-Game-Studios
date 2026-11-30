@@ -1,0 +1,22 @@
+OK   tree runs after the start gift is closed (paused false)
+OK   storm: shock 0 after the slam, wall crawler hp 359, neighbour hp 386 (< 400)
+screenshot duo-storm.png
+OK   black: cursed b dead true, corpse bolt hit c: hp 392 of 400
+screenshot duo-black.png
+OK   dawn: blind after one disk 3 of 4 (two ricochets: >= 3)
+screenshot duo-dawn.png
+OK   kupala_night: bonfires 1, hero hp 30 -> 35 (healed), neighbour burning true
+screenshot duo-kupala-night.png
+OK   white_black: blind died true, neighbours blinded 2 of 2
+screenshot duo-white-black.png
+OK   dark_navi: left 790 -> 733, right 1010 -> 865 (pulled >= 10 px), cursed left gloom 3.9 s
+screenshot duo-dark-navi.png
+OK   khors_leg: ring disks 6, orbit 2
+screenshot legend-khors.png
+OK   semargl_leg: dogs 2 (2), flying 2
+screenshot legend-semargl.png
+OK   svyatovit_leg: front hp 389, back hp 389 (< 400 both), back exposed true
+screenshot legend-svyatovit.png
+OK   chernobog_leg: hero hp 40 -> 42, hurt_mult 1.25
+screenshot legend-chernobog.png
+DONE: 0 failed checks
