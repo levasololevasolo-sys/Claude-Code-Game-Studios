@@ -138,7 +138,7 @@ func test_vent_cycle_has_a_telegraph_before_the_fire() -> void:
 	var warn := float(lv.vent_warn)
 	var burn := float(lv.vent_burn)
 	assert_float(c).is_equal(3.0)
-	assert_float(warn).is_equal(0.6)
+	assert_float(warn).is_equal(0.9)  # 0.6 -> 0.9: bot 7c, the tell was too short on L4
 	assert_str(FireVent.phase_at(0.1, c, warn, burn)).is_equal("idle")
 	assert_str(FireVent.phase_at(c - burn - warn + 0.01, c, warn, burn)).is_equal("warn")
 	assert_str(FireVent.phase_at(c - burn + 0.01, c, warn, burn)).is_equal("burn")
