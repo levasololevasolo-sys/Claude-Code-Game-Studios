@@ -49,9 +49,7 @@
     "birds_every": [20, 40],
     "birds_n": [5, 9],
     "birds_speed": 170,
-    "birds_col": "#0a0d16",
-    "earth_tint": "#c8c8e8",
-    "earth_recolor": 0.3
+    "birds_col": "#0a0d16"
   },
   "forest": {
     "cave_back": "#16140f",
@@ -102,9 +100,7 @@
     "birds_every": [20, 40],
     "birds_n": [5, 9],
     "birds_speed": 170,
-    "birds_col": "#0a0d16",
-    "earth_tint": "#b89a68",
-    "earth_recolor": 0.75
+    "birds_col": "#0a0d16"
   },
   "frost": {
     "cave_back": "#141a24",
@@ -156,8 +152,6 @@
     "birds_n": [5, 9],
     "birds_speed": 170,
     "birds_col": "#0a0d16",
-    "earth_tint": "#c8d8f0",
-    "earth_recolor": 0.6,
     "edge_tex": ["res://assets/art/backgrounds/frost/edge_1.webp"],
     "edge_surface": 60,
     "edge_scale": 0.45
