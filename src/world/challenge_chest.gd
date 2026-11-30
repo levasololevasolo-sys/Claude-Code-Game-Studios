@@ -32,7 +32,8 @@ var _cfg: Dictionary = {}
 
 ## Which chest of `chests` (level.chests rows) is the challenge, and its kind:
 ## {i, kind}, i = -1 for none. Rolled from the level seed (no game stream used).
-## Ordinary chests only, not in a nook (the заклятый клад's place).
+## Ordinary chests only: the arena / gauntlet ones (ChestPlacement), never a
+## nook (the заклятый клад's place).
 static func pick(chests: Array, rooms: Array, lseed: int, tier: int, navi: int, first_run: bool, cfg: Dictionary) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = lseed * 7 + 13
@@ -40,10 +41,17 @@ static func pick(chests: Array, rooms: Array, lseed: int, tier: int, navi: int, 
 	ch += minf(float(cfg.get("navi_chance_step", 0.0)) * navi, float(cfg.get("navi_chance_cap", 0.0)))
 	if rng.randf() >= ch:
 		return { "i": -1, "kind": "" }
+	# §3.7: the arena / gauntlet chests (challenge_ok); levels made before the
+	# placement rules fall back to any ordinary chest out of a nook or the entry.
 	var pool: Array = []
+	var any_ok := false
+	for c: Dictionary in chests:
+		any_ok = any_ok or bool(c.get("challenge_ok", false))
 	for i in chests.size():
 		var c: Dictionary = chests[i]
 		if bool(c.get("rich", false)) or bool(c.get("vault", false)):
+			continue
+		if any_ok and not bool(c.get("challenge_ok", false)):
 			continue
 		var ri := int(c.get("room", -1))
 		if ri >= 0 and ri < rooms.size() and String((rooms[ri] as Dictionary).get("kind", "")) in ["nook", "entry"]:

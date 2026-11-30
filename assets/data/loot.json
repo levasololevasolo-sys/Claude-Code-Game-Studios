@@ -192,7 +192,7 @@
     "expand_t": 0.6,
     "calm_r": 420,
     "hide_r": 250,
-    "label_y": -132
+    "label_y": -172
   },
   "beam": {
     "_note": "The light column over a weapon on the floor, by rarity (Weapon.colour). h = px, w = px, sparks = motes rising in it.",
@@ -266,5 +266,37 @@
         "heart_chance": 0.35
       }
     }
+  },
+  "placement": {
+    "_note": "Where chests stand (design/gdd/loot-and-chests.md §3.7, ChestPlacement): the worth follows the room's risk. keep = room kinds whose template C marks stay, with the chance (hall only with a pack in the room when hall_needs_fight); add = kinds that get a chest by their far exit, biggest fights first (min_pack = enemies in the room, max a level); grade_min = the lowest grade there; clear_first = kinds whose chest opens only once the room is cleared; door_gap = cells kept clear of a door. Challenge chests come from the add chests. Budget: hall 0.25 and one arena chest keep the ordinary chest income of a level about as before (≈5 chest-means a level: hall 1.1, nook 2.0, arena 1 × sturdy+, gauntlet ≈0.5 × ornate; was hall C × 0.5 ≈ 2.4 + nook 2.0).",
+    "keep": {
+      "secret": 1.0,
+      "nook": 1.0,
+      "yard": 1.0,
+      "hall": 0.25
+    },
+    "hall_needs_fight": true,
+    "add": {
+      "arena": {
+        "max": 1,
+        "min_pack": 3
+      },
+      "gauntlet": {
+        "max": 1,
+        "min_pack": 0,
+        "door_gap": 1
+      }
+    },
+    "grade_min": {
+      "nook": "plain",
+      "yard": "plain",
+      "hall": "plain",
+      "arena": "sturdy",
+      "gauntlet": "ornate"
+    },
+    "clear_first": [
+      "arena"
+    ],
+    "door_gap": 3
   }
 }

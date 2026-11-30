@@ -47,3 +47,9 @@ func test_trial_broken_only_on_hp_loss() -> void:
 	assert_bool(ChallengeChest.trial_broken(100.0, 100.0)).is_false()
 	assert_bool(ChallengeChest.trial_broken(100.0, 120.0)).is_false()
 	assert_bool(ChallengeChest.trial_broken(100.0, 97.0)).is_true()
+
+func test_pick_prefers_challenge_ok_chests() -> void:
+	var ch := _chests()
+	ch.append({ "room": 1, "challenge_ok": true })
+	for s in 30:
+		assert_int(int(ChallengeChest.pick(ch, _rooms(), s, 3, 0, false, CFG).i)).is_equal(5)

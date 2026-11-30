@@ -1068,13 +1068,13 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 		meta0 == null or meta0.runs <= 1, Tune.table("loot").get("challenge", {}))
 	for ci in (level.chests as Array).size():
 		var c: Dictionary = level.chests[ci]
-		# One node either way: a Chest made and then swapped for the challenge
-		# chest was never freed (a leak at exit in every level with one).
-		var ch: Chest = ChallengeChest.new() if ci == int(chal.i) else Chest.new()
+		var ch: Chest = ChallengeChest.new() if ci == int(chal.i) else Chest.new()  # one node, no orphan
 		if ch is ChallengeChest:
 			(ch as ChallengeChest).kind = String(chal.kind)
 		ch.world = self
 		ch.rich = bool(c.rich)
+		ch.grade_min = String(c.get("grade_min", ""))  # loot-and-chests §3.7
+		ch.clear_room = int(c.room) if bool(c.get("clear", false)) and not ch is ChallengeChest else -1
 		ch.vault = bool(c.get("vault", false))
 		if ch.vault:
 			ch.seal = String((level.rooms[int(c.room)] as Dictionary).get("seal", ""))

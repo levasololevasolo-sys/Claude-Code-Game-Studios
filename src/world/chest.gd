@@ -28,11 +28,16 @@ var is_open: bool = false
 var near: bool = false
 ## Ordinary chest grade (ChestLoot.PLAIN / STURDY / ORNATE); "" = not rolled yet.
 var grade: String = ""
+## Loot-and-chests §3.7: the lowest grade of this spot ("" = any) and the room
+## that must be cleared before it opens (-1 = none), from ChestPlacement.
+var grade_min: String = ""
+var clear_room: int = -1
 ## Seconds since open() (-1 = closed); the loot comes at shake_t.
 var open_t: float = -1.0
 ## True once the lid popped and the loot was given.
 var looted: bool = false
 var _gt: float = 0.0
+var _locked: bool = false
 var _anim: Dictionary = {}
 ## The name tag node (TAG_Z, over the hero); it draws via _draw_tag.
 var _tag: Node2D
@@ -62,14 +67,29 @@ func roll_grade() -> void:
 	if world and world.director and world.director.run:
 		tier = int(world.director.run.tier)
 		rs = int(world.director.run.run_seed)
-	grade = ChestLoot.roll_grade(ChestLoot.spot_u(rs, position), tier, Navi.level, Tune.table("loot").get("grades", {}))
+	var g: Dictionary = Tune.table("loot").get("grades", {})
+	grade = at_least(ChestLoot.roll_grade(ChestLoot.spot_u(rs, position), tier, Navi.level, g), grade_min, g.get("order", []))
+
+## Grade `got` raised to `floor_g` when it is lower in `order` (plain < sturdy < ornate).
+static func at_least(got: String, floor_g: String, order: Array) -> String:
+	return floor_g if floor_g != "" and order.find(floor_g) > order.find(got) else got
+
+## True while the chest waits for its room to be cleared (an enemy of the room alive).
+func locked() -> bool:
+	if clear_room < 0 or is_open or world == null or world.level_room == null:
+		return false
+	for e: Enemy in world.get_tree().get_nodes_in_group("enemies"):
+		if not e.dead and not e.prop and world.level_room.room_at(e.position) == clear_room:
+			return true
+	return false
 
 func _physics_process(dt: float) -> void:
 	_gt += dt
 	var p := world.player if world else null
 	near = p != null and is_instance_valid(p) and not p.dead and absf(p.position.x - position.x) < Tune.f("chest_reach") \
 		and absf(p.position.y - position.y) < 60.0
-	if near and not is_open and not p.scripted and _wants_open(dt):
+	_locked = near and not is_open and locked()
+	if near and not is_open and not _locked and not p.scripted and _wants_open(dt):
 		open()
 	if open_t >= 0.0:
 		open_t += dt
@@ -145,7 +165,7 @@ func _enter_tree() -> void:
 ## Height of a world label over the floor, px: above the hero's head, so the
 ## hero standing by the chest or a weapon does not hide it (loot.json card.label_y).
 static func label_y() -> float:
-	return float((Tune.table("loot").get("card", {}) as Dictionary).get("label_y", -132.0))
+	return float((Tune.table("loot").get("card", {}) as Dictionary).get("label_y", -172.0))
 
 ## Shake offset and tilt (degrees) at time `t` of the shake, the lid pop squash.
 static func shake_at(t: float, anim: Dictionary) -> Vector3:
@@ -216,6 +236,10 @@ func _draw_tag() -> void:
 	var y := label_y()
 	_tag.draw_string_outline(font, Vector2(-140, y - 20.0), Loc.t(title()), HORIZONTAL_ALIGNMENT_CENTER, 280, UiFont.px(17), 5, Color(0.02, 0.02, 0.03, 0.85))
 	_tag.draw_string(font, Vector2(-140, y - 20.0), Loc.t(title()), HORIZONTAL_ALIGNMENT_CENTER, 280, UiFont.px(17), glow.lightened(0.2))
+	if _locked:
+		_tag.draw_string_outline(font, Vector2(-140, y), Loc.t("Сначала очисти комнату"), HORIZONTAL_ALIGNMENT_CENTER, 280, UiFont.px(16), 4, Color(0.02, 0.02, 0.03, 0.8))
+		_tag.draw_string(font, Vector2(-140, y), Loc.t("Сначала очисти комнату"), HORIZONTAL_ALIGNMENT_CENTER, 280, UiFont.px(16), Color("#ff9a7a"))
+		return
 	var pt := GameSettings.prompt(prompt_text())  # the bound key, "" with key prompts off
 	if pt != "":
 		_tag.draw_string_outline(font, Vector2(-120, y), pt, HORIZONTAL_ALIGNMENT_CENTER, 240, UiFont.px(16), 4, Color(0.02, 0.02, 0.03, 0.8))
