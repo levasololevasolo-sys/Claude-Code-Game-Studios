@@ -179,6 +179,7 @@ func _run() -> void:
 	var rars := ["c", "r", "e", "l"]
 	var drops: Array[WeaponDrop] = []
 	for i in 4:
+		_d.run.arms_auto = 0  # the run's auto-drop cap is not what this checks
 		var wpn := _d.drop_from("boss", spots[i], "arm", rars[i])
 		_check(wpn != null and wpn.rarity() == rars[i], "a %s weapon drops" % rars[i])
 	for wd in _w.get_children():

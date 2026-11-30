@@ -1,4 +1,4 @@
-  rune taken: perun_f (offer ["perun_f", "perun_s", "perun_d"])
+  rune taken: kupala_p (offer ["kupala_p", "kupala_s", "kupala_f"])
 OK   the run reaches the Swamp level
 OK   found a floor for 4 chests (room try 0)
 OK   every chest look is set before opening
@@ -10,27 +10,27 @@ screenshot loot-chest-shake.png
   chest (sturdy ×1.36) opened: +24 embers, +4 res, gifts {  }, weapon -
 OK   the lid pops after the shake
 OK   sturdy chest gave 24 embers (want 24.5 ± 1)
-OK   sturdy chest gave болотное железо (0 → 4)
+OK   sturdy chest gave болотное железо (1 → 5)
 OK   loot bursts out as 8 motes
 screenshot loot-chest-flash.png
 screenshot loot-chest-motes.png
-OK   the motes reach the hero (13 collected)
+OK   the motes reach the hero (14 collected)
 OK   a «+N» popup shows over the hero
 screenshot loot-chest-popup.png
   chest (plain ×0.78) opened: +14 embers, +3 res, gifts {  }, weapon -
-  chest (ornate ×2.14) opened: +38 embers, +6 res, gifts { "light": 25.0 }, weapon -
-  arms drop (cache): arm ringsword ★★☆ [], pity { "e": 1, "l": 1 }
-  cache chest opened: +40 embers, heal 0, gifts { "light": 25.0 }, weapon ringsword
+  arms drop (cache): arm ringsword ★☆☆ [], pity { "e": 1, "l": 1 }
+  chest (ornate ×2.14) opened: +38 embers, +7 res, gifts { "light": 25.0 }, weapon ringsword
+  cache chest opened: +40 embers, heal 0, gifts {  }, weapon -
 screenshot loot-chests-open.png
 OK   plain chest gave its loot
 OK   sturdy chest gave its loot
 OK   ornate chest gave its loot
 OK   cache chest gave its loot
-  arms drop (boss): arm koromyslo ★★★ [a_perun], pity { "e": 2, "l": 2 }
+  arms drop (boss): arm koromyslo ★★★ [a_svarog], pity { "e": 2, "l": 2 }
 OK   a c weapon drops
-  arms drop (boss): arm jumphammer ★☆☆ [], pity { "e": 3, "l": 3 }
+  arms drop (boss): arm arrowspear ★★★ [a_svarog], pity { "e": 3, "l": 3 }
 OK   a r weapon drops
-  arms drop (boss): arm frostscythe ★☆☆ [], pity { "e": 0, "l": 4 }
+  arms drop (boss): arm oslop ★★★ [a_svarog], pity { "e": 0, "l": 4 }
 OK   a e weapon drops
   arms drop (boss): arm thunderpike ★☆☆ [], pity { "e": 0, "l": 0 }
 OK   a l weapon drops
@@ -44,17 +44,17 @@ screenshot loot-card.png
 OK   the card opens the tip and lore after a moment with no enemy near
 screenshot loot-card-full.png
 OK   the card hides when the hero walks off
-OK   a kill bursts 2 motes
+OK   a kill bursts 1 motes
 screenshot loot-kill.png
 OK   challenge chest names: Сторожевой ларь, Ларец Мары
 screenshot loot-challenge-chests.png
 OK   the guard chest raises an elite (thrower, blink)
 screenshot loot-challenge-guard.png
-  challenge chest (guard) opened: +40 embers, +6 res, gifts { "light": 25.0 }, weapon -
+  challenge chest (guard) opened: +40 embers, +6 res, gifts {  }, weapon -
 OK   the guard chest opens when its guard dies (+44 embers)
 OK   the Мара trial runs (10 kills to make)
 screenshot loot-challenge-trial.png
-  arms drop (knight): arm batog ★★☆ [], pity { "e": 1, "l": 1 }
+  arms drop (knight): arm batog ★☆☆ [], pity { "e": 1, "l": 1 }
   challenge chest (trial) opened: +60 embers, +9 res, gifts { "heart": 1 }, weapon batog r
 OK   N kills with no hp lost open the casket (+100 embers)
 screenshot loot-challenge-won.png
