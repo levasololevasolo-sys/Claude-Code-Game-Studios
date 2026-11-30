@@ -1,15 +1,16 @@
 // Underground back wall of a graph level (src/world/level_backdrop.gd). Drawn
 // on one rect covering the whole level in world space; `rooms` is the level's
-// module grid (RGBA float: r = depth band, g = room top y, b = room id, a = 1 in
-// a room). Pixels in surface rooms (band 0) are transparent, so the sky backdrop
+// module grid (RGBA float: r = depth band, g = room top y, b = room id, a = the
+// room's height in modules, 0 outside a room). Pixels in surface rooms (band 0) are transparent, so the sky backdrop
 // shows; pixels in underground rooms get a layered cave: a far wall with
 // parallax, rock pillars, stalactites hanging from the room top, glowing dots
 // (fungi, embers or ice by location) and, in the deep band, Navi cracks.
 // Optional `cave_tex` replaces the procedural far wall (seamless art).
 // With `tex_fit_room` the painted cave scenes (art drop 057/065/073/081) are
 // fitted to the room instead of tiled: x repeats (the art is made seamless in
-// x by tools/asset-pipeline/navart/layout.py), y spans one module height from
-// the room top; the optional `cave_mid_tex` (transparent arches, 058/066/...)
+// x by tools/asset-pipeline/navart/layout.py), y spans the room from its top
+// to its floor (at least fit_rows modules; a taller room scales the art up
+// evenly, level-review LR-35: no stretched rows, no band edge in a tall hall); the optional `cave_mid_tex` (transparent arches, 058/066/...)
 // lies over it at a faster parallax, and the procedural stones, stalactites
 // and roots are left out (the art has its own). Target: Compatibility and
 // Forward+, two extra texture reads per pixel at most.
@@ -91,8 +92,8 @@ void fragment() {
 	// far wall, parallax 0.35
 	vec2 qf = wpos - cam * 0.65;
 	vec3 col;
-	float fit_h = module_px.y * fit_rows;
-	// 0 at the room top, 1 one painted-height below (clamped: the floor rows stretch)
+	float fit_h = max(module_px.y * fit_rows, module_px.y * info.a);
+	// 0 at the room top, 1 at the room floor
 	float fy = clamp((wpos.y - top_y) / fit_h, 0.0, 1.0);
 	if (use_tex && tex_fit_room) {
 		vec2 ts = vec2(textureSize(cave_tex, 0));

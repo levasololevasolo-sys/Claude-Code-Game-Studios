@@ -130,7 +130,8 @@ static func ground_at(surf: Array, x: float, y: float, keep: float) -> float:
 	return best
 
 ## Room grid texture for the cave shader: one texel per module, r = depth band,
-## g = room top y (px), b = room id, a = 1 inside a room.
+## g = room top y (px), b = room id, a = room height in modules inside a room
+## (0 outside), so the painted cave spans a tall room floor to vault (LR-35).
 static func room_image(level: Dictionary, gw: int, gh: int, mh: int, cell: float) -> Image:
 	var img := Image.create(maxi(gw, 1), maxi(gh, 1), false, Image.FORMAT_RGBAF)
 	img.fill(Color(0, 0, 0, 0))
@@ -138,7 +139,7 @@ static func room_image(level: Dictionary, gw: int, gh: int, mh: int, cell: float
 		for y in range(int(r.y), int(r.y) + int(r.h)):
 			for x in range(int(r.x), int(r.x) + int(r.w)):
 				if x >= 0 and y >= 0 and x < gw and y < gh:
-					img.set_pixel(x, y, Color(float(int(r.get("band", 0))), float(r.y) * mh * cell, float(int(r.get("i", 0))) * 0.37, 1.0))
+					img.set_pixel(x, y, Color(float(int(r.get("band", 0))), float(r.y) * mh * cell, float(int(r.get("i", 0))) * 0.37, maxf(float(r.get("h", 1)), 1.0)))
 	return img
 
 func _build_cave() -> void:

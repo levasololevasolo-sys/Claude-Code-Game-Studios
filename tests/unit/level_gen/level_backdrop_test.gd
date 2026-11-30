@@ -68,3 +68,10 @@ func test_room_image_marks_bands_and_empty_modules() -> void:
 	assert_float(img.get_pixel(2, 0).a).is_equal(0.0)
 	# g = the room's top y in px.
 	assert_float(img.get_pixel(2, 1).g).is_equal(360.0)
+
+func test_room_image_alpha_is_room_height_for_tall_rooms() -> void:
+	# LR-35: the cave shader fits its art to the whole room height.
+	var lvl := { "rooms": [{ "x": 0, "y": 0, "w": 1, "h": 3, "band": 1, "i": 0 }] }
+	var img := LevelBackdrop.room_image(lvl, 1, 3, 9, 40.0)
+	assert_float(img.get_pixel(0, 0).a).is_equal(3.0)
+	assert_float(img.get_pixel(0, 2).a).is_equal(3.0)
