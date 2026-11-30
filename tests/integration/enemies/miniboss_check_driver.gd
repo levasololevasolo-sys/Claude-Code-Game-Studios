@@ -137,6 +137,20 @@ func _one(id: String) -> void:
 	await get_tree().physics_frame
 	Input.action_release(&"interact")
 	var fw: WeakRef = weakref(fin)
+	# Frames of the scene itself: each blow and the burst (finishers.json beats).
+	var beats: Dictionary = fin.row.get("beats", {})
+	var marks: Array = []
+	for b: String in beats:
+		if b.begins_with("strike") or b == "burst":
+			marks.append([b, float(beats[b]) + 0.08])
+	if beats.has("burst"):
+		marks.append(["after", float(beats.burst) + 0.9])
+	marks.sort_custom(func(a: Array, b: Array) -> bool: return float(a[1]) < float(b[1]))
+	for mk: Array in marks:
+		var at := float(mk[1])
+		await _wait(func() -> bool: return fw.get_ref() == null or (fw.get_ref() as BossFinisher).t >= at, 600)
+		if fw.get_ref() != null:
+			await _shot("mb-%s-fin-%s.png" % [id, mk[0]])
 	var gone := await _wait(func() -> bool: return fw.get_ref() == null or (fw.get_ref() as BossFinisher).is_done(), 900)
 	_ok(gone, "%s: the finisher scene ends" % id)
 	var bw: WeakRef = weakref(boss)

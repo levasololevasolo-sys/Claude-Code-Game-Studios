@@ -126,6 +126,7 @@
       "pull": {
         "kind": "pull",
         "anim": "attack1",
+        "sfx": { "wind": "vod_croak", "act": "vod_whirl" },
         "wind": 0.8,
         "act": 1.5,
         "force": 240,
@@ -136,6 +137,7 @@
       "spout": {
         "kind": "zone",
         "anim": "attack2",
+        "sfx": { "warn": "vod_spout_warn", "act": "vod_spout" },
         "look": "spout",
         "from": "hero",
         "offsets": [
@@ -152,6 +154,7 @@
       "spouts": {
         "kind": "zone",
         "anim": "attack2",
+        "sfx": { "warn": "vod_spout_warn", "act": "vod_spout" },
         "look": "spout",
         "from": "hero",
         "offsets": [
@@ -171,6 +174,8 @@
       "drowners": {
         "kind": "summon",
         "anim": "attack3",
+        "look": "drowned",
+        "sfx": { "wind": "vod_croak", "act": "vod_rise" },
         "kinds": [
           "bloat",
           "crawler"
@@ -184,6 +189,7 @@
       "wave": {
         "kind": "line",
         "anim": "attack1",
+        "sfx": { "wind": "vod_croak", "act": "vod_wave" },
         "look": "wave",
         "both": true,
         "speed": 420,

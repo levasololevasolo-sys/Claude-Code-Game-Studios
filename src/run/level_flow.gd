@@ -257,7 +257,10 @@ static func open_sky(r: Dictionary) -> bool:
 	return int(r.get("band", 0)) == 0
 
 func _physics_process(dt: float) -> void:
-	if is_queued_for_deletion():  # the level is being left (arena exit): no room updates
+	# The lair or the haven replaces the level within one frame (World._clear_room
+	# frees this node at the frame's end): a last tick here would clamp the new
+	# room's camera to a level room (Лихо, Морена: the «Привал» door off screen).
+	if is_queued_for_deletion():
 		return
 	var p := world.player if world else null
 	if p == null or not is_instance_valid(p) or p.dead:

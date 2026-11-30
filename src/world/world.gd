@@ -376,6 +376,10 @@ func _ready() -> void:
 			var rtc: Node = (load("res://tests/integration/run/route_check_driver.gd") as GDScript).new()
 			rtc.set("out_dir", a.trim_prefix("--route-check="))
 			add_child(rtc)
+		elif a.begins_with("--arena-exit-check="):  # Водяной dead end (2026-11-30): exits after every finisher
+			var aec: Node = (load("res://tests/integration/run/arena_exit_check_driver.gd") as GDScript).new()
+			aec.set("out_dir", a.trim_prefix("--arena-exit-check="))
+			add_child(aec)
 		elif a.begins_with("--mbrun-check="):  # redesign БС-1: door, trophy, share
 			var mbr: Node = (load("res://tests/integration/run/miniboss_run_check_driver.gd") as GDScript).new()
 			mbr.set("out_dir", a.trim_prefix("--mbrun-check="))
