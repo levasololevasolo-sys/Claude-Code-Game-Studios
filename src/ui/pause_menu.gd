@@ -109,6 +109,7 @@ func _ready() -> void:
 	gap.custom_minimum_size = Vector2(0, 14)
 	_box.add_child(gap)
 	_box.add_child(hint)
+	BuildInfo.add_label(self)  # DO-02: the build stamp, bottom-right
 	_buttons[0].grab_focus.call_deferred()
 
 func _add(text: String, cb: Callable) -> Button:

@@ -176,16 +176,18 @@ func test_enemy_strike_marked_arm_never_cuts() -> void:
 	assert_bool(e.arm_off).is_false()
 	assert_float(d).is_equal_approx(4.0, 0.0001)
 
-func test_enemy_parry_in_attack_cuts_arm_once() -> void:
+# Owner decision 30.11 (r4 plan, decision 2): ordinary enemies keep their limbs.
+func test_ordinary_enemy_parry_in_attack_only_stuns() -> void:
 	var e := _enemy(Ringer.new(), "ringer")
 	e.st = "swipe"
-	assert_str(e.parried(POS.x - 60.0)).is_equal("arm")
-	assert_bool(e.arm_off).is_true()
-	assert_float(e.stun).is_greater(0.0)
-	e.st = "swipe"
 	assert_str(e.parried(POS.x - 60.0)).is_equal("stun")
-	assert_int(e.orphan_parts.size()).is_equal(1)
-	_free_parts(e)
+	assert_bool(e.arm_off).is_false()
+	assert_int(e.orphan_parts.size()).is_equal(0)
+
+func test_only_the_knight_keeps_limb_zones() -> void:
+	var rows := Tune.table("limb_zones").keys().filter(func(k: Variant) -> bool: return not String(k).begins_with("_"))
+	assert_array(rows).contains_exactly(["knight"])
+	assert_bool((Tune.table("limb_zones")["knight"] as Dictionary).has("head")).is_false()
 
 func test_enemy_parry_outside_attack_only_stuns() -> void:
 	var e := _enemy(Ringer.new(), "ringer")
@@ -212,34 +214,32 @@ func test_sentry_shield_arm_never_cut() -> void:
 	assert_bool(e.arm_off).is_false()
 	assert_bool(e.front_shield).is_true()
 
-func test_elite_head_needs_counted_hits() -> void:
+func test_elite_ordinary_enemy_head_never_flies() -> void:
 	var e := Ringer.new()
 	e.mark = "fire"
 	_enemy(e, "ringer")
-	for i in int(Tune.f("limb_elite_hits_needed")) - 1:
+	for i in int(Tune.f("limb_elite_hits_needed")) + 1:
 		e.hurt(_strike("head", 0.5, "head"))
 	assert_bool(e.head_off).is_false()
-	e.hurt(_strike("head", 0.5, "head"))
-	assert_bool(e.head_off).is_true()
-	_free_parts(e)
 
-func test_enemy_headless_does_not_die_of_head_loss() -> void:
+func test_enemy_head_strike_gets_no_bonus() -> void:
 	var e := _enemy(Ringer.new(), "ringer")
 	var d := e.hurt(_strike("head", 2.0, "head"))
-	assert_bool(e.head_off).is_true()
-	assert_bool(e.dead).is_false()
-	assert_float(d).is_equal_approx(2.0 * Tune.f("limb_head_bonus"), 0.0001)
-	assert_float(e.hp).is_equal_approx(e.max_hp - d, 0.0001)
-	_free_parts(e)
+	assert_bool(e.head_off).is_false()
+	assert_float(d).is_equal_approx(2.0, 0.0001)
 
-func test_enemy_killing_blow_on_head_zone_throws_head() -> void:
+func test_enemy_killing_blow_on_head_zone_dies_plainly() -> void:
 	var e := _enemy(Wolf.new(), "wolf")
 	e.hurt(_strike("", e.hp, "head"))
 	assert_bool(e.dead).is_true()
-	assert_str(e.death_severed).is_equal("head")
-	assert_int(e.orphan_parts.size()).is_equal(1)
-	assert_float(e.orphan_parts[0].dmg).is_equal(0.0)
-	_free_parts(e)
+	assert_str(e.death_severed).is_equal("")
+	assert_int(e.orphan_parts.size()).is_equal(0)
+
+func test_knight_killing_blow_dies_plainly() -> void:
+	var e := _enemy(Knight.new(), "knight")
+	e.hurt(_strike("", e.hp, "head"))
+	assert_bool(e.dead).is_true()
+	assert_str(e.death_severed).is_equal("")
 
 func test_boss_parry_short_stun_no_parts() -> void:
 	var e := _enemy(Ringer.new(), "ringer")

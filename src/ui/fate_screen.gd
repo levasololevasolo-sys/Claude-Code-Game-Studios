@@ -83,8 +83,9 @@ func take(i: int) -> void:
 func _draw() -> void:
 	var font: Font = UiFont.get_font()
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.03, 0.07, 0.86))
-	draw_string_outline(UiFont.title(), Vector2(0, 140), Loc.t("Жребий у ворот — вытяни свою долю"), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(50), 10, INK)
-	draw_string(UiFont.title(), Vector2(0, 140), Loc.t("Жребий у ворот — вытяни свою долю"), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(50), Color("#e8dcc0"))
+	var title := Loc.t(Lexicon.ru("lot_title", "Жребий у ворот — тяни жребий"))
+	draw_string_outline(UiFont.title(), Vector2(0, 140), title, HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(50), 10, INK)
+	draw_string(UiFont.title(), Vector2(0, 140), title, HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(50), Color("#e8dcc0"))
 	draw_string(font, Vector2(0, 196), Loc.t("← → / крестовина или 1–%d · Enter / E / A / щелчок — взять" % ids.size()), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(24), Color(0.7, 0.7, 0.75))
 	var rects := card_rects()
 	for i in ids.size():

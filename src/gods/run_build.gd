@@ -11,9 +11,27 @@ extends RefCounted
 const COMBAT_SLOTS: Array[String] = ["strike", "dash", "flare"]
 ## One-rune slots: the combat slots and «Сияние» (redesign С-5, src/gods/light_aura.gd).
 const SINGLE_SLOTS: Array[String] = ["strike", "dash", "flare", "aura"]
-## Slot labels shown to the player.
-const SLOT_LABEL: Dictionary = { "strike": "Удар", "dash": "Рывок", "flare": "Вспышка",
-	"passive": "Свойство", "aura": "Сияние", "duo": "Союз", "legend": "Легенда", "rest": "Отдых" }
+## The one source of slot names (r4 ТЗ-UX-12): assets/data/build_slots.json.
+const SLOT_NAMES_PATH: String = "res://assets/data/build_slots.json"
+## Slot labels shown to the player (slot id -> Russian name), read once from
+## build_slots.json; HUD, rune card, «Сборка» and the summary all use it.
+## A slot missing from the file shows its id.
+static var SLOT_LABEL: Dictionary = slot_labels_from(JSON.parse_string(FileAccess.get_file_as_string(SLOT_NAMES_PATH)))
+
+## Slot id -> Russian name from parsed build_slots.json data (pure; tests).
+## Example: slot_labels_from({"slots": {"dash": {"ru": "Рывок"}}}) -> {"dash": "Рывок"}.
+static func slot_labels_from(parsed: Variant) -> Dictionary:
+	var out: Dictionary = {}
+	if not parsed is Dictionary:
+		return out
+	var slots: Variant = (parsed as Dictionary).get("slots", {})
+	if not slots is Dictionary:
+		return out
+	for id: Variant in slots:
+		var row: Variant = slots[id]
+		if row is Dictionary and (row as Dictionary).has("ru"):
+			out[String(id)] = String(row["ru"])
+	return out
 const MAX_LEVEL: int = 3
 ## Timer statuses of gods-expansion §3.2: amount × tune["<status>_time"] seconds.
 const TIMER_STATUSES: Array[String] = ["wet", "thread", "blind", "halo", "yar", "gloom", "prey", "expose"]
