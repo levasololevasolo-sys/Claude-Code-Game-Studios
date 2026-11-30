@@ -250,4 +250,4 @@ func _run() -> void:
 	log_lines.append("DONE: %d failed checks" % _fails)
 	file.store_string("\n".join(log_lines) + "\n")
 	file.close()
-	get_tree().quit(1 if _fails > 0 else 0)
+	CheckExit.quit(self, 1 if _fails > 0 else 0)

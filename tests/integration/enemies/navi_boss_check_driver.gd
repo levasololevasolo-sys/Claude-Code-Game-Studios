@@ -187,4 +187,4 @@ func _finish() -> void:
 	f.store_string("\n".join(_lines) + "\n")
 	f.close()
 	Navi.level = 0
-	get_tree().quit(1 if _fails > 0 else 0)
+	CheckExit.quit(self, 1 if _fails > 0 else 0)

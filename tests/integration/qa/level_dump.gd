@@ -30,7 +30,7 @@ func _ready() -> void:
 		f0.store_string(JSON.stringify(_plain(lv0)))
 		f0.close()
 	if not only.is_empty():
-		get_tree().quit()
+		CheckExit.quit(self)
 		return
 	for tier in range(1, 6):
 		var lib_id := String((locs.get(str(tier), {}) as Dictionary).get("lib", "swamp"))
@@ -43,7 +43,7 @@ func _ready() -> void:
 			f.store_string(JSON.stringify(_plain(lv)))
 			f.close()
 		print("tier %d (%s) dumped" % [tier, lib_id])
-	get_tree().quit()
+	CheckExit.quit(self)
 
 func _plain(v: Variant) -> Variant:
 	if v is Dictionary:

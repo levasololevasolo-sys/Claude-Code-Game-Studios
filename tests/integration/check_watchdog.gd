@@ -84,4 +84,4 @@ func _fail(line: String, code: int) -> void:
 			f.seek_end()
 			f.store_line(line)
 			f.close()
-	get_tree().quit(code)
+	CheckExit.quit(self, code)

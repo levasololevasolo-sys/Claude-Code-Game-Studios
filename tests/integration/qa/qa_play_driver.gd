@@ -1112,7 +1112,7 @@ func _finish() -> void:
 		bf.close()
 	_shot("end.png")
 	await get_tree().create_timer(0.2, true, false, true).timeout
-	get_tree().quit()
+	CheckExit.quit(self)
 
 # ---------------- shared run log (qa-lead.md, schema 1) ----------------
 

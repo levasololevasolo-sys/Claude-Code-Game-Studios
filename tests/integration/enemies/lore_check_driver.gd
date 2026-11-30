@@ -160,4 +160,4 @@ func _finish() -> void:
 	var fl := FileAccess.open(out_dir.path_join("lore-check-log.txt"), FileAccess.WRITE)
 	fl.store_string("\n".join(_lines) + "\n")
 	fl.close()
-	get_tree().quit(1 if _fails > 0 else 0)
+	CheckExit.quit(self, 1 if _fails > 0 else 0)
