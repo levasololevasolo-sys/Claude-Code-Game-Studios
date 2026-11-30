@@ -1,6 +1,6 @@
 ## Run-level laws of the витки Нави (design/gdd/navi-turns.md §3.2, §3.5, F3-F5,
 ## edge cases 7, 12): elites by виток (laws 6 and 14), reinforcements (law 12),
-## the omen post of the boss laws (3, 7, 11, 15), darkness (law 9) and the boss
+## the omen post of the boss laws (3, 7, 11, 15), the ward (law 9) and the boss
 ## hp step. Pure rules over the виток `n` and the navi.json table `t`; the
 ## no-argument wrappers read Navi.level and Navi.table(). Виток 0 is identity:
 ## every helper returns its input, 1.0, false or "".
@@ -172,7 +172,7 @@ static func edge_xs(view_c: float, view_w: float, inset: float, lo: float, hi: f
 	var out: Array[float] = [l, r]
 	return out
 
-# ---------------- darkness (law 9) ----------------
+# ---------------- the ward (law 9) ----------------
 
 ## Product of fx.world[`key`] of every law of витки 1..n (1.0 when none). Pure.
 static func world_mult_at(key: String, n: int, t: Dictionary) -> float:
@@ -194,8 +194,8 @@ static func world_mult(key: String) -> float:
 		return 1.0
 	return world_mult_at(key, Navi.level, Navi.table())
 
-## Amulet light radius multiplier now (law 9, amulet_light_mult). Like Пепел
-## «Навь темнее» it stacks with the other darkness; Лихо's light cap still wins.
+## Amulet ward radius multiplier now (law 9, amulet_light_mult). Like Пепел
+## «Навь гуще» it stacks with the room's Навь; Лихо's ward cap still wins.
 static func light_mult() -> float:
 	return world_mult("amulet_light_mult")
 

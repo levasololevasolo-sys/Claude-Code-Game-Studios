@@ -82,4 +82,4 @@ func _run() -> void:
 		audio.get("music").call("play_theme", "", 0.0)
 	for i in 10:
 		await get_tree().process_frame
-	get_tree().quit(1 if _fails > 0 else 0)
+	CheckExit.quit(self, 1 if _fails > 0 else 0)

@@ -196,7 +196,7 @@ func _finish() -> void:
 	var f := FileAccess.open(out_dir.path_join("boss-check-log.txt" if boss_id == "kikimora" else "boss-check-%s-log.txt" % boss_id), FileAccess.WRITE)
 	f.store_string("\n".join(_lines) + "\n")
 	f.close()
-	get_tree().quit(1 if _fails > 0 else 0)
+	CheckExit.quit(self, 1 if _fails > 0 else 0)
 
 func _distinct(a: Array) -> int:
 	var seen := {}
@@ -206,7 +206,7 @@ func _distinct(a: Array) -> int:
 
 ## Лихо Одноглазое (enemies-and-elites §3.10): tier 2 (forest look), intro line,
 ## the gaze beam and the woe zones seen, summons, rage below 50% and the
-## darkness (hero light at light_min while the eye glows), 4 different attacks,
+## «уходит в Навь» phase (the ward at light_min while the eye glows), 4 different attacks,
 ## death line and cleanup. Saves boss-likho-intro/-phase2/-dead.png.
 func _run_likho(id: String = "likho") -> void:
 	_w.tier = 2
@@ -257,7 +257,7 @@ func _run_likho(id: String = "likho") -> void:
 	ok = await _fight(func() -> bool: return lk.dark_state == "dark" and lk.dark_left < float(row.dark_time) - float(row.dark_fade) - 0.1, 900, 0.0)
 	await _frames(2)
 	var lmin := AmuletRules.light_min(Tune.data)
-	_ok(ok and absf(_w.darkness.light_r - lmin) < 1.0, "lights out: hero light %d (light_min %d)" % [_w.darkness.light_r, lmin])
+	_ok(ok and absf(_w.ward.light_r - lmin) < 1.0, "Лихо уходит в Навь: ward %d (light_min %d)" % [_w.ward.light_r, lmin])
 	p.position.x = _boss.position.x - 320.0
 	ok = await _fight(func() -> bool: return lk.dark_state == "dark" and (_boss.is_winding() or not _boss.hazards.is_empty()), 600, 0.0)
 	await _shot("boss-%s-phase2.png" % id)

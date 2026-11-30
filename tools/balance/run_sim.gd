@@ -229,7 +229,9 @@ func _boss_table(builds: Dictionary) -> void:
 				var boss := String((T.locations[str(t)] as Dictionary).boss)
 				var hp := BalanceModel.boss_hp(T, boss, t, lv, _ash_profiles()[ap])
 				# Balance pass 4: a boss's own share of the fight spent hitting it.
-				up = float(((T.bosses as Dictionary).get(boss, {}) as Dictionary).get("uptime", (T.model.uptime as Dictionary).boss))
+				var brow: Dictionary = (T.bosses as Dictionary).get(boss, {})
+				# balance pass 7: live_k = the bot's damage a fight-second over the model's, per boss
+				up = float(brow.get("uptime", (T.model.uptime as Dictionary).boss)) * float(brow.get("live_k", 1.0))
 				var a: Array = []
 				var at: Array = []
 				for b: Dictionary in builds[t]:
@@ -536,7 +538,7 @@ func _route_boss(key: String, tier: int, builds: Dictionary, alt: bool = false) 
 	var row: Dictionary = (T.bosses as Dictionary).get(boss, {})
 	var home := int(row.get("home_tier", 0))
 	var hp := BalanceModel.boss_hp(T, boss, tier, "bylina", {}) * RunRoute.boss_k(home, tier, float(T.tuning.boss_route_k))
-	var up := float(row.get("uptime", (T.model.uptime as Dictionary).boss))
+	var up := float(row.get("uptime", (T.model.uptime as Dictionary).boss)) * float(row.get("live_k", 1.0))
 	var a: Array = []
 	for b: Dictionary in builds[tier]:
 		a.append(BalanceModel.ttk(hp, BalanceModel.dps(T, b, "boss").dps, up, BalanceModel.weak_mult(T, boss, _held_gods(b), false)))

@@ -13,7 +13,7 @@
 ##   pull   — a whirlpool drags the hero in, the grab hits inside r;
 ##   summon — minions up to a cap;
 ##   swap   — the boss and the hero trade places, roots rise where he landed;
-##   veil   — snow veil: the hero's light shrinks (light_cap), shards fly at him;
+##   veil   — snow veil: the boss turns ghost outside a shrunk ward (light_cap), shards fly at him;
 ##   volley — a fan of shots at the hero;
 ##   cone   — the whistle: a cone that pushes back and stuns;
 ##   dive   — up to the nest, a shadow tracks the hero, then the drop;
@@ -232,8 +232,9 @@ func fast() -> float:
 		return 1.0
 	return float((ph[clampi(phase, 1, ph.size()) - 1] as Dictionary).get("fast", 1.0))
 
-## The snow veil shrinks the hero's light (Darkness takes the smallest cap);
-## so do the haze of «Белая мгла» and the dark of «Поднимите веки» (витки).
+## The snow veil shrinks the amulet's ward (Ward takes the smallest cap) and
+## veils the boss outside it; so do the haze of «Белая мгла» and the dark of
+## «Поднимите веки» (витки).
 func light_cap() -> float:
 	var c := float(veil_mv.get("cap", 0.0)) if veil_t > 0.0 and not dead else 0.0
 	if navi_dark_t > 0.0 and not dead:
@@ -674,32 +675,6 @@ func _at_edge(dir: int) -> bool:
 	return (dir < 0 and position.x <= l.x + 2.0) or (dir > 0 and position.x >= l.y - 2.0)
 
 # ---------------- light ----------------
-
-func light_spots() -> Array[Vector4]:
-	var out: Array[Vector4] = []
-	var r := eye_size * Tune.f("eye_glow_mult")
-	for p: Vector2 in eye_pts:
-		out.append(Vector4(position.x + p.x, position.y + p.y, r, 1.0))
-	if is_winding():
-		var c := center()
-		out.append(Vector4(c.x, c.y, Tune.f("windup_glow_r"), Tune.f("windup_glow_a")))
-	# a faint moonlit presence so the body reads in the dark (eyes stay brightest)
-	var bl := float(stats.get("body_light", 0.0))
-	if bl > 0.0 and not dead:
-		var bc := center()
-		out.append(Vector4(bc.x, bc.y, h * 0.8, bl))
-	var gr := stat("hazard_glow_r")
-	var ga := stat("hazard_glow_a")
-	var g := ground()
-	for hz: Dictionary in hazards:
-		if hz.kind == "mzone" or hz.kind == "mline":
-			out.append(Vector4(float(hz.x), g - 30.0, gr, ga))
-	if beam_on:
-		var o := eye_at()
-		for k in 5:
-			var p2 := o + Vector2(cos(beam_ang), sin(beam_ang)) * (120.0 + k * 220.0)
-			out.append(Vector4(p2.x, p2.y, gr, ga))
-	return out
 
 # ---------------- drawing ----------------
 

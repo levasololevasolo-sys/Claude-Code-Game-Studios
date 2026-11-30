@@ -10,7 +10,7 @@
 ## «Чем светить» (status/tz CD-5 + SD-02): the weakness works only while the
 ## target is lit (hero amulet circle, sparks, braziers, a Flare's reveal): a
 ## remedy in the dark opens nothing and an open window adds nothing outside
-## light. The sign of the rule floats over an elite above the darkness, shown
+## light. The sign of the rule floats over an elite above the room layer, shown
 ## only inside light (the single reveal mode "light"); overcharge shows every
 ## sign. Lair bosses answer to the same rule through BossLore. Летопись steps
 ## live in MetaState.lore_level.
@@ -18,7 +18,7 @@
 class_name LoreRule
 extends Node2D
 
-## Above the Darkness (50), below the Flare light (60).
+## Above the room layer (Ward.Z = 50), below the Flare light (60).
 const Z: int = 55
 ## Ink outline of the comic look.
 const INK: Color = Color("#0e0a08")
@@ -172,7 +172,7 @@ static func codex_text(entry: Dictionary, rule: Dictionary, level: int, cfg: Dic
 	else:
 		lines.append("Повадка: " + String(entry.get("habit", "")))
 		lines.append("Средство: " + String(rem.get("name", rule.get("trigger", "?"))))
-		lines.append("Слабость работает только в свете.")
+		lines.append("Слабость работает, пока враг явлен (не призрак Нави).")
 	if level >= 3:
 		lines.append("")
 		lines.append(String(entry.get("tale", "")))

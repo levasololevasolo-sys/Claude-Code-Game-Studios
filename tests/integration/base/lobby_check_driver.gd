@@ -193,4 +193,4 @@ func _finish() -> void:
 	if f:
 		f.store_string("\n".join(_log) + "\n")
 		f.close()
-	get_tree().quit(1 if _fail > 0 else 0)
+	CheckExit.quit(self, 1 if _fail > 0 else 0)

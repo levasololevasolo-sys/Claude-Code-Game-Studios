@@ -207,8 +207,8 @@ func _run() -> void:
 	# the base fades in after the summary; wait for it and for any story scene
 	await _wait(func() -> bool: return _d.base.story == null and _d.base.screen == null, 900)
 	await _frames(150)
-	_note("base view: darkness %s, cam %s, hero %s, modal %d, scene %s" % [
-		(_w.darkness.base if _w.darkness else -9.0), (_w.cam.get_screen_center_position() if _w.cam else Vector2.ZERO),
+	_note("base view: ward %s, cam %s, hero %s, modal %d, scene %s" % [
+		(_w.ward.light_r if _w.ward else -9.0), (_w.cam.get_screen_center_position() if _w.cam else Vector2.ZERO),
 		_w.player.position, get_tree().get_nodes_in_group("modal_screens").size(), is_instance_valid(_w.scene_node)])
 	for c in _w.get_children():
 		if c is CanvasLayer:
@@ -246,4 +246,4 @@ func _run() -> void:
 	var f := FileAccess.open(out_dir.path_join("ux-check-log.txt"), FileAccess.WRITE)
 	f.store_string("\n".join(_log) + "\n")
 	f.close()
-	get_tree().quit(1 if _fail > 0 else 0)
+	CheckExit.quit(self, 1 if _fail > 0 else 0)

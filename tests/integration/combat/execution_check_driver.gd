@@ -58,7 +58,7 @@ func _run() -> void:
 	var f := FileAccess.open(out_dir.path_join("exec-check-log.txt"), FileAccess.WRITE)
 	f.store_string("\n".join(_log))
 	f.close()
-	get_tree().quit()
+	CheckExit.quit(self)
 
 func _one(type: String) -> void:
 	var p := _w.player

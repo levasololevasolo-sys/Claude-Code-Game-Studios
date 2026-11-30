@@ -33,9 +33,6 @@ func _physics_process(dt: float) -> void:
 		queue_redraw()  # off screen it is not redrawn (180 FPS work)
 	_was_near = near
 
-func light_spots() -> Array[Vector4]:
-	return []
-
 ## The first hit picks the berries: heals the hero once. No damage, no embers.
 func hurt(_hit: Hit) -> float:
 	if picked:

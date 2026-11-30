@@ -11,7 +11,7 @@ const KOSCHEI_BAND := [100.0, 120.0]
 func _boss_ttk(id: String, tier: int) -> float:
 	var cfg: Dictionary = Tune.table("mini_bosses").ttk
 	var row: Dictionary = Tune.table("bosses")[id]
-	return MiniBoss.ttk_estimate(float(row.hp), tier, Tune.f("tier_hp"), float(cfg.build_dps1) * float(row.get("uptime", cfg.uptime)), float(cfg.dps_growth))
+	return MiniBoss.ttk_estimate(float(row.hp), tier, Tune.f("tier_hp"), float(cfg.build_dps1) * float(row.get("uptime", cfg.uptime)) * float(row.get("live_k", 1.0)), float(cfg.dps_growth))
 
 func test_rune_levels_two_and_three_hit_harder_than_pass_5() -> void:
 	var lv: Array = Tune.data.rune_level_dmg
