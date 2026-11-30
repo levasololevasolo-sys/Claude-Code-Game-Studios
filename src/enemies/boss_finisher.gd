@@ -245,6 +245,11 @@ func restore_buses() -> void:
 
 func _exit_tree() -> void:
 	restore_buses()
+	# a scene cut short (room change, boss freed) must not leave the hero posed
+	var p := _hero()
+	if p and state == "play":
+		p.pose_anim = ""
+		p.held_prop = {}
 
 ## Plan З-8: the music cuts on the first blow and comes back `hold` s later
 ## over `out` s (the Music bus, tweened on the Audio autoload so it outlives
@@ -471,6 +476,24 @@ func _hold_hero(_dt: float) -> void:
 		_swing -= 1
 	else:
 		p.fake = {}
+	var pose := finisher_pose(_held != "" and not p.held_prop.is_empty() and not bool(p.held_prop.get("swing", false)), t, beats)
+	p.pose_anim = String(pose.anim)
+	p.pose_k = float(pose.k)
+
+## The hero's whole-body pose while a folk prop is held (the redrawn hero's
+## fin_raise / fin_thrust sheets, design/art/hero-v2-order.md): around a
+## strike beat (0.25 s before to 0.45 s after) the two-handed thrust, else the
+## prop raised high, eased in over 0.6 s from the prop beat. {anim: "", k: 0}
+## when no prop is held. Pure.
+static func finisher_pose(holding: bool, at: float, beats: Dictionary) -> Dictionary:
+	if not holding:
+		return { "anim": "", "k": 0.0 }
+	for b: String in beats:
+		if b.begins_with("strike"):
+			var d := at - float(beats[b])
+			if d >= -0.25 and d <= 0.45:
+				return { "anim": "fin_thrust", "k": clampf((d + 0.25) / 0.7, 0.0, 1.0) }
+	return { "anim": "fin_raise", "k": clampf((at - float(beats.get("prop", 0.0))) / 0.6, 0.0, 1.0) }
 
 func _finish() -> void:
 	state = "done"
@@ -486,6 +509,7 @@ func _finish() -> void:
 		p.fake = _saved.get("fake", {})
 		p.inv = 0.6
 		p.held_prop = {}
+		p.pose_anim = ""
 		p.position.y = _floor_y
 	finished.emit(boss)
 	# The finisher is the boss's Добивание (plan Б-1): the hero gets its reward.
@@ -507,6 +531,7 @@ func _hold(key: String) -> void:
 	_held = key
 	if key == "":
 		p.held_prop = {}
+		p.pose_anim = ""
 		return
 	var tx := _texture(key)
 	var h: Dictionary = (row.get("hold", {}) as Dictionary).get(key, {})
