@@ -521,6 +521,13 @@
 			"owner_feature": "camera follow (CameraFollow) and fog wave discs",
 			"est_s": 120
 		},
+		"hero-v2": {
+			"flag": "--hero-v2-check",
+			"args": [],
+			"timeout_s": 900,
+			"owner_feature": "redrawn hero: every frame of every sheet with all 6 weapons, grip on the fist (design/art/hero-v2-order.md)",
+			"est_s": 300
+		},
 		"selftest-error": {
 			"flag": "--selftest-error-check",
 			"args": [],
