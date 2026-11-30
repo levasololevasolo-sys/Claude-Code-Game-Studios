@@ -140,9 +140,15 @@ func _measure(lv: Dictionary, t: Dictionary, acc: Dictionary, viol: Dictionary) 
 	var per := {}
 	var elev := 0.0
 	var all := 0.0
+	# LR-10: lone marks are packs with a "spot" now; marks add only what no pack holds.
+	var spots_in_packs := false
 	for p: Dictionary in lv.get("packs", []):
 		per[int(p.room)] = float(per.get(int(p.room), 0.0)) + float(p.size)
 		all += float(p.size)
+		if String(p.get("spot", "")) != "":
+			spots_in_packs = true
+		if String(p.get("spot", "")) in ["e", "N"]:
+			elev += float(p.size)
 	for m: Dictionary in lv.marks:
 		var ch := String(m.ch)
 		var w := 0.0
@@ -150,7 +156,11 @@ func _measure(lv: Dictionary, t: Dictionary, acc: Dictionary, viol: Dictionary) 
 			"F":
 				w = float(t.get("flyer_chance", 0.6))
 			"e", "N", "A", "m":
-				w = 1.0
+				w = 0.0 if spots_in_packs else 1.0
+				if spots_in_packs:
+					var rk0 := String((rooms[int(m.room)] as Dictionary).kind)
+					if rk0 in ["entry", "fork", "altar", "junction", "lairgate", "nook", "secret", "link"]:
+						_bad(viol, "enemy mark %s in a %s" % [ch, rk0])
 		if w <= 0.0:
 			continue
 		var rk := String((rooms[int(m.room)] as Dictionary).kind)
@@ -183,7 +193,12 @@ func _measure(lv: Dictionary, t: Dictionary, acc: Dictionary, viol: Dictionary) 
 	_add(acc, "elevated share", elev / maxf(1.0, all))
 	# Gap from a room's entry socket to its nearest enemy mark (cells, floor distance).
 	var gaps: Array = []
-	for m: Dictionary in lv.marks:
+	var spawn_pts: Array = []
+	for p: Dictionary in lv.get("packs", []):
+		spawn_pts.append({ "room": p.room, "c": p.c, "ch": "E" })
+	if spawn_pts.is_empty():
+		spawn_pts = lv.marks
+	for m: Dictionary in spawn_pts:
 		if not String(m.ch) in ["E", "e", "N", "A", "m"]:
 			continue
 		var r: Dictionary = rooms[int(m.room)]
@@ -192,9 +207,12 @@ func _measure(lv: Dictionary, t: Dictionary, acc: Dictionary, viol: Dictionary) 
 			continue
 		var ex := int(r.x) * mw if en[0] == "L" else (int(r.x) + int(r.w)) * mw - 1
 		var c: Vector2i = m.c
+		var dy := (int(r.y) + int(en.substr(1))) * int(lv.module_h) + 7
+		if absi(c.y - dy) > 4:
+			continue  # another floor than the door's: the hero does not walk into it
 		var g := absi(c.x - ex)
 		gaps.append(g)
-		if g < int(t.get("entry_gap_cells", 8)):
+		if g < int(t.get("entry_gap", 8)):
 			_bad(viol, "enemy closer than entry_gap_cells to the entry")
 	if not gaps.is_empty():
 		gaps.sort()

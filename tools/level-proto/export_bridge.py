@@ -542,6 +542,8 @@ def main():
     # Two-way rooms (owner 2026-11-30): every socket reaches every other one.
     import two_way
     problems += [f"{tid}: one-way {left[:4]}" for tid, left in two_way.fix_file(path, two_way.lib_for("bridge"))]
+    import mob_marks
+    mob_marks.apply(path)  # LR-14: lone mobs on the ledges of the older cave rooms
     out = json.load(open(path, encoding="utf-8"))
     core = [t for t in out["templates"] if t["kind"] != "seal"]
     haz = [t for t in out["templates"] if any(c in "".join(t["grid"]) for c in "Rj")]

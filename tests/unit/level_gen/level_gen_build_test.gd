@@ -178,12 +178,13 @@ func test_level_seed_depends_on_run_and_tier() -> void:
 	assert_int(LevelGen.level_seed(5, 1)).is_not_equal(LevelGen.level_seed(6, 1))
 
 func test_trail_packs_respect_the_budget() -> void:
-	# F5: trail budget 6 + 2·(tier − 1), the last pack not below 2.
+	# F5: trail budget 6 + 2·(tier − 1). LR-10: a lone mark (e N A m) is a pack
+	# of 1-3 and the share left for an E can be 1, so no pack is empty.
 	var l := _build(7007)
 	var sums := {}
 	for p: Dictionary in l.packs:
 		if not (p.trail as Array).is_empty():
 			sums[str(p.trail)] = int(sums.get(str(p.trail), 0)) + int(p.size)
-		assert_int(int(p.size)).is_greater_equal(2)
+		assert_int(int(p.size)).is_greater_equal(1)
 	for k: String in sums:
 		assert_int(int(sums[k])).is_less_equal(int(_t().trail_budget_base))
