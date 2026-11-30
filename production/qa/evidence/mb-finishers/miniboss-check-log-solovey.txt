@@ -1,0 +1,35 @@
+--- solovey
+OK   solovey: about 2x the drawn hero (200 px vs 106)
+OK   solovey: name «Соловей-разбойник», nick «свистун с девяти дубов у Калинова моста»
+OK   solovey p1 whistle (cone): telegraph showing (state cone_w, hazards 0)
+screenshot mb-solovey-p1-whistle.png
+OK   solovey: whistle ends back in idle
+OK   solovey p1 dive (dive): telegraph showing (state dive_hang, hazards 0)
+screenshot mb-solovey-p1-dive.png
+OK   solovey: dive ends back in idle
+OK   solovey p1 flail (charge): telegraph showing (state charge_w, hazards 0)
+screenshot mb-solovey-p1-flail.png
+OK   solovey: flail ends back in idle
+OK   solovey: phase 2 below 0.50 (line «А ну, по-змеиному!»)
+OK   solovey p2 whistle2 (cone): telegraph showing (state cone_w, hazards 0)
+screenshot mb-solovey-p2-whistle2.png
+OK   solovey: whistle2 ends back in idle
+OK   solovey p2 dive (dive): telegraph showing (state dive_hang, hazards 0)
+screenshot mb-solovey-p2-dive.png
+OK   solovey: dive ends back in idle
+OK   solovey p2 flail (charge): telegraph showing (state charge_w, hazards 0)
+screenshot mb-solovey-p2-flail.png
+OK   solovey: flail ends back in idle
+OK   solovey p2 feathers (volley): telegraph showing (state volley_w, hazards 0)
+screenshot mb-solovey-p2-feathers.png
+OK   solovey: feathers ends back in idle
+OK   solovey: kneels at 0 hp (finisher waits)
+screenshot mb-solovey-kneel.png
+screenshot mb-solovey-fin-strike.png
+screenshot mb-solovey-fin-strike2.png
+screenshot mb-solovey-fin-burst.png
+screenshot mb-solovey-fin-after.png
+OK   solovey: the finisher scene ends
+OK   solovey: body gone
+OK   solovey: no finisher left busy
+DONE: 0 failed checks

@@ -9,14 +9,12 @@ const Probe := preload("res://tests/integration/qa/uptime_probe_driver.gd")
 ## GD-02 Былина median bands, seconds (boss id -> [lo, hi]).
 const BOSS_BAND := {
 	"kikimora": [60.0, 80.0], "likho": [70.0, 95.0], "yaga": [70.0, 95.0],
-	"morena": [80.0, 105.0], "gorynych": [90.0, 115.0], "koschei": [95.0, 120.0] }
-## Кощей's GD-02 floor is 100 s, but balance_pass3_test caps him at 150 s on
-## виток 19 (x1.51 over виток 0), which holds him at <= 99 s here. The cap wins:
-## the pass-5 doc records the 2-5 s shortfall.
+	"morena": [80.0, 105.0], "gorynych": [90.0, 115.0], "koschei": [100.0, 120.0] }
+## (Pass 5 held Кощей at 95 s for the виток-19 cap; pass 6 lightened his Навьи
+## stages, so the GD-02 floor of 100 s holds again.)
 const MINI_BAND := [45.0, 70.0]
 
-## The uptimes the probe measured this pass (max share × 0.41 dodge factor).
-const MEASURED := { "kikimora": 0.40, "likho": 0.41, "morena": 0.39, "gorynych": 0.19, "koschei": 0.33, "yaga": 0.34 }
+## (Pass 6 replaced the pass-5 uptimes with the dodging probe: balance_pass6_test.)
 
 func _boss_ttk(id: String, tier: int) -> float:
 	var cfg: Dictionary = Tune.table("mini_bosses").ttk
@@ -38,11 +36,6 @@ func test_probe_summary_without_a_reference_counts_it_as_one() -> void:
 func test_probe_summary_with_no_blows_due_is_zero_not_a_division_error() -> void:
 	var s := Probe.summarize(0, 0, 0.0, 0.0, 1.0)
 	assert_float(float(s.uptime)).is_equal(0.0)
-
-func test_shipped_boss_uptimes_are_the_probe_measurement() -> void:
-	var bosses := Tune.table("bosses")
-	for id: String in MEASURED:
-		assert_float(float((bosses[id] as Dictionary).uptime)).override_failure_message(id).is_equal_approx(float(MEASURED[id]), 0.0001)
 
 func test_gorynych_heads_lie_long_enough_to_be_struck() -> void:
 	# Probe: 0.31 max uptime at bite_open 1.7 / breath_open 1.3, 0.45 at 3.4 / 2.8.
