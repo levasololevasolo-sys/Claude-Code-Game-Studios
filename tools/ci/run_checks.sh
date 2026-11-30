@@ -28,7 +28,8 @@ ALL=(settings menu level level2 base legacy
 	enemy finisher limb parry bestiary bestiary-navi bestiary-forest lore frost miniboss
 	god gods3 outfit aim weapon flare dark-audio execution swap
 	run wave2 crossroads grudge meet mbrun navi navi-late
-	story navi-story finale encounter features l10n l10n-150 music navi-habits needle slot-damage late-chunks)
+	story navi-story finale encounter features l10n l10n-150 music navi-habits needle slot-damage late-chunks
+	death-story duo light route ux weapons)
 if [ "${1:-}" = "--list" ]; then
 	printf '%s\n' "${ALL[@]}"
 	exit 0
@@ -55,7 +56,11 @@ for name in "${CHECKS[@]}"; do
 		navi-late) flag="--navi-late-check=$dir"; extra=("--navi=20") ;;
 		l10n) flag="--l10n-check=$dir"; extra=("--lang=en") ;;
 		l10n-150) flag="--l10n-check=$dir"; extra=("--lang=en" "--text-scale=1.5") ;;  # UX-1: no clipped Label at 150 %
-		music) flag="--out=$dir"; script=("-s" "res://tests/integration/core/music_check.gd") ;;
+		# music and slot-damage start from the main menu: a normal launch with the
+		# real slots, like menu (a --save= launch skips the menu; QA-03)
+		music) flag="--out=$dir"; script=("-s" "res://tests/integration/core/music_check.gd"); saves=() ;;
+		slot-damage) flag="--out=$dir"; script=("-s" "res://tests/integration/core/slot_damage_check.gd"); saves=() ;;
+		ux) flag="--ux-check=$dir"; extra=("--unlock-flow") ;;
 		navi-habits) flag="--out=$dir"; script=("res://tests/integration/enemies/navi_habits_check.tscn") ;;
 		# a normal launch (no --save=) is what opens the menu; it uses the real slots
 		menu) flag="--menu-check=$dir"; saves=() ;;
