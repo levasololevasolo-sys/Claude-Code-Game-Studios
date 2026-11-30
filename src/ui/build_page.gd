@@ -45,7 +45,7 @@ static func rows(b: RunBuild, w: Weapon, s: Weapon, amulet: String, r: RunState,
 			continue
 		var row := b.row(id)
 		var g := String(row.get("god", ""))
-		out.append({ "god": g, "label": lab, "text": "%s %s" % [row.get("name", id), "●".repeat(b.level(id)) + "○".repeat(RunBuild.MAX_LEVEL - b.level(id))],
+		out.append({ "god": g, "label": lab, "text": "%s %s" % [Loc.t(String(row.get("name", id))), "●".repeat(b.level(id)) + "○".repeat(RunBuild.MAX_LEVEL - b.level(id))],
 			"sub": String(row.get("desc", "")), "colour": Enemy.god_colour(g) })
 	if b:
 		for id: String in b.passives + b.duos + b.legends:
@@ -55,11 +55,11 @@ static func rows(b: RunBuild, w: Weapon, s: Weapon, amulet: String, r: RunState,
 				"sub": String(row.get("desc", "")), "colour": Enemy.god_colour(g) if g != "" else Color("#ffd27a") })
 	out.append({ "head": true, "text": "Снаряжение" })
 	if w:
-		out.append({ "god": "", "label": "Оружие", "text": "%s %s" % [w.title(), w.stars()], "sub": String(w.row().get("kind_name", w.body().get("name", ""))), "colour": w.colour() })
+		out.append({ "god": "", "label": "Оружие", "text": "%s %s" % [Loc.t(w.title()), w.stars()], "sub": String(w.row().get("kind_name", w.body().get("name", ""))), "colour": w.colour() })
 	var sg := b.slot_god("strike") if b else ""
 	var gname := String((gods.get(sg, {}) as Dictionary).get("name", "")) if sg != "" and sg != "rod" else ""
 	if s:
-		out.append({ "god": "", "label": "Доп.", "text": "%s %s" % [s.title(), s.stars()],
+		out.append({ "god": "", "label": "Доп.", "text": "%s %s" % [Loc.t(s.title()), s.stars()],
 			"sub": "несёт состояние бога слота Удар: %s" % (gname if gname != "" else "нет"), "colour": s.colour() })
 	else:
 		out.append({ "god": "", "label": "Доп.", "text": "нет", "sub": "", "colour": Color(1, 1, 1, 0.4) })
@@ -73,7 +73,7 @@ static func rows(b: RunBuild, w: Weapon, s: Weapon, amulet: String, r: RunState,
 		var parts: PackedStringArray = []
 		for e: Dictionary in RunHud.entries(r.embers, r.res):
 			parts.append("%s %d" % [e.label, int(e.n)])
-		out.append({ "god": "", "label": "", "text": "   ".join(parts), "sub": ("убито врагов: %d" % r.kills) + (("   ·   " + secrets) if secrets != "" else ""), "colour": Color("#ff9a4a") })
+		out.append({ "god": "", "label": "", "text": "   ".join(parts), "sub": (Loc.t("убито врагов: %d") % r.kills) + (("   ·   " + Loc.t(secrets)) if secrets != "" else ""), "colour": Color("#ff9a4a") })
 	return out
 
 func _ready() -> void:

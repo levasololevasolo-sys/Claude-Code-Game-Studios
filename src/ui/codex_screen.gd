@@ -213,7 +213,7 @@ func _draw() -> void:
 	for i in TABS.size():
 		var lst := page(TABS[i], meta) if meta else ([] as Array[Dictionary])
 		var c := counts(lst)
-		var label := "%s %d/%d" % [TAB_NAME[TABS[i]], c.x, c.y]
+		var label := "%s %d/%d" % [Loc.t(String(TAB_NAME[TABS[i]])), c.x, c.y]
 		var w := font.get_string_size(Loc.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(28)).x + 40
 		var r := Rect2(x, 170, w, 48)
 		if i == tab:

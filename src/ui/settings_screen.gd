@@ -482,11 +482,13 @@ func refresh() -> void:
 	for id: String in _diff_buttons:
 		var b := _diff_buttons[id] as Button
 		b.set_pressed_no_signal(id == Difficulty.current)
-		b.text = Loc.t(("● " if id == Difficulty.current else "") + Difficulty.name_of(id, t))
+		b.text = ("● " if id == Difficulty.current else "") + Loc.t(Difficulty.name_of(id, t))
 	if _diff_desc:
 		var lv: Dictionary = (t.get("levels", {}) as Dictionary).get(Difficulty.current, {})
-		_diff_desc.text = "Сейчас: %s. %s\n%s" % [Difficulty.name_of(Difficulty.current, t), String(lv.get("desc", "")),
-			" · ".join(DifficultyChoiceScreen.stat_lines(Difficulty.current, t))]
+		var stats: PackedStringArray = []
+		for sl: String in DifficultyChoiceScreen.stat_lines(Difficulty.current, t):
+			stats.append(Loc.t(sl))
+		_diff_desc.text = Loc.t("Сейчас: %s.") % Loc.t(Difficulty.name_of(Difficulty.current, t)) + " " + Loc.t(String(lv.get("desc", ""))) + "\n" + " · ".join(stats)
 
 ## Switches to tab `i` (clamped).
 func show_tab(i: int) -> void:
