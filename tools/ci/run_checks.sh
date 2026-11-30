@@ -28,7 +28,7 @@ ALL=(settings menu level level2 base legacy
 	enemy finisher limb parry bestiary bestiary-navi bestiary-forest lore frost miniboss
 	god gods3 outfit aim weapon flare dark-audio execution swap
 	run wave2 crossroads grudge meet mbrun navi navi-late
-	story navi-story finale encounter features l10n l10n-150 music navi-habits needle slot-damage)
+	story navi-story finale encounter features l10n l10n-150 music navi-habits needle slot-damage late-chunks)
 if [ "${1:-}" = "--list" ]; then
 	printf '%s\n' "${ALL[@]}"
 	exit 0

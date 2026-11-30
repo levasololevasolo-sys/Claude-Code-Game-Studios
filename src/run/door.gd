@@ -17,6 +17,30 @@ const W: float = 96.0
 const H: float = 170.0
 ## Height of a painted door, px (its top carries the god's sign).
 const ART_H: float = 200.0
+## z of the sign (glyph, text, enemy icons) relative to the door: above the
+## room's darkness (Darkness.Z), like the other signs (navi_hazards, braziers),
+## so a dark haven or fork still reads; the frame itself stays in the dark.
+const SIGN_Z: int = Darkness.Z + 1
+## Width of the sign text box, px, centred on the door; a longer line wraps
+## (Door.wrap) instead of running into the next door's sign.
+const SIGN_W: float = 180.0
+
+## Child canvas item the sign draws on (its `draw` signal calls _draw_sign).
+var _sign: Node2D
+## Where _draw last put the sign: text baseline y, glyph centre and size
+## (size 0 = no glyph), set before the sign redraws.
+var _sign_y: float = -H - 100.0
+var _glyph_at: Vector2 = Vector2.ZERO
+var _glyph_s: float = 0.0
+
+func _ready() -> void:
+	_sign = Node2D.new()
+	_sign.name = "Sign"
+	_sign.z_index = SIGN_Z
+	_sign.draw.connect(_draw_sign)
+	add_child(_sign)
+	add_to_group(UiState.HINT_GROUP)
+	add_to_group(GROUP)
 
 # The sign plate (ux-designer ТЗ UX-7), laid out in 1080p screen px.
 ## Plate fill: #120D12 at 0.75.
@@ -36,9 +60,6 @@ const FS_KEY: int = 22
 ## Group of the doors whose plates are laid out together.
 const GROUP: StringName = &"door_plates"
 
-func _ready() -> void:
-	add_to_group(UiState.HINT_GROUP)
-	add_to_group(GROUP)
 
 ## Screen margin (px) around the view inside which a door counts as on screen.
 const VIEW_MARGIN: float = 320.0
@@ -130,13 +151,14 @@ func _god_name(g: String) -> String:
 	return String((Tune.table("gods").get(g, {}) as Dictionary).get("name", g))
 
 func _draw() -> void:
-	var font: Font = ThemeDB.fallback_font
 	var col := colour()
 	var a := 1.0 if active else 0.35
 	var type := String(info.get("type", ""))
+	_glyph_s = 0.0
 	if type == MiniBossRules.TYPE:
 		_draw_danger(col, a)
-		_draw_lines(font, -H - 100.0, a)
+		_sign_y = -H - 100.0
+		_redraw_sign()
 		return
 	var art := GodGlyph.door_art(type, String(info.get("god", "")), (2 if near else 1) if active else 0)
 	var text_y := -H - 100.0
@@ -152,7 +174,8 @@ func _draw() -> void:
 		if type == CrossroadsRules.TYPE:
 			_draw_threads(sz, a)
 		if type != "god" and type != "svarog":
-			GodGlyph.door_icon(self, type, String(info.get("god", "")), Vector2(0, -sz.y - 34), 26.0, Color(col, a))
+			_glyph_at = Vector2(0, -sz.y - 34)
+			_glyph_s = 26.0
 	else:
 		if type == "svarog":
 			_draw_forge(col, a)
@@ -161,8 +184,22 @@ func _draw() -> void:
 		draw_rect(Rect2(-W / 2.0 + 10, -H + 12, W - 20, H - 12), Color(col, 0.18 * a))
 		if type == CrossroadsRules.TYPE:
 			_draw_threads(Vector2(W, H), a)
-		GodGlyph.door_icon(self, type, String(info.get("god", "")), Vector2(0, -H - 52), 30.0, Color(col, a))
-	_draw_lines(font, text_y, a)
+		_glyph_at = Vector2(0, -H - 52)
+		_glyph_s = 30.0
+	_sign_y = text_y
+	_redraw_sign()
+
+func _redraw_sign() -> void:
+	if _sign != null:
+		_sign.queue_redraw()
+
+## Draws the sign on the `_sign` child (above the darkness): the type glyph
+## (when the door has one), the text lines and the route door's enemy icons.
+func _draw_sign() -> void:
+	var a := 1.0 if active else 0.35
+	if _glyph_s > 0.0:
+		GodGlyph.door_icon(_sign, String(info.get("type", "")), String(info.get("god", "")), _glyph_at, _glyph_s, Color(colour(), a))
+	_draw_lines(_sign, ThemeDB.fallback_font, _sign_y, a)
 
 ## The plate's lines: [{text, size, colour}] — «за следующей комнатой:» (reward
 ## doors), the label in the sign colour, then the note or «E — войти» (nearest
@@ -251,9 +288,9 @@ var _measure_key: String = ""
 var _measure_ws: Array[float] = []
 var _measure_hs: Array[float] = []
 
-## Draws the plate in screen space (UX-7): fill, the lines centred, clamped to
+## Draws the plate on `ci` (the sign child, above the darkness) in screen space (UX-7): fill, the lines centred, clamped to
 ## the safe zone with the camera, lifted when it overlaps a neighbour's plate.
-func _draw_lines(font: Font, text_y: float, a: float) -> void:
+func _draw_lines(ci: CanvasItem, font: Font, text_y: float, a: float) -> void:
 	if UiState.modal_open:
 		return  # UX-8: no world hint under a modal screen
 	if not on_screen():
@@ -281,23 +318,39 @@ func _draw_lines(font: Font, text_y: float, a: float) -> void:
 			rects.append(d._screen_plate(font, d._plate_y, d.plate_lines(1.0), dh))
 	var dy := separate(rects)[me] if me >= 0 else 0.0
 	var r := Rect2(mine.position + Vector2(0, dy), mine.size)
-	draw_set_transform_matrix(get_global_transform_with_canvas().affine_inverse())
-	draw_rect(r, Color(PLATE_COL, PLATE_COL.a * a))
+	ci.draw_set_transform_matrix(ci.get_global_transform_with_canvas().affine_inverse())
+	ci.draw_rect(r, Color(PLATE_COL, PLATE_COL.a * a))
 	var y := r.position.y + PAD.y
 	for i in lines.size():
 		var l: Dictionary = lines[i]
 		var fs := int(l.size)
 		var base := y + font.get_ascent(UiFont.px(fs))
-		draw_string_outline(font, Vector2(r.position.x, base), String(l.text), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(fs), 4, Color(0.05, 0.03, 0.04, 0.9 * a))
-		draw_string(font, Vector2(r.position.x, base), String(l.text), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(fs), l.colour)
+		ci.draw_string_outline(font, Vector2(r.position.x, base), String(l.text), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(fs), 4, Color(0.05, 0.03, 0.04, 0.9 * a))
+		ci.draw_string(font, Vector2(r.position.x, base), String(l.text), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(fs), l.colour)
 		y += hs[i]
 	var icons: Array = info.get("icons", [])
 	if not icons.is_empty():  # route door (LD-4): roster icons over the plate
-		_draw_icons(icons, Vector2(r.get_center().x, r.position.y - ICON_PX * 0.5 - 4.0), a)
-	draw_set_transform_matrix(Transform2D.IDENTITY)
+		_draw_icons(ci, icons, Vector2(r.get_center().x, r.position.y - ICON_PX * 0.5 - 4.0), a)
+	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 ## Local y of the plate's bottom from the last draw (neighbours lay out with it).
 var _plate_y: float = -H - 100.0
+
+## `text` split at spaces into lines no wider than `w` px in `font` at size
+## `fs` (a single word wider than `w` stays whole on its own line).
+static func wrap(font: Font, text: String, fs: int, w: float) -> PackedStringArray:
+	var out: PackedStringArray = []
+	var cur := ""
+	for word in text.split(" ", false):
+		var tryl := word if cur == "" else cur + " " + word
+		if cur != "" and font.get_string_size(tryl, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > w:
+			out.append(cur)
+			cur = word
+		else:
+			cur = tryl
+	if cur != "" or out.is_empty():
+		out.append(cur)
+	return out
 
 ## Size of one enemy icon on a route door, px.
 const ICON_PX: float = 44.0
@@ -305,25 +358,26 @@ const ICON_PX: float = 44.0
 ## Route door (TZ LD-4): the first idle frame of up to three roster kinds of
 ## the location behind it, side by side, centred on `c`. A kind without drawn
 ## art gets a small dark disc.
-func _draw_icons(ids: Array, c: Vector2, a: float) -> void:
+func _draw_icons(ci: CanvasItem, ids: Array, c: Vector2, a: float) -> void:
 	var n := ids.size()
 	var gap := ICON_PX + 8.0
 	for i in n:
 		var p := c + Vector2((float(i) - (n - 1) * 0.5) * gap, 0.0)
-		draw_circle(p, ICON_PX * 0.56, Color(0.03, 0.04, 0.05, 0.75 * a))
+		ci.draw_circle(p, ICON_PX * 0.56, Color(0.03, 0.04, 0.05, 0.75 * a))
 		var fr := Door.icon_frame(String(ids[i]))
 		if fr.is_empty():
-			draw_circle(p, ICON_PX * 0.2, Color(0.6, 0.6, 0.6, a))
+			ci.draw_circle(p, ICON_PX * 0.2, Color(0.6, 0.6, 0.6, a))
 			continue
-		var cell: Vector2 = fr.cell
-		var k := ICON_PX / maxf(cell.x, cell.y)
-		var sz := cell * k
-		draw_texture_rect_region(fr.tex, Rect2(p - sz * 0.5, sz), Rect2(Vector2.ZERO, cell), Color(1, 1, 1, a))
+		var src: Rect2 = fr.src
+		var k := ICON_PX / maxf(src.size.x, src.size.y)
+		var sz := src.size * k
+		ci.draw_texture_rect_region(fr.tex, Rect2(p - sz * 0.5, sz), src, Color(1, 1, 1, a))
 
 static var _icon_cache: Dictionary = {}
 
-## {tex, cell} of kind `id`'s first idle frame (DrawnEnemyVisual registry),
-## {} when it has no drawn sheet.
+## {tex, cell, src} of kind `id`'s first idle frame (DrawnEnemyVisual
+## registry), {} when it has no drawn sheet. `src` is the frame's opaque part
+## (the cell trimmed of its transparent margin), so the figure fills the icon.
 static func icon_frame(id: String) -> Dictionary:
 	if _icon_cache.has(id):
 		return _icon_cache[id]
@@ -334,7 +388,17 @@ static func icon_frame(id: String) -> Dictionary:
 		var path := DrawnEnemyVisual.ROOT + "%s/%s_idle.png" % [sk, sk]
 		var cell: Array = row.get("cell", [])
 		if cell.size() == 2 and ResourceLoader.exists(path):
-			out = { "tex": load(path) as Texture2D, "cell": Vector2(float(cell[0]), float(cell[1])) }
+			var tex := load(path) as Texture2D
+			var cv := Vector2(float(cell[0]), float(cell[1]))
+			var src := Rect2(Vector2.ZERO, cv)
+			var img := tex.get_image()
+			if img != null:
+				if img.is_compressed():
+					img.decompress()
+				var used := img.get_region(Rect2i(Vector2i.ZERO, Vector2i(cv))).get_used_rect()
+				if used.size.x > 0 and used.size.y > 0:
+					src = Rect2(used)
+			out = { "tex": tex, "cell": cv, "src": src }
 	_icon_cache[id] = out
 	return out
 

@@ -17,7 +17,9 @@ static var _libs: Dictionary = {}
 ## chests ([{x, y, rich}]), traps ([{kind, x, y, w}]), wall ({} or {x, y, w, h}),
 ## knight_x (-1 = none), elites ([[pack, member]]), top (highest y), fallback,
 ## bogs (Array[Vector2] hummock tops of the G markers, Болотница spots),
-## ceilings (Array[Vector2] hang points of the I markers, Сосульник spots).
+## ceilings (Array[Vector2] hang points of the I markers, Сосульник spots),
+## hazards ([{ch, x, y, w?, h?}] world px: the late-location letters of the
+## bridge / koschei chunks, GD-06; see hazards_of()).
 ## k is the room number in the location (1-based), tier the location number (1-based).
 ## `safe_start` false = the legacy flat layout without the BUG-0004 safe zone.
 ## `opts`: knight, elites_ok, elite_force (int), secret_ok, secret_force, lib
@@ -31,8 +33,9 @@ static func generate(rng: RandomNumberGenerator, k: int, tier: int, t: Dictionar
 	return chunk_room(rng, k, tier, t, lib, opts)
 
 ## Parsed chunk library of a location (cached). The legacy `rooms` mode only:
-## a location without its own chunks_<loc>.json (bridge, koschei: graph-mode
-## libraries, GD-06) plays the Forest's dry chunks, never the Swamp's bog.
+## every location has its own chunks_<loc>.json (Калинов мост and Кощеево
+## царство: chunks_bridge / chunks_koschei, GD-06); a library id without a
+## file plays the Forest's dry chunks, never the Swamp's bog.
 static func library(loc: String) -> Dictionary:
 	if not _libs.has(loc):
 		var path := LIB_PATH % loc
@@ -163,7 +166,7 @@ static func chunk_room(rng: RandomNumberGenerator, k: int, tier: int, t: Diction
 		by_id[c.id] = c
 	var chain := pick_chain(rng, k, tier, t, lib)
 	var out := { "w": 0.0, "plats": [], "packs": [], "solids": [], "chunks": [], "chests": [], "traps": [],
-		"wall": {}, "knight_x": -1.0, "elites": [], "top": ground, "fallback": chain.fallback, "bogs": [], "ceilings": [] }
+		"wall": {}, "knight_x": -1.0, "elites": [], "top": ground, "fallback": chain.fallback, "bogs": [], "ceilings": [], "hazards": [] }
 	var x0 := 0.0
 	var arenas: Array = []
 	var c_slots: Array = []
@@ -186,6 +189,7 @@ static func chunk_room(rng: RandomNumberGenerator, k: int, tier: int, t: Diction
 		# Ceiling spawn markers (bestiary §3.4 Сосульник): under the platform, world space.
 		for ic: Array in c.get("I", []):
 			out.ceilings.append(Vector2(x0 + float(ic[0]) * cell, ground - float(ic[1]) * cell + float(t.get("ice_hang_dy", 14.0))))
+		out.hazards.append_array(hazards_of(c, x0, ground, cell))
 		if c.kind == "arena":
 			arenas.append({ "c": c, "x": x0 })
 		x0 += int(c.w) * mod_w
@@ -261,6 +265,25 @@ static func chunk_room(rng: RandomNumberGenerator, k: int, tier: int, t: Diction
 				out.traps.append({ "kind": tr[0], "x": px + tr[1] * cell, "y": ground - (row + tr[2]) * cell, "w": tr[3] * cell })
 			for cs: Array in sc.get("C", []):
 				out.chests.append({ "x": px + (cs[0] + 0.5) * cell, "y": ground - (row + cs[1]) * cell, "rich": true })
+	return out
+
+## The late-location letters of chunk `c` laid at x0 (GD-06; LD-1 / LD-2
+## legend), world px, rows counted up from the ground like plats:
+## R [x, row, w] crumbling span (top), f [x, w] fire of Смородина on the floor,
+## j / Y / T [x, row] fire vent / svetets / Истукан spot (floor point, cell
+## centre), M [x, row] chain pendulum hang point, Q [x, row, h] light grate.
+## Returns [{ch, x, y, w?, h?}]. Pure.
+static func hazards_of(c: Dictionary, x0: float, ground: float, cell: float) -> Array:
+	var out: Array = []
+	for r: Array in c.get("R", []):
+		out.append({ "ch": "R", "x": x0 + r[0] * cell, "y": ground - r[1] * cell, "w": r[2] * cell })
+	for f: Array in c.get("f", []):
+		out.append({ "ch": "f", "x": x0 + f[0] * cell, "y": ground - cell, "w": f[1] * cell, "h": cell + 4.0 })
+	for ch: String in ["j", "Y", "T", "M"]:
+		for m: Array in c.get(ch, []):
+			out.append({ "ch": ch, "x": x0 + (m[0] + 0.5) * cell, "y": ground - m[1] * cell })
+	for q: Array in c.get("Q", []):
+		out.append({ "ch": "Q", "x": x0 + q[0] * cell, "y": ground - (q[1] + q[2]) * cell, "w": cell, "h": q[2] * cell })
 	return out
 
 static func _mean(a: Array) -> float:
