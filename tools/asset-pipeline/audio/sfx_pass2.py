@@ -959,22 +959,73 @@ AMBIENT = {"amb_swamp": amb_swamp, "amb_forest": amb_forest, "amb_frost": amb_fr
            "amb_bridge": amb_bridge, "amb_koschei": amb_koschei}
 
 
-# Hero moves (dash, dash_air, roll, jump, jump_air, land, land_light, swing_<family>_1..3)
-# are recorded CC0 foley now: build_hero_foley.py.
+# ---------------------------------------------------------------- hero moves (third pass)
+# Every swing carries a sound of its weapon at 800-5500 Hz (sound-designer spec
+# 2026-11-30). The player kept this set over the recorded one («прошлый вариант
+# с оружием еще был ну приемлемый»); the movement sounds are build_hero_soft.py.
+
+def _lp_sweep(sec, rng, c0, cpk, c1, q=0.9):
+    return whoosh(sec, rng, c0, cpk, c1, q, "lp")
+
+
+def _am(sig, rate, depth):
+    return sig * (1.0 - depth + depth * (0.5 + 0.5 * np.sin(2 * np.pi * rate * t_of(len(sig)))))
+
+
+def hero_swing(family, combo):
+    k = (1.0, 1.07, 0.93)[combo]
+    r = rng_of(9100 + 10 * ["stick", "blade", "spear", "staff", "sickles", "hammer"].index(family) + combo)
+    ln = 1.25 if combo == 2 else 1.0
+    if family == "stick":  # blunt wood: a low-mid swish and a wooden knock at the peak
+        sec = 0.18 * ln
+        air = _lp_sweep(sec, r, 500 * k, 1400 * k, 500 * k, 1.0)
+        knock = modes(0.08, r, [(310 * k, 1.0, 0.04), (820 * k, 0.6, 0.03), (1450 * k, 0.3, 0.02)])
+        return mix(air, at(knock * 0.12, sec * 0.35))
+    if family == "blade":  # a narrow whistle and a steel shimmer
+        sec = 0.15 * ln
+        air = whoosh(sec, r, 1500 * k, 4500 * k, 2000 * k, 4.5)
+        ring = modes(0.18, r, [(2900 * k, 1.0, 0.12), (4700 * k, 0.6, 0.09), (6300 * k, 0.3, 0.06)], attack=0.003)
+        return mix(air, at(ring * 0.08, sec * 0.3))
+    if family == "spear":  # a thrust: rising only, hard stop, the shaft hums
+        sec = 0.11 * ln
+        n = n_of(sec)
+        air = svf(noise(n, r), sweep(n, 800 * k, 3200 * k), 2.5, "bp") * np.minimum(1.0, t_of(n) / 0.005) * np.linspace(0.6, 1.0, n)
+        air[-n_of(0.006):] *= np.linspace(1, 0, n_of(0.006))
+        hum = osc(95 * k * (1 + 0.03 * np.sin(2 * np.pi * 9 * t_of(n))), n) * env(n, 0.005, 0.06)
+        return mix(air, hum * 0.16)
+    if family == "staff":  # the spinning ends pulse
+        sec = 0.26 * ln
+        return _am(whoosh(sec, r, 600 * k, 1800 * k, 700 * k, 1.8), 14.0, 0.6)
+    if family == "sickles":  # two thin whips, one after the other, ticks of metal
+        a = whoosh(0.08, r, 2500 * k, 5500 * k, 3000 * k, 5.0)
+        b = whoosh(0.08, r, 2500 * k * 1.06, 5500 * k * 1.06, 3000 * k * 1.06, 5.0) * 0.8
+        tick = modes(0.05, r, [(3400 * k, 1.0, 0.025), (5100 * k, 0.6, 0.02)])
+        return mix(a, at(b, 0.045), at(tick * 0.1, 0.03), at(tick * 0.08, 0.075))
+    # hammer, flail, mace: the slowest and lowest, swells in
+    sec = 0.32 * ln
+    n = n_of(sec)
+    air = _lp_sweep(sec, r, 200 * k, 700 * k, 250 * k, 0.9)
+    sub = osc(70 * k, n) * np.sin(np.pi * np.arange(n) / n) ** 2
+    return mix(air, sub * 0.25)
+
+
+HERO = {}
+for _fam in ["stick", "blade", "spear", "staff", "sickles", "hammer"]:
+    for _c in range(3):
+        HERO["swing_%s_%d" % (_fam, _c + 1)] = (lambda f=_fam, c=_c: hero_swing(f, c))
 
 
 def sounds():
     """name -> builder, every new file of the second pass (excluding ambient)."""
     s = {f.__name__: f for f in UI}
+    s.update(HERO)
     s.update({"limb_sever_1": lambda: limb_sever(3001), "limb_sever_2": lambda: limb_sever(3002),
               "limb_head_pop": limb_head_pop,
               "limb_part_thud_1": lambda: limb_part_thud(3201), "limb_part_thud_2": lambda: limb_part_thud(3202),
               "parry_clang_1": lambda: parry_clang(3401), "parry_clang_2": lambda: parry_clang(3402),
               "parry_whiff": parry_whiff, "parry_start": parry_start,
               "enemy_death_2": lambda: enemy_death_v(3501), "enemy_death_3": lambda: enemy_death_v(3502)})
-    for surf, base in [("mud", 4001), ("dirt", 4011), ("snow", 4021), ("wood", 4031), ("stone", 4041), ("bone", 4051)]:
-        for i in range(3):
-            s["step_%s_%d" % (surf, i + 1)] = (lambda b=base + i, sf=surf: step(b, sf))
+    # step_<surface>_1..3: the soft footsteps of build_hero_soft.py now (the player found these harsh)
     for f in [hero_death, hero_revive, weapon_swap, weapon_pickup, amulet_ready, amulet_overcharge, amulet_crack,
               flare_fizzle, enemy_wake, wolf_growl, bite_snap, claw_swipe, bat_screech, spit_wind, bloat_swell,
               bloat_burst, frost_charge, frost_breath, knight_windup, shield_raise, shield_block, shield_bash,

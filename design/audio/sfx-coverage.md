@@ -33,32 +33,23 @@ Status: **had** = first pass, **new** = this pass, **re-skinned** = id kept, new
 Hero mix (2026-11-30, by the player's ear on PC): roll, dash, jump, land, swing, swing_heavy,
 hit, hit_heavy, pogo, ground_slam are 40 % quieter in amplitude than before (-4.4 dB on each audio.json `db`).
 
-Hero moves, fourth pass (2026-11-30). The player rejected the synthesized third pass
-(«по звукам, все еще плохо»): every hero move is now built from recorded CC0 foley by
-`tools/asset-pipeline/audio/build_hero_foley.py`. The sources are real sword, axe, dagger,
-seax and spear swings (MedicineStorm), Kenney cloth, footsteps and impact punches, listed in
-`tools/asset-pipeline/audio/foley_src/CREDITS.md`. The layer recipes and reference study are in
-`design/audio/hero-moves-reference.md`. Routing is `Audio.hero_sound_id()`
-(tests/unit/audio/hero_moves_test.gd).
+Hero moves, fourth and fifth pass (2026-11-30). The player rejected a recorded-foley set
+(«стало еще хуже») and kept the third-pass weapon swings above («прошлый вариант с оружием
+еще был ну приемлемый»). Movement and footsteps are soft now, in the Hollow Knight manner of
+barely-there feet: `tools/asset-pipeline/audio/build_hero_soft.py`, three variants offered in
+production/qa/evidence/audio-finish/hero-moves-soft-variants-marks.txt, variant b installed
+until the player picks:
 
-| Id | Layers | db |
+| Variant | What it is | Levels (db) |
 |---|---|---|
-| swing_blade | katana / sabre swish + knife-draw sheen above 3.5 kHz + cloth flick | -9.8 |
-| swing_stick | axe-handle swish +2 st, low-passed 6 kHz + cloth flick | -3.8 |
-| swing_spear | dagger swish -2 st, cut off hard at 110 ms + cloth flick | -6.7 |
-| swing_staff | two pole swishes 90 ms apart + cloth flick | -11.3 |
-| swing_sickles | two seax swishes 45 ms apart + metal tick | -8.9 |
-| swing_hammer | axe swish -5 st, low-passed 4 kHz + cloth | -7.8 |
-| combo 3 (all) | the same family lower and longer + cloth wind-up 35 ms early + low body push | as above |
-| dash | footstep push-off + shirt + sabre swish -7 st under 3 kHz | -11.8 |
-| dash_air | cloth snap + cloth billow + pole swish -5 st under 2.5 kHz, no foot | -14.5 |
-| roll | cloth tumble + shoulder thump at 60 ms + foot scuff at 280 ms | -7.9 |
-| jump / jump_air | toe push + shirt flick / cloth billow + low air puff | -14.4 / -17.7 |
-| land_light / land | two soft steps 25 ms apart + cloth / body thump + two stamps + cloth | -17.2 / -8.9 |
+| a «мягкая ткань» | Kenney cloth and footsteps (CC0, foley_src/), low-passed at 500-1500 Hz, cut to 60-260 ms | steps -24, jump -20, jump_air -22, dash -17, dash_air -18, roll -18, land_light -22, land -16 |
+| b «глухие шлепки» (installed) | synthesized soft pats (low-passed noise + a low sine, rounded 5 ms onset) and smooth air swells under 1.5 kHz | as a |
+| c «почти без звука» | b, 25 % shorter | 5-6 dB under b |
 
-The db values put each move at the reference's relative loudness (swing 0, dash -3,
-dash_air and roll -4, land -2, jump -9, jump_air and land_light -10 dB), anchored to the
-accepted level of the old swing. Reel: production/qa/evidence/audio-finish/hero-moves-reel-2-marks.txt.
+Footsteps per surface (`step_<surface>_1..3`) come from the same script: mud lower and
+longer, snow a soft press, wood a hollow tap, stone short, bone with a quiet dry knock.
+`sfx_pass2.py` no longer builds steps or movement; `build_sfx.py` no longer builds roll,
+dash, jump or land.
 
 ## Amulet and flare
 
