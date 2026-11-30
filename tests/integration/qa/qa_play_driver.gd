@@ -228,6 +228,7 @@ func _on_run_note(t: String) -> void:
 			var fr := maxi(1, int(_boss_rec.frames))
 			_jl_ev("boss_end", { "boss": t.get_slice(" ", 1), "fight_ms": roundi((_game_frames - int(_boss_rec.f0)) * 1000.0 / 60.0),
 				"boss_uptime": float(_boss_rec.reach_f) / fr, "phase_reached": int(_boss_rec.phase), "loc": d.run.tier,
+				"ward_ms": roundi(int(_boss_rec.ward_f) * 1000.0 / 60.0), "phase_ms": (_boss_rec.phase_ms as Array).duplicate(),
 				"hp_out": world.player.hp if world.player else -1.0, "assist": _run_assist, "fight_assist": _assist_n > int(_boss_rec.get("a0", 0)),
 				"dmg_src": _boss_dmg.duplicate(), "boss_hp": _boss_hp, "weapon": _weapon_info(), "runes": _bal_levels() })
 			_boss_dmg = {}
@@ -307,7 +308,7 @@ func _on_room(stage: String, k: int) -> void:
 	if stage == "lair" and d.run and world.player:
 		_boss_dmg = {}  # a fight the hero died in never reached boss_end
 		_boss_hp = 0.0
-		_boss_rec = { "boss": String(d._loc().get("boss", "")), "f0": _game_frames, "a0": _assist_n, "reach_f": 0, "frames": 0, "phase": 1 }
+		_boss_rec = { "boss": String(d._loc().get("boss", "")), "f0": _game_frames, "a0": _assist_n, "reach_f": 0, "frames": 0, "phase": 1, "ward_f": 0, "phase_ms": [] }
 		_jl_ev("lair_enter", { "boss": _boss_rec.boss, "hp_in": world.player.hp, "max_hp": d.run.max_hp, "runes": _bal_levels(), "loc": d.run.tier })
 	if stage == "lair" and d.run and world.player:
 		var r := _bal_row()
@@ -497,7 +498,7 @@ func _drive_screen() -> void:
 		return
 	if _screen is RunSummaryScreen:
 		_jl_room_end()
-		_jl_ev("run_end", { "outcome": "death" if _death_frame >= _run_start_frame else "win",
+		_jl_ev("run_end", { "outcome": ("abort" if _aborting else "death") if _death_frame >= _run_start_frame else "win",
 			"rooms": d.run.rooms_cleared if d.run else -1, "kills": d.run.kills if d.run else -1, "embers": d.run.embers if d.run else -1,
 			"loc": d.run.tier if d.run else 0, "run_ms": roundi((_game_frames - _run_start_frame) * 1000.0 / 60.0),
 			"summary_matches_stats": _summary_matches(), "god": god, "assist": _run_assist,
@@ -856,6 +857,12 @@ func _level(p: Player) -> void:
 		elif _game_frames - int(e.get_meta("qa_f")) > 1500:
 			_counts["fight_assist"] = int(_counts.get("fight_assist", 0)) + 1
 			_assist_mark("%s took no damage for 25 s" % e.kind_id)
+			if honest:
+				# honest mode: the bot cannot win this fight, so the run ends here
+				# (outcome "abort", no death event) instead of the foe being struck down
+				_note("ABORT: %s at (%d,%d) st=%s took no damage for 25 s, run ended (hero %d,%d)" % [e.kind_id, e.position.x, e.position.y, e.st, p.position.x, p.position.y])
+				_abort_run(p, "%s took no damage for 25 s" % e.kind_id)
+				return
 			_note("ASSIST: %s at (%d,%d) st=%s took no damage for 25 s, killed (hero %d,%d)" % [e.kind_id, e.position.x, e.position.y, e.st, p.position.x, p.position.y])
 			e.hurt(Hit.make(Hit.Kind.STRIKE, 1.0e6, e.position.x, 0.0))
 			return
@@ -912,6 +919,11 @@ func _nav_ready(lr: LevelRoom) -> bool:
 		_note("NAV graph: %s, %d nodes, %d ms" % [okb, nav.nodes.size(), Time.get_ticks_msec() - t0])
 	return nav != null and nav.ok
 
+## Shrines the bot gave up on, by "level seed:shrine index".
+var _shrine_skip: Dictionary = {}
+func _shrine_key(si: int) -> String:
+	return "%d:%d" % [int(d.level.get("seed", 0)) if d and d.level else 0, si]
+
 ## Graph level move with the path finder: hold what QaNav says; press E at a "use"
 ## goal; after 40 s without getting closer, or when no path exists, log NAV_FAIL
 ## (with a screenshot of the spot) and NAV_ASSIST the hero to the goal.
@@ -936,6 +948,17 @@ func _level_nav(p: Player, goal: Dictionary, dist: float) -> void:
 	var stall := _game_frames - _goal_frame > 2400
 	if _game_frames - _goal_frame > 900 and _frame % 120 == 0:
 		_note("nav stall: hero (%d,%d) node %s on_floor %s phase '%s' edge %s path %d state %s hold %s; %s" % [p.position.x, p.position.y, nav.node_of(p), p.is_on_floor(), nav.phase, nav.edge, nav.path.size(), r.state, r.hold, _blocker(p, gpos)])
+	if (String(r.state) == "nopath" or stall) and goal.has("shrine"):
+		# a shrine is optional: a player who cannot reach it (or its guard) goes on
+		# without it; no teleport, no assist (path-to-9, bot/QA item 4)
+		_goal_frame = _game_frames
+		_goal_best = INF
+		_shrine_skip[_shrine_key(int(goal.shrine))] = true
+		_counts["shrine_skip"] = int(_counts.get("shrine_skip", 0)) + 1
+		_note("SHRINE_SKIP: %s (%s), hero (%d,%d)" % [gname, "no path" if String(r.state) == "nopath" else "40 s no progress", p.position.x, p.position.y])
+		nav.reset()
+		_release_all()
+		return
 	if String(r.state) == "nopath" or stall:
 		_goal_frame = _game_frames
 		_goal_best = INF
@@ -1039,13 +1062,13 @@ func _level_goal(fl: LevelFlow, lr: LevelRoom) -> Dictionary:
 		if ch >= 0:
 			cand.append((lv.shrines as Array).find(int(lv.forks[fi].trails[ch].shrine)))
 	for si in cand:
-		if si < 0 or si >= fl.shrines.size() or bool(fl.shrines[si].taken):
+		if si < 0 or si >= fl.shrines.size() or bool(fl.shrines[si].taken) or _shrine_skip.has(_shrine_key(si)):
 			continue
 		# its rooms must be clear first: go to a living enemy there
 		for en: Enemy in get_tree().get_nodes_in_group("enemies"):
 			if not en.dead and not en.prop and lr.room_at(en.position) in (fl.shrines[si].rooms as Array):
-				return { "name": "enemy %s for shrine %d" % [en.kind_id, si + 1], "pos": _foe_floor(lr, en) }
-		return { "name": "shrine %d" % (si + 1), "pos": fl.shrines[si].pos }
+				return { "name": "enemy %s for shrine %d" % [en.kind_id, si + 1], "pos": _foe_floor(lr, en), "shrine": si }
+		return { "name": "shrine %d" % (si + 1), "pos": fl.shrines[si].pos, "shrine": si }
 	for fi in fl.forks.size():
 		var f: Dictionary = fl.forks[fi]
 		if int(f.chosen) >= 0:
@@ -1125,6 +1148,7 @@ func _jl_ev(ev: String, fields: Dictionary) -> void:
 
 func _jl_run_start() -> void:
 	_run_assist = false
+	_aborting = false
 	_run_start_frame = _game_frames
 	_jl_ev("run_start", { "build": _build_hash, "difficulty": Difficulty.current, "navi_level": Navi.level,
 		"slot": Game.save_path, "god": god, "assist": false, "honest": honest })
@@ -1187,6 +1211,7 @@ func _jl_tick(p: Player) -> void:
 			continue
 		var id := e.get_instance_id()
 		if e.is_winding():
+			_wind_seen[id] = _game_frames
 			if not _wind_start.has(id):
 				_wind_start[id] = _game_frames
 		elif _wind_start.has(id) and _game_frames - int(_wind_start[id]) > 120:
@@ -1194,7 +1219,12 @@ func _jl_tick(p: Player) -> void:
 		if e.boss and not (e is MiniBoss) and not _boss_rec.is_empty():
 			_boss_rec.frames = int(_boss_rec.frames) + 1
 			var ph: Variant = e.get("phase")
-			_boss_rec.phase = maxi(int(_boss_rec.phase), int(ph) if ph != null else 1)
+			var ph_now := int(ph) if ph != null else 1
+			if ph_now > int(_boss_rec.phase):
+				(_boss_rec.phase_ms as Array).append(roundi((_game_frames - int(_boss_rec.f0)) * 1000.0 / 60.0))
+			_boss_rec.phase = maxi(int(_boss_rec.phase), ph_now)
+			if e.damage_immune():
+				_boss_rec.ward_f = int(_boss_rec.ward_f) + 1
 			var r: Rect2 = e.call("goal_rect") if e.has_method("goal_rect") else e.hurt_rect()
 			if Rect2(p.position.x - 140.0, p.position.y - 160.0, 280.0, 200.0).intersects(r):
 				_boss_rec.reach_f = int(_boss_rec.reach_f) + 1
@@ -1206,8 +1236,28 @@ func _on_hero_hurt(amount: float, _hit: Hit) -> void:
 	if not _room_rec.is_empty():
 		_room_rec.dmg = float(_room_rec.dmg) + amount
 
+## Last frame each enemy was winding up (by instance id): a shot in flight or a
+## grab that follows a wind-up was telegraphed even when the body has moved on.
+var _wind_seen: Dictionary = {}
+
+## Honest mode: ends the run the bot cannot go on with. The hero falls, but the
+## fall is logged as run_abort, not as a death (rerate path-to-9, bot/QA item).
+var _aborting: bool = false
+func _abort_run(p: Player, why: String) -> void:
+	_aborting = true
+	_jl_ev("run_abort", { "why": why, "loc": d.run.tier if d.run else 0, "room_k": d.run.room_k if d.run else 0 })
+	_counts["run_abort"] = int(_counts.get("run_abort", 0)) + 1
+	var h := Hit.make(Hit.Kind.WALL, 1.0e6, p.position.x, 0.0)
+	h.ignore_cap = true
+	p.inv = 0.0
+	p.dash_t = 0.0
+	p.flare_t = 0.0
+	p.hurt(h)
+
 func _on_hero_died(hit: Hit) -> void:
 	_death_frame = _game_frames
+	if _aborting:
+		return
 	var src: Variant = hit.source if hit else null
 	var e: Enemy = src as Enemy if src is Enemy and is_instance_valid(src) else null
 	var cam := world.cam
@@ -1225,7 +1275,7 @@ func _on_hero_died(hit: Hit) -> void:
 		"killer_lit": e.revealed() if e else null, "windup_ms": wind, "iframes_left_ms": null,
 		"dark_mutator": null, "ward_r": dk, "hits_last_3s": _hits3.size(), "loc": d.run.tier if d.run else 0,
 		"room_k": d.run.room_k if d.run else 0, "god": god, "assist": _run_assist,
-		"killer_st": String(e.st) if e else "", "killer_phase": int(e.get("phase")) if e and e.get("phase") != null else 0 })
+		"in_ward": _any_boss_ward(), "telegraphed": _telegraphed(hit, e), "killer_st": String(e.st) if e else "", "killer_phase": int(e.get("phase")) if e and e.get("phase") != null else 0 })
 
 ## True when the run summary on screen shows the run's own kills and rooms
 ## (RunSummaryScreen line "Комнат зачищено: N   Убито врагов: M"); null without a run.
@@ -1245,3 +1295,18 @@ func _screen_text(n: Node) -> String:
 	for c: Node in n.get_children():
 		out += _screen_text(c)
 	return out
+
+## True while a lair boss in the room is in its phase-change ward.
+func _any_boss_ward() -> bool:
+	for n in world.get_tree().get_nodes_in_group("enemies"):
+		if n is LairBoss and (n as LairBoss).damage_immune():
+			return true
+	return false
+
+## True when the killing blow followed a wind-up of its source within 4 s, or
+## came from a level hazard (the vent's glow, the pendulum's swing are its cue).
+func _telegraphed(hit: Hit, e: Enemy) -> bool:
+	if hit and hit.source and is_instance_valid(hit.source) and not (hit.source is Enemy):
+		return true
+	var id: int = e.get_instance_id() if e else (hit.source.get_instance_id() if hit and hit.source and is_instance_valid(hit.source) else 0)
+	return id != 0 and _wind_seen.has(id) and _game_frames - int(_wind_seen[id]) <= 240

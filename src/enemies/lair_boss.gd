@@ -419,9 +419,10 @@ static func shift_hp(hp_now: float, hp_max: float, marks: Array, p: int) -> floa
 		return hp_now
 	return maxf(hp_now, float(marks[p - 2]) * hp_max - 1.0)  # one point under: the phase is entered
 
-## Starts the phase-change immunity: roar_time + phase_immune_extra seconds.
+## Starts the phase-change immunity: roar_time (+ phase_immune_extra, 0 by default)
+## seconds, the length of the roar it covers.
 func _begin_shift() -> void:
-	shift_len = float(stats.get("roar_time", 1.2)) + float(stats.get("phase_immune_extra", 0.4))
+	shift_len = float(stats.get("roar_time", 1.2)) + float(stats.get("phase_immune_extra", 0.0))
 	shift_end = anim + shift_len
 	immune_ping = 0.0
 	if not is_inside_tree():
