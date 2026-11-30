@@ -219,8 +219,8 @@ func _threat_rim(winding: bool, last: bool) -> void:
 	if key == _rim_was:
 		return
 	_rim_was = key
-	var edge: Color = enemy.world.darkness.edge if enemy and enemy.world and enemy.world.darkness else Color("#4f6d5c")
-	var rest := light_rim(ls, _rim_rest, edge, float(LightRules.depth(GameSettings.dark_depth, GameSettings.access_table()).get("edge_a", 0.45)))
+	var edge: Color = enemy.world.darkness.edge if enemy and enemy.world and enemy.world.darkness else Color("#8fa0d8")
+	var rest := light_rim(ls, _rim_rest, edge, float(LightRules.depth(GameSettings.dark_depth, GameSettings.access_table()).get("edge_a", 0.6)))
 	var r := threat_rim(winding, last, GameSettings.threat(), rest.col, float(rest.alpha), float(rest.width))
 	_rim_mat.set_shader_parameter("rim_col", r.col)
 	_rim_mat.set_shader_parameter("rim_alpha", r.alpha)

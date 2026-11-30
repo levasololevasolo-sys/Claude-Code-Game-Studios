@@ -14,8 +14,6 @@ jobs:
     name: Honest run and soak
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    env:
-      GODOT_VERSION: '4.7.1'
     strategy:
       fail-fast: false
       matrix:
@@ -26,16 +24,14 @@ jobs:
         with:
           lfs: true
 
-      - name: Install Godot and xvfb
+      - name: Install Godot (checksum verified, tools/ci/toolchain.env) and xvfb
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb libgl1 libglu1-mesa mesa-utils
-          base="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
-          curl -fsSL -o godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
-          unzip -q godot.zip && sudo mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" /usr/local/bin/godot
+          tools/ci/install_godot.sh
 
       - name: Import assets
-        run: godot --headless --path . --import || true
+        run: tools/ci/check_import.sh import.log
 
       - name: Honest live run (QA-01)
         timeout-minutes: 25

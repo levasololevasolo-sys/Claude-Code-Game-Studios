@@ -1,0 +1,90 @@
+[
+  {
+    "boss": "",
+    "boss_s": -1.0,
+    "died": true,
+    "dmg": 136.0,
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 127.4,
+    "levels": {
+      "flare": 1,
+      "strike": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 0,
+    "t_in": 11.6333333333333,
+    "t_out": -1.0,
+    "tier": 1
+  },
+  {
+    "boss": "",
+    "boss_s": -1.0,
+    "died": true,
+    "dmg": 124.0,
+    "forge": 0,
+    "hp_lair": -1.0,
+    "lair_s": -1.0,
+    "levels": {},
+    "max_lair": -1.0,
+    "run": 2,
+    "surica": 0,
+    "t_in": 196.666666666667,
+    "t_out": -1.0,
+    "tier": 1
+  },
+  {
+    "boss": "",
+    "boss_s": -1.0,
+    "died": true,
+    "dmg": 136.0,
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 13.2,
+    "levels": {
+      "strike": 1
+    },
+    "max_lair": 100.0,
+    "run": 3,
+    "surica": 0,
+    "t_in": 386.783333333333,
+    "t_out": -1.0,
+    "tier": 1
+  },
+  {
+    "boss": "",
+    "boss_s": -1.0,
+    "died": true,
+    "dmg": 219.76000213623,
+    "forge": 0,
+    "hp_lair": 99.1999998092651,
+    "lair_s": 224.9,
+    "levels": {
+      "dash": 1,
+      "flare": 1
+    },
+    "max_lair": 100.0,
+    "run": 4,
+    "surica": 0,
+    "t_in": 458.016666666667,
+    "t_out": -1.0,
+    "tier": 1
+  },
+  {
+    "boss": "",
+    "boss_s": -1.0,
+    "died": false,
+    "dmg": 24.6240005493164,
+    "forge": 0,
+    "hp_lair": -1.0,
+    "lair_s": -1.0,
+    "levels": {},
+    "max_lair": -1.0,
+    "run": 5,
+    "surica": 1,
+    "t_in": 779.866666666667,
+    "t_out": -1.0,
+    "tier": 1
+  }
+]

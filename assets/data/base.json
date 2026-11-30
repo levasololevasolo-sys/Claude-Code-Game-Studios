@@ -1,6 +1,6 @@
 {
   "_note": "The base «Застава» (GDD economy-and-meta §3.4, §3.6; living-world §1.3). x: station position, world px; reach: how close the hero must stand for E. order: who picks a line first (one-event rule). amulets: Сова's prices (cost per resource id; empty = free). kapishe: Капище Рода rules, prices per level, all x up_cost_scale (purse.keep: the death_keep share per level). kind trade: Офеня's barter (trade). gone_flags: the station and all its lines leave the yard once every flag is set (Офеня after «Деды» with his daughter found, story-layers §6.1).",
-  "width": 2700, "floor_art_lip": 34, "_floor_art_lip": "px below ground_y where the painted cobbles of the near hub layer end (review r2 D21); dark earth starts there", "reach": 120, "up_cost_scale": 1.0,
+  "width": 2700, "floor_art_lip": 78, "_floor_art_lip": "px below ground_y where the painted cobbles of the near hub layer end (review r2 D21); dark earth starts there. Lobby fix 2026-11-30: 78 = the near layer image bottom now that the layer is locked to the floor (visuals.json base near layer: scale 1, tex_y -722)", "_npc_scale": "Lobby fix 2026-11-30: size factor of a drawn NPC figure (Station.npc_scale; the sheets were cut at different sizes, Пряха read as a child next to the hero)", "npc_scale": { "dolya": 1.2, "sova": 1.1 }, "reach": 120, "up_cost_scale": 1.0,
   "order": ["dolya", "potap", "sova", "bayun", "chur", "ofenya", "prorok", "morena"],
   "npc_lit": 0.55,
   "stations": [
@@ -22,7 +22,7 @@
   },
   "kapishe": {
     "reroll": { "name": "Второй взгляд", "text": "переброс выбора рун: 1 за забег, на 2-м уровне 2", "prices": [60, 250] },
-    "second": { "name": "Крепкая нить", "text": "раз за забег при смерти встаёт с 35% здоровья", "prices": [150], "_hp_frac": "share of max hp the token stands up with (Legacy.revive_plan; navi_legacy root_thread adds revive_hp)", "hp_frac": 0.35, "line": "Крепкая нить удержала тебя на этом свете" },
+    "second": { "name": "Крепкий узелок", "text": "раз за забег при смерти встаёт с 35% здоровья", "prices": [150], "_hp_frac": "share of max hp the token stands up with (Legacy.revive_plan; navi_legacy root_thread adds revive_hp)", "hp_frac": 0.35, "line": "Крепкий узелок удержал тебя на этом свете" },
     "wide":   { "name": "Широкий выбор", "text": "в первом выборе рун локации 4 варианта", "prices": [400] },
     "purse":  { "name": "Крепкая сума", "text": "при гибели и уходе остаётся больше углей: 70% → 78% → 85%", "prices": [200, 500], "keep": [0.78, 0.85] }
   },

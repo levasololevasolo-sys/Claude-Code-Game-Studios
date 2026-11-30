@@ -1,0 +1,77 @@
+{
+ "anim": "jump",
+ "frames": 4,
+ "cell": 512,
+ "hero_px": 360,
+ "ground_y": 470,
+ "root_x": 220,
+ "fps": 12,
+ "loop": false,
+ "durations": null,
+ "rows": [
+  {
+   "near": [
+    263.2,
+    347.6
+   ],
+   "far": [
+    238.6,
+    316.6
+   ],
+   "angle": 0.9,
+   "far_angle": 0.9,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "anticipation: deep crouch"
+  },
+  {
+   "near": [
+    263.2,
+    218.0
+   ],
+   "far": [
+    276.0,
+    255.5
+   ],
+   "angle": -1.9,
+   "far_angle": -1.9,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "push-off: body fully stretched"
+  },
+  {
+   "near": [
+    270.4,
+    189.2
+   ],
+   "far": [
+    275.5,
+    228.5
+   ],
+   "angle": -1.7,
+   "far_angle": -1.7,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "rise: knees tuck"
+  },
+  {
+   "near": [
+    277.6,
+    196.4
+   ],
+   "far": [
+    270.9,
+    235.4
+   ],
+   "angle": -1.4,
+   "far_angle": -1.4,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "apex"
+  }
+ ]
+}

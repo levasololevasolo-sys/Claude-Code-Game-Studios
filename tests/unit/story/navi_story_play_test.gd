@@ -331,7 +331,7 @@ func test_every_after_id_exists() -> void:
 func test_every_scene_speaker_and_step_kind_is_known() -> void:
 	var t := Tune.table("navi_scenes")
 	var names: Dictionary = (Tune.table("scenes").names as Dictionary).merged(t.names)
-	var keys := ["who", "ru", "hero", "card", "sub", "t", "wait", "cue", "prompt", "choice", "if"]
+	var keys := ["who", "ru", "hero", "card", "sub", "t", "wait", "cue", "prompt", "choice", "if", "head"]  # head: r4 ТЗ-WR-01, a chorus step names its head
 	for id: String in NaviStory.scenes(t):
 		for st: Dictionary in NaviStory.scenes(t)[id].steps:
 			if st.has("who"):

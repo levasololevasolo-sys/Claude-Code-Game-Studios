@@ -106,10 +106,12 @@ func _run() -> void:
 	_check(pm.build_page == null and pm._box.visible, "«Назад» returns to the buttons")
 	pm.close()
 	await _frames(3)
-	_check(_w.run_hud != null and _w.run_hud._entries.size() >= 1, "loot line shows the embers")
+	_check(_w.run_hud != null, "loot line is up")
 	_w.director.run.embers += 7
 	_w.director.run.add_res(String(_w.director._loc().get("res", "gears")), 2)
 	await _frames(2)
+	# UX-2: the embers show from the first ember on (HudReveal.embers), not before.
+	_check(_w.run_hud._entries.size() >= 1, "loot line shows the embers after the first ember")
 	_check(_w.run_hud._pops.size() >= 2, "both rises pop «+N» (%s)" % str(_w.run_hud._pops))
 	await _shot("hud-loot-pop.png")
 	await _key(KEY_ESCAPE)

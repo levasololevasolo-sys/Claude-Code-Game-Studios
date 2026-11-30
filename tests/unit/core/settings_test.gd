@@ -147,3 +147,11 @@ func test_threat_colour_out_of_range_is_clamped() -> void:
 	var s: GameSettings = auto_free(GameSettings.new())
 	s.from_config(cfg)
 	assert_int(s.threat_col).is_equal(GameSettings.THREATS.size() - 1)
+
+# GG-01 (r4 package 5): a file without an [input] section (first run, old
+# settings.cfg) gives the default binds; the read never asks ConfigFile for a
+# missing key with a null default (that logged one ERROR per bind).
+func test_empty_config_gives_default_binds() -> void:
+	var t := _s()
+	t.from_config(ConfigFile.new())
+	assert_dict(t.bindings).is_equal(GameSettings.default_bindings())

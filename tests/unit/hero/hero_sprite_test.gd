@@ -66,3 +66,60 @@ func test_parry_sheet_follows_the_weapon_body() -> void:
 	assert_str(HeroSprite.parry_anim("hammer", anims)).is_equal("parry_hammer")
 	assert_str(HeroSprite.parry_anim("", anims)).is_equal("parry_blade")
 	assert_str(HeroSprite.parry_anim("spear", {})).is_equal("parry")
+
+# Colour pass 2026-11-30: idle held poses, the amulet light and the warm glow.
+
+func test_frame_at_time_holds_each_pose_for_its_duration() -> void:
+	var dur := [0.55, 0.35, 0.55, 0.35]
+	assert_int(HeroSprite.frame_at_time(0.0, dur, true)).is_equal(0)
+	assert_int(HeroSprite.frame_at_time(0.54, dur, true)).is_equal(0)
+	assert_int(HeroSprite.frame_at_time(0.56, dur, true)).is_equal(1)
+	assert_int(HeroSprite.frame_at_time(0.91, dur, true)).is_equal(2)
+	assert_int(HeroSprite.frame_at_time(1.79, dur, true)).is_equal(3)
+
+func test_frame_at_time_loops_or_holds_the_last_pose() -> void:
+	var dur := [0.55, 0.35, 0.55, 0.35]
+	assert_int(HeroSprite.frame_at_time(1.81, dur, true)).is_equal(0)
+	assert_int(HeroSprite.frame_at_time(5.0, dur, false)).is_equal(3)
+	assert_int(HeroSprite.frame_at_time(1.0, [], true)).is_equal(0)
+
+func test_t1_idle_breath_lasts_at_least_one_and_a_half_seconds() -> void:
+	var rows: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/sprites/hero_drawn/hero_drawn_frames.json"))
+	# Ждан's t1 drawn row is held as "_held_t1" until his full set lands
+	# (8469ecd); the breath rule holds for whichever row is there.
+	var t1: Dictionary = rows.get("t1", rows.get("_held_t1", {}))
+	var idle: Dictionary = t1.anims.idle
+	var total := 0.0
+	for d: Variant in idle.get("durations", []):
+		total += float(d)
+	assert_int((idle.get("durations", []) as Array).size()).is_equal(int(idle.frames))
+	assert_float(total).is_greater_equal(1.5)
+
+func test_shared_idle_sheet_breath_lasts_at_least_one_and_a_half_seconds() -> void:
+	var meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/sprites/hero_drawn/hero_drawn_sheets.json"))
+	var idle: Dictionary = meta.anims.idle
+	assert_float(float(idle.frames) / float(idle.fps)).is_greater_equal(1.5)
+
+func test_amulet_light_is_dim_at_zero_charge_and_grows_with_it() -> void:
+	var cfg: Dictionary = Tune.table("visuals").get("hero_light", {})
+	var empty := HeroSprite.amulet_light(0.0, 0.3, cfg).x
+	# the old firefly: 0.27 at 0% (0.9 × light_k 0.3)
+	assert_float(empty).is_less(0.27)
+	var half := HeroSprite.amulet_light(0.5, 0.3, cfg).x
+	var full := HeroSprite.amulet_light(1.0, 0.3, cfg).x
+	assert_float(half).is_greater(0.0)
+	assert_float(full).is_greater(half)
+
+func test_warm_glow_is_off_at_zero_charge_and_full_at_ready() -> void:
+	var cfg: Dictionary = Tune.table("visuals").get("hero_light", {})
+	assert_float(Atmosphere.glow_alpha(0.1, 0.0, cfg)).is_equal_approx(0.0, 0.0001)
+	assert_float(Atmosphere.glow_alpha(0.1, 1.0, cfg)).is_equal_approx(0.1, 0.0001)
+	assert_float(Atmosphere.glow_alpha(0.1, 1.5, cfg)).is_equal_approx(0.1, 0.0001)
+
+func test_amulet_colour_is_cool_at_zero_charge_and_gold_at_ready() -> void:
+	var cfg: Dictionary = Tune.table("visuals").get("hero_light", {})
+	var empty := HeroSprite.amulet_colour(0.0, cfg, Color.RED)
+	var full := HeroSprite.amulet_colour(1.0, cfg, Color.RED)
+	assert_float(empty.b).is_greater_equal(empty.r)  # not warm at 0%
+	assert_float(full.r).is_greater(full.b)  # gold at 100%
+	assert_object(HeroSprite.amulet_colour(0.5, {}, Color.RED)).is_equal(Color.RED)

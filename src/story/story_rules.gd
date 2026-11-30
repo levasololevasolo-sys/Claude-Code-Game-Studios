@@ -130,7 +130,57 @@ static func gor_choice_offer(meta: MetaState, bank: Array, kills: int) -> Dictio
 			opts.append({ "label": String(d.get("ru", d.get("label", ""))), "key": String(d.get("id", d.get("key", ""))) })
 	if opts.size() < 2:
 		opts = GOR_CHOICE_OPTIONS.duplicate(true)
-	return { "id": String(l.get("id", "")), "ru": String(l.get("ru", GOR_CHOICE_FALLBACK)), "options": opts }
+	return { "id": String(l.get("id", "")), "ru": String(l.get("ru", GOR_CHOICE_FALLBACK)), "options": opts,
+		"parts": l.get("parts", []) if l.get("parts") is Array else [] }
+
+# ---------------- chorus (r4 ТЗ-WR-01) ----------------
+
+## The chorus settings of dialogue.json: {names: head_names, colours:
+## head_colours, chorus: {part_gap_s, choice_max_lines}}.
+static func chorus_cfg() -> Dictionary:
+	var d := Tune.table("dialogue")
+	return { "names": d.get("head_names", {}), "colours": d.get("head_colours", {}), "chorus": d.get("chorus", {}) }
+
+## Seconds one part of a chorus line stays up in a fight (chorus.part_gap_s).
+static func chorus_gap(cfg: Dictionary) -> float:
+	return float((cfg.get("chorus", {}) as Dictionary).get("part_gap_s", 1.6))
+
+## The parts of a multi-head line [{head, name, text, colour}], each text and
+## head name through Loc.key; [] for a line without `parts`. Pure over `cfg`
+## (chorus_cfg()). Example: a row {parts: [{head: "mid", ru: "Ты."}]} ->
+## [{head: "mid", name: "Средняя голова", text: "Ты.", colour: #FFB04A}].
+static func chorus_parts(l: Dictionary, cfg: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var ps: Variant = l.get("parts")
+	if not ps is Array:
+		return out
+	var names: Dictionary = cfg.get("names", {})
+	var cols: Dictionary = cfg.get("colours", {})
+	for p: Variant in ps:
+		if not p is Dictionary:
+			continue
+		var head := String((p as Dictionary).get("head", "mid"))
+		var nr: Variant = names.get(head, {})
+		var nm := head
+		if nr is Dictionary:
+			nm = Loc.key(String((nr as Dictionary).get("text", "")), String((nr as Dictionary).get("ru", head)))
+		out.append({ "head": head, "name": nm,
+			"text": Loc.key(String((p as Dictionary).get("text", "")), String((p as Dictionary).get("ru", ""))),
+			"colour": Color(String(cols.get(head, "#FFC94A"))) })
+	return out
+
+## The `ru` a chorus row must carry: the Russian of its parts joined by spaces
+## (logs and readers that know no parts). Pure.
+static func chorus_join(l: Dictionary) -> String:
+	var bits: PackedStringArray = []
+	for p: Variant in (l.get("parts", []) if l.get("parts") is Array else []):
+		if p is Dictionary:
+			bits.append(String((p as Dictionary).get("ru", "")))
+	return " ".join(bits)
+
+## A fight banner line of one part: «Средняя голова: Ты.» Pure.
+static func chorus_banner(part: Dictionary) -> String:
+	return "%s: %s" % [String(part.get("name", "")), String(part.get("text", ""))]
 
 ## The key of option `i` of the choice `opts` ([{label, key}]); "" when no
 ## option was picked (i < 0 or out of range: the box was closed without a

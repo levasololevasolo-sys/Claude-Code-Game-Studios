@@ -192,6 +192,8 @@ var _mv_v: float = 0.0
 var _mv_from: float = NAN
 var _reap: bool = false
 var _reap_front: bool = false
+## The reap's step back (px) still to play once its front cut is over (GD-04).
+var _reap_step: float = 0.0
 var _dash_paid: bool = false
 const VISUAL_SCENE: String = "res://scenes/hero/hero_visual.tscn"
 ## Pre-rendered 3D-to-2D hero (art slice); chosen by visual_scene_path().
@@ -581,6 +583,13 @@ func _update_attack(dt: float, on_floor: bool) -> void:
 			# reap: the back cut is done, the front one may hit everyone again
 			_reap_front = true
 			hit_set.clear()
+		if _reap and _reap_front and _reap_step != 0.0 and k >= float(win[1]):
+			# reap: the hero steps back after the front cut, so it reaches the foe in
+			# contact (stepping first put a foe at +46 px out of reach, QA-03)
+			var f: Dictionary = b.get("fin") if b.get("fin") is Dictionary else {}
+			_mv_t = float(f.get("dur", 0.1))
+			_mv_v = -face * _reap_step / maxf(_mv_t, 0.01)
+			_reap_step = 0.0
 		if (k > win[0] and k < win[1]) or (atk_dir == "down" and k > win[0]) or spin_t > 0.0:
 			_strike_hits()
 
@@ -593,11 +602,12 @@ func _reset_moves() -> void:
 	_mv_from = NAN
 	_reap = false
 	_reap_front = false
+	_reap_step = 0.0
 
 ## The finisher of an own moveset (weapons.json moves.fin, GD-04) as its swing
 ## starts: dash_slash (a dash of px over dur s through enemies, iframes s of
-## i-frames, the path is hit), reap (behind, then in front; the hero steps
-## back px), spin (Weapon.fin_type).
+## i-frames, the path is hit), reap (behind, then in front; then the hero
+## steps back px over dur s), spin (Weapon.fin_type).
 func _start_fin_move(b: Dictionary) -> void:
 	var f: Dictionary = b.get("fin") if b.get("fin") is Dictionary else {}
 	match Weapon.fin_type(b):
@@ -608,8 +618,7 @@ func _start_fin_move(b: Dictionary) -> void:
 			inv = maxf(inv, float(f.get("iframes", 0.0)))
 		"reap":
 			_reap = true
-			_mv_t = float(f.get("dur", 0.1))
-			_mv_v = -face * float(f.get("back", 60.0)) / maxf(_mv_t, 0.01)
+			_reap_step = float(f.get("back", 60.0))  # played after the front cut
 		"spin":
 			_start_spin(f)
 
@@ -641,7 +650,9 @@ func _end_spin() -> void:
 
 ## Горн Сварога charged strike (gods-expansion §3.12): holding the strike key
 ## after a side swing charges for `hold` s (a ring grows); releasing after a full
-## charge plays the charged strike (a finisher), earlier cancels. A dash cancels.
+## charge plays the charged strike (a finisher); an earlier release cancels the
+## charge and plays the tap as the next combo swing (a tap after a swing must not
+## be eaten by an own hold, QA-03 / GD-04). A dash cancels.
 func _update_charge(dt: float) -> void:
 	var cg := charged_row()
 	if cg.is_empty() or dash_t > 0.0 or flare_t > 0.0:
@@ -659,6 +670,7 @@ func _update_charge(dt: float) -> void:
 		return
 	charging = false
 	if charge_t < float(cg.get("hold", 0.5)):
+		atk_buf = Tune.f("strike_buffer")
 		return
 	_fire_charged(cg)
 
@@ -1616,9 +1628,14 @@ func _tick_frost(dt: float) -> void:
 	frost_clock = d.y
 
 func _parry_success(e: Enemy) -> void:
-	var res := e.parried(position.x)
 	# Отражённый свет (overhaul plan Б-10): the clash strikes a short light.
-	if world and world.nav_light:
+	# CD-01 (r4): the spark lights BEFORE the parry is decided, so a parried Навья
+	# in the dark is revealed and caught like any other (nav_light.parry_reveals).
+	var lit_first := world != null and world.nav_light != null and bool(world.nav_light.cfg.get("parry_reveals", true))
+	if lit_first:
+		world.nav_light.spark(position + Vector2(face * 30.0, -H * 0.62))
+	var res := e.parried(position.x)
+	if world and world.nav_light and not lit_first:
 		world.nav_light.spark(position + Vector2(face * 30.0, -H * 0.62))
 	_parry_fx_common()
 	parry_succeeded.emit(e, res)

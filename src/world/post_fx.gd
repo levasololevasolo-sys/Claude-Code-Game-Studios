@@ -38,6 +38,7 @@ static func make(post: Dictionary) -> PostFx:
 	m.set_shader_parameter("shadow_tint", Color(String(post.get("shadow", "#1a2a50"))))
 	m.set_shader_parameter("light_tint", Color(String(post.get("light", "#ffd8a0"))))
 	m.set_shader_parameter("sat", float(post.get("sat", 0.95)))
+	m.set_shader_parameter("tone", float(post.get("tone", 0.18)))
 	m.set_shader_parameter("glow_thr", float(post.get("glow_thr", 0.65)))
 	m.set_shader_parameter("glow", float(post.get("glow", 0.7)))
 	m.set_shader_parameter("grain", float(post.get("grain", 0.035)))

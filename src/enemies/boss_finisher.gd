@@ -25,6 +25,8 @@ const TABLE: String = "finishers"
 
 ## The kneeling boss.
 var boss: LairBoss
+## Px the finisher mark keeps from the arena walls (stand_x).
+const STAND_MARGIN: float = 40.0
 ## The boss's row merged over "defaults" (row_for()).
 var row: Dictionary = {}
 ## "wait" (kneeling, prompt), "play" (scene), "done".
@@ -82,6 +84,12 @@ var _effigy_t: float = -1.0
 var _burn_t: float = -1.0
 ## Кощей: when the needle comes out of the cracked egg.
 var _needle_t: float = -1.0
+## Водяной (style spring): scene time of the burst into water, -1 before it.
+var _spring_t: float = -1.0
+## Mini-boss styles (blizzard, lids, splinter, feather): scene time of the burst, -1 before it.
+var _mb_t: float = -1.0
+## Вий (style lids): scene time the lids slam shut, -1 before it.
+var _lid_t: float = -1.0
 ## Горыныч: necks cut and seared {n, t}.
 var _seared: Array[Dictionary] = []
 ## The hero's floor at the start of the scene (the hop lands back on it).
@@ -327,6 +335,10 @@ func _ready() -> void:
 	_boss_pos = boss.position if boss else Vector2.ZERO
 	if boss:
 		defeat_line = boss.story_line("defeat")
+		# r4 ТЗ-WR-01: the finisher screen shows a chorus line whole, head by head
+		if not boss.line_queue.is_empty():
+			defeat_line = "  ".join(PackedStringArray([defeat_line] + Array(boss.line_queue)))
+			boss.line_queue.clear()
 	# Load the art now: a texture first loaded in _draw stays blank on the
 	# compatibility renderer (see Chest).
 	for k: String in row:
@@ -343,6 +355,12 @@ func _hero() -> Player:
 	return _world.player if _world and is_instance_valid(_world.player) else null
 
 func _physics_process(dt: float) -> void:
+	# The hero died while the boss knelt: the lair and the boss are gone, so
+	# the waiting finisher (a child of the World) must not wait into the next
+	# run with its prompt at the old spot (balance pass 6 bot run).
+	if state == "wait" and (boss == null or not is_instance_valid(boss) or not boss.is_inside_tree()):
+		queue_free()
+		return
 	_anim += dt
 	if boss and is_instance_valid(boss):
 		_boss_pos = boss.position
@@ -454,7 +472,9 @@ func _hold_hero(_dt: float) -> void:
 	if p == null:
 		return
 	var side := _side()
-	var want := _boss_pos.x + side * (_bw() * 0.5 + _hh() * float(row.get("stand_k", 0.6)))
+	var want := stand_x(_boss_pos.x, side, _bw(), _hh(), float(row.get("stand_k", 0.6)), boss.room_w if boss else 0.0)
+	if boss and boss.room_w > 0.0 and absf(want - (_boss_pos.x + side * (_bw() * 0.5 + _hh() * float(row.get("stand_k", 0.6))))) > 0.5:
+		side = signf(want - _boss_pos.x) if want != _boss_pos.x else side
 	var k := clampf(t / maxf(float(row.get("bars_in", 0.35)), 0.01), 0.0, 1.0)
 	k = k * k * (3.0 - 2.0 * k)
 	# Lunge toward the boss around each blow: in fast, back slowly.
@@ -576,7 +596,9 @@ func _fire(beat: String, skipping: bool) -> void:
 				_world.add_shake(float(row.get("shake", 10.0)) * 0.5)
 			_burst_style()
 	if beat.begins_with("strike"):
-		_swing = 4 if String(row.get("style", "")) == "heads" else 0
+		# A blow with the hero's own weapon swings it (Горыныч's torch, Водяной,
+		# a mini-boss without a row); a held folk prop does its own motion.
+		_swing = 4 if String(row.get("style", "generic")) in ["heads", "spring", "generic", "blizzard", "lids", "splinter", "feather"] else 0
 		_impact_t = 0.0
 		_impact_at = _target()
 		if _world:
@@ -639,6 +661,16 @@ func _strike_style(beat: String) -> void:
 			_glow_ring(_hand(), 16, 160.0, _col(1))
 			if _world:
 				_world.add_ring(_hand(), 120.0)
+		"blizzard", "lids", "splinter", "feather":
+			_mb_strike(beat, tg)
+		"spring":
+			# The blade goes through water: a splash off the far side, more on the second blow.
+			var n := int(_spring().get("splash_n", 18)) * (2 if beat == "strike2" else 1)
+			for i in n:
+				var a := -PI * 0.5 - _side() * _rng.randf_range(0.1, 1.2)
+				_spawn(tg + Vector2(_rng.randf_range(-8, 8), _rng.randf_range(-10, 10)), Vector2.from_angle(a) * _rng.randf_range(120, 360),
+					_rng.randf_range(0.6, 1.1), _col(i % 2), _rng.randf_range(2.0, 4.0), 1100.0, "drop")
+			_glow_ring(tg, 10, 140.0, _col(3))
 		_:
 			_glow_ring(tg, 16, 200.0, _col(0))
 
@@ -671,6 +703,17 @@ func _burst_style() -> void:
 			for i in 24:
 				_spawn(_body_c() + Vector2(_rng.randf_range(-40, 40), _rng.randf_range(-60, 40)), Vector2.from_angle(_rng.randf_range(-PI, 0)) * _rng.randf_range(30, 140),
 					1.4, _col(i % 2), 2.0, -30.0, "ember")
+		"blizzard", "lids", "splinter", "feather":
+			_mb_burst()
+		"spring":
+			# He is water: the body bursts upward and falls back as rain.
+			_spring_t = t
+			for i in int(_spring().get("burst_n", 60)):
+				var at := _boss_pos + Vector2(_rng.randf_range(-_bw() * 0.4, _bw() * 0.4), -_rng.randf_range(0.0, _bh() * 0.8))
+				_spawn(at, Vector2(_rng.randf_range(-220, 220), -_rng.randf_range(200, 620)), _rng.randf_range(0.9, 1.6),
+					_col(1 if i % 3 == 0 else 0), _rng.randf_range(2.0, 4.5), 1200.0, "drop")
+			if _world:
+				_world.add_ring(_boss_pos + Vector2(0, -_bh() * 0.3), 160.0)
 		"needle":
 			# The broken needle stays in the fist to the end (_finish lets go).
 			for i in 90:
@@ -710,6 +753,13 @@ func _tick_style(dt: float) -> void:
 		"needle":
 			if _needle_t > 0.0 and t >= _needle_t and _held == "egg_cracked":
 				_hold("needle")
+		"blizzard", "lids", "splinter", "feather":
+			_mb_tick(dt, prop_t)
+		"spring":
+			# Water runs off him from the first beat until he bursts.
+			if t >= prop_t and _spring_t < 0.0 and _rng.randf() < dt * float(_spring().get("drip_rate", 14)):
+				var at := _boss_pos + Vector2(_rng.randf_range(-_bw() * 0.35, _bw() * 0.35), -_rng.randf_range(_bh() * 0.15, _bh() * 0.7))
+				_spawn(at, Vector2(_rng.randf_range(-15, 15), _rng.randf_range(0, 40)), 0.9, _col(_rng.randi() % 2), _rng.randf_range(1.5, 2.5), 900.0, "drop")
 	for hd: Dictionary in _heads:
 		hd.t = float(hd.t) + dt
 		if bool(hd.rest):
@@ -738,9 +788,16 @@ func _tick_parts(dt: float) -> void:
 		v.y += float(pt.g) * dt
 		if String(pt.kind) in ["dust", "chip"]:
 			v.x *= pow(0.4, dt)
+		elif String(pt.kind) == "leaf" and np_rest(pt, gy):
+			pass
+		elif String(pt.kind) == "leaf":
+			# Leaves and feathers sway and fall slowly (air drag, a side drift).
+			v.x = v.x * pow(0.5, dt) + sin(float(pt.life) * 5.0 + float(pt.r) * 3.0) * 90.0 * dt
+			v.y = minf(v.y, 110.0)
+			pt.rot = float(pt.get("rot", 0.0)) + v.x * 0.01 * dt * 6.0
 		var np: Vector2 = (pt.p as Vector2) + v * dt
-		# Dust, chips and drops settle on the floor instead of falling through.
-		if String(pt.kind) in ["dust", "chip", "drop"] and np.y > gy:
+		# Dust, chips, drops, leaves and feathers settle on the floor instead of falling through.
+		if String(pt.kind) in ["dust", "chip", "drop", "leaf"] and np.y > gy:
 			np.y = gy
 			v = Vector2.ZERO
 		pt.v = v
@@ -748,7 +805,7 @@ func _tick_parts(dt: float) -> void:
 	parts.assign(parts.filter(func(pt: Dictionary) -> bool: return float(pt.life) > 0.0))
 
 func _spawn(at: Vector2, v: Vector2, life: float, c: Color, r: float, g: float, kind: String) -> void:
-	if parts.size() >= 220:
+	if parts.size() >= 320:
 		return
 	parts.append({ "p": at, "v": v, "life": life, "max": life, "col": c, "r": r, "g": g, "kind": kind })
 
@@ -765,6 +822,24 @@ func _col(i: int) -> Color:
 	return Color(String(cs[clampi(i, 0, cs.size() - 1)]))
 
 ## -1 when the hero stands left of the boss, +1 right.
+## Pure: where the hero stands for the finisher, `side` (-1 / +1) of a boss
+## at `boss_x` that is `bw` wide, stand_k hero heights `hh` from its edge.
+## With a room width (> 0) the mark stays STAND_MARGIN inside it: the other
+## side when that one has room, else clamped (Горыныч, a giant wider than half
+## his 1280 px arena, put the hero at x 1494 under the floor; balance pass 6).
+static func stand_x(boss_x: float, side: float, bw: float, hh: float, stand_k: float, room_w: float) -> float:
+	var off := bw * 0.5 + hh * stand_k
+	var x := boss_x + side * off
+	if room_w <= 0.0:
+		return x
+	var lo := STAND_MARGIN
+	var hi := room_w - STAND_MARGIN
+	if x < lo or x > hi:
+		var other := boss_x - side * off
+		if other >= lo and other <= hi:
+			return other
+	return clampf(x, lo, hi)
+
 func _side() -> float:
 	return -1.0 if _hero_from < _boss_pos.x else 1.0
 
@@ -866,7 +941,284 @@ func light_spots() -> Array[Vector4]:
 		"needle":
 			if _held == "needle" or _held == "needle_broken":
 				out.append(Vector4(_hand().x, _hand().y, hh * 0.5, 0.3))
+		"blizzard", "lids", "splinter", "feather":
+			_mb_light(out, float(beats.get("end", 5.0)))
+		"spring":
+			if _spring_t >= 0.0:
+				out.append(Vector4(_boss_pos.x, _boss_pos.y - _bh() * 0.5, hh * 1.4, 0.3 * _puddle_a(float(beats.get("end", 5.0)))))
 	return out
+
+# ---------------- mini-boss finishers (Метелица, Вий, Леший, Соловей) ----------------
+# design/narrative/boss-finishers.md: each Хозяин места leaves the way he is made
+# of — snow, stone and a shut eye, wood and leaves, feathers and a broken whistle.
+
+func _fx() -> Dictionary:
+	return row.get("fx", {})
+
+## True for a leaf already lying on the floor (it stays put).
+func np_rest(pt: Dictionary, gy: float) -> bool:
+	return (pt.p as Vector2).y >= gy - 0.5 and (pt.v as Vector2) == Vector2.ZERO
+
+## A spray of `n` bits of `kind` from `at`, thrown away from the hero.
+func _spray(at: Vector2, n: int, speed: Vector2, cols: Array[int], r: Vector2, g: float, kind: String, life: Vector2 = Vector2(0.7, 1.3)) -> void:
+	for i in n:
+		var a := -PI * 0.5 - _side() * _rng.randf_range(0.0, 1.3)
+		var pt_v := Vector2.from_angle(a) * _rng.randf_range(speed.x, speed.y)
+		_spawn(at + Vector2(_rng.randf_range(-8, 8), _rng.randf_range(-8, 8)), pt_v, _rng.randf_range(life.x, life.y),
+			_col(cols[i % cols.size()]), _rng.randf_range(r.x, r.y), g, kind)
+		if kind == "leaf":
+			parts[parts.size() - 1]["rot"] = _rng.randf_range(0.0, TAU)
+
+func _mb_strike(beat: String, tg: Vector2) -> void:
+	var n := int(_fx().get("chips_n", 14)) * (2 if beat == "strike2" else 1)
+	match String(row.get("style", "")):
+		"blizzard":
+			_spray(tg, n, Vector2(140, 380), [3, 0], Vector2(2.0, 3.5), 900.0, "chip")
+			_glow_ring(tg, 12, 160.0, _col(3))
+		"lids":
+			_spray(tg, n, Vector2(120, 320), [1, 2], Vector2(2.0, 3.5), 1000.0, "chip")
+			_glow_ring(tg, 12, 180.0, _col(0))
+			if beat == "strike2":
+				# His own lids (the slabs the imps hold up) drop: dust off the floor
+				# where they land, and the slit of light between them shuts.
+				_lid_t = t
+				var gy := boss.ground() if boss else _boss_pos.y
+				for i in 26:
+					_spawn(Vector2(_boss_pos.x + _side() * _bw() * _rng.randf_range(0.0, 0.5), gy - 4.0),
+						Vector2(_side() * _rng.randf_range(40, 220), -_rng.randf_range(20, 120)), _rng.randf_range(0.8, 1.5), _col(1 if i % 2 else 2), _rng.randf_range(2.0, 3.5), 200.0, "dust")
+		"splinter":
+			_spray(tg, n, Vector2(140, 360), [1, 2], Vector2(2.0, 3.5), 1000.0, "chip")
+			_spray(tg, n / 2, Vector2(60, 200), [0, 1], Vector2(5.0, 8.0), 140.0, "leaf", Vector2(1.6, 2.6))
+			_glow_ring(tg, 8, 120.0, _col(3))
+		"feather":
+			_spray(tg, n, Vector2(80, 260), [0, 1], Vector2(6.0, 10.0), 120.0, "leaf", Vector2(1.8, 2.8))
+			_glow_ring(tg, 8, 120.0, _col(3))
+
+func _mb_burst() -> void:
+	_mb_t = t
+	var n := int(_fx().get("burst_n", 70))
+	var c := _body_c()
+	match String(row.get("style", "")):
+		"blizzard":
+			# She comes apart into a whirl: snow spins out and up, then drifts down.
+			for i in n:
+				var a := TAU * float(i) / float(n) + _rng.randf_range(-0.2, 0.2)
+				var rad := _rng.randf_range(0.1, 0.5) * _bw()
+				var at := c + Vector2(cos(a) * rad, sin(a) * rad * 1.6)
+				var tang := Vector2(-sin(a), cos(a)) * _rng.randf_range(160, 320)
+				_spawn(at, tang + Vector2(cos(a), -0.6) * _rng.randf_range(60, 200), _rng.randf_range(1.4, 2.4),
+					Color(_col(0 if i % 3 else 3), 0.9), _rng.randf_range(1.5, 3.0), 70.0, "flake")
+		"lids":
+			# The light goes out; he crumbles to dust and stones.
+			for i in n:
+				var at := _boss_pos + Vector2(_rng.randf_range(-_bw() * 0.45, _bw() * 0.45), -_rng.randf_range(0.0, _bh() * 0.8))
+				_spawn(at, Vector2(_rng.randf_range(-60, 60), -_rng.randf_range(0, 50)), _rng.randf_range(1.0, 2.2),
+					_col(2 if i % 3 else 1), _rng.randf_range(1.5, 3.0), 260.0, "dust")
+			_spray(c, 18, Vector2(80, 260), [1, 2], Vector2(3.0, 5.0), 1100.0, "chip")
+		"splinter":
+			# A gust of leaves where he knelt, chips falling under it.
+			for i in n:
+				var a := _rng.randf_range(-PI, 0.0)
+				_spawn(c + Vector2(_rng.randf_range(-30, 30), _rng.randf_range(-50, 40)), Vector2.from_angle(a) * _rng.randf_range(80, 320),
+					_rng.randf_range(1.8, 3.0), _col(0 if i % 3 else 3), _rng.randf_range(5.0, 9.0), 120.0, "leaf")
+				parts[parts.size() - 1]["rot"] = _rng.randf_range(0.0, TAU)
+			_spray(c, 20, Vector2(100, 280), [1, 2], Vector2(2.0, 4.0), 1000.0, "chip")
+		"feather":
+			for i in n:
+				var a := _rng.randf_range(-PI, 0.0)
+				_spawn(c + Vector2(_rng.randf_range(-30, 30), _rng.randf_range(-50, 40)), Vector2.from_angle(a) * _rng.randf_range(60, 280),
+					_rng.randf_range(2.2, 3.2), _col(i % 2), _rng.randf_range(6.0, 11.0), 100.0, "leaf")
+				parts[parts.size() - 1]["rot"] = _rng.randf_range(0.0, TAU)
+	if _world:
+		_world.add_ring(c, 150.0)
+
+func _mb_tick(dt: float, prop_t: float) -> void:
+	if t < prop_t or _mb_t >= 0.0:
+		return
+	var c := _body_c()
+	match String(row.get("style", "")):
+		"blizzard":
+			# Snow circles her ever faster until she bursts.
+			if _rng.randf() < dt * float(_fx().get("whirl_rate", 40)):
+				var a := _rng.randf_range(0.0, TAU)
+				var rad := _bw() * _rng.randf_range(0.45, 0.75)
+				var at := c + Vector2(cos(a) * rad, sin(a) * rad * 0.9)
+				_spawn(at, Vector2(-sin(a), cos(a) * 0.6) * _rng.randf_range(160, 260) * -_side(), 0.8, Color(_col(0), 0.8), _rng.randf_range(1.2, 2.2), 0.0, "flake")
+		"splinter":
+			if _rng.randf() < dt * 5.0:
+				_spawn(c + Vector2(_rng.randf_range(-_bw() * 0.4, _bw() * 0.4), -_bh() * 0.3), Vector2(_rng.randf_range(-20, 20), 10.0), 2.4, _col(0), _rng.randf_range(5.0, 7.0), 80.0, "leaf")
+		"feather":
+			if _rng.randf() < dt * 4.0:
+				_spawn(c + Vector2(_rng.randf_range(-_bw() * 0.4, _bw() * 0.4), -_bh() * 0.2), Vector2(_rng.randf_range(-20, 20), 10.0), 2.4, _col(1), _rng.randf_range(6.0, 9.0), 70.0, "leaf")
+
+## How open Вий's eye is: half open while he kneels, shut fast on strike2, 0 after.
+func _eye_open() -> float:
+	if _lid_t < 0.0:
+		return 0.45 + 0.08 * sin(_anim * 3.0)
+	return clampf(1.0 - (t - _lid_t) / 0.12, 0.0, 1.0) * 0.45
+
+func _mb_draw(gy: float, end: float) -> void:
+	var fade := clampf((end + 0.2 - t) / 1.0, 0.0, 1.0)
+	var since := t - _mb_t if _mb_t >= 0.0 else -1.0
+	match String(row.get("style", "")):
+		"blizzard":
+			if since > 0.3:
+				# The drift she leaves, growing as the snow settles.
+				var k := clampf((since - 0.3) / 1.2, 0.0, 1.0)
+				var w := _bw() * float(_fx().get("drift_w_k", 1.5)) * (1.0 - pow(1.0 - k, 2.0))
+				_ellipse(Vector2(_boss_pos.x, gy + 2.0), w * 0.5, w * 0.12, Color(_col(0), 0.85 * fade))
+				_ellipse(Vector2(_boss_pos.x - w * 0.12, gy - w * 0.03), w * 0.26, w * 0.07, Color(_col(1), 0.45 * fade))
+		"lids":
+			if since > 0.2:
+				var k2 := clampf((since - 0.2) / 1.2, 0.0, 1.0)
+				_ellipse(Vector2(_boss_pos.x, gy + 2.0), _bw() * 0.6 * k2, _bw() * 0.08 * k2, Color(_col(2), 0.9 * fade))
+		"splinter":
+			if since > 0.1:
+				# A stump stays where he knelt, and a sprout comes up from it.
+				var k3 := clampf((since - 0.1) / 0.5, 0.0, 1.0)
+				var sw := _bw() * float(_fx().get("stump_w_k", 0.5))
+				var sh := _hh() * 0.32 * k3
+				var bark := Color(_col(2), fade)
+				draw_colored_polygon(PackedVector2Array([Vector2(_boss_pos.x - sw * 0.62, gy), Vector2(_boss_pos.x - sw * 0.5, gy - sh),
+					Vector2(_boss_pos.x + sw * 0.5, gy - sh), Vector2(_boss_pos.x + sw * 0.62, gy)]), bark)
+				_ellipse(Vector2(_boss_pos.x, gy - sh), sw * 0.5, sw * 0.14, Color(_col(1).lightened(0.25), fade))
+				_ellipse_ring(Vector2(_boss_pos.x, gy - sh), sw * 0.3, sw * 0.08, Color(_col(2), 0.8 * fade), 1.5)
+				var k4 := clampf((since - 0.9) / 1.0, 0.0, 1.0)
+				if k4 > 0.0:
+					var base := Vector2(_boss_pos.x + sw * 0.15, gy - sh)
+					var tip := base + Vector2(sin(_anim * 2.0) * 3.0, -_hh() * 0.22 * k4)
+					draw_line(base, tip, Color(_col(0).darkened(0.3), fade), 3.0, true)
+					for sgn in [-1.0, 1.0]:
+						var lb := base.lerp(tip, 0.7)
+						var lt := lb + Vector2(sgn * _hh() * 0.09 * k4, -_hh() * 0.04 * k4)
+						var nn := (lt - lb).orthogonal() * 0.35
+						draw_colored_polygon(PackedVector2Array([lb, lb.lerp(lt, 0.5) + nn, lt, lb.lerp(lt, 0.5) - nn]), Color(_col(0), fade))
+		"feather":
+			pass
+
+func _mb_glow(burst: float, end: float) -> void:
+	var hh := _hh()
+	var hit := clampf(1.0 - _impact_t / 0.35, 0.0, 1.0)
+	if hit > 0.0 and t < burst:
+		_dot(_impact_at, hh * (0.1 + 0.22 * hit), Color(_col(3), 0.3 * hit))
+	var since := t - _mb_t if _mb_t >= 0.0 else -1.0
+	match String(row.get("style", "")):
+		"blizzard":
+			var k := clampf(1.0 - since / 1.2, 0.0, 1.0) if since >= 0.0 else 0.4
+			_dot(_body_c(), hh * (0.6 + 0.6 * (1.0 - k)), Color(_col(3), 0.12 * k + (0.08 if since < 0.0 else 0.0)))
+		"lids":
+			# The eye under the lids: a red slit that narrows to nothing.
+			var o := _eye_open() * boss_alpha
+			if o > 0.01:
+				var e := _target()
+				var ew := _bw() * float(_fx().get("eye_w_k", 0.42))
+				var d := Atmosphere.dot()
+				_glow.draw_texture_rect(d, Rect2(e - Vector2(ew * 0.55, ew * o * 0.6), Vector2(ew * 1.1, ew * o * 1.2)), false, Color(_col(0), 0.9))
+				_dot(e, hh * 0.5 * o / 0.45, Color(_col(0), 0.18))
+			elif _lid_t >= 0.0 and t - _lid_t < 0.5:
+				# The last of the light squeezed out at the seam.
+				var k5 := 1.0 - (t - _lid_t) / 0.5
+				_dot(_target(), hh * 0.3 * k5, Color(_col(3), 0.5 * k5))
+		"feather":
+			# The whistle shakes the air in rings from his beak; at the burst it breaks.
+			var beak := _target()
+			if since < 0.0 and t > float(row.get("beats", {}).get("prop", 0.35)):
+				# Arcs open toward the hero (he whistles at him).
+				var a0 := -PI * 0.4 if _side() > 0.0 else PI * 0.6
+				for i in 3:
+					var rk := fmod(_anim * 1.4 + i / 3.0, 1.0)
+					_glow.draw_arc(beak, hh * (0.1 + 0.6 * rk), a0, a0 + PI * 0.8, 16, Color(_col(3), 0.35 * (1.0 - rk)), 2.0, true)
+			elif since >= 0.0 and since < 1.2:
+				for i in 3:
+					var rk2 := clampf(since / 1.2 + i * 0.12, 0.0, 1.0)
+					_glow.draw_arc(beak, hh * (0.3 + 2.2 * rk2), 0.0, TAU, 40, Color(_col(3), 0.4 * (1.0 - rk2)), 3.0 - i, true)
+
+func _mb_light(out: Array[Vector4], end: float) -> void:
+	var hh := _hh()
+	match String(row.get("style", "")):
+		"lids":
+			var o := _eye_open() * boss_alpha
+			if o > 0.01:
+				out.append(Vector4(_target().x, _target().y, hh * 1.2, 0.5 * o / 0.45))
+		"blizzard":
+			out.append(Vector4(_body_c().x, _body_c().y, hh * 1.2, 0.25 * clampf((end - t) / 1.5, 0.0, 1.0)))
+
+# ---------------- Водяной: the spring (style spring) ----------------
+
+func _spring() -> Dictionary:
+	return row.get("spring", {})
+
+## The water column's height share: up fast, then it falls back (0..1..0).
+func _column_k() -> float:
+	if _spring_t < 0.0:
+		return 0.0
+	var u := clampf((t - _spring_t) / maxf(float(_spring().get("column_time", 0.9)), 0.05), 0.0, 1.0)
+	return sin(u * PI) * (1.0 - u * 0.3)
+
+## The puddle's spread (0..1) from the burst.
+func _puddle_k() -> float:
+	if _spring_t < 0.0:
+		return 0.0
+	var u := clampf((t - _spring_t - 0.15) / 0.8, 0.0, 1.0)
+	return 1.0 - pow(1.0 - u, 3.0)
+
+## The puddle fades out over the last second of the scene.
+func _puddle_a(end: float) -> float:
+	return clampf((end + 0.2 - t) / 1.0, 0.0, 1.0)
+
+## The column of water where he knelt and the puddle he leaves, on the world layer.
+func _draw_spring(gy: float, end: float) -> void:
+	var sp := _spring()
+	var ck := _column_k()
+	var x := _boss_pos.x
+	if ck > 0.01:
+		var h := _bh() * float(sp.get("column_h_k", 1.25)) * ck
+		var w := _bw() * (0.55 - 0.2 * ck)
+		var pts := PackedVector2Array()
+		var cols := PackedColorArray()
+		# A wobbling column, wide at the foot, a rounded crown on top.
+		var n := 10
+		for i in n + 1:
+			var v := float(i) / n
+			var wob := sin(_anim * 22.0 + v * 7.0) * w * 0.08
+			pts.append(Vector2(x - w * (1.0 - 0.45 * v) * 0.5 + wob, gy - h * v))
+			cols.append(Color(_col(1), 0.75))
+		for i in range(n, -1, -1):
+			var v := float(i) / n
+			var wob := sin(_anim * 19.0 + v * 6.0 + 1.3) * w * 0.08
+			pts.append(Vector2(x + w * (1.0 - 0.45 * v) * 0.5 + wob, gy - h * v))
+			cols.append(Color(_col(0), 0.55))
+		draw_polygon(pts, cols)
+		draw_circle(Vector2(x, gy - h), w * 0.32, Color(_col(0), 0.6))
+		# Light running down the middle of the water.
+		draw_line(Vector2(x - w * 0.08, gy - h * 0.95), Vector2(x - w * 0.12, gy - 4.0), Color(_col(3), 0.45), maxf(2.0, w * 0.06))
+	var pk := _puddle_k()
+	var pa := _puddle_a(end)
+	if pk > 0.0 and pa > 0.0:
+		var pw := _bw() * float(sp.get("puddle_w_k", 1.7)) * pk
+		var ph := pw * 0.09
+		_ellipse(Vector2(x, gy - 2.0), pw * 0.5, ph, Color(_col(2), 0.85 * pa))
+		_ellipse(Vector2(x - pw * 0.08, gy - 3.0), pw * 0.36, ph * 0.55, Color(_col(1), 0.55 * pa))
+		# Rings spread over the water.
+		for i in 3:
+			var rk := fmod((t - _spring_t) * 0.9 + i / 3.0, 1.0)
+			_ellipse_ring(Vector2(x, gy - 2.0), pw * 0.5 * rk, ph * rk, Color(_col(3), 0.5 * (1.0 - rk) * pa), 2.0)
+
+func _ellipse(c: Vector2, rx: float, ry: float, col: Color) -> void:
+	var pts := PackedVector2Array()
+	for i in 28:
+		var a := TAU * i / 28.0
+		pts.append(c + Vector2(cos(a) * rx, sin(a) * ry))
+	draw_colored_polygon(pts, col)
+
+func _ellipse_ring(c: Vector2, rx: float, ry: float, col: Color, wdt: float) -> void:
+	if rx < 2.0:
+		return
+	var pts := PackedVector2Array()
+	for i in 29:
+		var a := TAU * i / 28.0
+		pts.append(c + Vector2(cos(a) * rx, sin(a) * ry))
+	draw_polyline(pts, col, wdt, true)
 
 # ---------------- drawing ----------------
 
@@ -959,6 +1311,11 @@ func _draw() -> void:
 					key = "head"
 				# Same size as a head on the boss's sprite; lies on its side once landed.
 				_sprite_on(self, key, (hd.p as Vector2) + Vector2(0, 2), hh * float(row.get("head_h_k", 0.22)), float(hd.rot), ha, flip)
+		"blizzard", "lids", "splinter", "feather":
+			_mb_draw(gy, end)
+		"spring":
+			if _spring_t >= 0.0:
+				_draw_spring(gy, end)
 		"needle":
 			if t >= burst:
 				var k9 := clampf((t - burst) / 1.4, 0.0, 1.0)
@@ -1038,6 +1395,19 @@ func _draw_glow() -> void:
 			elif _held == "needle_broken" and t < strike + 0.4:
 				var k := 1.0 - clampf((t - strike) / 0.4, 0.0, 1.0)
 				_dot(_hand(), hh * (0.05 + 0.2 * k), Color(_col(1), 0.7 * k))
+		"blizzard", "lids", "splinter", "feather":
+			_mb_glow(burst, end)
+		"spring":
+			# A cold gleam on each blow, then the column and the puddle's sheen.
+			var hit := clampf(1.0 - _impact_t / 0.35, 0.0, 1.0)
+			if hit > 0.0 and t < burst:
+				_dot(_impact_at, hh * (0.1 + 0.25 * hit), Color(_col(3), 0.35 * hit))
+			if _spring_t >= 0.0:
+				var ck := _column_k()
+				var top := _boss_pos + Vector2(0, -_bh() * float(_spring().get("column_h_k", 1.25)) * ck)
+				_dot(top, hh * 0.35 * ck, Color(_col(0), 0.22 * ck))
+				var pa := _puddle_a(end)
+				_dot(Vector2(_boss_pos.x, (boss.ground() if boss else _boss_pos.y) - 6.0), hh * 0.5 * _puddle_k(), Color(_col(1), 0.12 * pa))
 	_draw_parts(true)
 
 ## Particles: glowing kinds on the glow layer, matter (drops, dust, chips, flakes,
@@ -1066,6 +1436,12 @@ func _draw_parts(glow: bool) -> void:
 				ci.draw_circle(p, r * (0.6 + 0.4 * k), Color(c, minf(1.0, k * 2.0)))
 			"flake":
 				ci.draw_circle(p, r, Color(c, c.a * minf(1.0, k * 2.0)))
+			"leaf":
+				# A leaf or a feather: a thin ellipse r long, turning as it falls.
+				var a := float(pt.get("rot", 0.0))
+				var ax := Vector2.from_angle(a) * r
+				var ay := Vector2.from_angle(a + PI * 0.5) * r * 0.32
+				ci.draw_colored_polygon(PackedVector2Array([p - ax, p - ay * 0.8, p + ax, p + ay]), Color(c, c.a * minf(1.0, k * 3.0)))
 			_:
 				ci.draw_circle(p, r * (0.6 + 0.4 * k), Color(c, 0.85 * minf(1.0, k * 2.0)))
 
