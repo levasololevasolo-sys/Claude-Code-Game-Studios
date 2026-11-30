@@ -17,10 +17,10 @@ var _cd: float = 0.0
 var _t: float = 0.0
 var _glow: Node2D
 
-## LD-9 B2 art (PieceArt): a 640 px strip of the fire river, a 7-frame loop,
+## LD-9 B2 art (PieceArt): a 640 px strip of the fire river, an 8-frame loop,
 ## tiled along each fire run.
 const ART: String = "bridge/fire_river"
-const ART_FRAMES: int = 7
+const ART_FRAMES: int = 8
 const ART_FPS: float = 9.0
 ## Drawn size per game size of the art (640x45 read as a thin seam over the
 ## 44 px fire row; evidence ld9-bridge-fire.png).

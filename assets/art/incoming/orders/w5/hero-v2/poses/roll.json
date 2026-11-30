@@ -1,0 +1,141 @@
+{
+ "anim": "roll",
+ "frames": 8,
+ "cell": 512,
+ "hero_px": 360,
+ "ground_y": 470,
+ "root_x": 220,
+ "fps": 26,
+ "loop": false,
+ "durations": null,
+ "rows": [
+  {
+   "near": [
+    277.6,
+    347.6
+   ],
+   "far": [
+    241.4,
+    363.7
+   ],
+   "angle": -0.42,
+   "far_angle": -0.42,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "dive start: low, leaning in"
+  },
+  {
+   "near": [
+    257.8,
+    391.7
+   ],
+   "far": [
+    218.3,
+    394.5
+   ],
+   "angle": -0.072,
+   "far_angle": -0.072,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "tuck, knees to the chest, turned 20 deg"
+  },
+  {
+   "near": [
+    259.7,
+    364.4
+   ],
+   "far": [
+    232.8,
+    335.3
+   ],
+   "angle": 0.8256,
+   "far_angle": 0.8256,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "tuck, knees to the chest, turned 71 deg"
+  },
+  {
+   "near": [
+    241.0,
+    403.0
+   ],
+   "far": [
+    259.3,
+    367.9
+   ],
+   "angle": 2.053,
+   "far_angle": 2.053,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "tuck, knees to the chest, turned 142 deg"
+  },
+  {
+   "near": [
+    247.5,
+    439.0
+   ],
+   "far": [
+    285.8,
+    448.7
+   ],
+   "angle": 3.3902,
+   "far_angle": 3.3902,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "tuck, knees to the chest, turned 218 deg"
+  },
+  {
+   "near": [
+    292.3,
+    377.4
+   ],
+   "far": [
+    296.1,
+    416.8
+   ],
+   "angle": 4.6175,
+   "far_angle": 4.6175,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "tuck, knees to the chest, turned 289 deg"
+  },
+  {
+   "near": [
+    330.0,
+    366.2
+   ],
+   "far": [
+    301.5,
+    393.7
+   ],
+   "angle": 5.5151,
+   "far_angle": 5.5151,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "tuck, knees to the chest, turned 340 deg"
+  },
+  {
+   "near": [
+    371.2,
+    340.4
+   ],
+   "far": [
+    335.0,
+    356.5
+   ],
+   "angle": -0.42,
+   "far_angle": -0.42,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "come up in a crouch"
+  }
+ ]
+}

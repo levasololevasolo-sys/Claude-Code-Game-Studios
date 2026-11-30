@@ -112,13 +112,15 @@ var path: String = ""
 var path_bump: int = 0
 ## Seconds played this run (Нить дня result, GD-09).
 var time: float = 0.0
+## Tier whose Навий витязь already stood this run (-1 = none yet; EP-02).
+var knight_tier: int = -1
 ## Нить дня (GD-09): the date seed YYYYMMDD of a daily run, 0 = an ordinary run.
 var daily: int = 0
 
 const FIELDS: Array[String] = ["run_seed", "tier", "room_k", "stage", "hp", "max_hp", "charge", "amulet",
 	"build", "embers", "res", "since_god", "gap_need", "reward", "rooms_cleared", "kills", "bosses",
 	"killed_by", "killed_how", "killer_id", "rng_states", "arm", "sub", "spare", "arms_auto", "story_ev", "needle", "needle_stage", "revives_used", "forge_tiers",
-	"forge_shown", "forge_paid", "patrons", "duo_dry", "curse", "gifts", "cross_tiers", "peddler", "fate", "death_sec", "grudge_ev", "trophies", "mb_tiers", "meet_tiers", "met", "legacy", "rerolls_used", "surica_shown", "route", "path", "path_bump", "time", "daily"]
+	"forge_shown", "forge_paid", "patrons", "duo_dry", "curse", "gifts", "cross_tiers", "peddler", "fate", "death_sec", "grudge_ev", "trophies", "mb_tiers", "meet_tiers", "met", "legacy", "rerolls_used", "surica_shown", "route", "path", "path_bump", "time", "daily", "knight_tier"]
 
 func to_dict() -> Dictionary:
 	var d := {}

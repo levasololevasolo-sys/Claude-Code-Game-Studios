@@ -165,6 +165,11 @@ def body_x(alpha):
     return float(np.median(cols)) if len(cols) else alpha.shape[1] / 2
 
 
+# Seconds each pose is held, for anims whose drawn poses have no in-betweens:
+# HeroSprite uses them instead of fps when the count matches the frames (owner
+# 2026-11-30: idle too fast; 1.8 s a breath, inhale and exhale held longer).
+ANIM_DURATIONS = {'idle': [0.55, 0.35, 0.55, 0.35]}
+
 ANIM_FPS = {'idle': (6, True), 'run': (12, True), 'jump': (10, False), 'fall': (10, True), 'death': (10, False), 'hurt': (12, False)}
 
 
@@ -182,6 +187,9 @@ def save_anim(tier, anim, k, n, cols, rows, grips, behind=False):
     fps, loop = ANIM_FPS.get(anim, (12, False))
     hand = [[g[0], g[1]] if g else [160.0, 170.0] for g in grips]
     row = {'frames': n, 'cols': cols, 'rows': rows, 'fps': fps, 'loop': loop, 'hand': hand}
+    dur = ANIM_DURATIONS.get(anim)
+    if dur and len(dur) == n:
+        row['durations'] = dur
     if behind:
         row['behind'] = True  # weapon in the far fist: drawn under the body
     t.setdefault('anims', {})[anim] = row

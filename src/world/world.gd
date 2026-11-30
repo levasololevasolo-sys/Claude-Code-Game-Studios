@@ -102,8 +102,9 @@ var hero_armor: Dictionary = {}
 ## Flags that start the old single-room checks instead of a run.
 const LEGACY_FLAGS: Array[String] = ["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--light-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--finisher-check=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--bestiary-check=", "--frost-check=", "--vfx-check=", "--outfit-check=", "--boss-fight=", "--uptime-probe=", "--crossroads-check=", "--wave2-check=", "--swap-check=", "--lore-check=", "--encounter-check=", "--feel-check=", "--miniboss-check=", "--gods3-check=", "--meet-check=", "--features-check=", "--late-chunks-check="]
 
-## Camera framing offset in world units (prototype px): the hero sits below centre.
-const CAM_OFFSET: Vector2 = Vector2(0, -120)
+## Base camera offset (shake rides on it). The framing (the hero below centre,
+## look-ahead, fall lead) is CameraFollow's, tuned in visuals.json "camera".
+const CAM_OFFSET: Vector2 = Vector2.ZERO
 ## HUD text size in 1080p screen px (ADR-0004: HUD is laid out for 1920x1080, not
 ## scaled by the camera). Moves to assets/ui/theme.tres when the theme exists.
 const HUD_FONT_SIZE: int = 27
@@ -123,16 +124,15 @@ const HUD_RUN_POS: Vector2 = Vector2(36, 266)
 const HUD_BUILD_POS: Vector2 = Vector2(36, 948)
 ## Debug text shown (F3 toggles; kept across rooms). `--debug-hud` starts with it on.
 static var debug_hud: bool = false
-## Current camera look-ahead, world px (visual-upgrade-plan §2.7).
-var _look: float = 0.0
+## Camera follow state (owner 2026-11-30, visual-upgrade-plan §2.7): where the
+## view centre goes each frame; LevelFlow sets its room bounds and dead_k.
+var cam_follow: CameraFollow
 ## Air of the room (particles, dust, hero glow).
 var atmosphere: Atmosphere
 ## The whole-location level in graph mode (GDD level-structure), null in a single room.
 var level_room: LevelRoom
 ## Витки run laws of this room (null at виток 0).
 var navi_run: NaviRun
-## Extra vertical camera offset while falling fast (level-structure §3.5), world px.
-var _fall_look: float = 0.0
 
 func _ready() -> void:
 	# Hit-feel clocks tick before the hero and the enemies (Player sets -1).
@@ -320,6 +320,10 @@ func _ready() -> void:
 			var uxc: Node = (load("res://tests/integration/ui/ux_check_driver.gd") as GDScript).new()
 			uxc.set("out_dir", a.trim_prefix("--ux-check="))
 			add_child(uxc)
+		elif a.begins_with("--lobby-check="):  # the Застава look and dialogue portraits
+			var lbc: Node = (load("res://tests/integration/base/lobby_check_driver.gd") as GDScript).new()
+			lbc.set("out_dir", a.trim_prefix("--lobby-check="))
+			add_child(lbc)
 		elif a.begins_with("--base-check="):
 			var bc: Node = (load("res://tests/integration/base/base_check_driver.gd") as GDScript).new()
 			bc.set("out_dir", a.trim_prefix("--base-check="))
@@ -372,6 +376,14 @@ func _ready() -> void:
 			var rtc: Node = (load("res://tests/integration/run/route_check_driver.gd") as GDScript).new()
 			rtc.set("out_dir", a.trim_prefix("--route-check="))
 			add_child(rtc)
+		elif a.begins_with("--arena-exit-check="):  # Водяной dead end (2026-11-30): exits after every finisher
+			var aec: Node = (load("res://tests/integration/run/arena_exit_check_driver.gd") as GDScript).new()
+			aec.set("out_dir", a.trim_prefix("--arena-exit-check="))
+			add_child(aec)
+		elif a.begins_with("--room-frame-check="):  # audit 2026-11-30: the hero in frame in every tall library room
+			var rfc: Node = (load("res://tests/integration/run/room_frame_check_driver.gd") as GDScript).new()
+			rfc.set("out_dir", a.trim_prefix("--room-frame-check="))
+			add_child(rfc)
 		elif a.begins_with("--mbrun-check="):  # redesign БС-1: door, trophy, share
 			var mbr: Node = (load("res://tests/integration/run/miniboss_run_check_driver.gd") as GDScript).new()
 			mbr.set("out_dir", a.trim_prefix("--mbrun-check="))
@@ -404,6 +416,10 @@ func _ready() -> void:
 			var bgc: Node = (load("res://tests/integration/visual/bg_check_driver.gd") as GDScript).new()
 			bgc.set("out_dir", a.trim_prefix("--bg-check="))
 			add_child(bgc)
+		elif a.begins_with("--cam-check="):  # camera follow + fog wave discs (owner 2026-11-30)
+			var cmc: Node = (load("res://tests/integration/camera/cam_check_driver.gd") as GDScript).new()
+			cmc.set("out_dir", a.trim_prefix("--cam-check="))
+			add_child(cmc)
 		elif a.begins_with("--seal-check="):
 			var slc: Node = (load("res://tests/integration/visual/seal_check_driver.gd") as GDScript).new()
 			slc.set("out_dir", a.trim_prefix("--seal-check="))
@@ -436,6 +452,13 @@ func _ready() -> void:
 			var stc: Node = (load("res://tests/integration/core/settings_check_driver.gd") as GDScript).new()
 			stc.set("out_dir", a.trim_prefix("--settings-check="))
 			add_child(stc)
+		elif a.begins_with("--selftest-error-check="):  # TD-01: harness self-test, raises a script error
+			var sec: Node = (load("res://tests/integration/core/selftest_error_check_driver.gd") as GDScript).new()
+			sec.set("out_dir", a.trim_prefix("--selftest-error-check="))
+			add_child(sec)
+	for a in OS.get_cmdline_user_args():  # TD-01: the watchdog of a scenario check (run_checks.sh)
+		if a.begins_with("--watchdog="):
+			add_child((load("res://tests/integration/check_watchdog.gd") as GDScript).new())
 
 ## Starts the game proper: the run director, then (new save) the difficulty
 ## choice and the prologue, then RunDirector.begin (the base, or a run under a check).
@@ -638,25 +661,18 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	if not hero_armor.is_empty():
 		ShopRules.dress(player.visual, hero_armor, Tune.table("armor"))
 	cam = Camera2D.new()
-	cam.limit_left = lim.position.x
-	cam.limit_right = lim.end.x
-	cam.limit_bottom = lim.end.y
-	cam.limit_top = lim.position.y
-	cam.position_smoothing_enabled = true
-	cam.position_smoothing_speed = 8.0
-	# Vertical dead zone (plan §2.7): margins are fractions of half the view height.
-	var camv: Dictionary = Tune.table("visuals").get("camera", {})
-	var half_h := 540.0 / Tune.f("camera_zoom")
-	cam.drag_vertical_enabled = true
-	cam.drag_top_margin = float(camv.get("drag_up", 80.0)) / half_h
-	cam.drag_bottom_margin = float(camv.get("drag_down", 40.0)) / half_h
-	_look = 0.0
+	# CameraFollow places the camera in world space (top_level): no engine
+	# limits, drag or smoothing, which held the hero at the frame edge.
+	cam.top_level = true
+	cam_follow = CameraFollow.new(Tune.table("visuals").get("camera", {}))
+	cam_follow.bounds = Rect2(lim)
+	cam_follow.center = at
 	# ADR-0004: the screen is 1920x1080 but the world stays in prototype units;
 	# zoom maps them, so the view shows 1280x720 units on 16:9 (more width on 21:9).
 	cam.zoom = Vector2.ONE * Tune.f("camera_zoom")
 	player.add_child(cam)
 	cam.offset = CAM_OFFSET
-	add_child(PostFx.make(vis.get("post", {})))
+	add_child(PostFx.make(VisualLook.post(vis.get("post", {}))))
 	var layer := CanvasLayer.new()
 	layer.layer = PostFx.LAYER + 1
 	hud = Label.new()
@@ -680,7 +696,7 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	layer.add_child(weapon_hud)
 	_place_text_hud()
 	var st := get_node_or_null("/root/Settings")
-	if st:
+	if st and not st.changed.is_connected(_place_text_hud):  # _add_hero runs again on a room restart
 		st.changed.connect(_place_text_hud)
 	var bb := BuildBar.new()  # И-4: rune slots flash in the god's colour
 	bb.name = "BuildBar"
@@ -702,6 +718,8 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	darkness.base = float(loc.get("darkness", -1.0))
 	darkness.ash_level = Ash.dark()  # Пепел «Навь темнее»
 	darkness.tint = Color(String(vis.get("dark_tint", "#00000000")))
+	darkness.night_hue = LightRules.night_hue(vis.get("night_hue", []))
+	darkness.night_hue_surface = LightRules.night_hue(VisualLook.night_hue(vis.get("night_hue", [])))
 	darkness.edge = Color(String((loc.get("look", {}) as Dictionary).get("edge", "#4f6d5c")))
 	add_child(darkness)
 	var dark_audio := DarkAudio.new()  # З-6/З-4/З-7/З-11: lives and dies with the darkness
@@ -1302,6 +1320,13 @@ func add_flash(v: float) -> void:
 func add_ring(at: Vector2, r: float) -> void:
 	rings.append({ "p": at, "r": r, "t": 0.0 })
 
+## Camera follow at the render rate, after the hero's physics step
+## (CameraFollow: dead zone, look-ahead, fall lead, room bounds, frame guard).
+func _process(dt: float) -> void:
+	if cam and cam_follow and player and is_instance_valid(player) and cam.get_parent() == player:
+		var view := get_viewport_rect().size / cam.zoom
+		cam.global_position = cam_follow.step(player.global_position, player.velocity, player.face, view, dt)
+
 func _physics_process(dt: float) -> void:
 	_sync_hud()
 	hitstop = maxf(0.0, hitstop - dt)
@@ -1312,16 +1337,7 @@ func _physics_process(dt: float) -> void:
 	shake = maxf(0.0, shake - dt * Tune.f("shake_decay"))
 	if cam:
 		# Shake moves the offset, never the zoom (ADR-0004).
-		# Look-ahead in the facing direction (plan §2.7), eased over look_time.
-		var camv: Dictionary = Tune.table("visuals").get("camera", {})
-		if player and is_instance_valid(player):
-			var want := float(player.face) * float(camv.get("look_ahead", 140.0))
-			_look += (want - _look) * minf(1.0, dt / maxf(float(camv.get("look_time", 0.4)), 0.01))
-		if level_room and player and is_instance_valid(player):
-			var lv: Dictionary = Tune.data.get("level", {})
-			var want_y := float(lv.get("cam_fall_lead", 120.0)) if player.velocity.y > float(lv.get("cam_fall_speed", 600.0)) else 0.0
-			_fall_look += (want_y - _fall_look) * minf(1.0, dt / 0.25)
-		cam.offset = CAM_OFFSET + Vector2(_look, _fall_look) + Vector2(randf_range(-shake, shake), randf_range(-shake, shake))
+		cam.offset = CAM_OFFSET + Vector2(randf_range(-shake, shake), randf_range(-shake, shake))
 	for r: Dictionary in rings:
 		r.t += dt
 	var ring_time := Tune.f("ring_time")

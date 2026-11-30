@@ -13,7 +13,7 @@ const FILES: Array[String] = [
 	"bridge/vent_warn_1", "bridge/vent_warn_2",
 	"bridge/vent_burn_1", "bridge/vent_burn_2", "bridge/vent_burn_3", "bridge/vent_burn_4",
 	"bridge/fire_river_1", "bridge/fire_river_2", "bridge/fire_river_3", "bridge/fire_river_4",
-	"bridge/fire_river_5", "bridge/fire_river_6", "bridge/fire_river_7",
+	"bridge/fire_river_5", "bridge/fire_river_6", "bridge/fire_river_7", "bridge/fire_river_8",
 	"koschei/svetets_unlit", "koschei/svetets_lit_1", "koschei/svetets_lit_2", "koschei/svetets_lit_3",
 	"koschei/portcullis_closed", "koschei/portcullis_raised",
 	"koschei/pendulum_weight", "koschei/pendulum_link",

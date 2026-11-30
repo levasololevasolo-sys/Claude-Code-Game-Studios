@@ -60,10 +60,10 @@ ASSETS = [
                 ('fall', 2, (0.0, 0.0, 1.0, 0.52))], 'fit': 'w', 'align': 'top'},
     # B2 Smorodina fire river `f`: 8 loop frames, game 640x60, tiled along the
     # river: every frame is scaled to exactly the box width so the seams meet.
-    # The 8th strip carries a baked-in «AI generated» badge over the flames
-    # (no clean repair: inpainting smears the outline), so the loop is 7 frames.
+    # 8-frame loop. The 8th strip's baked-in «AI generated» badge was removed
+    # in the raw sheet itself (art thread, commit 576f4c9).
     {'loc': 'bridge', 'name': 'fire_river', 'raw': 'bridge/fire_river_f.png', 'box': (1280, 160),
-     'states': [('%d' % (i + 1), i, None) for i in range(7)], 'fit': 'each_w', 'gap': 8},
+     'states': [('%d' % (i + 1), i, None) for i in range(8)], 'fit': 'each_w', 'gap': 8},
     # B3 fire vent `j`: 2 telegraph + 4 pillar frames, game 40x160 (the code
     # keeps the stone base and stretches the flame to the column height).
     {'loc': 'bridge', 'name': 'vent', 'raw': 'bridge/fire_vent_j.png', 'box': (80, 320),

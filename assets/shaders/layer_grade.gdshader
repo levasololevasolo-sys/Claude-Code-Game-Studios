@@ -6,11 +6,18 @@ shader_type canvas_item;
 uniform float sat = 0.7;
 uniform float contrast = 0.6;
 uniform float pivot = 0.3;
+// Brightness multiplier (look presets); 1 = as painted.
+uniform float bright = 1.0;
+// Atmospheric haze (look presets): the layer is lifted toward haze_col by haze
+// (0 = none); the backdrop sets more haze on farther layers.
+uniform vec4 haze_col : source_color = vec4(0.55, 0.55, 0.8, 1.0);
+uniform float haze = 0.0;
 
 void fragment() {
 	vec4 c = texture(TEXTURE, UV) * COLOR;
 	float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
 	vec3 g = mix(vec3(l), c.rgb, sat);
 	g = mix(vec3(pivot), g, contrast);
+	g = mix(g * bright, haze_col.rgb, haze);
 	COLOR = vec4(max(g, vec3(0.0)), c.a);
 }
