@@ -25,7 +25,7 @@ TIMEOUT="${TIMEOUT:-600}"
 ALL=(settings menu level level2 base legacy
 	boss-kikimora boss-likho boss-morena boss-navi boss-fight
 	vfx feel seal bg look
-	enemy finisher limb parry bestiary bestiary-navi bestiary-forest lore frost miniboss
+	enemy finisher limb parry bestiary bestiary-navi bestiary-forest bestiary-bridge lore frost miniboss
 	god gods3 outfit aim weapon flare dark-audio execution swap
 	run wave2 crossroads grudge meet mbrun navi navi-late
 	story navi-story finale encounter features l10n l10n-150 music navi-habits needle slot-damage late-chunks
@@ -52,6 +52,7 @@ for name in "${CHECKS[@]}"; do
 		boss-*) flag="--boss-check=$dir"; extra=("--boss=${name#boss-}") ;;
 		bestiary-navi) flag="--bestiary-check=$dir"; extra=("--navi-kinds") ;;
 		bestiary-forest) flag="--bestiary-check=$dir"; extra=("--loc=2") ;;
+		bestiary-bridge) flag="--bestiary-check=$dir"; extra=("--loc=45") ;;
 		navi) flag="--navi-check=$dir"; extra=("--navi=12") ;;
 		navi-late) flag="--navi-late-check=$dir"; extra=("--navi=20") ;;
 		l10n) flag="--l10n-check=$dir"; extra=("--lang=en") ;;

@@ -69,6 +69,7 @@ func _try_link(near: Array) -> void:
 		return
 	link_to = list[i]
 	link_tick_t = stat("link_tick")
+	TetherLine.cast(world, self, _thread_ends, Color(String(stats.get("link_colour", "#ff8a3c"))), 4.0, 18.0)
 	Audio.play_at(&"ward_gain", position, -1, 1.4)
 
 func _tick_link(dt: float, hp_pos: Vector2) -> void:
@@ -90,6 +91,12 @@ func _tick_link(dt: float, hp_pos: Vector2) -> void:
 		link_to.hp += add
 		healed += add
 
+## End points of the drawn thread (TetherLine), empty once it is cut.
+func _thread_ends() -> PackedVector2Array:
+	if link_to == null or dead or not is_instance_valid(link_to):
+		return PackedVector2Array()
+	return PackedVector2Array([center(), link_to.center()])
+
 ## Cuts the thread; `loud` = the hero broke it (a word and a snap).
 func snap(loud: bool) -> void:
 	if link_to == null:
@@ -104,18 +111,16 @@ func _after_hurt(hit: Hit) -> void:
 	snap(true)
 	super(hit)
 
-func _draw() -> void:
+
+## The heal thread reads in the dark (amulet-and-flare §3.9): soft spots along
+## it and on the healed ally, so the hero sees what to cut.
+func light_spots() -> Array[Vector4]:
+	var out := super()
 	if link_to and is_instance_valid(link_to) and not dead:
-		var a := center() - position
-		var b := link_to.center() - position
-		var c := Color(String(stats.get("link_colour", "#ff8a3c")))
-		draw_line(a, b, Color(0.05, 0.03, 0.02, 0.7), 6.0)
-		var segs := 10
-		var prev := a
-		for i in range(1, segs + 1):
-			var k := float(i) / float(segs)
-			var p := a.lerp(b, k) + Vector2(0, sin(anim * 16.0 + k * 9.0) * 4.0 * (1.0 - absf(k - 0.5) * 2.0))
-			draw_line(prev, p, c, 2.5)
-			prev = p
-		_draw_glow(b, 18.0, c, 0.5 + 0.3 * sin(anim * 10.0))
-	super()
+		var a := center()
+		var b := link_to.center()
+		var n := maxi(2, int(a.distance_to(b) / 70.0))
+		for i in n + 1:
+			var p := a.lerp(b, float(i) / float(n))
+			out.append(Vector4(p.x, p.y, 34.0, 0.55))
+	return out

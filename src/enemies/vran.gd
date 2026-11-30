@@ -19,8 +19,13 @@ func _load_stats() -> void:
 	kind_id = "vran"
 	_apply_row()
 
+## Bank used instead of the run director's (a check started outside a run; tests).
+var run_override: RunState = null
+
 ## The run bank (null outside a run).
 func _run() -> RunState:
+	if run_override:
+		return run_override
 	return world.director.run if world and world.director else null
 
 ## A peck that hurts the hero snatches the loot.

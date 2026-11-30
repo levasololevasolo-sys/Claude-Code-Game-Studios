@@ -8,7 +8,8 @@
 ## bestiary-balvan.png, bestiary-shishiga.png, bestiary-bognitsa.png,
 ## bestiary-vodyanitsa.png and bestiary-check-log.txt.
 ## Started by world.gd with `-- --bestiary-check=<dir>`; with `--loc=2` it hands
-## over to forest_check_driver.gd (Тёмный бор roster, bestiary §3.3).
+## over to forest_check_driver.gd (Тёмный бор roster, bestiary §3.3); with
+## `--loc=45` to bridge_koschei_check_driver.gd (locations 4-5, bestiary §3.5).
 extends Node
 
 const HERO_X: float = 700.0
@@ -27,6 +28,13 @@ func _ready() -> void:
 		var nk: Node = (load("res://tests/integration/enemies/navi_kinds_check_driver.gd") as GDScript).new()
 		nk.set("out_dir", out_dir)
 		get_parent().add_child.call_deferred(nk)
+		queue_free()
+		return
+	if OS.get_cmdline_user_args().has("--loc=45"):
+		# Locations 4-5 kinds' own moves (bestiary §3.5): their own driver, same out_dir.
+		var bk: Node = (load("res://tests/integration/enemies/bridge_koschei_check_driver.gd") as GDScript).new()
+		bk.set("out_dir", out_dir)
+		get_parent().add_child.call_deferred(bk)
 		queue_free()
 		return
 	if OS.get_cmdline_user_args().has("--loc=2"):
