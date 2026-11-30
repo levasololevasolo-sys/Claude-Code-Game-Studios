@@ -1,0 +1,7 @@
+# `ERROR:` lines the first `godot --headless --path . --import` may print
+# (ТЗ-DO-02 rule 4). One extended regex per line; every entry needs a reason.
+# Blank lines and lines starting with # are ignored.
+
+# Philosopher-Bold.ttf: the font has no usable glyph table before its first
+# import; the four lines appear once, in the log of a clean checkout (run 46344242966)
+Philosopher-Bold\.ttf
