@@ -107,6 +107,12 @@ var stage_fast_k: float = 1.0
 var stage_rest_s: float = 1.0
 ## Seconds left of the Навь entry ring (drawn on _ui) and the tint progress 0..1.
 var stage_ring_t: float = 0.0
+## Phase change (user request 2026-11-30): the boss takes no damage until anim
+## reaches shift_end; the blow that crossed the mark stops at it (shift_hp).
+var shift_end: float = -1.0
+var shift_len: float = 0.0
+var immune_ping: float = 0.0
+var _ward: Node2D = null
 var navi_k: float = 0.0
 ## The stage look {tint, glow, k} (NaviStage.style) and the aura node behind the body.
 var stage_look: Dictionary = {}
@@ -395,13 +401,85 @@ func _after_hurt(_hit: Hit) -> void:
 		summons_done = i + 1
 	var p := phase_for(frac, stats.get("phase_marks", []))
 	if p > phase:
+		hp = shift_hp(hp, max_hp, stats.get("phase_marks", []), p)
 		phase = p
 		phase_changed.emit(p)
+		_begin_shift()
 		var k := NaviStage.stage_of(p, base_marks) if not stage_rows.is_empty() else 0
 		if k > stage_i:
 			_enter_stage(k)
 		else:
 			_enter_rage()
+
+## hp after the blow that moved the boss into phase `p`: the overflow past that
+## phase's mark is lost (hp stays one point under it), so a burst never skips a
+## phase change (pure).
+static func shift_hp(hp_now: float, hp_max: float, marks: Array, p: int) -> float:
+	if p < 2 or p - 2 >= marks.size():
+		return hp_now
+	return maxf(hp_now, float(marks[p - 2]) * hp_max - 1.0)  # one point under: the phase is entered
+
+## Starts the phase-change immunity: roar_time + phase_immune_extra seconds.
+func _begin_shift() -> void:
+	shift_len = float(stats.get("roar_time", 1.2)) + float(stats.get("phase_immune_extra", 0.4))
+	shift_end = anim + shift_len
+	immune_ping = 0.0
+	if not is_inside_tree():
+		return
+	if _ward == null:
+		_ward = Node2D.new()
+		_ward.z_as_relative = false
+		_ward.z_index = Ward.Z + 1
+		add_child(_ward)
+		_ward.draw.connect(_draw_ward)
+	if not get_tree().process_frame.is_connected(_ward_tick):
+		get_tree().process_frame.connect(_ward_tick)
+
+func _ward_tick() -> void:
+	immune_ping = maxf(0.0, immune_ping - get_process_delta_time())
+	if _ward:
+		_ward.queue_redraw()
+	if dead or anim >= shift_end + 0.1 or not is_inside_tree():
+		_ward_stop()
+
+func _exit_tree() -> void:
+	_ward_stop()
+
+func _ward_stop() -> void:
+	if is_inside_tree() and get_tree().process_frame.is_connected(_ward_tick):
+		get_tree().process_frame.disconnect(_ward_tick)
+	if _ward:
+		_ward.queue_redraw()
+
+func _draw_ward() -> void:
+	_draw_shift(_ward, Vector2(0.0, -h * vis_scale / 2.0))
+
+func damage_immune() -> bool:
+	return not dead and anim < shift_end
+
+func on_immune_hit(_hit: Hit) -> void:
+	immune_ping = 0.25
+
+## The phase-change ward: a shock ring at the start, then a turning rune ring
+## in the boss's eye colour that fades as the immunity runs out; a blow on it
+## flashes the ring (immune_ping).
+func _draw_shift(c: CanvasItem, at: Vector2) -> void:
+	if shift_end < 0.0 or anim >= shift_end or dead:
+		return
+	var left := shift_end - anim
+	var k := clampf(left / maxf(shift_len, 0.01), 0.0, 1.0)
+	var since := shift_len - left
+	var eye := Color(String(stats.get("rage_eye", stats.get("eye", "#ffd27a"))))
+	var r := maxf(w, h) * 0.72 * vis_scale
+	if since < 0.5:
+		var q := since / 0.5
+		c.draw_arc(at, r * (0.6 + 2.2 * q), 0.0, TAU, 64, Color(eye, 0.85 * (1.0 - q)), 14.0 * (1.0 - q) + 2.0)
+	c.draw_circle(at, r, Color(eye, 0.10 * k + 0.25 * immune_ping))
+	var segs := 8
+	for i in segs:
+		var a0 := anim * 1.8 + TAU * float(i) / segs
+		c.draw_arc(at, r, a0, a0 + TAU / segs * 0.6, 12, Color(eye, 0.35 + 0.5 * k + immune_ping), 6.0)
+	c.draw_arc(at, r * 0.82, -anim * 1.2, -anim * 1.2 + TAU * 0.75, 32, Color(1.0, 0.95, 0.8, 0.25 + 0.4 * k), 3.0)
 
 func _dead_tick(dt: float) -> void:
 	if not _death_done:

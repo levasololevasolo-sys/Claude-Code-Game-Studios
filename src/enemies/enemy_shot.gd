@@ -16,6 +16,9 @@ var life: float = 1.0
 var color: Color = Color.WHITE
 ## The enemy that fired it (Hit.source).
 var source: Node = null
+## The shooter's kind id and name, kept for a hit after the shooter has died.
+var source_id: String = ""
+var source_name: String = ""
 ## Downward acceleration, px/s² (0 = straight flight; the thrower's lob).
 var grav: float = 0.0
 ## True after a parry reflected it: the hero's now, it hurts enemies (parry §3.5).
@@ -73,6 +76,8 @@ func step(dt: float) -> void:
 	if near and p.inv <= 0.0 and p.dash_t <= 0.0:
 		var hit := Hit.make(Hit.Kind.PROJECTILE, dmg, position.x, 0.0)
 		hit.source = source if is_instance_valid(source) else null  # the shooter may be dead by now
+		hit.src_id = source_id
+		hit.src_name = source_name
 		p.hurt(hit)
 		life = 0.0
 		return
