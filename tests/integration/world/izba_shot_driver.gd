@@ -41,6 +41,7 @@ func _run() -> void:
 	for tier: int in tiers:
 		await _do(tier)
 	await _same_room_two_seeds(1)
+	await _fork_idols(1)
 	FileAccess.open(out_dir.path_join("log.txt"), FileAccess.WRITE).store_string("\n".join(_log) + "\n")
 	get_tree().quit()
 
@@ -96,6 +97,30 @@ func _do(tier: int) -> void:
 		_log.append("%s / %s house %s roof %s" % [f1, f2, str(b), str(house.roof)])
 		return
 	_log.append("t%d: no house in seeds 9001..9040" % tier)
+
+## LR-24: the idol of each fork of one level.
+func _fork_idols(tier: int) -> void:
+	var loc: Dictionary = Tune.table("locations").get(str(tier), {})
+	var lib := LevelGen.library(String(loc.get("lib", "swamp")))
+	var t := LevelGen.with_seals(LevelGen.tuning_for(Tune.data), Tune.table("artifacts"), tier)
+	var lv := LevelGen.build(LevelGen.level_seed(9001, tier), tier, lib, t, {})
+	_w.tier = tier
+	for n: Node in _w.get_children():
+		if n is Prologue:
+			n.queue_free()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	_w.start_level(lv, rng)
+	await _frames(3)
+	_freeze()
+	var lr := _w.level_room
+	for c: Node in lr.get_children():
+		if c is ForkIdols:
+			for i in (c as ForkIdols).idols.size():
+				var it: Dictionary = (c as ForkIdols).idols[i]
+				await _place((it.pos as Vector2) + Vector2(120, 0), 30)
+				await _shot("fork-idol-t%d-%d-%s.png" % [tier, i, String(it.kind).get_slice("/", 1)])
+				_log.append("fork %d idol %s at %s" % [i, String(it.kind), str(it.pos)])
 
 ## LR-25: the same template on two seeds, dressed differently.
 func _same_room_two_seeds(tier: int) -> void:

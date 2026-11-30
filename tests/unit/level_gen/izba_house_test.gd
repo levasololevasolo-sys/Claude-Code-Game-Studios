@@ -65,3 +65,11 @@ func test_is_inside_counts_feet_on_the_house_floor() -> void:
 	# Act / Assert
 	assert_bool(h.is_inside(Vector2(200, 200))).is_true()
 	assert_bool(h.is_inside(Vector2(20, 200))).is_false()
+
+func test_fork_idols_differ_inside_a_level() -> void:
+	# Arrange / Act: three forks of a level of seed 7
+	var got := {}
+	for fi in 3:
+		got[ForkIdols.kind_for(fi, 7)] = true
+	# Assert: three different idols
+	assert_int(got.size()).is_equal(3)

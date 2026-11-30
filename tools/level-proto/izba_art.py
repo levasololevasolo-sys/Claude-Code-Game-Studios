@@ -30,7 +30,12 @@ ARTS = {
     "swamp/interior": ("swamp/izba_interior.png", 1.0),
     "forest/facade": ("forest/izba_facade.png", 1.0),
     "morena/facade": ("morena/izba_facade.png", 1.0),
+    # LR-24: the crossroads idols, a different one at each fork of a level
+    "idol/veles": ("swamp/idol_veles.png", 1.0),
+    "idol/kikimora": ("swamp/idol_kikimora_spindle.png", 1.0),
+    "idol/birch": ("swamp/shrine_birch.png", 1.0),
 }
+MAX_H = 640
 # Where the door is drawn on a facade, as a fraction of the cut width (set by
 # eye): IzbaHouse puts the "E — войти" spot there.
 DOOR = {"swamp/facade": 0.5, "forest/facade": 0.495, "morena/facade": 0.40}
@@ -79,6 +84,8 @@ def cut(src, keep, box=None, canvas=None):
     im = Image.fromarray((np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8), 'RGBA')
     if im.width > MAX_W:
         im = im.resize((MAX_W, round(im.height * MAX_W / im.width)), Image.LANCZOS)
+    if im.height > MAX_H:
+        im = im.resize((round(im.width * MAX_H / im.height), MAX_H), Image.LANCZOS)
     return im, box
 
 
@@ -91,6 +98,12 @@ def main(repo):
     for name, (src, keep) in ARTS.items():
         im, boxes[name] = cut(os.path.join(rooms, src), keep)
         out = os.path.join(rooms, src.replace('.png', '_cut.webp'))
+        if name.startswith("idol/"):
+            rel = 'res://assets/art/rooms/' + src.replace('.png', '_cut.webp')
+            im.save(out, 'WEBP', quality=92, method=6)
+            meta[name] = {"tex": rel, "w": im.width, "h": im.height}
+            print(name, im.size)
+            continue
         im.save(out, 'WEBP', quality=92, method=6)
         rel = 'res://assets/art/rooms/' + src.replace('.png', '_cut.webp')
         meta[name] = {"tex": rel, "w": im.width, "h": im.height,

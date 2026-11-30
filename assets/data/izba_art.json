@@ -20,11 +20,27 @@
    ]
   ]
  },
+ "idol/birch": {
+  "h": 640,
+  "tex": "res://assets/art/rooms/swamp/shrine_birch_cut.webp",
+  "w": 308
+ },
+ "idol/kikimora": {
+  "h": 640,
+  "tex": "res://assets/art/rooms/swamp/idol_kikimora_spindle_cut.webp",
+  "w": 204
+ },
+ "idol/veles": {
+  "h": 640,
+  "tex": "res://assets/art/rooms/swamp/idol_veles_cut.webp",
+  "w": 193
+ },
  "look": {
-  "_note": "LR-9 (level review §8.1, owner 2026-11-30: in by the door with the interact button, no vanishing roof): fade_s seconds of the fade to black and back when the hero goes in or out by a door; outside_dim how dark the world around the room is while he is inside (a cutaway framed by its walls); window/core warm window colours (#FF9A3C rim, #FFB060 core); glow_a the window glow alpha (kept ≤0.6 of the hero light); room_glow_a the warm light inside; loc_art room id prefix (sw_, fo_, fr_, br_, ko_) -> facade art key; interior the art inside; min_rows a house lower than this is an open lean-to (no door, no facade).",
+  "_note": "LR-9 (level review §8.1, owner 2026-11-30: in by the door with the interact button, no vanishing roof): fade_s seconds of the fade to black and back when the hero goes in or out by a door; outside_dim how dark the world around the room is while he is inside (a cutaway framed by its walls); window/core warm window colours (#FF9A3C rim, #FFB060 core); glow_a the window glow alpha (kept ≤0.6 of the hero light); room_glow_a the warm light inside; loc_art room id prefix (sw_, fo_, fr_, br_, ko_) -> facade art key; interior the art inside; min_rows a house lower than this is an open lean-to (no door, no facade). idol_h: px tall of a crossroads idol (ForkIdols, LR-24).",
   "core": "#FFB060",
   "fade_s": 0.3,
   "glow_a": 0.55,
+  "idol_h": 240,
   "interior": "swamp/interior",
   "loc_art": {
    "br": "forest/facade",

@@ -94,6 +94,8 @@ func build_level(l: Dictionary) -> void:
 			add_child(cr)
 	# LR-9: houses the hero walks into (h / d cells, r roofs).
 	IzbaHouse.attach(self)
+	# LR-24: a different idol at each crossroads.
+	ForkIdols.attach(self)
 	# LR-26: a flock of night birds over the surface now and then.
 	var nb := NightBirds.new()
 	nb.lr = self
