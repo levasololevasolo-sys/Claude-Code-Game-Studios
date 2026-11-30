@@ -10,8 +10,10 @@ OK   summon at 65%: 2 minions (hp 617)
 OK   rage below 50%: phase 2, line «Кикимора: «В топь, в тину, ко дну!»»
 OK   water rose to 80 px
 screenshot boss-kikimora-phase2.png
-OK   4 different attacks: ["lunge", "pend", "lunge", "pend", "lunge", "pend", "wave", "lunge", "throw"]
+screenshot boss-kikimora-surface.png
+OK   4 different attacks: ["lunge", "pend", "lunge", "grab", "throw", "grab"]
 OK   second summon at 30%: summons 2
+screenshot boss-kikimora-hang.png
 OK   she dies
 screenshot boss-kikimora-dead.png
 OK   death line: Вода... светлеет. Иди. Забирай своих. Моих. (kneel line: Не смотри... через камень не смотри...)
