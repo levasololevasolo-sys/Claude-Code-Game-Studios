@@ -100,6 +100,8 @@
     "_p23": "boss-fights.md §3.3: phase 2 ice doubles (p2_*), phase 3 blizzard and braziers (p3_*).",
     "p2_decoy_dx": 300, "p2_decoy_hit_r": 110, "p2_decoy_respawn": 6.0, "p2_swap_every": 5.0,
     "p3_braziers": [0.2, 0.5, 0.8], "p3_brazier_r": 150, "p3_brazier_hit_r": 90, "p3_relight_hits": 2,
+    "_p3_brazier_art": "p3_brazier_sheet = BossSheets folder of the drawn brazier (form brazier, anim lit; empty = the drawn shape); a doused one draws the bowl only, p3_brazier_rim px from the ground to the bowl rim (the sheet's rim at 43 of its 84 px).",
+    "p3_brazier_sheet": "res://assets/art/sprites/bosses_giant/morena/", "p3_brazier_rim": 43,
     "p3_wind": 70, "p3_wind_flip": 6.0, "p3_cold_rate": 0.16, "p3_warm_rate": 0.5, "p3_cold_reset": 0.5, "p3_freeze_dmg_mult": 0.8,
     "p3_douse_first": 3.0, "p3_douse_every": 7.0, "p3_douse_warn": 1.0,
     "lines": {

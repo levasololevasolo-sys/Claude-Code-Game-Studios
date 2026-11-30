@@ -738,15 +738,24 @@ func _draw() -> void:
 	_draw_rim(sx, sy, bob - lift)
 	_draw_overlay_mb()
 
-## The drawn sheet: form = id; the anim from sheet_anim(), idle when the
-## sheet lacks it.
+## The drawn sheet: form = id; the anim from sheet_anim(), through
+## sheet_fallback() when the set lacks it.
 func _draw_sheet(sx: float, sy: float, dy: float) -> bool:
 	var anim_id := sheet_anim(st, String(mv.get("anim", "attack1")), dead,
 		finisher != null and is_instance_valid(finisher), absf(vel.x) > 5.0)
-	if not _sheets.has(mb_id, anim_id):
-		anim_id = "idle"
+	anim_id = sheet_fallback(anim_id, func(a: String) -> bool: return _sheets.has(mb_id, a))
 	var mod := Color(3, 3, 3) if flash > 0.0 else Color.WHITE
 	return _sheets.draw(self, mb_id, anim_id, anim, Vector2(0, dy), face, (sx + sy) * 0.5, mod)
+
+## The anim drawn while a sheet set is partial: the anim itself, else death
+## sinks to the kneel (both end on the ground), else idle. Pure (tested):
+## `has` says whether the set holds an anim.
+static func sheet_fallback(anim_id: String, has: Callable) -> String:
+	if bool(has.call(anim_id)):
+		return anim_id
+	if anim_id == "death" and bool(has.call("kneel")):
+		return "kneel"
+	return "idle"
 
 ## Sheet anim for a state. Pure (tested): kneel while the finisher waits,
 ## death when dead, the move's anim (attack1..3) while a move plays, move
