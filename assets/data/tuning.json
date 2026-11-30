@@ -419,6 +419,7 @@
     "depth_min": 20,
     "rooms_min": 38,
     "rooms_max": 55, "_rooms_max": "GD-03 / LD-7: an attempt outside rooms_min..rooms_max rooms (links counted) is rebuilt; mean 48-49 over 200 seeds x 5 tiers",
+    "by_tier": {"4": {"rooms_max": 50}, "5": {"rooms_max": 50}}, "_by_tier": "LD-1 / LD-2: per-location overrides of these level keys (LevelGen.for_tier); Калинов мост and Кощеево царство keep 38-50 rooms (room_count_probe seeds=200)",
     "gen_attempts": 50,
     "fallback_seed": 7007,
     "trail_budget_base": 6,
