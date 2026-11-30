@@ -24,6 +24,7 @@ var selected: int = 0
 var input: ChoiceInput
 
 func _ready() -> void:
+	UiArt.warm()  # the painted skin, loaded before the first _draw
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	size = Vector2(1920, 1080)
 	input = ChoiceInput.make(Tune.f("screen_input_lock"))
@@ -97,6 +98,8 @@ func _draw_card(font: Font, r0: Rect2, id: String, sel: bool) -> void:
 	draw_rect(r.grow(8.0), INK)
 	draw_rect(r, MOON if not sel else MOON.lerp(MOON_HI, 0.25))
 	draw_rect(r.grow(-14.0), Color(MOON_HI, 0.8 if sel else 0.45), false, 3.0)
+	# the painted frame (assets/art/ui panel_card) over the moon paper
+	UiArt.draw_nine(self, r.grow(8.0), "panel_card", 0.6, Color.WHITE if sel else Color(0.78, 0.78, 0.78), false)
 	# a spindle and thread — the Пряха's sign
 	var top := r.position + Vector2(r.size.x / 2.0, 120)
 	draw_line(top + Vector2(0, -60), top + Vector2(0, 60), INK, 12.0)

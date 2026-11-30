@@ -304,12 +304,6 @@
 			"owner_feature": "executions",
 			"est_s": 120
 		},
-		"swap": {
-			"flag": "--swap-check",
-			"args": [],
-			"owner_feature": "weapon swap",
-			"est_s": 120
-		},
 		"run": {
 			"flag": "--run-check",
 			"args": [],

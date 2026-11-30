@@ -47,6 +47,7 @@ var top_i: int = 0
 const MAX_ROWS: int = 8
 
 func _ready() -> void:
+	UiArt.warm()  # the painted skin, loaded before the first _draw
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	size = Vector2(1920, 1080)
 	input = ChoiceInput.make(Tune.f("screen_input_lock"))
@@ -206,9 +207,10 @@ func _draw() -> void:
 	var w := window(n, MAX_ROWS)
 	var h := TOP + w * ROW_H + 40.0
 	var panel := Rect2(LEFT - 40, 110, WIDTH + 80, h - 70)
-	draw_rect(panel, C_PANEL)
-	draw_rect(panel, C_RED, false, 4.0)
-	draw_rect(panel.grow(-8), Color("#E9DFC9", 0.5), false, 1.5)
+	if not UiArt.draw_nine(self, panel, "panel_big", 0.5):
+		draw_rect(panel, C_PANEL)
+		draw_rect(panel, C_RED, false, 4.0)
+		draw_rect(panel.grow(-8), Color("#E9DFC9", 0.5), false, 1.5)
 	draw_string(UiFont.title(), Vector2(LEFT, 170), Loc.t(title), HORIZONTAL_ALIGNMENT_LEFT, WIDTH, UiFont.px(44), C_GOLD)
 	if bank_fn.is_valid():
 		draw_string(font, Vector2(LEFT, 218), Loc.t(String(bank_fn.call())), HORIZONTAL_ALIGNMENT_LEFT, WIDTH, UiFont.px(26), C_DIM)

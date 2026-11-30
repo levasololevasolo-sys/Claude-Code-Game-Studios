@@ -31,6 +31,10 @@ var _scanned: bool = false
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _t: Dictionary = {}
 
+## The omen post rose (the hero entered its room); `t` = omen.show_time s
+## (audio-director AU-02: the Навь layer comes up for that long).
+signal omen_raised(t: float)
+
 func _ready() -> void:
 	z_index = Ward.Z + 1  # the post and the dust read above the dark
 	_t = Navi.table()
@@ -206,6 +210,7 @@ func _tick_omen(dt: float) -> void:
 	if omen_t < 0.0:
 		if room_key(world.player.position) == int(omen.room):
 			omen_t = 0.0
+			omen_raised.emit(float((_t.get("omen", {}) as Dictionary).get("show_time", 4.0)))
 		return
 	omen_t += dt
 	if omen_t >= float((_t.get("omen", {}) as Dictionary).get("show_time", 4.0)):

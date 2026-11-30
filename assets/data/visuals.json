@@ -146,7 +146,7 @@
     "rim_dusk": "#ffb070"
   },
   "ink_ring": {
-    "_note": "Inked painterly rings (src/vfx/ink_stroke.gd) for the Перехват / Flare ring and the execution rings and thorns: wobble = share of the radius the brush line wanders, pressure = how much the stroke width swells and thins along the ring (0..1), gaps = dry-brush breaks per ring, ink_k = ink underlay width over the colour stroke, splat = ink flecks thrown outside the ring.",
+    "_note": "Inked painterly rings (src/vfx/ink_stroke.gd) for the Flare ring and the execution rings and thorns: wobble = share of the radius the brush line wanders, pressure = how much the stroke width swells and thins along the ring (0..1), gaps = dry-brush breaks per ring, ink_k = ink underlay width over the colour stroke, splat = ink flecks thrown outside the ring.",
     "wobble": 0.035,
     "pressure": 0.55,
     "gaps": 3,

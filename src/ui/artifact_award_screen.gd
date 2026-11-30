@@ -21,6 +21,7 @@ var hover: bool = false
 var _t: float = 0.0
 
 func _ready() -> void:
+	UiArt.warm()  # the painted skin, loaded before the first _draw
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	size = Vector2(1920, 1080)
 	input = ChoiceInput.make(Tune.f("screen_input_lock"))
@@ -71,13 +72,15 @@ func _draw() -> void:
 		var rc := card(i)
 		var c := Color(String(r.get("color", "#e8c48a")))
 		var k := clampf(_t * 3.0 - i * 0.25, 0.0, 1.0)
-		draw_rect(rc, Color(0.08, 0.07, 0.06, 0.9 * k))
-		draw_rect(rc, Color(c, 0.6 * k), false, 2.0)
+		if not UiArt.draw_nine(self, rc, "panel_card", 0.45, Color(1, 1, 1, k)):
+			draw_rect(rc, Color(0.08, 0.07, 0.06, 0.9 * k))
+			draw_rect(rc, Color(c, 0.6 * k), false, 2.0)
 		ArtifactIcon.draw_icon(self, String(r.get("icon", "rhombus")), rc.position + Vector2(64, 70), 40.0, Color(c, k), _t)
 		draw_string(font, rc.position + Vector2(124, 46), Loc.t(String(r.get("name", ""))), HORIZONTAL_ALIGNMENT_LEFT, rc.size.x - 136, UiFont.px(24), Color(1, 0.94, 0.8, k))
 		var desc := String(r.get("desc", ""))
 		draw_multiline_string(font, rc.position + Vector2(124, 78), Loc.t(desc), HORIZONTAL_ALIGNMENT_LEFT, rc.size.x - 136, UiFont.px(18), 5, Color(0.8, 0.78, 0.72, k))
 	draw_multiline_string(font, Vector2(260, 935), Loc.t(foot), HORIZONTAL_ALIGNMENT_CENTER, 1400, UiFont.px(20), 2, Color(0.75, 0.72, 0.66))
-	draw_rect(BUTTON, Color(1.0, 0.82, 0.48, 0.22 if hover else 0.08))
-	draw_rect(BUTTON, Color("#ffd27a") if hover else Color(1.0, 0.82, 0.48, 0.45), false, 2.0)
-	draw_string(font, Vector2(0, 1018), Loc.t("Enter / E / A — дальше"), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(26), Color("#ffd27a"))
+	if not UiArt.draw_nine(self, BUTTON, "button_hover" if hover else "button_normal"):
+		draw_rect(BUTTON, Color(1.0, 0.82, 0.48, 0.22 if hover else 0.08))
+		draw_rect(BUTTON, Color("#ffd27a") if hover else Color(1.0, 0.82, 0.48, 0.45), false, 2.0)
+	draw_string(font, Vector2(0, 1018), Loc.t("Enter / E / A — дальше"), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(26), Color("#2a1608") if hover and UiArt.texture("button_hover") != null else Color("#ffd27a"))

@@ -68,7 +68,7 @@ static var level_seed_override: int = -1
 
 func _ready() -> void:
 	Events.enemy_killed.connect(_on_enemy_killed)
-	Events.player_hurt.connect(_on_hurt_udal)
+	Events.player_hurt.connect(_on_hurt_ash)
 	Events.player_hurt.connect(_on_hurt_light)
 	Events.rune_taken.connect(_on_rune_taken)
 	Events.story_beat.connect(_on_story_beat)
@@ -411,7 +411,6 @@ func enter_room() -> void:
 	phase = "fight"
 	_clear_t = Tune.f("clear_delay")
 	_note("enter %s tier %d room %d (w %d, packs %d), reward %s, hp %d" % [run.stage, run.tier, run.room_k, int(layout.w), (layout.packs as Array).size(), run.reward, roundi(run.hp)])
-	_udal_reset()
 	room_started.emit(run.stage, run.room_k)
 	if run.stage == "haven":
 		_enter_haven()
@@ -457,7 +456,6 @@ func _enter_level(rng: RandomNumberGenerator) -> void:
 		int(level.seed), (level.rooms as Array).size(), (level.forks as Array).size(),
 		",".join(PackedStringArray((level.forks as Array).map(func(f: Dictionary) -> String: return str((f.trails as Array).size())))),
 		(level.packs as Array).size(), (level.chests as Array).size(), int(level.attempts), " FALLBACK" if bool(level.fallback) else "", run.reward])
-	_udal_reset()
 	room_started.emit("level", run.room_k)
 
 ## Everything LevelGen.build needs for the level of `tier` in a run on `run_seed`
@@ -1651,7 +1649,6 @@ func _on_enemy_killed(enemy: Node2D, _hit: RefCounted) -> void:
 		return
 	var e := enemy as Enemy
 	run.kills += 1
-	_udal_kill(e)
 	if e is KoscheiBoss and (e as KoscheiBoss).needle_broken and not run.needle:  # redesign Н-1
 		run.needle = true
 		StoryRules.note_needle(game.meta, run.story_ev)
@@ -1942,15 +1939,6 @@ func _hero_weapon() -> Weapon:
 		return world.player.weapon
 	return world.arm if world else null
 
-# ---------------- Удаль (redesign-plan Б-6) ----------------
-
-## The streak of this заслон (UdalRules state).
-var udal: Dictionary = UdalRules.fresh()
-
-func _udal_reset() -> void:
-	udal = UdalRules.fresh()
-	_udal_show()
-
 ## CD-3 «unseen_hits»: a hit from an enemy that was outside light and not
 ## self-lit (no wind-up glow, not a shot) when the attack began.
 func _on_hurt_light(amount: float, hit: RefCounted) -> void:
@@ -1963,33 +1951,11 @@ func _on_hurt_light(amount: float, hit: RefCounted) -> void:
 		run.unseen_hits += 1
 		_note("unseen hit from %s (%s)" % [e.kind_id, Hit.Kind.keys()[h.kind]])
 
-func _on_hurt_udal(amount: float, _hit: RefCounted) -> void:
-	var steal := int(Ash.add("steal_embers"))  # Пепел «Тать» (БЛ-2)
+## Пепел «Тать» (БЛ-2): a hit that costs hp steals embers.
+func _on_hurt_ash(amount: float, _hit: RefCounted) -> void:
+	var steal := int(Ash.add("steal_embers"))
 	if amount > 0.0 and steal > 0 and run and run.embers > 0:
 		run.embers = maxi(0, run.embers - steal)
-	if amount > 0.0 and float(udal.get("n", 0.0)) > 0.0:
-		UdalRules.hurt(udal)
-		_udal_show()
-
-## A kill adds to the streak (×2 in a rooster crow window); a crossed step pays
-## charge and embers.
-func _udal_kill(e: Enemy) -> void:
-	var c := UdalRules.cfg(Tune.data)
-	if e.ice_copy or e.prop or not UdalRules.enabled(c):
-		return
-	for i in UdalRules.add_kill(udal, RoosterHut.udal_mult_now(get_tree()), c):
-		var p := world.player if world else null
-		if p and is_instance_valid(p) and p.amulet:
-			p.amulet.add_flat(UdalRules.charge_of(i, c, Tune.f("charge_per_hit")))
-		var em := roundi(UdalRules.embers_of(i, c) * Difficulty.cap_embers(Difficulty.embers_mult() * CrossroadsRules.mod(_fate(), "embers_mult"), Difficulty.table()))
-		run.embers += em
-		_say("Удаль %d! Вспышка полнее, +%d углей" % [int((c.steps as Array)[i]), em])
-		_note("udal step %d reached: +%d embers" % [int((c.steps as Array)[i]), em])
-	_udal_show()
-
-func _udal_show() -> void:
-	if world and world.player and is_instance_valid(world.player) and world.player.amulet:
-		world.player.amulet.udal_text = UdalRules.hud(udal, UdalRules.cfg(Tune.data), RoosterHut.udal_mult_now(get_tree()))
 
 # ---------------- Слабость хозяина (redesign-plan С-14) ----------------
 

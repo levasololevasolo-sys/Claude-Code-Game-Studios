@@ -147,10 +147,9 @@ func _add(text: String, cb: Callable, small: bool = false) -> Button:
 	b.text = Loc.t(text)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.custom_minimum_size = Vector2(760 if small else 480, 64)
-	b.pressed.connect(func() -> void:
-		_sound(&"ui_confirm")
-		cb.call())
-	b.focus_entered.connect(_sound.bind(&"ui_move"))
+	# the press (ui_confirm_gold) and the focus move (ui_move) sound through
+	# Audio's hooks on every button / focus change; playing them here doubled them
+	b.pressed.connect(func() -> void: cb.call())
 	_box.add_child(b)
 	return b
 

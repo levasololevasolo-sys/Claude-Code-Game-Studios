@@ -34,8 +34,6 @@ var base_cap: float = 150.0
 var mods: Dictionary = {}
 ## Omen light_base_mult of the location (Новолуние 0.8, CD-1), 1 = none.
 var omen_light: float = 1.0
-## Удаль streak line for the HUD (redesign-plan Б-6, set by RunDirector), "" = none.
-var udal_text: String = ""
 
 ## Builds an amulet of row `p_id` with the tuning `p_tune`; `p_row` is injected in
 ## tests, empty reads amulets.json through Tune.
