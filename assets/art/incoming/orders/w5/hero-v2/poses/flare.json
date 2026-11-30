@@ -1,0 +1,141 @@
+{
+ "anim": "flare",
+ "frames": 8,
+ "cell": 512,
+ "hero_px": 360,
+ "ground_y": 470,
+ "root_x": 220,
+ "fps": 16,
+ "loop": false,
+ "durations": null,
+ "rows": [
+  {
+   "near": [
+    263.2,
+    318.8
+   ],
+   "far": [
+    226.7,
+    303.4
+   ],
+   "angle": 0.4,
+   "far_angle": 0.4,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "gather"
+  },
+  {
+   "near": [
+    285.0,
+    323.2
+   ],
+   "far": [
+    241.7,
+    232.3
+   ],
+   "angle": 1.11,
+   "far_angle": 1.11,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": false,
+   "note": "plant: club head down into the ground, far fist to the amulet"
+  },
+  {
+   "near": [
+    299.2,
+    326.0
+   ],
+   "far": [
+    241.8,
+    231.6
+   ],
+   "angle": 1.5708,
+   "far_angle": 1.5708,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": false,
+   "note": "plant: club head down into the ground, far fist to the amulet"
+  },
+  {
+   "near": [
+    293.4,
+    319.5
+   ],
+   "far": [
+    244.5,
+    220.9
+   ],
+   "angle": 1.5708,
+   "far_angle": 1.5708,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": false,
+   "note": "roar: chest out, head back, light bursts"
+  },
+  {
+   "near": [
+    286.5,
+    313.1
+   ],
+   "far": [
+    245.2,
+    218.0
+   ],
+   "angle": 1.5708,
+   "far_angle": 1.5708,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": false,
+   "note": "roar: chest out, head back, light bursts"
+  },
+  {
+   "near": [
+    288.2,
+    314.3
+   ],
+   "far": [
+    245.2,
+    218.0
+   ],
+   "angle": 1.5708,
+   "far_angle": 1.5708,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": false,
+   "note": "hold the roar"
+  },
+  {
+   "near": [
+    285.6,
+    321.9
+   ],
+   "far": [
+    245.2,
+    218.0
+   ],
+   "angle": 1.11,
+   "far_angle": 1.11,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": false,
+   "note": "hold the roar"
+  },
+  {
+   "near": [
+    266.8,
+    318.8
+   ],
+   "far": [
+    230.3,
+    303.4
+   ],
+   "angle": 0.4,
+   "far_angle": 0.4,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "pull the club up, back to the stance"
+  }
+ ]
+}

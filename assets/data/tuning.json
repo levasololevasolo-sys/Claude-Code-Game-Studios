@@ -437,8 +437,6 @@
     "depth_dark": 0.05,
     "gate_seal_cells": 3,
     "roots_time": 0.6,
-    "cam_fall_lead": 120,
-    "cam_fall_speed": 600,
     "minimap_px_per_module": 20, "_minimap_px_per_module": "review r2 D7: at 10 px a module the minimap showed 2-3 specks; 20 shows the rooms around the hero",
     "minimap_size": [
       320,
