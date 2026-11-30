@@ -376,6 +376,10 @@ func _ready() -> void:
 			var rtc: Node = (load("res://tests/integration/run/route_check_driver.gd") as GDScript).new()
 			rtc.set("out_dir", a.trim_prefix("--route-check="))
 			add_child(rtc)
+		elif a.begins_with("--arena-exit-check="):  # Водяной dead end (2026-11-30): exits after every finisher
+			var aec: Node = (load("res://tests/integration/run/arena_exit_check_driver.gd") as GDScript).new()
+			aec.set("out_dir", a.trim_prefix("--arena-exit-check="))
+			add_child(aec)
 		elif a.begins_with("--mbrun-check="):  # redesign БС-1: door, trophy, share
 			var mbr: Node = (load("res://tests/integration/run/miniboss_run_check_driver.gd") as GDScript).new()
 			mbr.set("out_dir", a.trim_prefix("--mbrun-check="))
@@ -1327,7 +1331,18 @@ func _physics_process(dt: float) -> void:
 			var lv: Dictionary = Tune.data.get("level", {})
 			var want_y := float(lv.get("cam_fall_lead", 120.0)) if player.velocity.y > float(lv.get("cam_fall_speed", 600.0)) else 0.0
 			_fall_look += (want_y - _fall_look) * minf(1.0, dt / 0.25)
-		cam.offset = CAM_OFFSET + Vector2(_look, _fall_look) + Vector2(randf_range(-shake, shake), randf_range(-shake, shake))
+		var off := CAM_OFFSET + Vector2(_look, _fall_look)
+		var half := get_viewport_rect().size / cam.zoom / 2.0
+		var base := cam.get_screen_center_position() - cam.offset
+		if player and is_instance_valid(player):
+			# Look-ahead never pushes the hero out of the frame: at a room's edge the
+			# camera already sits on its limit, and the lead went past the hero.
+			var keep := float(camv.get("hero_margin", 80.0))
+			var hx := player.position.x - base.x
+			off.x = clampf(off.x, hx - half.x + keep, hx + half.x - keep)
+		off.y = clampf(base.y + off.y, float(cam.limit_top) + half.y, maxf(float(cam.limit_bottom) - half.y, float(cam.limit_top) + half.y)) - base.y
+		off.x = clampf(base.x + off.x, float(cam.limit_left) + half.x, maxf(float(cam.limit_right) - half.x, float(cam.limit_left) + half.x)) - base.x
+		cam.offset = off + Vector2(randf_range(-shake, shake), randf_range(-shake, shake))
 	for r: Dictionary in rings:
 		r.t += dt
 	var ring_time := Tune.f("ring_time")

@@ -1,0 +1,35 @@
+--- vodyanoy
+OK   vodyanoy: about 2x the drawn hero (200 px vs 106)
+OK   vodyanoy: name «Водяной», nick «дед омутовый, хозяин мельничной запруды»
+OK   vodyanoy p1 pull (pull): telegraph showing (state pull_w, hazards 0)
+screenshot mb-vodyanoy-p1-pull.png
+OK   vodyanoy: pull ends back in idle
+OK   vodyanoy p1 spout (zone): telegraph showing (state idle, hazards 1)
+screenshot mb-vodyanoy-p1-spout.png
+OK   vodyanoy: spout ends back in idle
+OK   vodyanoy p1 drowners (summon): telegraph showing (state summon_w, hazards 0)
+screenshot mb-vodyanoy-p1-drowners.png
+OK   vodyanoy: drowners ends back in idle
+OK   vodyanoy: phase 2 below 0.50 (line «Поднимайтесь, утопленнички!»)
+OK   vodyanoy p2 pull (pull): telegraph showing (state pull_w, hazards 0)
+screenshot mb-vodyanoy-p2-pull.png
+OK   vodyanoy: pull ends back in idle
+OK   vodyanoy p2 spouts (zone): telegraph showing (state idle, hazards 3)
+screenshot mb-vodyanoy-p2-spouts.png
+OK   vodyanoy: spouts ends back in idle
+OK   vodyanoy p2 wave (line): telegraph showing (state idle, hazards 2)
+screenshot mb-vodyanoy-p2-wave.png
+OK   vodyanoy: wave ends back in idle
+OK   vodyanoy p2 drowners (summon): telegraph showing (state summon_w, hazards 0)
+screenshot mb-vodyanoy-p2-drowners.png
+OK   vodyanoy: drowners ends back in idle
+OK   vodyanoy: kneels at 0 hp (finisher waits)
+screenshot mb-vodyanoy-kneel.png
+screenshot mb-vodyanoy-fin-strike.png
+screenshot mb-vodyanoy-fin-strike2.png
+screenshot mb-vodyanoy-fin-burst.png
+screenshot mb-vodyanoy-fin-after.png
+OK   vodyanoy: the finisher scene ends
+OK   vodyanoy: body gone
+OK   vodyanoy: no finisher left busy
+DONE: 0 failed checks

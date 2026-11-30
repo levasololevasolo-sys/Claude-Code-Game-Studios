@@ -288,6 +288,11 @@ static func cam_limits(r: Rect2, view: Vector2) -> Rect2i:
 	return Rect2i(roundi(x0), roundi(y0), roundi(x1 - x0), roundi(y1 - y0))
 
 func _physics_process(dt: float) -> void:
+	# The lair or the haven replaces the level within one frame (World._clear_room
+	# frees this node at the frame's end): a last tick here would clamp the new
+	# room's camera to a level room (Лихо, Морена: the «Привал» door off screen).
+	if is_queued_for_deletion():
+		return
 	var p := world.player if world else null
 	if p == null or not is_instance_valid(p) or p.dead:
 		return
