@@ -142,4 +142,4 @@ func _finish() -> void:
 	f.close()
 	RunDirector.level_seed_override = -1
 	get_tree().paused = false
-	get_tree().quit(1 if _fail > 0 else 0)
+	CheckExit.quit(self, 1 if _fail > 0 else 0)

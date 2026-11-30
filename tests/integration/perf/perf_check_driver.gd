@@ -496,7 +496,7 @@ func _ab(nodes: Array, full: bool, pairs: int) -> Vector3:
 
 func _quit() -> void:
 	_note("DONE in %.0f s" % _elapsed_s())
-	get_tree().quit()
+	CheckExit.quit(self)
 
 ## A 3-hit combo per weapon kind, every 2nd frame cropped around the hero,
 ## enemies removed and no blink, so the swing itself is what is seen.

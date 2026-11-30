@@ -73,4 +73,4 @@ func _physics_process(_dt: float) -> void:
 		f.store_string("\n".join(_log) + "\n")
 		f.close()
 		print("\n".join(_log))
-		get_tree().quit()
+		CheckExit.quit(self)
