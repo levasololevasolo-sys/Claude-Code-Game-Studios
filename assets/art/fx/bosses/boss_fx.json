@@ -466,6 +466,57 @@
    ]
   }
  },
+ "vodyanoy": {
+  "drowned_rise": {
+   "cell": [
+    304,
+    195
+   ],
+   "frames": 4,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/vodyanoy/drowned_rise.png",
+   "phases": []
+  },
+  "splash": {
+   "cell": [
+    288,
+    184
+   ],
+   "frames": 4,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/vodyanoy/splash.png",
+   "phases": []
+  },
+  "water_column": {
+   "cell": [
+    203,
+    196
+   ],
+   "frames": 9,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/vodyanoy/water_column.png",
+   "phases": []
+  },
+  "whirl": {
+   "cell": [
+    227,
+    174
+   ],
+   "frames": 7,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/vodyanoy/whirl.png",
+   "phases": [
+    [
+     "loop",
+     4
+    ],
+    [
+     "out",
+     3
+    ]
+   ]
+  }
+ },
  "yaga": {
   "broom_fire": {
    "cell": [

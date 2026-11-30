@@ -134,6 +134,8 @@ func _hazards(id: String, boss: LairBoss, hx: float, g: float) -> Array[Dictiona
 			out.append({ "kind": "woe", "x": hx + 220.0, "t": ww * 0.6, "hit": true })
 			out.append({ "kind": "woe", "x": hx + 450.0, "t": ww + boss.stat("woe_act") * 0.5, "hit": true })
 			out.append({ "kind": "wave", "x": hx - 250.0, "dir": -1, "t": 1.0, "hit": true, "v": 300.0 })
+		"vodyanoy":
+			out.append({ "kind": "mzone", "look": "spout", "x": hx + 300.0, "w": 120.0, "h": 260.0, "t": 1.0 + 0.2, "warn": 1.0, "act": 0.6, "hit": true })
 		"viy":
 			out.append({ "kind": "mzone", "look": "slam", "x": hx + 300.0, "w": 200.0, "h": 120.0, "t": 1.0 + 0.15, "warn": 1.0, "act": 0.4, "hit": true })
 		"yaga":
@@ -159,6 +161,9 @@ func _moves(id: String, boss: LairBoss, hx: float, g: float) -> Array[Dictionary
 			boss.position = Vector2(hx + 520.0, g)
 			boss.face = -1
 			out.append({ "st": "gaze", "t": 0.8, "gaze_ang": PI - 0.35, "shot": "gaze" })
+	if id == "vodyanoy":
+		boss.position = Vector2(hx - 320.0, g)
+		out.append({ "st": "pull", "t": 0.8, "shot": "whirl" })
 	if id == "viy":
 		out.append({ "st": "beam", "t": 0.8, "beam_on": true, "beam_ang": PI - 0.3, "shot": "gaze" })
 	if id == "koschei":

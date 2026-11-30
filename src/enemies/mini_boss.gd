@@ -512,6 +512,7 @@ func _summon_mb() -> void:
 		minions.append(e)
 		fx_burst("dead_hands", Vector2(x, ground() + 8.0), "", BossFx.FOOT, 120.0, side > 0.0, 12.0)
 		if String(mv.get("look", "")) == "drowned":
+			fx_burst("drowned_rise", Vector2(x, ground() + 8.0), "", BossFx.FOOT, 110.0, false, 8.0)
 			_splash(Vector2(x, ground()), 14, 260.0)
 		if world:
 			world.spawn_enemy(e, Vector2(x, y), -1, false, rng.randi())
@@ -622,6 +623,7 @@ func _sfx_id(id: String, at: Vector2) -> void:
 
 ## Throws `n` water drops up from `at` (speed up to `up` px/s).
 func _splash(at: Vector2, n: int, up: float) -> void:
+	fx_burst("splash", at + Vector2(0, 8.0), "", BossFx.FOOT, clampf(up * 0.4, 60.0, 140.0), false, 12.0)
 	for i in n:
 		var a := rng.randf_range(-PI * 0.85, -PI * 0.15)
 		drops.append({ "p": at + Vector2(rng.randf_range(-20, 20), -4.0), "v": Vector2.from_angle(a) * rng.randf_range(up * 0.4, up),
@@ -1168,6 +1170,14 @@ func _spout_fx(hz: Dictionary, g: float) -> void:
 	var k2 := (zt - warn) / maxf(act, 0.01)
 	var up := minf(k2 * 4.0, 1.0)
 	var sink := clampf((zt - warn - act) / 0.25, 0.0, 1.0)
+	# the painted column (Водяной's fx sheet): rises, plays while it hits, falls
+	var col_row := BossFx.row(fx_id(), "water_column")
+	if not col_row.is_empty():
+		var cf := posmod(int(anim * 10.0), 3) if sink <= 0.0 else 3 + mini(int(sink * 3.0), 2)
+		var ch := hh * 1.15 * maxf(up, 0.35)
+		_floor_ellipse(Vector2(x, g - 2.0), hw * (0.9 + 0.3 * up), 0.24, Color(WATER_DEEP, 0.9 * (1.0 - sink)))
+		BossFx.draw(_fx, fx_id(), "water_column", cf, Vector2(x, g + 8.0), ch, 0.0, false, BossFx.FOOT, Color(1, 1, 1, 1.0 - sink * 0.5))
+		return
 	var top2 := g - hh * up * (1.0 - sink)
 	var cw := hw * (0.62 + 0.08 * sin(anim * 30.0))
 	var n := 10
@@ -1268,6 +1278,12 @@ func _whirl_fx(g: float, kk: float) -> void:
 	_floor_ellipse(c, rr * 0.9, sy, Color(WATER_BODY, 0.8 * kk))
 	_floor_ellipse(c, rr * 0.35, sy, Color(INK, 0.85 * kk))
 	var spin := anim * (3.0 + 3.0 * kk)
+	var wr := BossFx.row(fx_id(), "whirl")
+	if not wr.is_empty():
+		BossFx.draw(_fx, fx_id(), "whirl", BossFx.frame_loop(wr, "loop", anim, 10.0), c + Vector2(0, 10.0), rr * 2.2, 0.0, false,
+			BossFx.FOOT, Color(1, 1, 1, kk))
+		_floor_ring(c, r, sy, threat_col(t), 5.0)
+		return
 	for arm in 4:
 		var pts := PackedVector2Array()
 		for i in 13:

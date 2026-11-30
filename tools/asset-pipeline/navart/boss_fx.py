@@ -56,6 +56,10 @@ SPEC = {
                    ('glob', 9, {'fly': 4, 'hit': 5}), (None, 4, {}), ('strand', 4, {})],
         'fx2.png': [('ripple', 4, {}), ('tow_pendulum', 4, {})],
     },
+    'vodyanoy': {
+        'fx.png': [('whirl', 7, {'loop': 4, 'out': 3}), ('water_column', 9, {}), ('drowned_rise', 4, {}),
+                   ('splash', 4, {})],
+    },
     'viy': {
         'fx.png': [('gaze', 10, {'in': 3, 'loop': 4, 'out': 3}), (None, 4, {}),
                    ('dead_hands', 9, {'in': 3, 'loop': 3, 'out': 3}), ('grave_slab', 4, {'whole': 1, 'crack': 3})],

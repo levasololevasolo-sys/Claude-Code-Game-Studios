@@ -216,6 +216,10 @@ GIANT = {
         'stupa': ('yaga_stupa', {'fly': 6, 'dive_w': 6, 'dive': 4, 'sweep': 6, 'land': 4, 'grounded': 8,
                                  'hurt': 3, 'death': 10}, {}),
     },
+    'mb_vodyanoy': {
+        'vodyanoy': ('vodyanoy', {'idle': 6, 'move': 6, 'attack1': 6, 'attack2': 7, 'attack3': 6, 'hurt': 3,
+                                  'kneel': 6, 'death': 8}, {}),
+    },
     'mb_viy': {
         'viy': ('viy', {'idle': 6, 'move': 6, 'attack1': 8, 'attack2': 7, 'attack3': 6, 'hurt': 3, 'kneel': 8,
                         'death': 10}, {}),
