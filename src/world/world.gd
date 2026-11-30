@@ -683,7 +683,7 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	layer.add_child(weapon_hud)
 	_place_text_hud()
 	var st := get_node_or_null("/root/Settings")
-	if st:
+	if st and not st.changed.is_connected(_place_text_hud):  # _add_hero runs again on a room restart
 		st.changed.connect(_place_text_hud)
 	var bb := BuildBar.new()  # И-4: rune slots flash in the god's colour
 	bb.name = "BuildBar"
