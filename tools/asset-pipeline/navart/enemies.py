@@ -25,6 +25,8 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import enemy_rig  # noqa: E402
+sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'enemies2d'))
+from nv_states import NV_STATES  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
@@ -457,6 +459,7 @@ def skins(only, preview):
             kd.sheets(d)
         meta['base'] = b
         meta['states'].update(SKIN_STATES.get(name, {}))
+        meta['states'].update({s: e for s, e in NV_STATES.get(name, {}).items() if s not in meta['states']})
         regs.setdefault(spec['reg'], {})[name] = meta
         done.append(name)
     if not preview:
