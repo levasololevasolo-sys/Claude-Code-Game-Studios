@@ -9,7 +9,8 @@
 ## timer (a quantized stinger, a music fade) started a player again inside the
 ## wait, and the leak gate went red at random (mus_swamp*.ogg, amb_swamp.wav,
 ## OggPacketSequencePlayback). quit() now:
-## 1. turns off processing of the whole tree, so no script starts audio again;
+## 1. turns off processing of the whole tree and closes the Audio autoload and
+##    its music (`closed`), so no script or delayed cue starts audio again;
 ## 2. stops every player, clears its stream and keeps a weak reference to each
 ##    playback it had;
 ## 3. waits until every one of those playbacks is freed by the AudioServer and
@@ -37,6 +38,14 @@ static func quit(node: Node, code: int = 0) -> void:
 	for n in tree.root.find_children("*", "Node", true, false):
 		if n.process_mode == Node.PROCESS_MODE_ALWAYS or n.process_mode == Node.PROCESS_MODE_WHEN_PAUSED:
 			n.process_mode = Node.PROCESS_MODE_DISABLED
+	# Delayed cues (SceneTreeTimers fire whatever the process mode) must not
+	# start a sound after the last look: the Audio autoload and its music close.
+	var au := tree.root.get_node_or_null("Audio")
+	if au:
+		au.set("closed", true)
+		var mu: Variant = au.get("music")
+		if mu is Object and is_instance_valid(mu):
+			(mu as Object).set("closed", true)
 	var refs := stop_audio(tree.root)
 	var waited := 0.0
 	while waited < MAX_WAIT_S:
