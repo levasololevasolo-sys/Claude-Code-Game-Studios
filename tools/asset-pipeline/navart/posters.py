@@ -27,7 +27,12 @@ PIECES = {
     'morena': ('char_boss_morena', 4),
     'gorynych': ('char_boss_zmey_gorynych', 5),
     'koschei': ('char_boss_koschei', 4),
+    'yaga': (None, 0),
 }
+# boss id -> a figure the cloud drew for the poster on #FF00FF, used over the
+# char-sheet piece (assets/art/incoming/w5-cloud/posters/README.md)
+CLOUD = os.path.join(REPO, 'assets', 'art', 'incoming', 'w5-cloud', 'posters')
+FIGS = {'gorynych': 'gorynych_figure.png', 'yaga': 'yaga_figure.png'}
 W, H = 1280, 640
 FIG_H = 600
 PLAQUE = (440, 250, 1240, 560)  # x0, y0, x1, y1 in the poster
@@ -76,8 +81,15 @@ def plaque():
     return im
 
 
-def figure(folder, i):
-    im = Image.open(os.path.join(CHARS, folder, '%02d.webp' % i)).convert('RGBA')
+def figure(folder, i, bid=''):
+    if bid in FIGS:
+        import sys
+        sys.path.insert(0, HERE)
+        import numpy as np
+        import boss_redraw as br
+        im = Image.fromarray(br.key(Image.open(os.path.join(CLOUD, FIGS[bid]))).astype(np.uint8), 'RGBA')
+    else:
+        im = Image.open(os.path.join(CHARS, folder, '%02d.webp' % i)).convert('RGBA')
     im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 30 else 0).getbbox())
     k = FIG_H / im.height
     if im.width * k > 620:
@@ -88,7 +100,7 @@ def figure(folder, i):
 def build(bid, folder, i):
     out = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     out.alpha_composite(plaque(), PLAQUE[:2])
-    fig = figure(folder, i)
+    fig = figure(folder, i, bid)
     fx = 260 - fig.width // 2
     fy = H - 20 - fig.height
     shadow = Image.new('RGBA', out.size, (0, 0, 0, 0))
