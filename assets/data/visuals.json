@@ -201,7 +201,6 @@
     "layers": [
       {
         "kind": "sky",
-        "tex_list_day": [],
         "top_day": "#6fb2f2",
         "bottom_day": "#e6f4dc",
         "moon_day": false,
@@ -220,6 +219,12 @@
           "res://assets/art/backgrounds/forest/far_1.webp",
           "res://assets/art/backgrounds/forest/far_2.webp"
         ],
+        "tex_list_day": [
+          "res://assets/art/backgrounds/forest/far_day_1.webp",
+          "res://assets/art/backgrounds/forest/far_day_2.webp"
+        ],
+        "grade_day": { "bright": 1.05, "tint": "#ffffff", "hue_shift": 0.0 },
+        "grade_moon_day": {},
         "tex_overlap": 160,
         "grade_moon": {
           "haze_layer": 0.34,
@@ -276,6 +281,13 @@
           "res://assets/art/backgrounds/forest/mid_2.webp",
           "res://assets/art/backgrounds/forest/mid_3.webp"
         ],
+        "tex_list_day": [
+          "res://assets/art/backgrounds/forest/mid_day_1.webp",
+          "res://assets/art/backgrounds/forest/mid_day_2.webp",
+          "res://assets/art/backgrounds/forest/mid_day_3.webp"
+        ],
+        "grade_day": { "bright": 1.05, "tint": "#ffffff", "hue_shift": 0.0 },
+        "grade_moon_day": {},
         "tex_overlap": 160,
         "grade_moon": {
           "haze_layer": 0.26,
@@ -657,7 +669,6 @@
     "layers": [
       {
         "kind": "sky",
-        "tex_list_day": [],
         "top_day": "#5ea4ee",
         "bottom_day": "#e2f0ff",
         "stars_day": 0,
@@ -674,6 +685,12 @@
           "res://assets/art/backgrounds/frost/far_1.webp",
           "res://assets/art/backgrounds/frost/far_2.webp"
         ],
+        "tex_list_day": [
+          "res://assets/art/backgrounds/frost/far_day_1.webp",
+          "res://assets/art/backgrounds/frost/far_day_2.webp"
+        ],
+        "grade_day": { "bright": 1.05, "tint": "#ffffff", "hue_shift": 0.0 },
+        "grade_moon_day": {},
         "tex_overlap": 160,
         "grade_moon": {
           "haze_layer": 0.25,
@@ -897,6 +914,16 @@
           "res://assets/art/backgrounds/hub/far_1.webp",
           "res://assets/art/backgrounds/hub/far_2.webp"
         ],
+        "tex_list_day": [
+          "res://assets/art/backgrounds/hub/far_day_1.webp",
+          "res://assets/art/backgrounds/hub/far_day_2.webp"
+        ],
+        "grade_day": { "bright": 1.05, "tint": "#ffffff", "hue_shift": 0.0 },
+        "tex_list_dusk": [
+          "res://assets/art/backgrounds/hub/far_day_1.webp",
+          "res://assets/art/backgrounds/hub/far_day_2.webp"
+        ],
+        "grade_dusk": { "bright": 1.05, "tint": "#ffffff", "hue_shift": 0.0 },
         "tex_overlap": 160
       },
       {
@@ -926,6 +953,18 @@
           "res://assets/art/backgrounds/hub/mid_2.webp",
           "res://assets/art/backgrounds/hub/mid_3.webp"
         ],
+        "tex_list_day": [
+          "res://assets/art/backgrounds/hub/mid_day_1.webp",
+          "res://assets/art/backgrounds/hub/mid_day_2.webp",
+          "res://assets/art/backgrounds/hub/mid_day_3.webp"
+        ],
+        "grade_day": { "bright": 1.05, "tint": "#ffffff", "hue_shift": 0.0 },
+        "tex_list_dusk": [
+          "res://assets/art/backgrounds/hub/mid_day_1.webp",
+          "res://assets/art/backgrounds/hub/mid_day_2.webp",
+          "res://assets/art/backgrounds/hub/mid_day_3.webp"
+        ],
+        "grade_dusk": { "bright": 1.05, "tint": "#ffffff", "hue_shift": 0.0 },
         "tex_overlap": 160
       },
       {
@@ -1021,6 +1060,12 @@
           "res://assets/art/backgrounds/bridge/far_1.webp",
           "res://assets/art/backgrounds/bridge/far_2.webp"
         ],
+        "tex_list_dusk": [
+          "res://assets/art/backgrounds/bridge/far_dusk_1.webp",
+          "res://assets/art/backgrounds/bridge/far_dusk_2.webp"
+        ],
+        "grade_dusk": { "bright": 1.0, "sat": 0.92, "tint": "#ffffff", "hue_shift": 0.0 },
+        "grade_moon_dusk": {},
         "tex_overlap": 160,
         "grade_moon": {
           "haze_layer": 0.25,
@@ -1242,7 +1287,8 @@
         "tex_up": 1600,
         "tex_list": [
           "res://assets/art/backgrounds/koschei/far_1.webp",
-          "res://assets/art/backgrounds/koschei/far_2.webp"
+          "res://assets/art/backgrounds/koschei/far_2.webp",
+          "res://assets/art/backgrounds/koschei/far_3.webp"
         ],
         "tex_overlap": 160,
         "grade_moon": {

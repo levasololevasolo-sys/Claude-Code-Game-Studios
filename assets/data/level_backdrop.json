@@ -189,8 +189,8 @@
       "grave_posts",
       "sunken_tower"
     ],
-    "earth_tex": "res://assets/art/backgrounds/bridge/earth.webp",
-    "earth_tex_scale": 0.8,
+    "earth_tex": "res://assets/art/backgrounds/bridge/earth_tile.webp",
+    "earth_tex_scale": 0.45,
     "earth_tex_dark": 0.45,
     "earth_void_col": "#3a1626",
     "earth_void_near": 1.2,
@@ -241,8 +241,8 @@
       "grave_posts",
       "sunken_tower"
     ],
-    "earth_tex": "res://assets/art/backgrounds/koschei/earth.webp",
-    "earth_tex_scale": 0.8,
+    "earth_tex": "res://assets/art/backgrounds/koschei/earth_tile.webp",
+    "earth_tex_scale": 0.45,
     "earth_tex_dark": 0.45,
     "earth_void_col": "#1e1638",
     "earth_void_near": 1.2,
