@@ -42,7 +42,6 @@ var _t: float = 0.0
 func _ready() -> void:
 	top_level = true
 	z_index = 3
-	add_to_group(&"vfx_lights")
 	_sync_dogs()
 	if not Events.enemy_killed.is_connected(_on_killed):
 		Events.enemy_killed.connect(_on_killed)
@@ -509,20 +508,6 @@ func _tick_suns(dt: float) -> void:
 					if e.status.add_timer("blind", Tune.f("sun_blind")):
 						e._say("СЛЕП", "dazhbog")
 	suns.assign(suns.filter(func(s: Dictionary) -> bool: return s.t > 0.0))
-
-## Light of the suns, disks and the dog for the darkness (Darkness, vfx_lights).
-func light_spots() -> Array[Vector4]:
-	var out: Array[Vector4] = []
-	for s in suns:
-		out.append(Vector4((s.pos as Vector2).x, (s.pos as Vector2).y, float(s.r), 0.75))
-	if hero and _b():
-		var n := _orbit_count()
-		if n > 0:
-			out.append(Vector4(hero.position.x, hero.position.y - Player.H * 0.5, Tune.f("orbit_r") + 40.0, 0.4))
-		if _dog_on():
-			for d in dogs:
-				out.append(Vector4((d.pos as Vector2).x, (d.pos as Vector2).y, 70.0, 0.5))
-	return out
 
 # ---------------- Svyatovit: the cross ----------------
 

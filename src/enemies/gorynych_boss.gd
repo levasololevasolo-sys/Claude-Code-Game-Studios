@@ -425,21 +425,6 @@ func _tick_hazards(dt: float, hp_pos: Vector2) -> void:
 
 # ---------------- light and drawing ----------------
 
-func light_spots() -> Array[Vector4]:
-	var out: Array[Vector4] = []
-	var g := ground()
-	for hd in heads:
-		var p: Vector2 = hd.p
-		out.append(Vector4(p.x, p.y, stat("head_glow_r"), 0.55))
-		if String(hd.st) in ["breath_w", "breath", "bite_w"]:
-			out.append(Vector4(p.x + float(hd.dir) * stat("head_w") * 0.4, p.y, 140.0, 0.9))
-		if hd.st == "breath":
-			var span := breath_span(edge_of(view_rect(), int(hd.side)), -int(hd.side), stat("breath_sweep"), float(hd.k))
-			out.append(Vector4((span.x + span.y) / 2.0, g - 30.0, (span.y - span.x) / 2.0 + 60.0, 0.8))
-	for hz: Dictionary in hazards:
-		out.append(Vector4(float(hz.x), g - 30.0, 90.0, 0.8))
-	return out
-
 func _draw() -> void:
 	pass
 

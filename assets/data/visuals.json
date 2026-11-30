@@ -1,5 +1,5 @@
 {
-  "_note": "Presentation of each location style (design/art/visual-upgrade-plan.md §2, art-bible §4.2, §6). Keyed by locations.json look.props ('ruins' = swamp) plus 'base'. Visual only: nothing here touches collision or gameplay. layers = Parallax2D background layers back to front: scale = scroll_scale.x (vertical parallax is softer), kind = procedural placeholder painter, col = base colour, fog = 0..1 mix toward the fog colour (atmospheric perspective), tex = optional res:// image that replaces the placeholder (kind stays as the fallback if the file is missing; tex_scale = its scale, it repeats every width x tex_scale px; tex_y = its top relative to ground_y; tex_mod = tint). The swamp uses the Blender renders of tools/asset-pipeline/blender/build_swamp_bg.py (rendered at 1.5x, so tex_scale 0.6667). enemy_rim = the outline / back light drawn on pre-rendered enemies above the darkness so they read in the dark. terrain = ground and platform colours; dark_tint = colour the darkness multiplies toward (plan §2.9 CanvasModulate); post = vignette / grading / glow / grain, hero_glow = alpha of the warm additive light around the hero; particles = ambient CPUParticles2D around the camera; camera = look-ahead and vertical dead zone. tex_up = px of the image's top rows stretched upward (no visible top edge). ambient = optional CanvasModulate colour (the light level 2D lights add to). Тёмный бор, Царство Морены and the base Застава use build_location_bg.py renders (WebP); the base draws its old procedural yard only when its images are missing (src/base/base.gd). The approved art drop (tools/asset-pipeline/navart: prepare.py keys and cuts it, layout.py makes the layers) fills far / mid / near with tex_list variants (1672x941, tex_scale 0.85, left edges feathered over tex_overlap px). terrain.tiles = a location of assets/art/backgrounds/tiles.json (tools/asset-pipeline/navart/tiles.py): painted rims (top.webp at tiles_top_scale) and one-way platforms (plat.webp at tiles_plat_scale) replace the procedural ones.",
+  "_note": "Presentation of each location style (design/art/visual-upgrade-plan.md §2, art-bible §4.2, §6). Keyed by locations.json look.props ('ruins' = swamp) plus 'base'. Visual only: nothing here touches collision or gameplay. layers = Parallax2D background layers back to front: scale = scroll_scale.x (vertical parallax is softer), kind = procedural placeholder painter, col = base colour, fog = 0..1 mix toward the fog colour (atmospheric perspective), tex = optional res:// image that replaces the placeholder (kind stays as the fallback if the file is missing; tex_scale = its scale, it repeats every width x tex_scale px; tex_y = its top relative to ground_y; tex_mod = tint). The swamp uses the Blender renders of tools/asset-pipeline/blender/build_swamp_bg.py (rendered at 1.5x, so tex_scale 0.6667). enemy_rim = the outline / back light drawn on pre-rendered enemies over the room so they read against busy backdrops. terrain = ground and platform colours; post = vignette / grading / glow / grain, hero_glow = alpha of the warm additive light around the hero; particles = ambient CPUParticles2D around the camera; camera = look-ahead and vertical dead zone. tex_up = px of the image's top rows stretched upward (no visible top edge). ambient = optional CanvasModulate colour (the light level 2D lights add to). Тёмный бор, Царство Морены and the base Застава use build_location_bg.py renders (WebP); the base draws its old procedural yard only when its images are missing (src/base/base.gd). The approved art drop (tools/asset-pipeline/navart: prepare.py keys and cuts it, layout.py makes the layers) fills far / mid / near with tex_list variants (1672x941, tex_scale 0.85, left edges feathered over tex_overlap px). terrain.tiles = a location of assets/art/backgrounds/tiles.json (tools/asset-pipeline/navart/tiles.py): painted rims (top.webp at tiles_top_scale) and one-way platforms (plat.webp at tiles_plat_scale) replace the procedural ones.",
   "layer_grade": {
     "_note": "А-2 quiet background, loud fighters: painted backdrop layers (Backdrop._grade, layer_grade.gdshader): sat 1 = as painted, contrast 1 = as painted, toward pivot grey. Owner 2026-11-28: the swamp must look like the master style image (moonlit blue-violet, readable), so the grade was eased from sat 0.7 / contrast 0.6. Color pass 2026-11-30 (owner: the frame is dull next to the master image): sat 1.0 (the background keeps its hue), quieter by contrast 0.8 toward pivot 0.25 instead, so the fighters stand out by value, not by a grey background.",
     "sat": 1.0,
@@ -7,11 +7,31 @@
     "pivot": 0.25
   },
   "looks": {
-    "_note": "Whole-game look presets (src/world/visual_look.gd), picked by --look=<name> or the project setting navi/art/look. moon = the default look since 2026-11-30 (owner: moonlit surface like the master image): brighter, hazier, more saturated backdrop and its own surface night_hue; the surface darkness itself is tuning surface_dark_mult (caves keep the full darkness). dk_mult would scale the darkness everywhere.",
+    "_note": "Whole-game look presets (src/world/visual_look.gd), picked by --look=<name> or the project setting navi/art/look. moon = the default look since 2026-11-30 (owner: juicy picture like the master image): a brighter, more saturated backdrop everywhere; the haze and colour of each time of day are in time_of_day (the darkness was removed 2026-11-30).",
     "moon": {
-      "night_hue": [1.0, 0.95, 1.25],
-      "grade": { "sat": 1.2, "contrast": 0.95, "pivot": 0.3, "bright": 1.2, "haze": 0.45, "haze_col": "#7d80c8" },
+      "grade": { "sat": 1.2, "contrast": 0.95, "pivot": 0.3, "bright": 1.2 },
       "post": { "sat": 1.08, "tone": 0.06, "vignette": 0.22, "grain": 0.015 }
+    }
+  },
+  "time_of_day": {
+    "_note": "Owner 2026-11-30: no darkness, a juicy picture, day and night locations (src/world/time_of_day.gd). locations.json \"time\" picks the row (base = the Застава's own time). Each row: sky_body = the light in the sky (moon / sun / none; Backdrop's moon layer), grade = the painted backdrop grade laid over layer_grade and the look (sat, contrast, pivot, bright, tint = colour multiply, hue_from / hue_w / hue_shift = one hue band moved (night-blue foliage to day green until day art lands), haze / haze_col = air toward the far layers), post = PostFx defaults the location's own post goes over, ambient = CanvasModulate colour, rays = sun shafts over the far layers (SunRays: col, a, origin [x, y] in view uv, count, sharp, reach, drift, over_scale, fade; open-sky rooms only). A style key with a _<time> twin (tex_list_day, top_day, particles_day, post_day...) takes the twin at that time.",
+    "base": "dusk",
+    "day": {
+      "sky_body": "sun",
+      "grade": { "sat": 1.15, "contrast": 0.95, "pivot": 0.3, "bright": 1.32, "tint": "#fff2dc", "haze": 0.3, "haze_col": "#d6ecff" },
+      "post": { "tone": 0.08, "vignette": 0.12, "vignette_col": "#24365a", "shadow": "#34508c", "light": "#fff2c8", "sat": 1.15, "glow_thr": 0.82, "glow": 0.45, "grain": 0.012, "hero_glow": 0.04 },
+      "ambient": "#ffffff"
+    },
+    "dusk": {
+      "sky_body": "sun",
+      "grade": { "sat": 1.22, "contrast": 0.95, "pivot": 0.3, "bright": 1.2, "tint": "#ffe2cc", "haze": 0.3, "haze_col": "#ff9e78" },
+      "post": { "tone": 0.1, "vignette": 0.2, "vignette_col": "#220c1c", "shadow": "#3a1c44", "light": "#ffc27a", "sat": 1.15, "glow_thr": 0.72, "glow": 0.7, "grain": 0.015, "hero_glow": 0.08 },
+      "ambient": "#fff0e6"
+    },
+    "night": {
+      "sky_body": "moon",
+      "grade": { "bright": 1.32, "haze": 0.42, "haze_col": "#8c8ed8" },
+      "post": { "tone": 0.08, "vignette": 0.22, "vignette_col": "#0a0a1e", "shadow": "#24205e", "light": "#f0e8ff", "sat": 1.12, "glow_thr": 0.7, "glow": 0.8, "grain": 0.02, "hero_glow": 0.1 }
     }
   },
   "camera": {
@@ -44,7 +64,7 @@
     "boss_mult": 0.35
   },
   "build_tint": {
-    "_note": "А-6: the swing trails (WeaponSmear, the rig's smear) and the hero's amulet glow, Flare breath ring and light circle (darkness.gdshader light_tint, light_mix) take the colour of the dominant god of the run build (BuildTint.dominant: most runes held, ties to the latest taken, Rod never). min_runes = runes of that god before the tint shows; *_mix = share of the god colour (gods.json colour) mixed in.",
+    "_note": "А-6: the swing trails (WeaponSmear, the rig's smear) and the hero's amulet glow and Flare breath ring take the colour of the dominant god of the run build (BuildTint.dominant: most runes held, ties to the latest taken, Rod never). min_runes = runes of that god before the tint shows; *_mix = share of the god colour (gods.json colour) mixed in.",
     "min_runes": 1,
     "smear_mix": 0.6,
     "glow_mix": 0.55,
@@ -56,7 +76,7 @@
     "jitter_y": 34
   },
   "foreground": {
-    "_note": "А-5 lite: procedural foreground band at the bottom of the screen (src/world/foreground_band.gd), in front of the room and under the HUD: dark ink reeds / grass / stumps and a fog veil, parallax par x the camera. h = band height px (1080p screen), reeds per 1000 screen px, reed_h [min, max] px, fog_a = veil alpha at the bottom edge, ink = silhouette colour, fog = veil colour per level_backdrop.json dress key (missing = the style fog); kinds per dress key: reed, cattail, tuft, stump, snag (missing = tuft, stump).",
+    "_note": "А-5 lite: procedural foreground band at the bottom of the screen (src/world/foreground_band.gd), in front of the room and under the HUD: dark ink reeds / grass / stumps and a fog veil, parallax par x the camera. h = band height px (1080p screen), reeds per 1000 screen px, reed_h [min, max] px, fog_a = veil alpha at the bottom edge, ink = silhouette colour, fog = veil colour per level_backdrop.json dress key (missing = the style fog); <key>_day / <key>_dusk twins apply at that time of day (TimeOfDay.pick); kinds per dress key: reed, cattail, tuft, stump, snag (missing = tuft, stump).",
     "kinds": {"swamp": ["reed", "reed", "cattail", "tuft"], "forest": ["tuft", "tuft", "stump", "snag"], "frost": ["tuft", "snag", "stump"], "bridge": ["reed", "tuft", "snag"], "koschei": ["snag", "tuft", "stump"]},
     "h": 130,
     "par": 1.25,
@@ -73,7 +93,15 @@
       "frost": "#7a8ab8",
       "bridge": "#4a4a6a",
       "koschei": "#3a3050"
-    }
+    },
+    "fog_day": { "swamp": "#9fb8c8", "forest": "#a8d0b4", "frost": "#d4e2f4", "bridge": "#c89070", "koschei": "#8a7aa8" },
+    "fog_dusk": { "swamp": "#8a6a8a", "forest": "#9a7a6a", "frost": "#b8a8c8", "bridge": "#8a3a40", "koschei": "#5a3a5a" },
+    "fog_a_day": 0.35,
+    "ink_day": "#1c2418",
+    "ink_a_day": 0.85,
+    "rim_day": "#fff0c0",
+    "ink_dusk": "#1c0e12",
+    "rim_dusk": "#ffb070"
   },
   "ink_ring": {
     "_note": "Inked painterly rings (src/vfx/ink_stroke.gd) for the Перехват / Flare ring and the execution rings and thorns: wobble = share of the radius the brush line wanders, pressure = how much the stroke width swells and thins along the ring (0..1), gaps = dry-brush breaks per ring, ink_k = ink underlay width over the colour stroke, splat = ink flecks thrown outside the ring.",
@@ -91,7 +119,7 @@
     "amp": 0.018
   },
   "smear": {
-    "_note": "WeaponSmear (src/vfx/weapon_smear.gd): light arc behind a swinging weapon (blend mix or add), above the darkness; lead = alpha share on the weapon itself so it reads through. samples along the last span (0..1) of the swing; alpha at the weapon, fading to 0 at the tail; col mixed into the weapon colour by col_mix; inner = where the ribbon starts, share of the drawn reach per weapon body.",
+    "_note": "WeaponSmear (src/vfx/weapon_smear.gd): light arc behind a swinging weapon (blend mix or add), above the room layer; lead = alpha share on the weapon itself so it reads through. samples along the last span (0..1) of the swing; alpha at the weapon, fading to 0 at the tail; col mixed into the weapon colour by col_mix; inner = where the ribbon starts, share of the drawn reach per weapon body.",
     "samples": 12,
     "span": 0.55,
     "alpha": 0.85,
@@ -115,7 +143,7 @@
     "back_alpha": 0.0
   },
   "hero_light": {
-    "_note": "Color pass 2026-11-30 (owner: at 0% Flare the hero glowed like a firefly). The amulet PointLight2D (HeroSprite) and the warm additive glow around the hero (Atmosphere, post.hero_glow) follow the amulet charge fill 0..1.5: at 0% the amulet is a faint cool lantern (col_empty) and the warm glow is off; both turn gold (col_full) and grow toward 100%: warm light means charge. The darkness light circle (CD-1, 210 px at 0%) is not this and stays. energy = (energy_base + energy_per_fill × fill) × light_k; glow alpha = post.hero_glow × min(fill, 1) × glow_per_fill.",
+    "_note": "Color pass 2026-11-30 (owner: at 0% Flare the hero glowed like a firefly). The amulet PointLight2D (HeroSprite) and the warm additive glow around the hero (Atmosphere, post.hero_glow) follow the amulet charge fill 0..1.5: at 0% the amulet is a faint cool lantern (col_empty) and the warm glow is off; both turn gold (col_full) and grow toward 100%: warm light means charge. The ward (src/amulet/ward.gd, 210 px at 0%) is not this. energy = (energy_base + energy_per_fill × fill) × light_k; glow alpha = post.hero_glow × min(fill, 1) × glow_per_fill.",
     "energy_base": 0.8,
     "energy_per_fill": 0.9,
     "col_empty": "#dfe6ff",
@@ -134,10 +162,24 @@
     "_note": "final review 2026-11-29: enemies sank into dark rooms; a cool moonlit top edge (master image moonlight) lifts them without a halo; color pass 2026-11-30: enemies still sank into the swamp, so the outline is 6 (≈1.8 screen px) and the moon edge 0.5"
   },
   "forest": {
+    "_time_day": "Тёмный бор by day (owner 2026-11-30): until the painted day far layers land (tex_list_day, art order time-of-day/ORDER.md) the sky is the procedural day gradient with the sun; the night-painted middle layers are warmed by the day grade; sun shafts over the far layers.",
+    "fog_day": "#cfe3d4",
+    "clear_day": "#6fb2f2",
+    "post_day": { "vignette": 0.12, "vignette_col": "#24365a", "grain": 0.012, "light": "#fff3c0", "shadow": "#2e5a6a", "sat": 1.18, "hero_glow": 0.04 },
+    "grade_day": { "tint": "#f8ffe8", "bright": 1.4, "haze": 0.3, "haze_col": "#d8f0d0", "hue_from": 0.64, "hue_w": 0.14, "hue_shift": -0.3 },
+    "rays_day": { "col": "#fff2b0", "a": 0.32, "origin": [0.28, -0.3], "count": 9.0, "sharp": 2.4, "reach": 1.0, "drift": 0.22, "over_scale": 0.4, "fade": 1.0 },
+    "particles_day": [{ "kind": "spore", "amount": 40, "life": 6.0, "col": "#fff6c0", "size": [0.03, 0.06], "vel": [4, 14], "gravity": [2, -3], "add": true }, { "kind": "leaf", "amount": 10, "life": 7.0, "col": "#8fb04a", "size": [0.06, 0.1], "vel": [10, 30], "gravity": [6, 14] }],
+    "ambient_day": "#ffffff",
     "fog": "#3e5878",
     "layers": [
       {
         "kind": "sky",
+        "tex_list_day": [],
+        "top_day": "#6fb2f2",
+        "bottom_day": "#e6f4dc",
+        "moon_day": false,
+        "sun_day": true,
+        "stars_day": 0,
         "scale": 0.12,
         "top": "#1e2e48",
         "bottom": "#2e4466",
@@ -155,6 +197,7 @@
       },
       {
         "kind": "fog",
+        "col_day": "#d8ecd8",
         "scale": 0.25,
         "col": "#3e5878",
         "alpha": 0.12,
@@ -190,6 +233,7 @@
       },
       {
         "kind": "fog",
+        "col_day": "#d8ecd8",
         "scale": 0.5,
         "col": "#3e5878",
         "alpha": 0.1,
@@ -235,8 +279,6 @@
       "tiles_top_scale": 0.6,
       "tiles_plat_scale": 0.5
     },
-    "dark_tint": "#202d46",
-    "night_hue": [0.92, 0.97, 1.35],
     "post": {
       "tone": 0.1,
       "vignette": 0.32,
@@ -420,11 +462,9 @@
       "tiles_top_scale": 0.6,
       "tiles_plat_scale": 0.5
     },
-    "dark_tint": "#16124e",
-    "night_hue": [0.9, 0.97, 1.5],
     "post": {
       "tone": 0.1,
-      "vignette": 0.3,
+      "vignette": 0.2,
       "vignette_col": "#0a0a1e",
       "shadow": "#24205e",
       "light": "#f0e8ff",
@@ -497,10 +537,19 @@
     "ambient": "#e0dcff"
   },
   "frost": {
+    "_time_day": "Царство Морены on a clear winter day (owner 2026-11-30): until the painted day far layers land (tex_list_day) the sky is the procedural winter gradient with the sun; the middle and near layers are recoloured by the day grade (cooler tint).",
+    "post_day": { "light": "#fff8e6", "shadow": "#3a5cae", "sat": 1.12, "glow_thr": 0.9, "glow": 0.35, "hero_glow": 0.0 },
+    "clear_day": "#5ea4ee",
+    "grade_day": { "tint": "#f2f8ff", "bright": 1.3, "haze": 0.3, "haze_col": "#e6f2ff" },
+    "ambient_day": "#ffffff",
     "fog": "#e6eef5",
     "layers": [
       {
         "kind": "sky",
+        "tex_list_day": [],
+        "top_day": "#5ea4ee",
+        "bottom_day": "#e2f0ff",
+        "stars_day": 0,
         "scale": 0.12,
         "top": "#9fb4ca",
         "bottom": "#c9d8e6",
@@ -600,8 +649,6 @@
       "tiles_top_scale": 0.6,
       "tiles_plat_scale": 0.5
     },
-    "dark_tint": "#122d46",
-    "night_hue": [0.95, 0.98, 1.3],
     "post": {
       "tone": 0.1,
       "vignette": 0.25,
@@ -675,6 +722,9 @@
     "ambient": "#c8d0dc"
   },
   "base": {
+    "_time_dusk": "Застава at golden sunset (owner 2026-11-30): the painted hub sky already is a sunset; a warm, calm haven.",
+    "post_dusk": { "light": "#ffc070", "shadow": "#2c2a58", "sat": 1.15, "hero_glow": 0.06 },
+    "ambient_dusk": "#fff2e4",
     "fog": "#2a3248",
     "layers": [
       {
@@ -742,7 +792,6 @@
       }
     ],
     "terrain": {},
-    "dark_tint": "#292f42",
     "post": {
       "tone": 0.1,
       "vignette": 0.3,
@@ -798,6 +847,8 @@
     "ambient": "#e4d8c8"
   },
   "bridge": {
+    "_time_dusk": "Калинов мост at sunset over the fire river (owner 2026-11-30): the painted red sky already is a sunset; the dusk grade warms it.",
+    "post_dusk": { "vignette": 0.2, "vignette_col": "#220c1c", "light": "#ffb070", "shadow": "#3a1630", "sat": 1.18, "glow": 0.85 },
     "fog": "#7a4a3e",
     "layers": [
       {
@@ -904,8 +955,6 @@
       "tiles_top_scale": 0.6,
       "tiles_plat_scale": 0.5
     },
-    "dark_tint": "#3a2323",
-    "night_hue": [1.25, 0.93, 0.9],
     "post": {
       "tone": 0.1,
       "vignette": 0.3,
@@ -1087,11 +1136,9 @@
       "tiles_top_scale": 0.6,
       "tiles_plat_scale": 0.5
     },
-    "dark_tint": "#292039",
-    "night_hue": [1.1, 0.95, 1.3],
     "post": {
       "tone": 0.1,
-      "vignette": 0.3,
+      "vignette": 0.22,
       "vignette_col": "#08120d",
       "shadow": "#1a1230",
       "light": "#c8a0ff",

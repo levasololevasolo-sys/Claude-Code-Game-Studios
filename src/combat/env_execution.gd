@@ -135,7 +135,7 @@ static func try_execute(e: Enemy) -> String:
 
 func _ready() -> void:
 	z_as_relative = false
-	z_index = Darkness.Z + 1
+	z_index = Ward.Z + 1
 
 ## Seconds the effect lives.
 func life() -> float:

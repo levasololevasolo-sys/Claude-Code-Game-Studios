@@ -52,7 +52,7 @@ static func step(ev: Dictionary, st: Dictionary, dt: float, roll: float) -> Dict
 	return st
 
 ## 0..1 strength of the event: rises over warn, 1 while active (eased out over
-## its last second), 0 in quiet. For the art and the darkness.
+## its last second), 0 in quiet. For the art and the ward.
 static func strength(ev: Dictionary, st: Dictionary) -> float:
 	match String(st.state):
 		WARN:

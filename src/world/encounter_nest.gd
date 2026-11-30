@@ -27,9 +27,6 @@ func _physics_process(dt: float) -> void:
 	anim += dt
 	queue_redraw()
 
-func light_spots() -> Array[Vector4]:
-	return []
-
 ## Counts a hit; the hits_max-th breaks the nest. No numbers, no embers.
 func hurt(_hit: Hit) -> float:
 	if dead:

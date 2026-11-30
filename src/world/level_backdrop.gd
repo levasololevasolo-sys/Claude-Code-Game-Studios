@@ -54,7 +54,8 @@ func build(l: LevelRoom, vis: Dictionary, s: Dictionary) -> void:
 
 ## The foreground band of ink reeds and fog at the bottom of the screen (А-5 lite).
 func _add_foreground(vis: Dictionary) -> void:
-	var fs: Dictionary = Tune.table("visuals").get("foreground", {})
+	# Time-of-day twins of the band (fog_day, fog_a_day, ink_day...; TimeOfDay.pick).
+	var fs: Dictionary = TimeOfDay.pick(Tune.table("visuals").get("foreground", {}), String(vis.get("time", TimeOfDay.DEFAULT)))
 	if fs.is_empty():
 		return
 	var fg := ForegroundBand.new()

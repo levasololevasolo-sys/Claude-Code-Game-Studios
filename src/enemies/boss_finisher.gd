@@ -68,7 +68,7 @@ var _scene_prev: Node
 var _impact_t: float = 99.0
 ## World point of the last blow (the impact frame's lines).
 var _impact_at: Vector2 = Vector2.ZERO
-## Additive layer over the darkness (only what gives light), the prompt layer,
+## Additive layer over the room layer (only what gives light), the prompt layer,
 ## and the layer behind the hero (Горыныч's torch).
 var _glow: Node2D
 var _ui: Node2D
@@ -296,15 +296,14 @@ func has_item() -> bool:
 func _ready() -> void:
 	_world = get_parent() as World
 	add_to_group(GROUP)
-	add_to_group(&"vfx_lights")
-	# Props live in the world: under the darkness and the colour grade, like
+	# Props live in the world: under the overlays and the colour grade, like
 	# the hero and the boss. Only light (fire, ember, glint) goes over it.
-	z_index = Darkness.Z - 1
+	z_index = Ward.Z - 1
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_glow = Node2D.new()
 	_glow.z_as_relative = false
-	_glow.z_index = Darkness.Z + 6
+	_glow.z_index = Ward.Z + 6
 	var m := CanvasItemMaterial.new()
 	m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	_glow.material = m
@@ -312,7 +311,7 @@ func _ready() -> void:
 	add_child(_glow)
 	_ui = Node2D.new()
 	_ui.z_as_relative = false
-	_ui.z_index = Darkness.Z + 2
+	_ui.z_index = Ward.Z + 2
 	_ui.draw.connect(_draw_ui)
 	add_child(_ui)
 	_back = Node2D.new()
@@ -893,47 +892,6 @@ func _effigy_h() -> float:
 func _burn_k() -> float:
 	return clampf((t - _burn_t) / 0.7, 0.0, 1.0) if _burn_t >= 0.0 else 0.0
 
-## Light through the darkness: only things that glow (fire, an ember tip, the
-## light through the stone, the needle's glint).
-func light_spots() -> Array[Vector4]:
-	var out: Array[Vector4] = []
-	if state != "play":
-		return out
-	var hh := _hh()
-	var beats: Dictionary = row.get("beats", {})
-	match String(row.get("style", "")):
-		"stake":
-			if not _stuck.is_empty():
-				out.append(Vector4(_target().x, _target().y, hh * 1.2, 0.45 * boss_alpha))
-			elif _held == "prop":
-				var tp := _held_point(Vector2(0.97, 0.5))
-				out.append(Vector4(tp.x, tp.y, hh * 1.2, 0.45))
-		"effigy":
-			if _held == "torch":
-				var f := _held_point(Vector2(0.5, 0.15))
-				out.append(Vector4(f.x, f.y, hh * 1.3, 0.5))
-			if _burn_t >= 0.0:
-				var e := _effigy_pos() + Vector2(0, -_effigy_h() * 0.5)
-				out.append(Vector4(e.x, e.y, hh * 2.6 * _burn_k(), 0.6 * clampf((float(beats.get("end", 5.0)) - t) / 1.5, 0.0, 1.0)))
-		"heads":
-			var tf := _torch_flame()
-			out.append(Vector4(tf.x, tf.y, hh * 1.3, 0.5))
-		"moonstone":
-			if _held == "prop" and t >= float(beats.get("strike", 2.0)) - 0.8:
-				var hp := _held_point(Vector2(0.5, 0.62))
-				out.append(Vector4(hp.x, hp.y, hh * 0.6, 0.35))
-				var tg := _target()
-				out.append(Vector4(tg.x, tg.y, hh * 0.9, 0.35))
-		"needle":
-			if _held == "needle" or _held == "needle_broken":
-				out.append(Vector4(_hand().x, _hand().y, hh * 0.5, 0.3))
-		"blizzard", "lids", "splinter", "feather":
-			_mb_light(out, float(beats.get("end", 5.0)))
-		"spring":
-			if _spring_t >= 0.0:
-				out.append(Vector4(_boss_pos.x, _boss_pos.y - _bh() * 0.5, hh * 1.4, 0.3 * _puddle_a(float(beats.get("end", 5.0)))))
-	return out
-
 # ---------------- mini-boss finishers (Метелица, Вий, Леший, Соловей) ----------------
 # design/narrative/boss-finishers.md: each Хозяин места leaves the way he is made
 # of — snow, stone and a shut eye, wood and leaves, feathers and a broken whistle.
@@ -1233,7 +1191,7 @@ func _dot(at: Vector2, r: float, c: Color) -> void:
 	var d := Atmosphere.dot()
 	_glow.draw_texture_rect(d, Rect2(at - Vector2(r, r), Vector2(r, r) * 2.0), false, c)
 
-## World layer (under the darkness, lit like the hero and the boss): props on
+## World layer (under the overlays, lit like the hero and the boss): props on
 ## the ground, the stuck stake, the effigy, heads, slime, dust, sprouts, drops.
 func _draw() -> void:
 	if state != "play":
@@ -1309,7 +1267,7 @@ func _draw() -> void:
 				_sprite_on(self, "dust", Vector2(_boss_pos.x, gy + 4.0), hh * 0.32 * k9, 0.0, da, flip)
 	_draw_parts(false)
 
-## Glow layer (additive, over the darkness): only what gives light.
+## Glow layer (additive, over the room layer): only what gives light.
 func _draw_glow() -> void:
 	if state != "play":
 		return
@@ -1448,7 +1406,7 @@ func _draw_back() -> void:
 	_back.draw_texture(tx, -Vector2(tx.get_width() * 0.5, tx.get_height() * 0.72), Color(0.8, 0.8, 0.85))
 	_back.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
-## Prompts over the kneeling boss (over the darkness, readable).
+## Prompts over the kneeling boss (over the room layer, readable).
 func _draw_ui() -> void:
 	if state != "wait":
 		return
@@ -1535,7 +1493,7 @@ class FinisherHint extends Node2D:
 
 	func _ready() -> void:
 		add_to_group(GROUP)
-		z_index = Darkness.Z + 2
+		z_index = Ward.Z + 2
 
 	func _process(dt: float) -> void:
 		_t += dt

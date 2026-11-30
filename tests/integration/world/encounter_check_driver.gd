@@ -92,8 +92,8 @@ func _run() -> void:
 		if kind == "lamp" and site:
 			site.runner.chur_hp = 0.0  # the lamp goes out: the room holds out_dark
 			await _frames(60)
-			_check(site.runner.lamp_out and _w.darkness != null and is_equal_approx(_w.darkness.hold, float(site.runner.kind_row.out_dark)),
-				"lamp out: darkness held at %.2f, state %s" % [_w.darkness.hold if _w.darkness else -1.0, site.runner.state])
+			_check(site.runner.lamp_out and _w.ward != null and is_equal_approx(_w.ward.hold, float(site.runner.kind_row.out_dark)),
+				"lamp out: ward held at %.2f, state %s" % [_w.ward.hold if _w.ward else -1.0, site.runner.state])
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png(out_dir.path_join("encounter-lamp-out.png"))
 			_note("screenshot encounter-lamp-out.png")

@@ -100,7 +100,7 @@ func _run() -> void:
 	e.position.x = HERO_X + 1100.0
 	e.stun = 10.0
 	await _ticks(10)
-	_ok(_ids(e).is_empty(), "elite in the dark shows no sign %s (light r %.0f)" % [str(_ids(e)), _w.darkness.light_r])
+	_ok(_ids(e).is_empty(), "elite in the dark shows no sign %s (light r %.0f)" % [str(_ids(e)), _w.ward.light_r])
 	# CD-5 «Чем светить»: the remedy in the dark opens no window.
 	e.hurt(_remedy("poppy"))
 	_ok(e.lore.window_t <= 0.0, "poppy in the dark opened nothing: t %.1f" % e.lore.window_t)

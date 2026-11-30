@@ -10,7 +10,7 @@ class_name RoomMutators
 extends RefCounted
 
 const TABLE: String = "mutators"
-## «Темно» is gone (CD-1): darkness is the rule of every room, not a mutator.
+## «Темно» is gone (CD-1); the `dark` mutator now thins the ward (Ward.navi).
 const IDS: Array[String] = ["flooded", "overgrown", "collapse"]
 
 static func _rng(lseed: int, salt: int) -> RandomNumberGenerator:
