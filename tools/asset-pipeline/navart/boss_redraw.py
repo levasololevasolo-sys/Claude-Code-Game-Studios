@@ -36,15 +36,30 @@ FRAMES = {
     'morena': {'idle': 6, 'move': 4, 'breath_w': 4, 'breath': 7, 'spears_w': 6, 'spears': 4,
                'scythe_w': 6, 'scythe': 4, 'dive_w': 6, 'dive': 4, 'stuck': 4, 'unstick': 4,
                'hurt': 3, 'death': 10},
+    'koschei': {'idle': 6, 'move': 6, 'breath_w': 6, 'breath': 6, 'spears_w': 6, 'spears': 4,
+                'scythe_w': 6, 'scythe': 4, 'dive_w': 6, 'dive': 4, 'stuck': 4, 'unstick': 4,
+                'dash_w': 6, 'dash': 4, 'teleport': 6, 'hurt': 3, 'death': 9},
+}
+# kind -> {anim: frame indices to leave out}: a frame drawn out of order
+DROP = {'koschei': {'death': (4,)}}
+# kind -> {new anim: registry row} for anims the old registry did not have
+NEW_ANIMS = {
+    'koschei': {'teleport': {'fps': 8, 'loop': False, 'variants': ['rage']}},
 }
 # kind -> {missing anim: (source anim, frame indices or None = all)}
 STAND_IN = {
     'morena': {'roar': ('scythe_w', None), 'mirror_w': ('spears_w', None), 'summon_w': ('spears_w', None),
                'summon': ('spears', None), 'intro': ('idle', None)},
+    'koschei': {'roar': ('scythe_w', None), 'mirror_w': ('teleport', None), 'summon_w': ('spears_w', None),
+                'summon': ('spears', None), 'intro': ('idle', None)},
 }
 # kind -> anims not stood on the ground (centred on the idle body instead)
-AIR = {'morena': {'dive'}}
+AIR = {'morena': {'dive'}, 'koschei': set()}
 PAD = 6
+# kind -> standing height (px, alpha > 30) of the idle the game showed before
+# the redraw: the new idle is scaled to it, so the in-game size does not move.
+# Fixed, not re-measured, so re-running the script does not drift.
+IDLE_H = {'morena': 385.0, 'koschei': 388.0}
 
 
 def grid(n):
@@ -114,30 +129,22 @@ def rage(im):
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA')
 
 
-def old_idle_h(kind, meta):
-    """Standing height (px) of the current idle strip: the size the game shows."""
-    a = np.asarray(Image.open(os.path.join(OUT, kind, '%s_idle.png' % kind)))[..., 3]
-    cw = int(meta['cell'][0])
-    hs = []
-    for i in range(a.shape[1] // cw):
-        ys = np.where(a[:, i * cw:(i + 1) * cw].max(1) > 127)[0]
-        if len(ys):
-            hs.append(ys.max() - ys.min() + 1)
-    return float(np.median(hs)), float(meta['origin'][1]) - float(np.median([0]))
-
-
 def build(kind, preview=None):
     reg_p = os.path.join(OUT, REG[kind] + '.json')
     reg = json.load(open(reg_p))
     rows = reg['kinds'] if 'kinds' in reg else reg
     meta = rows[kind]
-    target_h, _ = old_idle_h(kind, meta)
+    target_h = IDLE_H[kind]
     src = os.path.join(SRC, kind)
     figs = {a: cells(os.path.join(src, a + '.png'), n) for a, n in FRAMES[kind].items()}
+    for a, idx in DROP.get(kind, {}).items():
+        figs[a] = [im for i, im in enumerate(figs[a]) if i not in idx]
     for a, (s, idx) in STAND_IN.get(kind, {}).items():
         if a not in figs and a in meta['anims']:
             fs = figs[s]
             figs[a] = [fs[i] for i in idx] if idx else list(fs)
+    for a, r in NEW_ANIMS.get(kind, {}).items():
+        meta['anims'].setdefault(a, dict(r))
     new_h = float(np.median([im.height for im in figs['idle']]))
     k = target_h / new_h
     figs = {a: [im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS) for im in fs]

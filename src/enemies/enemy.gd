@@ -410,6 +410,11 @@ func _start_dissolve() -> void:
 	_numbers_layer = nl
 
 ## True while the kind is telegraphing an attack (wind-up glow, GDD amulet-and-flare).
+## State the drawn skin shows (DrawnEnemyVisual): `st`, unless a beat that
+## does not change `st` has its own drawing (Кощей's bone teleport).
+func skin_st() -> String:
+	return st
+
 func is_winding() -> bool:
 	return false
 
