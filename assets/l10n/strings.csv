@@ -4029,3 +4029,4 @@
 "gd:d90f26ddc5","следующий: %s","next: %s","src/base/base.gd shop rows"
 "gd:078aa3d2f0","Следующий: %s","Next: %s","src/base/base.gd shop rows"
 "gd:8a6362a20f","взять: %s","take: %s","src/loot/weapon_drop.gd pickup hint"
+"gd:5fc727c22c","%s с","%s s","src/ui/rune_offer_screen.gd seconds unit"

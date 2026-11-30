@@ -124,9 +124,10 @@ static func slot_line(i: int, s: Dictionary) -> String:
 	var diff := String(s.get("difficulty", ""))
 	var levels: Dictionary = Difficulty.table().get("levels", {})
 	var dname := String((levels.get(diff, {}) as Dictionary).get("name", "")) if diff != "" else ""
-	var parts := PackedStringArray(["Слот %d" % i, "забегов %d" % int(s.get("runs", 0)), "угли %d" % int(s.get("embers", 0))])
+	# QA-05: each part is translated before the glue (Loc.t of the whole line misses)
+	var parts := PackedStringArray([Loc.f("Слот %d", [i]), Loc.f("забегов %d", [int(s.get("runs", 0))]), Loc.f("угли %d", [int(s.get("embers", 0))])])
 	if dname != "":
-		parts.append(dname)
+		parts.append(Loc.t(dname))
 	return " · ".join(parts)
 
 func _clear() -> void:
@@ -160,9 +161,9 @@ func show_main() -> void:
 	var first: Button = null
 	if cs > 0:
 		first = _add("Продолжить", func() -> void: _go(cs, false))
-		first.tooltip_text = slot_line(cs, summary_of.call(cs))
+		first.tooltip_text = Loc.t(slot_line(cs, summary_of.call(cs)))
 		var info := Label.new()
-		info.text = Loc.t("   " + slot_line(cs, summary_of.call(cs)))
+		info.text = "   " + Loc.t(slot_line(cs, summary_of.call(cs)))
 		UiFont.size_to(info, 20)
 		info.add_theme_color_override("font_color", Color(0.65, 0.63, 0.56))
 		_box.add_child(info)

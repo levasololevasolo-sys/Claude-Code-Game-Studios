@@ -238,7 +238,7 @@ static func _value_text(v: float, as_: String) -> String:
 		"x":
 			return "×" + _num(v)
 		"sec":
-			return _num(v) + " с"
+			return Loc.t("%s с") % _num(v)  # QA-05: the seconds unit is translated
 	return _num(v)
 
 ## The old «label N» number line (rune_nums.json labels only). Pure.
@@ -416,8 +416,8 @@ func _draw() -> void:
 		var vc := Enemy.god_colour(voice_god)
 		if voice_god != god:  # D26: the title names the giving god already
 			draw_string(font, Vector2(0, 58 + UiFont.lift(4)), Loc.t(_god_name(voice_god)), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(24), Color(vc, 0.9))
-		draw_string_outline(font, Vector2(0, 98 + UiFont.lift(14)), Loc.t("«%s»" % voice_text), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.fit(font, Loc.t("«%s»" % voice_text), size.x - 80.0, 32), 6, Color(0, 0, 0, 0.8))
-		draw_string(font, Vector2(0, 98 + UiFont.lift(14)), Loc.t("«%s»" % voice_text), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.fit(font, Loc.t("«%s»" % voice_text), size.x - 80.0, 32), vc.lerp(Color("#f4ecd8"), 0.55))
+		draw_string_outline(font, Vector2(0, 98 + UiFont.lift(14)), ("«%s»" % Loc.t(voice_text)), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.fit(font, ("«%s»" % Loc.t(voice_text)), size.x - 80.0, 32), 6, Color(0, 0, 0, 0.8))
+		draw_string(font, Vector2(0, 98 + UiFont.lift(14)), ("«%s»" % Loc.t(voice_text)), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.fit(font, ("«%s»" % Loc.t(voice_text)), size.x - 80.0, 32), vc.lerp(Color("#f4ecd8"), 0.55))
 	draw_string(font, Vector2(0, 150 + UiFont.lift(40)), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(48), Color("#f0e2c0"))
 	var hint := Loc.t("← → / крестовина или 1–%d · Enter / E / A / щелчок — взять" % ids.size())
 	if mode == "take" and rerolls > 0:
