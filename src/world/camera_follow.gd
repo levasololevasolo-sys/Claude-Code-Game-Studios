@@ -16,6 +16,8 @@
 ## 5. hard frame guard, last and above the bounds: the hero's feet stay at
 ##    least pad_x / pad_top / pad_bottom px inside the view, so neither room
 ##    limits nor smoothing lag can push the hero to the frame edge.
+## 6. but while the hero is inside the room the view never shows more than
+##    bound_slack px past the room (the room's own floor is always framed).
 ## A jump of the hero by more than snap_dist px (teleport, room load) snaps.
 ## Tuning: assets/data/visuals.json "camera".
 class_name CameraFollow
@@ -73,6 +75,11 @@ func step(hero: Vector2, vel: Vector2, face: int, view: Vector2, dt: float) -> V
 		center.x += (target.x - center.x) * ease_k(dt, _f("rate_x", 6.0))
 		center.y += (target.y - center.y) * ease_k(dt, ry)
 	center = keep_in_frame(center, hero, view, Vector2(_f("pad_x", 260.0), _f("pad_top", 220.0)), _f("pad_bottom", 150.0))
+	# 6. While the hero is inside the room the view stays in the room (plus
+	# bound_slack px of its floor / walls), even if that brings the hero
+	# closer to the edge than the pads; outside the room the guard rules.
+	if bounds.size.x > 0.0 and bounds.size.y > 0.0 and bounds.grow(1.0).has_point(hero):
+		center = clamp_to_bounds(center, bounds.grow(_f("bound_slack", 120.0)), view)
 	return center
 
 ## Share of the way an exponential ease covers in `dt` s at `rate` per s

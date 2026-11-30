@@ -5,7 +5,7 @@ extends GdUnitTestSuite
 const VIEW := Vector2(1280, 720)
 const CFG := { "rise": 120.0, "look_ahead": 140.0, "look_time": 0.4, "fall_lead": 160.0, "fall_speed": 600.0,
 	"fall_lead_time": 0.25, "dead_x": 40.0, "dead_up": 80.0, "dead_down": 40.0, "rate_x": 6.0, "rate_y": 6.0,
-	"rate_fall": 14.0, "lag_comp": 1.0, "pad_x": 260.0, "pad_top": 220.0, "pad_bottom": 150.0, "snap_dist": 400.0 }
+	"rate_fall": 14.0, "lag_comp": 1.0, "pad_x": 260.0, "pad_top": 220.0, "pad_bottom": 150.0, "bound_slack": 120.0, "snap_dist": 400.0 }
 const DT := 1.0 / 60.0
 
 func _frac(c: Vector2, hero: Vector2) -> Vector2:
@@ -98,3 +98,40 @@ func test_dead_k_halves_the_vertical_dead_zone() -> void:
 		f.step(Vector2(0, 100), Vector2.ZERO, 1, VIEW, DT)
 	# focus y = 100 - 120 = -20; settles dead_down * 0.5 = 20 above it.
 	assert_float(f.center.y).is_equal_approx(-40.0, 0.5)
+
+## Hall exactly the view height (Водяной, room 25 of level seed 304389271:
+## room 5400..6120): the floor and the hero stay in frame, the view keeps
+## within the room plus bound_slack.
+func _settle_in(room: Rect2, hero: Vector2) -> CameraFollow:
+	var f := CameraFollow.new(CFG)
+	f.bounds = room
+	f.step(hero, Vector2.ZERO, 1, VIEW, DT)
+	for i in 300:
+		f.step(hero, Vector2.ZERO, 1, VIEW, DT)
+	return f
+
+func test_hall_exactly_view_high_frames_the_floor() -> void:
+	var room := Rect2(4000, 5400, 2560, 720)
+	var hero := Vector2(5000, 6120 - 40)  # feet on the bottom cell row
+	var f := _settle_in(room, hero)
+	var top := f.center.y - VIEW.y / 2.0
+	var bottom := f.center.y + VIEW.y / 2.0
+	assert_float(bottom).is_greater_equal(6120.0)  # the floor row is in frame
+	assert_float(bottom).is_less_equal(6120.0 + 120.0)
+	assert_float(top).is_greater_equal(5400.0 - 120.0)
+	assert_float(_frac(f.center, hero).y).is_less_equal(1.0 - 150.0 / 720.0 + 0.0001)
+
+func test_tall_room_floor_hero_clear_of_the_bottom_edge() -> void:
+	var room := Rect2(0, 0, 2000, 2400)
+	var hero := Vector2(1000, 2400 - 40)
+	var f := _settle_in(room, hero)
+	assert_float(f.center.y + VIEW.y / 2.0).is_less_equal(2400.0 + 120.0)
+	assert_float(_frac(f.center, hero).y).is_less_equal(1.0 - 150.0 / 720.0 + 0.0001)
+	# Up in the same room the view does not leave the room top.
+	var up := _settle_in(room, Vector2(1000, 100))
+	assert_float(up.center.y - VIEW.y / 2.0).is_greater_equal(-120.0)
+
+func test_look_ahead_is_clamped_at_a_room_wall() -> void:
+	var room := Rect2(0, 0, 3000, 1000)
+	var f := _settle_in(room, Vector2(2950, 900))
+	assert_float(f.center.x + VIEW.x / 2.0).is_less_equal(3000.0 + 120.0)
