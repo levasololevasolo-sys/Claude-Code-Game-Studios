@@ -241,6 +241,8 @@ func _paid_threads(b: Base) -> void:
 	var game: Node = get_node("/root/Game")
 	var keep := { "embers": game.meta.embers, "cinder": int(game.meta.res.cinder), "gold": int(game.meta.res.gold) }
 	var gor0 := int(game.meta.bosses.get("gorynych", 0))
+	var visits0 := int(game.meta.story.get("visits", 0))
+	game.meta.story["visits"] = 9  # UX-3: «⟡» shows only after the first visits (afford_after_visits)
 	game.meta.bosses["gorynych"] = 1
 	game.meta.embers = 1000
 	game.meta.res.cinder = 100
@@ -321,6 +323,7 @@ func _paid_threads(b: Base) -> void:
 		cx.close()
 		await _frames(3)
 	game.meta.bosses["gorynych"] = gor0
+	game.meta.story["visits"] = visits0
 	game.meta.embers = int(keep.embers)
 	game.meta.res.cinder = int(keep.cinder)
 	game.meta.res.gold = int(keep.gold)
