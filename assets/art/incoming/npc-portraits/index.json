@@ -18,9 +18,9 @@
   {
    "name": "dolya_sister",
    "file": "dolya_sister.png",
-   "tries": 1,
+   "tries": 2,
    "status": "ok",
-   "note": "Seedream + ref/<id>_ref.png + STYLE_MASTER; badge cropped off (bottom 10%, sides 5%)"
+   "note": "redo: outline/flat shading, 3/4 right, compact wreath; Seedream + ref + STYLE_MASTER + approved-portrait sheet; badge cropped off; pink fringe keyed"
   },
   {
    "name": "sova",
@@ -32,9 +32,9 @@
   {
    "name": "potap",
    "file": "potap.png",
-   "tries": 1,
+   "tries": 2,
    "status": "ok",
-   "note": "Seedream + ref/<id>_ref.png + STYLE_MASTER; badge cropped off (bottom 10%, sides 5%)"
+   "note": "redo: smaller bear head, more apron; Seedream + ref + STYLE_MASTER + approved-portrait sheet; badge cropped off; pink fringe keyed"
   },
   {
    "name": "ofenya",
@@ -53,16 +53,100 @@
   {
    "name": "bayun",
    "file": "bayun.png",
-   "tries": 1,
+   "tries": 2,
    "status": "ok",
-   "note": "Seedream + ref/<id>_ref.png + STYLE_MASTER; badge cropped off (bottom 10%, sides 5%)"
+   "note": "redo: bold outline, head smaller and centred; Seedream + ref + STYLE_MASTER + approved-portrait sheet; badge cropped off; pink fringe keyed"
   },
   {
    "name": "prorok",
    "file": "prorok.png",
+   "tries": 3,
+   "status": "ok",
+   "note": "redo 2: lantern by the right shoulder; scaled 0.84 into the visible band x55-457"
+  },
+  {
+   "name": "morena",
+   "file": "morena.png",
    "tries": 1,
    "status": "ok",
-   "note": "Seedream + ref/<id>_ref.png + STYLE_MASTER; badge cropped off (bottom 10%, sides 5%)"
+   "note": "new; Seedream + ref + STYLE_MASTER + approved-portrait sheet; badge cropped off; pink fringe keyed"
+  },
+  {
+   "name": "likho",
+   "file": "likho.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "new; Seedream + ref + STYLE_MASTER + approved-portrait sheet; badge cropped off; pink fringe keyed"
+  },
+  {
+   "name": "koschei",
+   "file": "koschei.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "new; Seedream + ref + STYLE_MASTER + approved-portrait sheet; badge cropped off; pink fringe keyed"
+  },
+  {
+   "name": "gorynych",
+   "file": "gorynych.png",
+   "tries": 2,
+   "status": "ok",
+   "note": "redo 2: heads clustered; scaled 0.76 into the visible band"
+  },
+  {
+   "name": "kikimora",
+   "file": "kikimora.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "new; Seedream + ref + STYLE_MASTER + approved-portrait sheet; badge cropped off; pink fringe keyed"
+  },
+  {
+   "name": "yaga",
+   "file": "yaga.png",
+   "tries": 2,
+   "status": "ok",
+   "note": "redo 2: face centred, no staff, sly grin"
+  },
+  {
+   "name": "miron",
+   "file": "miron.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "new; Seedream + ref + STYLE_MASTER + approved-portrait sheet; badge cropped off; pink fringe keyed"
+  },
+  {
+   "name": "rs_gorazd",
+   "file": "rs_gorazd.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "new; Seedream + ref + STYLE_MASTER + approved-portrait sheet; badge cropped off; pink fringe keyed"
+  },
+  {
+   "name": "rs_milava",
+   "file": "rs_milava.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "new; Seedream + ref + STYLE_MASTER + approved-portrait sheet; badge cropped off; pink fringe keyed"
+  },
+  {
+   "name": "rs_ratibor",
+   "file": "rs_ratibor.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "new; Seedream + ref + STYLE_MASTER + approved-portrait sheet; badge cropped off; pink fringe keyed"
+  },
+  {
+   "name": "rs_budimir",
+   "file": "rs_budimir.png",
+   "tries": 2,
+   "status": "ok",
+   "note": "redo 2: gusli neck behind the shoulder; scaled 0.81 into the band"
+  },
+  {
+   "name": "rs_nezhdan",
+   "file": "rs_nezhdan.png",
+   "tries": 2,
+   "status": "ok",
+   "note": "redo 2: quilted gambeson with standing collar, no hood"
   }
  ]
 }
