@@ -23,14 +23,14 @@ func _frames(n: int) -> void:
 	for i in n:
 		await get_tree().process_frame
 
-## Waits until `cond` holds or `max_frames` pass. A box closes and the next one
-## opens after a 0.05 s timer (StoryScene._line), which a fast headless runner
-## can outlast in a fixed number of frames: wait for the state, not the count.
-func _until(cond: Callable, max_frames: int = 300) -> void:
+## Waits up to max_frames for cond (a slow CI runner needs more frames than a
+## fixed wait gives); true when it held.
+func _until(cond: Callable, max_frames: int = 300) -> bool:
 	for i in max_frames:
 		if cond.call():
-			return
+			return true
 		await get_tree().process_frame
+	return cond.call()
 
 # ---------------- step logic ----------------
 
@@ -92,6 +92,7 @@ func test_prompt_step_waits_for_the_press() -> void:
 	var done := [false]
 	s.finished.connect(func() -> void: done[0] = true)
 	add_child(s)
+	await _until(func() -> bool: return s.current is StoryPrompt)
 	await _frames(30)
 	# Assert: still waiting, the prompt is shown with its label
 	assert_bool(done[0]).is_false()
@@ -99,7 +100,7 @@ func test_prompt_step_waits_for_the_press() -> void:
 	assert_str((s.current as StoryPrompt).label).is_equal("Посмотреть вниз")
 	# Act: the press
 	(s.current as StoryPrompt).press()
-	await _frames(5)
+	await _until(func() -> bool: return done[0])
 	assert_bool(done[0]).is_true()
 
 func test_choice_step_sets_flags_and_the_hero_says_the_pick() -> void:
