@@ -471,6 +471,8 @@
     "pack_point_max": 4, "_pack_point_max": "most members on one E point (packs.json has no recipe over 4)",
     "pack_split_at": 4, "_pack_split_at": "a room's E share of this many or more goes on two points (a second one 6 cells further in when the room has one E)",
     "entry_gap": 8, "_entry_gap": "LR-13: cells from the door the hero enters by to the nearest mob (+4 for an archer N); marks closer are moved along their floor",
+    "sky_margin_modules": 1, "_sky_margin_modules": "LR-5: module rows the camera may rise above a room under the open sky (the sky is not cut by the frame)",
+    "rhythm_big": 5, "_rhythm_big": "LR-20: a fight of this many mobs (one more on tier 5) is not followed straight by another one (LevelGen.rhythm_trim)",
     "flyer_room_share": 0.35, "_flyer_room_share": "sign-off §2.7: share of fight rooms that keep their F marks (30-40%); flyer_chance then rolls inside it",
     "room_mean_max": {"1": 4.5, "2": 4.5, "3": 4.5, "4": 5.0, "5": 5.0},
     "level_mobs": {"1": [35, 45], "2": [45, 55], "3": [50, 60], "4": [55, 65], "5": [60, 70]},

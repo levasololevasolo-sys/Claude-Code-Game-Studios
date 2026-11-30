@@ -121,3 +121,21 @@ func test_archer_nest_takes_a_ranged_walker_open_at_k() -> void:
 	assert_str(World.spot_mob_kind("N", intro, table, 2)).is_equal("thrower")
 	assert_str(World.spot_mob_kind("A", intro, table, 1)).is_equal("rootling")
 	assert_str(World.spot_mob_kind("e", intro, table, 3)).is_equal("")
+
+## LR-20: a fight of 5+ is not followed straight by another (links skipped).
+func test_rhythm_trims_the_second_big_fight_in_a_row() -> void:
+	# Arrange: 0 -> link 1 -> 2, both fights of 6
+	var out := {
+		"rooms": [{ "kind": "arena" }, { "kind": "link" }, { "kind": "hall" }],
+		"edges": [[0, 1, "main", "R0", "L0"], [1, 2, "main", "R0", "L0"]],
+	}
+	var packs := [
+		{ "room": 0, "size": 4, "spot": "", "elites": [] }, { "room": 0, "size": 2, "spot": "", "elites": [] },
+		{ "room": 2, "size": 4, "spot": "", "elites": [3] }, { "room": 2, "size": 2, "spot": "", "elites": [] },
+	]
+	# Act
+	LevelGen.rhythm_trim(out, packs, 5)
+	# Assert: room 2 now holds 4, room 0 keeps its 6
+	assert_int(int(packs[0].size) + int(packs[1].size)).is_equal(6)
+	assert_int(int(packs[2].size) + int(packs[3].size)).is_equal(4)
+	assert_bool(3 in (packs[2].elites as Array)).is_false()

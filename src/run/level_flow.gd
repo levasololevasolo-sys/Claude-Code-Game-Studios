@@ -245,10 +245,18 @@ func _update_room() -> void:
 		world.cam.drag_top_margin = _cam_margins.x * k
 		world.cam.drag_bottom_margin = _cam_margins.y * k
 		var edge := float(_lv("cam_room_margin", 120))
-		room_limits(world.cam, lr.room_rect(ri).grow_individual(edge, 0.0, edge, 0.0), get_viewport_rect().size / world.cam.zoom)
+		# LR-5: over a room under the open sky the camera may rise
+		# sky_margin_modules above its frame, so the moon sky is not cut off.
+		var up := sky_margin(r, float(_lv("sky_margin_modules", 1)), int(level.get("module_h", 9)), lr.cell)
+		room_limits(world.cam, lr.room_rect(ri).grow_individual(edge, up, edge, 0.0), get_viewport_rect().size / world.cam.zoom)
 	for fi in forks.size():
 		if int(forks[fi].room) == ri:
 			fork_entered.emit(fi)
+
+## LR-5: px the camera may rise above room `r` (a level room dictionary):
+## `modules` module rows for a room under the open sky, else 0. Pure.
+static func sky_margin(r: Dictionary, modules: float, module_h: int, cell: float) -> float:
+	return modules * module_h * cell if bool(r.get("sky", false)) else 0.0
 
 ## Holds the camera inside room `r` (world px) for a view of `view` world px
 ## (review r2 D2: the camera roamed over the solid filler round a room, so most

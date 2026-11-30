@@ -1433,6 +1433,10 @@ static func _fill(st: St, out: Dictionary, tier: int, t: Dictionary, opts: Dicti
 					var rich := String(room.kind) == "secret"
 					if rich or String(room.kind) == "nook" or rng.randf() < float(t.get("chest_chance", 0.5)):
 						chests.append({ "c": m.c, "rich": rich, "room": ri })
+	# LR-20 (rhythm §6.6): after a fight of 5+ (6+ on tier 5) the next room on
+	# the way is no such fight; its packs are trimmed under the bar.
+	if by_rows:
+		rhythm_trim(out, packs, int(t.get("rhythm_big", 5)) + (1 if tier >= 5 else 0))
 	# Sign-off §2.7: flyers in at most flyer_room_share of the fight rooms; the F
 	# marks of the other rooms are dropped (rooms without a fight keep none).
 	if by_rows:
@@ -1653,6 +1657,53 @@ static func _room_mobs(room: Dictionary, marks: Array, out: Dictionary, tier: in
 						elites_n += 1
 			res.append({ "room": int(room.i), "c": pts[i], "size": int(sizes[i]), "k": k, "elites": elites, "spot": "" })
 	return res
+
+## LR-20: walks the level's edges from the entry (links passed through) and,
+## where a room of `big`+ mobs leads straight into another one, trims the
+## second room's E packs (largest first) to big - 1 mobs. Pure on `packs`.
+static func rhythm_trim(out: Dictionary, packs: Array, big: int) -> void:
+	var total := {}
+	for p: Dictionary in packs:
+		total[int(p.room)] = int(total.get(int(p.room), 0)) + int(p.size)
+	var kids := {}
+	for e: Array in out.get("edges", []):
+		var a := int(e[0])
+		if not kids.has(a):
+			kids[a] = []
+		(kids[a] as Array).append(int(e[1]))
+	var rooms: Array = out.rooms
+	var seen := {}
+	var queue: Array = [0]
+	while not queue.is_empty():
+		var a: int = queue.pop_front()
+		if seen.has(a):
+			continue
+		seen[a] = true
+		# the next rooms that are not links
+		var nxt: Array = []
+		var stack: Array = (kids.get(a, []) as Array).duplicate()
+		while not stack.is_empty():
+			var b: int = stack.pop_back()
+			if b < rooms.size() and String((rooms[b] as Dictionary).kind) == "link":
+				stack.append_array(kids.get(b, []))
+			else:
+				nxt.append(b)
+		for b: int in nxt:
+			if int(total.get(a, 0)) >= big and int(total.get(b, 0)) >= big:
+				var over := int(total[b]) - (big - 1)
+				var mine: Array = packs.filter(func(p: Dictionary) -> bool: return int(p.room) == b and String(p.get("spot", "")) == "")
+				mine.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return int(x.size) > int(y.size))
+				for p: Dictionary in mine:
+					if over <= 0:
+						break
+					var cut := mini(over, int(p.size) - 1)
+					p.size = int(p.size) - cut
+					p.elites = (p.elites as Array).filter(func(j: int) -> bool: return j < int(p.size))
+					over -= cut
+				total[b] = (big - 1) + maxi(over, 0)
+			queue.append(b)
+		for b: int in kids.get(a, []):
+			queue.append(b)
 
 ## Drops F marks so that at most `share` of the fight rooms (rooms with a pack)
 ## hold a flyer; the rooms kept are picked at random. Marks of rooms without a
