@@ -1,62 +1,126 @@
-[
- {
-  "name": "bf_koschei_teleport",
-  "queue_index": 412,
-  "file": null,
-  "prompt": "Comic-book 2D game art: very thick dark outline around every shape, flat cel fill with only 2-3 flat tones per material, no gradients, heavy readable silhouette, muted night palette. Ornaments only simple Slavic diamond knots; never fleur-de-lis, crosses, swastika-like symbols, or Asian elements. Draw: 2D game animation sprite sheet, 6 frames: TELEPORT: his body crumbles apart into a falling heap of bones and robe rags, the last frames only a small pile of bones on the ground. STRICT SIDE PROFILE facing LEFT in every frame: head, face and body point to the LEFT edge of the image, only one eye visible. Koschei the Deathless, a BOSS: a tall gaunt skeletal old tsar with tight grey skin over the bones, long white beard, tall spiked iron crown, black and gold tattered royal robes, a long sword. Exactly 6 frames in ONE horizontal row, left to right in animation order. Every frame shows the WHOLE character in one piece. All frames exactly the same size and scale, the feet (or lowest point) of every frame on one common horizontal ground line, evenly spaced with at least 80 px of empty background between figures, nothing touching the image edges. Background: one flat solid pure magenta #FF00FF, no gradient, no ground, no ground shadow, no frame, no border. No text, no numbers, no labels, no cyan objects. No white unfilled areas, no glow halo except where described, no motion blur, no speed lines. Correct anatomy: every limb one continuous piece, knees bend the natural way, no extra or doubled limbs. The character must look IDENTICAL in design, colours and proportions in every frame. Very wide image.",
-  "model": "seedream-5.5-uncensored",
-  "params": {
-   "size": "1k",
-   "quality": "medium",
-   "n": 1
+{
+ "trial_1_rejected": [
+  {
+   "name": "bf_koschei_teleport",
+   "queue_index": 412,
+   "file": null,
+   "prompt": "Comic-book 2D game art: very thick dark outline around every shape, flat cel fill with only 2-3 flat tones per material, no gradients, heavy readable silhouette, muted night palette. Ornaments only simple Slavic diamond knots; never fleur-de-lis, crosses, swastika-like symbols, or Asian elements. Draw: 2D game animation sprite sheet, 6 frames: TELEPORT: his body crumbles apart into a falling heap of bones and robe rags, the last frames only a small pile of bones on the ground. STRICT SIDE PROFILE facing LEFT in every frame: head, face and body point to the LEFT edge of the image, only one eye visible. Koschei the Deathless, a BOSS: a tall gaunt skeletal old tsar with tight grey skin over the bones, long white beard, tall spiked iron crown, black and gold tattered royal robes, a long sword. Exactly 6 frames in ONE horizontal row, left to right in animation order. Every frame shows the WHOLE character in one piece. All frames exactly the same size and scale, the feet (or lowest point) of every frame on one common horizontal ground line, evenly spaced with at least 80 px of empty background between figures, nothing touching the image edges. Background: one flat solid pure magenta #FF00FF, no gradient, no ground, no ground shadow, no frame, no border. No text, no numbers, no labels, no cyan objects. No white unfilled areas, no glow halo except where described, no motion blur, no speed lines. Correct anatomy: every limb one continuous piece, knees bend the natural way, no extra or doubled limbs. The character must look IDENTICAL in design, colours and proportions in every frame. Very wide image.",
+   "model": "seedream-5.5-uncensored",
+   "params": {
+    "size": "1k",
+    "quality": "medium",
+    "n": 1
+   },
+   "time": "2026-11-30T01:29Z",
+   "status": "failed",
+   "provider_response": "Quanteex error: The remote server returned an error: (400) Bad Request. {\"error\":{\"code\":\"invalid_image_request\",\"message\":\"Unsupported Seedream option\",\"param\":null,\"type\":\"invalid_request_error\"}}"
   },
-  "time": "2026-11-30T01:29Z",
-  "status": "failed",
-  "provider_response": "Quanteex error: The remote server returned an error: (400) Bad Request. {\"error\":{\"code\":\"invalid_image_request\",\"message\":\"Unsupported Seedream option\",\"param\":null,\"type\":\"invalid_request_error\"}}"
- },
- {
-  "name": "bf_gorynych_death",
-  "queue_index": 407,
-  "file": null,
-  "prompt": "Comic-book 2D game art: very thick dark outline around every shape, flat cel fill with only 2-3 flat tones per material, no gradients, heavy readable silhouette, muted night palette. Ornaments only simple Slavic diamond knots; never fleur-de-lis, crosses, swastika-like symbols, or Asian elements. Draw: 2D game animation sprite sheet, 8 frames: DEATH: the head drops heavily onto the bridge planks, bounces once, jaw slack, eyes close, the glow in the throat fades, final frames lying still. STRICT SIDE PROFILE facing LEFT in every frame: head, face and body point to the LEFT edge of the image, only one eye visible. ONE HUGE green dragon-serpent head with horns on a thick scaly neck lying on an old wooden bridge plank row (the planks are part of the drawing), the neck runs off the RIGHT edge of each frame. Exactly 8 frames in ONE horizontal row, left to right in animation order. Every frame shows the WHOLE character in one piece. All frames exactly the same size and scale, the feet (or lowest point) of every frame on one common horizontal ground line, evenly spaced with at least 80 px of empty background between figures, nothing touching the image edges. Background: one flat solid pure magenta #FF00FF, no gradient, no ground, no ground shadow, no frame, no border. No text, no numbers, no labels, no cyan objects. No white unfilled areas, no glow halo except where described, no motion blur, no speed lines. Correct anatomy: every limb one continuous piece, knees bend the natural way, no extra or doubled limbs. The character must look IDENTICAL in design, colours and proportions in every frame. Very wide image.",
-  "model": "seedream-5.5-uncensored",
-  "params": {
-   "size": "1k",
-   "quality": "medium",
-   "n": 1
+  {
+   "name": "bf_gorynych_death",
+   "queue_index": 407,
+   "file": null,
+   "prompt": "Comic-book 2D game art: very thick dark outline around every shape, flat cel fill with only 2-3 flat tones per material, no gradients, heavy readable silhouette, muted night palette. Ornaments only simple Slavic diamond knots; never fleur-de-lis, crosses, swastika-like symbols, or Asian elements. Draw: 2D game animation sprite sheet, 8 frames: DEATH: the head drops heavily onto the bridge planks, bounces once, jaw slack, eyes close, the glow in the throat fades, final frames lying still. STRICT SIDE PROFILE facing LEFT in every frame: head, face and body point to the LEFT edge of the image, only one eye visible. ONE HUGE green dragon-serpent head with horns on a thick scaly neck lying on an old wooden bridge plank row (the planks are part of the drawing), the neck runs off the RIGHT edge of each frame. Exactly 8 frames in ONE horizontal row, left to right in animation order. Every frame shows the WHOLE character in one piece. All frames exactly the same size and scale, the feet (or lowest point) of every frame on one common horizontal ground line, evenly spaced with at least 80 px of empty background between figures, nothing touching the image edges. Background: one flat solid pure magenta #FF00FF, no gradient, no ground, no ground shadow, no frame, no border. No text, no numbers, no labels, no cyan objects. No white unfilled areas, no glow halo except where described, no motion blur, no speed lines. Correct anatomy: every limb one continuous piece, knees bend the natural way, no extra or doubled limbs. The character must look IDENTICAL in design, colours and proportions in every frame. Very wide image.",
+   "model": "seedream-5.5-uncensored",
+   "params": {
+    "size": "1k",
+    "quality": "medium",
+    "n": 1
+   },
+   "time": "2026-11-30T01:29Z",
+   "status": "failed",
+   "provider_response": "Quanteex error: The remote server returned an error: (400) Bad Request. {\"error\":{\"code\":\"invalid_image_request\",\"message\":\"Unsupported Seedream option\",\"param\":null,\"type\":\"invalid_request_error\"}}"
   },
-  "time": "2026-11-30T01:29Z",
-  "status": "failed",
-  "provider_response": "Quanteex error: The remote server returned an error: (400) Bad Request. {\"error\":{\"code\":\"invalid_image_request\",\"message\":\"Unsupported Seedream option\",\"param\":null,\"type\":\"invalid_request_error\"}}"
- },
- {
-  "name": "enf_shishiga_cling",
-  "queue_index": 331,
-  "file": null,
-  "prompt": "Comic-book 2D game art: very thick dark outline around every shape, flat cel fill with only 2-3 flat tones per material, no gradients, stocky heavy readable silhouette, muted night swamp palette. Ornaments only simple Slavic diamond knots; never fleur-de-lis, crosses, swastika-like symbols, or Asian elements. Draw: 2D game animation sprite sheet, 4 frames: CLING: it clings to an invisible victim at chest height, arms and legs wrapped forward to the LEFT, biting and shaking; same position in every frame with small changes. STRICT SIDE PROFILE facing LEFT in every frame: the head, face and body point to the LEFT edge of the image, only one eye visible. Shishiga, a small frog-like swamp imp (SAME design in every frame): a big spiky shock of olive-green grassy hair with a small leafy twig, a flat frog face with a wide grinning mouth and one small fang, one huge yellow-green eye with a slit pupil, olive-green skin; a rust-brown ragged shoulder cape fastened by two round bronze buttons, a brown ragged tunic with a thin belt, leather wrist wraps; long thin arms with long webbed fingers; skinny bent legs with big webbed frog feet. Exactly 4 frames in ONE horizontal row, left to right in animation order. Every frame shows the WHOLE creature in one piece. All frames exactly the same size and scale, the feet (or the lowest point) of every frame on one common horizontal ground line, evenly spaced with at least 80 px of empty background between figures, nothing touching the image edges. Background: one flat solid pure magenta #FF00FF, no gradient, no ground, no ground shadow, no frame, no border. No text, no numbers, no labels, no cyan objects. No white unfilled areas on the creature, no glow halo, no motion blur, no speed lines. Correct anatomy: every limb one continuous piece from its joint, knees bend the natural way, no extra or doubled limbs. The creature must look IDENTICAL in design, colours and proportions in every frame. Very wide image.",
-  "model": "seedream-5.5-uncensored",
-  "params": {
-   "size": "1k",
-   "quality": "medium",
-   "n": 1
+  {
+   "name": "enf_shishiga_cling",
+   "queue_index": 331,
+   "file": null,
+   "prompt": "Comic-book 2D game art: very thick dark outline around every shape, flat cel fill with only 2-3 flat tones per material, no gradients, stocky heavy readable silhouette, muted night swamp palette. Ornaments only simple Slavic diamond knots; never fleur-de-lis, crosses, swastika-like symbols, or Asian elements. Draw: 2D game animation sprite sheet, 4 frames: CLING: it clings to an invisible victim at chest height, arms and legs wrapped forward to the LEFT, biting and shaking; same position in every frame with small changes. STRICT SIDE PROFILE facing LEFT in every frame: the head, face and body point to the LEFT edge of the image, only one eye visible. Shishiga, a small frog-like swamp imp (SAME design in every frame): a big spiky shock of olive-green grassy hair with a small leafy twig, a flat frog face with a wide grinning mouth and one small fang, one huge yellow-green eye with a slit pupil, olive-green skin; a rust-brown ragged shoulder cape fastened by two round bronze buttons, a brown ragged tunic with a thin belt, leather wrist wraps; long thin arms with long webbed fingers; skinny bent legs with big webbed frog feet. Exactly 4 frames in ONE horizontal row, left to right in animation order. Every frame shows the WHOLE creature in one piece. All frames exactly the same size and scale, the feet (or the lowest point) of every frame on one common horizontal ground line, evenly spaced with at least 80 px of empty background between figures, nothing touching the image edges. Background: one flat solid pure magenta #FF00FF, no gradient, no ground, no ground shadow, no frame, no border. No text, no numbers, no labels, no cyan objects. No white unfilled areas on the creature, no glow halo, no motion blur, no speed lines. Correct anatomy: every limb one continuous piece from its joint, knees bend the natural way, no extra or doubled limbs. The creature must look IDENTICAL in design, colours and proportions in every frame. Very wide image.",
+   "model": "seedream-5.5-uncensored",
+   "params": {
+    "size": "1k",
+    "quality": "medium",
+    "n": 1
+   },
+   "time": "2026-11-30T01:29Z",
+   "status": "failed",
+   "provider_response": "Quanteex error: The remote server returned an error: (400) Bad Request. {\"error\":{\"code\":\"invalid_image_request\",\"message\":\"Unsupported Seedream option\",\"param\":null,\"type\":\"invalid_request_error\"}}"
   },
-  "time": "2026-11-30T01:29Z",
-  "status": "failed",
-  "provider_response": "Quanteex error: The remote server returned an error: (400) Bad Request. {\"error\":{\"code\":\"invalid_image_request\",\"message\":\"Unsupported Seedream option\",\"param\":null,\"type\":\"invalid_request_error\"}}"
- },
- {
-  "name": "enf_balvan_idle",
-  "queue_index": 290,
-  "file": null,
-  "prompt": "Comic-book 2D game art: very thick dark outline around every shape, flat cel fill with only 2-3 flat tones per material, no gradients, stocky heavy readable silhouette, muted night swamp palette. Ornaments only simple Slavic diamond knots; never fleur-de-lis, crosses, swastika-like symbols, or Asian elements. Draw: 2D game animation sprite sheet, 4 frames: IDLE loop: stands in place breathing, subtle sway; frame 1 neutral, then rising, highest, settling back. Feet do not move. STRICT SIDE PROFILE facing LEFT in every frame: the head, face and body point to the LEFT edge of the image, only one eye visible. Balvan, a stocky scarecrow golem (SAME design in every frame): a ragged dark grey-brown cloth hood with a frayed shoulder cape bearing a pale diamond-knot border, a flat face made of vertical orange-brown wooden planks with two round glowing orange eyes, a tied tuft of straw sticking up from the hood top, a barrel body of reddish-brown clay lumps over straw bound with a thick rope at the waist, a straw skirt, thick straw arms and legs bound with rope rings, big blunt grey stone hands with thick fingers, grey stone feet; he holds a rough wooden club bound with rope in his front hand. Exactly 4 frames in ONE horizontal row, left to right in animation order. Every frame shows the WHOLE creature in one piece. All frames exactly the same size and scale, the feet (or the lowest point) of every frame on one common horizontal ground line, evenly spaced with at least 80 px of empty background between figures, nothing touching the image edges. Background: one flat solid pure magenta #FF00FF, no gradient, no ground, no ground shadow, no frame, no border. No text, no numbers, no labels, no cyan objects. No white unfilled areas on the creature, no glow halo, no motion blur, no speed lines. Correct anatomy: every limb one continuous piece from its joint, knees bend the natural way, no extra or doubled limbs. The creature must look IDENTICAL in design, colours and proportions in every frame. Very wide image.",
-  "model": "seedream-5.5-uncensored",
-  "params": {
-   "size": "1k",
-   "quality": "medium",
-   "n": 1
+  {
+   "name": "enf_balvan_idle",
+   "queue_index": 290,
+   "file": null,
+   "prompt": "Comic-book 2D game art: very thick dark outline around every shape, flat cel fill with only 2-3 flat tones per material, no gradients, stocky heavy readable silhouette, muted night swamp palette. Ornaments only simple Slavic diamond knots; never fleur-de-lis, crosses, swastika-like symbols, or Asian elements. Draw: 2D game animation sprite sheet, 4 frames: IDLE loop: stands in place breathing, subtle sway; frame 1 neutral, then rising, highest, settling back. Feet do not move. STRICT SIDE PROFILE facing LEFT in every frame: the head, face and body point to the LEFT edge of the image, only one eye visible. Balvan, a stocky scarecrow golem (SAME design in every frame): a ragged dark grey-brown cloth hood with a frayed shoulder cape bearing a pale diamond-knot border, a flat face made of vertical orange-brown wooden planks with two round glowing orange eyes, a tied tuft of straw sticking up from the hood top, a barrel body of reddish-brown clay lumps over straw bound with a thick rope at the waist, a straw skirt, thick straw arms and legs bound with rope rings, big blunt grey stone hands with thick fingers, grey stone feet; he holds a rough wooden club bound with rope in his front hand. Exactly 4 frames in ONE horizontal row, left to right in animation order. Every frame shows the WHOLE creature in one piece. All frames exactly the same size and scale, the feet (or the lowest point) of every frame on one common horizontal ground line, evenly spaced with at least 80 px of empty background between figures, nothing touching the image edges. Background: one flat solid pure magenta #FF00FF, no gradient, no ground, no ground shadow, no frame, no border. No text, no numbers, no labels, no cyan objects. No white unfilled areas on the creature, no glow halo, no motion blur, no speed lines. Correct anatomy: every limb one continuous piece from its joint, knees bend the natural way, no extra or doubled limbs. The creature must look IDENTICAL in design, colours and proportions in every frame. Very wide image.",
+   "model": "seedream-5.5-uncensored",
+   "params": {
+    "size": "1k",
+    "quality": "medium",
+    "n": 1
+   },
+   "time": "2026-11-30T01:29Z",
+   "status": "failed",
+   "provider_response": "Quanteex error: The remote server returned an error: (400) Bad Request. {\"error\":{\"code\":\"invalid_image_request\",\"message\":\"Unsupported Seedream option\",\"param\":null,\"type\":\"invalid_request_error\"}}"
+  }
+ ],
+ "trial_2": [
+  {
+   "name": "bf_koschei_teleport",
+   "queue_index": 412,
+   "file": "bf_koschei_teleport_seedream.png",
+   "prompt": "Comic-book 2D game art: very thick dark outline around every shape, flat cel fill with only 2-3 flat tones per material, no gradients, heavy readable silhouette, muted night palette. Ornaments only simple Slavic diamond knots; never fleur-de-lis, crosses, swastika-like symbols, or Asian elements. Draw: 2D game animation sprite sheet, 6 frames: TELEPORT: his body crumbles apart into a falling heap of bones and robe rags, the last frames only a small pile of bones on the ground. STRICT SIDE PROFILE facing LEFT in every frame: head, face and body point to the LEFT edge of the image, only one eye visible. Koschei the Deathless, a BOSS: a tall gaunt skeletal old tsar with tight grey skin over the bones, long white beard, tall spiked iron crown, black and gold tattered royal robes, a long sword. Exactly 6 frames in ONE horizontal row, left to right in animation order. Every frame shows the WHOLE character in one piece. All frames exactly the same size and scale, the feet (or lowest point) of every frame on one common horizontal ground line, evenly spaced with at least 80 px of empty background between figures, nothing touching the image edges. Background: one flat solid pure magenta #FF00FF, no gradient, no ground, no ground shadow, no frame, no border. No text, no numbers, no labels, no cyan objects. No white unfilled areas, no glow halo except where described, no motion blur, no speed lines. Correct anatomy: every limb one continuous piece, knees bend the natural way, no extra or doubled limbs. The character must look IDENTICAL in design, colours and proportions in every frame. Very wide image.",
+   "model": "seedream-5.5-uncensored",
+   "params": {
+    "n": 1,
+    "size": "(not sent)",
+    "quality": "(not sent)"
+   },
+   "time": "2026-11-30T01:40Z",
+   "status": "ok",
+   "note": "3200x1280, 6 frames, crumble to bones with green dust, no pink (interior purple 0.12%, from the crimson cape); gaps tight (16 px) - would need re-layout; watermark; ~38 s/sheet in a 3-sheet call"
   },
-  "time": "2026-11-30T01:29Z",
-  "status": "failed",
-  "provider_response": "Quanteex error: The remote server returned an error: (400) Bad Request. {\"error\":{\"code\":\"invalid_image_request\",\"message\":\"Unsupported Seedream option\",\"param\":null,\"type\":\"invalid_request_error\"}}"
- }
-]
+  {
+   "name": "bf_gorynych_death",
+   "queue_index": 407,
+   "file": "bf_gorynych_death_seedream.png",
+   "prompt": "Comic-book 2D game art: very thick dark outline around every shape, flat cel fill with only 2-3 flat tones per material, no gradients, heavy readable silhouette, muted night palette. Ornaments only simple Slavic diamond knots; never fleur-de-lis, crosses, swastika-like symbols, or Asian elements. Draw: 2D game animation sprite sheet, 8 frames: DEATH: the head drops heavily onto the bridge planks, bounces once, jaw slack, eyes close, the glow in the throat fades, final frames lying still. STRICT SIDE PROFILE facing LEFT in every frame: head, face and body point to the LEFT edge of the image, only one eye visible. ONE HUGE green dragon-serpent head with horns on a thick scaly neck lying on an old wooden bridge plank row (the planks are part of the drawing), the neck runs off the RIGHT edge of each frame. Exactly 8 frames in ONE horizontal row, left to right in animation order. Every frame shows the WHOLE character in one piece. All frames exactly the same size and scale, the feet (or lowest point) of every frame on one common horizontal ground line, evenly spaced with at least 80 px of empty background between figures, nothing touching the image edges. Background: one flat solid pure magenta #FF00FF, no gradient, no ground, no ground shadow, no frame, no border. No text, no numbers, no labels, no cyan objects. No white unfilled areas, no glow halo except where described, no motion blur, no speed lines. Correct anatomy: every limb one continuous piece, knees bend the natural way, no extra or doubled limbs. The character must look IDENTICAL in design, colours and proportions in every frame. Very wide image.",
+   "model": "seedream-5.5-uncensored",
+   "params": {
+    "n": 1,
+    "size": "(not sent)",
+    "quality": "(not sent)"
+   },
+   "time": "2026-11-30T01:40Z",
+   "status": "failed",
+   "note": "BLACK background instead of #FF00FF and 8 frames in TWO rows (4+4); head lies on bridge planks as asked; watermark"
+  },
+  {
+   "name": "enf_shishiga_cling",
+   "queue_index": 331,
+   "file": "enf_shishiga_cling_seedream.png",
+   "prompt": "Comic-book 2D game art: very thick dark outline around every shape, flat cel fill with only 2-3 flat tones per material, no gradients, stocky heavy readable silhouette, muted night swamp palette. Ornaments only simple Slavic diamond knots; never fleur-de-lis, crosses, swastika-like symbols, or Asian elements. Draw: 2D game animation sprite sheet, 4 frames: CLING: it clings to an invisible victim at chest height, arms and legs wrapped forward to the LEFT, biting and shaking; same position in every frame with small changes. STRICT SIDE PROFILE facing LEFT in every frame: the head, face and body point to the LEFT edge of the image, only one eye visible. Shishiga, a small frog-like swamp imp (SAME design in every frame): a big spiky shock of olive-green grassy hair with a small leafy twig, a flat frog face with a wide grinning mouth and one small fang, one huge yellow-green eye with a slit pupil, olive-green skin; a rust-brown ragged shoulder cape fastened by two round bronze buttons, a brown ragged tunic with a thin belt, leather wrist wraps; long thin arms with long webbed fingers; skinny bent legs with big webbed frog feet. Exactly 4 frames in ONE horizontal row, left to right in animation order. Every frame shows the WHOLE creature in one piece. All frames exactly the same size and scale, the feet (or the lowest point) of every frame on one common horizontal ground line, evenly spaced with at least 80 px of empty background between figures, nothing touching the image edges. Background: one flat solid pure magenta #FF00FF, no gradient, no ground, no ground shadow, no frame, no border. No text, no numbers, no labels, no cyan objects. No white unfilled areas on the creature, no glow halo, no motion blur, no speed lines. Correct anatomy: every limb one continuous piece from its joint, knees bend the natural way, no extra or doubled limbs. The creature must look IDENTICAL in design, colours and proportions in every frame. Very wide image.",
+   "model": "seedream-5.5-uncensored",
+   "params": {
+    "n": 1,
+    "size": "(not sent)",
+    "quality": "(not sent)"
+   },
+   "time": "2026-11-30T01:40Z",
+   "status": "failed",
+   "note": "flat #FF00FF ok, 4 frames, design close to Shishiga, but it crouches on the ground instead of clinging mid-air; watermark"
+  },
+  {
+   "name": "enf_balvan_idle",
+   "queue_index": 290,
+   "file": "enf_balvan_idle_seedream.png",
+   "prompt": "Comic-book 2D game art: very thick dark outline around every shape, flat cel fill with only 2-3 flat tones per material, no gradients, stocky heavy readable silhouette, muted night swamp palette. Ornaments only simple Slavic diamond knots; never fleur-de-lis, crosses, swastika-like symbols, or Asian elements. Draw: 2D game animation sprite sheet, 4 frames: IDLE loop: stands in place breathing, subtle sway; frame 1 neutral, then rising, highest, settling back. Feet do not move. STRICT SIDE PROFILE facing LEFT in every frame: the head, face and body point to the LEFT edge of the image, only one eye visible. Balvan, a stocky scarecrow golem (SAME design in every frame): a ragged dark grey-brown cloth hood with a frayed shoulder cape bearing a pale diamond-knot border, a flat face made of vertical orange-brown wooden planks with two round glowing orange eyes, a tied tuft of straw sticking up from the hood top, a barrel body of reddish-brown clay lumps over straw bound with a thick rope at the waist, a straw skirt, thick straw arms and legs bound with rope rings, big blunt grey stone hands with thick fingers, grey stone feet; he holds a rough wooden club bound with rope in his front hand. Exactly 4 frames in ONE horizontal row, left to right in animation order. Every frame shows the WHOLE creature in one piece. All frames exactly the same size and scale, the feet (or the lowest point) of every frame on one common horizontal ground line, evenly spaced with at least 80 px of empty background between figures, nothing touching the image edges. Background: one flat solid pure magenta #FF00FF, no gradient, no ground, no ground shadow, no frame, no border. No text, no numbers, no labels, no cyan objects. No white unfilled areas on the creature, no glow halo, no motion blur, no speed lines. Correct anatomy: every limb one continuous piece from its joint, knees bend the natural way, no extra or doubled limbs. The creature must look IDENTICAL in design, colours and proportions in every frame. Very wide image.",
+   "model": "seedream-5.5-uncensored",
+   "params": {
+    "n": 1,
+    "size": "(not sent)",
+    "quality": "(not sent)"
+   },
+   "time": "2026-11-30T01:40Z",
+   "status": "ok",
+   "note": "3136x1344, 4 frames, on-model, faces left, 54 s; 'AI generated' watermark bottom-right; faint ground shadow; comparison sheet (accepted GPT version unchanged)"
+  }
+ ]
+}
