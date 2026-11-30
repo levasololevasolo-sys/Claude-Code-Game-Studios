@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d0lk7fe7s3ehf"
-path="res://.godot/imported/ofenya_portrait_calm.png-ffb6ec6f1b508b8dddb1c050ec63e4cd.ctex"
+uid="uid://ds1qon6jmt4v4"
+path="res://.godot/imported/rs_budimir.png-6b166716008639f5ef26837462718e6f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/sprites/npc_drawn/ofenya/ofenya_portrait_calm.png"
-dest_files=["res://.godot/imported/ofenya_portrait_calm.png-ffb6ec6f1b508b8dddb1c050ec63e4cd.ctex"]
+source_file="res://assets/art/portraits/rs_budimir.png"
+dest_files=["res://.godot/imported/rs_budimir.png-6b166716008639f5ef26837462718e6f.ctex"]
 
 [params]
 

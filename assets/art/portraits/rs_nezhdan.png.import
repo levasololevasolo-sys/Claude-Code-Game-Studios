@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dlms2u0tat1e"
-path="res://.godot/imported/ofenya_portrait_warm.png-90b9839852f7ab6ea0565201f6aa2ad7.ctex"
+uid="uid://rsdgnmwn2uvn"
+path="res://.godot/imported/rs_nezhdan.png-b0b82a621249dd9495f6785a1c49a423.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/sprites/npc_drawn/ofenya/ofenya_portrait_warm.png"
-dest_files=["res://.godot/imported/ofenya_portrait_warm.png-90b9839852f7ab6ea0565201f6aa2ad7.ctex"]
+source_file="res://assets/art/portraits/rs_nezhdan.png"
+dest_files=["res://.godot/imported/rs_nezhdan.png-b0b82a621249dd9495f6785a1c49a423.ctex"]
 
 [params]
 

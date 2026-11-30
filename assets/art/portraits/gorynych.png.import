@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bn54whh1sf4wh"
-path="res://.godot/imported/potap_portrait_calm.png-c7f85d769044c968bf71fbcd7c39e2d9.ctex"
+uid="uid://c1opxk2kbyrei"
+path="res://.godot/imported/gorynych.png-60baf4f705f764e25a4e609920ef944e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/sprites/npc_drawn/potap/potap_portrait_calm.png"
-dest_files=["res://.godot/imported/potap_portrait_calm.png-c7f85d769044c968bf71fbcd7c39e2d9.ctex"]
+source_file="res://assets/art/portraits/gorynych.png"
+dest_files=["res://.godot/imported/gorynych.png-60baf4f705f764e25a4e609920ef944e.ctex"]
 
 [params]
 

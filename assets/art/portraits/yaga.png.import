@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dry7aykr4sgb"
-path="res://.godot/imported/bayun_portrait_calm.png-9df38eea522732b740c31f9a5b6feb2f.ctex"
+uid="uid://ciwfwlnot7xym"
+path="res://.godot/imported/yaga.png-afd8d1182b634a8c36aa6f6687e1c881.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/sprites/npc_drawn/bayun/bayun_portrait_calm.png"
-dest_files=["res://.godot/imported/bayun_portrait_calm.png-9df38eea522732b740c31f9a5b6feb2f.ctex"]
+source_file="res://assets/art/portraits/yaga.png"
+dest_files=["res://.godot/imported/yaga.png-afd8d1182b634a8c36aa6f6687e1c881.ctex"]
 
 [params]
 
