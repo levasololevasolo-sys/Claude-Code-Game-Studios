@@ -1,0 +1,21 @@
+{
+ "forms": {
+  "metelitsa": {
+   "anims": {
+    "idle": {
+     "fps": 6,
+     "frames": 6,
+     "loop": true
+    },
+    "kneel": {
+     "fps": 8,
+     "frames": 4,
+     "loop": false
+    }
+   },
+   "cell_h": 354,
+   "foot": 0.9432,
+   "h": 200
+  }
+ }
+}

@@ -47,8 +47,19 @@ static func id_here(tbl: Dictionary, tier: int, land: String = "") -> String:
 ## True when location `tier` may show its door: it has a mini-boss (of `land`
 ## when given, id_here) and the door was not shown in this location yet
 ## (`shown` = tiers already shown).
-static func door_ok(tbl: Dictionary, tier: int, shown: Array, land: String = "") -> bool:
-	return id_here(tbl, tier, land) != "" and not tier in shown
+## `release` (a release build, not OS.is_debug_build()): a mini-boss whose row
+## has no drawn "sheet" is out of the pool there (art-director TZ VD-02: the
+## code-drawn placeholder never ships; debug builds keep it for testing).
+static func door_ok(tbl: Dictionary, tier: int, shown: Array, land: String = "", release: bool = false) -> bool:
+	var id := id_here(tbl, tier, land)
+	return id != "" and not tier in shown and shippable(tbl, id, release)
+
+## True when mini-boss `id` may appear: always in a debug build, and in a
+## release build only with a drawn sheet (row "sheet" not empty). Pure.
+static func shippable(tbl: Dictionary, id: String, release: bool) -> bool:
+	if not release:
+		return true
+	return String(row(tbl, id).get("sheet", "")) != ""
 
 ## Where the door goes: Vector2i(fork, trail), or (-1, -1) when no fork fits.
 ## `trails` = gate count per fork. The preferred fork (door.pref_fork, clamped

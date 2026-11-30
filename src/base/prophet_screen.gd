@@ -156,7 +156,7 @@ func _draw() -> void:
 	draw_string(font, Vector2(panel.position.x + 40, 160), Loc.t("Пророк — кого звать в забег"), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(44), C_GOLD)
 	var on := ProphetRules.on_count(meta, tbl)
 	draw_string(font, Vector2(panel.position.x + 40, 206),
-		Loc.t("Призваны: %d из %d  ·  не меньше %d. Изгнанный бог не встретится в забеге." % [on, ids.size(), min_on]),
+		Loc.f("Призваны: %d из %d  ·  не меньше %d. Изгнанный бог не встретится в забеге.", [on, ids.size(), min_on]),
 		HORIZONTAL_ALIGNMENT_LEFT, panel.size.x - 80, UiFont.px(24), C_DIM)
 	for i in ids.size():
 		_card(font, rects[i], ids[i], i == sel)
@@ -185,10 +185,10 @@ func _card(font: Font, r: Rect2, g: String, hot: bool) -> void:
 	var tw := r.size.x - 150
 	draw_string(font, Vector2(tx, r.position.y + 46), Loc.t(String(row.get("name", g))), HORIZONTAL_ALIGNMENT_LEFT, tw, UiFont.px(32), Color(C_LINEN, a))
 	draw_string(font, Vector2(tx, r.position.y + 76), Loc.t(String(row.get("word", ""))), HORIZONTAL_ALIGNMENT_LEFT, tw, UiFont.px(20), Color(col, a))
-	var tip := String(row.get("tip", ""))
+	var tip := Loc.t(String(row.get("tip", "")))  # QA-05: translate, then wrap
 	var lines := _wrap(font, tip, tw, 18)
 	for k in mini(lines.size(), 3):
-		draw_string(font, Vector2(tx, r.position.y + 106 + k * 22), Loc.t(lines[k]), HORIZONTAL_ALIGNMENT_LEFT, tw, UiFont.px(18), Color(C_DIM, a))
+		draw_string(font, Vector2(tx, r.position.y + 106 + k * 22), lines[k], HORIZONTAL_ALIGNMENT_LEFT, tw, UiFont.px(18), Color(C_DIM, a))
 	var state := "призван" if lit else "изгнан"
 	draw_string(font, Vector2(r.position.x, r.end.y - 14), Loc.t(state), HORIZONTAL_ALIGNMENT_CENTER, 148, UiFont.px(20), C_GOLD if lit else C_RED)
 	if not lit:
@@ -200,7 +200,7 @@ static func _wrap(font: Font, text: String, w: float, fs: int) -> PackedStringAr
 	var cur := ""
 	for word in text.split(" ", false):
 		var t := word if cur == "" else cur + " " + word
-		if font.get_string_size(Loc.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(fs)).x > w and cur != "":
+		if font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(fs)).x > w and cur != "":
 			out.append(cur)
 			cur = word
 		else:

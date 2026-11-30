@@ -60,7 +60,7 @@ static func banner_text(rows: Array, p: int) -> String:
 	var n := ROMAN[clampi(p, 1, ROMAN.size()) - 1]
 	var r: Variant = rows[clampi(p, 1, rows.size()) - 1] if not rows.is_empty() else {}
 	var nm := String((r as Dictionary).get("name", "")) if r is Dictionary else ""
-	return n if nm == "" else "%s · %s" % [n, nm]
+	return n if nm == "" else "%s · %s" % [n, Loc.t(nm)]  # QA-05: the name is translated before the glue
 
 ## Banner opacity `t` s into a `dur` s banner (0.2 s in, 0.4 s out). Pure.
 static func banner_a(t: float, dur: float) -> float:
