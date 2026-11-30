@@ -44,8 +44,32 @@ uniform sampler2D cave_mid_tex : repeat_enable, filter_linear_mipmap;
 /** Height of the painted layers in module heights (1 = one module tall). */
 uniform float fit_rows = 1.0;
 group_uniforms;
+group_uniforms band_seams;
+/** LR-36: px over which a cave fades out toward a neighbouring open-sky room
+ * (left, right, above, below), so the surface backdrop and the cave meet in a
+ * soft band instead of a hard line at the room edge. 0 = hard edge. */
+uniform float edge_feather = 0.0;
+/** LR-37: moonlight shaft colour (the location's moon glow) and strength in
+ * underground rooms whose top touches an open-sky room; 0 = none. */
+uniform vec4 shaft_col : source_color = vec4(0.85, 0.88, 1.0, 1.0);
+uniform float shaft_a = 0.0;
+/** Shaft width as a share of a module, and its lean (x px per y px). */
+uniform float shaft_w = 0.32;
+uniform float shaft_lean = 0.22;
+group_uniforms;
 
 varying vec2 wpos;
+
+// Room info of module `m` (zero outside the grid).
+vec4 room_at(vec2 m) {
+	if (m.x < 0.0 || m.y < 0.0 || m.x >= grid_size.x || m.y >= grid_size.y) return vec4(0.0);
+	return texture(rooms, (m + 0.5) / grid_size);
+}
+// 1 when module `m` is an open-sky room (a room of the surface band).
+float sky_at(vec2 m) {
+	vec4 i = room_at(m);
+	return (i.a > 0.5 && i.r < 0.5) ? 1.0 : 0.0;
+}
 
 void vertex() {
 	wpos = VERTEX;
@@ -173,5 +197,30 @@ void fragment() {
 	// depth: darker toward the room's top (vault in shadow), faint bounce light low
 	float vy = clamp((wpos.y - top_y) / (module_px.y * 1.2), 0.0, 1.0);
 	col *= mix(mix(0.75, 0.9, 1.0 - proc), mix(1.15, 1.0, 1.0 - proc), smoothstep(0.0, 0.8, vy));
-	COLOR = vec4(col, 1.0);
+	// LR-37: a moonlight shaft from an open-sky room straight above this room's
+	// top, leaning, widening and fading as it falls.
+	if (shaft_a > 0.0) {
+		float top_row = floor(top_y / module_px.y + 0.5);
+		float fall = wpos.y - top_y;
+		vec2 src = vec2(floor((wpos.x - fall * shaft_lean) / module_px.x), top_row - 1.0);
+		if (fall > 0.0 && sky_at(src) > 0.5) {
+			float cx = (src.x + 0.5) * module_px.x + fall * shaft_lean;
+			float hw = module_px.x * shaft_w * (0.5 + fall / (module_px.y * 3.0));
+			float across = 1.0 - smoothstep(hw * 0.35, hw, abs(wpos.x - cx));
+			float down = 1.0 - smoothstep(0.0, module_px.y * 1.6, fall);
+			float dust = 0.85 + 0.15 * vnoise(vec2(wpos.x * 0.02, wpos.y * 0.01 - TIME * 0.3));
+			col += shaft_col.rgb * shaft_a * across * down * dust;
+		}
+	}
+	// LR-36: fade out toward a neighbouring open-sky room.
+	float a = 1.0;
+	if (edge_feather > 0.0) {
+		vec2 lo = wpos - m * module_px;
+		vec2 hi = module_px - lo;
+		a = min(a, mix(1.0, smoothstep(0.0, edge_feather, lo.x), sky_at(m + vec2(-1.0, 0.0))));
+		a = min(a, mix(1.0, smoothstep(0.0, edge_feather, hi.x), sky_at(m + vec2(1.0, 0.0))));
+		a = min(a, mix(1.0, smoothstep(0.0, edge_feather, lo.y), sky_at(m + vec2(0.0, -1.0))));
+		a = min(a, mix(1.0, smoothstep(0.0, edge_feather, hi.y), sky_at(m + vec2(0.0, 1.0))));
+	}
+	COLOR = vec4(col, a);
 }

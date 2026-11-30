@@ -3,7 +3,8 @@
 ## builds the graph level, puts the hero in surface rooms from the start to the
 ## far end and in underground rooms of both depth bands, and saves one strip per
 ## location: bg-<tier>-surface.png (4 spots left to right) and
-## bg-<tier>-under.png (4 underground spots). Started by world.gd with
+## bg-<tier>-under.png (4 underground spots), bg-<tier>-skylight.png (underground
+## rooms right under an open-sky room, LR-36/37). Started by world.gd with
 ## `-- --bg-check=<dir>` (`--bg-tiers=4,5` picks other locations); run with `--fresh --save=user://bg_save.json`.
 extends Node
 
@@ -117,6 +118,17 @@ func _run() -> void:
 		_note("tier %d: %d surface rooms, %d underground, level %d x %d px" % [tier, surf.size(), under.size(), int(lr.layout.w), int(lr.layout.h)])
 		await _strip(pick.call(surf), "bg-%d-surface.png" % tier)
 		await _strip(pick.call(under), "bg-%d-under.png" % tier)
+		# LR-36 / LR-37: underground rooms right under an open-sky room (a
+		# moonlight shaft and a soft seam where the cave meets the surface).
+		var lit: Array = []
+		for r: Dictionary in under:
+			for q: Dictionary in surf:
+				if int(q.y) + int(q.h) == int(r.y) and int(q.x) < int(r.x) + int(r.w) and int(r.x) < int(q.x) + int(q.w):
+					lit.append(r)
+					break
+		_note("tier %d: %d rooms under open sky" % [tier, lit.size()])
+		if not lit.is_empty():
+			await _strip(pick.call(lit), "bg-%d-skylight.png" % tier)
 	var f := FileAccess.open(out_dir.path_join("bg-check-log.txt"), FileAccess.WRITE)
 	f.store_string("\n".join(_log) + "\n")
 	f.close()
