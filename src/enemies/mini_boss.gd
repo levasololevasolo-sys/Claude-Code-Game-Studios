@@ -62,6 +62,8 @@ var swap_b: float = 0.0
 var pull_hit: bool = false
 ## Wind-up length of the current move (squash and lid progress).
 var wind_total: float = 1.0
+## Water drops and spray of the water moves (Водяной): {p, v, life, max, r, c}.
+var drops: Array[Dictionary] = []
 var _covers_set: bool = false
 var _sheets: BossSheets
 
@@ -359,6 +361,7 @@ func start_move(id: String, hp_pos: Vector2) -> void:
 	var kind := String(mv.get("kind", "zone"))
 	attack_log.append(id)
 	st = kind + "_w"
+	_sfx("wind")
 	wind_total = windup(float(mv.get("wind", 0.8)) * wind_k, fast(), stat("min_windup"))
 	t = wind_total
 	match kind:
@@ -393,8 +396,10 @@ func _fire(hp_pos: Vector2) -> void:
 		"pull":
 			st = "pull"
 			t = float(mv.get("act", 1.5))
+			_sfx("act")
 		"summon":
 			_summon_mb()
+			_sfx("act")
 			_rest(0.0)
 		"swap":
 			_swap(hp_pos)
@@ -442,7 +447,9 @@ func _lay_zone(hp_pos: Vector2) -> void:
 	for i in xs.size():
 		hazards.append({ "kind": "mzone", "x": _clamp_x(xs[i]), "t": -step * i, "warn": float(mv.get("warn", 0.9)),
 			"act": float(mv.get("act", 0.4)), "w": float(mv.get("w", 110.0)), "h": float(mv.get("h", 200.0)),
-			"look": String(mv.get("look", "spout")), "dmgk": float(mv.get("dmgk", 1.0)), "hit": false })
+			"look": String(mv.get("look", "spout")), "dmgk": float(mv.get("dmgk", 1.0)), "hit": false,
+			"sfx": (mv.get("sfx", {}) as Dictionary).get("act", "") })
+	_sfx("warn")
 
 func _tick_pull(dt: float, hp_pos: Vector2) -> void:
 	var p := hero()
@@ -502,6 +509,8 @@ func _summon_mb() -> void:
 		if bool(Tune.row("enemies", String(kinds[j])).get("flies", false)):
 			y = ground() - float(mv.get("fly_dy", 160.0))
 		minions.append(e)
+		if String(mv.get("look", "")) == "drowned":
+			_splash(Vector2(x, ground()), 14, 260.0)
 		if world:
 			world.spawn_enemy(e, Vector2(x, y), -1, false, rng.randi())
 		else:
@@ -562,12 +571,22 @@ func _tick_hazards_mb(dt: float, hp_pos: Vector2) -> void:
 						and hp_pos.y > g - float(hz.h) and hp_pos.y < g + 40.0 and _hero_open():
 					hz.hit = true
 					hurt_hero(dmg * float(hz.dmgk), Hit.Kind.PROJECTILE)
-				if float(hz.t) >= warn and float(hz.t) - dt < warn and world:
-					world.add_shake(5.0)
+				if float(hz.t) >= warn and float(hz.t) - dt < warn:
+					if world:
+						world.add_shake(5.0)
+					if String(hz.look) == "spout":
+						_splash(Vector2(float(hz.x), g), 18, 420.0)
+					_sfx_id(String(hz.get("sfx", "")), Vector2(float(hz.x), g))
 			"mline":
 				if float(hz.wait) > 0.0:
 					hz.wait = float(hz.wait) - dt
+					if float(hz.wait) <= 0.0 and int(hz.dir) == face:
+						_sfx("act")
 					continue
+				if String(hz.look) == "wave" and rng.randf() < dt * 30.0:
+					drops.append({ "p": Vector2(float(hz.x) - int(hz.dir) * 6.0, g - float(hz.h) * 0.9),
+						"v": Vector2(-int(hz.dir) * rng.randf_range(40, 140), -rng.randf_range(120, 260)), "life": 0.6, "max": 0.6,
+						"r": rng.randf_range(2.0, 4.0) })
 				hz.t = float(hz.t) - dt
 				hz.x = float(hz.x) + int(hz.dir) * float(hz.v) * dt
 				if _out(float(hz.x)):
@@ -575,10 +594,51 @@ func _tick_hazards_mb(dt: float, hp_pos: Vector2) -> void:
 				if not hz.hit and absf(hp_pos.x - float(hz.x)) < float(hz.w) and hp_pos.y > g - float(hz.h) and hp_pos.y < g + 40.0 and _hero_open():
 					hz.hit = true
 					hurt_hero(dmg * float(hz.dmgk), Hit.Kind.PROJECTILE)
+	_tick_drops(dt)
+	if st == "pull" and rng.randf() < dt * 40.0:
+		# The whirlpool drags water in: streaks run toward its eye along the floor.
+		var r := float(mv.get("r", 120.0)) * 1.6
+		var sd := -1.0 if rng.randf() < 0.5 else 1.0
+		drops.append({ "p": Vector2(position.x + sd * r, g - rng.randf_range(2, 10)), "v": Vector2(-sd * rng.randf_range(260, 380), 0.0),
+			"life": 0.5, "max": 0.5, "r": rng.randf_range(2.0, 3.5), "streak": true, "grav": 0.0 })
 	hazards.assign(hazards.filter(func(hz: Dictionary) -> bool:
 		if String(hz.kind) == "mzone":
 			return float(hz.t) < float(hz.warn) + float(hz.act) + 0.25
 		return float(hz.t) > 0.0))
+
+## Plays this move's `key` sound (mini_bosses.json move "sfx": {wind, warn,
+## act}) near the boss; nothing when the move has none.
+func _sfx(key: String) -> void:
+	_sfx_id(String((mv.get("sfx", {}) as Dictionary).get(key, "")), position)
+
+func _sfx_id(id: String, at: Vector2) -> void:
+	if id == "" or not is_inside_tree():
+		return
+	var au := get_node_or_null("/root/Audio")
+	if au:
+		au.call("play_near", StringName(id), at)
+
+## Throws `n` water drops up from `at` (speed up to `up` px/s).
+func _splash(at: Vector2, n: int, up: float) -> void:
+	for i in n:
+		var a := rng.randf_range(-PI * 0.85, -PI * 0.15)
+		drops.append({ "p": at + Vector2(rng.randf_range(-20, 20), -4.0), "v": Vector2.from_angle(a) * rng.randf_range(up * 0.4, up),
+			"life": rng.randf_range(0.5, 0.9), "max": 0.9, "r": rng.randf_range(2.5, 5.0) })
+
+## Moves the drops (gravity, the floor ends them).
+func _tick_drops(dt: float) -> void:
+	if drops.is_empty():
+		return
+	var g := ground()
+	for d: Dictionary in drops:
+		d.life = float(d.life) - dt
+		var v: Vector2 = d.v
+		v.y += float(d.get("grav", 1400.0)) * dt
+		d.v = v
+		d.p = (d.p as Vector2) + v * dt
+		if (d.p as Vector2).y > g:
+			d.life = 0.0
+	drops.assign(drops.filter(func(d: Dictionary) -> bool: return float(d.life) > 0.0))
 
 # ---------------- geometry ----------------
 
@@ -720,6 +780,12 @@ func _draw() -> void:
 	if _sheets and _draw_sheet(sx, sy, bob - lift):
 		_draw_overlay_mb()
 		return
+	# The code-drawn look is a debug placeholder only (art-director TZ VD-02):
+	# a release build never ships it (MiniBossRules.shippable keeps such a
+	# mini-boss out of the pool there).
+	if not OS.is_debug_build():
+		_draw_overlay_mb()
+		return
 	draw_set_transform(Vector2(0, bob - lift), 0.0, Vector2(face * sx, sy))
 	var mod_a := 0.4 if veil_t > 0.0 else 1.0
 	modulate.a = mod_a if not dead else modulate.a
@@ -738,15 +804,24 @@ func _draw() -> void:
 	_draw_rim(sx, sy, bob - lift)
 	_draw_overlay_mb()
 
-## The drawn sheet: form = id; the anim from sheet_anim(), idle when the
-## sheet lacks it.
+## The drawn sheet: form = id; the anim from sheet_anim(), through
+## sheet_fallback() when the set lacks it.
 func _draw_sheet(sx: float, sy: float, dy: float) -> bool:
 	var anim_id := sheet_anim(st, String(mv.get("anim", "attack1")), dead,
 		finisher != null and is_instance_valid(finisher), absf(vel.x) > 5.0)
-	if not _sheets.has(mb_id, anim_id):
-		anim_id = "idle"
+	anim_id = sheet_fallback(anim_id, func(a: String) -> bool: return _sheets.has(mb_id, a))
 	var mod := Color(3, 3, 3) if flash > 0.0 else Color.WHITE
 	return _sheets.draw(self, mb_id, anim_id, anim, Vector2(0, dy), face, (sx + sy) * 0.5, mod)
+
+## The anim drawn while a sheet set is partial: the anim itself, else death
+## sinks to the kneel (both end on the ground), else idle. Pure (tested):
+## `has` says whether the set holds an anim.
+static func sheet_fallback(anim_id: String, has: Callable) -> String:
+	if bool(has.call(anim_id)):
+		return anim_id
+	if anim_id == "death" and bool(has.call("kneel")):
+		return "kneel"
+	return "idle"
 
 ## Sheet anim for a state. Pure (tested): kneel while the finisher waits,
 ## death when dead, the move's anim (attack1..3) while a move plays, move
@@ -987,15 +1062,10 @@ func _draw_fx() -> void:
 	_draw_late_fx(g, k)
 	match st:
 		"pull_w", "pull":
-			var r := float(mv.get("r", 120.0))
-			var kk := k if st == "pull_w" else 1.0
-			for i in 3:
-				var rr := r * (1.4 - i * 0.3) * (1.0 - 0.1 * sin(anim * 6.0 + i))
-				_fx.draw_set_transform(position + Vector2(0, -8), 0.0, Vector2(1.0, 0.3))
-				_fx.draw_arc(Vector2.ZERO, rr, anim * 3.0 + i, anim * 3.0 + i + 4.5, 24, INK, 7.0)
-				_fx.draw_arc(Vector2.ZERO, rr, anim * 3.0 + i, anim * 3.0 + i + 4.5, 24, Color(0.6, 0.85, 0.8, 0.85), 3.5)
-			_fx.draw_circle(Vector2.ZERO, r, Color(threat_col(t if st == "pull" else 1.0), zone_fill(kk)))
-			_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			_whirl_fx(g, k if st == "pull_w" else 1.0)
+		"summon_w":
+			if String(mv.get("look", "")) == "drowned":
+				_puddles_fx(g, k)
 		"cone_w", "cone":
 			var m := mouth_at()
 			var ln := float(mv.get("len", 600.0))
@@ -1052,6 +1122,220 @@ func _draw_fx() -> void:
 				_zone_fx(hz, g)
 			"mline":
 				_line_fx(hz, g)
+	if not dead:
+		_drops_fx()
+
+# ---------------- water moves (Водяной) ----------------
+
+## Water of the water moves: deep, body, light, foam (art bible swamp water).
+const WATER_DEEP: Color = Color("#1f4a5c")
+const WATER_BODY: Color = Color("#3f86a3")
+const WATER_LIGHT: Color = Color("#9fd8e6")
+const WATER_FOAM: Color = Color("#eefaff")
+
+## A flat ellipse on the floor (squash `sy`), filled.
+func _floor_ellipse(c: Vector2, rx: float, sy: float, col: Color) -> void:
+	_fx.draw_set_transform(c, 0.0, Vector2(1.0, sy))
+	_fx.draw_circle(Vector2.ZERO, rx, col)
+	_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+## A flat ring on the floor.
+func _floor_ring(c: Vector2, rx: float, sy: float, col: Color, wdt: float, a0: float = 0.0, a1: float = TAU) -> void:
+	_fx.draw_set_transform(c, 0.0, Vector2(1.0, sy))
+	_fx.draw_arc(Vector2.ZERO, rx, a0, a1, 32, col, wdt / maxf(sy, 0.2) * 0.5)
+	_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+## Spout (zone look "spout"): the water boils in a spreading pool with rings and
+## bubbles while it warns (threat rim on the pool, a thin threat column so the
+## reach reads), then a geyser bursts up with a foam crown and falls back.
+func _spout_fx(hz: Dictionary, g: float) -> void:
+	var x := float(hz.x)
+	var hw := float(hz.w) * 0.5
+	var zt := float(hz.t)
+	var warn := float(hz.warn)
+	var act := float(hz.act)
+	var hh := float(hz.h)
+	var seed_k := fposmod(x * 0.013, 1.0)
+	if zt < warn:
+		var kk := clampf(zt / maxf(warn, 0.01), 0.0, 1.0)
+		var th := threat_col(warn - zt)
+		# the column the spout will fill: a faint threat wash with inked edges
+		var top := g - hh
+		var clear := Color(th, 0.0)
+		_fx.draw_polygon(PackedVector2Array([Vector2(x - hw, top), Vector2(x + hw, top), Vector2(x + hw, g), Vector2(x - hw, g)]),
+			PackedColorArray([clear, clear, Color(th, 0.08 + 0.22 * kk), Color(th, 0.08 + 0.22 * kk)]))
+		for ex: float in [x - hw, x + hw]:
+			var y0 := g - hh * (0.25 + 0.75 * kk)
+			_fx.draw_line(Vector2(ex, y0), Vector2(ex, g), Color(th, 0.55), 2.0)
+		# the boiling pool
+		var pr := hw * (0.5 + 0.6 * kk)
+		_floor_ellipse(Vector2(x, g - 2.0), pr + 6.0, 0.26, Color(INK, 0.75))
+		_floor_ellipse(Vector2(x, g - 2.0), pr, 0.26, Color(WATER_DEEP, 0.95))
+		_floor_ellipse(Vector2(x, g - 3.0), pr * 0.7, 0.22, Color(WATER_BODY, 0.9))
+		_floor_ring(Vector2(x, g - 2.0), pr + 3.0, 0.26, th, 4.0)
+		for i in 3:
+			var ph := fmod(anim * 1.6 + i / 3.0 + seed_k, 1.0)
+			_floor_ring(Vector2(x, g - 3.0), pr * (0.25 + 0.75 * ph), 0.24, Color(WATER_LIGHT, 0.8 * (1.0 - ph)), 3.0)
+		# bubbles rising, faster and bigger toward the burst
+		for i in 6:
+			var ph2 := fmod(anim * (1.2 + kk * 2.0) + i * 0.17 + seed_k, 1.0)
+			var bx := x + sin(i * 2.3 + seed_k * 6.0) * pr * 0.6
+			var by := g - 4.0 - ph2 * (14.0 + 50.0 * kk)
+			var br := 2.0 + 3.5 * kk * (1.0 - ph2)
+			_fx.draw_circle(Vector2(bx, by), br + 1.5, Color(INK, 0.6 * (1.0 - ph2)))
+			_fx.draw_circle(Vector2(bx, by), br, Color(WATER_FOAM, 0.85 * (1.0 - ph2)))
+		return
+	# The geyser: up fast, holds while it hits, sinks back after.
+	var k2 := (zt - warn) / maxf(act, 0.01)
+	var up := minf(k2 * 4.0, 1.0)
+	var sink := clampf((zt - warn - act) / 0.25, 0.0, 1.0)
+	var top2 := g - hh * up * (1.0 - sink)
+	var cw := hw * (0.62 + 0.08 * sin(anim * 30.0))
+	var n := 10
+	var left := PackedVector2Array()
+	var right := PackedVector2Array()
+	for i in n + 1:
+		var f := float(i) / n
+		var y := lerpf(g, top2, f)
+		var wob := sin(anim * 18.0 + f * 9.0 + seed_k * 7.0) * 6.0 * f
+		var wdt := cw * lerpf(1.15, 0.7, f)
+		left.append(Vector2(x - wdt + wob, y))
+		right.append(Vector2(x + wdt + wob, y))
+	var col := PackedVector2Array()
+	col.append_array(left)
+	var rr := right.duplicate()
+	rr.reverse()
+	col.append_array(rr)
+	var ink := col.duplicate()
+	ink.append(col[0])
+	_fx.draw_colored_polygon(col, Color(WATER_BODY, 0.92 * (1.0 - sink * 0.6)))
+	_fx.draw_polyline(ink, Color(INK, 0.9 * (1.0 - sink)), 5.0)
+	# light core and streaks
+	var core := PackedVector2Array()
+	for i in n + 1:
+		var f2 := float(i) / n
+		core.append(Vector2(x - cw * 0.25 + sin(anim * 22.0 + f2 * 8.0) * 4.0 * f2, lerpf(g, top2, f2)))
+	_fx.draw_polyline(core, Color(WATER_LIGHT, 0.9 * (1.0 - sink)), 7.0)
+	for i in 3:
+		var sx := x + (float(i) - 1.0) * cw * 0.55
+		var ph3 := fmod(anim * 3.0 + i * 0.33, 1.0)
+		_fx.draw_line(Vector2(sx, lerpf(g, top2, ph3)), Vector2(sx, lerpf(g, top2, minf(ph3 + 0.25, 1.0))), Color(WATER_FOAM, 0.7 * (1.0 - sink)), 2.5)
+	# foam crown
+	if up > 0.2 and sink < 1.0:
+		for i in 7:
+			var a := -PI + PI * float(i) / 6.0
+			var cr := (9.0 + 5.0 * sin(anim * 20.0 + i)) * (1.0 - sink)
+			var cp := Vector2(x, top2) + Vector2(cos(a) * cw * 0.9, sin(a) * 16.0)
+			_fx.draw_circle(cp, cr + 2.5, Color(INK, 0.8))
+			_fx.draw_circle(cp, cr, WATER_FOAM)
+	# the splash ring at the base
+	_floor_ellipse(Vector2(x, g - 2.0), hw * (0.9 + 0.3 * up), 0.24, Color(WATER_DEEP, 0.9 * (1.0 - sink)))
+	_floor_ring(Vector2(x, g - 2.0), hw * (1.0 + 0.5 * k2), 0.24, Color(WATER_FOAM, 0.9 * (1.0 - sink)), 4.0)
+
+## Wave (line look "wave"): while it gathers, the water swells at its start
+## with a threat arrow on the floor; then a curling wave runs, foam on its
+## crest, spray behind, a wet trail on the floor.
+func _wave_fx(hz: Dictionary, g: float) -> void:
+	var x := float(hz.x)
+	var hh := float(hz.h)
+	var d := float(int(hz.dir))
+	var ww := float(hz.w)
+	if float(hz.wait) > 0.0:
+		var th := threat_col(float(hz.wait))
+		var kk := 1.0 - float(hz.wait) / maxf(float(hz.get("pre", 0.4)), 0.01)
+		var sw := hh * 0.45 * kk
+		var hump := PackedVector2Array([Vector2(x - ww * 1.2, g), Vector2(x - ww * 0.4, g - sw), Vector2(x + ww * 0.4, g - sw * 0.9), Vector2(x + ww * 1.2, g)])
+		_fx.draw_colored_polygon(hump, Color(WATER_BODY, 0.9))
+		_fx.draw_polyline(hump, INK, 4.0)
+		var tip := x + d * (70.0 + 110.0 * kk)
+		_fx.draw_line(Vector2(x, g - 6.0), Vector2(tip, g - 6.0), Color(INK, 0.9), 8.0)
+		_fx.draw_line(Vector2(x, g - 6.0), Vector2(tip, g - 6.0), th, 4.0)
+		_fx.draw_colored_polygon(PackedVector2Array([Vector2(tip + d * 16.0, g - 6.0), Vector2(tip, g - 16.0), Vector2(tip, g + 4.0)]), th)
+		return
+	# wet trail
+	_fx.draw_line(Vector2(x - d * ww, g - 1.0), Vector2(x - d * (ww + 220.0), g - 1.0), Color(WATER_DEEP, 0.55), 5.0)
+	var wob := sin(anim * 14.0) * 3.0
+	var back := x - d * ww * 1.6
+	var crest := Vector2(x + d * ww * 0.1, g - hh - wob)
+	var lip := Vector2(x + d * ww * 0.75, g - hh * 0.62)
+	var body := PackedVector2Array([Vector2(back, g), Vector2(x - d * ww * 0.8, g - hh * 0.55), crest,
+		Vector2(x + d * ww * 0.55, g - hh * 0.95), lip, Vector2(x + d * ww * 0.5, g - hh * 0.4), Vector2(x + d * ww * 0.85, g)])
+	if d < 0:
+		body.reverse()
+	_fx.draw_colored_polygon(body, Color(WATER_BODY, 0.95))
+	var ol := body.duplicate()
+	ol.append(body[0])
+	_fx.draw_polyline(ol, INK, 5.0)
+	# inner light band under the crest
+	_fx.draw_polyline(PackedVector2Array([Vector2(x - d * ww * 0.9, g - hh * 0.35), Vector2(x - d * ww * 0.2, g - hh * 0.7), Vector2(x + d * ww * 0.35, g - hh * 0.72)]),
+		Color(WATER_LIGHT, 0.85), 5.0)
+	# foam on the crest and the curl
+	for i in 5:
+		var f := float(i) / 4.0
+		var fp := crest.lerp(lip, f) + Vector2(0, sin(anim * 16.0 + i) * 2.0)
+		var fr := 6.0 - f * 2.0
+		_fx.draw_circle(fp, fr + 2.0, Color(INK, 0.85))
+		_fx.draw_circle(fp, fr, WATER_FOAM)
+
+## Whirlpool (pull): an ink-edged pool on the floor with spiral arms turning
+## in; the reach ring in the threat colour (white in the last blink).
+func _whirl_fx(g: float, kk: float) -> void:
+	var r := float(mv.get("r", 120.0))
+	var c := Vector2(position.x, g - 3.0)
+	var sy := 0.3
+	var rr := r * (0.55 + 0.45 * kk)
+	_floor_ellipse(c, rr * 1.45 + 6.0, sy, Color(INK, 0.7 * kk))
+	_floor_ellipse(c, rr * 1.45, sy, Color(WATER_DEEP, 0.9 * kk))
+	_floor_ellipse(c, rr * 0.9, sy, Color(WATER_BODY, 0.8 * kk))
+	_floor_ellipse(c, rr * 0.35, sy, Color(INK, 0.85 * kk))
+	var spin := anim * (3.0 + 3.0 * kk)
+	for arm in 4:
+		var pts := PackedVector2Array()
+		for i in 13:
+			var f := float(i) / 12.0
+			var a := spin + arm * TAU / 4.0 + f * 3.2
+			var rad := rr * 1.4 * (1.0 - f * 0.85)
+			pts.append(c + Vector2(cos(a) * rad, sin(a) * rad * sy))
+		_fx.draw_polyline(pts, Color(INK, 0.8 * kk), 5.0)
+		_fx.draw_polyline(pts, Color(WATER_FOAM if arm % 2 == 0 else WATER_LIGHT, 0.9 * kk), 2.5)
+	# white in the last blink before the wind-up ends and before the grab lands
+	_floor_ring(c, r, sy, threat_col(t), 5.0)
+
+## Drowners (summon look "drowned"): pools open where they will rise, bubbling,
+## with a hand-shaped ripple; the splash comes when they climb out.
+func _puddles_fx(g: float, kk: float) -> void:
+	var kinds: Array = mv.get("kinds", [])
+	var room := maxi(int(mv.get("cap", 3)) - minions.filter(func(m: Variant) -> bool: return is_instance_valid(m) and not (m as Enemy).dead).size(), 0)
+	for j in mini(kinds.size(), room):
+		var sd := -1.0 if j % 2 == 0 else 1.0
+		var px := _clamp_x(position.x + sd * float(mv.get("dx", 180.0)) * float(1 + (j >> 1)))
+		var c := Vector2(px, g - 2.0)
+		var pr := 34.0 * (0.3 + 0.7 * kk)
+		_floor_ellipse(c, pr + 5.0, 0.28, Color(INK, 0.7))
+		_floor_ellipse(c, pr, 0.28, Color(WATER_DEEP, 0.95))
+		for i in 2:
+			var ph := fmod(anim * 1.4 + i * 0.5 + j * 0.3, 1.0)
+			_floor_ring(c, pr * (0.3 + 0.9 * ph), 0.26, Color(WATER_LIGHT, 0.8 * (1.0 - ph)), 3.0)
+		if kk > 0.5:
+			# fingers break the surface
+			for f in 3:
+				var fx := px + (f - 1) * 7.0
+				var fh := (kk - 0.5) * 2.0 * (10.0 + f % 2 * 5.0)
+				_fx.draw_line(Vector2(fx, g - 3.0), Vector2(fx + sd * 2.0, g - 3.0 - fh), INK, 5.0)
+				_fx.draw_line(Vector2(fx, g - 3.0), Vector2(fx + sd * 2.0, g - 3.0 - fh), Color("#7d9a86"), 2.5)
+
+## Water drops and floor streaks.
+func _drops_fx() -> void:
+	for d: Dictionary in drops:
+		var a := clampf(float(d.life) / maxf(float(d.max), 0.01), 0.0, 1.0)
+		var p := d.p as Vector2
+		var rr := float(d.r)
+		if bool(d.get("streak", false)):
+			var v := d.v as Vector2
+			_fx.draw_line(p, p - v.normalized() * 22.0, Color(WATER_FOAM, 0.8 * a), rr)
+			continue
+		_fx.draw_circle(p, rr + 1.5, Color(INK, 0.7 * a))
+		_fx.draw_circle(p, rr, Color(WATER_LIGHT, 0.95 * a))
 
 ## A grave slab Вий's servants raised: cover from the gaze.
 func _slab(c: Vector3, g: float) -> void:
@@ -1073,6 +1357,9 @@ func _zone_fx(hz: Dictionary, g: float) -> void:
 	if zt < 0.0:
 		return
 	var look := String(hz.look)
+	if look == "spout":
+		_spout_fx(hz, g)
+		return
 	if zt < warn:
 		var kk := zt / maxf(warn, 0.01)
 		var th := threat_col(warn - zt)
@@ -1142,6 +1429,9 @@ func _line_fx(hz: Dictionary, g: float) -> void:
 	var hh := float(hz.h)
 	var d := int(hz.dir)
 	var look := String(hz.look)
+	if look == "wave":
+		_wave_fx(hz, g)
+		return
 	if float(hz.wait) > 0.0:
 		var th := threat_col(float(hz.wait))
 		var kk := 1.0 - float(hz.wait) / maxf(float(hz.get("pre", 0.4)), 0.01)
@@ -1172,27 +1462,24 @@ func _line_fx(hz: Dictionary, g: float) -> void:
 	# the furrow it leaves
 	_fx.draw_line(Vector2(x - ww * d, g - 2.0), Vector2(x - (ww + 90.0) * d, g - 2.0), Color(col, 0.5), 4.0)
 
-## The boss bar: name, nickname under it, the phase mark, the floating line.
+## The screen BossBar (UX-5): the name, the nickname to its right (a mini
+## boss has no folk weakness), its own bar colours.
+func bar_info() -> Dictionary:
+	var d := super()
+	d.name = Loc.t(title)
+	d.colour = Color("#c8503e") if phase >= 2 else Color("#d8a34a")
+	if String(d.weak) == "":
+		d.weak = Loc.t(String(stats.get("nick", "")))
+		d.weak_colour = Color("#e8dcb8")
+	return d
+
+## The bubble points over the head (and the flight height of a flyer).
+func bubble_anchor() -> Vector2:
+	return position + Vector2(0, -h - 20.0 - float(stats.get("flies_h", 0.0)))
+
+## The bar, name and line are the screen BossBar (UX-5).
 func _draw_ui() -> void:
-	var font: Font = ThemeDB.fallback_font
-	var at := position + Vector2(0, -h - 46 - float(stats.get("flies_h", 0.0)))
-	if not dead:
-		var bw := 220.0
-		_ui.draw_rect(Rect2(at.x - bw / 2.0 - 2, at.y - 2, bw + 4, 12), INK)
-		_ui.draw_rect(Rect2(at.x - bw / 2.0, at.y, bw * maxf(hp, 0.0) / maxf(max_hp, 1.0), 8), Color("#c8503e") if phase >= 2 else Color("#d8a34a"))
-		for m: Variant in stats.get("phase_marks", []):
-			var mx := at.x - bw / 2.0 + bw * float(m)
-			_ui.draw_line(Vector2(mx, at.y - 2), Vector2(mx, at.y + 10), Color.WHITE, 2.0)
-		_ui.draw_string_outline(font, at + Vector2(-bw, -8), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, bw * 2.0, 20, 5, INK)
-		_ui.draw_string(font, at + Vector2(-bw, -8), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, bw * 2.0, 20, Color("#ffcf8a"))
-		var nick := String(stats.get("nick", ""))
-		_ui.draw_string_outline(font, at + Vector2(-bw, 26), Loc.t(nick), HORIZONTAL_ALIGNMENT_CENTER, bw * 2.0, 14, 4, INK)
-		_ui.draw_string(font, at + Vector2(-bw, 26), Loc.t(nick), HORIZONTAL_ALIGNMENT_CENTER, bw * 2.0, 14, Color("#e8dcb8"))
-	if line_t > 0.0 and line != "":
-		var a := clampf(line_t * 2.0, 0.0, 1.0)
-		var lp := at + Vector2(-360, -36)
-		_ui.draw_string_outline(font, lp, Loc.t("«%s»" % line), HORIZONTAL_ALIGNMENT_CENTER, 720, 26, 6, Color(0, 0, 0, a))
-		_ui.draw_string(font, lp, Loc.t("«%s»" % line), HORIZONTAL_ALIGNMENT_CENTER, 720, 26, Color(0.85, 1.0, 0.75, a))
+	pass
 
 # ---------------- Витки Нави (design/gdd/navi-turns.md §3.7, F7) ----------------
 # On a виток a Хозяин места takes hp ×(1 + hp_per_level·N) and damage

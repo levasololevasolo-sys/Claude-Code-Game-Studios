@@ -78,3 +78,26 @@ func draw(ci: CanvasItem, form: String, anim: String, time: float, feet: Vector2
 	ci.draw_texture_rect_region(t2, Rect2(-fw * 0.5, -fh * foot, fw, fh), Rect2(fi * fw, 0, fw, fh), mod)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	return true
+
+## Draws only the lower part of frame `fi` of form/anim: from the feet up to
+## `keep` world px (a doused brazier is its bowl without the flame). Same
+## placement as draw(). True when drawn.
+func draw_lower(ci: CanvasItem, form: String, anim: String, fi: int, feet: Vector2, keep: float, mod: Color = Color.WHITE) -> bool:
+	var t2 := tex(form, anim)
+	if t2 == null:
+		return false
+	var f: Dictionary = (meta.get("forms", {}) as Dictionary).get(form, {})
+	var n := maxi(int(anim_row(form, anim).get("frames", 1)), 1)
+	var fw := float(t2.get_width()) / n
+	var fh := float(t2.get_height())
+	var sc := float(f.get("h", fh)) / maxf(float(f.get("cell_h", fh)), 1.0)
+	var y0 := lower_src_top(fh, float(f.get("foot", 0.95)), keep, sc)
+	ci.draw_set_transform(feet, 0.0, Vector2(sc, sc))
+	ci.draw_texture_rect_region(t2, Rect2(-fw * 0.5, y0 - fh * float(f.get("foot", 0.95)), fw, fh - y0), Rect2(clampi(fi, 0, n - 1) * fw, y0, fw, fh - y0), mod)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	return true
+
+## Source row where draw_lower() starts: `keep` world px above the foot line
+## of a cell `fh` px tall at scale `sc`, clamped to the cell. Pure.
+static func lower_src_top(fh: float, foot: float, keep: float, sc: float) -> float:
+	return clampf(fh * foot - keep / maxf(sc, 0.0001), 0.0, fh)

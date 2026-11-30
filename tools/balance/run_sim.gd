@@ -5,6 +5,9 @@
 ## Builds are sampled per location (tools/balance/model_cfg.json), levels are
 ## the real LevelGen output (kills and chests per location), every number goes
 ## through BalanceModel (tools/balance/balance_model.gd).
+## `-- --route=1,3,2,4,5` adds one route order to the ROUTE table (TZ GD-01 /
+## LD-4; repeatable); without it the table runs both orders of the route_swap
+## slots, linear first. `--route-only` prints only the levels and that table.
 extends Node
 
 const FILES := ["navi", "navi_legacy", "tuning", "runes", "rune_rarity", "weapons", "enemies", "bosses", "mini_bosses", "ash",
@@ -28,6 +31,11 @@ func _ready() -> void:
 		for i in int(T.model.samples):
 			arr.append(_build(t))
 		builds[t] = arr
+	_route_table(builds, _routes_arg())
+	if OS.get_cmdline_user_args().has("--route-only"):
+		_write_json()
+		get_tree().quit()
+		return
 	_dps_table(builds)
 	_boss_table(builds)
 	_mini_table(builds)
@@ -37,11 +45,15 @@ func _ready() -> void:
 	_career(lv)
 	_peddler(lv)
 	_navi_table()
+	_write_json()
+	get_tree().quit()
+
+## Writes `out` to the --json=<path> file, when one is given.
+func _write_json() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--json="):
 			var fa := FileAccess.open(a.get_slice("=", 1), FileAccess.WRITE)
 			fa.store_string(JSON.stringify(out, "  "))
-	get_tree().quit()
 
 # ---------------- levels ----------------
 
@@ -477,3 +489,116 @@ func _navi_table() -> void:
 			n, d.d, d.hp, d.dmg, d.elite, d.reinforce, d.rise, p.p, p.dmg, p.life, p.choice, p.armor4, r])
 	out["navi"] = rows
 
+
+# ---------------- Маршрут (TZ GD-01 / LD-4) ----------------
+
+## Route orders asked on the command line (--route=1,3,2,4,5), else the linear
+## order and the swapped order of the tuning route_swap slots.
+func _routes_arg() -> Array:
+	var res: Array = []
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--route="):
+			res.append(Array(a.get_slice("=", 1).split(",")))
+	if res.is_empty():
+		var lin := RunRoute.linear(5)
+		var sw := lin.duplicate()
+		var slots := RunRoute.swap_slots(T.tuning)
+		if slots.size() >= 2:
+			sw[int(slots[0]) - 1] = lin[int(slots[1]) - 1]
+			sw[int(slots[1]) - 1] = lin[int(slots[0]) - 1]
+		res = [lin, sw]
+	return res
+
+## Kills / fight rooms of location `key`'s library played at `tier` (8 seeds,
+## the seeds of _levels): the route moves a library to another tier.
+func _level_at(key: String, tier: int) -> Dictionary:
+	var lib := LevelGen.library(String((T.locations[key] as Dictionary).get("lib", "swamp")))
+	var t := LevelGen.with_encounters(LevelGen.with_seals(LevelGen.tuning_for(T.tuning), T.artifacts, tier), T.encounters)
+	var kills := 0.0
+	var fights := 0.0
+	var n := 8
+	for s in n:
+		var lvd := LevelGen.build(LevelGen.level_seed(9100 + s, tier), tier, lib, t, { "elites_ok": true })
+		var rooms := {}
+		for p: Dictionary in lvd.packs:
+			kills += float(p.size)
+			rooms[int(p.room)] = true
+		fights += rooms.size()
+	return { "kills": kills / n, "fights": fights / n }
+
+## Lair boss of location `key` fought at `tier` on Былина: {boss, hp, ttk and
+## p90 over builds[tier], dmg}, with the game's route scaling (LairBoss: hp x
+## RunRoute.boss_k(home_tier, tier, boss_route_k), dmg x the same with
+## boss_route_k_dmg) on top of tier_hp / tier_dmg.
+func _route_boss(key: String, tier: int, builds: Dictionary, alt: bool = false) -> Dictionary:
+	var lrow: Dictionary = T.locations[key]
+	var boss := String(((lrow.get("alt_boss", {}) as Dictionary) if alt else lrow).get("boss", ""))
+	var row: Dictionary = (T.bosses as Dictionary).get(boss, {})
+	var home := int(row.get("home_tier", 0))
+	var hp := BalanceModel.boss_hp(T, boss, tier, "bylina", {}) * RunRoute.boss_k(home, tier, float(T.tuning.boss_route_k))
+	var up := float(row.get("uptime", (T.model.uptime as Dictionary).boss))
+	var a: Array = []
+	for b: Dictionary in builds[tier]:
+		a.append(BalanceModel.ttk(hp, BalanceModel.dps(T, b, "boss").dps, up, BalanceModel.weak_mult(T, boss, _held_gods(b), false)))
+	var dmg := float(row.get("dmg", 0)) * BalanceModel.tier_mult(tier, float(T.tuning.tier_dmg)) * BalanceModel.diff(T, "bylina", "enemy_dmg") \
+		* RunRoute.boss_k(home, tier, float(T.tuning.boss_route_k_dmg))
+	return { "boss": boss, "hp": hp, "ttk": _median(a), "p90": _pct(a, 0.9), "dmg": dmg }
+
+## Median hp the rooms of location `key` cost at `tier` on Былина (the
+## formula of _damage_table, with that location's roster and library).
+func _route_rooms_lost(key: String, tier: int, builds: Dictionary) -> float:
+	var tu: Dictionary = T.tuning
+	var mc: Dictionary = T.model
+	var rm := BalanceModel.roster_mean(T, int(key))
+	var hp := float(rm.hp) * BalanceModel.tier_mult(tier, float(tu.tier_hp))
+	var hit := float(rm.hit) * BalanceModel.tier_mult(tier, float(tu.tier_dmg))
+	var L := _level_at(key, tier)
+	var fights := maxf(1.0, float(L.fights))
+	var pack := float(L.kills) / fights
+	var a: Array = []
+	for b: Dictionary in builds[tier]:
+		var d: float = BalanceModel.dps(T, b, "room").dps * float((mc.uptime as Dictionary).room)
+		a.append(fights * (pack * hp / maxf(d, 0.001)) * pack * 0.5 * float(mc.hit_rate) * hit)
+	return _median(a)
+
+## ROUTE table: for each route order, the lair boss TTK of tiers 1-3 and the
+## hero hp at each lair entrance. The hero starts at player_hp, loses the
+## rooms, gets the spring before the lair (level.spring_heal), loses
+## ttk x model boss_hit_rate x boss dmg in the fight and gets haven_heal at the
+## haven. `lost_to_lair` = every hp lost from the start to that lair's
+## entrance, no clamp and no heal (heals are equal in both orders). Observations only: the bands are judged in the route-ttk doc.
+func _route_table(builds: Dictionary, routes: Array) -> void:
+	var rows := {}
+	var mx := float(T.tuning.player_hp)
+	var spring := float((T.tuning.level as Dictionary).get("spring_heal", 0.0))
+	var haven := float(T.tuning.haven_heal)
+	var bhr := float(T.model.get("boss_hit_rate", 0.0))
+	for r: Array in routes:
+		var name := ",".join(PackedStringArray(r.map(func(x: Variant) -> String: return str(x))))
+		var hp := mx
+		var cum := 0.0
+		var tiers := {}
+		for t in range(1, 4):
+			var key := RunRoute.key_in(r, t)
+			var lost := _route_rooms_lost(key, t, builds)
+			cum += lost
+			hp = maxf(0.0, hp - lost)
+			hp = minf(mx, hp + spring * mx)
+			var bo := _route_boss(key, t, builds)
+			var entry := hp
+			var cum_entry := cum
+			var fight := float(bo.ttk) * bhr * float(bo.dmg)
+			cum += fight
+			hp = maxf(0.0, hp - fight)
+			hp = minf(mx, hp + haven * mx)
+			var ab := String(((T.locations[key] as Dictionary).get("alt_boss", {}) as Dictionary).get("boss", ""))
+			if ab != "":
+				var alt := _route_boss(key, t, builds, true)
+				tiers[str(t) + "_alt"] = { "loc": key, "boss": alt.boss, "boss_hp": alt.hp, "ttk": alt.ttk, "p90": alt.p90, "boss_dmg": alt.dmg }
+				print("ROUTE %s tier %d loc %s alt boss %s hp %.0f TTK med %.1f p90 %.1f dmg %.1f" % [name, t, key, alt.boss, float(alt.hp), float(alt.ttk), float(alt.p90), float(alt.dmg)])
+			tiers[str(t)] = { "loc": key, "boss": bo.boss, "boss_hp": bo.hp, "ttk": bo.ttk, "p90": bo.p90, "boss_dmg": bo.dmg,
+				"rooms_lost": lost, "lair_entry_hp": entry, "boss_fight_lost": fight, "lost_to_lair": cum_entry }
+			print("ROUTE %s tier %d loc %s boss %s hp %.0f TTK med %.1f p90 %.1f dmg %.1f | rooms lost %.1f lair entry hp %.1f boss fight lost %.1f | lost before this lair %.1f" % [
+				name, t, key, bo.boss, float(bo.hp), float(bo.ttk), float(bo.p90), float(bo.dmg), lost, entry, fight, cum_entry])
+		rows[name] = tiers
+	out["route"] = rows

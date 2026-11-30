@@ -179,6 +179,7 @@ func new_run(run_seed: int = -1) -> void:
 	# The start offer is a god reward (gods-and-runes §3.3): pacing first, then room 1's reward.
 	DoorRules.apply_pacing(run, "god", _doors_rng(), Tune.data)
 	run.reward = DoorRules.first_room_reward(_doors_rng(), _ctx(), Tune.data)
+	_set_unlocks()  # UX-2: the HUD reveal and the omen roll read it in the first room
 	enter_room()
 	_maybe_tutorial()
 	if (FateRules.open(game.meta.runs, FateRules.table()) or run.daily > 0) and (not _check_args() or "--fates" in OS.get_cmdline_user_args() or run.daily > 0):
@@ -259,6 +260,8 @@ func _maybe_tutorial() -> void:
 	hint.only = todo
 	# Top centre, under the weapon panel: at 860 it lay over the hero (bot QA 2026-11-28).
 	hint.position = Vector2(960, float(Tune.table("tutorial").get("hint_y", 210)))
+	# UX-6: «Приёмы» in the pause read these (✓ = mastered).
+	hint.mastered.connect(func(id: String) -> void: game.meta.story.flags["mastered_" + id] = true)
 	hint.finished.connect(func() -> void:
 		for l: String in todo:
 			game.meta.story.flags["lesson_" + l] = true
@@ -882,6 +885,7 @@ func _lair_choice() -> void:
 	var scr := GodChoiceScreen.new()
 	scr.gods = gods
 	scr.held = build.gods_taken()
+	scr.build = build  # UX-4 / SD-03: the cards preview the runes
 	scr.title = "%s %s — выбери бога" % [_loc().get("boss_name", "Хозяин"), _loc().beaten] if _loc().has("beaten") else "Хозяин повержен — выбери бога"
 	scr.chosen.connect(func(g: String) -> void:
 		_note("lair god chosen: %s (of %s)" % [g, gods])
@@ -1070,12 +1074,21 @@ func _save_build() -> void:
 	run.sub = world.sub_arm.to_dict() if world.sub_arm else {}
 	run.spare = world.spare_arm.to_dict() if world.spare_arm else {}
 
+## Start quality of weapon `id`: `base_q` (Legacy «Добрая заготовка»), capped at
+## forge.start_q_max for a Перековка row (late-weapons-prices.md F3). Pure.
+static func start_q_for(id: String, base_q: int, weapons: Dictionary, base: Dictionary) -> int:
+	var wrow: Variant = weapons.get(id, null)
+	if wrow is Dictionary and ShopRules.is_late(wrow):
+		return mini(base_q, int(ShopRules.forge_cfg(base).start_q_max))
+	return base_q
+
 ## §3.9 p.6, AC 12, edge case 18: the run starts with the bought kinds at ★, no
 ## affix; a kind missing from the data falls back to blade (if bought) or stick.
 func _start_weapons() -> void:
 	var m: MetaState = game.meta
 	# Родовое древо «Добрая заготовка»: the bought weapon leaves the gate at ★★.
-	var w := Weapon.from_dict({ "id": m.weapon, "q": Legacy.start_q() })
+	var q := start_q_for(m.weapon, Legacy.start_q(), Tune.table("weapons"), Tune.table("base"))
+	var w := Weapon.from_dict({ "id": m.weapon, "q": q })
 	if run and run.daily > 0:  # GD-09: the day's weapon, no bought sub-weapon
 		w = Weapon.make(DailyRules.weapon(run.daily, Tune.data))
 	if w == null:
@@ -1329,6 +1342,8 @@ func _death_pull() -> void:
 	var dp := DeathPull.new()
 	dp.hero = world.player
 	dp.line = String(l.get("ru", ""))
+	dp.npc = String(l.get("npc", ""))  # ТЗ N-3: the line has its speaker
+	dp.speaker = String((dlg.get("names", {}) as Dictionary).get(dp.npc, ""))
 	dp.time = Tune.f("death_pull_time")
 	dp.lift = Tune.f("death_pull_lift")
 	world.add_child(dp)
@@ -1544,24 +1559,26 @@ func _on_enemy_killed(enemy: Node2D, _hit: RefCounted) -> void:
 func hud_text() -> String:
 	if phase == "base" and base:
 		var n := base.nearest()
-		return "Застава    %s    Звание: %s\n%s" % [base._bank(), base._title(),
-			("E — " + String(n.row.get("name", ""))) if n else "Подойди к NPC и нажми E · Ворота — новый забег"]
+		return Loc.f("Застава    %s    Звание: %s\n%s", [base._bank(), base._title(),
+			Loc.f("E — %s", [String(n.row.get("name", ""))]) if n else "Подойди к NPC и нажми E · Ворота — новый забег"])
 	if run == null:
 		return ""
 	var p := world.player
 	var res_txt: PackedStringArray = []
 	for k: String in run.res:
-		res_txt.append("%s %d" % [res_name(k), int(run.res[k])])
-	var where := "логово" if run.stage == "lair" else ("уровень, награда %d/%d" % [run.room_k, int(Tune.f("rooms_per_loc"))]) if flow else ("привал" if run.stage == "haven" else "комната %d/%d" % [run.room_k, int(Tune.f("rooms_per_loc"))])
-	var t := "HP %d/%d    Угли %d    %s\n%s — %s    seed %d\n%s" % [roundi(p.hp), roundi(run.max_hp), run.embers,
-		"   ".join(res_txt), _loc().get("name", ""), where, run.run_seed, build.hud_text() if build else ""]
+		res_txt.append("%s %d" % [Loc.t(res_name(k)), int(run.res[k])])
+	# QA-05: every part is translated before it is glued (Loc.t of the whole
+	# line cannot translate a location name or a build line inside it).
+	var where := Loc.t("логово") if run.stage == "lair" else (Loc.t("уровень, награда %d/%d") % [run.room_k, int(Tune.f("rooms_per_loc"))]) if flow else (Loc.t("привал") if run.stage == "haven" else Loc.t("комната %d/%d") % [run.room_k, int(Tune.f("rooms_per_loc"))])
+	var t := Loc.t("HP %d/%d    Угли %d    %s\n%s — %s    seed %d\n%s") % [roundi(p.hp), roundi(run.max_hp), run.embers,
+		"   ".join(res_txt), Loc.t(String(_loc().get("name", ""))), where, run.run_seed, build.hud_text() if build else ""]
 	var cross := CrossroadsRules.status_text(run.curse, run.gifts, _cross_tbl())
 	if cross != "":
-		t += "\n" + cross
+		t += "\n" + Loc.t(cross)
 	if _toast_t > 0.0:
-		t += "\n" + _toast
+		t += "\n" + Loc.t(_toast)
 	elif phase == "doors":
-		t += "\nВстань у двери и нажми E"
+		t += Loc.t("\nВстань у двери и нажми E")
 	return t
 
 func _say(s: String) -> void:
@@ -1635,9 +1652,9 @@ static func route_door(k: String, locs: Dictionary, bosses: Dictionary, table: D
 			icons.append(String(id))
 	var lines: Array = []
 	if String(row.get("boss_name", "")) != "":
-		lines.append("Хозяин: " + String(row.boss_name))
+		lines.append(Loc.t("Хозяин: %s") % Loc.t(String(row.boss_name)))
 	if String(row.get("res_name", "")) != "":
-		lines.append("Добыча: " + String(row.res_name))
+		lines.append(Loc.t("Добыча: %s") % Loc.t(String(row.res_name)))
 	return { "type": "next_loc", "god": "", "loc": k, "arg": String(row.get("name", "?")) + (" (заглушка)" if bool(row.get("stub", false)) else ""),
 		"lines": lines, "icons": icons }
 
@@ -1985,7 +2002,7 @@ func _knight_here() -> bool:
 func _plan_mb_door() -> void:
 	mb_slot = Vector2i(-1, -1)
 	miniboss = null
-	if not TrophyRules.door_allowed(game.meta.runs, false, run.mb_tiers, run.tier) or not MiniBossRules.door_ok(_mb_tbl(), run.tier, run.mb_tiers, String(_loc().get("land", ""))):
+	if not TrophyRules.door_allowed(game.meta.runs, false, run.mb_tiers, run.tier) or not _mb_door_ok():
 		return
 	var trails: Array = []
 	for f: Dictionary in level.forks:
@@ -2190,3 +2207,14 @@ func _bark(moment: String) -> void:
 	_bark_ms = now
 	_bark_recent = BarkRules.remember(_bark_recent, line, int(bank.get("recent_keep", 6)))
 	_note("bark %s: %s" % [moment, line])
+
+## The mini-boss door rule of this location (MiniBossRules.door_ok). In a
+## release build a mini-boss without its drawn sheet is skipped, with a
+## warning in the log (art-director TZ VD-02).
+func _mb_door_ok() -> bool:
+	var land := String(_loc().get("land", ""))
+	var release := not OS.is_debug_build()
+	var ok := MiniBossRules.door_ok(_mb_tbl(), run.tier, run.mb_tiers, land, release)
+	if not ok and release and MiniBossRules.door_ok(_mb_tbl(), run.tier, run.mb_tiers, land, false):
+		push_warning("mini-boss %s has no drawn sheet: left out of the release pool" % MiniBossRules.id_here(_mb_tbl(), run.tier, land))
+	return ok

@@ -209,7 +209,7 @@ func _draw() -> void:
 	var g := Tune.f("ground_y")
 	var w := float(_row.get("layout_w", 2600))
 	var tm := Time.get_ticks_msec() / 1000.0
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = UiFont.get_font()
 	# §4.2: whole bridge, the railing glows silver, faces on the posts like Чур's.
 	var rail := g - 64.0
 	draw_line(Vector2(-200, rail), Vector2(w + 200, rail), INK, 10.0)
@@ -261,8 +261,8 @@ func _draw() -> void:
 		_figure(Vector2(miron_x, g), Color("#E8E2D4"), 1.0, false, true)
 	if _say_t > 0.0 and _say != "":
 		var at := (world.player.position if world.player else Vector2(w * 0.5, g)) + Vector2(-300, -260)
-		draw_string_outline(font, at, "«%s»" % _say if stage == "walk" and _serp_done else _say, HORIZONTAL_ALIGNMENT_CENTER, 600, 26, 6, Color.BLACK)
-		draw_string(font, at, "«%s»" % _say if stage == "walk" and _serp_done else _say, HORIZONTAL_ALIGNMENT_CENTER, 600, 26, Color("#E8DCC0"))
+		draw_string_outline(font, at, "«%s»" % _say if stage == "walk" and _serp_done else _say, HORIZONTAL_ALIGNMENT_CENTER, 600, UiFont.px(26), 6, Color.BLACK)
+		draw_string(font, at, "«%s»" % _say if stage == "walk" and _serp_done else _say, HORIZONTAL_ALIGNMENT_CENTER, 600, UiFont.px(26), Color("#E8DCC0"))
 	if stage == "ask" and world.player:
 		var hp := world.player.position + Vector2(0, -Player.H - float(_row.get("prompt_lift", 150)))
 		var s := String(_row.get("prompt", "Пропустить"))

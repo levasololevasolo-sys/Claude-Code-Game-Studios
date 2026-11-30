@@ -90,7 +90,14 @@ func test_marascythe_reap_steps_back_its_px_and_stops() -> void:
 	p.face = 1
 	_finisher(p)
 	var f: Dictionary = p.weapon.body().fin
-	assert_float(_driven_x(p, 40)).is_equal_approx(-float(f.back), 2.0)
+	# the step plays after the front cut (QA-03), so only the mover ticks count
+	# (the swing's own lunge is not the step)
+	var stepped := 0.0
+	for i in 40:
+		_tick(p)
+		if p._mv_v != 0.0:
+			stepped += p.velocity.x * DT
+	assert_float(stepped).is_equal_approx(-float(f.back), 2.0)
 
 func test_whirlsickles_spin_ticks_push_lightly() -> void:
 	# Regression (GD-04 look check): every spin tick hit with the finisher

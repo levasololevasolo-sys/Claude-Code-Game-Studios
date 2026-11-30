@@ -36,6 +36,186 @@ func _shot(file: String) -> void:
 	get_viewport().get_texture().get_image().save_png(out_dir.path_join(file))
 	_note("screenshot %s" % file)
 
+## Ransom of the captives (ransom-captives.md §8.2): the row at Офеня after a
+## win, Горазд ransomed for 20 gold, his scene over the yard, the save, his gift.
+func _ransom(b: Base) -> void:
+	var game: Node = get_node("/root/Game")
+	await _frames(3)
+	game.meta.wins = 1
+	game.meta.res.gold = 500
+	b._open_menu("trade")
+	var ok := await _wait(func() -> bool: return b.screen is ShopScreen, 30)
+	if not ok:
+		_check(false, "Офеня's trade opens")
+		return
+	var tr := b.screen as ShopScreen
+	var last: Dictionary = tr.rows[tr.rows.size() - 1]
+	_check(String(last.text) == "Выкуп полонян", "Офеня shows the ransom row after a win")
+	tr.pick(tr.rows.size() - 1)
+	ok = await _wait(func() -> bool: return b.screen is ShopScreen and (b.screen as ShopScreen).title == "Офеня — выкуп полонян", 30)
+	_check(ok, "«Офеня — выкуп полонян» opens")
+	if not ok:
+		return
+	var rs := b.screen as ShopScreen
+	rs.sel = 0
+	rs.queue_redraw()
+	await _frames(4)
+	await _shot("base-ransom-menu.png")
+	rs.pick(0)
+	_check(int(game.meta.res.gold) == 480 and RansomRules.done(game.meta, "gorazd") and game.meta.story.flags.has("ransom_gorazd"), "Горазд ransomed for 20 gold")
+	ok = await _wait(func() -> bool: return b.story != null, 120)
+	_check(ok, "Горазд's scene starts over the yard")
+	await _play_ransom_scene(b, "gorazd", "base-ransom-scene.png")
+	_check(b.story == null and (game.meta.story.get("navi_scenes", {}) as Dictionary).has("rs_gorazd"), "the scene ends and is marked seen")
+	var sd := SaveFile.read(game.save_path)
+	var sm: Dictionary = sd.get("meta", {})
+	var sr: Variant = (sm.get("story", {}) as Dictionary).get("ransom", {})
+	_check(sr is Dictionary and int(((sr as Dictionary).get("gorazd", {}) as Dictionary).get("paid", 0)) == 20 and int((sm.get("res", {}) as Dictionary).get("gold", 0)) == 480, "the save holds the ransom and 480 gold")
+	b._open_menu("gifts")
+	ok = await _wait(func() -> bool: return b.screen is ShopScreen, 30)
+	if ok:
+		var gs := b.screen as ShopScreen
+		var gi := gs.rows.find_custom(func(r: Dictionary) -> bool: return String(r.text).contains("Наковаленка Горазда"))
+		_check(gi >= 0 and bool(gs.rows[gi].enabled) and String(gs.rows[gi].text).contains("от: Горазд"), "Сова offers «Наковаленка Горазда — от: Горазд»")
+		gs.sel = maxi(gi, 0)
+		gs._move(0)
+		await _frames(4)
+		await _shot("base-ransom-gift.png")
+		gs.close()
+		await _frames(3)
+	b._open_menu("codex")
+	ok = await _wait(func() -> bool: return b.screen is CodexScreen, 30)
+	if ok:
+		var cx := b.screen as CodexScreen
+		cx.show_tab(cx.tabs.find("polon"))
+		await _frames(4)
+		_check(cx.tabs.has("polon") and cx.entries.size() == 1, "the «Полоняне» tab shows Горазд")
+		await _shot("base-codex-polon.png")
+		cx.close()
+		await _frames(3)
+	# §8.3: every captive's scene plays and reads (one shot of each captive's line).
+	for id in ["milava", "ratibor", "budimir", "nezhdan"]:
+		var g0 := int(game.meta.res.gold)
+		var price := RansomRules.price(game.meta, RansomRules.table())
+		_check(RansomRules.pay(game.meta, id, RansomRules.table()) and int(game.meta.res.gold) == g0 - price, "%s ransomed for %d" % [id, price])
+		b._ransom_scene(id)
+		await _play_ransom_scene(b, id, "")
+		_check((game.meta.story.get("navi_scenes", {}) as Dictionary).has("rs_" + id), "rs_%s played" % id)
+	_check(RansomRules.count(game.meta) == 5 and int(game.meta.res.gold) == 500 - 150, "all five ransomed for 150 gold")
+
+## Plays the ransom scene of `id` to its end, closing its boxes; shoots the
+## first box to `first_shot` (if any) and the captive's first line to
+## base-ransom-<id>.png.
+func _play_ransom_scene(b: Base, id: String, first_shot: String) -> void:
+	await _wait(func() -> bool: return b.story != null, 120)
+	var shot := first_shot == ""
+	var own := false
+	var name := String(RansomRules.captive(id, RansomRules.table()).get("name", id))
+	for i in 3000:
+		if b.story == null:
+			break
+		var cur: Variant = b.story.get("current")
+		if cur is DialogueBox:
+			await _frames(8)
+			if not shot:
+				await _shot(first_shot)
+				shot = true
+			if not own and (cur as DialogueBox).speaker == name:
+				await _shot("base-ransom-%s.png" % id)
+				own = true
+			if b.story != null and b.story.get("current") == cur:
+				(cur as DialogueBox).close()
+		await get_tree().process_frame
+	_check(own, "%s speaks in the scene" % name)
+
+## Paid Нити Доли (dolya-late-threads.md AC 15-18): the «Нити» menu after the
+## first Горыныч, buying «Смородина» with its scene, a short bank, the codex.
+func _paid_threads(b: Base) -> void:
+	var game: Node = get_node("/root/Game")
+	var keep := { "embers": game.meta.embers, "cinder": int(game.meta.res.cinder), "gold": int(game.meta.res.gold), "visits": int(game.meta.story.get("visits", 0)) }
+	# UX-2: the «⟡» mark shows after base_marks.afford_after_visits visits (Base.afford_on).
+	game.meta.story["visits"] = maxi(int(keep.visits), int(UnlockFlow.table().get("base_marks", {}).get("afford_after_visits", 2)) + 1)
+	var gor0 := int(game.meta.bosses.get("gorynych", 0))
+	game.meta.bosses["gorynych"] = 1
+	game.meta.embers = 1000
+	game.meta.res.cinder = 100
+	game.meta.story.places["bridge"] = true
+	game.meta.story.paid_threads = {}
+	_check(Base.station_kind(b._station("dolya").row, game.meta) == "threads", "Горыныч beaten: the Пряха has the «Нити» menu")
+	await _walk_to(_station_x("dolya"))
+	await _frames(3)
+	_check(b._station("dolya").afford, "«⟡» over the Пряха with a thread affordable")
+	b.use("dolya")
+	var ok := false
+	for i in 8:
+		ok = await _wait(func() -> bool: return b.screen is ShopScreen or b.screen is DialogueBox, 120)
+		if b.screen is DialogueBox:
+			await _frames(10)
+			(b.screen as DialogueBox).close()
+			await _frames(3)
+			continue
+		break
+	ok = b.screen is ShopScreen and (b.screen as ShopScreen).title.ends_with("Нити")
+	_check(ok, "E at the Пряха opens «Пряха — Нити»")
+	if not ok:
+		return
+	await _frames(4)
+	await _shot("base-dolya-threads.png")
+	(b.screen as ShopScreen).pick(0)
+	_check(game.meta.embers == 800 and int(game.meta.res.cinder) == 60 and DolyaThreads.bought(game.meta, "pt_bridge_smorodina"), "«Смородина» spun for 200 углей и 40 камня")
+	var sd: Dictionary = SaveFile.read(game.save_path)
+	var sv: Variant = ((sd.get("meta", {}) as Dictionary).get("story", {}) as Dictionary).get("paid_threads", {}) if sd.get("meta") is Dictionary else {}
+	_check(sv is Dictionary and (sv as Dictionary).has("pt_bridge_smorodina"), "the purchase is in the save before the scene")
+	var boxes := 0
+	for i in 6:
+		ok = await _wait(func() -> bool: return b.screen is DialogueBox or b.screen is ShopScreen, 240)
+		if b.screen is DialogueBox:
+			boxes += 1
+			if boxes == 1:
+				await _frames(10)
+				await _shot("base-dolya-thread-scene.png")
+			_note("Пряха: " + (b.screen as DialogueBox).text)
+			(b.screen as DialogueBox).close()
+			await _frames(3)
+			continue
+		break
+	_check(boxes == 3 and b.screen is ShopScreen, "three Пряха boxes, then the menu again (%d)" % boxes)
+	if not b.screen is ShopScreen:
+		return
+	var th := b.screen as ShopScreen
+	_check(th.sel == 0 and String(th.rows[0].sub).contains("спрядена"), "the menu reopens on «Смородина», spun")
+	await _frames(4)
+	await _shot("base-dolya-thread-bought.png")
+	game.meta.bosses["gorynych"] = 2
+	game.meta.embers = 100
+	th.refresh()
+	var e0: int = game.meta.embers
+	var c0 := int(game.meta.res.cinder)
+	th.pick(1)
+	_check(game.meta.embers == e0 and int(game.meta.res.cinder) == c0 and th.status.begins_with("Не хватает"), "a short bank buys nothing: «%s»" % th.status)
+	await _frames(4)
+	await _shot("base-dolya-thread-short.png")
+	th.close()
+	await _frames(3)
+	b._open_menu("codex")
+	ok = await _wait(func() -> bool: return b.screen is CodexScreen, 30)
+	if ok:
+		var cx := b.screen as CodexScreen
+		cx.show_tab(CodexScreen.TABS.find("threads"))
+		cx.sel = cx.entries.size() - 3
+		cx.queue_redraw()
+		await _frames(4)
+		var paid: Array = cx.entries.filter(func(e: Dictionary) -> bool: return String(e.title).begins_with("Пряжа:"))
+		_check(paid.size() == 3 and bool(paid[0].known) and not bool(paid[1].known), "codex: «Пряжа: Смородина» open, the rest «???»")
+		await _shot("base-codex-paid-threads.png")
+		cx.close()
+		await _frames(3)
+	game.meta.bosses["gorynych"] = gor0
+	game.meta.embers = int(keep.embers)
+	game.meta.res.cinder = int(keep.cinder)
+	game.meta.res.gold = int(keep.gold)
+	game.meta.story["visits"] = int(keep.visits)
+
 func _wait(cond: Callable, max_frames: int = 900) -> bool:
 	for i in max_frames:
 		if cond.call():
@@ -107,6 +287,8 @@ func _run() -> void:
 	# Доля
 	await _walk_to(_station_x("dolya"))
 	_check(b.nearest() != null and b.nearest().id() == "dolya", "hero stands at Доля")
+	# dolya-late-threads.md AC 19: before Горыныч the Пряха only talks, no «⟡».
+	_check(Base.station_kind(b._station("dolya").row, game.meta) == "talk" and not StationMarks.affordable("talk", game.meta, Tune.table("base"), Tune.table("armor")), "no Горыныч yet: the Пряха only talks")
 	b.use("dolya")
 	ok = await _wait(func() -> bool: return b.screen is DialogueBox, 60)
 	_check(ok, "Доля's dialogue box opens")
@@ -118,7 +300,7 @@ func _run() -> void:
 	await _frames(3)
 	# Капище
 	game.meta.embers = 50000
-	game.meta.res = { "gears": 1000, "bronze": 1000, "pearls": 1000, "cores": 40 }
+	game.meta.res = { "gears": 1000, "bronze": 1000, "pearls": 1000, "cinder": 500, "gold": 500, "cores": 40 }
 	await _walk_to(_station_x("chur"))
 	b.use("chur")
 	await _wait(func() -> bool: return b.screen is DialogueBox, 60)
@@ -136,6 +318,10 @@ func _run() -> void:
 	var e0: int = game.meta.embers
 	kap.pick(kids.size())
 	_check(int(game.meta.up.offer) == 1 and game.meta.embers == e0 - 500, "offering to Род: 500 embers, count 1")
+	# Economy review 2026-11-30: the same offering paid in Кощеево злато (rows: embers, cinder, gold).
+	var au0: int = int(game.meta.res.gold)
+	kap.pick(kids.size() + 2)
+	_check(int(game.meta.up.offer) == 2 and int(game.meta.res.gold) == au0 - 46, "offering to Род in gold: 46, count 2")
 	kap.sel = kids.size()
 	kap.queue_redraw()
 	await _frames(4)
@@ -213,6 +399,33 @@ func _run() -> void:
 		rack._move(0)
 		await _frames(3)
 		await _shot("base-potap-weapons-scrolled.png")
+		# Перековка (late-weapons-prices.md §8.3): Коса Мары, not found yet, then forged.
+		var mi := wids.find_custom(func(it: Dictionary) -> bool: return it.id == "marascythe" and not it.sub)
+		_check(mi >= 0, "Коса Мары stands on Потап's forge shelf")
+		var keep := { "cinder": int(game.meta.res.cinder), "gold": int(game.meta.res.gold), "cores": int(game.meta.res.cores) }
+		var kos0 := int(game.meta.bosses.get("koschei", 0))
+		rack.sel = mi
+		rack._move(0)
+		await _frames(4)
+		await _shot("base-potap-forge-unknown.png")
+		rack.pick(mi)
+		_check(game.meta.weapon != "marascythe", "an unfound Коса Мары cannot be forged: «%s»" % rack.status)
+		game.meta.story.arms_found["marascythe"] = 1
+		game.meta.bosses["koschei"] = maxi(kos0, 1)
+		game.meta.res.cinder = 30
+		game.meta.res.gold = 45
+		game.meta.res.cores = 1
+		rack.refresh()
+		rack.pick(mi)
+		var bank0 := int(game.meta.res.cinder) + int(game.meta.res.gold) + int(game.meta.res.cores)
+		_check(game.meta.weapon == "marascythe" and bank0 == 0, "Коса Мары forged for 30 камня, 45 злата, 1 сердце (bank %d)" % bank0)
+		rack.sel = Base.weapon_ids().find_custom(func(it: Dictionary) -> bool: return it.id == "marascythe" and not it.sub)
+		rack._move(0)
+		await _frames(4)
+		await _shot("base-potap-forge-bought.png")
+		for k: String in keep:
+			game.meta.res[k] = keep[k]
+		game.meta.bosses["koschei"] = kos0
 		rack.close()
 		await _frames(3)
 		game.meta.weapon = "stick"
@@ -222,9 +435,14 @@ func _run() -> void:
 		var g0 := int(game.meta.res.gears)
 		(b.screen as ShopScreen).pick(0)
 		_check(int(game.meta.res.gears) == g0 - 3, "Офеня's barter takes 3 gears")
+		# LD-5: with cinder in the bank Офеня also takes it two for one (row 6 = cinder -> gears).
+		var c0 := int(game.meta.res.cinder)
+		(b.screen as ShopScreen).pick(6)
+		_check(int(game.meta.res.cinder) == c0 - 2, "Офеня takes 2 калёный камень for 1 болотное железо")
 		await _frames(4)
 		await _shot("base-ofenya-trade.png")
 		(b.screen as ShopScreen).close()
+	await _ransom(b)
 	# fix-plan P1-9: Пепел vows at the Пророк.
 	game.meta.wins = 2
 	b._open_menu("prophet")
@@ -258,6 +476,7 @@ func _run() -> void:
 		game.meta.story.ash = 0
 		Ash.vows = {}
 		game.meta.wins = 0
+	await _paid_threads(b)
 	shop = null
 	await _frames(5)
 	_check(_look_tier() == 5, "hero look: tier %d" % _look_tier())

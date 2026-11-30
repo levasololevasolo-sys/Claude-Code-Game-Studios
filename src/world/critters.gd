@@ -42,6 +42,7 @@ func _ready() -> void:
 ## spec "critter_chance", a species of the location / band.
 func place() -> void:
 	items.clear()
+	_box = Rect2()
 	var m := meta()
 	var place_row: Dictionary = m.get(String(spec.get("dress", "")), {})
 	var names: Array = place_row.get("cave" if int(decor.room.get("band", 0)) > 0 else "surface", [])
@@ -110,9 +111,24 @@ func step(dt: float, at: Variant) -> int:
 	items = keep
 	return fleeing
 
+## Margin for the on-screen check, px.
+const VIEW_PAD: float = 300.0
+var _box: Rect2 = Rect2()
+
+## The items' home area grown by the flee range (cached; empty items = none).
+func _bounds() -> Rect2:
+	if _box.size == Vector2.ZERO and not items.is_empty():
+		var r := Rect2((items[0].home as Vector2), Vector2.ZERO)
+		for it: Dictionary in items:
+			r = r.expand(it.home as Vector2)
+		_box = r.grow(float(spec.get("critter_flee", 150.0)) * 3.0 + 120.0)
+	return _box
+
 func _process(dt: float) -> void:
 	if items.is_empty():
 		return
+	if not ViewCull.near(self, _bounds(), VIEW_PAD):
+		return  # off screen they neither move nor redraw (180 FPS work)
 	var at: Variant = hero
 	var w := decor.lr.get_parent() as World if decor and decor.lr else null
 	if w and w.player and is_instance_valid(w.player):

@@ -75,9 +75,15 @@ func _load_stats() -> void:
 	flies = true
 	var pa := String(stats.get("pillar_art", ""))
 	_pillar_tex = load(pa) as Texture2D if pa != "" and ResourceLoader.exists(pa) else null  # not in _draw
+	var bs := String(stats.get("p3_brazier_sheet", ""))
+	_braz = BossSheets.open(bs) if bs != "" else null
+	if _braz and not _braz.has("brazier", "lit"):
+		_braz = null
 
 ## Painted pillar (bosses.json pillar_art), null = the drawn ice shape.
 var _pillar_tex: Texture2D
+## Drawn phase 3 brazier (bosses.json p3_brazier_sheet), null = the drawn shape.
+var _braz: BossSheets
 
 func _behave(dt: float) -> void:
 	if intro_hold(dt):
@@ -421,6 +427,8 @@ func check_moment() -> String:
 		return stage_moment()
 	if phase >= 3 and douse_i >= 0:
 		return "warn"
+	if phase >= 3 and braziers.any(func(b: Dictionary) -> bool: return not bool(b.lit)):
+		return "doused"
 	if phase >= 3 and cold > 0.6:
 		return "cold"
 	if st == "stuck":
@@ -484,21 +492,33 @@ func _draw_phase_fx() -> void:
 		for i in braziers.size():
 			var b := braziers[i]
 			var bx := float(b.x)
-			_fx.draw_colored_polygon(PackedVector2Array([Vector2(bx - 26, g - 50), Vector2(bx + 26, g - 50), Vector2(bx + 14, g), Vector2(bx - 14, g)]), Color("#3a3036"))
-			_fx.draw_polyline(PackedVector2Array([Vector2(bx - 26, g - 50), Vector2(bx + 26, g - 50), Vector2(bx + 14, g), Vector2(bx - 14, g), Vector2(bx - 26, g - 50)]), Color(0.02, 0.02, 0.04), 4.0)
-			if bool(b.lit):
-				for f in 3:
-					var fh := 40.0 + 14.0 * sin(anim * 11.0 + f * 2.0)
-					_fx.draw_colored_polygon(PackedVector2Array([Vector2(bx - 18 + f * 12, g - 50), Vector2(bx - 12 + f * 12, g - 50 - fh), Vector2(bx - 6 + f * 12, g - 50)]), Color(1.0, 0.6 + f * 0.12, 0.15, 0.9))
-				_fx.draw_arc(Vector2(bx, g - 30.0), stat("p3_brazier_r"), PI, TAU, 32, Color(1.0, 0.7, 0.3, 0.35), 3.0)
+			var rim := stat("p3_brazier_rim") if _braz else 50.0
+			if _braz:
+				if bool(b.lit):
+					# each brazier flickers out of step with the others
+					_braz.draw(_fx, "brazier", "lit", anim + i * 0.37, Vector2(bx, g), 1)
+				else:
+					_braz.draw_lower(_fx, "brazier", "lit", 0, Vector2(bx, g), rim, Color(0.72, 0.8, 0.95))
 			else:
-				_fx.draw_rect(Rect2(bx - 22, g - 56, 44, 8), Color(0.85, 0.95, 1.0))
+				_fx.draw_colored_polygon(PackedVector2Array([Vector2(bx - 26, g - 50), Vector2(bx + 26, g - 50), Vector2(bx + 14, g), Vector2(bx - 14, g)]), Color("#3a3036"))
+				_fx.draw_polyline(PackedVector2Array([Vector2(bx - 26, g - 50), Vector2(bx + 26, g - 50), Vector2(bx + 14, g), Vector2(bx - 14, g), Vector2(bx - 26, g - 50)]), Color(0.02, 0.02, 0.04), 4.0)
+				if bool(b.lit):
+					for f in 3:
+						var fh := 40.0 + 14.0 * sin(anim * 11.0 + f * 2.0)
+						_fx.draw_colored_polygon(PackedVector2Array([Vector2(bx - 18 + f * 12, g - 50), Vector2(bx - 12 + f * 12, g - 50 - fh), Vector2(bx - 6 + f * 12, g - 50)]), Color(1.0, 0.6 + f * 0.12, 0.15, 0.9))
+			if bool(b.lit):
+				_fx.draw_arc(Vector2(bx, g - rim * 0.6), stat("p3_brazier_r"), PI, TAU, 32, Color(1.0, 0.7, 0.3, 0.35), 3.0)
+			else:
+				if _braz:
+					_draw_ice_cap(bx, g - rim)
+				else:
+					_fx.draw_rect(Rect2(bx - 22, g - 56, 44, 8), Color(0.85, 0.95, 1.0))
 				var need := int(stat("p3_relight_hits")) - int(b.hits)
-				_fx.draw_string(ThemeDB.fallback_font, Vector2(bx - 30, g - 70), Loc.t("удар ×%d" % need), HORIZONTAL_ALIGNMENT_CENTER, 60, 14, Color(1.0, 0.85, 0.5))
+				_fx.draw_string(UiFont.get_font(), Vector2(bx - 30, g - rim - 20), Loc.t("удар ×%d") % need, HORIZONTAL_ALIGNMENT_CENTER, 60, UiFont.px(14), Color(1.0, 0.85, 0.5))
 			if i == douse_i:
 				var th := threat_col(douse_t)
-				_fx.draw_dashed_line(mouth(), Vector2(bx, g - 50.0), th, 4.0, 12.0)
-				_fx.draw_arc(Vector2(bx, g - 40.0), 34.0, 0.0, TAU, 24, th, 4.0)
+				_fx.draw_dashed_line(mouth(), Vector2(bx, g - rim), th, 4.0, 12.0)
+				_fx.draw_arc(Vector2(bx, g - rim + 10.0), 34.0, 0.0, TAU, 24, th, 4.0)
 		# the hero's cold meter
 		var p := hero()
 		if p and not p.dead and not in_stage():
@@ -506,6 +526,40 @@ func _draw_phase_fx() -> void:
 			_fx.draw_rect(Rect2(at2, Vector2(60, 7)), Color(0, 0, 0, 0.7))
 			_fx.draw_rect(Rect2(at2, Vector2(60 * cold, 7)), Color(0.6, 0.85, 1.0).lerp(Color.WHITE, cold))
 			_fx.draw_rect(Rect2(at2, Vector2(60, 7)), Color(0.02, 0.02, 0.04), false, 2.0)
+
+## Ice over a doused brazier's bowl (rim line at `rim_y`): a lumpy dome with
+## icicles hanging over the lip, pale ice with the ink outline, like the snow on
+## the drawn rim. Points from ice_cap_points().
+func _draw_ice_cap(bx: float, rim_y: float) -> void:
+	var pts := ice_cap_points(bx, rim_y)
+	_fx.draw_colored_polygon(pts, Color(0.84, 0.93, 1.0))
+	var ring := pts.duplicate()
+	ring.append(pts[0])
+	_fx.draw_polyline(ring, Color(0.055, 0.04, 0.03), 2.5)
+	# a glint along the dome
+	_fx.draw_line(Vector2(bx - 12, rim_y - 5), Vector2(bx - 3, rim_y - 7), Color(1, 1, 1, 0.9), 2.0)
+
+## Outline of the ice cap, clockwise from its left end. Pure (deterministic):
+## a dome 28 px wide each side and up to 9 px high with three lumps, the lip
+## along the rim with four icicles of 5-9 px.
+static func ice_cap_points(bx: float, rim_y: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	var hw := 28.0
+	for i in 9:
+		var t := float(i) / 8.0
+		var x := -hw + t * hw * 2.0
+		var lump := 1.0 + 0.18 * sin(t * PI * 3.0)
+		pts.append(Vector2(bx + x, rim_y - sin(t * PI) * 9.0 * lump))
+	# the lip back right to left with icicles
+	var drips := [[18.0, 7.0], [7.0, 5.0], [-6.0, 9.0], [-17.0, 6.0]]
+	pts.append(Vector2(bx + hw - 1.0, rim_y + 3.0))
+	for d: Array in drips:
+		var dx := float(d[0])
+		pts.append(Vector2(bx + dx + 3.0, rim_y + 3.0))
+		pts.append(Vector2(bx + dx, rim_y + 3.0 + float(d[1])))
+		pts.append(Vector2(bx + dx - 3.0, rim_y + 3.0))
+	pts.append(Vector2(bx - hw + 1.0, rim_y + 3.0))
+	return pts
 
 # ---------------- NG+ moves (artifacts-and-secrets §3.7) ----------------
 

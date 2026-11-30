@@ -36,6 +36,10 @@ FORMS = {
     'gorynych_death': ('gorynych', 'death', 260, 0.9, {}),
     'char_mb_vodyanoy': ('mb_vodyanoy', 'vodyanoy', 200, 0.97, {}),
     'char_mb_viy': ('mb_viy', 'viy', 210, 0.97, {}),
+    'char_mb_leshy': ('mb_leshy', 'leshy', 220, 0.97, {}),
+    'char_mb_metelitsa': ('mb_metelitsa', 'metelitsa', 200, 0.97, {}),
+    'char_mb_solovey': ('mb_solovey', 'solovey', 200, 0.97, {}),
+    'morena_brazier': ('morena', 'brazier', 84, 0.97, {}),
     'koschei_quest': ('koschei', 'quest', 56, 0.95,
                       {'chest_closed': 'chest', 'hare_run': 'hare', 'duck_fly': 'duck'}),
 }
@@ -48,6 +52,129 @@ PAD = 8
 # quest egg came out taller than the chest, the needle as long as the hare
 # runs. Factor on the cut figures, before the cells are laid out.
 SHEET_SCALE = {('koschei_quest', 'egg'): 0.43, ('koschei_quest', 'needle'): 0.48}
+# Per-sheet clean-up the art review asked for (assets/art/incoming/w4/review.md):
+# Леший's hurt has black impact wedges floating by the head and a white speck
+# on the chest. 'bits' drops pieces of a figure detached from its body (below
+# 3% of the figure's largest piece); 'white' repaints near-white specks inside
+# the body with the median of the colours round them.
+# 'despill' repaints the magenta/purple key spill left on a figure (opaque spill
+# takes the median of the clean colours round it, a soft edge goes to dark ink);
+# 'despill_wide' also takes the mauve end (hue to 1.0) on sheets whose bark is
+# already brown or carries no warm hue (Леший's hurt and kneel, Метелица;
+# round 2 of the art review);
+# 'warm' turns Леший's mauve bark (idle, attack1) to the brown of his hurt and
+# kneel sheets (art director, 2026-11-30): hues -0.12..0.04 move by +0.065,
+# fading out at the ends of that band, so moss, eyes and the bast shoe stay.
+CLEAN = {
+    ('char_mb_leshy', 'idle'): ('bits', 'despill', 'warm'),
+    ('char_mb_leshy', 'attack1'): ('despill', 'warm'),
+    ('char_mb_leshy', 'hurt'): ('bits', 'white', 'despill', 'despill_wide'),
+    ('char_mb_leshy', 'kneel'): ('despill', 'despill_wide'),
+    ('char_mb_metelitsa', 'idle'): ('despill', 'despill_wide'),
+    ('char_mb_metelitsa', 'kneel'): ('despill', 'despill_wide'),
+}
+WARM_SHIFT = 0.065
+# Loops laid out by the body's centre of mass instead of the bounding box: the
+# bottom 60% of the figure (legs, gown) is held on the cell centre, so a flicked
+# hair tip or antler does not jerk the whole body sideways (frame QA 2026-11-30:
+# Леший idle wandered 11.8 px, Метелица idle 9.8 px).
+BODY_ALIGN = {('char_mb_leshy', 'idle'), ('char_mb_leshy', 'attack1'), ('char_mb_leshy', 'hurt'),
+              ('char_mb_metelitsa', 'idle')}
+
+# Forms whose foot is measured from the standing sheet (its lowest opaque row)
+# instead of the FORMS value: the cut leaves 8-12 px of empty rows under the
+# feet, so with foot 0.97 they stood 5-6 world px above the ground (frame QA
+# 2026-11-30). The mini-bosses and the stood props.
+MEASURED_FOOT = {'char_mb_vodyanoy', 'char_mb_viy', 'char_mb_leshy', 'char_mb_metelitsa',
+                 'char_mb_solovey', 'morena_brazier'}
+
+
+def measured_foot(path):
+    """Lowest row with alpha over half of the sheet at `path`, as 0..1 of its height."""
+    a = np.asarray(Image.open(path))[..., 3]
+    rows = np.where(a.max(1) > 127)[0]
+    return round(float(rows.max() + 1) / a.shape[0], 4) if len(rows) else 0.97
+
+
+def body_cx(im):
+    """x of the alpha centre of mass of the bottom 60% of `im`."""
+    a = np.asarray(im)[..., 3].astype(np.float32)
+    a = a[int(a.shape[0] * 0.4):]
+    cols = a.sum(0)
+    return float((cols * np.arange(a.shape[1])).sum() / max(cols.sum(), 1.0))
+
+
+def _hsv(rgb):
+    """(h 0..1, s, v) of an (..., 3) float 0..1 array."""
+    mx = rgb.max(-1)
+    mn = rgb.min(-1)
+    d = mx - mn + 1e-9
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    h = np.where(mx == r, ((g - b) / d) % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) / 6.0
+    return h, np.where(mx > 0, (mx - mn) / (mx + 1e-9), 0.0), mx
+
+
+def _rgb(h, s, v):
+    """Inverse of _hsv."""
+    h6 = (h % 1.0) * 6.0
+    i = np.floor(h6).astype(int) % 6
+    f = h6 - np.floor(h6)
+    p, q, t = v * (1 - s), v * (1 - s * f), v * (1 - s * (1 - f))
+    r = np.choose(i, [v, q, p, p, t, v])
+    g = np.choose(i, [t, v, v, q, p, p])
+    b = np.choose(i, [p, p, t, v, v, q])
+    return np.stack([r, g, b], -1)
+
+
+def clean(im, ops):
+    """`im` (RGBA figure) with the CLEAN ops applied. Deterministic."""
+    from scipy import ndimage
+    a = np.asarray(im).copy()
+    if 'bits' in ops:
+        lab, n = ndimage.label(a[..., 3] > 0)
+        if n > 1:
+            size = ndimage.sum(np.ones_like(lab), lab, index=np.arange(1, n + 1))
+            for i, sz in enumerate(size, 1):
+                if sz < size.max() * 0.03:
+                    a[lab == i] = 0
+    if 'white' in ops:
+        rgb = a[..., :3].astype(int)
+        white = (rgb.min(axis=2) > 170) & (a[..., 3] > 0)
+        lab, n = ndimage.label(white)
+        for i in range(1, n + 1):
+            m = lab == i
+            if m.sum() > 400:
+                continue
+            ring = ndimage.binary_dilation(m, iterations=3) & ~m & (a[..., 3] > 0) & ~white
+            if ring.any():
+                a[m, :3] = np.median(a[ring, :3], axis=0).astype(np.uint8)
+    if 'despill' in ops:
+        rgb = a[..., :3].astype(np.float32) / 255.0
+        h, sat, v = _hsv(rgb)
+        top = 1.001 if 'despill_wide' in ops else 0.97
+        spill = (a[..., 3] > 0) & (h > 0.75) & (h < top) & (sat > 0.2) & (v > 0.15)
+        soft = spill & (a[..., 3] < 230)
+        a[soft, :3] = (a[soft, :3].astype(np.float32) * 0.25 + np.array([14, 10, 8]) * 0.75).astype(np.uint8)
+        hard = spill & ~soft
+        lab, n = ndimage.label(hard)
+        for i in range(1, n + 1):
+            m = lab == i
+            ring = ndimage.binary_dilation(m, iterations=2) & ~m & ~spill & (a[..., 3] > 200)
+            if ring.any():
+                a[m, :3] = np.median(a[ring, :3], axis=0).astype(np.uint8)
+            else:
+                g = a[m, 1:2]
+                a[m, :3] = np.repeat(g, 3, axis=1)
+    if 'warm' in ops:
+        rgb = a[..., :3].astype(np.float32) / 255.0
+        h, sat, v = _hsv(rgb)
+        hc = np.where(h > 0.5, h - 1.0, h)
+        lo, hi = -0.12, 0.04
+        k = np.clip(np.minimum(hc - lo, hi - hc) / 0.03, 0.0, 1.0) * ((hc > lo) & (hc < hi))
+        k = k * (a[..., 3] > 0) * (sat > 0.08)
+        out = _rgb(h + WARM_SHIFT * k, sat, v)
+        a[..., :3] = np.clip(out * 255.0 + 0.5, 0, 255).astype(np.uint8)
+    return Image.fromarray(a, 'RGBA')
 
 
 def cut(path):
@@ -95,11 +222,21 @@ def build(src, ident):
         k = SHEET_SCALE.get((ident, anim), 1.0)
         if k != 1.0:
             figs = [im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS) for im in figs]
+        if (ident, anim) in CLEAN:
+            figs = [clean(im, CLEAN[(ident, anim)]) for im in figs]
         if figs:
             anims[ren.get(anim, anim)] = figs
     if not anims:
         return None
-    cw = max(im.width for figs in anims.values() for im in figs) + PAD * 2
+    # horizontal offset of each figure in its cell: centred, or by its body
+    offs = {}
+    for anim, figs in anims.items():
+        if (ident, anim) in BODY_ALIGN:
+            offs[anim] = [-body_cx(im) for im in figs]
+        else:
+            offs[anim] = [-im.width / 2.0 for im in figs]
+    half = max(max(-o, im.width + o) for anim, figs in anims.items() for im, o in zip(figs, offs[anim]))
+    cw = int(np.ceil(half)) * 2 + PAD * 2
     chh = max(im.height for figs in anims.values() for im in figs) + PAD * 2
     idle = anims.get('idle') or anims.get('fly') or next(iter(anims.values()))
     idle_h = max(im.height for im in idle)
@@ -110,11 +247,13 @@ def build(src, ident):
     for anim, figs in anims.items():
         sheet = Image.new('RGBA', (cw * len(figs), chh), (0, 0, 0, 0))
         for i, im in enumerate(figs):
-            x = i * cw + (cw - im.width) // 2
+            x = i * cw + cw // 2 + int(round(offs[anim][i]))
             y = max(base - im.height, 0) if foot > 0.8 else (chh - im.height) // 2
             sheet.alpha_composite(im, (x, y))
         sheet.save(os.path.join(od, '%s_%s.png' % (form, anim)), optimize=True)
         row['anims'][anim] = {'frames': len(figs), 'fps': FPS.get(anim, 8), 'loop': anim not in ONCE}
+    if ident in MEASURED_FOOT:
+        row['foot'] = measured_foot(os.path.join(od, '%s_%s.png' % (form, 'idle' if 'idle' in anims else next(iter(anims)))))
     meta_p = os.path.join(od, 'sheets.json')
     meta = json.load(open(meta_p)) if os.path.exists(meta_p) else {'forms': {}}
     meta['forms'][form] = row

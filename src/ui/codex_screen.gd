@@ -1,15 +1,19 @@
 ## «Летопись Нави» (fix-plan P1-14, Hades-style codex) at Ведунья Сова: five
-## pages — Боги, Нечисть, Места, Грамоты, Нити. An entry opens when the save
+## pages — Боги, Нечисть, Места, Находки, Нити. An entry opens when the save
 ## has met it (story.gods_seen, story.met, story.places, read lore lines,
-## story.threads); a closed one shows «???». ←/→ (Q/E, bumpers) turn the page,
+## story.threads / story.threads_k); a closed one shows «???». «Находки» (ТЗ
+## N-6, were «Грамоты») show Пряха's answer under a find once the thread it
+## answers is open too (StoryRules.lore_answer). ←/→ (Q/E, bumpers) turn the page,
 ## ↑/↓ (d-pad) pick an entry, Esc / pad B close. Display only. 1920x1080 layout.
 class_name CodexScreen
 extends Control
 
 signal closed
 
-const TABS: Array[String] = ["gods", "foes", "places", "letters", "threads"]
-const TAB_NAME: Dictionary = { "gods": "Боги", "foes": "Нечисть", "places": "Места", "letters": "Грамоты", "threads": "Нити" }
+## Every tab; "polon" (ransomed captives, ransom-captives.md §3.11) shows
+## only once someone is ransomed (shown_tabs).
+const TABS: Array[String] = ["gods", "foes", "places", "letters", "threads", "polon"]
+const TAB_NAME: Dictionary = { "gods": "Боги", "foes": "Нечисть", "places": "Места", "letters": "Находки", "threads": "Нити", "polon": "Полоняне" }
 const LIST_X: float = 220.0
 const LIST_W: float = 520.0
 const TOP: float = 250.0
@@ -24,6 +28,16 @@ var tab: int = 0
 var sel: int = 0
 var top_i: int = 0
 var entries: Array[Dictionary] = []
+## The tabs shown now (shown_tabs(meta)); `tab` indexes this list.
+var tabs: Array[String] = []
+
+## TABS without "polon" while nobody is ransomed. Pure.
+static func shown_tabs(meta: MetaState) -> Array[String]:
+	var out: Array[String] = []
+	for t in TABS:
+		if t != "polon" or (meta != null and RansomRules.count(meta) > 0):
+			out.append(t)
+	return out
 
 ## Entries of page `tab_id` for `meta`: [{title, text, known}]. Reads the data
 ## tables (gods, enemies, locations, dialogue); pure on meta.
@@ -75,15 +89,24 @@ static func page(tab_id: String, meta: MetaState) -> Array[Dictionary]:
 		"letters":
 			for l: Dictionary in dlg.get("lore_lines", []):
 				var known: bool = (st.said as Dictionary).has(String(l.id))
-				out.append({ "title": "Грамота: " + _place_name(String(l.get("location", "")), dlg), "known": known, "text": String(l.get("ru", "")) })
+				var txt := Loc.t(String(l.get("ru", "")))
+				var ans := StoryRules.lore_answer(st, l, dlg.get("thread_lines", []))
+				if ans != "":
+					txt += "\n\n%s: «%s»" % [Loc.t(String((dlg.get("names", {}) as Dictionary).get("dolya", "Пряха"))), Loc.t(ans)]
+				out.append({ "title": "Находка: " + _place_name(String(l.get("location", "")), dlg), "known": known, "text": txt })
 		"threads":
-			var th: Dictionary = st.get("threads", {})
 			for l: Dictionary in dlg.get("thread_lines", []):
 				var loc := String(l.get("location", ""))
-				var known := int(th.get(loc, 0)) >= int(l.get("k", 1))
+				var known := StoryRules.thread_open(st, l)
 				var ru: Variant = l.get("ru", "")
-				out.append({ "title": "Нить: %s, %d" % [_place_name(loc, dlg), int(l.get("k", 1))], "known": known,
+				var title := "Нить: %s, %d" % [_place_name(loc, dlg), int(l.get("k", 1))]
+				if l.has("killer"):  # ТЗ N-2: the thread of a pair «place × killer»
+					title = "Нить: %s · %s" % [_place_name(loc, dlg), killer_name(String(l.killer))]
+				out.append({ "title": title, "known": known,
 					"text": "\n\n".join(PackedStringArray(ru)) if ru is Array else String(ru) })
+			out.append_array(DolyaThreads.codex_entries(meta, DolyaThreads.table()))  # paid Нити Доли, dolya-late-threads.md §3.9
+		"polon":
+			out.append_array(RansomRules.codex_entries(meta, RansomRules.table()))
 	return out
 
 ## «Сказ о хозяине» (design/gdd/mini-boss-rewards.md): one entry per Хозяин
@@ -101,6 +124,21 @@ static func host_entries(meta: MetaState) -> Array[Dictionary]:
 		out.append({ "title": "Сказ о хозяине: %s" % r.get("name", id), "known": id in meta.hosts,
 			"text": "%s\n\nТрофей: «%s».\n\n«%s»" % [r.get("lore", ""), tr.get("name", ""), r.get("line", "")] })
 	return out
+
+## The shown name of killer id `id` (run.killer_id): a lair boss's
+## boss_name, a Хозяин места's name, an enemy's name, «Ловушка» for "trap".
+static func killer_name(id: String) -> String:
+	if id == "trap":
+		return "Ловушка"
+	var locs: Dictionary = Tune.table("locations")
+	for t: String in locs:
+		if locs[t] is Dictionary and String(locs[t].get("boss", "")) == id:
+			return String(locs[t].get("boss_name", id))
+	var mb: Variant = Tune.table(MiniBossRules.TABLE).get(id)
+	if mb is Dictionary and (mb as Dictionary).has("name"):
+		return String(mb.name)
+	var e: Variant = Tune.table("enemies").get(id)
+	return String((e as Dictionary).get("name", id)) if e is Dictionary else id
 
 ## «Топь Кикиморы» for dialogue location key "swamp".
 static func _place_name(key: String, dlg: Dictionary) -> String:
@@ -126,8 +164,9 @@ func _ready() -> void:
 
 ## Shows page `i` (wraps), first entry selected.
 func show_tab(i: int) -> void:
-	tab = posmod(i, TABS.size())
-	entries = page(TABS[tab], meta) if meta else []
+	tabs = shown_tabs(meta)
+	tab = posmod(i, tabs.size())
+	entries = page(tabs[tab], meta) if meta else []
 	sel = 0
 	top_i = 0
 	queue_redraw()
@@ -185,34 +224,34 @@ func _draw() -> void:
 	var font := UiFont.get_font()
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.025, 0.02, 0.96))
 	draw_rect(Rect2(160, 70, 1600, 940), Color("#B3262E"), false, 4.0)
-	draw_string(font, Vector2(0, 140), Loc.t("Летопись Нави"), HORIZONTAL_ALIGNMENT_CENTER, size.x, 56, C_GOLD)
+	draw_string(UiFont.title(), Vector2(0, 140), Loc.t("Летопись Нави"), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(56), C_GOLD)
 	var x := 260.0
-	for i in TABS.size():
-		var lst := page(TABS[i], meta) if meta else ([] as Array[Dictionary])
+	for i in tabs.size():
+		var lst := page(tabs[i], meta) if meta else ([] as Array[Dictionary])
 		var c := counts(lst)
-		var label := "%s %d/%d" % [TAB_NAME[TABS[i]], c.x, c.y]
-		var w := font.get_string_size(Loc.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x + 40
+		var label := "%s %d/%d" % [Loc.t(String(TAB_NAME[tabs[i]])), c.x, c.y]
+		var w := font.get_string_size(Loc.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(28)).x + 40
 		var r := Rect2(x, 170, w, 48)
 		if i == tab:
 			draw_rect(r, Color(1.0, 0.79, 0.29, 0.16))
 			draw_rect(r, C_GOLD, false, 2.0)
-		draw_string(font, r.position + Vector2(20, 34), Loc.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, C_LINEN if i == tab else C_DIM)
+		draw_string(font, r.position + Vector2(20, 34), Loc.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(28), C_LINEN if i == tab else C_DIM)
 		x += w + 16
 	for i in range(top_i, mini(entries.size(), top_i + ROWS)):
 		var e: Dictionary = entries[i]
 		var y := TOP + 20 + (i - top_i) * ROW_H
 		if i == sel:
 			draw_rect(Rect2(LIST_X, y - 30, LIST_W, ROW_H - 4), Color(1.0, 0.79, 0.29, 0.14))
-		draw_string(font, Vector2(LIST_X + 14, y), Loc.t(String(e.title) if e.known else "???"), HORIZONTAL_ALIGNMENT_LEFT, LIST_W - 28, 26, C_LINEN if e.known else C_DIM)
+		draw_string(font, Vector2(LIST_X + 14, y), Loc.t(String(e.title) if e.known else "???"), HORIZONTAL_ALIGNMENT_LEFT, LIST_W - 28, UiFont.px(26), C_LINEN if e.known else C_DIM)
 	if top_i + ROWS < entries.size():
-		draw_string(font, Vector2(LIST_X + 14, TOP + 20 + ROWS * ROW_H), Loc.t("▼ ещё %d" % (entries.size() - top_i - ROWS)), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, C_GOLD)
+		draw_string(font, Vector2(LIST_X + 14, TOP + 20 + ROWS * ROW_H), Loc.t("▼ ещё %d" % (entries.size() - top_i - ROWS)), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(22), C_GOLD)
 	if sel < entries.size():
 		var e: Dictionary = entries[sel]
 		var dx := LIST_X + LIST_W + 60
 		draw_rect(Rect2(dx - 30, TOP - 20, 1700 - dx, 700), Color(0.09, 0.07, 0.05, 0.9))
-		draw_string(font, Vector2(dx, TOP + 30), Loc.t(String(e.title) if e.known else "???"), HORIZONTAL_ALIGNMENT_LEFT, 1640 - dx, 36, C_GOLD if e.known else C_DIM)
+		draw_string(font, Vector2(dx, TOP + 30), Loc.t(String(e.title) if e.known else "???"), HORIZONTAL_ALIGNMENT_LEFT, 1640 - dx, UiFont.px(36), C_GOLD if e.known else C_DIM)
 		var body := String(e.text) if e.known else "Ещё не встречено. Нить приведёт."
 		if e.known and String(e.get("glyph", "")) != "":
 			LoreRule.draw_glyph(self, String(e.glyph), Vector2(1600, TOP + 20), 30.0, 1.0)
-		draw_multiline_string(font, Vector2(dx, TOP + 90), Loc.t(body), HORIZONTAL_ALIGNMENT_LEFT, 1640 - dx, 28, -1, C_LINEN if e.known else C_DIM)
-	draw_string(font, Vector2(0, 1040), Loc.t("←→ / Q E — страница · ↑↓ — запись · Esc — закрыть"), HORIZONTAL_ALIGNMENT_CENTER, size.x, 24, C_DIM)
+		draw_multiline_string(font, Vector2(dx, TOP + 90), Loc.t(body), HORIZONTAL_ALIGNMENT_LEFT, 1640 - dx, UiFont.px(28), -1, C_LINEN if e.known else C_DIM)
+	draw_string(font, Vector2(0, 1040), Loc.t("←→ / Q E — страница · ↑↓ — запись · Esc — закрыть"), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(24), C_DIM)

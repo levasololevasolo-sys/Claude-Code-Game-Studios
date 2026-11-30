@@ -63,6 +63,9 @@ func setup() -> void:
 	z_index = 1
 	_rng.seed = lseed * 3 + 1
 	omen = Omens.pick(Tune.table(Omens.TABLE), lseed, tier)
+	var hc := HudReveal.live()
+	if not HudReveal.omen(HudReveal.staged(), HudReveal.runs(), hc):
+		omen = {}  # UX-2: no omen in the first run
 	mtbl = Tune.table(RoomMutators.TABLE)
 	muts = RoomMutators.assign(level, mtbl, lseed, tier, omen, _allow())
 	curios = RoomMutators.curios(level, mtbl, lseed, omen)
@@ -80,7 +83,8 @@ func setup() -> void:
 	layer.add_to_group("hud_extra")
 	layer.add_child(overlay)
 	add_child(layer)
-	overlay.show_banner(float(Tune.table(Omens.TABLE).get("banner_time", 5.5)))
+	if HudReveal.omen(HudReveal.staged(), HudReveal.runs(), hc):
+		overlay.show_banner(float(hc.omen_line_s))  # UX-2: one line, then the moon icon
 
 ## Template base id -> allowed mutator ids, from the raw template files.
 func _allow() -> Dictionary:
@@ -319,8 +323,15 @@ func _tick_falls(dt: float, p: Player) -> void:
 
 # ---------------------------------------------------------------- art
 
+## Margin around the screen for the per-frame art cull, world px.
+const VIEW_PAD: float = 400.0
+
 func _draw() -> void:
 	var cell := lr.cell
+	# 180 FPS work: the whole level's mutator art was drawn every frame (and the
+	# overgrown vines scanned for their floor each time); only what is near
+	# the screen is drawn now, and the vine floors are found once.
+	_view = ViewCull.view_rect(self, VIEW_PAD)
 	for art: Dictionary in _art:
 		match String(art.id):
 			"flooded":
@@ -330,6 +341,8 @@ func _draw() -> void:
 					var b: Vector2i = r[1]
 					var y := (a.y + 1) * cell
 					var rect := Rect2(a.x * cell, y - hh, (b.x - a.x + 1) * cell, hh)
+					if not _view.intersects(rect):
+						continue
 					draw_rect(rect, Color(0.16, 0.24, 0.42, 0.62))
 					var wave := PackedVector2Array()
 					var x := rect.position.x
@@ -342,8 +355,16 @@ func _draw() -> void:
 						var gx := rect.position.x + 40.0 + k * 90.0 + fmod(_t * 14.0, 30.0)
 						draw_line(Vector2(gx, rect.position.y + 12), Vector2(gx + 22, rect.position.y + 12), Color("#c8d4ff", 0.35), 2.0)
 			"overgrown":
-				for v: Vector3 in art.pts:
-					var fy := lr.floor_below(Vector2(v.x, v.y + cell))
+				if not art.has("fy"):
+					var fys: PackedFloat32Array = []
+					for v: Vector3 in art.pts:
+						fys.append(lr.floor_below(Vector2(v.x, v.y + cell)))
+					art["fy"] = fys
+				for vi in (art.pts as Array).size():
+					var v: Vector3 = art.pts[vi]
+					var fy: float = art.fy[vi]
+					if not _view.intersects(Rect2(v.x - 40.0, v.y, 80.0, maxf(fy - v.y, cell * 2.0))):
+						continue
 					var vl := maxf(cell * 2.0, (fy - v.y) * (0.35 + v.z * 0.4))
 					var pts := PackedVector2Array()
 					for k in 9:
@@ -357,6 +378,8 @@ func _draw() -> void:
 						draw_circle(q + Vector2(5, 0), 3.5, Color("#5a8a5e"))
 				for c: Vector2i in art.get("floor", []):
 					var base := lr.cell_floor(c)
+					if not _view.has_point(base):
+						continue
 					for k in 4:
 						var tip := base + Vector2(-12 + k * 8, -18 - (k % 2) * 10)
 						draw_line(base + Vector2(-8 + k * 5, 0), tip, INK, 4.0)
@@ -364,6 +387,8 @@ func _draw() -> void:
 			"collapse":
 				for c: Vector2i in art.get("floor", []):
 					var base2 := lr.cell_floor(c)
+					if not _view.has_point(base2):
+						continue
 					var pile := PackedVector2Array([base2 + Vector2(-40, 0), base2 + Vector2(-28, -20), base2 + Vector2(-6, -32), base2 + Vector2(18, -22), base2 + Vector2(40, 0)])
 					draw_colored_polygon(pile, Color("#4a4658"))
 					pile.append(pile[0])
@@ -373,10 +398,14 @@ func _draw() -> void:
 						draw_circle(sc, 9.0, INK)
 						draw_circle(sc, 6.5, Color("#6a6478"))
 				for v: Vector3 in art.pts:
+					if not _view.has_point(Vector2(v.x, v.y)):
+						continue
 					draw_line(Vector2(v.x - 10, v.y), Vector2(v.x + 4, v.y + 26 * v.z), INK, 3.0)
 					draw_line(Vector2(v.x + 4, v.y + 26 * v.z), Vector2(v.x - 4, v.y + 44 * v.z), INK, 2.0)
 			"dark":
 				var rc: Rect2 = art.rc
+				if not _view.intersects(rc):
+					continue
 				for corner: Vector2 in [rc.position + Vector2(cell, cell), Vector2(rc.end.x - cell, rc.position.y + cell)]:
 					var dir := 1.0 if corner.x < rc.get_center().x else -1.0
 					for k in 4:
@@ -404,12 +433,16 @@ func _draw() -> void:
 			draw_circle(Vector2(x, float(f.y)), 8.0, INK)
 			draw_circle(Vector2(x, float(f.y)), 5.5, Color("#ffd27a"))
 
+var _view: Rect2 = Rect2(-1.0e9, -1.0e9, 2.0e9, 2.0e9)
+
 func _draw_hints() -> void:
 	var cell := lr.cell
 	for h: Dictionary in hints:
 		var wl: Dictionary = level.walls[int(h.wall)]
 		var c0: Vector2i = wl.c0
 		var c1: Vector2i = wl.c1
+		if not _view.intersects(Rect2(Vector2(c0) * cell, Vector2(c1 - c0 + Vector2i.ONE) * cell).grow(cell * 2.0)):
+			continue
 		match String(h.kind):
 			"zarubki":
 				# Three axe notches on the cracked wall's face, toward the hero.

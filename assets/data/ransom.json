@@ -1,0 +1,12 @@
+{
+  "_note": "Выкуп полонян (design/gdd/ransom-captives.md). unlock_wins: meta.wins needed for the row at Офеня. prices: Кощеево злато of the n-th ransom, n = ransoms already made (0-based), any captive order. captives: file order = menu order; gift = gifts.json id; codex = Летопись Нави entry (tab polon). Scenes: navi_scenes.json rs_<id>, flag ransom_<id>; ransom_free = released free when Офеня left (§3.8).",
+  "unlock_wins": 1,
+  "prices": [20, 25, 30, 35, 40],
+  "captives": [
+    { "id": "gorazd", "name": "Горазд", "who": "подмастерье кузнеца", "gift": "gorazd_anvil", "codex": "Горазд, подмастерье кузнеца. Ушёл в дружину с недокованным мечом, пал у брода. У Кощея был седьмым. Выкуплен Офеней. Так говорят на этой заставе." },
+    { "id": "milava", "name": "Милава", "who": "поляница-лучница", "gift": "milava_string", "codex": "Милава, поляница. Стерегла переправу на другой реке, пока свои уходили. У Кощея была второй. Считала до тысячи, чтобы помнить имя." },
+    { "id": "ratibor", "name": "Ратибор", "who": "старый сотник", "gift": "ratibor_horn", "codex": "Ратибор, сотник. Велел отходить и не отошёл сам. У Кощея был первым. Трубил в рог, чтобы нечисть шла на него." },
+    { "id": "budimir", "name": "Будимир", "who": "гусляр дружины", "gift": "budimir_gusli", "codex": "Будимир, гусляр. Пел перед боем, меча не носил. У Кощея был девятым. В кладовой пел про себя." },
+    { "id": "nezhdan", "name": "Неждан", "who": "мальчишка из ополчения", "gift": "nezhdan_charm", "codex": "Неждан, ополченец. Ушёл, хоть мать не пускала, и первый бой стал последним. У Кощея был пятым. Оставил мамин оберег." }
+  ]
+}

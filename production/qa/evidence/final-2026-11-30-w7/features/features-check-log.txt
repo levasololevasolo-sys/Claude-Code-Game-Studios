@@ -1,0 +1,23 @@
+OK   LevelFeatures attached (omen marevo, 3 mutators, 2 curios, 0 hints, cursed -1, secrets 3)
+screenshot omen-banner.png
+OK   one room for each mutator: { 1: "flooded", 2: "overgrown", 5: "collapse" }
+OK   hero stands in the flooded room 1
+screenshot mutator-flooded.png
+OK   hero stands in the overgrown room 2
+screenshot mutator-overgrown.png
+OK   hero stands in the collapse room 5
+screenshot mutator-collapse.png
+screenshot curio-idol_dub.png
+OK   hints by 2 pocket walls
+screenshot secret-hint-soroka.png
+OK   a заклятый клад stands (chest 1)
+screenshot secret-cursed-chest-closed.png
+screenshot secret-cursed-chest-vow.png
+OK   secret counter Секреты 1/4
+screenshot secret-counter.png
+screenshot event-fog_wave.png
+screenshot event-likho_eye.png
+screenshot event-blizzard.png
+screenshot event-fire_rain.png
+screenshot event-chains.png
+done, 0 failures

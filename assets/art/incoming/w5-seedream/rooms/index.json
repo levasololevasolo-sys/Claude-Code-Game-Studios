@@ -1,0 +1,159 @@
+{
+ "model": "seedream-5.5-uncensored",
+ "mode": "images/edits with STYLE_MASTER_ref as style reference",
+ "assets": [
+  {
+   "id": "E1",
+   "name": "room_swamp_izba_facade",
+   "file": "rooms/swamp/izba_facade.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "hut on stilts, warm windows",
+   "time": "2026-11-30T05:56"
+  },
+  {
+   "id": "E1",
+   "name": "room_swamp_izba_interior",
+   "file": "rooms/swamp/izba_interior.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "log wall, white stove, polati, bench, 2 warm windows",
+   "time": "2026-11-30T05:56"
+  },
+  {
+   "id": "E1",
+   "name": "room_swamp_izba_roof",
+   "file": "rooms/swamp/izba_roof.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "low roof block with a flat walkable top",
+   "time": "2026-11-30T06:09"
+  },
+  {
+   "id": "E2",
+   "name": "room_swamp_well_log",
+   "file": "rooms/swamp/well_log.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "log well with lid",
+   "time": "2026-11-30T06:09"
+  },
+  {
+   "id": "E2",
+   "name": "room_swamp_well_crane",
+   "file": "rooms/swamp/well_crane.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "well sweep with bucket",
+   "time": "2026-11-30T06:09"
+  },
+  {
+   "id": "E3",
+   "name": "room_swamp_cave_arch",
+   "file": "rooms/swamp/cave_arch_roots.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "root arch, dark opening",
+   "time": "2026-11-30T06:09"
+  },
+  {
+   "id": "E4",
+   "name": "room_swamp_idol_veles",
+   "file": "rooms/swamp/idol_veles.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "horned bearded Veles post",
+   "time": "2026-11-30T06:09"
+  },
+  {
+   "id": "E5",
+   "name": "room_swamp_shrine",
+   "file": "rooms/swamp/shrine_birch.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "idol + birch with ribbons, small warm fire",
+   "time": "2026-11-30T06:09"
+  },
+  {
+   "id": "E6",
+   "name": "room_swamp_willow",
+   "file": "rooms/swamp/willow.png",
+   "tries": 2,
+   "status": "ok",
+   "note": "willow with flat plank-like horizontal branches",
+   "time": "2026-11-30T06:16"
+  },
+  {
+   "id": "E1",
+   "name": "room_forest_izba_facade",
+   "file": "rooms/forest/izba_facade.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "forester hut on stone base, warm windows",
+   "time": "2026-11-30T06:16"
+  },
+  {
+   "id": "E1",
+   "name": "room_morena_izba_facade",
+   "file": "rooms/morena/izba_facade.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "frozen hut, icicles, dark windows",
+   "time": "2026-11-30T06:16"
+  },
+  {
+   "id": "E1",
+   "name": "room_bridge_guardhouse",
+   "file": "rooms/bridge/guardhouse.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "guard hut at the bridge end with plank deck, small fires",
+   "time": "2026-11-30T06:16"
+  },
+  {
+   "id": "E3",
+   "name": "room_forest_root_hole",
+   "file": "rooms/forest/root_hole.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "crawl hole under pine roots",
+   "time": "2026-11-30T06:16"
+  },
+  {
+   "id": "E3",
+   "name": "room_morena_ice_grotto",
+   "file": "rooms/morena/ice_grotto.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "ice arch with dark opening",
+   "time": "2026-11-30T06:16"
+  },
+  {
+   "id": "E3",
+   "name": "room_bridge_pier",
+   "file": "rooms/bridge/pier.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "stone pier with burning charred beams on top",
+   "time": "2026-11-30T06:16"
+  },
+  {
+   "id": "E3",
+   "name": "room_koschei_crypt_gate",
+   "file": "rooms/koschei/crypt_gate.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "black-oak wall on stone base, tent roof, two roofed golbtsy, patina bands",
+   "time": "2026-11-30T06:16"
+  },
+  {
+   "id": "E4",
+   "name": "room_swamp_idol_kikimora_spindle",
+   "file": "rooms/swamp/idol_kikimora_spindle.png",
+   "tries": 1,
+   "status": "ok-unreviewed",
+   "note": "saved just before the 502 outage; not yet art-reviewed",
+   "time": "2026-11-30T06:55"
+  }
+ ]
+}

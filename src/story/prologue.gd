@@ -188,7 +188,7 @@ func _physics_process(dt: float) -> void:
 func _draw() -> void:
 	var g := Tune.f("ground_y")
 	var w := float(_row.get("layout_w", 2600))
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = UiFont.get_font()
 	var tm := Time.get_ticks_msec() / 1000.0
 	var painted := _tower != null
 	# night sky and the river of fire under the bridge (the bridge look paints them)
@@ -260,8 +260,8 @@ func _draw() -> void:
 			draw_circle(lamp, 40, Color("#FFB040", 0.16))
 			draw_circle(lamp, 10, Color("#FFC870"))
 		if _old_say_t > 0.0 and _old_say != "":
-			draw_string_outline(font, o + Vector2(-300, -150), Loc.t("«%s»" % _old_say), HORIZONTAL_ALIGNMENT_CENTER, 600, 24, 6, Color.BLACK)
-			draw_string(font, o + Vector2(-300, -150), Loc.t("«%s»" % _old_say), HORIZONTAL_ALIGNMENT_CENTER, 600, 24, Color("#E8DCC0"))
+			draw_string_outline(font, o + Vector2(-300, -150), Loc.t("«%s»" % _old_say), HORIZONTAL_ALIGNMENT_CENTER, 600, UiFont.px(24), 6, Color.BLACK)
+			draw_string(font, o + Vector2(-300, -150), Loc.t("«%s»" % _old_say), HORIZONTAL_ALIGNMENT_CENTER, 600, UiFont.px(24), Color("#E8DCC0"))
 	# the Змей: three heads rising out of the fire at the middle
 	if serpent > 0.0 and _serp and _serp_cell.x > 0.0:
 		# Змей Горыныч rises out of the fire, dark against it, eyes lit by the glow

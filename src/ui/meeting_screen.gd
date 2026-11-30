@@ -98,16 +98,16 @@ func _draw() -> void:
 	var font: Font = UiFont.get_font()
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.03, 0.07, 0.86))
 	var title := "Встреча: " + String(event.get("name", ""))
-	draw_string_outline(font, Vector2(0, 120), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, size.x, 50, 10, INK)
-	draw_string(font, Vector2(0, 120), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, size.x, 50, Color("#e8dcc0"))
+	draw_string_outline(UiFont.title(), Vector2(0, 120), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(50), 10, INK)
+	draw_string(UiFont.title(), Vector2(0, 120), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(50), Color("#e8dcc0"))
 	# the character panel
 	var pr := Rect2(150, 200, 520, 760)
 	draw_rect(pr.grow(8.0), INK)
 	draw_rect(pr, MOON)
 	draw_rect(pr.grow(-14.0), Color(MOON_HI, 0.5), false, 3.0)
 	_draw_character(pr)
-	draw_multiline_string(font, Vector2(OPT_X, 250), Loc.t(String(event.get("text", ""))), HORIZONTAL_ALIGNMENT_LEFT, OPT.x, 30, 6, Color(0.92, 0.9, 0.84))
-	draw_string(font, Vector2(OPT_X, 490), Loc.t("← → / крестовина или 1–%d · Enter / E / A / щелчок — выбрать" % _options().size()), HORIZONTAL_ALIGNMENT_LEFT, OPT.x, 22, Color(0.7, 0.7, 0.75))
+	draw_multiline_string(font, Vector2(OPT_X, 250), Loc.t(String(event.get("text", ""))), HORIZONTAL_ALIGNMENT_LEFT, OPT.x, UiFont.px(30), 6, Color(0.92, 0.9, 0.84))
+	draw_string(font, Vector2(OPT_X, 490), Loc.t("← → / крестовина или 1–%d · Enter / E / A / щелчок — выбрать" % _options().size()), HORIZONTAL_ALIGNMENT_LEFT, OPT.x, UiFont.px(22), Color(0.7, 0.7, 0.75))
 	var rects := option_rects()
 	for i in _options().size():
 		_draw_option(font, rects[i], _options()[i], i)
@@ -121,13 +121,13 @@ func _draw_option(font: Font, r: Rect2, o: Dictionary, i: int) -> void:
 		draw_rect(r.grow(-8.0), Color("#ffd27a", 0.9 if ok else 0.4), false, 3.0)
 	var a := 1.0 if ok else 0.45
 	var cost := int((o.get("cost", {}) as Dictionary).get("embers", 0))
-	var label := "%d. %s" % [i + 1, String(o.get("label", ""))]
-	draw_string_outline(font, r.position + Vector2(28, 48), Loc.t(label), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 260, 32, 6, Color(INK, a))
-	draw_string(font, r.position + Vector2(28, 48), Loc.t(label), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 260, 32, Color(0.96, 0.93, 0.85, a))
-	draw_string(font, r.position + Vector2(28, 92), Loc.t(String(o.get("desc", ""))), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 56, 24, Color(0.75, 0.78, 0.95, a))
+	var label := "%d. %s" % [i + 1, Loc.t(String(o.get("label", "")))]
+	draw_string_outline(font, r.position + Vector2(28, 48), label, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 260, UiFont.px(32), 6, Color(INK, a))
+	draw_string(font, r.position + Vector2(28, 48), label, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 260, UiFont.px(32), Color(0.96, 0.93, 0.85, a))
+	draw_string(font, r.position + Vector2(28, 92), Loc.t(String(o.get("desc", ""))), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 56, UiFont.px(24), Color(0.75, 0.78, 0.95, a))
 	if cost > 0:
 		var cs := "%d углей" % cost if ok else "нужно %d углей" % cost
-		draw_string(font, r.position + Vector2(r.size.x - 250, 48), Loc.t(cs), HORIZONTAL_ALIGNMENT_RIGHT, 222, 26, Color("#ffd27a") if ok else Color("#ff7a6a"))
+		draw_string(font, r.position + Vector2(r.size.x - 250, 48), Loc.t(cs), HORIZONTAL_ALIGNMENT_RIGHT, 222, UiFont.px(26), Color("#ffd27a") if ok else Color("#ff7a6a"))
 
 ## The character: a tinted drawn NPC frame, else a procedural ink figure.
 func _draw_character(pr: Rect2) -> void:
