@@ -23,6 +23,20 @@ var base: float = -1.0
 ## Night tint the darkness multiplies toward (visuals.json dark_tint); alpha 0 =
 ## the tuning "darkness_color".
 var tint: Color = Color(0, 0, 0, 0)
+## Colour of the night past the light (visuals.json night_hue, shader uniform of the
+## same name); white = plain multiply. Set before _ready like `tint`.
+var night_hue: Color = Color.WHITE
+## Night colour on the surface (the look preset's night_hue, else night_hue).
+var night_hue_surface: Color = Color.WHITE
+## Owner 2026-11-30 «лунный вид на поверхности, тьма только в пещерах»: true while
+## the hero is in a surface room (LevelFlow sets it from the room's depth band;
+## rooms outside a graph level count as surface). On the surface the darkness is
+## × tuning surface_dark_mult; underground it is the full wave-1 rule (CD-1).
+var surface: bool = true
+## Checks: -1 = follow `surface`, 0 = force underground, 1 = force surface.
+var force_surface: int = -1
+## 0..1 blend toward the surface look (fades over tuning surface_fade s).
+var surf_k: float = -1.0
 ## Ash level "Навь темнее" open (0/1).
 var ash_level: int = 0
 ## Darkness held at least at this by a room event until it ends (GD-08 lamp
@@ -52,6 +66,7 @@ func _ready() -> void:
 		_mat.set_shader_parameter("dark_color", Color(String(c)))
 	if tint.a > 0.0:
 		_mat.set_shader_parameter("dark_color", LightRules.tint_k(tint, Tune.f("dark_tint_k") if Tune.data.has("dark_tint_k") else 1.0))
+	_mat.set_shader_parameter("night_hue", Vector3(night_hue.r, night_hue.g, night_hue.b))
 	_wave_cfg = LightRules.wave_cfg(Tune.data)
 	Events.flare_fired.connect(_on_flare)
 
@@ -76,6 +91,11 @@ func _process(dt: float) -> void:
 	light_r = LightRules.depth_r(p.amulet.light_radius() if p.amulet else AmuletRules.light_radius(0.0, Tune.data), depth, acc)
 	base_r = light_r
 	dk = LightRules.depth_dk(AmuletRules.darkness(Tune.data, calm, ash_level, world.flash, base), depth, acc, Tune.f("darkness_max"))
+	dk *= VisualLook.dk_mult()  # look preset (visuals.json "looks")
+	surf_k = surface_blend(surf_k, is_surface(), dt, Tune.f("surface_fade") if Tune.data.has("surface_fade") else 0.8)
+	dk *= surface_mult(surf_k, Tune.f("surface_dark_mult") if Tune.data.has("surface_dark_mult") else 1.0)
+	var hue := night_hue.lerp(night_hue_surface, surf_k)
+	_mat.set_shader_parameter("night_hue", Vector3(hue.r, hue.g, hue.b))
 	if p.amulet and p.amulet.is_ready():
 		light_r = LightRules.ready_radius(light_r, _clock, _wave_cfg)  # CD-2: the ready pulse
 	if p.flare_t > 0.0:
@@ -119,6 +139,22 @@ func _process(dt: float) -> void:
 	_mat.set_shader_parameter("spot_count", spot_count)
 	_mat.set_shader_parameter("light_tint", BuildTint.for_hero(p, Color.WHITE, "light_mix"))
 	queue_redraw()
+
+## True when the surface look applies now (force_surface over `surface`).
+func is_surface() -> bool:
+	return surface if force_surface < 0 else force_surface == 1
+
+## Next surface blend: jumps to the target on the first frame (k < 0), else moves
+## toward 1 (surface) or 0 (underground) by dt / fade. Pure.
+static func surface_blend(k: float, on: bool, dt: float, fade: float) -> float:
+	var target := 1.0 if on else 0.0
+	if k < 0.0:
+		return target
+	return move_toward(k, target, dt / maxf(fade, 0.001))
+
+## Darkness multiplier at surface blend k: 1 underground, `mult` on the surface. Pure.
+static func surface_mult(k: float, mult: float) -> float:
+	return lerpf(1.0, mult, clampf(k, 0.0, 1.0))
 
 func _draw() -> void:
 	var w: float = float(world.room.layout.w) if world and world.room else 4000.0

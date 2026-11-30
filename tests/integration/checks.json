@@ -51,6 +51,12 @@
 			"owner_feature": "LD-9 level piece art (PR #11)",
 			"est_s": 120
 		},
+		"lobby": {
+			"flag": "--lobby-check",
+			"args": [],
+			"owner_feature": "outpost look and dialogue portraits",
+			"est_s": 120
+		},
 		"level2": {
 			"flag": "--level2-check",
 			"args": [],

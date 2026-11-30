@@ -78,19 +78,32 @@ func build(vis: Dictionary, ground: float, top: float) -> void:
 ## Grades a painted layer with visuals.json "layer_grade" (А-2: background
 ## −30% saturation, −40% contrast); procedural painters keep their own material.
 func _grade(par: Parallax2D, holder: Node2D) -> void:
-	var g: Variant = Tune.table("visuals").get("layer_grade", {})
+	var g: Variant = VisualLook.grade(Tune.table("visuals").get("layer_grade", {}))
 	if not g is Dictionary or (g as Dictionary).is_empty() or not ResourceLoader.exists(GRADE_SHADER):
 		return
 	var m := ShaderMaterial.new()
 	m.shader = load(GRADE_SHADER) as Shader
-	for k: String in ["sat", "contrast", "pivot"]:
+	for k: String in ["sat", "contrast", "pivot", "bright"]:
 		if (g as Dictionary).has(k):
 			m.set_shader_parameter(k, float(g[k]))
+	_haze(m, g as Dictionary, par.scroll_scale.x)
 	par.material = m
 	holder.use_parent_material = true
 	for c in holder.get_children():
 		if c is Sprite2D and (c as Sprite2D).material == null:
 			(c as Sprite2D).use_parent_material = true
+
+## Sets the grade's haze on `m`: grade.haze × (1 − scroll) so far layers (small
+## scroll scale) take more of grade.haze_col (look presets; 0 = none).
+static func _haze(m: ShaderMaterial, g: Dictionary, scroll: float) -> void:
+	if not g.has("haze"):
+		return
+	m.set_shader_parameter("haze", haze_for(float(g.haze), scroll))
+	m.set_shader_parameter("haze_col", Color(String(g.get("haze_col", "#8c8cd0"))))
+
+## Haze of a layer scrolling at `scroll` (1 = moves with the world). Pure.
+static func haze_for(haze: float, scroll: float) -> float:
+	return clampf(haze * (1.0 - clampf(scroll, 0.0, 1.0)), 0.0, 1.0)
 
 const GRADE_SHADER: String = "res://assets/shaders/layer_grade.gdshader"
 
@@ -199,11 +212,12 @@ func _tile_mat(flip: bool, feather: float) -> ShaderMaterial:
 		return null
 	var m := ShaderMaterial.new()
 	m.shader = load(TILE_SHADER) as Shader
-	var g: Variant = Tune.table("visuals").get("layer_grade", {})
+	var g: Variant = VisualLook.grade(Tune.table("visuals").get("layer_grade", {}))
 	if g is Dictionary:
-		for key: String in ["sat", "contrast", "pivot"]:
+		for key: String in ["sat", "contrast", "pivot", "bright"]:
 			if (g as Dictionary).has(key):
 				m.set_shader_parameter(key, float(g[key]))
+		_haze(m, g as Dictionary, 0.5)
 	m.set_shader_parameter("flip", flip)
 	m.set_shader_parameter("feather", feather)
 	return m

@@ -14,6 +14,10 @@ const FLOOR_Y: float = 560.0
 
 var out_dir: String = "res://production/qa/evidence/navi"
 var _fails: int = 0
+## The hero Players the enemies target; never in the tree, so freed by hand at
+## the end (they leaked at exit: 2 CharacterBody2D, QA-03).
+var _heroes: Array[Player] = []
+var _lines: PackedStringArray = []
 
 func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
@@ -25,6 +29,7 @@ func _ready() -> void:
 func _ok(cond: bool, what: String) -> void:
 	if not cond:
 		_fails += 1
+	_lines.append(("OK   " if cond else "FAIL ") + what)
 	print("[navi-habits] ", "OK   " if cond else "FAIL ", what)
 
 func _shot(file: String) -> void:
@@ -80,6 +85,7 @@ func _freeze(e: Enemy) -> void:
 
 func _hero(x: float) -> Player:
 	var p: Player = Player.new()
+	_heroes.append(p)
 	p.position = Vector2(x, FLOOR_Y)
 	p.face = 1
 	var s := HeroStandIn.new()
@@ -169,6 +175,16 @@ func _run() -> void:
 	await _shot("navi-habits-2.png")
 	Navi.level = 0
 	print("[navi-habits] done, %d fails" % _fails)
+	var f := FileAccess.open(out_dir.path_join("navi-habits-log.txt"), FileAccess.WRITE)
+	if f:
+		f.store_string("\n".join(_lines) + "\n%d FAIL\n" % _fails)
+		f.close()
+	# the enemies hold the heroes as target: free the enemies first, then them
+	await _clear()
+	for h in _heroes:
+		h.free()
+	_heroes.clear()
+	await get_tree().process_frame
 	get_tree().quit(1 if _fails > 0 else 0)
 
 
