@@ -144,3 +144,13 @@ func test_shipped_v2_sheets_are_complete_when_present() -> void:
 		assert_bool(ResourceLoader.exists(HeroSprite.V2_DIR + "hero_%s.png" % n)).override_failure_message("sheet %s" % n).is_true()
 	if bool(meta.get("complete", false)):
 		assert_bool(HeroSprite.use_v2(meta, PackedStringArray())).is_true()
+
+func test_set_all_tiers_in_the_new_look_records_the_armour_tier() -> void:
+	# Arrange: one look for every tier until the redrawn tier sets exist, but
+	# the bought armour tier is still what the hero wears (base check)
+	var hs: HeroSprite = auto_free(HeroSprite.new())
+	hs.look_v2 = true
+	# Act
+	hs.set_all_tiers(5)
+	# Assert
+	assert_int(hs.tier).is_equal(5)
