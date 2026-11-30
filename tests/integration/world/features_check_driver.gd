@@ -94,7 +94,7 @@ func _run() -> void:
 			forced[ri] = id
 			break
 	f.force_mutators(forced)
-	_check(forced.size() == 4, "one room for each mutator: %s" % [forced])
+	_check(forced.size() == RoomMutators.IDS.size(), "one room for each of the %d mutators: %s" % [RoomMutators.IDS.size(), forced])
 	for ri: int in forced:
 		var rc := lr.room_rect(ri)
 		var c := lr.stand_near(Vector2i(int(rc.get_center().x / lr.cell), int(rc.end.y / lr.cell) - 2), ri)
