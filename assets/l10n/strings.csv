@@ -5019,3 +5019,4 @@
 "gd:e982904601","Мара взяла своё","Mara took her due","src/world/challenge_chest.gd"
 "loot.json:grades/name/guard","Сторожевой ларь","Guarded chest","loot.json:grades/name/guard"
 "loot.json:grades/name/trial","Ларец Мары","Mara's casket","loot.json:grades/name/trial"
+"gd:6a582ccbe9","Сначала очисти комнату","Clear the room first","src/world/chest.gd"

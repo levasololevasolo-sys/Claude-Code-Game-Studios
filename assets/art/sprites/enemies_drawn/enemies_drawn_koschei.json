@@ -881,12 +881,12 @@
   },
   "koschei": {
    "cell": [
-    360,
-    489
+    502,
+    540
    ],
    "origin": [
-    180.0,
-    439.2
+    251.0,
+    490.0
    ],
    "anims": {
     "idle": {
@@ -920,20 +920,20 @@
      ]
     },
     "breath": {
-     "frames": 4,
+     "frames": 6,
      "fps": 10,
      "loop": false,
-     "cols": 4,
+     "cols": 6,
      "rows": 1,
      "variants": [
       "rage"
      ]
     },
     "spears_w": {
-     "frames": 5,
+     "frames": 6,
      "fps": 8,
      "loop": false,
-     "cols": 5,
+     "cols": 6,
      "rows": 1,
      "variants": [
       "rage"
@@ -980,10 +980,10 @@
      ]
     },
     "dive": {
-     "frames": 3,
+     "frames": 4,
      "fps": 10,
      "loop": true,
-     "cols": 3,
+     "cols": 4,
      "rows": 1,
      "variants": [
       "rage"
@@ -1030,20 +1030,20 @@
      ]
     },
     "summon": {
-     "frames": 3,
+     "frames": 4,
      "fps": 10,
      "loop": false,
-     "cols": 3,
+     "cols": 4,
      "rows": 1,
      "variants": [
       "rage"
      ]
     },
     "roar": {
-     "frames": 8,
+     "frames": 6,
      "fps": 8,
      "loop": false,
-     "cols": 8,
+     "cols": 6,
      "rows": 1,
      "variants": []
     },
@@ -1058,26 +1058,26 @@
      ]
     },
     "intro": {
-     "frames": 10,
+     "frames": 6,
      "fps": 6,
      "loop": false,
-     "cols": 8,
-     "rows": 2,
+     "cols": 6,
+     "rows": 1,
      "variants": []
     },
     "death": {
-     "frames": 12,
+     "frames": 8,
      "fps": 4,
      "loop": false,
      "cols": 8,
-     "rows": 2,
+     "rows": 1,
      "variants": []
     },
     "dash_w": {
-     "frames": 4,
+     "frames": 6,
      "fps": 8,
      "loop": false,
-     "cols": 4,
+     "cols": 6,
      "rows": 1,
      "variants": []
     },
@@ -1088,6 +1088,16 @@
      "cols": 4,
      "rows": 1,
      "variants": []
+    },
+    "teleport": {
+     "fps": 8,
+     "loop": false,
+     "variants": [
+      "rage"
+     ],
+     "frames": 6,
+     "cols": 6,
+     "rows": 1
     }
    },
    "parts": {},
@@ -1160,7 +1170,7 @@
      "anim": "idle"
     },
     "nv_tele": {
-     "anim": "summon_w"
+     "anim": "teleport"
     },
     "nv_volley": {
      "anim": "spears"
@@ -1216,6 +1226,9 @@
     },
     "lunge": {
      "anim": "scythe"
+    },
+    "teleport": {
+     "anim": "teleport"
     }
    },
    "intro": "intro",

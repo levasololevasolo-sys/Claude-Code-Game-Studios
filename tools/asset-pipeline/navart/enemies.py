@@ -25,6 +25,7 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import enemy_rig  # noqa: E402
+import boss_redraw  # noqa: E402
 sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'enemies2d'))
 from nv_states import NV_STATES  # noqa: E402
 
@@ -486,6 +487,8 @@ def main():
         for name, meta in reg['kinds'].items():
             if name not in KINDS or (only and name not in only):
                 continue
+            if name in boss_redraw.FRAMES:
+                continue  # drawn frame by frame now: boss_redraw.py owns its strips
             kd = Kind(name, KINDS[name], meta)
             if preview:
                 os.makedirs(preview, exist_ok=True)

@@ -122,7 +122,7 @@ NV_STATES = {
             "anim": "idle"
         },
         "nv_tele": {
-            "anim": "summon_w"
+            "anim": "teleport"
         },
         "nv_volley": {
             "anim": "spears"

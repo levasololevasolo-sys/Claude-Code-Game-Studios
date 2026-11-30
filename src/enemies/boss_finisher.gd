@@ -1191,8 +1191,8 @@ func _draw_spring(gy: float, end: float) -> void:
 			_ellipse_ring(Vector2(x, gy - 2.0), pw * 0.5 * rk, ph * rk, Color(_col(3), 0.5 * (1.0 - rk) * pa), 2.0)
 
 func _ellipse(c: Vector2, rx: float, ry: float, col: Color) -> void:
-	if rx < 1.0 or ry < 1.0:
-		return  # a growing shape still under a pixel: nothing to fill (no triangulation)
+	if rx < 2.0 or ry < 2.0:
+		return  # a shape a pixel or two across: nothing to fill (it cannot be triangulated)
 	var pts := PackedVector2Array()
 	for i in 28:
 		var a := TAU * i / 28.0
