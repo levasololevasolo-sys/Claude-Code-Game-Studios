@@ -131,3 +131,25 @@ func test_dark_filter_setting_round_trips() -> void:
 	assert_bool(t.dark_filter).is_false()
 	t.reset_all()
 	assert_bool(t.dark_filter).is_true()
+
+# ---- presence voices never jump between enemies (the constant crackle in dark rooms) ----
+
+func test_assign_slots_keeps_a_voice_on_its_enemy() -> void:
+	# the nearer enemy swapped order: both voices keep what they had
+	assert_array(DarkAudio.assign_slots([10, 20], [20, 10])).is_equal([10, 20])
+	# one left the dark: its voice is freed, the other stays
+	assert_array(DarkAudio.assign_slots([10, 20], [20])).is_equal([-1, 20])
+	# a newcomer takes only a free voice
+	assert_array(DarkAudio.assign_slots([-1, 20], [30, 20])).is_equal([30, 20])
+	assert_array(DarkAudio.assign_slots([-1, -1], [])).is_equal([-1, -1])
+
+func test_fade_db_moves_without_a_jump() -> void:
+	var db := DarkAudio.SILENT_DB
+	var steps := 0
+	while db < -24.0 - 0.01 and steps < 100:
+		var next := DarkAudio.fade_db(db, -24.0, 0.05, 0.35)
+		assert_float(next).is_greater_equal(db)
+		db = next
+		steps += 1
+	assert_int(steps).is_between(4, 20)
+	assert_float(DarkAudio.fade_db(-24.0, DarkAudio.SILENT_DB, 1.0, 0.35)).is_equal(DarkAudio.SILENT_DB)

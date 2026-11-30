@@ -1,5 +1,5 @@
 ## Scripted check of DarkAudio (redesign-plan З-6, З-4, З-7, З-11). In a dark
-## room: charge 0 -> the Music / Amb low-pass is near 900 Hz and an enemy
+## room: charge 0 -> the Music / Amb low-pass is near filter.lo and an enemy
 ## outside the light is heard (presence loop playing); charge 100 -> the filter
 ## is open; the Flare -> «звуковой рассвет» (filter off, reverb wet > 0); a rune
 ## taken -> its god motif and rarity sting play; the generic Audio rows are
@@ -83,9 +83,23 @@ func _run() -> void:
 	for i in 8:  # real frames: the first ones after the room load are long
 		await _wait(0.2)
 	var lp := _music_lp()
-	_note(lp != null and _lp_on(&"Music") and lp.cutoff_hz < 1100.0, "charge 0: Music low-pass on at %.0f Hz (target 900, charge %.1f, time_scale %.2f)" % [lp.cutoff_hz if lp else -1.0, p.amulet.charge, Engine.time_scale])
+	# the floor comes from dark_audio.json filter.lo (1600 Hz since audio-director A-07)
+	var lo := float((DarkAudio.load_config(DarkAudio.CONFIG_PATH).get("filter", {}) as Dictionary).get("lo", 900.0))
+	_note(lp != null and _lp_on(&"Music") and lp.cutoff_hz < lo * 1.2, "charge 0: Music low-pass on at %.0f Hz (target %.0f, charge %.1f, time_scale %.2f)" % [lp.cutoff_hz if lp else -1.0, lo, p.amulet.charge, Engine.time_scale])
 	_note(_lp_on(&"Amb"), "charge 0: Amb low-pass on")
-	_note(_da.heard.size() == 1 and _playing("presence_growl"), "wolf outside the light heard: %d voice(s), growl loop %s" % [_da.heard.size(), _playing("presence_growl")])
+	# the voice fades in (presence.fade) and the pick runs every presence.poll s: give it a few polls
+	for i in 10:
+		if _da.heard.size() == 1 and _playing("presence_growl"):
+			break
+		# the scripted hero and the frozen wolf can be pushed apart by the room's floor and
+		# features while the room settles: put them back 380 px apart before each poll
+		p.position = Vector2(HERO_X, Tune.f("ground_y"))
+		p.velocity = Vector2.ZERO
+		e.position = Vector2(HERO_X + 380.0, Tune.f("ground_y"))
+		await _wait(0.2)
+	var hc := p.position - Vector2(0, Player.H / 2.0)
+	var lit := NavLight.in_light(e.position, hc, _main.darkness.light_r, _main.nav_light.circles()) if _main.nav_light else false
+	_note(_da.heard.size() == 1 and _playing("presence_growl"), "wolf outside the light heard: %d voice(s), growl loop %s (wolf %.0f px away, lit %s, extra lights %d)" % [_da.heard.size(), _playing("presence_growl"), e.global_position.distance_to(p.global_position), lit, _main.nav_light.circles().size() if _main.nav_light else -1])
 	_text = "ЗАРЯД 0%%\nсрез Music %.0f Гц\nAmb %s\nслышно врагов: %d (%s)" % [lp.cutoff_hz, "фильтр" if _lp_on(&"Amb") else "открыт", _da.heard.size(), "рык" if _playing("presence_growl") else "—"]
 	_panel.queue_redraw()
 	await _shot("dark-audio-0.png")
