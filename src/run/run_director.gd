@@ -1641,9 +1641,9 @@ static func route_door(k: String, locs: Dictionary, bosses: Dictionary, table: D
 			icons.append(String(id))
 	var lines: Array = []
 	if String(row.get("boss_name", "")) != "":
-		lines.append("Хозяин: " + String(row.boss_name))
+		lines.append(Loc.t("Хозяин: %s") % Loc.t(String(row.boss_name)))
 	if String(row.get("res_name", "")) != "":
-		lines.append("Добыча: " + String(row.res_name))
+		lines.append(Loc.t("Добыча: %s") % Loc.t(String(row.res_name)))
 	return { "type": "next_loc", "god": "", "loc": k, "arg": String(row.get("name", "?")) + (" (заглушка)" if bool(row.get("stub", false)) else ""),
 		"lines": lines, "icons": icons }
 

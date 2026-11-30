@@ -87,3 +87,79 @@ static func _cols(rows: Array, col: String) -> Dictionary:
 	if k < 0 or t < 0:
 		return {}
 	return { "key": k, "ru": head.find("ru"), "tr": t }
+
+## QA-05 static check: Cyrillic string literals that reach the screen without
+## Loc.t in one line of GDScript — an argument of draw_string /
+## draw_string_outline / draw_multiline_string / draw_char, or the right side of
+## `<node>.text =`, `.tooltip_text =`, set_tab_title(), add_item(). A literal
+## is fine when it sits inside an open Loc.t( / Loc.key( / tr( on that line.
+## Local `var text := "…"` is not a sink (it is checked where it is drawn, and
+## the l10n screen walk catches the rest at run time). Comments are skipped.
+## Returns [{line (1-based), text}] per bare literal. Pure.
+static func bare_literals(src: String) -> Array:
+	var out: Array = []
+	var sink := RegEx.create_from_string("draw_string|draw_string_outline|draw_multiline_string|draw_char|\\.(text|tooltip_text|placeholder_text)\\s*\\+?=|set_tab_title\\(|add_item\\(")
+	var lit := RegEx.create_from_string("\"((?:[^\"\\\\]|\\\\.)*)\"")
+	var cyr := RegEx.create_from_string("[А-Яа-яЁё]")
+	var opener := RegEx.create_from_string("(Loc\\.t|Loc\\.key|\\btr)\\(")
+	var lines := src.split("\n")
+	for i in lines.size():
+		var l: String = lines[i]
+		if l.strip_edges().begins_with("#") or sink.search(l) == null:
+			continue
+		var spans := _wrapped_spans(l, opener)
+		for m: RegExMatch in lit.search_all(l):
+			if _in_comment(l, m.get_start()) or cyr.search(m.get_string(1)) == null:
+				continue
+			var inside := false
+			for s: Vector2i in spans:
+				if m.get_start() > s.x and m.get_end() <= s.y:
+					inside = true
+					break
+			if not inside:
+				out.append({ "line": i + 1, "text": m.get_string(1) })
+	return out
+
+## [start, end) spans of every `Loc.t(…)`-style call on `l`, by paren depth
+## (quotes respected; an unclosed call runs to the line end).
+static func _wrapped_spans(l: String, opener: RegEx) -> Array:
+	var out: Array = []
+	for m: RegExMatch in opener.search_all(l):
+		var depth := 0
+		var q := false
+		var j := m.get_end() - 1
+		var stop := l.length()
+		while j < l.length():
+			var c := l[j]
+			if q:
+				if c == "\\":
+					j += 1
+				elif c == "\"":
+					q = false
+			elif c == "\"":
+				q = true
+			elif c == "(":
+				depth += 1
+			elif c == ")":
+				depth -= 1
+				if depth == 0:
+					stop = j + 1
+					break
+			j += 1
+		out.append(Vector2i(m.get_end() - 1, stop))
+	return out
+
+## True when column `at` of `l` is after a `#` that is outside quotes.
+static func _in_comment(l: String, at: int) -> bool:
+	var q := false
+	var j := 0
+	while j < at:
+		var c := l[j]
+		if q and c == "\\":
+			j += 1
+		elif c == "\"":
+			q = not q
+		elif c == "#" and not q:
+			return true
+		j += 1
+	return false
