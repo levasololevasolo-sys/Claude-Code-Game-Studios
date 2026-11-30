@@ -40,6 +40,8 @@ func build(vis: Dictionary, ground: float, top: float) -> void:
 	built_ground = ground
 	var g: Variant = vis.get("grade", null)
 	grade = g if g is Dictionary else VisualLook.grade(Tune.table("visuals").get("layer_grade", {}))
+	# The style resolved for its time of day names the sky body (TimeOfDay.resolve).
+	sky_body = String(vis.get("sky_body", sky_body))
 	var fog := Color(String(vis.get("fog", "#3e5878")))
 	var layers: Array = vis.get("layers", [])
 	for i in layers.size():
@@ -328,8 +330,8 @@ var start_x: float = HALF_VIEW.x
 var moons_at: Array = []
 ## What the "moon" layer shows (time of day, thread «Убрать тьму»): "moon",
 ## "sun" (visuals.json "sun" block over the layer's own optional "sun" keys)
-## or "none". Set before build(); the time-of-day code reads it from
-## TimeOfDay.sky_body() of the location's time.
+## or "none". build() takes the resolved style's "sky_body" (TimeOfDay.resolve);
+## without one it keeps this value.
 var sky_body: String = "moon"
 
 const VIEW_W: float = 1280.0

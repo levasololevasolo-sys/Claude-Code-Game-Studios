@@ -8,7 +8,7 @@
 ## open room will show it. sky-<tier>-walk.png is a 2x2 sheet of the same at
 ## four points along the level. Full frames are 1920x1080. Started by world.gd
 ## with `-- --sky-check=<dir>` (`--sky-tiers=1,3` picks locations); run with
-## `--fresh --save=user://sky_save.json`; `--sky-nodark` hides the darkness overlay.
+## `--fresh --save=user://sky_save.json`.
 extends Node
 
 var out_dir: String = "user://sky_check"
@@ -232,10 +232,6 @@ func _run() -> void:
 		var ground := LevelBackdrop.ground_at(surf, (float(entry.x) + 0.5) * lr.mw * lr.cell, g0, g0)
 		var strips := _bare(lr, ground)
 		_note("tier %d: entry room y %.0f..%.0f, ground %.0f" % [tier, float(entry.y) * lr.mh * lr.cell, (float(entry.y) + float(entry.h)) * lr.mh * lr.cell, ground])
-		# --sky-nodark: the frame without the darkness overlay (what the surface
-		# looks like once the light thread lifts the darkness off open rooms).
-		if OS.get_cmdline_user_args().has("--sky-nodark") and _w.darkness != null:
-			_w.darkness.visible = false
 		var p := _w.player
 		p.hp = 1.0e6
 		var xs: Array = [(float(entry.x) + 0.5) * lr.mw * lr.cell]
@@ -255,8 +251,6 @@ func _run() -> void:
 			_w.cam.reset_smoothing()
 			await _frames(30)
 			await _free_cam(gi)
-			if _w.darkness != null:
-				_note("tier %d spot %d: darkness dk %.2f surf_k %.2f surface %s" % [tier, i, _w.darkness.dk, _w.darkness.surf_k, _w.darkness.is_surface()])
 			if i == 0:
 				var full := await _grab(1920)
 				full.save_png(out_dir.path_join("sky-%d-open.png" % tier))
