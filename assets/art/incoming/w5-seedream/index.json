@@ -113,5 +113,144 @@
   }
  ],
  "spent_images": 42,
- "spent_usd": 3.09
+ "spent_usd": 3.09,
+ "rejected_attempts": [
+  {
+   "name": "enf_ringer_idle (try 1: two rows)",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_rootling_move",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_rootling_burrow",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_rootling_under",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_rootling_windup",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_rootling_attack",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_rootling_hurt",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_rootling_death",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_rootling_move",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_rootling_burrow",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_rootling_under",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_rootling_windup",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_rootling_attack",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_rootling_hurt",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_rootling_death",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_bat_windup",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_bat_dive",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_bat_spit",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_bat_death",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_sentry_move",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_sentry_windup",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_bat_spit",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_bat_death",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_sentry_move",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_sentry_attack",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_sentry_block",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_sentry_hurt",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  }
+ ],
+ "trial_images": 4,
+ "accounting": "42 images = 4 trial + 27 rejected + 11 accepted"
 }
