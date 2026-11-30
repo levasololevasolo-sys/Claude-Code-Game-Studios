@@ -1040,6 +1040,8 @@ func _mb_draw(gy: float, end: float) -> void:
 						var lb := base.lerp(tip, 0.7)
 						var lt := lb + Vector2(sgn * _hh() * 0.09 * k4, -_hh() * 0.04 * k4)
 						var nn := (lt - lb).orthogonal() * 0.35
+						if nn.length() < 0.5:
+							continue  # the leaf is still a dot: nothing to fill (no triangulation)
 						draw_colored_polygon(PackedVector2Array([lb, lb.lerp(lt, 0.5) + nn, lt, lb.lerp(lt, 0.5) - nn]), Color(_col(0), fade))
 		"feather":
 			pass
