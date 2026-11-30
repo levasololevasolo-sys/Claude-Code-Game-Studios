@@ -380,6 +380,10 @@ func _ready() -> void:
 			var aec: Node = (load("res://tests/integration/run/arena_exit_check_driver.gd") as GDScript).new()
 			aec.set("out_dir", a.trim_prefix("--arena-exit-check="))
 			add_child(aec)
+		elif a.begins_with("--room-frame-check="):  # audit 2026-11-30: the hero in frame in every tall library room
+			var rfc: Node = (load("res://tests/integration/run/room_frame_check_driver.gd") as GDScript).new()
+			rfc.set("out_dir", a.trim_prefix("--room-frame-check="))
+			add_child(rfc)
 		elif a.begins_with("--mbrun-check="):  # redesign БС-1: door, trophy, share
 			var mbr: Node = (load("res://tests/integration/run/miniboss_run_check_driver.gd") as GDScript).new()
 			mbr.set("out_dir", a.trim_prefix("--mbrun-check="))
