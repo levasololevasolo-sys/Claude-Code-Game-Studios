@@ -59,8 +59,18 @@ static func remember(i: int) -> void:
 	cfg.set_value("slots", "last", i)
 	cfg.save(SLOTS_CFG)
 
-## Deletes slot `i`'s file.
+## Deletes slot `i`'s file together with its SaveFile backup
+## (slot_N.bak.json) and a leftover slot_N.tmp, so a deleted slot reads
+## "missing" and is not restored from the backup.
 static func delete_slot(i: int) -> void:
-	var path := slot_path(i)
-	if FileAccess.file_exists(path):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	delete_save(slot_path(i))
+
+## Deletes the save at `path` and every copy SaveFile keeps of it.
+static func delete_save(path: String) -> void:
+	for p: String in save_files(path):
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+
+## Every file a save at `path` may own: the file, its .bak.json and its .tmp. Pure.
+static func save_files(path: String) -> PackedStringArray:
+	return PackedStringArray([path, SaveFile.bak_path(path), path.get_basename() + ".tmp"])

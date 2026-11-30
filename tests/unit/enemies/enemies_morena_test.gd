@@ -123,3 +123,14 @@ func test_dive_on_open_floor_stuck_for_the_phase_time() -> void:
 			break
 	assert_float(e.t).is_equal_approx(float((row().dive_stuck as Array)[0]), 0.001)
 	assert_float(e.stuck_k).is_equal(1.0)
+
+
+## The ice cap over a doused brazier stays on the bowl: no point wider than
+## the bowl (28 px each side), the dome no higher than the rim + 11 px, the
+## icicles no lower than 13 px under the rim.
+func test_ice_cap_stays_on_the_bowl() -> void:
+	var pts := MorenaBoss.ice_cap_points(100.0, 500.0)
+	assert_int(pts.size()).is_greater(12)
+	for p: Vector2 in pts:
+		assert_float(absf(p.x - 100.0)).is_less_equal(28.0)
+		assert_float(p.y).is_between(489.0, 513.0)

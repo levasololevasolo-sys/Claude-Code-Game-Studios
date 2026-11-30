@@ -100,7 +100,7 @@ var first_run: bool = false
 var hero_armor: Dictionary = {}
 
 ## Flags that start the old single-room checks instead of a run.
-const LEGACY_FLAGS: Array[String] = ["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--light-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--finisher-check=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--bestiary-check=", "--frost-check=", "--vfx-check=", "--outfit-check=", "--boss-fight=", "--uptime-probe=", "--crossroads-check=", "--wave2-check=", "--swap-check=", "--lore-check=", "--encounter-check=", "--feel-check=", "--miniboss-check=", "--gods3-check=", "--meet-check=", "--features-check="]
+const LEGACY_FLAGS: Array[String] = ["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--light-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--finisher-check=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--bestiary-check=", "--frost-check=", "--vfx-check=", "--outfit-check=", "--boss-fight=", "--uptime-probe=", "--crossroads-check=", "--wave2-check=", "--swap-check=", "--lore-check=", "--encounter-check=", "--feel-check=", "--miniboss-check=", "--gods3-check=", "--meet-check=", "--features-check=", "--late-chunks-check="]
 
 ## Camera framing offset in world units (prototype px): the hero sits below centre.
 const CAM_OFFSET: Vector2 = Vector2(0, -120)
@@ -308,6 +308,10 @@ func _ready() -> void:
 			var ec: Node = (load("res://tests/integration/world/encounter_check_driver.gd") as GDScript).new()
 			ec.set("out_dir", a.trim_prefix("--encounter-check="))
 			add_child(ec)
+		elif a.begins_with("--late-chunks-check="):  # GD-06: rooms mode on tiers 4-5
+			var lcc: Node = (load("res://tests/integration/world/late_chunks_check_driver.gd") as GDScript).new()
+			lcc.set("out_dir", a.trim_prefix("--late-chunks-check="))
+			add_child(lcc)
 		elif a.begins_with("--features-check="):  # redesign У-8, У-13, У-10, А-10
 			var ftc: Node = (load("res://tests/integration/world/features_check_driver.gd") as GDScript).new()
 			ftc.set("out_dir", a.trim_prefix("--features-check="))
@@ -847,6 +851,9 @@ func _spawn_props(layout: Dictionary, rng: RandomNumberGenerator) -> void:
 		bw.position = Vector2(float(wl.x) + float(wl.w) / 2.0, float(wl.y))
 		bw.rng = RandomNumberGenerator.new()
 		add_child(bw)
+	# GD-06: the bridge / koschei chunks' crumbling spans, fire, vents, svetets,
+	# grates, pendulums and Истуканы.
+	LateHazards.spawn_chunks(self, layout.get("hazards", []), Tune.f("cell"))
 	var n := 0
 	for tr: Dictionary in layout.get("traps", []):
 		var trap := Trap.new()

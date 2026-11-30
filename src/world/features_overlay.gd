@@ -73,7 +73,8 @@ func _draw() -> void:
 	elif not om.is_empty():
 		# UX-2: after the banner the omen folds into a moon icon left of the timer.
 		var tw2 := font.get_string_size(Loc.t("До третьих петухов 0:00"), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(30)).x
-		_moon(Vector2(sz.x * 0.5 - tw2 * 0.5 - 34.0, 54), 0.7, 1.0, String(om.get("id", "")))
+		var tx := RoosterHut.timer_x(sz.x * 0.5, tw2, RoosterHut.panel_right(RoosterHut.world_of(self)))
+		_moon(Vector2(tx - tw2 * 0.5 - 34.0, 54), 0.7, 1.0, String(om.get("id", "")))
 	if _counter_t > 0.0:
 		var a2 := clampf(_counter_t, 0.0, 1.0)
 		var r2 := Rect2(sz.x - 250, 210, 220, 44)
@@ -87,7 +88,8 @@ static func banner_line(om: Dictionary) -> String:
 	if om.is_empty():
 		return "Тихий день: примет нет"
 	var line := String(om.get("line", ""))
-	return "Примета: " + String(om.get("name", "")) + ((" — " + line) if line != "" else "")
+	# QA-05: name and line are translated apart (the glued line has no row).
+	return Loc.t("Примета: %s") % Loc.t(String(om.get("name", ""))) + ((" — " + Loc.t(line)) if line != "" else "")
 
 ## The moon sign at `c` (scale `k`, alpha `a`): full for «Полнолуние», else a sickle.
 func _moon(c: Vector2, k: float, a: float, id: String) -> void:

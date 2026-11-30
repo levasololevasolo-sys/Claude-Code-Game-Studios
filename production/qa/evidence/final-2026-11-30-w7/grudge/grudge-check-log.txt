@@ -1,0 +1,30 @@
+OK   run starts with a rune offer
+  rune taken: kupala_f (offer ["kupala_f", "kupala_s", "kupala_d"])
+OK   the Swamp is one graph level
+OK   one soul knot is laid (1)
+OK   the knot is guarded by an elite Трясинник
+OK   the guard is named «Трясинник, что тебя сгубил»
+OK   the guard's way is shown: бросается рывком: отскочи вбок и бей в спину
+OK   Пряха (Доля) hints after 3 runs: Пряха: «Трясинник сторожит твой узел в месте «Топь Кикиморы». Помни: бросается рывком: отскочи вбок и бей в спину.»
+OK   run grudge_ev is placed
+screenshot grudge-guard.png
+OK   the knot cannot be taken while the guard lives
+  grudge: knot picked (answered), +23 embers
+OK   beating the guard and touching the knot answers the grudge
+OK   embers came back (0 -> 26)
+OK   Баюн's revenge line: Баюн: «Кто сгубил — тот и сгинул. Так и в сказке сказано.»
+screenshot grudge-picked.png
+OK   a Трясинник is left in the level to kill the hero
+  unseen hit from crawler (CONTACT)
+  hero died in room 1, killed by Трясинник
+  prebuild level tier 1 seed 7007 on a worker thread
+  run ended (dead): Где: Топь Кикиморы, комната 1 | Сложность: Былина | Кто убил: Трясинник (касание, 50 урона) | Совет: бросается рывком: отскочи вбок и бей в спину | Комнат зачищено: 0   Убито врагов: 4   Хозяев логова повержено: 0 | Дары богов в этом забеге: |   Вспышка — Костёр на воде (ур. 1) | Добыча забега: угли 32   болотное железо 3 | Угли забега: 10 потеряно в Нави, 22 донесено в банк | Банк углей: 0 → 22   (забегов всего: 5) | Цель у Потапа: Голова, ярус 1. Не хватает: угли: есть 22 из 300, болотное железо: есть 3 из 24 | Обида снята: узел подобран, угли вернулись | На месте гибели остался узел: 5 углей, его сторожит Трясинник
+  bylina: Был луг, стала топь. По той топи и шёл Нитка, кочку за кочкой. / Купала ему воду да огонь смешал. Горячо и мокро, как в бане. / Да налетело на него с разбегу — Трясинник. Кто с разбегу, того обходить надо.
+OK   the run summary opens after death
+OK   the summary says the grudge is answered
+OK   the summary gives the killer's advice
+OK   the summary says a new knot stays
+OK   the towel holds grudge_off, knot, death: ["god", "grudge_off", "knot", "death"]
+OK   the new grudge is the Трясинник, age 0: { "kind": "crawler", "name": "Трясинник", "loc": 1, "section": 1, "embers": 5, "age": 0 }
+screenshot grudge-summary.png
+DONE: 0 failed checks

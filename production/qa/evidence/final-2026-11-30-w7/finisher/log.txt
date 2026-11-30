@@ -1,0 +1,174 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_server.cpp:258)
+
+[finisher-check] --- kikimora
+[finisher-check] OK   kikimora: last phase 3 (hp 118/787)
+[finisher-check] OK   kikimora: weakness hint over the hero
+[finisher-check] screenshot fin-kikimora-hint.png
+[finisher-check] OK   kikimora: kneels (not gone) at 0 hp
+[finisher-check] OK   kikimora: lair not cleared while kneeling
+[finisher-check] OK   kikimora: far hero, no prompt, waits
+[finisher-check] OK   kikimora: still kneels after 3 s with a real hero away
+[finisher-check] OK   kikimora: the weapon waits in its cache at x 330
+[finisher-check] OK   kikimora: no weapon, no finisher («Нужен куриный бог: он висит на камыше»)
+[finisher-check] screenshot fin-kikimora-need.png
+[finisher-check] OK   kikimora: prompt «[E] Снять куриный бог» at the cache
+[finisher-check] screenshot fin-kikimora-cache.png
+[finisher-check] OK   kikimora: the hero takes the weapon
+[finisher-check] screenshot fin-kikimora-take.png
+[finisher-check] OK   kikimora: prompt «[E] Добить» near her
+[finisher-check] screenshot fin-kikimora-kneel.png
+[finisher-check] OK   kikimora: interact starts the scene, hero held
+[finisher-check] screenshot fin-kikimora-prop.png
+[finisher-check] OK   kikimora: silence before the blow (SFX -60 dB, Music -60 dB)
+[finisher-check] screenshot fin-kikimora-freeze.png
+[finisher-check] OK   kikimora: freeze-frame on the blow, SFX back, music silent
+[finisher-check] screenshot fin-kikimora-strike.png
+[finisher-check] screenshot fin-kikimora-burst.png
+[finisher-check] screenshot fin-kikimora-end.png
+[finisher-check] OK   kikimora: the scene ends
+[finisher-check] OK   kikimora: control back to the player
+[finisher-check] OK   kikimora: the hero lets go of the prop, sword back
+[finisher-check] OK   kikimora: the finisher's Добивание reward (i-frames 0.55 s)
+[finisher-check] OK   kikimora: boss body gone
+[finisher-check] OK   kikimora: no finisher left busy
+[finisher-check] --- likho
+[finisher-check] OK   likho: last phase 3 (hp 240/1606)
+[finisher-check] OK   likho: weakness hint over the hero
+[finisher-check] screenshot fin-likho-hint.png
+[finisher-check] OK   likho: full Надлом in the last phase kneels her (hp 0)
+[finisher-check] OK   likho: kneels (not gone) at 0 hp
+[finisher-check] OK   likho: lair not cleared while kneeling
+[finisher-check] OK   likho: far hero, no prompt, waits
+[finisher-check] OK   likho: still kneels after 3 s with a real hero away
+[finisher-check] OK   likho: the weapon waits in its cache at x 330
+[finisher-check] OK   likho: no weapon, no finisher («Нужен калёный кол: он в костре»)
+[finisher-check] screenshot fin-likho-need.png
+[finisher-check] OK   likho: prompt «[E] Вынуть кол из углей» at the cache
+[finisher-check] screenshot fin-likho-cache.png
+[finisher-check] OK   likho: the hero takes the weapon
+[finisher-check] screenshot fin-likho-take.png
+[finisher-check] OK   likho: prompt «[E] Добить» near her
+[finisher-check] screenshot fin-likho-kneel.png
+[finisher-check] OK   likho: interact starts the scene, hero held
+[finisher-check] screenshot fin-likho-prop.png
+[finisher-check] OK   likho: silence before the blow (SFX -60 dB, Music -60 dB)
+[finisher-check] screenshot fin-likho-freeze.png
+[finisher-check] OK   likho: freeze-frame on the blow, SFX back, music silent
+[finisher-check] screenshot fin-likho-strike.png
+[finisher-check] screenshot fin-likho-burst.png
+[finisher-check] screenshot fin-likho-end.png
+[finisher-check] OK   likho: the scene ends
+[finisher-check] OK   likho: control back to the player
+[finisher-check] OK   likho: the hero lets go of the prop, sword back
+[finisher-check] OK   likho: the finisher's Добивание reward (i-frames 0.55 s)
+[finisher-check] OK   likho: boss body gone
+[finisher-check] OK   likho: no finisher left busy
+[finisher-check] --- morena
+[finisher-check] OK   morena: last phase 3 (hp 295/1968)
+[finisher-check] OK   morena: weakness hint over the hero
+[finisher-check] screenshot fin-morena-hint.png
+[finisher-check] OK   morena: kneels (not gone) at 0 hp
+[finisher-check] OK   morena: lair not cleared while kneeling
+[finisher-check] OK   morena: far hero, no prompt, waits
+[finisher-check] OK   morena: still kneels after 3 s with a real hero away
+[finisher-check] OK   morena: the weapon waits in its cache at x 330
+[finisher-check] OK   morena: no weapon, no finisher («Нужно чучело Марены и огонь: они у костра»)
+[finisher-check] screenshot fin-morena-need.png
+[finisher-check] OK   morena: prompt «[E] Взять чучело и головню» at the cache
+[finisher-check] screenshot fin-morena-cache.png
+[finisher-check] OK   morena: the hero takes the weapon
+[finisher-check] screenshot fin-morena-take.png
+[finisher-check] OK   morena: prompt «[E] Добить» near her
+[finisher-check] screenshot fin-morena-kneel.png
+[finisher-check] OK   morena: interact starts the scene, hero held
+[finisher-check] screenshot fin-morena-prop.png
+[finisher-check] OK   morena: silence before the blow (SFX -60 dB, Music -60 dB)
+[finisher-check] screenshot fin-morena-freeze.png
+[finisher-check] OK   morena: freeze-frame on the blow, SFX back, music silent
+[finisher-check] screenshot fin-morena-strike.png
+[finisher-check] screenshot fin-morena-burst.png
+[finisher-check] screenshot fin-morena-end.png
+[finisher-check] OK   morena: the scene ends
+[finisher-check] OK   morena: control back to the player
+[finisher-check] OK   morena: the hero lets go of the prop, sword back
+[finisher-check] OK   morena: the finisher's Добивание reward (i-frames 0.55 s)
+[finisher-check] OK   morena: boss body gone
+[finisher-check] OK   morena: no finisher left busy
+[finisher-check] --- gorynych
+[finisher-check] OK   gorynych: last phase 3 (hp 169/1131)
+[finisher-check] OK   gorynych: weakness hint over the hero
+[finisher-check] screenshot fin-gorynych-hint.png
+[finisher-check] OK   gorynych: kneels (not gone) at 0 hp
+[finisher-check] OK   gorynych: lair not cleared while kneeling
+[finisher-check] OK   gorynych: far hero, no prompt, waits
+[finisher-check] OK   gorynych: still kneels after 3 s with a real hero away
+[finisher-check] OK   gorynych: the weapon waits in its cache at x 330
+[finisher-check] OK   gorynych: no weapon, no finisher («Нужен факел: он в костре»)
+[finisher-check] screenshot fin-gorynych-need.png
+[finisher-check] OK   gorynych: prompt «[E] Взять факел» at the cache
+[finisher-check] screenshot fin-gorynych-cache.png
+[finisher-check] OK   gorynych: the hero takes the weapon
+[finisher-check] screenshot fin-gorynych-take.png
+[finisher-check] OK   gorynych: prompt «[E] Добить» near her
+[finisher-check] screenshot fin-gorynych-kneel.png
+[finisher-check] OK   gorynych: interact starts the scene, hero held
+[finisher-check] screenshot fin-gorynych-prop.png
+[finisher-check] OK   gorynych: silence before the blow (SFX -60 dB, Music -60 dB)
+[finisher-check] screenshot fin-gorynych-freeze.png
+[finisher-check] OK   gorynych: freeze-frame on the blow, SFX back, music silent
+[finisher-check] screenshot fin-gorynych-strike.png
+[finisher-check] screenshot fin-gorynych-burst.png
+[finisher-check] screenshot fin-gorynych-end.png
+[finisher-check] OK   gorynych: the scene ends
+[finisher-check] OK   gorynych: control back to the player
+[finisher-check] OK   gorynych: the hero lets go of the prop, sword back
+[finisher-check] OK   gorynych: the finisher's Добивание reward (i-frames 0.55 s)
+[finisher-check] OK   gorynych: boss body gone
+[finisher-check] OK   gorynych: no finisher left busy
+[finisher-check] --- koschei
+[finisher-check] OK   koschei: last phase 3 (hp 340/2268)
+[finisher-check] OK   koschei: weakness hint over the hero
+[finisher-check] screenshot fin-koschei-hint.png
+[finisher-check] OK   koschei: kneels (not gone) at 0 hp
+[finisher-check] OK   koschei: lair not cleared while kneeling
+[finisher-check] OK   koschei: far hero, no prompt, waits
+[finisher-check] OK   koschei: still kneels after 3 s with a real hero away
+[finisher-check] OK   koschei: the weapon waits in its cache at x 330
+[finisher-check] OK   koschei: no weapon, no finisher («Нужно яйцо: оно в железном сундуке»)
+[finisher-check] screenshot fin-koschei-need.png
+[finisher-check] OK   koschei: prompt «[E] Открыть сундук» at the cache
+[finisher-check] screenshot fin-koschei-cache.png
+[finisher-check] OK   koschei: the hero takes the weapon
+[finisher-check] screenshot fin-koschei-take.png
+[finisher-check] OK   koschei: prompt «[E] Добить» near her
+[finisher-check] screenshot fin-koschei-kneel.png
+[finisher-check] OK   koschei: interact starts the scene, hero held
+[finisher-check] screenshot fin-koschei-prop.png
+[finisher-check] OK   koschei: silence before the blow (SFX -60 dB, Music -60 dB)
+[finisher-check] screenshot fin-koschei-freeze.png
+[finisher-check] OK   koschei: freeze-frame on the blow, SFX back, music silent
+[finisher-check] screenshot fin-koschei-strike.png
+[finisher-check] screenshot fin-koschei-burst.png
+[finisher-check] screenshot fin-koschei-end.png
+[finisher-check] OK   koschei: the scene ends
+[finisher-check] OK   koschei: control back to the player
+[finisher-check] OK   koschei: the hero lets go of the prop, sword back
+[finisher-check] OK   koschei: the finisher's Добивание reward (i-frames 0.55 s)
+[finisher-check] OK   koschei: boss body gone
+[finisher-check] OK   koschei: no finisher left busy
+[finisher-check] DONE: 0 failed checks

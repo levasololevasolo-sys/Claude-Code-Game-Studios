@@ -121,9 +121,9 @@ func _draw_option(font: Font, r: Rect2, o: Dictionary, i: int) -> void:
 		draw_rect(r.grow(-8.0), Color("#ffd27a", 0.9 if ok else 0.4), false, 3.0)
 	var a := 1.0 if ok else 0.45
 	var cost := int((o.get("cost", {}) as Dictionary).get("embers", 0))
-	var label := "%d. %s" % [i + 1, String(o.get("label", ""))]
-	draw_string_outline(font, r.position + Vector2(28, 48), Loc.t(label), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 260, UiFont.px(32), 6, Color(INK, a))
-	draw_string(font, r.position + Vector2(28, 48), Loc.t(label), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 260, UiFont.px(32), Color(0.96, 0.93, 0.85, a))
+	var label := "%d. %s" % [i + 1, Loc.t(String(o.get("label", "")))]
+	draw_string_outline(font, r.position + Vector2(28, 48), label, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 260, UiFont.px(32), 6, Color(INK, a))
+	draw_string(font, r.position + Vector2(28, 48), label, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 260, UiFont.px(32), Color(0.96, 0.93, 0.85, a))
 	draw_string(font, r.position + Vector2(28, 92), Loc.t(String(o.get("desc", ""))), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 56, UiFont.px(24), Color(0.75, 0.78, 0.95, a))
 	if cost > 0:
 		var cs := "%d углей" % cost if ok else "нужно %d углей" % cost

@@ -1,0 +1,19 @@
+OK   a new save starts with the prologue
+screenshot story-prologue-1.png
+screenshot story-prologue-pass.png
+  line Потап, с башни: Младший! Не спишь? Змей сопит — значит, тихо.
+  line Страж: Не сплю.
+  line Старик: Сынок... Помирать иду. Пусти на ту сторону, до середины дойду.
+  line Потап, с башни: Твой пост, младший. Тебе решать.
+  line Старик: Спасибо. Я доброту помню.
+  line Потап, с башни: Цепь ушла! Держись, младший!
+OK   prologue finished after 7 confirmed boxes/cards
+OK   beats played: ["meet", "meet", "ask", "pass", "fall", "fall", "after"]
+OK   prologue screenshots taken
+OK   the guard answers Потап with his hero line
+OK   prologue_seen flag set
+OK   save v4 holds prologue_seen
+OK   the Навь start: the run begins with a rune offer
+OK   god line over the cards (kupala, first offer = its first line): «Огонь и вода не враги. Они просто встретились.»
+screenshot story-god-line.png
+DONE: 0 failed checks

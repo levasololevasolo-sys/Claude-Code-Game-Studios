@@ -106,7 +106,7 @@ func _run() -> void:
 	var p := _w.player
 	p.scripted = true
 	p.hp = 500.0
-	_boss = LairBoss.new()
+	_boss = LairBoss.make("kikimora")  # her own script (phases under, kudel)
 	_boss.title = String(Tune.row("locations", "1").get("boss_name", "Кикимора Болотная"))
 	_boss.poster_on = true  # БС-3
 	_w.spawn_enemy(_boss, Vector2(lw * 0.6, Tune.f("ground_y")), 0, true, 12345)
@@ -135,6 +135,11 @@ func _run() -> void:
 	p.position.x = _boss.position.x - 300.0
 	await _frames(2)
 	await _shot("boss-kikimora-phase2.png")
+	# Her drawn phase-2 sheet (w4 art): surfacing from the bog. Picture only,
+	# no verdict; no blows, so she stays in phase 2 while she hunts.
+	if await _fight(func() -> bool: return _boss.dead or _boss.st == "surface", 1200, 0.0) and not _boss.dead:
+		await _frames(4)
+		await _shot("boss-kikimora-surface.png")
 	# Let her show the phase-2 pattern (the wave) before finishing her.
 	ok = await _fight(func() -> bool: return _distinct(_boss.attack_log) >= 4, 2400, 0.0)
 	_ok(ok, "4 different attacks: %s" % [_boss.attack_log])
@@ -143,12 +148,10 @@ func _run() -> void:
 	for m in _boss.minions:
 		if is_instance_valid(m) and not m.dead:
 			marks += 1
-	# Her drawn sheets of the later phases (w4 art): surfacing from the bog,
-	# then hanging from the ceiling thread. Pictures only, no verdict.
-	if await _fight(func() -> bool: return _boss.st == "surface", 1200, 0.0) and not _boss.dead:
-		await _frames(4)
-		await _shot("boss-kikimora-surface.png")
-	await _fight(func() -> bool: return _boss.dead or (_boss.phase >= 3 and _boss.st == "hang"), 2400)
+	# Her drawn sheet of phase 3 (w4 art): hanging from the ceiling thread.
+	# Reach phase 3 with blows, then wait without them so she lives to hang.
+	await _fight(func() -> bool: return _boss.dead or _boss.phase >= 3, 2400)
+	await _fight(func() -> bool: return _boss.dead or _boss.st == "hang", 1200, 0.0)
 	if is_instance_valid(_boss) and not _boss.dead and _boss.st == "hang":
 		await _frames(20)
 		await _shot("boss-kikimora-hang.png")

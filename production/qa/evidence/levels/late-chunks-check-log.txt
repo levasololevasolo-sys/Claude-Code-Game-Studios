@@ -1,0 +1,17 @@
+tier 4 lib bridge seed 4402 chunks ["bridge_entry_01", "bridge_arena_04", "bridge_shaft_01", "bridge_arena_05", "bridge_pass_01", "bridge_arena_03", "bridge_exit_01"]
+OK   tier 4 room is built from chunks_bridge
+OK   crumbling spans live: 8
+OK   one fire of Смородина holds every floor strip
+screenshot late-chunks-bridge.png
+OK   span under the hero cracks and falls (phase gone)
+OK   fire hurts: 1000.0 -> 985.0
+OK   hero is back on a floor away from the fire at x 3320
+tier 5 lib koschei seed 5506 chunks ["koschei_entry_01", "koschei_pass_02", "koschei_arena_03", "koschei_pass_04", "koschei_arena_04", "koschei_shaft_01", "koschei_arena_01", "koschei_exit_01"]
+OK   tier 5 room is built from chunks_koschei
+OK   grates 1 and svetets 7 live
+OK   one light keeper for the room
+OK   grate is shut in the dark
+screenshot late-chunks-koschei.png
+OK   lit svetets opens the grate (lit true open true)
+screenshot late-chunks-koschei-lit.png
+DONE: 0 failed checks

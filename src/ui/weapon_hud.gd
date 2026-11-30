@@ -94,6 +94,16 @@ func _draw() -> void:
 
 ## The second hand (overhaul plan Б-2): its key, its name, and a bar of
 ## «свежая рука» while it lasts.
+## Screen x of the panel's right edge (with the spare box when it shows), so
+## the top-centre timer can keep clear of it at large text (UX-1).
+func right_edge() -> float:
+	if not visible or hero == null or not is_instance_valid(hero):
+		return 0.0
+	var r := _wide
+	if hero.hands != null and hero.hands.spare != null:
+		r = _wide + 8.0 + 300.0 * _k
+	return global_position.x + r
+
 func _draw_spare(font: Font) -> void:
 	var hs := hero.hands
 	if hs == null or hs.spare == null:

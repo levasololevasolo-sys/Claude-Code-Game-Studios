@@ -32,3 +32,17 @@ func test_fallback_unknown_anim_uses_idle() -> void:
 
 func test_fallback_form_without_idle_returns_anim() -> void:
 	assert_str(_sheets(["bite"]).fallback("f", "down")).is_equal("down")
+
+
+## draw_lower (a doused brazier draws its bowl only): the source row it starts at.
+func test_lower_src_top_keeps_the_part_above_the_feet() -> void:
+	# cell 500 px, feet at 0.95 (row 475), 40 world px kept at scale 0.2 = 200 px
+	assert_float(BossSheets.lower_src_top(500.0, 0.95, 40.0, 0.2)).is_equal_approx(275.0, 0.001)
+
+
+func test_lower_src_top_clamps_to_the_cell_top() -> void:
+	assert_float(BossSheets.lower_src_top(500.0, 0.95, 400.0, 0.2)).is_equal(0.0)
+
+
+func test_lower_src_top_zero_keep_draws_nothing_above_the_feet() -> void:
+	assert_float(BossSheets.lower_src_top(500.0, 0.95, 0.0, 0.2)).is_equal_approx(475.0, 0.001)

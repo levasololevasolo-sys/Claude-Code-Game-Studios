@@ -28,7 +28,7 @@ ALL=(settings menu level level2 base legacy
 	enemy finisher limb parry bestiary bestiary-navi bestiary-forest lore frost miniboss
 	god gods3 outfit aim weapon flare dark-audio execution swap
 	run wave2 crossroads grudge meet mbrun navi navi-late
-	story navi-story finale encounter features l10n music navi-habits needle slot-damage)
+	story navi-story finale encounter features l10n l10n-150 music navi-habits needle slot-damage late-chunks)
 if [ "${1:-}" = "--list" ]; then
 	printf '%s\n' "${ALL[@]}"
 	exit 0
@@ -54,6 +54,7 @@ for name in "${CHECKS[@]}"; do
 		navi) flag="--navi-check=$dir"; extra=("--navi=12") ;;
 		navi-late) flag="--navi-late-check=$dir"; extra=("--navi=20") ;;
 		l10n) flag="--l10n-check=$dir"; extra=("--lang=en") ;;
+		l10n-150) flag="--l10n-check=$dir"; extra=("--lang=en" "--text-scale=1.5") ;;  # UX-1: no clipped Label at 150 %
 		music) flag="--out=$dir"; script=("-s" "res://tests/integration/core/music_check.gd") ;;
 		navi-habits) flag="--out=$dir"; script=("res://tests/integration/enemies/navi_habits_check.tscn") ;;
 		# a normal launch (no --save=) is what opens the menu; it uses the real slots
@@ -69,7 +70,7 @@ for name in "${CHECKS[@]}"; do
 	[ $code -ne 0 ] && bad=1
 	grep -q "SCRIPT ERROR" "$dir/stdout.txt" && bad=1
 	if ls "$dir"/*-log.txt > /dev/null 2>&1; then
-		grep -q "FAIL" "$dir"/*-log.txt && bad=1
+		grep -v -E "^\s*[0-9]+ FAILS?\s*$" "$dir"/*-log.txt | grep -q "FAIL" && bad=1  # a "0 FAIL" summary line is not a failure
 	else
 		bad=1
 		echo "  ($name: no *-log.txt written)"
@@ -81,7 +82,7 @@ for name in "${CHECKS[@]}"; do
 	if [ $bad -eq 1 ]; then
 		failed+=("$name")
 		echo "RED   $name (exit $code)"
-		grep -h "FAIL" "$dir"/*-log.txt 2>/dev/null | head -5 | sed 's/^/      /'
+		grep -h -v -E "^\s*[0-9]+ FAILS?\s*$" "$dir"/*-log.txt 2>/dev/null | grep "FAIL" | head -5 | sed "s/^/      /"
 		grep -h -A2 "SCRIPT ERROR" "$dir/stdout.txt" | head -6 | sed 's/^/      /'
 		grep -h -E "$LEAK_RE" "$dir/stdout.txt" | head -3 | sed 's/^/      leak: /'
 	else

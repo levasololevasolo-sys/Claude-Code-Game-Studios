@@ -65,7 +65,7 @@ static func entries(embers: int, res: Dictionary, bank: int = -1, always: String
 	for k: String in keys:
 		if int(res.get(k, 0)) <= 0 and k != always:
 			continue
-		var nm := RunDirector.res_name(k)
+		var nm := Loc.t(RunDirector.res_name(k))  # QA-05: translated before the capital
 		out.append({ "key": k, "label": nm.substr(0, 1).to_upper() + nm.substr(1), "n": int(res.get(k, 0)) })
 	return out
 

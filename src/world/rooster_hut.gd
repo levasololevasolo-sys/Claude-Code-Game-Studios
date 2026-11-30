@@ -224,6 +224,27 @@ func _draw_timer_hint(font: Font, at: Vector2, hc: Dictionary) -> void:
 	_hud.draw_string_outline(font, at + Vector2(-400, 66), line, HORIZONTAL_ALIGNMENT_CENTER, 800, UiFont.px(22), 6, Color(INK, a))
 	_hud.draw_string(font, at + Vector2(-400, 66), line, HORIZONTAL_ALIGNMENT_CENTER, 800, UiFont.px(22), Color(1.0, 0.93, 0.8, a))
 
+## Gap between the weapon panel and the timer text, px at 1080p (room for
+## the omen moon drawn left of the timer).
+const TIMER_GAP: float = 64.0
+
+## Centre x of the timer text `tw` wide: the screen centre `cx`, pushed right
+## so its left edge stays TIMER_GAP past `panel_right` (the weapon panel grows
+## with the text scale and reached under the timer at 150 %). Pure.
+static func timer_x(cx: float, tw: float, panel_right: float) -> float:
+	return maxf(cx, panel_right + TIMER_GAP + tw * 0.5)
+
+## The World above `n` (null when none).
+static func world_of(n: Node) -> Node:
+	while n != null and not n is World:
+		n = n.get_parent()
+	return n
+
+## Right edge of the world's weapon panel, 0 without one.
+static func panel_right(w: Node) -> float:
+	var wh: Variant = w.get("weapon_hud") if w != null and is_instance_valid(w) else null
+	return (wh as WeaponHud).right_edge() if wh is WeaponHud and is_instance_valid(wh) else 0.0
+
 func _draw_hud() -> void:
 	var font: Font = UiFont.get_font()
 	var left := deadline - t
@@ -235,7 +256,7 @@ func _draw_hud() -> void:
 	var hc := HudReveal.live()
 	if not HudReveal.timer(HudReveal.staged(), _rooms_seen.size(), hc, HudReveal.runs()):
 		return
-	var at := Vector2(960, 64)
+	var at := Vector2(timer_x(960.0, font.get_string_size(Loc.t(text), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(30)).x, panel_right(world)), 64)
 	_draw_timer_hint(font, at, hc)
 	_hud.draw_string_outline(font, at + Vector2(-300, 0), Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, 600, UiFont.px(30), 8, INK)
 	_hud.draw_string(font, at + Vector2(-300, 0), Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, 600, UiFont.px(30), DAWN if crows < 3 or in_time else Color("#8a7f6c"))
