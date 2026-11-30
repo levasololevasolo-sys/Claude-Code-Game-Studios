@@ -47,6 +47,17 @@ func _take_offer() -> void:
 			return
 		await get_tree().process_frame
 
+## Worst case for a pull: the level's wind event (Метель, push_x) blowing at
+## full strength through the pull and after it (the flake of 30.11: the hero
+## landed, then drifted 20-36 px before the old measure). No-op without wind.
+func _force_wind() -> void:
+	for c in _w.get_children():
+		if c is LevelFeatures and float((c as LevelFeatures).event.get("push_x", 0.0)) != 0.0:
+			var lf := c as LevelFeatures
+			lf.ev_state["state"] = BiomeEventRules.ACTIVE
+			lf.ev_state["t"] = 1.0
+			_note("  wind forced: %s push_x %s" % [lf.event.get("id", ""), lf.event.push_x])
+
 func _run() -> void:
 	_d = _w.director
 	await _take_offer()
@@ -88,7 +99,18 @@ func _run() -> void:
 			Artifacts.grant_if_cleared(meta, se.tbl)
 			p.position = se.position + Vector2(-30, -2)
 			await _frames(4)
+			if se.open_mode() == "pull":
+				_force_wind()
 			var ok := se.press()
+			# The pull is measured the frame it ends: on tier 3 the Метель
+			# (biome_events.json push_x -55 px/s) may blow the hero on after
+			# landing, which is the weather working, not the hook missing.
+			var landed := p.position
+			for f in 120:
+				await get_tree().physics_frame
+				if se.anim < 0.0:
+					landed = p.position
+					break
 			await _frames(70)
 			_w.cam.reset_smoothing()
 			await _frames(4)
@@ -97,8 +119,8 @@ func _run() -> void:
 			var detail := ""
 			match mode:
 				"pull":
-					detail = "hero at %s, land %s" % [p.position.round(), se.land.round()]
-					ok = ok and p.position.distance_to(se.land) < 4.0
+					detail = "hero at %s, land %s (now %s)" % [landed.round(), se.land.round(), p.position.round()]
+					ok = ok and landed.distance_to(se.land) < 4.0
 				"build":
 					detail = "%d of %d bridge cells" % [se._built, se.w_cells.size()]
 					ok = ok and se._built == se.w_cells.size() and se.w_cells.size() > 0
