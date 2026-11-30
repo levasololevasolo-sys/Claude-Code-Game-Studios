@@ -25,6 +25,11 @@ var goal_key: String = ""
 var plans: int = 0
 var bans: int = 0
 var _jump_down: bool = false
+## Standing nodes inside a trap strip -> extra cost (path to 9: the honest bot died
+## standing in thorns, 3 of 17 deaths in bot9j; a player walks around or over them)
+var hazard: Dictionary = {}
+const THORN_COST := 3.0
+const SPIKE_COST := 1.0
 
 ## Builds the move graph of `room` with the simulator at `sim_bin`; false when it failed.
 func build(room: LevelRoom, sim_bin: String, tune: Dictionary, tmp_dir: String) -> bool:
@@ -63,6 +68,7 @@ func build(room: LevelRoom, sim_bin: String, tune: Dictionary, tmp_dir: String) 
 			continue
 		lst.append({ "from": s, "to": t, "kind": p[5], "dir": int(p[6]), "hold": float(p[7]), "dj": float(p[8]), "dash": float(p[9]) if p.size() > 9 else -1.0 })
 	ok = not nodes.is_empty()
+	_mark_hazards(room)
 	path.clear()
 	edge = {}
 	phase = ""
@@ -99,8 +105,28 @@ func goal_nodes(at: Vector2, rx: int, ry: int) -> Dictionary:
 		out[best] = true
 	return out
 
+## Marks the standing nodes over each trap strip with its risk price.
+func _mark_hazards(room: LevelRoom) -> void:
+	hazard.clear()
+	if room == null or not room.is_inside_tree():
+		return
+	for n in room.get_tree().get_nodes_in_group(Trap.GROUP):
+		var tr := n as Trap
+		if tr == null:
+			continue
+		var cost := THORN_COST if tr.kind == "thorns" else SPIKE_COST
+		var fy := roundi(tr.position.y / CELL)
+		for cx in range(floori(tr.position.x / CELL) - 1, floori((tr.position.x + tr.width) / CELL) + 1):
+			for dy in [-1, 0, 1]:
+				var k := Vector2i(cx, fy + dy)
+				hazard[k] = maxf(float(hazard.get(k, 0.0)), cost)
+
 func _cost(e: Dictionary) -> float:
-	# about the seconds a move takes, plus a risk price for the air jump and dash
+	# about the seconds a move takes, plus a risk price for the air jump and dash,
+	# plus the trap price of the node it lands on
+	return _base_cost(e) + float(hazard.get(e.to, 0.0))
+
+func _base_cost(e: Dictionary) -> float:
 	var c := 0.12
 	match String(e.kind):
 		"w": return 0.12

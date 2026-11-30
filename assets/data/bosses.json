@@ -62,7 +62,7 @@
     "_p3": "Phase 3 blind (boss-fights.md §3.2): noise per hero action, ring decays per s, charge at p3_hear toward the last noise; a wall stuns it.",
     "noise": {"jump": 0.35, "land": 0.25, "swing": 0.45, "dash": 0.4, "pogo": 0.4, "ground_slam": 0.8, "roll": 0.0},
     "p3_hear": 1.0, "p3_ring_decay": 0.35, "p3_quiet_speed": 40, "p3_noise_run": 0.12, "p3_noise_hit_taken": 0.25, "p3_sniff_speed": 45,
-    "p3_charge_wind": 0.8, "p3_charge_time": 2.2, "p3_charge_speed": 760, "p3_overrun": 120, "p3_stun": 2.4, "p3_stun_mult": 1.5,
+    "p3_charge_wind": 0.8, "p3_charge_time": 1.5, "_p3_charge": "path to 9 R5.3/R5.5: time was 2.2 s, speed 760; bot9j: the honest bot lost 93-102 hp a Лихо fight, the stage-3 charge was the killing blow each time", "p3_charge_speed": 650, "p3_overrun": 120, "p3_stun": 2.4, "p3_stun_mult": 1.5,
     "p3_smash_rest": 0.8, "p3_flail_every": 4.0, "p3_flail_dx": 150, "p3_flail_warn": 0.8,
     "lines": {
       "intro_first": "Раз шаг. Два шаг. Звенишь, звенишь, звенишь.",
