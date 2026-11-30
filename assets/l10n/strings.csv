@@ -4028,3 +4028,4 @@
 "gd:c447a3a27c"," · вес %d"," · weight %d","src/base/base.gd shop rows"
 "gd:d90f26ddc5","следующий: %s","next: %s","src/base/base.gd shop rows"
 "gd:078aa3d2f0","Следующий: %s","Next: %s","src/base/base.gd shop rows"
+"gd:8a6362a20f","взять: %s","take: %s","src/loot/weapon_drop.gd pickup hint"

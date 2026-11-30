@@ -81,7 +81,7 @@ func _draw() -> void:
 	draw_line(Vector2(-22, y + 10), Vector2(-12, y + 5), Color("#6b4a2b"), 6.0)
 	if UiState.modal_open:
 		return  # UX-8: no world hint under a modal screen
-	var label := "взять: " + weapon.title()
+	var label := Loc.f("взять: %s", [weapon.title()])
 	if weapon.kind == Weapon.SUB:  # С-14: the remedy against this location's boss
 		var wm := BossWeakRules.mark([String(weapon.row().get("lore_tag", ""))], BossWeakRules.target, BossWeakRules.table())
 		label += (" · " + wm) if wm != "" else ""
