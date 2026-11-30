@@ -271,7 +271,7 @@ func _finish() -> void:
 	f.store_string("\n".join(_log) + "\n")
 	f.close()
 	get_tree().paused = false
-	get_tree().quit(1 if _fail > 0 else 0)
+	CheckExit.quit(self, 1 if _fail > 0 else 0)
 
 ## fix-plan P1-14: the level holds unread lore letters on a floor; reading one
 ## marks it said. The hero is put back where he stood.

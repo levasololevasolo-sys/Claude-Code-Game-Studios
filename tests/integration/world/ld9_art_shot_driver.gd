@@ -71,7 +71,7 @@ func _run() -> void:
 	var kl := await _enter(5)
 	await _koschei_art(kl)
 	FileAccess.open(out_dir.path_join("ld9-shots-log.txt"), FileAccess.WRITE).store_string("\n".join(_log) + "\n")
-	get_tree().quit()
+	CheckExit.quit(self)
 
 func _bridge() -> void:
 	# B4 «Щит героя»

@@ -157,4 +157,4 @@ func _finish() -> void:
 	var file := FileAccess.open(out_dir.path_join("dark-audio-log.txt"), FileAccess.WRITE)
 	file.store_string("\n".join(log_lines) + "\n")
 	file.close()
-	get_tree().quit(1 if _fails > 0 else 0)
+	CheckExit.quit(self, 1 if _fails > 0 else 0)

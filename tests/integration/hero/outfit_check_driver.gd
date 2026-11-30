@@ -111,4 +111,4 @@ func _run() -> void:
 	f.store_string("\n".join(_lines) + "\nDONE: %d failed checks\n" % _fails)
 	f.close()
 	await _frames(5)  # QA-03: settle before the exit
-	get_tree().quit(1 if _fails > 0 else 0)
+	CheckExit.quit(self, 1 if _fails > 0 else 0)

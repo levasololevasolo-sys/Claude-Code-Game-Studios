@@ -78,7 +78,7 @@ func _run() -> void:
 	await _frames(40)
 	if _lineup:
 		await _lineup_shot()
-		get_tree().quit()
+		CheckExit.quit(self)
 		return
 	await _shot("idle")
 	await _frames(24, { "move_right": true })
@@ -102,4 +102,4 @@ func _run() -> void:
 	await _frames(1, { "strike": true, "move_down": true })
 	await _frames(9, { "move_down": true })
 	await _shot("down")
-	get_tree().quit()
+	CheckExit.quit(self)
