@@ -41,7 +41,7 @@ func _run() -> void:
 		scr = n
 	_check(scr != null, "rune offer is open")
 	if scr == null:
-		get_tree().quit(1)
+		CheckExit.quit(self, 1)
 		return
 	var held := scr.build.held().size()
 	_key(KEY_SPACE)
@@ -59,4 +59,4 @@ func _run() -> void:
 	get_viewport().get_texture().get_image().save_png(out_file)
 	print("[choice-hover] shot ", out_file)
 	print("[choice-hover] DONE: %d failed checks" % _fail)
-	get_tree().quit(_fail)
+	CheckExit.quit(self, _fail)

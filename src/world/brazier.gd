@@ -15,7 +15,7 @@ var burn_time: float = 0.0
 ## Seconds left of the current lighting (burn_time > 0 only).
 var burn_t: float = 0.0
 var _t: float = 0.0
-## The cold embers' glint, drawn over the darkness so an unlit fire can be
+## The cold embers' glint, drawn over the room layer so an unlit fire can be
 ## found; the bowl and the fire stay BEHIND the hero (developer report
 ## 2026-11-28: the fire was drawn in front of him).
 var _glint: Node2D
@@ -25,7 +25,7 @@ func _ready() -> void:
 	z_index = -1
 	_glint = Node2D.new()
 	_glint.z_as_relative = false
-	_glint.z_index = Darkness.Z + 1
+	_glint.z_index = Ward.Z + 1
 	_glint.draw.connect(_draw_glint)
 	add_child(_glint)
 	Events.flare_fired.connect(_on_flare)

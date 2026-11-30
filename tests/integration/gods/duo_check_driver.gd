@@ -190,4 +190,4 @@ func _run() -> void:
 		f.close()
 	_clear()
 	await _frames(2)
-	get_tree().quit(1 if _fails > 0 else 0)
+	CheckExit.quit(self, 1 if _fails > 0 else 0)

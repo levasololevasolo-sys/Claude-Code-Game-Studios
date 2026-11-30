@@ -1,0 +1,100 @@
+## «Оберег богов» (owner 2026-11-30: the darkness mechanic is gone, the picture
+## must stay bright). Replaces the old Darkness layer: nothing here dims the
+## screen. What stays is the gameplay radius of the amulet's ward around the
+## hero, in which Навьи creatures and veiled bosses (Лихо's «уходит в Навь»,
+## the snow veil) are «явлены»: shown in full and hurt in full (NavLight,
+## Enemy.revealed). The ward shrinks with the room's Навь (omens, the dark path,
+## the `dark` mutator, Ash «Навь гуще»: `navi`), is capped by enemies
+## (Enemy.light_cap) and drops to light_min while a room event holds it (the lamp
+## encounter's lamp went out). A faint golden rune ring marks it, drawn only
+## while an awake Навья creature or veiled boss is within ring_near × R.
+## Data: tuning.json "ward" (navi_k, ring_*), the amulet's light_radius (F4).
+class_name Ward
+extends Node2D
+
+## Draw order of the world's «over everything» layer: hit signs, rims, prompts
+## sit at Ward.Z + n; the Flare at Flare.Z (60). Kept at the old value so every
+## layer keeps its order.
+const Z: int = 50
+const DEFAULTS: Dictionary = {
+	"navi_k": 1.0, "navi_floor": 0.5, "ring_col": "#ffd36a", "ring_a": 0.22, "ring_w": 2.0,
+	"ring_runes": 12, "ring_fade": 4.0, "ring_near": 2.5,
+}
+
+var world: World
+## Навь of the room 0..1 (omen, path, mutator, Ash): the ward is × (1 − navi × navi_k).
+var navi: float = 0.0
+## Ash vows «Навь гуще» in force (steps, each adds tuning ash_dark to `navi`).
+var ash_level: int = 0
+## > 0 while a room event holds the ward at light_min (GD-08: the lamp went out).
+var hold: float = 0.0
+## Location outline colour for enemies (CD-3 rim; locations.json look.edge).
+var edge: Color = Color("#4f6d5c")
+## Ward radius now, px (read by NavLight, Enemy.in_light, LightAura, Atmosphere).
+var light_r: float = 0.0
+## 0..1 visibility of the rune ring.
+var ring_k: float = 0.0
+var cfg: Dictionary = DEFAULTS
+var _t: float = 0.0
+
+func _ready() -> void:
+	z_index = Z
+	cfg = DEFAULTS.duplicate()
+	var v: Variant = Tune.data.get("ward", {})
+	if v is Dictionary:
+		cfg.merge(v as Dictionary, true)
+
+## Ward radius `r` under Навь `n` (0..1) and the Ash steps: never below
+## `floor_k` × r. Pure. E.g. radius(400, 0.15, 0, 0.08, 1.0, 0.5) == 340.
+static func radius(r: float, n: float, ash: int, ash_dark: float, k: float, floor_k: float) -> float:
+	var m := 1.0 - clampf(n + ash_dark * float(ash), 0.0, 1.0) * k
+	return r * maxf(m, floor_k)
+
+## The smaller of `r` and every positive cap in `caps`. Pure.
+static func capped(r: float, caps: Array[float]) -> float:
+	var out := r
+	for c in caps:
+		if c > 0.0:
+			out = minf(out, c)
+	return out
+
+func _process(dt: float) -> void:
+	if world == null or world.player == null or not is_instance_valid(world.player):
+		return
+	_t += dt
+	var p := world.player
+	var r0 := p.amulet.light_radius() if p.amulet else AmuletRules.light_radius(0.0, Tune.data)
+	var r := radius(r0, navi, ash_level, Tune.f("ash_dark") if Tune.data.has("ash_dark") else 0.08,
+		float(cfg.navi_k), float(cfg.navi_floor))
+	var caps: Array[float] = []
+	var hiders := false
+	var near := r * float(cfg.ring_near)
+	for n in get_tree().get_nodes_in_group("enemies"):
+		var e := n as Enemy
+		if e and not e.dead:
+			var cap := e.light_cap()
+			caps.append(cap)
+			if (cap > 0.0 or e.is_nav()) and not e.asleep and e.position.distance_to(p.position) <= near:
+				hiders = true
+	if hold > 0.0:
+		caps.append(AmuletRules.light_min(Tune.data))
+		hiders = true
+	light_r = capped(r, caps)
+	var revealed_all := world.nav_light != null and world.nav_light.reveal_t > 0.0
+	ring_k = move_toward(ring_k, 1.0 if hiders and not revealed_all else 0.0, float(cfg.ring_fade) * dt)
+	queue_redraw()
+
+func _draw() -> void:
+	if ring_k <= 0.01 or world == null or world.player == null or not is_instance_valid(world.player):
+		return
+	var c := world.player.position - Vector2(0, Player.H / 2.0)
+	var col := Color(String(cfg.ring_col))
+	var a := float(cfg.ring_a) * ring_k
+	draw_arc(c, light_r, 0.0, TAU, 96, Color(col, a), float(cfg.ring_w), true)
+	var n := int(cfg.ring_runes)
+	for i in n:
+		var ang := TAU * float(i) / float(n) + _t * 0.25
+		var q := c + Vector2.from_angle(ang) * light_r
+		var tang := Vector2.from_angle(ang + PI / 2.0) * 5.0
+		draw_line(q - tang, q + tang, Color(col, a * 1.6), 2.0, true)
+		draw_line(q, q + Vector2.from_angle(ang) * 6.0, Color(col, a * 1.6), 2.0, true)

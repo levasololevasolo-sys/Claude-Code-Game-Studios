@@ -1,5 +1,5 @@
 {
- "model": "local ComfyUI: SDXL base 1.0 + IP-Adapter Plus SDXL (style ref = original layer); upper module outpainted, bottom = original pixels",
+ "model": "local ComfyUI: SDXL base 1.0 + IP-Adapter Plus SDXL + own style LoRA navistyle_v1 (from koschei far on)",
  "sheets": [
   {
    "name": "forest cave_far 2 modules",
@@ -30,18 +30,39 @@
    "note": "same as bridge mid; alpha<16 zeroed"
   },
   {
-   "name": "swamp/bridge/koschei cave_far",
-   "file": "",
-   "tries": 4,
-   "status": "rejected",
-   "note": "in progress, next round"
+   "name": "koschei cave_far 2 modules",
+   "file": "koschei/cave_far.png",
+   "tries": 7,
+   "status": "ok",
+   "note": "with style LoRA; bottom from y=1000 = original pixels"
   },
   {
-   "name": "swamp/forest/frost cave_mid",
+   "name": "swamp cave_mid 2 modules",
+   "file": "swamp/cave_mid.png",
+   "tries": 4,
+   "status": "ok",
+   "note": "чистый вариант до LoRA: original mid at the bottom incl. its ceiling, upper module transparent"
+  },
+  {
+   "name": "forest cave_mid 2 modules",
+   "file": "forest/cave_mid.png",
+   "tries": 4,
+   "status": "ok",
+   "note": "чистый вариант до LoRA"
+  },
+  {
+   "name": "frost cave_mid 2 modules",
+   "file": "frost/cave_mid.png",
+   "tries": 4,
+   "status": "ok",
+   "note": "чистый вариант до LoRA"
+  },
+  {
+   "name": "swamp, bridge cave_far",
    "file": "",
-   "tries": 3,
+   "tries": 7,
    "status": "rejected",
-   "note": "in progress, next round after style LoRA"
+   "note": "in progress"
   }
  ]
 }
