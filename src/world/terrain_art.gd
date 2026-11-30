@@ -45,6 +45,22 @@ static func tile_set(terrain: Dictionary) -> Dictionary:
 		"top_scale": float(terrain.get("tiles_top_scale", 0.6)), "plat_scale": float(terrain.get("tiles_plat_scale", 0.5)),
 	}
 
+## Painted floor edge strips (level_backdrop.json edge_tex / edge_surface /
+## edge_scale, owner 2026-11-30: a proper ground edge per location): when set
+## they replace tiles.top in _rim_tex, one strip per rim picked by its x.
+var edge: Dictionary = {}
+
+## The edge set of a level_backdrop.json block: {tex: [Texture2D], surface, scale},
+## {} when it names no existing strip.
+static func edge_set(spec: Dictionary) -> Dictionary:
+	var texs: Array = []
+	for f: Variant in spec.get("edge_tex", []):
+		if ResourceLoader.exists(String(f)):
+			texs.append(load(String(f)))
+	if texs.is_empty():
+		return {}
+	return {"tex": texs, "surface": float(spec.get("edge_surface", 0.0)), "scale": float(spec.get("edge_scale", 0.5))}
+
 func _ready() -> void:
 	z_index = -1
 	if tiles.is_empty():
@@ -153,8 +169,14 @@ func _plat(p: Vector3, k: int) -> void:
 func _rim_tex(x0: float, x1: float, y: float) -> void:
 	var tex: Texture2D = tiles.top
 	var sc: float = tiles.top_scale
+	var surf: float = tiles.top_surface
+	if not edge.is_empty():
+		var es: Array = edge.tex
+		tex = es[absi(int(floor(x0 / 40.0)) * 7 + int(y) * 3) % es.size()]
+		sc = edge.scale
+		surf = edge.surface
 	var w := (x1 - x0) / sc
-	draw_set_transform(Vector2(x0, y - float(tiles.top_surface) * sc), 0.0, Vector2(sc, sc))
+	draw_set_transform(Vector2(x0, y - surf * sc), 0.0, Vector2(sc, sc))
 	# texture x follows world x so neighbouring rims line up
 	var off := fposmod(x0 / sc, float(tex.get_width()))
 	draw_texture_rect_region(tex, Rect2(0, 0, w, tex.get_height()), Rect2(off, 0, w, tex.get_height()))

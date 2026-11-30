@@ -3,7 +3,8 @@
 ## builds the graph level, puts the hero in surface rooms from the start to the
 ## far end and in underground rooms of both depth bands, and saves one strip per
 ## location: bg-<tier>-surface.png (4 spots left to right) and
-## bg-<tier>-under.png (4 underground spots). Started by world.gd with
+## bg-<tier>-under.png (4 underground spots), bg-<tier>-skylight.png (underground
+## rooms right under an open-sky room, LR-36/37). Started by world.gd with
 ## `-- --bg-check=<dir>` (`--bg-tiers=4,5` picks other locations); run with `--fresh --save=user://bg_save.json`.
 extends Node
 
@@ -34,12 +35,14 @@ func _grab() -> Image:
 	return img
 
 ## A standing spot in room `ri` (floor under, 2 free cells above), its centre-most.
-func _spot(ri: int) -> Vector2:
+func _spot(ri: int, near := Vector2(-1, -1)) -> Vector2:
 	var lr := _w.level_room
 	var r: Dictionary = lr.level.rooms[ri]
 	var x0 := int(r.x) * lr.mw
 	var y0 := int(r.y) * lr.mh
 	var c0 := Vector2(x0 + int(r.w) * lr.mw * 0.5, y0 + int(r.h) * lr.mh * 0.5)
+	if near.x >= 0.0:
+		c0 = near
 	var best := Vector2i(-1, -1)
 	var best_d := INF
 	for y in range(y0 + 1, y0 + int(r.h) * lr.mh - 1):
@@ -56,11 +59,11 @@ func _spot(ri: int) -> Vector2:
 				best = c
 	return lr.cell_floor(best) if best.x >= 0 else lr.room_rect(ri).get_center()
 
-func _strip(rooms: Array, file: String) -> void:
+func _strip(rooms: Array, file: String, near: Array = []) -> void:
 	var sheet := Image.create(1280, 720, false, Image.FORMAT_RGBA8)
 	for i in mini(rooms.size(), 4):
 		var p := _w.player
-		p.position = _spot(rooms[i]) - Vector2(0, 2)
+		p.position = _spot(rooms[i], near[i] if i < near.size() else Vector2(-1, -1)) - Vector2(0, 2)
 		p.velocity = Vector2.ZERO
 		p.hp = 1.0e6
 		_w.cam.reset_smoothing()
@@ -117,6 +120,36 @@ func _run() -> void:
 		_note("tier %d: %d surface rooms, %d underground, level %d x %d px" % [tier, surf.size(), under.size(), int(lr.layout.w), int(lr.layout.h)])
 		await _strip(pick.call(surf), "bg-%d-surface.png" % tier)
 		await _strip(pick.call(under), "bg-%d-under.png" % tier)
+		# LR-36 / LR-37: underground rooms right under an open-sky room (a
+		# moonlight shaft and a soft seam where the cave meets the surface).
+		var lit: Array = []
+		for r: Dictionary in under:
+			for q: Dictionary in surf:
+				if int(q.y) + int(q.h) == int(r.y) and int(q.x) < int(r.x) + int(r.w) and int(r.x) < int(q.x) + int(q.w):
+					lit.append(r)
+					break
+		_note("tier %d: %d rooms under open sky" % [tier, lit.size()])
+		if not lit.is_empty():
+			await _strip(pick.call(lit), "bg-%d-skylight.png" % tier)
+		# Free-standing columns and raised rock (ElevationDress), tallest first.
+		var shapes := ElevationDress.find(lr.cols, lr.rows, lr.solid)
+		shapes.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			return (a.rect as Rect2i).size.y * 10 + (a.rect as Rect2i).size.x > (b.rect as Rect2i).size.y * 10 + (b.rect as Rect2i).size.x)
+		var e_rooms: Array = []
+		var e_near: Array = []
+		for s: Dictionary in shapes:
+			var rc: Rect2i = s.rect
+			for r: Dictionary in lr.level.rooms:
+				var rr := Rect2i(int(r.x) * lr.mw, int(r.y) * lr.mh, int(r.w) * lr.mw, int(r.h) * lr.mh)
+				if rr.has_point(rc.position) and not e_rooms.has(int(r.i)):
+					e_rooms.append(int(r.i))
+					e_near.append(Vector2(rc.position.x + rc.size.x + 2, rc.end.y))
+					break
+			if e_rooms.size() >= 4:
+				break
+		_note("tier %d: %d free-standing shapes, %d rooms shown" % [tier, shapes.size(), e_rooms.size()])
+		if not e_rooms.is_empty():
+			await _strip(e_rooms, "bg-%d-elev.png" % tier, e_near)
 	var f := FileAccess.open(out_dir.path_join("bg-check-log.txt"), FileAccess.WRITE)
 	f.store_string("\n".join(_log) + "\n")
 	f.close()

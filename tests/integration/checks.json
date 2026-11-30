@@ -22,7 +22,9 @@
 		"--vis-shots": "screenshots only",
 		"--uptime-probe": "balance probe, no verdict",
 		"--late-shots": "screenshots only",
-		"--watchdog": "check_watchdog.gd hook, not a check"
+		"--watchdog": "check_watchdog.gd hook, not a check",
+		"--sky-check": "backdrop sky and parallax screenshots, no verdict",
+		"--surface-shots": "surface room screenshots, no verdict"
 	},
 	"checks": {
 		"settings": {

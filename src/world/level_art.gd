@@ -18,6 +18,8 @@ var earth: Dictionary = {}
 
 
 func _ready() -> void:
+	if edge.is_empty() and not earth.is_empty():
+		edge = edge_set(earth)
 	super._ready()
 	if mode == "fill" and not earth.is_empty():
 		material = earth_material(earth)

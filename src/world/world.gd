@@ -421,6 +421,10 @@ func _ready() -> void:
 			var bgc: Node = (load("res://tests/integration/visual/bg_check_driver.gd") as GDScript).new()
 			bgc.set("out_dir", a.trim_prefix("--bg-check="))
 			add_child(bgc)
+		elif a.begins_with("--sky-check="):
+			var skc: Node = (load("res://tests/integration/visual/sky_check_driver.gd") as GDScript).new()
+			skc.set("out_dir", a.trim_prefix("--sky-check="))
+			add_child(skc)
 		elif a.begins_with("--cam-check="):  # camera follow + fog wave discs (owner 2026-11-30)
 			var cmc: Node = (load("res://tests/integration/camera/cam_check_driver.gd") as GDScript).new()
 			cmc.set("out_dir", a.trim_prefix("--cam-check="))
@@ -433,6 +437,10 @@ func _ready() -> void:
 			var mc: Node = (load("res://tests/integration/core/menu_check_driver.gd") as GDScript).new()
 			mc.set("out_dir", a.trim_prefix("--menu-check="))
 			add_child(mc)
+		elif a.begins_with("--surface-shots="):
+			var ssd: Node = (load("res://tests/integration/world/surface_shot_driver.gd") as GDScript).new()
+			ssd.set("out_dir", a.trim_prefix("--surface-shots="))
+			add_child(ssd)
 		elif a.begins_with("--late-shots="):
 			var lsd: Node = (load("res://tests/integration/world/late_levels_shot_driver.gd") as GDScript).new()
 			lsd.set("out_dir", a.trim_prefix("--late-shots="))
@@ -972,9 +980,15 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 		var at := lr.cell_floor(pk.c)
 		var sp := lr.span_at(at)
 		var n := int(pk.size)
-		var rec := PackRecipes.pick(rng, recipes, tier, k, n, intro, rcfg)
+		var spot := String(pk.get("spot", ""))
+		# LR-10: a lone mark is no formation: no recipe, its own kind below.
+		var rec := PackRecipes.pick(rng, recipes, tier, k, n, intro, rcfg) if spot == "" else {}
 		var kinds: Array[String] = []
-		if not rec.is_empty():
+		var lone_kind := spot_mob_kind(spot, intro, table, k) if not intro.is_empty() else ""
+		if lone_kind != "":
+			for j in n:
+				kinds.append(lone_kind)
+		elif not rec.is_empty():
 			kinds.assign(rec.kinds)
 		elif not intro.is_empty():
 			kinds = EnemyRoster.pack_kinds_intro(rng, n, i, k, tier, intro, table, Tune.data, bogs_by_room.has(int(pk.room)))
@@ -996,7 +1010,9 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 			var y := at.y + off.y
 			if bool(table[kinds[j]].get("flies", false)) and off.y == 0.0:
 				y = at.y - rng.randf_range(140.0, 220.0)
-			spawn_enemy(e, Vector2(x, y), i, true, rng.randi())
+			var en := spawn_enemy(e, Vector2(x, y), i, true, rng.randi())
+			if spot == "A":
+				en.ambush_hide()  # LR-11: hidden until the hero comes near (rise_warn tell)
 	_first_nav(level, room_pack, lr, rng.randi())
 	var npk := (level.packs as Array).size()
 	# Flyers on F (only kinds already open at the room's k), Болотница on B.
@@ -1260,6 +1276,28 @@ func spawn_enemy(e: Enemy, at: Vector2, pack_id: int, sleeping: bool, rng_seed: 
 	add_child(e)
 	_nav_twins(e, at, pack_id, sleeping, rng_seed)
 	return e
+
+## LR-10: the kind of a lone mark among the kinds open at room `k` (`intro`:
+## kind -> first k): an archer nest N takes a ranged walker, an ambush A an
+## ambusher (else any walker); a lone e and a mini-scene m take the pack's
+## kinds (""). Pure.
+static func spot_mob_kind(spot: String, intro: Dictionary, table: Dictionary, k: int) -> String:
+	var want := ""
+	match spot:
+		"N":
+			want = "ranged"
+		"A":
+			want = "ambusher"
+		_:
+			return ""
+	var ids: Array = intro.keys()
+	ids.sort()
+	for id: String in ids:
+		var row: Dictionary = table.get(id, {})
+		if int(intro[id]) <= k and not bool(row.get("flies", false)) and String(row.get("pack_role", "")) == want \
+				and String(row.get("spot", "")) == "":
+			return id
+	return ""
 
 ## CD-4 «Первый забег показывает правило»: the first run's room_n-th fight room
 ## (encounters.json first_nav) gets one scripted Навий beside its pack. Pure pick

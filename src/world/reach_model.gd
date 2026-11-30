@@ -9,7 +9,7 @@ class_name ReachModel
 extends RefCounted
 
 const SOLID: String = "#S"
-const ONEWAY: String = "=BR"
+const ONEWAY: String = "=BRr"  # r: izba roof (LR-9), walkable like planks
 const HAZARD: String = "^f"
 
 var g: Array[PackedStringArray] = []

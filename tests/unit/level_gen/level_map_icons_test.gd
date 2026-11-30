@@ -42,20 +42,33 @@ func test_landmark_rooms_are_flagged_and_named_on_the_map() -> void:
 	var lm: Array = (l.rooms as Array).filter(func(r: Dictionary) -> bool: return bool(r.get("landmark", false)))
 	assert_array(lm).is_not_empty()
 	for r: Dictionary in lm:
-		assert_bool(String(r.id).get_slice("~", 0) in ["sw_bridge_01", "sw_hall_02"]).is_true()
+		assert_bool(String(r.id).get_slice("~", 0) in ["sw_bridge_01", "sw_hall_02", "sw_village_01", "sw_pier_01", "sw_arena_open_02"]).is_true()
 	var m := LevelMap.new(l)
 	m.visit(int((lm[0] as Dictionary).i))
 	var ics: Array = m.icons().filter(func(ic: Dictionary) -> bool: return String(ic.kind) == "landmark")
 	assert_int(ics.size()).is_greater_equal(1)
 	assert_str(String((ics[0] as Dictionary).info.name)).is_not_empty()
 
+## LR-24: one landmark room a level, on every seed.
+func test_every_level_has_exactly_one_landmark() -> void:
+	for s in 12:
+		# Arrange / Act
+		var l := _level(500 + s)
+		var n := 0
+		for r: Dictionary in l.rooms:
+			if bool(r.get("landmark", false)):
+				n += 1
+		# Assert
+		assert_int(n).override_failure_message("seed %d: %d landmarks" % [500 + s, n]).is_equal(1)
+
+## LR-24: each library has at least two landmark rooms to pick the level's one from.
 func test_two_landmark_templates_in_every_library() -> void:
 	for loc: String in ["swamp", "forest", "frost"]:
 		var n := 0
 		for tp: Dictionary in (_json("room_templates_" + loc).templates as Array):
 			if bool(tp.get("landmark", false)):
 				n += 1
-		assert_int(n).is_equal(2)
+		assert_int(n).is_greater_equal(2)
 
 func test_meet_and_forge_doors_show_on_their_shrines() -> void:
 	var l := _level()

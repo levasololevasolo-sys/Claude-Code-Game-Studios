@@ -13,7 +13,7 @@ static double RUN, GRAV, JUMP, MAXF, JCUT, AJM, DSP, DT_, AACC, BOGJ;
 static const double CELL = 40.0, HW = 14.0, HH = 64.0, DT = 1.0/60.0;
 static char at(int x, int y){ if(x<0||y<0||x>=C||y>=R) return '#'; return G[y][x]; }
 static int solid(int x,int y){ char c=at(x,y); return c=='#'||c=='S'||c=='X'; }
-static int oneway(int x,int y){ char c=at(x,y); return c=='='||c=='B'; }
+static int oneway(int x,int y){ char c=at(x,y); return c=='='||c=='B'||c=='r'; }
 static int floorc(int x,int y){ return solid(x,y)||oneway(x,y); }
 static int box_solid(double x,double y){ /* any solid cell overlapping box */
   int x0=(int)floor((x-HW+0.01)/CELL), x1=(int)floor((x+HW-0.01)/CELL);
@@ -25,7 +25,7 @@ static int box_has(double x,double y,char ch){
   for(int yy=y0;yy<=y1;yy++) for(int xx=x0;xx<=x1;xx++) if(at(xx,yy)==ch) return 1; return 0; }
 static int stand(int cx,int fy){ /* node: feet on top of cell (cx,fy) */
   if(!floorc(cx,fy)) return 0; if(solid(cx,fy-1)||solid(cx,fy-2)) return 0;
-  if(oneway(cx,fy-1)) return 0; if(at(cx,fy-1)=='^') return 0; return 1; }
+  if(oneway(cx,fy-1)) return 0; if(at(cx,fy-1)=='^'||at(cx,fy-1)=='f') return 0; /* thorns, Smorodina fire: the hero is put back on his last ledge */ return 1; }
 /* simulate; returns landing node in *lx,*ly or 0 on fail */
 static int sim(double x,double y,double vx0,int dir,double hold,double dj,double dash,int drop,int *lx,int *ly){
   double vx=vx0, vy=0; int bog = at((int)floor(x/CELL),(int)floor((y-4)/CELL))=='~';

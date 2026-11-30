@@ -113,8 +113,11 @@ def main():
     path = os.path.join(repo, "assets/data/room_templates_swamp.json")
     if os.path.exists(path):
         old = json.load(open(path, encoding="utf-8"))
-        out["templates"] += [t for t in old.get("templates", []) if t.get("kind") == "seal"]
-        for k in ("Z", "X", "W", "O", "V"):
+        # Keep the rooms written elsewhere: the seal rooms and the level-rework
+        # rooms of export_world.py (room_kit.py), with their legend letters.
+        mine = {t["id"] for t in gm.T}
+        out["templates"] += [t for t in old.get("templates", []) if t.get("id") not in mine]
+        for k in ("Z", "X", "W", "O", "V", "e", "N", "A", "m", "h", "r", "d"):
             if k in old.get("legend", {}):
                 out["legend"][k] = old["legend"][k]
     with open(path, "w", encoding="utf-8") as f:

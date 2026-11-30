@@ -80,6 +80,7 @@ func build_level(l: Dictionary) -> void:
 		a.lr = self
 		a.t = vis.get("terrain", {})
 		a.room = room
+		a.earth = bspec
 		a.mode = "room"
 		add_child(a)
 		if bspec.has("dress"):
@@ -92,6 +93,13 @@ func build_level(l: Dictionary) -> void:
 			cr.decor = dec
 			cr.spec = bspec
 			add_child(cr)
+	# Painted columns and raised rock over the tiled earth (ElevationDress).
+	var eloc := String(bspec.get("elevations", bspec.get("dress", "")))
+	if eloc != "" and ElevationDress.has_art(eloc):
+		var ed := ElevationDress.new()
+		ed.lr = self
+		ed.loc = eloc
+		add_child(ed)
 
 ## Rectangles (world px) covering every cell of `chars`, rows merged vertically.
 func merged_rects(chars: String) -> Array:
@@ -147,7 +155,7 @@ static func _floor_cell(ch: String, above: String) -> bool:
 	return (ch == "#" or _oneway(ch)) and not (above == "#" or _oneway(above) or above == "~" or above == "^" or above == "f" or above == "R" or above == "Q")
 
 static func _oneway(ch: String) -> bool:
-	return ch == "=" or ch == "B"
+	return ch == "=" or ch == "B" or ch == "r"
 
 ## Grid character at cell `c` ("#" outside the level).
 func at(c: Vector2i) -> String:

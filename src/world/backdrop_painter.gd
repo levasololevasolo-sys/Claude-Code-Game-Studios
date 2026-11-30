@@ -197,9 +197,10 @@ func _fog() -> void:
 	for b: Array in spec.get("bands", []):
 		var y := ground + float(b[0])
 		var hh := float(b[1])
-		var r := Rect2(0.0, y - hh, t, hh * 2.0)
-		draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]),
-			PackedColorArray([c, c, c, c]), PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]))
+		# Soft both ways (mist, not a flat stripe): clear at the band's top and
+		# bottom, full alpha along its middle line.
+		_grad_rect(Rect2(0.0, y - hh, t, hh), Color(c, 0.0), c)
+		_grad_rect(Rect2(0.0, y, t, hh), c, Color(c, 0.0))
 	# Low ground haze below the bands.
 	var lc := Color(c, c.a * 0.8)
 	_grad_rect(Rect2(-t, ground - 300.0, t * 3.0, 320.0), Color(lc, 0.0), lc)
