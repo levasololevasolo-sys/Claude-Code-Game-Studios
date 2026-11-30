@@ -1,23 +1,36 @@
 ## «Щит героя» (LD-1, story bible §2.4): the hall landmark of Калинов мост, a
 ## hero's round shield hung on the hall's back wall with Горыныч's claw marks.
-## A background prop without a mechanic; a placeholder drawing until the art
-## of LD-9 lands (assets/art/props/hero_shield.webp is used when it exists).
+## A background prop without a mechanic: the LD-9 B4 art (the split shield in
+## the deck's rubble, standing on the floor) when it exists, else a placeholder
+## drawing of the shield hung on the wall.
 class_name HeroShield
 extends Node2D
 
-const ART: String = "res://assets/art/props/hero_shield.webp"
+## LD-9 B4 art (PieceArt).
+const ART: String = "bridge/hero_shield"
+## Drawn size per game size of the art (LD-9: 120 px wide; set by eye against
+## the hero, see production/qa/evidence/levels/ld9-bridge-shield.png).
+const ART_SCALE: float = 2.0
 
-var _tex: Texture2D
+## Root of the art (tests point it elsewhere to check the fallback).
+var art_root: String = PieceArt.DIR
+var tex: Texture2D
+
+## Loads the painted landmark; false when it is missing (procedural fallback).
+func load_art() -> bool:
+	tex = PieceArt.tex(ART, art_root)
+	return tex != null
 
 func _ready() -> void:
 	z_index = -2
-	_tex = load(ART) as Texture2D if ResourceLoader.exists(ART) else null
+	load_art()
 
 func _draw() -> void:
 	var c := Vector2(0, -150)
-	if _tex:
-		var s := 200.0 / maxf(1.0, float(_tex.get_height()))
-		draw_texture_rect(_tex, Rect2(c - Vector2(_tex.get_width(), _tex.get_height()) * s / 2.0, Vector2(_tex.get_width(), _tex.get_height()) * s), false)
+	if tex:
+		var sz := PieceArt.size_of(tex) * ART_SCALE
+		draw_circle(Vector2(0, -sz.y * 0.45), sz.x * 0.6, Color(1.0, 0.55, 0.25, 0.05))
+		draw_texture_rect(tex, Rect2(Vector2(-sz.x * 0.5, -sz.y + 4.0), sz), false)
 		return
 	# two crossed spears behind
 	draw_line(c + Vector2(-110, 90), c + Vector2(110, -90), Color("#2a1a16"), 6.0)
