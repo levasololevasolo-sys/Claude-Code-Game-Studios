@@ -661,9 +661,6 @@ func _look_tier() -> int:
 		var hv := vis as HeroVisual
 		var h := int(hv.tiers.get("helmet", 0))
 		return h if h == int(hv.tiers.get("torso_armor", 0)) else 0
-	# The redrawn hero (v2) draws one look for every tier for now: the worn tier.
-	if vis and bool(vis.get("look_v2")):
-		return int(vis.get("worn_tier"))
 	return int(vis.get("tier")) if vis and vis.get("tier") != null else 0
 
 

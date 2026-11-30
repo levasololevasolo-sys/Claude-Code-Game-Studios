@@ -52,9 +52,6 @@ var player: Player
 ## Armour tier shown (1..5) when sheet_dir has a "%d"; the highest tier of any
 ## dressed part (set_tier), or `-- --hero-tier=N`.
 var tier: int = 1
-## The armour tier the hero wears (set_all_tiers), also with the v2 look, which
-## draws one look for every tier for now (`tier` then stays 1).
-var worn_tier: int = 1
 ## True when the redrawn look (v2) is shown.
 var look_v2: bool = false
 var _part_tiers: Dictionary = {}
@@ -276,7 +273,6 @@ func set_tier(part: String, t: int) -> void:
 ## Every part in tier `t` (QA lineup); no-op for single-tier sheets.
 func set_all_tiers(t: int) -> void:
 	# 1..5 armour tiers; 6..8 wardrobe skins when their sheets exist.
-	worn_tier = clampi(t, 1, 8)
 	if look_v2:
 		# one look for every tier until the redrawn tier sets exist; the
 		# armour tier worn is still recorded (shop, base check)
