@@ -1,5 +1,5 @@
 ## A hostile projectile (thrower stone, bat glob, boss shots). Flies straight or
-## in an arc (`grav`), glows through darkness (amulet-and-flare §3), hits the hero
+## in an arc (`grav`), glows (amulet-and-flare §3), hits the hero
 ## through Player.hurt (ADR-0002) and can be swatted by the hero's strike
 ## (prototype shots loop). Reaching the hero inside the parry window it is
 ## reflected (GDD parry §3.5): it becomes the hero's and hurts enemies instead.
@@ -126,12 +126,6 @@ func _hit_enemies() -> void:
 				continue
 			life = 0.0
 			return
-
-## Glow through the darkness (amulet-and-flare §3.9): one spot shot_glow_r at shot_glow_a.
-func light_spots() -> Array[Vector4]:
-	if life <= 0.0:
-		return []
-	return [Vector4(position.x, position.y, Tune.f("shot_glow_r"), Tune.f("shot_glow_a"))]
 
 func _draw() -> void:
 	draw_circle(Vector2.ZERO, Tune.f("shot_glow_r"), Color(color, Tune.f("shot_glow_a") * 0.25))

@@ -45,7 +45,7 @@ static func say(world: Node, p_text: String, force: bool = false) -> HeroBark:
 
 func _ready() -> void:
 	top_level = true
-	z_index = Darkness.Z + 3
+	z_index = Ward.Z + 3
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 func _process(dt: float) -> void:

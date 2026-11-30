@@ -5,7 +5,7 @@
 ## `-- --npc-art=shapes` keeps the old placeholder shapes).
 ## Animations: idle (loop, the NPC's signature gesture), talk (loop, while the
 ## dialogue box is open), react (one-shot nod / laugh after the line, then idle).
-## A second copy of the frame is drawn above the Darkness layer at `lit` alpha
+## A second copy of the frame is drawn above the room layer (Ward.Z) at `lit` alpha
 ## (base.json "npc_lit"): the people of the yard stay readable at night, as if
 ## lit by their own hearths. Visual only: reads Station state, writes nothing.
 class_name NpcSprite
@@ -20,7 +20,7 @@ static var _reg: Dictionary = {}
 var npc: String = ""
 ## -1 faces left, 1 faces right (towards the hero). NPCs with flip = false ignore it.
 var face: float = 1.0
-## Alpha of the copy above the darkness, 0 = none.
+## Alpha of the copy above the room layer, 0 = none.
 var lit: float = 0.55
 var _meta: Dictionary = {}
 var _tex: Dictionary = {}
@@ -85,7 +85,7 @@ func _ready() -> void:
 	if lit > 0.0:
 		_lit = _make(k, org)
 		_lit.z_as_relative = false
-		_lit.z_index = Darkness.Z + 1
+		_lit.z_index = Ward.Z + 1
 		_lit.modulate = Color(_sprite.modulate, lit)
 		add_child(_lit)
 	_set_anim("idle")

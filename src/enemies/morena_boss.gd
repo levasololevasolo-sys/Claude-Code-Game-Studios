@@ -666,29 +666,6 @@ func _tick_hazards(dt: float, hp_pos: Vector2) -> void:
 
 # ---------------- light and drawing ----------------
 
-func light_spots() -> Array[Vector4]:
-	var out: Array[Vector4] = []
-	for b in braziers:
-		if bool(b.lit):
-			out.append(Vector4(float(b.x), ground() - 50.0, stat("p3_brazier_r") * 1.2, 0.9))
-	for d in decoys:
-		if bool(d.alive):
-			out.append(Vector4(float(d.x), position.y - h * 0.6, 90.0, 0.6))
-	var c := center()
-	out.append(Vector4(c.x, position.y - h * 0.85, 80.0, 1.0))
-	if is_winding():
-		out.append(Vector4(c.x, c.y, Tune.f("windup_glow_r"), Tune.f("windup_glow_a")))
-	var r := stat("hazard_glow_r")
-	var a := stat("hazard_glow_a")
-	var ground := ground()
-	for hz: Dictionary in hazards:
-		out.append(Vector4(float(hz.x), ground - 30.0, r, a))
-	for x in pillars:
-		out.append(Vector4(x, ground - stat("pillar_h") * 0.5, r, a * 0.6))
-	for hz2 in nv_hz:
-		out.append(Vector4(float(hz2.x), ground - 40.0, r, a))
-	return out
-
 func _draw() -> void:
 	if _skin_draw():
 		return
