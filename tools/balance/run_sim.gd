@@ -153,6 +153,11 @@ func _build(t: int) -> Dictionary:
 		var strike: Array = low.filter(func(x: String) -> bool: return String((T.runes[x] as Dictionary).get("slot", "")) == "strike")
 		if not strike.is_empty() and rng.randf() < float(T.model.get("raise_strike_p", 0.0)):
 			pick = String(strike[0])
+		else:
+			# path to 9 G.5: the bot lifts its Вспышка / Рывок runes, not the passives
+			var combat: Array = low.filter(func(x: String) -> bool: return String((T.runes[x] as Dictionary).get("slot", "")) in ["flare", "dash"])
+			if not combat.is_empty() and rng.randf() < float(T.model.get("raise_combat_p", 0.0)):
+				pick = String(combat[rng.randi_range(0, combat.size() - 1)])
 		runes[pick].lv = int(runes[pick].lv) + 1
 	var mains: Array = []
 	for id: String in T.weapons:
@@ -173,7 +178,12 @@ func _build(t: int) -> Dictionary:
 				opts.append(g + "_leg")
 		if not opts.is_empty():
 			legend = String(opts[rng.randi_range(0, opts.size() - 1)])
-	return { "weapon": mains[rng.randi_range(0, mains.size() - 1)], "q": q, "runes": runes, "legend": legend, "gods": gods, "mods": {} }
+	var wpn := String(mains[rng.randi_range(0, mains.size() - 1)])
+	# path to 9 G.1: a run starts with the Дрын (MetaState.weapon) and the bot still
+	# holds it at the first lair on every seed, so location 1 is modelled with it
+	if t <= int(mc.get("start_weapon_tiers", 0)):
+		wpn = String(mc.get("start_weapon", wpn))
+	return { "weapon": wpn, "q": q, "runes": runes, "legend": legend, "gods": gods, "mods": {} }
 
 ## Rune raises a build has when it fights location `t`'s boss (balance pass 4).
 func _raises(t: int) -> int:

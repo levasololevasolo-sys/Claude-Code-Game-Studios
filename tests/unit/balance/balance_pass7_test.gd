@@ -22,7 +22,9 @@ func test_live_factor_stays_inside_the_measured_spread() -> void:
 
 func test_kikimora_contact_is_softened_to_half() -> void:
 	var row: Dictionary = Tune.table("bosses").kikimora
-	assert_float(float(row.dmg) * float(row.contact_mult)).is_equal_approx(9.0, 0.01)
+	# path to 9 R5.5: dmg 18 -> 14, contact_mult 0.5 kept, so a touch is 7
+	assert_float(float(row.contact_mult)).is_equal_approx(0.5, 0.001)
+	assert_float(float(row.dmg) * float(row.contact_mult)).is_equal_approx(7.0, 0.01)
 
 func test_kikimora_touch_is_free_while_she_sinks_or_lies_open() -> void:
 	for state: String in ["dive", "open", "down"]:

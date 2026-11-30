@@ -225,6 +225,11 @@ func _on_enemy_damaged(e: Enemy, amount: float, hit: Hit) -> void:
 			_boss_strike["n"] = int(_boss_strike.get("n", 0)) + 1
 			_boss_strike["made"] = float(_boss_strike.get("made", 0.0)) + hit.dmg
 			_boss_strike["landed"] = float(_boss_strike.get("landed", 0.0)) + amount
+			if bool(hit.mods.get("crit", false)):
+				_boss_strike["crit_n"] = int(_boss_strike.get("crit_n", 0)) + 1
+			if hit.finisher:
+				_boss_strike["fin_n"] = int(_boss_strike.get("fin_n", 0)) + 1
+			_boss_strike["weak"] = e.weak_mult
 
 func _weapon_info() -> Dictionary:
 	var p := world.player if world else null
@@ -1282,14 +1287,29 @@ func _on_hero_died(hit: Hit) -> void:
 	var wind := -1
 	if e and _wind_start.has(e.get_instance_id()):
 		wind = roundi((_game_frames - int(_wind_start[e.get_instance_id()])) * 1000.0 / 60.0)
+	elif e and _wind_seen.has(e.get_instance_id()) and _game_frames - int(_wind_seen[e.get_instance_id()]) <= 240:
+		# the wind-up ended before the blow landed (a held pull, a shot in flight):
+		# ms since the last wind-up frame seen, the same window as "telegraphed"
+		wind = roundi((_game_frames - int(_wind_seen[e.get_instance_id()])) * 1000.0 / 60.0)
 	var dk: Variant = world.ward.light_r if world.ward else null
 	_jl_ev("death", { "killer_id": d.run.killer_id if d.run else "", "hit_kind": Hit.Kind.keys()[hit.kind] if hit else "",
 		"damage": hit.dmg if hit else 0.0, "hp_before": (hit.dmg if hit else 0.0) + maxf(0.0, world.player.hp if world.player else 0.0),
-		"killer_on_screen": e != null and view.has_area() and view.intersects(e.hurt_rect()),
+		"killer_on_screen": _killer_on_screen(e, src, view),
 		"killer_lit": e.revealed() if e else null, "windup_ms": wind, "iframes_left_ms": null,
 		"dark_mutator": null, "ward_r": dk, "hits_last_3s": _hits3.size(), "loc": d.run.tier if d.run else 0,
 		"room_k": d.run.room_k if d.run else 0, "god": god, "assist": _run_assist,
 		"in_ward": _any_boss_ward(), "telegraphed": _telegraphed(hit, e), "killer_st": String(e.st) if e else "", "killer_phase": int(e.get("phase")) if e and e.get("phase") != null else 0 })
+
+## The killer is on screen: an enemy's hurt box meets the view; a trap or hazard
+## node (no Enemy) is judged by its position, with a 64 px margin for its body.
+func _killer_on_screen(e: Enemy, src: Variant, view: Rect2) -> bool:
+	if not view.has_area():
+		return false
+	if e:
+		return view.intersects(e.hurt_rect())
+	if src is Node2D and is_instance_valid(src):
+		return view.grow(64.0).has_point((src as Node2D).global_position)
+	return false
 
 ## True when the run summary on screen shows the run's own kills and rooms
 ## (RunSummaryScreen line "Комнат зачищено: N   Убито врагов: M"); null without a run.
