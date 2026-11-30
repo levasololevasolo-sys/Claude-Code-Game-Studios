@@ -909,7 +909,7 @@ func _draw_stage_fx(c: CanvasItem) -> void:
 	var g := ground()
 	var ink := Color(0.02, 0.02, 0.04, 0.9)
 	var id := String(stage_move.get("id", ""))
-	var font := ThemeDB.fallback_font
+	var font := UiFont.get_font()
 	# a lying head's regrow timer, and the green burst of a head that regrew
 	for hd in heads:
 		var p: Vector2 = hd.p

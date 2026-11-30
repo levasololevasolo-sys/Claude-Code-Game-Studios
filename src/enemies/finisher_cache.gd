@@ -216,7 +216,7 @@ func _draw_glow() -> void:
 ## The marker while the boss calls for its weapon, and the prompt.
 func _draw_ui() -> void:
 	var hh := _hh()
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = UiFont.get_font()
 	var top := position + Vector2(0, -hh * float(cfg.get("base_h_k", 0.6)) - 26.0)
 	var pulse := 0.5 + 0.5 * sin(_anim * (9.0 if _ping_t > 0.0 else 4.0))
 	if wanted() and not taken:

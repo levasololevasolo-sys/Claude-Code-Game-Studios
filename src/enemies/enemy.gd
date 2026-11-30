@@ -1133,7 +1133,7 @@ func _draw_windup_outline(points: PackedVector2Array) -> void:
 ## Call from _draw() with the transform reset.
 func _draw_overlay() -> void:
 	draw_set_transform(Vector2.ZERO)
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = UiFont.get_font()
 	if _navi_sign:
 		_navi_sign.queue_redraw()
 	if hp < max_hp:
@@ -1181,7 +1181,7 @@ func _draw_break_bar() -> void:
 	if _brk.broken():
 		var k := _brk.broken_t / maxf(float(_brk.cfg.broken_time), 0.01)
 		draw_rect(Rect2(r.position, Vector2(r.size.x * k, r.size.y)), Color(1, 1, 1, 0.75 + 0.25 * sin(anim * 18.0)))
-		var font: Font = ThemeDB.fallback_font
+		var font: Font = UiFont.get_font()
 		draw_string_outline(font, Vector2(-40, -h + 8), Loc.t("НАДЛОМ"), HORIZONTAL_ALIGNMENT_CENTER, 80, UiFont.px(16), 4, Color(0, 0, 0, 0.9))
 		draw_string(font, Vector2(-40, -h + 8), Loc.t("НАДЛОМ"), HORIZONTAL_ALIGNMENT_CENTER, 80, UiFont.px(16), Color("#fff3c4"))
 	else:
@@ -1190,7 +1190,7 @@ func _draw_break_bar() -> void:
 ## Draws the floating damage numbers on `ci` (this enemy, or the number layer
 ## that outlives the death dissolve, so the killing blow's number stays whole).
 func draw_numbers(ci: CanvasItem) -> void:
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = UiFont.get_font()
 	var life := Tune.f("damage_number_time")
 	for i in numbers.size():
 		var n: Dictionary = numbers[i]

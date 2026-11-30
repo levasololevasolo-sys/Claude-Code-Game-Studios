@@ -85,16 +85,30 @@ func _close_all() -> void:
 		await _frames(6)
 
 ## A dialogue box of `npc` built the way Base._npc_box builds it.
-func _box_of(npc: String, text: String) -> DialogueBox:
+func _box_of(npc: String, text: String, opts: PackedStringArray = PackedStringArray()) -> DialogueBox:
 	var st := _d.base._station(npc)
 	var box := DialogueBox.new()
 	box.speaker = String(st.row.get("name", npc)) if st else npc
 	box.text = text
+	box.options = opts
 	box.portrait = NpcPortrait.for_npc(npc)
 	if st:
 		st.set_talking(true)
 	_d.base._show(box)
 	return box
+
+## A choice box of Пряха (the Мокошь offer layout: line, two buttons, hint).
+func _choice(suffix: String) -> void:
+	await _walk_to(_station_x("dolya") - 120.0)
+	_w.cam.reset_smoothing()
+	await _frames(8)
+	var box := _box_of("dolya", "Тяну. Не упирайся.", PackedStringArray(["Остаться", "Уйти"]))
+	await _frames(6)
+	await _shot("dialogue-choice%s.png" % suffix)
+	box.close()
+	_d.base._station("dolya").set_talking(false)
+	_d.base.screen = null
+	await _frames(4)
 
 func _portraits(suffix: String) -> void:
 	for npc in NPCS:
@@ -161,6 +175,7 @@ func _run() -> void:
 	await _shot("dialogue-bayun-real.png")
 	await _close_all()
 	await _portraits("")
+	await _choice("")
 	GameSettings.text_mult = 1.5
 	UiFont.rescale_tree(get_tree().root)
 	await _frames(4)
@@ -169,6 +184,7 @@ func _run() -> void:
 	await _frames(20)
 	await _shot("yard-150.png")
 	await _portraits("-150")
+	await _choice("-150")
 	_finish()
 
 func _finish() -> void:

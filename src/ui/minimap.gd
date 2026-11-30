@@ -92,7 +92,7 @@ func _draw() -> void:
 	# Band labels on the full map.
 	if full:
 		var font := UiFont.get_font()
-		draw_string(font, Vector2(0, 70), Loc.t("Карта уровня"), HORIZONTAL_ALIGNMENT_CENTER, 1920, UiFont.px(44), Color("#f0e2c0"))
+		draw_string(UiFont.title(), Vector2(0, 70), Loc.t("Карта уровня"), HORIZONTAL_ALIGNMENT_CENTER, 1920, UiFont.px(44), Color("#f0e2c0"))
 		var band_top := [1000000.0, 1000000.0, 1000000.0]
 		for r: Dictionary in rooms:
 			if map.state(int(r.i)) != "hidden":

@@ -66,7 +66,7 @@ func _draw() -> void:
 			draw_colored_polygon(pts, Color("#3a6cff", 0.5))
 			draw_polyline(pts, INK, 3.0)
 			draw_colored_polygon(PackedVector2Array([Vector2(x - 5, 0), Vector2(x, -hgt * 0.55), Vector2(x + 5, 0)]), Color("#bfe0ff", 0.75))
-	var font := ThemeDB.fallback_font
+	var font := UiFont.get_font()
 	var txt := ""
 	if vow_state == "" and near:
 		txt = "Заклятый клад. " + String(vow.get("line", ""))

@@ -43,6 +43,7 @@ func _ready() -> void:
 	var title := Label.new()
 	title.text = Loc.t("Настройки")
 	UiFont.size_to(title, 52)
+	UiFont.title_to(title)
 	title.add_theme_color_override("font_color", Color("#f0e2c0"))
 	title.position = Vector2(160, 60)
 	add_child(title)
@@ -327,6 +328,9 @@ func _check(key: String, text: String, cb: Callable) -> CheckButton:
 	var c := CheckButton.new()
 	c.name = key
 	c.text = Loc.t(text)
+	# a long toggle name wraps inside the panel at 150 % text instead of widening
+	# the row past it (font task: PT Serif is a little wider than Philosopher)
+	c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	c.button_pressed = bool(settings.get(key)) if settings else false
 	c.toggled.connect(cb)
 	return c

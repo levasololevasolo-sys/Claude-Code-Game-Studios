@@ -89,7 +89,7 @@ func _draw_tag() -> void:
 	# dialogue box; plates, marks and E stand down under any modal screen.
 	if UiState.modal_open or _base_busy():
 		return
-	var font := ThemeDB.fallback_font
+	var font := UiFont.get_font()
 	var h := top_h()
 	var label := String(row.get("name", ""))
 	var w := font.get_string_size(Loc.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(28)).x
@@ -135,7 +135,7 @@ func top_h() -> float:
 	return float(row.get("h", 160))
 
 func _draw() -> void:
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = UiFont.get_font()
 	var h := top_h()
 	var body := Color(String(row.get("body", "#5B3A24")))
 	var trim := Color(String(row.get("trim", "#C8902E")))
