@@ -16,11 +16,12 @@ Status: **had** = first pass, **new** = this pass, **re-skinned** = id kept, new
 
 | Event | Hook | Id | Status |
 |---|---|---|---|
-| swing 1-3 | `hero_acted swing` | `swing` (3 files) | had |
+| swing 1-3 | `hero_acted swing` | `swing_<family>` (3 files each: stick, blade, spear, staff, sickles, hammer; `RunBuild.family_of(weapon)`), `swing` when no row | third pass |
 | hit / finisher | `hit_landed` | `hit` (3) / `hit_heavy` | had |
 | sub-weapon hit | `sub_landed` | `hit` pitched up | new hook |
-| jump / land | `hero_acted` | `jump` / `land` | had |
-| roll / dash / pogo / ground slam | `hero_acted` | `roll` `dash` `pogo` `ground_slam` | had |
+| jump / double jump | `hero_acted jump` (power 1.0 / 0.8) | `jump` / `jump_air` | third pass |
+| land | `hero_acted land` (fall power) | silent below `land_min` 0.35, `land_light` below `land_light_max` 0.5, else `land` | third pass |
+| roll / dash / air dash / pogo / ground slam | `hero_acted` (`on_floor` picks the dash) | `roll` `dash` `dash_air` `pogo` `ground_slam` | dash, dash_air, roll third pass |
 | footsteps | poll `run_ph` half-cycles on floor | `step_mud` / `step_dirt` / `step_snow` / `step_wood` / `step_stone` (Калинов мост) / `step_bone` (Кощеево царство) (3 each, by location `lib`, audio.json `surfaces`) | new |
 | hurt | `Events.player_hurt` | `hero_hurt` | had |
 | death | `died` | `hero_death` | new |
@@ -31,6 +32,26 @@ Status: **had** = first pass, **new** = this pass, **re-skinned** = id kept, new
 
 Hero mix (2026-11-30, by the player's ear on PC): roll, dash, jump, land, swing, swing_heavy,
 hit, hit_heavy, pogo, ground_slam are 40 % quieter in amplitude than before (-4.4 dB on each audio.json `db`).
+
+Hero moves, third pass (2026-11-30, player: «звук атаки и деша в воздухе почти одинаковые, прыжок
+не подходит»; sound-designer spec). Routing: `Audio.hero_sound_id()` (tests/unit/audio/hero_moves_test.gd),
+built by `sfx_pass2.py` HERO. Every swing carries its weapon and lives at 800-5500 Hz with no cloth or foot;
+the dashes, jumps and landings carry the foot or the cloth below 1-2 kHz; the jump has no tone.
+
+| Id | Sound | db |
+|---|---|---|
+| swing_stick | low-mid swish + wooden knock, 180 ms | -10.4 |
+| swing_blade | narrow whistle + steel shimmer, 150 ms | -10.4 |
+| swing_spear | rising thrust, hard stop, shaft hum, 110 ms | -10.9 |
+| swing_staff | pulsing spin, 260 ms | -11.4 |
+| swing_sickles | two thin whips + metal ticks, 140 ms | -11.4 |
+| swing_hammer | slow low swell + sub, 320 ms | -10.4 |
+| dash / dash_air | bast-shoe push-off + falling rush / cloth snap, no foot | -10.4 / -11.4 |
+| roll | shoulder and hip thumps + grit | -11.4 |
+| jump / jump_air | straw scuff, knee, shirt lift / two cloth flaps + breath | -14.4 / -15.4 |
+| land_light / land | sole pat + dirt puff / body thump, knees, dust | -15.4 / -13.4 |
+
+Combo 2 and 3 are pitched 1.07 and 0.93; the third is 25 % longer. Reel: production/qa/evidence/audio-finish/hero-moves-reel-marks.txt.
 
 ## Amulet and flare
 

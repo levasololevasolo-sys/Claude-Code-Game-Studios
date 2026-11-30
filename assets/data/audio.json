@@ -14,6 +14,7 @@
 	"charge_tick_step": 10.0,
 	"charge_tick_pitch_per_100": 0.35,
 	"land_min": 0.35,
+	"land_light_max": 0.5,
 	"sounds": {
 		"swing": {
 			"files": [
@@ -106,6 +107,99 @@
 			],
 			"bus": "SFX",
 			"db": -13.4,
+			"pitch": 0.08,
+			"cd": 0.1
+		},
+		"swing_stick": {
+			"files": [
+				"swing_stick_1",
+				"swing_stick_2",
+				"swing_stick_3"
+			],
+			"bus": "SFX",
+			"db": -10.4,
+			"pitch": 0.06,
+			"cd": 0.05
+		},
+		"swing_blade": {
+			"files": [
+				"swing_blade_1",
+				"swing_blade_2",
+				"swing_blade_3"
+			],
+			"bus": "SFX",
+			"db": -10.4,
+			"pitch": 0.06,
+			"cd": 0.05
+		},
+		"swing_spear": {
+			"files": [
+				"swing_spear_1",
+				"swing_spear_2",
+				"swing_spear_3"
+			],
+			"bus": "SFX",
+			"db": -10.9,
+			"pitch": 0.06,
+			"cd": 0.05
+		},
+		"swing_staff": {
+			"files": [
+				"swing_staff_1",
+				"swing_staff_2",
+				"swing_staff_3"
+			],
+			"bus": "SFX",
+			"db": -11.4,
+			"pitch": 0.06,
+			"cd": 0.05
+		},
+		"swing_sickles": {
+			"files": [
+				"swing_sickles_1",
+				"swing_sickles_2",
+				"swing_sickles_3"
+			],
+			"bus": "SFX",
+			"db": -11.4,
+			"pitch": 0.06,
+			"cd": 0.05
+		},
+		"swing_hammer": {
+			"files": [
+				"swing_hammer_1",
+				"swing_hammer_2",
+				"swing_hammer_3"
+			],
+			"bus": "SFX",
+			"db": -10.4,
+			"pitch": 0.06,
+			"cd": 0.05
+		},
+		"dash_air": {
+			"files": [
+				"dash_air"
+			],
+			"bus": "SFX",
+			"db": -11.4,
+			"pitch": 0.05,
+			"cd": 0.1
+		},
+		"jump_air": {
+			"files": [
+				"jump_air"
+			],
+			"bus": "SFX",
+			"db": -15.4,
+			"pitch": 0.08,
+			"cd": 0.08
+		},
+		"land_light": {
+			"files": [
+				"land_light"
+			],
+			"bus": "SFX",
+			"db": -15.4,
 			"pitch": 0.08,
 			"cd": 0.1
 		},

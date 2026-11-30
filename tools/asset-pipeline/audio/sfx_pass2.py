@@ -959,9 +959,126 @@ AMBIENT = {"amb_swamp": amb_swamp, "amb_forest": amb_forest, "amb_frost": amb_fr
            "amb_bridge": amb_bridge, "amb_koschei": amb_koschei}
 
 
+# ---------------------------------------------------------------- hero moves (third pass)
+# The player heard the swing and the air dash as one sound and the jump as a
+# cartoon «boing» (sound-designer spec 2026-11-30): every swing now carries a
+# sound of its weapon and lives at 800-5500 Hz with no cloth and no foot; the
+# dashes and jumps carry the foot or the cloth, below 1-2 kHz; the jump has no tone.
+
+def _lp_sweep(sec, rng, c0, cpk, c1, q=0.9):
+    return whoosh(sec, rng, c0, cpk, c1, q, "lp")
+
+
+def _am(sig, rate, depth):
+    return sig * (1.0 - depth + depth * (0.5 + 0.5 * np.sin(2 * np.pi * rate * t_of(len(sig)))))
+
+
+def hero_swing(family, combo):
+    k = (1.0, 1.07, 0.93)[combo]
+    r = rng_of(9100 + 10 * ["stick", "blade", "spear", "staff", "sickles", "hammer"].index(family) + combo)
+    ln = 1.25 if combo == 2 else 1.0
+    if family == "stick":  # blunt wood: a low-mid swish and a wooden knock at the peak
+        sec = 0.18 * ln
+        air = _lp_sweep(sec, r, 500 * k, 1400 * k, 500 * k, 1.0)
+        knock = modes(0.08, r, [(310 * k, 1.0, 0.04), (820 * k, 0.6, 0.03), (1450 * k, 0.3, 0.02)])
+        return mix(air, at(knock * 0.12, sec * 0.35))
+    if family == "blade":  # a narrow whistle and a steel shimmer
+        sec = 0.15 * ln
+        air = whoosh(sec, r, 1500 * k, 4500 * k, 2000 * k, 4.5)
+        ring = modes(0.18, r, [(2900 * k, 1.0, 0.12), (4700 * k, 0.6, 0.09), (6300 * k, 0.3, 0.06)], attack=0.003)
+        return mix(air, at(ring * 0.08, sec * 0.3))
+    if family == "spear":  # a thrust: rising only, hard stop, the shaft hums
+        sec = 0.11 * ln
+        n = n_of(sec)
+        air = svf(noise(n, r), sweep(n, 800 * k, 3200 * k), 2.5, "bp") * np.minimum(1.0, t_of(n) / 0.005) * np.linspace(0.6, 1.0, n)
+        air[-n_of(0.006):] *= np.linspace(1, 0, n_of(0.006))
+        hum = osc(95 * k * (1 + 0.03 * np.sin(2 * np.pi * 9 * t_of(n))), n) * env(n, 0.005, 0.06)
+        return mix(air, hum * 0.16)
+    if family == "staff":  # the spinning ends pulse
+        sec = 0.26 * ln
+        return _am(whoosh(sec, r, 600 * k, 1800 * k, 700 * k, 1.8), 14.0, 0.6)
+    if family == "sickles":  # two thin whips, one after the other, ticks of metal
+        a = whoosh(0.08, r, 2500 * k, 5500 * k, 3000 * k, 5.0)
+        b = whoosh(0.08, r, 2500 * k * 1.06, 5500 * k * 1.06, 3000 * k * 1.06, 5.0) * 0.8
+        tick = modes(0.05, r, [(3400 * k, 1.0, 0.025), (5100 * k, 0.6, 0.02)])
+        return mix(a, at(b, 0.045), at(tick * 0.1, 0.03), at(tick * 0.08, 0.075))
+    # hammer, flail, mace: the slowest and lowest, swells in
+    sec = 0.32 * ln
+    n = n_of(sec)
+    air = _lp_sweep(sec, r, 200 * k, 700 * k, 250 * k, 0.9)
+    sub = osc(70 * k, n) * np.sin(np.pi * np.arange(n) / n) ** 2
+    return mix(air, sub * 0.25)
+
+
+def hero_dash():  # a bast-shoe push-off, then a wide rush falling the whole way
+    r = rng_of(9201)
+    scuff = burst(0.035, r, 1800, 1800, 0.012, 1.0, "bp")
+    push = thump(0.05, 130, 60, 0.02)
+    n = n_of(0.22)
+    rush = svf(noise(n, r), sweep(n, 3000, 900), 0.8, "bp") * np.sin(np.pi * np.minimum(1, np.arange(n) / n * 1.3)) ** 1.2
+    shirt = _am(svf(noise(n, r), 600, 0.7, "lp") * np.sin(np.pi * np.arange(n) / n), 22.0, 0.6)
+    return mix(scuff, push * 0.5, at(rush * 0.7, 0.02), at(shirt * 0.35, 0.02))
+
+
+def hero_dash_air():  # the hood and shirt snap through the air: cloth leads, no foot
+    r = rng_of(9202)
+    n = n_of(0.26)
+    e = np.minimum(1.0, t_of(n) / 0.01) * np.exp(-t_of(n) / 0.12)
+    cloth = _am(svf(noise(n, r), 900, 0.7, "lp"), 26.0, 0.7) * e
+    low = _lp_sweep(0.26, r, 250, 600, 300, 0.7)
+    high = band(noise(n, r), 3000, 9000) * e
+    return mix(cloth, low * 0.6, high * 0.2)
+
+
+def hero_roll():  # shoulder, then hip on the earth, cloth and grit all the way
+    r = rng_of(9203)
+    cloth = _lp_sweep(0.34, r, 300, 1300, 300, 0.9)
+    return mix(cloth * 0.7, thump(0.06, 150, 55, 0.025), at(thump(0.06, 120, 50, 0.025) * 0.7, 0.17),
+               grains(0.34, r, 20, 0.004, 0.2, 1500, 3500) * 0.25)
+
+
+def hero_jump():  # a light push in bast shoes: straw scuff, a knee, the shirt lifts. No tone.
+    r = rng_of(9204)
+    scuff = burst(0.04, r, 1600, 1600, 0.015, 1.2, "bp")
+    knee = thump(0.045, 160, 90, 0.018) * 0.4
+    n = n_of(0.12)
+    lift = svf(noise(n, r), sweep(n, 500, 1200), 0.8, "lp") * np.sin(np.pi * np.arange(n) / n) * 0.5
+    return mix(scuff, knee, at(lift, 0.01))
+
+
+def hero_jump_air():  # a twist in the air: two cloth flaps and a short breath, no foot
+    r = rng_of(9205)
+    flap = svf(noise(n_of(0.03), r), 1000, 0.8, "lp") * env(n_of(0.03), 0.003, 0.01)
+    flap2 = svf(noise(n_of(0.03), r), 1000, 0.8, "lp") * env(n_of(0.03), 0.003, 0.01)
+    n = n_of(0.06)
+    hh = svf(noise(n, r), 1200, 2.0, "bp") * np.sin(np.pi * np.arange(n) / n) * 0.3
+    return mix(flap, at(flap2 * 0.8, 0.035), at(hh, 0.03))
+
+
+def hero_land_light():  # a sole pat and a puff of dirt
+    r = rng_of(9206)
+    return mix(thump(0.04, 140, 70, 0.015), burst(0.05, r, 1400, 1400, 0.02, 1.0, "bp") * 0.5)
+
+
+def hero_land_heavy():  # the whole body: a low thump, the knees and cloth settle, dust
+    r = rng_of(9207)
+    body = drive(thump(0.12, 110, 38, 0.05) * 1.2, 1.4)
+    settle = svf(noise(n_of(0.08), r), 400, 0.7, "lp") * env(n_of(0.08), 0.01, 0.03) * 0.4
+    dust = burst(0.14, r, 1600, 1600, 0.05, 1.0, "bp") * 0.6
+    return mix(body, at(settle, 0.03), dust)
+
+
+HERO = {"dash": hero_dash, "dash_air": hero_dash_air, "roll": hero_roll, "jump": hero_jump, "jump_air": hero_jump_air,
+        "land": hero_land_heavy, "land_light": hero_land_light}
+for _fam in ["stick", "blade", "spear", "staff", "sickles", "hammer"]:
+    for _c in range(3):
+        HERO["swing_%s_%d" % (_fam, _c + 1)] = (lambda f=_fam, c=_c: hero_swing(f, c))
+
+
 def sounds():
     """name -> builder, every new file of the second pass (excluding ambient)."""
     s = {f.__name__: f for f in UI}
+    s.update(HERO)
     s.update({"limb_sever_1": lambda: limb_sever(3001), "limb_sever_2": lambda: limb_sever(3002),
               "limb_head_pop": limb_head_pop,
               "limb_part_thud_1": lambda: limb_part_thud(3201), "limb_part_thud_2": lambda: limb_part_thud(3202),
