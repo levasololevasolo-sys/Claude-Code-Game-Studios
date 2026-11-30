@@ -16,18 +16,40 @@ Status: **had** = first pass, **new** = this pass, **re-skinned** = id kept, new
 
 | Event | Hook | Id | Status |
 |---|---|---|---|
-| swing 1-3 | `hero_acted swing` | `swing` (3 files) | had |
+| swing 1-3 | `hero_acted swing` | `swing_<family>` (3 files each: stick, blade, spear, staff, sickles, hammer; `RunBuild.family_of(weapon)`), `swing` when no row | third pass |
 | hit / finisher | `hit_landed` | `hit` (3) / `hit_heavy` | had |
 | sub-weapon hit | `sub_landed` | `hit` pitched up | new hook |
-| jump / land | `hero_acted` | `jump` / `land` | had |
-| roll / dash / pogo / ground slam | `hero_acted` | `roll` `dash` `pogo` `ground_slam` | had |
-| footsteps | poll `run_ph` half-cycles on floor | `step_mud` / `step_dirt` / `step_snow` / `step_wood` (3 each, by location) | new |
+| jump / double jump | `hero_acted jump` (power 1.0 / 0.8) | `jump` / `jump_air` | third pass |
+| land | `hero_acted land` (fall power) | silent below `land_min` 0.35, `land_light` below `land_light_max` 0.5, else `land` | third pass |
+| roll / dash / air dash / pogo / ground slam | `hero_acted` (`on_floor` picks the dash) | `roll` `dash` `dash_air` `pogo` `ground_slam` | dash, dash_air, roll third pass |
+| footsteps | poll `run_ph` half-cycles on floor | `step_mud` / `step_dirt` / `step_snow` / `step_wood` / `step_stone` (Калинов мост) / `step_bone` (Кощеево царство) (3 each, by location `lib`, audio.json `surfaces`) | new |
 | hurt | `Events.player_hurt` | `hero_hurt` | had |
 | death | `died` | `hero_death` | new |
 | revive | `revived` | `hero_revive` | new |
 | weapon swap | `weapon_changed` | `weapon_swap` | new |
 | weapon pick-up / compare card | WeaponDrop `taken` / `near` | `weapon_pickup` / `ui_card_deal` | new |
 | parry start / hit / miss | Player.start_parry() / parry code | `parry_start` / `parry_clang` (2) / `parry_whiff` | new |
+
+Hero mix (2026-11-30, by the player's ear on PC): roll, dash, jump, land, swing, swing_heavy,
+hit, hit_heavy, pogo, ground_slam are 40 % quieter in amplitude than before (-4.4 dB on each audio.json `db`).
+
+Hero moves, fourth and fifth pass (2026-11-30). The player rejected a recorded-foley set
+(«стало еще хуже») and kept the third-pass weapon swings above («прошлый вариант с оружием
+еще был ну приемлемый»). Movement and footsteps are soft now, in the Hollow Knight manner of
+barely-there feet: `tools/asset-pipeline/audio/build_hero_soft.py`, three variants offered in
+production/qa/evidence/audio-finish/hero-moves-soft-variants-marks.txt; the player picked
+variant a (2026-11-30), installed:
+
+| Variant | What it is | Levels (db) |
+|---|---|---|
+| a «мягкая ткань» (installed) | Kenney cloth and footsteps (CC0, foley_src/), low-passed at 500-1500 Hz, cut to 60-260 ms | steps -24, jump -20, jump_air -22, dash -17, dash_air -18, roll -18, land_light -22, land -16 |
+| b «глухие шлепки» | synthesized soft pats (low-passed noise + a low sine, rounded 5 ms onset) and smooth air swells under 1.5 kHz | as a |
+| c «почти без звука» | b, 25 % shorter | 5-6 dB under b |
+
+Footsteps per surface (`step_<surface>_1..3`) come from the same script: mud lower and
+longer, snow a soft press, wood a hollow tap, stone short, bone with a quiet dry knock.
+`sfx_pass2.py` no longer builds steps or movement; `build_sfx.py` no longer builds roll,
+dash, jump or land.
 
 ## Amulet and flare
 
@@ -86,6 +108,11 @@ Status: **had** = first pass, **new** = this pass, **re-skinned** = id kept, new
 ## Ambient loops (Music bus, 36 s, seamless, cross-fade 1.5 s on `room_started`)
 
 `amb_swamp`, `amb_forest`, `amb_frost` (by location `lib`), `amb_base` — new.
+`amb_bridge` (Калинов мост: low roar of the fire river Smorodina, molten bubbles bursting, dense ember
+crackle, hot gusts, planks creaking in the heat) and `amb_koschei` (Кощеево царство: a cold draught
+through stone halls, slow drips, a far chain stirring, a bone settling, one far bell toll on G2 per loop,
+a breath that is almost a word) — third pass; before it both locations borrowed `amb_swamp`.
+Rebuild only these: `python3 tools/asset-pipeline/audio/build_sfx.py --only amb_bridge,amb_koschei`.
 
 ## UI (ui-style-guide §10.2; map `screens` in audio.json)
 
@@ -122,7 +149,7 @@ shield_raise, shield_block, shield_bash, bell_ring, spirit_appear, spirit_vanish
 bow_draw, shot_fire, fire_whoosh, boss_summon, boss_death, likho_gaze, darkness_fall, scythe_windup,
 scythe_swing, dive_whoosh, heavy_thud, chest_open, trap_warn, trap_spikes, trap_log, wall_crack,
 reward_take, gate_whoosh, god_voice, growl_small_1, growl_small_2, lunge_whoosh_1, lunge_whoosh_2,
-amb_swamp, amb_forest, amb_frost, amb_base.
+amb_swamp, amb_forest, amb_frost, amb_base, amb_bridge, amb_koschei.
 
 ## Known gaps
 

@@ -420,6 +420,10 @@ func _ready() -> void:
 			var lsd: Node = (load("res://tests/integration/world/late_levels_shot_driver.gd") as GDScript).new()
 			lsd.set("out_dir", a.trim_prefix("--late-shots="))
 			add_child(lsd)
+		elif a.begins_with("--ld9-shots="):
+			var l9: Node = (load("res://tests/integration/world/ld9_art_shot_driver.gd") as GDScript).new()
+			l9.set("out_dir", a.trim_prefix("--ld9-shots="))
+			add_child(l9)
 		elif a.begins_with("--look-check="):
 			var lkc: Node = (load("res://tests/integration/visual/look_check_driver.gd") as GDScript).new()
 			lkc.set("out_dir", a.trim_prefix("--look-check="))

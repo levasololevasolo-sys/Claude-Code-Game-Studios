@@ -6,6 +6,9 @@
 class_name Minimap
 extends Control
 
+## LD-9 B11 oak icon of the oak gate (PieceArt); the drawn tree when missing.
+const OAK_ICON: String = "oak/icon_oak"
+
 var map: LevelMap
 var flow: LevelFlow
 var full: bool = false
@@ -156,6 +159,10 @@ func _icon(kind: String, p: Vector2, s: float, grey: bool, info: Dictionary) -> 
 			draw_circle(p + Vector2(0, s * 0.15), s * 0.35, Color.WHITE)
 			draw_colored_polygon(PackedVector2Array([p + Vector2(-s * 0.3, s * 0.05), p + Vector2(0, -s * 0.55), p + Vector2(s * 0.3, s * 0.05)]), Color.WHITE)
 		"oak":
+			var art := PieceArt.tex(OAK_ICON)
+			if art:  # LD-9 B11 painted oak; a visited-and-closed gate greys it
+				draw_texture_rect(art, Rect2(p - Vector2(s, s) * 0.6, Vector2(s, s) * 1.2), false, Color(0.45, 0.45, 0.45) if grey else Color.WHITE)
+				return
 			var col := Color("#606060") if grey else Color("#8ac060")
 			draw_rect(Rect2(p + Vector2(-s * 0.1, 0), Vector2(s * 0.2, s * 0.55)), Color("#606060") if grey else Color("#8a6a3a"))
 			draw_circle(p + Vector2(0, -s * 0.15), s * 0.45, col)
