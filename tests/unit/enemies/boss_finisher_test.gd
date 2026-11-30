@@ -82,6 +82,28 @@ func test_finisher_sfx_ids_exist_in_the_sound_table() -> void:
 		for k: String in (t[id].sfx as Dictionary):
 			assert_bool(sounds.has(String(t[id].sfx[k]))).override_failure_message("%s sfx %s" % [id, t[id].sfx[k]]).is_true()
 
+## Playtest 2026-11-30: Водяной's finisher was the generic stand-in. Every
+## mini-boss of mini_bosses.json has a scene of its own, with sounds that exist.
+func test_every_mini_boss_has_its_own_finisher() -> void:
+	var t := Tune.table("finishers")
+	var sounds: Dictionary = Tune.table("audio").get("sounds", {})
+	var mbs: Dictionary = Tune.table("mini_bosses")
+	var styles: Array[String] = []
+	for id: String in mbs:
+		if not mbs[id] is Dictionary or not (mbs[id] as Dictionary).has("moves"):
+			continue
+		var r := BossFinisher.row_for(t, id)
+		assert_str(String(r.style)).override_failure_message("%s has no finisher of its own" % id).is_not_equal("generic")
+		assert_bool(styles.has(String(r.style))).override_failure_message("%s shares style %s" % [id, r.style]).is_false()
+		styles.append(String(r.style))
+		var b: Dictionary = r.beats
+		assert_float(float(b.strike)).is_less(float(b.burst))
+		assert_float(float(b.burst)).is_less(float(b.end))
+		assert_str(String(r.title)).is_not_empty()
+		var sfx: Dictionary = r.get("sfx", {})
+		for k: String in sfx:
+			assert_bool(sounds.has(String(sfx[k]))).override_failure_message("%s sfx %s" % [id, sfx[k]]).is_true()
+
 func test_busy_is_false_without_a_tree() -> void:
 	assert_bool(BossFinisher.busy(null)).is_false()
 
