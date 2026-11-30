@@ -59,27 +59,27 @@
   },
   {
    "near": [
-    277.6,
-    218.0
+    263.2,
+    225.2
    ],
    "far": [
-    284.7,
-    257.0
+    265.6,
+    261.2
    ],
-   "angle": -1.75,
-   "far_angle": -1.75,
+   "angle": -1.85,
+   "far_angle": -1.85,
    "layer": "front",
    "weapon": true,
    "two_hand": true,
-   "note": "catch: pushed back, sparks at the handle"
+   "note": "catch: torso pushed back, back foot slides, sparks at the handle"
   },
   {
    "near": [
-    256.0,
+    241.6,
     182.0
    ],
    "far": [
-    285.2,
+    270.8,
     208.7
    ],
    "angle": -2.4,
@@ -87,7 +87,7 @@
    "layer": "back",
    "weapon": true,
    "two_hand": true,
-   "note": "whiff: guard knocked up and open, chest exposed"
+   "note": "whiff: guard knocked up and open, back arched, front foot up"
   }
  ]
 }
