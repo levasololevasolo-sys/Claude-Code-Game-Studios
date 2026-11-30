@@ -48,7 +48,7 @@ func _draw() -> void:
 	if DeathPull.showing():
 		return  # ТЗ N-3: no tags over the death line
 	if near and not read:
-		draw_string(font, Vector2(-80, -122), Loc.t("E — прочесть"), HORIZONTAL_ALIGNMENT_CENTER, 160, UiFont.px(16), Color(1, 1, 1, 0.85))
+		draw_string(font, Vector2(-80, -122), GameSettings.prompt("E — прочесть"), HORIZONTAL_ALIGNMENT_CENTER, 160, UiFont.px(16), Color(1, 1, 1, 0.85))
 	if read and (near or _show_t > 0.0):
 		var txt := String(line.get("ru", ""))
 		var h := font.get_multiline_string_size(Loc.t(txt), HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 28, UiFont.px(16)).y + 44
