@@ -118,7 +118,7 @@ func _draw_card(font: Font) -> void:
 	draw_rect(Rect2(x0, top, CARD_W, 220), Color(0.04, 0.06, 0.07, 0.9))
 	draw_rect(Rect2(x0, top, CARD_W, 220), Color(weapon.colour(), 0.8), false, 2.0)
 	var cx := [x0 + 130.0, x0 + 300.0]
-	draw_string(font, Vector2(x0 + 12, top + 22), Loc.t("E — взять"), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(14), Color(1, 1, 1, 0.75))
+	draw_string(font, Vector2(x0 + 12, top + 22), GameSettings.prompt("E — взять"), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(14), Color(1, 1, 1, 0.75))
 	draw_string(font, Vector2(cx[0], top + 22), Loc.t("в руках"), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(14), Color(1, 1, 1, 0.6))
 	draw_string(font, Vector2(cx[1], top + 22), Loc.t("на полу"), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(14), Color(1, 1, 1, 0.6))
 	var ws: Array = [cur, weapon]

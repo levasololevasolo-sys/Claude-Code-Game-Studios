@@ -1,5 +1,5 @@
 {
-  "_note": "Accessibility and display settings (redesign-plan И-10 basics, И-14). Read by GameSettings (src/core/settings.gd) and the settings screen. profiles: colourblind threat profiles; index 0 keeps the player's own «Цвет угрозы» pick, the others override the wind-up / danger-zone colour with one chosen to stay apart from the moonlit blue-violet world for that vision type. game_speed: slider range in percent (Engine.time_scale). reduce_motion_shake: screen-shake multiplier under «Меньше движения» (the parry screen wave and HUD pulses are skipped too). hc_windup: wind-up outline widths under «Контрастные замахи» (normal: line 5, edge 7 in enemy.gd; drawn-skin rim ×1.8). low_vfx: the «Меньше эффектов» preset — grass spacing multiplier (2.5 = 40 % of the tufts) and the particle level cap (1 = мало). fps_caps: FPS limit choices, 0 = no limit.",
+  "_note": "Accessibility and display settings (redesign-plan И-10 basics, И-14). Read by GameSettings (src/core/settings.gd) and the settings screen. profiles: colourblind threat profiles; index 0 keeps the player's own «Цвет угрозы» pick, the others override the wind-up / danger-zone colour with one chosen to stay apart from the moonlit blue-violet world for that vision type. game_speed: slider range in percent (Engine.time_scale). reduce_motion_shake: screen-shake multiplier under «Меньше движения» (the parry screen wave and HUD pulses are skipped too). hc_windup: wind-up outline widths under «Контрастные замахи» (normal: line 5, edge 7 in enemy.gd; drawn-skin rim ×1.8). low_vfx: the «Меньше эффектов» preset — grass spacing multiplier (2.5 = 40 % of the tufts) and the particle level cap (1 = мало). fps_caps: FPS limit choices, 0 = no limit. resolutions: window sizes of «Разрешение» in windowed mode (sizes larger than the screen are hidden). rumble: pad vibration rows {weak, strong motor 0..1, time s} played on the gameplay signals, × the «Вибрация» slider.",
   "profiles": [
     { "id": "none", "name": "Выкл. (свой цвет угрозы)" },
     { "id": "deutan", "name": "Дейтеранопия", "threat": "#ffd21f" },
@@ -10,5 +10,14 @@
   "reduce_motion_shake": 0.3,
   "hc_windup": { "line": 10.0, "edge": 15.0, "rim_mult": 3.0 },
   "low_vfx": { "grass_every_mult": 2.5, "particles_cap": 1 },
-  "fps_caps": [0, 30, 60, 120, 144]
+  "fps_caps": [0, 30, 60, 90, 120, 144, 165, 240],
+  "resolutions": ["1280x720", "1366x768", "1600x900", "1920x1080", "2560x1440", "3200x1800", "3840x2160"],
+  "rumble": {
+    "hurt": { "weak": 0.45, "strong": 0.8, "time": 0.28 },
+    "kill": { "weak": 0.25, "strong": 0.0, "time": 0.08 },
+    "break": { "weak": 0.4, "strong": 0.5, "time": 0.2 },
+    "flare": { "weak": 0.3, "strong": 0.35, "time": 0.18 },
+    "slam": { "weak": 0.35, "strong": 0.6, "time": 0.16 },
+    "test": { "weak": 0.5, "strong": 0.5, "time": 0.35 }
+  }
 }

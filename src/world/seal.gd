@@ -91,7 +91,7 @@ func prompt() -> String:
 	if Artifacts.can_open(meta, tbl, kind):
 		if is_open and open_mode() != "pull":
 			return ""
-		return "E — %s (%s)" % [String(_look().get("verb", "открыть")), String(artifact().get("name", ""))]
+		return GameSettings.prompt("E — %s (%s)" % [String(_look().get("verb", "открыть")), String(artifact().get("name", ""))])
 	return String(artifact().get("hint", "Заперто")) if hint_t > 0.0 else "?"
 
 func _physics_process(dt: float) -> void:
