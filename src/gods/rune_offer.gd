@@ -27,7 +27,7 @@ static func build_offer(god: String, b: RunBuild, rng: RandomNumberGenerator, tu
 		out.append(leg)
 	_fill(out, _pool(b, god, int(opts.get("embers", 1 << 30))), count, rng)
 	if god != "rod":
-		_fill(out, _pool(b, "rod"), count, rng)
+		_fill(out, _pool(b, "rod", 1 << 30, true), count, rng)
 	while out.size() < count and b.table.has("rest") and not "rest" in out:
 		out.append("rest")
 	return out
@@ -35,14 +35,17 @@ static func build_offer(god: String, b: RunBuild, rng: RandomNumberGenerator, tu
 ## Untaken slot runes and passives of `god`, sorted (deterministic before shuffle).
 ## Rows with "implemented": false stay out (review P0-4).
 ## `embers` = what the hero can pay: a rune whose price asks more is left out
-## (Затмение, gods-expansion §3.8).
-static func _pool(b: RunBuild, god: String, embers: int = 1 << 30) -> Array[String]:
+## (Затмение, gods-expansion §3.8). `filler` = Rod runes topping up a god's
+## door: rod_door_only rows (Тяга добычи, SD-04) stay out, they show at Rod's own door.
+static func _pool(b: RunBuild, god: String, embers: int = 1 << 30, filler: bool = false) -> Array[String]:
 	var out: Array[String] = []
 	for id: String in b.table:
 		if id.begins_with("_"):
 			continue
 		var r := b.row(id)
 		if not bool(r.get("implemented", true)):  # no code behind it yet: never offered
+			continue
+		if filler and bool(r.get("rod_door_only", false)):
 			continue
 		if String(r.get("god", "")) == god and String(r.get("slot", "")) in ["strike", "dash", "flare", "aura", "passive"] \
 				and not b.has(id) and int(b.price(id).get("embers", 0)) <= embers:

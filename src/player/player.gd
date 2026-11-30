@@ -118,6 +118,8 @@ var flare_element: String = FlareElement.PURE
 var flare_t: float = 0.0
 ## Power P captured at the press (F3).
 var flare_p: float = 0.0
+## Echoes of released Flares waiting their gap (Эхо Вспышки, RodRunes.echo_schedule).
+var flare_echoes: Array[Dictionary] = []
 ## Buffered Flare press (during a dash), s.
 var flare_buf: float = 0.0
 ## Scripted input for automated runs. Set `scripted` to true and fill `fake` with
@@ -174,6 +176,22 @@ var charge_t: float = 0.0
 var charged_now: bool = false
 var _fin_hits_left: int = 0
 var _fin_hits_t: float = 0.0
+var _fin_hits_gap: float = 0.15
+## Own moveset (GD-04): seconds left of a spin (fin / hold `spin`), its damage
+## × per tick, its move speed ×, and the pull at its end.
+var spin_t: float = 0.0
+var _spin_k: float = 0.0
+var _spin_move: float = 1.0
+var _spin_pull: bool = false
+## Knockback of a spin tick as × knockback (the spin row's kb; not the finisher's).
+var _spin_kb: float = 1.0
+## Own moveset: the finisher mover (dash_slash / reap) seconds left and px/s,
+## where the dash started (its sweep is hit), and the reap's front half.
+var _mv_t: float = 0.0
+var _mv_v: float = 0.0
+var _mv_from: float = NAN
+var _reap: bool = false
+var _reap_front: bool = false
 var _dash_paid: bool = false
 const VISUAL_SCENE: String = "res://scenes/hero/hero_visual.tscn"
 ## Pre-rendered 3D-to-2D hero (art slice); chosen by visual_scene_path().
@@ -383,6 +401,7 @@ func _step(dt: float) -> void:
 			var bog_k := float((Tune.data.get("level", {}) as Dictionary).get("bog_speed_mult", 0.6))
 			slow *= float(TrophyRules.passive(world, "water").get("slow", bog_k))  # Ключ-родник (БС-1)
 		slow *= navi_slow  # law 16: a Навье пятно
+		slow *= _spin_move if spin_t > 0.0 else 1.0  # GD-04 spin: the hero walks slower
 		var target := mx * Tune.f("run_speed") * slow * build.value("stribog_p", "run", 1.0)
 		velocity.x += (target - velocity.x) * minf(1.0, dt * (Tune.f("accel_ground") if on_floor else Tune.f("accel_air")))
 		if mx != 0 and atk_t <= 0.0:
@@ -409,10 +428,14 @@ func _step(dt: float) -> void:
 				air_jumps_left -= 1
 				jump_buf = 0.0
 				Events.hero_acted.emit(&"jump", 0.8)
+				if RodRunes.feathers_on(build):
+					_moth_feathers()
 	_update_aim()
 	_update_attack(dt, on_floor)
 	_update_sub(dt)
 	_update_swap(dt)
+	for d in RodRunes.echo_due(flare_echoes, dt):
+		_echo_flare(d)
 	since_dash += dt
 	combo_t -= dt; dash_cd -= dt; jump_buf -= dt; coyote_t -= dt; inv -= dt; atk_buf -= dt; drop_t -= dt
 	set_collision_mask_value(PLATFORM_LAYER, drop_t <= 0.0)
@@ -421,7 +444,7 @@ func _step(dt: float) -> void:
 	on_floor = is_on_floor()
 	if on_floor:
 		coyote_t = Tune.f("coyote")
-		air_jumps_left = int(Tune.f("air_jumps"))
+		air_jumps_left = int(Tune.f("air_jumps")) + RodRunes.air_jumps(build)  # + Прыжок Финиста
 		if not was_on_floor:
 			land = clampf(fall_v / Tune.f("land_ref_speed"), 0.2, 1.0)
 			Events.hero_acted.emit(&"land", land)
@@ -472,6 +495,14 @@ func _times() -> Array:
 func forge_hook(key: String) -> Dictionary:
 	return build.forge_hook(RunBuild.family_of(weapon), key) if build and not build.forge.is_empty() else {}
 
+## The charged strike of the weapon in hand (GD-04): its own `hold` (mult ×
+## hold_forge_k on top when Горн Сварога gave `charged` too), else the Горн
+## `charged` hook; {} = none.
+func charged_row() -> Dictionary:
+	var cg := forge_hook("charged")
+	var own := Weapon.hold_row(_body(), cg, Tune.f("hold_forge_k"))
+	return own if not own.is_empty() else cg
+
 func _update_attack(dt: float, on_floor: bool) -> void:
 	var b := _body()
 	var times: Array = _times()
@@ -502,20 +533,39 @@ func _update_attack(dt: float, on_floor: bool) -> void:
 		var fh := forge_hook("fin_hits")
 		_fin_hits_left = int(fh.get("n", 1)) - 1 if not fh.is_empty() and combo == times.size() and atk_dir == "side" else 0
 		_fin_hits_t = float(fh.get("gap", 0.15))
+		_fin_hits_gap = _fin_hits_t
+		_reset_moves()
 		if powers and atk_dir == "side":
 			powers.on_swing()
 		Events.hero_acted.emit(&"swing", float(combo))
 		if atk_dir == "side":
 			velocity.x += face * (float(b.lunge) + (float(HandSwap.strike_row(b).lunge) if swap_now else 0.0))
+			if combo == times.size() and not swap_now:
+				_start_fin_move(b)
+	if _mv_t > 0.0:
+		# the last tick covers only what is left; then the mover stops dead, or its
+		# speed was left on the hero and dash_slash slid ~320 px instead of 220
+		velocity.x = _mv_v * minf(dt, _mv_t) / maxf(dt, 0.0001)
+		_mv_t -= dt
+		if not is_nan(_mv_from):
+			# dash_slash leaves the dash's ghosts, so the cut path reads
+			ghosts.append({ "p": position, "t": Tune.f("ghost_life"), "face": face })
+	elif _mv_v != 0.0:
+		velocity.x = 0.0
+		_mv_v = 0.0
 	if atk_t > 0.0:
 		atk_t -= dt
 		if _fin_hits_left > 0:
-			# Серповая буря: the whirl hits again every gap seconds.
+			# Серповая буря / a spin: the whirl hits again every gap seconds.
 			_fin_hits_t -= dt
 			if _fin_hits_t <= 0.0:
 				_fin_hits_left -= 1
-				_fin_hits_t = float(forge_hook("fin_hits").get("gap", 0.15))
+				_fin_hits_t = _fin_hits_gap
 				hit_set.clear()
+		if spin_t > 0.0:
+			spin_t -= dt
+			if spin_t <= 0.0 or atk_t <= 0.0:
+				_end_spin()
 		var k := 1.0 - atk_t / atk_dur
 		if atk_dir == "down":
 			match String(_body().get("down", "pogo")):
@@ -527,14 +577,73 @@ func _update_attack(dt: float, on_floor: bool) -> void:
 				_:
 					velocity.y = maxf(velocity.y, Tune.f("down_fall") * k)
 		var win: Array = b.win
-		if (k > win[0] and k < win[1]) or (atk_dir == "down" and k > win[0]):
+		if _reap and not _reap_front and k >= (float(win[0]) + float(win[1])) * 0.5:
+			# reap: the back cut is done, the front one may hit everyone again
+			_reap_front = true
+			hit_set.clear()
+		if (k > win[0] and k < win[1]) or (atk_dir == "down" and k > win[0]) or spin_t > 0.0:
 			_strike_hits()
+
+## Clears the own-moveset state of the previous swing (GD-04).
+func _reset_moves() -> void:
+	if spin_t > 0.0:
+		_end_spin()
+	_mv_t = 0.0
+	_mv_v = 0.0
+	_mv_from = NAN
+	_reap = false
+	_reap_front = false
+
+## The finisher of an own moveset (weapons.json moves.fin, GD-04) as its swing
+## starts: dash_slash (a dash of px over dur s through enemies, iframes s of
+## i-frames, the path is hit), reap (behind, then in front; the hero steps
+## back px), spin (Weapon.fin_type).
+func _start_fin_move(b: Dictionary) -> void:
+	var f: Dictionary = b.get("fin") if b.get("fin") is Dictionary else {}
+	match Weapon.fin_type(b):
+		"dash_slash":
+			_mv_t = float(f.get("dur", 0.12))
+			_mv_v = face * float(f.get("px", 220.0)) / maxf(_mv_t, 0.01)
+			_mv_from = position.x
+			inv = maxf(inv, float(f.get("iframes", 0.0)))
+		"reap":
+			_reap = true
+			_mv_t = float(f.get("dur", 0.1))
+			_mv_v = -face * float(f.get("back", 60.0)) / maxf(_mv_t, 0.01)
+		"spin":
+			_start_spin(f)
+
+## A spin (GD-04 fin / hold `spin`): dur s, a hit every tick s worth k ×
+## strike_dmg, the hero walks at move ×; pull_end pulls enemies in at the end.
+func _start_spin(row: Dictionary) -> void:
+	var dur := float(row.get("dur", 0.6))
+	var tick := maxf(float(row.get("tick", 0.15)), 0.02)
+	atk_dir = "side"
+	atk_t = dur
+	atk_dur = dur
+	combo_t = dur + Tune.f("combo_window")
+	spin_t = dur
+	_spin_k = float(row.get("k", 0.5))
+	_spin_move = float(row.get("move", 1.0))
+	_spin_pull = bool(row.get("pull_end", false))
+	_spin_kb = float(row.get("kb", 1.0))
+	_fin_hits_left = int(floorf(dur / tick + 0.001)) - 1
+	_fin_hits_t = tick
+	_fin_hits_gap = tick
+	hit_set.clear()
+
+func _end_spin() -> void:
+	spin_t = 0.0
+	_fin_hits_left = 0
+	if _spin_pull:
+		_spin_pull = false
+		_pull_in()
 
 ## Горн Сварога charged strike (gods-expansion §3.12): holding the strike key
 ## after a side swing charges for `hold` s (a ring grows); releasing after a full
 ## charge plays the charged strike (a finisher), earlier cancels. A dash cancels.
 func _update_charge(dt: float) -> void:
-	var cg := forge_hook("charged")
+	var cg := charged_row()
 	if cg.is_empty() or dash_t > 0.0 or flare_t > 0.0:
 		charging = false
 		return
@@ -558,6 +667,13 @@ func _fire_charged(cg: Dictionary) -> void:
 	charged_now = true
 	atk_dir = "side"
 	combo = (b.mult as Array).size()
+	_reset_moves()
+	if String(cg.get("type", "")) == "spin":
+		# Вихрь-серпы' own hold (GD-04): the spin, its ticks hit as the charged strike
+		_start_spin(cg)
+		_quaked = true
+		Events.hero_acted.emit(&"swing", float(combo))
+		return
 	atk_t = float(cg.get("time", 0.3))
 	atk_dur = atk_t
 	combo_t = atk_t + Tune.f("combo_window")
@@ -604,7 +720,11 @@ func _fire_charged(cg: Dictionary) -> void:
 func strike_reach() -> float:
 	var r := float(_body().get("reach", 78.0)) * weapon.reach_mult() * (build.value("arc", "reach", 1.0) if build else 1.0)
 	if charged_now:
-		r *= float(forge_hook("charged").get("reach", 1.0))
+		var cg := charged_row()
+		if cg.has("reach_px"):  # an own hold sets its reach in px
+			r = float(cg.reach_px) * weapon.reach_mult() * (build.value("arc", "reach", 1.0) if build else 1.0)
+		else:
+			r *= float(cg.get("reach", 1.0))
 	return r
 
 ## Every hit rectangle of the current swing: the front one (strike_rect) and,
@@ -612,9 +732,18 @@ func strike_reach() -> float:
 func strike_rects() -> Array[Rect2]:
 	var r := strike_rect()
 	var out: Array[Rect2] = [r]
-	if atk_dir == "side" and (weapon.mech() == "both_sides" or back_strike() or (bool(_body().get("fin_both", false)) \
+	var mirror := Rect2(2.0 * position.x - r.end.x, r.position.y, r.size.x, r.size.y)
+	if atk_dir == "side" and _reap:
+		# reap (GD-04): the cut behind first, then the one in front
+		if not _reap_front:
+			out[0] = mirror
+		return out
+	if atk_dir == "side" and (weapon.mech() == "both_sides" or back_strike() or spin_t > 0.0 or (bool(_body().get("fin_both", false)) \
 			and DamageRules.is_finisher(combo, (_body().get("mult", [1]) as Array).size()))):
-		out.append(Rect2(2.0 * position.x - r.end.x, r.position.y, r.size.x, r.size.y))
+		out.append(mirror)
+	if atk_dir == "side" and not is_nan(_mv_from):
+		# dash_slash: the path of the dash is cut too
+		out.append(Rect2(minf(_mv_from, position.x), r.position.y, absf(position.x - _mv_from), r.size.y))
 	return out
 
 ## Четыре лика (gods-expansion §3.10): side strikes also hit behind the hero.
@@ -648,7 +777,10 @@ func strike_rect() -> Rect2:
 	if atk_dir != "side":
 		return vertical_box(atk_dir, String(_body().get(atk_dir, "")), position, face, vr)
 	var x0 := position.x if face > 0 else position.x - reach - 12.0
-	match String(_body().get("box", "side")):
+	var box := String(_body().get("box", "side"))
+	if charged_now:
+		box = String(charged_row().get("box", box))
+	match box:
 		"line":
 			return Rect2(x0, position.y - 56.0, reach + 12.0, 46.0)
 		"high":
@@ -677,8 +809,10 @@ func _strike_hits() -> void:
 			continue
 		hit_set.append(e)
 		var base := DamageRules.strike_damage(Tune.f("strike_dmg"), mult, combo) * weapon.dmg_mult() * _mech_mult(e)
-		if charged_now:
-			base = Tune.f("strike_dmg") * float(forge_hook("charged").get("mult", 2.0)) * weapon.dmg_mult() * _mech_mult(e)
+		if spin_t > 0.0:
+			base = Tune.f("strike_dmg") * _spin_k * weapon.dmg_mult() * _mech_mult(e)
+		elif charged_now:
+			base = Tune.f("strike_dmg") * float(charged_row().get("mult", 2.0)) * weapon.dmg_mult() * _mech_mult(e)
 		base *= build.yar_mult("strike", hp, Legacy.max_hp()) * build.level_k("strike", Tune.data)  # rune level, balance pass 3
 		base *= Legacy.strike_k(fin, e.boss)  # Родовое древо: Рука рода, Третий удар, На хозяина
 		# Crit by condition (overhaul plan Б-3).
@@ -693,8 +827,11 @@ func _strike_hits() -> void:
 		var hit := Hit.make(Hit.Kind.STRIKE,
 			base,
 			position.x if atk_dir == "side" else e.position.x - face,
-			DamageRules.strike_knockback(Tune.f("knockback"), fin, fin_kb) * float(b.get("kb_mult", 1.0)))
+			DamageRules.strike_knockback(Tune.f("knockback"), fin and spin_t <= 0.0, fin_kb) * float(b.get("kb_mult", 1.0)))
 		hit.finisher = fin
+		if spin_t > 0.0:
+			# a spin tick (GD-04) pushes lightly, or the foes fly out of the spin
+			hit.kb *= _spin_kb
 		hit.source = self
 		if cm > 1.0:
 			hit.mods["crit"] = true
@@ -707,8 +844,8 @@ func _strike_hits() -> void:
 			hit.stun = maxf(hit.stun, float(b.get("fin_stun", 0.0)))
 			hit.kb *= float(b.get("fin_kb_x", 1.0))
 		if charged_now:
-			var cg := forge_hook("charged")
-			hit.kb *= float(cg.get("kb", 1.0))
+			var cg := charged_row()
+			hit.kb *= float(cg.get("kb", 1.0)) if spin_t <= 0.0 else 1.0
 			hit.stun = maxf(hit.stun, float(cg.get("stun", 0.0)))
 			hit.pierce = hit.pierce or bool(cg.get("pierce", false))
 		# Limb zones (limb-zones F1): which part the blade meets on this enemy.
@@ -719,6 +856,7 @@ func _strike_hits() -> void:
 				break
 		var blocked := DamageRules.shield_blocks(hit, e.hit_view())
 		_rune_strike(hit, fin)
+		_forge_gods(hit, fin)
 		_mech_on_hit(e, hit, fin)
 		var was_rooted := e.status.rooted()
 		var dealt := e.hurt(hit)
@@ -743,9 +881,10 @@ func _strike_hits() -> void:
 		if world:
 			# weight per strike body (review P1-1): hammer heavy, sickles light
 			var br := _body()
-			world.request_hitstop(float(br.get("hitstop", Tune.f("hitstop"))) * (1.5 if fin else 1.0))
+			var heavy := fin and spin_t <= 0.0  # spin ticks hit as plain strikes
+			world.request_hitstop(float(br.get("hitstop", Tune.f("hitstop"))) * (1.5 if heavy else 1.0))
 			var sh := float(br.get("shake", Tune.f("shake_hit")))
-			world.add_shake(sh * 2.0 if fin else sh)
+			world.add_shake(sh * 2.0 if heavy else sh)
 		hit_landed.emit(e, dealt)
 
 # ---------------- weapon mechanics (weapons-and-loot §3.3, §3.6) ----------------
@@ -802,8 +941,9 @@ func _mech_on_hit(e: Enemy, hit: Hit, fin: bool) -> void:
 			if fin and e.status.shock >= 1:
 				hit.discharge = true
 		"last_gods":  # Рогатина Громовника (redesign-plan С-16): the gods of the last runes taken
+			var gx := float(charged_row().get("gods_x", 1.0)) if charged_now else 1.0  # GD-04: the own hold ×2
 			for g: String in build.recent_gods(int(r.get("gods_n", 2))):
-				hit.add_payload(RunBuild.status_payload(_god_status(g), float(r.get("power", 0.4)), Tune.data))
+				hit.add_payload(RunBuild.status_payload(_god_status(g), float(r.get("power", 0.4)) * gx, Tune.data))
 		"stun_cd":
 			var now := float(e.anim)
 			if now >= float(e.get_meta(&"flail_next", -1.0)):
@@ -819,15 +959,12 @@ func _mech_on_hit(e: Enemy, hit: Hit, fin: bool) -> void:
 func _finisher_extras() -> void:
 	var r := weapon.row()
 	var fs := forge_hook("fin_shot")
+	if powers:
+		powers.finisher_cross()  # С-13 «Аркона» (ТЗ SD-05)
 	if not fs.is_empty() and powers:
 		powers.fin_shots(fs, DamageRules.strike_damage(Tune.f("strike_dmg"), _body().mult, combo) * weapon.dmg_mult())
 	if weapon.mech() == "pull":
-		var pr := float(r.get("pull_r", 220))
-		var stop := float(r.get("pull_stop", 40))
-		for e: Enemy in living_enemies():
-			var dx := position.x - e.position.x
-			if absf(dx) <= pr and not e.boss and absf(dx) > stop:
-				e.kb = signf(dx) * (absf(dx) - stop) * float(r.get("pull_k", 6.2))
+		_pull_in()
 	var q: Dictionary = _body().get("quake", {})
 	if q.is_empty() or not is_on_floor():
 		return
@@ -847,6 +984,16 @@ func _finisher_extras() -> void:
 			# «и удар о землю» (gods-and-runes §3.5): the Strike rune rides the wave.
 			_rune_strike(hit, false)
 		e.hurt(hit)
+
+## Вихрь-серпы: drags the non-boss enemies within pull_r px to the hero.
+func _pull_in() -> void:
+	var r := weapon.row()
+	var pr := float(r.get("pull_r", 220))
+	var stop := float(r.get("pull_stop", 40))
+	for e: Enemy in living_enemies():
+		var dx := position.x - e.position.x
+		if absf(dx) <= pr and not e.boss and absf(dx) > stop:
+			e.kb = signf(dx) * (absf(dx) - stop) * float(r.get("pull_k", 6.2))
 
 ## The status id a god puts (gods.json wrath_status), "" for Rod / none.
 static func _god_status(god: String) -> String:
@@ -1077,13 +1224,20 @@ func add_bolt(a: Vector2, b: Vector2) -> void:
 func _slam() -> void:
 	slammed = true
 	Events.hero_acted.emit(&"ground_slam", 1.0)
+	# GD-04: an own moveset's quake sets the slam ring; Молот-прыгун bounces off it.
+	var own_q: Dictionary = weapon.moves().get("quake", {}) if weapon.moves().get("quake") is Dictionary else {}
+	var sr := float(own_q.get("r", Tune.f("slam_r")))
+	if not own_q.is_empty() and weapon.mech() == "down_boost":
+		velocity.y = -Tune.f("pogo_speed") * float(weapon.row().get("pogo", 1.0))
+		atk_t = 0.0  # the slam is over: the bounce is not pulled down again
+		Events.hero_acted.emit(&"pogo", 1.0)
 	if world:
 		world.add_shake(Tune.f("shake_slam"))
-		world.add_ring(position, Tune.f("slam_r"))
+		world.add_ring(position, sr)
 	for e: Enemy in _enemies():
 		if e.dead:
 			continue
-		if absf(e.position.x - position.x) < Tune.f("slam_r") and absf(e.position.y - position.y) < Tune.f("slam_reach_y"):
+		if absf(e.position.x - position.x) < sr and absf(e.position.y - position.y) < Tune.f("slam_reach_y"):
 			var hit := Hit.make(Hit.Kind.SLAM, Tune.f("slam_dmg"), position.x, Tune.f("slam_knockback"))
 			hit.source = self
 			# The ground slam counts as a strike for the Удар slot (gods-and-runes §3.5).
@@ -1187,7 +1341,7 @@ func _on_break_finished(_enemy: Node2D) -> void:
 
 func _on_enemy_killed(enemy: Node2D, hit: RefCounted) -> void:
 	var kc := (amulet.kill_charge() + Legacy.add("kill_charge")) if amulet else 0.0  # + «Голодный огонь»
-	if amulet and kc > 0.0 and flare_t <= 0.0:
+	if amulet and kc > 0.0 and flare_t <= 0.0 and (not hit is Hit or RodRunes.kill_charges((hit as Hit).mods)):  # echo kills: no charge
 		amulet.add_flat(kc)
 	if not is_inside_tree() or not enemy is Enemy:
 		return
@@ -1204,7 +1358,7 @@ func _on_enemy_killed(enemy: Node2D, hit: RefCounted) -> void:
 
 ## The Flare key: below 100 a fizzle; at 100+ starts the breath. True if started.
 func _press_flare() -> bool:
-	var p := amulet.try_fire()
+	var p := amulet.try_fire(RodRunes.linger_keep(build, amulet.ready_at()))  # Тлеющий остаток
 	if p <= 0.0:
 		return false
 	flare_p = p * build.yar_mult("flare", hp, Legacy.max_hp()) * build.level_k("flare", Tune.data)  # rune level, balance pass 3
@@ -1241,7 +1395,52 @@ func _release_flare() -> void:
 		get_parent().add_child(f)
 	FlareElement.apply_to_hero(flare_element, self, f.touched(), Tune.data, build)
 	_flare_gods()
+	RodRunes.echo_schedule(flare_echoes, build, f.chest, flare_p, flare_element, false)
 	Events.flare_fired.emit(amulet.shape(), flare_p)
+
+## Эхо Вспышки (SD-04): the queued echo `d` fires where the Flare was, weaker
+## and smaller, same shape and element; no breath, no world slow, no hero
+## element effects. Its hits carry mods.echo, so it never charges the amulet
+## and never echoes again.
+func _echo_flare(d: Dictionary) -> void:
+	if dead or amulet == null:
+		return
+	var f := Flare.new()
+	f.setup(self, amulet.row, amulet.shape(), float(d.p), String(d.element))
+	f.chest = d.at
+	f.size *= float(d.size)
+	f.echo = true
+	if world:
+		world.add_child(f)
+	elif get_parent():
+		get_parent().add_child(f)
+
+## Прыжок Финиста from level feather_lvl (SD-04): an air jump sheds feathers,
+## feather_k × strike_dmg to every enemy within feather_r, pushed down.
+func _moth_feathers() -> void:
+	var fe := RodRunes.feathers(build)
+	var at := position - Vector2(0, H * 0.5)
+	if world:
+		world.add_ring(at, float(fe.r))
+	for e: Enemy in living_enemies():
+		if e.center().distance_to(at) > float(fe.r):
+			continue
+		var hit := Hit.make(Hit.Kind.PROJECTILE, Tune.f("strike_dmg") * float(fe.k), position.x, 0.0)
+		hit.source = self
+		e.hurt(hit)
+		e.vel.y = maxf(e.vel.y, float(fe.down))
+
+## Горн Сварога god upgrades on a strike `hit` (SD-06): the charged strike
+## carries the Strike god's status (Клеймо бога), the first finisher hit of a
+## swing charges the amulet by fin_fill (Мехи).
+func _forge_gods(hit: Hit, fin: bool) -> void:
+	if build == null or build.forge.is_empty():
+		return
+	if charged_now:
+		hit.add_payload(build.forge_god_payload("charged", Tune.data))
+	var fill := build.forge_sum("fin_fill")
+	if fin and fill > 0.0 and hit_set.size() == 1 and amulet and flare_t <= 0.0:
+		amulet.add_flat(fill)
 
 ## The Flare-slot rune helpers of gods-expansion: Колесо солнца (disk ring),
 ## Полдень (sun), Стража Арконы (cross), Стая (dog bites).
@@ -1249,6 +1448,7 @@ func _flare_gods() -> void:
 	if powers == null:
 		return
 	var at := position - Vector2(0, H * 0.5)
+	powers.legend_ring(at, flare_p)  # С-13 «Небесное колесо» (ТЗ SD-05)
 	match build.slot_god("flare"):
 		"khors":
 			powers.disk_ring(at, int(build.slot_value("flare", "ring", 6.0)), build.slot_value("flare", "ring_k", 0.5) * Tune.f("flare_dmg") * flare_p)

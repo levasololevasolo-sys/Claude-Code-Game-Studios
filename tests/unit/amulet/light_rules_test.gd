@@ -118,6 +118,10 @@ func test_unseen_hit_rule() -> void:
 	assert_bool(LightRules.unseen(Hit.Kind.STRIKE, true, 0.0)).is_false()
 	assert_bool(LightRules.unseen(Hit.Kind.PROJECTILE, false, 0.0)).is_false()
 
+func test_floor_zone_tick_is_never_unseen() -> void:
+	# a zone or status tick lands where the hero stands, inside his own light
+	assert_bool(LightRules.unseen(Hit.Kind.TICK, false, 0.0)).is_false()
+
 func test_nav_silhouette_is_dimmer() -> void:
 	assert_float(float((Tune.data.nav_light as Dictionary).silhouette_a)).is_equal(0.3)
 

@@ -190,6 +190,9 @@ func _ready() -> void:
 		mm.start.connect(func(slot: int, new_game: bool) -> void:
 			get_node("/root/Game").call("use_slot", slot, new_game)
 			_launch())
+		mm.daily.connect(func(slot: int) -> void:
+			get_node("/root/Game").call("use_slot", slot, false)
+			_launch(DailyRules.today()))
 		show_screen.call_deferred(mm, 40)
 	else:
 		_launch()
@@ -237,10 +240,18 @@ func _ready() -> void:
 			var dac: Node = (load("res://tests/integration/amulet/dark_audio_check_driver.gd") as GDScript).new()
 			dac.set("out_dir", a.trim_prefix("--dark-audio-check="))
 			add_child(dac)
+		elif a.begins_with("--duo-check="):  # ТЗ SD-01, SD-05; run with --room=1 (a legacy room)
+			var duc: Node = (load("res://tests/integration/gods/duo_check_driver.gd") as GDScript).new()
+			duc.set("out_dir", a.trim_prefix("--duo-check="))
+			add_child(duc)
 		elif a.begins_with("--weapon-check="):
 			var wc: Node = (load("res://tests/integration/loot/weapon_check_driver.gd") as GDScript).new()
 			wc.set("out_dir", a.trim_prefix("--weapon-check="))
 			add_child(wc)
+		elif a.begins_with("--weapons-check="):  # ТЗ GD-04 own movesets; run with --room=1
+			var wmc: Node = (load("res://tests/integration/loot/weapons_moves_check_driver.gd") as GDScript).new()
+			wmc.set("out_dir", a.trim_prefix("--weapons-check="))
+			add_child(wmc)
 		elif a.begins_with("--finisher-check="):
 			var fnc: Node = (load("res://tests/integration/enemies/finisher_check_driver.gd") as GDScript).new()
 			fnc.set("out_dir", a.trim_prefix("--finisher-check="))
@@ -420,10 +431,12 @@ func _ready() -> void:
 
 ## Starts the game proper: the run director, then (new save) the difficulty
 ## choice and the prologue, then RunDirector.begin (the base, or a run under a check).
-func _launch() -> void:
+## `daily` > 0 starts the «Нить дня» run of that day seed instead (GD-09).
+func _launch(daily: int = 0) -> void:
 	director = RunDirector.new()
 	director.world = self
 	director.game = get_node("/root/Game")
+	director.daily_seed = daily
 	add_child(director)
 	var args := OS.get_cmdline_user_args()
 	var has_run: bool = director.game.run != null
@@ -782,6 +795,8 @@ func _spawn_lore(level: Dictionary, lr: LevelRoom, meta: MetaState, lseed: int) 
 		lp.line = pool[j]
 		lp.position = lr.cell_floor(c)
 		add_child(lp)
+		# LD-7: the minimap shows the letter once its room is open.
+		level["lore"] = (level.get("lore", []) as Array) + [{ "room": ri, "c": c }]
 
 ## Opens the pause menu (above every game screen).
 func open_pause() -> PauseMenu:
@@ -1136,6 +1151,8 @@ func open_rune_offer(god: String, wide: bool = false, opts: Dictionary = {}) -> 
 		maxi(2, int(Tune.f("offer_wide_count") if wide else Tune.f("offer_count")) - int(Ash.add("offer_minus"))) + int(opts.get("extra", 0)), opts)  # Пепел «Скупой дар»
 	# redesign-plan С-3: a rarity per card, by the location (opts.loc).
 	scr.rarity = RuneRarity.roll_offer(scr.ids, build.slot_of, offer_rng, int(opts.get("loc", 1)), Tune.table("rune_rarity"))
+	if int(opts.get("rar_bump", 0)) > 0:  # GD-05 «Тёмная тропа»: one rarity step up
+		scr.rarity = RoutePaths.bump(scr.rarity, int(opts.rar_bump), Tune.table("rune_rarity"))
 	show_screen(scr)
 	return scr
 

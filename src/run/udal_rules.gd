@@ -6,6 +6,9 @@
 ## Any hp lost ends the streak. Separate from Ярило's `yar` status (that one
 ## is a timed enemy status of a god). Pure: the state is a Dictionary
 ## {n: float, got: Array[int]} that the RunDirector owns.
+## udal.enabled = false (the shipped default, creative-director ТЗ «Что
+## вырезать»): no streak is counted, nothing is paid, the HUD line stays empty.
+## The rule stays here for a flag-on test.
 class_name UdalRules
 extends RefCounted
 
@@ -15,13 +18,20 @@ static func fresh() -> Dictionary:
 
 ## The udal table (tuning.json "udal"), with defaults.
 static func cfg(tune: Dictionary) -> Dictionary:
-	var d := { "steps": [5, 10, 20], "charge_hits": [2, 4, 8], "embers": [5, 12, 30] }
+	var d := { "enabled": false, "steps": [5, 10, 20], "charge_hits": [2, 4, 8], "embers": [5, 12, 30] }
 	d.merge(tune.get("udal", {}) as Dictionary, true)
 	return d
 
+## True when Удаль is switched on in the table `c` (udal.enabled).
+static func enabled(c: Dictionary) -> bool:
+	return bool(c.get("enabled", false))
+
 ## One kill worth `mult` (rooster ×2 or 1). Returns the step indices crossed
-## now (each step pays once per streak); `st` is changed in place.
+## now (each step pays once per streak); `st` is changed in place. Switched
+## off: nothing is counted, [] is returned.
 static func add_kill(st: Dictionary, mult: float, c: Dictionary) -> Array[int]:
+	if not enabled(c):
+		return []
 	st["n"] = float(st.get("n", 0.0)) + maxf(mult, 0.0)
 	var out: Array[int] = []
 	var steps: Array = c.get("steps", [])
@@ -55,8 +65,11 @@ static func next_step(st: Dictionary, c: Dictionary) -> int:
 			return int(s)
 	return -1
 
-## HUD text: "" with no streak, else «Удаль 7/10» (× marks a crow bonus).
+## HUD text: "" with no streak or switched off, else «Удаль 7/10» (× marks a
+## crow bonus).
 static func hud(st: Dictionary, c: Dictionary, mult: float) -> String:
+	if not enabled(c):
+		return ""
 	var n := int(floorf(float(st.get("n", 0.0))))
 	if n <= 0:
 		return ""

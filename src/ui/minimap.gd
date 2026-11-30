@@ -162,6 +162,44 @@ func _icon(kind: String, p: Vector2, s: float, grey: bool, info: Dictionary) -> 
 		"lair":
 			draw_circle(p, s * 0.6, Color("#d03030"))
 			draw_circle(p, s * 0.3, Color("#2a0808"))
+		# LD-7 kinds.
+		"encounter", "elite":
+			var c := Color("#606060") if grey else (Color("#ff4a3a") if kind == "elite" else Color("#ffa040"))
+			draw_circle(p, s * 0.55, Color("#1a0c08"))
+			draw_arc(p, s * 0.55, 0.0, TAU, 16, c, 2.0)
+			draw_rect(Rect2(p + Vector2(-s * 0.08, -s * 0.38), Vector2(s * 0.16, s * 0.48)), c)
+			draw_circle(p + Vector2(0, s * 0.27), s * 0.09, c)
+			if kind == "elite":  # a crown over the «!»
+				draw_colored_polygon(PackedVector2Array([p + Vector2(-s * 0.45, -s * 0.55), p + Vector2(-s * 0.25, -s * 0.85), p + Vector2(0, -s * 0.6),
+					p + Vector2(s * 0.25, -s * 0.85), p + Vector2(s * 0.45, -s * 0.55)]), c)
+		"lore":
+			draw_rect(Rect2(p - Vector2(s * 0.4, s * 0.3), Vector2(s * 0.8, s * 0.6)), Color("#606060") if grey else Color("#e6d6a8"))
+			for k in 2:
+				draw_line(p + Vector2(-s * 0.25, -s * 0.1 + k * s * 0.2), p + Vector2(s * 0.25, -s * 0.1 + k * s * 0.2), Color("#5a4630"), 1.5)
+		"seal":
+			var c := Color("#606060") if grey else Color("#b08cff")
+			draw_arc(p, s * 0.45, 0.0, TAU, 16, c, 2.5)
+			draw_line(p + Vector2(-s * 0.3, 0), p + Vector2(s * 0.3, 0), c, 2.0)
+			draw_line(p + Vector2(0, -s * 0.3), p + Vector2(0, s * 0.3), c, 2.0)
+		"meet":
+			var c := Color("#606060") if grey else Color("#7fe0a0")
+			draw_circle(p + Vector2(0, -s * 0.05), s * 0.42, c)
+			draw_colored_polygon(PackedVector2Array([p + Vector2(-s * 0.2, s * 0.25), p + Vector2(-s * 0.4, s * 0.6), p + Vector2(s * 0.05, s * 0.3)]), c)
+			for k in 3:
+				draw_circle(p + Vector2((k - 1) * s * 0.22, -s * 0.05), s * 0.07, Color("#10241a"))
+		"forge":
+			var c := Color("#606060") if grey else Color("#ff7a30")
+			draw_colored_polygon(PackedVector2Array([p + Vector2(-s * 0.5, -s * 0.25), p + Vector2(s * 0.5, -s * 0.25), p + Vector2(s * 0.25, 0),
+				p + Vector2(s * 0.15, s * 0.1), p + Vector2(s * 0.3, s * 0.4), p + Vector2(-s * 0.3, s * 0.4), p + Vector2(-s * 0.15, s * 0.1), p + Vector2(-s * 0.35, 0)]), c)
+		"landmark":
+			var c := Color("#cfe0ff")
+			draw_line(p + Vector2(-s * 0.2, s * 0.45), p + Vector2(-s * 0.2, -s * 0.5), c, 2.0)
+			draw_colored_polygon(PackedVector2Array([p + Vector2(-s * 0.2, -s * 0.5), p + Vector2(s * 0.45, -s * 0.3), p + Vector2(-s * 0.2, -s * 0.1)]), c)
+			if full and String(info.get("name", "")) != "":  # LD-7: landmarks are named on the full map
+				var font := UiFont.get_font()
+				var at := p + Vector2(s * 0.6, -s * 0.15)
+				draw_string_outline(font, at, Loc.t(String(info.name)), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(18), 4, Color(0, 0, 0, 0.9))
+				draw_string(font, at, Loc.t(String(info.name)), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(18), c)
 
 func _legend() -> void:
 	var font := UiFont.get_font()
@@ -175,3 +213,14 @@ func _legend() -> void:
 		"", "M / удержание View, Esc или B — закрыть", "колесо или курки — масштаб, мышь — сдвиг"])
 	for i in lines.size():
 		draw_string(font, Vector2(70, 900 + i * 28), Loc.t(lines[i]), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(22), Color(0.85, 0.85, 0.8))
+	# LD-7: what each icon means, bottom right.
+	for i in LEGEND.size():
+		var row: Array = LEGEND[i]
+		var at := Vector2(1560 + (i % 2) * 170, 880 + floori(i / 2.0) * 26)
+		_icon(String(row[0]), at, 16.0, false, {})
+		draw_string(font, at + Vector2(16, 7), Loc.t(String(row[1])), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(18), Color(0.85, 0.85, 0.8))
+
+## Icon kinds and their names for the full map's legend (LD-7).
+const LEGEND: Array = [["fork", "развилка"], ["shrine", "святилище"], ["encounter", "заслон"], ["elite", "элита"],
+	["chest", "сундук"], ["seal", "печать"], ["lore", "грамота"], ["meet", "встреча"], ["forge", "Горн Сварога"],
+	["landmark", "ориентир"], ["spring", "родник"], ["lair", "логово"]]

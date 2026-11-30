@@ -52,6 +52,17 @@ func tri(a: Vector2, b: Vector2, c: Vector2, c0: Color) -> void:
 	cols[n + 2] = c0
 	n += 3
 
+## One triangle with a colour per corner (gradients: fog veils).
+func tri3(a: Vector2, b: Vector2, c: Vector2, ca: Color, cb: Color, cc: Color) -> void:
+	_grow(3)
+	pts[n] = a
+	pts[n + 1] = b
+	pts[n + 2] = c
+	cols[n] = ca
+	cols[n + 1] = cb
+	cols[n + 2] = cc
+	n += 3
+
 ## Quad a b c d (in order around) in colour `c0`.
 func quad(a: Vector2, b: Vector2, c: Vector2, d: Vector2, c0: Color) -> void:
 	tri(a, b, c, c0)

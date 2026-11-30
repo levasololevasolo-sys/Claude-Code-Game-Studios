@@ -118,9 +118,14 @@ static func last_built(t: int) -> bool:
 ## Starts: resumes a run saved at the haven (edge case 16), else a new run.
 func begin() -> void:
 	var saved: RunState = game.run
+	if daily_seed > 0:
+		new_run(daily_seed)  # GD-09 «Нить дня» from the main menu
+		return
 	if saved != null and saved.stage == "haven":
 		run = saved
 		RunRoute.bind(run)
+		if run.daily > 0:
+			_daily_mods()
 		build = RunBuild.from_dict(run.build)
 		_bind_build()
 		world.arm = Weapon.from_dict(run.arm)
@@ -155,6 +160,8 @@ func new_run(run_seed: int = -1) -> void:
 				run_seed = int(a.trim_prefix("--seed="))
 	run = game.start_run(run_seed)
 	RunRoute.bind(run)
+	if daily_seed > 0:
+		_daily_start()
 	build = RunBuild.make()
 	# Сова's amulet (economy §3.10 `lantern`) unless --amulet= picks one for a check.
 	var amulet_arg := false
@@ -175,10 +182,40 @@ func new_run(run_seed: int = -1) -> void:
 	_set_unlocks()  # UX-2: the HUD reveal and the omen roll read it in the first room
 	enter_room()
 	_maybe_tutorial()
-	if FateRules.open(game.meta.runs, FateRules.table()) and (not _check_args() or "--fates" in OS.get_cmdline_user_args()):
+	if (FateRules.open(game.meta.runs, FateRules.table()) or run.daily > 0) and (not _check_args() or "--fates" in OS.get_cmdline_user_args() or run.daily > 0):
 		_deal_fates()  # С-7: the Доли come first, the start rune after the choice
 		return
 	_start_offer()
+
+# ---------------- Нить дня (ТЗ GD-09, DailyRules) ----------------
+
+## Day seed (YYYYMMDD) of the «Нить дня» run the next begin() / new_run()
+## starts; 0 = an ordinary run. Spent by that run.
+var daily_seed: int = 0
+
+## Marks the fresh run as the day's run: the Родовое древо, Пепел and витки
+## off, the hp without the tree's bonus.
+func _daily_start() -> void:
+	run.daily = daily_seed
+	daily_seed = 0
+	run.legacy = {}
+	_daily_mods()
+	run.hp = Legacy.max_hp()
+	run.max_hp = Legacy.max_hp()
+	_note("daily run %d: seed %d, tree / ash / navi off" % [run.daily, run.run_seed])
+
+## The meta mods a day's run plays without (restored by Game.end_run's sync).
+func _daily_mods() -> void:
+	Legacy.fx = {}
+	Ash.vows = {}
+	Navi.level = 0
+
+## Door unlocks of this run: fixed for a day's run (DailyRules.unlock_args), else by the save.
+func _run_unlocks() -> Dictionary:
+	if run and run.daily > 0:
+		var ua := DailyRules.unlock_args(Tune.data)
+		return DoorRules.unlocks(ua.x, ua.y, _all_gods(), Tune.data)
+	return DoorRules.unlocks(game.meta.runs, game.meta.bosses_beaten(), _all_gods(), Tune.data)
 
 ## The start rune offer of a new run (gods-and-runes §3.3).
 func _start_offer() -> void:
@@ -256,7 +293,7 @@ func _bind_build() -> void:
 	world.hero_armor = game.meta.armor
 	world.build = build
 	world.offer_rng = game.rng.stream("boons")
-	_unl = DoorRules.unlocks(game.meta.runs, game.meta.bosses_beaten(), _all_gods(), Tune.data)
+	_unl = _run_unlocks()
 	_apply_patrons()
 
 ## Redesign-plan С-2: the run's patrons (Patrons.pick, kept in RunState.patrons)
@@ -285,6 +322,7 @@ func _apply_patrons() -> void:
 func enter_room() -> void:
 	orb = null
 	doors.clear()
+	RoutePaths.embers_k = RoutePaths.embers_mult(run.path, Tune.data)  # GD-05
 	world.tier = run.tier
 	world.room_k = run.room_k
 	BossWeakRules.target = String(_loc().get("boss", ""))
@@ -405,9 +443,11 @@ func level_params(run_seed: int, tier: int, lib_id: String, unl: Dictionary) -> 
 		lt["elite_max"] = NaviRunLaws.elite_max(int(lt.get("elite_max", 2)), Navi.level, nt)
 		if NaviRunLaws.first_room_elite(Navi.level, nt):
 			opts["first_elite"] = true
+	if run and tier == run.tier and run.path != "":  # GD-05: the dark path's elites
+		lt["elite_chance"] = RoutePaths.elite_chance(float(lt.elite_chance), run.path, Tune.data)
 	return { "seed": level_seed_override if level_seed_override >= 0 else LevelGen.level_seed(run_seed, tier),
 		"lib_id": lib_id, "lib": LevelGen.library(lib_id), "tier": tier,
-		"lt": LevelGen.with_encounters(LevelGen.with_seals(lt, Tune.table("artifacts"), int(RunRoute.key(tier))), Tune.table(EncounterRunner.TABLE)), "opts": opts }
+		"lt": LevelGen.with_encounters(LevelGen.with_seals(lt, Tune.table("artifacts"), int(RunRoute.key(tier))), EncounterRunner.for_runs(Tune.table(EncounterRunner.TABLE), game.meta.runs)), "opts": opts }
 
 ## Identity of a level request: equal keys build the same level (pure, tested).
 static func level_key(prm: Dictionary) -> int:
@@ -483,6 +523,7 @@ func _set_fork(fi: int) -> void:
 	# Balance pass 4: the guaranteed Сурица survives the cut to n gates and the
 	# dangerous door; it (and the forge) is marked shown only once it really stands.
 	DoorRules.ensure_surica(infos, ctx, _unl.get("types", []))
+	DoorRules.three_door(infos, ctx, _doors_rng(), Tune.data)  # GD-03: god + power, at most one heal
 	_note_forge_shown(infos)
 	_note_meet(infos)
 	OakTrail.mark_gate(level, fi, infos)  # LD-3: the oak gate «Дубовая тропа» (no god reward)
@@ -555,6 +596,8 @@ func _physics_process(dt: float) -> void:
 	var p := world.player if world else null
 	if p == null or not is_instance_valid(p) or (run == null and phase != "base"):
 		return
+	if run and phase != "base" and phase != "summary" and not get_tree().paused:
+		run.time += dt  # GD-09: the run's time (Нить дня result)
 	match phase:
 		"fight":
 			# A kneeling boss waits for its finisher (BossFinisher) before the lair is cleared.
@@ -882,7 +925,7 @@ func _forge_offer(done: Callable) -> void:
 ## С-4 «третья перековка»: after the last free upgrade the forge offers one
 ## more for svarog_third_hp of max hp, or the hero leaves («Уйти»).
 func _forge_third(done: Callable) -> void:
-	var ids := forge_ids(build, RunBuild.family_of(_hero_weapon()), game.rng.stream("boons"), int(Tune.f("forge_offer")))
+	var ids := forge_ids(build, RunBuild.family_of(_hero_weapon()), game.rng.stream("boons"), int(Tune.f("forge_offer")), true)
 	if ids.is_empty():
 		done.call()
 		return
@@ -905,8 +948,9 @@ func _forge_third(done: Callable) -> void:
 	_show(scr)
 
 ## The forge cards for a `family` weapon: `count` - 1 of the family, 1 any.
-static func forge_ids(b: RunBuild, family: String, rng: RandomNumberGenerator, count: int) -> Array[String]:
-	var pool := b.forge_pool(family)
+## `paid` = the paid third reforge (Наковальня богов shows only there, SD-06).
+static func forge_ids(b: RunBuild, family: String, rng: RandomNumberGenerator, count: int, paid: bool = false) -> Array[String]:
+	var pool := b.forge_pool(family, paid)
 	var fam: Array = pool.fam
 	var any: Array = pool.any
 	_shuffle(fam, rng)
@@ -934,6 +978,9 @@ func _offer(god: String, done: Callable) -> void:
 	var opts := { "duos_open": duos_open, "embers": run.embers if run else 0,
 		"duo_force": Patrons.duo_forced(dry, int(Tune.f("duo_pity"))), "loc": run.tier if run else 1,
 		"extra": roundi(Legacy.add("rune_choices")), "duo_add": Legacy.add("duo_chance"), "legend_add": Legacy.add("legend_chance") }
+	if run and run.path_bump > 0:  # GD-05: the dark path's first offer of the location
+		opts["rar_bump"] = run.path_bump
+		run.path_bump = 0
 	var first := build.take_log.is_empty()
 	var scr := world.open_rune_offer(god, false, opts)
 	if run:
@@ -942,6 +989,7 @@ func _offer(god: String, done: Callable) -> void:
 		scr.rerolls = maxi(0, rerolls_total() - run.rerolls_used)
 		var o2 := opts.duplicate()
 		o2.erase("duo_force")
+		o2.erase("rar_bump")
 		scr.reroll_fn = func() -> Dictionary:
 			run.rerolls_used += 1
 			var ids := RuneOffer.build_offer(god, build, world.offer_rng, Tune.data, scr.ids.size(), o2)
@@ -1032,11 +1080,13 @@ func _start_weapons() -> void:
 	var m: MetaState = game.meta
 	# Родовое древо «Добрая заготовка»: the bought weapon leaves the gate at ★★.
 	var w := Weapon.from_dict({ "id": m.weapon, "q": Legacy.start_q() })
+	if run and run.daily > 0:  # GD-09: the day's weapon, no bought sub-weapon
+		w = Weapon.make(DailyRules.weapon(run.daily, Tune.data))
 	if w == null:
 		w = Weapon.make("blade" if bool(m.weapons.get("blade", false)) else "stick")
 	world.arm = w
 	world.spare_arm = null
-	world.sub_arm = Weapon.from_dict({ "id": m.sub, "kind": Weapon.SUB }) if m.sub != "" else null
+	world.sub_arm = Weapon.from_dict({ "id": m.sub, "kind": Weapon.SUB }) if m.sub != "" and not (run and run.daily > 0) else null
 	if run:
 		run.arms_auto = 0
 		_save_build()
@@ -1110,6 +1160,10 @@ func _open_doors() -> void:
 			if run.tier < 5:
 				for k: String in _route_options():
 					infos.append(route_door(k, Tune.table("locations"), game.meta.bosses if game and game.meta else {}, Tune.table("enemies")))
+				if RoutePaths.offered(RoutePaths.DARK, run.tier, Tune.data):  # GD-05 «Тёмная тропа»: the same location, darker
+					for k: String in _route_options():
+						var nm := String((Tune.table("locations").get(k, {}) as Dictionary).get("name", "?"))
+						infos.append({ "type": "next_dark", "god": "", "path": RoutePaths.DARK, "loc": k, "arg": nm })
 			infos.append({ "type": "base", "god": "" })
 	for i in infos.size():
 		var d := Door.new()
@@ -1142,7 +1196,7 @@ func enter_door(i: int) -> void:
 				_win()
 				return
 			run.stage = "haven"
-		"next_loc":
+		"next_loc", "next_dark":
 			# §3.7 step 3: choosing a door wipes the run snapshot from the file.
 			var keep: RunState = game.run
 			game.run = null
@@ -1152,10 +1206,11 @@ func enter_door(i: int) -> void:
 			run.route = RunRoute.pick(run.route, run.tier + 1, String(info.get("loc", RunRoute.key_in(run.route, run.tier + 1))), Tune.data)
 			RunRoute.bind(run)
 			run.tier += 1
+			_set_path(String(info.get("path", "")))
 			run.gifts = CrossroadsRules.gifts_after_location(run.gifts, CrossroadsRules.door_cfg(_cross_tbl()))  # gifts end with the location
 			run.stage = "room"
 			run.room_k = 1
-			_unl = DoorRules.unlocks(game.meta.runs, game.meta.bosses_beaten(), _all_gods(), Tune.data)
+			_unl = _run_unlocks()
 			_apply_patrons()
 			run.reward = DoorRules.first_room_reward(_doors_rng(), _ctx(), Tune.data)
 		"base":
@@ -1188,6 +1243,16 @@ func _enter_haven() -> void:
 	_place_peddler()
 	_note("haven: healed +%d to %d, save written %s to %s" % [int(add), roundi(p.hp), ok, game.save_path])
 	_open_doors()
+
+## «Тёмная тропа» (GD-05): the path `path` ("" or RoutePaths.DARK) of the
+## location just entered, to its end; the dark one owes its first rune offer
+## a rarity bump. Saved with the run (RunState.path, path_bump).
+func _set_path(path: String) -> void:
+	run.path = path
+	run.path_bump = RoutePaths.rar_bump(path, Tune.data)
+	RoutePaths.embers_k = RoutePaths.embers_mult(path, Tune.data)
+	if path != "":
+		_note("path %s for location %d: %s" % [path, run.tier, RoutePaths.cfg(path, Tune.data)])
 
 ## Revive tokens of this run in spending order (Legacy.revive_plan): Капище
 ## «Крепкая нить» (its hp share + «Крепче нить»), the tree's «Вторая нить»,
@@ -1328,6 +1393,12 @@ func finish(outcome: String) -> void:
 	phase = "summary"
 	_save_build()
 	var b := build
+	_daily_info = {}
+	if run and run.daily > 0:  # GD-09: the day's best, local only
+		var res := DailyRules.result_of(run.to_dict())
+		var nb := DailyRules.record(game.meta.extra, run.daily, res, Tune.data)
+		_daily_info = { "day": run.daily, "res": res, "best": DailyRules.best(game.meta.extra, run.daily), "new": nb }
+		_note("daily run %d result %s, best %s%s" % [run.daily, res, _daily_info.best, " (new)" if nb else ""])
 	var summary: Dictionary = game.end_run(outcome)
 	_prebuild_next_run()  # Т-6: the next level builds while the summary is read
 	var fresh: Array = summary.get("artifacts_new", [])
@@ -1347,13 +1418,30 @@ func _show_summary(summary: Dictionary, b: RunBuild) -> void:
 	var scr := RunSummaryScreen.new()
 	scr.summary = summary
 	scr.build = b
+	var di := _daily_info
 	scr.closed.connect(func() -> void:
 		var after := func() -> void: _after_summary(scr.quick)
+		if not di.is_empty():
+			after = func() -> void: _show_daily(di, func() -> void: _after_summary(scr.quick))
 		if String(summary.get("outcome", "")) != "win" or not _navi_scene("summary", after):
 			after.call())
 	_note("run ended (%s): %s" % [String(summary.get("outcome", "")), " | ".join(scr.lines())])
 	_note("bylina: %s" % " / ".join(scr.bylina()))
 	_show(scr, 30)
+
+## Result of the day's run that just ended ({} = an ordinary run).
+var _daily_info: Dictionary = {}
+
+## The «Нить дня» results screen (GD-09); `next` runs when it closes.
+func _show_daily(di: Dictionary, next: Callable) -> void:
+	var ds := DailyScreen.new()
+	ds.day = int(di.day)
+	ds.res = di.res
+	ds.best = di.best
+	ds.new_best = bool(di.new)
+	ds.closed.connect(func() -> void: next.call())
+	_note("daily screen: %s" % " | ".join(ds.lines()))
+	_show(ds, 30)
 
 ## The summary closed: «сразу в бой» or the base.
 func _after_summary(quick: bool) -> void:
@@ -1453,7 +1541,7 @@ func _on_enemy_killed(enemy: Node2D, _hit: RefCounted) -> void:
 		_nav_kill(e)
 		var em := CrossroadsRules.mod(_fate(), "embers_mult")
 		if not e.ice_copy and em > 0.0:
-			run.embers += maxi(1, roundi(float(e.stats.get("embers", 0)) * Difficulty.cap_embers(Difficulty.embers_mult() * em, Difficulty.table()) * EnvExecution.ember_mult(e)))
+			run.embers += maxi(1, roundi(float(e.stats.get("embers", 0)) * Difficulty.cap_embers(Difficulty.embers_mult() * em * RodRunes.loot_mult(build), Difficulty.table()) * EnvExecution.ember_mult(e)))
 		if game.rng.stream("loot").randf() < Tune.f("res_drop"):
 			run.add_res(res_id, 1)
 
@@ -1580,7 +1668,7 @@ func _ctx() -> Dictionary:
 		"types": _unl.types, "can_surica": not build.raisable().is_empty(), "held": build.gods_taken(),
 		"svarog_ok": DoorRules.svarog_ok(m.runs >= int(Tune.f("unlock_all_gods_runs")), run.tier, run.forge_tiers, build.forge.size(), left, Tune.data),
 		"svarog_dry": m.svarog_dry, "svarog_due": DoorRules.svarog_due(run.tier, run.forge_shown, Tune.data),
-		"surica_due": DoorRules.surica_due(run.tier, run.surica_shown, Tune.data),
+		"surica_due": DoorRules.surica_due(run.tier, run.surica_shown, Tune.data, RoutePaths.surica_need(run.path, Tune.data)),
 		"crossroads": CrossroadsRules.door_cfg(_cross_tbl()) if CrossroadsRules.door_ok(m.runs >= int(Tune.f("unlock_all_gods_runs")), run.tier, run.cross_tiers, run.curse, CrossroadsRules.door_cfg(_cross_tbl())) else {},
 		"meet": MeetingRules.door_cfg(_meet_tbl()) if MeetingRules.door_ok(m.runs, run.tier, run.meet_tiers, MeetingRules.door_cfg(_meet_tbl())) else {} }
 
@@ -1589,8 +1677,10 @@ func _ctx() -> Dictionary:
 func _note_forge_shown(infos: Array[Dictionary]) -> void:
 	if infos.any(func(d: Dictionary) -> bool: return d.type == "svarog") and not run.tier in run.forge_shown:
 		run.forge_shown.append(run.tier)
-	# Balance pass 4: the guaranteed Сурица of this location is spent too.
-	if infos.any(func(d: Dictionary) -> bool: return d.type == "surica") and not run.tier in run.surica_shown:
+	# Balance pass 4: the guaranteed Сурица of this location is spent too
+	# (GD-05: the dark path guarantees surica_need of them, one a fork).
+	if infos.any(func(d: Dictionary) -> bool: return d.type == "surica") \
+			and DoorRules.shown_count(run.tier, run.surica_shown) < RoutePaths.surica_need(run.path, Tune.data):
 		run.surica_shown.append(run.tier)
 
 # ---------------- Перекрёсток (redesign-plan С-9, СВ-6) ----------------
@@ -1724,9 +1814,9 @@ func _on_hurt_udal(amount: float, _hit: RefCounted) -> void:
 ## A kill adds to the streak (×2 in a rooster crow window); a crossed step pays
 ## charge and embers.
 func _udal_kill(e: Enemy) -> void:
-	if e.ice_copy or e.prop:
-		return
 	var c := UdalRules.cfg(Tune.data)
+	if e.ice_copy or e.prop or not UdalRules.enabled(c):
+		return
 	for i in UdalRules.add_kill(udal, RoosterHut.udal_mult_now(get_tree()), c):
 		var p := world.player if world else null
 		if p and is_instance_valid(p) and p.amulet:

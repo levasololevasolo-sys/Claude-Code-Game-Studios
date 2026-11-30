@@ -1,12 +1,15 @@
 {
-  "_note": "Встречи-задачи как типы заслона (redesign plan У-2, level-designer §3; src/world/encounter_runner.gd, src/world/encounter_site.gd). kinds = rules of a kind: lock (roots shut the room's doors while it runs), win (waves = every wave out and dead; survive = the чур stands `survive` s; nest = the nest is broken), time_max (s; not won by then = failed, the roots open, no reward), gap (s after a wave is cleared before an `at: clear` wave), banner (shown when it starts). defend: chur_hp, chur_r (px an enemy must be within to drain it), chur_dps (per enemy). nest: nest_hits (hits to break it), brood_t (s between broods), brood_max (alive cap for a brood). list = the encounters: stages (level stage roles that may hold it: zaslon, elite), tier_min, loc ([] = every location), weight, reward (chest | rich: a rich chest), waves [{at: start | clear | seconds, pack: recipe | ranged | front | fodder, spawn: E | edge | high, budget: share of the room's threat budget B(l,k) (src/run/threat_budget.gd, never over 1), elite: members marked elite}], brood (nest: the brood wave). per_tier: trail_chance[tier-1] = chance a trail's first fight room is a заслон-встреча (the first fight room of section 1 and the elite arena always are).",
+  "_note": "Встречи-задачи как типы заслона (redesign plan У-2, level-designer §3; src/world/encounter_runner.gd, src/world/encounter_site.gd). kinds = rules of a kind: lock (roots shut the room's doors while it runs), win (waves = every wave out and dead; survive = the чур stands `survive` s; nest = the nest is broken), time_max (s; not won by then = failed, the roots open, no reward), gap (s after a wave is cleared before an `at: clear` wave), banner (shown when it starts). defend: chur_hp, chur_r (px an enemy must be within to drain it), chur_dps (per enemy). nest: nest_hits (hits to break it), brood_t (s between broods), brood_max (alive cap for a brood). list = the encounters: stages (level stage roles that may hold it: zaslon, elite), tier_min, loc ([] = every location), weight, reward (chest | rich: a rich chest), waves [{at: start | clear | seconds, pack: recipe | ranged | front | fodder, spawn: E | edge | high, budget: share of the room's threat budget B(l,k) (src/run/threat_budget.gd, never over 1), elite: members marked elite}], brood (nest: the brood wave). per_tier: trail_chance[tier-1] = chance a trail's first fight room is a заслон-встреча (the first fight room of section 1 and the elite arena always are); trail_l1_runs = finished runs before the first location's trails get any (GD-08, EncounterRunner.for_runs); generic_weight[location id-1] > 0 = the weight every loc [] encounter takes there (LD-6: local ones show more often in Л4/Л5). loc lists location lands (swamp, forest, frost, bridge, koschei; matched against the land the route put at the tier); generic_weight is indexed by the land's home location id (1 swamp … 5 koschei). Row extras: tune (overrides the kind's numbers for this row), wave kinds (the kinds a wave is drawn from when open at k) and max (member cap). lamp (GD-08): a defend whose чур is a lamp lighting light_r px (light_a strength); drained it goes out, the room holds out_dark darkness until the fight ends, the hold goes on. hunt (GD-08): the wave's first member is the quarry; it leaves at time_max (failed, no reward), killed = won. guard (LD-6 kladovaya): items клады on the room's marks; an enemy standing within grab_r of one for grab_t s carries it off; more than items - keep_min carried = failed.",
   "first_nav": { "_note": "CD-4 «Первый забег показывает правило» (status/tz creative-director; src/world/world.gd _first_nav): in the first run, in location tier, the room_n-th fight room of the level gets one scripted Навий of kind (nav even in the first run), hp × hp_mult; hits on it outside light deal nav_light.dark_mult. It cannot fall before a Flare or a parry spark has revealed it once, so the room does not open until it is lit. Сова's line shows when its pack wakes.", "tier": 1, "room_n": 3, "kind": "crawler", "hp_mult": 0.5, "dx": 140.0, "hint": "Сова: «Не видишь — не одолеешь. Засвети»", "hint_time": 5.0 },
-  "per_tier": { "trail_chance": [0.0, 0.35, 0.35, 0.5, 0.6] },
+  "per_tier": { "trail_chance": [0.15, 0.35, 0.35, 0.5, 0.6], "trail_l1_runs": 3, "generic_weight": [0.0, 0.0, 0.0, 0.5, 0.5] },
   "kinds": {
     "ambush": { "name": "Засада у капища", "lock": true, "win": "waves", "time_max": 150.0, "gap": 1.2, "banner": "Засада! Корни заперли выходы" },
     "defend": { "name": "Оборона чура", "lock": true, "win": "survive", "survive": 30.0, "time_max": 40.0, "gap": 1.0, "chur_hp": 100.0, "chur_r": 170.0, "chur_dps": 4.0, "banner": "Удержи чур: 30 с, не дай нечисти его погасить" },
     "bombard": { "name": "Обстрел", "lock": false, "win": "waves", "time_max": 150.0, "gap": 1.0, "banner": "Обстрел с уступа! Прорвись к стрелкам" },
-    "nest": { "name": "Гнездо", "lock": true, "win": "nest", "time_max": 150.0, "gap": 1.0, "nest_hits": 9, "brood_t": 7.0, "brood_max": 5, "banner": "Гнездо! Разбей его, пока не вывело выводок" }
+    "nest": { "name": "Гнездо", "lock": true, "win": "nest", "time_max": 150.0, "gap": 1.0, "nest_hits": 9, "brood_t": 7.0, "brood_max": 5, "banner": "Гнездо! Разбей его, пока не вывело выводок" },
+    "lamp": { "name": "Лампа", "lock": true, "win": "survive", "survive": 30.0, "time_max": 40.0, "gap": 1.0, "chur_hp": 100.0, "chur_r": 170.0, "chur_dps": 4.0, "lamp": true, "light_r": 260.0, "light_a": 0.9, "out_dark": 0.9, "banner": "Не дай лампе погаснуть!" },
+    "hunt": { "name": "Охота", "lock": false, "win": "hunt", "time_max": 20.0, "gap": 1.0, "banner": "Охота! Беглец уйдёт через 20 с" },
+    "guard": { "name": "Клад", "lock": true, "win": "keep", "time_max": 45.0, "gap": 1.0, "keep_min": 2, "items": 3, "grab_r": 70.0, "grab_t": 2.5, "banner": "Не дай Вранам унести клад" }
   },
   "list": [
     { "id": "ambush_kapishche", "kind": "ambush", "stages": ["zaslon"], "tier_min": 1, "loc": [], "weight": 1.5, "reward": "chest",
@@ -36,6 +39,66 @@
       "waves": [
         { "at": "start", "pack": "recipe", "spawn": "E", "budget": 0.5 }
       ],
-      "brood": { "at": "brood", "pack": "fodder", "spawn": "E", "budget": 0.3 } }
+      "brood": { "at": "brood", "pack": "fodder", "spawn": "E", "budget": 0.3 } },
+    { "id": "chur_lamp", "kind": "lamp", "stages": ["zaslon"], "tier_min": 1, "loc": [], "weight": 1.0, "reward": "rich",
+      "waves": [
+        { "at": 0.0, "pack": "front", "spawn": "edge", "budget": 0.45 },
+        { "at": 9.0, "pack": "recipe", "spawn": "edge", "budget": 0.6 },
+        { "at": 19.0, "pack": "recipe", "spawn": "edge", "budget": 0.7 }
+      ] },
+    { "id": "hunt_runner", "kind": "hunt", "stages": ["zaslon"], "tier_min": 1, "loc": [], "weight": 1.0, "reward": "rich",
+      "waves": [
+        { "at": "start", "pack": "front", "spawn": "edge", "budget": 0.6, "elite": 1, "max": 1 }
+      ] },
+    { "id": "frost_blizzard_ambush", "kind": "ambush", "stages": ["zaslon", "elite"], "tier_min": 1, "loc": ["frost"], "weight": 3.0, "reward": "chest",
+      "tune": { "banner": "Засада в Метели! Корни заперли выходы" },
+      "waves": [
+        { "at": "start", "pack": "recipe", "spawn": "E", "budget": 0.6 },
+        { "at": "clear", "pack": "recipe", "spawn": "edge", "budget": 0.75 },
+        { "at": "clear", "pack": "recipe", "spawn": "edge", "budget": 0.9 }
+      ] },
+    { "id": "forest_bat_nest", "kind": "nest", "stages": ["zaslon", "elite"], "tier_min": 1, "loc": ["forest"], "weight": 2.0, "reward": "rich",
+      "tune": { "banner": "Гнездо нетопырей! Разбей его, пока не вывело выводок" },
+      "waves": [
+        { "at": "start", "pack": "recipe", "spawn": "E", "budget": 0.5 }
+      ],
+      "brood": { "at": "brood", "pack": "fodder", "kinds": ["bat"], "spawn": "E", "budget": 0.3 } },
+    { "id": "bridge_hold", "kind": "defend", "stages": ["zaslon"], "tier_min": 1, "loc": ["bridge"], "weight": 2.0, "reward": "chest",
+      "tune": { "banner": "Удержи скрепу пролёта!" },
+      "waves": [
+        { "at": 0.0, "pack": "front", "spawn": "edge", "budget": 0.45 },
+        { "at": 8.0, "pack": "flyer", "kinds": ["letavets"], "spawn": "high", "budget": 0.6 },
+        { "at": 18.0, "pack": "recipe", "spawn": "edge", "budget": 0.7 }
+      ] },
+    { "id": "drake_nest", "kind": "nest", "stages": ["zaslon", "elite"], "tier_min": 1, "loc": ["bridge"], "weight": 1.5, "reward": "rich",
+      "tune": { "nest_hits": 10, "brood_t": 6.0, "banner": "Гнездо змеёнышей! Разбей его, пока не вывело выводок" },
+      "waves": [
+        { "at": "start", "pack": "recipe", "spawn": "E", "budget": 0.5 }
+      ],
+      "brood": { "at": "brood", "pack": "fodder", "kinds": ["shulikun"], "spawn": "E", "budget": 0.3 } },
+    { "id": "kladovaya", "kind": "guard", "stages": ["zaslon"], "tier_min": 1, "loc": ["koschei"], "weight": 2.0, "reward": "rich",
+      "waves": [
+        { "at": "start", "pack": "flyer", "kinds": ["vran"], "spawn": "high", "budget": 0.5 },
+        { "at": "clear", "pack": "recipe", "spawn": "E", "budget": 0.6 }
+      ] },
+    { "id": "statue_vigil", "kind": "ambush", "stages": ["zaslon", "elite"], "tier_min": 1, "loc": ["koschei"], "weight": 1.5, "reward": "chest",
+      "tune": { "banner": "Истуканы оживают! Корни заперли выходы" },
+      "waves": [
+        { "at": "start", "pack": "front", "kinds": ["statue"], "spawn": "E", "budget": 0.6 },
+        { "at": "clear", "pack": "recipe", "spawn": "edge", "budget": 0.8 }
+      ] },
+    { "id": "leshy_circle", "kind": "ambush", "stages": ["zaslon", "elite"], "tier_min": 1, "loc": ["forest"], "weight": 3.0, "reward": "chest",
+      "tune": { "banner": "Леший водит! Корни заперли выходы" },
+      "waves": [
+        { "at": "start", "pack": "recipe", "spawn": "E", "budget": 0.6 },
+        { "at": "clear", "pack": "recipe", "spawn": "edge", "budget": 0.75 },
+        { "at": "clear", "pack": "recipe", "spawn": "E", "budget": 0.9 }
+      ] },
+    { "id": "frost_bombard", "kind": "bombard", "stages": ["zaslon", "elite"], "tier_min": 1, "loc": ["frost"], "weight": 2.0, "reward": "chest",
+      "waves": [
+        { "at": "start", "pack": "ranged", "spawn": "high", "budget": 0.5 },
+        { "at": "start", "pack": "front", "spawn": "E", "budget": 0.4 },
+        { "at": "clear", "pack": "ranged", "spawn": "high", "budget": 0.6 }
+      ] }
   ]
 }

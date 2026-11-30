@@ -451,6 +451,7 @@
   {
    "id": "ko_arena_01",
    "name": "Зал двух светцов",
+   "landmark": true,
    "kind": "arena",
    "w": 3,
    "h": 2,
@@ -622,6 +623,7 @@
   {
    "id": "ko_hall_01",
    "name": "Казна Кощея",
+   "landmark": true,
    "kind": "hall",
    "w": 2,
    "h": 2,

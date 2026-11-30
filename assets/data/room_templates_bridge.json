@@ -413,6 +413,7 @@
   {
    "id": "br_bridge_05",
    "name": "Цепи Горыныча",
+   "landmark": true,
    "kind": "bridge",
    "w": 3,
    "h": 1,

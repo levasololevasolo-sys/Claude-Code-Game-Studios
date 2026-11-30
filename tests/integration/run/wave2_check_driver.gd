@@ -67,7 +67,9 @@ func _run() -> void:
 	_main.add_child(ped)
 	p.position.x = 1000.0
 	_main.cam.reset_smoothing()
-	p.amulet.udal_text = UdalRules.hud({ "n": 7.0, "got": [0] }, UdalRules.cfg(Tune.data), 2.0)
+	var udal_on := UdalRules.cfg(Tune.data)
+	udal_on["enabled"] = true  # Удаль ships off (ТЗ «Что вырезать»); the shot shows the flag-on line
+	p.amulet.udal_text = UdalRules.hud({ "n": 7.0, "got": [0] }, udal_on, 2.0)
 	await _frames(20)
 	await _shot("peddler-udal.png")
 	var ptbl := PeddlerRules.table()

@@ -5,7 +5,11 @@
 ## the room's threat budget), the чур stands (defend) or the nest broods
 ## (nest). Won: the roots open, a defended чур flares and burns the nav, a
 ## chest appears. Failed (time out or the чур drained): the roots open, no
-## chest. Drawn procedurally: ink outline #0e0a08, moonlit palette.
+## chest. Lamp (GD-08): the чур is a lamp lighting light_r px; drained, it goes
+## out and the room holds out_dark darkness until the fight ends. Hunt: the
+## first enemy is the quarry; it leaves at time_max. Guard (LD-6 kladovaya):
+## клады stand on the room's marks; an enemy that stands at one grab_t s
+## carries it off. Drawn procedurally: ink outline #0e0a08, moonlit palette.
 class_name EncounterSite
 extends Node2D
 
@@ -33,6 +37,12 @@ var _banner: String = ""
 var _high: Vector2i = Vector2i(-1, -1)
 var _anim: float = 0.0
 var _flare_t: float = 0.0
+## Hunt: the quarry (first enemy of the first wave), null before it comes.
+var quarry: Enemy
+## Guard: клад spots, carry progress (s) and carried-off flags, one per item.
+var items: Array[Vector2] = []
+var carry: Array[float] = []
+var gone: Array[bool] = []
 
 ## Sets up the site of encounter `p_info` in level room `p_lr` of `p_world`.
 func setup(p_world: World, p_lr: LevelRoom, p_info: Dictionary, rseed: int) -> void:
@@ -51,6 +61,50 @@ func setup(p_world: World, p_lr: LevelRoom, p_info: Dictionary, rseed: int) -> v
 		nest.world = world
 		nest.position = _far_mark()
 		world.add_child(nest)
+	if is_lamp():
+		add_to_group(&"vfx_lights")
+	if runner.win_rule() == "keep":
+		var n_items := int(runner.kind_row.get("items", 3))
+		items = item_spots(info.get("marks", []), n_items)
+		for j in items.size():
+			items[j] = lr.cell_floor(Vector2i(items[j]))
+		# Fewer marks than клады: the rest stand on the floor by the room centre.
+		var ci := Vector2i(int(chur_at.x / lr.cell), int(chur_at.y / lr.cell) - 1)
+		var step := 0
+		while items.size() < n_items and step < 8:
+			step += 1
+			var c := lr.stand_near(ci + Vector2i(ceili(step / 2.0) * 4 * (1 if step % 2 == 1 else -1), 0), int(info.room))
+			var at := lr.cell_floor(c)
+			if items.all(func(o: Vector2) -> bool: return o.distance_to(at) > lr.cell * 2.0):
+				items.append(at)
+		carry.resize(items.size())
+		carry.fill(0.0)
+		gone.resize(items.size())
+		gone.fill(false)
+
+## True for the lamp kind (GD-08).
+func is_lamp() -> bool:
+	return runner != null and bool(runner.kind_row.get(EncounterRunner.LAMP_KEY, false))
+
+## Up to `n` of the room's E cells `marks` spread over the room (left to right,
+## evenly picked), as Vector2 cells. Pure.
+static func item_spots(marks: Array, n: int) -> Array[Vector2]:
+	var cs: Array = marks.duplicate()
+	cs.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.x < b.x or (a.x == b.x and a.y < b.y))
+	var out: Array[Vector2] = []
+	if cs.is_empty() or n <= 0:
+		return out
+	for j in mini(n, cs.size()):
+		var idx := 0 if n == 1 else roundi(float(j) * float(cs.size() - 1) / float(n - 1))
+		out.append(Vector2(cs[idx] as Vector2i))
+	return out
+
+## The lit lamp's light for the darkness (group vfx_lights); none once out.
+func light_spots() -> Array[Vector4]:
+	var out: Array[Vector4] = []
+	if is_lamp() and not runner.lamp_out and runner.state != "failed":
+		out.append(Vector4(chur_at.x, chur_at.y - 150.0, float(runner.kind_row.get("light_r", 260.0)), float(runner.kind_row.get("light_a", 0.9))))
+	return out
 
 ## Room-rect inset the hero must be inside to start the encounter.
 static func trigger_rect(rc: Rect2, inset: float) -> Rect2:
@@ -98,8 +152,18 @@ func _physics_process(dt: float) -> void:
 			alive += 1
 			if chur_r > 0.0 and e.position.distance_to(chur_at) <= chur_r:
 				near += 1
-	for ev: Dictionary in runner.tick(sdt, { "alive": alive, "attackers": near, "nest_broken": nest == null or nest.dead }):
+	var ctx := { "alive": alive, "attackers": near, "nest_broken": nest == null or nest.dead }
+	if runner.win_rule() == "hunt":
+		ctx["quarry_dead"] = quarry != null and (not is_instance_valid(quarry) or quarry.dead)
+	if runner.win_rule() == "keep":
+		ctx["lost"] = _tick_items(sdt)
+	for ev: Dictionary in runner.tick(sdt, ctx):
 		match String(ev.ev):
+			"lamp_out":
+				if world.darkness:
+					world.darkness.hold = float(runner.kind_row.get("out_dark", 0.9))
+				_banner = "Лампа погасла!"
+				_banner_t = 1.6
 			"spawn":
 				_spawn_wave(runner.waves()[int(ev.wave)])
 			"brood":
@@ -131,7 +195,36 @@ func _lock() -> void:
 		_body.add_child(shape)
 	add_child(_body)
 
+## Guard: one carry step of every клад; returns how many are carried off.
+func _tick_items(dt: float) -> int:
+	var r := float(runner.kind_row.get("grab_r", 70.0))
+	var lost := 0
+	for j in items.size():
+		if gone[j]:
+			lost += 1
+			continue
+		var n := 0
+		for e in mine:
+			if is_instance_valid(e) and not e.dead and e.position.distance_to(items[j]) <= r:
+				n += 1
+		carry[j] = EncounterRunner.carry_step(carry[j], n, dt)
+		if carry[j] >= float(runner.kind_row.get("grab_t", 2.5)):
+			gone[j] = true
+			lost += 1
+			world.add_ring(items[j], 70.0)
+			_banner = "Вран унёс клад!"
+			_banner_t = 1.4
+	return lost
+
 func _end() -> void:
+	if world and world.darkness and is_lamp():
+		world.darkness.hold = 0.0
+	if runner.win_rule() == "hunt" and runner.state == "failed" and quarry and is_instance_valid(quarry) and not quarry.dead:
+		# The quarry got away: it leaves the room, no reward.
+		world.add_ring(quarry.position, 90.0)
+		quarry.queue_free()
+		_banner = "Беглец ушёл"
+		_banner_t = 1.6
 	_locks.clear()
 	if _body:
 		_body.queue_free()
@@ -185,7 +278,10 @@ func _spawn_wave(wave: Dictionary) -> void:
 		var p := Vector2(clampf(at.x + off.x, float(sp.x0) + 30.0, float(sp.x1) - 30.0), at.y + off.y)
 		if PackRecipes.flies(String(kinds[j]), table) and off.y == 0.0:
 			p.y -= rng.randf_range(140.0, 200.0)
-		mine.append(world.spawn_enemy(e, p, 9000 + int(info.room), false, rng.randi()))
+		var se := world.spawn_enemy(e, p, 9000 + int(info.room), false, rng.randi())
+		mine.append(se)
+		if runner.win_rule() == "hunt" and quarry == null:
+			quarry = se
 	world.add_ring(at, 90.0)
 
 func _spawn_point(kind: String) -> Vector2:
@@ -247,7 +343,16 @@ func _draw() -> void:
 	if runner == null:
 		return
 	if runner.win_rule() == "survive" and runner.state != "failed":
-		_draw_chur()
+		if is_lamp():
+			_draw_lamp()
+		else:
+			_draw_chur()
+	if runner.win_rule() == "keep":
+		_draw_items()
+	if runner.win_rule() == "hunt" and runner.state == "active" and quarry and is_instance_valid(quarry) and not quarry.dead:
+		var q := quarry.position + Vector2(0, -40)
+		draw_arc(q, 70.0 + sin(_anim * 6.0) * 6.0, 0.0, TAU, 32, INK, 7.0)
+		draw_arc(q, 70.0 + sin(_anim * 6.0) * 6.0, 0.0, TAU, 32, Color("#ff6a4a"), 3.0)
 	if runner.state == "active" or _banner_t > 0.0:
 		_draw_banner()
 
@@ -294,6 +399,45 @@ func _draw_chur() -> void:
 	if _flare_t > 0.0:
 		draw_circle(p + Vector2(0, -80), 400.0 * (1.0 - _flare_t), Color(CHUR_FIRE, 0.4 * _flare_t))
 
+## The lamp: a carved post with a glass lantern; the glow shrinks with its hp,
+## a dark cold lantern once out.
+func _draw_lamp() -> void:
+	var p := chur_at
+	var k := clampf(runner.chur_hp / maxf(1.0, float(runner.kind_row.get("chur_hp", 100.0))), 0.0, 1.0)
+	draw_rect(Rect2(p.x - 9, p.y - 120, 18, 120).grow(4), INK)
+	draw_rect(Rect2(p.x - 9, p.y - 120, 18, 120), CHUR_WOOD)
+	var box := Rect2(p.x - 22, p.y - 176, 44, 56)
+	draw_rect(box.grow(4), INK)
+	var glow := CHUR_FIRE if not runner.lamp_out else Color("#2a2a36")
+	draw_rect(box, Color(glow, 0.85))
+	draw_line(Vector2(p.x, box.position.y), Vector2(p.x, box.end.y), INK, 3.0)
+	draw_rect(Rect2(p.x - 28, p.y - 186, 56, 12).grow(2), INK)
+	draw_rect(Rect2(p.x - 28, p.y - 186, 56, 12), CHUR_WOOD.darkened(0.2))
+	if not runner.lamp_out:
+		var f := 14.0 + 10.0 * k + sin(_anim * 9.0) * 2.0
+		draw_circle(box.get_center(), f, Color(1.0, 0.95, 0.75, 0.9))
+		draw_circle(box.get_center(), float(runner.kind_row.get("light_r", 260.0)) * (0.35 + 0.65 * k), Color(CHUR_FIRE, 0.06))
+	if runner.state == "active":
+		draw_arc(p, float(runner.kind_row.get("chur_r", 0.0)), PI, TAU, 40, Color(CHUR_FIRE if not runner.lamp_out else MOON, 0.35), 3.0)
+	if _flare_t > 0.0:
+		draw_circle(p + Vector2(0, -80), 400.0 * (1.0 - _flare_t), Color(CHUR_FIRE, 0.4 * _flare_t))
+
+## Guard: the клады (small iron-bound chests) and the carry rings over them.
+func _draw_items() -> void:
+	for j in items.size():
+		if gone[j]:
+			continue
+		var c := items[j]
+		var body := Rect2(c.x - 26, c.y - 34, 52, 34)
+		draw_rect(body.grow(4), INK)
+		draw_rect(body, Color("#7a5230"))
+		draw_rect(Rect2(c.x - 26, c.y - 34, 52, 8), Color("#c9a24a"))
+		draw_rect(Rect2(c.x - 5, c.y - 24, 10, 10), Color("#c9a24a"))
+		var g := carry[j] / maxf(0.1, float(runner.kind_row.get("grab_t", 2.5)))
+		if g > 0.0:
+			draw_arc(c + Vector2(0, -18), 44.0, -PI * 0.5, -PI * 0.5 + TAU * g, 32, INK, 7.0)
+			draw_arc(c + Vector2(0, -18), 44.0, -PI * 0.5, -PI * 0.5 + TAU * g, 32, Color("#ff6a4a"), 3.0)
+
 func _draw_banner() -> void:
 	var font := ThemeDB.fallback_font
 	var base := world.player.position + Vector2(-400, -260) if world and world.player else chur_at
@@ -301,10 +445,16 @@ func _draw_banner() -> void:
 	match runner.win_rule():
 		"survive":
 			if runner.state == "active":
-				line = "%s  Чур: %d с" % [line, ceili(maxf(0.0, float(runner.kind_row.get("survive", 30.0)) - runner.t))]
+				line = ("%s  Лампа: %d с" if is_lamp() else "%s  Чур: %d с") % [line, ceili(maxf(0.0, float(runner.kind_row.get("survive", 30.0)) - runner.t))]
 		"nest":
 			if runner.state == "active" and nest and not nest.dead:
 				line = "%s  Гнездо: %d" % [line, nest.hits_max - nest.hits]
+		"hunt":
+			if runner.state == "active":
+				line = "%s  Беглец: %d с" % [line, ceili(maxf(0.0, float(runner.kind_row.get("time_max", 20.0)) - runner.t))]
+		"keep":
+			if runner.state == "active":
+				line = "%s  Клад: %d из %d" % [line, gone.count(false), items.size()]
 	if line.strip_edges() == "":
 		return
 	draw_string_outline(font, base, Loc.t(line.strip_edges()), HORIZONTAL_ALIGNMENT_CENTER, 800, UiFont.px(30), 10, INK)

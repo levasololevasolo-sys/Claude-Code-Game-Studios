@@ -22,7 +22,7 @@ func _ready() -> void:
 func _physics_process(dt: float) -> void:
 	_t += dt
 	var p := world.player if world else null
-	near = p != null and is_instance_valid(p) and not p.dead and absf(p.position.x - position.x) < Tune.f("drop_reach")
+	near = p != null and is_instance_valid(p) and not p.dead and absf(p.position.x - position.x) < Tune.f("drop_reach") * RodRunes.reach_mult(p.build)  # Тяга добычи
 	if near and not p.scripted and Input.is_action_just_pressed(&"interact"):
 		take()
 	queue_redraw()
@@ -92,6 +92,17 @@ func _draw() -> void:
 
 static var _item_lines: Dictionary = {}
 
+## Badge of a weapon with its own moveset (GD-04, weapons.json moves).
+const OWN_MOVES: String = "Своя связка"
+
+## The «Своя связка» plate at `pos` (left of its baseline), gold on dark.
+static func _own_moves_badge(ci: CanvasItem, font: Font, pos: Vector2) -> void:
+	var t := Loc.t(OWN_MOVES)
+	var w := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(12)).x + 10.0
+	ci.draw_rect(Rect2(pos.x, pos.y - 11, w, 15), Color(0.35, 0.24, 0.06, 0.9))
+	ci.draw_rect(Rect2(pos.x, pos.y - 11, w, 15), Color("#ffd27a"), false, 1.0)
+	ci.draw_string(font, Vector2(pos.x + 5, pos.y), t, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(12), Color("#ffd27a"))
+
 ## The lore line of weapon kind `id` (dialogue.json item_lines), "" when none.
 static func item_line(id: String) -> String:
 	if _item_lines.is_empty():
@@ -118,6 +129,8 @@ func _draw_card(font: Font) -> void:
 			continue
 		draw_string(font, Vector2(cx[i], top + 46), Loc.t(String(w.row().get("name", w.id))), HORIZONTAL_ALIGNMENT_LEFT, 160, UiFont.px(15), w.colour())
 		draw_stars(self, Vector2(cx[i], top + 60), w.q, 6.0)
+		if w.kind == Weapon.ARM and w.own_moves():
+			_own_moves_badge(self, font, Vector2(cx[i] + 52, top + 52))
 		var af := String(w.affix_row().get("name", "—"))
 		draw_string(font, Vector2(cx[i], top + 172), Loc.t(af), HORIZONTAL_ALIGNMENT_LEFT, 160, UiFont.px(13), Color("#ffd27a") if w.affix != "" else Color(1, 1, 1, 0.4))
 		if w.kind == Weapon.ARM:
@@ -137,6 +150,8 @@ func _draw_card(font: Font) -> void:
 		if not is_equal_approx(float(a[key]), float(b[key])):
 			_arrow(self, Vector2(cx[1] + 100, ry - 5), float(b[key]) > float(a[key]))
 	var tip := String(weapon.row().get("tip", ""))
+	if weapon.kind == Weapon.ARM and weapon.own_moves():
+		tip = OWN_MOVES + " · " + tip  # GD-04: «Своя связка» heads the tip
 	if weapon.kind == Weapon.SUB and world and world.player:
 		var g := world.player.build.slot_god("strike")
 		var gname := String((Tune.table("gods").get(g, {}) as Dictionary).get("name", "")) if g != "" and g != "rod" else "нет"

@@ -120,7 +120,7 @@ func _paint(ci: CanvasItem) -> void:
 	# Larger text (UX-1): two columns, «Руны» left and the rest right, so the
 	# page stays on one screen; text lines get the column's width.
 	var two := k > 1.0
-	var x0 := X1 if two else x0
+	var x0 := X1 if two else X0
 	var tw := TW1 if two else 790.0
 	var heads := 0
 	var rows_col := _rows.size()

@@ -45,6 +45,8 @@ var pull_t: float = 0.0
 var boom_t: float = 0.0
 ## The beam rectangle (for drawing).
 var beam: Rect2 = Rect2()
+## An Эхо Вспышки repeat (SD-04): its hits carry mods.echo.
+var echo: bool = false
 var _done: bool = false
 
 ## Prepares a Flare of `p_shape` at power `p` for `p_hero`. Call before add_child.
@@ -207,6 +209,8 @@ func _strike(e: Enemy, from_x: float, kb: float) -> void:
 	var hit := Hit.make(Hit.Kind.FLARE, dmg * Legacy.boss_k(e.boss), from_x, k)  # «На хозяина»
 	hit.source = hero
 	hit.mods["flare_power"] = power
+	if echo:
+		hit.mods["echo"] = true
 	FlareElement.apply(element, hit, power, Tune.data, b)
 	if not e.boss:
 		hit.stun = maxf(hit.stun, float(TrophyRules.passive(world, "flare_stun").get("stun", 0.0)))  # Звено (БС-1)
