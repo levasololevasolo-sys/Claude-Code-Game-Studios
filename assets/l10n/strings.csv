@@ -3874,3 +3874,5 @@
 "room_templates_bridge.json:templates[br_hall_hero]/name","Щит героя","The Hero's Shield","room_templates_bridge.json:templates[br_hall_hero]/name"
 "room_templates_koschei.json:templates[ko_hall_01]/name","Казна Кощея","Koschei's Treasury","room_templates_koschei.json:templates[ko_hall_01]/name"
 "room_templates_koschei.json:templates[ko_arena_01]/name","Зал двух светцов","Hall of Two Lamps","room_templates_koschei.json:templates[ko_arena_01]/name"
+"gd:385b93e68a"," (добывается: %s)"," (found in: %s)","src/base/shop_rules.gd"
+"gd:12cc934162"," · отдать: "," · give: ","src/base/base.gd"

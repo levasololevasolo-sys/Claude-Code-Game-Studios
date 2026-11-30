@@ -118,7 +118,7 @@ func _run() -> void:
 	await _frames(3)
 	# Капище
 	game.meta.embers = 50000
-	game.meta.res = { "gears": 1000, "bronze": 1000, "pearls": 1000, "cinder": 200, "gold": 200, "cores": 40 }
+	game.meta.res = { "gears": 1000, "bronze": 1000, "pearls": 1000, "cinder": 500, "gold": 500, "cores": 40 }
 	await _walk_to(_station_x("chur"))
 	b.use("chur")
 	await _wait(func() -> bool: return b.screen is DialogueBox, 60)
@@ -136,6 +136,10 @@ func _run() -> void:
 	var e0: int = game.meta.embers
 	kap.pick(kids.size())
 	_check(int(game.meta.up.offer) == 1 and game.meta.embers == e0 - 500, "offering to Род: 500 embers, count 1")
+	# Economy review 2026-11-30: the same offering paid in Кощеево злато (rows: embers, cinder, gold).
+	var au0: int = int(game.meta.res.gold)
+	kap.pick(kids.size() + 2)
+	_check(int(game.meta.up.offer) == 2 and int(game.meta.res.gold) == au0 - 46, "offering to Род in gold: 46, count 2")
 	kap.sel = kids.size()
 	kap.queue_redraw()
 	await _frames(4)
@@ -222,10 +226,10 @@ func _run() -> void:
 		var g0 := int(game.meta.res.gears)
 		(b.screen as ShopScreen).pick(0)
 		_check(int(game.meta.res.gears) == g0 - 3, "Офеня's barter takes 3 gears")
-		# LD-5: with cinder in the bank Офеня also takes it one for one (row 6 = cinder -> gears).
+		# LD-5: with cinder in the bank Офеня also takes it two for one (row 6 = cinder -> gears).
 		var c0 := int(game.meta.res.cinder)
 		(b.screen as ShopScreen).pick(6)
-		_check(int(game.meta.res.cinder) == c0 - 1, "Офеня takes 1 калёный камень for 1 болотное железо")
+		_check(int(game.meta.res.cinder) == c0 - 2, "Офеня takes 2 калёный камень for 1 болотное железо")
 		await _frames(4)
 		await _shot("base-ofenya-trade.png")
 		(b.screen as ShopScreen).close()

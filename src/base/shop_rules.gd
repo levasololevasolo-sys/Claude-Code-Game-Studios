@@ -59,7 +59,7 @@ static func price_parts(meta: MetaState, cost: Dictionary) -> Array:
 		var need := int(res[k])
 		var have := int(meta.res.get(k, 0))
 		var ok := have >= need
-		out.append({ "text": ("%s %d" % [RunDirector.res_name(k), need]) if ok else ("%s %d/%d" % [RunDirector.res_name(k), have, need]), "ok": ok })
+		out.append({ "text": ("%s %d" % [RunDirector.res_name(k), need]) if ok else ("%s %d/%d" % [RunDirector.res_name(k), have, need]) + where_hint(k, have), "ok": ok })
 	return out
 
 # ---------------- armor (Потап) ----------------
@@ -111,8 +111,20 @@ static func have_need_text(meta: MetaState, cost: Dictionary, miss: Dictionary) 
 	for k: String in miss:
 		var have := meta.embers if k == "embers" else int(meta.res.get(k, 0))
 		var need := int(cost.get("embers", 0)) if k == "embers" else int(res.get(k, 0))
-		parts.append(Loc.t("%s: есть %d из %d") % [Loc.t("угли") if k == "embers" else Loc.t(RunDirector.res_name(k)), have, need])
+		parts.append(Loc.t("%s: есть %d из %d") % [Loc.t("угли") if k == "embers" else Loc.t(RunDirector.res_name(k)), have, need] + where_hint(k, have))
 	return ", ".join(parts)
+
+## « (добывается: Калинов мост)» for a location resource the bank has none of
+## (game-design review 2026-11-30: the player must see where cinder / gold come
+## from); "" otherwise.
+static func where_hint(k: String, have: int) -> String:
+	if have > 0 or k == "embers" or k == "cores":
+		return ""
+	var rows: Dictionary = Tune.table("locations")
+	for id: String in rows:
+		if rows[id] is Dictionary and String(rows[id].get("res", "")) == k and int(id) >= 4:
+			return Loc.t(" (добывается: %s)") % Loc.t(String(rows[id].get("name", "")))
+	return ""
 
 ## The nearest armor goal for the run summary (review P0-8): "Можно купить у
 ## Потапа: Шлем, ярус 2" when a tier is affordable now, else the one that
@@ -225,10 +237,28 @@ static func offering_price(n: int, cfg: Dictionary) -> int:
 static func offering_bonus(n: int, cfg: Dictionary) -> float:
 	return minf(float(n) * float(cfg.get("bonus", 0.01)), float(cfg.get("bonus_cap", 0.25)))
 
-## Makes the next offering; false when short of embers.
-static func make_offering(meta: MetaState, cfg: Dictionary) -> bool:
+## Price of the next offering paid in resource `res` (cfg.alt[res] × grow^n,
+## cinder / gold of locations 4-5); 0 when `res` is not accepted. Pure.
+static func offering_alt_price(n: int, res: String, cfg: Dictionary) -> int:
+	var alt: Dictionary = cfg.get("alt", {})
+	if not alt.has(res):
+		return 0
+	return roundi(float(alt[res]) * pow(float(cfg.get("grow", 1.15)), n))
+
+## Cost of the next offering: in embers, or (`res` != "embers") in cfg.alt[res].
+static func offering_cost(meta: MetaState, cfg: Dictionary, res: String = "embers") -> Dictionary:
 	var n := int(meta.up.get("offer", 0))
-	if not pay(meta, { "embers": offering_price(n, cfg) }):
+	if res == "embers":
+		return { "embers": offering_price(n, cfg) }
+	var p := offering_alt_price(n, res, cfg)
+	return { "res": { res: p } } if p > 0 else {}
+
+## Makes the next offering, paid in embers or (`res`) in a cfg.alt resource;
+## false when short or `res` is not accepted.
+static func make_offering(meta: MetaState, cfg: Dictionary, res: String = "embers") -> bool:
+	var n := int(meta.up.get("offer", 0))
+	var cost := offering_cost(meta, cfg, res)
+	if cost.is_empty() or not pay(meta, cost):
 		return false
 	meta.up["offer"] = n + 1
 	return true

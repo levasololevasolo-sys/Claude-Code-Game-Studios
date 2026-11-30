@@ -26,10 +26,10 @@
     "wide":   { "name": "Широкий выбор", "text": "в первом выборе рун локации 4 варианта", "prices": [400] },
     "purse":  { "name": "Крепкая сума", "text": "при гибели и уходе остаётся больше углей: 70% → 78% → 85%", "prices": [200, 500], "keep": [0.78, 0.85] }
   },
-  "_offering": "Подношение Роду (fix-plan P1-6, endless ember sink): price = embers × grow^n for the n-th offering (n from meta.up.offer); each one adds bonus to the embers a run banks, up to bonus_cap; past the cap it is honour only.",
-  "offering": { "name": "Подношение Роду", "embers": 500, "grow": 1.15, "bonus": 0.01, "bonus_cap": 0.25 },
+  "_offering": "Подношение Роду (fix-plan P1-6, endless ember sink): price = embers × grow^n for the n-th offering (n from meta.up.offer); each one adds bonus to the embers a run banks, up to bonus_cap; past the cap it is honour only. alt (economy review 2026-11-30, the endless sink of the late resources): the same offering may be paid alt[res] × grow^n of cinder or gold instead; one ladder, one counter.",
+  "offering": { "name": "Подношение Роду", "embers": 500, "grow": 1.15, "bonus": 0.01, "bonus_cap": 0.25, "alt": { "cinder": 40, "gold": 40 } },
   "_trade": "Офеня's barter (fix-plan P1-6): give `give` of one resource and `embers` embers, take 1 of another. ids: the resources he trades.",
   "trade": { "give": 3, "embers": 60, "ids": ["gears", "bronze", "pearls"] },
-  "_late_trade": "LD-5: Офеня takes the resources of locations 4-5 (cinder, gold) one for one, for `embers` embers, into any of trade.ids; nothing is traded into them. The rows show only while the bank holds some.",
-  "late_trade": { "give": 1, "embers": 20, "ids": ["cinder", "gold"] }
+  "_late_trade": "LD-5: Офеня takes the resources of locations 4-5 (cinder, gold) `give` for one (economy review 2026-11-30: 1:1 made them a universal currency), for `embers` embers, into any of trade.ids; nothing is traded into them. The rows show only while the bank holds some.",
+  "late_trade": { "give": 2, "embers": 25, "ids": ["cinder", "gold"] }
 }

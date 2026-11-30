@@ -20,6 +20,20 @@ const VERSION: int = 5
 const LATE_MOVES: Array = [["gorynych", "gears", "cinder"], ["koschei", "pearls", "gold"]]
 const LATE_SHARE: int = 40
 
+## How much of late resource `res` the armor still needs: armor.json late.n
+## for each slot taking `res` that is below late.tier (systems review
+## 2026-11-30: a save that already bought tier 4 paid its own resource in full
+## and must not have it turned into cinder / gold it cannot use).
+static func late_need(armor: Dictionary, res: String) -> int:
+	var cfg: Dictionary = Tune.table("armor")
+	var late: Dictionary = cfg.get("late", {})
+	var need := 0
+	for slot: String in cfg.get("slots", {}):
+		var row: Dictionary = cfg.slots[slot]
+		if String(row.get("late", "")) == res and int(armor.get(slot, 0)) < int(late.get("tier", 99)):
+			need += int(late.get("n", 0))
+	return need
+
 ## Writes `data` (version is added) to `path`. False on any failure.
 static func write(path: String, data: Dictionary) -> bool:
 	var d := data.duplicate(true)
@@ -133,13 +147,15 @@ static func migrate(d: Dictionary) -> Dictionary:
 		# their own cinder / gold; before, they dropped gears / pearls into the
 		# same bank. Each clear of a location (its boss beaten) moves its share
 		# back: LATE_SHARE of gears to cinder per Горыныч, of pearls to gold per
-		# Кощей, never more than the bank holds.
+		# Кощей, never more than the bank holds nor than the armor still needs
+		# (late_need).
 		var meta5: Dictionary = out.get("meta", {}) if out.get("meta") is Dictionary else {}
 		var res5: Dictionary = meta5.get("res", {}) if meta5.get("res") is Dictionary else {}
 		var b5: Dictionary = meta5.get("bosses", {}) if meta5.get("bosses") is Dictionary else {}
+		var arm5: Dictionary = meta5.get("armor", {}) if meta5.get("armor") is Dictionary else {}
 		for row: Array in LATE_MOVES:
 			var have := int(res5.get(row[1], 0))
-			var n := mini(have, int(b5.get(row[0], 0)) * LATE_SHARE)
+			var n := mini(mini(have, int(b5.get(row[0], 0)) * LATE_SHARE), late_need(arm5, String(row[2])))
 			res5[row[1]] = have - n
 			res5[row[2]] = int(res5.get(row[2], 0)) + n
 		meta5["res"] = res5

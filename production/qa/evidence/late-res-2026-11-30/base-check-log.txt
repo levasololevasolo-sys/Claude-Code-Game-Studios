@@ -1,6 +1,6 @@
-  rune taken: kupala_d (offer ["kupala_d", "kupala_s", "kupala_a"])
-  prebuild level tier 1 seed 261684872 on a worker thread
-  run ended (dead): Где: Топь Кикиморы, комната 1 | Сложность: Былина | Комнат зачищено: 0   Убито врагов: 0   Хозяев логова повержено: 0 | Дары богов в этом забеге: |   Рывок — Купальская роса (ур. 1) | Добыча забега: угли 0    | Банк углей: 0 → 0   (забегов всего: 1) | Цель у Потапа: Голова, ярус 1. Не хватает: угли: есть 0 из 300, болотное железо: есть 0 из 24 | На месте гибели остался узел: 0 углей, его сторожит Трясинник
+  rune taken: kupala_a (offer ["kupala_a", "kupala_f", "kupala_d"])
+  prebuild level tier 1 seed 81801541 on a worker thread
+  run ended (dead): Где: Топь Кикиморы, комната 1 | Сложность: Былина | Комнат зачищено: 0   Убито врагов: 0   Хозяев логова повержено: 0 | Дары богов в этом забеге: |   Сияние — Купальское сияние (ур. 1) | Добыча забега: угли 0    | Банк углей: 0 → 0   (забегов всего: 1) | Цель у Потапа: Голова, ярус 1. Не хватает: угли: есть 0 из 300, болотное железо: есть 0 из 24 | На месте гибели остался узел: 0 углей, его сторожит Трясинник
   bylina: Пошёл Нитка в Топь Кикиморы. Сапоги не жалел, они и так чужие. / Ничего он ещё не умел. Ни бить, ни прыгать. Учился по дороге, на чужих зубах. / Да налетело на него с разбегу — . Кто с разбегу, того обходить надо.
 OK   summary after the run
   enter base: visit 1, lines ["dolya", "potap", "sova", "bayun", "chur"], save true
@@ -19,6 +19,7 @@ OK   Капище menu opens after Чур's line
 OK   Второй взгляд bought: reroll 1, embers 49940
 OK   Крепкая сума level 1
 OK   offering to Род: 500 embers, count 1
+OK   offering to Род in gold: 46, count 2
 screenshot base-kapishe-offering.png
 OK   Луч bought and worn at Сова
 OK   Сова opens «Летопись Нави»
@@ -34,7 +35,7 @@ OK   Рогатина bought and taken to the start
 screenshot base-potap-weapons.png
 screenshot base-potap-weapons-scrolled.png
 OK   Офеня's barter takes 3 gears
-OK   Офеня takes 1 калёный камень for 1 болотное железо
+OK   Офеня takes 2 калёный камень for 1 болотное железо
 screenshot base-ofenya-trade.png
 OK   the Пророк opens the Пепел list
 OK   vows taken: Пепел 4, hp ×1.40
@@ -45,13 +46,13 @@ OK   hero look: tier 5
 screenshot base-hero-armored.png
 OK   save v5 holds armor { "arms": 4.0, "cloak": 4.0, "head": 4.0, "legs": 4.0, "torso": 4.0 } and said lines
   gate: new run
-  patrons: ["kupala", "perun", "stribog", "zhiva"] (duo pairs 6)
-  new run seed 1566375442, finished runs 1, gods open ["kupala", "perun", "stribog", "zhiva"], door types ["god", "loot", "heal", "rod", "arms", "surica"]
+  patrons: ["kupala", "perun", "veles", "zhiva"] (duo pairs 6)
+  new run seed 40145129, finished runs 1, gods open ["kupala", "perun", "veles", "zhiva"], door types ["god", "loot", "heal", "rod", "arms", "surica"]
   prebuilt level used (waited 0 ms, built in the background)
-  grudge: knot laid in section 1 (pack 5), 0 embers, guard crawler
-  enter level tier 1 seed 261684872: 47 rooms, 2 forks (2,2 trails), 16 packs, 6 chests, attempts 1, reward 1 { "type": "loot", "god": "" }
-  start offer: stribog
-  god voice stribog: Не держись за землю.
+  grudge: knot laid in section 1 (pack 2), 0 embers, guard crawler
+  enter level tier 1 seed 81801541: 55 rooms, 2 forks (3,3 trails), 15 packs, 8 chests, attempts 1, reward 1 { "type": "loot", "god": "" }
+  start offer: kupala
+  god voice kupala: Ночь короткая. Успевай.
 OK   the gate starts a new run
 OK   new run: armored hero (tier 5), amulet beam
 DONE: 0 failed checks

@@ -641,14 +641,15 @@ func _open_menu(kind: String) -> void:
 			var ids: Array = (base.kapishe as Dictionary).keys()
 			scr.title = "Капище Рода — правила забега"
 			var off: Dictionary = base.get("offering", {})
+			var pays := offering_pays(meta, off)
 			scr.rows_fn = func() -> Array:
 				var r := _up_rows(base, ids)
-				if not off.is_empty():
-					r.append(_offering_row(off))
+				for res: String in pays:
+					r.append(_offering_row(off, res))
 				return r
 			scr.pick_fn = func(i: int) -> void:
 				if i >= ids.size():
-					if ShopRules.make_offering(meta, off):
+					if i - ids.size() < pays.size() and ShopRules.make_offering(meta, off, pays[i - ids.size()]):
 						_changed()
 				elif ShopRules.buy_up(meta, ids[i], base):
 					_changed()
@@ -774,7 +775,7 @@ static func trade_offers(meta: MetaState, cfg: Dictionary, late: Dictionary) -> 
 		return out
 	var lc := late.duplicate()
 	lc["from"] = late.get("ids", [])
-	lc["ids"] = (late.get("ids", []) as Array) + (cfg.get("ids", []) as Array)
+	lc["ids"] = cfg.get("ids", [])  # into base resources only: no cinder <-> gold
 	for a: String in late.get("ids", []):
 		if int(meta.res.get(a, 0)) <= 0:
 			continue
@@ -792,7 +793,21 @@ func _trade_rows(pairs: Array) -> Array:
 			"sub": "отдать: " + ShopRules.cost_text(cost), "enabled": ok, "note": "" if ok else "Не хватает" })
 	return out
 
-func _offering_row(off: Dictionary) -> Dictionary:
+## How the Подношение can be paid: "embers", then each `off.alt` resource
+## (cinder, gold) the bank holds when the menu opens. [] without an offering.
+static func offering_pays(m: MetaState, off: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	if off.is_empty():
+		return out
+	out.append("embers")
+	for k: String in off.get("alt", {}):
+		if int(m.res.get(k, 0)) > 0:
+			out.append(k)
+	return out
+
+func _offering_row(off: Dictionary, res: String = "embers") -> Dictionary:
+	if res != "embers":
+		return _offering_alt_row(off, res)
 	var n := int(meta.up.get("offer", 0))
 	var p := ShopRules.offering_price(n, off)
 	var b := ShopRules.offering_bonus(n, off)
@@ -801,6 +816,18 @@ func _offering_row(off: Dictionary) -> Dictionary:
 	sub += (" → +%d%%" % roundi(nb * 100.0)) if nb > b else " (предел; дальше — только честь)"
 	sub += " · подношений %d · угли %d" % [n, p]
 	return { "text": String(off.get("name", "Подношение Роду")), "sub": sub, "enabled": meta.embers >= p, "note": "" if meta.embers >= p else "Не хватает углей" }
+
+## The Подношение paid in a late resource (cinder / gold): same ladder and bonus.
+func _offering_alt_row(off: Dictionary, res: String) -> Dictionary:
+	var n := int(meta.up.get("offer", 0))
+	var cost := ShopRules.offering_cost(meta, off, res)
+	var ok := ShopRules.can_pay(meta, cost)
+	var b := ShopRules.offering_bonus(n, off)
+	var nb := ShopRules.offering_bonus(n + 1, off)
+	var sub := "углей из забега в банк +%d%%" % roundi(b * 100.0)
+	sub += (" → +%d%%" % roundi(nb * 100.0)) if nb > b else " (предел; дальше — только честь)"
+	sub += " · отдать: " + ShopRules.cost_text(cost)
+	return { "text": "%s — %s" % [String(off.get("name", "Подношение Роду")), RunDirector.res_name(res)], "sub": sub, "enabled": ok, "note": "" if ok else "Не хватает" }
 
 ## «Пепел 4 из 6 · углей ×1.4» for the Пророк's bank line.
 func _ash_line(at: Dictionary) -> String:
