@@ -268,7 +268,10 @@ func _mini_boss(tier: int) -> void:
 	_control_back(tier, id)
 	await _shot("arena-%d-%s-after.png" % [tier, id])
 	# The trophy, taken the way a player does.
+	# the loop awaits, and a taken pickup (or a drop) can be freed meanwhile
 	for c in _w.get_children():
+		if not is_instance_valid(c):
+			continue
 		if c is TrophyPickup and not (c as TrophyPickup).taken:
 			_tp(Vector2(c.position.x - 30.0, c.position.y))
 			await _frames(5)
