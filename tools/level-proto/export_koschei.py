@@ -27,7 +27,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib_build import Lib, canvas, door, rect, row, put, ceiling, ledge  # noqa: E402
 
-L = Lib("ko", oneway="=", hazard="^", gates="Q")
+L = Lib("ko", oneway="=r", hazard="^", gates="Q")
 
 LEGEND = {
     "#": "твердь (сухой камень)", ".": "пусто", "=": "полка (ловит сверху, вниз+прыжок сквозь)",
@@ -529,7 +529,12 @@ def main():
             "сухие прямоугольники, цепи, симметрия; светцы Y, решётки Q, места Истукана T, маятники M, "
             "Дубовая тропа (kind secret_trail: o, a, w). reach — решётки открыты (светцы горят), reach_dark — закрыты. "
             "Клетка 40 px, модуль 16x9 клеток, grid: строка 0 сверху.")
+    # LR-50/51: rooms under the open sky from tools/level-proto/room_kit.py.
+    import export_world as EW
+    kit_problems = EW.build(EW.KO, EW.KOSCHEI_OPEN, L)
+    LEGEND.update({k: v for k, v in EW.NEW_LEGEND.items() if k not in LEGEND})
     out, problems = L.export(path, note, LEGEND)
+    problems += kit_problems
     # Two-way rooms (owner 2026-11-30): every socket reaches every other one.
     import json
     import two_way

@@ -33,8 +33,9 @@ NO_ENEMY_KINDS = {"entry", "fork", "altar", "junction", "lairgate", "nook", "sec
 class Theme:
     """Letters and words of one location."""
 
-    def __init__(self, prefix, haz="^", hum="=", water=None, ice=False):
+    def __init__(self, prefix, haz="^", hum="=", water=None, ice=False, post=None):
         self.prefix = prefix
+        self.post = post        # post(room): location touches after a room is drawn
         self.haz = haz          # floor hazard on the walking row (pit spikes, thorns)
         self.hum = hum          # hummock / stump platform (B on the Swamp)
         self.water = water      # standing water on the walking row ('~' on the Swamp)
