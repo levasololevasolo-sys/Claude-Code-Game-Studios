@@ -50,4 +50,4 @@ func _run() -> void:
 			await _frames(2)
 			n += 1
 	print("[portrait-gallery] done: %d shot(s)" % n)
-	get_tree().quit(0 if n > 0 else 1)
+	CheckExit.quit(self, 0 if n > 0 else 1)
