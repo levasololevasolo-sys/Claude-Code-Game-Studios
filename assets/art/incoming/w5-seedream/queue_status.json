@@ -31,25 +31,6 @@
    "room_morena_frozen_boat",
    "room_bridge_fallen_span"
   ],
-  "portraits": [
-   "portrait_dolya",
-   "portrait_dolya_sister",
-   "portrait_bayun",
-   "portrait_chur",
-   "portrait_potap",
-   "portrait_sova",
-   "portrait_morena",
-   "portrait_prorok",
-   "portrait_ofenya",
-   "portrait_yaga",
-   "portrait_koschei",
-   "portrait_voice",
-   "portrait_rs_gorazd",
-   "portrait_rs_milava",
-   "portrait_rs_ratibor",
-   "portrait_rs_budimir",
-   "portrait_rs_nezhdan"
-  ],
   "mobs (reference mode, from in-game sprites)": [
    "lesavka set (15 more)",
    "bat (spit, death redo)",
@@ -66,7 +47,8 @@
    "fx decoys/lamp/flash wave (local ComfyUI)",
    "Navi kinds x6 (cut)",
    "Solovey, Koschei chains, Gorynych (wait for GPT)",
-   "tema5 portraits gorynych/likho/kikimora/miron (done by another thread)"
+   "tema5 portraits gorynych/likho/kikimora/miron (done by another thread)",
+   "dialogue portraits x17 (queue 660-676): done by local generation per art-requests/npc-portraits/ORDER.md; the Voice is not drawn"
   ],
   "tema5 (to add to the queue): souls, family_tree, meetings yaga_hut + likho_deal, Perun replacement, keyart": []
  }
