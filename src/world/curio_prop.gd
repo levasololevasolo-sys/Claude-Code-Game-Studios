@@ -57,7 +57,7 @@ func _draw() -> void:
 		_draw_shape()
 	var font := UiFont.get_font()
 	if near and not used:
-		draw_string(font, Vector2(-120, -130), Loc.t("E — %s" % String(row.get("name", "диковина"))), HORIZONTAL_ALIGNMENT_CENTER, 240, UiFont.px(16), Color(1, 1, 1, 0.9))
+		draw_string(font, Vector2(-120, -130), GameSettings.prompt("E — %s" % String(row.get("name", "диковина"))), HORIZONTAL_ALIGNMENT_CENTER, 240, UiFont.px(16), Color(1, 1, 1, 0.9))
 	if used and (near or _show_t > 0.0):
 		var txt := String(row.get("line", ""))
 		var r := Rect2(-220, -210, 440, 70)
