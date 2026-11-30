@@ -21,6 +21,13 @@ var summary_of: Callable = SaveSlots.slot_summary
 ## The game's name as the logo shows it: project.godot's application/config/name
 ## (also the window title and the export's product name), never translated.
 const TITLE_FALLBACK: String = "Chur: Last Light of Nav"
+## The painted logo and menu key art (tools/asset-pipeline/navart/menu_art.py);
+## without them the menu shows the title text and the village.
+const LOGO: String = "res://assets/art/ui/logo_chur.webp"
+const KEYART: String = "res://assets/art/ui/keyart_menu.webp"
+## Logo box on the 1920x1080 menu (the art is 1355x486, kept in aspect).
+const LOGO_POS: Vector2 = Vector2(130, 92)
+const LOGO_SIZE: Vector2 = Vector2(760, 273)
 
 ## Last used slot (0 = none), injectable for tests.
 var last: int = -1
@@ -42,15 +49,19 @@ func _ready() -> void:
 	bg.color = Color(0.02, 0.03, 0.04, 1.0)
 	bg.size = size
 	add_child(bg)
-	# the painted village behind the menu (approved art), dimmed for the text
-	for path: String in ["res://assets/art/backgrounds/hub/far_1.webp", "res://assets/art/backgrounds/hub/mid_1.webp"]:
+	# the menu key art (cloud order У1: the bridge, Ждан, the Змей; its left 60 % is
+	# painted dark for the menu), else the painted village dimmed for the text
+	var bg_paths: Array[String] = [KEYART]
+	if not ResourceLoader.exists(KEYART):
+		bg_paths = ["res://assets/art/backgrounds/hub/far_1.webp", "res://assets/art/backgrounds/hub/mid_1.webp"]
+	for path: String in bg_paths:
 		if ResourceLoader.exists(path):
 			var pic := TextureRect.new()
 			pic.texture = load(path) as Texture2D
 			pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 			pic.size = size
-			pic.modulate = Color(0.5, 0.5, 0.55)
+			pic.modulate = Color.WHITE if path == KEYART else Color(0.5, 0.5, 0.55)
 			pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			add_child(pic)
 	var grad := Gradient.new()
@@ -66,18 +77,32 @@ func _ready() -> void:
 	left.size = Vector2(size.x * 0.6, size.y)
 	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(left)
-	var logo := Label.new()
-	logo.text = game_title()
-	UiFont.size_to(logo, 88)
-	UiFont.title_to(logo)
-	logo.add_theme_color_override("font_color", Color("#e0c27a"))
-	logo.position = Vector2(160, 200)
-	add_child(logo)
+	var painted := ResourceLoader.exists(LOGO)
+	if painted:
+		# the painted logo (У1): «CHUR: Last Light of Nav», carved old gold
+		var art := TextureRect.new()
+		art.name = "Logo"
+		art.texture = load(LOGO) as Texture2D
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
+		art.size = LOGO_SIZE
+		art.position = LOGO_POS
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(art)
+	else:
+		var logo := Label.new()
+		logo.name = "Logo"
+		logo.text = game_title()
+		UiFont.size_to(logo, 88)
+		UiFont.title_to(logo)
+		logo.add_theme_color_override("font_color", Color("#e0c27a"))
+		logo.position = Vector2(160, 200)
+		add_child(logo)
 	var sub := Label.new()
 	sub.text = Loc.t("сказ о павшем богатыре")
 	UiFont.size_to(sub, 30)
 	sub.add_theme_color_override("font_color", Color(0.7, 0.68, 0.6))
-	sub.position = Vector2(170, 330)
+	sub.position = Vector2(170, 372 if painted else 330)
 	add_child(sub)
 	_title = Label.new()
 	UiFont.size_to(_title, 40)
