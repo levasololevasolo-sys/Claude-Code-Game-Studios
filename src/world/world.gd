@@ -432,6 +432,13 @@ func _ready() -> void:
 			var stc: Node = (load("res://tests/integration/core/settings_check_driver.gd") as GDScript).new()
 			stc.set("out_dir", a.trim_prefix("--settings-check="))
 			add_child(stc)
+		elif a.begins_with("--selftest-error-check="):  # TD-01: harness self-test, raises a script error
+			var sec: Node = (load("res://tests/integration/core/selftest_error_check_driver.gd") as GDScript).new()
+			sec.set("out_dir", a.trim_prefix("--selftest-error-check="))
+			add_child(sec)
+	for a in OS.get_cmdline_user_args():  # TD-01: the watchdog of a scenario check (run_checks.sh)
+		if a.begins_with("--watchdog="):
+			add_child((load("res://tests/integration/check_watchdog.gd") as GDScript).new())
 
 ## Starts the game proper: the run director, then (new save) the difficulty
 ## choice and the prologue, then RunDirector.begin (the base, or a run under a check).
