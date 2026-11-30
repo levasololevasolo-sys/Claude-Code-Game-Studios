@@ -7,7 +7,7 @@
 ## awake Навья creature within wave_r is stunned for `stun` s.
 ## Drawn in code: a log hut with a lit window and the rooster on the ridge; the
 ## clock and the crows left show on the HUD; the dawn wave is drawn above the
-## darkness.
+## room layer.
 class_name RoosterHut
 extends Node2D
 
@@ -73,7 +73,6 @@ static func clock(s: float) -> String:
 
 func _ready() -> void:
 	add_to_group(GROUP)
-	add_to_group(&"vfx_lights")
 	cfg = DEFAULTS.duplicate(true)
 	if Tune.data.get("rooster") is Dictionary:
 		cfg.merge(Tune.data.rooster, true)
@@ -81,7 +80,7 @@ func _ready() -> void:
 	_dawn = Node2D.new()
 	_dawn.top_level = true
 	_dawn.z_as_relative = false
-	_dawn.z_index = Darkness.Z + 3
+	_dawn.z_index = Ward.Z + 3
 	_dawn.draw.connect(_draw_dawn)
 	add_child(_dawn)
 	var layer := CanvasLayer.new()
@@ -143,11 +142,6 @@ func _reach() -> void:
 	chest.position = position + Vector2(70, 0)
 	get_parent().add_child(chest)
 	reached.emit(in_time)
-
-## The lit window reads through the darkness (Darkness spots, group vfx_lights).
-func light_spots() -> Array[Vector4]:
-	var lit := not was_reached or in_time
-	return [Vector4(global_position.x, global_position.y - 60.0, 150.0 if lit else 60.0, 1.0)]
 
 func _draw() -> void:
 	# Log hut: walls, roof, a warm window, the rooster on the ridge.

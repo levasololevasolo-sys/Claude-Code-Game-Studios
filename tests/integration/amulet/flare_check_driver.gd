@@ -3,9 +3,10 @@
 ## the amulet to 100 with real blade strikes on a straw dummy, presses `flare`,
 ## checks the breath (world slowed, hero invulnerable), logs every enemy the shape
 ## hit (damage, stun, launch, pull) and saves <out_dir>/flare-<shape>.png at the
-## burst. Then a dark room at 0% charge with all four enemy kinds, a crawler
-## wind-up 600 px away and a shot in flight: flare-dark-0.png (and -ash with the
-## Ash level "Навь темнее"). Started by world.gd with `-- --flare-check=<dir>`.
+## burst. Then the room at 0% charge with all four enemy kinds, a crawler
+## wind-up 600 px away and a shot in flight: flare-dark-0.png (no part of the
+## frame dimmed), and -ash with the Ash level «Навь гуще» (the ward shrinks).
+## Started by world.gd with `-- --flare-check=<dir>`.
 extends Node
 
 ## Hero x for every case.
@@ -25,10 +26,10 @@ var out_dir: String = "user://flare_check"
 var log_lines: PackedStringArray = []
 var _main: World
 
-## Darkness visibility gate (near / far luma, review P0-12). 1.8 -> 1.6 on
-## 2026-11-29: the swamp was regraded to the master style image (darkness
-## 0.78 -> 0.32, moonlit blue); the near light reads about 1.65-1.7x the far frame.
-const DARK_RATIO: float = 1.6
+## No-darkness gate (owner 2026-11-30; it was the P0-12 «darkness visible»
+## gate, near / far luma ≥ 1.6): the hero's surroundings may read at most this
+## much brighter than the frame 600+ px away (his rim and the ward ring only).
+const BRIGHT_RATIO: float = 1.3
 var _fails: int = 0
 
 func _ready() -> void:
@@ -169,8 +170,8 @@ func _run() -> void:
 					k += 1
 				_note("knot: boom after %d ticks (armed at %.2f s, trigger %.0f px)" % [k, f.row.get("arm", 0.0), f.row.get("trigger", 0.0)])
 				await _frames(2)
-		# the painted ring of the light wave (src/vfx/flare_wave.gd) runs over the burst
-		var fw: FlareWave = _main.darkness.flare_wave if _main.darkness else null
+		# the painted ring of the light wave (src/vfx/flare_wave.gd, hosted by the Ward) runs over the burst
+		var fw: FlareWave = _main.ward.flare_wave if _main.ward else null
 		var ring_on := fw != null and fw.t >= 0.0
 		if not ring_on and shape in ["ring", "beam"]:
 			_fails += 1
@@ -223,45 +224,33 @@ func _run() -> void:
 	crawler.vel = Vector2.ZERO
 	var shot := sentry.fire(sentry.position + Vector2(18, -58), Vector2(310, 0), 11.0, 0.0, 4.0)
 	shot.position.x = HERO_X - 220.0
-	var d := _main.darkness
-	d.force_surface = 0  # the full-darkness rule is the underground one (surface: moonlit)
-	d.surf_k = 0.0
 	await _frames(6)
 	await RenderingServer.frame_post_draw
-	_note("dark: charge %.0f, light radius %.0f (light_min %.0f), darkness %.2f, glow spots %d, crawler state %s at dx %+.0f, shot at dx %+.0f" % [
-		p.amulet.charge, d.light_r, AmuletRules.light_min(Tune.data), d.dk, d.spot_count, crawler.st,
+	var d := _main.ward
+	_note("room at 0%%: charge %.0f, ward radius %.0f (light_min %.0f), crawler state %s at dx %+.0f, shot at dx %+.0f" % [
+		p.amulet.charge, d.light_r, AmuletRules.light_min(Tune.data), crawler.st,
 		crawler.position.x - p.position.x, shot.position.x - p.position.x if is_instance_valid(shot) else NAN])
 	await _shot("flare-dark-0.png")
-	# Review P0-12: the darkness must be visible — the frame 600+ px from the
-	# hero is clearly darker than the hero's light (mean luma ratio).
+	# Owner 2026-11-30: no darkness. The frame 600+ px from the hero must not be
+	# dimmed against the hero's surroundings (the old P0-12 gate turned round).
 	var img := get_viewport().get_texture().get_image()
 	var hs := p.get_global_transform_with_canvas().origin * (Vector2(img.get_size()) / get_viewport().get_visible_rect().size)
 	var near := _luma(img, hs - Vector2(0, 40), 0.0, 160.0)
 	var far := _luma(img, hs - Vector2(0, 40), 600.0, 4000.0)
 	var ratio := near / maxf(far, 0.001)
-	_fails += 0 if ratio >= DARK_RATIO else 1
-	_note("%s darkness visible underground: luma near hero %.3f, 600+ px away %.3f, ratio %.2f (need %.2f)" % ["OK  " if ratio >= DARK_RATIO else "FAIL", near, far, ratio, DARK_RATIO])
-	# the moonlit surface, logged only
-	d.force_surface = 1
-	d.surf_k = 1.0
-	await _frames(4)
-	await RenderingServer.frame_post_draw
-	await _shot("flare-dark-0-surface.png")
-	img = get_viewport().get_texture().get_image()
-	near = _luma(img, hs - Vector2(0, 40), 0.0, 160.0)
-	far = _luma(img, hs - Vector2(0, 40), 600.0, 4000.0)
-	var sratio := near / maxf(far, 0.001)
-	# an observation, not a gate: the owner is removing the darkness (thread «Убрать тьму»)
-	_note("INFO moonlit surface: near %.3f, far %.3f, ratio %.2f" % [near, far, sratio])
-	d.force_surface = 0
-	d.surf_k = 0.0
+	_fails += 0 if ratio <= BRIGHT_RATIO else 1
+	_note("%s no darkness: luma near hero %.3f, 600+ px away %.3f, ratio %.2f (at most %.2f)" % ["OK  " if ratio <= BRIGHT_RATIO else "FAIL", near, far, ratio, BRIGHT_RATIO])
+	var r0 := d.light_r
 	d.ash_level = 1
 	crawler.st = "wind"
 	crawler.t = 0.5
 	await _frames(2)
 	await RenderingServer.frame_post_draw
-	_note("dark+ash: darkness %.2f, crawler %s" % [d.dk, crawler.st])
+	var ash_ok := d.light_r < r0
+	_fails += 0 if ash_ok else 1
+	_note("%s Ash «Навь гуще»: ward %.0f -> %.0f, crawler %s" % ["OK  " if ash_ok else "FAIL", r0, d.light_r, crawler.st])
 	await _shot("flare-dark-0-ash.png")
+	d.ash_level = 0
 	_note("summary hit/stunned: " + " ".join(summary) + " (bat/bloat: %s %s)" % [bat.st, bloat.st])
 	var file := FileAccess.open(out_dir.path_join("flare-check-log.txt"), FileAccess.WRITE)
 	log_lines.append("DONE: %d failed checks" % _fails)

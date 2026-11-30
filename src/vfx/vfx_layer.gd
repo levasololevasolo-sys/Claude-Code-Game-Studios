@@ -1,5 +1,5 @@
 ## Draws one VfxPool in a single canvas item (vfx-spec §2): no node per
-## particle. `additive` layers sit above the darkness and glow; the plain layer
+## particle. `additive` layers sit above the room layer and glow; the plain layer
 ## sits under it, so blood and mist are shaded by the night like the actors.
 ## Culls to the camera view.
 class_name VfxLayer

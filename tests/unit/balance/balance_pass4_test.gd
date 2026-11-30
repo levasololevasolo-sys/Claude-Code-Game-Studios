@@ -209,9 +209,9 @@ func test_novice_boss_is_softer_in_the_first_runs_of_location_one() -> void:
 
 func test_shipped_forest_is_lighter_and_hits_softer() -> void:
 	var loc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/locations.json"))
-	# CD-1 (status/tz creative-director): darkness is the rule and is never lowered for
-	# balance again; the softer forest hits below carry the pass-4 easing.
-	assert_float(float(loc["2"].darkness)).is_equal_approx(0.84, 0.0001)
+	# owner 2026-11-30: the darkness is gone, the forest is a day location; the
+	# softer forest hits below carry the pass-4 easing.
+	assert_str(String(loc["2"].time)).is_equal("day")
 	var en: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/enemies.json"))
 	assert_float(float(en.ringer.swipe_dmg)).is_equal_approx(11.7, 0.0001)
 	assert_float(float(en.rootling.burst_dmg)).is_equal_approx(12.6, 0.0001)

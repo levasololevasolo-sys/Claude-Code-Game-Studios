@@ -7,7 +7,7 @@ const TUNE := { "charge_per_hit": 10.0, "over_gain": 0.5, "over_spill": 30.0, "c
 	"flare_size_base": 0.5, "flare_size_per_power": 0.5,
 	"light_base": 360.0, "light_gain": 200.0, "over_glow": 60.0, "threat_reach": 256.0,
 	"light_full_frac": 0.15, "light_mid_frac": 0.6, "light_mid_level": 0.7,
-	"darkness": 0.78, "darkness_max": 0.95, "darkness_calm": 0.55, "ash_dark": 0.08, "flash_dim": 0.9 }
+	"ash_dark": 0.08 }
 const RING := { "name": "Коло", "keeps_ready": true, "slam_charge_f": 0.5 }
 const BEAM := { "name": "Луч", "keeps_ready": false, "dash_charge": 8.0 }
 
@@ -132,17 +132,7 @@ func test_light_min_covers_threat_reach() -> void:
 	low["light_base"] = 200.0
 	var r := AmuletRules.light_radius(0.0, low)
 	assert_float(r).is_equal(359.0)
-	# half of the darkness is lifted at threat_reach
-	assert_float(AmuletRules.light_at(256.0, r, 0.15, 0.6, 0.7)).is_greater_equal(0.5)
 
-func test_light_profile_points() -> void:
-	assert_float(AmuletRules.light_at(10.0, 100.0, 0.15, 0.6, 0.7)).is_equal(1.0)
-	assert_float(AmuletRules.light_at(60.0, 100.0, 0.15, 0.6, 0.7)).is_equal_approx(0.7, 0.001)
-	assert_float(AmuletRules.light_at(100.0, 100.0, 0.15, 0.6, 0.7)).is_equal(0.0)
+func test_half_light_frac() -> void:
 	assert_float(AmuletRules.half_light_frac(0.15, 0.6, 0.7)).is_equal_approx(0.714, 0.001)
 
-func test_darkness_examples() -> void:
-	assert_float(AmuletRules.darkness(TUNE)).is_equal_approx(0.78, 0.001)
-	assert_float(AmuletRules.darkness(TUNE, false, 1)).is_equal_approx(0.86, 0.001)
-	assert_float(AmuletRules.darkness(TUNE, true)).is_equal_approx(0.429, 0.001)
-	assert_float(AmuletRules.darkness(TUNE, false, 0, 0.7)).is_equal_approx(0.2886, 0.001)

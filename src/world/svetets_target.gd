@@ -22,9 +22,6 @@ func _behave(_dt: float) -> void:
 func _physics_process(dt: float) -> void:
 	flash -= dt
 
-func light_spots() -> Array[Vector4]:
-	return []
-
 ## Lights the lamp; the target itself takes no damage.
 func hurt(_hit: Hit) -> float:
 	if lamp and is_instance_valid(lamp):

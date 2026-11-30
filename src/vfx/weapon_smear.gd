@@ -22,12 +22,12 @@ func _ready() -> void:
 	spec.merge(v, true)
 	var m := CanvasItemMaterial.new()
 	m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD if String(spec.get("blend", "mix")) == "add" else CanvasItemMaterial.BLEND_MODE_MIX
-	# unshaded: the arc is light, the darkness layer must not swallow it
+	# unshaded: the arc is light, nothing must swallow it
 	m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	material = m
-	# Above the darkness like the hero rim, or the night swallowed the arc.
+	# Above the room layer like the hero rim.
 	z_as_relative = false
-	z_index = Darkness.Z + 1
+	z_index = Ward.Z + 1
 
 func _process(_dt: float) -> void:
 	queue_redraw()

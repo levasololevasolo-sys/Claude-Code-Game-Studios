@@ -36,7 +36,7 @@ var _t: Dictionary = {}
 signal omen_raised(t: float)
 
 func _ready() -> void:
-	z_index = Darkness.Z + 1  # the post and the dust read above the dark
+	z_index = Ward.Z + 1  # the post and the dust read above the dark
 	_t = Navi.table()
 	_rng.seed = (world.seed_value if world else 1) * 6151 + (world.tier if world else 1) * 97 + (world.room_k if world else 1)
 

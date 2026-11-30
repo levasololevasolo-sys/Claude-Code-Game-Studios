@@ -1,14 +1,12 @@
 ## Sound of «Явь и Навь» (redesign-plan СВ-1, З-6, З-4, З-7, З-11; audio-director
-## plan §4, §6, §7, §12). One per combat room, a child of the room's Darkness, so
+## plan §4, §6, §7, §12). One per combat room, a child of the room's Ward, so
 ## it lives and dies with the room.
 ##
-## - Filter of darkness (З-6): a low-pass on the Music bus and on the Amb bus (the
-##   ambient beds, rerouted here from Music; Amb sends into Music, so the music
-##   slider still governs them). Cutoff follows the amulet charge from 900 Hz to
-##   20 kHz; the Flare opens it fully with a reverb tail, the «звуковой рассвет».
-##   SFX and UI are never filtered: telegraphs stay readable. Off by the setting
-##   «Фильтр тьмы» (GameSettings.dark_filter_on).
-## - Presence (З-6): up to 2 enemies outside every light and near the hero give
+## - The Flare's «звуковой рассвет»: a reverb tail on the Music bus. The ambient
+##   beds play on the Amb bus (sends into Music, so the music slider still
+##   governs them). The old low-pass «filter of darkness» (З-6) was removed with
+##   the darkness itself (owner 2026-11-30): the music is never muffled.
+## - Presence (З-6): up to 2 enemies outside the ward and near the hero give
 ##   themselves away by a looping breath / growl / rustle / drip, panned.
 ## - God motifs (З-4): taking a rune plays its god's motif (a duo: both at once);
 ##   the Flare plays the Flare motif of the god in the flare slot, quantized to
@@ -30,7 +28,6 @@ const CONFIG_PATH: String = "res://assets/data/dark_audio.json"
 const SFX_DIR: String = "res://assets/audio/sfx/"
 const AMB_BUS: StringName = &"Amb"
 const MUSIC_BUS: StringName = &"Music"
-const OPEN_HZ: float = 20000.0
 
 ## Rooms alive now; the take-over is undone when the last one leaves.
 static var _live: int = 0
@@ -39,8 +36,6 @@ static var _stash: Dictionary = {}
 
 var world: World
 var cfg: Dictionary = {}
-## Cutoff now, Hz (read by checks).
-var cutoff: float = OPEN_HZ
 ## Seconds of the Flare's dawn left.
 var dawn_t: float = 0.0
 ## Enemies whose presence is heard now (read by checks).
@@ -87,7 +82,7 @@ func _exit_tree() -> void:
 		p.call("stop")
 		p.set("stream", null)
 	_streams.clear()
-	_set_filter(OPEN_HZ, 0.0)
+	_set_dawn(0.0)
 	_release()
 
 # ---------------- pure helpers (unit-tested) ----------------
@@ -99,35 +94,6 @@ static func load_config(path: String) -> Dictionary:
 		return {}
 	var d: Variant = JSON.parse_string(f.get_as_text())
 	return d if d is Dictionary else {}
-
-## Cutoff (Hz) for amulet `charge`: lo at 0, hi at `full` and above. curve "log"
-## steps evenly in pitch (the ear's scale), "linear" is a plain lerp. With
-## `plateau` > 0 (audio-director A-07) the top share `plateau` of the charge
-## maps to plateau_hz..hi and the rest to lo..plateau_hz, so the first quarter
-## of the charge lost never takes the music below plateau_hz.
-static func cutoff_for(charge: float, f: Dictionary) -> float:
-	var lo := float(f.get("lo", 900.0))
-	var hi := float(f.get("hi", OPEN_HZ))
-	var k := clampf(charge / maxf(1.0, float(f.get("full", 100.0))), 0.0, 1.0)
-	var pl := clampf(float(f.get("plateau", 0.0)), 0.0, 0.99)
-	if pl > 0.0:
-		var ph := clampf(float(f.get("plateau_hz", hi)), lo, hi)
-		if k >= 1.0 - pl:
-			return _span(ph, hi, (k - (1.0 - pl)) / pl, f)
-		return _span(lo, ph, k / (1.0 - pl), f)
-	return _span(lo, hi, k, f)
-
-static func _span(lo: float, hi: float, k: float, f: Dictionary) -> float:
-	if String(f.get("curve", "log")) == "linear":
-		return lerpf(lo, hi, k)
-	return lo * pow(hi / maxf(lo, 1.0), k)
-
-## One smoothing tick toward `target` with time constant `tau` s (in pitch space).
-static func smooth(cur: float, target: float, dt: float, tau: float) -> float:
-	if tau <= 0.0 or cur <= 0.0:
-		return target
-	var a := 1.0 - exp(-dt / tau)
-	return exp(lerpf(log(cur), log(maxf(1.0, target)), a))
 
 ## Ladder step index of `charge` (0 below the first step).
 static func ladder_step(charge: float, step: float) -> int:
@@ -230,8 +196,9 @@ static func presence_kind(c: Dictionary, kind: String) -> String:
 
 # ---------------- buses ----------------
 
-## Adds the Amb bus (sends into Music) and the low-pass filters (and the dawn
-## reverb on Music) if the layout lacks them. Safe to call again.
+## Adds the Amb bus (sends into Music) and the dawn reverb on Music if the
+## layout lacks them; switches off any low-pass left by an old bus layout.
+## Safe to call again.
 static func ensure_buses() -> void:
 	if AudioServer.get_bus_index(MUSIC_BUS) < 0:
 		return
@@ -242,11 +209,9 @@ static func ensure_buses() -> void:
 		AudioServer.set_bus_send(i, MUSIC_BUS)
 	for b: StringName in [MUSIC_BUS, AMB_BUS]:
 		var bi := AudioServer.get_bus_index(b)
-		if _effect(bi, "AudioEffectLowPassFilter") < 0:
-			var lpf := AudioEffectLowPassFilter.new()
-			lpf.cutoff_hz = OPEN_HZ
-			AudioServer.add_bus_effect(bi, lpf, 0)
-			AudioServer.set_bus_effect_enabled(bi, 0, false)
+		var k := _effect(bi, "AudioEffectLowPassFilter")
+		if k >= 0:
+			AudioServer.set_bus_effect_enabled(bi, k, false)
 	var mi := AudioServer.get_bus_index(MUSIC_BUS)
 	if _effect(mi, "AudioEffectReverb") < 0:
 		var rv := AudioEffectReverb.new()
@@ -266,19 +231,8 @@ static func _effect(bi: int, cls: String) -> int:
 			return k
 	return -1
 
-## Cutoff `hz` on Music (Amb gets hz × amb_ratio) and the dawn reverb `wet`;
-## a fully open filter and a dry reverb are switched off (no colouring, no cost).
-func _set_filter(hz: float, wet: float) -> void:
-	var f := _sec("filter")
-	var open := hz >= OPEN_HZ - float(f.get("open_eps", 300.0))
-	for b: StringName in [MUSIC_BUS, AMB_BUS]:
-		var bi := AudioServer.get_bus_index(b)
-		var k := _effect(bi, "AudioEffectLowPassFilter")
-		if k < 0:
-			continue
-		var lpf := AudioServer.get_bus_effect(bi, k) as AudioEffectLowPassFilter
-		lpf.cutoff_hz = hz if b == MUSIC_BUS else maxf(200.0, hz * float(f.get("amb_ratio", 0.85)))
-		AudioServer.set_bus_effect_enabled(bi, k, not open)
+## The dawn reverb `wet` on Music; a dry reverb is switched off (no cost).
+func _set_dawn(wet: float) -> void:
 	var mi := AudioServer.get_bus_index(MUSIC_BUS)
 	var r := _effect(mi, "AudioEffectReverb")
 	if r >= 0:
@@ -322,16 +276,9 @@ func _sec(key: String) -> Dictionary:
 
 func _process(dt: float) -> void:
 	var hero: Player = world.player if world and is_instance_valid(world.player) else null
-	var dk := world.darkness if world else null
-	var active := GameSettings.dark_filter_on and hero != null and hero.amulet != null and dk != null and not dk.calm \
-		and not _in_scene()
 	dawn_t = maxf(0.0, dawn_t - dt)
-	var target := OPEN_HZ
-	if active and dawn_t <= 0.0:
-		target = cutoff_for(hero.amulet.charge, _sec("filter"))
-	cutoff = OPEN_HZ if dawn_t > 0.0 else smooth(cutoff, target, dt, float(_sec("filter").get("tau", 0.3)))
 	var dawn := _sec("dawn")
-	_set_filter(cutoff, float(dawn.get("wet", 0.45)) * dawn_t / maxf(0.01, float(dawn.get("time", 1.5))))
+	_set_dawn(float(dawn.get("wet", 0.45)) * dawn_t / maxf(0.01, float(dawn.get("time", 1.5))))
 	_route_ambient()
 	if hero and hero.amulet:
 		_ladder(hero.amulet.charge)
@@ -340,14 +287,6 @@ func _process(dt: float) -> void:
 		_poll_t = float(_sec("presence").get("poll", 0.2))
 		_pick_presence(hero)
 	_follow_presence(dt)
-
-## True while a story scene with music runs (AU-01 edge case 8: the filter
-## stays open, the finale must not sound «from under a blanket»).
-func _in_scene() -> bool:
-	if not _has_audio() or not ("music" in Audio):
-		return false
-	var m: Variant = Audio.get("music")
-	return m is MusicPlayer and (m as MusicPlayer).scene != ""
 
 ## The ambient beds of Audio play on Music; while a room is live they go to Amb.
 func _route_ambient() -> void:
@@ -392,7 +331,7 @@ func _pick_presence(hero: Player) -> void:
 			_slot_want[i] = null
 		return
 	var hc := hero.position - Vector2(0, Player.H / 2.0)
-	var r := world.darkness.light_r if world.darkness else 0.0
+	var r := world.ward.light_r if world.ward else 0.0
 	var extra := world.nav_light.circles()
 	var enemies: Array[Node2D] = []
 	var cands: Array = []

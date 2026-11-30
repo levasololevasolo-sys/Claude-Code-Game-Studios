@@ -43,11 +43,11 @@ func _ready() -> void:
 		# lobby fix 2026-11-30: one figure scale across the yard (base.json npc_scale)
 		sprite.scale = Vector2.ONE * npc_scale(id(), Tune.table("base"))
 		add_child(sprite)
-	# the name and the E key on their own unshaded node above the darkness
+	# the name and the E key on their own unshaded node above the room layer
 	# (QA 2026-11-28: «Пряха Доля», «Кот Баюн» read half-transparent)
 	_tag = Node2D.new()
 	_tag.z_as_relative = false
-	_tag.z_index = Darkness.Z + 1
+	_tag.z_index = Ward.Z + 1
 	var m := CanvasItemMaterial.new()
 	m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	_tag.material = m
@@ -86,7 +86,7 @@ func _process(dt: float) -> void:
 	if _tag:
 		_tag.queue_redraw()
 
-## Name plate and the E key (drawn by _tag, above the darkness).
+## Name plate and the E key (drawn by _tag, above the room layer).
 func _draw_tag() -> void:
 	# lobby fix 2026-11-30: a second «Кот Баюн» plate showed above the open
 	# dialogue box; plates, marks and E stand down under any modal screen.

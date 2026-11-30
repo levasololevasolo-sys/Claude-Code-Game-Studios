@@ -34,6 +34,6 @@ func test_fire_runs_once_and_stops() -> void:
 	fw._process(float(_spec().get("time", 0.55)) + 0.01)
 	assert_float(fw.t).is_equal(-1.0)
 
-func test_darkness_owns_a_flare_wave() -> void:
-	var src := FileAccess.get_file_as_string("res://src/amulet/darkness.gd")
+func test_ward_owns_a_flare_wave() -> void:
+	var src := FileAccess.get_file_as_string("res://src/amulet/ward.gd")
 	assert_bool(src.contains("FlareWave.new()") and src.contains("flare_wave.fire(")).is_true()
