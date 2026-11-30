@@ -1,13 +1,104 @@
 {
   "_note": "Onboarding over the first runs (redesign-plan И-2, UX-2). A mechanic opens when MetaState.runs (finished runs) >= its run. The first run teaches only movement, strike, dash and the Flare; the rest open one at a time, each announced by its Застава teacher (a «!» over the station and the line `line` the next time the hero talks to them) and taught in the first run where it is open by the TutorialHint steps listed in `lessons` (tutorial.json step ids). gates: player actions or offers refused while closed (parry, sub, duos — duos also keep their old unlock_all_gods_runs rule). Only enforced in a real run (UnlockFlow.enforce, never under a -check flag), so checks and tests see everything open. daily (ТЗ GD-09): the main menu item «Нить дня» shows from that run on (DailyRules.unlock_run).",
   "mechanics": [
-    { "id": "core", "run": 0, "lessons": ["jump", "strike", "dash", "flare"] },
-    { "id": "parry", "run": 1, "teacher": "dolya", "gates": ["parry"], "lessons": ["parry"], "line": "Ты уже держишь удар — теперь лови его. В миг, когда враг бьёт, отведи его клинок: парирование открыто." },
-    { "id": "sever", "run": 2, "teacher": "bayun", "lessons": ["sever"], "line": "Мур... Голова у нечисти держится плохо, пока та замахивается. Бей по ней — и швыряй её в остальных." },
-    { "id": "sub", "run": 2, "teacher": "potap", "gates": ["sub"], "lessons": ["sub"], "line": "Одной рукой много не навоюешь. Бери в другую доп. оружие — я подсоблю." },
-    { "id": "duos", "run": 3, "teacher": "chur", "gates": ["duos"], "line": "Боги начали замечать друг друга. Возьмёшь дары двух — получишь их союз." },
-    { "id": "daily", "run": 3 },
-    { "id": "armor", "run": 4, "teacher": "potap", "line": "Кузня раскалена. Неси железо — скую доспех." },
-    { "id": "ash", "run": 5, "teacher": "prorok", "line": "Пепел помнит каждую твою победу. Чем гуще он, тем злее Навь — и тем щедрее." }
-  ]
+    {
+      "id": "core",
+      "run": 0,
+      "lessons": [
+        "jump",
+        "strike",
+        "dash",
+        "flare"
+      ]
+    },
+    {
+      "id": "parry",
+      "run": 1,
+      "teacher": "dolya",
+      "gates": [
+        "parry"
+      ],
+      "lessons": [
+        "parry"
+      ],
+      "line": "Ты уже держишь удар — теперь лови его. В миг, когда враг бьёт, отведи его клинок: парирование открыто."
+    },
+    {
+      "id": "sever",
+      "run": 2,
+      "teacher": "bayun",
+      "lessons": [
+        "sever"
+      ],
+      "line": "Мур... Голова у нечисти держится плохо, пока та замахивается. Бей по ней — и швыряй её в остальных."
+    },
+    {
+      "id": "sub",
+      "run": 2,
+      "teacher": "potap",
+      "gates": [
+        "sub"
+      ],
+      "lessons": [
+        "sub"
+      ],
+      "line": "Одной рукой много не навоюешь. Бери в другую доп. оружие — я подсоблю."
+    },
+    {
+      "id": "duos",
+      "run": 3,
+      "teacher": "chur",
+      "gates": [
+        "duos"
+      ],
+      "line": "Боги начали замечать друг друга. Возьмёшь дары двух — получишь их союз."
+    },
+    {
+      "id": "daily",
+      "run": 3
+    },
+    {
+      "id": "armor",
+      "run": 4,
+      "teacher": "potap",
+      "line": "Кузня раскалена. Неси железо — скую доспех."
+    },
+    {
+      "id": "ash",
+      "run": 5,
+      "teacher": "prorok",
+      "line": "Пепел помнит каждую твою победу. Чем гуще он, тем злее Навь — и тем щедрее."
+    }
+  ],
+  "_note_hud": "UX-2 (ux-designer ТЗ): the run HUD opens element by element in a real run. res_always_from_run: the location resource shows at 0 only from this many finished runs; omen_from_run: omens roll from this run; timer_from_room: «До третьих петухов» shows from the n-th room entered (only before timer_always_from_run finished runs; later from the start, so the omen moon has its timer), with timer_hint for timer_hint_s s the first time; omen_line_s: the omen banner's one line, then a moon icon by the timer; ember_pop_s: «Угли» pop when they appear; empty_slots_from_run: empty build-bar slots drawn from this run; shield_always_from_run: before it the shield bar shows only while shield > 0; sub_lesson: the U slot shows after lesson_<id>. See src/ui/hud_reveal.gd.",
+  "hud": {
+    "omen_from_run": 1,
+    "timer_from_room": 2,
+    "timer_always_from_run": 1,
+    "timer_hint_s": 4.0,
+    "timer_hint": "Когда пропоют петухи, Навь станет злее",
+    "omen_line_s": 5.0,
+    "ember_pop_s": 0.3,
+    "empty_slots_from_run": 1,
+    "shield_linger_s": 1.5,
+    "sub_lesson": "sub"
+  },
+  "_note_base": "UX-3: base_first_order — while an NPC of this order has news, only the first such shows «!» (a 56 px medallion pulsing 1.2 s, an edge arrow when off screen); other NPCs with news get a 10 px grey dot. afford_after_visits: «⟡» stays hidden on the first this-many visits. Ids are base.json station ids (dolya = Пряха, chur = Капище).",
+  "base_first_order": [
+    "dolya",
+    "bayun",
+    "chur",
+    "potap",
+    "sova",
+    "morena",
+    "prorok",
+    "ofenya"
+  ],
+  "base_marks": {
+    "afford_after_visits": 2,
+    "focus_d": 56,
+    "news_d": 40,
+    "dot_d": 10,
+    "pulse_s": 1.2
+  }
 }

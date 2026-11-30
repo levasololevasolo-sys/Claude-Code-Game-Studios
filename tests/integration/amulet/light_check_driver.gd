@@ -11,6 +11,8 @@
 ##   Навий 900 px away (its glowing contour shows on 0.5), and the same with
 ##   «Яркие вспышки» off (flare-L<N>-noflash-<t>.png);
 ## - depth-L<N>-<dusk|normal|pitch>.png: «Глубина тьмы» at 0%.
+## - surface-L<N>-0.png: the moonlit surface at 0% (sections 1-4 force the cave
+##   darkness, owner 2026-11-30: dark only underground).
 ## Writes light-check-log.txt; exits 1 when a gate fails.
 extends Node
 
@@ -219,6 +221,10 @@ func _run() -> void:
 	var L := _main.tier
 	p.amulet.cap = 150.0
 	_place_hero()
+	# Owner 2026-11-30: the wave-1 darkness rule holds underground; the surface is
+	# moonlit (tuning surface_dark_mult). Sections 1-4 check the cave rule; 5 the surface.
+	_main.darkness.force_surface = 0
+	_main.darkness.surf_k = -1.0
 	_note("location %d: base darkness %.2f, edge %s, tint k %.2f" % [L, _main.darkness.base, _main.darkness.edge.to_html(false), Tune.f("dark_tint_k")])
 	# 1. CD-1: four charges, hero centred.
 	for pct: float in [0.0, 50.0, 100.0, 150.0]:
@@ -295,6 +301,21 @@ func _run() -> void:
 		await _shot("depth-L%d-%s.png" % [L, String(row.get("id", str(i)))])
 		await _probe("L%d depth %s" % [L, String(row.get("id", ""))], false)
 	GameSettings.dark_depth = LightRules.DEPTH_NORMAL
+	# 5. The moonlit surface at 0%: the scene reads past the light, the circle still shows.
+	_clear()
+	p.amulet.charge = 0.0
+	_main.darkness.force_surface = 1
+	_main.darkness.surf_k = -1.0
+	_place_hero()
+	var moon_e := _spawn("thrower", 1.2 * _main.darkness.base_r)
+	await _frames(30)
+	await _shot("surface-L%d-0.png" % L)
+	await _probe("L%d surface 0%%" % L, false)
+	_ok(_main.darkness.dk < Tune.f("darkness") * 0.5, "L%d surface: darkness %.2f is the moonlit one" % [L, _main.darkness.dk])
+	_ok(not moon_e.in_light(), "L%d surface: the light circle still decides who is lit" % L)
+	_clear()
+	_main.darkness.force_surface = 0
+	_main.darkness.surf_k = -1.0
 	if L == 1:
 		await _first_nav()
 		await _boss_light()

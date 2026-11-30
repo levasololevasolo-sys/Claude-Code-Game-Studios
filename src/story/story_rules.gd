@@ -36,6 +36,10 @@ static func note_rune(meta: MetaState, run_ev: Array, id: String, god: String, s
 ## A weapon dropped for the hero: weapon_found with n = weapons found in the save.
 static func note_weapon(meta: MetaState, run_ev: Array, id: String) -> void:
 	meta.story.weapons_found = int(meta.story.weapons_found) + 1
+	# late-weapons-prices.md §3.4: drops per kind, the Перековка «found» gate.
+	var af: Dictionary = meta.story.get("arms_found", {}) if meta.story.get("arms_found") is Dictionary else {}
+	af[id] = int(af.get(id, 0)) + 1
+	meta.story["arms_found"] = af
 	run_ev.append({ "event": "weapon_found", "n": int(meta.story.weapons_found), "weapon": id })
 
 ## The needle of Кощей was broken and he fell (RunDirector._on_enemy_killed on a
@@ -429,6 +433,48 @@ static func note_thread(meta: MetaState, location: String, max_k: int) -> int:
 	th[location] = k
 	meta.story["threads"] = th
 	return k
+
+## ТЗ N-2 (no ceiling on threads): a death to `killer` in `location` counts
+## the pair in meta.story.threads_k ({"swamp:kikimora": n}) and opens every
+## killer thread of thread_lines (rows with `killer`) of that pair whose `n` the
+## count reached. Returns the ids opened by this death. Nothing for an empty
+## location or killer.
+static func note_killer_thread(meta: MetaState, location: String, killer: String, lines: Array) -> Array[String]:
+	var out: Array[String] = []
+	if location == "" or killer == "":
+		return out
+	var tk: Dictionary = meta.story.get("threads_k", {}) if meta.story.get("threads_k") is Dictionary else {}
+	var key := location + ":" + killer
+	var n := int(tk.get(key, 0)) + 1
+	tk[key] = n
+	meta.story["threads_k"] = tk
+	for l: Dictionary in lines:
+		if String(l.get("location", "")) == location and String(l.get("killer", "")) == killer and int(l.get("n", 1)) == n:
+			out.append(String(l.id))
+	return out
+
+## True when thread line `l` (dialogue.json thread_lines) is open on story `st`:
+## a place thread (no `killer`) when story.threads[location] >= its k, a killer
+## thread when story.threads_k["location:killer"] >= its n. Pure.
+static func thread_open(st: Dictionary, l: Dictionary) -> bool:
+	var loc := String(l.get("location", ""))
+	if l.has("killer"):
+		var tk: Dictionary = st.get("threads_k", {}) if st.get("threads_k") is Dictionary else {}
+		return int(tk.get(loc + ":" + String(l.killer), 0)) >= int(l.get("n", 1))
+	var th: Dictionary = st.get("threads", {}) if st.get("threads") is Dictionary else {}
+	return int(th.get(loc, 0)) >= int(l.get("k", 1))
+
+## ТЗ N-6: Пряха's answer under a find (dialogue.json lore_lines row with
+## `answers` = a thread id and `answer` {text, ru}): its ru when the find was
+## read (story.said) and that thread is open, else "". Pure over `st`.
+static func lore_answer(st: Dictionary, lore: Dictionary, threads: Array) -> String:
+	var tid := String(lore.get("answers", ""))
+	if tid == "" or not (st.get("said", {}) as Dictionary).has(String(lore.get("id", ""))):
+		return ""
+	for l: Dictionary in threads:
+		if String(l.get("id", "")) == tid:
+			return String((lore.get("answer", {}) as Dictionary).get("ru", "")) if thread_open(st, l) else ""
+	return ""
 
 # ---------------- main line scenes (redesign Н-1) ----------------
 

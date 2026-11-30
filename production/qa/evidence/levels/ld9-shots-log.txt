@@ -1,0 +1,38 @@
+tier 4 lib bridge rooms 47 fallback false
+hero shield at (10260.0, 1080.0) hero (10140.0, 1080.0)
+screenshot ld9-bridge-shield.png around (10210.0, 1020.0) (screen (570.0, 420.0))
+screenshot ld9-bridge-shield-nodark.png around (10210.0, 1020.0) (screen (570.0, 420.0))
+fire run [P: (9680.0, 4600.0), S: (480.0, 44.0)] of 15
+screenshot ld9-bridge-fire.png around (9824.0, 4540.0) (screen (704.0, 500.0))
+screenshot ld9-bridge-fire-nodark.png around (9824.0, 4540.0) (screen (704.0, 500.0))
+spans ["whole@(9680.0, 4560.0) w120", "crack@(9800.0, 4560.0) w120", "fall@(9920.0, 4560.0) w120", "fall@(10040.0, 4560.0) w120"]
+screenshot ld9-bridge-span.png around (9680.0, 4500.0) (screen (648.3262, 459.5013))
+screenshot ld9-bridge-span-nodark.png around (9680.0, 4500.0) (screen (613.6094, 459.2186))
+vents ["idle@(4140.0, 960.0)"]
+screenshot ld9-bridge-vent-idle.png around (4100.0, 860.0) (screen (580.0, 300.0))
+screenshot ld9-bridge-vent-idle-nodark.png around (4100.0, 860.0) (screen (580.0, 300.0))
+vents ["warn@(4140.0, 960.0)"]
+screenshot ld9-bridge-vent-warn.png around (4100.0, 860.0) (screen (580.0, 300.0))
+screenshot ld9-bridge-vent-warn-nodark.png around (4100.0, 860.0) (screen (580.0, 300.0))
+vents ["burn@(4140.0, 960.0)"]
+screenshot ld9-bridge-vent-burn.png around (4100.0, 860.0) (screen (580.0, 300.0))
+screenshot ld9-bridge-vent-burn-nodark.png around (4100.0, 860.0) (screen (580.0, 300.0))
+tier 5 lib koschei rooms 49 fallback false
+svetets (2180.0, 1040.0) grate [P: (2320.0, 880.0), S: (40.0, 160.0)] open false
+screenshot ld9-koschei-dark.png around (2260.0, 920.0) (screen (660.0, 354.4945))
+screenshot ld9-koschei-dark-nodark.png around (2260.0, 920.0) (screen (660.0, 354.4945))
+lit: grate open true, frame res://assets/art/level/koschei/svetets_lit_1.webp
+screenshot ld9-koschei-lit.png around (2260.0, 920.0) (screen (660.0, 354.4945))
+screenshot ld9-koschei-lit-nodark.png around (2260.0, 920.0) (screen (660.0, 354.4945))
+pendulum at (4180.0, 760.0)
+screenshot ld9-koschei-pendulum.png around (4180.0, 880.0) (screen (660.0, 320.0))
+screenshot ld9-koschei-pendulum-nodark.png around (4180.0, 880.0) (screen (660.0, 320.0))
+oak at (10260.0, 960.0) scale (1.0, 1.0) gt [X: (1.5, 0.0), Y: (0.0, 1.5), O: (1050.0, 599.9999)] kids [] vis true mod (1.0, 1.0, 1.0, 1.0) z 0 state wait tex 2 hero (10060.0, 1040.0)
+screenshot ld9-oak-shut.png around (10220.0, 790.0) (screen (660.0, 230.0))
+screenshot ld9-oak-shut-nodark.png around (10220.0, 790.0) (screen (660.0, 230.0))
+hare at (10580.0, 1040.0)
+duck at (10460.0, 870.0)
+egg at (10140.0, 1040.0)
+screenshot ld9-oak-open.png around (10320.0, 840.0) (screen (760.0, 280.0))
+screenshot ld9-oak-open-nodark.png around (10320.0, 840.0) (screen (760.0, 280.0))
+oak icon res://assets/art/level/oak/icon_oak.webp door icon res://assets/art/icons/ui_icon_door_oak.webp

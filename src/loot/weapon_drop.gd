@@ -16,6 +16,9 @@ var _t: float = 0.0
 
 const CARD_W: float = 440.0
 
+func _ready() -> void:
+	add_to_group(UiState.HINT_GROUP)
+
 func _physics_process(dt: float) -> void:
 	_t += dt
 	var p := world.player if world else null
@@ -70,17 +73,19 @@ static func _arrow(ci: CanvasItem, at: Vector2, up: bool) -> void:
 func _draw() -> void:
 	if weapon == null:
 		return
-	var font := ThemeDB.fallback_font
+	var font := UiFont.get_font()
 	var col := weapon.colour()
 	var y := -18.0 + sin(_t * 3.0) * 4.0
 	draw_circle(Vector2(0, y), 30.0, Color(col, 0.16))
 	draw_line(Vector2(-22, y + 10), Vector2(22, y - 12), col.darkened(0.2), 5.0)
 	draw_line(Vector2(-22, y + 10), Vector2(-12, y + 5), Color("#6b4a2b"), 6.0)
-	var label := "взять: " + weapon.title()
+	if UiState.modal_open:
+		return  # UX-8: no world hint under a modal screen
+	var label := Loc.f("взять: %s", [weapon.title()])
 	if weapon.kind == Weapon.SUB:  # С-14: the remedy against this location's boss
 		var wm := BossWeakRules.mark([String(weapon.row().get("lore_tag", ""))], BossWeakRules.target, BossWeakRules.table())
 		label += (" · " + wm) if wm != "" else ""
-	draw_string(font, Vector2(-160, -60), Loc.t(label), HORIZONTAL_ALIGNMENT_CENTER, 320, 15, col)
+	draw_string(font, Vector2(-160, -60), Loc.t(label), HORIZONTAL_ALIGNMENT_CENTER, 320, UiFont.px(15), col)
 	draw_stars(self, Vector2(-22, -48), weapon.q, 6.0)
 	if near:
 		_draw_card(font)
@@ -93,10 +98,10 @@ const OWN_MOVES: String = "Своя связка"
 ## The «Своя связка» plate at `pos` (left of its baseline), gold on dark.
 static func _own_moves_badge(ci: CanvasItem, font: Font, pos: Vector2) -> void:
 	var t := Loc.t(OWN_MOVES)
-	var w := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 10.0
+	var w := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(12)).x + 10.0
 	ci.draw_rect(Rect2(pos.x, pos.y - 11, w, 15), Color(0.35, 0.24, 0.06, 0.9))
 	ci.draw_rect(Rect2(pos.x, pos.y - 11, w, 15), Color("#ffd27a"), false, 1.0)
-	ci.draw_string(font, Vector2(pos.x + 5, pos.y), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#ffd27a"))
+	ci.draw_string(font, Vector2(pos.x + 5, pos.y), t, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(12), Color("#ffd27a"))
 
 ## The lore line of weapon kind `id` (dialogue.json item_lines), "" when none.
 static func item_line(id: String) -> String:
@@ -113,23 +118,23 @@ func _draw_card(font: Font) -> void:
 	draw_rect(Rect2(x0, top, CARD_W, 220), Color(0.04, 0.06, 0.07, 0.9))
 	draw_rect(Rect2(x0, top, CARD_W, 220), Color(weapon.colour(), 0.8), false, 2.0)
 	var cx := [x0 + 130.0, x0 + 300.0]
-	draw_string(font, Vector2(x0 + 12, top + 22), Loc.t("E — взять"), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.75))
-	draw_string(font, Vector2(cx[0], top + 22), Loc.t("в руках"), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.6))
-	draw_string(font, Vector2(cx[1], top + 22), Loc.t("на полу"), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.6))
+	draw_string(font, Vector2(x0 + 12, top + 22), Loc.t("E — взять"), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(14), Color(1, 1, 1, 0.75))
+	draw_string(font, Vector2(cx[0], top + 22), Loc.t("в руках"), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(14), Color(1, 1, 1, 0.6))
+	draw_string(font, Vector2(cx[1], top + 22), Loc.t("на полу"), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(14), Color(1, 1, 1, 0.6))
 	var ws: Array = [cur, weapon]
 	for i in 2:
 		var w: Weapon = ws[i]
 		if w == null:
-			draw_string(font, Vector2(cx[i], top + 46), Loc.t("пусто"), HORIZONTAL_ALIGNMENT_LEFT, 150, 14, Color(1, 1, 1, 0.5))
+			draw_string(font, Vector2(cx[i], top + 46), Loc.t("пусто"), HORIZONTAL_ALIGNMENT_LEFT, 150, UiFont.px(14), Color(1, 1, 1, 0.5))
 			continue
-		draw_string(font, Vector2(cx[i], top + 46), Loc.t(String(w.row().get("name", w.id))), HORIZONTAL_ALIGNMENT_LEFT, 160, 15, w.colour())
+		draw_string(font, Vector2(cx[i], top + 46), Loc.t(String(w.row().get("name", w.id))), HORIZONTAL_ALIGNMENT_LEFT, 160, UiFont.px(15), w.colour())
 		draw_stars(self, Vector2(cx[i], top + 60), w.q, 6.0)
 		if w.kind == Weapon.ARM and w.own_moves():
 			_own_moves_badge(self, font, Vector2(cx[i] + 52, top + 52))
 		var af := String(w.affix_row().get("name", "—"))
-		draw_string(font, Vector2(cx[i], top + 172), Loc.t(af), HORIZONTAL_ALIGNMENT_LEFT, 160, 13, Color("#ffd27a") if w.affix != "" else Color(1, 1, 1, 0.4))
+		draw_string(font, Vector2(cx[i], top + 172), Loc.t(af), HORIZONTAL_ALIGNMENT_LEFT, 160, UiFont.px(13), Color("#ffd27a") if w.affix != "" else Color(1, 1, 1, 0.4))
 		if w.kind == Weapon.ARM:
-			draw_string(font, Vector2(cx[i], top + 185), Loc.t(CritRules.describe(w.crit())), HORIZONTAL_ALIGNMENT_LEFT, 170, 12, Color("#f0c24a"))
+			draw_string(font, Vector2(cx[i], top + 185), Loc.t(CritRules.describe(w.crit())), HORIZONTAL_ALIGNMENT_LEFT, 170, UiFont.px(12), Color("#f0c24a"))
 	var a: Dictionary = cur.card_stats() if cur else { "dmg": 0.0, "speed": 0.0, "reach": 0.0 }
 	var b: Dictionary = weapon.card_stats()
 	var rows := [["Урон", "dmg", "%.1f"], ["Скорость", "speed", "%.2f/с"]]
@@ -138,27 +143,28 @@ func _draw_card(font: Font) -> void:
 	for j in rows.size():
 		var ry := top + 92 + j * 24.0
 		var key: String = rows[j][1]
-		draw_string(font, Vector2(x0 + 12, ry), Loc.t(rows[j][0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.8))
+		draw_string(font, Vector2(x0 + 12, ry), Loc.t(rows[j][0]), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(14), Color(1, 1, 1, 0.8))
 		var fmt: String = rows[j][2]
-		draw_string(font, Vector2(cx[0], ry), Loc.t((fmt % (int(a[key]) if key == "reach" else a[key])) if cur else "—"), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
-		draw_string(font, Vector2(cx[1], ry), Loc.t(fmt % (int(b[key]) if key == "reach" else b[key])), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
+		draw_string(font, Vector2(cx[0], ry), Loc.t((fmt % (int(a[key]) if key == "reach" else a[key])) if cur else "—"), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(14), Color.WHITE)
+		draw_string(font, Vector2(cx[1], ry), Loc.t(fmt % (int(b[key]) if key == "reach" else b[key])), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(14), Color.WHITE)
 		if not is_equal_approx(float(a[key]), float(b[key])):
 			_arrow(self, Vector2(cx[1] + 100, ry - 5), float(b[key]) > float(a[key]))
-	var tip := String(weapon.row().get("tip", ""))
+	# QA-05: each part of the tip is translated before it is glued.
+	var tip := Loc.t(String(weapon.row().get("tip", "")))
 	if weapon.kind == Weapon.ARM and weapon.own_moves():
-		tip = OWN_MOVES + " · " + tip  # GD-04: «Своя связка» heads the tip
+		tip = Loc.t(OWN_MOVES) + " · " + tip  # GD-04: «Своя связка» heads the tip
 	if weapon.kind == Weapon.SUB and world and world.player:
 		var g := world.player.build.slot_god("strike")
-		var gname := String((Tune.table("gods").get(g, {}) as Dictionary).get("name", "")) if g != "" and g != "rod" else "нет"
-		tip += " · состояние: бог слота Удар (%s)" % gname
+		var gname := Loc.t(String((Tune.table("gods").get(g, {}) as Dictionary).get("name", "")) if g != "" and g != "rod" else "нет")
+		tip += Loc.t(" · состояние: бог слота Удар (%s)") % gname
 	var need := String(weapon.row().get("needs_god", ""))
 	var tcol := Color(1, 1, 1, 0.7)
 	if need != "" and world and world.player and not need in world.player.build.gods_taken():
-		tip += " · нужен " + String((Tune.table("gods").get(need, {}) as Dictionary).get("name", need))
+		tip += Loc.t(" · нужен %s") % Loc.t(String((Tune.table("gods").get(need, {}) as Dictionary).get("name", need)))
 		tcol = Color("#ff7a6a")
-	draw_string(font, Vector2(x0 + 12, top + 200), Loc.t(tip), HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 24, 12, tcol)
+	draw_string(font, Vector2(x0 + 12, top + 200), Loc.t(tip), HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 24, UiFont.px(12), tcol)
 	# fix-plan P1-14: the weapon's line of lore (dialogue.json item_lines) under the card.
 	var lore := item_line(weapon.id)
 	if lore != "":
 		draw_rect(Rect2(x0, top + 220, CARD_W, 26), Color(0.04, 0.06, 0.07, 0.9))
-		draw_string(font, Vector2(x0 + 12, top + 238), Loc.t("«%s»" % lore), HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 24, 12, Color("#c8b890"))
+		draw_string(font, Vector2(x0 + 12, top + 238), "«%s»" % Loc.t(lore), HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 24, UiFont.px(12), Color("#c8b890"))

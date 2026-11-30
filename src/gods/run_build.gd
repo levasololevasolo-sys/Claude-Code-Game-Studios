@@ -624,10 +624,10 @@ func hud_text() -> String:
 		var id: String = slots[s]
 		if s == "aura" and id == "":
 			continue
-		parts.append("%s: %s" % [SLOT_LABEL[s], "—" if id == "" else "%s %s" % [row(id).get("name", id), "●".repeat(level(id))]])
+		parts.append("%s: %s" % [Loc.t(SLOT_LABEL[s]), "—" if id == "" else "%s %s" % [Loc.t(String(row(id).get("name", id))), "●".repeat(level(id))]])
 	if not passives.is_empty() or not duos.is_empty():
 		var extra: PackedStringArray = []
 		for id in passives + duos + legends:
-			extra.append(String(row(id).get("name", id)))
-		parts.append("Свойства: " + ", ".join(extra))
+			extra.append(Loc.t(String(row(id).get("name", id))))
+		parts.append(Loc.t("Свойства: %s") % ", ".join(extra))
 	return "   ".join(parts)

@@ -64,18 +64,20 @@ func _ready() -> void:
 	add_child(left)
 	var logo := Label.new()
 	logo.text = Loc.t("Н А В Ь")
-	logo.add_theme_font_size_override("font_size", 140)
+	UiFont.size_to(logo, 140)
+	UiFont.title_to(logo)
 	logo.add_theme_color_override("font_color", Color("#e0c27a"))
 	logo.position = Vector2(160, 150)
 	add_child(logo)
 	var sub := Label.new()
 	sub.text = Loc.t("сказ о павшем богатыре")
-	sub.add_theme_font_size_override("font_size", 30)
+	UiFont.size_to(sub, 30)
 	sub.add_theme_color_override("font_color", Color(0.7, 0.68, 0.6))
 	sub.position = Vector2(170, 330)
 	add_child(sub)
 	_title = Label.new()
-	_title.add_theme_font_size_override("font_size", 40)
+	UiFont.size_to(_title, 40)
+	UiFont.title_to(_title)
 	_title.add_theme_color_override("font_color", Color("#f0e2c0"))
 	_title.position = Vector2(160, 430)
 	add_child(_title)
@@ -85,7 +87,7 @@ func _ready() -> void:
 	_box.custom_minimum_size = Vector2(760, 0)
 	add_child(_box)
 	_hint = Label.new()
-	_hint.add_theme_font_size_override("font_size", 22)
+	UiFont.size_to(_hint, 22)
 	_hint.add_theme_color_override("font_color", Color(0.6, 0.6, 0.55))
 	_hint.position = Vector2(160, 1000)
 	add_child(_hint)
@@ -119,12 +121,15 @@ static func slot_line(i: int, s: Dictionary) -> String:
 		return "Слот %d · из новой версии игры (не трогаем)" % i
 	if bool(s.get("broken", false)):
 		return "Слот %d · повреждён" % i
+	if bool(s.get("restored", false)):  # QA-08: the file was broken, its backup is read
+		return "Слот %d · восстановлен из резервной копии" % i
 	var diff := String(s.get("difficulty", ""))
 	var levels: Dictionary = Difficulty.table().get("levels", {})
 	var dname := String((levels.get(diff, {}) as Dictionary).get("name", "")) if diff != "" else ""
-	var parts := PackedStringArray(["Слот %d" % i, "забегов %d" % int(s.get("runs", 0)), "угли %d" % int(s.get("embers", 0))])
+	# QA-05: each part is translated before the glue (Loc.t of the whole line misses)
+	var parts := PackedStringArray([Loc.f("Слот %d", [i]), Loc.f("забегов %d", [int(s.get("runs", 0))]), Loc.f("угли %d", [int(s.get("embers", 0))])])
 	if dname != "":
-		parts.append(dname)
+		parts.append(Loc.t(dname))
 	return " · ".join(parts)
 
 func _clear() -> void:
@@ -158,10 +163,10 @@ func show_main() -> void:
 	var first: Button = null
 	if cs > 0:
 		first = _add("Продолжить", func() -> void: _go(cs, false))
-		first.tooltip_text = slot_line(cs, summary_of.call(cs))
+		first.tooltip_text = Loc.t(slot_line(cs, summary_of.call(cs)))
 		var info := Label.new()
-		info.text = Loc.t("   " + slot_line(cs, summary_of.call(cs)))
-		info.add_theme_font_size_override("font_size", 20)
+		info.text = "   " + Loc.t(slot_line(cs, summary_of.call(cs)))
+		UiFont.size_to(info, 20)
 		info.add_theme_color_override("font_color", Color(0.65, 0.63, 0.56))
 		_box.add_child(info)
 	if cs > 0 and DailyRules.offered(summary_of.call(cs), UnlockFlow.table()):

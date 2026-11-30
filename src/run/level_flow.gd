@@ -239,6 +239,8 @@ func _update_room() -> void:
 	var r: Dictionary = level.rooms[ri]
 	if world.darkness and _base_dark >= 0.0:
 		world.darkness.base = minf(0.97, _base_dark + float(_lv("depth_dark", 0.05)) * int(r.band))
+	if world.darkness:
+		world.darkness.surface = open_sky(r)  # moonlit surface, dark caves (owner 2026-11-30)
 	if world.cam:
 		# Shafts read better with half the vertical dead zone (§3.5).
 		var k := 0.5 if String(r.kind) == "shaft" else 1.0
@@ -257,6 +259,14 @@ func _update_room() -> void:
 ## `modules` module rows for a room under the open sky, else 0. Pure.
 static func sky_margin(r: Dictionary, modules: float, module_h: int, cell: float) -> float:
 	return modules * module_h * cell if bool(r.get("sky", false)) else 0.0
+
+## True when room `r` lies under the open sky and takes the moonlit look: its
+## `sky` flag when the level generator sets one (level review LR-3 / LR-40),
+## else depth band 0. Pure.
+static func open_sky(r: Dictionary) -> bool:
+	if r.has("sky"):
+		return bool(r.sky)
+	return int(r.get("band", 0)) == 0
 
 ## Holds the camera inside room `r` (world px) for a view of `view` world px
 ## (review r2 D2: the camera roamed over the solid filler round a room, so most
@@ -286,6 +296,11 @@ static func cam_limits(r: Rect2, view: Vector2) -> Rect2i:
 	return Rect2i(roundi(x0), roundi(y0), roundi(x1 - x0), roundi(y1 - y0))
 
 func _physics_process(dt: float) -> void:
+	# The lair or the haven replaces the level within one frame (World._clear_room
+	# frees this node at the frame's end): a last tick here would clamp the new
+	# room's camera to a level room (Лихо, Морена: the «Привал» door off screen).
+	if is_queued_for_deletion():
+		return
 	var p := world.player if world else null
 	if p == null or not is_instance_valid(p) or p.dead:
 		return
@@ -393,7 +408,7 @@ class Shrine:
 			var ic := Enemy.god_colour(g) if t == "god" and g != "" else col
 			GodGlyph.door_icon(self, t, g, Vector2(0, -170), 24.0, ic)
 		if blocked and not taken:
-			draw_string(ThemeDB.fallback_font, Vector2(-90, -200), Loc.t("сперва очисти тропу"), HORIZONTAL_ALIGNMENT_CENTER, 180, 15, Color(1, 0.8, 0.7))
+			draw_string(UiFont.get_font(), Vector2(-90, -200), Loc.t("сперва очисти тропу"), HORIZONTAL_ALIGNMENT_CENTER, 180, UiFont.px(15), Color(1, 0.8, 0.7))
 
 ## Roots growing over a closed gate's opening: a solid body and the vines.
 class Roots:

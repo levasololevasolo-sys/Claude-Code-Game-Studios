@@ -139,7 +139,9 @@ var mark_blast_t: float = 0.0
 ## Limb zones (GDD limb-zones): the attacking arm / the head is cut off.
 var arm_off: bool = false
 var head_off: bool = false
-## Cut parts spawned while not in a world (tests read and free them).
+## Cut parts spawned while not in a world (tests read them). Freed with the
+## enemy when still alive: a kill out of a world (a unit test) left the cut part
+## an orphan node (QA-03, lore_rule_test rc=101 on a random death cut).
 var orphan_parts: Array[LimbPart] = []
 var _limb_mark: LimbMark
 ## Precise hits landed per limb so far ({"arm": n, "head": n}; tough kinds, elites).
@@ -1133,7 +1135,7 @@ func _draw_windup_outline(points: PackedVector2Array) -> void:
 ## Call from _draw() with the transform reset.
 func _draw_overlay() -> void:
 	draw_set_transform(Vector2.ZERO)
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = UiFont.get_font()
 	if _navi_sign:
 		_navi_sign.queue_redraw()
 	if hp < max_hp:
@@ -1167,9 +1169,9 @@ func _draw_overlay() -> void:
 			var ph := fmod(anim * 2.5 + i * 0.2, 1.0)
 			draw_circle(Vector2((i - 2) * w * 0.22 + sin(anim * 7.0 + i) * 3.0, -ph * 18.0), 2.5 * (1.0 - ph) + 1.0, Color(hc, 1.0 - ph))
 	if alert > 0.0:
-		draw_string(font, Vector2(-6, -h - 26), Loc.t("!"), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, alert_colour)
+		draw_string(font, Vector2(-6, -h - 26), Loc.t("!"), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(30), alert_colour)
 	if show_state:
-		draw_string(font, Vector2(-30, -h - 52), Loc.t("%s %.2f" % ["zz" if asleep else st, t]), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.8, 1, 0.9))
+		draw_string(font, Vector2(-30, -h - 52), Loc.t("%s %.2f" % ["zz" if asleep else st, t]), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(16), Color(0.8, 1, 0.9))
 	_draw_status(font)
 	if dissolve_t < 0.0:
 		draw_numbers(self)
@@ -1181,16 +1183,16 @@ func _draw_break_bar() -> void:
 	if _brk.broken():
 		var k := _brk.broken_t / maxf(float(_brk.cfg.broken_time), 0.01)
 		draw_rect(Rect2(r.position, Vector2(r.size.x * k, r.size.y)), Color(1, 1, 1, 0.75 + 0.25 * sin(anim * 18.0)))
-		var font: Font = ThemeDB.fallback_font
-		draw_string_outline(font, Vector2(-40, -h + 8), Loc.t("НАДЛОМ"), HORIZONTAL_ALIGNMENT_CENTER, 80, 16, 4, Color(0, 0, 0, 0.9))
-		draw_string(font, Vector2(-40, -h + 8), Loc.t("НАДЛОМ"), HORIZONTAL_ALIGNMENT_CENTER, 80, 16, Color("#fff3c4"))
+		var font: Font = UiFont.get_font()
+		draw_string_outline(font, Vector2(-40, -h + 8), Loc.t("НАДЛОМ"), HORIZONTAL_ALIGNMENT_CENTER, 80, UiFont.px(16), 4, Color(0, 0, 0, 0.9))
+		draw_string(font, Vector2(-40, -h + 8), Loc.t("НАДЛОМ"), HORIZONTAL_ALIGNMENT_CENTER, 80, UiFont.px(16), Color("#fff3c4"))
 	else:
 		draw_rect(Rect2(r.position, Vector2(r.size.x * _brk.fill, r.size.y)), Color("#f0c24a"))
 
 ## Draws the floating damage numbers on `ci` (this enemy, or the number layer
 ## that outlives the death dissolve, so the killing blow's number stays whole).
 func draw_numbers(ci: CanvasItem) -> void:
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = UiFont.get_font()
 	var life := Tune.f("damage_number_time")
 	for i in numbers.size():
 		var n: Dictionary = numbers[i]
@@ -1207,8 +1209,8 @@ func draw_numbers(ci: CanvasItem) -> void:
 		var a := clampf(3.0 * n.t / life, 0.0, 1.0)
 		var col := Color(1.0, 0.78, 0.2, a) if crit else Color(1, 0.9, 0.5, a)
 		var at := Vector2(n.x - 8, -h - 26 - stack - (life - n.t) * 60.0)
-		ci.draw_string_outline(font, at, Loc.t(txt), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 9 if crit else 8, Color(0.055, 0.04, 0.03, a))
-		ci.draw_string(font, at, Loc.t(txt), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+		ci.draw_string_outline(font, at, Loc.t(txt), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(fs), 9 if crit else 8, Color(0.055, 0.04, 0.03, a))
+		ci.draw_string(font, at, Loc.t(txt), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(fs), col)
 		if crit:
 			# «Крит!» over the number in its own colour (Б-3; tuning.json "crit_popup")
 			var cp: Dictionary = Tune.data.get("crit_popup", {})
@@ -1216,8 +1218,8 @@ func draw_numbers(ci: CanvasItem) -> void:
 			cc.a = n.t / life
 			var cfs := int(cp.get("size", 20))
 			var wat := at - Vector2(0, fs - 2)
-			ci.draw_string_outline(font, wat, Loc.t(String(cp.get("word", "Крит!"))), HORIZONTAL_ALIGNMENT_LEFT, -1, cfs, 5, Color(0.055, 0.04, 0.03, n.t / life))
-			ci.draw_string(font, wat, Loc.t(String(cp.get("word", "Крит!"))), HORIZONTAL_ALIGNMENT_LEFT, -1, cfs, cc)
+			ci.draw_string_outline(font, wat, Loc.t(String(cp.get("word", "Крит!"))), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(cfs), 5, Color(0.055, 0.04, 0.03, n.t / life))
+			ci.draw_string(font, wat, Loc.t(String(cp.get("word", "Крит!"))), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(cfs), cc)
 
 ## Adds `v` to the floating numbers: within `window` s of the newest one it is
 ## summed into it (fast hits read as one number, review P1-2), else a new one.
@@ -1672,8 +1674,8 @@ func _draw_status(font: Font) -> void:
 	var y0 := minf(-h - 78.0, label_y("words") - 4.0)
 	for wd: Dictionary in status.words:
 		var col := Color(god_colour(String(wd.god)), clampf(float(wd.t) * 3.0, 0.0, 1.0))
-		draw_string_outline(font, Vector2(-110, y0), Loc.t(String(wd.text)), HORIZONTAL_ALIGNMENT_CENTER, 220, 22, 5, Color(0, 0, 0, col.a))
-		draw_string(font, Vector2(-110, y0), Loc.t(String(wd.text)), HORIZONTAL_ALIGNMENT_CENTER, 220, 22, col)
+		draw_string_outline(font, Vector2(-110, y0), Loc.t(String(wd.text)), HORIZONTAL_ALIGNMENT_CENTER, 220, UiFont.px(22), 5, Color(0, 0, 0, col.a))
+		draw_string(font, Vector2(-110, y0), Loc.t(String(wd.text)), HORIZONTAL_ALIGNMENT_CENTER, 220, UiFont.px(22), col)
 		y0 -= 24.0
 
 ## Looks of the gods-expansion statuses (§3.3-3.10): wet drops, Mokosh's
@@ -1853,8 +1855,8 @@ func _draw_mark(font: Font) -> void:
 	if mark2 != "":
 		word += " · " + String(EliteMarks.info(mark2, Tune.data).name)
 	var wy := label_y("mark") - 4.0
-	draw_string_outline(font, Vector2(-80, wy), Loc.t(word), HORIZONTAL_ALIGNMENT_CENTER, 160, 24, 6, Color(0, 0, 0, 0.85))
-	draw_string(font, Vector2(-80, wy), Loc.t(word), HORIZONTAL_ALIGNMENT_CENTER, 160, 24, c)
+	draw_string_outline(font, Vector2(-80, wy), Loc.t(word), HORIZONTAL_ALIGNMENT_CENTER, 160, UiFont.px(24), 6, Color(0, 0, 0, 0.85))
+	draw_string(font, Vector2(-80, wy), Loc.t(word), HORIZONTAL_ALIGNMENT_CENTER, 160, UiFont.px(24), c)
 	# Bar pattern: striped in the mark colour, always shown for elites.
 	draw_rect(Rect2(-26, -h - 20, 52, 7), Color(0, 0, 0, 0.7))
 	draw_rect(Rect2(-26, -h - 20, 52 * maxf(hp, 0.0) / maxf(max_hp, 1.0), 7), Color("#e05a4a"))
@@ -2374,3 +2376,10 @@ func _draw_navi_late(ci: CanvasItem, ink: Color) -> void:
 		ci.draw_arc(Vector2(0, -h * 0.45), 18.0, -PI / 2.0, -PI / 2.0 + TAU * left, 24, ink, 7.0)
 		ci.draw_arc(Vector2(0, -h * 0.45), 18.0, -PI / 2.0, -PI / 2.0 + TAU * left, 24, rc, 3.5)
 		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		for part in orphan_parts:
+			if is_instance_valid(part) and not part.is_inside_tree():
+				part.free()
+		orphan_parts.clear()

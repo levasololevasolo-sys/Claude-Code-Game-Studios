@@ -20,6 +20,16 @@ static func ids(tbl: Dictionary) -> Array[String]:
 			out.append(id)
 	return out
 
+## The gift ids shown at Сова now: ids(tbl) without the captives' gifts
+## ("ransom": true) until the ransom opens (ransom-captives.md §3.12).
+static func visible_ids(meta: MetaState, tbl: Dictionary) -> Array[String]:
+	var open := RansomRules.open(meta, RansomRules.table())
+	var out: Array[String] = []
+	for id in ids(tbl):
+		if open or not bool((tbl[id] as Dictionary).get("ransom", false)):
+			out.append(id)
+	return out
+
 static func row(id: String, tbl: Dictionary) -> Dictionary:
 	var r: Variant = tbl.get(id, {})
 	return r if r is Dictionary and not id.begins_with("_") else {}
@@ -29,7 +39,8 @@ static func cfg(tbl: Dictionary) -> Dictionary:
 	return c if c is Dictionary else {}
 
 ## Save counter `stat` of an errand: runs, wins, rooms (best rooms in a run),
-## bosses, kills, deaths, embers_spent, places, threads. 0 when unknown.
+## bosses, kills, deaths, embers_spent, places, threads, ransom:<captive>.
+## 0 when unknown.
 static func stat(meta: MetaState, key: String) -> int:
 	var st := meta.story
 	match key:
@@ -51,6 +62,9 @@ static func stat(meta: MetaState, key: String) -> int:
 			return (st.get("places", {}) as Dictionary).size()
 		"threads":
 			return _sum(st.get("threads", {}))
+	if key.begins_with("ransom:"):  # ransom-captives.md §3.12: the captive is ransomed
+		var r: Variant = st.get("ransom", {})
+		return 1 if r is Dictionary and (r as Dictionary).has(key.trim_prefix("ransom:")) else 0
 	return 0
 
 static func _sum(d: Variant) -> int:

@@ -7,6 +7,8 @@ extends Node
 
 var out_dir: String = "user://gods3_check"
 var _main: World
+var _lines: PackedStringArray = []
+var _fails: int = 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -16,6 +18,13 @@ func _ready() -> void:
 
 func _note(s: String) -> void:
 	print("[gods3-check] ", s)
+	_lines.append(s)
+
+## QA-03: an OK / FAIL line in gods3-check-log.txt (run_checks.sh reads it).
+func _ok(cond: bool, what: String) -> void:
+	if not cond:
+		_fails += 1
+	_note(("OK   " if cond else "FAIL ") + what)
 
 func _shot(file: String) -> void:
 	await RenderingServer.frame_post_draw
@@ -55,6 +64,7 @@ func _run() -> void:
 	ro.queue_redraw()
 	await _frames(12)
 	_note("legend %s offer %s" % [leg, ro.ids])
+	_ok(leg != "" and ro.ids.has(leg), "Перун offers his legend after two runes (%s)" % leg)
 	await _shot("legend.png")
 	await _close(ro)
 	# 2. A rival line: Перун sees Велес's rune on the hero.
@@ -65,6 +75,7 @@ func _run() -> void:
 	ro.queue_redraw()
 	await _frames(12)
 	_note("rival line %s: %s" % [l.get("id", ""), ro.voice_text])
+	_ok(String(l.get("id", "")).contains("rival") and ro.voice_text != "", "Перун's rival line about Велес")
 	await _shot("rival.png")
 	await _close(ro)
 	# 3. Гостинцы at Сова: some errands done, the ball carried.
@@ -84,5 +95,11 @@ func _run() -> void:
 	_main.show_screen(shop, 25)
 	await _frames(12)
 	_note("gifts earned %s carried %s mods@8 %s" % [GiftRules.earned_list(meta, gt), GiftRules.carried(meta, gt), GiftRules.mods(GiftRules.carried(meta, gt), 8, gt)])
+	_ok(GiftRules.carried(meta, gt) == "bayun_ball", "the chosen gift is carried")
 	await _shot("gift.png")
-	get_tree().quit()
+	await _close(shop)
+	var f := FileAccess.open(out_dir.path_join("gods3-check-log.txt"), FileAccess.WRITE)
+	f.store_string("\n".join(_lines) + "\nDONE: %d failed checks\n" % _fails)
+	f.close()
+	await _frames(10)  # QA-03: freed screens settle before the exit
+	get_tree().quit(1 if _fails > 0 else 0)

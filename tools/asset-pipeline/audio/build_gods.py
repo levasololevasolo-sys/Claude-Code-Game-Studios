@@ -301,29 +301,36 @@ def presence_growl(rng):
 
 
 def presence_rustle(rng):
+    """Something moving in the dark: soft swells of low-mid noise (a body through
+    grass, a wing fold), 40 ms attacks, no clicks. The first pass was 140 sharp
+    noise grains in 3 s at 1.8-7 kHz: a crackle that ran on while the creature stayed
+    in the dark (the player heard it as a constant crackle in the cave rooms)."""
     n = int(3.0 * SR)
     out = np.zeros(n)
-    for _ in range(140):
+    for _ in range(6):
         i = int(rng.integers(0, n))
-        ln = int(rng.integers(200, 900))
-        seg = rng.uniform(-1, 1, ln) * np.exp(-np.arange(ln) / (ln / 4)) * rng.uniform(0.2, 1.0)
-        for j in range(ln):  # wrap round the loop point
-            out[(i + j) % n] += seg[j]
-    return bp(np.tile(out, 2), 1800, 7000)[n:] * (0.6 + 0.4 * loop_env(n, 3, rng, 1.0))
+        ln = int(rng.uniform(0.25, 0.5) * SR)
+        t = np.arange(ln) / ln
+        seg = rng.normal(0, 1, ln) * np.sin(np.pi * t) ** 2 * rng.uniform(0.5, 1.0)
+        idx = (i + np.arange(ln)) % n
+        np.add.at(out, idx, seg)
+    return bp(np.tile(out, 2), 300, 1500)[n:] * (0.7 + 0.3 * loop_env(n, 3, rng, 1.0))
 
 
 def presence_drip(rng):
+    """Slow wet drips: a rounded 4 ms onset and a lower, softer body (the first
+    pass started each drip on a hard edge)."""
     n = int(3.0 * SR)
     out = np.zeros(n)
     t = np.arange(int(0.25 * SR)) / SR
-    for _ in range(7):
+    for _ in range(4):
         i = int(rng.integers(0, n))
-        f = 900 + rng.random() * 1400
-        fi = f * (1 + 1.6 * (1 - np.exp(-t / 0.02)))
-        d = np.sin(2 * np.pi * np.cumsum(fi) / SR) * np.exp(-t / 0.035)
-        for j in range(len(d)):
-            out[(i + j) % n] += d[j]
-    return out
+        f = 600 + rng.random() * 700
+        fi = f * (1 + 0.8 * (1 - np.exp(-t / 0.03)))
+        d = np.sin(2 * np.pi * np.cumsum(fi) / SR) * np.exp(-t / 0.05) * np.minimum(1.0, t / 0.004)
+        idx = (i + np.arange(len(d))) % n
+        np.add.at(out, idx, d)
+    return lp(np.tile(out, 2), 2500)[n:]
 
 
 PRESENCE = {"breath": presence_breath, "growl": presence_growl, "rustle": presence_rustle, "drip": presence_drip}

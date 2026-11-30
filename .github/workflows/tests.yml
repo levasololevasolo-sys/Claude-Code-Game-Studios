@@ -49,3 +49,50 @@ jobs:
         with:
           name: test-results
           path: reports/
+
+  # QA-06 (qa-lead ТЗ 29.11): every scripted check of tests/integration
+  # (tools/ci/run_checks.sh: FAIL lines, SCRIPT ERROR, leaks at exit), the
+  # localisation validator and the headless perf gate. Make this job a
+  # required check on main (GitHub settings, done by a person).
+  scenario-checks:
+    name: Scenario checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GODOT_VERSION: '4.7.1'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          lfs: true
+
+      - name: Install Godot and xvfb
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1 libglu1-mesa mesa-utils
+          base="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
+          curl -fsSL -o godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip && sudo mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" /usr/local/bin/godot
+
+      - name: Import assets
+        run: godot --headless --path . --import || true
+
+      - name: Localisation table
+        run: python3 tools/l10n/validate.py --strict
+
+      - name: Scenario checks (all drivers, leaks at exit are red)
+        run: OUT="$PWD/checks" tools/ci/run_checks.sh
+
+      - name: Perf gate (headless CPU budget, systems_ms)
+        if: always()
+        run: OUT="$PWD/checks/perf" tools/perf/perf_gate.sh
+
+      - name: Upload check logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: scenario-checks
+          path: |
+            checks/**/*.txt
+            checks/**/*.png
+          retention-days: 14

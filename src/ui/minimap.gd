@@ -6,6 +6,9 @@
 class_name Minimap
 extends Control
 
+## LD-9 B11 oak icon of the oak gate (PieceArt); the drawn tree when missing.
+const OAK_ICON: String = "oak/icon_oak"
+
 var map: LevelMap
 var flow: LevelFlow
 var full: bool = false
@@ -92,7 +95,7 @@ func _draw() -> void:
 	# Band labels on the full map.
 	if full:
 		var font := UiFont.get_font()
-		draw_string(font, Vector2(0, 70), Loc.t("Карта уровня"), HORIZONTAL_ALIGNMENT_CENTER, 1920, 44, Color("#f0e2c0"))
+		draw_string(UiFont.title(), Vector2(0, 70), Loc.t("Карта уровня"), HORIZONTAL_ALIGNMENT_CENTER, 1920, UiFont.px(44), Color("#f0e2c0"))
 		var band_top := [1000000.0, 1000000.0, 1000000.0]
 		for r: Dictionary in rooms:
 			if map.state(int(r.i)) != "hidden":
@@ -101,7 +104,7 @@ func _draw() -> void:
 			if band_top[b] < 999999.0:
 				var y: float = origin.y + band_top[b] * px
 				draw_line(Vector2(60, y), Vector2(1860, y), Color(1, 1, 1, 0.12), 1.0)
-				draw_string(font, Vector2(70, y + 26), Loc.t(BAND_NAME[b]), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(String(BAND_FILL[b])).lightened(0.4))
+				draw_string(font, Vector2(70, y + 26), Loc.t(BAND_NAME[b]), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(22), Color(String(BAND_FILL[b])).lightened(0.4))
 	for r: Dictionary in rooms:
 		var st := map.state(int(r.i))
 		if st == "hidden":
@@ -117,7 +120,7 @@ func _draw() -> void:
 			draw_rect(rect, Color(col.lightened(0.35), 1.0), false, 1.5)
 		else:
 			draw_rect(rect, Color(0.8, 0.8, 0.75, 0.7), false, 1.5)
-			draw_string(UiFont.get_font(), rect.get_center() + Vector2(-px * 0.25, px * 0.3), Loc.t("?"), HORIZONTAL_ALIGNMENT_LEFT, -1, int(maxf(10.0, px * 0.9)), Color(0.9, 0.9, 0.85, 0.85))
+			draw_string(UiFont.get_font(), rect.get_center() + Vector2(-px * 0.25, px * 0.3), Loc.t("?"), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(int(maxf(10.0, px * 0.9))), Color(0.9, 0.9, 0.85, 0.85))
 		if map.closed.has(int(r.i)):
 			draw_line(rect.position, rect.end, Color(0.55, 0.55, 0.55, 0.9), 2.0)
 			draw_line(Vector2(rect.position.x, rect.end.y), Vector2(rect.end.x, rect.position.y), Color(0.55, 0.55, 0.55, 0.9), 2.0)
@@ -136,8 +139,8 @@ func _draw() -> void:
 		_legend()
 	else:  # the way to the whole map, under the frame (review r2 D7)
 		var font := UiFont.get_font()
-		draw_string_outline(font, Vector2(0, size.y + 24), Loc.t("M — вся карта"), HORIZONTAL_ALIGNMENT_RIGHT, size.x, 18, 4, Color(0, 0, 0, 0.85))
-		draw_string(font, Vector2(0, size.y + 24), Loc.t("M — вся карта"), HORIZONTAL_ALIGNMENT_RIGHT, size.x, 18, Color(0.85, 0.82, 0.72, 0.8))
+		draw_string_outline(font, Vector2(0, size.y + 24), Loc.t("M — вся карта"), HORIZONTAL_ALIGNMENT_RIGHT, size.x, UiFont.px(18), 4, Color(0, 0, 0, 0.85))
+		draw_string(font, Vector2(0, size.y + 24), Loc.t("M — вся карта"), HORIZONTAL_ALIGNMENT_RIGHT, size.x, UiFont.px(18), Color(0.85, 0.82, 0.72, 0.8))
 
 func _icon(kind: String, p: Vector2, s: float, grey: bool, info: Dictionary) -> void:
 	match kind:
@@ -156,6 +159,10 @@ func _icon(kind: String, p: Vector2, s: float, grey: bool, info: Dictionary) -> 
 			draw_circle(p + Vector2(0, s * 0.15), s * 0.35, Color.WHITE)
 			draw_colored_polygon(PackedVector2Array([p + Vector2(-s * 0.3, s * 0.05), p + Vector2(0, -s * 0.55), p + Vector2(s * 0.3, s * 0.05)]), Color.WHITE)
 		"oak":
+			var art := PieceArt.tex(OAK_ICON)
+			if art:  # LD-9 B11 painted oak; a visited-and-closed gate greys it
+				draw_texture_rect(art, Rect2(p - Vector2(s, s) * 0.6, Vector2(s, s) * 1.2), false, Color(0.45, 0.45, 0.45) if grey else Color.WHITE)
+				return
 			var col := Color("#606060") if grey else Color("#8ac060")
 			draw_rect(Rect2(p + Vector2(-s * 0.1, 0), Vector2(s * 0.2, s * 0.55)), Color("#606060") if grey else Color("#8a6a3a"))
 			draw_circle(p + Vector2(0, -s * 0.15), s * 0.45, col)
@@ -198,8 +205,8 @@ func _icon(kind: String, p: Vector2, s: float, grey: bool, info: Dictionary) -> 
 			if full and String(info.get("name", "")) != "":  # LD-7: landmarks are named on the full map
 				var font := UiFont.get_font()
 				var at := p + Vector2(s * 0.6, -s * 0.15)
-				draw_string_outline(font, at, Loc.t(String(info.name)), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 4, Color(0, 0, 0, 0.9))
-				draw_string(font, at, Loc.t(String(info.name)), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, c)
+				draw_string_outline(font, at, Loc.t(String(info.name)), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(18), 4, Color(0, 0, 0, 0.9))
+				draw_string(font, at, Loc.t(String(info.name)), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(18), c)
 
 func _legend() -> void:
 	var font := UiFont.get_font()
@@ -212,13 +219,13 @@ func _legend() -> void:
 	var lines := PackedStringArray(["Не открыто:", "сундуков: %d" % chests, "замеченных проходов: %d" % passes,
 		"", "M / удержание View, Esc или B — закрыть", "колесо или курки — масштаб, мышь — сдвиг"])
 	for i in lines.size():
-		draw_string(font, Vector2(70, 900 + i * 28), Loc.t(lines[i]), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(0.85, 0.85, 0.8))
+		draw_string(font, Vector2(70, 900 + i * 28), Loc.t(lines[i]), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(22), Color(0.85, 0.85, 0.8))
 	# LD-7: what each icon means, bottom right.
 	for i in LEGEND.size():
 		var row: Array = LEGEND[i]
 		var at := Vector2(1560 + (i % 2) * 170, 880 + floori(i / 2.0) * 26)
 		_icon(String(row[0]), at, 16.0, false, {})
-		draw_string(font, at + Vector2(16, 7), Loc.t(String(row[1])), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.85, 0.85, 0.8))
+		draw_string(font, at + Vector2(16, 7), Loc.t(String(row[1])), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(18), Color(0.85, 0.85, 0.8))
 
 ## Icon kinds and their names for the full map's legend (LD-7).
 const LEGEND: Array = [["fork", "развилка"], ["shrine", "святилище"], ["encounter", "заслон"], ["elite", "элита"],

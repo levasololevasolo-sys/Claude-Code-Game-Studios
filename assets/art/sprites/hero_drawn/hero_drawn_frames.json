@@ -1,12 +1,18 @@
 {
  "_note": "frames.py: whole-frame sheets of a look. anims: rows laid over hero_drawn_sheets.json by HeroSprite.tier_meta; scale: sheet px -> cell px.",
- "t1": {
+ "_held_t1": {
   "anims": {
    "idle": {
     "frames": 4,
     "cols": 4,
     "rows": 1,
     "fps": 6,
+    "durations": [
+     0.55,
+     0.35,
+     0.55,
+     0.35
+    ],
     "loop": true,
     "hand": [
      [
@@ -73,5 +79,6 @@
    "idle": 0.56907,
    "run": 1.02982
   }
- }
+ },
+ "_held_note": "t1 (Ждан) whole-frame idle/run are held until the full new-style set lands: with only idle and run new, Ждан changed style on every jump, strike and roll (owner report 2026-11-30). Rows kept here; the sheets are in git (683a24b0) and assets/art/incoming/w4/hero/. Rename _held_t1 back to t1 and rebuild with frames.py to restore."
 }

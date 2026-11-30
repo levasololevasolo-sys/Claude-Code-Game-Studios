@@ -170,6 +170,41 @@ static func parry_anim(body: String, anims: Dictionary) -> String:
 	return "parry_blade" if anims.has("parry_blade") else "parry"
 
 
+## Frame shown `t` seconds into an anim whose poses are held for `durations`
+## seconds each (looped or held on the last). Pure.
+static func frame_at_time(t: float, durations: Array, loop: bool) -> int:
+	var n := durations.size()
+	if n == 0:
+		return 0
+	var total := 0.0
+	for d: Variant in durations:
+		total += maxf(float(d), 0.001)
+	if loop:
+		t = fposmod(t, total)
+	var acc := 0.0
+	for i in n:
+		acc += maxf(float(durations[i]), 0.001)
+		if t < acc:
+			return i
+	return n - 1
+
+## Amulet PointLight2D for charge fill (0..1.5): x = energy, y = texture scale.
+## cfg = visuals.json "hero_light" (energy_base, energy_per_fill, scale_base,
+## scale_per_fill). Warm light means charge: with energy_base 0 there is none at
+## 0% (owner 2026-11-30: the hero glowed like a firefly at 0%). Pure.
+static func amulet_light(fill: float, light_k: float, cfg: Dictionary) -> Vector2:
+	var e := (float(cfg.get("energy_base", 0.9)) + float(cfg.get("energy_per_fill", 0.8)) * fill) * light_k
+	var sc := (float(cfg.get("scale_base", 2.2)) + float(cfg.get("scale_per_fill", 1.2)) * fill) * (0.6 if light_k < 1.0 else 1.0)
+	return Vector2(maxf(e, 0.0), sc)
+
+## Amulet light colour for charge fill: hero_light col_empty (cool, a plain
+## lantern) at 0% toward col_full (gold, charge) at 100%; `fallback` when the
+## config has no colours. Pure.
+static func amulet_colour(fill: float, cfg: Dictionary, fallback: Color) -> Color:
+	if not cfg.has("col_empty") or not cfg.has("col_full"):
+		return fallback
+	return Color(String(cfg.col_empty)).lerp(Color(String(cfg.col_full)), clampf(fill, 0.0, 1.0))
+
 ## Frame index for progress k (0..1) of an n-frame move.
 static func frame_for_progress(k: float, n: int) -> int:
 	return clampi(int(k * float(n)), 0, maxi(n - 1, 0))
@@ -362,23 +397,31 @@ func _process(dt: float) -> void:
 		var rate := 1.0
 		if _cur == "run":
 			rate = clampf(absf(player.velocity.x) / RUN_PH_DIV / TAU * RUN_CYCLE_S, 0.5, 1.6)
-		_frame_f += adt * float(a.fps) * rate
-		var fi := int(_frame_f)
-		_sprite.frame = fi % n if bool(a.loop) else mini(fi, n - 1)
+		var dur: Array = a.get("durations", [])
+		if dur.size() == n:
+			# held poses (hero_drawn_frames.json "durations"): _frame_f counts seconds
+			_frame_f += adt * rate
+			_sprite.frame = frame_at_time(_frame_f, dur, bool(a.loop))
+		else:
+			_frame_f += adt * float(a.fps) * rate
+			var fi := int(_frame_f)
+			_sprite.frame = fi % n if bool(a.loop) else mini(fi, n - 1)
 	_sync_rim()
 	var squash := 1.0 - player.land * 0.18
 	scale = Vector2(float(player.face) * (2.0 - squash), squash)
 	var blink := player.inv > 0.0 and player.dash_t <= 0.0 and not player.dead and int(player.inv * 20.0) % 2 == 0
 	modulate = Color(3.0, 3.0, 3.0, 1.0) if _flash_t > 0.0 else Color(1, 1, 1, 0.55 if blink else 1.0)
-	var fill := 0.0
-	if player.amulet:
-		fill = clampf(player.amulet.charge / maxf(player.amulet.ready_at(), 0.001), 0.0, 1.5)
+	var fill := player.amulet.fill() if player.amulet else 0.0
 	if a.has("amulet"):
 		var ap: Array = a.amulet[_sprite.frame]
 		_light.position = (Vector2(float(ap[0]), float(ap[1])) - _origin) * _scale
 	_sync_fist()
-	_light.energy = (0.9 + 0.8 * fill) * light_k
-	_light.texture_scale = (2.2 + 1.2 * fill) * (0.6 if light_k < 1.0 else 1.0)
+	var hl_cfg: Dictionary = Tune.table("visuals").get("hero_light", {})
+	var al := amulet_light(fill, light_k, hl_cfg)
+	_light.energy = al.x
+	_light.texture_scale = al.y
+	_light.visible = al.x > 0.001
+	_light.color = amulet_colour(fill, hl_cfg, _light.color)
 
 
 func _on_hurt(_amount: float, _hit: Hit) -> void:

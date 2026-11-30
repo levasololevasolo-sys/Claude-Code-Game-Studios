@@ -7,6 +7,9 @@ extends Node
 
 var out_dir: String = "user://wave2_check"
 var _main: World
+## QA-03: OK / FAIL lines for the log run_checks.sh reads.
+var _lines: PackedStringArray = []
+var _fails: int = 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -16,6 +19,22 @@ func _ready() -> void:
 
 func _note(s: String) -> void:
 	print("[wave2-check] ", s)
+	_lines.append(s)
+
+func _ok(cond: bool, what: String) -> void:
+	if not cond:
+		_fails += 1
+	_note(("OK   " if cond else "FAIL ") + what)
+
+## Writes wave2-check-log.txt, lets freed screens settle, quits (QA-03).
+func _finish() -> void:
+	_note("DONE: %d failed checks" % _fails)
+	var f := FileAccess.open(out_dir.path_join("wave2-check-log.txt"), FileAccess.WRITE)
+	f.store_string("\n".join(_lines) + "\n")
+	f.close()
+	for i in 10:
+		await get_tree().process_frame
+	get_tree().quit(1 if _fails > 0 else 0)
 
 func _shot(file: String) -> void:
 	await RenderingServer.frame_post_draw
@@ -51,6 +70,7 @@ func _run() -> void:
 	_main.show_screen(fs, 25)
 	await _frames(12)
 	_note("fates %s, M_fate %s" % [fs.ids, fs.ids.map(func(i: String) -> float: return FateRules.m_fate([i], tbl))])
+	_ok(fs.ids.size() == 3, "three fates dealt")
 	await _shot("fates.png")
 	await _close(fs)
 	# 2. Weakness marks on a rune offer.
@@ -58,6 +78,7 @@ func _run() -> void:
 	var ro := _main.open_rune_offer("dazhbog")
 	await _frames(12)
 	_note("offer %s marks %s" % [ro.ids, ro.ids.map(func(i: String) -> String: return BossWeakRules.mark(BossWeakRules.rune_tags(_main.build.row(i)), "kikimora", BossWeakRules.table()))])
+	_ok(ro.ids.size() > 0 and ro.ids.all(func(i: String) -> bool: return BossWeakRules.mark(BossWeakRules.rune_tags(_main.build.row(i)), "kikimora", BossWeakRules.table()) != ""), "every card shows its weakness mark")
 	await _shot("weakness-cards.png")
 	await _close(ro)
 	# 3. Коробейник + Удаль.
@@ -82,5 +103,6 @@ func _run() -> void:
 	_main.show_screen(shop, 25)
 	await _frames(12)
 	_note("goods %s" % [goods])
+	_ok(goods.size() == 3, "Коробейник lays out three goods")
 	await _shot("peddler-shop.png")
-	get_tree().quit()
+	_finish()

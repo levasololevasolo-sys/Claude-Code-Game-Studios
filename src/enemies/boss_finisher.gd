@@ -82,6 +82,8 @@ var _effigy_t: float = -1.0
 var _burn_t: float = -1.0
 ## Кощей: when the needle comes out of the cracked egg.
 var _needle_t: float = -1.0
+## Водяной (style spring): scene time of the burst into water, -1 before it.
+var _spring_t: float = -1.0
 ## Горыныч: necks cut and seared {n, t}.
 var _seared: Array[Dictionary] = []
 ## The hero's floor at the start of the scene (the hop lands back on it).
@@ -566,7 +568,9 @@ func _fire(beat: String, skipping: bool) -> void:
 				_world.add_shake(float(row.get("shake", 10.0)) * 0.5)
 			_burst_style()
 	if beat.begins_with("strike"):
-		_swing = 4 if String(row.get("style", "")) == "heads" else 0
+		# A blow with the hero's own weapon swings it (Горыныч's torch, Водяной,
+		# a mini-boss without a row); a held folk prop does its own motion.
+		_swing = 4 if String(row.get("style", "generic")) in ["heads", "spring", "generic"] else 0
 		_impact_t = 0.0
 		_impact_at = _target()
 		if _world:
@@ -629,6 +633,14 @@ func _strike_style(beat: String) -> void:
 			_glow_ring(_hand(), 16, 160.0, _col(1))
 			if _world:
 				_world.add_ring(_hand(), 120.0)
+		"spring":
+			# The blade goes through water: a splash off the far side, more on the second blow.
+			var n := int(_spring().get("splash_n", 18)) * (2 if beat == "strike2" else 1)
+			for i in n:
+				var a := -PI * 0.5 - _side() * _rng.randf_range(0.1, 1.2)
+				_spawn(tg + Vector2(_rng.randf_range(-8, 8), _rng.randf_range(-10, 10)), Vector2.from_angle(a) * _rng.randf_range(120, 360),
+					_rng.randf_range(0.6, 1.1), _col(i % 2), _rng.randf_range(2.0, 4.0), 1100.0, "drop")
+			_glow_ring(tg, 10, 140.0, _col(3))
 		_:
 			_glow_ring(tg, 16, 200.0, _col(0))
 
@@ -661,6 +673,15 @@ func _burst_style() -> void:
 			for i in 24:
 				_spawn(_body_c() + Vector2(_rng.randf_range(-40, 40), _rng.randf_range(-60, 40)), Vector2.from_angle(_rng.randf_range(-PI, 0)) * _rng.randf_range(30, 140),
 					1.4, _col(i % 2), 2.0, -30.0, "ember")
+		"spring":
+			# He is water: the body bursts upward and falls back as rain.
+			_spring_t = t
+			for i in int(_spring().get("burst_n", 60)):
+				var at := _boss_pos + Vector2(_rng.randf_range(-_bw() * 0.4, _bw() * 0.4), -_rng.randf_range(0.0, _bh() * 0.8))
+				_spawn(at, Vector2(_rng.randf_range(-220, 220), -_rng.randf_range(200, 620)), _rng.randf_range(0.9, 1.6),
+					_col(1 if i % 3 == 0 else 0), _rng.randf_range(2.0, 4.5), 1200.0, "drop")
+			if _world:
+				_world.add_ring(_boss_pos + Vector2(0, -_bh() * 0.3), 160.0)
 		"needle":
 			# The broken needle stays in the fist to the end (_finish lets go).
 			for i in 90:
@@ -700,6 +721,11 @@ func _tick_style(dt: float) -> void:
 		"needle":
 			if _needle_t > 0.0 and t >= _needle_t and _held == "egg_cracked":
 				_hold("needle")
+		"spring":
+			# Water runs off him from the first beat until he bursts.
+			if t >= prop_t and _spring_t < 0.0 and _rng.randf() < dt * float(_spring().get("drip_rate", 14)):
+				var at := _boss_pos + Vector2(_rng.randf_range(-_bw() * 0.35, _bw() * 0.35), -_rng.randf_range(_bh() * 0.15, _bh() * 0.7))
+				_spawn(at, Vector2(_rng.randf_range(-15, 15), _rng.randf_range(0, 40)), 0.9, _col(_rng.randi() % 2), _rng.randf_range(1.5, 2.5), 900.0, "drop")
 	for hd: Dictionary in _heads:
 		hd.t = float(hd.t) + dt
 		if bool(hd.rest):
@@ -856,7 +882,87 @@ func light_spots() -> Array[Vector4]:
 		"needle":
 			if _held == "needle" or _held == "needle_broken":
 				out.append(Vector4(_hand().x, _hand().y, hh * 0.5, 0.3))
+		"spring":
+			if _spring_t >= 0.0:
+				out.append(Vector4(_boss_pos.x, _boss_pos.y - _bh() * 0.5, hh * 1.4, 0.3 * _puddle_a(float(beats.get("end", 5.0)))))
 	return out
+
+# ---------------- Водяной: the spring (style spring) ----------------
+
+func _spring() -> Dictionary:
+	return row.get("spring", {})
+
+## The water column's height share: up fast, then it falls back (0..1..0).
+func _column_k() -> float:
+	if _spring_t < 0.0:
+		return 0.0
+	var u := clampf((t - _spring_t) / maxf(float(_spring().get("column_time", 0.9)), 0.05), 0.0, 1.0)
+	return sin(u * PI) * (1.0 - u * 0.3)
+
+## The puddle's spread (0..1) from the burst.
+func _puddle_k() -> float:
+	if _spring_t < 0.0:
+		return 0.0
+	var u := clampf((t - _spring_t - 0.15) / 0.8, 0.0, 1.0)
+	return 1.0 - pow(1.0 - u, 3.0)
+
+## The puddle fades out over the last second of the scene.
+func _puddle_a(end: float) -> float:
+	return clampf((end + 0.2 - t) / 1.0, 0.0, 1.0)
+
+## The column of water where he knelt and the puddle he leaves, on the world layer.
+func _draw_spring(gy: float, end: float) -> void:
+	var sp := _spring()
+	var ck := _column_k()
+	var x := _boss_pos.x
+	if ck > 0.01:
+		var h := _bh() * float(sp.get("column_h_k", 1.25)) * ck
+		var w := _bw() * (0.55 - 0.2 * ck)
+		var pts := PackedVector2Array()
+		var cols := PackedColorArray()
+		# A wobbling column, wide at the foot, a rounded crown on top.
+		var n := 10
+		for i in n + 1:
+			var v := float(i) / n
+			var wob := sin(_anim * 22.0 + v * 7.0) * w * 0.08
+			pts.append(Vector2(x - w * (1.0 - 0.45 * v) * 0.5 + wob, gy - h * v))
+			cols.append(Color(_col(1), 0.75))
+		for i in range(n, -1, -1):
+			var v := float(i) / n
+			var wob := sin(_anim * 19.0 + v * 6.0 + 1.3) * w * 0.08
+			pts.append(Vector2(x + w * (1.0 - 0.45 * v) * 0.5 + wob, gy - h * v))
+			cols.append(Color(_col(0), 0.55))
+		draw_polygon(pts, cols)
+		draw_circle(Vector2(x, gy - h), w * 0.32, Color(_col(0), 0.6))
+		# Light running down the middle of the water.
+		draw_line(Vector2(x - w * 0.08, gy - h * 0.95), Vector2(x - w * 0.12, gy - 4.0), Color(_col(3), 0.45), maxf(2.0, w * 0.06))
+	var pk := _puddle_k()
+	var pa := _puddle_a(end)
+	if pk > 0.0 and pa > 0.0:
+		var pw := _bw() * float(sp.get("puddle_w_k", 1.7)) * pk
+		var ph := pw * 0.09
+		_ellipse(Vector2(x, gy - 2.0), pw * 0.5, ph, Color(_col(2), 0.85 * pa))
+		_ellipse(Vector2(x - pw * 0.08, gy - 3.0), pw * 0.36, ph * 0.55, Color(_col(1), 0.55 * pa))
+		# Rings spread over the water.
+		for i in 3:
+			var rk := fmod((t - _spring_t) * 0.9 + i / 3.0, 1.0)
+			_ellipse_ring(Vector2(x, gy - 2.0), pw * 0.5 * rk, ph * rk, Color(_col(3), 0.5 * (1.0 - rk) * pa), 2.0)
+
+func _ellipse(c: Vector2, rx: float, ry: float, col: Color) -> void:
+	var pts := PackedVector2Array()
+	for i in 28:
+		var a := TAU * i / 28.0
+		pts.append(c + Vector2(cos(a) * rx, sin(a) * ry))
+	draw_colored_polygon(pts, col)
+
+func _ellipse_ring(c: Vector2, rx: float, ry: float, col: Color, wdt: float) -> void:
+	if rx < 2.0:
+		return
+	var pts := PackedVector2Array()
+	for i in 29:
+		var a := TAU * i / 28.0
+		pts.append(c + Vector2(cos(a) * rx, sin(a) * ry))
+	draw_polyline(pts, col, wdt, true)
 
 # ---------------- drawing ----------------
 
@@ -949,6 +1055,9 @@ func _draw() -> void:
 					key = "head"
 				# Same size as a head on the boss's sprite; lies on its side once landed.
 				_sprite_on(self, key, (hd.p as Vector2) + Vector2(0, 2), hh * float(row.get("head_h_k", 0.22)), float(hd.rot), ha, flip)
+		"spring":
+			if _spring_t >= 0.0:
+				_draw_spring(gy, end)
 		"needle":
 			if t >= burst:
 				var k9 := clampf((t - burst) / 1.4, 0.0, 1.0)
@@ -1028,6 +1137,17 @@ func _draw_glow() -> void:
 			elif _held == "needle_broken" and t < strike + 0.4:
 				var k := 1.0 - clampf((t - strike) / 0.4, 0.0, 1.0)
 				_dot(_hand(), hh * (0.05 + 0.2 * k), Color(_col(1), 0.7 * k))
+		"spring":
+			# A cold gleam on each blow, then the column and the puddle's sheen.
+			var hit := clampf(1.0 - _impact_t / 0.35, 0.0, 1.0)
+			if hit > 0.0 and t < burst:
+				_dot(_impact_at, hh * (0.1 + 0.25 * hit), Color(_col(3), 0.35 * hit))
+			if _spring_t >= 0.0:
+				var ck := _column_k()
+				var top := _boss_pos + Vector2(0, -_bh() * float(_spring().get("column_h_k", 1.25)) * ck)
+				_dot(top, hh * 0.35 * ck, Color(_col(0), 0.22 * ck))
+				var pa := _puddle_a(end)
+				_dot(Vector2(_boss_pos.x, (boss.ground() if boss else _boss_pos.y) - 6.0), hh * 0.5 * _puddle_k(), Color(_col(1), 0.12 * pa))
 	_draw_parts(true)
 
 ## Particles: glowing kinds on the glow layer, matter (drops, dust, chips, flakes,
@@ -1080,19 +1200,19 @@ func _draw_back() -> void:
 func _draw_ui() -> void:
 	if state != "wait":
 		return
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = UiFont.get_font()
 	var top := _boss_pos + Vector2(0, -_bh() * 0.75 - 30.0)
 	if near:
 		var ok := has_item()
 		if ok:
 			var txt := String(row.get("prompt", "[E] Добить"))
-			_ui.draw_string_outline(font, top + Vector2(-260, -26), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 520, 28, 7, Color(0, 0, 0, 0.95))
-			_ui.draw_string(font, top + Vector2(-260, -26), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 520, 28, Color(1.0, 0.9, 0.6))
+			_ui.draw_string_outline(font, top + Vector2(-260, -26), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 520, UiFont.px(28), 7, Color(0, 0, 0, 0.95))
+			_ui.draw_string(font, top + Vector2(-260, -26), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 520, UiFont.px(28), Color(1.0, 0.9, 0.6))
 		elif _need_t > 0.0:
 			var a := clampf(_need_t / 0.3, 0.0, 1.0)
 			var txt := String((row.get("cache", {}) as Dictionary).get("need", "Нужно оружие"))
-			_ui.draw_string_outline(font, top + Vector2(-300, -26), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 600, 24, 6, Color(0, 0, 0, 0.95 * a))
-			_ui.draw_string(font, top + Vector2(-300, -26), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 600, 24, Color(0.8, 0.85, 1.0, a))
+			_ui.draw_string_outline(font, top + Vector2(-300, -26), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 600, UiFont.px(24), 6, Color(0, 0, 0, 0.95 * a))
+			_ui.draw_string(font, top + Vector2(-300, -26), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 600, UiFont.px(24), Color(0.8, 0.85, 1.0, a))
 
 ## Letterbox, the title and the defeat line, in screen space.
 func _draw_screen() -> void:
@@ -1119,7 +1239,7 @@ func _draw_screen() -> void:
 	_screen.draw_rect(Rect2(0, vs.y - bh, vs.x, bh), Color.BLACK)
 	if _freeze_t > 0.0:
 		_draw_freeze(vs)
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = UiFont.get_font()
 	# The title comes after the blow: the act first, then its name.
 	var tin := float(row.get("title_in", 0.25))
 	var hold := float(row.get("title_hold", 2.4))
@@ -1128,15 +1248,15 @@ func _draw_screen() -> void:
 	if ta > 0.0:
 		var title := String(row.get("title", ""))
 		var y := bh + vs.y * 0.1
-		_screen.draw_string_outline(font, Vector2(0, y), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, vs.x, 40, 8, Color(0, 0, 0, ta))
-		_screen.draw_string(font, Vector2(0, y), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, vs.x, 40, Color(Color("#d9bf78"), ta))
+		_screen.draw_string_outline(UiFont.title(), Vector2(0, y), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, vs.x, UiFont.px(40), 8, Color(0, 0, 0, ta))
+		_screen.draw_string(UiFont.title(), Vector2(0, y), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, vs.x, UiFont.px(40), Color(Color("#d9bf78"), ta))
 	var la := clampf((t - (end - 1.4)) / 0.3, 0.0, 1.0) * bk
 	if la > 0.0 and defeat_line != "":
 		var ly := vs.y - bh - vs.y * 0.05
-		_screen.draw_string_outline(font, Vector2(0, ly), Loc.t("«%s»" % defeat_line), HORIZONTAL_ALIGNMENT_CENTER, vs.x, 26, 6, Color(0, 0, 0, la))
-		_screen.draw_string(font, Vector2(0, ly), Loc.t("«%s»" % defeat_line), HORIZONTAL_ALIGNMENT_CENTER, vs.x, 26, Color(0.86, 0.9, 0.8, la))
+		_screen.draw_string_outline(font, Vector2(0, ly), Loc.t("«%s»" % defeat_line), HORIZONTAL_ALIGNMENT_CENTER, vs.x, UiFont.px(26), 6, Color(0, 0, 0, la))
+		_screen.draw_string(font, Vector2(0, ly), Loc.t("«%s»" % defeat_line), HORIZONTAL_ALIGNMENT_CENTER, vs.x, UiFont.px(26), Color(0.86, 0.9, 0.8, la))
 	if not bool(_saved.get("scripted", false)) and t >= float(row.get("skip_after", 1.0)) and t < end:
-		_screen.draw_string(font, Vector2(vs.x - 260, vs.y - bh * 0.35), Loc.t("[E] пропустить"), HORIZONTAL_ALIGNMENT_RIGHT, 240, 16, Color(0.8, 0.8, 0.8, 0.45 * bk))
+		_screen.draw_string(font, Vector2(vs.x - 260, vs.y - bh * 0.35), Loc.t("[E] пропустить"), HORIZONTAL_ALIGNMENT_RIGHT, 240, UiFont.px(16), Color(0.8, 0.8, 0.8, 0.45 * bk))
 
 
 ## БС-3: the lubok freeze-frame over the frozen game image: a warm paper
@@ -1151,7 +1271,7 @@ func _draw_freeze(vs: Vector2) -> void:
 		var font: Font = UiFont.get_font()
 		var pr := Rect2(vs.x * 0.5 - 300.0, vs.y - 170.0, 600.0, 70.0)
 		LubokInk.plaque(_screen, pr, 1.0)
-		_screen.draw_string(font, pr.position + Vector2(0, 48), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, 36, Color("#7a1e16"))
+		_screen.draw_string(UiFont.title(), pr.position + Vector2(0, 48), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, UiFont.px(36), Color("#7a1e16"))
 
 ## A line over the hero for a few seconds (the boss's weakness at its last phase).
 class FinisherHint extends Node2D:
@@ -1176,10 +1296,17 @@ class FinisherHint extends Node2D:
 		if p == null:
 			return
 		var a := clampf(_t / 0.3, 0.0, 1.0) * clampf((life - _t) / 0.6, 0.0, 1.0)
-		var font: Font = ThemeDB.fallback_font
+		var font: Font = UiFont.get_font()
 		var s := Loc.t(text)
 		# Wrapped, never clipped: the block grows upward from above the head.
-		var tall := font.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_CENTER, 560, 22, 3).y
+		var tall := font.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_CENTER, 560, UiFont.px(22), 3).y
 		var at := p.position + Vector2(-280, -Player.H - 70 - maxf(tall - 26.0, 0.0))
-		draw_multiline_string_outline(font, at, s, HORIZONTAL_ALIGNMENT_CENTER, 560, 22, 3, 6, Color(0, 0, 0, a))
-		draw_multiline_string(font, at, s, HORIZONTAL_ALIGNMENT_CENTER, 560, 22, 3, Color(1.0, 0.92, 0.7, a))
+		# UX-5: kept inside BossBar's hint band, off the HUD, the banner and the bar.
+		var ct := get_canvas_transform()
+		var band: Rect2 = BossBar.layout(get_viewport_rect().size).hint
+		var top := (ct * at).y - 26.0
+		var lo := band.position.y
+		var hi := maxf(band.end.y - tall, lo)
+		at.y += (clampf(top, lo, hi) - top) / maxf(ct.get_scale().y, 0.01)
+		draw_multiline_string_outline(font, at, s, HORIZONTAL_ALIGNMENT_CENTER, 560, UiFont.px(22), 3, 6, Color(0, 0, 0, a))
+		draw_multiline_string(font, at, s, HORIZONTAL_ALIGNMENT_CENTER, 560, UiFont.px(22), 3, Color(1.0, 0.92, 0.7, a))

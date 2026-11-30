@@ -27,6 +27,7 @@ window/stretch/aspect="expand"
 
 art/hero_art="drawn"
 art/enemy_art="drawn"
+art/look="moon"
 levels/mode="graph"
 
 [rendering]
@@ -43,7 +44,7 @@ Settings="*res://src/core/settings.gd"
 
 [gui]
 
-theme/custom_font="res://assets/fonts/philosopher/Philosopher-Bold.ttf"
+theme/custom_font="res://assets/fonts/ptserif/PTSerif-Bold.ttf"
 
 [editor_plugins]
 

@@ -2,8 +2,10 @@
 setlocal
 rem FPS check on a real video card (review P0-14, redesign T-7). Double-click, or
 rem drag Godot's .exe onto this file. Results: production\qa\evidence\perf-gpu*\
-rem VSync is off (the monitor's 144 Hz capped it); each run takes about 2 minutes
-rem and writes its log line by line. Add --perf-full after --fresh for every room part.
+rem VSync is off (the monitor's 144 Hz capped it). Both runs together take under
+rem 3 minutes (QA-07): the world's and the room's parts are grouped by class and
+rem sampled by draw calls (--perf-full), the timed part measures stop at 70 s of
+rem each run (--perf-budget-s=70). Each run writes perf-check-log.txt line by line.
 rem Exit code 0 = within assets\data\budgets.json (the nightly runner), 1 = over, 2 = no Godot.
 set GODOT=%~1
 if "%GODOT%"=="" set GODOT=godot
@@ -19,10 +21,10 @@ rem forward slashes: with %CD%'s backslashes the logs landed in the project root
 set OUT=%CD:\=/%/production/qa/evidence
 set RC=0
 echo Running the FPS check (Forward+)...
-"%GODOT%" --path . --disable-vsync -- --perf-check="%OUT%/perf-gpu-forward" --fresh --save=user://perf_check_save.json
+"%GODOT%" --path . --disable-vsync -- --perf-check="%OUT%/perf-gpu-forward" --perf-full --perf-budget-s=70 --fresh --save=user://perf_check_save.json
 if errorlevel 1 set RC=1
 echo Running the FPS check (Compatibility)...
-"%GODOT%" --path . --disable-vsync --rendering-method gl_compatibility -- --perf-check="%OUT%/perf-gpu-compat" --fresh --save=user://perf_check_save.json
+"%GODOT%" --path . --disable-vsync --rendering-method gl_compatibility -- --perf-check="%OUT%/perf-gpu-compat" --perf-full --perf-budget-s=70 --fresh --save=user://perf_check_save.json
 if errorlevel 1 set RC=1
 rem the budget gate, when Python is installed (the log is a plain text file anyway)
 where python >nul 2>nul
