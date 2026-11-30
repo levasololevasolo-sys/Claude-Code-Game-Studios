@@ -138,7 +138,7 @@ static func line_box_h(text_h: float, hint: float) -> float:
 
 ## Room under a plain line for the «дальше» hint and the lower rim, px.
 func _hint_row() -> float:
-	return 50.0 + float(UiFont.px(30) - 30) * 1.4
+	return 50.0 + float(UiFont.px(30) - 30) * 2.8
 
 
 ## Space under the option buttons for the «выбрать · решить» hint, px
