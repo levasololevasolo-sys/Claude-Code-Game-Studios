@@ -1,6 +1,13 @@
 ## A chest on a C mark (GDD room-generation-and-doors §3.13). `rich` = a secret
 ## pocket chest. E by it opens it; RunDirector.open_chest gives the loot
-## (drop_from "chest" / "cache"). Placeholder look.
+## (drop_from "chest" / "cache").
+## Loot readability (design/gdd/loot-and-chests.md §3.2-3.3): an ordinary chest
+## has a grade (ChestLoot: plain / sturdy / ornate, rolled from the run seed and
+## its spot, so it shows before opening), glows in its grade colour and lights
+## the darkness around it (group vfx_lights); its name shows when the hero comes
+## near. Opening plays shake → lid pop → flash with rays, and the loot bursts out
+## when the lid pops (`opened` and the director call come then). Tables:
+## assets/data/loot.json grades, look, chest_anim.
 class_name Chest
 extends Node2D
 
@@ -13,28 +20,87 @@ var vault: bool = false
 var seal: String = ""
 var is_open: bool = false
 var near: bool = false
+## Ordinary chest grade (ChestLoot.PLAIN / STURDY / ORNATE); "" = not rolled yet.
+var grade: String = ""
+## Seconds since open() (-1 = closed); the loot comes at shake_t.
+var open_t: float = -1.0
+## True once the lid popped and the loot was given.
+var looted: bool = false
+var _gt: float = 0.0
+var _anim: Dictionary = {}
 
-func _physics_process(_dt: float) -> void:
+## The look key of this chest: "vault", "cache" (a rich chest) or its grade.
+func look_key() -> String:
+	if vault:
+		return "vault"
+	if rich:
+		return "cache"
+	return grade if grade != "" else ChestLoot.PLAIN
+
+## The look row (loot.json look) of this chest.
+func look() -> Dictionary:
+	return (Tune.table("loot").get("look", {}) as Dictionary).get(look_key(), {})
+
+## The name shown near the chest («Окованный сундук»).
+func title() -> String:
+	return String(((Tune.table("loot").get("grades", {}) as Dictionary).get("name", {}) as Dictionary).get(look_key(), "Сундук"))
+
+## Rolls the grade of an ordinary chest (once), from the run seed and the spot.
+func roll_grade() -> void:
+	if grade != "":
+		return
+	var tier := 1
+	var rs := 0
+	if world and world.director and world.director.run:
+		tier = int(world.director.run.tier)
+		rs = int(world.director.run.run_seed)
+	grade = ChestLoot.roll_grade(ChestLoot.spot_u(rs, position), tier, Navi.level, Tune.table("loot").get("grades", {}))
+
+func _physics_process(dt: float) -> void:
+	_gt += dt
 	var p := world.player if world else null
 	near = p != null and is_instance_valid(p) and not p.dead and absf(p.position.x - position.x) < Tune.f("chest_reach") \
 		and absf(p.position.y - position.y) < 60.0
 	if near and not is_open and not p.scripted and Input.is_action_just_pressed(&"interact"):
 		open()
+	if open_t >= 0.0:
+		open_t += dt
+		if not looted and open_t >= float(_anim.get("shake_t", 0.5)):
+			_pop()
 	queue_redraw()
 
-## Opens the chest once; the director gives what is inside.
+## Opens the chest once: the shake starts now, the loot comes when the lid pops.
 func open() -> void:
 	if is_open:
 		return
 	is_open = true
+	open_t = 0.0
+	if Audio.has_sound(&"chest_rattle"):
+		Audio.play_at(&"chest_rattle", global_position)
+	if float(_anim.get("shake_t", 0.5)) <= 0.0:
+		_pop()
+
+## The lid pops: the director gives the loot (it bursts out of here), the flash.
+func _pop() -> void:
+	if looted:
+		return
+	looted = true
 	if world and world.director:
 		world.director.open_chest(self)
+	if world:
+		world.add_shake(0.12 if look_key() == ChestLoot.PLAIN else 0.22)
+	if look_key() != ChestLoot.PLAIN and Audio.has_sound(&"chest_burst"):
+		Audio.play_at(&"chest_burst", global_position)
 	opened.emit(self)
 
+## Where the loot bursts from (the chest mouth), world space.
+func mouth() -> Vector2:
+	return position + Vector2(0, -Tune.f("chest_art_h") * 0.6)
+
 ## Painted chest of the approved art (navart/props.py): plain, iron (seal
-## vault) or gold (secret pocket), closed or open; null when missing.
+## vault) or gold (secret pocket, ornate grade), closed or open; null when missing.
 func art() -> Texture2D:
-	var p := "res://assets/art/props/chest_%s_%s.webp" % ["iron" if vault else ("gold" if rich else "plain"), "open" if is_open else "closed"]
+	var p := "res://assets/art/props/chest_%s_%s.webp" % [String(look().get("art", "plain")), "open" if looted else "closed"]
 	if not _art.has(p):
 		_art[p] = load(p) as Texture2D if ResourceLoader.exists(p) else null
 	return _art[p]
@@ -49,25 +115,143 @@ func _enter_tree() -> void:
 			var p := "res://assets/art/props/chest_%s_%s.webp" % [k, st]
 			if not _art.has(p):
 				_art[p] = load(p) as Texture2D if ResourceLoader.exists(p) else null
+	_anim = Tune.table("loot").get("chest_anim", {})
+	add_to_group(&"vfx_lights")
+	# Loot reads in a dark cave (owner 2026-11-30): the chest is drawn above the
+	# darkness, like the enemies' eyes, and lights the floor around it.
+	z_index = Darkness.Z + 1
+	if not rich and not vault:
+		roll_grade()
+
+## The chest lights the darkness: a soft spot while closed, a bright flash when
+## the lid pops, fading after (Darkness, group vfx_lights).
+func light_spots() -> Array[Vector4]:
+	if not _near_hero(world, global_position):
+		return []
+	var lk := look()
+	var r := float(lk.get("light_r", 80))
+	var s := 0.7
+	if looted:
+		var ft := open_t - float(_anim.get("shake_t", 0.5))
+		var fl := float(_anim.get("flash_t", 0.9))
+		var k := clampf(1.0 - ft / maxf(fl, 0.01), 0.0, 1.0)
+		r = lerpf(r * 0.6, float(_anim.get("flash_light_r", 320)), k)
+		var go := float(_anim.get("glow_open_t", 2.5))
+		s = 0.4 + 0.6 * k if ft < go else 0.3
+	elif open_t >= 0.0:
+		r *= 1.0 + 0.3 * open_t
+		s = 0.9
+	return [Vector4(global_position.x, global_position.y - 30.0, r, s)]
+
+## True when `at` is near enough to the hero for its light to matter (the
+## darkness holds 64 spots in all; far chests must not take them).
+static func _near_hero(w: World, at: Vector2) -> bool:
+	var p := w.player if w else null
+	return p != null and is_instance_valid(p) and p.position.distance_to(at) < 1500.0
+
+## Shake offset and tilt (degrees) at time `t` of the shake, the lid pop squash.
+static func shake_at(t: float, anim: Dictionary) -> Vector3:
+	var st := float(anim.get("shake_t", 0.5))
+	if t < 0.0 or t >= st:
+		return Vector3.ZERO
+	var k := t / maxf(st, 0.01)  # grows toward the pop
+	var a := sin(t * 55.0) * (0.4 + 0.6 * k)
+	return Vector3(a * float(anim.get("shake_px", 3.5)), -absf(sin(t * 31.0)) * 2.0 * k, a * float(anim.get("shake_deg", 5.0)))
 
 func _draw() -> void:
-	var gold := Color("#9fe0ff") if vault else (Color("#e8c060") if rich else Color("#b08a4a"))
+	var lk := look()
+	var glow := Color(String(lk.get("glow", "#ffcf7a")))
+	var trim := Color(String(lk.get("trim", "#b08a4a")))
 	var tex := art()
+	var h := Tune.f("chest_art_h")
+	# One box width for both looks, from the closed art: the open art is taller
+	# (the lid stands up) and narrower, so scaling it to chest_art_h shrinks the box.
+	var closed := _art.get("res://assets/art/props/chest_%s_closed.webp" % String(lk.get("art", "plain"))) as Texture2D
+	var sz := Vector2(52, 42)
 	if tex:
-		var sz := tex.get_size() * (Tune.f("chest_art_h") / tex.get_height())
-		if is_open:
-			draw_circle(Vector2(0, -sz.y * 0.5), sz.x * 0.6, Color(gold, 0.18))
-		draw_texture_rect(tex, Rect2(Vector2(-sz.x * 0.5, -sz.y + 2.0), sz), false)
-		if near and not is_open:
-			draw_string(UiFont.get_font(), Vector2(-80, -sz.y - 14.0), Loc.t("E — открыть"), HORIZONTAL_ALIGNMENT_CENTER, 160, UiFont.px(16), Color(1, 1, 1, 0.9))
-		return
-	draw_rect(Rect2(-26, -30, 52, 30), Color("#5b3a1e"))
-	draw_rect(Rect2(-26, -30, 52, 30), gold, false, 3.0)
-	if is_open:
-		draw_colored_polygon(PackedVector2Array([Vector2(-26, -30), Vector2(-30, -56), Vector2(22, -60), Vector2(26, -30)]), Color("#6b4524"))
-		draw_circle(Vector2(0, -34), 40, Color(gold, 0.25))
+		sz = tex.get_size() * (h / tex.get_height())
+		if closed and tex != closed:
+			# the open art is drawn narrower: match the closed box's width
+			sz = tex.get_size() * (closed.get_width() * (h / closed.get_height()) / tex.get_width())
+	var pulse := 0.5 + 0.5 * sin(_gt * 2.6)
+	# Glow under the chest: closed = a soft pulsing halo in the grade colour.
+	if not looted:
+		# a soft falloff: stacked discs, faint at the rim
+		for i in 5:
+			var rk := 1.0 - i * 0.17
+			draw_circle(Vector2(0, -sz.y * 0.42), sz.x * (0.82 + 0.06 * pulse) * rk, Color(glow, 0.06 + 0.03 * pulse))
+		draw_set_transform(Vector2(0, -1), 0.0, Vector2(1.0, 0.25))
+		draw_circle(Vector2.ZERO, sz.x * 0.7, Color(glow, 0.32 + 0.12 * pulse))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		_sparks(sz, glow, int(lk.get("rays", 6)) / 2)
 	else:
-		draw_rect(Rect2(-26, -42, 52, 12), Color("#6b4524"))
-		draw_rect(Rect2(-5, -36, 10, 10), gold)
-	if near and not is_open:
-		draw_string(UiFont.get_font(), Vector2(-80, -70), Loc.t("E — открыть"), HORIZONTAL_ALIGNMENT_CENTER, 160, UiFont.px(16), Color(1, 1, 1, 0.9))
+		_flash(sz, glow, int(lk.get("rays", 6)))
+	var sh := shake_at(open_t, _anim) if not looted else Vector3.ZERO
+	var sq := _squash()
+	draw_set_transform(Vector2(sh.x, sh.y), deg_to_rad(sh.z), sq)
+	if tex:
+		draw_texture_rect(tex, Rect2(Vector2(-sz.x * 0.5, -sz.y + 2.0), sz), false)
+		if look_key() == ChestLoot.STURDY:
+			# Окованный: iron bands over the plain chest.
+			for fx in [-0.32, 0.32]:
+				draw_rect(Rect2(sz.x * fx - 3.0, -sz.y * 0.92, 6.0, sz.y * 0.9), Color(trim, 0.85))
+				draw_rect(Rect2(sz.x * fx - 3.0, -sz.y * 0.92, 6.0, sz.y * 0.9), Color(0.05, 0.05, 0.06, 0.9), false, 1.5)
+	else:
+		draw_rect(Rect2(-26, -30, 52, 30), Color("#5b3a1e"))
+		draw_rect(Rect2(-26, -30, 52, 30), trim, false, 3.0)
+		if looted:
+			draw_colored_polygon(PackedVector2Array([Vector2(-26, -30), Vector2(-30, -56), Vector2(22, -60), Vector2(26, -30)]), Color("#6b4524"))
+		else:
+			draw_rect(Rect2(-26, -42, 52, 12), Color("#6b4524"))
+			draw_rect(Rect2(-5, -36, 10, 10), trim)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if near and not is_open and not UiState.modal_open:
+		var font := UiFont.get_font()
+		var y := -sz.y - 14.0
+		draw_string_outline(font, Vector2(-140, y - 20.0), Loc.t(title()), HORIZONTAL_ALIGNMENT_CENTER, 280, UiFont.px(17), 5, Color(0.02, 0.02, 0.03, 0.85))
+		draw_string(font, Vector2(-140, y - 20.0), Loc.t(title()), HORIZONTAL_ALIGNMENT_CENTER, 280, UiFont.px(17), glow.lightened(0.2))
+		draw_string_outline(font, Vector2(-80, y), Loc.t("E — открыть"), HORIZONTAL_ALIGNMENT_CENTER, 160, UiFont.px(16), 4, Color(0.02, 0.02, 0.03, 0.8))
+		draw_string(font, Vector2(-80, y), Loc.t("E — открыть"), HORIZONTAL_ALIGNMENT_CENTER, 160, UiFont.px(16), Color(1, 1, 1, 0.92))
+
+## Lid pop squash and stretch (scale) right after the pop.
+func _squash() -> Vector2:
+	if not looted:
+		return Vector2.ONE
+	var ft := open_t - float(_anim.get("shake_t", 0.5))
+	var pt := float(_anim.get("pop_t", 0.16))
+	if ft < 0.0 or ft > pt * 2.0:
+		return Vector2.ONE
+	var k := sin(clampf(ft / (pt * 2.0), 0.0, 1.0) * PI)
+	return Vector2(1.0 - 0.12 * k, 1.0 + 0.16 * k)
+
+## Closed chest: a few sparks rising off the lid.
+func _sparks(sz: Vector2, col: Color, n: int) -> void:
+	for i in maxi(n, 2):
+		var ph := fmod(_gt * 0.55 + i * 0.37, 1.0)
+		var x := sin(i * 2.3 + _gt * 0.7) * sz.x * 0.38
+		var p := Vector2(x, -sz.y * 0.55 - ph * 46.0)
+		draw_circle(p, 2.2 * (1.0 - ph) + 0.6, Color(col.lightened(0.3), 0.85 * (1.0 - ph)))
+
+## The flash of the pop: rays fanning up and a bright core, fading over flash_t;
+## a faint glow stays from the open chest after.
+func _flash(sz: Vector2, col: Color, rays: int) -> void:
+	var ft := open_t - float(_anim.get("shake_t", 0.5))
+	var fl := float(_anim.get("flash_t", 0.9))
+	var k := clampf(1.0 - ft / maxf(fl, 0.01), 0.0, 1.0)
+	var c0 := Vector2(0, -sz.y * 0.7)
+	if k > 0.0:
+		var len := 70.0 + 150.0 * (1.0 - k * k) + 30.0 * rays / 14.0
+		for i in rays:
+			var a := -PI / 2.0 + (float(i) / maxf(rays - 1, 1) - 0.5) * 2.1 + sin(ft * 3.0 + i * 1.7) * 0.05
+			var d := Vector2(cos(a), sin(a))
+			var l := len * (0.7 + 0.3 * absf(sin(i * 2.1)))
+			var nrm := Vector2(-d.y, d.x) * (7.0 + 5.0 * k)
+			draw_polygon(PackedVector2Array([c0, c0 + d * l + nrm, c0 + d * l - nrm]),
+				PackedColorArray([Color(col.lightened(0.5), 0.55 * k), Color(col, 0.0), Color(col, 0.0)]))
+		draw_circle(c0, 34.0 + 60.0 * (1.0 - k), Color(col.lightened(0.4), 0.45 * k))
+		draw_circle(c0, 16.0 + 10.0 * k, Color(1, 1, 0.92, 0.8 * k))
+	var go := float(_anim.get("glow_open_t", 2.5))
+	if ft < go:
+		draw_circle(c0, sz.x * 0.55, Color(col, 0.18 * (1.0 - ft / go) + 0.06))
+	else:
+		draw_circle(c0, sz.x * 0.5, Color(col, 0.06))

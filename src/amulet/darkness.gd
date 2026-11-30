@@ -123,8 +123,16 @@ func _process(dt: float) -> void:
 		if ch is EnemyShot:
 			spots.append_array((ch as EnemyShot).light_spots())
 	# Location lamps (src/vfx/vfx_lamps.gd), after enemies and shots so those keep their spots.
+	var vfx: Array[Vector4] = []
 	for n in get_tree().get_nodes_in_group(&"vfx_lights"):
-		spots.append_array(n.call("light_spots"))
+		vfx.append_array(n.call("light_spots"))
+	if spots.size() + vfx.size() > MAX_SPOTS:
+		# Over budget: the lights nearest the hero win (loot-and-chests §3.4),
+		# so a chest or a drop by the hero is never dropped for a far lamp.
+		var hp := p.position
+		vfx.sort_custom(func(a: Vector4, b: Vector4) -> bool:
+			return (a.x - hp.x) * (a.x - hp.x) + (a.y - hp.y) * (a.y - hp.y) < (b.x - hp.x) * (b.x - hp.x) + (b.y - hp.y) * (b.y - hp.y))
+	spots.append_array(vfx)
 	if spots.size() > MAX_SPOTS:
 		spots.resize(MAX_SPOTS)
 	spot_count = spots.size()

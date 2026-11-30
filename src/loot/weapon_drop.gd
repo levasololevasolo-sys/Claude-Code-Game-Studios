@@ -3,6 +3,9 @@
 ## hero stands by it, a comparison card (in hand vs on the floor: damage, speed,
 ## reach with up/down arrows, stars, affix). E swaps: the old weapon of that slot
 ## lies down here with its quality and affix; an empty slot just takes it.
+## Loot-and-chests §3.4: a light column of its rarity colour (loot.json beam),
+## a pop arc onto its spot, drop sounds, drawn above the darkness and lighting it.
+## The item itself is drawn in _draw (the stick shape after _draw_beam).
 class_name WeaponDrop
 extends Node2D
 
@@ -13,14 +16,48 @@ var weapon: Weapon
 var world: World
 var near: bool = false
 var _t: float = 0.0
+## Loot-and-chests §3.4: seconds of the pop arc (it lands here from `pop_from`);
+## >= beam.pop_t = resting. Set pop_from = Vector2.ZERO for no arc.
+var pop_t: float = 0.0
+var pop_from: Vector2 = Vector2(NAN, NAN)
+var _beam: Dictionary = {}
 
 const CARD_W: float = 440.0
 
 func _ready() -> void:
 	add_to_group(UiState.HINT_GROUP)
+	add_to_group(&"vfx_lights")
+	z_index = Darkness.Z + 1  # the beam and the card read through a dark cave
+	_beam = Tune.table("loot").get("beam", {})
+	if is_nan(pop_from.x):
+		var dx := float(_beam.get("pop_dx", 46))
+		pop_from = Vector2(-dx if (get_instance_id() % 2 == 0) else dx, 0)
+	var rar := weapon.rarity() if weapon else "c"
+	var sid := &"loot_rare" if rar in ["e", "l"] else &"loot_drop"
+	if Audio.has_sound(sid):
+		Audio.play_at(sid, global_position)
+
+## Beam row (loot.json beam) of this drop's rarity.
+func beam() -> Dictionary:
+	return _beam.get(weapon.rarity() if weapon else "c", {})
+
+## Visual offset of the pop arc at time `t` (pop from `from`, height `h`, over `dur`).
+static func pop_offset(t: float, from: Vector2, h: float, dur: float) -> Vector2:
+	if dur <= 0.0 or t >= dur:
+		return Vector2.ZERO
+	var k := clampf(t / dur, 0.0, 1.0)
+	return from * (1.0 - k) + Vector2(0, -4.0 * h * k * (1.0 - k))
+
+## The drop lights the darkness in its rarity's radius (group vfx_lights).
+func light_spots() -> Array[Vector4]:
+	if not Chest._near_hero(world, global_position):
+		return []
+	var r := float(beam().get("light_r", 60))
+	return [Vector4(global_position.x, global_position.y - 30.0, r, 0.85)]
 
 func _physics_process(dt: float) -> void:
 	_t += dt
+	pop_t += dt
 	var p := world.player if world else null
 	near = p != null and is_instance_valid(p) and not p.dead and absf(p.position.x - position.x) < Tune.f("drop_reach") * RodRunes.reach_mult(p.build)  # Тяга добычи
 	if near and not p.scripted and Input.is_action_just_pressed(&"interact"):
@@ -75,10 +112,19 @@ func _draw() -> void:
 		return
 	var font := UiFont.get_font()
 	var col := weapon.colour()
-	var y := -18.0 + sin(_t * 3.0) * 4.0
+	var off := pop_offset(pop_t, pop_from, float(_beam.get("pop_h", 70)), float(_beam.get("pop_t", 0.55)))
+	var landed := off == Vector2.ZERO
+	_draw_beam(col, landed)
+	var y := -18.0 + (sin(_t * 3.0) * 4.0 if landed else 0.0)
+	draw_set_transform(off, 0.0 if landed else pop_t * 14.0, Vector2.ONE)
 	draw_circle(Vector2(0, y), 30.0, Color(col, 0.16))
+	draw_circle(Vector2(0, y), 18.0, Color(col, 0.18))
+	draw_line(Vector2(-22, y + 10), Vector2(22, y - 12), Color(0.02, 0.02, 0.03, 0.9), 8.0)
 	draw_line(Vector2(-22, y + 10), Vector2(22, y - 12), col.darkened(0.2), 5.0)
 	draw_line(Vector2(-22, y + 10), Vector2(-12, y + 5), Color("#6b4a2b"), 6.0)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if not landed:
+		return
 	if UiState.modal_open:
 		return  # UX-8: no world hint under a modal screen
 	var label := Loc.f("взять: %s", [weapon.title()])
@@ -89,6 +135,30 @@ func _draw() -> void:
 	draw_stars(self, Vector2(-22, -48), weapon.q, 6.0)
 	if near:
 		_draw_card(font)
+
+## The rarity light column over the drop (loot.json beam): a soft gradient
+## pillar, a bright core line and sparks rising in it; a ring on the floor.
+func _draw_beam(col: Color, landed: bool) -> void:
+	var b := beam()
+	var h := float(b.get("h", 0))
+	var w := float(b.get("w", 0))
+	var grow := clampf(pop_t / maxf(float(_beam.get("pop_t", 0.55)) + 0.25, 0.01), 0.0, 1.0)
+	var pulse := 0.85 + 0.15 * sin(_t * 3.4)
+	draw_set_transform(Vector2(0, 2), 0.0, Vector2(1.0, 0.32))
+	draw_circle(Vector2.ZERO, 34.0 + w, Color(col, 0.22 * pulse))
+	draw_arc(Vector2.ZERO, 30.0 + w * 0.8, 0.0, TAU, 32, Color(col.lightened(0.3), 0.55 * pulse), 2.0)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if h <= 0.0 or not landed:
+		return
+	h *= grow
+	var cols := PackedColorArray([Color(col, 0.0), Color(col, 0.0), Color(col, 0.42 * pulse), Color(col, 0.42 * pulse)])
+	draw_polygon(PackedVector2Array([Vector2(-w * 0.6, -h), Vector2(w * 0.6, -h), Vector2(w, 0), Vector2(-w, 0)]), cols)
+	var core := PackedColorArray([Color(1, 1, 1, 0.0), Color(1, 1, 1, 0.0), Color(col.lightened(0.6), 0.75), Color(col.lightened(0.6), 0.75)])
+	draw_polygon(PackedVector2Array([Vector2(-2, -h * 0.9), Vector2(2, -h * 0.9), Vector2(3, 0), Vector2(-3, 0)]), core)
+	for i in int(b.get("sparks", 0)):
+		var ph := fmod(_t * 0.6 + i * 0.41, 1.0)
+		var x := sin(i * 1.9 + _t * 1.3) * w * 0.7
+		draw_circle(Vector2(x, -ph * h), 2.4 * (1.0 - ph) + 0.8, Color(col.lightened(0.4), 0.9 * (1.0 - ph)))
 
 static var _item_lines: Dictionary = {}
 

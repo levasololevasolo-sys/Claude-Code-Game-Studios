@@ -22,7 +22,7 @@ LEAK_GATE="${LEAK_GATE:-1}"
 TIMEOUT="${TIMEOUT:-600}"
 # name -> world.gd flag and extra arguments (one per *_check_driver.gd; drivers
 # started by another driver get the parent's flag plus their switch)
-ALL=(settings menu level level2 base legacy
+ALL=(settings menu level level2 loot base legacy
 	boss-kikimora boss-likho boss-morena boss-navi boss-fight
 	vfx feel seal bg look
 	enemy finisher limb parry bestiary bestiary-navi bestiary-forest lore frost miniboss

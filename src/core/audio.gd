@@ -46,6 +46,9 @@ var _enemies: Array[WeakRef] = []
 var _enemy_st: Dictionary = {}
 var _charge: float = 0.0
 var _embers: int = -1
+## Ticks (ms) of the last LootFx ember burst: its motes ring ember_pickup on
+## arrival, so the embers poll keeps quiet for a moment (loot-and-chests §3.1).
+var fx_embers_ms: int = -100000
 ## {ref: WeakRef, prop: String, last: Variant, kind: String} for polled `near` / phase props.
 var _watch: Array[Dictionary] = []
 ## {ref: WeakRef, cfg: Dictionary, hover: Variant, tab: int} for open screens.
@@ -570,7 +573,7 @@ func _process(_dt: float) -> void:
 		var run: Object = dir.get("run")
 		if run != null:
 			var em := int(run.get("embers"))
-			if _embers >= 0 and em > _embers:
+			if _embers >= 0 and em > _embers and Time.get_ticks_msec() - fx_embers_ms > 600:
 				play(&"ember_pickup")
 			_embers = em
 	_poll_enemies()

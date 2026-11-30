@@ -132,7 +132,7 @@ func _run() -> void:
 		for ch in _w.get_children():
 			if ch is CursedChest:
 				(ch as CursedChest).open()
-		await _frames(20)
+		await _frames(50)  # loot-and-chests §3.2: the chest shakes, `opened` comes at the lid pop
 		await _shot("secret-cursed-chest-vow")
 		await _frames(5)
 		_check(f.secrets_found >= 1, "secret counter %s" % RoomMutators.counter_text(f.secrets_found, f.secrets_total))

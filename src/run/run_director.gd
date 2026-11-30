@@ -654,30 +654,83 @@ func room_opts() -> Dictionary:
 
 ## A chest was opened (§3.13): ordinary 18 embers, 3 resource, drop_from("chest");
 ## secret pocket 40 embers, 6 resource, drop_from("cache"), 50% heal 20.
+## Loot-and-chests §3.3: an ordinary chest's grade scales its embers and resource
+## (ChestLoot.norm_mult, mean 1.0 per tier) and may add in-run gifts (loot.json
+## extras); everything bursts out of the chest as motes (LootFx).
 func open_chest(c: Chest) -> void:
 	var res_id := String(_loc().get("res", "gears"))
 	var at := c.position + Vector2(0, 0)
 	if c.vault:
 		_open_vault(c)
 		return
+	var lt := Tune.table("loot")
+	var rng: RandomNumberGenerator = game.rng.stream("loot")
 	if c.rich:
 		var e := roundi(Tune.f("cache_embers") * Difficulty.embers_mult())
 		run.embers += e
 		run.add_res(res_id, int(Tune.f("cache_res")))
 		var healed := 0.0
-		if game.rng.stream("loot").randf() < Tune.f("cache_heal_chance") and world.player:
+		if rng.randf() < Tune.f("cache_heal_chance") and world.player:
 			healed = minf(run.max_hp - world.player.hp, Difficulty.heal(Tune.f("cache_heal")))
 			world.player.hp += healed
+		var gift := _chest_gifts("cache", rng, lt)
 		var it := drop_from("cache", at)
-		_say("Тайник: +%d углей, +%d %s%s" % [e, int(Tune.f("cache_res")), _loc().get("res_name", ""), (", +%d здоровья" % int(healed)) if healed > 0.0 else ""])
-		_note("cache chest opened: +%d embers, heal %d, weapon %s" % [e, int(healed), it.id if it else "-"])
+		_loot_burst(c.mouth(), e, res_id, int(Tune.f("cache_res")), int(gift.get("heart", 0)), c.position.y, 1.25)
+		_say("Тайник: +%d углей, +%d %s%s%s" % [e, int(Tune.f("cache_res")), _loc().get("res_name", ""), (", +%d здоровья" % int(healed)) if healed > 0.0 else "", _gift_text(gift)])
+		_note("cache chest opened: +%d embers, heal %d, gifts %s, weapon %s" % [e, int(healed), gift, it.id if it else "-"])
 	else:
-		var e := roundi(Tune.f("chest_embers") * Difficulty.embers_mult())
+		var g: Dictionary = lt.get("grades", {})
+		var m := ChestLoot.norm_mult(c.grade, run.tier, Navi.level, g)
+		var e := ChestLoot.scaled(Tune.f("chest_embers") * Difficulty.embers_mult(), m, rng.randf())
+		var rn := ChestLoot.scaled(Tune.f("chest_res"), m, rng.randf())
 		run.embers += e
-		run.add_res(res_id, int(Tune.f("chest_res")))
-		var it := drop_from("chest", at)
-		_say("Сундук: +%d углей" % e)
-		_note("chest opened: +%d embers, weapon %s" % [e, it.id if it else "-"])
+		run.add_res(res_id, rn)
+		var gift := _chest_gifts(c.grade, rng, lt)
+		var src := String((g.get("arms_source", {}) as Dictionary).get(c.grade, "chest"))
+		var it := drop_from(src, at)
+		_loot_burst(c.mouth(), e, res_id, rn, int(gift.get("heart", 0)), c.position.y, 1.0 + 0.15 * ["plain", "sturdy", "ornate"].find(c.grade))
+		_say("%s: +%d углей, +%d %s%s" % [c.title(), e, rn, _loc().get("res_name", ""), _gift_text(gift)])
+		_note("chest (%s ×%.2f) opened: +%d embers, +%d res, gifts %s, weapon %s" % [c.grade, m, e, rn, gift, it.id if it else "-"])
+
+## In-run gifts of a chest kind (loot.json extras): Сила света (amulet charge),
+## лечение (hp), сердце (cores). Applied here; returns what fell.
+func _chest_gifts(kind: String, rng: RandomNumberGenerator, lt: Dictionary) -> Dictionary:
+	var gift := ChestLoot.extras(kind, [rng.randf(), rng.randf(), rng.randf()], lt.get("extras", {}))
+	var p := world.player if world else null
+	if gift.has("light") and p and p.amulet:
+		p.amulet.add_flat(float(gift.light))
+	if gift.has("heal") and p:
+		var hv := minf(run.max_hp - p.hp, Difficulty.heal(float(gift.heal)))
+		p.hp += hv
+		gift.heal = int(hv)
+		if hv <= 0.0:
+			gift.erase("heal")
+	if gift.has("heart"):
+		run.add_res("cores", int(gift.heart))
+	return gift
+
+## The toast tail of chest gifts («, Сила света, +15 здоровья, +1 сердце»).
+static func _gift_text(gift: Dictionary) -> String:
+	var parts: PackedStringArray = []
+	if gift.has("light"):
+		parts.append("Сила света")
+	if gift.has("heal"):
+		parts.append("+%d здоровья" % int(gift.heal))
+	if gift.has("heart"):
+		parts.append("+%d сердце" % int(gift.heart))
+	return (", " + ", ".join(parts)) if not parts.is_empty() else ""
+
+## Loot-and-chests §3.1: shows loot already credited as motes bursting from
+## `at` toward the hero (embers, the resource `res_id` × `res_n`, `cores` hearts).
+func _loot_burst(at: Vector2, embers: int, res_id: String, res_n: int, cores: int, floor_y: float = NAN, power: float = 1.0) -> void:
+	var fx := LootFx.of(world)
+	if fx == null:
+		return
+	fx.burst(at, "embers", embers, "", "углей", power, floor_y)
+	if res_n > 0:
+		fx.burst(at, "res", res_n, res_id, res_name(res_id), power, floor_y)
+	if cores > 0:
+		fx.burst(at, "cores", cores, "", res_name("cores"), power * 1.1, floor_y)
 
 ## A seal vault (artifacts-and-secrets §3.5): embers × M and resources by tier
 ## from artifacts.json vault, a core by chance, and the seal's lore line once per save.
@@ -691,9 +744,21 @@ func _open_vault(c: Chest) -> void:
 	for k: String in res:
 		run.add_res(k, int(res[k]))
 		parts.append("+%d %s" % [int(res[k]), res_name(k)])
+	var core := 0
 	if game.rng.stream("loot").randf() < float(row.get("core", 0.0)):
 		run.add_res("cores", 1)
+		core = 1
 		parts.append("+1 %s" % res_name("cores"))
+	var gift := _chest_gifts("vault", game.rng.stream("loot"), Tune.table("loot"))
+	if gift.has("light"):
+		parts.append("Сила света")
+	var fx := LootFx.of(world)
+	if fx:
+		fx.burst(c.mouth(), "embers", e, "", "углей", 1.3, c.position.y)
+		for k: String in res:
+			fx.burst(c.mouth(), "res", int(res[k]), k, res_name(k), 1.3, c.position.y)
+		if core > 0:
+			fx.burst(c.mouth(), "cores", core, "", res_name("cores"), 1.4, c.position.y)
 	var msg := "Закрома: " + ", ".join(parts)
 	var flag := "seal_lore_" + c.seal
 	var lore := String(((tbl.get("seals", {}) as Dictionary).get(c.seal, {}) as Dictionary).get("lore", ""))
@@ -717,6 +782,7 @@ func knight_reward(i: int, at: Vector2) -> void:
 			var e := roundi(Tune.f("knight_chest_embers") * Difficulty.embers_mult())
 			run.embers += e
 			run.add_res(String(_loc().get("res", "gears")), int(Tune.f("knight_chest_res")))
+			_loot_burst(at + Vector2(0, -30), e, String(_loc().get("res", "gears")), int(Tune.f("knight_chest_res")), 0, at.y, 1.2)
 			if world.player:
 				world.player.hp = minf(run.max_hp, world.player.hp + Difficulty.heal(Tune.f("knight_chest_heal")))
 			_say("Богатый сундук: +%d углей" % e)
@@ -1524,9 +1590,11 @@ func _on_enemy_killed(enemy: Node2D, _hit: RefCounted) -> void:
 		_on_mb_killed(e as MiniBoss)
 	elif e.boss:
 		run.bosses += 1
-		run.embers += roundi(Tune.f("lair_embers") * Difficulty.embers_mult())
+		var le := roundi(Tune.f("lair_embers") * Difficulty.embers_mult())
+		run.embers += le
 		run.add_res(res_id, int(Tune.f("lair_res")))
 		run.add_res("cores", int(Tune.f("lair_hearts")))
+		_loot_burst(e.position + Vector2(0, -40), le, res_id, int(Tune.f("lair_res")), int(Tune.f("lair_hearts")), e.ground(), 1.6)
 		var id := String(_loc().get("boss", "boss"))
 		game.meta.bosses[id] = int(game.meta.bosses.get(id, 0)) + 1
 		game.meta.story.flags[MeetingRules.freed_flag(id)] = true  # БС-5 boss_freed
@@ -1545,14 +1613,20 @@ func _on_enemy_killed(enemy: Node2D, _hit: RefCounted) -> void:
 			_note("knight killed at x %d: reward stones laid" % int(e.position.x))
 		elif e.mark != "":
 			drop_from("elite", e.position)
-		# Picked up at once for now: ground pickups (economy §3.2) come with the loot step.
+		# Credited at once; LootFx shows it as motes flying to the hero (loot-and-chests §3.1).
 		# Мара's ice copies give no embers (bestiary §3.4).
 		_nav_kill(e)
 		var em := CrossroadsRules.mod(_fate(), "embers_mult")
+		var ke := 0
 		if not e.ice_copy and em > 0.0:
-			run.embers += maxi(1, roundi(float(e.stats.get("embers", 0)) * Difficulty.cap_embers(Difficulty.embers_mult() * em * RodRunes.loot_mult(build), Difficulty.table()) * EnvExecution.ember_mult(e)))
+			ke = maxi(1, roundi(float(e.stats.get("embers", 0)) * Difficulty.cap_embers(Difficulty.embers_mult() * em * RodRunes.loot_mult(build), Difficulty.table()) * EnvExecution.ember_mult(e)))
+			run.embers += ke
+		var kr := 0
 		if game.rng.stream("loot").randf() < Tune.f("res_drop"):
 			run.add_res(res_id, 1)
+			kr = 1
+		# Loot-and-chests §3.1: the kill's embers and resource fly to the hero.
+		_loot_burst(e.position + Vector2(0, -24), ke, res_id, kr, 0, e.ground(), 0.75)
 
 ## HUD text (World shows it): hp, embers and resources of this run (§3.2: no
 ## bank line), location and room x/4, rune slots with names and levels.
