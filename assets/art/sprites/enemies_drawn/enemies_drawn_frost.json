@@ -113,6 +113,16 @@
     },
     "recover": {
      "anim": "idle"
+    },
+    "flank": {
+     "anim": "idle",
+     "moving": "move"
+    },
+    "over": {
+     "anim": "hop"
+    },
+    "land": {
+     "anim": "idle"
     }
    }
   },

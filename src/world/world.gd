@@ -88,6 +88,8 @@ var sub_arm: Weapon
 ## The hero's second main weapon (overhaul plan Б-2); null = one hand.
 var spare_arm: Weapon
 var weapon_hud: WeaponHud
+## The comparison card of the weapon the hero stands by (screen-anchored).
+var loot_card: LootCard
 ## The painted health / shield bars (HUD).
 var hero_bars: HeroBars
 ## Embers and resources of the run under the health bar (fix-plan P1-11).
@@ -105,7 +107,7 @@ var first_run: bool = false
 var hero_armor: Dictionary = {}
 
 ## Flags that start the old single-room checks instead of a run.
-const LEGACY_FLAGS: Array[String] = ["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--light-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--finisher-check=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--bestiary-check=", "--frost-check=", "--vfx-check=", "--outfit-check=", "--boss-fight=", "--uptime-probe=", "--crossroads-check=", "--wave2-check=", "--swap-check=", "--lore-check=", "--encounter-check=", "--feel-check=", "--miniboss-check=", "--gods3-check=", "--meet-check=", "--features-check=", "--late-chunks-check="]
+const LEGACY_FLAGS: Array[String] = ["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--light-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--finisher-check=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--bestiary-check=", "--frost-check=", "--vfx-check=", "--outfit-check=", "--hero-v2-check=", "--boss-fight=", "--uptime-probe=", "--crossroads-check=", "--wave2-check=", "--lore-check=", "--encounter-check=", "--feel-check=", "--miniboss-check=", "--gods3-check=", "--meet-check=", "--features-check=", "--late-chunks-check=", "--phase-fx-check="]
 
 ## Base camera offset (shake rides on it). The framing (the hero below centre,
 ## look-ahead, fall lead) is CameraFollow's, tuned in visuals.json "camera".
@@ -269,6 +271,10 @@ func _ready() -> void:
 			var bf: Node = (load("res://tests/integration/enemies/boss_fight_check_driver.gd") as GDScript).new()
 			bf.set("out_dir", a.trim_prefix("--boss-fight="))
 			add_child(bf)
+		elif a.begins_with("--phase-fx-check="):  # boss phase change: immunity + own motif
+			var pfx: Node = (load("res://tests/integration/enemies/phase_fx_check_driver.gd") as GDScript).new()
+			pfx.set("out_dir", a.trim_prefix("--phase-fx-check="))
+			add_child(pfx)
 		elif a.begins_with("--miniboss-check="):  # redesign БС-1
 			var mbc: Node = (load("res://tests/integration/enemies/miniboss_check_driver.gd") as GDScript).new()
 			mbc.set("out_dir", a.trim_prefix("--miniboss-check="))
@@ -301,6 +307,10 @@ func _ready() -> void:
 			var oc: Node = (load("res://tests/integration/hero/outfit_check_driver.gd") as GDScript).new()
 			oc.set("out_dir", a.trim_prefix("--outfit-check="))
 			add_child(oc)
+		elif a.begins_with("--hero-v2-check="):
+			var hv: Node = (load("res://tests/integration/hero/hero_v2_check_driver.gd") as GDScript).new()
+			hv.set("out_dir", a.trim_prefix("--hero-v2-check="))
+			add_child(hv)
 		elif a.begins_with("--hero-shots="):
 			var hs: Node = (load("res://tests/integration/hero/hero_shots_driver.gd") as GDScript).new()
 			hs.set("out_dir", a.trim_prefix("--hero-shots="))
@@ -365,6 +375,10 @@ func _ready() -> void:
 			var rc: Node = (load("res://tests/integration/run/run_check_driver.gd") as GDScript).new()
 			rc.set("out_dir", a.trim_prefix("--run-check="))
 			add_child(rc)
+		elif a.begins_with("--loot-check="):  # loot-and-chests: chests, motes, beams
+			var ltk: Node = (load("res://tests/integration/loot/loot_check_driver.gd") as GDScript).new()
+			ltk.set("out_dir", a.trim_prefix("--loot-check="))
+			add_child(ltk)
 		elif a.begins_with("--level2-check="):
 			var l2: Node = (load("res://tests/integration/run/level2_check_driver.gd") as GDScript).new()
 			l2.set("out_dir", a.trim_prefix("--level2-check="))
@@ -393,10 +407,6 @@ func _ready() -> void:
 			var mbr: Node = (load("res://tests/integration/run/miniboss_run_check_driver.gd") as GDScript).new()
 			mbr.set("out_dir", a.trim_prefix("--mbrun-check="))
 			add_child(mbr)
-		elif a.begins_with("--swap-check="):
-			var swc: Node = (load("res://tests/integration/combat/swap_check_driver.gd") as GDScript).new()
-			swc.set("out_dir", a.trim_prefix("--swap-check="))
-			add_child(swc)
 		elif a.begins_with("--feel-check="):  # redesign А-3 / А-2b / А-6
 			var fl: Node = (load("res://tests/integration/vfx/feel_check_driver.gd") as GDScript).new()
 			fl.set("out_dir", a.trim_prefix("--feel-check="))
@@ -421,6 +431,10 @@ func _ready() -> void:
 			var bgc: Node = (load("res://tests/integration/visual/bg_check_driver.gd") as GDScript).new()
 			bgc.set("out_dir", a.trim_prefix("--bg-check="))
 			add_child(bgc)
+		elif a.begins_with("--sky-check="):
+			var skc: Node = (load("res://tests/integration/visual/sky_check_driver.gd") as GDScript).new()
+			skc.set("out_dir", a.trim_prefix("--sky-check="))
+			add_child(skc)
 		elif a.begins_with("--cam-check="):  # camera follow + fog wave discs (owner 2026-11-30)
 			var cmc: Node = (load("res://tests/integration/camera/cam_check_driver.gd") as GDScript).new()
 			cmc.set("out_dir", a.trim_prefix("--cam-check="))
@@ -433,6 +447,14 @@ func _ready() -> void:
 			var mc: Node = (load("res://tests/integration/core/menu_check_driver.gd") as GDScript).new()
 			mc.set("out_dir", a.trim_prefix("--menu-check="))
 			add_child(mc)
+		elif a.begins_with("--surface-shots="):
+			var ssd: Node = (load("res://tests/integration/world/surface_shot_driver.gd") as GDScript).new()
+			ssd.set("out_dir", a.trim_prefix("--surface-shots="))
+			add_child(ssd)
+		elif a.begins_with("--izba-shots="):
+			var izd: Node = (load("res://tests/integration/world/izba_shot_driver.gd") as GDScript).new()
+			izd.set("out_dir", a.trim_prefix("--izba-shots="))
+			add_child(izd)
 		elif a.begins_with("--late-shots="):
 			var lsd: Node = (load("res://tests/integration/world/late_levels_shot_driver.gd") as GDScript).new()
 			lsd.set("out_dir", a.trim_prefix("--late-shots="))
@@ -718,6 +740,11 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	run_hud.base_pos = HUD_RUN_POS
 	run_hud.get_lift = func() -> float: return hero_bars.lift if is_instance_valid(hero_bars) else 0.0
 	layer.add_child(run_hud)
+	loot_card = LootCard.new()  # loot-and-chests §3.4: the weapon comparison, off the fight
+	loot_card.hero = player
+	var lc: Array = (Tune.table("loot").get("card", {}) as Dictionary).get("pos", [30, 360])
+	loot_card.position = Vector2(float(lc[0]), float(lc[1]))
+	layer.add_child(loot_card)
 	add_child(layer)
 	hud_layer = layer
 	ward = Ward.new()  # «Оберег богов»: the amulet's ward radius, no darkness (owner 2026-11-30)
@@ -972,9 +999,15 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 		var at := lr.cell_floor(pk.c)
 		var sp := lr.span_at(at)
 		var n := int(pk.size)
-		var rec := PackRecipes.pick(rng, recipes, tier, k, n, intro, rcfg)
+		var spot := String(pk.get("spot", ""))
+		# LR-10: a lone mark is no formation: no recipe, its own kind below.
+		var rec := PackRecipes.pick(rng, recipes, tier, k, n, intro, rcfg) if spot == "" else {}
 		var kinds: Array[String] = []
-		if not rec.is_empty():
+		var lone_kind := spot_mob_kind(spot, intro, table, k, i) if not intro.is_empty() else ""
+		if lone_kind != "":
+			for j in n:
+				kinds.append(lone_kind)
+		elif not rec.is_empty():
 			kinds.assign(rec.kinds)
 		elif not intro.is_empty():
 			kinds = EnemyRoster.pack_kinds_intro(rng, n, i, k, tier, intro, table, Tune.data, bogs_by_room.has(int(pk.room)))
@@ -996,7 +1029,9 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 			var y := at.y + off.y
 			if bool(table[kinds[j]].get("flies", false)) and off.y == 0.0:
 				y = at.y - rng.randf_range(140.0, 220.0)
-			spawn_enemy(e, Vector2(x, y), i, true, rng.randi())
+			var en := spawn_enemy(e, Vector2(x, y), i, true, rng.randi())
+			if spot == "A":
+				en.ambush_hide()  # LR-11: hidden until the hero comes near (rise_warn tell)
 	_first_nav(level, room_pack, lr, rng.randi())
 	var npk := (level.packs as Array).size()
 	# Flyers on F (only kinds already open at the room's k), Болотница on B.
@@ -1031,14 +1066,26 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 	var kn: Dictionary = level.get("knight", {})
 	if not kn.is_empty():
 		spawn_enemy(Knight.new(), lr.cell_floor(kn.c), npk + 50, true, rng.randi())
-	for c: Dictionary in level.chests:
-		var ch := Chest.new()
+	# Loot-and-chests §3.6: at most one challenge chest a level (from the level seed).
+	var meta0: MetaState = director.game.meta if director and director.game else null
+	var chal := ChallengeChest.pick(level.chests, level.rooms, int(level.get("seed", 0)), tier, Navi.level,
+		meta0 == null or meta0.runs <= 1, Tune.table("loot").get("challenge", {}))
+	for ci in (level.chests as Array).size():
+		var c: Dictionary = level.chests[ci]
+		var ch: Chest = ChallengeChest.new() if ci == int(chal.i) else Chest.new()  # one node, no orphan
+		if ch is ChallengeChest:
+			(ch as ChallengeChest).kind = String(chal.kind)
 		ch.world = self
 		ch.rich = bool(c.rich)
+		ch.grade_min = String(c.get("grade_min", ""))  # loot-and-chests §3.7
+		ch.clear_room = int(c.room) if bool(c.get("clear", false)) and not ch is ChallengeChest else -1
 		ch.vault = bool(c.get("vault", false))
 		if ch.vault:
 			ch.seal = String((level.rooms[int(c.room)] as Dictionary).get("seal", ""))
 		ch.position = lr.cell_floor(c.c)
+		for h: Node in lr.get_children():
+			if h is IzbaHouse:
+				ch.position = (h as IzbaHouse).clear_spot(ch.position, lr)
 		add_child(ch)
 	for wl: Dictionary in level.walls:
 		var bw := BreakableWall.new()
@@ -1260,6 +1307,31 @@ func spawn_enemy(e: Enemy, at: Vector2, pack_id: int, sleeping: bool, rng_seed: 
 	add_child(e)
 	_nav_twins(e, at, pack_id, sleeping, rng_seed)
 	return e
+
+## LR-10: the kind of a lone mark among the kinds open at room `k` (`intro`:
+## kind -> first k): an archer nest N takes a ranged walker, an ambush A an
+## ambusher (else any walker); a lone e and a mini-scene m take the pack's
+## kinds (""). `pick` chooses among the kinds that fit (pack index). Pure.
+static func spot_mob_kind(spot: String, intro: Dictionary, table: Dictionary, k: int, pick: int = 0) -> String:
+	var want := ""
+	match spot:
+		"N":
+			want = "ranged"
+		"A":
+			want = "ambusher"
+		_:
+			return ""
+	var ids: Array = intro.keys()
+	ids.sort()
+	var fit: Array = []
+	for id: String in ids:
+		var row: Dictionary = table.get(id, {})
+		if int(intro[id]) <= k and not bool(row.get("flies", false)) and String(row.get("pack_role", "")) == want \
+				and String(row.get("spot", "")) == "":
+			fit.append(id)
+	# re-review 2026-11-30: not always the first by name; `pick` (the pack
+	# index) spreads the nests and ambushes of a level over every kind that fits.
+	return "" if fit.is_empty() else String(fit[posmod(pick, fit.size())])
 
 ## CD-4 «Первый забег показывает правило»: the first run's room_n-th fight room
 ## (encounters.json first_nav) gets one scripted Навий beside its pack. Pure pick

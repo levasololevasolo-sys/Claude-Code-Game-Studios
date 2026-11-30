@@ -1,4 +1,4 @@
-# Навь — архитектура игры (Godot 4.7, GDScript)
+# Chur: Last Light of Nav — архитектура игры (Godot 4.7, GDScript)
 
 | Поле | Значение |
 |---|---|

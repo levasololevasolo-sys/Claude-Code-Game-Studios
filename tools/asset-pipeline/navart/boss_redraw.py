@@ -1,0 +1,219 @@
+"""Boss redraw sheets (art-requests/boss-redraw/ORDER.md) into the drawn-enemy
+strips the game plays (assets/art/sprites/enemies_drawn/<kind>/<kind>_<anim>.png
+and its registry row), replacing the puppet frames enemies.py made from one
+painting:
+
+    python3 tools/asset-pipeline/navart/boss_redraw.py morena [--preview DIR]
+
+Input: assets/art/incoming/boss-redraw/<kind>/<anim>.png, 1536x1024 on #FF00FF,
+the figure facing left, frames in the ORDER grid (up to 4: one row; 5-8: 4x2;
+9-10: 5x2; 11-12: 4x3), read row by row. Each grid cell is keyed (every
+magenta-ish pixel, enclosed gaps too: these sheets have no magenta glow),
+flipped to face right, scaled so the new idle stands as tall as the old one
+(the in-game size does not move), its feet on the cell origin and its body
+centred on it. The cell grows to fit the widest and tallest frame. "rage"
+variants are reddened as enemies.py does. Anims the drop does not have yet are
+made from STAND_IN (another new sheet), so the old puppet never shows next to
+the new art. Deterministic.
+"""
+import json
+import math
+import os
+import sys
+
+import numpy as np
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+SRC = os.path.join(REPO, 'assets', 'art', 'incoming', 'boss-redraw')
+OUT = os.path.join(REPO, 'assets', 'art', 'sprites', 'enemies_drawn')
+REG = {'morena': 'enemies_drawn_bosses', 'koschei': 'enemies_drawn_koschei', 'likho': 'enemies_drawn_bosses',
+       'kikimora': 'enemies_drawn_bosses'}
+
+# kind -> {anim: frames on the delivered sheet}
+FRAMES = {
+    'morena': {'idle': 6, 'move': 4, 'breath_w': 4, 'breath': 6, 'spears_w': 6, 'spears': 4,
+               'scythe_w': 6, 'scythe': 4, 'dive_w': 6, 'dive': 4, 'stuck': 4, 'unstick': 4,
+               'hurt': 3, 'death': 10},
+    'koschei': {'idle': 6, 'move': 6, 'breath_w': 6, 'breath': 6, 'spears_w': 6, 'spears': 4,
+                'scythe_w': 6, 'scythe': 4, 'dive_w': 6, 'dive': 4, 'stuck': 4, 'unstick': 4,
+                'dash_w': 6, 'dash': 4, 'teleport': 6, 'hurt': 3, 'death': 9},
+    'likho': {'idle': 6, 'move': 6, 'leap_w': 6, 'leap': 6, 'land': 4, 'gaze_w': 6, 'gaze': 4,
+              'lunge_w': 6, 'lunge': 4, 'woe_w': 6, 'woe': 4, 'hurt': 3, 'death': 10},
+    'kikimora': {'idle': 6, 'move': 6, 'throw_w': 6, 'throw': 4, 'pend_w': 6, 'pend': 4, 'lunge_w': 6,
+                 'lunge': 4, 'wave_w': 6, 'wave': 4, 'hurt': 3, 'dive': 6, 'surface_w': 4, 'surface': 6,
+                 'hang': 6, 'drop': 4, 'death': 10},
+}
+# kind -> {anim: extra scale}: a sheet the generator drew larger than the model
+ANIM_SCALE = {'kikimora': {'drop': 0.82}}
+# kind -> {anim: frame indices to leave out}: a frame drawn out of order
+DROP = {'koschei': {'death': (4,)}}
+# kind -> {new anim: registry row} for anims the old registry did not have
+NEW_ANIMS = {
+    'koschei': {'teleport': {'fps': 8, 'loop': False, 'variants': ['rage']}},
+}
+# kind -> {missing anim: (source anim, frame indices or None = all)}
+STAND_IN = {
+    'morena': {'roar': ('scythe_w', None), 'mirror_w': ('spears_w', None), 'summon_w': ('spears_w', None),
+               'summon': ('spears', None), 'intro': ('idle', None)},
+    'koschei': {'roar': ('scythe_w', None), 'mirror_w': ('teleport', None), 'summon_w': ('spears_w', None),
+                'summon': ('spears', None), 'intro': ('idle', None)},
+    # blind Лихо: the code draws the bandage over the eye on top of these
+    'likho': {'roar': ('woe_w', None), 'summon_w': ('woe_w', None), 'summon': ('woe', None), 'intro': ('idle', None),
+              'blind_idle': ('idle', None), 'blind_charge': ('move', None), 'blind_smash': ('land', None),
+              'blind_stun': ('hurt', None)},
+    'kikimora': {'roar': ('wave_w', None), 'summon_w': ('wave_w', None), 'summon': ('wave', None),
+                 'intro': ('surface', None)},
+}
+# kind -> anims not stood on the ground (centred on the idle body instead)
+AIR = {'morena': {'dive'}, 'koschei': set(), 'likho': set(), 'kikimora': set()}
+PAD = 6
+# kind -> standing height (px, alpha > 30) of the idle the game showed before
+# the redraw: the new idle is scaled to it, so the in-game size does not move.
+# Fixed, not re-measured, so re-running the script does not drift.
+IDLE_H = {'morena': 385.0, 'koschei': 388.0, 'likho': 446.5, 'kikimora': 320.0}
+
+
+def grid(n):
+    if n <= 4:
+        return n, 1
+    if n <= 8:
+        return 4, 2
+    if n <= 10:
+        return 5, 2
+    return 4, 3
+
+
+def key(im):
+    """RGBA float array of `im` with every magenta-ish pixel keyed out and the
+    pink spill on the edges taken back."""
+    a = np.asarray(im.convert('RGB')).astype(np.float32)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    mag = np.minimum(r, b) - g
+    alpha = np.clip((120.0 - mag) / 60.0, 0.0, 1.0)
+    spill = np.clip(mag - 30.0, 0, None) * (1.0 - alpha * 0.5)
+    r = np.clip(r - spill * 0.7, 0, 255)
+    b = np.clip(b - spill * 0.7, 0, 255)
+    alpha = np.where(alpha < 0.08, 0.0, alpha)
+    return np.dstack([r, g, b, alpha * 255.0])
+
+
+def cells(path, n):
+    """The n frames of a sheet as RGBA images cropped to their alpha, facing right.
+    Prints a warning when a figure touches its cell's side or top."""
+    im = Image.open(path)
+    rgba = key(im)
+    cols, rows = grid(n)
+    H, W = rgba.shape[:2]
+    cw, ch = W / cols, H / rows
+    out = []
+    for i in range(n):
+        cx, cy = i % cols, i // cols
+        x0, x1 = int(round(cx * cw)), int(round((cx + 1) * cw))
+        y0, y1 = int(round(cy * ch)), int(round((cy + 1) * ch))
+        c = rgba[y0:y1, x0:x1]
+        al = c[..., 3] > 30
+        ys, xs = np.where(al)
+        if len(xs) == 0:
+            print('  warning: %s frame %d is empty' % (os.path.basename(path), i))
+            out.append(Image.new('RGBA', (1, 1)))
+            continue
+        if xs.min() <= 1 or xs.max() >= c.shape[1] - 2 or ys.min() <= 1:
+            print('  warning: %s frame %d touches its cell edge' % (os.path.basename(path), i))
+        crop = c[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+        out.append(Image.fromarray(np.clip(crop, 0, 255).astype(np.uint8), 'RGBA').transpose(Image.FLIP_LEFT_RIGHT))
+    return out
+
+
+def body_cx(im):
+    """x of the alpha centre of mass of the bottom 60% of `im`."""
+    a = np.asarray(im)[..., 3].astype(np.float32)
+    a = a[int(a.shape[0] * 0.4):]
+    cols = a.sum(0)
+    return float((cols * np.arange(a.shape[1])).sum() / max(cols.sum(), 1.0))
+
+
+def rage(im):
+    a = np.asarray(im).astype(np.float32)
+    a[..., 0] = np.minimum(255, a[..., 0] * 1.15 + 18)
+    a[..., 1] *= 0.82
+    a[..., 2] *= 0.82
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA')
+
+
+def build(kind, preview=None):
+    reg_p = os.path.join(OUT, REG[kind] + '.json')
+    reg = json.load(open(reg_p))
+    rows = reg['kinds'] if 'kinds' in reg else reg
+    meta = rows[kind]
+    target_h = IDLE_H[kind]
+    src = os.path.join(SRC, kind)
+    figs = {a: cells(os.path.join(src, a + '.png'), n) for a, n in FRAMES[kind].items()}
+    for a, ks in ANIM_SCALE.get(kind, {}).items():
+        figs[a] = [im.resize((max(1, round(im.width * ks)), max(1, round(im.height * ks))), Image.LANCZOS) for im in figs[a]]
+    for a, idx in DROP.get(kind, {}).items():
+        figs[a] = [im for i, im in enumerate(figs[a]) if i not in idx]
+    for a, (s, idx) in STAND_IN.get(kind, {}).items():
+        if a not in figs and a in meta['anims']:
+            fs = figs[s]
+            figs[a] = [fs[i] for i in idx] if idx else list(fs)
+    for a, r in NEW_ANIMS.get(kind, {}).items():
+        meta['anims'].setdefault(a, dict(r))
+    new_h = float(np.median([im.height for im in figs['idle']]))
+    k = target_h / new_h
+    figs = {a: [im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS) for im in fs]
+            for a, fs in figs.items()}
+    idle_h = float(np.median([im.height for im in figs['idle']]))
+    # cell: wide enough for every frame about its body centre, tall enough above the feet
+    half = max(max(body_cx(im), im.width - body_cx(im)) for fs in figs.values() for im in fs)
+    cw = max(int(meta['cell'][0]), int(math.ceil(half)) * 2 + PAD * 2)
+    cw += cw % 2
+    foot_gap = int(meta['cell'][1]) - float(meta['origin'][1])  # room under the feet kept
+    top = max(im.height for fs in figs.values() for im in fs) + PAD
+    oy = max(float(meta['origin'][1]), float(top))
+    ch = int(math.ceil(oy + foot_gap))
+    ox = cw / 2.0
+    air = AIR.get(kind, set())
+    kd = os.path.join(OUT, kind)
+    for a, fs in figs.items():
+        row = meta['anims'].setdefault(a, {'fps': 8, 'loop': False, 'variants': []})
+        strip = Image.new('RGBA', (cw * len(fs), ch), (0, 0, 0, 0))
+        for i, im in enumerate(fs):
+            x = int(round(i * cw + ox - body_cx(im)))
+            if a in air:
+                y = int(round(oy - idle_h * 0.5 - im.height / 2.0))
+            else:
+                y = int(round(oy - im.height))
+            strip.alpha_composite(im, (x, max(y, 0)))
+        strip.save(os.path.join(kd, '%s_%s.png' % (kind, a)), optimize=True)
+        for v in row.get('variants', []):
+            if v == 'rage':
+                rage(strip).save(os.path.join(kd, '%s_%s_rage.png' % (kind, a)), optimize=True)
+        row['frames'] = len(fs)
+        row['cols'] = len(fs)
+        row['rows'] = 1
+        if preview:
+            os.makedirs(preview, exist_ok=True)
+            strip.save(os.path.join(preview, '%s_%s.png' % (kind, a)))
+    meta['cell'] = [cw, ch]
+    meta['origin'] = [ox, round(oy, 1)]
+    json.dump(reg, open(reg_p, 'w'), indent=1, ensure_ascii=False)
+    open(reg_p, 'a').write('\n')
+    print('%s: scale %.3f, cell %dx%d, origin (%.0f, %.1f): %s' % (kind, k, cw, ch, ox, oy,
+          ', '.join('%s %d' % (a, len(fs)) for a, fs in figs.items())))
+
+
+def main():
+    args = sys.argv[1:]
+    preview = None
+    if '--preview' in args:
+        i = args.index('--preview')
+        preview = args[i + 1]
+        del args[i:i + 2]
+    for kind in args or list(FRAMES):
+        build(kind, preview)
+
+
+if __name__ == '__main__':
+    main()

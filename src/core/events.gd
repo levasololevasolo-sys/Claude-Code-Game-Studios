@@ -35,3 +35,11 @@ signal break_finished(enemy: Node2D)
 ## chain of phase 2 three times, narrative N-4 option Б).
 @warning_ignore("unused_signal")
 signal story_beat(event: String)
+
+## A spend at the base was made (Тема 3 / analytics AN-01 `pick`): `what` is the
+## kind ("armor", "weapon", "forge", "kapishe", "offering", "road_pack",
+## "trade", "ransom", "thread"), `offered` the ids the menu showed, `taken` the
+## id picked, `price` what left the bank {embers: n, res: {id: n}} (net of any
+## refund). The game logic never listens; the event log (packet 6) writes it.
+@warning_ignore("unused_signal")
+signal picked(what: String, offered: Array, taken: String, price: Dictionary)

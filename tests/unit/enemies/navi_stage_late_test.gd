@@ -55,7 +55,12 @@ func _hero(x: float) -> Player:
 func _to_stage(e: LairBoss, k: int = 1) -> void:
 	e.gate_off = true
 	var h := Hit.make(Hit.Kind.STRIKE, e.hp - e.stage_mark(k) * e.max_hp + 1.0, e.position.x - 50.0, 0.0)
-	e.hurt(h)
+	var n := 0
+	while e.stage_i < k and n < 10:  # one phase change a blow (LairBoss.shift_hp)
+		e.hurt(h)
+		e.shift_end = -1.0  # let the phase ward end
+		h = Hit.make(Hit.Kind.STRIKE, e.hp - e.stage_mark(k) * e.max_hp + 1.0, e.position.x - 50.0, 0.0)
+		n += 1
 	e.gate_off = false
 	e.summon_queue.clear()
 

@@ -1,14 +1,16 @@
 """Застава NPC sheets and portraits from the approved «Навь» art: the painted
 full figure as a whole-body puppet (idle breathing, talk nods, react
 start-and-settle), written over assets/art/sprites/npc_drawn/<npc>/ keeping
-npc_drawn.json (cell, origin, frame counts); portraits (512 px busts) are the
+npc_drawn.json (cell, origin, frame counts); portraits (512 px busts; only rows that
+still list "portraits", none since 2026-11-30: dialogue uses assets/art/portraits) are the
 top of the figure, calm and a warmer "warm" one.
 
     python3 tools/asset-pipeline/navart/npcs.py [npc ...]
 
 Кот Баюн sits (char_npc_kot_bayun_sit, made by bayun_sit.py).
 
-The Prophet (prorok) has no painted sheet and keeps the npc2d art. Deterministic.
+The Prophet (prorok) plays painted frames cut by prorok_frames.py; this script
+builds only his portraits and leaves his body sheets and cell alone. Deterministic.
 """
 import json
 import math
@@ -29,6 +31,8 @@ NPCS = {
     'prorok': ('char_npc_prorok', 0.4, 3),
 }
 # a third value: the sheet's own painted portrait piece, used instead of a bust crop
+# body sheets cut from painted frames elsewhere (prorok_frames.py): portraits only here
+FRAMED = {'prorok'}
 
 
 def body_of(sheet):
@@ -102,7 +106,7 @@ def main():
         h = old_height(name, cell, origin)
         k = min(h / fig.height, cell[0] * 0.96 / fig.width, origin[1] * 0.97 / fig.height)
         body = fig.resize((round(fig.width * k), round(fig.height * k)), Image.LANCZOS)
-        for anim, m in row['anims'].items():
+        for anim, m in ({} if name in FRAMED else row['anims']).items():
             n, cols, rows = m['frames'], m['cols'], m['rows']
             sh = Image.new('RGBA', (cell[0] * cols, cell[1] * rows), (0, 0, 0, 0))
             for i in range(n):
@@ -114,11 +118,13 @@ def main():
                 pim = Image.open(os.path.join(SRC, sheet, '%02d.webp' % spec[2])).convert('RGBA')
                 src, share = pim.crop(pim.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()), 1.0
             portrait(src, share, mood != 'calm').save(os.path.join(OUT, path), optimize=True)
-        row['height_world'] = round(body.height / reg['px_per_world'], 1)
+        if name not in FRAMED:
+            row['height_world'] = round(body.height / reg['px_per_world'], 1)
     if 'navart' not in reg['_note']:
         reg['_note'] += ' NPCs with approved art are rebuilt by tools/asset-pipeline/navart/npcs.py.'
     with open(REG, 'w') as f:
         json.dump(reg, f, indent=1, ensure_ascii=False)
+        f.write('\n')
     print('npcs:', ' '.join(NPCS))
 
 

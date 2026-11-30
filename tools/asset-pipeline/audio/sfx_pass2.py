@@ -1399,5 +1399,21 @@ def haste_on():
     return tail(mix(rise, crack, tick), r, 0.25, 0.06, 0.12)
 
 
+def sol_whistle_blast():
+    """The whistle lands: a piercing two-tone scream over a roaring gust that
+    flattens the grass (the cone act, knock-back and stun)."""
+    r = rng_of(8171)
+    n = n_of(1.1)
+    f1 = sweep(n, 3600, 2900, 1.4) * (1.0 + 0.02 * np.sin(2 * np.pi * 11.0 * t_of(n)))
+    f2 = f1 * 1.335
+    scream = (np.sin(2 * np.pi * np.cumsum(f1) / SR) * 0.5 + np.sin(2 * np.pi * np.cumsum(f2) / SR) * 0.3) * env(n, 0.01, 0.45)
+    scream = drive(scream, 1.8) * 0.6
+    gust = whoosh(1.1, r, 300, 1800, 500, 1.2, "bp", 0.25) * 1.1
+    roar = svf(noise(n, r), 220, 0.8, "lp") * env(n, 0.01, 0.5) * 1.3
+    leaves = grains(1.0, r, 60, 0.004, 0.6, 2500, 9000, 0.05) * 0.35
+    return tail(mix(scream, gust, roar, leaves), r, 0.45, 0.12, 0.22)
+
+
 FOREST = {"auka_call": auka_call, "branch_creak": branch_creak, "branch_spear": branch_spear,
-          "spear_thunk": spear_thunk, "lesavka_whistle": lesavka_whistle, "haste_on": haste_on}
+          "spear_thunk": spear_thunk, "lesavka_whistle": lesavka_whistle, "haste_on": haste_on,
+          "sol_whistle_blast": sol_whistle_blast}

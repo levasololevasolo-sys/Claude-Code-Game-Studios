@@ -1,15 +1,16 @@
 // Underground back wall of a graph level (src/world/level_backdrop.gd). Drawn
 // on one rect covering the whole level in world space; `rooms` is the level's
-// module grid (RGBA float: r = depth band, g = room top y, b = room id, a = 1 in
-// a room). Pixels in surface rooms (band 0) are transparent, so the sky backdrop
+// module grid (RGBA float: r = depth band, g = room top y, b = room id, a = the
+// room's height in modules, 0 outside a room). Pixels in surface rooms (band 0) are transparent, so the sky backdrop
 // shows; pixels in underground rooms get a layered cave: a far wall with
 // parallax, rock pillars, stalactites hanging from the room top, glowing dots
 // (fungi, embers or ice by location) and, in the deep band, Navi cracks.
 // Optional `cave_tex` replaces the procedural far wall (seamless art).
 // With `tex_fit_room` the painted cave scenes (art drop 057/065/073/081) are
 // fitted to the room instead of tiled: x repeats (the art is made seamless in
-// x by tools/asset-pipeline/navart/layout.py), y spans one module height from
-// the room top; the optional `cave_mid_tex` (transparent arches, 058/066/...)
+// x by tools/asset-pipeline/navart/layout.py), y spans the room from its top
+// to its floor (at least fit_rows modules; a taller room scales the art up
+// evenly, level-review LR-35: no stretched rows, no band edge in a tall hall); the optional `cave_mid_tex` (transparent arches, 058/066/...)
 // lies over it at a faster parallax, and the procedural stones, stalactites
 // and roots are left out (the art has its own). Target: Compatibility and
 // Forward+, two extra texture reads per pixel at most.
@@ -43,8 +44,32 @@ uniform sampler2D cave_mid_tex : repeat_enable, filter_linear_mipmap;
 /** Height of the painted layers in module heights (1 = one module tall). */
 uniform float fit_rows = 1.0;
 group_uniforms;
+group_uniforms band_seams;
+/** LR-36: px over which a cave fades out toward a neighbouring open-sky room
+ * (left, right, above, below), so the surface backdrop and the cave meet in a
+ * soft band instead of a hard line at the room edge. 0 = hard edge. */
+uniform float edge_feather = 0.0;
+/** LR-37: moonlight shaft colour (the location's moon glow) and strength in
+ * underground rooms whose top touches an open-sky room; 0 = none. */
+uniform vec4 shaft_col : source_color = vec4(0.85, 0.88, 1.0, 1.0);
+uniform float shaft_a = 0.0;
+/** Shaft width as a share of a module, and its lean (x px per y px). */
+uniform float shaft_w = 0.32;
+uniform float shaft_lean = 0.22;
+group_uniforms;
 
 varying vec2 wpos;
+
+// Room info of module `m` (zero outside the grid).
+vec4 room_at(vec2 m) {
+	if (m.x < 0.0 || m.y < 0.0 || m.x >= grid_size.x || m.y >= grid_size.y) return vec4(0.0);
+	return texture(rooms, (m + 0.5) / grid_size);
+}
+// 1 when module `m` is an open-sky room (a room of the surface band).
+float sky_at(vec2 m) {
+	vec4 i = room_at(m);
+	return (i.a > 0.5 && i.r < 0.5) ? 1.0 : 0.0;
+}
 
 void vertex() {
 	wpos = VERTEX;
@@ -91,8 +116,8 @@ void fragment() {
 	// far wall, parallax 0.35
 	vec2 qf = wpos - cam * 0.65;
 	vec3 col;
-	float fit_h = module_px.y * fit_rows;
-	// 0 at the room top, 1 one painted-height below (clamped: the floor rows stretch)
+	float fit_h = max(module_px.y * fit_rows, module_px.y * info.a);
+	// 0 at the room top, 1 at the room floor
 	float fy = clamp((wpos.y - top_y) / fit_h, 0.0, 1.0);
 	if (use_tex && tex_fit_room) {
 		vec2 ts = vec2(textureSize(cave_tex, 0));
@@ -172,5 +197,30 @@ void fragment() {
 	// depth: darker toward the room's top (vault in shadow), faint bounce light low
 	float vy = clamp((wpos.y - top_y) / (module_px.y * 1.2), 0.0, 1.0);
 	col *= mix(mix(0.75, 0.9, 1.0 - proc), mix(1.15, 1.0, 1.0 - proc), smoothstep(0.0, 0.8, vy));
-	COLOR = vec4(col, 1.0);
+	// LR-37: a moonlight shaft from an open-sky room straight above this room's
+	// top, leaning, widening and fading as it falls.
+	if (shaft_a > 0.0) {
+		float top_row = floor(top_y / module_px.y + 0.5);
+		float fall = wpos.y - top_y;
+		vec2 src = vec2(floor((wpos.x - fall * shaft_lean) / module_px.x), top_row - 1.0);
+		if (fall > 0.0 && sky_at(src) > 0.5) {
+			float cx = (src.x + 0.5) * module_px.x + fall * shaft_lean;
+			float hw = module_px.x * shaft_w * (0.5 + fall / (module_px.y * 3.0));
+			float across = 1.0 - smoothstep(hw * 0.35, hw, abs(wpos.x - cx));
+			float down = 1.0 - smoothstep(0.0, module_px.y * 1.6, fall);
+			float dust = 0.85 + 0.15 * vnoise(vec2(wpos.x * 0.02, wpos.y * 0.01 - TIME * 0.3));
+			col += shaft_col.rgb * shaft_a * across * down * dust;
+		}
+	}
+	// LR-36: fade out toward a neighbouring open-sky room.
+	float a = 1.0;
+	if (edge_feather > 0.0) {
+		vec2 lo = wpos - m * module_px;
+		vec2 hi = module_px - lo;
+		a = min(a, mix(1.0, smoothstep(0.0, edge_feather, lo.x), sky_at(m + vec2(-1.0, 0.0))));
+		a = min(a, mix(1.0, smoothstep(0.0, edge_feather, hi.x), sky_at(m + vec2(1.0, 0.0))));
+		a = min(a, mix(1.0, smoothstep(0.0, edge_feather, lo.y), sky_at(m + vec2(0.0, -1.0))));
+		a = min(a, mix(1.0, smoothstep(0.0, edge_feather, hi.y), sky_at(m + vec2(0.0, 1.0))));
+	}
+	COLOR = vec4(col, a);
 }

@@ -200,7 +200,9 @@ func _banner(w: float, h: float, acc: Color, a: float) -> void:
 	draw_line(Vector2(px, -h * 0.2), top, INK, 6.0)
 	draw_line(Vector2(px, -h * 0.2), top, Color("#6a5a3a"), 3.0)
 	draw_circle(top, 4.0, Color(String(enemy.stats.get("shield_rim", "#c9b88a"))))
-	var flag := PackedVector2Array([top + Vector2(-2, 6)])
+	# The cloth hangs from the pole at x 0: no extra point beside it (a point on
+	# the top edge's first segment leaves a polygon that cannot be triangulated).
+	var flag := PackedVector2Array()
 	var n := 5
 	for i in n + 1:
 		var u := float(i) / float(n)

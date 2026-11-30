@@ -17,11 +17,23 @@ static func _row(name: String) -> Dictionary:
 		_meta = d if d is Dictionary else { "_": true }
 	return _meta.get(name, {}) as Dictionary
 
-## The texture of skin piece `name`, null when missing.
+static var _tex: Dictionary = {}
+
+## The texture of skin piece `name`, null when missing (cached).
 static func texture(name: String) -> Texture2D:
+	if _tex.has(name):
+		return _tex[name]
 	var row := _row(name)
 	var p := String(row.get("file", ""))
-	return load(p) as Texture2D if p != "" and ResourceLoader.exists(p) else null
+	var t: Texture2D = load(p) as Texture2D if p != "" and ResourceLoader.exists(p) else null
+	_tex[name] = t
+	return t
+
+## Loads the panel and button pieces now: call from a screen's _ready, since a
+## texture first loaded inside _draw stays blank for that frame.
+static func warm() -> void:
+	for n: String in ["panel_big", "panel_card", "button_normal", "button_hover", "button_pressed"]:
+		texture(n)
 
 ## Nine-patch style of `name` ("panel_big", "panel_card", "button_normal",
 ## "button_hover", "button_pressed"). The frame is drawn at its painted
@@ -94,3 +106,34 @@ static func skin(th: Theme) -> void:
 		for t in ["CheckBox", "CheckButton"]:
 			th.set_icon("checked", t, on)
 			th.set_icon("unchecked", t, off)
+
+## Draws skin piece `name` as a nine-patch over `r` with its painted border
+## scaled by `k` (shrunk further so the border never eats more than 90 % of a
+## small rect, e.g. a 60 px button). `center` false draws the frame only, over
+## a fill of the caller's own (the moon-paper cards). False when the art is
+## missing, so the caller draws its plain look. Call from `ci`'s _draw.
+## Example: `if not UiArt.draw_nine(self, BUTTON, "button_hover" if hover else "button_normal"): draw_rect(BUTTON, c)`
+static func draw_nine(ci: CanvasItem, r: Rect2, name: String, k: float = 0.5, mod: Color = Color.WHITE, center: bool = true) -> bool:
+	var tex := texture(name)
+	if tex == null:
+		return false
+	var m: Array = _row(name).get("margin", [0, 0, 0, 0])
+	var l := float(m[0])
+	var t := float(m[1])
+	var rr := float(m[2])
+	var b := float(m[3])
+	var ts := tex.get_size()
+	var s := minf(k, minf(r.size.x * 0.9 / maxf(1.0, l + rr), r.size.y * 0.9 / maxf(1.0, t + b)))
+	var xs := [0.0, l, ts.x - rr, ts.x]
+	var ys := [0.0, t, ts.y - b, ts.y]
+	var xd := [r.position.x, r.position.x + l * s, r.end.x - rr * s, r.end.x]
+	var yd := [r.position.y, r.position.y + t * s, r.end.y - b * s, r.end.y]
+	for j in 3:
+		for i in 3:
+			if i == 1 and j == 1 and not center:
+				continue
+			var src := Rect2(xs[i], ys[j], xs[i + 1] - xs[i], ys[j + 1] - ys[j])
+			var dst := Rect2(xd[i], yd[j], xd[i + 1] - xd[i], yd[j + 1] - yd[j])
+			if src.size.x > 0.0 and src.size.y > 0.0 and dst.size.x > 0.0 and dst.size.y > 0.0:
+				ci.draw_texture_rect_region(tex, dst, src, mod)
+	return true

@@ -232,6 +232,16 @@ static func banked_embers(embers: int, outcome: String, keep: float, bonus: floa
 
 # ---------------- Подношение Роду (endless sink) ----------------
 
+## What left the bank between a snapshot (`embers0`, `res0`) and `meta` now:
+## {embers: n, res: {id: n}}, only positive amounts (a net refund is left out). Pure.
+static func spent(embers0: int, res0: Dictionary, meta: MetaState) -> Dictionary:
+	var res := {}
+	for k: String in res0:
+		var d := int(res0[k]) - int(meta.res.get(k, 0))
+		if d > 0:
+			res[k] = d
+	return { "embers": maxi(0, embers0 - meta.embers), "res": res }
+
 ## Price of the next offering: embers × grow^n (n = offerings made). Pure.
 static func offering_price(n: int, cfg: Dictionary) -> int:
 	return roundi(float(cfg.get("embers", 500)) * pow(float(cfg.get("grow", 1.15)), n))
@@ -239,6 +249,11 @@ static func offering_price(n: int, cfg: Dictionary) -> int:
 ## Bonus to banked embers after `n` offerings, capped. Pure.
 static func offering_bonus(n: int, cfg: Dictionary) -> float:
 	return minf(float(n) * float(cfg.get("bonus", 0.01)), float(cfg.get("bonus_cap", 0.25)))
+
+## True when `n` offerings already give the full bonus_cap (ТЗ-ED-01: the row
+## closes, «Род доволен»; the endless embers sink is RoadPack). Pure.
+static func offering_full(n: int, cfg: Dictionary) -> bool:
+	return offering_bonus(n + 1, cfg) <= offering_bonus(n, cfg) + 0.000001
 
 ## Price of the next offering paid in resource `res` (cfg.alt[res] × grow^n,
 ## cinder / gold of locations 4-5); 0 when `res` is not accepted. Pure.
@@ -257,9 +272,11 @@ static func offering_cost(meta: MetaState, cfg: Dictionary, res: String = "ember
 	return { "res": { res: p } } if p > 0 else {}
 
 ## Makes the next offering, paid in embers or (`res`) in a cfg.alt resource;
-## false when short or `res` is not accepted.
+## false when short, `res` is not accepted or the bonus is at its cap (offering_full).
 static func make_offering(meta: MetaState, cfg: Dictionary, res: String = "embers") -> bool:
 	var n := int(meta.up.get("offer", 0))
+	if offering_full(n, cfg):
+		return false
 	var cost := offering_cost(meta, cfg, res)
 	if cost.is_empty() or not pay(meta, cost):
 		return false

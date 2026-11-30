@@ -26,12 +26,26 @@ const KINDS: Dictionary = {
 	"mara": preload("res://src/enemies/mara.gd"),
 	"suchkovik": preload("res://src/enemies/suchkovik.gd"),
 	"lesavka": preload("res://src/enemies/lesavka.gd"),
+	# Locations 4-5 (bestiary §3.5, package 17): each a base kind's script plus its own move.
+	"zmeyonysh": preload("res://src/enemies/zmeyonysh.gd"),
+	"letavets": preload("res://src/enemies/letavets.gd"),
+	"polkan": preload("res://src/enemies/polkan.gd"),
+	"ognevitsa": preload("res://src/enemies/ognevitsa.gd"),
+	"anchutka": preload("res://src/enemies/anchutka.gd"),
+	"shulikun": preload("res://src/enemies/shulikun.gd"),
+	"bone_warrior": preload("res://src/enemies/bone_warrior.gd"),
+	"bone_archer": preload("res://src/enemies/bone_archer.gd"),
+	"vran": preload("res://src/enemies/vran.gd"),
+	"kladovik": preload("res://src/enemies/kladovik.gd"),
+	"statue": preload("res://src/enemies/statue.gd"),
+	"kostnik": preload("res://src/enemies/kostnik.gd"),
 }
 
-## New, not yet set up enemy of `kind` (null for an unknown kind). A reskin
-## (enemies.json row with "base") is the base kind's script under its own id.
+## New, not yet set up enemy of `kind` (null for an unknown kind). A kind with
+## its own script in KINDS runs it; a reskin (enemies.json row with "base") is
+## the base kind's script under its own id.
 static func make(kind: String) -> Enemy:
-	var b := base_of(kind, Tune.table("enemies"))
+	var b := kind if KINDS.has(kind) else base_of(kind, Tune.table("enemies"))
 	if not KINDS.has(b):
 		push_error("EnemyRoster: unknown kind '%s'" % kind)
 		return null

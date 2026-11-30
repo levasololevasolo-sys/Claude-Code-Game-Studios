@@ -16,7 +16,10 @@ import random
 import sys
 from collections import deque
 
-from PIL import Image, ImageDraw, ImageFont
+try:  # drawing only; the CI two-way check imports this module without Pillow
+    from PIL import Image, ImageDraw, ImageFont
+except ImportError:  # pragma: no cover
+    Image = ImageDraw = ImageFont = None
 
 # ---------------------------------------------------------------- grid constants
 CELL_PX = 40          # tuning.json "cell"

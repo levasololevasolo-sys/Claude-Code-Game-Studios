@@ -65,6 +65,12 @@ SHEET_SCALE = {('koschei_quest', 'egg'): 0.43, ('koschei_quest', 'needle'): 0.48
 # 'warm' turns Леший's mauve bark (idle, attack1) to the brown of his hurt and
 # kneel sheets (art director, 2026-11-30): hues -0.12..0.04 move by +0.065,
 # fading out at the ends of that band, so moss, eyes and the bast shoe stay.
+# Figures of a sheet to leave out, by index after the cut: a prop the sheet drew
+# apart from the body (Solovey's dropped flail cut as a frame of its own).
+DROP = {
+    ('char_mb_solovey', 'death'): (3,),
+}
+
 CLEAN = {
     ('char_mb_leshy', 'idle'): ('bits', 'despill', 'warm'),
     ('char_mb_leshy', 'attack1'): ('despill', 'warm'),
@@ -219,6 +225,7 @@ def build(src, ident):
         b = os.path.basename(path)
         anim = (b[3:] if b.startswith('bf_') else b)[len(ident) + 1:-4]
         figs = cut(path)
+        figs = [im for i, im in enumerate(figs) if i not in DROP.get((ident, anim), ())]
         k = SHEET_SCALE.get((ident, anim), 1.0)
         if k != 1.0:
             figs = [im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS) for im in figs]

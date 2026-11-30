@@ -12,6 +12,12 @@ extends Node2D
 
 const SHEET_DIR: String = "res://assets/art/sprites/hero/"
 const SHEETS_JSON: String = "res://assets/art/sprites/hero/hero_sheets.json"
+const V2_JSON: String = "res://assets/art/sprites/hero_v2/hero_v2_sheets.json"
+const V2_DIR: String = "res://assets/art/sprites/hero_v2/"
+## Sheets the redrawn look must have before it replaces the old one (the same
+## list as REQUIRED in tools/asset-pipeline/hero_v2/poses.py).
+const V2_REQUIRED: Array[String] = ["idle", "run", "jump", "fall", "roll", "dash", "strike_1", "strike_2",
+	"strike_3", "strike_up", "strike_down", "hurt", "death", "flare", "parry"]
 const GLOW_COLOR: Color = Color("#FFC94A")
 const HURT_TIME: float = 0.2
 const FLASH_TIME: float = 1.0 / 30.0
@@ -32,6 +38,12 @@ const AMULET_PX: Vector2 = Vector2(256, 238)
 ## The weapon is part of the rendered frames: Player skips its procedural blade.
 ## False for the drawn hero: Player draws the weapon at hand_point().
 @export var bakes_weapon: bool = true
+## The redrawn hero (design/art/hero-v2-order.md): one look in every sheet,
+## built by tools/asset-pipeline/hero_v2/build_look.py. Used instead of the
+## tier sheets once its metadata says the set is complete (use_v2()), so the
+## hero never changes look between animations (owner report 2026-11-30).
+@export var v2_json: String = V2_JSON
+@export var v2_dir: String = V2_DIR
 ## Amulet light strength multiplier: the drawn sheets have no normal maps, so a
 ## full-strength light washes the whole flat-lit body out.
 @export var light_k: float = 1.0
@@ -40,6 +52,8 @@ var player: Player
 ## Armour tier shown (1..5) when sheet_dir has a "%d"; the highest tier of any
 ## dressed part (set_tier), or `-- --hero-tier=N`.
 var tier: int = 1
+## True when the redrawn look (v2) is shown.
+var look_v2: bool = false
 var _part_tiers: Dictionary = {}
 
 var _meta: Dictionary = {}
@@ -66,11 +80,19 @@ const RIM: Dictionary = { "col": "#0e0a08", "alpha": 0.95, "width": 5.0, "back":
 
 
 func _ready() -> void:
-	_base_meta = load_meta(sheets_json)
+	var v2: Dictionary = load_meta(v2_json) if FileAccess.file_exists(v2_json) else {}
+	look_v2 = use_v2(v2, OS.get_cmdline_user_args())
+	if look_v2:
+		_base_meta = v2
+		sheets_json = v2_json
+		sheet_dir = v2_dir
+		has_normals = false
+	else:
+		_base_meta = load_meta(sheets_json)
 	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--hero-tier="):
+		if a.begins_with("--hero-tier=") and not look_v2:
 			tier = clampi(int(a.trim_prefix("--hero-tier=")), 1, 5)
-	_meta = tier_meta(_base_meta, _frames_rows(), tier)
+	_meta = _base_meta if look_v2 else tier_meta(_base_meta, _frames_rows(), tier)
 	_sprite = $Sprite
 	_light = $AmuletLight
 	var zoom := Tune.f("camera_zoom") if Tune.data.has("camera_zoom") else 1.0
@@ -139,7 +161,7 @@ func _sync_fist() -> void:
 	if _fist == null or not is_instance_valid(_fist):
 		return
 	var tex := _fist_texture(_cur)
-	_fist.visible = tex != null and visible and player.weapon != null and not player.dead
+	_fist.visible = tex != null and visible and player.weapon != null and not player.dead and weapon_visible()
 	if not _fist.visible:
 		return
 	if _fist.texture != tex or _fist.hframes != _sprite.hframes or _fist.vframes != _sprite.vframes:
@@ -150,6 +172,34 @@ func _sync_fist() -> void:
 	_fist.transform = transform * _sprite.transform
 	_fist.modulate = modulate
 	_fist.self_modulate = _sprite.self_modulate
+
+
+## True when the redrawn look's metadata `meta` is a complete set (its
+## "complete" flag and every V2_REQUIRED sheet), unless `-- --hero-look=old`
+## asks for the old sheets. Pure.
+static func use_v2(meta: Dictionary, args: PackedStringArray) -> bool:
+	for a in args:
+		if a == "--hero-look=old":
+			return false
+	if not bool(meta.get("complete", false)):
+		return false
+	var anims: Dictionary = meta.get("anims", {})
+	for n in V2_REQUIRED:
+		if not anims.has(n):
+			return false
+		var row: Dictionary = anims[n]
+		if (row.get("hand", []) as Array).size() != int(row.get("frames", -1)):
+			return false
+	return true
+
+
+## Per-frame value `key` of anim row `row` at frame `i` (clamped), or `fallback`
+## when the row has no such list. Pure.
+static func frame_value(row: Dictionary, key: String, i: int, fallback: Variant) -> Variant:
+	var arr: Variant = row.get(key)
+	if not arr is Array or (arr as Array).is_empty():
+		return fallback
+	return (arr as Array)[clampi(i, 0, (arr as Array).size() - 1)]
 
 
 ## Parsed hero_sheets.json ({cell, origin, height_px, anims{name: frames, cols, rows, fps, loop}}).
@@ -223,6 +273,11 @@ func set_tier(part: String, t: int) -> void:
 ## Every part in tier `t` (QA lineup); no-op for single-tier sheets.
 func set_all_tiers(t: int) -> void:
 	# 1..5 armour tiers; 6..8 wardrobe skins when their sheets exist.
+	if look_v2:
+		# one look for every tier until the redrawn tier sets exist; the
+		# armour tier worn is still recorded (shop, base check)
+		tier = clampi(t, 1, 5)
+		return
 	var top := 8 if sheet_dir.contains("%d") and DirAccess.dir_exists_absolute(sheet_dir % 8) else 5
 	if not sheet_dir.contains("%d") or clampi(t, 1, top) == tier:
 		return
@@ -248,6 +303,51 @@ func hand_point() -> Vector2:
 	var hp: Array = _meta.anims[_cur].hand[clampi(_sprite.frame, 0, _meta.anims[_cur].hand.size() - 1)]
 	return transform * ((Vector2(float(hp[0]), float(hp[1])) - _origin) * _scale)
 
+
+## The far fist (the second hand on the handle, or the second sickle's hand)
+## in the Player's local space for the shown frame; hand_point() without data.
+func far_hand_point() -> Vector2:
+	_sync_progress()
+	if _sprite == null or _cur == "" or not _meta.anims[_cur].has("far"):
+		return hand_point()
+	var hp: Array = frame_value(_meta.anims[_cur], "far", _sprite.frame, [0, 0])
+	return transform * ((Vector2(float(hp[0]), float(hp[1])) - _origin) * _scale)
+
+
+## Weapon angle in the near fist drawn in the shown frame (radians, facing
+## right, 0 = forward, + = down), for every move of the redrawn sheets; NAN
+## when the sheet has no per-frame grip (the old sheets).
+func frame_grip_angle() -> float:
+	_sync_progress()
+	if _sprite == null or _cur == "" or not _meta.anims[_cur].has("grip_a"):
+		return NAN
+	return float(frame_value(_meta.anims[_cur], "grip_a", _sprite.frame, NAN))
+
+
+## The far fist's weapon angle (the second sickle), NAN without data.
+func far_grip_angle() -> float:
+	_sync_progress()
+	if _sprite == null or _cur == "" or not _meta.anims[_cur].has("far_a"):
+		return NAN
+	return float(frame_value(_meta.anims[_cur], "far_a", _sprite.frame, NAN))
+
+
+## False on the frames where the hero has let the weapon go (death).
+func weapon_visible() -> bool:
+	if _sprite == null or _cur == "" or _meta.is_empty():
+		return true
+	return bool(frame_value(_meta.anims[_cur], "weapon", _sprite.frame, true))
+
+
+## Per-frame weapon layer of the redrawn sheets: "f" = the weapon in front of
+## the body (the sprite goes behind the Player's weapon drawing), "b" = behind.
+func _sync_layer() -> void:
+	if _cur == "" or not _meta.anims[_cur].has("layer"):
+		return
+	show_behind_parent = String(frame_value(_meta.anims[_cur], "layer", _sprite.frame, "f")) == "f"
+
+
+var _sync_key: Array = []
 
 static var _fist_dirs: Dictionary = {}
 static var _grips: Dictionary = {}
@@ -320,7 +420,12 @@ func hand_dir(k: float = -1.0) -> float:
 func _sync_progress() -> void:
 	if player == null or _sprite == null or _meta.is_empty():
 		return
-	var pick := HeroVisual.choose(HeroVisual.state_of(player), _hurt_t)
+	# the Player asks several times per draw: one pick per frame and state
+	var key := [Engine.get_process_frames(), player.atk_t, player.dash_t, player.parry_t, player.flare_t, player.pose_k, player.pose_anim, _hurt_t]
+	if key == _sync_key:
+		return
+	_sync_key = key
+	var pick := HeroVisual.choose(HeroVisual.state_of(player), _hurt_t, _meta.get("anims", {}))
 	if float(pick.k) < 0.0:
 		return
 	var anim_name := String(pick.anim)
@@ -328,6 +433,7 @@ func _sync_progress() -> void:
 		anim_name = parry_anim(player.weapon.body_id() if player.weapon else "", _meta.get("anims", {}))
 	_show(anim_name)
 	_sprite.frame = frame_for_progress(float(pick.k), int(_meta.anims[_cur].frames))
+	_sync_layer()
 	_sync_rim()
 	_sync_fist()
 
@@ -383,7 +489,7 @@ func _process(dt: float) -> void:
 	var adt := 0.0 if frozen else dt * (w.time_mult() if w else 1.0)
 	_hurt_t -= adt
 	_flash_t -= dt
-	var pick := HeroVisual.choose(HeroVisual.state_of(player), _hurt_t)
+	var pick := HeroVisual.choose(HeroVisual.state_of(player), _hurt_t, _meta.get("anims", {}))
 	var anim_name := String(pick.anim)
 	if anim_name == "parry":
 		anim_name = parry_anim(player.weapon.body_id() if player.weapon else "", _meta.get("anims", {}))
@@ -406,8 +512,10 @@ func _process(dt: float) -> void:
 			_frame_f += adt * float(a.fps) * rate
 			var fi := int(_frame_f)
 			_sprite.frame = fi % n if bool(a.loop) else mini(fi, n - 1)
+	_sync_layer()
 	_sync_rim()
-	var squash := 1.0 - player.land * 0.18
+	# the landing sheet draws its own squash
+	var squash := 1.0 if _cur == "land" else 1.0 - player.land * 0.18
 	scale = Vector2(float(player.face) * (2.0 - squash), squash)
 	var blink := player.inv > 0.0 and player.dash_t <= 0.0 and not player.dead and int(player.inv * 20.0) % 2 == 0
 	modulate = Color(3.0, 3.0, 3.0, 1.0) if _flash_t > 0.0 else Color(1, 1, 1, 0.55 if blink else 1.0)
