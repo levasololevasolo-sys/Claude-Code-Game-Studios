@@ -656,7 +656,7 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	cam.zoom = Vector2.ONE * Tune.f("camera_zoom")
 	player.add_child(cam)
 	cam.offset = CAM_OFFSET
-	add_child(PostFx.make(vis.get("post", {})))
+	add_child(PostFx.make(VisualLook.post(vis.get("post", {}))))
 	var layer := CanvasLayer.new()
 	layer.layer = PostFx.LAYER + 1
 	hud = Label.new()
@@ -702,6 +702,8 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	darkness.base = float(loc.get("darkness", -1.0))
 	darkness.ash_level = Ash.dark()  # Пепел «Навь темнее»
 	darkness.tint = Color(String(vis.get("dark_tint", "#00000000")))
+	darkness.night_hue = LightRules.night_hue(vis.get("night_hue", []))
+	darkness.night_hue_surface = LightRules.night_hue(VisualLook.night_hue(vis.get("night_hue", [])))
 	darkness.edge = Color(String((loc.get("look", {}) as Dictionary).get("edge", "#4f6d5c")))
 	add_child(darkness)
 	var dark_audio := DarkAudio.new()  # З-6/З-4/З-7/З-11: lives and dies with the darkness

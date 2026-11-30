@@ -1,10 +1,18 @@
 {
   "_note": "Presentation of each location style (design/art/visual-upgrade-plan.md §2, art-bible §4.2, §6). Keyed by locations.json look.props ('ruins' = swamp) plus 'base'. Visual only: nothing here touches collision or gameplay. layers = Parallax2D background layers back to front: scale = scroll_scale.x (vertical parallax is softer), kind = procedural placeholder painter, col = base colour, fog = 0..1 mix toward the fog colour (atmospheric perspective), tex = optional res:// image that replaces the placeholder (kind stays as the fallback if the file is missing; tex_scale = its scale, it repeats every width x tex_scale px; tex_y = its top relative to ground_y; tex_mod = tint). The swamp uses the Blender renders of tools/asset-pipeline/blender/build_swamp_bg.py (rendered at 1.5x, so tex_scale 0.6667). enemy_rim = the outline / back light drawn on pre-rendered enemies above the darkness so they read in the dark. terrain = ground and platform colours; dark_tint = colour the darkness multiplies toward (plan §2.9 CanvasModulate); post = vignette / grading / glow / grain, hero_glow = alpha of the warm additive light around the hero; particles = ambient CPUParticles2D around the camera; camera = look-ahead and vertical dead zone. tex_up = px of the image's top rows stretched upward (no visible top edge). ambient = optional CanvasModulate colour (the light level 2D lights add to). Тёмный бор, Царство Морены and the base Застава use build_location_bg.py renders (WebP); the base draws its old procedural yard only when its images are missing (src/base/base.gd). The approved art drop (tools/asset-pipeline/navart: prepare.py keys and cuts it, layout.py makes the layers) fills far / mid / near with tex_list variants (1672x941, tex_scale 0.85, left edges feathered over tex_overlap px). terrain.tiles = a location of assets/art/backgrounds/tiles.json (tools/asset-pipeline/navart/tiles.py): painted rims (top.webp at tiles_top_scale) and one-way platforms (plat.webp at tiles_plat_scale) replace the procedural ones.",
   "layer_grade": {
-    "_note": "А-2 quiet background, loud fighters: painted backdrop layers (Backdrop._grade, layer_grade.gdshader): sat 1 = as painted, contrast 1 = as painted, toward pivot grey. Owner 2026-11-28: the swamp must look like the master style image (moonlit blue-violet, readable), so the grade was eased from sat 0.7 / contrast 0.6.",
-    "sat": 0.92,
-    "contrast": 0.85,
-    "pivot": 0.3
+    "_note": "А-2 quiet background, loud fighters: painted backdrop layers (Backdrop._grade, layer_grade.gdshader): sat 1 = as painted, contrast 1 = as painted, toward pivot grey. Owner 2026-11-28: the swamp must look like the master style image (moonlit blue-violet, readable), so the grade was eased from sat 0.7 / contrast 0.6. Color pass 2026-11-30 (owner: the frame is dull next to the master image): sat 1.0 (the background keeps its hue), quieter by contrast 0.8 toward pivot 0.25 instead, so the fighters stand out by value, not by a grey background.",
+    "sat": 1.0,
+    "contrast": 0.8,
+    "pivot": 0.25
+  },
+  "looks": {
+    "_note": "Whole-game look presets (src/world/visual_look.gd), picked by --look=<name> or the project setting navi/art/look. moon = the default look since 2026-11-30 (owner: moonlit surface like the master image): brighter, hazier, more saturated backdrop and its own surface night_hue; the surface darkness itself is tuning surface_dark_mult (caves keep the full darkness). dk_mult would scale the darkness everywhere.",
+    "moon": {
+      "night_hue": [1.0, 0.95, 1.25],
+      "grade": { "sat": 1.2, "contrast": 0.95, "pivot": 0.3, "bright": 1.2, "haze": 0.45, "haze_col": "#7d80c8" },
+      "post": { "sat": 1.08, "tone": 0.06, "vignette": 0.22, "grain": 0.015 }
+    }
   },
   "camera": {
     "look_ahead": 140,
@@ -91,14 +99,24 @@
     "width": 4.0,
     "back_alpha": 0.0
   },
+  "hero_light": {
+    "_note": "Color pass 2026-11-30 (owner: at 0% Flare the hero glowed like a firefly). The amulet PointLight2D (HeroSprite) and the warm additive glow around the hero (Atmosphere, post.hero_glow) follow the amulet charge fill 0..1.5: at 0% the amulet is a faint cool lantern (col_empty) and the warm glow is off; both turn gold (col_full) and grow toward 100%: warm light means charge. The darkness light circle (CD-1, 210 px at 0%) is not this and stays. energy = (energy_base + energy_per_fill × fill) × light_k; glow alpha = post.hero_glow × min(fill, 1) × glow_per_fill.",
+    "energy_base": 0.8,
+    "energy_per_fill": 0.9,
+    "col_empty": "#dfe6ff",
+    "col_full": "#ffc94a",
+    "scale_base": 2.2,
+    "scale_per_fill": 1.2,
+    "glow_per_fill": 1.0
+  },
   "enemy_rim": {
     "col": "#120d12",
     "alpha": 0.8,
-    "width": 4.0,
+    "width": 6.0,
     "back": "#c9d2ff",
-    "back_alpha": 0.34,
+    "back_alpha": 0.5,
     "emit": 1.0,
-    "_note": "final review 2026-11-29: enemies sank into dark rooms; a cool moonlit top edge (master image moonlight) lifts them without a halo"
+    "_note": "final review 2026-11-29: enemies sank into dark rooms; a cool moonlit top edge (master image moonlight) lifts them without a halo; color pass 2026-11-30: enemies still sank into the swamp, so the outline is 6 (≈1.8 screen px) and the moon edge 0.5"
   },
   "forest": {
     "fog": "#3e5878",
@@ -203,15 +221,17 @@
       "tiles_plat_scale": 0.5
     },
     "dark_tint": "#202d46",
+    "night_hue": [0.92, 0.97, 1.35],
     "post": {
+      "tone": 0.1,
       "vignette": 0.32,
       "vignette_col": "#070a14",
       "shadow": "#1a2a50",
       "light": "#ffd8a0",
-      "sat": 0.95,
-      "glow_thr": 0.62,
+      "sat": 1.1,
+      "glow_thr": 0.7,
       "glow": 0.75,
-      "grain": 0.035,
+      "grain": 0.025,
       "hero_glow": 0.12
     },
     "particles": [
@@ -299,8 +319,8 @@
       {
         "kind": "fog",
         "scale": 0.25,
-        "col": "#8c90c8",
-        "alpha": 0.15,
+        "col": "#6c6cc8",
+        "alpha": 0.09,
         "bands": [
           [
             -60,
@@ -340,8 +360,8 @@
       {
         "kind": "fog",
         "scale": 0.5,
-        "col": "#8c90c8",
-        "alpha": 0.13,
+        "col": "#6c6cc8",
+        "alpha": 0.08,
         "bands": [
           [
             -10,
@@ -385,16 +405,18 @@
       "tiles_top_scale": 0.6,
       "tiles_plat_scale": 0.5
     },
-    "dark_tint": "#1c1d3e",
+    "dark_tint": "#16124e",
+    "night_hue": [0.9, 0.97, 1.5],
     "post": {
+      "tone": 0.1,
       "vignette": 0.3,
       "vignette_col": "#0a0a1e",
-      "shadow": "#1e1f4a",
+      "shadow": "#24205e",
       "light": "#f0e8ff",
-      "sat": 0.9,
-      "glow_thr": 0.6,
+      "sat": 1.12,
+      "glow_thr": 0.7,
       "glow": 0.8,
-      "grain": 0.035,
+      "grain": 0.025,
       "hero_glow": 0.1
     },
     "particles": [
@@ -440,8 +462,8 @@
         "kind": "mist",
         "amount": 10,
         "life": 11.0,
-        "col": "#9a9cd4",
-        "alpha": 0.16,
+        "col": "#7a7ad0",
+        "alpha": 0.1,
         "size": [
           3.5,
           6.0
@@ -564,12 +586,14 @@
       "tiles_plat_scale": 0.5
     },
     "dark_tint": "#122d46",
+    "night_hue": [0.95, 0.98, 1.3],
     "post": {
+      "tone": 0.1,
       "vignette": 0.25,
       "vignette_col": "#2a3a58",
       "shadow": "#304878",
       "light": "#ffffff",
-      "sat": 0.9,
+      "sat": 1.0,
       "glow_thr": 0.93,
       "glow": 0.3,
       "grain": 0.03,
@@ -706,12 +730,13 @@
     "terrain": {},
     "dark_tint": "#292f42",
     "post": {
+      "tone": 0.1,
       "vignette": 0.3,
       "vignette_col": "#0a0a14",
       "shadow": "#1d2a48",
       "light": "#ffc070",
-      "sat": 1.0,
-      "glow_thr": 0.65,
+      "sat": 1.08,
+      "glow_thr": 0.7,
       "glow": 0.7,
       "grain": 0.03,
       "hero_glow": 0.08
@@ -866,15 +891,17 @@
       "tiles_plat_scale": 0.5
     },
     "dark_tint": "#3a2323",
+    "night_hue": [1.25, 0.93, 0.9],
     "post": {
+      "tone": 0.1,
       "vignette": 0.3,
       "vignette_col": "#08120d",
       "shadow": "#3a1a14",
       "light": "#ffc890",
-      "sat": 0.9,
-      "glow_thr": 0.6,
+      "sat": 1.1,
+      "glow_thr": 0.7,
       "glow": 0.8,
-      "grain": 0.035,
+      "grain": 0.025,
       "hero_glow": 0.1
     },
     "particles": [
@@ -1047,15 +1074,17 @@
       "tiles_plat_scale": 0.5
     },
     "dark_tint": "#292039",
+    "night_hue": [1.1, 0.95, 1.3],
     "post": {
+      "tone": 0.1,
       "vignette": 0.3,
       "vignette_col": "#08120d",
       "shadow": "#1a1230",
       "light": "#c8a0ff",
-      "sat": 0.9,
-      "glow_thr": 0.6,
+      "sat": 1.1,
+      "glow_thr": 0.7,
       "glow": 0.8,
-      "grain": 0.035,
+      "grain": 0.025,
       "hero_glow": 0.1
     },
     "particles": [
