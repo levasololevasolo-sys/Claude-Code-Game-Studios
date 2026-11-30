@@ -16,6 +16,8 @@ uniform float vignette = 0.3;
 uniform float vignette_soft = 0.45;
 uniform vec4 vignette_col : source_color = vec4(0.03, 0.04, 0.08, 1.0);
 uniform float grain = 0.035;
+// Player brightness (Настройки → Графика): gamma, 1 = as painted.
+uniform float gamma = 1.0;
 // Parry shock wave (fix-plan P2-6): a ring from wave_center (screen uv) that
 // bends the picture outward. wave_t 0..1 = its life; < 0 = off.
 uniform vec2 wave_center = vec2(0.5);
@@ -45,14 +47,17 @@ void fragment() {
 	vec3 c = texture(screen_tex, uv).rgb;
 	c += vec3(ring * 0.12);
 	// Bloom: two rings of 8 taps; only what is above the threshold spreads.
-	vec3 b = vec3(0.0);
-	for (int i = 0; i < 8; i++) {
-		float a = 6.2831853 * float(i) / 8.0;
-		vec2 d = vec2(cos(a), sin(a)) * SCREEN_PIXEL_SIZE * glow_radius;
-		b += bright(uv + d * 0.5) * 0.6;
-		b += bright(uv + d * 1.4 + vec2(d.y, -d.x) * 0.3) * 0.4;
+	// Skipped (16 taps saved) when the player turned it off.
+	if (glow > 0.0) {
+		vec3 b = vec3(0.0);
+		for (int i = 0; i < 8; i++) {
+			float a = 6.2831853 * float(i) / 8.0;
+			vec2 d = vec2(cos(a), sin(a)) * SCREEN_PIXEL_SIZE * glow_radius;
+			b += bright(uv + d * 0.5) * 0.6;
+			b += bright(uv + d * 1.4 + vec2(d.y, -d.x) * 0.3) * 0.4;
+		}
+		c += b / 8.0 * glow;
 	}
-	c += b / 8.0 * glow;
 	// Split toning: shadows toward shadow_tint, lights toward light_tint.
 	float l = luma(c);
 	c = mix(c, c * 0.6 + shadow_tint.rgb * 0.4, tone * (1.0 - smoothstep(0.0, 0.45, l)));
@@ -65,5 +70,6 @@ void fragment() {
 	// Grain, stronger in the dark.
 	float n = fract(sin(dot(FRAGCOORD.xy + fract(TIME * 7.13) * 97.0, vec2(12.9898, 78.233))) * 43758.5453);
 	c += (n - 0.5) * grain * (1.0 - l);
+	c = pow(max(c, vec3(0.0)), vec3(1.0 / max(gamma, 0.1)));
 	COLOR = vec4(c, 1.0);
 }

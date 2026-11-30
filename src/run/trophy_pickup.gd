@@ -76,5 +76,5 @@ func _draw() -> void:
 		draw_string_outline(font, c + Vector2(-110, -36), Loc.t(label), HORIZONTAL_ALIGNMENT_CENTER, 220, UiFont.px(16), 4, INK)
 		draw_string(font, c + Vector2(-110, -36), Loc.t(label), HORIZONTAL_ALIGNMENT_CENTER, 220, UiFont.px(16), col.lightened(0.35))
 		if p and is_instance_valid(p) and absf(p.position.x - slot_x(i)) < Tune.f("door_reach"):
-			draw_string_outline(font, c + Vector2(-80, 46), Loc.t("E — взять"), HORIZONTAL_ALIGNMENT_CENTER, 160, UiFont.px(15), 4, INK)
-			draw_string(font, c + Vector2(-80, 46), Loc.t("E — взять"), HORIZONTAL_ALIGNMENT_CENTER, 160, UiFont.px(15), Color.WHITE)
+			draw_string_outline(font, c + Vector2(-80, 46), GameSettings.prompt("E — взять"), HORIZONTAL_ALIGNMENT_CENTER, 160, UiFont.px(15), 4, INK)
+			draw_string(font, c + Vector2(-80, 46), GameSettings.prompt("E — взять"), HORIZONTAL_ALIGNMENT_CENTER, 160, UiFont.px(15), Color.WHITE)

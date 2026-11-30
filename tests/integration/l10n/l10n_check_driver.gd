@@ -133,7 +133,7 @@ func _run() -> void:
 	var st: SettingsScreen = mm.open_settings()
 	for i in SettingsScreen.TABS.size():
 		st.show_tab(i)
-		await _screen("settings-%s" % ["controls", "sound", "screen", "access", "difficulty"][i])
+		await _screen("settings-%s" % ["sound", "graphics", "effects", "controls", "access", "difficulty"][i])
 	await _drop(l1)
 	var scr := RuneOfferScreen.new()
 	scr.build = world.get("build")
