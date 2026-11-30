@@ -10,6 +10,12 @@ uniform vec4 roots : source_color = vec4(0.29, 0.24, 0.15, 1.0);
 uniform bool use_tex = false;
 uniform sampler2D earth_tex : repeat_enable, filter_linear_mipmap;
 uniform float tex_scale = 1.0;
+// Location recolour of the painted earth (owner 2026-11-30: the ground must sit
+// in the location's time of day, not read as cold purple brick in a sunny
+// forest): t × tint, and toward its luminance × tint × recolor_gain by recolor.
+uniform vec4 tint : source_color = vec4(1.0);
+uniform float recolor : hint_range(0.0, 1.0) = 0.0;
+uniform float recolor_gain = 1.8;
 // Fade into the void away from open space (LevelArt.void_depth): void_tex holds
 // cells of depth / void_cap per grid cell; full earth up to void_near cells,
 // void_col from void_far on.
@@ -49,6 +55,8 @@ void fragment() {
 	vec3 base = COLOR.rgb;
 	if (use_tex) {
 		vec3 t = texture(earth_tex, wpos / (vec2(textureSize(earth_tex, 0)) * tex_scale)).rgb;
+		vec3 g = vec3(dot(t, vec3(0.299, 0.587, 0.114)));
+		t = mix(t * tint.rgb, g * tint.rgb * recolor_gain, recolor);
 		// LevelArt draws a grey depth ramp when textured: it only darkens.
 		COLOR = vec4(t * base, COLOR.a);
 	} else {

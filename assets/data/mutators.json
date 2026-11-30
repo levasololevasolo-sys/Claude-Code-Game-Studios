@@ -21,7 +21,7 @@
     }
   },
   "curios": {
-    "_note": "Диковина (У-13): min..max per level (+ omen curio_add), in fight or transit rooms of kinds, on a floor cell near the room centre. E by it: a line and its gift once (heal_pct of max hp, embers).",
+    "_note": "Диковина (У-13): min..max per level (+ omen curio_add), in fight or transit rooms of kinds, on a floor cell near the room centre. E by it: a line and its gift once (heal_pct of max hp, embers). Painted art: assets/art/props/curio_<id>.webp, drawn sprite_h px tall (optional per row, default 120); without it CurioProp draws its procedural stand-in.",
     "min": 1, "max": 2, "kinds": ["arena", "hall", "corr", "bridge"],
     "list": [
       { "id": "kamennaya_baba", "name": "Каменная баба", "line": "Баба каменная глядит на восход. Тронешь — теплее станет.", "heal_pct": 0.15, "embers": 0, "weight": 1.0 },

@@ -1,10 +1,15 @@
-# Game Brief: Навь (Nav)
+# Game Brief: Chur: Last Light of Nav
 
 > Rewritten 2026-11-29 from the code, `assets/data/` and `git log` (game branch
 > `claude/project-thread-4dhwzb` at 898d379). It describes what exists, not plans.
 > Everything listed is merged into the game branch (wave 3 merge). The owner's original intake answers and after-play notes
 > are in this file's git history (before this rewrite). System → file map:
 > `design/systems-index.md`.
+
+**Name.** «Chur: Last Light of Nav» everywhere: window, logo, prologue title card, exports, docs (owner's decision
+2026-11-30; the working title was «Навь» / «Nav»). Not translated. «Навь» stays the name of the
+world (the underworld), the hardest difficulty and the Навьи creatures; Чур is also an NPC and the
+chur lamps, which keep their names.
 
 **Pitch.** Ждан, a bogatyr who fell on the Калинов мост the night Кощей broke it, is held to
 life by the red thread of Пряха Доля (Мокошь). Навь has flooded the living world. Each run he

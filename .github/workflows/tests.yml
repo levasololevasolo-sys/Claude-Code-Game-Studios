@@ -1,12 +1,15 @@
 name: Automated Tests
 
-# ТЗ-DO-01 / DO-03: runs on every push to any branch and on every pull request.
+# ТЗ-DO-01 / DO-03: runs on every pull request and on pushes to main and the
+# integration branch. A feature branch is tested through its pull request only:
+# a push to it used to start a second, identical run (push + pull_request), and
+# with a dozen open PRs the doubled queue kept every check «pending» for hours.
 # Required checks of the protected branches (GitHub settings, a person):
 #   Validate room templates, Run GdUnit4 Tests, Scenario checks (shard 1..5).
 # The Godot version and checksums live in tools/ci/toolchain.env only.
 on:
   push:
-    branches: ['**']
+    branches: ['main', 'claude/project-thread-4dhwzb']
     tags: ['v*']   # the export (build.yml) starts from a green run on a tag
   pull_request:
   workflow_dispatch:
@@ -37,6 +40,12 @@ jobs:
         run: python3 tools/level-proto/two_way.py .
       - name: CI script tests (shard split, manifest reader)
         run: python3 -m unittest tools/ci/test_shard_checks.py
+      # Two-way rooms (owner 2026-11-30): every door of a room reaches every
+      # other door, and no pit in a room is left without a way back up.
+      - name: Check rooms are two-way
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 tools/level-proto/two_way.py .
 
   unit:
     name: Run GdUnit4 Tests

@@ -7,6 +7,8 @@ extends Node2D
 
 const INK: Color = Color("#0e0a08")
 const SHOW: float = 6.0
+## Painted art of a curio by id (mutators.json curios.list).
+const SPRITE_PATH: String = "res://assets/art/props/curio_%s.webp"
 
 var world: World
 ## The mutators.json curios.list row.
@@ -51,6 +53,37 @@ func _draw() -> void:
 	var glow := 0.5 + 0.5 * sin(_t * 2.2)
 	if not used:
 		draw_circle(Vector2(0, -50), 58.0 + glow * 6.0, Color(0.62, 0.7, 1.0, 0.07))
+	if not _draw_sprite():
+		_draw_shape()
+	var font := UiFont.get_font()
+	if near and not used:
+		draw_string(font, Vector2(-120, -130), GameSettings.prompt("E — %s" % String(row.get("name", "диковина"))), HORIZONTAL_ALIGNMENT_CENTER, 240, UiFont.px(16), Color(1, 1, 1, 0.9))
+	if used and (near or _show_t > 0.0):
+		var txt := String(row.get("line", ""))
+		var r := Rect2(-220, -210, 440, 70)
+		draw_rect(r, Color(0.05, 0.05, 0.09, 0.92))
+		draw_rect(r, INK, false, 4.0)
+		draw_rect(r.grow(-3), Color("#8a90c8"), false, 1.5)
+		draw_string(font, r.position + Vector2(12, 20), Loc.t(String(row.get("name", ""))), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(13), Color("#a8b0ff"))
+		draw_multiline_string(font, r.position + Vector2(12, 40), Loc.t(txt), HORIZONTAL_ALIGNMENT_LEFT, 416, UiFont.px(15), -1, Color("#eee8dc"))
+
+## Painted curio: assets/art/props/curio_<id>.webp, standing on the floor,
+## row sprite_h px tall (default 120). False when there is no art yet.
+func _draw_sprite() -> bool:
+	var f := SPRITE_PATH % String(row.get("id", ""))
+	if not ResourceLoader.exists(f):
+		return false
+	var tx := load(f) as Texture2D
+	if tx == null:
+		return false
+	var h := float(row.get("sprite_h", 120.0))
+	var w := h * tx.get_width() / float(tx.get_height())
+	draw_texture_rect(tx, Rect2(-w * 0.5, -h, w, h), false)
+	return true
+
+## Procedural stand-in, kept for a curio without painted art.
+func _draw_shape() -> void:
+	var glow := 0.5 + 0.5 * sin(_t * 2.2)
 	match String(row.get("id", "")):
 		"kamennaya_baba":
 			_poly(PackedVector2Array([Vector2(-22, 0), Vector2(-26, -60), Vector2(-16, -96), Vector2(16, -96), Vector2(26, -60), Vector2(22, 0)]), Color("#5d6478"))
@@ -91,14 +124,3 @@ func _draw() -> void:
 			draw_line(Vector2(-8, -62), Vector2(8, -62), INK, 3.0)
 			for k in 3:
 				draw_line(Vector2(-14, -40 + k * 12), Vector2(14, -36 + k * 12), Color(INK, 0.6), 2.0)
-	var font := UiFont.get_font()
-	if near and not used:
-		draw_string(font, Vector2(-120, -130), GameSettings.prompt("E — %s" % String(row.get("name", "диковина"))), HORIZONTAL_ALIGNMENT_CENTER, 240, UiFont.px(16), Color(1, 1, 1, 0.9))
-	if used and (near or _show_t > 0.0):
-		var txt := String(row.get("line", ""))
-		var r := Rect2(-220, -210, 440, 70)
-		draw_rect(r, Color(0.05, 0.05, 0.09, 0.92))
-		draw_rect(r, INK, false, 4.0)
-		draw_rect(r.grow(-3), Color("#8a90c8"), false, 1.5)
-		draw_string(font, r.position + Vector2(12, 20), Loc.t(String(row.get("name", ""))), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(13), Color("#a8b0ff"))
-		draw_multiline_string(font, r.position + Vector2(12, 40), Loc.t(txt), HORIZONTAL_ALIGNMENT_LEFT, 416, UiFont.px(15), -1, Color("#eee8dc"))

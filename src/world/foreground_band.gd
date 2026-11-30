@@ -87,6 +87,14 @@ func _draw() -> void:
 			_b.tri3(prev, b1, b0, c0, c1, c1)
 		prev = p
 	_b.flush(get_canvas_item())
+	# Painted foreground (owner 2026-11-30: no procedural reeds on every
+	# location): the location's own painted pieces, tinted toward the band.
+	var sp := sprites_for(spec, dress)
+	if not sp.is_empty():
+		_draw_sprites(sp)
+		return
+	if not bool(spec.get("procedural", true)):
+		return
 	# Ink silhouettes along the strip: built once per chunk of CHUNK items into
 	# a mesh and only moved with the camera (the per-frame rebuild was ~4-6 ms
 	# of GDScript, the frame's biggest script cost; FPS 180 work, QA-07).
@@ -99,6 +107,54 @@ func _draw() -> void:
 		if m.get_surface_count() > 0:
 			draw_mesh(m, null, Transform2D(0.0, Vector2(float(ch * CHUNK) * step - off, 0.0)))
 	_trim_cache(floori(float(r.x) / CHUNK))
+
+## The painted pieces of `dress` from spec "sprites" ({dress: [res paths]}),
+## only those that exist. Pure but for the file check.
+static func sprites_for(sp: Dictionary, d: String) -> Array:
+	var out: Array = []
+	var all: Variant = sp.get("sprites", {})
+	if not all is Dictionary:
+		return out
+	for f: Variant in (all as Dictionary).get(d, []):
+		if ResourceLoader.exists(String(f)):
+			out.append(String(f))
+	return out
+
+## Screen rect of the painted piece at strip index `i`, or an empty rect for a
+## gap: `step` px apart with jitter, sprite_h [min, max] tall, sunk by `sink`
+## of its height below the screen edge, `aspect` = its width / height. Pure.
+static func sprite_rect(i: int, s: int, step: float, off: float, hr: Array, gap: float, sink: float, aspect: float) -> Rect2:
+	if hash01(i, s, 5) < gap:
+		return Rect2()
+	var h := lerpf(float(hr[0]), float(hr[1]), hash01(i, s, 2))
+	var w := h * aspect
+	var x := float(i) * step - off + (hash01(i, s, 1) - 0.5) * step * 0.6
+	return Rect2(x - w * 0.5, VIEW.y - h * (1.0 - sink), w, h)
+
+var _sprite_tex: Dictionary = {}
+
+func _draw_sprites(files: Array) -> void:
+	var step := float(spec.get("sprite_step", 300.0))
+	var off := _cam_x * float(spec.get("par", 1.25))
+	var hr: Array = spec.get("sprite_h", [150, 260])
+	var gap := float(spec.get("sprite_gap", 0.35))
+	var sink := float(spec.get("sprite_sink", 0.18))
+	var mod := Color(String(spec.get("sprite_mod", "#3a3c4c")))
+	var r := visible_range(off, VIEW.x, step)
+	for i in range(r.x - 1, r.y + 2):
+		var f: String = files[int(hash01(i, seed_i, 3) * files.size()) % files.size()]
+		if not _sprite_tex.has(f):
+			_sprite_tex[f] = load(f)
+		var tx: Texture2D = _sprite_tex[f]
+		if tx == null:
+			continue
+		var rc := sprite_rect(i, seed_i, step, off, hr, gap, sink, float(tx.get_width()) / maxf(1.0, float(tx.get_height())))
+		if rc.size.x <= 0.0:
+			continue
+		# Every other piece mirrored, so a repeat does not read as a copy.
+		if hash01(i, seed_i, 6) < 0.5:
+			rc = Rect2(rc.position.x + rc.size.x, rc.position.y, -rc.size.x, rc.size.y)
+		draw_texture_rect(tx, rc, false, mod)
 
 ## Items per cached silhouette mesh.
 const CHUNK: int = 16
@@ -180,26 +236,65 @@ func _chunk(ch: int) -> ArrayMesh:
 	_meshes[ch] = m
 	return m
 
-## One tapering curved blade from `base`, `hh` px tall, leaning `lean` rad,
-## `w` px wide at the root; ink body and a thin moonlit rim. Returns the tip.
+## Outline of one tapering curved blade from `base`, `hh` px tall, leaning
+## `lean` rad, `w` px wide at the root, in `steps` segments: right edge root to
+## tip, the single tip point, left edge tip to root (2·steps+1 points). Edges
+## sit on the centre line's normal (review r4 ТЗ-GG-01: the old x-only offset
+## folded a leaning blade over itself), with the half width held under the
+## bend radius so no edge swings back; half width w/2·(1 − k·taper) at height
+## share k. Fewer than 1 px tall: just the base. Pure (tested).
+static func blade_points(base: Vector2, hh: float, lean: float, w: float, steps: int, taper: float = 0.9) -> PackedVector2Array:
+	if hh < 1.0:
+		return PackedVector2Array([base])
+	var n := maxi(steps, 1)
+	var c := PackedVector2Array()
+	for s in n + 1:
+		var k := float(s) / n
+		c.append(base + Vector2(sin(lean * k * 1.6) * hh * k, -cos(lean * k) * hh * k))
+	var nrms := PackedVector2Array()
+	var halves := PackedFloat32Array()
+	for s in n:
+		nrms.append((c[s + 1] - c[maxi(s - 1, 0)]).normalized().orthogonal())
+		halves.append(w * 0.5 * (1.0 - float(s) / n * taper))
+	# On the inside of a bend an edge must not swing back past the previous
+	# one: the half width stays under 0.8 x the bend radius (segment / turn).
+	var seg := c[0].distance_to(c[1])
+	for s in range(1, n):
+		var turn := absf(nrms[s].angle_to(nrms[s - 1]))
+		if turn > 1e-6:
+			var lim := 0.8 * seg / turn
+			halves[s] = minf(halves[s], lim)
+			halves[s - 1] = minf(halves[s - 1], lim)
+	var right := PackedVector2Array()
+	var left := PackedVector2Array()
+	for s in n:
+		# orthogonal() of an upward line points left; the right edge is -nrm.
+		right.append(c[s] - nrms[s] * halves[s])
+		left.append(c[s] + nrms[s] * halves[s])
+	var out := PackedVector2Array(right)
+	out.append(c[n])
+	for s in range(n - 1, -1, -1):
+		out.append(left[s])
+	return out
+
+## One blade (blade_points) into the batch as convex pieces: a quad per
+## segment, a triangle at the tip, and a moonlit rim along its left edge.
+## Returns the tip.
 func _blade(base: Vector2, hh: float, lean: float, w: float, ink: Color, rim: Color) -> Vector2:
-	var steps := 6
-	var tip := base
-	var pl := base
-	var pr := base
-	for s in steps + 1:
-		var k := float(s) / steps
-		var p := base + Vector2(sin(lean * k * 1.6) * hh * k, -cos(lean * k) * hh * k)
-		var half := w * 0.5 * (1.0 - k * 0.9)
-		var l := p - Vector2(half, 0)
-		var r := p + Vector2(half, 0)
-		if s > 0:
-			_b.quad(pl, pr, r, l, ink)
-			_b.line(pl, l, rim, 1.2)
-		pl = l
-		pr = r
-		tip = p
-	return tip
+	var pts := blade_points(base, hh, lean, w, int(spec.get("blade_steps", 6)), float(spec.get("tip_taper", 0.9)))
+	if pts.size() < 3:
+		return pts[0]
+	var n := (pts.size() - 1) / 2
+	for s in n - 1:
+		var r0 := pts[s]
+		var r1 := pts[s + 1]
+		var l1 := pts[2 * n - s - 1]
+		var l0 := pts[2 * n - s]
+		_b.quad(l0, r0, r1, l1, ink)
+		_b.line(l0, l1, rim, 1.2)
+	_b.tri(pts[n - 1], pts[n], pts[n + 1], ink)
+	_b.line(pts[n + 1], pts[n], rim, 1.2)
+	return pts[n]
 
 func _ellipse(c: Vector2, rx: float, ry: float, col: Color) -> void:
 	_b.disc(c, rx, col, 12, ry / maxf(rx, 0.001))

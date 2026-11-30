@@ -1,0 +1,15 @@
+music by beat: { "watch": "story_bridge", "meet": "story_bridge", "ask": "story_bridge", "pass": "", "fall": "boss_gorynych", "after": "title" }
+OK   prologue watch -> story_bridge (heard story_bridge)
+OK   prologue meet -> story_bridge (heard story_bridge)
+OK   prologue pass -> silence (heard )
+OK   prologue fall -> boss_gorynych (heard boss_gorynych)
+OK   prologue after -> title (heard title)
+music by beat: { "chamber": "story_chamber", "walk": "story_bridge", "mid": "story_bridge", "near": "story_bridge", "ask": "story_bridge", "pass": "story_bridge", "souls": "finale", "near_after": "finale", "ending": "finale", "epilogue": "base" }
+OK   finale chamber -> story_chamber (heard story_chamber)
+OK   finale walk -> story_bridge (heard story_bridge)
+OK   finale souls -> finale (heard finale)
+OK   finale ending -> finale (heard finale)
+OK   finale epilogue -> base (heard base)
+OK   no koschei theme in the finale
+OK   stg_run_win plays on the summary of a win
+OK   the summary ducks the epilogue theme, not stops it (current base)

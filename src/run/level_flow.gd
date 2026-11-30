@@ -118,11 +118,16 @@ func setup(p_world: World) -> void:
 	lair_door.info = { "type": "lair", "god": "", "arg": String((world.director.loc_row() if world.director else RunRoute.row(world.tier)).get("boss_name", "")) }
 	lair_door.position = lair_pos
 	add_child(lair_door)
-	# «До третьих петухов» (redesign-plan У-9): the hut with the clock before the lair.
-	hut = RoosterHut.new()
-	hut.world = world
-	hut.position = lair_pos + Vector2(float((Tune.data.get("rooster", {}) as Dictionary).get("hut_dx", -260.0)), 0.0)
-	add_child(hut)
+	# «До третьих петухов» (redesign-plan У-9): the hut with the clock before the
+	# lair, not in the first run (rooster.from_run). Without a director (checks) it stands.
+	var rc := Tune.data.get("rooster", {}) as Dictionary
+	var dir := world.director
+	var runs: int = dir.game.meta.runs if dir and dir.game and dir.game.meta else int(rc.get("from_run", 1))
+	if RoosterHut.stands(runs, rc):
+		hut = RoosterHut.new()
+		hut.world = world
+		hut.position = lair_pos + Vector2(float(rc.get("hut_dx", -260.0)), 0.0)
+		add_child(hut)
 	var layer := CanvasLayer.new()
 	layer.layer = PostFx.LAYER + 2
 	layer.add_to_group("hud_extra")  # hides with the HUD under modal screens

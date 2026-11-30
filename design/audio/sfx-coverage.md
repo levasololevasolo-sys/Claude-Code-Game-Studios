@@ -1,4 +1,4 @@
-# SFX coverage «Навь» (second sound pass)
+# SFX coverage «Chur: Last Light of Nav» (second sound pass)
 
 Source of truth for ids: `assets/data/audio.json`. Files: `assets/audio/sfx/*.wav`, built by
 `tools/asset-pipeline/audio/build_sfx.py` (first pass, stdlib) + `sfx_pass2.py` (numpy).

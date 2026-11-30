@@ -101,6 +101,7 @@ func build_level(l: Dictionary) -> void:
 		a.lr = self
 		a.t = vis.get("terrain", {})
 		a.room = room
+		a.earth = bspec
 		a.mode = "room"
 		add_child(a)
 		if bspec.has("dress"):
@@ -113,6 +114,13 @@ func build_level(l: Dictionary) -> void:
 			cr.decor = dec
 			cr.spec = bspec
 			add_child(cr)
+	# Painted columns and raised rock over the tiled earth (ElevationDress).
+	var eloc := String(bspec.get("elevations", bspec.get("dress", "")))
+	if eloc != "" and ElevationDress.has_art(eloc):
+		var ed := ElevationDress.new()
+		ed.lr = self
+		ed.loc = eloc
+		add_child(ed)
 	# LR-9: houses the hero walks into (h / d cells, r roofs).
 	IzbaHouse.attach(self)
 	# LR-24: a different idol at each crossroads.
@@ -343,24 +351,6 @@ func span_at(p: Vector2) -> Dictionary:
 ## True when `p` (feet) stands in bog water `~`.
 func in_bog(p: Vector2) -> bool:
 	return at(cell_of(p - Vector2(0, 4))) == "~"
-
-## True when cells `c` ± `r` columns all stand on plain floor one row down,
-## with no bog water `~`, thorns `^`, fire `f` or wall among them and no ramp cell
-## (`ramps`, cell -> index) beside them on that row or the two below. A ground
-## piece wider than a cell (a navi patch) lies only on such a span. `at` maps a
-## cell to its grid char. Pure.
-static func flat_span(at: Callable, ramps: Dictionary, c: Vector2i, r: int) -> bool:
-	for dy in range(0, 3):
-		for dx in range(-r, r + 1):
-			if ramps.has(c + Vector2i(dx, dy)):
-				return false
-	for dx in range(-r, r + 1):
-		var q := c + Vector2i(dx, 0)
-		var here: String = at.call(q)
-		var below: String = at.call(q + Vector2i(0, 1))
-		if here in ["#", "~", "^", "f", "S"] or not (below == "#" or below == "R" or _oneway(below)):
-			return false
-	return true
 
 ## Index of the room holding world point `p`, -1 outside every room.
 func room_at(p: Vector2) -> int:

@@ -49,6 +49,13 @@ var mods: Dictionary = {}
 ## Limb the hero's strike cuts (GDD limb-zones): "head" or "" (plain
 ## hit). Set by Player._strike_hits via Enemy.limb_at(); Enemy.hurt() re-checks it.
 var limb: String = ""
+## What made a STATUS or TICK hit ("steam", "shock", "cuts", "death_spread", "gloom",
+## "curse_blast"; "" = not tagged). Read by the QA bot's damage-by-source log.
+var tag: String = ""
+## Who struck, kept by id and name for when `source` is gone (a shot whose shooter
+## died before it landed). RunDirector._on_died names the killer from them.
+var src_id: String = ""
+var src_name: String = ""
 ## Zone the blade met ("head", "arm", "body"; "" = no zones): picks the death variant.
 var zone: String = ""
 ## Who struck (may be null).

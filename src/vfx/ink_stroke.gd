@@ -1,6 +1,6 @@
 ## Inked, painterly strokes drawn procedurally (comic look: thick dark ink
 ## #0e0a08 under a colour stroke). Replaces flat draw_arc rings and flat
-## triangles for the Перехват / Flare ring and the execution rings and thorns.
+## triangles for the Flare ring and the execution rings and thorns.
 ## A ring wobbles off the circle, swells and thins like brush pressure, breaks
 ## in a few dry-brush gaps and throws ink flecks; a spike has bowed sides and
 ## a heavier ink edge on its shadow side. Seeded, so a ring does not shimmer

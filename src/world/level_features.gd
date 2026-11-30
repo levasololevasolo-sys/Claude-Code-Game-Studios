@@ -319,6 +319,24 @@ func _tick_falls(dt: float, p: Player) -> void:
 
 ## Margin around the screen for the per-frame art cull, world px.
 const VIEW_PAD: float = 400.0
+## Painted rubble of a collapse: assets/art/props/rubble_<n>.webp (n = 0..),
+## drawn RUBBLE_W px wide; the procedural pile stays while there is none.
+const RUBBLE_PATH: String = "res://assets/art/props/rubble_%d.webp"
+const RUBBLE_W: float = 96.0
+static var _rubbles: Array = []
+static var _rubbles_read: bool = false
+
+## One of the painted rubble piles for floor cell `c`, or null.
+static func _rubble(c: Vector2i) -> Texture2D:
+	if not _rubbles_read:
+		_rubbles_read = true
+		var n := 0
+		while ResourceLoader.exists(RUBBLE_PATH % n):
+			_rubbles.append(load(RUBBLE_PATH % n))
+			n += 1
+	if _rubbles.is_empty():
+		return null
+	return _rubbles[absi(c.x * 7 + c.y * 13) % _rubbles.size()]
 
 func _draw() -> void:
 	var cell := lr.cell
@@ -382,6 +400,12 @@ func _draw() -> void:
 				for c: Vector2i in art.get("floor", []):
 					var base2 := lr.cell_floor(c)
 					if not _view.has_point(base2):
+						continue
+					var rub := _rubble(c)
+					if rub != null:
+						var rw := RUBBLE_W
+						var rh := rw * rub.get_height() / float(rub.get_width())
+						draw_texture_rect(rub, Rect2(base2 + Vector2(-rw * 0.5, -rh + 4.0), Vector2(rw, rh)), false)
 						continue
 					var pile := PackedVector2Array([base2 + Vector2(-40, 0), base2 + Vector2(-28, -20), base2 + Vector2(-6, -32), base2 + Vector2(18, -22), base2 + Vector2(40, 0)])
 					draw_colored_polygon(pile, Color("#4a4658"))
