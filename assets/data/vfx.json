@@ -141,16 +141,13 @@
   },
   "world": {
     "ruins": {
-      "grass": { "every": [16, 34], "h": [22, 52], "blades": [3, 6], "col": ["#33503f", "#5d7448"], "tip": "#9ab88a", "head": "#3a2a1c", "head_chance": 0.3, "front_chance": 0.22, "front_h": 0.6, "stiff": 55, "damp": 5, "push": 0.9, "slash": 7.0, "wind": 0.06 },
       "lamps": { "every": 1100, "kind": "rotlight", "post": "#2a221c", "post_h": 46, "col": "#b6e36b", "core": "#effbd0", "glow": 70, "light": 110, "light_a": 0.75, "flicker": 0.18 },
       "ripples": { "bog_r": 110, "col": "#9fc6a8", "every": 0.22, "life": 0.9, "size": 10, "size_end": 5.0 }
     },
     "forest": {
-      "grass": { "every": [18, 38], "h": [16, 34], "blades": [4, 7], "col": ["#2a4038", "#3f6048"], "tip": "#7d9a5a", "head": "", "head_chance": 0.0, "front_chance": 0.25, "front_h": 0.7, "stiff": 60, "damp": 5, "push": 0.9, "slash": 7.0, "wind": 0.05 },
       "lamps": { "every": 1000, "kind": "candle", "post": "#3a2a1c", "post_h": 64, "col": "#ff9a3c", "core": "#ffe8b0", "glow": 90, "light": 130, "light_a": 0.85, "flicker": 0.28 }
     },
     "frost": {
-      "grass": { "every": [28, 60], "h": [14, 30], "blades": [2, 4], "col": ["#5a5448", "#7a7060"], "tip": "#dde8f0", "head": "", "head_chance": 0.0, "front_chance": 0.15, "front_h": 0.6, "stiff": 80, "damp": 6, "push": 0.7, "slash": 5.0, "wind": 0.04 },
       "lamps": { "every": 1300, "kind": "torch", "post": "#2c3b52", "post_h": 70, "col": "#ff8a3d", "core": "#ffe8b0", "glow": 110, "light": 150, "light_a": 0.9, "flicker": 0.3 },
       "gusts": { "every": [4.0, 8.0], "time": 1.4, "power": 0.55, "air_push": 160, "streaks": 26, "col": "#ffffff" }
     }

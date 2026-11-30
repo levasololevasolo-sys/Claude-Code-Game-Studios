@@ -62,3 +62,24 @@ small hero and procedural rooms. The moon, the sky and the lush foreground are a
 
 Checks: gdUnit 1970 / 1970 (the intermittent orphan in combat/break_meter_test and
 enemies/lore_rule_test shows on the base branch too).
+
+## Variant 3 (owner's choice): moonlit surface, darkness only underground, no grass stalks
+
+- The «moon» look is the default (`project.godot navi/art/look="moon"`); it no longer
+  scales the darkness itself (no dk_mult, and no bloom override so snow does not bloom).
+- Surface rooms: darkness × tuning `surface_dark_mult` 0.32 (Топь 0.78 → 0.25), the look's
+  night_hue; underground: the full wave-1 darkness and the location night_hue. The blend
+  fades over `surface_fade` 0.8 s at a room change (`Darkness.surface_blend`).
+- Which room is open sky: `LevelFlow.open_sky(room)` = the room's `sky` flag when the level
+  generator sets one (level review LR-3 / LR-40), else depth band 0. Rooms outside a graph
+  level count as surface. Room events (`hold`, Лихо's `light_cap`) still darken any room.
+- VFX grass stalks removed from every location (`vfx.json world.*.grass`); the vfx check now
+  asserts there is none.
+- GDD amulet-and-flare §3.9 records the surface / underground rule.
+
+Evidence: `v3-L<tier>-surface-and-cave.jpg` (before / surface now / underground now, 0%),
+`bg-L<tier>-<surface|under>-before-after.jpg` (bg-check strips, before on top).
+`light-check-L1..L5.txt`: sections 1-4 force the underground rule and stay green
+(past R 0.26-0.30, core ≥ 0.80); section 5 is the surface (past R 0.62-0.69, dk 0.25-0.28).
+
+Checks: gdUnit 1974 / 1974; `run_checks.sh vfx level settings` green.

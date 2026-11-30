@@ -184,3 +184,23 @@ func test_every_night_hue_keeps_its_brightness_near_white() -> void:
 			continue
 		var l := LightRules.night_hue(st.night_hue).get_luminance()
 		assert_float(l).override_failure_message("%s night_hue luma %.2f" % [id, l]).is_between(0.9, 1.05)
+
+# Owner 2026-11-30: moonlit surface, full darkness only underground.
+
+func test_surface_mult_is_full_darkness_underground_and_tuned_on_the_surface() -> void:
+	var m := Tune.f("surface_dark_mult")
+	assert_float(Darkness.surface_mult(0.0, m)).is_equal(1.0)
+	assert_float(Darkness.surface_mult(1.0, m)).is_equal_approx(m, 0.0001)
+	assert_float(m).is_less(1.0)
+
+func test_surface_blend_jumps_on_the_first_frame_then_fades() -> void:
+	assert_float(Darkness.surface_blend(-1.0, true, 0.016, 0.8)).is_equal(1.0)
+	assert_float(Darkness.surface_blend(-1.0, false, 0.016, 0.8)).is_equal(0.0)
+	assert_float(Darkness.surface_blend(1.0, false, 0.4, 0.8)).is_equal_approx(0.5, 0.0001)
+	assert_float(Darkness.surface_blend(0.9, true, 0.4, 0.8)).is_equal(1.0)
+
+func test_open_sky_follows_the_sky_flag_else_band_zero() -> void:
+	assert_bool(LevelFlow.open_sky({ "band": 0 })).is_true()
+	assert_bool(LevelFlow.open_sky({ "band": 1 })).is_false()
+	assert_bool(LevelFlow.open_sky({ "band": 0, "sky": false })).is_false()
+	assert_bool(LevelFlow.open_sky({ "band": 2, "sky": true })).is_true()

@@ -7,12 +7,11 @@
     "pivot": 0.25
   },
   "looks": {
-    "_note": "Whole-game look presets (src/world/visual_look.gd), picked by --look=<name> or the project setting navi/art/look. moon = trial 2026-11-30 toward the owner's master image (bright moonlit sky, glowing windows, saturated blue and green): the darkness is much weaker, so the light pillar of wave 1 (outside light <= 30%) does not hold in this look.",
+    "_note": "Whole-game look presets (src/world/visual_look.gd), picked by --look=<name> or the project setting navi/art/look. moon = the default look since 2026-11-30 (owner: moonlit surface like the master image): brighter, hazier, more saturated backdrop and its own surface night_hue; the surface darkness itself is tuning surface_dark_mult (caves keep the full darkness). dk_mult would scale the darkness everywhere.",
     "moon": {
-      "dk_mult": 0.32,
       "night_hue": [1.0, 0.95, 1.25],
       "grade": { "sat": 1.2, "contrast": 0.95, "pivot": 0.3, "bright": 1.2, "haze": 0.45, "haze_col": "#7d80c8" },
-      "post": { "sat": 1.08, "tone": 0.06, "glow_thr": 0.55, "glow": 1.0, "vignette": 0.22, "grain": 0.015 }
+      "post": { "sat": 1.08, "tone": 0.06, "vignette": 0.22, "grain": 0.015 }
     }
   },
   "camera": {

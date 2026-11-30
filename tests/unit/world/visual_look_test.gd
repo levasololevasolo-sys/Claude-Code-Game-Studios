@@ -20,10 +20,14 @@ func test_no_look_changes_nothing() -> void:
 	assert_float(VisualLook.dk_mult()).is_equal(1.0)
 	assert_dict(VisualLook.post({ "sat": 1.1 })).is_equal({ "sat": 1.1 })
 
-func test_moon_look_weakens_the_darkness_and_brightens_the_grade() -> void:
+func test_moon_look_brightens_the_grade_and_leaves_cave_darkness_alone() -> void:
 	VisualLook.use("moon")
-	assert_float(VisualLook.dk_mult()).is_less(1.0)
+	# the surface darkness is tuning surface_dark_mult; the look must not dim caves too
+	assert_float(VisualLook.dk_mult()).is_equal(1.0)
 	assert_float(float(VisualLook.grade({}).get("bright", 1.0))).is_greater(1.0)
+
+func test_moon_is_the_default_look() -> void:
+	assert_str(String(ProjectSettings.get_setting(VisualLook.SETTING, ""))).is_equal("moon")
 
 func test_far_layers_take_more_haze() -> void:
 	assert_float(Backdrop.haze_for(0.45, 0.1)).is_greater(Backdrop.haze_for(0.45, 0.6))
