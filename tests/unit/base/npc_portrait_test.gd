@@ -84,3 +84,18 @@ func test_crop_of_a_keyed_image_frames_the_figure() -> void:
 	var t := NpcPortrait.crop_of(img, NpcPortrait.FRAME_ASPECT)
 	assert_object(t).is_not_null()
 	assert_float(float(t.get_width()) / t.get_height()).is_equal_approx(NpcPortrait.FRAME_ASPECT, 0.05)
+
+func test_bust_rect_keeps_the_full_height_and_the_centre() -> void:
+	# a painted square bust (ORDER.md: face in the central 60 % of the width)
+	var r := NpcPortrait.bust_rect(TEX, NpcPortrait.FRAME_ASPECT)
+	assert_float(r.size.y).is_equal_approx(TEX.y, 0.001)
+	assert_float(r.size.x / r.size.y).is_equal_approx(NpcPortrait.FRAME_ASPECT, 0.001)
+	assert_float(r.get_center().x).is_equal_approx(TEX.x * 0.5, 0.001)
+	# the central 60 % of the width stays in the crop
+	assert_float(r.position.x).is_less_equal(TEX.x * 0.2)
+	assert_float(r.end.x).is_greater_equal(TEX.x * 0.8)
+
+func test_bust_rect_of_a_wide_image_fits_the_width() -> void:
+	var r := NpcPortrait.bust_rect(Vector2(200, 512), NpcPortrait.FRAME_ASPECT)
+	assert_float(r.size.x).is_equal_approx(200.0, 0.001)
+	assert_float(r.size.y).is_less_equal(512.0)
