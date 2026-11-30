@@ -180,6 +180,14 @@ var _fin_hits_gap: float = 0.15
 ## Own moveset (GD-04): seconds left of a spin (fin / hold `spin`), its damage
 ## × per tick, its move speed ×, and the pull at its end.
 var spin_t: float = 0.0
+## Seconds left of the throw pose after a sub-weapon shot, and its length
+## (tuning throw_anim_time); read by HeroVisual.choose() for the throw sheet.
+var throw_t: float = 0.0
+var throw_dur: float = 0.25
+## A scripted whole-body pose (a boss finisher's fin_raise / fin_thrust) and its
+## progress 0..1; "" = none. Shown only by a visual that has the sheet.
+var pose_anim: String = ""
+var pose_k: float = 0.0
 var _spin_k: float = 0.0
 var _spin_move: float = 1.0
 var _spin_pull: bool = false
@@ -268,6 +276,14 @@ func _ready() -> void:
 		var fist: Node = visual.call("make_fist") if visual.has_method("make_fist") else null
 		if fist:
 			add_child(fist)
+		# the second weapon of a pair in the far fist of the redrawn sheets:
+		# always behind the body (the far arm is), drawn first among the children
+		_far_node = Node2D.new()
+		_far_node.name = "FarWeapon"
+		_far_node.show_behind_parent = true
+		_far_node.draw.connect(_draw_far_weapon)
+		add_child(_far_node)
+		move_child(_far_node, 0)
 	var smear := WeaponSmear.new()
 	smear.hero = self
 	add_child(smear)
@@ -455,6 +471,7 @@ func _step(dt: float) -> void:
 	was_on_floor = on_floor
 	run_ph += dt * (absf(velocity.x) / 26.0 if on_floor else 0.0)
 	land = maxf(0.0, land - dt * 5.0)
+	throw_t = maxf(0.0, throw_t - dt)
 	for gh: Dictionary in ghosts:
 		gh.t -= dt
 	ghosts.assign(ghosts.filter(func(gh: Dictionary) -> bool: return gh.t > 0.0))
@@ -1187,6 +1204,8 @@ func fire_sub() -> bool:
 		return false
 	SubWeapons.fire(self, sub)
 	sub_cd = sub.cooldown()
+	throw_dur = Tune.f("throw_anim_time")
+	throw_t = throw_dur
 	var twice := float(sub.affix_row().get("twice", 0.0))
 	if twice > 0.0:
 		sub_twice_t = twice
@@ -1680,6 +1699,8 @@ const GLOW := Color("#ffd27a")
 func _draw() -> void:
 	_draw_parry()
 	_draw_swap_word()
+	if _far_node != null:
+		_far_node.queue_redraw()
 	if visual != null:
 		# Until each weapon has its rig sprite, the weapon and chain bolts stay
 		# procedural over the rig (the rig's own stick sprite is hidden).
@@ -1769,7 +1790,17 @@ func _grip_angle(k: float = -1.0) -> float:
 		return NAN
 	return fa - PI / 2.0 + wrist
 
+## The weapon angle drawn in the visual's current frame (the redrawn sheets
+## carry it for every move: idle, run, strikes, parry, roll), NAN without.
+func _frame_grip() -> float:
+	if visual == null or not visual.has_method("frame_grip_angle") or weapon == null:
+		return NAN
+	return float(visual.call("frame_grip_angle"))
+
 func _blade_angle() -> float:
+	var fg := _frame_grip()
+	if not is_nan(fg):
+		return fg
 	var pp := parry_pose()
 	if pp != "":
 		var row: Array = PARRY_BLADE.get(weapon.body_id(), PARRY_BLADE.blade)
@@ -1847,7 +1878,45 @@ func _draw_held() -> void:
 	var a := float(held_prop.get("rest", 0.0))
 	if bool(held_prop.get("swing", false)) and atk_t > 0.0 and weapon != null:
 		a = _blade_angle()
+	elif pose_anim != "":
+		# the finisher pose of the redrawn sheets holds the prop at its own angle
+		var fg := _frame_grip()
+		if not is_nan(fg):
+			a = fg
 	_draw_weapon_sprite(held_prop, weapon_hand(), Vector2(cos(a) * face, sin(a)), float(held_prop.get("len", 20.0)), held_prop.get("tint", Color.WHITE))
+
+## Node drawing the far fist's weapon behind the body (created with a visual).
+var _far_node: Node2D
+
+## Draws the second sickle in the far fist on _far_node (redrawn sheets only).
+func _draw_far_weapon() -> void:
+	if weapon == null or weapon.body_id() != "sickles" or not held_prop.is_empty() or dead:
+		return
+	if visual != null and visual.has_method("weapon_visible") and not bool(visual.call("weapon_visible")):
+		return
+	var far := _far_grip()
+	if far.is_empty():
+		return
+	var art := weapon_art("sickles")
+	if art.is_empty():
+		return
+	var tint := Color.WHITE if weapon.rarity() == "c" else Color.WHITE.lerp(weapon.colour(), 0.3)
+	var length := weapon.reach() * 0.72 * 0.9
+	var d := Vector2(cos(float(far.a)) * face, sin(float(far.a)))
+	var s := length / maxf(float(art.tip), 1.0)
+	_far_node.draw_set_transform(far.at, d.angle(), Vector2(s, s * float(face)))
+	_far_node.draw_texture(art.tex as Texture2D, -(art.grip as Vector2), tint.darkened(0.25))
+	_far_node.draw_set_transform(Vector2.ZERO)
+
+## The far fist of the redrawn sheets: {at: local point, a: angle} for the
+## second weapon of a pair (the sickles); {} without per-frame data.
+func _far_grip() -> Dictionary:
+	if visual == null or not visual.has_method("far_grip_angle"):
+		return {}
+	var a := float(visual.call("far_grip_angle"))
+	if is_nan(a):
+		return {}
+	return { "at": visual.call("far_hand_point"), "a": a }
 
 ## Grip point of the weapon in local space (the rig's hand when it has one).
 func weapon_hand() -> Vector2:
@@ -1872,6 +1941,8 @@ func swing_dirs(n: int, span: float) -> Array:
 	return out
 
 func _draw_blade() -> void:
+	if visual != null and visual.has_method("weapon_visible") and not bool(visual.call("weapon_visible")):
+		return  # the hero has let go of it (death)
 	if not held_prop.is_empty():
 		_draw_held()
 		return
@@ -1880,15 +1951,16 @@ func _draw_blade() -> void:
 	var dir := Vector2(cos(a) * face, sin(a))
 	var body := weapon.body_id()
 	var length := weapon.reach() * 0.72
-	if body == "spear" and atk_t > 0.0 and atk_dir == "side":
+	if body == "spear" and atk_t > 0.0 and atk_dir == "side" and is_nan(_frame_grip()):
 		hand += Vector2(face * 22.0 * sin(clampf(1.0 - atk_t / atk_dur, 0.0, 1.0) * PI), 0)
 	var tip := weapon.colour().lerp(BLADE, 0.45)
 	var art := weapon_art("stick" if weapon.id == "stick" else body)
 	if not art.is_empty():
 		var tint := Color.WHITE if weapon.id == "stick" or weapon.rarity() == "c" else Color.WHITE.lerp(weapon.colour(), 0.3)
 		_draw_weapon_sprite(art, hand, dir, length, tint)
-		if body == "sickles":
+		if body == "sickles" and _far_grip().is_empty():
 			_draw_weapon_sprite(art, Vector2(-6.0 * face, -30.0) + dir * length * 0.3, dir.rotated(2.6 * face), length * 0.75, tint.darkened(0.3))
+		# (with far-fist data the second sickle is drawn by _far_node, behind the body)
 	else:
 		match body:
 			"spear":

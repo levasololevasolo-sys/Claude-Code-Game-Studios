@@ -152,6 +152,7 @@
   "charge_f_shield": 0.5,
   "charge_f_slam": 0.5,
   "flare_windup": 0.12,
+  "throw_anim_time": 0.25,
   "flare_slow": 0.2,
   "flare_iframes": 0.3,
   "flare_buffer": 0.2,
