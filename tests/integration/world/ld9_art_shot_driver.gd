@@ -58,15 +58,6 @@ func _stand(at: Vector2) -> Vector2:
 	var c := lr.stand_near(lr.cell_of(at), lr.room_at(at))
 	return lr.cell_floor(c)
 
-## Калинов мост: the «Щит героя» hall is a unique room the generator may skip.
-func _wants(lv: Dictionary, tier: int) -> bool:
-	if tier != 4:
-		return true
-	for r: Dictionary in lv.rooms:
-		if String(r.id).begins_with("br_hall_hero"):
-			return true
-	return false
-
 func _run() -> void:
 	for i in 900:
 		if _w.director and _w.room != null and _w.player != null and is_instance_valid(_w.player):
@@ -75,7 +66,7 @@ func _run() -> void:
 	await _frames(30)
 	if _w.director and _w.director.screen:
 		_w.director.screen.queue_free()
-	await _enter(4)
+	await _enter(4, "hall_hero")
 	await _bridge()
 	var kl := await _enter(5)
 	await _koschei_art(kl)

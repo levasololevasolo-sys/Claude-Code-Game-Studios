@@ -36,25 +36,19 @@ func _shot(file: String) -> void:
 	img.save_png(out_dir.path_join(file))
 	_note("screenshot " + file)
 
-## True when level `lv` of `tier` holds every piece this driver frames (all here).
-func _wants(_lv: Dictionary, _tier: int) -> bool:
-	return true
-
-## Builds and enters the level of `tier` (seed SEED, or the next one that
-## _wants) without the run director.
-func _enter(tier: int) -> Dictionary:
+## Builds and enters the level of `tier` (seed SEED) without the run director.
+## With `want`, the first seed from SEED on whose level has a room id holding
+## `want` (a landmark stands in only some levels, LR-24).
+func _enter(tier: int, want: String = "") -> Dictionary:
 	var tune: Dictionary = Tune.data
 	var loc: Dictionary = Tune.table("locations").get(str(tier), {})
 	var lib := LevelGen.library(String(loc.get("lib", "swamp")))
 	var t := LevelGen.with_seals(LevelGen.tuning_for(tune), Tune.table("artifacts"), tier)
-	# The first seed from SEED whose level holds what this driver frames
-	# (_wants): the generator is random, a fixed seed loses a piece whenever
-	# the room library or the generator changes.
 	var lv := LevelGen.build(LevelGen.level_seed(SEED, tier), tier, lib, t, {})
-	for k in range(1, 60):
-		if _wants(lv, tier):
-			break
-		lv = LevelGen.build(LevelGen.level_seed(SEED + k, tier), tier, lib, t, {})
+	var sd := SEED
+	while want != "" and sd < SEED + 60 and not (lv.rooms as Array).any(func(r: Dictionary) -> bool: return String(r.id).contains(want)):
+		sd += 1
+		lv = LevelGen.build(LevelGen.level_seed(sd, tier), tier, lib, t, {})
 	_w.tier = tier
 	for n: Node in _w.get_children():
 		if n is Prologue:
@@ -67,7 +61,7 @@ func _enter(tier: int) -> Dictionary:
 		if e is Enemy and not (e as Enemy).prop:
 			(e as Enemy).process_mode = Node.PROCESS_MODE_DISABLED
 			(e as Enemy).visible = false
-	_note("tier %d lib %s rooms %d fallback %s" % [tier, String(loc.get("lib", "")), (lv.rooms as Array).size(), str(lv.get("fallback", false))])
+	_note("tier %d seed %d lib %s rooms %d fallback %s" % [tier, sd, String(loc.get("lib", "")), (lv.rooms as Array).size(), str(lv.get("fallback", false))])
 	return lv
 
 ## Puts the hero on the standing cell of room `ri` nearest to cell `near`.

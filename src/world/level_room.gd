@@ -18,6 +18,12 @@ var mw: int = 16
 var mh: int = 9
 ## The level's backgrounds (surface backdrop, landmarks, caves).
 var backdrop: LevelBackdrop
+## Smooth ground (owner 2026-11-30: «не ступеньки, а плавные переходы»): the
+## ramps laid on low steps, see find_ramps(); world px triangles.
+var ramps: Array = []
+## Air cells a ramp fills (Vector2i -> ramp index): rims, grass and wall
+## shading skip them.
+var ramp_cells: Dictionary = {}
 
 ## Builds collision and art for `l` (LevelGen.build output).
 func build_level(l: Dictionary) -> void:
@@ -41,7 +47,13 @@ func build_level(l: Dictionary) -> void:
 				plats.append(Vector3(x0 * cell, y * cell, (x - x0) * cell))
 			else:
 				x += 1
-	layout = { "w": cols * cell, "h": rows * cell, "plats": plats, "packs": [], "solids": solids, "top": 0.0, "portal": false, "level": true, "surfaces": surfaces(grid) }
+	var lv: Dictionary = Tune.data.get("level", {}) if Tune.data.get("level") is Dictionary else {}
+	ramps = find_ramps(grid, busy_cells(l), lv.get("ramp_len", {"1": [2], "2": [4, 3]}), int(lv.get("ramp_max_h", 2)))
+	for i in ramps.size():
+		for c: Vector2i in (ramps[i] as Dictionary).cells:
+			ramp_cells[c] = i
+	layout = { "w": cols * cell, "h": rows * cell, "plats": plats, "packs": [], "solids": solids, "top": 0.0, "portal": false, "level": true,
+		"surfaces": off_ramps(surfaces(grid), ramp_cells, cell) }
 	var body := StaticBody2D.new()
 	body.collision_layer = 1
 	for r: Rect2 in solids:
@@ -50,6 +62,15 @@ func build_level(l: Dictionary) -> void:
 		rect.size = r.size
 		shape.shape = rect
 		shape.position = r.get_center()
+		body.add_child(shape)
+	for rp: Dictionary in ramps:
+		var shape := CollisionShape2D.new()
+		var poly := ConvexPolygonShape2D.new()
+		var pts := PackedVector2Array()
+		for q: Vector2 in rp.pts:
+			pts.append(q * cell)
+		poly.points = pts
+		shape.shape = poly
 		body.add_child(shape)
 	add_child(body)
 	var pb := StaticBody2D.new()
@@ -109,6 +130,108 @@ func build_level(l: Dictionary) -> void:
 	nb.lr = self
 	nb.spec = bspec
 	add_child(nb)
+
+## Cells a ramp must leave alone: every mark, chest and mob pack spot of
+## level `l` (they stand in that air cell on the floor below it).
+static func busy_cells(l: Dictionary) -> Dictionary:
+	var out := {}
+	for key: String in ["marks", "chests", "packs"]:
+		for m: Variant in l.get(key, []):
+			if m is Dictionary and (m as Dictionary).has("c"):
+				out[(m as Dictionary).c] = true
+	return out
+
+## Ramps on the low steps of grid `g` (owner 2026-11-30: smooth transitions,
+## honest cliffs only where the ground drops far). A step is a solid `#`
+## column whose open top sits h rows (1..max_h) above the floor next to it; a
+## ramp then fills the air on the low side as a slope: lens[str(h)] cells
+## long, the first length that fits. It fits when each of those cells is
+## plain air ("."), not in `busy`, not claimed by another ramp, stands on solid floor, has air above the ramp's top row,
+## and the cell past the foot is plain floor (no thorns, water or pit). A
+## post one cell wide keeps its walls. Taller drops stay cliffs. Returns [{pts: [Vector2 in cell units: top, foot, corner], cells:
+## [Vector2i], h, side, len}]. Pure (tested).
+static func find_ramps(g: PackedStringArray, busy: Dictionary, lens: Dictionary, max_h: int) -> Array:
+	var out: Array = []
+	var taken := {}
+	var rows_n := g.size()
+	if rows_n == 0:
+		return out
+	var cols_n := g[0].length()
+	var at_c := func(x: int, y: int) -> String:
+		if x < 0 or y < 0 or y >= rows_n or x >= g[y].length():
+			return "#"
+		return g[y][x]
+	for y in range(1, rows_n):
+		for x in cols_n:
+			if at_c.call(x, y) != "#" or at_c.call(x, y - 1) == "#":
+				continue
+			for side: int in [-1, 1]:
+				var h := 0
+				while h <= max_h and at_c.call(x + side, y + h) == ".":
+					h += 1
+				if h < 1 or h > max_h or at_c.call(x + side, y + h) != "#":
+					continue
+				var face := true
+				for dy in h + 1:
+					face = face and at_c.call(x, y + dy) == "#"
+				if not face:
+					continue  # a ledge with air under it, not a step
+				# a post one cell wide stays a post (a designed obstacle)
+				if at_c.call(x - side, y) != "#":
+					continue
+				for ln: Variant in lens.get(str(h), []):
+					var n := int(ln)
+					var cells: Array[Vector2i] = []
+					var ok := true
+					for k in range(1, n + 1):
+						var cx := x + side * k
+						if at_c.call(cx, y + h) != "#" or at_c.call(cx, y - 1) == "#":
+							ok = false
+							break
+						for dy in h:
+							var c := Vector2i(cx, y + dy)
+							if at_c.call(c.x, c.y) != "." or busy.has(c) or taken.has(c):
+								ok = false
+								break
+							cells.append(c)
+						if not ok:
+							break
+					# past the foot: plain floor or the next step down of a stair,
+					# never thorns, water or a pit
+					var bx := x + side * (n + 1)
+					var past: String = at_c.call(bx, y + h - 1)
+					var ground: bool = at_c.call(bx, y + h) == "#" or (at_c.call(bx, y + h) == "." and at_c.call(bx, y + h + 1) == "#")
+					if ok and not (past in [".", "#"] and ground):
+						ok = false
+					if not ok:
+						continue
+					var edge := float(x + 1) if side > 0 else float(x)
+					var foot := edge + side * n
+					out.append({ "pts": [Vector2(edge, y), Vector2(foot, y + h), Vector2(edge, y + h)],
+						"cells": cells, "h": h, "side": side, "len": n })
+					for c: Vector2i in cells:
+						taken[c] = true
+					break
+	return out
+
+## Surface runs (surfaces()) with the stretches under a ramp cut out, so grass
+## and lamps never stand inside a slope. Pure.
+static func off_ramps(surf: Array, cells: Dictionary, c: float) -> Array:
+	if cells.is_empty():
+		return surf
+	var out: Array = []
+	for sf: Vector3 in surf:
+		var cy := int(round(sf.z / c)) - 1
+		var x := int(round(sf.x / c))
+		var x1 := int(round(sf.y / c))
+		var x0 := x
+		while x <= x1:
+			if x == x1 or cells.has(Vector2i(x, cy)):
+				if x > x0:
+					out.append(Vector3(x0 * c, x * c, sf.z))
+				x0 = x + 1
+			x += 1
+	return out
 
 ## Rectangles (world px) covering every cell of `chars`, rows merged vertically.
 func merged_rects(chars: String) -> Array:

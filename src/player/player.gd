@@ -242,6 +242,10 @@ func _ready() -> void:
 	shape.position = Vector2(0, -H / 2.0)
 	add_child(shape)
 	floor_snap_length = Tune.f("floor_snap")
+	# Smooth ground (owner 2026-11-30): ramps up to 45 deg are floor, walked at
+	# the same speed as flat ground and held to on the way down.
+	floor_max_angle = deg_to_rad(Tune.f("floor_max_deg")) if Tune.data.has("floor_max_deg") else floor_max_angle
+	floor_constant_speed = true
 	if amulet == null:
 		amulet = Amulet.make("ring", Tune.data)
 	if build == null:
