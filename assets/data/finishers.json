@@ -415,5 +415,45 @@
 				]
 			}
 		}
+	},
+	"vodyanoy": {
+		"style": "spring",
+		"title": "Вода ушла в воду",
+		"kneel_line": "Не губи... без меня болото высохнет...",
+		"_note": "Mini-boss finisher (no cache: the hero's own weapon). prop = water runs off him; strike, strike2 = two blows, each a splash; burst = he bursts into a water column that falls into a spreading puddle. spring.* sizes in boss heights (column_h_k, puddle_w_k) and seconds (column_time, drip_rate per s).",
+		"beats": {
+			"prop": 0.35,
+			"strike": 1.15,
+			"strike2": 1.75,
+			"burst": 2.25,
+			"end": 4.9
+		},
+		"sfx": {
+			"prop": "vod_croak",
+			"strike": "vod_spout",
+			"strike2": "vod_spout",
+			"burst": "vod_fin_burst",
+			"end": "boss_death"
+		},
+		"colors": [
+			"#cfeef4",
+			"#6fa6bf",
+			"#2c5468",
+			"#eafff8"
+		],
+		"flash": 0.22,
+		"shake": 9,
+		"hitstop": 0.14,
+		"grade": "#1e4a5a",
+		"stand_k": 0.55,
+		"lunge": 30,
+		"spring": {
+			"column_h_k": 1.25,
+			"column_time": 0.9,
+			"puddle_w_k": 1.7,
+			"drip_rate": 14,
+			"splash_n": 18,
+			"burst_n": 60
+		}
 	}
 }

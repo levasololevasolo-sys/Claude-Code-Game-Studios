@@ -239,6 +239,8 @@ func _update_room() -> void:
 	var r: Dictionary = level.rooms[ri]
 	if world.darkness and _base_dark >= 0.0:
 		world.darkness.base = minf(0.97, _base_dark + float(_lv("depth_dark", 0.05)) * int(r.band))
+	if world.darkness:
+		world.darkness.surface = open_sky(r)  # moonlit surface, dark caves (owner 2026-11-30)
 	if world.cam:
 		# Shafts read better with half the vertical dead zone (§3.5).
 		var k := 0.5 if String(r.kind) == "shaft" else 1.0
@@ -249,6 +251,14 @@ func _update_room() -> void:
 	for fi in forks.size():
 		if int(forks[fi].room) == ri:
 			fork_entered.emit(fi)
+
+## True when room `r` lies under the open sky and takes the moonlit look: its
+## `sky` flag when the level generator sets one (level review LR-3 / LR-40),
+## else depth band 0. Pure.
+static func open_sky(r: Dictionary) -> bool:
+	if r.has("sky"):
+		return bool(r.sky)
+	return int(r.get("band", 0)) == 0
 
 ## Holds the camera inside room `r` (world px) for a view of `view` world px
 ## (review r2 D2: the camera roamed over the solid filler round a room, so most
@@ -278,6 +288,11 @@ static func cam_limits(r: Rect2, view: Vector2) -> Rect2i:
 	return Rect2i(roundi(x0), roundi(y0), roundi(x1 - x0), roundi(y1 - y0))
 
 func _physics_process(dt: float) -> void:
+	# The lair or the haven replaces the level within one frame (World._clear_room
+	# frees this node at the frame's end): a last tick here would clamp the new
+	# room's camera to a level room (Лихо, Морена: the «Привал» door off screen).
+	if is_queued_for_deletion():
+		return
 	var p := world.player if world else null
 	if p == null or not is_instance_valid(p) or p.dead:
 		return

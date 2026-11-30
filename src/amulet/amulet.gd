@@ -65,6 +65,11 @@ func mod(key: String, fallback: float = 0.0) -> float:
 func ready_at() -> float:
 	return float(tune.get("charge_ready", 100.0))
 
+## Charge as a share of the ready threshold, 0..1.5 (drives the warm amulet
+## light: none at 0%, full at 100%).
+func fill() -> float:
+	return clampf(charge / maxf(ready_at(), 0.001), 0.0, 1.5)
+
 ## True when the Flare can be fired (c ≥ 100).
 func is_ready() -> bool:
 	return charge >= ready_at()

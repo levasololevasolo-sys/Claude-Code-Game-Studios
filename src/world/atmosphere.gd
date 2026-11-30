@@ -32,6 +32,14 @@ var _step_t: float = 0.0
 var vfx: Vfx
 
 static var _dot: Texture2D
+## The location's post.hero_glow (alpha of the warm glow at full charge).
+var _glow_a: float = 0.0
+
+## Alpha of the warm glow around the hero: post.hero_glow × min(fill, 1) ×
+## hero_light.glow_per_fill, so it is off at 0% charge and full at 100% (warm
+## light means charge, visuals.json "hero_light"). Pure.
+static func glow_alpha(hero_glow: float, fill: float, cfg: Dictionary) -> float:
+	return clampf(hero_glow * clampf(fill, 0.0, 1.0) * float(cfg.get("glow_per_fill", 1.0)), 0.0, 1.0)
 
 ## Soft round particle texture (64 px radial gradient), made once.
 static func dot() -> Texture2D:
@@ -61,7 +69,8 @@ func _ready() -> void:
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	_glow.material = add
-	_glow.modulate = Color(1.0, 0.79, 0.42, float((vis.get("post", {}) as Dictionary).get("hero_glow", 0.13)))
+	_glow_a = float((vis.get("post", {}) as Dictionary).get("hero_glow", 0.13))
+	_glow.modulate = Color(1.0, 0.79, 0.42, 0.0)
 	add_child(_glow)
 	if world:
 		vfx = Vfx.new()
@@ -140,7 +149,9 @@ func _process(dt: float) -> void:
 	if p == null or not is_instance_valid(p):
 		_glow.visible = false
 		return
-	_glow.visible = true
+	var ga := glow_alpha(_glow_a, p.amulet.fill() if p.amulet else 0.0, Tune.table("visuals").get("hero_light", {}))
+	_glow.visible = ga > 0.001
+	_glow.modulate.a = ga
 	_glow.global_position = p.global_position - Vector2(0, Player.H * 0.6)
 	var r := world.darkness.light_r if world.darkness else 300.0
 	_glow.scale = Vector2.ONE * maxf(r, 120.0) * 0.85 / 32.0

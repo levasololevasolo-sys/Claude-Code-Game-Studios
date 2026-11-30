@@ -40,6 +40,8 @@ func _ready() -> void:
 		sprite = NpcSprite.new()
 		sprite.npc = id()
 		sprite.lit = float(Tune.table("base").get("npc_lit", 0.55))
+		# lobby fix 2026-11-30: one figure scale across the yard (base.json npc_scale)
+		sprite.scale = Vector2.ONE * npc_scale(id(), Tune.table("base"))
 		add_child(sprite)
 	# the name and the E key on their own unshaded node above the darkness
 	# (QA 2026-11-28: «Пряха Доля», «Кот Баюн» read half-transparent)
@@ -50,6 +52,9 @@ func _ready() -> void:
 	m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	_tag.material = m
 	_tag.draw.connect(_draw_tag)
+	# redrawn when a modal opens or closes (World._sync_hud): the tree is paused
+	# under a dialogue box, so _process would not clear the plate
+	_tag.add_to_group(UiState.HINT_GROUP)
 	add_child(_tag)
 
 var _tag: Node2D
@@ -63,6 +68,11 @@ func set_talking(on: bool) -> void:
 	else:
 		sprite.set_talking(false)
 		sprite.react()
+
+## Size factor of NPC `id`'s drawn figure: base.json "npc_scale"[id], 1 when
+## unset (the sheets were cut at different sizes). Pure.
+static func npc_scale(id: String, base: Dictionary) -> float:
+	return float((base.get("npc_scale", {}) as Dictionary).get(id, 1.0))
 
 ## Station id ("potap", "gate", ...).
 func id() -> String:
@@ -78,6 +88,10 @@ func _process(dt: float) -> void:
 
 ## Name plate and the E key (drawn by _tag, above the darkness).
 func _draw_tag() -> void:
+	# lobby fix 2026-11-30: a second «Кот Баюн» plate showed above the open
+	# dialogue box; plates, marks and E stand down under any modal screen.
+	if UiState.modal_open or _base_busy():
+		return
 	var font := UiFont.get_font()
 	var h := top_h()
 	var label := String(row.get("name", ""))
@@ -108,12 +122,17 @@ func _draw_tag() -> void:
 		_tag.draw_rect(b, C_GOLD, false, 2.5)
 		_tag.draw_string(font, b.position + Vector2(0, 30), Loc.t("E"), HORIZONTAL_ALIGNMENT_CENTER, b.size.x, UiFont.px(28), C_GOLD)
 
+## True while the yard's Base shows a screen, a dialogue box or a story scene.
+func _base_busy() -> bool:
+	var b := get_parent()
+	return b is Base and ((b as Base).screen != null or (b as Base).story != null)
+
 ## Height the plate and the drawing are laid from: the drawn NPC's own height
 ## when it has art (bot QA 2026-11-28: plates hung at base.json heights, far
 ## above small figures such as Доля), else base.json `h`.
 func top_h() -> float:
 	if sprite and NpcSprite.height_of(id()) > 0.0:
-		return NpcSprite.height_of(id()) - 40.0
+		return NpcSprite.height_of(id()) * sprite.scale.y - 40.0
 	if String(row.get("kind", "")) == "legacy":
 		return float(row.get("h", 160)) * 1.45  # the oak's crown rises over its trunk height
 	return float(row.get("h", 160))
@@ -124,8 +143,11 @@ func _draw() -> void:
 	var body := Color(String(row.get("body", "#5B3A24")))
 	var trim := Color(String(row.get("trim", "#C8902E")))
 	var warm := Color("#FF9A3C")
-	for k in 4:
-		draw_circle(Vector2(0, -h * 0.5), h * (1.6 - k * 0.3), Color(warm, 0.035 + k * 0.012))
+	# the warm halo belongs to the placeholder shapes: under a drawn NPC its
+	# rings ran below the floor as light circles (lobby fix 2026-11-30)
+	if sprite == null:
+		for k in 4:
+			draw_circle(Vector2(0, -h * 0.5), h * (1.6 - k * 0.3), Color(warm, 0.035 + k * 0.012))
 	var breathe := sin(_t * TAU / 2.4) * 2.0
 	match "drawn" if sprite else String(row.get("kind", "talk")):
 		"drawn":
