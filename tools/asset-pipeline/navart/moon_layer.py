@@ -41,8 +41,14 @@ MOON_SRC = {
 }
 
 
-def find(rgb):
-    """(cx, cy, r) in px of the painted moon of `rgb` (H x W x 3, 0..1), or None."""
+# Mid layers that have a painted moon of their own (alpha art: the moon is
+# cut out of the alpha too).
+MID_MOONS = ["bridge/mid_1.webp"]
+
+
+def find(rgb, red_top=0.35):
+    """(cx, cy, r) in px of the painted moon of `rgb` (H x W x 3, 0..1), or None.
+    red_top: share of the height the red-moon pass searches."""
     h, w, _ = rgb.shape
     top = rgb[: int(h * 0.5)]
     lum = top @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
@@ -54,7 +60,7 @@ def find(rgb):
     if best is None:
         red = top[..., 0] - 0.5 * (top[..., 1] + top[..., 2])
         m = (red > 0.35) & (top[..., 0] > 0.6)
-        m[int(h * 0.35):] = False
+        m[int(h * red_top):] = False
         best = _best_disc(ndimage.binary_closing(m, iterations=3), h, 0.04, 0.15, round_min=0.0, fill_min=0.0)
     return best
 
@@ -123,6 +129,26 @@ def paint_out(path):
     return True
 
 
+def paint_out_alpha(path):
+    """Paints the moon out of an alpha layer: colour and alpha both inpainted."""
+    src = Image.open(path).convert("RGBA")
+    rgba = np.asarray(src)
+    rgb = rgba[..., :3].astype(np.float32) / 255.0
+    lum_ok = rgba[..., 3] > 128
+    m = find(rgb * lum_ok[..., None], red_top=0.5)
+    if m is None:
+        return False
+    cx, cy, r = m
+    mask = np.zeros(rgb.shape[:2], np.uint8)
+    cv2.circle(mask, (int(round(cx)), int(round(cy))), int(r * 1.3), 255, -1)
+    bgr = cv2.cvtColor(np.ascontiguousarray(rgba[..., :3]), cv2.COLOR_RGB2BGR)
+    out = cv2.inpaint(bgr, mask, int(r * 0.6), cv2.INPAINT_TELEA)
+    a = cv2.inpaint(np.ascontiguousarray(rgba[..., 3]), mask, int(r * 0.6), cv2.INPAINT_TELEA)
+    res = np.dstack([cv2.cvtColor(out, cv2.COLOR_BGR2RGB), a])
+    Image.fromarray(res, "RGBA").save(path, "WEBP", quality=92, method=6)
+    return True
+
+
 def main(src_dir=BG, cut_only=False):
     for loc, (src, recolour) in MOON_SRC.items():
         p = os.path.join(src_dir, src)
@@ -135,6 +161,9 @@ def main(src_dir=BG, cut_only=False):
         if os.path.basename(os.path.dirname(p)) == "hub":
             continue  # Застава keeps its sunset sky
         print("painted out" if paint_out(p) else "no moon   ", os.path.relpath(p, ROOT))
+    for rel in MID_MOONS:
+        p = os.path.join(BG, rel)
+        print("painted out" if paint_out_alpha(p) else "no moon   ", os.path.relpath(p, ROOT))
 
 
 if __name__ == "__main__":
