@@ -46,7 +46,7 @@ func test_round_trip() -> void:
 	s.reduce_motion = true
 	s.hc_windups = true
 	s.low_vfx = true
-	s.fullscreen = true
+	s.window_mode = 2
 	s.vsync = false
 	s.fps_cap = 60
 	var cfg := ConfigFile.new()
@@ -56,6 +56,7 @@ func test_round_trip() -> void:
 	assert_bool(r.numbers).is_true()
 	assert_int(r.cb_profile).is_equal(1)
 	assert_float(r.game_speed).is_equal_approx(0.7, 0.001)
-	assert_bool(r.reduce_motion and r.hc_windups and r.low_vfx and r.fullscreen).is_true()
+	assert_bool(r.reduce_motion and r.hc_windups and r.low_vfx).is_true()
+	assert_int(r.window_mode).is_equal(2)
 	assert_bool(r.vsync).is_false()
 	assert_int(r.fps_cap).is_equal(60)
