@@ -92,7 +92,8 @@ static func _cols(rows: Array, col: String) -> Dictionary:
 ## Loc.t in one line of GDScript — an argument of draw_string /
 ## draw_string_outline / draw_multiline_string / draw_char, or the right side of
 ## `<node>.text =`, `.tooltip_text =`, set_tab_title(), add_item(). A literal
-## is fine when it sits inside an open Loc.t( / Loc.key( / tr( on that line.
+## is fine when it sits inside an open Loc.t( / Loc.key( / tr( on that line
+## (or GameSettings.prompt(, which translates the key prompt it is given).
 ## Local `var text := "…"` is not a sink (it is checked where it is drawn, and
 ## the l10n screen walk catches the rest at run time). Comments are skipped.
 ## Returns [{line (1-based), text}] per bare literal. Pure.
@@ -101,7 +102,7 @@ static func bare_literals(src: String) -> Array:
 	var sink := RegEx.create_from_string("draw_string|draw_string_outline|draw_multiline_string|draw_char|\\.(text|tooltip_text|placeholder_text)\\s*\\+?=|set_tab_title\\(|add_item\\(")
 	var lit := RegEx.create_from_string("\"((?:[^\"\\\\]|\\\\.)*)\"")
 	var cyr := RegEx.create_from_string("[\u0410-\u044F\u0401\u0451]")
-	var opener := RegEx.create_from_string("(Loc\\.t|Loc\\.key|\\btr)\\(")
+	var opener := RegEx.create_from_string("(Loc\\.t|Loc\\.key|GameSettings\\.prompt|\\btr)\\(")
 	var lines := src.split("\n")
 	for i in lines.size():
 		var l: String = lines[i]
