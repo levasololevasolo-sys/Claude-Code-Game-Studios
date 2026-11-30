@@ -34,12 +34,12 @@
     },
     "kneel": {
      "fps": 8,
-     "frames": 6,
+     "frames": 8,
      "loop": false
     },
     "move": {
      "fps": 9,
-     "frames": 4,
+     "frames": 6,
      "loop": true
     }
    },

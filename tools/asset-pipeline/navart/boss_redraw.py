@@ -217,7 +217,7 @@ GIANT = {
                                  'hurt': 3, 'death': 10}, {}),
     },
     'mb_viy': {
-        'viy': ('viy', {'idle': 6, 'move': 4, 'attack1': 8, 'attack2': 7, 'attack3': 6, 'hurt': 3, 'kneel': 6,
+        'viy': ('viy', {'idle': 6, 'move': 6, 'attack1': 8, 'attack2': 7, 'attack3': 6, 'hurt': 3, 'kneel': 8,
                         'death': 10}, {}),
     },
 }
@@ -225,7 +225,7 @@ GIANT = {
 GIANT_SCALE = {
     'yaga': {'yaga': {'death': 1.5, 'brew': 1.2, 'jump_in': 1.2}, 'hut': {'collapse': 1.27},
              'stupa': {'death': 1.65, 'dive': 0.88, 'hurt': 0.85, 'land': 0.85}},
-    'mb_viy': {'viy': {'death': 1.13}},
+    'mb_viy': {'viy': {'death': 1.07}},
 }
 GIANT_OUT = os.path.join(REPO, 'assets', 'art', 'sprites', 'bosses_giant')
 

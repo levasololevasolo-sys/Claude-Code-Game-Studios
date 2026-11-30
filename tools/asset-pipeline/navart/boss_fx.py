@@ -57,8 +57,9 @@ SPEC = {
         'fx2.png': [('ripple', 4, {}), ('tow_pendulum', 4, {})],
     },
     'viy': {
-        'fx.png': [('gaze', 10, {'in': 3, 'loop': 4, 'out': 3}), ('fist_quake', 4, {}),
+        'fx.png': [('gaze', 10, {'in': 3, 'loop': 4, 'out': 3}), (None, 4, {}),
                    ('dead_hands', 9, {'in': 3, 'loop': 3, 'out': 3}), ('grave_slab', 4, {'whole': 1, 'crack': 3})],
+        'fx2.png': [('fist_quake', 4, {})],
     },
     'yaga': {
         'fx.png': [('flask', 7, {'fly': 3, 'hit': 4}), ('puddle', 9, {'in': 3, 'loop': 3, 'out': 3}),
