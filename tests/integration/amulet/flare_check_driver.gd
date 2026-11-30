@@ -29,11 +29,6 @@ var _main: World
 ## 2026-11-29: the swamp was regraded to the master style image (darkness
 ## 0.78 -> 0.32, moonlit blue); the near light reads about 1.65-1.7x the far frame.
 const DARK_RATIO: float = 1.6
-## 2026-11-30: the surface is moonlit (tuning surface_dark_mult, the owner's
-## call), the full-darkness rule holds underground only. The gate above is read
-## underground (Darkness.force_surface = 0); on the surface the hero's light
-## must still stand out from the moonlit frame by this much.
-const SURFACE_RATIO: float = 1.25
 var _fails: int = 0
 
 func _ready() -> void:
@@ -246,7 +241,7 @@ func _run() -> void:
 	var ratio := near / maxf(far, 0.001)
 	_fails += 0 if ratio >= DARK_RATIO else 1
 	_note("%s darkness visible underground: luma near hero %.3f, 600+ px away %.3f, ratio %.2f (need %.2f)" % ["OK  " if ratio >= DARK_RATIO else "FAIL", near, far, ratio, DARK_RATIO])
-	# the moonlit surface: lighter, but the hero's light still reads
+	# the moonlit surface, logged only
 	d.force_surface = 1
 	d.surf_k = 1.0
 	await _frames(4)
@@ -256,8 +251,8 @@ func _run() -> void:
 	near = _luma(img, hs - Vector2(0, 40), 0.0, 160.0)
 	far = _luma(img, hs - Vector2(0, 40), 600.0, 4000.0)
 	var sratio := near / maxf(far, 0.001)
-	_fails += 0 if sratio >= SURFACE_RATIO else 1
-	_note("%s light visible on the moonlit surface: near %.3f, far %.3f, ratio %.2f (need %.2f)" % ["OK  " if sratio >= SURFACE_RATIO else "FAIL", near, far, sratio, SURFACE_RATIO])
+	# an observation, not a gate: the owner is removing the darkness (thread «Убрать тьму»)
+	_note("INFO moonlit surface: near %.3f, far %.3f, ratio %.2f" % [near, far, sratio])
 	d.force_surface = 0
 	d.surf_k = 0.0
 	d.ash_level = 1

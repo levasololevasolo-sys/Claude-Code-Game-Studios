@@ -1,0 +1,158 @@
+[
+  {
+    "boss": "kikimora",
+    "boss_s": 29.9666666666667,
+    "died": false,
+    "dmg": 155.199998855591,
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 127.4,
+    "levels": {
+      "flare": 1,
+      "strike": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 0,
+    "t_in": 11.6333333333333,
+    "t_out": 169.0,
+    "tier": 1
+  },
+  {
+    "boss": "likho",
+    "boss_s": 37.1,
+    "died": false,
+    "dmg": 330.892805099487,
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 122.316666666667,
+    "levels": {
+      "dash": 1,
+      "flare": 2,
+      "strike": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 1,
+    "t_in": 239.033333333333,
+    "t_out": 398.45,
+    "tier": 2
+  },
+  {
+    "boss": "morena",
+    "boss_s": 33.6166666666667,
+    "died": false,
+    "dmg": 160.404000282288,
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 129.666666666667,
+    "levels": {
+      "dash": 2,
+      "flare": 2,
+      "strike": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 2,
+    "t_in": 419.583333333333,
+    "t_out": 582.866666666667,
+    "tier": 3
+  },
+  {
+    "boss": "gorynych",
+    "boss_s": 28.6333333333333,
+    "died": false,
+    "dmg": 269.08000087738,
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 174.933333333333,
+    "levels": {
+      "dash": 2,
+      "flare": 2,
+      "strike": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 1,
+    "t_in": 626.133333333333,
+    "t_out": 829.7,
+    "tier": 4
+  },
+  {
+    "boss": "koschei",
+    "boss_s": 29.5166666666667,
+    "died": true,
+    "dmg": 172.020001411438,
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 199.733333333333,
+    "levels": {
+      "dash": 3,
+      "flare": 2,
+      "strike": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 1,
+    "t_in": 848.65,
+    "t_out": 1077.9,
+    "tier": 5
+  },
+  {
+    "boss": "kikimora",
+    "boss_s": 27.9833333333333,
+    "died": false,
+    "dmg": 302.2200050354,
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 142.3,
+    "levels": {
+      "flare": 1
+    },
+    "max_lair": 100.0,
+    "run": 2,
+    "surica": 0,
+    "t_in": 1101.41666666667,
+    "t_out": 1271.7,
+    "tier": 1
+  },
+  {
+    "boss": "yaga",
+    "boss_s": 29.1,
+    "died": false,
+    "dmg": 274.429906845093,
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 245.466666666666,
+    "levels": {
+      "flare": 1,
+      "strike": 1
+    },
+    "max_lair": 100.0,
+    "run": 2,
+    "surica": 0,
+    "t_in": 1313.38333333333,
+    "t_out": 1587.95,
+    "tier": 2
+  },
+  {
+    "boss": "",
+    "boss_s": -1.0,
+    "died": false,
+    "dmg": 230.195189476013,
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 161.733333333333,
+    "levels": {
+      "dash": 1,
+      "flare": 1,
+      "strike": 1
+    },
+    "max_lair": 100.0,
+    "run": 2,
+    "surica": 0,
+    "t_in": 1604.85,
+    "t_out": -1.0,
+    "tier": 3
+  }
+]

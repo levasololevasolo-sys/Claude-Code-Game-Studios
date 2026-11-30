@@ -43,6 +43,17 @@ static func in_gap(i: int, n: int, gaps: int, seed_i: int) -> bool:
 			return true
 	return false
 
+## One ring segment (GG-01, r4 package 5): a quad from the inner to the outer
+## edge, or a triangle to the centre when the stroke is wider than the radius
+## (the inner edge would cross the centre: a self-crossing «bow tie» that
+## Godot fails to triangulate). Always a simple convex polygon.
+static func ring_segment(c: Vector2, d0: Vector2, d1: Vector2, r0: float, r1: float, w0: float, w1: float) -> PackedVector2Array:
+	var i0 := maxf(r0 - w0, 0.0)
+	var i1 := maxf(r1 - w1, 0.0)
+	if i0 <= 0.0 or i1 <= 0.0:
+		return PackedVector2Array([c, c + d0 * (r0 + w0), c + d1 * (r1 + w1)])
+	return PackedVector2Array([c + d0 * i0, c + d0 * (r0 + w0), c + d1 * (r1 + w1), c + d1 * i1])
+
 ## Draws an inked ring on `ci` at `c`, radius `r`, colour stroke `width` px.
 static func ring(ci: CanvasItem, c: Vector2, r: float, col: Color, width: float, seed_i: int, k: Dictionary = {}) -> void:
 	if r <= 1.0 or col.a <= 0.0:
@@ -66,8 +77,7 @@ static func ring(ci: CanvasItem, c: Vector2, r: float, col: Color, width: float,
 			var w1 := width * wk * pressure_k(a1, pr, seed_i) * 0.5
 			var d0 := Vector2.from_angle(a0)
 			var d1 := Vector2.from_angle(a1)
-			ci.draw_colored_polygon(PackedVector2Array([c + d0 * (r0 - w0), c + d0 * (r0 + w0),
-				c + d1 * (r1 + w1), c + d1 * (r1 - w1)]), lc)
+			ci.draw_colored_polygon(ring_segment(c, d0, d1, r0, r1, w0, w1), lc)
 	# Ink flecks thrown off the brush just outside the ring.
 	for j in int(s.splat):
 		var a := TAU * fposmod(sin(float(seed_i + j * 13) * 78.233) * 437.585, 1.0)

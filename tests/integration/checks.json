@@ -1,0 +1,527 @@
+{
+	"_comment": "Scenario checks (TD-01). run_checks.sh reads the list, args and timeouts from here. Flags are world.gd launch flags (`--x-check` gets `=<dir>`). save_mode arg: --save=user://ci_<name>.json --fresh; slots: a normal launch with the real slots (menu, music, slot-damage), refused without CI=1 or NAVI_CHECKS_ALLOW_SLOTS=1.",
+	"defaults": {
+		"timeout_s": 300,
+		"watchdog_margin_s": 10,
+		"renderer": "compat",
+		"save_mode": "arg",
+		"est_s": 120
+	},
+	"shard_budget_s": 2400,
+	"exit_codes": {
+		"0": "pass",
+		"1": "the check logged FAIL lines",
+		"3": "script error caught by check_watchdog.gd (RED)",
+		"4": "watchdog timeout, the check hung (HANG)",
+		"124": "external timeout: the engine itself hung (HANG)"
+	},
+	"non_check_flags": {
+		"--demo": "screenshot demo, no verdict",
+		"--rune-offer": "manual rune offer",
+		"--hero-shots": "screenshots only",
+		"--vis-shots": "screenshots only",
+		"--uptime-probe": "balance probe, no verdict",
+		"--late-shots": "screenshots only",
+		"--watchdog": "check_watchdog.gd hook, not a check"
+	},
+	"checks": {
+		"settings": {
+			"flag": "--settings-check",
+			"args": [],
+			"timeout_s": 600,
+			"owner_feature": "settings screen",
+			"est_s": 494
+		},
+		"menu": {
+			"flag": "--menu-check",
+			"args": [],
+			"save_mode": "slots",
+			"owner_feature": "main menu + slots (QA-03/QA-08)",
+			"est_s": 120
+		},
+		"level": {
+			"flag": "--level-check",
+			"args": [],
+			"owner_feature": "level gen",
+			"est_s": 120
+		},
+		"ld9-shots": {
+			"flag": "--ld9-shots",
+			"args": [],
+			"owner_feature": "LD-9 level piece art (PR #11)",
+			"est_s": 120
+		},
+		"lobby": {
+			"flag": "--lobby-check",
+			"args": [],
+			"owner_feature": "outpost look and dialogue portraits",
+			"est_s": 120
+		},
+		"level2": {
+			"flag": "--level2-check",
+			"args": [],
+			"owner_feature": "location 2 level",
+			"est_s": 120
+		},
+		"base": {
+			"flag": "--base-check",
+			"args": [],
+			"owner_feature": "base yard",
+			"est_s": 120
+		},
+		"legacy": {
+			"flag": "--legacy-check",
+			"args": [],
+			"owner_feature": "legacy (meta) screen",
+			"est_s": 120
+		},
+		"boss-kikimora": {
+			"flag": "--boss-check",
+			"args": [
+				"--boss=kikimora"
+			],
+			"owner_feature": "QL-03 boss kikimora",
+			"est_s": 120
+		},
+		"boss-likho": {
+			"flag": "--boss-check",
+			"args": [
+				"--boss=likho"
+			],
+			"owner_feature": "QL-03 boss likho",
+			"est_s": 120
+		},
+		"boss-morena": {
+			"flag": "--boss-check",
+			"args": [
+				"--boss=morena"
+			],
+			"owner_feature": "QL-03 boss morena",
+			"est_s": 120
+		},
+		"boss-gorynych": {
+			"flag": "--boss-check",
+			"args": [
+				"--boss=gorynych"
+			],
+			"owner_feature": "QL-03 boss gorynych",
+			"est_s": 120
+		},
+		"boss-koschei": {
+			"flag": "--boss-check",
+			"args": [
+				"--boss=koschei"
+			],
+			"owner_feature": "QL-03 boss koschei",
+			"est_s": 120
+		},
+		"boss-yaga": {
+			"flag": "--boss-check",
+			"args": [
+				"--boss=yaga"
+			],
+			"owner_feature": "QT-01 boss yaga",
+			"est_s": 120
+		},
+		"boss-navi": {
+			"flag": "--boss-check",
+			"args": [
+				"--boss=kikimora",
+				"--navi-stage"
+			],
+			"owner_feature": "Navi stage of the boss",
+			"est_s": 120
+		},
+		"boss-fight": {
+			"flag": "--boss-fight",
+			"args": [
+				"--boss=kikimora"
+			],
+			"owner_feature": "boss-fights.md three phases",
+			"est_s": 120
+		},
+		"vfx": {
+			"flag": "--vfx-check",
+			"args": [],
+			"owner_feature": "vfx",
+			"est_s": 120
+		},
+		"feel": {
+			"flag": "--feel-check",
+			"args": [],
+			"owner_feature": "redesign A-3/A-2b/A-6",
+			"est_s": 120
+		},
+		"seal": {
+			"flag": "--seal-check",
+			"args": [],
+			"owner_feature": "seal",
+			"est_s": 120
+		},
+		"bg": {
+			"flag": "--bg-check",
+			"args": [],
+			"owner_feature": "backdrop layers",
+			"est_s": 120
+		},
+		"look": {
+			"flag": "--look-check",
+			"args": [],
+			"owner_feature": "look pass",
+			"est_s": 120
+		},
+		"enemy": {
+			"flag": "--enemy-check",
+			"args": [],
+			"owner_feature": "enemies",
+			"est_s": 120
+		},
+		"finisher": {
+			"flag": "--finisher-check",
+			"args": [],
+			"owner_feature": "finishers",
+			"est_s": 120
+		},
+		"limb": {
+			"flag": "--limb-check",
+			"args": [],
+			"owner_feature": "limb (TD-02)",
+			"est_s": 120
+		},
+		"parry": {
+			"flag": "--parry-check",
+			"args": [],
+			"owner_feature": "parry",
+			"est_s": 120
+		},
+		"bestiary": {
+			"flag": "--bestiary-check",
+			"args": [],
+			"owner_feature": "bestiary",
+			"est_s": 120
+		},
+		"bestiary-navi": {
+			"flag": "--bestiary-check",
+			"args": [
+				"--navi-kinds"
+			],
+			"owner_feature": "bestiary navi kinds",
+			"est_s": 120
+		},
+		"bestiary-forest": {
+			"flag": "--bestiary-check",
+			"args": [
+				"--loc=2"
+			],
+			"owner_feature": "bestiary forest",
+			"est_s": 120
+		},
+		"lore": {
+			"flag": "--lore-check",
+			"args": [],
+			"owner_feature": "lore",
+			"est_s": 120
+		},
+		"frost": {
+			"flag": "--frost-check",
+			"args": [],
+			"owner_feature": "frost location",
+			"est_s": 120
+		},
+		"miniboss": {
+			"flag": "--miniboss-check",
+			"args": [],
+			"owner_feature": "redesign BS-1",
+			"est_s": 120
+		},
+		"god": {
+			"flag": "--god-check",
+			"args": [],
+			"owner_feature": "gods",
+			"est_s": 120
+		},
+		"gods3": {
+			"flag": "--gods3-check",
+			"args": [],
+			"owner_feature": "redesign S-13/N-6/S-11",
+			"est_s": 120
+		},
+		"outfit": {
+			"flag": "--outfit-check",
+			"args": [],
+			"owner_feature": "hero outfit",
+			"est_s": 120
+		},
+		"aim": {
+			"flag": "--aim-check",
+			"args": [],
+			"owner_feature": "aim",
+			"est_s": 120
+		},
+		"weapon": {
+			"flag": "--weapon-check",
+			"args": [],
+			"owner_feature": "weapons",
+			"est_s": 120
+		},
+		"flare": {
+			"flag": "--flare-check",
+			"args": [],
+			"owner_feature": "flare",
+			"est_s": 120
+		},
+		"dark-audio": {
+			"flag": "--dark-audio-check",
+			"args": [],
+			"needs": [
+				"audio"
+			],
+			"owner_feature": "dark audio",
+			"est_s": 120
+		},
+		"execution": {
+			"flag": "--execution-check",
+			"args": [],
+			"owner_feature": "executions",
+			"est_s": 120
+		},
+		"run": {
+			"flag": "--run-check",
+			"args": [],
+			"owner_feature": "run flow",
+			"est_s": 120
+		},
+		"wave2": {
+			"flag": "--wave2-check",
+			"args": [],
+			"owner_feature": "redesign S-7/S-14/S-10/B-6",
+			"est_s": 120
+		},
+		"crossroads": {
+			"flag": "--crossroads-check",
+			"args": [],
+			"owner_feature": "crossroads",
+			"est_s": 120
+		},
+		"grudge": {
+			"flag": "--grudge-check",
+			"args": [],
+			"owner_feature": "redesign N-8/I-7",
+			"est_s": 120
+		},
+		"meet": {
+			"flag": "--meet-check",
+			"args": [],
+			"owner_feature": "redesign U-11/BS-5/N-5",
+			"est_s": 120
+		},
+		"mbrun": {
+			"flag": "--mbrun-check",
+			"args": [],
+			"owner_feature": "redesign BS-1 run",
+			"est_s": 120
+		},
+		"navi": {
+			"flag": "--navi-check",
+			"args": [
+				"--navi=12"
+			],
+			"owner_feature": "Vitki run laws",
+			"est_s": 120
+		},
+		"navi-late": {
+			"flag": "--navi-late-check",
+			"args": [
+				"--navi=20"
+			],
+			"owner_feature": "Vitki late laws",
+			"est_s": 120
+		},
+		"story": {
+			"flag": "--story-check",
+			"args": [],
+			"owner_feature": "story",
+			"est_s": 120
+		},
+		"navi-story": {
+			"flag": "--navi-story-check",
+			"args": [],
+			"owner_feature": "story-layers 6",
+			"est_s": 120
+		},
+		"finale": {
+			"flag": "--finale-check",
+			"args": [],
+			"timeout_s": 600,
+			"owner_feature": "finale N-1/N-3",
+			"est_s": 486
+		},
+		"encounter": {
+			"flag": "--encounter-check",
+			"args": [],
+			"owner_feature": "encounters",
+			"est_s": 120
+		},
+		"features": {
+			"flag": "--features-check",
+			"args": [],
+			"owner_feature": "redesign U-8/U-13/U-10/A-10",
+			"est_s": 120
+		},
+		"l10n": {
+			"flag": "--l10n-check",
+			"args": [
+				"--lang=en"
+			],
+			"timeout_s": 900,
+			"est_s": 600,
+			"owner_feature": "localisation EN"
+		},
+		"l10n-150": {
+			"flag": "--l10n-check",
+			"args": [
+				"--lang=en",
+				"--text-scale=1.5"
+			],
+			"timeout_s": 900,
+			"est_s": 600,
+			"owner_feature": "UX-1 text scale 150%"
+		},
+		"music": {
+			"flag": "--out",
+			"args": [],
+			"save_mode": "slots",
+			"script": [
+				"-s",
+				"res://tests/integration/core/music_check.gd"
+			],
+			"needs": [
+				"audio"
+			],
+			"owner_feature": "music",
+			"est_s": 120
+		},
+		"navi-habits": {
+			"flag": "--out",
+			"args": [],
+			"script": [
+				"res://tests/integration/enemies/navi_habits_check.tscn"
+			],
+			"owner_feature": "navi habits",
+			"est_s": 120
+		},
+		"needle": {
+			"flag": "--needle-check",
+			"args": [],
+			"owner_feature": "N-4 / LD-3",
+			"est_s": 120
+		},
+		"slot-damage": {
+			"flag": "--out",
+			"args": [],
+			"save_mode": "slots",
+			"script": [
+				"-s",
+				"res://tests/integration/core/slot_damage_check.gd"
+			],
+			"owner_feature": "QA-08 damaged slot",
+			"est_s": 120
+		},
+		"late-chunks": {
+			"flag": "--late-chunks-check",
+			"args": [],
+			"owner_feature": "GD-06",
+			"est_s": 120
+		},
+		"death-story": {
+			"flag": "--death-story-check",
+			"args": [],
+			"owner_feature": "N-1/N-3/N-6",
+			"est_s": 120
+		},
+		"duo": {
+			"flag": "--duo-check",
+			"args": [
+				"--room=1"
+			],
+			"owner_feature": "SD-01/SD-05",
+			"est_s": 120
+		},
+		"light": {
+			"flag": "--light-check",
+			"args": [
+				"--tier=1"
+			],
+			"owner_feature": "CD-1/2/3/7",
+			"est_s": 120
+		},
+		"route": {
+			"flag": "--route-check",
+			"args": [],
+			"owner_feature": "GD-01 / LD-4",
+			"est_s": 120
+		},
+		"ux": {
+			"flag": "--ux-check",
+			"args": [
+				"--unlock-flow"
+			],
+			"owner_feature": "UX-2/3/7/8",
+			"est_s": 120
+		},
+		"weapons": {
+			"flag": "--weapons-check",
+			"args": [
+				"--room=1"
+			],
+			"owner_feature": "GD-04",
+			"est_s": 120
+		},
+		"perf": {
+			"flag": "--perf-check",
+			"args": [
+				"--perf-short"
+			],
+			"renderer": "headless",
+			"godot_args": [
+				"--disable-vsync"
+			],
+			"post": [
+				"python3",
+				"tools/perf/check_budgets.py",
+				"{dir}/perf-check-log.txt",
+				"headless"
+			],
+			"owner_feature": "perf budgets (T1)",
+			"est_s": 120
+		},
+		"arena-exit": {
+			"flag": "--arena-exit-check",
+			"args": [],
+			"timeout_s": 1800,
+			"owner_feature": "arena exit after every mini-boss and lair finisher, tiers 1-5 (Водяной dead end)",
+			"est_s": 1200
+		},
+		"room-frame": {
+			"flag": "--room-frame-check",
+			"args": [],
+			"timeout_s": 1800,
+			"owner_feature": "the hero in frame in every tall room, tiers 1-5",
+			"est_s": 1200
+		},
+		"cam": {
+			"flag": "--cam-check",
+			"args": [],
+			"owner_feature": "camera follow (CameraFollow) and fog wave discs",
+			"est_s": 120
+		},
+		"selftest-error": {
+			"flag": "--selftest-error-check",
+			"args": [],
+			"selftest": true,
+			"timeout_s": 30,
+			"owner_feature": "TD-01 harness self-test (script error must be RED, exit 3)",
+			"est_s": 120
+		}
+	}
+}

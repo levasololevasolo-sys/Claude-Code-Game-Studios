@@ -1,0 +1,232 @@
+{
+  "_note": "Летопись «Нечисть», one entry per kind (r4 ТЗ-WB-02; redesign-9 ND №9 «знание — сила»). kind_id of enemies.json -> omen (step 1, killed at least once: what the eye sees, the tell to watch for) and folk (step 2, kills >= tuning lore.habit_kills, the same threshold as the family laws: who it is by folk belief and what it fears, never against enemies.json _lore). A reskin («base») has its own text. _max_len = longest allowed line (two lines of the 600 px panel at 18 px). Read by CodexScreen.foe_text; checked by tests/unit/ui/codex_foes_test.gd. statue and kostnik are written although the codex hides them for now.",
+  "_max_len": 110,
+  "crawler": {
+    "omen_ru": "Низкая туша в тине, ржавые когти. Присел и зарычал — сейчас ринется по прямой.",
+    "omen_en": "A low hulk in weed with rusty claws. When it crouches and growls, it charges straight.",
+    "folk_ru": "Заложный покойник Топи: утонул без отпевания, и трясина сделала из него таран.",
+    "folk_en": "An unquiet dead man of the Bog: drowned without rites, the mire made a ram of him."
+  },
+  "bat": {
+    "omen_ru": "Рваные крылья, глаза маджентой. Висит сбоку и сверху, потом бьёт пике.",
+    "omen_en": "Ragged wings, magenta eyes. It hangs above and to the side, then dives.",
+    "folk_ru": "Летучая мышь Нави. Во тьме видит, а свету в глаза смотреть не может.",
+    "folk_en": "The bat of Nav. It sees in the dark but cannot look into the light."
+  },
+  "sentry": {
+    "omen_ru": "Тощий мертвец за дубовой доской выше головы. Спереди его не взять — зайди за спину.",
+    "omen_en": "A gaunt corpse behind an oak plank taller than he is. No way in from the front: get behind.",
+    "folk_ru": "Упырь встал из могилы и прихватил гробовую доску. Рассыплешь мак — сядет считать.",
+    "folk_en": "An upyr rose from his grave and took the coffin lid along. Spill poppy and he sits to count."
+  },
+  "thrower": {
+    "omen_ru": "Сгорбленный упырь с длинной рукой и комом тины. Бросает через головы своих.",
+    "omen_en": "A hunched upyr with a long arm and a clod of weed. He throws over the heads of his kin.",
+    "folk_ru": "Упырь со дна Топи: покоя не нашёл и швыряет в живых тем, чем его засыпало.",
+    "folk_en": "An upyr from the Bog floor: he found no rest and pelts the living with what buried him."
+  },
+  "bloat": {
+    "omen_ru": "Раздутый мертвец плывёт по воздуху. Раздулся ещё сильнее — сейчас лопнет.",
+    "omen_en": "A bloated corpse drifting through the air. When it swells even more, it bursts.",
+    "folk_ru": "Утопленника не хоронят на погосте: его прижимают осиной, чтобы не встал.",
+    "folk_en": "The drowned are not buried in the churchyard: they are pinned with aspen so they stay down."
+  },
+  "ringer": {
+    "omen_ru": "Высокая, как сухое дерево, голова-дупло с рыжим глазом. Аукнула — ищи за спиной.",
+    "omen_en": "Tall as a dead tree, a hollow for a head and one orange eye. When it calls, look behind you.",
+    "folk_ru": "Лесной дух: откликается «ау» и уводит с тропы. Сухое дерево помнит костёр.",
+    "folk_en": "A forest spirit: it answers «au» and leads you off the path. Dry wood remembers the fire."
+  },
+  "rootling": {
+    "omen_ru": "Пенёк на ножках, рожки-сучки. Ушёл в землю — по полу ползёт бугор.",
+    "omen_en": "A stump on little legs with twig horns. When it digs in, a bump crawls across the floor.",
+    "folk_ru": "Сын лешего, деревянный насквозь. Огня боится, как всякое сухое дерево.",
+    "folk_en": "The leshy's son, wooden through and through. It fears fire like any dry tree."
+  },
+  "wolf": {
+    "omen_ru": "Длинный низкий волк с гривой-иглами. Ходят парой: кусает и отскакивает.",
+    "omen_en": "A long, low wolf with a mane of needles. They come in pairs: bite and leap back.",
+    "folk_ru": "Волки Морены бегут в стужу за её санями. Соль на шкуре — и иней течёт.",
+    "folk_en": "Morena's wolves run behind her sleigh in the frost. Salt on the hide, and the rime runs."
+  },
+  "jelly": {
+    "omen_ru": "Ледяной колокол с маджентовым ядром. Где прогудел, там стынет лужа холода.",
+    "omen_en": "A bell of ice with a magenta core. Where it hums, a pool of cold sets.",
+    "folk_ru": "Дыхание стужи, что отбилось от зимы и бродит само. Соль его топит.",
+    "folk_en": "A breath of frost that strayed from winter and wanders alone. Salt melts it."
+  },
+  "knight": {
+    "omen_ru": "Тёмный витязь с белым взглядом. Стоит в защите, потом колет с разбега.",
+    "omen_en": "A dark knight with a white gaze. He stands on guard, then lunges with a run-up.",
+    "folk_ru": "Павший воин моста. Клятву «за соль живых не трогать» помнит, а живых забыл.",
+    "folk_en": "A fallen warrior of the bridge. He remembers his oath to stop at salt, but forgot the living."
+  },
+  "balvan": {
+    "omen_ru": "Соломенный болван с дубиной. Машет без хитрости, зато их много.",
+    "omen_en": "A straw dummy with a club. It swings without guile, but there are many of them.",
+    "folk_ru": "Масленичное чучело, которое не догорело. Огонь помнит и боится его.",
+    "folk_en": "A Maslenitsa effigy that never burned all the way. It remembers the fire and fears it."
+  },
+  "shishiga": {
+    "omen_ru": "Бесёнок по колено, на голове кочка с осокой. Прыгает и виснет на плечах.",
+    "omen_en": "A knee-high imp with a sedge tussock for a head. It leaps and clings to your shoulders.",
+    "folk_ru": "Мелкий бес болот и бань. Себя отродясь не видал: покажи зеркальце — обомлеет.",
+    "folk_en": "A small imp of bogs and bathhouses. It has never seen itself: show it a mirror and it freezes."
+  },
+  "bognitsa": {
+    "omen_ru": "Кочка с осокой и два тусклых глаза. Постоишь на ней — уйдёт из-под ног.",
+    "omen_en": "A sedge tussock with two dim eyes. Stand on it and it sinks from under you.",
+    "folk_ru": "Болотная дева, сестра мавок: прикидывается кочкой и тянет в трясину. Полынь ей горька.",
+    "folk_en": "A bog maiden, sister to the mavki: she poses as a tussock and drags you under. Wormwood is bitter to her."
+  },
+  "vodyanitsa": {
+    "omen_ru": "Высокая утопленница с волосами до пят. Запела — и стая оделась в тину.",
+    "omen_en": "A tall drowned woman with hair down to her heels. When she sings, her kin wear weed.",
+    "folk_ru": "Утопшая певунья. Спросит «полынь или петрушка?» — скажи «полынь», и сгинет.",
+    "folk_en": "A drowned singer. She asks «wormwood or parsley?» Say wormwood and she is gone."
+  },
+  "karachun": {
+    "omen_ru": "Старик-сугроб с посохом. Ударит в пол — по земле бегут ледяные иглы: прыгай.",
+    "omen_en": "A snowdrift old man with a staff. He strikes the floor and ice needles run: jump.",
+    "folk_ru": "Карачун — самый короткий день в году и злая стужа. Соль на дорогах ненавидит.",
+    "folk_en": "Karachun is the shortest day of the year and the cruel frost. He hates salt on the roads."
+  },
+  "snezhnitsa": {
+    "omen_ru": "Тонкая дева в кокошнике-снежинке. Три её иглы инея — и ты вмёрз.",
+    "omen_en": "A slender maiden in a snowflake crown. Three of her rime needles and you are frozen.",
+    "folk_ru": "Снегурка Морены, что так и не оттаяла. Соль ей хуже весны.",
+    "folk_en": "Morena's snow maiden who never thawed. Salt is worse to her than spring."
+  },
+  "sosulnik": {
+    "omen_ru": "Сосулька с маджентовым ядром под потолком. Дрогнула и тень на полу растёт — отойди.",
+    "omen_en": "An icicle with a magenta core under the ceiling. It trembles, a shadow grows: step away.",
+    "folk_ru": "Капель, что не дождалась весны и озлилась. Соль её точит.",
+    "folk_en": "A thaw-drip that never saw spring and turned spiteful. Salt eats it away."
+  },
+  "mara": {
+    "omen_ru": "Тёмная фигура в рваном покрывале. Тянет руки к павшим — и те встают изо льда.",
+    "omen_en": "A dark figure in a torn veil. She reaches for the fallen and they rise from the ice.",
+    "folk_ru": "Служанка Морены, морок и дурной сон. Мёртвых подымает, но дым полыни рвёт её чары.",
+    "folk_en": "Morena's handmaid, a haze and a bad dream. She raises the dead, but wormwood smoke breaks her spell."
+  },
+  "suchkovik": {
+    "omen_ru": "Живое дерево у стены, глаз светится. Рыжая полоса — сейчас полетит сук-копьё.",
+    "omen_en": "A living tree by the wall with a glowing eye. An orange line means a branch spear is coming.",
+    "folk_ru": "Старое дерево, в которое вселилась Навь. Сухое, огня боится.",
+    "folk_en": "An old tree that Nav moved into. It is dry and fears fire."
+  },
+  "lesavka": {
+    "omen_ru": "Старушонка-корешок под копной листьев. Свистнет — её стая бегает быстрее.",
+    "omen_en": "A root-crone under a heap of leaves. When she whistles, her kin run faster.",
+    "folk_ru": "Лесная внучка лешего, свистом сбивает путников с дороги. Полынный дым глушит свист.",
+    "folk_en": "The leshy's granddaughter, who whistles travellers off the road. Wormwood smoke chokes the whistle."
+  },
+  "zmeyonysh": {
+    "omen_ru": "Низкий ящер с тремя гребнями. Горло засветилось — сейчас плюнет огнём.",
+    "omen_en": "A low lizard with three crests. When its throat glows, it is about to spit fire.",
+    "folk_ru": "Змеёныш Горыныча, вылупился у моста из горячего камня. Зеркальный зайчик его слепит.",
+    "folk_en": "A hatchling of the Serpent, born from hot stone by the bridge. A mirror's glint blinds it."
+  },
+  "letavets": {
+    "omen_ru": "Огненная лента с крыльями-языками. Кружит над мостом и роняет огонь.",
+    "omen_en": "A fiery ribbon with wings of flame. It circles over the bridge, dropping fire.",
+    "folk_ru": "Огненный змей, что летает по ночам к тоскующим. Света в глаза не терпит.",
+    "folk_en": "The fiery serpent that flies by night to those who pine. It cannot bear light in its eyes."
+  },
+  "polkan": {
+    "omen_ru": "Полуконь с копьём и гривой-пламенем. Спереди колет, сзади лягает.",
+    "omen_en": "A half-horse with a spear and a mane of flame. He stabs in front and kicks behind.",
+    "folk_ru": "Полкан-богатырь из лубочных сказок, конь до пояса. В Нави забыл, за кого бился.",
+    "folk_en": "Polkan, the hero of the chapbook tales, horse to the waist. In Nav he forgot whom he fought for."
+  },
+  "ognevitsa": {
+    "omen_ru": "Худая дева в рубахе, волосы дыбом. Трясётся — и её огонёк сам ищет тебя.",
+    "omen_en": "A thin maiden in a shift, hair on end. She shakes, and her ember seeks you out.",
+    "folk_ru": "Одна из сестёр-лихорадок, что трясут людей. Огневица жжёт жаром.",
+    "folk_en": "One of the fever sisters who make people shake. Ognevitsa burns with heat."
+  },
+  "anchutka": {
+    "omen_ru": "Беспятый бесёнок с хвостом. Тянет к раненым огненную струну и лечит их — встань на неё.",
+    "omen_en": "A heelless imp with a tail. He stretches a fiery cord to the wounded to heal them: step into it.",
+    "folk_ru": "Беспятый бес: пятку ему волк откусил. Своего отражения боится.",
+    "folk_en": "The heelless imp: a wolf bit off his heel. He fears his own reflection."
+  },
+  "shulikun": {
+    "omen_ru": "Острая голова, кочерга и горшок углей. Ходят гурьбой и тянут к себе крюком.",
+    "omen_en": "A pointed head, a poker and a pot of coals. They come in a crowd and hook you in.",
+    "folk_ru": "Святочный бес: на Святки выходит из воды с огнём в горшке. Зеркальце его пугает.",
+    "folk_en": "A Yuletide imp: at Svyatki it climbs out of the water with fire in a pot. A mirror scares it."
+  },
+  "bone_warrior": {
+    "omen_ru": "Скелет за щитом, в клочьях доспеха. В лоб его не пробить.",
+    "omen_en": "A skeleton behind a shield, in rags of armour. No way through from the front.",
+    "folk_ru": "Ратник Кощеева войска: смерть его не взяла, его взял Кощей. Мимо мака не пройдёт.",
+    "folk_en": "A soldier of Koschei's host: death did not take him, Koschei did. He cannot pass spilled poppy."
+  },
+  "bone_archer": {
+    "omen_ru": "Скелет в капюшоне, лук выше него самого. Держится от тебя подальше.",
+    "omen_en": "A hooded skeleton with a bow taller than itself. It keeps its distance from you.",
+    "folk_ru": "Костяной стрелок Кощея, тетиву сплёл из своих жил. Мак сбивает его со счёта.",
+    "folk_en": "Koschei's bone archer, his bow strung with his own sinew. Poppy throws off his count."
+  },
+  "vran": {
+    "omen_ru": "Крупный ворон, в лапах что-то блестит. Хватает угли с пола и уносит.",
+    "omen_en": "A great raven with something shiny in its claws. It grabs embers off the floor and flies.",
+    "folk_ru": "Ворон Кощея, носит добычу в его кладовую. Зеркальный зайчик его ослепит.",
+    "folk_en": "Koschei's raven, carrying loot to his storeroom. A mirror's glint will blind it."
+  },
+  "kladovik": {
+    "omen_ru": "Низкий горбун с сундуком на спине и ключами. Затряс ключами — вешает на тебя долг.",
+    "omen_en": "A squat hunchback with a chest on his back and keys. When he jingles them, you owe a debt.",
+    "folk_ru": "Хранитель клада: кто взял чужое, платит вдвойне. Бес, зеркальца боится.",
+    "folk_en": "The keeper of a hoard: whoever takes what is not his pays double. An imp, he fears the mirror."
+  },
+  "statue": {
+    "omen_ru": "Витязь из зелёной бронзы, лицо без глаз. Идёт, пока ты к нему спиной.",
+    "omen_en": "A knight of green bronze with an eyeless face. It moves while your back is turned.",
+    "folk_ru": "Кощеев пленник, обращённый в камень. Клятву соли помнит и камнем.",
+    "folk_en": "Koschei's captive turned to stone. Even as stone he remembers the salt oath."
+  },
+  "kostnik": {
+    "omen_ru": "Мелкий скелет с большим черепом. Рассыпался — через миг соберётся снова: добей кучку.",
+    "omen_en": "A small skeleton with a big skull. It falls apart, then rebuilds itself: finish the heap.",
+    "folk_ru": "Кости тех, кого не схоронили. Повадка упыриная: рассыплешь мак — сядет считать.",
+    "folk_en": "The bones of the unburied. An upyr's habit: spill poppy and it sits down to count."
+  },
+  "bagnik": {
+    "omen_ru": "Горбатая туша в иле и камыше. Ринется из грязи по прямой.",
+    "omen_en": "A humped hulk of silt and reed. It charges out of the mud in a straight line.",
+    "folk_ru": "Дух багна, топкого места: сидит в иле и топит скотину. Осина держит его в земле.",
+    "folk_en": "The spirit of the bagno, the quaking mire: it sits in silt and drowns cattle. Aspen holds it down."
+  },
+  "yrka": {
+    "omen_ru": "Тощий длинноногий волк-тень с жёлтыми глазами. Кидается из темноты.",
+    "omen_en": "A gaunt, long-legged shadow wolf with yellow eyes. It springs out of the dark.",
+    "folk_ru": "Ырка — дух убитого в поле, охотится ночью на одиноких. Свету в глаза не смотрит.",
+    "folk_en": "Yrka is the ghost of one slain in the field, hunting lone walkers by night. It cannot face light."
+  },
+  "vyuzhnitsa": {
+    "omen_ru": "Белая дева в юбке-веере. Метёт иглами, как вьюга.",
+    "omen_en": "A white maiden in a fan of a skirt. She sweeps needles like a blizzard.",
+    "folk_ru": "Сестра Снежницы, что пляшет в метель. Соль на подоле — и вьюга тает.",
+    "folk_en": "Snezhnitsa's sister, who dances in the snowstorm. Salt on her hem and the blizzard melts."
+  },
+  "blud": {
+    "omen_ru": "Высокий лесной дух о двух лицах. Аукнет одним, ударит другим, из-за спины.",
+    "omen_en": "A tall forest spirit with two faces. It calls with one and strikes from behind with the other.",
+    "folk_ru": "Блуд водит кругами: кто ему попался, тот и заблудился. Сухое дерево, огня боится.",
+    "folk_en": "Blud leads you round in circles, and whoever he catches is lost. Dry wood, he fears fire."
+  },
+  "veshtitsa": {
+    "omen_ru": "Ночная летунья с распущенными чёрными волосами. Кружит и плюётся.",
+    "omen_en": "A night flyer with loose black hair. She circles and spits.",
+    "folk_ru": "Ведьма, что ночью оборачивается птицей. Пусти ей зеркальный зайчик в очи.",
+    "folk_en": "A witch who turns into a bird by night. Send a mirror's glint into her eyes."
+  },
+  "znamenosets": {
+    "omen_ru": "Упырь за щитом, за спиной тёмное знамя. Спереди его не взять.",
+    "omen_en": "An upyr behind a shield with a dark banner at his back. No way in from the front.",
+    "folk_ru": "Нёс знамя Кощеева полка и не бросил его и после смерти. Упырь: мак его собьёт.",
+    "folk_en": "He carried the banner of Koschei's regiment and kept it after death. An upyr: poppy throws him off."
+  }
+}

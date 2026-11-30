@@ -33,6 +33,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	size = Vector2(1920, 1080)
 	input = ChoiceInput.make(Tune.f("screen_input_lock"))
+	BuildInfo.add_label(self, true)  # DO-02: the build stamp, bottom-centre, so a bug shot carries the commit
 	get_tree().paused = true
 
 func _process(dt: float) -> void:

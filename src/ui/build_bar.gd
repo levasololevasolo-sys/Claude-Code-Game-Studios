@@ -76,7 +76,7 @@ func _draw() -> void:
 	var r := float(cfg.get("r", 26.0))
 	var gap := float(cfg.get("gap", 22.0))
 	var rw := float(cfg.get("ring_w", 5.0))
-	var labels: Dictionary = cfg.get("labels", {})
+	var labels: Dictionary = RunBuild.SLOT_LABEL  # r4 ТЗ-UX-12: one name per slot (build_slots.json)
 	var font := UiFont.get_font()
 	var x := r
 	# UX-2: empty slots are not drawn in the first run.

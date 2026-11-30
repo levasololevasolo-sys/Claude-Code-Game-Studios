@@ -237,6 +237,10 @@ func play_step(step: Dictionary) -> void:
 			col = Color(cs)
 		elif who == "hero":
 			col = Color("#9FC6E0")
+		if step.has("head"):  # r4 ТЗ-WR-01: one of Горыныч's heads speaks
+			var hp := StoryRules.chorus_parts({ "parts": [{ "head": String(step.head), "ru": text }] }, StoryRules.chorus_cfg())
+			speaker = String(hp[0].name)
+			col = hp[0].colour
 	if step.has("choice"):  # §4.3.11: the one two-button choice («перейти / остаться»)
 		var ids: Array = []
 		var opts: PackedStringArray = []
