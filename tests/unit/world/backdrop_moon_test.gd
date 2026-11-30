@@ -62,3 +62,31 @@ func test_surface_grounds_counts_an_open_sky_room_below_band_zero() -> void:
 	# Assert: band 0 and the sky room, not the closed band 1 room.
 	assert_int(g.size()).is_equal(2)
 	assert_float(float(g[1].x0)).is_equal(640.0)
+
+## Time of day: the moon layer shows the moon, the sun or nothing.
+
+func test_sky_body_spec_moon_keeps_the_layer() -> void:
+	# Arrange
+	var spec := {"kind": "moon", "tex": "m.webp", "x": 0.7, "size": 150}
+	# Act
+	var out := Backdrop.sky_body_spec(spec, "moon", {"tex": "s.webp"})
+	# Assert
+	assert_dict(out).is_equal(spec)
+
+func test_sky_body_spec_none_is_empty() -> void:
+	assert_dict(Backdrop.sky_body_spec({"tex": "m.webp"}, "none", {"tex": "s.webp"})).is_empty()
+
+func test_sky_body_spec_sun_takes_defaults_moon_place_and_own_overrides() -> void:
+	# Arrange
+	var spec := {"kind": "moon", "tex": "m.webp", "x": 0.3, "y": -400, "scale": 0.02, "size": 150, "glow": "#aaaaff", "sun": {"size": 90}}
+	var sun := {"_note": "n", "tex": "s.webp", "size": 110, "glow": "#fff0c0"}
+	# Act
+	var out := Backdrop.sky_body_spec(spec, "sun", sun)
+	# Assert
+	assert_str(String(out.tex)).is_equal("s.webp")
+	assert_str(String(out.glow)).is_equal("#fff0c0")
+	assert_float(float(out.x)).is_equal(0.3)
+	assert_float(float(out.scale)).is_equal(0.02)
+	assert_float(float(out.y)).is_equal(-400.0)
+	assert_int(int(out.size)).is_equal(90)
+	assert_bool(out.has("_note")).is_false()

@@ -11,6 +11,14 @@
     "light_a": 0.45,
     "light_drop": 160
   },
+  "sun": {
+    "_note": "Time of day: what the moon layer shows when Backdrop.sky_body is \"sun\" (day locations). Same keys as a moon layer (tex = assets/art/backgrounds/sun.webp from tools/asset-pipeline/navart/sun_disc.py, size px across, glow = halo colour, halo_k ring alpha multiplier, bright disc multiplier); x, y and scale come from the location's moon layer, and a moon layer's own \"sun\" object overrides any of these.",
+    "tex": "res://assets/art/backgrounds/sun.webp",
+    "size": 110,
+    "glow": "#fff0c0",
+    "halo_k": 1.3,
+    "bright": 1.0
+  },
   "moon_halo": {
     "_note": "LR-30: the one moon of a location is a layer of kind moon (Backdrop._moon: tex = <loc>/moon.webp cut by tools/asset-pipeline/navart/moon_layer.py, which also painted the moons out of the far layers; scale = scroll, size = px across, x = screen share at the level start, y = px above the floor, glow = halo colour, optional bright = disc brightness multiplier and halo_k = ring alpha multiplier). rings = additive halo [size × moon radius, alpha]; light_k × moon radius = the spot the darkness opens round the moon (LevelBackdrop.MoonLights, alpha light_a).",
     "light_k": 4.0,

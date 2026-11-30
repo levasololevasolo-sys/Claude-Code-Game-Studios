@@ -305,6 +305,11 @@ var start_x: float = HALF_VIEW.x
 ## Moons laid by _moon: [{node: Sprite2D at the moon centre, r: radius px}],
 ## for the darkness to open a moonlit spot (LevelBackdrop.MoonLights).
 var moons_at: Array = []
+## What the "moon" layer shows (time of day, thread «Убрать тьму»): "moon",
+## "sun" (visuals.json "sun" block over the layer's own optional "sun" keys)
+## or "none". Set before build(); the time-of-day code reads it from
+## TimeOfDay.sky_body() of the location's time.
+var sky_body: String = "moon"
 
 const VIEW_W: float = 1280.0
 
@@ -318,7 +323,27 @@ static func moon_layer_x(sx: float, cam_x: float, s: float) -> float:
 ## on its own nearly still layer, `size` px across, at screen share `x` when the
 ## level starts and `y` px above the floor, with additive halo rings
 ## (visuals.json "moon_halo"). False when the image is missing.
+## The sky body spec of a moon layer for `body`: the layer itself for the
+## moon, the visuals.json "sun" block with the layer's "sun" keys over it for
+## the sun (the moon's x and scale stay), {} for "none". Pure.
+static func sky_body_spec(spec: Dictionary, body: String, sun_defaults: Dictionary) -> Dictionary:
+	match body:
+		"none":
+			return {}
+		"sun":
+			var out := sun_defaults.duplicate()
+			out.erase("_note")
+			for k: String in ["x", "y", "scale", "kind"]:
+				if spec.has(k) and not out.has(k):
+					out[k] = spec[k]
+			var own: Variant = spec.get("sun", {})
+			if own is Dictionary:
+				out.merge(own as Dictionary, true)
+			return out
+	return spec
+
 func _moon(par: Parallax2D, holder: Node2D, spec: Dictionary, ground: float) -> bool:
+	spec = sky_body_spec(spec, sky_body, Tune.table("visuals").get("sun", {}))
 	var path := String(spec.get("tex", ""))
 	if path == "" or not ResourceLoader.exists(path):
 		return false
