@@ -65,7 +65,7 @@ func _draw() -> void:
 	if s:
 		wide = maxf(wide, TEXT_X + font.get_string_size(Loc.t(s.title()), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(24)).x + 70.0)
 	elif show_u:
-		wide = maxf(wide, 40.0 + font.get_string_size(Loc.t(NO_SUB), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(SMALL)).x)
+		wide = maxf(wide, 40.0 + 24.0 * (GameSettings.text_mult - 1.0) + font.get_string_size(Loc.t(NO_SUB), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(SMALL)).x)
 	wide = minf(wide + 14.0, W)
 	_wide = wide
 	draw_rect(Rect2(0, 0, wide, (124 if show_u else 64) * _k), Color(0.03, 0.05, 0.06, 0.72))
@@ -81,7 +81,7 @@ func _draw() -> void:
 		return
 	key_cap(self, font, Vector2(8, 80 * _k), "U")
 	if s == null:
-		draw_string(font, Vector2(40, 101 * _k), Loc.t(NO_SUB), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(SMALL), Color(0.95, 0.93, 0.87, 0.85))
+		draw_string(font, Vector2(40 + 24.0 * (_k - 1.0), 101 * _k), Loc.t(NO_SUB), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(SMALL), Color(0.95, 0.93, 0.87, 0.85))
 		return
 	if _si:
 		draw_texture_rect(_si, Rect2(40, 66 * _k, ICON, ICON), false)
