@@ -325,6 +325,10 @@ func _ready() -> void:
 	_boss_pos = boss.position if boss else Vector2.ZERO
 	if boss:
 		defeat_line = boss.story_line("defeat")
+		# r4 ТЗ-WR-01: the finisher screen shows a chorus line whole, head by head
+		if not boss.line_queue.is_empty():
+			defeat_line = "  ".join(PackedStringArray([defeat_line] + Array(boss.line_queue)))
+			boss.line_queue.clear()
 	# Load the art now: a texture first loaded in _draw stays blank on the
 	# compatibility renderer (see Chest).
 	for k: String in row:
