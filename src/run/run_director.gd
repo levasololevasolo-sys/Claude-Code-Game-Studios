@@ -1725,7 +1725,8 @@ func _on_enemy_killed(enemy: Node2D, _hit: RefCounted) -> void:
 		var em := CrossroadsRules.mod(_fate(), "embers_mult")
 		var ke := 0
 		if not e.ice_copy and em > 0.0:
-			ke = maxi(1, roundi(float(e.stats.get("embers", 0)) * Difficulty.cap_embers(Difficulty.embers_mult() * em * RodRunes.loot_mult(build), Difficulty.table()) * EnvExecution.ember_mult(e)))
+			# kill_embers_mult: the fewer-mobs compensation (tuning.json), outside the difficulty cap.
+			ke = maxi(1, roundi(float(e.stats.get("embers", 0)) * Difficulty.cap_embers(Difficulty.embers_mult() * em * RodRunes.loot_mult(build), Difficulty.table()) * EnvExecution.ember_mult(e) * Tune.f("kill_embers_mult")))
 			run.embers += ke
 		var kr := 0
 		if game.rng.stream("loot").randf() < Tune.f("res_drop"):
