@@ -396,6 +396,10 @@ func _ready() -> void:
 			var bgc: Node = (load("res://tests/integration/visual/bg_check_driver.gd") as GDScript).new()
 			bgc.set("out_dir", a.trim_prefix("--bg-check="))
 			add_child(bgc)
+		elif a.begins_with("--sky-check="):
+			var skc: Node = (load("res://tests/integration/visual/sky_check_driver.gd") as GDScript).new()
+			skc.set("out_dir", a.trim_prefix("--sky-check="))
+			add_child(skc)
 		elif a.begins_with("--seal-check="):
 			var slc: Node = (load("res://tests/integration/visual/seal_check_driver.gd") as GDScript).new()
 			slc.set("out_dir", a.trim_prefix("--seal-check="))

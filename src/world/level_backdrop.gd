@@ -43,6 +43,7 @@ func build(l: LevelRoom, vis: Dictionary, s: Dictionary) -> void:
 	_ground = ground_at(_surf, (float(entry.x) + 0.5) * lr.mw * lr.cell, g0, g0)
 	backdrop = Backdrop.new()
 	backdrop.level_width = lr.cols * lr.cell
+	backdrop.start_x = (float(entry.x) + 0.5) * lr.mw * lr.cell
 	add_child(backdrop)
 	backdrop.build(vis, _ground, _ground - 1200.0)
 	_add_landmarks(vis)
@@ -51,6 +52,11 @@ func build(l: LevelRoom, vis: Dictionary, s: Dictionary) -> void:
 			_tinted.append(li.par)
 	_build_cave()
 	_add_foreground(vis)
+	if not backdrop.moons_at.is_empty():
+		var ml := MoonLights.new()
+		ml.moons = backdrop.moons_at
+		ml.spec = Tune.table("visuals").get("moon_halo", {})
+		add_child(ml)
 
 ## The foreground band of ink reeds and fog at the bottom of the screen (А-5 lite).
 func _add_foreground(vis: Dictionary) -> void:
@@ -89,12 +95,13 @@ func _add_landmarks(vis: Dictionary) -> void:
 			z = maxi(z, (li.par as Parallax2D).z_index + 1)
 	backdrop.add_layer(lp, s, z, _ground)
 
-## Floor of each surface (band 0) room: the lowest standing surface inside it,
-## else its top module's bottom row. Pure (tested).
+## Floor of each surface room (band 0, or flagged "sky" by the level generator:
+## an open-topped room, level-review-2026-11-30 §5.1): the lowest standing
+## surface inside it, else its top module's bottom row. Pure (tested).
 static func surface_grounds(level: Dictionary, surfaces: Array, mw: int, mh: int, cell: float) -> Array:
 	var out: Array = []
 	for r: Dictionary in level.get("rooms", []):
-		if int(r.get("band", 0)) != 0:
+		if int(r.get("band", 0)) != 0 and not bool(r.get("sky", false)):
 			continue
 		var rect := Rect2(float(r.x) * mw * cell, float(r.y) * mh * cell, float(r.w) * mw * cell, float(r.h) * mh * cell)
 		var g := -INF
@@ -194,3 +201,31 @@ class CaveRect:
 	var size: Vector2 = Vector2.ZERO
 	func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), Color.WHITE)
+
+## The painted moons as light spots of the darkness (group "vfx_lights", like
+## VfxLamps): the darkness opens a soft spot of light_k × the moon radius
+## around each moon on screen, so the moon and the sky round it glow through
+## the surface darkness (LR-30). Visual only.
+class MoonLights:
+	extends Node
+	## Backdrop.moons_at.
+	var moons: Array = []
+	## visuals.json "moon_halo" (light_k, light_a).
+	var spec: Dictionary = {}
+	func _ready() -> void:
+		add_to_group(&"vfx_lights")
+	func light_spots() -> Array[Vector4]:
+		var out: Array[Vector4] = []
+		var cam := get_viewport().get_camera_2d()
+		if cam == null:
+			return out
+		var view := Rect2(cam.get_screen_center_position() - Vector2(1200, 700), Vector2(2400, 1400))
+		for m: Dictionary in moons:
+			var n := m.node as Node2D
+			if n == null or not n.is_visible_in_tree():
+				continue
+			var at := n.global_position
+			var r := float(m.r) * float(spec.get("light_k", 4.0))
+			if view.grow(r).has_point(at):
+				out.append(Vector4(at.x, at.y, r, float(spec.get("light_a", 0.85))))
+		return out
