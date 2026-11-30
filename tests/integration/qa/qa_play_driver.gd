@@ -201,6 +201,8 @@ func _hook_damage() -> void:
 
 func _on_enemy_damaged(e: Enemy, amount: float, hit: Hit) -> void:
 	var k: String = Hit.Kind.keys()[hit.kind] if hit else "?"
+	if hit and hit.tag != "":
+		k += ":" + hit.tag
 	if hit and hit.kind == Hit.Kind.STRIKE and world.player and world.player.weapon:
 		k = "STRIKE:" + world.player.weapon.id
 	if d and d.run:

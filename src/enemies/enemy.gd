@@ -1263,6 +1263,12 @@ func _say(text: String, god: String, always: bool = false) -> void:
 	status.say(text, god, Tune.f("status_word_time"), Tune.f("status_word_cd"), always)
 
 ## A status-made hit on this enemy (discharge, burst, burn tick, duo effects).
+## _status_hit with Hit.tag set, so damage can be told apart by source (balance pass 7).
+func _status_hit_t(tag: String, kind: Hit.Kind, dmg: float, ctx: Dictionary) -> Hit:
+	var h := _status_hit(kind, dmg, ctx)
+	h.tag = tag
+	return h
+
 func _status_hit(kind: Hit.Kind, dmg: float, ctx: Dictionary) -> Hit:
 	var h := Hit.make(kind, dmg, position.x, 0.0)
 	h.nested = true
@@ -1341,7 +1347,7 @@ func steam(ctx: Dictionary) -> void:
 	var targets: Array[Enemy] = [self]
 	targets.append_array(_around(Tune.f("steam_r")))
 	for o in targets:
-		var h := _status_hit(Hit.Kind.STATUS, Tune.f("steam_dmg") * k, ctx)
+		var h := _status_hit_t("steam", Hit.Kind.STATUS, Tune.f("steam_dmg") * k, ctx)
 		o.hurt(h)
 
 ## Купальская ночь (duo_kupala_night, ТЗ SD-01): while the hero is below
@@ -1412,7 +1418,7 @@ func _bolt(first: Enemy, from: Vector2, jumps: int, ctx: Dictionary, fed: bool, 
 	for i in chain.size():
 		var e := chain[i]
 		var idx := i if first else i + 1  # a corpse bolt has no origin: every target is a jump
-		var h := _status_hit(Hit.Kind.STATUS, StatusSet.discharge_dmg(Tune.f("shock_dmg"), idx,
+		var h := _status_hit_t("shock", Hit.Kind.STATUS, StatusSet.discharge_dmg(Tune.f("shock_dmg"), idx,
 			e.status.cursed(), 0.0, Tune.f("shock_jump_mult")) * k, ctx)
 		if duos.has("duo_firestorm") and (idx == 0 or not fed):
 			h.burn = Tune.f("burn_time")
@@ -1440,7 +1446,7 @@ func cut_burst(k: float) -> float:
 		return 0.0
 	status.add_fx("burst", Tune.f("status_fx_time") * 1.5)
 	_say("ВСКРЫТ", "stribog", true)
-	return hurt(_status_hit(Hit.Kind.STATUS, StatusSet.burst_dmg(Tune.f("cut_burst"), n, k), status_ctx()))
+	return hurt(_status_hit_t("cuts", Hit.Kind.STATUS, StatusSet.burst_dmg(Tune.f("cut_burst"), n, k), status_ctx()))
 
 ## One status tick: burn damage, firestorm feed, firewind spread.
 func _tick_status(dt: float) -> void:
@@ -1483,7 +1489,7 @@ func _status_death(ctx: Dictionary) -> void:
 		var dmg := float(brow.get("dmg", 22.0)) * float((duos["duo_pyre"] as Dictionary).get("dmg_mult", 2.0))
 		status.add_fx("burst", Tune.f("status_fx_time") * 1.5)
 		for o in _around(float(brow.get("radius", 125.0))):
-			o.hurt(_status_hit(Hit.Kind.STATUS, dmg, ctx))
+			o.hurt(_status_hit_t("death_spread", Hit.Kind.STATUS, dmg, ctx))
 	if duos.has("duo_cleanse") and status.rooted() and status.burning():
 		_burn_around(float((duos["duo_cleanse"] as Dictionary).get("r", 150.0)), Tune.f("burn_time"), ctx)
 	var gd := int(get_meta(&"gloom_depth", 0))
@@ -1517,7 +1523,7 @@ func _gloom_burst(ctx: Dictionary, depth: int) -> void:
 		world.add_ring(center(), r)
 	var hits := _around(r)
 	for o in hits:
-		var h := _status_hit(Hit.Kind.STATUS, dmg, ctx)
+		var h := _status_hit_t("gloom", Hit.Kind.STATUS, dmg, ctx)
 		if not dn.is_empty():
 			h.curse = Tune.f("curse_time") * float(dn.get("curse", 0.6))
 		var g := DuoRules.gloom_on_cursed(duos, o.status.cursed(), Tune.f("gloom_time"))

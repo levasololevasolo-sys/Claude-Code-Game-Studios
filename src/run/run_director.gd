@@ -1300,6 +1300,17 @@ func _on_revived() -> void:
 	_note("revive: token spent (%d used)" % run.revives_used)
 
 ## Words for the killing blow of the run summary: "выстрел, 14 урона" (pure).
+## [killer_id, name] of a level hazard that struck the hero, or [] (balance
+## pass 7: fire-vent deaths on location 4 were logged with no killer).
+static func hazard_killer(src: Node) -> Array:
+	if src is FireVent:
+		return ["fire_vent", "огненная отдушина"]
+	if src is ChainPendulum:
+		return ["pendulum", "маятник на цепи"]
+	if src is SmorodinaFire:
+		return ["smorodina_fire", "огонь Смородины"]
+	return []
+
 static func blow_text(hit: Hit) -> String:
 	if hit == null:
 		return ""
@@ -1316,6 +1327,9 @@ func _on_died(hit: Hit) -> void:
 	elif src is Trap:
 		run.killed_by = (src as Trap).title()
 		run.killer_id = "trap"
+	elif hazard_killer(src) != []:
+		run.killer_id = hazard_killer(src)[0]
+		run.killed_by = hazard_killer(src)[1]
 	else:
 		run.killed_by = "неизвестно"
 	run.killed_how = blow_text(hit)

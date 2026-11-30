@@ -1041,6 +1041,7 @@ func _curse_blast(e: Enemy) -> void:
 			continue
 		var hit := Hit.make(Hit.Kind.STATUS, Tune.f("strike_dmg") * float(r.get("blast_k", 1.5)), e.position.x, 0.0)
 		hit.source = self
+		hit.tag = "curse_blast"
 		hit.nested = true
 		hit.curse = Tune.f("curse_time") * float(r.get("curse_k", 0.5))
 		o.hurt(hit)

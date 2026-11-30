@@ -31,3 +31,11 @@ func test_kikimora_touch_is_free_while_she_sinks_or_lies_open() -> void:
 func test_kikimora_touch_still_hurts_while_she_walks_or_lunges() -> void:
 	for state: String in ["walk", "lunge"]:
 		assert_bool(KikimoraBoss.touch_off(state)).override_failure_message(state).is_false()
+
+func test_fire_vent_death_names_its_killer() -> void:
+	var vent: FireVent = auto_free(FireVent.new())
+	assert_array(RunDirector.hazard_killer(vent)).is_equal(["fire_vent", "огненная отдушина"])
+
+func test_enemy_is_not_a_hazard_killer() -> void:
+	var n: Node2D = auto_free(Node2D.new())
+	assert_array(RunDirector.hazard_killer(n)).is_empty()
