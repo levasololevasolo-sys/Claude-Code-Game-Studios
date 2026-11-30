@@ -9,7 +9,8 @@
 ## timer (a quantized stinger, a music fade) started a player again inside the
 ## wait, and the leak gate went red at random (mus_swamp*.ogg, amb_swamp.wav,
 ## OggPacketSequencePlayback). quit() now:
-## 1. turns off processing of the whole tree, so no script starts audio again;
+## 1. turns off processing of the whole tree and closes the Audio autoload and
+##    its music (`closed`), so no script or delayed cue starts audio again;
 ## 2. stops every player, clears its stream and keeps a weak reference to each
 ##    playback it had;
 ## 3. waits until every one of those playbacks is freed by the AudioServer and
@@ -37,6 +38,14 @@ static func quit(node: Node, code: int = 0) -> void:
 	for n in tree.root.find_children("*", "Node", true, false):
 		if n.process_mode == Node.PROCESS_MODE_ALWAYS or n.process_mode == Node.PROCESS_MODE_WHEN_PAUSED:
 			n.process_mode = Node.PROCESS_MODE_DISABLED
+	# Delayed cues (SceneTreeTimers fire whatever the process mode) must not
+	# start a sound after the last look: the Audio autoload and its music close.
+	var au := tree.root.get_node_or_null("Audio")
+	if au:
+		au.set("closed", true)
+		var mu: Variant = au.get("music")
+		if mu is Object and is_instance_valid(mu):
+			(mu as Object).set("closed", true)
 	var refs := stop_audio(tree.root)
 	var waited := 0.0
 	while waited < MAX_WAIT_S:
@@ -47,7 +56,26 @@ static func quit(node: Node, code: int = 0) -> void:
 			break
 	if _alive(refs):
 		push_warning("CheckExit: audio playbacks still held after %.1f s" % MAX_WAIT_S)
+	# An observation for run_checks.sh, which prints it under a leak at exit.
+	print("[check-exit] %s" % exit_note(tree.root, refs, waited))
 	tree.quit(code)
+
+## One line on the state the check quits in: object and resource counts, the
+## playbacks still held, and every audio player that still has a stream.
+static func exit_note(root: Node, refs: Array[WeakRef], waited: float) -> String:
+	var held := 0
+	for r in refs:
+		if r.get_ref() != null:
+			held += 1
+	var with_stream: Array[String] = []
+	for t in PLAYER_TYPES:
+		for p in root.find_children("*", t, true, false):
+			if p.stream != null or p.playing:
+				with_stream.append("%s(%s%s)" % [p.get_path(), p.stream.resource_path if p.stream else "-", " playing" if p.playing else ""])
+	return "waited %.2f s, objects %d, resources %d, playbacks held %d/%d, players with a stream: %s" % [
+		waited, int(Performance.get_monitor(Performance.OBJECT_COUNT)),
+		int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)), held, refs.size(),
+		", ".join(with_stream) if not with_stream.is_empty() else "none"]
 
 ## Stops every audio player under `root` (internal children too), clears its
 ## stream and returns weak references to the playbacks it held.

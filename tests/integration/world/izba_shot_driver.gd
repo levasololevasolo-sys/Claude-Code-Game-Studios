@@ -43,7 +43,7 @@ func _run() -> void:
 	await _same_room_two_seeds(1)
 	await _fork_idols(1)
 	FileAccess.open(out_dir.path_join("log.txt"), FileAccess.WRITE).store_string("\n".join(_log) + "\n")
-	get_tree().quit()
+	CheckExit.quit(self)
 
 func _do(tier: int) -> void:
 	var loc: Dictionary = Tune.table("locations").get(str(tier), {})

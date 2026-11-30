@@ -47,7 +47,7 @@ func _ready() -> void:
 			print("  %-26s mean %7.2f  min %6.2f  max %6.2f" % [k, sum / v.size(), v[0], v[-1]])
 		for k: String in viol:
 			print("  VIOLATION %s: %d" % [k, int(viol[k])])
-	get_tree().quit()
+	CheckExit.quit(self)
 
 func _add(acc: Dictionary, k: String, v: float) -> void:
 	if not acc.has(k):

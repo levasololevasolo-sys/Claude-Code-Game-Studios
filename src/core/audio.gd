@@ -59,6 +59,9 @@ var _watch: Array[Dictionary] = []
 var _screens: Array[Dictionary] = []
 ## Current location key of the ambient / footsteps ("base", "swamp"...).
 var surface: String = "base"
+## True once the game is closing (CheckExit): no new sound starts, so a delayed
+## cue (a timer that fires on the way out) cannot leave a playback at exit.
+var closed: bool = false
 
 func _init() -> void:
 	config = load_config(CONFIG_PATH)
@@ -293,6 +296,8 @@ func _free_player(pool: Array, positional: bool, prio: int = 1) -> Node:
 	return pool[pick]
 
 func _start(p: Node, stream: AudioStream, row: Dictionary, pitch: float) -> void:
+	if closed:
+		return
 	p.set("stream", stream)
 	p.set("bus", StringName(String(row.get("bus", "SFX"))))
 	p.set("volume_db", float(row.get("db", 0.0)))
@@ -316,6 +321,8 @@ func _stream(file: String, loop: bool) -> AudioStream:
 ## Cross-fades the ambient bed to location `key` (audio.json `ambient`; "" = silence).
 func set_ambient(key: String) -> void:
 	surface = key
+	if closed:
+		return
 	var id := lookup(config, "ambient", key)
 	if id == _amb_id or _amb.is_empty():
 		return

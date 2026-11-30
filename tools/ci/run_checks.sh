@@ -175,6 +175,11 @@ for name in "${CHECKS[@]}"; do
 		grep -h -v -E "^\s*[0-9]+ FAILS?\s*$" "$dir"/*-log.txt 2>/dev/null | grep "FAIL" | head -5 | sed "s/^/      /"
 		grep -h -A2 "SCRIPT ERROR" "$dir/stdout.txt" | head -6 | sed 's/^/      /'
 		grep -h -E "$LEAK_RE" "$dir/stdout.txt" | head -3 | sed 's/^/      leak: /'
+		# what the check quit in, and the last lines before the leak report
+		if grep -Eq "$LEAK_RE" "$dir/stdout.txt"; then
+			grep -h "^\[check-exit\]" "$dir/stdout.txt" | head -1 | cut -c1-400 | sed 's/^/      leak-exit: /'
+			grep -h -B6 -m1 -E "$LEAK_RE" "$dir/stdout.txt" | head -6 | cut -c1-200 | sed 's/^/      leak-tail: /'
+		fi
 		[ -f "$dir/leak-why.txt" ] && sed 's/^/      leak-why: /' "$dir/leak-why.txt"
 		[ -n "$eng" ] && [ "$ENGINE_ERROR_GATE" = "1" ] && echo "$eng" | head -6 | sed 's/^/      engine: /'
 	fi

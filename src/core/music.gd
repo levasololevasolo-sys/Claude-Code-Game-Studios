@@ -90,6 +90,8 @@ var navi_on: bool = false
 ## Band row of the layer now ({} = off).
 var navi_row: Dictionary = {}
 var _navi: AudioStreamPlayer
+## True once the game is closing (CheckExit): no theme, layer or stinger starts.
+var closed: bool = false
 var _navi_tw: Tween
 
 func _ready() -> void:
@@ -460,6 +462,8 @@ func _navi_to(row: Dictionary) -> void:
 		_navi.stream = load(path) as AudioStream
 		if _navi.stream is AudioStreamOggVorbis:
 			(_navi.stream as AudioStreamOggVorbis).loop = true
+	if closed:
+		return
 	if not _navi.playing:
 		_navi.volume_db = SILENT_DB
 		_navi.play()
@@ -595,7 +599,7 @@ func on_boss_phase_stinger() -> void:
 
 ## Cross-fades to theme `key` (audio.json music.tracks); unknown key = fade out.
 func play_theme(key: String, fade: float = -1.0) -> void:
-	if key == current or _players.is_empty():
+	if closed or key == current or _players.is_empty():
 		return
 	current = key
 	fight = false
@@ -656,7 +660,7 @@ func stinger(id: String, over: Dictionary = {}) -> void:
 		_start_stinger(s, row, pitch)
 
 func _start_stinger(s: AudioStream, row: Dictionary, pitch: float) -> void:
-	if not is_inside_tree():
+	if closed or not is_inside_tree():
 		return
 	_stg.stream = s
 	_stg.volume_db = float(row.get("db", 0.0))
