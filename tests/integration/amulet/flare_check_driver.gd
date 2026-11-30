@@ -29,6 +29,11 @@ var _main: World
 ## 2026-11-29: the swamp was regraded to the master style image (darkness
 ## 0.78 -> 0.32, moonlit blue); the near light reads about 1.65-1.7x the far frame.
 const DARK_RATIO: float = 1.6
+## 2026-11-30: the surface is moonlit (tuning surface_dark_mult, the owner's
+## call), the full-darkness rule holds underground only. The gate above is read
+## underground (Darkness.force_surface = 0); on the surface the hero's light
+## must still stand out from the moonlit frame by this much.
+const SURFACE_RATIO: float = 1.25
 var _fails: int = 0
 
 func _ready() -> void:
@@ -223,9 +228,11 @@ func _run() -> void:
 	crawler.vel = Vector2.ZERO
 	var shot := sentry.fire(sentry.position + Vector2(18, -58), Vector2(310, 0), 11.0, 0.0, 4.0)
 	shot.position.x = HERO_X - 220.0
+	var d := _main.darkness
+	d.force_surface = 0  # the full-darkness rule is the underground one (surface: moonlit)
+	d.surf_k = 0.0
 	await _frames(6)
 	await RenderingServer.frame_post_draw
-	var d := _main.darkness
 	_note("dark: charge %.0f, light radius %.0f (light_min %.0f), darkness %.2f, glow spots %d, crawler state %s at dx %+.0f, shot at dx %+.0f" % [
 		p.amulet.charge, d.light_r, AmuletRules.light_min(Tune.data), d.dk, d.spot_count, crawler.st,
 		crawler.position.x - p.position.x, shot.position.x - p.position.x if is_instance_valid(shot) else NAN])
@@ -238,7 +245,21 @@ func _run() -> void:
 	var far := _luma(img, hs - Vector2(0, 40), 600.0, 4000.0)
 	var ratio := near / maxf(far, 0.001)
 	_fails += 0 if ratio >= DARK_RATIO else 1
-	_note("%s darkness visible: luma near hero %.3f, 600+ px away %.3f, ratio %.2f (need %.2f)" % ["OK  " if ratio >= DARK_RATIO else "FAIL", near, far, ratio, DARK_RATIO])
+	_note("%s darkness visible underground: luma near hero %.3f, 600+ px away %.3f, ratio %.2f (need %.2f)" % ["OK  " if ratio >= DARK_RATIO else "FAIL", near, far, ratio, DARK_RATIO])
+	# the moonlit surface: lighter, but the hero's light still reads
+	d.force_surface = 1
+	d.surf_k = 1.0
+	await _frames(4)
+	await RenderingServer.frame_post_draw
+	await _shot("flare-dark-0-surface.png")
+	img = get_viewport().get_texture().get_image()
+	near = _luma(img, hs - Vector2(0, 40), 0.0, 160.0)
+	far = _luma(img, hs - Vector2(0, 40), 600.0, 4000.0)
+	var sratio := near / maxf(far, 0.001)
+	_fails += 0 if sratio >= SURFACE_RATIO else 1
+	_note("%s light visible on the moonlit surface: near %.3f, far %.3f, ratio %.2f (need %.2f)" % ["OK  " if sratio >= SURFACE_RATIO else "FAIL", near, far, sratio, SURFACE_RATIO])
+	d.force_surface = 0
+	d.surf_k = 0.0
 	d.ash_level = 1
 	crawler.st = "wind"
 	crawler.t = 0.5
