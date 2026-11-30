@@ -131,8 +131,10 @@ func _draw() -> void:
 		draw_rect(r, Color(0.07, 0.09, 0.1, 0.96))
 		draw_rect(r, col if i == selected else Color(col, 0.5), false, 6.0 if i == selected else 3.0)
 		draw_string(font, r.position + Vector2(0, 46), Loc.t("%d" % (i + 1)), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(28), col)
-		draw_string(UiFont.title(), r.position + Vector2(0, 120), Loc.t(String(row.get("name", id))), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(54), Color("#f4ecd8"))
-		draw_multiline_string(font, r.position + Vector2(30, 190), Loc.t(String(row.get("desc", ""))), HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 60, UiFont.px(24), -1, Color(0.82, 0.82, 0.76))
+		draw_string(UiFont.title(), r.position + Vector2(0, 120), Loc.t(String(row.get("name", id))), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.fit(UiFont.title(), Loc.t(String(row.get("name", id))), r.size.x - 24.0, 54, 24), Color("#f4ecd8"))
+		# the description shrinks (never under 18 px) to stay above the stat lines
+		var desc := Loc.t(String(row.get("desc", "")))
+		draw_multiline_string(font, r.position + Vector2(30, 190), desc, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 60, UiFont.fit_block(font, desc, r.size.x - 60, 24, 170.0), -1, Color(0.82, 0.82, 0.76))
 		var y := 390.0
 		# QA-05: each part is translated, not the glued line (card_lines tr).
 		var ru_lines := card_lines(id, t)
@@ -140,5 +142,5 @@ func _draw() -> void:
 		for li in ru_lines.size():
 			var line := ru_lines[li]
 			var same := line.ends_with("как задумано") or line.ends_with(": нет")
-			draw_string(font, r.position + Vector2(0, y), shown[li], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(24), Color(0.72, 0.72, 0.66) if same else col)
+			draw_string(font, r.position + Vector2(0, y), shown[li], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.fit(font, shown[li], r.size.x - 16.0, 24), Color(0.72, 0.72, 0.66) if same else col)
 			y += 36.0
