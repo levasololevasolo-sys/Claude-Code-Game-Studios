@@ -3,9 +3,9 @@
 ## (drop_from "chest" / "cache").
 ## Loot readability (design/gdd/loot-and-chests.md §3.2-3.3): an ordinary chest
 ## has a grade (ChestLoot: plain / sturdy / ornate, rolled from the run seed and
-## its spot, so it shows before opening), glows in its grade colour (drawn over
-## the room so it reads at night); its name shows when the hero comes
-## near. Opening plays shake → lid pop → flash with rays, and the loot bursts out
+## its spot, so it shows before opening), glows in its grade colour; the chest
+## and its glow draw behind the hero (owner 2026-11-30), its name shows over the
+## hero's head when the hero comes near. Opening plays shake → lid pop → flash with rays, and the loot bursts out
 ## when the lid pops (`opened` and the director call come then). Tables:
 ## assets/data/loot.json grades, look, chest_anim.
 class_name Chest
@@ -13,8 +13,11 @@ extends Node2D
 
 signal opened(chest: Chest)
 
-## Draw order: over the room art and the hero, so a chest and its glow read at night.
-const Z: int = 51
+## Draw order of the chest and its glow: behind the hero and enemies (z 0), over
+## the terrain (owner 2026-11-30: the hero covers a chest, not the other way).
+const Z: int = -1
+## Draw order of the name tag: over the hero, under the HUD (screen-space).
+const TAG_Z: int = 53
 
 var world: World
 var rich: bool = false
@@ -31,6 +34,8 @@ var open_t: float = -1.0
 var looted: bool = false
 var _gt: float = 0.0
 var _anim: Dictionary = {}
+## The name tag node (TAG_Z, over the hero); it draws via _draw_tag.
+var _tag: Node2D
 
 ## The look key of this chest: "vault", "cache" (a rich chest) or its grade.
 func look_key() -> String:
@@ -64,13 +69,20 @@ func _physics_process(dt: float) -> void:
 	var p := world.player if world else null
 	near = p != null and is_instance_valid(p) and not p.dead and absf(p.position.x - position.x) < Tune.f("chest_reach") \
 		and absf(p.position.y - position.y) < 60.0
-	if near and not is_open and not p.scripted and Input.is_action_just_pressed(&"interact"):
+	if near and not is_open and not p.scripted and _wants_open(dt):
 		open()
 	if open_t >= 0.0:
 		open_t += dt
 		if not looted and open_t >= float(_anim.get("shake_t", 0.5)):
 			_pop()
 	queue_redraw()
+	if _tag:
+		_tag.queue_redraw()
+
+## True when the hero asks to open this chest this frame (E pressed; a
+## challenge chest wants it held).
+func _wants_open(_dt: float) -> bool:
+	return Input.is_action_just_pressed(&"interact")
 
 ## Opens the chest once: the shake starts now, the loot comes when the lid pops.
 func open() -> void:
@@ -120,8 +132,20 @@ func _enter_tree() -> void:
 				_art[p] = load(p) as Texture2D if ResourceLoader.exists(p) else null
 	_anim = Tune.table("loot").get("chest_anim", {})
 	z_index = Z
+	if _tag == null:
+		_tag = Node2D.new()
+		_tag.name = "Tag"
+		_tag.z_as_relative = false
+		_tag.z_index = TAG_Z
+		_tag.draw.connect(_draw_tag)
+		add_child(_tag)
 	if not rich and not vault:
 		roll_grade()
+
+## Height of a world label over the floor, px: above the hero's head, so the
+## hero standing by the chest or a weapon does not hide it (loot.json card.label_y).
+static func label_y() -> float:
+	return float((Tune.table("loot").get("card", {}) as Dictionary).get("label_y", -132.0))
 
 ## Shake offset and tilt (degrees) at time `t` of the shake, the lid pop squash.
 static func shake_at(t: float, anim: Dictionary) -> Vector3:
@@ -179,13 +203,22 @@ func _draw() -> void:
 			draw_rect(Rect2(-26, -42, 52, 12), Color("#6b4524"))
 			draw_rect(Rect2(-5, -36, 10, 10), trim)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	if near and not is_open and not UiState.modal_open:
-		var font := UiFont.get_font()
-		var y := -sz.y - 14.0
-		draw_string_outline(font, Vector2(-140, y - 20.0), Loc.t(title()), HORIZONTAL_ALIGNMENT_CENTER, 280, UiFont.px(17), 5, Color(0.02, 0.02, 0.03, 0.85))
-		draw_string(font, Vector2(-140, y - 20.0), Loc.t(title()), HORIZONTAL_ALIGNMENT_CENTER, 280, UiFont.px(17), glow.lightened(0.2))
-		draw_string_outline(font, Vector2(-80, y), Loc.t("E — открыть"), HORIZONTAL_ALIGNMENT_CENTER, 160, UiFont.px(16), 4, Color(0.02, 0.02, 0.03, 0.8))
-		draw_string(font, Vector2(-80, y), Loc.t("E — открыть"), HORIZONTAL_ALIGNMENT_CENTER, 160, UiFont.px(16), Color(1, 1, 1, 0.92))
+## The verb of the open prompt («открыть»; a challenge chest is held).
+func prompt_text() -> String:
+	return "открыть"
+
+## The name tag over the hero's head (grade name and the «[E] (A) открыть» prompt), on _tag.
+func _draw_tag() -> void:
+	if not near or is_open or UiState.modal_open:
+		return
+	var glow := Color(String(look().get("glow", "#ffcf7a")))
+	var font := UiFont.get_font()
+	var y := label_y()
+	_tag.draw_string_outline(font, Vector2(-140, y - 20.0), Loc.t(title()), HORIZONTAL_ALIGNMENT_CENTER, 280, UiFont.px(17), 5, Color(0.02, 0.02, 0.03, 0.85))
+	_tag.draw_string(font, Vector2(-140, y - 20.0), Loc.t(title()), HORIZONTAL_ALIGNMENT_CENTER, 280, UiFont.px(17), glow.lightened(0.2))
+	var pt := prompt_text()
+	var pw := InputGlyph.prompt_w("E", "A", pt, 16)
+	InputGlyph.draw_prompt(_tag, Vector2(-pw * 0.5, y - 5.0), "E", "A", pt, 16, Color(1, 1, 1, 0.92), 4)
 
 ## Lid pop squash and stretch (scale) right after the pop.
 func _squash() -> Vector2:

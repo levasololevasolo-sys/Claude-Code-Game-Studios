@@ -674,6 +674,9 @@ func open_chest(c: Chest) -> void:
 		return
 	var lt := Tune.table("loot")
 	var rng: RandomNumberGenerator = game.rng.stream("loot")
+	if c is ChallengeChest:
+		_challenge_loot(c as ChallengeChest, res_id, at, lt, rng)
+		return
 	if c.rich:
 		var e := roundi(Tune.f("cache_embers") * Difficulty.embers_mult())
 		run.embers += e
@@ -700,6 +703,37 @@ func open_chest(c: Chest) -> void:
 		_loot_burst(c.mouth(), e, res_id, rn, int(gift.get("heart", 0)), c.position.y, 1.0 + 0.15 * ["plain", "sturdy", "ornate"].find(c.grade))
 		_say("%s: +%d углей, +%d %s%s" % [c.title(), e, rn, _loc().get("res_name", ""), _gift_text(gift)])
 		_note("chest (%s ×%.2f) opened: +%d embers, +%d res, gifts %s, weapon %s" % [c.grade, m, e, rn, gift, it.id if it else "-"])
+
+## Loot-and-chests §3.6: the reward of a won challenge chest (loot.json
+## challenge.reward): the cache embers and resource × mult, Сила света by the
+## cache chance, a heart by heart_chance, the weapon of its arms source (the
+## trial's rarity by rarity_w).
+func _challenge_loot(c: ChallengeChest, res_id: String, at: Vector2, lt: Dictionary, rng: RandomNumberGenerator) -> void:
+	var r: Dictionary = ((lt.get("challenge", {}) as Dictionary).get("reward", {}) as Dictionary).get(c.kind, {})
+	var e := roundi(Tune.f("cache_embers") * float(r.get("embers_mult", 1.0)) * Difficulty.embers_mult())
+	var rn := roundi(Tune.f("cache_res") * float(r.get("res_mult", 1.0)))
+	run.embers += e
+	run.add_res(res_id, rn)
+	var gift := _chest_gifts("cache", rng, lt)
+	if not gift.has("heart") and rng.randf() < float(r.get("heart_chance", 0.0)):
+		run.add_res("cores", 1)
+		gift["heart"] = 1
+	var rar := ""
+	var rw: Dictionary = r.get("rarity_w", {})
+	if not rw.is_empty():
+		var tot := 0.0
+		for k: String in rw:
+			tot += float(rw[k])
+		var u := rng.randf() * tot
+		for k: String in rw:
+			u -= float(rw[k])
+			if u < 0.0:
+				rar = k
+				break
+	var it := drop_from(String(r.get("arms", "cache")), at, "", rar)
+	_loot_burst(c.mouth(), e, res_id, rn, int(gift.get("heart", 0)), c.position.y, 1.4)
+	_say("%s: +%d углей, +%d %s%s" % [c.title(), e, rn, _loc().get("res_name", ""), _gift_text(gift)])
+	_note("challenge chest (%s) opened: +%d embers, +%d res, gifts %s, weapon %s" % [c.kind, e, rn, gift, (it.id + " " + it.rarity()) if it else "-"])
 
 ## In-run gifts of a chest kind (loot.json extras): Сила света (amulet charge),
 ## лечение (hp), сердце (cores). Applied here; returns what fell.
