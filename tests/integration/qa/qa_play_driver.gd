@@ -192,6 +192,9 @@ func _bal_track(p: Player) -> void:
 ## Pass 7: damage the hero deals, by Hit kind (the bot-vs-model build gap).
 var _boss_dmg: Dictionary = {}
 var _boss_hp: float = 0.0
+## Strike blows on the boss: count, damage as the hero made it, and as it landed
+## (the build gap split into blows a second, hero-side and boss-side multipliers).
+var _boss_strike: Dictionary = {}
 
 func _hook_damage() -> void:
 	for e: Enemy in get_tree().get_nodes_in_group("enemies"):
@@ -200,6 +203,10 @@ func _hook_damage() -> void:
 			e.damaged.connect(_on_enemy_damaged)
 
 func _on_enemy_damaged(e: Enemy, amount: float, hit: Hit) -> void:
+	# Count only the hp the hit removed: a killing blow emits its whole damage (a
+	# lore finish emits twice the hp left), which made a last blow look like 100 % STRIKE.
+	if e.hp < 0.0:
+		amount = maxf(0.0, amount + e.hp)
 	var k: String = Hit.Kind.keys()[hit.kind] if hit else "?"
 	if hit and hit.tag != "":
 		k += ":" + hit.tag
@@ -214,6 +221,10 @@ func _on_enemy_damaged(e: Enemy, amount: float, hit: Hit) -> void:
 	if e is LairBoss and not _boss_rec.is_empty():
 		_boss_dmg[k] = float(_boss_dmg.get(k, 0.0)) + amount
 		_boss_hp = maxf(_boss_hp, e.max_hp)
+		if hit and hit.kind == Hit.Kind.STRIKE and amount > 0.0:
+			_boss_strike["n"] = int(_boss_strike.get("n", 0)) + 1
+			_boss_strike["made"] = float(_boss_strike.get("made", 0.0)) + hit.dmg
+			_boss_strike["landed"] = float(_boss_strike.get("landed", 0.0)) + amount
 
 func _weapon_info() -> Dictionary:
 	var p := world.player if world else null
@@ -230,8 +241,10 @@ func _on_run_note(t: String) -> void:
 				"boss_uptime": float(_boss_rec.reach_f) / fr, "phase_reached": int(_boss_rec.phase), "loc": d.run.tier,
 				"ward_ms": roundi(int(_boss_rec.ward_f) * 1000.0 / 60.0), "phase_ms": (_boss_rec.phase_ms as Array).duplicate(),
 				"hp_out": world.player.hp if world.player else -1.0, "assist": _run_assist, "fight_assist": _assist_n > int(_boss_rec.get("a0", 0)),
-				"dmg_src": _boss_dmg.duplicate(), "boss_hp": _boss_hp, "weapon": _weapon_info(), "runes": _bal_levels() })
+				"dmg_src": _boss_dmg.duplicate(), "boss_hp": _boss_hp, "weapon": _weapon_info(), "runes": _bal_levels(),
+				"strike": _boss_strike.duplicate(), "strike_base": Tune.f("strike_dmg") })
 			_boss_dmg = {}
+			_boss_strike = {}
 			_boss_hp = 0.0
 			_boss_rec = {}
 		var r := _bal_row()
@@ -307,6 +320,7 @@ func _on_room(stage: String, k: int) -> void:
 	_calls_max = 0
 	if stage == "lair" and d.run and world.player:
 		_boss_dmg = {}  # a fight the hero died in never reached boss_end
+		_boss_strike = {}
 		_boss_hp = 0.0
 		_boss_rec = { "boss": String(d._loc().get("boss", "")), "f0": _game_frames, "a0": _assist_n, "reach_f": 0, "frames": 0, "phase": 1, "ward_f": 0, "phase_ms": [] }
 		_jl_ev("lair_enter", { "boss": _boss_rec.boss, "hp_in": world.player.hp, "max_hp": d.run.max_hp, "runes": _bal_levels(), "loc": d.run.tier })
