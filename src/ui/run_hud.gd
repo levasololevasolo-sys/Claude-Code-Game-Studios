@@ -113,12 +113,10 @@ func _process(dt: float) -> void:
 		queue_redraw()
 		return
 	navi_tag = NaviRunLaws.hud_tag(Navi.level)
-	# UX-2: no «в запасе» in a run; embers and the 0-resource appear on contact.
-	var c := HudReveal.live()
-	var st := HudReveal.staged()
+	# UX-2: no «в запасе» in a run; embers appear with the first one, a resource
+	# only while there is some (user 2026-11-30: no «Болотное железо 0»).
 	_ember_seen = _ember_seen or run.embers > 0
-	var always := loc_res(run.tier) if HudReveal.res_always(st, HudReveal.runs(), c) else ""
-	_entries = entries(run.embers, run.res, -1, always, HudReveal.embers(st, run.embers, _ember_seen))
+	_entries = entries(run.embers, run.res, -1, "", HudReveal.embers(true, run.embers, _ember_seen))
 	if not _started:
 		_last["_run"] = 0  # rises() counts from here: the first ember gets its «+N»
 	for e: Dictionary in _entries:
