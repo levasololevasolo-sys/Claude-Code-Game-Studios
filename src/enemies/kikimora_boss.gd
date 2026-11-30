@@ -88,9 +88,18 @@ func hurt_rect() -> Rect2:
 func contact_damage() -> float:
 	if in_stage() and _drowning():
 		return 0.0
-	if st in ["under", "surface_w", "hang", "climb", "strand_w", "drop_w"]:
+	if touch_off(st):
 		return 0.0
 	return super()
+
+## States in which touching Кикимора costs nothing: she is under the water or on
+## the ceiling, sinking (dive: a fade with no wind-up), or lying open to be hit
+## (open, down). Balance pass 7: dive and down killed the honest bot unwarned.
+const TOUCH_OFF: Array[String] = ["under", "surface_w", "hang", "climb", "strand_w", "drop_w", "dive", "open", "down"]
+
+## True when a body touch in state `state` deals no damage (TOUCH_OFF).
+static func touch_off(state: String) -> bool:
+	return state in TOUCH_OFF
 
 func _enter_rage() -> void:
 	super()
