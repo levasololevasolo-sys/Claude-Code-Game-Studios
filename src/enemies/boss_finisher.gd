@@ -335,6 +335,12 @@ func _hero() -> Player:
 	return _world.player if _world and is_instance_valid(_world.player) else null
 
 func _physics_process(dt: float) -> void:
+	# The hero died while the boss knelt: the lair and the boss are gone, so
+	# the waiting finisher (a child of the World) must not wait into the next
+	# run with its prompt at the old spot (balance pass 6 bot run).
+	if state == "wait" and (boss == null or not is_instance_valid(boss) or not boss.is_inside_tree()):
+		queue_free()
+		return
 	_anim += dt
 	if boss and is_instance_valid(boss):
 		_boss_pos = boss.position

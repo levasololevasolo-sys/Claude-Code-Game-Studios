@@ -224,6 +224,16 @@ func _boss_table(builds: Dictionary) -> void:
 					var d: float = BalanceModel.dps(T, b, "boss").dps
 					a.append(BalanceModel.ttk(hp, d, up, BalanceModel.weak_mult(T, boss, _held_gods(b), false)))
 					at.append(BalanceModel.ttk(hp, d, up, BalanceModel.weak_mult(T, boss, _held_gods(b), true)))
+				# Balance pass 6: the share of a fight that does not shrink with damage
+				# (a boss's own timed attacks, immune quest stages), measured by
+				# uptime_probe_driver.gd --probe-dps-mult: a build x d slower takes
+				# phi + (1 - phi) / d as long. Applied around the median, which stays.
+				var phi := float(((T.bosses as Dictionary).get(boss, {}) as Dictionary).get("ttk_fixed", 0.0))
+				if phi != 0.0:
+					var ma := _median(a)
+					var mt := _median(at)
+					a = a.map(func(x: float) -> float: return phi * ma + (1.0 - phi) * x)
+					at = at.map(func(x: float) -> float: return phi * mt + (1.0 - phi) * x)
 				var key := "%s/ash%s/%d" % [lv, ap, t]
 				rows[key] = { "boss": boss, "hp": hp, "p10": _pct(a, 0.1), "med": _median(a), "p90": _pct(a, 0.9), "med_trophy": _median(at) }
 				print("BOSS %s %s hp %.0f TTK p10 %.0f med %.0f p90 %.0f (trophy med %.0f)" % [key, boss, hp, _pct(a, 0.1), _median(a), _pct(a, 0.9), _median(at)])

@@ -114,6 +114,9 @@ var _wig_frame: int = 0
 var _wig_until: int = -1
 var _wig_dir: int = 0
 var _wiggles: int = 0
+var _hop_until: int = -1000
+var _hop_dir: int = 0
+var _hops: int = 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -263,7 +266,7 @@ func _on_room(stage: String, k: int) -> void:
 	_room_rec = { "loc": d.run.tier if d.run else 0, "room_k": k, "stage": stage, "f0": _game_frames,
 		"hp_in": world.player.hp if world.player else -1.0, "kills0": d.run.kills if d.run else 0, "dmg": 0.0,
 		"hh0": _run_int("hero_hits"), "uh0": _run_int("unseen_hits"),
-		"dg0": _dodges, "wg0": _wiggles }
+		"dg0": _dodges, "wg0": _wiggles, "hp0": _hops }
 	_frame_ms.clear()
 	_calls_max = 0
 	if stage == "lair" and d.run and world.player:
@@ -551,8 +554,27 @@ func _fight(p: Player) -> void:
 		_hold(KEY_D, dx > 4.0 and p.face < 0)
 		_hold(KEY_A, dx < -4.0 and p.face > 0)
 	_hold(KEY_W, dy < -90.0 and close)
+	# pass 6: a foe below (the hero on a ledge over it, or on its head): jump
+	# and strike down (S + J in the air)
+	var below := dy > 45.0 and absf(dx) < 110.0
+	_hold(KEY_S, below and not p.is_on_floor())
+	if below and p.is_on_floor() and _frame % 30 == 0:
+		_tap(KEY_SPACE)
+	# pass 6: close and swinging, but 4 s without a scratch (a front shield, a
+	# guard): hop over it and strike from behind
+	if close and not below and _game_frames - _target_frame > 240 and _frame >= _hop_until + 120:
+		_hop_until = _frame + 28
+		_hop_dir = 1 if dx > 0.0 else -1
+		_tap(KEY_SPACE)
+		_hops += 1
+	if _frame < _hop_until:
+		_hold(KEY_D, _hop_dir > 0)
+		_hold(KEY_A, _hop_dir < 0)
 	if close and _frame % 9 == 0:
 		_tap(KEY_J)
+	# QA_DEBUG_FIGHT=1: one line a second of what the fight logic decided
+	if OS.has_environment("QA_DEBUG_FIGHT") and _frame % 60 == 0:
+		_note("DBG fight %s aim (%d,%d) dx %d dy %d low %s below %s hop %s dodge %s held %s" % [e.kind_id, c.x, c.y, dx, dy, low, below, _frame < _hop_until, _frame < _dodge_until, _held])
 	if dy < -110.0 and absf(dx) < 160.0 and _frame % 40 == 0:
 		_tap(KEY_SPACE)
 	if _frame >= _next_dash:
@@ -954,7 +976,7 @@ func _jl_room_end() -> void:
 		"fps_avg": 1000.0 / avg if avg > 0.0 else 0.0, "frame_p95_ms": ms[int(ms.size() * 0.95)] if not ms.is_empty() else 0.0,
 		"draw_calls_max": _calls_max, "assist": _run_assist, "god": god, "dmg_taken": _room_rec.dmg,
 		"hero_hits": _run_int("hero_hits") - int(_room_rec.hh0), "unseen_hits": _run_int("unseen_hits") - int(_room_rec.uh0),
-		"dodges": _dodges - int(_room_rec.get("dg0", 0)), "wiggles": _wiggles - int(_room_rec.get("wg0", 0)) })
+		"dodges": _dodges - int(_room_rec.get("dg0", 0)), "wiggles": _wiggles - int(_room_rec.get("wg0", 0)), "hops": _hops - int(_room_rec.get("hp0", 0)) })
 	_room_rec = {}
 
 ## A RunState counter by name, -1 when this build has no such field.

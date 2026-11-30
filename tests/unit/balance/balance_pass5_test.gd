@@ -9,10 +9,9 @@ const Probe := preload("res://tests/integration/qa/uptime_probe_driver.gd")
 ## GD-02 Былина median bands, seconds (boss id -> [lo, hi]).
 const BOSS_BAND := {
 	"kikimora": [60.0, 80.0], "likho": [70.0, 95.0], "yaga": [70.0, 95.0],
-	"morena": [80.0, 105.0], "gorynych": [90.0, 115.0], "koschei": [95.0, 120.0] }
-## Кощей's GD-02 floor is 100 s, but balance_pass3_test caps him at 150 s on
-## виток 19 (x1.51 over виток 0), which holds him at <= 99 s here. The cap wins:
-## the pass-5 doc records the 2-5 s shortfall.
+	"morena": [80.0, 105.0], "gorynych": [90.0, 115.0], "koschei": [100.0, 120.0] }
+## (Pass 5 held Кощей at 95 s for the виток-19 cap; pass 6 lightened his Навьи
+## stages, so the GD-02 floor of 100 s holds again.)
 const MINI_BAND := [45.0, 70.0]
 
 ## (Pass 6 replaced the pass-5 uptimes with the dodging probe: balance_pass6_test.)

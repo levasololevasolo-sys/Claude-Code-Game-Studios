@@ -1111,7 +1111,7 @@
     "from": 19,
     "id": "koschei_navya_2",
     "name": "Смерть в игле",
-    "hp_share": 0.08,
+    "hp_share": 0.07,
     "_hp_share": "balance pass 6: was 0.15 (see koschei_navya)",
     "rest": 0.8,
     "fast": 1.55,

@@ -30,6 +30,9 @@ var probe_seed: int = 0
 ## starts a wind-up (a human's ~250 ms), so the uptime is measured with the
 ## dodging in it instead of a flat dodge factor.
 var probe_dodge: bool = false
+## Pass 6: --probe-dps-mult=K scales the probe blow (a weaker or stronger build):
+## two runs give the part of the fight that does not shrink with damage.
+var dps_mult: float = 1.0
 const DODGE_REACT: int = 15
 var _w: World
 var _lines: PackedStringArray = []
@@ -63,6 +66,8 @@ func _run() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--boss="):
 			boss_id = a.trim_prefix("--boss=")
+		elif a.begins_with("--probe-dps-mult="):
+			dps_mult = float(a.trim_prefix("--probe-dps-mult="))
 		elif a == "--probe-dodge":
 			probe_dodge = true
 		elif a.begins_with("--probe-seed="):
@@ -72,10 +77,10 @@ func _run() -> void:
 	_note("reference crawler accept %.3f" % ref)
 	var res := await _probe_boss(ref)
 	res["accept_ref"] = ref
-	var f := FileAccess.open(out_dir.path_join("uptime-%s%s%s.json" % [boss_id, "-dodge" if probe_dodge else "", "" if probe_seed == 0 else "-s%d" % probe_seed]), FileAccess.WRITE)
+	var f := FileAccess.open(out_dir.path_join("uptime-%s%s%s%s.json" % [boss_id, "-dodge" if probe_dodge else "", "" if is_equal_approx(dps_mult, 1.0) else "-m%.2f" % dps_mult, "" if probe_seed == 0 else "-s%d" % probe_seed]), FileAccess.WRITE)
 	f.store_string(JSON.stringify(res, "  "))
 	f.close()
-	var lf := FileAccess.open(out_dir.path_join("uptime-%s%s%s-log.txt" % [boss_id, "-dodge" if probe_dodge else "", "" if probe_seed == 0 else "-s%d" % probe_seed]), FileAccess.WRITE)
+	var lf := FileAccess.open(out_dir.path_join("uptime-%s%s%s%s-log.txt" % [boss_id, "-dodge" if probe_dodge else "", "" if is_equal_approx(dps_mult, 1.0) else "-m%.2f" % dps_mult, "" if probe_seed == 0 else "-s%d" % probe_seed]), FileAccess.WRITE)
 	lf.store_string("\n".join(_lines) + "\n")
 	lf.close()
 	get_tree().quit(0 if bool(res.get("dead", false)) else 1)
@@ -136,7 +141,7 @@ func _probe_boss(ref: float) -> Dictionary:
 	while (b.asleep or b.poster_t > 0.0) and waited < 600:
 		waited += 1
 		await get_tree().physics_frame
-	var blow := b.max_hp * GAP / (60.0 * TARGET_S * 0.4)
+	var blow := b.max_hp * GAP / (60.0 * TARGET_S * 0.4) * dps_mult
 	_note("%s hp %d, blow %.1f every %d frames" % [boss_id, b.max_hp, blow, GAP])
 	var per: Dictionary = {}  # phase -> [due, in_reach, nominal, dealt, frames]
 	var frames := 0
@@ -189,4 +194,4 @@ func _probe_boss(ref: float) -> Dictionary:
 	var dead := is_instance_valid(b) and b.dead
 	_note("%s: %s in %.1f s, reach %.2f, accept %.2f, uptime %.3f" % [boss_id, "beaten" if dead else "NOT beaten", frames / 60.0, all.reach, all.accept, all.uptime])
 	return { "boss": boss_id, "hp": b.max_hp if is_instance_valid(b) else 0.0, "seconds": frames / 60.0, "dead": dead,
-		"reach": all.reach, "accept": all.accept, "uptime": all.uptime, "phases": phases, "dodge": probe_dodge, "rolls": rolls, "seed": probe_seed }
+		"reach": all.reach, "accept": all.accept, "uptime": all.uptime, "phases": phases, "dodge": probe_dodge, "rolls": rolls, "seed": probe_seed, "dps_mult": dps_mult }

@@ -178,3 +178,14 @@ func test_finisher_mark_with_room_is_unchanged() -> void:
 func test_finisher_mark_without_a_room_width_is_unchanged() -> void:
 	var x := BossFinisher.stand_x(600.0, 1.0, 200.0, 100.0, 0.6, 0.0)
 	assert_float(x).is_equal_approx(760.0, 0.001)
+
+## The hero died while the boss knelt: the lair (and the boss) went away but the
+## finisher, a child of the World, waited on into the next run with its prompt
+## at the old spot (the bot walked into the wall at x 14 after it, pass 6).
+func test_waiting_finisher_of_a_gone_boss_frees_itself() -> void:
+	var f := BossFinisher.new()
+	f.state = "wait"
+	f.boss = null
+	f._physics_process(1.0 / 60.0)
+	assert_bool(f.is_queued_for_deletion()).is_true()
+	f.free()
