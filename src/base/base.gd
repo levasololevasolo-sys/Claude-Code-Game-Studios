@@ -365,11 +365,19 @@ func _physics_process(_dt: float) -> void:
 	var n := nearest()
 	for s in stations:
 		s.near = s == n
-		s.afford = StationMarks.affordable(String(s.row.get("kind", "")), meta, Tune.table("base"), Tune.table("armor"))  # И-8 «⟡»
+		s.afford = StationMarks.affordable(station_kind(s.row, meta), meta, Tune.table("base"), Tune.table("armor"))  # И-8 «⟡»
 		if world and world.player:
 			s.face = signf(world.player.position.x - s.position.x) if world.player.position.x != s.position.x else 1.0
 	if n and screen == null and story == null and not world.player.scripted and Input.is_action_just_pressed(&"interact"):
 		use(n.id())
+
+## The kind a station acts as now: its "menu" once that menu is open for `m`
+## (Пряха's paid threads after the first Горыныч, design/gdd/dolya-late-threads.md §3.6),
+## else its "kind". Pure.
+static func station_kind(row: Dictionary, m: MetaState) -> String:
+	if String(row.get("menu", "")) == "threads" and m != null and DolyaThreads.menu_open(m, DolyaThreads.table()):
+		return "threads"
+	return String(row.get("kind", "talk"))
 
 ## Uses station `id`: the gate, or the NPC's talk (talk_queue: its unlock
 ## news, its picked line, then its lead lines) and then its menu.
@@ -385,7 +393,7 @@ func use(id: String) -> void:
 	if not planned:
 		return
 	var line: Dictionary = picked.get(id, {})
-	var kind := String(st.row.get("kind", "talk"))
+	var kind := station_kind(st.row, meta)
 	var q := talk_queue(leads.get(id, []), line, heard.has(id), kind)
 	if q.is_empty():
 		if kind != "talk":
@@ -578,6 +586,9 @@ func _open_menu(kind: String) -> void:
 		ps.closed.connect(func() -> void: screen = null)
 		_show(ps)
 		return
+	if kind == "threads":
+		_open_threads(0)
+		return
 	var scr := ShopScreen.new()
 	scr.bank_fn = _bank
 	match kind:
@@ -671,6 +682,62 @@ func _open_menu(kind: String) -> void:
 					_changed()
 	scr.closed.connect(func() -> void: screen = null)
 	_show(scr)
+
+## The Пряха's «Нити» menu (dolya-late-threads.md §3.7) with row `sel`
+## highlighted: a bought thread replays its scene, an open affordable one is
+## bought (saved before the scene) and played; the menu opens again after.
+func _open_threads(sel: int) -> void:
+	var t := DolyaThreads.table()
+	var st := _station("dolya")
+	var scr := ShopScreen.new()
+	scr.title = "%s — Нити" % String(named_row(st.row, meta).get("name", "Пряха") if st else "Пряха")
+	scr.bank_fn = func() -> String: return threads_bank(meta, t)
+	scr.rows_fn = func() -> Array: return DolyaThreads.rows(meta, t)
+	scr.sel = sel
+	scr.pick_fn = func(i: int) -> void:
+		var list := DolyaThreads.shown(meta, t)
+		if i >= list.size():
+			return
+		var id := String((list[i] as Dictionary).get("id", ""))
+		if DolyaThreads.bought(meta, id) or DolyaThreads.buy(meta, id, t):
+			_changed()
+			scr.close()
+			_play_thread.call_deferred(id, i)
+	scr.closed.connect(func() -> void: screen = null)
+	_show(scr)
+
+## The bank line of the «Нити» menu: embers and cinder, plus gold once a
+## Кощеево царство thread shows (zeros are shown: they are the goal here). Pure.
+static func threads_bank(m: MetaState, t: Dictionary) -> String:
+	var line := "Угли %d   калёный камень %d" % [m.embers, int(m.res.get("cinder", 0))]
+	for th: Dictionary in DolyaThreads.shown(m, t):
+		if String(DolyaThreads.place(th, t).get("res", "")) == "gold":
+			return line + "   Кощеево злато %d" % int(m.res.get("gold", 0))
+	return line
+
+## Plays paid thread `id` (§3.8): the Пряха's boxes, then the hero's line as a
+## bark held for a moment, then the «Нити» menu again on row `sel`. The lines
+## are not written to story.said: the scene can be replayed.
+func _play_thread(id: String, sel: int) -> void:
+	var th := DolyaThreads.find(id, DolyaThreads.table())
+	if th.is_empty() or not is_inside_tree():
+		return
+	_talking = true
+	var hero: Dictionary = {}
+	for l: Dictionary in DolyaThreads.lines_of(meta, th):
+		if String(l.get("who", "")) == "hero":
+			hero = l
+			continue
+		await _npc_box("dolya", Loc.key(String(l.get("text", "")), String(l.get("ru", ""))))
+		if not is_inside_tree():
+			return
+	if not hero.is_empty():
+		HeroBark.say(world, Loc.key(String(hero.get("text", "")), String(hero.get("ru", ""))), true)
+		await get_tree().create_timer(float(Tune.data.get("hero_bark_hold", 2.0)), false).timeout
+		if not is_inside_tree():
+			return
+	_talking = false
+	_open_threads.call_deferred(sel)
 
 ## С-11: the Гостинцы menu rows: an earned gift can be taken (the carried one
 ## is marked), the others show their errand and progress. Pure over `meta`.

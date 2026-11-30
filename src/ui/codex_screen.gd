@@ -84,6 +84,7 @@ static func page(tab_id: String, meta: MetaState) -> Array[Dictionary]:
 				var ru: Variant = l.get("ru", "")
 				out.append({ "title": "Нить: %s, %d" % [_place_name(loc, dlg), int(l.get("k", 1))], "known": known,
 					"text": "\n\n".join(PackedStringArray(ru)) if ru is Array else String(ru) })
+			out.append_array(DolyaThreads.codex_entries(meta, DolyaThreads.table()))  # paid Нити Доли, dolya-late-threads.md §3.9
 	return out
 
 ## «Сказ о хозяине» (design/gdd/mini-boss-rewards.md): one entry per Хозяин

@@ -38,7 +38,8 @@ var lantern: String = "ring"
 ## Пепел (Ash): vows (id -> rank), ash (their points), ash_best (most points won with);
 ## codex (fix-plan P1-14): met (enemy kind -> kills), places (location -> true),
 ## threads (location -> thread lines open, 1..3); arms_found (weapon kind ->
-## drops seen, the Перековка gate, late-weapons-prices.md).
+## drops seen, the Перековка gate, late-weapons-prices.md); paid_threads
+## (paid Нити Доли id -> runs at purchase, dolya-late-threads.md).
 var story: Dictionary = story_defaults()
 ## Difficulty level id (GDD difficulty): "" on a new save until the player
 ## picks it (reads as «Былина»); old saves migrate to "bylina".
@@ -78,7 +79,7 @@ static func story_defaults() -> Dictionary:
 		"embers_spent": 0, "embers_spent_total": 0, "koschei_fled": 0, "pending": [],
 		"god_seen": {}, "god_recent": [], "history": [], "deaths": 0,
 		"vows": {}, "ash": 0, "ash_best": 0,
-		"met": {}, "places": {}, "threads": {}, "arms_found": {} }
+		"met": {}, "places": {}, "threads": {}, "arms_found": {}, "paid_threads": {} }
 
 func to_dict() -> Dictionary:
 	var d := extra.duplicate(true)
@@ -148,6 +149,8 @@ static func from_dict(d: Dictionary) -> MetaState:
 			af[k] = int(af[k])
 	else:
 		st["arms_found"] = {}
+	if not st.get("paid_threads") is Dictionary:  # paid Нити Доли (dolya-late-threads.md §3.10)
+		st["paid_threads"] = {}
 	m.story = st
 	m.difficulty = String(d.get("difficulty", "")) if d.get("difficulty") is String else ""
 	if d.get("artifacts") is Dictionary:

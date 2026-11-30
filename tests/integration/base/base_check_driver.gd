@@ -36,6 +36,91 @@ func _shot(file: String) -> void:
 	get_viewport().get_texture().get_image().save_png(out_dir.path_join(file))
 	_note("screenshot %s" % file)
 
+## Paid Нити Доли (dolya-late-threads.md AC 15-18): the «Нити» menu after the
+## first Горыныч, buying «Смородина» with its scene, a short bank, the codex.
+func _paid_threads(b: Base) -> void:
+	var game: Node = get_node("/root/Game")
+	var keep := { "embers": game.meta.embers, "cinder": int(game.meta.res.cinder), "gold": int(game.meta.res.gold) }
+	var gor0 := int(game.meta.bosses.get("gorynych", 0))
+	game.meta.bosses["gorynych"] = 1
+	game.meta.embers = 1000
+	game.meta.res.cinder = 100
+	game.meta.story.places["bridge"] = true
+	game.meta.story.paid_threads = {}
+	_check(Base.station_kind(b._station("dolya").row, game.meta) == "threads", "Горыныч beaten: the Пряха has the «Нити» menu")
+	await _walk_to(_station_x("dolya"))
+	await _frames(3)
+	_check(b._station("dolya").afford, "«⟡» over the Пряха with a thread affordable")
+	b.use("dolya")
+	var ok := false
+	for i in 8:
+		ok = await _wait(func() -> bool: return b.screen is ShopScreen or b.screen is DialogueBox, 120)
+		if b.screen is DialogueBox:
+			await _frames(10)
+			(b.screen as DialogueBox).close()
+			await _frames(3)
+			continue
+		break
+	ok = b.screen is ShopScreen and (b.screen as ShopScreen).title.ends_with("Нити")
+	_check(ok, "E at the Пряха opens «Пряха — Нити»")
+	if not ok:
+		return
+	await _frames(4)
+	await _shot("base-dolya-threads.png")
+	(b.screen as ShopScreen).pick(0)
+	_check(game.meta.embers == 800 and int(game.meta.res.cinder) == 60 and DolyaThreads.bought(game.meta, "pt_bridge_smorodina"), "«Смородина» spun for 200 углей и 40 камня")
+	var sd: Dictionary = SaveFile.read(game.save_path)
+	var sv: Variant = ((sd.get("meta", {}) as Dictionary).get("story", {}) as Dictionary).get("paid_threads", {}) if sd.get("meta") is Dictionary else {}
+	_check(sv is Dictionary and (sv as Dictionary).has("pt_bridge_smorodina"), "the purchase is in the save before the scene")
+	var boxes := 0
+	for i in 6:
+		ok = await _wait(func() -> bool: return b.screen is DialogueBox or b.screen is ShopScreen, 240)
+		if b.screen is DialogueBox:
+			boxes += 1
+			if boxes == 1:
+				await _frames(10)
+				await _shot("base-dolya-thread-scene.png")
+			_note("Пряха: " + (b.screen as DialogueBox).text)
+			(b.screen as DialogueBox).close()
+			await _frames(3)
+			continue
+		break
+	_check(boxes == 3 and b.screen is ShopScreen, "three Пряха boxes, then the menu again (%d)" % boxes)
+	if not b.screen is ShopScreen:
+		return
+	var th := b.screen as ShopScreen
+	_check(th.sel == 0 and String(th.rows[0].sub).contains("спрядена"), "the menu reopens on «Смородина», spun")
+	await _frames(4)
+	await _shot("base-dolya-thread-bought.png")
+	game.meta.bosses["gorynych"] = 2
+	game.meta.embers = 100
+	th.refresh()
+	var e0: int = game.meta.embers
+	var c0 := int(game.meta.res.cinder)
+	th.pick(1)
+	_check(game.meta.embers == e0 and int(game.meta.res.cinder) == c0 and th.status.begins_with("Не хватает"), "a short bank buys nothing: «%s»" % th.status)
+	await _frames(4)
+	await _shot("base-dolya-thread-short.png")
+	th.close()
+	await _frames(3)
+	b._open_menu("codex")
+	ok = await _wait(func() -> bool: return b.screen is CodexScreen, 30)
+	if ok:
+		var cx := b.screen as CodexScreen
+		cx.show_tab(CodexScreen.TABS.find("threads"))
+		cx.sel = cx.entries.size() - 3
+		cx.queue_redraw()
+		await _frames(4)
+		var paid: Array = cx.entries.filter(func(e: Dictionary) -> bool: return String(e.title).begins_with("Пряжа:"))
+		_check(paid.size() == 3 and bool(paid[0].known) and not bool(paid[1].known), "codex: «Пряжа: Смородина» open, the rest «???»")
+		await _shot("base-codex-paid-threads.png")
+		cx.close()
+		await _frames(3)
+	game.meta.bosses["gorynych"] = gor0
+	game.meta.embers = int(keep.embers)
+	game.meta.res.cinder = int(keep.cinder)
+	game.meta.res.gold = int(keep.gold)
+
 func _wait(cond: Callable, max_frames: int = 900) -> bool:
 	for i in max_frames:
 		if cond.call():
@@ -107,6 +192,8 @@ func _run() -> void:
 	# Доля
 	await _walk_to(_station_x("dolya"))
 	_check(b.nearest() != null and b.nearest().id() == "dolya", "hero stands at Доля")
+	# dolya-late-threads.md AC 19: before Горыныч the Пряха only talks, no «⟡».
+	_check(Base.station_kind(b._station("dolya").row, game.meta) == "talk" and not StationMarks.affordable("talk", game.meta, Tune.table("base"), Tune.table("armor")), "no Горыныч yet: the Пряха only talks")
 	b.use("dolya")
 	ok = await _wait(func() -> bool: return b.screen is DialogueBox, 60)
 	_check(ok, "Доля's dialogue box opens")
@@ -293,6 +380,7 @@ func _run() -> void:
 		game.meta.story.ash = 0
 		Ash.vows = {}
 		game.meta.wins = 0
+	await _paid_threads(b)
 	shop = null
 	await _frames(5)
 	_check(_look_tier() == 5, "hero look: tier %d" % _look_tier())

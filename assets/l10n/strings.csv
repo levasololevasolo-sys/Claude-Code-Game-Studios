@@ -3993,3 +3993,45 @@ gd:6e531c69d7,Утка выронила яйцо!,,src/world/oak_piece.gd:94
 gd:fa9cf68cb1,Заяц убежал...,,src/world/oak_piece.gd:116
 gd:2c295f5cbe,Кощеева смерть: игла в яйце,,src/world/oak_piece.gd:133
 gd:efab6b27d9,Огонь Смородины,,src/world/smorodina_fire.gd:77
+dolya_threads.json:places/bridge/lock,Змей Горыныч повержен %d из %d раз,,dolya_threads.json:places/bridge/lock
+dolya_threads.json:places/kingdom/lock,Кощей Бессмертный повержен %d из %d раз,,dolya_threads.json:places/kingdom/lock
+dolya_threads.json:threads[pt_bridge_smorodina]/title,Смородина,,dolya_threads.json:threads[pt_bridge_smorodina]/title
+PT_BRIDGE_SMORODINA_1,"Смородина. От смрада, говорят: дым у неё горький. Так говорят на этой заставе.",,dolya_threads.json:threads[pt_bridge_smorodina]/lines[0]
+PT_BRIDGE_SMORODINA_2,"Я раз полоскала в ней кудель. Не сгорела. Выцвела добела, будто её и не пряли.",,dolya_threads.json:threads[pt_bridge_smorodina]/lines[1]
+PT_BRIDGE_SMORODINA_3,"Ты в ней тоже побывал. Что вынес, то твоё. Что оставил, я не достану.",,dolya_threads.json:threads[pt_bridge_smorodina]/lines[2]
+dolya_threads.json:threads[pt_bridge_post]/title,Пост,,dolya_threads.json:threads[pt_bridge_post]/title
+PT_BRIDGE_POST_1,"Мост был раньше заставы. Заставу поставили, когда к мосту полезли живые.",,dolya_threads.json:threads[pt_bridge_post]/lines[0]
+PT_BRIDGE_POST_2,"За своими лезли. Мать за сыном, жена за мужем. Их разворачивали и вели домой.",,dolya_threads.json:threads[pt_bridge_post]/lines[1]
+PT_BRIDGE_POST_3,"Пост держали по одному. Ночь длинная, мёртвые идут тихо. Кто засыпал, того меняли.",,dolya_threads.json:threads[pt_bridge_post]/lines[2]
+PT_BRIDGE_POST_4,Ты не засыпал. Это я про тебя помню. Остальное вспомнишь сам.,,dolya_threads.json:threads[pt_bridge_post]/lines[3]
+dolya_threads.json:threads[pt_bridge_palm]/title,Ладонь,,dolya_threads.json:threads[pt_bridge_palm]/title
+PT_BRIDGE_PALM_1,В ту ночь веретено встало само. Я поняла: на мосту беда.,,dolya_threads.json:threads[pt_bridge_palm]/lines[0]
+PT_BRIDGE_PALM_2,"Нитей вниз пошло много. Красные, чужие. Я тянула руку и не доставала.",,dolya_threads.json:threads[pt_bridge_palm]/lines[1]
+PT_BRIDGE_PALM_3,"Одна горела. До неё достала. Схватила голой рукой, так и держу.",,dolya_threads.json:threads[pt_bridge_palm]/lines[2]
+PT_BRIDGE_PALM_4,На ладони след остался. Не смотри. Я не для жалости рассказываю.,,dolya_threads.json:threads[pt_bridge_palm]/lines[3]
+PT_BRIDGE_PALM_H,Ладонь покажи. ...Ладно. Не надо.,,dolya_threads.json:threads[pt_bridge_palm]/lines[4]
+dolya_threads.json:threads[pt_kingdom_gold]/title,Холодное злато,,dolya_threads.json:threads[pt_kingdom_gold]/title
+PT_KINGDOM_GOLD_1,"Злато у него холодное. Не от Нави. Его ни разу не грели в ладони, только считали.",,dolya_threads.json:threads[pt_kingdom_gold]/lines[0]
+PT_KINGDOM_GOLD_2,"Монета теплеет, когда её отдают. У него ни одной тёплой.",,dolya_threads.json:threads[pt_kingdom_gold]/lines[1]
+PT_KINGDOM_GOLD_3,"Отдавай его. Потапу, Офене, Чуру. Пусть хоть раз погреется в чужой руке.",,dolya_threads.json:threads[pt_kingdom_gold]/lines[2]
+dolya_threads.json:threads[pt_kingdom_captives]/title,Полоняне,,dolya_threads.json:threads[pt_kingdom_captives]/title
+PT_KINGDOM_CAPTIVES_1,"Полоняне ему не войско. Это те, кто пал у моста и не дошёл до Морены.",,dolya_threads.json:threads[pt_kingdom_captives]/lines[0]
+PT_KINGDOM_CAPTIVES_2,"Он их подобрал, как монету с дороги. И каждого записал. Он всё пишет.",,dolya_threads.json:threads[pt_kingdom_captives]/lines[1]
+PT_KINGDOM_CAPTIVES_3,Взято у него длинный столбец. Отдано пустой.,,dolya_threads.json:threads[pt_kingdom_captives]/lines[2]
+PT_KINGDOM_CAPTIVES_4,"Ты тоже пал у моста. Не поймай я нить, стоял бы у него в ряду. С краю, новенький.",,dolya_threads.json:threads[pt_kingdom_captives]/lines[3]
+dolya_threads.json:threads[pt_kingdom_apiary]/title,Пасека,,dolya_threads.json:threads[pt_kingdom_apiary]/title
+PT_KINGDOM_APIARY_1,"Мирон, пасечник из-под Топи. Шёл помирать честно. Его срок, его дорога.",,dolya_threads.json:threads[pt_kingdom_apiary]/lines[0] | dolya_threads.json:threads[pt_kingdom_apiary]/variants[0]/lines[0]
+PT_KINGDOM_APIARY_2,"Кощей взял у него тулуп, лицо и дорогу. А самого оставил у обочины. Тот ждёт.",,dolya_threads.json:threads[pt_kingdom_apiary]/lines[1]
+PT_KINGDOM_APIARY_3,Пчёл его Кощей тоже запер. Не для мёда. Чтобы не улетели к хозяину.,,dolya_threads.json:threads[pt_kingdom_apiary]/lines[2] | dolya_threads.json:threads[pt_kingdom_apiary]/variants[0]/lines[2]
+PT_KINGDOM_APIARY_H,Я пустил не того. Того пущу.,,dolya_threads.json:threads[pt_kingdom_apiary]/lines[3]
+PT_KINGDOM_APIARY_2B,"Кощей взял у него тулуп, лицо и дорогу. Мирон ждал у обочины, пока ты не пустил.",,dolya_threads.json:threads[pt_kingdom_apiary]/variants[0]/lines[1]
+PT_KINGDOM_APIARY_HB,"Пустил. Того, кого надо.",,dolya_threads.json:threads[pt_kingdom_apiary]/variants[0]/lines[3]
+gd:d1a1d5ad1c,%s — Нити,,src/base/base.gd:693
+gd:10da9df289,Угли %d   калёный камень %d,,src/base/base.gd:712
+gd:b4b9f7c87e,   Кощеево злато %d,,src/base/base.gd:715
+gd:3d332aa7a9,Нить «%s»,,src/story/dolya_threads.gd:138 | src/story/dolya_threads.gd:143
+gd:0e2bde26e1,%s · спрядена · выбрать — послушать снова,,src/story/dolya_threads.gd:138
+gd:35a355183e,%s · Пряха спрядёт за дар,,src/story/dolya_threads.gd:143
+gd:e8e90ecc7d,Нить ещё не пришла,,src/story/dolya_threads.gd:148
+gd:a219d5d738,\n\n%s · за дар Пряхе,,src/story/dolya_threads.gd:160
+gd:7a6d39a8b3,Пряжа: %s,,src/story/dolya_threads.gd:161
