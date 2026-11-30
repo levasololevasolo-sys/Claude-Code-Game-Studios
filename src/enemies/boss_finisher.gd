@@ -1027,8 +1027,9 @@ func _mb_draw(gy: float, end: float) -> void:
 				var sw := _bw() * float(_fx().get("stump_w_k", 0.5))
 				var sh := _hh() * 0.32 * k3
 				var bark := Color(_col(2), fade)
-				draw_colored_polygon(PackedVector2Array([Vector2(_boss_pos.x - sw * 0.62, gy), Vector2(_boss_pos.x - sw * 0.5, gy - sh),
-					Vector2(_boss_pos.x + sw * 0.5, gy - sh), Vector2(_boss_pos.x + sw * 0.62, gy)]), bark)
+				if sh > 0.5:  # a flat stump (the first frame) does not triangulate
+					draw_colored_polygon(PackedVector2Array([Vector2(_boss_pos.x - sw * 0.62, gy), Vector2(_boss_pos.x - sw * 0.5, gy - sh),
+						Vector2(_boss_pos.x + sw * 0.5, gy - sh), Vector2(_boss_pos.x + sw * 0.62, gy)]), bark)
 				_ellipse(Vector2(_boss_pos.x, gy - sh), sw * 0.5, sw * 0.14, Color(_col(1).lightened(0.25), fade))
 				_ellipse_ring(Vector2(_boss_pos.x, gy - sh), sw * 0.3, sw * 0.08, Color(_col(2), 0.8 * fade), 1.5)
 				var k4 := clampf((since - 0.9) / 1.0, 0.0, 1.0)
@@ -1040,7 +1041,8 @@ func _mb_draw(gy: float, end: float) -> void:
 						var lb := base.lerp(tip, 0.7)
 						var lt := lb + Vector2(sgn * _hh() * 0.09 * k4, -_hh() * 0.04 * k4)
 						var nn := (lt - lb).orthogonal() * 0.35
-						draw_colored_polygon(PackedVector2Array([lb, lb.lerp(lt, 0.5) + nn, lt, lb.lerp(lt, 0.5) - nn]), Color(_col(0), fade))
+						if lb.distance_to(lt) > 1.0:  # a leaf just out is a point: no polygon
+							draw_colored_polygon(PackedVector2Array([lb, lb.lerp(lt, 0.5) + nn, lt, lb.lerp(lt, 0.5) - nn]), Color(_col(0), fade))
 		"feather":
 			pass
 
