@@ -6,48 +6,48 @@ LEVEL tier 3 kills 75.0 chests 6.9 fight rooms 9.4
 LEVEL tier 4 kills 92.9 chests 6.0 fight rooms 11.1
 LEVEL tier 5 kills 70.4 chests 4.9 fight rooms 9.0
 ROUTE 1,2,3,4,5 tier 1 loc 1 boss kikimora hp 890 TTK med 69.7 p90 90.6 dmg 18.0 | rooms lost 76.0 lair entry hp 64.0 boss fight lost 125.4 | lost before this lair 76.0
-ROUTE 1,2,3,4,5 tier 2 loc 2 alt boss yaga hp 1056 TTK med 69.6 p90 95.4 dmg 19.0
-ROUTE 1,2,3,4,5 tier 2 loc 2 boss likho hp 2640 TTK med 80.1 p90 110.0 dmg 19.0 | rooms lost 161.0 lair entry hp 40.0 boss fight lost 152.4 | lost before this lair 362.5
-ROUTE 1,2,3,4,5 tier 3 loc 3 boss morena hp 3720 TTK med 87.7 p90 120.1 dmg 23.6 | rooms lost 189.9 lair entry hp 40.0 boss fight lost 206.7 | lost before this lair 704.8
+ROUTE 1,2,3,4,5 tier 2 loc 2 alt boss yaga hp 858 TTK med 69.6 p90 95.4 dmg 19.0
+ROUTE 1,2,3,4,5 tier 2 loc 2 boss likho hp 2145 TTK med 80.1 p90 110.0 dmg 19.0 | rooms lost 161.0 lair entry hp 40.0 boss fight lost 152.4 | lost before this lair 362.5
+ROUTE 1,2,3,4,5 tier 3 loc 3 boss morena hp 2844 TTK med 87.6 p90 119.8 dmg 23.6 | rooms lost 189.9 lair entry hp 40.0 boss fight lost 206.3 | lost before this lair 704.8
 ROUTE 1,3,2,4,5 tier 1 loc 1 boss kikimora hp 890 TTK med 69.7 p90 90.6 dmg 18.0 | rooms lost 76.0 lair entry hp 64.0 boss fight lost 125.4 | lost before this lair 76.0
-ROUTE 1,3,2,4,5 tier 2 loc 3 boss morena hp 2899 TTK med 82.4 p90 112.4 dmg 19.2 | rooms lost 146.7 lair entry hp 40.0 boss fight lost 157.8 | lost before this lair 348.1
-ROUTE 1,3,2,4,5 tier 3 loc 2 alt boss yaga hp 1325 TTK med 72.8 p90 98.9 dmg 23.2
-ROUTE 1,3,2,4,5 tier 3 loc 2 boss likho hp 3312 TTK med 84.0 p90 114.1 dmg 23.2 | rooms lost 213.3 lair entry hp 40.0 boss fight lost 194.7 | lost before this lair 719.3
+ROUTE 1,3,2,4,5 tier 2 loc 3 boss morena hp 2216 TTK med 82.2 p90 112.2 dmg 19.2 | rooms lost 146.7 lair entry hp 40.0 boss fight lost 157.5 | lost before this lair 348.1
+ROUTE 1,3,2,4,5 tier 3 loc 2 alt boss yaga hp 1076 TTK med 72.8 p90 98.9 dmg 23.2
+ROUTE 1,3,2,4,5 tier 3 loc 2 boss likho hp 2691 TTK med 84.0 p90 114.1 dmg 23.2 | rooms lost 213.3 lair entry hp 40.0 boss fight lost 194.7 | lost before this lair 719.0
 DPS tier 1 boss p10 29.3 med 38.1 p90 49.5 | room med 39.0
 DPS tier 2 boss p10 38.1 med 52.1 p90 72.4 | room med 52.7
 DPS tier 3 boss p10 46.1 med 62.6 p90 88.7 | room med 63.5
 DPS tier 4 boss p10 52.2 med 71.8 p90 102.5 | room med 73.2
 DPS tier 5 boss p10 55.2 med 77.2 p90 107.7 | room med 78.8
 BOSS skazka/ash0/1 kikimora hp 668 TTK p10 40 med 52 p90 68 (trophy med 52)
-BOSS skazka/ash0/2 likho hp 1980 TTK p10 53 med 60 p90 70 (trophy med 60)
-BOSS skazka/ash0/3 morena hp 2790 TTK p10 53 med 66 p90 82 (trophy med 65)
-BOSS skazka/ash0/4 gorynych hp 2218 TTK p10 52 med 71 p90 94 (trophy med 70)
-BOSS skazka/ash0/5 koschei hp 3885 TTK p10 57 med 75 p90 100 (trophy med 75)
+BOSS skazka/ash0/2 likho hp 1609 TTK p10 53 med 60 p90 70 (trophy med 60)
+BOSS skazka/ash0/3 morena hp 2133 TTK p10 53 med 66 p90 82 (trophy med 65)
+BOSS skazka/ash0/4 gorynych hp 2018 TTK p10 52 med 71 p90 94 (trophy med 70)
+BOSS skazka/ash0/5 koschei hp 3087 TTK p10 57 med 75 p90 100 (trophy med 75)
 BOSS bylina/ash0/1 kikimora hp 890 TTK p10 54 med 70 p90 91 (trophy med 69)
-BOSS bylina/ash0/2 likho hp 2640 TTK p10 70 med 80 p90 94 (trophy med 79)
-BOSS bylina/ash0/3 morena hp 3720 TTK p10 71 med 88 p90 109 (trophy med 87)
-BOSS bylina/ash0/4 gorynych hp 2958 TTK p10 70 med 95 p90 125 (trophy med 94)
-BOSS bylina/ash0/5 koschei hp 5180 TTK p10 77 med 101 p90 134 (trophy med 100)
+BOSS bylina/ash0/2 likho hp 2145 TTK p10 70 med 80 p90 94 (trophy med 79)
+BOSS bylina/ash0/3 morena hp 2844 TTK p10 71 med 88 p90 109 (trophy med 87)
+BOSS bylina/ash0/4 gorynych hp 2691 TTK p10 70 med 95 p90 125 (trophy med 94)
+BOSS bylina/ash0/5 koschei hp 4116 TTK p10 77 med 101 p90 134 (trophy med 100)
 BOSS bylina/ash6/1 kikimora hp 1246 TTK p10 75 med 98 p90 127 (trophy med 97)
-BOSS bylina/ash6/2 likho hp 3696 TTK p10 98 med 112 p90 131 (trophy med 111)
-BOSS bylina/ash6/3 morena hp 5208 TTK p10 99 med 123 p90 153 (trophy med 122)
-BOSS bylina/ash6/4 gorynych hp 4140 TTK p10 97 med 132 p90 175 (trophy med 131)
-BOSS bylina/ash6/5 koschei hp 7252 TTK p10 107 med 141 p90 187 (trophy med 140)
+BOSS bylina/ash6/2 likho hp 3003 TTK p10 98 med 112 p90 131 (trophy med 111)
+BOSS bylina/ash6/3 morena hp 3982 TTK p10 99 med 123 p90 152 (trophy med 122)
+BOSS bylina/ash6/4 gorynych hp 3767 TTK p10 97 med 132 p90 175 (trophy med 131)
+BOSS bylina/ash6/5 koschei hp 5762 TTK p10 107 med 141 p90 187 (trophy med 140)
 BOSS bylina/ash12/1 kikimora hp 1424 TTK p10 86 med 112 p90 145 (trophy med 111)
-BOSS bylina/ash12/2 likho hp 4224 TTK p10 112 med 128 p90 150 (trophy med 127)
-BOSS bylina/ash12/3 morena hp 5952 TTK p10 113 med 140 p90 175 (trophy med 139)
-BOSS bylina/ash12/4 gorynych hp 4732 TTK p10 111 med 151 p90 200 (trophy med 150)
-BOSS bylina/ash12/5 koschei hp 8288 TTK p10 123 med 161 p90 214 (trophy med 160)
+BOSS bylina/ash12/2 likho hp 3432 TTK p10 112 med 128 p90 150 (trophy med 127)
+BOSS bylina/ash12/3 morena hp 4550 TTK p10 113 med 140 p90 174 (trophy med 139)
+BOSS bylina/ash12/4 gorynych hp 4306 TTK p10 111 med 151 p90 200 (trophy med 150)
+BOSS bylina/ash12/5 koschei hp 6586 TTK p10 123 med 161 p90 214 (trophy med 160)
 BOSS bylina/ash24/1 kikimora hp 1424 TTK p10 86 med 112 p90 145 (trophy med 111)
-BOSS bylina/ash24/2 likho hp 4224 TTK p10 112 med 128 p90 150 (trophy med 127)
-BOSS bylina/ash24/3 morena hp 5952 TTK p10 113 med 140 p90 175 (trophy med 139)
-BOSS bylina/ash24/4 gorynych hp 4732 TTK p10 111 med 151 p90 200 (trophy med 150)
-BOSS bylina/ash24/5 koschei hp 8288 TTK p10 123 med 161 p90 214 (trophy med 160)
+BOSS bylina/ash24/2 likho hp 3432 TTK p10 112 med 128 p90 150 (trophy med 127)
+BOSS bylina/ash24/3 morena hp 4550 TTK p10 113 med 140 p90 174 (trophy med 139)
+BOSS bylina/ash24/4 gorynych hp 4306 TTK p10 111 med 151 p90 200 (trophy med 150)
+BOSS bylina/ash24/5 koschei hp 6586 TTK p10 123 med 161 p90 214 (trophy med 160)
 BOSS nav/ash0/1 kikimora hp 1112 TTK p10 67 med 87 p90 113 (trophy med 86)
-BOSS nav/ash0/2 likho hp 3300 TTK p10 88 med 100 p90 117 (trophy med 99)
-BOSS nav/ash0/3 morena hp 4650 TTK p10 88 med 110 p90 136 (trophy med 109)
-BOSS nav/ash0/4 gorynych hp 3697 TTK p10 87 med 118 p90 156 (trophy med 117)
-BOSS nav/ash0/5 koschei hp 6475 TTK p10 96 med 126 p90 167 (trophy med 125)
+BOSS nav/ash0/2 likho hp 2681 TTK p10 88 med 100 p90 117 (trophy med 99)
+BOSS nav/ash0/3 morena hp 3555 TTK p10 88 med 109 p90 136 (trophy med 109)
+BOSS nav/ash0/4 gorynych hp 3364 TTK p10 87 med 118 p90 156 (trophy med 117)
+BOSS nav/ash0/5 koschei hp 5145 TTK p10 96 med 126 p90 167 (trophy med 125)
 MINI vodyanoy skazka tier 1 hp 574 TTK p10 29 med 38 p90 49
 MINI vodyanoy bylina tier 1 hp 765 TTK p10 39 med 50 p90 65
 MINI vodyanoy nav tier 1 hp 956 TTK p10 48 med 63 p90 82

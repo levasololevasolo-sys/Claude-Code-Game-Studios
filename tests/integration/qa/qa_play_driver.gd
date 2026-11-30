@@ -226,7 +226,7 @@ func _on_run_note(t: String) -> void:
 			var fr := maxi(1, int(_boss_rec.frames))
 			_jl_ev("boss_end", { "boss": t.get_slice(" ", 1), "fight_ms": roundi((_game_frames - int(_boss_rec.f0)) * 1000.0 / 60.0),
 				"boss_uptime": float(_boss_rec.reach_f) / fr, "phase_reached": int(_boss_rec.phase), "loc": d.run.tier,
-				"hp_out": world.player.hp if world.player else -1.0, "assist": _run_assist,
+				"hp_out": world.player.hp if world.player else -1.0, "assist": _run_assist, "fight_assist": _assist_n > int(_boss_rec.get("a0", 0)),
 				"dmg_src": _boss_dmg.duplicate(), "boss_hp": _boss_hp, "weapon": _weapon_info(), "runes": _bal_levels() })
 			_boss_dmg = {}
 			_boss_hp = 0.0
@@ -305,7 +305,7 @@ func _on_room(stage: String, k: int) -> void:
 	if stage == "lair" and d.run and world.player:
 		_boss_dmg = {}  # a fight the hero died in never reached boss_end
 		_boss_hp = 0.0
-		_boss_rec = { "boss": String(d._loc().get("boss", "")), "f0": _game_frames, "reach_f": 0, "frames": 0, "phase": 1 }
+		_boss_rec = { "boss": String(d._loc().get("boss", "")), "f0": _game_frames, "a0": _assist_n, "reach_f": 0, "frames": 0, "phase": 1 }
 		_jl_ev("lair_enter", { "boss": _boss_rec.boss, "hp_in": world.player.hp, "max_hp": d.run.max_hp, "runes": _bal_levels(), "loc": d.run.tier })
 	if stage == "lair" and d.run and world.player:
 		var r := _bal_row()
@@ -498,7 +498,7 @@ func _drive_screen() -> void:
 		_jl_ev("run_end", { "outcome": "death" if _death_frame >= _run_start_frame else "win",
 			"rooms": d.run.rooms_cleared if d.run else -1, "kills": d.run.kills if d.run else -1, "embers": d.run.embers if d.run else -1,
 			"loc": d.run.tier if d.run else 0, "run_ms": roundi((_game_frames - _run_start_frame) * 1000.0 / 60.0),
-			"summary_matches_stats": null, "god": god, "assist": _run_assist,
+			"summary_matches_stats": _summary_matches(), "god": god, "assist": _run_assist,
 			"hero_hits": _run_int("hero_hits"), "unseen_hits": _run_int("unseen_hits") })
 		_deaths += 1
 		if d.run:
@@ -1127,8 +1127,11 @@ func _jl_run_start() -> void:
 	_jl_ev("run_start", { "build": _build_hash, "difficulty": Difficulty.current, "navi_level": Navi.level,
 		"slot": Game.save_path, "god": god, "assist": false, "honest": honest })
 
+var _assist_n: int = 0
+
 ## Marks the run assisted (not a live run); in honest mode also ANOMALY ASSIST_NEEDED.
 func _assist_mark(why: String) -> void:
+	_assist_n += 1
 	if not _run_assist:
 		_run_assist = true
 		_jl_ev("assist", { "why": why })
@@ -1221,3 +1224,22 @@ func _on_hero_died(hit: Hit) -> void:
 		"dark_mutator": null, "ward_r": dk, "hits_last_3s": _hits3.size(), "loc": d.run.tier if d.run else 0,
 		"room_k": d.run.room_k if d.run else 0, "god": god, "assist": _run_assist,
 		"killer_st": String(e.st) if e else "", "killer_phase": int(e.get("phase")) if e and e.get("phase") != null else 0 })
+
+## True when the run summary on screen shows the run's own kills and rooms
+## (RunSummaryScreen line "Комнат зачищено: N   Убито врагов: M"); null without a run.
+func _summary_matches() -> Variant:
+	if d == null or d.run == null or _screen == null:
+		return null
+	var want := "Комнат зачищено: %d   Убито врагов: %d" % [d.run.rooms_cleared, d.run.kills]
+	var txt := "\n".join((_screen as RunSummaryScreen).lines()) if _screen is RunSummaryScreen else _screen_text(_screen)
+	return txt.contains(want)
+
+func _screen_text(n: Node) -> String:
+	var out := ""
+	if n is Label:
+		out += (n as Label).text + "\n"
+	elif n is RichTextLabel:
+		out += (n as RichTextLabel).get_parsed_text() + "\n"
+	for c: Node in n.get_children():
+		out += _screen_text(c)
+	return out
