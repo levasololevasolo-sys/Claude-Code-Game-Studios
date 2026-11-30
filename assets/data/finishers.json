@@ -415,5 +415,197 @@
 				]
 			}
 		}
+	},
+	"vodyanoy": {
+		"style": "spring",
+		"title": "Вода ушла в воду",
+		"kneel_line": "Не губи... без меня болото высохнет...",
+		"_note": "Mini-boss finisher (no cache: the hero's own weapon). prop = water runs off him; strike, strike2 = two blows, each a splash; burst = he bursts into a water column that falls into a spreading puddle. spring.* sizes in boss heights (column_h_k, puddle_w_k) and seconds (column_time, drip_rate per s).",
+		"beats": {
+			"prop": 0.35,
+			"strike": 1.15,
+			"strike2": 1.75,
+			"burst": 2.25,
+			"end": 4.9
+		},
+		"sfx": {
+			"prop": "vod_croak",
+			"strike": "vod_spout",
+			"strike2": "vod_spout",
+			"burst": "vod_fin_burst",
+			"end": "boss_death"
+		},
+		"colors": [
+			"#cfeef4",
+			"#6fa6bf",
+			"#2c5468",
+			"#eafff8"
+		],
+		"flash": 0.22,
+		"shake": 9,
+		"hitstop": 0.14,
+		"grade": "#1e4a5a",
+		"stand_k": 0.55,
+		"lunge": 30,
+		"spring": {
+			"column_h_k": 1.25,
+			"column_time": 0.9,
+			"puddle_w_k": 1.7,
+			"drip_rate": 14,
+			"splash_n": 18,
+			"burst_n": 60
+		}
+	},
+	"metelitsa": {
+		"style": "blizzard",
+		"title": "Метель улеглась",
+		"kneel_line": "Не трогай... я только вьюга...",
+		"_note": "Mini-boss finisher, the hero's own weapon. prop = the snow starts to whirl round her; strike, strike2 = ice chips fly; burst = she comes apart into a snow whirl that settles as a drift. fx.* counts and seconds.",
+		"beats": {
+			"prop": 0.35,
+			"strike": 1.15,
+			"strike2": 1.75,
+			"burst": 2.25,
+			"end": 4.9
+		},
+		"sfx": {
+			"prop": "frost_charge",
+			"strike": "ice_shatter",
+			"strike2": "ice_shatter",
+			"burst": "ice_wave",
+			"end": "boss_death"
+		},
+		"colors": [
+			"#f4f9ff",
+			"#9fb2e0",
+			"#5c6e9a",
+			"#bfeaff"
+		],
+		"flash": 0.25,
+		"shake": 8,
+		"hitstop": 0.14,
+		"grade": "#2a3a5a",
+		"stand_k": 0.55,
+		"lunge": 30,
+		"fx": {
+			"chips_n": 16,
+			"whirl_rate": 40,
+			"burst_n": 90,
+			"drift_w_k": 1.5
+		}
+	},
+	"viy": {
+		"style": "lids",
+		"title": "Веки сомкнулись",
+		"kneel_line": "Поднимите... мне веки...",
+		"_note": "Mini-boss finisher. prop = a red slit of light burns between his lids (the slabs his imps hold up); strike = sparks off the stone hide; strike2 = the lids drop, dust off the floor, the slit shuts; burst = he crumbles to dust and stone. target = the slit, px from his feet (kneeling sprite).",
+		"beats": {
+			"prop": 0.35,
+			"strike": 1.15,
+			"strike2": 1.75,
+			"burst": 2.25,
+			"end": 4.9
+		},
+		"sfx": {
+			"prop": "god_voice",
+			"strike": "wall_crack",
+			"strike2": "frozen_crack",
+			"burst": "wall_crack",
+			"end": "boss_death"
+		},
+		"colors": [
+			"#ff4a2a",
+			"#d4bc8a",
+			"#4a4252",
+			"#ffd0a0"
+		],
+		"flash": 0.3,
+		"shake": 12,
+		"hitstop": 0.16,
+		"grade": "#3a1a14",
+		"stand_k": 0.55,
+		"lunge": 30,
+		"target": [
+			32,
+			-80
+		],
+		"fx": {
+			"chips_n": 14,
+			"burst_n": 80,
+			"eye_w_k": 0.25
+		}
+	},
+	"leshy": {
+		"style": "splinter",
+		"title": "Лес отпустил",
+		"kneel_line": "Заблудишься... без меня-то...",
+		"_note": "Mini-boss finisher. strike, strike2 = wood chips and leaves; burst = he bursts into a swirl of leaves; a stump with a sprout stays (stump_w_k of his width).",
+		"beats": {
+			"prop": 0.35,
+			"strike": 1.15,
+			"strike2": 1.75,
+			"burst": 2.25,
+			"end": 4.9
+		},
+		"sfx": {
+			"prop": "branch_creak",
+			"strike": "branch_spear",
+			"strike2": "branch_spear",
+			"burst": "wall_crack",
+			"end": "boss_death"
+		},
+		"colors": [
+			"#c4dc84",
+			"#6e6a52",
+			"#4a3a28",
+			"#e6ff8a"
+		],
+		"flash": 0.22,
+		"shake": 10,
+		"hitstop": 0.15,
+		"grade": "#2a3a1a",
+		"stand_k": 0.55,
+		"lunge": 30,
+		"fx": {
+			"chips_n": 14,
+			"burst_n": 80,
+			"stump_w_k": 0.5
+		}
+	},
+	"solovey": {
+		"style": "feather",
+		"title": "Свист оборвался",
+		"kneel_line": "Фьюить... не вышло...",
+		"_note": "Mini-boss finisher. prop = a thin whistle shakes the air; strike, strike2 = feathers fly; burst = a last whistle breaks in rings and he scatters in feathers that settle on the ground.",
+		"beats": {
+			"prop": 0.35,
+			"strike": 1.15,
+			"strike2": 1.75,
+			"burst": 2.25,
+			"end": 4.9
+		},
+		"sfx": {
+			"prop": "lesavka_whistle",
+			"strike": "branch_spear",
+			"strike2": "branch_spear",
+			"burst": "spit_wind",
+			"end": "boss_death"
+		},
+		"colors": [
+			"#f0c878",
+			"#8a5a46",
+			"#4e3a52",
+			"#fff0c0"
+		],
+		"flash": 0.22,
+		"shake": 9,
+		"hitstop": 0.14,
+		"grade": "#3a2a1a",
+		"stand_k": 0.55,
+		"lunge": 30,
+		"fx": {
+			"chips_n": 14,
+			"burst_n": 70
+		}
 	}
 }

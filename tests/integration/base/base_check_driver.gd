@@ -239,7 +239,9 @@ func _kudel(b: Base) -> void:
 
 func _paid_threads(b: Base) -> void:
 	var game: Node = get_node("/root/Game")
-	var keep := { "embers": game.meta.embers, "cinder": int(game.meta.res.cinder), "gold": int(game.meta.res.gold) }
+	var keep := { "embers": game.meta.embers, "cinder": int(game.meta.res.cinder), "gold": int(game.meta.res.gold), "visits": int(game.meta.story.get("visits", 0)) }
+	# UX-2: the «⟡» mark shows after base_marks.afford_after_visits visits (Base.afford_on).
+	game.meta.story["visits"] = maxi(int(keep.visits), int(UnlockFlow.table().get("base_marks", {}).get("afford_after_visits", 2)) + 1)
 	var gor0 := int(game.meta.bosses.get("gorynych", 0))
 	var visits0 := int(game.meta.story.get("visits", 0))
 	game.meta.story["visits"] = 9  # UX-3: «⟡» shows only after the first visits (afford_after_visits)
@@ -327,6 +329,7 @@ func _paid_threads(b: Base) -> void:
 	game.meta.embers = int(keep.embers)
 	game.meta.res.cinder = int(keep.cinder)
 	game.meta.res.gold = int(keep.gold)
+	game.meta.story["visits"] = int(keep.visits)
 
 func _wait(cond: Callable, max_frames: int = 900) -> bool:
 	for i in max_frames:

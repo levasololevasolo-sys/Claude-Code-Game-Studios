@@ -30,6 +30,7 @@ static func navi_from_args(args: PackedStringArray, cap: int) -> int:
 	return -1
 
 func _ready() -> void:
+	print(BuildInfo.log_line())  # DO-02: the first line of the log names the build
 	UiFont.apply()
 	var fresh := false
 	navi_override = navi_from_args(OS.get_cmdline_user_args(), Navi.cap(Navi.table()))

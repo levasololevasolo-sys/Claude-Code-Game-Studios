@@ -1,0 +1,1057 @@
+[   0.0s] qa play seed 5, 1800 s of game time, god true, nav true, honest false
+[   0.0s] heartbeat: frame 600, game 0 s, phase fight, rooms 0, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[   0.0s]   hero (1250,640) goal  (-1,-1); nearest -
+[   0.0s] story scene / prologue running
+[   0.0s] heartbeat: frame 1200, game 0 s, phase fight, rooms 0, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[   0.0s]   hero (1250,640) goal  (-1,-1); nearest -
+[   0.0s] story scene / prologue running
+  [run] new run seed 5, finished runs 0, gods open ["kupala"], door types ["god", "loot", "heal", "surica"]
+  [run] enter level tier 1 seed 144341: 45 rooms, 2 forks (2,3 trails), 17 packs, 6 chests, attempts 1, reward 1 { "type": "loot", "god": "" }
+[   0.0s] PROGRESS reached tier 1
+  [run] start offer: kupala, after 2 kills (first run)
+[   0.0s] level goal: enemy crawler for shrine 1 at (2065,1040)
+[   0.0s] NAV graph: true, 1585 nodes, 898 ms
+[   4.0s] heartbeat: frame 1800, game 4 s, phase level, rooms 1, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[   4.0s]   hero (1969,1039) goal enemy crawler for shrine 1 (2047,1040); nearest crawler (2030,1040) hp 4 st walk
+[   4.1s] level goal: enemy shishiga for shrine 1 at (3025,1040)
+  [run] start offer (late): kupala
+  [run] god voice kupala: Огонь и вода не враги. Они просто встретились.
+[   4.1s] screen opened: RuneOffer_take
+  [run] rune taken: kupala_f (offer ["kupala_s", "kupala_a", "kupala_f"])
+[   7.2s] level goal: shrine 1 at (5740,1000)
+[  13.2s] heartbeat: frame 2400, game 13 s, phase level, rooms 1, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[  13.2s]   hero (4595,1039) goal shrine 1 (5740,1000); nearest crawler (5980,2120) hp 35 st idle
+  [run] shrine 1 reached: reward { "type": "loot", "god": "" }
+  [run] fork 1 gates: god kupala, surica 
+[  16.6s] level goal: gate 1 of fork 1 at (6720,1800)
+  [run] gate 1 of fork 1 entered: { "type": "god", "god": "kupala" }, others closed by roots
+[  20.3s] level goal: enemy crawler for shrine 2 at (5980,2120)
+[  22.7s] flare at charge 100
+[  23.2s] heartbeat: frame 3000, game 23 s, phase level, rooms 1, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[  23.2s]   hero (6341,2000) goal enemy crawler for shrine 2 (6109,2120); nearest crawler (6675,2120) hp 35 st wind
+  [run] tutorial done
+[  27.4s] level goal: shrine 2 at (8300,2080)
+  [run] shrine 2 reached: reward { "type": "god", "god": "kupala" }
+  [run] god voice kupala: Венок на воду, враг на дно.
+[  32.8s] screen opened: RuneOffer_take
+[  32.8s] heartbeat: frame 3600, game 33 s, phase busy, rooms 1, deaths 0, paused true, screen @Control@911:<Control#1062652088018>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd,rune_offer_screen.gd
+  [run] rune taken: kupala_p (offer ["kupala_d", "kupala_a", "kupala_p"])
+  [run] fork 2 gates: heal , loot , loot 
+[  32.8s] level goal: gate 3 of fork 2 at (10240,5040)
+[  42.5s] heartbeat: frame 4200, game 42 s, phase level, rooms 1, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[  42.5s]   hero (9102,4457) goal gate 3 of fork 2 (10240,5040); nearest shishiga (9133,4640) hp 12 st walk
+[  42.5s] flare at charge 100
+[  42.5s] flare at charge 100
+  [run] gate 3 of fork 2 entered: { "type": "loot", "god": "" }, others closed by roots
+[  49.0s] level goal: enemy balvan for shrine 6 at (9998,5000)
+[  51.4s] flare at charge 100
+[  51.6s] level goal: shrine 6 at (8940,4960)
+[  52.5s] heartbeat: frame 4800, game 52 s, phase level, rooms 1, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[  52.5s]   hero (9913,5359) goal shrine 6 (8940,4960); nearest crawler (11100,5360) hp 35 st idle
+  [run] shrine 6 reached: reward { "type": "loot", "god": "" }
+[  57.6s] level goal: spring before the lair at (12500,8240)
+[  62.5s] heartbeat: frame 5400, game 62 s, phase level, rooms 1, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[  62.5s]   hero (10286,5719) goal spring before the lair (12500,8240); nearest crawler (11100,5360) hp 35 st idle
+[  72.5s] heartbeat: frame 6000, game 72 s, phase level, rooms 1, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[  72.5s]   hero (13244,7159) goal spring before the lair (12500,8240); nearest crawler (12431,5360) hp 35 st walk
+[  73.0s] level goal: enemy crawler of the shut encounter at (13705,7880)
+[  77.1s] level goal: spring before the lair at (12500,8240)
+[  81.9s] flare at charge 100
+[  82.5s] heartbeat: frame 6600, game 82 s, phase level, rooms 1, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[  82.5s]   hero (13336,7879) goal spring before the lair (12500,8240); nearest crawler (12996,5360) hp 35 st walk
+[  92.5s] heartbeat: frame 7200, game 92 s, phase level, rooms 1, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[  92.5s]   hero (12854,7879) goal spring before the lair (12500,8240); nearest crawler (12905,5360) hp 35 st walk
+[  98.5s] nav stall: hero (12863,7879) node (321, 197) on_floor true phase 'approach' edge { "from": (321, 197), "to": (320, 197), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 } path 10 state moving hold { 65: true, 68: false, 83: false, 32: false }; StaticBody2D /root/QaPlay/World/@Node2D@171/@Node2D@636/@StaticBody2D@1015 at (12840,7849) shape rect (12800,7720)-(12840,7880) one_way false parent @Node2D@636 script res://src/world/encounter_site.gd
+[ 100.5s] nav stall: hero (12854,7879) node (321, 197) on_floor true phase 'approach' edge { "from": (321, 197), "to": (320, 197), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 } path 10 state moving hold { 65: true, 68: false, 83: false, 32: false }; StaticBody2D /root/QaPlay/World/@Node2D@171/@Node2D@636/@StaticBody2D@1015 at (12840,7849) shape rect (12800,7720)-(12840,7880) one_way false parent @Node2D@636 script res://src/world/encounter_site.gd
+[ 102.5s] heartbeat: frame 7800, game 102 s, phase level, rooms 1, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 102.5s]   hero (13012,7693) goal spring before the lair (12500,8240); nearest crawler (12961,5360) hp 35 st walk
+[ 102.5s] nav stall: hero (13012,7693) node (-1, -1) on_floor false phase 'air' edge { "from": (321, 197), "to": (318, 197), "kind": "j", "dir": -1, "hold": 9.0, "dj": -1.0, "dash": -1.0 } path 8 state moving hold { 65: true, 68: false, 83: false, 32: true }; nothing within 120 px
+[ 104.5s] nav stall: hero (12854,7879) node (321, 197) on_floor true phase 'air' edge { "from": (321, 197), "to": (309, 200), "kind": "j", "dir": -1, "hold": 9.0, "dj": 0.32, "dash": 0.5 } path 1 state moving hold { 65: true, 68: false, 83: false, 32: true }; StaticBody2D /root/QaPlay/World/@Node2D@171/@Node2D@636/@StaticBody2D@1015 at (12840,7849) shape rect (12800,7720)-(12840,7880) one_way false parent @Node2D@636 script res://src/world/encounter_site.gd
+[ 106.5s] nav stall: hero (12855,7879) node (321, 197) on_floor true phase 'approach' edge { "from": (321, 197), "to": (322, 197), "kind": "w", "dir": 1, "hold": 0.0, "dj": -1.0, "dash": -1.0 } path 6 state moving hold { 65: false, 68: true, 83: false, 32: false }; StaticBody2D /root/QaPlay/World/@Node2D@171/@Node2D@636/@StaticBody2D@1015 at (12840,7849) shape rect (12800,7720)-(12840,7880) one_way false parent @Node2D@636 script res://src/world/encounter_site.gd
+[ 111.6s] flare at charge 100
+[ 112.5s] heartbeat: frame 8400, game 112 s, phase level, rooms 1, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 112.5s]   hero (13388,7879) goal spring before the lair (12500,8240); nearest crawler (12996,5360) hp 35 st walk
+[ 112.5s] nav stall: hero (13388,7879) node (334, 197) on_floor true phase 'approach' edge { "from": (334, 197), "to": (333, 197), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 } path 13 state moving hold { 65: true, 68: false, 83: false, 32: false }; nothing within 120 px
+[ 114.5s] nav stall: hero (12868,7783) node (-1, -1) on_floor false phase 'air' edge { "from": (322, 197), "to": (309, 200), "kind": "j", "dir": -1, "hold": 9.0, "dj": 0.18, "dash": 0.12 } path 1 state moving hold { 65: true, 68: false, 83: false, 32: true }; StaticBody2D /root/QaPlay/World/@Node2D@171/@Node2D@636/@StaticBody2D@1015 at (12840,7753) shape rect (12800,7720)-(12840,7880) one_way false parent @Node2D@636 script res://src/world/encounter_site.gd
+[ 118.5s] nav stall: hero (13285,7879) node (332, 197) on_floor true phase 'approach' edge { "from": (332, 197), "to": (331, 197), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 } path 11 state moving hold { 65: true, 68: false, 83: false, 32: false }; nothing within 120 px
+[ 118.6s] ANOMALY NAV_FAIL: level t1 k1: 40 s no progress to spring before the lair at (12500,8240), hero (13256,7879) cell (331, 197), bans 8
+[ 118.6s]   blocker: nothing within 120 px
+[ 118.6s] NAV_ASSIST to spring before the lair: hero (13256,7879) -> (12500,8240)
+  [run] spring before the lair: +0 to 100
+[ 118.7s] level goal: lair door at (11820,8240)
+  [run] lair door entered
+  [run] boss kikimora light window 3.0 s (n_weak 0)
+  [run] enter lair tier 1 room 3 (w 2200, packs 0), reward {  }, hp 100
+  [run] bark lair: Чую его. Большой.
+[ 122.5s] heartbeat: frame 9000, game 122 s, phase fight, rooms 2, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 122.5s]   hero (919,639) goal lair door (11820,8240); nearest kikimora (1320,640) hp 667 st idle
+[ 126.7s] flare at charge 100
+[ 132.3s] flare at charge 100
+[ 132.5s] heartbeat: frame 9600, game 132 s, phase fight, rooms 2, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 132.5s]   hero (875,639) goal lair door (11820,8240); nearest kikimora (821,640) hp 255 st open
+[ 142.5s] heartbeat: frame 10200, game 142 s, phase fight, rooms 2, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 142.5s]   hero (936,549) goal lair door (11820,8240); nearest kikimora (906,120) hp 84 st hang
+[ 146.3s] flare at charge 100
+  [run] arms drop (boss): sub axes ★☆☆ [], pity { "e": 1, "l": 1 }
+  [run] boss kikimora killed: +40 embers
+[ 146.5s] PROGRESS boss kikimora down (tier 1)
+[ 146.6s] finisher: fetching the weapon and finishing the boss
+[ 152.5s] heartbeat: frame 10800, game 152 s, phase fight, rooms 2, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 152.5s]   hero (759,639) goal lair door (11820,8240); nearest -
+[ 154.5s] ANOMALY NO_DOORS: lair t1 k3: 0 enemies for 8 s, phase still fight
+  [run] cleared lair 3 -> reward { "type": "lair", "god": "" } at x 1550 (room w 2200)
+  [run] lair gods offered: ["kupala"]
+[ 158.8s] screen opened: GodChoice
+  [run] lair god chosen: kupala (of ["kupala"])
+  [run] god voice kupala: Ночь короткая. Успевай.
+[ 158.8s] screen opened: RuneOffer_take
+  [run] rune taken: kupala_d (offer ["kupala_s", "kupala_d", "kupala_a"])
+  [run] doors (since_god 0, gap_need 1): Привал
+[ 158.8s] doors: Привал -> pick 0
+[ 159.1s] heartbeat: frame 11400, game 159 s, phase doors, rooms 2, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+  [run] enter door 0: Привал
+  [run] enter haven tier 1 room 3 (w 1700, packs 0), reward {  }, hp 100
+  [run] haven weakness: Говорят про Лихо Одноглазое: У Лиха один глаз: его слепит свет и зеркальце, а соль не пускает за порог.
+Лихо раскрывают в свете: Дажбог, зеркальце, соль, Вспышка.
+  [run] haven: healed +0 to 100, save written true to user://s6g_god5.json
+  [run] doors (since_god 0, gap_need 1): Дальше: Тёмный бор, На заставу с добычей (E дважды)
+[ 160.6s] doors: Дальше: Тёмный бор, На заставу с добычей (E дважды) -> pick 0
+  [run] enter door 0: Дальше: Тёмный бор
+  [run] enter level tier 2 seed 249070: 54 rooms, 2 forks (3,3 trails), 22 packs, 5 chests, attempts 2, reward 1 { "type": "heal", "god": "" }
+[ 164.1s] PROGRESS reached tier 2
+[ 164.1s] level goal: enemy ringer for shrine 1 at (2100,1040)
+[ 164.1s] NAV graph: true, 1771 nodes, 909 ms
+[ 169.1s] heartbeat: frame 12000, game 169 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 169.1s]   hero (2110,1011) goal enemy ringer for shrine 1 (2082,1040); nearest ringer (2075,1040) hp 15 st call
+[ 170.2s] flare at charge 100
+[ 170.2s] flare at charge 100
+[ 170.3s] level goal: enemy rootling for shrine 1 at (3025,1040)
+[ 174.3s] flare at charge 100
+[ 174.3s] flare at charge 100
+[ 179.1s] heartbeat: frame 12600, game 179 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 179.1s]   hero (4599,1039) goal enemy rootling for shrine 1 (5315,1040); nearest rootling (5315,1040) hp 33 st idle
+[ 184.8s] flare at charge 100
+[ 185.0s] level goal: shrine 1 at (7060,1000)
+[ 185.2s] level goal: enemy rootling of the shut encounter at (3305,1040)
+[ 189.1s] heartbeat: frame 13200, game 189 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 189.1s]   hero (3707,1039) goal enemy rootling of the shut encounter (3451,1040); nearest rootling (3704,1040) hp 33 st rise_w
+[ 192.4s] level goal: shrine 1 at (7060,1000)
+[ 194.2s] level goal: enemy ringer of the shut encounter at (3340,1040)
+[ 199.1s] heartbeat: frame 13800, game 199 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 199.1s]   hero (3661,1039) goal enemy ringer of the shut encounter (3415,1040); nearest ringer (3963,1040) hp 44 st walk
+[ 199.3s] flare at charge 100
+[ 199.5s] level goal: shrine 1 at (7060,1000)
+[ 204.3s] level goal: enemy rootling of the shut encounter at (3305,1040)
+[ 209.1s] heartbeat: frame 14400, game 209 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 209.1s]   hero (3700,1039) goal enemy rootling of the shut encounter (3451,1040); nearest rootling (3761,1040) hp 33 st recover
+[ 212.0s] flare at charge 100
+[ 212.0s] level goal: shrine 1 at (7060,1000)
+[ 219.1s] heartbeat: frame 15000, game 219 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 219.1s]   hero (6390,1039) goal shrine 1 (7060,1000); nearest ringer (7310,1400) hp 44 st idle
+  [run] shrine 1 reached: reward { "type": "heal", "god": "" }
+  [run] fork 1 gates: god kupala, heal , surica 
+[ 220.9s] level goal: gate 1 of fork 1 at (10240,720)
+[ 229.1s] heartbeat: frame 15600, game 229 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 229.1s]   hero (8788,1039) goal gate 1 of fork 1 (10240,720); nearest bat (8680,1760) hp 22 st idle
+  [run] gate 1 of fork 1 entered: { "type": "god", "god": "kupala" }, others closed by roots
+[ 237.1s] flare at charge 100
+[ 237.3s] level goal: shrine 2 at (11500,640)
+[ 239.1s] heartbeat: frame 16200, game 239 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 239.1s]   hero (10539,797) goal shrine 2 (11500,640); nearest rootling (9495,1760) hp 33 st idle
+  [run] shrine 2 reached: reward { "type": "god", "god": "kupala" }
+  [run] god voice kupala: Роса упала — значит, сейчас зашипит.
+[ 241.7s] screen opened: RuneOffer_take
+  [run] rune taken: swift (offer ["kupala_s", "kupala_a", "swift"])
+  [run] fork 2 gates: heal , loot , loot 
+[ 241.8s] level goal: gate 3 of fork 2 at (12160,5040)
+[ 248.4s] heartbeat: frame 16800, game 248 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 248.4s]   hero (10479,2835) goal gate 3 of fork 2 (12160,5040); nearest ringer (10705,4280) hp 44 st idle
+[ 258.4s] heartbeat: frame 17400, game 258 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 258.4s]   hero (11995,4639) goal gate 3 of fork 2 (12160,5040); nearest suchkovik (11970,5000) hp 42 st stand
+  [run] gate 3 of fork 2 entered: { "type": "loot", "god": "" }, others closed by roots
+[ 263.0s] flare at charge 100
+[ 266.3s] level goal: enemy rootling for shrine 7 at (11957,5000)
+[ 267.9s] level goal: enemy bat for shrine 7 at (11522,4876)
+[ 268.4s] heartbeat: frame 18000, game 268 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 268.4s]   hero (12018,5239) goal enemy bat for shrine 7 (11636,4876); nearest rootling (11974,5000) hp 17 st walk
+[ 276.6s] flare at charge 100
+[ 276.7s] level goal: shrine 7 at (13460,5320)
+[ 278.4s] heartbeat: frame 18600, game 278 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 278.4s]   hero (12014,4999) goal shrine 7 (13460,5320); nearest rootling (10495,5000) hp 33 st idle
+  [run] shrine 7 reached: reward { "type": "loot", "god": "" }
+[ 282.2s] level goal: spring before the lair at (13140,8600)
+[ 288.4s] heartbeat: frame 19200, game 288 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 288.4s]   hero (12214,7402) goal spring before the lair (13140,8600); nearest bat (12242,7073) hp 13 st spitwind
+[ 288.4s] level goal: enemy sentry of the shut encounter at (12402,7880)
+[ 296.9s] flare at charge 100
+[ 297.6s] flare at charge 100
+[ 297.9s] level goal: spring before the lair at (13140,8600)
+[ 298.4s] heartbeat: frame 19800, game 298 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 298.4s]   hero (12676,7836) goal spring before the lair (13140,8600); nearest rootling (10495,5000) hp 33 st idle
+[ 301.8s] level goal: enemy bat of the shut encounter at (12385,7880)
+[ 305.7s] level goal: spring before the lair at (13140,8600)
+[ 308.4s] heartbeat: frame 20400, game 308 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 308.4s]   hero (13379,7879) goal spring before the lair (13140,8600); nearest rootling (10495,5000) hp 33 st idle
+[ 309.2s] level goal: enemy bat of the shut encounter at (13141,8160)
+[ 309.8s] flare at charge 100
+[ 309.9s] level goal: spring before the lair at (13140,8600)
+  [run] spring before the lair: +0 to 100
+[ 317.3s] level goal: lair door at (12460,8600)
+[ 318.4s] heartbeat: frame 21000, game 318 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 318.4s]   hero (12716,8599) goal lair door (12460,8600); nearest bat (12888,8236) hp 22 st hover
+  [run] lair door entered
+  [run] boss likho light window 3.0 s (n_weak 0)
+  [run] enter lair tier 2 room 3 (w 2200, packs 0), reward {  }, hp 100
+[ 326.0s] flare at charge 100
+[ 326.0s] flare at charge 100
+[ 328.4s] heartbeat: frame 21600, game 328 s, phase fight, rooms 5, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 328.4s]   hero (2122,639) goal lair door (12460,8600); nearest likho (2092,640) hp 1766 st idle
+[ 329.1s] flare at charge 100
+[ 329.1s] flare at charge 100
+[ 333.1s] flare at charge 100
+[ 337.4s] flare at charge 100
+[ 338.4s] heartbeat: frame 22200, game 338 s, phase fight, rooms 5, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 338.4s]   hero (2104,575) goal lair door (12460,8600); nearest likho (2063,523) hp 986 st leap
+[ 341.7s] flare at charge 100
+[ 341.8s] flare at charge 100
+[ 345.9s] flare at charge 100
+[ 348.4s] heartbeat: frame 22800, game 348 s, phase fight, rooms 5, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 348.4s]   hero (2123,580) goal lair door (12460,8600); nearest likho (2086,640) hp 328 st stun
+[ 349.3s] flare at charge 100
+  [run] arms drop (boss): arm oslop ★☆☆ [], pity { "e": 0, "l": 2 }
+  [run] boss likho killed: +40 embers
+[ 351.0s] PROGRESS boss likho down (tier 2)
+  [run] bark boss_down: Один. Дальше.
+[ 358.4s] heartbeat: frame 23400, game 358 s, phase fight, rooms 5, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 358.4s]   hero (1188,639) goal lair door (12460,8600); nearest -
+[ 358.4s] finisher wait: hero (1188,639) target (2095,640) item true
+[ 359.0s] ANOMALY NO_DOORS: lair t2 k3: 0 enemies for 8 s, phase still fight
+  [run] cleared lair 3 -> reward { "type": "lair", "god": "" } at x 1550 (room w 2200)
+[ 368.4s] heartbeat: frame 24000, game 368 s, phase reward, rooms 5, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+  [run] lair gods offered: ["kupala"]
+[ 368.9s] screen opened: GodChoice
+  [run] lair god chosen: kupala (of ["kupala"])
+  [run] god voice kupala: Жги. Потом умоешься.
+[ 368.9s] screen opened: RuneOffer_take
+  [run] rune taken: kupala_a (offer ["kupala_leg", "kupala_a", "kupala_s"])
+  [run] doors (since_god 0, gap_need 1): Привал
+[ 368.9s] doors: Привал -> pick 0
+  [run] enter door 0: Привал
+  [run] enter haven tier 2 room 3 (w 1700, packs 0), reward {  }, hp 100
+  [run] haven weakness: Говорят про Морена: Морена тает от купальского огня и весеннего Ярилы. Ветер — её слуга.
+Морену раскрывают в свете: Купала, Ярило, Дажбог, Вспышка.
+  [run] haven: healed +0 to 100, save written true to user://s6g_god5.json
+  [run] doors (since_god 0, gap_need 1): Дальше: Царство Морены, Тёмная тропа, На заставу с добычей (E дважды)
+[ 370.5s] doors: Дальше: Царство Морены, Тёмная тропа, На заставу с добычей (E дважды) -> pick 0
+  [run] enter door 0: Дальше: Царство Морены
+  [run] enter level tier 3 seed 353799: 51 rooms, 2 forks (2,3 trails), 20 packs, 7 chests, attempts 1, reward 1 { "type": "heal", "god": "" }
+[ 373.5s] PROGRESS reached tier 3
+[ 373.5s] level goal: enemy karachun for shrine 1 at (2060,1040)
+[ 373.5s] NAV graph: true, 1907 nodes, 993 ms
+[ 375.0s] heartbeat: frame 24600, game 375 s, phase level, rooms 7, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 375.0s]   hero (1225,1039) goal enemy karachun for shrine 1 (2060,1040); nearest karachun (2060,1040) hp 72 st idle
+[ 377.7s] flare at charge 100
+[ 385.0s] heartbeat: frame 25200, game 385 s, phase level, rooms 7, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 385.0s]   hero (3503,1039) goal enemy karachun for shrine 1 (5460,1040); nearest karachun (5460,1040) hp 72 st idle
+[ 390.8s] flare at charge 100
+[ 390.8s] flare at charge 100
+[ 390.8s] flare at charge 100
+[ 395.0s] heartbeat: frame 25800, game 395 s, phase level, rooms 7, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 395.0s]   hero (6487,979) goal enemy karachun for shrine 1 (6180,1040); nearest karachun (6149,1040) hp 88 st poke
+[ 396.8s] level goal: shrine 1 at (7060,1000)
+  [run] shrine 1 reached: reward { "type": "heal", "god": "" }
+  [run] fork 1 gates: god kupala, surica 
+[ 400.1s] level goal: gate 1 of fork 1 at (8960,1800)
+[ 405.0s] heartbeat: frame 26400, game 405 s, phase level, rooms 7, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 405.0s]   hero (8820,1285) goal gate 1 of fork 1 (8960,1800); nearest wolf (8835,2120) hp 38 st idle
+  [run] gate 1 of fork 1 entered: { "type": "god", "god": "kupala" }, others closed by roots
+[ 406.1s] level goal: enemy karachun for shrine 2 at (8660,2120)
+[ 410.9s] flare at charge 100
+[ 414.1s] level goal: shrine 2 at (13460,2440)
+[ 415.0s] heartbeat: frame 27000, game 415 s, phase level, rooms 7, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 415.0s]   hero (8837,2119) goal shrine 2 (13460,2440); nearest wolf (8233,2120) hp 38 st idle
+[ 425.0s] heartbeat: frame 27600, game 425 s, phase level, rooms 7, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 425.0s]   hero (11561,2479) goal shrine 2 (13460,2440); nearest wolf (10985,5360) hp 38 st idle
+  [run] shrine 2 reached: reward { "type": "god", "god": "kupala" }
+  [run] god voice kupala: Горит и не сгорает. Как ты.
+[ 430.2s] screen opened: RuneOffer_take
+  [run] rune taken: kupala_s (offer ["kupala_s", "reaper", "edge"])
+  [run] fork 2 gates: loot , heal , loot 
+[ 430.2s] level goal: gate 1 of fork 2 at (8960,6120)
+[ 432.3s] heartbeat: frame 28200, game 432 s, phase level, rooms 7, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 432.3s]   hero (12946,3199) goal gate 1 of fork 2 (8960,6120); nearest wolf (10985,5360) hp 38 st idle
+[ 442.3s] heartbeat: frame 28800, game 442 s, phase level, rooms 7, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 442.3s]   hero (10012,4999) goal gate 1 of fork 2 (8960,6120); nearest snezhnitsa (10030,5360) hp 32 st idle
+[ 444.1s] flare at charge 100
+[ 452.3s] heartbeat: frame 29400, game 452 s, phase level, rooms 7, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 452.3s]   hero (10448,5340) goal gate 1 of fork 2 (8960,6120); nearest jelly (10417,5110) hp 36 st chill_w
+[ 458.3s] nav stall: hero (9988,5359) node (249, 134) on_floor true phase 'approach' edge { "from": (249, 134), "to": (248, 134), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 } path 18 state moving hold { 65: true, 68: false, 83: false, 32: false }; nothing within 120 px
+  [run] gate 1 of fork 2 entered: { "type": "loot", "god": "" }, others closed by roots
+[ 461.7s] level goal: enemy wolf for shrine 4 at (8590,6440)
+[ 462.3s] heartbeat: frame 30000, game 462 s, phase level, rooms 7, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 462.3s]   hero (9406,6239) goal enemy wolf for shrine 4 (8604,6440); nearest karachun (9368,6440) hp 57 st walk
+[ 462.4s] flare at charge 100
+[ 466.5s] level goal: shrine 4 at (10220,6400)
+  [run] shrine 4 reached: reward { "type": "loot", "god": "" }
+[ 471.0s] level goal: spring before the lair at (8660,9320)
+[ 472.3s] heartbeat: frame 30600, game 472 s, phase level, rooms 7, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 472.3s]   hero (10541,6520) goal spring before the lair (8660,9320); nearest jelly (9900,8720) hp 36 st idle
+[ 477.3s] flare at charge 100
+[ 477.5s] level goal: enemy karachun of the shut encounter at (9192,8960)
+[ 480.6s] level goal: spring before the lair at (8660,9320)
+[ 481.8s] level goal: enemy wolf of the shut encounter at (10705,8960)
+[ 482.3s] heartbeat: frame 31200, game 482 s, phase level, rooms 7, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 482.3s]   hero (9194,8959) goal enemy wolf of the shut encounter (10622,8960); nearest wolf (10620,8960) hp 38 st run
+[ 487.0s] flare at charge 100
+[ 487.2s] level goal: spring before the lair at (8660,9320)
+[ 488.4s] level goal: enemy karachun of the shut encounter at (9100,8960)
+[ 492.3s] heartbeat: frame 31800, game 492 s, phase level, rooms 7, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 492.3s]   hero (9199,8911) goal enemy karachun of the shut encounter (9128,8960); nearest karachun (9246,8960) hp 17 st recover
+[ 494.3s] level goal: enemy snezhnitsa of the shut encounter at (8697,8960)
+[ 502.3s] heartbeat: frame 32400, game 502 s, phase level, rooms 7, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 502.3s]   hero (9014,8945) goal enemy snezhnitsa of the shut encounter (8697,8960); nearest snezhnitsa (8663,8960) hp 32 st walk
+[ 505.0s] ANOMALY STUCK: hero x 9014 did not move 10 s in level t3 k1 phase level (held { 68: false, 83: false, 65: true, 32: false, 87: false }, vx 0, on_floor false) nav node (-1, -1) edge { "from": (229, 224), "to": (228, 224), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 } phase approach path [{ "from": (228, 224), "to": (227, 224), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }, { "from": (227, 224), "to": (226, 224), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }, { "from": (226, 224), "to": (225, 224), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }, { "from": (225, 224), "to": (224, 224), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }, { "from": (224, 224), "to": (223, 224), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }, { "from": (223, 224), "to": (222, 224), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }, { "from": (222, 224), "to": (221, 224), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }] plans 38 goal enemy snezhnitsa of the shut encounter
+[ 512.3s] heartbeat: frame 33000, game 512 s, phase level, rooms 7, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 512.3s]   hero (9014,8864) goal enemy snezhnitsa of the shut encounter (8697,8960); nearest snezhnitsa (8663,8960) hp 32 st walk
+[ 515.0s] ANOMALY STUCK: hero x 9014 did not move 10 s in level t3 k1 phase level (held { 68: false, 83: false, 65: true, 32: false, 87: false }, vx 0, on_floor false) nav node (-1, -1) edge { "from": (229, 224), "to": (228, 224), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 } phase approach path [{ "from": (228, 224), "to": (227, 224), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }, { "from": (227, 224), "to": (226, 224), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }, { "from": (226, 224), "to": (225, 224), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }, { "from": (225, 224), "to": (224, 224), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }, { "from": (224, 224), "to": (223, 224), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }, { "from": (223, 224), "to": (222, 224), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }, { "from": (222, 224), "to": (221, 224), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }] plans 38 goal enemy snezhnitsa of the shut encounter
+[ 517.4s] ASSIST: snezhnitsa at (8663,8960) st=walk took no damage for 25 s, killed (hero 9014,8870)
+[ 522.3s] heartbeat: frame 33600, game 522 s, phase level, rooms 7, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 522.3s]   hero (9014,8877) goal enemy snezhnitsa of the shut encounter (8697,8960); nearest snezhnitsa (8663,8960) hp 32 st walk
+[ 525.0s] ANOMALY STUCK: hero x 9014 did not move 10 s in level t3 k1 phase level (held { 68: false, 83: false, 65: true, 32: false, 87: false }, vx 0, on_floor false) nav node (-1, -1) edge { "from": (229, 224), "to": (228, 224), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 } phase approach path [{ "from": (228, 224), "to": (227, 224), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }, { "from": (227, 224), "to": (226, 224), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }, { "from": (226, 224), "to": (225, 224), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }, { "from": (225, 224), "to": (224, 224), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }, { "from": (224, 224), "to": (223, 224), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }, { "from": (223, 224), "to": (222, 224), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }, { "from": (222, 224), "to": (221, 224), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }] plans 38 goal enemy snezhnitsa of the shut encounter
+[ 532.3s] heartbeat: frame 34200, game 532 s, phase level, rooms 7, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 532.3s]   hero (9014,8919) goal enemy snezhnitsa of the shut encounter (8697,8960); nearest snezhnitsa (8663,8960) hp 32 st walk
+[ 535.0s] ANOMALY STUCK: hero x 9014 did not move 10 s in level t3 k1 phase level (held { 68: false, 83: false, 65: true, 32: false, 87: false }, vx 0, on_floor false) nav node (-1, -1) edge { "from": (229, 224), "to": (228, 224), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 } phase approach path [{ "from": (228, 224), "to": (227, 224), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }, { "from": (227, 224), "to": (226, 224), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }, { "from": (226, 224), "to": (225, 224), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }, { "from": (225, 224), "to": (224, 224), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }, { "from": (224, 224), "to": (223, 224), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }, { "from": (223, 224), "to": (222, 224), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }, { "from": (222, 224), "to": (221, 224), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }] plans 38 goal enemy snezhnitsa of the shut encounter
+[ 542.3s] heartbeat: frame 34800, game 542 s, phase level, rooms 7, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 542.3s]   hero (9014,8871) goal enemy snezhnitsa of the shut encounter (8697,8960); nearest snezhnitsa (8663,8960) hp 32 st walk
+[ 542.5s] ASSIST: snezhnitsa at (8663,8960) st=walk took no damage for 25 s, killed (hero 9014,8923)
+[ 542.5s] level goal: spring before the lair at (8660,9320)
+  [run] spring before the lair: +0 to 100
+[ 544.3s] level goal: lair door at (7980,9320)
+  [run] lair door entered
+  [run] boss morena light window 5.0 s (n_weak 5)
+  [run] enter lair tier 3 room 3 (w 2200, packs 0), reward {  }, hp 100
+[ 552.3s] heartbeat: frame 35400, game 552 s, phase fight, rooms 8, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 552.3s]   hero (1247,639) goal lair door (7980,9320); nearest morena (1333,342) hp 2501 st dive_w
+[ 554.6s] flare at charge 100
+[ 562.3s] heartbeat: frame 36000, game 562 s, phase fight, rooms 8, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 562.3s]   hero (1157,550) goal lair door (7980,9320); nearest morena (1037,588) hp 1962 st idle
+[ 562.3s] flare at charge 100
+[ 562.4s] flare at charge 100
+[ 569.6s] flare at charge 100
+[ 572.3s] heartbeat: frame 36600, game 572 s, phase fight, rooms 8, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 572.3s]   hero (609,545) goal lair door (7980,9320); nearest morena (677,573) hp 1215 st breath
+[ 574.3s] flare at charge 100
+[ 574.4s] flare at charge 100
+[ 578.0s] flare at charge 100
+[ 582.3s] heartbeat: frame 37200, game 582 s, phase fight, rooms 8, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 582.3s]   hero (1008,564) goal lair door (7980,9320); nearest morena (984,589) hp 252 st idle
+[ 583.0s] flare at charge 100
+[ 583.1s] flare at charge 100
+  [run] arms drop (boss): arm ringsword ★★★ [a_reach], pity { "e": 1, "l": 3 }
+  [run] boss morena killed: +40 embers
+[ 584.3s] PROGRESS boss morena down (tier 3)
+  [run] bark boss_down: Отпускаю тебя. Иди.
+[ 592.3s] heartbeat: frame 37800, game 592 s, phase fight, rooms 8, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 592.3s]   hero (1086,639) goal lair door (7980,9320); nearest -
+[ 592.3s] ANOMALY NO_DOORS: lair t3 k3: 0 enemies for 8 s, phase still fight
+  [run] cleared lair 3 -> reward { "type": "lair", "god": "" } at x 1550 (room w 2200)
+  [run] lair gods offered: ["kupala"]
+[ 596.1s] screen opened: GodChoice
+  [run] lair god chosen: kupala (of ["kupala"])
+  [run] god voice kupala: Мокрое горит громче. Проверь.
+[ 596.1s] screen opened: RuneOffer_take
+  [run] rune taken: kindling (offer ["echo", "edge", "kindling"])
+  [run] doors (since_god 0, gap_need 2): Привал
+[ 596.1s] doors: Привал -> pick 0
+[ 596.9s] heartbeat: frame 38400, game 597 s, phase doors, rooms 8, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+  [run] enter door 0: Привал
+  [run] enter haven tier 3 room 3 (w 1700, packs 0), reward {  }, hp 100
+  [run] haven weakness: Говорят про Змей Горыныч: Змея рубят громом Перуна, а солью присыпают раны, чтобы головы не росли. Огонь ему родня.
+Горыныча раскрывают в свете: Перун, соль, Вспышка.
+  [run] haven: healed +0 to 100, save written true to user://s6g_god5.json
+  [run] doors (since_god 0, gap_need 2): Дальше: Калинов мост, Тёмная тропа, На заставу с добычей (E дважды)
+[ 598.0s] doors: Дальше: Калинов мост, Тёмная тропа, На заставу с добычей (E дважды) -> pick 1
+  [run] enter door 1: Тёмная тропа
+  [run] path dark for location 4: { "dark_add": 0.15, "elite_add": 0.15, "rar_bump": 1.0, "embers_mult": 1.4, "surica_extra": 1.0, "from_tiers": [2.0, 3.0, 4.0] }
+  [run] enter level tier 4 seed 458528: 45 rooms, 2 forks (3,2 trails), 20 packs, 7 chests, attempts 2, reward 1 { "type": "heal", "god": "" }
+[ 601.5s] PROGRESS reached tier 4
+[ 601.5s] level goal: enemy anchutka for shrine 1 at (2070,960)
+[ 601.5s] NAV graph: true, 1616 nodes, 870 ms
+[ 606.2s] flare at charge 100
+[ 606.9s] heartbeat: frame 39000, game 607 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 606.9s]   hero (2101,959) goal enemy anchutka for shrine 1 (2062,960); nearest shulikun (2905,960) hp 66 st idle
+[ 608.9s] level goal: enemy shulikun for shrine 1 at (5385,960)
+[ 610.8s] level goal: enemy shulikun of the shut encounter at (5030,1040)
+[ 616.9s] heartbeat: frame 39600, game 617 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 616.9s]   hero (3802,818) goal enemy shulikun of the shut encounter (5024,1040); nearest shulikun (5024,1040) hp 66 st walk
+[ 619.7s] flare at charge 100
+[ 619.7s] flare at charge 100
+[ 621.7s] flare at charge 100
+[ 624.2s] flare at charge 100
+[ 624.2s] level goal: shrine 1 at (7020,1000)
+[ 626.9s] heartbeat: frame 40200, game 627 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 626.9s]   hero (6604,923) goal shrine 1 (7020,1000); nearest shulikun (11785,4560) hp 41 st idle
+  [run] shrine 1 reached: reward { "type": "heal", "god": "" }
+  [run] fork 1 gates: heal , loot , surica 
+[ 628.1s] level goal: gate 2 of fork 1 at (8640,1800)
+  [run] gate 2 of fork 1 entered: { "type": "loot", "god": "" }, others closed by roots
+[ 635.0s] level goal: enemy anchutka of the shut encounter at (9092,2040)
+[ 635.3s] flare at charge 100
+[ 635.5s] level goal: shrine 3 at (10260,2080)
+[ 636.5s] level goal: enemy zmeyonysh of the shut encounter at (8910,1720)
+[ 636.9s] heartbeat: frame 40800, game 637 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 636.9s]   hero (9018,2039) goal enemy zmeyonysh of the shut encounter (8902,1720); nearest zmeyonysh (8902,1720) hp 59 st walk
+[ 637.6s] flare at charge 100
+[ 637.6s] flare at charge 100
+[ 637.8s] level goal: shrine 3 at (10260,2080)
+  [run] shrine 3 reached: reward { "type": "loot", "god": "" }
+  [run] fork 2 gates: god kupala, surica 
+[ 646.6s] level goal: gate 2 of fork 2 at (9600,5040)
+[ 646.9s] heartbeat: frame 41400, game 647 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 646.9s]   hero (10334,2079) goal gate 2 of fork 2 (9600,5040); nearest shulikun (11785,4560) hp 41 st idle
+[ 656.9s] heartbeat: frame 42000, game 657 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 656.9s]   hero (12582,3738) goal gate 2 of fork 2 (9600,5040); nearest zmeyonysh (12650,4560) hp 95 st idle
+[ 660.4s] flare at charge 100
+[ 666.9s] heartbeat: frame 42600, game 667 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 666.9s]   hero (10921,4639) goal gate 2 of fork 2 (9600,5040); nearest letavets (9460,6640) hp 35 st idle
+  [run] gate 2 of fork 2 entered: { "type": "surica", "god": "" }, others closed by roots
+[ 669.8s] level goal: enemy polkan of the shut encounter at (10150,5360)
+[ 671.5s] flare at charge 100
+[ 671.6s] level goal: shrine 6 at (10860,5320)
+[ 676.9s] heartbeat: frame 43200, game 677 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 676.9s]   hero (10185,5359) goal shrine 6 (10860,5320); nearest letavets (9460,6640) hp 35 st idle
+[ 680.8s] flare at charge 100
+[ 686.9s] heartbeat: frame 43800, game 687 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 686.9s]   hero (10185,5203) goal shrine 6 (10860,5320); nearest letavets (9460,6640) hp 35 st idle
+[ 686.9s] nav stall: hero (10185,5203) node (-1, -1) on_floor false phase 'air' edge { "from": (253, 134), "to": (255, 134), "kind": "j", "dir": 1, "hold": 9.0, "dj": -1.0, "dash": -1.0 } path 10 state moving hold { 65: false, 68: true, 83: false, 32: true }; StaticBody2D /root/QaPlay/World/@Node2D@4433/@StaticBody2D@4610 at (10200,5173) shape rect (10200,5080)-(10280,5200) one_way false parent @Node2D@4433 script res://src/world/level_room.gd
+[ 688.9s] nav stall: hero (10185,5203) node (-1, -1) on_floor false phase 'air' edge { "from": (253, 134), "to": (255, 134), "kind": "j", "dir": 1, "hold": 9.0, "dj": -1.0, "dash": -1.0 } path 10 state moving hold { 65: false, 68: true, 83: false, 32: true }; StaticBody2D /root/QaPlay/World/@Node2D@4433/@StaticBody2D@4610 at (10200,5173) shape rect (10200,5080)-(10280,5200) one_way false parent @Node2D@4433 script res://src/world/level_room.gd
+[ 692.8s] flare at charge 100
+[ 694.9s] nav stall: hero (10185,5166) node (-1, -1) on_floor false phase 'air' edge { "from": (253, 134), "to": (263, 134), "kind": "j", "dir": 1, "hold": 0.12, "dj": 0.46, "dash": 0.12 } path 3 state moving hold { 65: false, 68: true, 83: false, 32: false }; StaticBody2D /root/QaPlay/World/@Node2D@4433/@StaticBody2D@4610 at (10200,5136) shape rect (10200,5080)-(10280,5200) one_way false parent @Node2D@4433 script res://src/world/level_room.gd
+[ 696.9s] heartbeat: frame 44400, game 697 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 696.9s]   hero (10134,5359) goal shrine 6 (10860,5320); nearest letavets (9460,6640) hp 35 st idle
+[ 696.9s] nav stall: hero (10134,5359) node (253, 134) on_floor true phase 'approach' edge { "from": (253, 134), "to": (263, 134), "kind": "j", "dir": 1, "hold": 0.12, "dj": 0.46, "dash": 0.12 } path 3 state moving hold { 65: false, 68: true, 83: false, 32: false }; StaticBody2D /root/QaPlay/World/@Node2D@4433/@Node2D@4918/@StaticBody2D@5435 at (10200,5329) shape rect (10200,5200)-(10240,5360) one_way false parent @Node2D@4918 script res://src/world/encounter_site.gd
+[ 698.9s] nav stall: hero (10185,5206) node (-1, -1) on_floor false phase 'air' edge { "from": (253, 134), "to": (257, 134), "kind": "j", "dir": 1, "hold": 0.12, "dj": 0.46, "dash": -1.0 } path 8 state moving hold { 65: false, 68: true, 83: false, 32: true }; StaticBody2D /root/QaPlay/World/@Node2D@4433/@StaticBody2D@4610 at (10200,5176) shape rect (10200,5080)-(10280,5200) one_way false parent @Node2D@4433 script res://src/world/level_room.gd
+  [run] shrine 6 reached: reward { "type": "surica", "god": "" }
+[ 702.5s] screen opened: RuneOffer_surica
+  [run] surica raised kupala_d to 2
+[ 702.5s] level goal: spring before the lair at (9900,8600)
+[ 704.2s] heartbeat: frame 45000, game 704 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 704.2s]   hero (11293,5719) goal spring before the lair (9900,8600); nearest letavets (9460,6640) hp 35 st idle
+[ 714.2s] heartbeat: frame 45600, game 714 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 714.2s]   hero (9332,6446) goal spring before the lair (9900,8600); nearest -
+[ 715.1s] level goal: enemy shulikun of the shut encounter at (10030,7880)
+[ 717.6s] flare at charge 100
+[ 719.8s] level goal: spring before the lair at (9900,8600)
+[ 723.6s] flare at charge 100
+[ 724.2s] heartbeat: frame 46200, game 724 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 724.2s]   hero (9474,7820) goal spring before the lair (9900,8600); nearest -
+[ 730.8s] level goal: enemy shulikun of the shut encounter at (9163,7880)
+[ 731.4s] flare at charge 100
+[ 731.6s] level goal: spring before the lair at (9900,8600)
+[ 734.2s] heartbeat: frame 46800, game 734 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 734.2s]   hero (9861,7827) goal spring before the lair (9900,8600); nearest -
+[ 738.6s] flare at charge 100
+[ 743.7s] flare at charge 100
+[ 744.2s] heartbeat: frame 47400, game 744 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 744.2s]   hero (10031,7879) goal spring before the lair (9900,8600); nearest -
+  [run] spring before the lair: +0 to 100
+[ 746.0s] level goal: lair door at (10580,8600)
+  [run] lair door entered
+  [run] boss gorynych light window 3.0 s (n_weak 0)
+  [run] enter lair tier 4 room 3 (w 1280, packs 0), reward {  }, hp 100
+[ 754.2s] heartbeat: frame 48000, game 754 s, phase fight, rooms 11, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 754.2s]   hero (1143,639) goal lair door (10580,8600); nearest gorynych_giant (768,640) hp 2054 st idle
+[ 754.9s] flare at charge 100
+[ 755.0s] flare at charge 100
+[ 760.6s] flare at charge 100
+[ 764.2s] heartbeat: frame 48600, game 764 s, phase fight, rooms 11, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 764.2s]   hero (478,639) goal lair door (10580,8600); nearest gorynych_giant (771,640) hp 1532 st idle
+[ 766.6s] flare at charge 100
+[ 770.8s] flare at charge 100
+[ 772.7s] flare at charge 100
+[ 774.2s] heartbeat: frame 49200, game 774 s, phase fight, rooms 11, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 774.2s]   hero (774,639) goal lair door (10580,8600); nearest gorynych_giant (744,640) hp 990 st idle
+[ 776.7s] flare at charge 100
+[ 783.3s] flare at charge 100
+[ 784.2s] heartbeat: frame 49800, game 784 s, phase fight, rooms 11, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 784.2s]   hero (989,512) goal lair door (10580,8600); nearest gorynych_giant (762,640) hp 578 st idle
+[ 784.5s] flare at charge 100
+[ 785.3s] flare at charge 100
+[ 788.4s] flare at charge 100
+[ 791.9s] flare at charge 100
+  [run] arms drop (boss): sub spikes ★★☆ [], pity { "e": 2, "l": 4 }
+  [run] boss gorynych killed: +40 embers
+[ 792.2s] PROGRESS boss gorynych down (tier 4)
+  [run] bark boss_down: Лежи. Не вставай.
+[ 794.2s] heartbeat: frame 50400, game 794 s, phase fight, rooms 11, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 794.2s]   hero (106,538) goal lair door (10580,8600); nearest -
+  [run] cleared lair 3 -> reward { "type": "lair", "god": "" } at x 630 (room w 1280)
+  [run] lair gods offered: ["kupala"]
+[ 800.8s] screen opened: GodChoice
+  [run] lair god chosen: kupala (of ["kupala"])
+  [run] god voice kupala: Костёр развели, а ты мимо. Через огонь не прыгнул — не очистишься.
+[ 800.8s] screen opened: RuneOffer_take
+  [run] rune taken: thirst (offer ["moth", "thirst", "arc"])
+  [run] doors (since_god 0, gap_need 1): Привал
+[ 800.8s] doors: Привал -> pick 0
+[ 802.6s] heartbeat: frame 51000, game 803 s, phase doors, rooms 11, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+  [run] enter door 0: Привал
+  [run] enter haven tier 4 room 3 (w 1700, packs 0), reward {  }, hp 100
+  [run] haven weakness: Говорят про Кощей Бессмертный: Смерть Кощея — на конце иглы. Мокошь держит нить его смерти, осина бьёт нежить.
+Кощея раскрывают в свете: Мокошь, осиновый кол, Вспышка.
+  [run] haven: healed +0 to 100, save written true to user://s6g_god5.json
+  [run] doors (since_god 0, gap_need 1): Дальше: Кощеево царство, Тёмная тропа, На заставу с добычей (E дважды)
+[ 802.7s] doors: Дальше: Кощеево царство, Тёмная тропа, На заставу с добычей (E дважды) -> pick 1
+  [run] enter door 1: Тёмная тропа
+  [run] path dark for location 5: { "dark_add": 0.15, "elite_add": 0.15, "rar_bump": 1.0, "embers_mult": 1.4, "surica_extra": 1.0, "from_tiers": [2.0, 3.0, 4.0] }
+  [run] enter level tier 5 seed 563257: 46 rooms, 2 forks (2,3 trails), 11 packs, 8 chests, attempts 2, reward 1 { "type": "loot", "god": "" }
+[ 806.2s] PROGRESS reached tier 5
+[ 806.2s] level goal: enemy bone_warrior for shrine 1 at (2580,1040)
+[ 806.2s] NAV graph: true, 1774 nodes, 887 ms
+[ 812.6s] heartbeat: frame 51600, game 813 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 812.6s]   hero (2305,971) goal enemy bone_warrior for shrine 1 (2580,1040); nearest kladovik (2378,1040) hp 47 st appear
+[ 813.1s] flare at charge 100
+[ 814.4s] level goal: enemy kostnik for shrine 1 at (5265,1040)
+[ 818.0s] flare at charge 100
+[ 818.2s] level goal: enemy kostnik of the shut encounter at (4067,640)
+[ 822.6s] heartbeat: frame 52200, game 823 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 822.6s]   hero (3501,1039) goal enemy kostnik of the shut encounter (4067,640); nearest statue (4118,1040) hp 71 st walk
+[ 832.6s] heartbeat: frame 52800, game 833 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 832.6s]   hero (3404,997) goal enemy kostnik of the shut encounter (4067,640); nearest bone_warrior (4060,640) hp 58 st walk
+[ 840.6s] nav stall: hero (3254,1039) node (81, 26) on_floor true phase 'approach' edge { "from": (81, 26), "to": (80, 26), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 } path 4 state moving hold { 65: true, 68: false, 83: false, 32: false }; nothing within 120 px
+[ 842.6s] heartbeat: frame 53400, game 843 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 842.6s]   hero (3258,1039) goal enemy kostnik of the shut encounter (4067,640); nearest bone_warrior (4060,640) hp 58 st walk
+[ 842.6s] nav stall: hero (3258,1039) node (81, 26) on_floor true phase 'approach' edge { "from": (81, 26), "to": (82, 26), "kind": "w", "dir": 1, "hold": 0.0, "dj": -1.0, "dash": -1.0 } path 5 state moving hold { 65: false, 68: true, 83: false, 32: false }; nothing within 120 px
+[ 844.6s] nav stall: hero (3267,967) node (-1, -1) on_floor false phase 'air' edge { "from": (82, 26), "to": (79, 26), "kind": "j", "dir": -1, "hold": 0.12, "dj": -1.0, "dash": -1.0 } path 4 state moving hold { 65: true, 68: false, 83: false, 32: false }; nothing within 120 px
+[ 846.6s] nav stall: hero (3330,1039) node (83, 26) on_floor true phase 'approach' edge { "from": (83, 26), "to": (80, 26), "kind": "j", "dir": -1, "hold": 0.12, "dj": -1.0, "dash": -1.0 } path 4 state moving hold { 65: false, 68: true, 83: false, 32: false }; nothing within 120 px
+[ 848.6s] nav stall: hero (3343,1039) node (83, 26) on_floor true phase 'air' edge { "from": (83, 26), "to": (80, 26), "kind": "j", "dir": -1, "hold": 0.12, "dj": -1.0, "dash": -1.0 } path 4 state moving hold { 65: true, 68: false, 83: false, 32: true }; nothing within 120 px
+[ 850.6s] nav stall: hero (3343,1039) node (83, 26) on_floor true phase 'approach' edge { "from": (83, 26), "to": (79, 26), "kind": "j", "dir": -1, "hold": 9.0, "dj": -1.0, "dash": -1.0 } path 4 state moving hold { 65: true, 68: false, 83: false, 32: false }; nothing within 120 px
+[ 852.6s] heartbeat: frame 54000, game 853 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 852.6s]   hero (3302,1020) goal enemy kostnik of the shut encounter (4067,640); nearest bone_warrior (4060,640) hp 58 st walk
+[ 852.6s] nav stall: hero (3302,1020) node (82, 26) on_floor false phase 'air' edge { "from": (82, 26), "to": (78, 26), "kind": "j", "dir": -1, "hold": 9.0, "dj": -1.0, "dash": -1.0 } path 5 state moving hold { 65: true, 68: false, 83: false, 32: true }; nothing within 120 px
+[ 854.6s] nav stall: hero (3254,954) node (-1, -1) on_floor false phase 'air' edge { "from": (82, 26), "to": (78, 26), "kind": "j", "dir": -1, "hold": 9.0, "dj": -1.0, "dash": -1.0 } path 5 state moving hold { 65: true, 68: false, 83: false, 32: true }; nothing within 120 px
+[ 856.6s] nav stall: hero (3277,1039) node (81, 26) on_floor true phase 'approach' edge { "from": (81, 26), "to": (82, 26), "kind": "w", "dir": 1, "hold": 0.0, "dj": -1.0, "dash": -1.0 } path 7 state moving hold { 65: false, 68: true, 83: false, 32: false }; nothing within 120 px
+[ 858.6s] nav stall: hero (3438,1039) node (85, 26) on_floor true phase 'approach' edge { "from": (84, 26), "to": (79, 26), "kind": "r", "dir": -1, "hold": 9.0, "dj": -1.0, "dash": -1.0 } path 4 state moving hold { 65: false, 68: true, 83: false, 32: false }; nothing within 120 px
+[ 860.6s] nav stall: hero (3445,1039) node (86, 26) on_floor true phase 'approach' edge { "from": (84, 26), "to": (79, 26), "kind": "r", "dir": -1, "hold": 9.0, "dj": -1.0, "dash": -1.0 } path 4 state moving hold { 65: false, 68: true, 83: false, 32: false }; nothing within 120 px
+[ 862.1s] level goal: enemy kostnik for shrine 1 at (5265,1040)
+[ 862.6s] heartbeat: frame 54600, game 863 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 862.6s]   hero (3452,1039) goal enemy kostnik for shrine 1 (5265,1040); nearest bone_warrior (4060,640) hp 58 st walk
+[ 869.1s] flare at charge 100
+[ 869.2s] flare at charge 100
+[ 869.5s] level goal: enemy bone_warrior for shrine 1 at (6220,1040)
+[ 872.6s] heartbeat: frame 55200, game 873 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 872.6s]   hero (5828,933) goal enemy bone_warrior for shrine 1 (6220,1040); nearest bone_warrior (6188,1040) hp 58 st walk
+[ 876.9s] level goal: enemy kostnik for shrine 1 at (4252,640)
+[ 882.6s] heartbeat: frame 55800, game 883 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 882.6s]   hero (4865,952) goal enemy kostnik for shrine 1 (4252,640); nearest bone_warrior (4260,640) hp 58 st walk
+[ 885.8s] flare at charge 100
+[ 885.9s] level goal: shrine 1 at (7060,1000)
+[ 892.6s] heartbeat: frame 56400, game 893 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 892.6s]   hero (5632,959) goal shrine 1 (7060,1000); nearest statue (10580,960) hp 71 st idle
+  [run] shrine 1 reached: reward { "type": "loot", "god": "" }
+  [run] fork 1 gates: oak , surica 
+[ 897.4s] level goal: gate 2 of fork 1 at (10240,720)
+[ 902.6s] heartbeat: frame 57000, game 903 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 902.6s]   hero (8934,1039) goal gate 2 of fork 1 (10240,720); nearest statue (10580,960) hp 71 st idle
+  [run] gate 2 of fork 1 entered: { "type": "surica", "god": "" }, others closed by roots
+[ 910.7s] flare at charge 100
+[ 912.6s] heartbeat: frame 57600, game 913 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 912.6s]   hero (10050,959) goal gate 2 of fork 1 (10240,720); nearest bone_warrior (9897,960) hp 58 st walk
+[ 914.1s] flare at charge 100
+[ 914.8s] level goal: enemy bone_warrior for shrine 3 at (11020,960)
+[ 918.8s] flare at charge 100
+[ 921.9s] level goal: shrine 3 at (13460,1000)
+[ 922.6s] heartbeat: frame 58200, game 923 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 922.6s]   hero (11711,959) goal shrine 3 (13460,1000); nearest vran (11885,4000) hp 23 st idle
+  [run] shrine 3 reached: reward { "type": "surica", "god": "" }
+[ 928.0s] screen opened: RuneOffer_surica
+  [run] surica raised kupala_s to 2
+  [run] fork 2 gates: loot , surica , heal 
+[ 928.1s] level goal: gate 2 of fork 2 at (13760,4680)
+[ 931.9s] heartbeat: frame 58800, game 932 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 931.9s]   hero (12768,2298) goal gate 2 of fork 2 (13760,4680); nearest statue (12500,4200) hp 71 st idle
+[ 936.5s] flare at charge 100
+[ 941.0s] flare at charge 100
+[ 941.9s] heartbeat: frame 59400, game 942 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 941.9s]   hero (11916,4199) goal gate 2 of fork 2 (13760,4680); nearest statue (12378,4200) hp 71 st slam_wind
+  [run] gate 2 of fork 2 entered: { "type": "surica", "god": "" }, others closed by roots
+[ 950.3s] level goal: enemy kladovik of the shut encounter at (13740,5000)
+[ 951.1s] flare at charge 100
+[ 951.3s] level goal: enemy statue for shrine 5 at (14034,5000)
+[ 951.9s] heartbeat: frame 60000, game 952 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 951.9s]   hero (13760,4999) goal enemy statue for shrine 5 (14056,5000); nearest statue (14055,5000) hp 4 st walk
+[ 953.9s] flare at charge 100
+[ 954.0s] level goal: shrine 5 at (15380,4960)
+[ 955.2s] level goal: enemy kladovik of the shut encounter at (13740,5000)
+[ 958.7s] flare at charge 100
+[ 960.8s] level goal: shrine 5 at (15380,4960)
+[ 961.9s] heartbeat: frame 60600, game 962 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 961.9s]   hero (13856,4999) goal shrine 5 (15380,4960); nearest statue (15020,4560) hp 71 st idle
+  [run] shrine 5 reached: reward { "type": "surica", "god": "" }
+[ 966.3s] screen opened: RuneOffer_surica
+  [run] surica raised kupala_a to 2
+[ 966.4s] level goal: spring before the lair at (15060,7880)
+[ 969.2s] heartbeat: frame 61200, game 969 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 969.2s]   hero (16292,5042) goal spring before the lair (15060,7880); nearest bone_archer (15775,4560) hp 40 st aim
+[ 971.0s] flare at charge 100
+[ 974.0s] level goal: enemy bone_warrior of the shut encounter at (16340,7520)
+[ 976.9s] flare at charge 100
+[ 979.2s] heartbeat: frame 61800, game 979 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 979.2s]   hero (16105,7445) goal enemy bone_warrior of the shut encounter (16278,7520); nearest bone_warrior (15547,7520) hp 58 st walk
+[ 980.5s] flare at charge 100
+[ 980.7s] level goal: spring before the lair at (15060,7880)
+  [run] spring before the lair: +0 to 100
+[ 983.2s] level goal: lair door at (14300,7880)
+[ 989.2s] heartbeat: frame 62400, game 989 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 989.2s]   hero (14614,7879) goal lair door (14300,7880); nearest bone_archer (15240,4560) hp 40 st walk
+[ 999.2s] heartbeat: frame 63000, game 999 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 999.2s]   hero (14614,7879) goal lair door (14300,7880); nearest bone_warrior (14860,4560) hp 58 st walk
+[1001.2s] nav stall: hero (14614,7853) node (-1, -1) on_floor false phase 'air' edge { "from": (366, 197), "to": (364, 197), "kind": "j", "dir": -1, "hold": 9.0, "dj": -1.0, "dash": -1.0 } path 6 state moving hold { 65: true, 68: false, 83: false, 32: true }; StaticBody2D /root/QaPlay/World/@Node2D@6671/@StaticBody2D@6673 at (14600,7823) shape rect (14560,7720)-(14600,7880) one_way false parent @Node2D@6671 script res://src/world/light_grate.gd
+[1003.2s] nav stall: hero (14614,7751) node (-1, -1) on_floor false phase 'air' edge { "from": (366, 197), "to": (364, 197), "kind": "j", "dir": -1, "hold": 9.0, "dj": -1.0, "dash": -1.0 } path 6 state moving hold { 65: true, 68: false, 83: false, 32: true }; StaticBody2D /root/QaPlay/World/@Node2D@6671/@StaticBody2D@6673 at (14600,7721) shape rect (14560,7720)-(14600,7880) one_way false parent @Node2D@6671 script res://src/world/light_grate.gd
+[1005.2s] nav stall: hero (14665,7879) node (366, 197) on_floor true phase 'approach' edge { "from": (365, 197), "to": (361, 197), "kind": "r", "dir": -1, "hold": 9.0, "dj": -1.0, "dash": -1.0 } path 3 state moving hold { 65: true, 68: false, 83: false, 32: false }; StaticBody2D /root/QaPlay/World/@Node2D@6671/@StaticBody2D@6673 at (14600,7849) shape rect (14560,7720)-(14600,7880) one_way false parent @Node2D@6671 script res://src/world/light_grate.gd
+[1007.2s] nav stall: hero (14614,7732) node (-1, -1) on_floor false phase 'air' edge { "from": (365, 197), "to": (361, 197), "kind": "r", "dir": -1, "hold": 9.0, "dj": -1.0, "dash": -1.0 } path 3 state moving hold { 65: true, 68: false, 83: false, 32: true }; StaticBody2D /root/QaPlay/World/@Node2D@5996/@StaticBody2D@6158 at (14600,7702) shape rect (14560,7240)-(14600,7720) one_way false parent @Node2D@5996 script res://src/world/level_room.gd
+[1009.2s] heartbeat: frame 63600, game 1009 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1009.2s]   hero (14661,7761) goal lair door (14300,7880); nearest bone_warrior (14860,4560) hp 58 st walk
+[1009.2s] nav stall: hero (14661,7761) node (-1, -1) on_floor false phase 'air' edge { "from": (367, 197), "to": (359, 197), "kind": "j", "dir": -1, "hold": 0.12, "dj": -1.0, "dash": 0.5 } path 1 state moving hold { 65: true, 68: false, 83: false, 32: false }; StaticBody2D /root/QaPlay/World/@Node2D@6671/@StaticBody2D@6673 at (14600,7731) shape rect (14560,7720)-(14600,7880) one_way false parent @Node2D@6671 script res://src/world/light_grate.gd
+[1011.2s] nav stall: hero (14631,7879) node (365, 197) on_floor true phase 'approach' edge { "from": (365, 197), "to": (366, 197), "kind": "w", "dir": 1, "hold": 0.0, "dj": -1.0, "dash": -1.0 } path 8 state moving hold { 65: false, 68: true, 83: false, 32: false }; StaticBody2D /root/QaPlay/World/@Node2D@6671/@StaticBody2D@6673 at (14600,7849) shape rect (14560,7720)-(14600,7880) one_way false parent @Node2D@6671 script res://src/world/light_grate.gd
+[1013.2s] nav stall: hero (14614,7784) node (-1, -1) on_floor false phase 'air' edge { "from": (367, 197), "to": (364, 197), "kind": "j", "dir": -1, "hold": 9.0, "dj": -1.0, "dash": -1.0 } path 6 state moving hold { 65: true, 68: false, 83: false, 32: true }; StaticBody2D /root/QaPlay/World/@Node2D@6671/@StaticBody2D@6673 at (14600,7754) shape rect (14560,7720)-(14600,7880) one_way false parent @Node2D@6671 script res://src/world/light_grate.gd
+[1015.2s] nav stall: hero (14614,7780) node (-1, -1) on_floor false phase 'air' edge { "from": (367, 197), "to": (360, 197), "kind": "j", "dir": -1, "hold": 9.0, "dj": -1.0, "dash": 0.12 } path 2 state moving hold { 65: true, 68: false, 83: false, 32: true }; StaticBody2D /root/QaPlay/World/@Node2D@6671/@StaticBody2D@6673 at (14600,7750) shape rect (14560,7720)-(14600,7880) one_way false parent @Node2D@6671 script res://src/world/light_grate.gd
+[1017.2s] nav stall: hero (14614,7787) node (-1, -1) on_floor false phase 'air' edge { "from": (367, 197), "to": (360, 197), "kind": "j", "dir": -1, "hold": 9.0, "dj": -1.0, "dash": 0.12 } path 2 state moving hold { 65: true, 68: false, 83: false, 32: true }; StaticBody2D /root/QaPlay/World/@Node2D@6671/@StaticBody2D@6673 at (14600,7757) shape rect (14560,7720)-(14600,7880) one_way false parent @Node2D@6671 script res://src/world/light_grate.gd
+[1019.2s] heartbeat: frame 64200, game 1019 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1019.2s]   hero (14650,7838) goal lair door (14300,7880); nearest bone_warrior (14860,4560) hp 58 st walk
+[1019.2s] nav stall: hero (14650,7838) node (-1, -1) on_floor false phase 'air' edge { "from": (366, 197), "to": (362, 197), "kind": "j", "dir": -1, "hold": 0.12, "dj": 0.46, "dash": -1.0 } path 4 state moving hold { 65: true, 68: false, 83: false, 32: true }; StaticBody2D /root/QaPlay/World/@Node2D@6671/@StaticBody2D@6673 at (14600,7808) shape rect (14560,7720)-(14600,7880) one_way false parent @Node2D@6671 script res://src/world/light_grate.gd
+[1021.2s] nav stall: hero (14614,7726) node (-1, -1) on_floor false phase 'air' edge { "from": (366, 197), "to": (362, 197), "kind": "j", "dir": -1, "hold": 0.12, "dj": 0.46, "dash": -1.0 } path 4 state moving hold { 65: true, 68: false, 83: false, 32: true }; StaticBody2D /root/QaPlay/World/@Node2D@5996/@StaticBody2D@6158 at (14600,7696) shape rect (14560,7240)-(14600,7720) one_way false parent @Node2D@5996 script res://src/world/level_room.gd
+[1023.2s] nav stall: hero (14693,7879) node (367, 197) on_floor true phase 'approach' edge { "from": (365, 197), "to": (357, 197), "kind": "r", "dir": -1, "hold": 9.0, "dj": -1.0, "dash": 0.12 } path 0 state moving hold { 65: true, 68: false, 83: false, 32: false }; StaticBody2D /root/QaPlay/World/@Node2D@6671/@StaticBody2D@6673 at (14600,7849) shape rect (14560,7720)-(14600,7880) one_way false parent @Node2D@6671 script res://src/world/light_grate.gd
+[1024.3s] ANOMALY NAV_FAIL: level t5 k1: 40 s no progress to lair door at (14300,7880), hero (14658,7879) cell (366, 197), bans 20
+[1024.3s]   blocker: StaticBody2D /root/QaPlay/World/@Node2D@6671/@StaticBody2D@6673 at (14600,7849) shape rect (14560,7720)-(14600,7880) one_way false parent @Node2D@6671 script res://src/world/light_grate.gd
+[1024.3s] NAV_ASSIST to lair door: hero (14658,7879) -> (14300,7880)
+  [run] lair door entered
+  [run] boss koschei light window 3.0 s (n_weak 0)
+  [run] enter lair tier 5 room 3 (w 2200, packs 0), reward {  }, hp 100
+  [run] bark lair: Сюда. Он ждёт.
+[1028.3s] flare at charge 100
+[1029.2s] heartbeat: frame 64800, game 1029 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1029.2s]   hero (969,532) goal lair door (14300,7880); nearest koschei (997,573) hp 2700 st idle
+[1029.3s] flare at charge 100
+[1030.4s] flare at charge 100
+[1039.2s] heartbeat: frame 65400, game 1039 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1039.2s]   hero (1228,639) goal lair door (14300,7880); nearest bone_warrior (1145,640) hp 58 st bash
+[1040.3s] flare at charge 100
+[1041.8s] flare at charge 100
+[1043.5s] flare at charge 100
+[1049.2s] heartbeat: frame 66000, game 1049 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1049.2s]   hero (1907,639) goal lair door (14300,7880); nearest koschei (1431,572) hp 1862 st idle
+[1053.0s] flare at charge 100
+[1055.3s] flare at charge 100
+[1057.0s] flare at charge 100
+[1058.4s] flare at charge 100
+[1059.2s] heartbeat: frame 66600, game 1059 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1059.2s]   hero (1742,639) goal lair door (14300,7880); nearest bone_archer (1926,640) hp 40 st idle
+[1060.6s] flare at charge 100
+  [run] boss koschei killed: +40 embers
+[1060.7s] PROGRESS boss koschei down (tier 5)
+[1068.8s] ANOMALY NO_DOORS: lair t5 k3: 0 enemies for 8 s, phase still fight
+[1069.2s] heartbeat: frame 67200, game 1069 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1069.2s]   hero (1537,639) goal lair door (14300,7880); nearest -
+[1069.2s] finisher wait: hero (1537,639) target (1540,636) item true
+  [run] cleared lair 3 -> reward { "type": "lair", "god": "" } at x 1550 (room w 2200)
+  [run] lair gods offered: ["kupala"]
+[1077.9s] screen opened: GodChoice
+  [run] lair god chosen: kupala (of ["kupala"])
+  [run] god voice kupala: Прыгай через костёр. Не спрашивай зачем.
+[1077.9s] screen opened: RuneOffer_take
+[1077.9s] heartbeat: frame 67800, game 1078 s, phase busy, rooms 14, deaths 0, paused true, screen @Control@7650:<Control#32819606718821>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd,rune_offer_screen.gd
+  [run] rune taken: edge (offer ["moth", "linger", "edge"])
+  [run] doors (since_god 0, gap_need 1): Привал
+[1077.9s] doors: Привал -> pick 0
+  [run] enter door 0: Привал
+  [run] win: last built boss of tier 5 beaten (wins before 0, needle true)
+[1079.6s] PROGRESS WIN #1
+  [run] win scenes: koschei_first, first_win
+[1079.9s] heartbeat: frame 68400, game 1080 s, phase busy, rooms 14, deaths 0, paused true, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd,dialogue_box.gd
+[1079.9s] story scene / prologue running | box /root/QaPlay/World/@CanvasLayer@7689/@Control@7688 'Живой? Живой. Каша есть. Не спорь.' opts [] locked false vis true
+  [run] artifacts granted: vereteno_doli, arkan, svarogov_molot, razryv_trava, zhaleyka, gromovaya_strelka, kresalo, son_trava, pero_zhar_ptitsy, klubok, greben
+[1080.3s] screen opened: Control
+  [run] run ended (win): Где: Кощеево царство, логово | Сложность: Былина | Комнат зачищено: 20   Убито врагов: 257   Хозяев логова повержено: 5 | Дары богов в этом забеге: |   Удар — Купальский огонь (ур. 2) |   Рывок — Купальская роса (ур. 2) |   Вспышка — Костёр на воде (ур. 1) |   Сияние — Купальское сияние (ур. 2) |   Свойство — Купальский жар (ур. 1) |   Свойство — Лёгкая поступь (ур. 1) |   Свойство — Растопка (ур. 1) |   Свойство — Жаждущий клинок (ур. 1) |   Свойство — Заточенный край (ур. 1) | Добыча забега: угли 1303   болотное железо 65, сердца 5, живица 26, иней-камень 56 | Банк углей: 0 → 1303   (забегов всего: 1) | Открыт виток 1: Закон Обмана — |    Нечисть научилась ложному замаху: не бей на первый блеск. | Жар-цвет: +12   (победа 2, Дар Пряхи 10) | Можно купить у Потапа: Голова, ярус 1
+  [run] bylina: Дошёл Ждан до Кощеева царства. Там всё золотое и всё чужое. / Повстречал он хозяина земли и сказал ему: подвинься. Тот подвинулся. Лёг. / И сломал он иглу. Кощей лёг. Застава в тот вечер не спала. Я тоже.
+[1080.3s] screen opened: RunSummary
+[1080.3s] summary: Где: Кощеево царство, логово | Сложность: Былина | Комнат зачищено: 20   Убито врагов: 257   Хозяев логова повержено: 5 | Дары богов в этом забеге: |   Удар — Купальский огонь (ур. 2) |   Рывок — Купальская роса (ур. 2) |   Вспышка — Костёр на воде (ур. 1) |   Сияние — Купальское сияние (ур. 2) |   Свойство — Купальский жар (ур. 1) |   Свойство — Лёгкая поступь (ур. 1) |   Свойство — Растопка (ур. 1) |   Свойство — Жаждущий клинок (ур. 1) |   Свойство — Заточенный край (ур. 1) | Добыча забега: угли 1303   болотное железо 65, сердца 5, живица 26, иней-камень 56 | Банк углей: 0 → 1303   (забегов всего: 1) | Открыт виток 1: Закон Обмана — |    Нечисть научилась ложному замаху: не бей на первый блеск. | Жар-цвет: +12   (победа 2, Дар Пряхи 10) | Можно купить у Потапа: Голова, ярус 1
+  [run] enter base: visit 1, lines ["dolya", "potap", "sova", "bayun", "chur", "ofenya", "prorok", "morena"], save true
+[1080.3s] base: walking to the gate at x 2500
+[1080.9s] heartbeat: frame 69000, game 1081 s, phase base, rooms 15, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+  [run] gate: new run
+  [run] patrons: ["khors", "perun", "stribog", "zhiva"] (duo pairs 4)
+  [run] new run seed 494716782, finished runs 1, gods open ["khors", "perun", "stribog", "zhiva"], door types ["god", "loot", "heal", "rod", "arms", "surica"]
+  [run] enter level tier 1 seed 652129276: 54 rooms, 2 forks (3,3 trails), 17 packs, 4 chests, attempts 1, reward 1 { "type": "arms", "god": "" }
+  [run] fates dealt: ["skomorokh", "kuznetsov_syn", "krivoy"]
+[1086.9s] screen opened: Control
+  [run] fate taken: kuznetsov_syn, weapon blade
+[1087.0s] level goal: enemy crawler for shrine 1 at (2025,1040)
+[1087.0s] NAV graph: true, 1764 nodes, 939 ms
+  [run] start offer: khors
+  [run] god voice khors: Круг замкнут. Круг вернётся.
+[1087.0s] screen opened: RuneOffer_take
+  [run] rune taken: khors_s (offer ["khors_s", "khors_p", "khors_f"])
+[1089.4s] heartbeat: frame 69600, game 1089 s, phase level, rooms 16, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1089.4s]   hero (1709,1039) goal enemy crawler for shrine 1 (2005,1040); nearest crawler (1985,1040) hp 35 st walk
+[1090.3s] level goal: enemy shishiga for shrine 1 at (2985,1040)
+[1094.3s] level goal: shrine 1 at (5740,1000)
+[1099.4s] heartbeat: frame 70200, game 1099 s, phase level, rooms 16, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1099.4s]   hero (4455,1039) goal shrine 1 (5740,1000); nearest bloat (5275,1760) hp 27 st idle
+  [run] shrine 1 reached: reward { "type": "arms", "god": "" }
+  [run] arms drop (door): arm jumphammer ★☆☆ [], pity { "e": 3, "l": 5 }
+  [run] fork 1 gates: god khors, surica , heal 
+[1103.4s] level goal: gate 1 of fork 1 at (5760,1440)
+  [run] gate 1 of fork 1 entered: { "type": "god", "god": "khors" }, others closed by roots
+[1109.4s] heartbeat: frame 70800, game 1109 s, phase level, rooms 16, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1109.4s]   hero (6163,1228) goal gate 1 of fork 1 (5760,1440); nearest knight (6104,1400) hp 117 st walk
+[1109.7s] flare at charge 150
+  [run] knight killed at x 6039: reward stones laid
+[1111.5s] level goal: enemy crawler for shrine 2 at (5444,1760)
+[1113.5s] level goal: shrine 2 at (4500,1720)
+  [run] shrine 2 reached: reward { "type": "god", "god": "khors" }
+  [run] god voice khors: Я хожу по кругу. Это не скучно. Это путь.
+[1116.9s] screen opened: RuneOffer_take
+[1116.9s] heartbeat: frame 71400, game 1117 s, phase busy, rooms 16, deaths 1, paused true, screen @Control@8666:<Control#34164938115138>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd,rune_offer_screen.gd
+  [run] rune taken: khors_d (offer ["khors_p", "khors_d", "khors_f"])
+  [run] dangerous door: fork 2 gate 3 -> vodyanoy
+  [run] fork 2 gates: heal , loot , miniboss 
+[1116.9s] level goal: gate 1 of fork 2 at (7680,5040)
+[1126.7s] heartbeat: frame 72000, game 1127 s, phase level, rooms 16, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1126.7s]   hero (7373,1399) goal gate 1 of fork 2 (7680,5040); nearest bloat (7470,2120) hp 27 st idle
+[1136.7s] heartbeat: frame 72600, game 1137 s, phase level, rooms 16, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1136.7s]   hero (7131,1366) goal gate 1 of fork 2 (7680,5040); nearest shishiga (6865,2120) hp 12 st idle
+  [run] tutorial done
+[1144.7s] nav stall: hero (7854,1399) node (196, 35) on_floor true phase 'approach' edge { "from": (196, 35), "to": (181, 47), "kind": "j", "dir": -1, "hold": 9.0, "dj": -1.0, "dash": 0.5 } path 44 state moving hold { 65: false, 68: true, 83: false, 32: false }; nothing within 120 px
+[1146.7s] heartbeat: frame 73200, game 1147 s, phase level, rooms 16, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1146.7s]   hero (7376,1399) goal gate 1 of fork 2 (7680,5040); nearest bloat (7470,2120) hp 27 st idle
+[1146.7s] nav stall: hero (7376,1399) node (-1, -1) on_floor true phase '' edge {  } path 0 state moving hold { 65: false, 68: false, 83: false, 32: false }; nothing within 120 px
+[1148.7s] nav stall: hero (7199,1308) node (-1, -1) on_floor false phase '' edge {  } path 0 state moving hold { 65: false, 68: false, 83: false, 32: false }; nothing within 120 px
+[1150.7s] nav stall: hero (7711,1399) node (192, 35) on_floor true phase 'air' edge { "from": (181, 35), "to": (196, 50), "kind": "f", "dir": 1, "hold": -1.0, "dj": -1.0, "dash": 0.5 } path 31 state moving hold { 65: false, 68: true, 83: false, 32: false }; nothing within 120 px
+[1152.7s] nav stall: hero (7912,1399) node (197, 35) on_floor true phase 'approach' edge { "from": (197, 35), "to": (196, 35), "kind": "w", "dir": -1, "hold": 0.0, "dj": -1.0, "dash": -1.0 } path 45 state moving hold { 65: true, 68: false, 83: false, 32: false }; nothing within 120 px
+[1154.7s] nav stall: hero (7181,1399) node (179, 35) on_floor true phase 'air' edge { "from": (186, 35), "to": (184, 47), "kind": "f0", "dir": -1, "hold": -1.0, "dj": -1.0, "dash": -1.0 } path 46 state moving hold { 65: true, 68: false, 83: false, 32: false }; nothing within 120 px
+[1156.7s] heartbeat: frame 73800, game 1157 s, phase level, rooms 16, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1156.7s]   hero (6495,1399) goal gate 1 of fork 2 (7680,5040); nearest crawler (6620,2120) hp 35 st idle
+[1156.7s] nav stall: hero (6495,1399) node (162, 35) on_floor true phase 'approach' edge { "from": (162, 35), "to": (163, 35), "kind": "w", "dir": 1, "hold": 0.0, "dj": -1.0, "dash": -1.0 } path 58 state moving hold { 65: false, 68: true, 83: false, 32: false }; nothing within 120 px
+[1158.7s] nav stall: hero (7219,1258) node (-1, -1) on_floor false phase 'air' edge { "from": (172, 35), "to": (189, 53), "kind": "j", "dir": 1, "hold": 9.0, "dj": -1.0, "dash": 0.5 } path 48 state moving hold { 65: false, 68: true, 83: false, 32: true }; nothing within 120 px
+[1160.7s] nav stall: hero (7373,1399) node (-1, -1) on_floor true phase '' edge {  } path 0 state moving hold { 65: false, 68: false, 83: false, 32: false }; nothing within 120 px
+[1162.7s] nav stall: hero (7246,1399) node (181, 35) on_floor true phase 'air' edge { "from": (181, 35), "to": (196, 50), "kind": "f", "dir": 1, "hold": -1.0, "dj": -1.0, "dash": 0.5 } path 31 state moving hold { 65: false, 68: true, 83: false, 32: false }; nothing within 120 px
+[1164.7s] nav stall: hero (7965,1399) node (199, 35) on_floor true phase 'air' edge { "from": (181, 35), "to": (196, 50), "kind": "f", "dir": 1, "hold": -1.0, "dj": -1.0, "dash": 0.5 } path 31 state moving hold { 65: false, 68: true, 83: false, 32: false }; nothing within 120 px
+[1166.7s] heartbeat: frame 74400, game 1167 s, phase level, rooms 16, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1166.7s]   hero (7694,1258) goal gate 1 of fork 2 (7680,5040); nearest bloat (7540,2120) hp 27 st idle
+[1166.7s] nav stall: hero (7694,1258) node (-1, -1) on_floor false phase 'air' edge { "from": (196, 35), "to": (181, 47), "kind": "j", "dir": -1, "hold": 9.0, "dj": -1.0, "dash": 0.5 } path 44 state moving hold { 65: true, 68: false, 83: false, 32: true }; nothing within 120 px
+[1168.3s] ANOMALY NAV_FAIL: level t1 k1: 40 s no progress to gate 1 of fork 2 at (7680,5040), hero (7376,1399) cell (-1, -1), bans 3
+[1168.3s]   blocker: nothing within 120 px
+[1168.3s] NAV_ASSIST to gate 1 of fork 2: hero (7376,1399) -> (7700,5120)
+  [run] gate 1 of fork 2 entered: { "type": "heal", "god": "" }, others closed by roots
+[1168.3s] level goal: enemy balvan for shrine 5 at (7225,5360)
+[1171.1s] level goal: shrine 5 at (8940,5320)
+  [run] shrine 5 reached: reward { "type": "heal", "god": "" }
+[1176.5s] level goal: spring before the lair at (3540,8240)
+[1176.7s] heartbeat: frame 75000, game 1177 s, phase level, rooms 16, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1176.7s]   hero (8959,5319) goal spring before the lair (3540,8240); nearest crawler (9380,4640) hp 35 st idle
+[1186.7s] heartbeat: frame 75600, game 1187 s, phase level, rooms 16, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1186.7s]   hero (6268,5719) goal spring before the lair (3540,8240); nearest bloat (6100,5356) hp 27 st idle
+[1194.3s] level goal: enemy thrower of the shut encounter at (4321,7520)
+[1196.3s] flare at charge 150
+[1196.7s] heartbeat: frame 76200, game 1197 s, phase level, rooms 16, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1196.7s]   hero (4725,7854) goal enemy thrower of the shut encounter (4275,7520); nearest thrower (4275,7520) hp 35 st aim
+[1200.9s] level goal: spring before the lair at (3540,8240)
+  [run] spring before the lair: +0 to 100
+[1202.5s] level goal: lair door at (2860,8240)
+  [run] lair door entered
+  [run] boss kikimora light window 3.0 s (n_weak 0)
+  [run] enter lair tier 1 room 3 (w 2200, packs 0), reward {  }, hp 100
+  [run] bark lair: Ну, здравствуй, хозяин.
+[1206.7s] heartbeat: frame 76800, game 1207 s, phase fight, rooms 17, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1206.7s]   hero (1111,639) goal lair door (2860,8240); nearest kikimora (1320,640) hp 723 st idle
+[1216.7s] heartbeat: frame 77400, game 1217 s, phase fight, rooms 17, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1216.7s]   hero (1182,639) goal lair door (2860,8240); nearest kikimora (1238,640) hp 386 st open
+[1226.7s] heartbeat: frame 78000, game 1227 s, phase fight, rooms 17, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1226.7s]   hero (1528,618) goal lair door (2860,8240); nearest kikimora (1350,120) hp 206 st hang
+[1236.7s] heartbeat: frame 78600, game 1237 s, phase fight, rooms 17, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1236.7s]   hero (1632,471) goal lair door (2860,8240); nearest bat (1538,404) hp 4 st hover
+  [run] arms drop (boss): arm koromyslo ★☆☆ [], pity { "e": 4, "l": 6 }
+  [run] boss kikimora killed: +40 embers
+[1246.7s] PROGRESS boss kikimora down (tier 1)
+[1246.7s] heartbeat: frame 79200, game 1247 s, phase fight, rooms 17, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1246.7s]   hero (1449,639) goal lair door (2860,8240); nearest -
+[1254.7s] ANOMALY NO_DOORS: lair t1 k3: 0 enemies for 8 s, phase still fight
+[1256.7s] heartbeat: frame 79800, game 1257 s, phase fight, rooms 17, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1256.7s]   hero (1281,639) goal lair door (2860,8240); nearest -
+  [run] cleared lair 3 -> reward { "type": "lair", "god": "" } at x 1550 (room w 2200)
+  [run] lair gods offered: ["perun", "zhiva", "stribog"]
+[1260.2s] screen opened: GodChoice
+  [run] lair god chosen: perun (of ["perun", "zhiva", "stribog"])
+  [run] god voice perun: Бей, пока гремит. Потом поздно.
+[1260.2s] screen opened: RuneOffer_take
+  [run] rune taken: perun_d (offer ["perun_s", "perun_d", "perun_p"])
+  [run] doors (since_god 0, gap_need 1): Привал
+[1260.2s] doors: Привал -> pick 0
+  [run] enter door 0: Привал
+  [run] enter haven tier 1 room 3 (w 1700, packs 0), reward {  }, hp 100
+  [run] haven weakness: Говорят про Баба Яга: Ягу берёт огонь её же печи и осиновый кол. Пряжу Мокоши она сама прядёт.
+Ягу раскрывают в свете: Купала, осиновый кол, Вспышка.
+  [run] haven: healed +0 to 100, save written true to user://s6g_god5.json
+  [run] doors (since_god 0, gap_need 1): Дальше: Тёмный бор, На заставу с добычей (E дважды)
+[1261.9s] doors: Дальше: Тёмный бор, На заставу с добычей (E дважды) -> pick 0
+[1263.3s] heartbeat: frame 80400, game 1263 s, phase doors, rooms 18, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+  [run] enter door 0: Дальше: Тёмный бор
+  [run] enter level tier 2 seed 652234005: 40 rooms, 2 forks (2,2 trails), 16 packs, 8 chests, attempts 3, reward 1 { "type": "arms", "god": "" }
+[1265.4s] level goal: enemy rootling for shrine 1 at (2065,1040)
+[1265.4s] NAV graph: true, 1588 nodes, 907 ms
+[1273.3s] heartbeat: frame 81000, game 1273 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1273.3s]   hero (1974,846) goal enemy rootling for shrine 1 (2049,1040); nearest sentry (1942,1040) hp 64 st walk
+[1274.4s] flare at charge 150
+[1275.3s] level goal: enemy ringer for shrine 1 at (3060,1040)
+[1280.2s] level goal: enemy rootling for shrine 1 at (5305,1040)
+[1283.3s] heartbeat: frame 81600, game 1283 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1283.3s]   hero (4259,1039) goal enemy rootling for shrine 1 (5305,1040); nearest rootling (5305,1040) hp 38 st idle
+[1293.3s] heartbeat: frame 82200, game 1293 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1293.3s]   hero (5820,1039) goal enemy rootling for shrine 1 (6025,1040); nearest rootling (5818,1040) hp 7 st rise_w
+[1297.3s] flare at charge 150
+[1297.5s] level goal: shrine 1 at (7020,640)
+  [run] shrine 1 reached: reward { "type": "arms", "god": "" }
+  [run] arms drop (door): arm batog ★★★ [a_perun], pity { "e": 5, "l": 7 }
+  [run] fork 1 gates: god khors, meet 
+[1300.8s] level goal: gate 1 of fork 1 at (8640,1620)
+[1303.3s] heartbeat: frame 82800, game 1303 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1303.3s]   hero (7896,679) goal gate 1 of fork 1 (8640,1620); nearest bat (10060,2120) hp 25 st idle
+  [run] gate 1 of fork 1 entered: { "type": "god", "god": "khors" }, others closed by roots
+[1305.5s] level goal: enemy bat for shrine 2 at (10060,2120)
+[1313.3s] heartbeat: frame 83400, game 1313 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1313.3s]   hero (10070,2119) goal enemy bat for shrine 2 (10060,2116); nearest bat (10110,1805) hp 8 st spitwind
+[1314.8s] level goal: shrine 2 at (13420,1720)
+[1323.3s] heartbeat: frame 84000, game 1323 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1323.3s]   hero (12183,2119) goal shrine 2 (13420,1720); nearest bat (12460,1396) hp 25 st idle
+  [run] shrine 2 reached: reward { "type": "god", "god": "khors" }
+  [run] god voice khors: Солнце катится — не останавливай.
+[1330.9s] screen opened: RuneOffer_take
+  [run] rune taken: khors_f (offer ["khors_p", "khors_d", "khors_f"])
+  [run] dangerous door: fork 2 gate 1 -> leshy
+  [run] fork 2 gates: miniboss , surica 
+[1331.0s] level goal: gate 1 of fork 2 at (17280,4680)
+[1332.5s] heartbeat: frame 84600, game 1333 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1332.5s]   hero (13735,2037) goal gate 1 of fork 2 (17280,4680); nearest bat (13264,1396) hp 25 st hover
+[1342.5s] heartbeat: frame 85200, game 1343 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1342.5s]   hero (13865,4639) goal gate 1 of fork 2 (17280,4680); nearest knight (15060,5360) hp 294 st idle
+  [run] mini-boss leshy waits in room 24
+  [run] gate 1 of fork 2 entered: { "type": "miniboss", "god": "", "id": "leshy" }, others closed by roots
+[1351.5s] flare at charge 150
+[1352.5s] heartbeat: frame 85800, game 1353 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1352.5s]   hero (17128,4753) goal gate 1 of fork 2 (17280,4680); nearest leshy (16989,4640) hp 598 st swap_w
+[1353.2s] level goal: enemy leshy for shrine 4 at (16989,4640)
+[1362.5s] heartbeat: frame 86400, game 1363 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1362.5s]   hero (17046,4913) goal enemy leshy for shrine 4 (16894,4640); nearest leshy (16894,4640) hp 554 st line_w
+[1370.5s] nav stall: hero (16997,4913) node (-1, -1) on_floor false phase 'air' edge { "from": (424, 125), "to": (432, 119), "kind": "j", "dir": 1, "hold": 9.0, "dj": 0.46, "dash": -1.0 } path 1 state moving hold { 65: false, 68: true, 83: false, 32: true }; StaticBody2D /root/QaPlay/World/@Node2D@9248/@StaticBody2D@9507 at (17040,4883) shape rect (17040,4880)-(17240,4896) one_way true parent @Node2D@9248 script res://src/world/level_room.gd
+[1372.5s] heartbeat: frame 87000, game 1373 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1372.5s]   hero (17423,4852) goal enemy leshy for shrine 4 (17060,4640); nearest leshy (17060,4640) hp 537 st zone_w
+[1374.5s] nav stall: hero (17210,4999) node (430, 125) on_floor true phase 'approach' edge { "from": (430, 125), "to": (430, 122), "kind": "j", "dir": 0, "hold": 9.0, "dj": -1.0, "dash": -1.0 } path 1 state moving hold { 65: false, 68: true, 83: false, 32: false }; nothing within 120 px
+[1378.5s] nav stall: hero (16987,4999) node (424, 125) on_floor true phase 'approach' edge { "from": (424, 125), "to": (432, 119), "kind": "j", "dir": 1, "hold": 9.0, "dj": 0.46, "dash": -1.0 } path 1 state moving hold { 65: true, 68: false, 83: false, 32: false }; nothing within 120 px
+[1382.5s] heartbeat: frame 87600, game 1383 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1382.5s]   hero (17259,4852) goal enemy leshy for shrine 4 (17060,4640); nearest leshy (17060,4640) hp 510 st idle
+[1382.5s] nav stall: hero (17259,4852) node (-1, -1) on_floor false phase 'air' edge { "from": (425, 125), "to": (432, 119), "kind": "j", "dir": 1, "hold": 9.0, "dj": 0.32, "dash": -1.0 } path 1 state moving hold { 65: false, 68: true, 83: false, 32: true }; nothing within 120 px
+[1385.8s] level goal: shrine 4 at (18540,4960)
+[1386.3s] level goal: enemy leshy for shrine 4 at (16640,4640)
+[1392.5s] heartbeat: frame 88200, game 1393 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1392.5s]   hero (16843,4636) goal enemy leshy for shrine 4 (16687,4640); nearest leshy (16826,4640) hp 478 st charge
+[1397.7s] level goal: shrine 4 at (18540,4960)
+[1398.7s] level goal: enemy leshy for shrine 4 at (16677,4640)
+[1402.5s] heartbeat: frame 88800, game 1403 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1402.5s]   hero (17086,4836) goal enemy leshy for shrine 4 (17034,4640); nearest leshy (17060,4640) hp 325 st idle
+[1412.5s] heartbeat: frame 89400, game 1413 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1412.5s]   hero (17065,4639) goal enemy leshy for shrine 4 (17060,4640); nearest leshy (17060,4640) hp 325 st swap_w
+[1422.5s] heartbeat: frame 90000, game 1423 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1422.5s]   hero (16921,4999) goal enemy leshy for shrine 4 (16816,4640); nearest leshy (16816,4640) hp 194 st idle
+[1424.5s] nav stall: hero (17066,4999) node (426, 125) on_floor true phase 'approach' edge { "from": (426, 125), "to": (433, 119), "kind": "j", "dir": 1, "hold": 9.0, "dj": 0.32, "dash": -1.0 } path 1 state moving hold { 65: true, 68: false, 83: false, 32: false }; nothing within 120 px
+[1430.5s] nav stall: hero (17183,4879) node (429, 122) on_floor true phase 'approach' edge { "from": (429, 122), "to": (433, 119), "kind": "j", "dir": 1, "hold": 9.0, "dj": -1.0, "dash": -1.0 } path 1 state moving hold { 65: true, 68: false, 83: false, 32: false }; nothing within 120 px
+[1431.3s] flare at charge 150
+  [run] mini-boss leshy killed (first: sealed): trophy laid
+[1432.1s] level goal: shrine 4 at (18540,4960)
+[1432.5s] heartbeat: frame 90600, game 1433 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1432.5s]   hero (17178,4857) goal shrine 4 (18540,4960); nearest knight (15060,5360) hp 294 st idle
+  [run] shrine 4 reached: reward { "type": "miniboss", "god": "", "id": "leshy", "first": true }
+  [run] mini-boss share: +62 embers, +6 res
+[1440.7s] level goal: spring before the lair at (18220,8240)
+[1442.5s] heartbeat: frame 91200, game 1443 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1442.5s]   hero (18956,5359) goal spring before the lair (18220,8240); nearest bat (17580,7760) hp 25 st idle
+[1449.6s] level goal: enemy sentry of the shut encounter at (17665,7880)
+[1452.5s] heartbeat: frame 91800, game 1453 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1452.5s]   hero (17726,7879) goal enemy sentry of the shut encounter (17665,7880); nearest sentry (17592,7880) hp 64 st bash
+[1454.1s] level goal: enemy lesavka of the shut encounter at (17962,7880)
+[1462.5s] heartbeat: frame 92400, game 1463 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1462.5s]   hero (17865,7803) goal enemy lesavka of the shut encounter (17956,7880); nearest lesavka (18216,7880) hp 23 st run
+[1465.2s] ANOMALY STUCK: hero x 17865 did not move 10 s in level t2 k1 phase level (held { 68: true, 83: false, 65: false, 32: false, 87: false }, vx 0, on_floor false) nav node (-1, -1) edge { "from": (438, 197), "to": (439, 197), "kind": "w", "dir": 1, "hold": 0.0, "dj": -1.0, "dash": -1.0 } phase approach path [{ "from": (439, 197), "to": (440, 197), "kind": "w", "dir": 1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }, { "from": (440, 197), "to": (441, 197), "kind": "w", "dir": 1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }, { "from": (441, 197), "to": (442, 197), "kind": "w", "dir": 1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }, { "from": (442, 197), "to": (443, 197), "kind": "w", "dir": 1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }, { "from": (443, 197), "to": (444, 197), "kind": "w", "dir": 1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }, { "from": (444, 197), "to": (445, 197), "kind": "w", "dir": 1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }] plans 91 goal enemy lesavka of the shut encounter
+[1472.5s] heartbeat: frame 93000, game 1473 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1472.5s]   hero (17865,7767) goal enemy lesavka of the shut encounter (17956,7880); nearest lesavka (18216,7880) hp 23 st run
+[1475.2s] ANOMALY STUCK: hero x 17865 did not move 10 s in level t2 k1 phase level (held { 68: true, 83: false, 65: false, 32: false, 87: false }, vx 0, on_floor true) nav node (446, 197) edge { "from": (438, 197), "to": (439, 197), "kind": "w", "dir": 1, "hold": 0.0, "dj": -1.0, "dash": -1.0 } phase approach path [{ "from": (439, 197), "to": (440, 197), "kind": "w", "dir": 1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }, { "from": (440, 197), "to": (441, 197), "kind": "w", "dir": 1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }, { "from": (441, 197), "to": (442, 197), "kind": "w", "dir": 1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }, { "from": (442, 197), "to": (443, 197), "kind": "w", "dir": 1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }, { "from": (443, 197), "to": (444, 197), "kind": "w", "dir": 1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }, { "from": (444, 197), "to": (445, 197), "kind": "w", "dir": 1, "hold": 0.0, "dj": -1.0, "dash": -1.0 }] plans 91 goal enemy lesavka of the shut encounter
+[1479.3s] ASSIST: lesavka at (18216,7880) st=run took no damage for 25 s, killed (hero 17865,7737)
+[1479.4s] level goal: spring before the lair at (18220,8240)
+[1480.5s] level goal: enemy sentry of the shut encounter at (16780,7520)
+[1482.5s] heartbeat: frame 93600, game 1483 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1482.5s]   hero (17148,7756) goal enemy sentry of the shut encounter (16870,7520); nearest sentry (16872,7520) hp 64 st walk
+[1492.5s] heartbeat: frame 94200, game 1493 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1492.5s]   hero (17005,7519) goal enemy sentry of the shut encounter (17024,7520); nearest sentry (17024,7520) hp 64 st walk
+[1502.5s] heartbeat: frame 94800, game 1503 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1502.5s]   hero (17024,7683) goal enemy sentry of the shut encounter (17012,7520); nearest sentry (17012,7520) hp 52 st walk
+[1508.5s] nav stall: hero (17142,7879) node (428, 197) on_floor true phase 'approach' edge { "from": (428, 197), "to": (428, 194), "kind": "j", "dir": 0, "hold": 9.0, "dj": -1.0, "dash": -1.0 } path 1 state moving hold { 65: false, 68: false, 83: false, 32: false }; nothing within 120 px
+[1510.5s] nav stall: hero (17182,7639) node (429, 191) on_floor true phase 'approach' edge { "from": (429, 191), "to": (425, 188), "kind": "j", "dir": -1, "hold": 9.0, "dj": -1.0, "dash": -1.0 } path 0 state moving hold { 65: false, 68: false, 83: false, 32: false }; nothing within 120 px
+[1512.5s] heartbeat: frame 95400, game 1513 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1512.5s]   hero (17068,7519) goal enemy sentry of the shut encounter (17059,7520); nearest sentry (17059,7520) hp 43 st walk
+[1512.5s] nav stall: hero (17068,7519) node (426, 188) on_floor true phase '' edge {  } path 0 state arrived hold { 65: false, 68: false, 83: false, 32: false }; nothing within 120 px
+[1514.5s] nav stall: hero (17069,7519) node (426, 188) on_floor true phase '' edge {  } path 0 state arrived hold { 65: false, 68: false, 83: false, 32: false }; nothing within 120 px
+[1516.5s] nav stall: hero (17096,7519) node (427, 188) on_floor true phase '' edge {  } path 0 state arrived hold { 65: false, 68: false, 83: false, 32: false }; nothing within 120 px
+[1518.5s] nav stall: hero (17023,7519) node (425, 188) on_floor true phase '' edge {  } path 0 state arrived hold { 65: false, 68: false, 83: false, 32: false }; nothing within 120 px
+[1522.5s] heartbeat: frame 96000, game 1523 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1522.5s]   hero (17212,7737) goal enemy sentry of the shut encounter (17098,7520); nearest sentry (17100,7520) hp 23 st walk
+[1524.5s] nav stall: hero (17390,7783) node (-1, -1) on_floor false phase 'air' edge { "from": (435, 197), "to": (429, 191), "kind": "j", "dir": -1, "hold": 9.0, "dj": 0.32, "dash": -1.0 } path 0 state moving hold { 65: true, 68: false, 83: false, 32: true }; nothing within 120 px
+[1526.5s] nav stall: hero (16981,7750) node (425, 194) on_floor false phase 'air' edge { "from": (429, 197), "to": (429, 191), "kind": "j", "dir": 0, "hold": 9.0, "dj": 0.32, "dash": -1.0 } path 0 state moving hold { 65: false, 68: false, 83: false, 32: true }; nothing within 120 px
+[1528.3s] level goal: enemy suchkovik of the shut encounter at (16570,7520)
+[1529.2s] ASSIST: suchkovik at (16570,7520) st=wind took no damage for 25 s, killed (hero 16986,7519)
+[1529.2s] level goal: spring before the lair at (18220,8240)
+[1530.4s] level goal: enemy sentry of the shut encounter at (17665,7880)
+[1532.5s] heartbeat: frame 96600, game 1533 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1532.5s]   hero (17691,7742) goal enemy sentry of the shut encounter (17646,7880); nearest sentry (17631,7880) hp 20 st walk
+[1533.1s] flare at charge 150
+[1533.2s] flare at charge 150
+[1533.7s] level goal: spring before the lair at (18220,8240)
+  [run] spring before the lair: +0 to 100
+[1536.7s] level goal: lair door at (18900,8240)
+  [run] lair door entered
+  [run] boss yaga light window 3.0 s (n_weak 0)
+  [run] enter lair tier 2 room 3 (w 1700, packs 0), reward {  }, hp 100
+  [run] bark lair: Хозяин дома. Постучу.
+[1542.5s] heartbeat: frame 97200, game 1543 s, phase fight, rooms 20, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1542.5s]   hero (1186,511) goal lair door (18900,8240); nearest yaga (1047,640) hp 752 st idle
+[1549.2s] ANOMALY ENEMY_OOB: yaga at (-204,640) st=hut_enter in lair t2 k3 (room w 1700)
+[1552.0s] flare at charge 150
+[1552.5s] heartbeat: frame 97800, game 1553 s, phase fight, rooms 20, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1552.5s]   hero (1001,581) goal lair door (18900,8240); nearest yaga (1001,640) hp 486 st idle
+[1562.5s] heartbeat: frame 98400, game 1563 s, phase fight, rooms 20, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1562.5s]   hero (860,639) goal lair door (18900,8240); nearest -
+[1570.5s] flare at charge 150
+[1570.6s] flare at charge 150
+  [run] arms drop (boss): sub javelin ★★★ [s_dmg], pity { "e": 6, "l": 8 }
+  [run] boss yaga killed: +40 embers
+[1570.8s] PROGRESS boss yaga down (tier 2)
+[1572.5s] heartbeat: frame 99000, game 1573 s, phase fight, rooms 20, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1572.5s]   hero (1256,571) goal lair door (18900,8240); nearest -
+  [run] cleared lair 3 -> reward { "type": "lair", "god": "" } at x 1050 (room w 1700)
+  [run] lair gods offered: ["khors", "perun", "stribog"]
+[1577.6s] screen opened: GodChoice
+  [run] lair god chosen: stribog (of ["khors", "perun", "stribog"])
+  [run] god voice stribog: Не держись за землю.
+[1577.6s] screen opened: RuneOffer_take
+  [run] rune taken: stribog_f (offer ["stribog_a", "stribog_s", "stribog_f"])
+  [run] doors (since_god 0, gap_need 1): Привал
+[1577.7s] doors: Привал -> pick 0
+  [run] enter door 0: Привал
+  [run] enter haven tier 2 room 3 (w 1700, packs 0), reward {  }, hp 100
+  [run] haven weakness: Говорят про Морена: Морена тает от купальского огня и весеннего Ярилы. Ветер — её слуга.
+Морену раскрывают в свете: Купала, Ярило, Дажбог, Вспышка.
+  [run] haven: healed +0 to 100, save written true to user://s6g_god5.json
+  [run] doors (since_god 0, gap_need 1): Дальше: Царство Морены, Тёмная тропа, На заставу с добычей (E дважды)
+[1579.4s] doors: Дальше: Царство Морены, Тёмная тропа, На заставу с добычей (E дважды) -> pick 1
+[1579.8s] heartbeat: frame 99600, game 1580 s, phase doors, rooms 21, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+  [run] enter door 1: Тёмная тропа
+  [run] path dark for location 3: { "dark_add": 0.15, "elite_add": 0.15, "rar_bump": 1.0, "embers_mult": 1.4, "surica_extra": 1.0, "from_tiers": [2.0, 3.0, 4.0] }
+  [run] enter level tier 3 seed 652338734: 48 rooms, 2 forks (2,3 trails), 20 packs, 7 chests, attempts 2, reward 1 { "type": "loot", "god": "" }
+[1582.9s] level goal: enemy karachun for shrine 1 at (2180,1040)
+[1582.9s] NAV graph: true, 1601 nodes, 901 ms
+[1589.8s] heartbeat: frame 100200, game 1590 s, phase level, rooms 22, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1589.8s]   hero (2116,1039) goal enemy karachun for shrine 1 (2180,1040); nearest wolf (2157,1040) hp 15 st run
+[1592.5s] flare at charge 150
+[1599.8s] heartbeat: frame 100800, game 1600 s, phase level, rooms 22, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1599.8s]   hero (3322,1039) goal enemy karachun for shrine 1 (5260,1040); nearest karachun (5260,1040) hp 74 st idle
+[1601.9s] nav stall: hero (4042,1039) node (101, 26) on_floor true phase 'approach' edge { "from": (101, 26), "to": (102, 26), "kind": "w", "dir": 1, "hold": 0.0, "dj": -1.0, "dash": -1.0 } path 25 state moving hold { 65: false, 68: true, 83: false, 32: false }; nothing within 120 px
+[1603.9s] nav stall: hero (4762,1039) node (119, 26) on_floor true phase 'approach' edge { "from": (119, 26), "to": (120, 26), "kind": "w", "dir": 1, "hold": 0.0, "dj": -1.0, "dash": -1.0 } path 7 state moving hold { 65: false, 68: true, 83: false, 32: false }; nothing within 120 px
+[1609.8s] heartbeat: frame 101400, game 1610 s, phase level, rooms 22, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1609.8s]   hero (5985,869) goal enemy karachun for shrine 1 (5247,1040); nearest wolf (6121,1040) hp 22 st run
+[1611.9s] flare at charge 150
+[1612.1s] level goal: shrine 1 at (7020,1000)
+  [run] shrine 1 reached: reward { "type": "loot", "god": "" }
+  [run] fork 1 gates: god perun, surica 
+[1615.6s] level goal: gate 2 of fork 1 at (8320,1440)
+  [run] gate 2 of fork 1 entered: { "type": "surica", "god": "" }, others closed by roots
+[1619.8s] level goal: enemy wolf of the shut encounter at (8820,1400)
+[1619.8s] heartbeat: frame 102000, game 1620 s, phase level, rooms 22, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1619.8s]   hero (8456,1639) goal enemy wolf of the shut encounter (8820,1400); nearest wolf (8820,1400) hp 63 st idle
+[1629.8s] heartbeat: frame 102600, game 1630 s, phase level, rooms 22, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1629.8s]   hero (8522,1683) goal enemy wolf of the shut encounter (8599,1400); nearest wolf (8596,1400) hp 4 st run
+[1637.9s] nav stall: hero (8548,1663) node (-1, -1) on_floor false phase 'air' edge { "from": (214, 44), "to": (207, 38), "kind": "j", "dir": -1, "hold": 9.0, "dj": 0.32, "dash": -1.0 } path 1 state moving hold { 65: true, 68: false, 83: false, 32: true }; nothing within 120 px
+[1639.0s] level goal: enemy mara for shrine 3 at (8991,1400)
+[1639.8s] heartbeat: frame 103200, game 1640 s, phase level, rooms 22, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1639.8s]   hero (8749,1709) goal enemy mara for shrine 3 (9022,1400); nearest karachun (8591,1400) hp 39 st walk
+[1646.5s] level goal: enemy karachun for shrine 3 at (8517,1400)
+[1649.8s] heartbeat: frame 103800, game 1650 s, phase level, rooms 22, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1649.8s]   hero (8561,1399) goal enemy karachun for shrine 3 (8549,1400); nearest karachun (8549,1400) hp 39 st walk
+[1652.3s] level goal: shrine 3 at (9620,1360)
+  [run] shrine 3 reached: reward { "type": "surica", "god": "" }
+[1655.5s] screen opened: RuneOffer_surica
+  [run] surica raised perun_d to 2
+  [run] dangerous door: fork 2 gate 3 -> metelitsa
+  [run] fork 2 gates: arms , surica , miniboss 
+[1655.5s] level goal: gate 3 of fork 2 at (11520,4680)
+[1657.2s] heartbeat: frame 104400, game 1657 s, phase level, rooms 22, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1657.2s]   hero (9310,2479) goal gate 3 of fork 2 (11520,4680); nearest karachun (9520,1040) hp 74 st walk
+[1666.4s] flare at charge 150
+[1667.2s] heartbeat: frame 105000, game 1667 s, phase level, rooms 22, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1667.2s]   hero (10127,3961) goal gate 3 of fork 2 (11520,4680); nearest snezhnitsa (10497,4280) hp 5 st walk
+  [run] mini-boss metelitsa waits in room 24
+  [run] gate 3 of fork 2 entered: { "type": "miniboss", "god": "", "id": "metelitsa" }, others closed by roots
+[1677.1s] level goal: enemy karachun of the shut encounter at (11062,5000)
+[1677.2s] heartbeat: frame 105600, game 1677 s, phase level, rooms 22, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1677.2s]   hero (11122,4755) goal enemy karachun of the shut encounter (11058,5000); nearest metelitsa (11065,5000) hp 1157 st zone_w
+[1677.8s] flare at charge 150
+[1677.9s] level goal: enemy metelitsa for shrine 6 at (11065,5000)
+[1687.2s] heartbeat: frame 106200, game 1687 s, phase level, rooms 22, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1687.2s]   hero (11257,4999) goal enemy metelitsa for shrine 6 (11067,5000); nearest metelitsa (11070,5000) hp 634 st roar
+[1688.3s] flare at charge 150
+  [run] mini-boss metelitsa killed (first: sealed): trophy laid
+  [run] trophy taken: metelitsa
+[1689.7s] level goal: enemy karachun of the shut encounter at (11631,4640)
+[1697.2s] heartbeat: frame 106800, game 1697 s, phase level, rooms 22, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1697.2s]   hero (11608,4843) goal enemy karachun of the shut encounter (11631,4640); nearest wolf (11646,4640) hp 39 st run
+[1707.2s] heartbeat: frame 107400, game 1707 s, phase level, rooms 22, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1707.2s]   hero (11815,4879) goal enemy karachun of the shut encounter (11760,4640); nearest wolf (11861,4640) hp 13 st run
+[1717.2s] heartbeat: frame 108000, game 1717 s, phase level, rooms 22, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1717.2s]   hero (11857,4639) goal enemy karachun of the shut encounter (11857,4640); nearest karachun (11857,4640) hp 48 st poke_wind
+[1721.0s] level goal: shrine 6 at (12780,4600)
+[1722.2s] level goal: enemy karachun of the shut encounter at (11020,5000)
+[1727.2s] heartbeat: frame 108600, game 1727 s, phase level, rooms 22, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1727.2s]   hero (10994,4911) goal enemy karachun of the shut encounter (11135,5000); nearest karachun (11128,5000) hp 40 st recover
+[1728.1s] level goal: shrine 6 at (12780,4600)
+  [run] shrine 6 reached: reward { "type": "miniboss", "god": "", "id": "metelitsa", "first": true }
+  [run] mini-boss share: +87 embers, +6 res
+[1734.0s] level goal: spring before the lair at (10580,8600)
+[1737.2s] heartbeat: frame 109200, game 1737 s, phase level, rooms 22, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1737.2s]   hero (13050,5985) goal spring before the lair (10580,8600); nearest snezhnitsa (9530,5720) hp 33 st idle
+[1744.5s] level goal: enemy snezhnitsa of the shut encounter at (11083,7880)
+[1745.4s] flare at charge 150
+[1747.2s] heartbeat: frame 109800, game 1747 s, phase level, rooms 22, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1747.2s]   hero (11300,8119) goal enemy snezhnitsa of the shut encounter (10729,7880); nearest snezhnitsa (10731,7880) hp 5 st walk
+[1748.7s] level goal: spring before the lair at (10580,8600)
+  [run] spring before the lair: +0 to 100
+[1750.3s] level goal: lair door at (9900,8600)
+  [run] lair door entered
+  [run] boss morena light window 3.5 s (n_weak 1)
+  [run] trophy metelitsa arms the lair boss morena
+  [run] enter lair tier 3 room 3 (w 2200, packs 0), reward {  }, hp 100
+  [run] bark lair: Чую его. Большой.
+[1757.2s] heartbeat: frame 110400, game 1757 s, phase fight, rooms 23, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1757.2s]   hero (1200,639) goal lair door (9900,8600); nearest morena (1308,582) hp 2503 st idle
+[1767.2s] heartbeat: frame 111000, game 1767 s, phase fight, rooms 23, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1767.2s]   hero (1090,589) goal lair door (9900,8600); nearest morena (1119,578) hp 2159 st idle
+[1770.2s] flare at charge 150
+[1777.2s] heartbeat: frame 111600, game 1777 s, phase fight, rooms 23, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1777.2s]   hero (950,581) goal lair door (9900,8600); nearest morena (894,573) hp 1687 st idle
+[1780.1s] flare at charge 150
+[1787.2s] heartbeat: frame 112200, game 1787 s, phase fight, rooms 23, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1787.2s]   hero (975,639) goal lair door (9900,8600); nearest wolf (908,640) hp 39 st run
+[1797.2s] heartbeat: frame 112800, game 1797 s, phase fight, rooms 23, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1797.2s]   hero (320,602) goal lair door (9900,8600); nearest morena (321,574) hp 737 st roar
+[1798.8s] flare at charge 150
+[1800.0s] NAV fail spots [[1, 144341, 13257, 7880, "spring before the lair"], [5, 563257, 14658, 7880, "lair door"], [1, 652129276, 7377, 1400, "gate 1 of fork 2"]]
+[1800.0s] PROGRESS SUMMARY god true max tier 5, bosses ["kikimora", "likho", "morena", "gorynych", "koschei", "kikimora", "yaga"], wins 1
+[1800.0s] END rooms entered 23, deaths 1, runs 2, anomalies { "screen_RuneOffer_take": 1, "nav_fail": 3, "NAV_FAIL": 3, "nav_assist": 3, "finisher_note": 1, "NO_DOORS": 5, "screen_GodChoice": 1, "door_shot": 3, "skip_above": 7, "STUCK": 6, "fight_assist": 4, "screen_RuneOffer_surica": 1, "screen_Control": 1, "screen_RunSummary": 1, "base_visits_2": 1, "ENEMY_OOB": 1 }
+[1800.0s] last run: seed 494716782 tier 3 stage lair room 3 hp 100.0 embers 733 kills 112

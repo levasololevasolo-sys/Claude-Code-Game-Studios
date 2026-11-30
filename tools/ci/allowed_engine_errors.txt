@@ -1,0 +1,9 @@
+# Engine `ERROR:` lines that run_checks.sh tolerates (ТЗ-GG-01 rule 7). One
+# extended regex per line, matched against the `ERROR:` line and the two lines
+# after it (the backtrace). Every entry needs a reason comment above it.
+# Blank lines and lines starting with # are ignored.
+
+# no sound card on the runner: the dummy audio driver is used (environment, not a game defect)
+audio_driver_alsa
+# no window system vsync under xvfb / headless
+set_use_vsync

@@ -220,7 +220,7 @@ func _mokosh_offer() -> void:
 	box.speaker = String(st.row.get("name", "dolya"))
 	box.text = Loc.t(String(r.ru))
 	box.options = PackedStringArray(r.options)
-	box.portrait = NpcSprite.portrait("dolya")
+	box.portrait = NpcPortrait.for_npc("dolya")
 	st.set_talking(true)
 	var pick := [1]
 	box.picked.connect(func(i: int) -> void: pick[0] = i)
@@ -418,7 +418,7 @@ func _after_line(npc: String, line: Dictionary) -> void:
 		box.speaker = String(_station(npc).row.get("name", npc))
 		box.text = Loc.t(DialogueRules.text_of(line, meta, Tune.table("armor").get("titles", [])))
 		box.options = opts
-		box.portrait = NpcSprite.portrait(npc)
+		box.portrait = NpcPortrait.for_npc(npc)
 		var st := _station(npc)
 		if st:
 			st.set_talking(true)
@@ -552,7 +552,7 @@ func _npc_box(npc: String, text: String) -> void:
 	var box := DialogueBox.new()
 	box.speaker = String(st.row.get("name", npc)) if st else npc
 	box.text = Loc.t(text)
-	box.portrait = NpcSprite.portrait(npc)
+	box.portrait = NpcPortrait.for_npc(npc)
 	if st:
 		st.set_talking(true)
 	_show(box)
@@ -1376,12 +1376,12 @@ static func legacy_branch_rows(m: MetaState, t: Dictionary) -> Array:
 		out.append({ "text": Loc.t(String(b.get("name", b.id))), "sub": sub, "enabled": true })
 	return out
 
-## Why a bought node sleeps this run in `m` ("" = it acts): «Крепче нить»
-## needs the Капище «Крепкая нить», «Тёплый привал» sleeps under «Холодный привал».
+## Why a bought node sleeps this run in `m` ("" = it acts): «Крепче узелок»
+## needs the Капище «Крепкий узелок», «Тёплый привал» sleeps under «Холодный привал».
 static func legacy_sleep(m: MetaState, n: Dictionary) -> String:
 	var fx: Dictionary = n.get("effects", {})
 	if fx.has("revive_hp") and int(m.up.get("second", 0)) <= 0:
-		return "нужна Крепкая нить (Капище)"
+		return "нужен Крепкий узелок (Капище)"
 	if fx.has("haven_heal") and Ash.mult_of("haven_heal", m.story.get("vows", {}), Ash.table()) <= 0.0:
 		return "спит под обетом"
 	return ""

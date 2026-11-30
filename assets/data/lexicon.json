@@ -1,0 +1,85 @@
+{
+  "_note": "Canon word list (r4 ТЗ-WB-01, redesign-9 ND №13 «одно слово для всего»): one in-world word per thing. Only names and meanings live here, no game numbers. term_id -> {ru, en, _means, _used_by}. ru / en = the player-facing word (en mirrors assets/l10n/strings.csv, which stays the translation source); _means = what the word names and what it must not name; _used_by = where the word is shown. Read by src/core/lexicon.gd (Lexicon.ru) and checked by tests/unit/lore/lexicon_test.gd (forbidden = phrases that must not appear in assets/data/*.json outside allowed_in). Internal ids (mokosh_offer, fates, revives, legacy_n, diff_n) are not renamed: saves and tests use them.",
+  "thread": {
+    "ru": "нить", "en": "thread",
+    "_means": "1) the hero's life-thread that the Spinner holds and pulls back on death; 2) the lore entries of the Летопись tab «Нити» (one metaphor: what the thread remembers of a place). Mokosh's own power keeps the word in her rune «Нить Мокоши» and her god word НИТЬ (she is the mistress of the yarn). NOT a revive token (that is a knot), NOT the hero's nickname (that is «Нитка», capitalised, only the hero).",
+    "_used_by": ["dialogue.json", "codex_screen.gd threads tab", "runes.json mokosh_s", "gods.json mokosh word"]
+  },
+  "knot_pryaha": {
+    "ru": "Узелок Пряхи", "en": "Spinner's Knot",
+    "_means": "the difficulty revive token (difficulty.json revives, mokosh_offer; Player.revives diff_n): the Spinner ties a knot on the hero's thread and it holds him once a run. Canon of scene nd_d03_uzel.",
+    "_used_by": ["difficulty.json", "difficulty_choice_screen.gd", "run_director.gd revive line", "ash.json needle vow"]
+  },
+  "knot_strong": {
+    "ru": "Крепкий узелок", "en": "Strong Knot",
+    "_means": "the Капище revive (base.json kapishe.second): stands the hero up with a share of health once a run.",
+    "_used_by": ["base.json", "base.gd", "navi_legacy.json root_thread"]
+  },
+  "knot_stronger": {
+    "ru": "Крепче узелок", "en": "Stronger Knot",
+    "_means": "the Родовое древо node root_thread that raises the stand-up share of the Strong Knot.",
+    "_used_by": ["navi_legacy.json"]
+  },
+  "knot_second": {
+    "ru": "Второй узелок", "en": "Second Knot",
+    "_means": "the Родовое древо node root_second (legacy_n): one more revive a run.",
+    "_used_by": ["navi_legacy.json"]
+  },
+  "death_knot": {
+    "ru": "узел на месте гибели", "en": "death knot",
+    "_means": "the red knot that hangs where the hero fell last (r4 ТЗ-ND-01): the thread snagged there. Untied in the next run in that place. A story mark, not a revive and not the grudge's ember knot.",
+    "_used_by": ["dialogue.json knot_lines", "death_knot.gd"]
+  },
+  "grudge_knot": {
+    "ru": "узел", "en": "knot",
+    "_means": "the share of lost embers that the grudge guard keeps (grudge.json): «Узел: N углей». The thread knotted on the one who killed you.",
+    "_used_by": ["grudge.json", "grudge_keeper.gd", "run_summary_screen.gd"]
+  },
+  "host": {
+    "ru": "Хозяин", "en": "Master",
+    "_means": "only a lair boss (Кикимора, Лихо, Яга, Морена, Горыныч, Кощей), as locations.json boss_name and the screen «Хозяин повержен». NOT a mini-boss. Folk epithets inside a proper name («хозяин мельничной запруды» in mini_bosses.json) are names, not the category.",
+    "_used_by": ["locations.json", "codex_screen.gd foes / places", "run_director.gd"]
+  },
+  "warden": {
+    "ru": "Сторож тропы", "en": "Path Warden",
+    "_means": "the mini-boss category (mini_boss.gd, mini_bosses.json, «Сказ о стороже» in the Летопись), formerly «Хозяин места».",
+    "_used_by": ["mini_boss.gd", "codex_screen.gd host_entries"]
+  },
+  "warden_tale": {
+    "ru": "Сказ о стороже", "en": "Tale of the Warden",
+    "_means": "the Летопись entry of a Path Warden, open once its Печать is on the save.",
+    "_used_by": ["codex_screen.gd host_entries"]
+  },
+  "dolya": {
+    "ru": "Доля", "en": "Dolya",
+    "_means": "the Spinner's own name and her line (Доля / Недоля). NOT the gate lots (those are «жребий»).",
+    "_used_by": ["dialogue.json names", "characters.md §2"]
+  },
+  "lot": {
+    "ru": "жребий", "en": "lot",
+    "_means": "a start card at the gate (fates.json, fate_screen.gd; internal id fates stays).",
+    "_used_by": ["fate_screen.gd"]
+  },
+  "lot_title": {
+    "ru": "Жребий у ворот — тяни жребий", "en": "Lots at the Gate — draw yours",
+    "_means": "title of the gate lot screen.",
+    "_used_by": ["fate_screen.gd"]
+  },
+  "hero_nick": {
+    "ru": "Нитка", "en": "Nitka",
+    "_means": "Потап's nickname for the hero before he earns «Ждан» back; always capitalised. Lower-case «нитка» meaning a thread is not used where the hero can be meant (r4 ТЗ-WR-02).",
+    "_used_by": ["dialogue.json", "barks.json", "bayun.json"]
+  },
+  "forbidden": {
+    "_note": "phrase -> files of assets/data where it may still appear (everything else fails lexicon_test).",
+    "Нить Мокоши": ["runes.json", "gods.json", "lexicon.json"],
+    "нитку Мокоши": [],
+    "Вторая нить": [],
+    "Второй нити": [],
+    "Крепкая нить": [],
+    "Крепче нить": [],
+    "Хозяин места": [],
+    "Хозяина места": [],
+    "вытяни свою долю": []
+  }
+}

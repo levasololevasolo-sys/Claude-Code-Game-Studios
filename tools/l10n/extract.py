@@ -35,8 +35,9 @@ SKIP_FILES = {"audio.json", "bestiary_draft.json", "room_templates_forest.json",
               "room_templates_swamp_draft.json"}
 SKIP_KEYS = {"notes", "note", "comment"}
 # "_"-prefixed blocks that are player data, not notes: path -> the children walked.
-# enemies.json _lore.boss_rules (CD-5 «Чем светить», was boss_weak.json).
-KEEP_UNDERSCORE = {"_lore": {"boss_rules"}}
+# enemies.json _lore.boss_rules (CD-5 «Чем светить», was boss_weak.json) and
+# _lore.families / marks (family and law names, habits and tales in the codex).
+KEEP_UNDERSCORE = {"_lore": {"boss_rules", "families", "marks"}}
 SKIP_GD_DIRS = ("src/debug/",)
 LOG_CALL = re.compile(r"\b(push_warning|push_error|printerr|print|prints|assert)\s*\(")
 HEADER = ["key", "ru", "en", "context"]
