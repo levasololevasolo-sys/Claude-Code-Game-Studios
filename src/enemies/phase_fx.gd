@@ -1,0 +1,264 @@
+## The boss's own phase-change motif (user request 2026-11-30): drawn over the
+## LairBoss ward ring while the boss is immune between phases. Each boss and
+## mini-boss has a row in assets/data/phase_fx.json (style, colours, count, spin).
+## The immunity, its length and the ring are LairBoss's (_begin_shift,
+## _draw_shift); this only adds the look, so balance does not depend on it.
+class_name PhaseFx
+extends RefCounted
+
+## Data file.
+const TABLE: String = "phase_fx"
+## Styles draw() knows. "ring" = no motif (the ward ring alone).
+const STYLES: Array[String] = ["ring", "swamp", "eye", "frost", "fire", "bones", "crows", "water", "leaves", "blizzard", "whistle", "lids"]
+
+## The row of boss `id` merged over the table's defaults. Pure (tested).
+static func row_for(tbl: Dictionary, id: String) -> Dictionary:
+	var out: Dictionary = (tbl.get("defaults", {}) as Dictionary).duplicate(true)
+	var own: Variant = tbl.get(id, null)
+	if own is Dictionary:
+		out.merge((own as Dictionary).duplicate(true), true)
+	if not String(out.get("style", "ring")) in STYLES:
+		out["style"] = "ring"
+	return out
+
+## Ring colour of the row: its colour, else `fallback` (the boss's eye). Pure.
+static func ring_colour(row: Dictionary, fallback: Color) -> Color:
+	var s := String(row.get("colour", ""))
+	return Color(s) if s != "" else fallback
+
+## Opening burst progress 0..1 at `since` seconds into the shift (1 = over). Pure.
+static func burst_q(row: Dictionary, since: float) -> float:
+	return clampf(since / maxf(float(row.get("burst_s", 0.6)), 0.01), 0.0, 1.0)
+
+## Draws the motif of `row` on `c` round `at` (body centre; the feet are at
+## at + (0, foot)). `r` ward radius, `t` boss clock, `since` seconds into the
+## shift, `k` immunity left 1..0, `ping` a blow on the ward (0..0.25).
+static func draw(c: CanvasItem, row: Dictionary, at: Vector2, foot: float, r: float, t: float, since: float, k: float, ping: float) -> void:
+	var c1 := ring_colour(row, Color.WHITE)
+	var c2 := Color(String(row.get("colour2", "#ffffff")))
+	var n := maxi(int(row.get("n", 8)), 1)
+	var spin := float(row.get("spin", 0.0)) * TAU
+	var sz := float(row.get("size", 1.0))
+	var q := burst_q(row, since)
+	var a := clampf(0.35 + 0.65 * k + ping * 2.0, 0.0, 1.0)
+	var rr := r * sz
+	match String(row.get("style", "ring")):
+		"swamp":
+			_swamp(c, at, foot, rr, t, q, a, n, c1, c2)
+		"eye":
+			_eye(c, at, rr, t, q, a, n, spin, c1, c2)
+		"frost":
+			_frost(c, at, rr, t, q, a, n, spin, c1, c2)
+		"fire":
+			_fire(c, at, rr, t, q, a, n, c1, c2)
+		"bones":
+			_bones(c, at, rr, t, q, a, n, spin, c1, c2)
+		"crows":
+			_crows(c, at, rr, t, q, a, n, spin, c1, c2)
+		"water":
+			_water(c, at, foot, rr, t, q, a, n, c1, c2)
+		"leaves":
+			_leaves(c, at, rr, t, q, a, n, spin, c1, c2)
+		"blizzard":
+			_blizzard(c, at, rr, t, q, a, n, spin, c1, c2)
+		"whistle":
+			_whistle(c, at, rr, t, q, a, n, c1, c2)
+		"lids":
+			_lids(c, at, foot, rr, t, q, a, n, c1, c2)
+
+## Кикимора: bog bubbles rise round her and burst, slime flies out at the start.
+static func _swamp(c: CanvasItem, at: Vector2, foot: float, r: float, t: float, q: float, a: float, n: int, c1: Color, c2: Color) -> void:
+	for i in n:
+		var ph := fmod(t * 0.9 + float(i) * 0.37, 1.0)
+		var x := (float(i) / float(n - 1 if n > 1 else 1) - 0.5) * r * 2.0
+		var p := at + Vector2(x, foot - ph * (foot + r * 0.9))
+		var br := 6.0 + 10.0 * ph + float(i % 3) * 3.0
+		c.draw_arc(p, br, 0.0, TAU, 16, Color(c1, a * (1.0 - ph * 0.7)), 3.0)
+		c.draw_circle(p + Vector2(-br * 0.35, -br * 0.35), br * 0.22, Color(c2.lightened(0.6), a * 0.8))
+	if q < 1.0:
+		for i in n:
+			var ang := TAU * float(i) / float(n) - PI * 0.5
+			var d := Vector2(cos(ang), sin(ang) * 0.7)
+			var p := at + d * r * (0.4 + 1.3 * q) + Vector2(0, 120.0 * q * q)
+			c.draw_circle(p, 12.0 * (1.0 - q) + 3.0, Color(c2, (1.0 - q)))
+			c.draw_circle(p, 7.0 * (1.0 - q) + 2.0, Color(c1, (1.0 - q)))
+
+## Лихо: the evil eye opens above him, red rays fan out of it.
+static func _eye(c: CanvasItem, at: Vector2, r: float, t: float, q: float, a: float, n: int, spin: float, c1: Color, c2: Color) -> void:
+	var e := at + Vector2(0, -r * 1.05)
+	var ew := r * 0.75
+	var open := minf(q * 1.4, 1.0) * (0.85 + 0.15 * sin(t * 7.0))
+	var eh := ew * 0.45 * open
+	var top := PackedVector2Array()
+	var bot := PackedVector2Array()
+	for j in 17:
+		var u := float(j) / 16.0 * 2.0 - 1.0
+		top.append(e + Vector2(u * ew, -eh * (1.0 - u * u)))
+		bot.append(e + Vector2(u * ew, eh * (1.0 - u * u)))
+	for j in n:
+		var ang := spin * t + TAU * float(j) / float(n)
+		var d := Vector2(cos(ang), sin(ang))
+		var l := ew * (1.1 + 0.5 * q) + 18.0 * sin(t * 9.0 + float(j))
+		c.draw_line(e + d * ew * 0.55, e + d * l, Color(c1, a * 0.55), 4.0)
+	var lens := top.duplicate()
+	for j in range(bot.size() - 2, 0, -1):
+		lens.append(bot[j])
+	if eh > 6.0:
+		c.draw_colored_polygon(lens, Color(c2, a * 0.9))
+		c.draw_circle(e, eh * 0.75, Color(c1, a))
+		c.draw_circle(e, eh * 0.32, Color(0.05, 0.02, 0.02, a))
+	c.draw_polyline(top, Color(0.06, 0.04, 0.03, a), 5.0)
+	c.draw_polyline(bot, Color(0.06, 0.04, 0.03, a), 5.0)
+
+## Морена: ice shards grow out of the ring and a six-armed snowflake turns behind her.
+static func _frost(c: CanvasItem, at: Vector2, r: float, t: float, q: float, a: float, n: int, spin: float, c1: Color, c2: Color) -> void:
+	for arm in 6:
+		var ang := spin * t + TAU * float(arm) / 6.0
+		var d := Vector2(cos(ang), sin(ang))
+		var tip := at + d * r * 1.15 * q
+		c.draw_line(at, tip, Color(c2, a * 0.6), 4.0)
+		for b in [0.45, 0.72]:
+			var base: Vector2 = at + d * r * 1.15 * q * float(b)
+			var side := d.rotated(PI / 3.0) * r * 0.18 * q
+			c.draw_line(base, base + side, Color(c2, a * 0.6), 3.0)
+			c.draw_line(base, base + side.reflect(d), Color(c2, a * 0.6), 3.0)
+	for i in n:
+		var ang := -spin * t * 0.5 + TAU * float(i) / float(n)
+		var d := Vector2(cos(ang), sin(ang))
+		var nrm := Vector2(-d.y, d.x)
+		var l := r * (0.28 + 0.12 * float(i % 3)) * q
+		var b0 := at + d * r * 0.95
+		var poly := PackedVector2Array([b0 + nrm * 9.0, b0 + d * l, b0 - nrm * 9.0])
+		c.draw_colored_polygon(poly, Color(c1, a * 0.85))
+		c.draw_polyline(PackedVector2Array([poly[0], poly[1], poly[2]]), Color(c2, a), 2.0)
+
+## Горыныч: a crown of flame tongues licks up round the ring, embers rise.
+static func _fire(c: CanvasItem, at: Vector2, r: float, t: float, q: float, a: float, n: int, c1: Color, c2: Color) -> void:
+	for i in n:
+		var ang := TAU * float(i) / float(n)
+		var d := Vector2(cos(ang), sin(ang))
+		var nrm := Vector2(-d.y, d.x)
+		var fl := (0.22 + 0.12 * sin(t * 13.0 + float(i) * 1.9)) * r * (0.4 + 0.6 * q)
+		var b0 := at + d * r * 0.92
+		var tip := b0 + d * fl + Vector2(0, -fl * 0.6)
+		c.draw_colored_polygon(PackedVector2Array([b0 + nrm * 14.0, tip, b0 - nrm * 14.0]), Color(c1, a * 0.85))
+		c.draw_colored_polygon(PackedVector2Array([b0 + nrm * 7.0, b0.lerp(tip, 0.7), b0 - nrm * 7.0]), Color(c2, a * 0.9))
+	for i in n:
+		var ph := fmod(t * 0.8 + float(i) * 0.29, 1.0)
+		var x := sin(float(i) * 2.3) * r
+		c.draw_circle(at + Vector2(x + sin(t * 3.0 + float(i)) * 10.0, r * 0.6 - ph * r * 2.0), 3.5 * (1.0 - ph) + 1.0, Color(c2, a * (1.0 - ph)))
+
+## Кощей: bones circle him in green grave-fire, flung out at the start.
+static func _bones(c: CanvasItem, at: Vector2, r: float, t: float, q: float, a: float, n: int, spin: float, c1: Color, c2: Color) -> void:
+	c.draw_arc(at, r * 1.02, 0.0, TAU, 64, Color(c1, a * 0.35), 18.0)
+	for i in n:
+		var ang := spin * t + TAU * float(i) / float(n)
+		var rad := r * (1.0 + 0.6 * (1.0 - q))
+		var p := at + Vector2(cos(ang), sin(ang)) * rad
+		var bd := Vector2(cos(ang * 2.0 + t * 3.0), sin(ang * 2.0 + t * 3.0)) * 20.0
+		c.draw_line(p - bd, p + bd, Color(c2, a), 6.0)
+		for e in [p - bd, p + bd]:
+			var nn := bd.normalized().orthogonal() * 4.5
+			c.draw_circle(e + nn, 5.0, Color(c2, a))
+			c.draw_circle(e - nn, 5.0, Color(c2, a))
+		c.draw_circle(p, 13.0, Color(c1, a * 0.25))
+
+## Яга: crows wheel round her, sparks fall from their wings.
+static func _crows(c: CanvasItem, at: Vector2, r: float, t: float, q: float, a: float, n: int, spin: float, c1: Color, c2: Color) -> void:
+	for i in n:
+		var ang := spin * t * (1.0 if i % 2 == 0 else -1.2) + TAU * float(i) / float(n)
+		var rad := r * (0.7 + 0.5 * q) + 14.0 * sin(t * 2.0 + float(i))
+		var p := at + Vector2(cos(ang) * rad, sin(ang) * rad * 0.55 - r * 0.25)
+		var flap := sin(t * 14.0 + float(i) * 1.7) * 0.6
+		var s := maxf(22.0, r * 0.2)
+		var wl := p + Vector2(-s, -s * flap)
+		var wr := p + Vector2(s, -s * flap)
+		c.draw_colored_polygon(PackedVector2Array([wl, p + Vector2(0, -s * 0.12), p + Vector2(0, s * 0.3)]), Color(c2, a))
+		c.draw_colored_polygon(PackedVector2Array([wr, p + Vector2(0, s * 0.3), p + Vector2(0, -s * 0.12)]), Color(c2, a))
+		c.draw_circle(p + Vector2(0, s * 0.05), s * 0.22, Color(c2, a))
+		c.draw_polyline(PackedVector2Array([wl, p + Vector2(0, -s * 0.12), wr]), Color(c1, a), 3.0)
+		c.draw_circle(p + Vector2(-s * 0.08, -s * 0.02), 2.5, Color(c1, a))
+		c.draw_circle(p + Vector2(0, s * 0.5 + fmod(t * 60.0 + float(i) * 13.0, 30.0)), 2.5, Color(c1, a * 0.8))
+
+## Водяной: ripples run out from his feet and a spray ring rises.
+static func _water(c: CanvasItem, at: Vector2, foot: float, r: float, t: float, q: float, a: float, n: int, c1: Color, c2: Color) -> void:
+	var g := at + Vector2(0, foot)
+	for i in n:
+		var ph := fmod(t * 0.8 + float(i) / float(n), 1.0)
+		var rx := r * (0.4 + 1.6 * ph)
+		var pts := PackedVector2Array()
+		for j in 33:
+			var u := TAU * float(j) / 32.0
+			pts.append(g + Vector2(cos(u) * rx, sin(u) * rx * 0.18))
+		c.draw_polyline(pts, Color(c1, a * (1.0 - ph)), 4.0)
+	for j in 12:
+		var u := float(j) / 11.0 * 2.0 - 1.0
+		var hgt := r * (0.9 + 0.4 * sin(t * 6.0 + float(j))) * (1.0 - absf(u) * 0.5) * (0.3 + 0.7 * q)
+		var b0 := g + Vector2(u * r * 0.8, 0)
+		c.draw_line(b0, b0 + Vector2(u * 18.0, -hgt), Color(c2, a * 0.55), 5.0)
+		c.draw_circle(b0 + Vector2(u * 18.0, -hgt), 5.0, Color(c2, a * 0.8))
+
+## Леший: a whirl of leaves spins round him.
+static func _leaves(c: CanvasItem, at: Vector2, r: float, t: float, q: float, a: float, n: int, spin: float, c1: Color, c2: Color) -> void:
+	for i in n:
+		var ang := spin * t * 2.0 + TAU * float(i) / float(n)
+		var rad := r * (0.55 + 0.6 * fmod(float(i) * 0.618, 1.0)) * (0.6 + 0.4 * q)
+		var p := at + Vector2(cos(ang) * rad, sin(ang) * rad * 0.8)
+		var dir := Vector2(-sin(ang), cos(ang)).rotated(sin(t * 5.0 + float(i)) * 0.6)
+		var nrm := dir.orthogonal()
+		var col := c1 if i % 3 != 0 else c2
+		var leaf := PackedVector2Array([p - dir * 14.0, p + nrm * 7.0, p + dir * 14.0, p - nrm * 7.0])
+		c.draw_colored_polygon(leaf, Color(col, a))
+		c.draw_line(p - dir * 14.0, p + dir * 14.0, Color(0.1, 0.08, 0.04, a * 0.8), 1.5)
+
+## Метелица: snow streaks spiral in round her.
+static func _blizzard(c: CanvasItem, at: Vector2, r: float, t: float, q: float, a: float, n: int, spin: float, c1: Color, c2: Color) -> void:
+	for i in n:
+		var ph := fmod(t * 0.7 + float(i) * 0.137, 1.0)
+		var ang := spin * t + TAU * float(i) / float(n) + ph * 2.0
+		var rad := r * (1.5 - 0.9 * ph) * (0.5 + 0.5 * q)
+		var p := at + Vector2(cos(ang), sin(ang)) * rad
+		var tang := Vector2(-sin(ang), cos(ang))
+		c.draw_line(p, p - tang * (26.0 + 14.0 * float(i % 3)), Color(c1 if i % 2 == 0 else c2, a * (0.4 + 0.6 * ph)), 3.0)
+		c.draw_circle(p, 3.0, Color(c1, a))
+
+## Соловей: sound arcs pulse out to both sides, feathers fall.
+static func _whistle(c: CanvasItem, at: Vector2, r: float, t: float, q: float, a: float, n: int, c1: Color, c2: Color) -> void:
+	var m := at + Vector2(0, -r * 0.45)
+	for i in n:
+		var ph := fmod(t * 1.6 + float(i) / float(n), 1.0)
+		var rad := r * (0.4 + 1.2 * ph)
+		for side in [0.0, PI]:
+			c.draw_arc(m, rad, side - 0.6, side + 0.6, 16, Color(c1, a * (1.0 - ph)), 6.0 * (1.0 - ph) + 2.0)
+	for i in 5:
+		var ph := fmod(t * 0.5 + float(i) * 0.2, 1.0)
+		var p := at + Vector2(sin(float(i) * 2.1) * r * 0.9 + sin(t * 4.0 + float(i)) * 16.0, -r + ph * r * 2.0)
+		var d := Vector2(cos(t * 3.0 + float(i)), 1.0).normalized()
+		var nrm := d.orthogonal()
+		c.draw_colored_polygon(PackedVector2Array([p - d * 16.0, p + nrm * 5.0, p + d * 16.0, p - nrm * 5.0]), Color(c2, a * (1.0 - ph * 0.6)))
+		c.draw_line(p - d * 16.0, p + d * 16.0, Color(c1, a * (1.0 - ph * 0.6)), 1.5)
+	if q < 1.0:
+		c.draw_arc(m, r * (0.3 + 2.0 * q), 0.0, TAU, 48, Color(c1, 0.8 * (1.0 - q)), 8.0 * (1.0 - q) + 2.0)
+
+## Вий: iron lids drag open over a burning eye, grave dust falls round him.
+static func _lids(c: CanvasItem, at: Vector2, foot: float, r: float, t: float, q: float, a: float, n: int, c1: Color, c2: Color) -> void:
+	var e := at + Vector2(0, -r * 0.2)
+	var ew := r * 1.2
+	var open := (1.0 - q) * 0.2 + q * 0.6
+	var glow := 0.5 + 0.5 * sin(t * 6.0)
+	c.draw_circle(e, ew * open * 0.55, Color(c1, a * (0.25 + 0.25 * glow)))
+	for s in [-1.0, 1.0]:
+		var lid := PackedVector2Array()
+		for j in 17:
+			var u := float(j) / 16.0 * 2.0 - 1.0
+			lid.append(e + Vector2(u * ew, s * ew * open * 0.5 * (1.0 - u * u)))
+		for j in range(15, 0, -1):
+			var u := float(j) / 16.0 * 2.0 - 1.0
+			lid.append(e + Vector2(u * ew, s * (ew * open * 0.5 * (1.0 - u * u) + 26.0 * (1.0 - u * u))))
+		c.draw_colored_polygon(lid, Color(c2, a * 0.9))
+		lid.append(lid[0])
+		c.draw_polyline(lid, Color(0.06, 0.05, 0.06, a), 3.0)
+	for i in n:
+		var ph := fmod(t * 0.6 + float(i) * 0.31, 1.0)
+		var x := (fmod(float(i) * 0.618, 1.0) - 0.5) * r * 2.4
+		c.draw_circle(at + Vector2(x, -r * 1.2 + ph * (r * 1.2 + foot)), 3.0, Color(c2.lightened(0.3), a * (1.0 - ph)))

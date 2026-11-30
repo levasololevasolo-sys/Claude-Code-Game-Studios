@@ -536,6 +536,12 @@
 			"timeout_s": 30,
 			"owner_feature": "TD-01 harness self-test (script error must be RED, exit 3)",
 			"est_s": 120
+		},
+		"phase-fx": {
+			"flag": "--phase-fx-check",
+			"args": [],
+			"owner_feature": "boss phase change: immunity + own motif (phase_fx.json)",
+			"est_s": 90
 		}
 	}
 }

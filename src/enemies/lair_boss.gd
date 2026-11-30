@@ -113,6 +113,7 @@ var shift_end: float = -1.0
 var shift_len: float = 0.0
 var immune_ping: float = 0.0
 var _ward: Node2D = null
+var _fx_row: Dictionary = {}
 var navi_k: float = 0.0
 ## The stage look {tint, glow, k} (NaviStage.style) and the aura node behind the body.
 var stage_look: Dictionary = {}
@@ -452,7 +453,19 @@ func _ward_stop() -> void:
 		_ward.queue_redraw()
 
 func _draw_ward() -> void:
-	_draw_shift(_ward, Vector2(0.0, -h * vis_scale / 2.0))
+	var at := Vector2(0.0, -h * vis_scale / 2.0)
+	_draw_shift(_ward, at)
+	if shift_end < 0.0 or anim >= shift_end or dead:
+		return
+	var left := shift_end - anim
+	PhaseFx.draw(_ward, phase_fx_row(), at, h * vis_scale / 2.0, maxf(w, h) * 0.72 * vis_scale, anim,
+		shift_len - left, clampf(left / maxf(shift_len, 0.01), 0.0, 1.0), immune_ping)
+
+## This boss's phase-change motif row (assets/data/phase_fx.json, PhaseFx).
+func phase_fx_row() -> Dictionary:
+	if _fx_row.is_empty():
+		_fx_row = PhaseFx.row_for(Tune.table(PhaseFx.TABLE), boss_id)
+	return _fx_row
 
 func damage_immune() -> bool:
 	return not dead and anim < shift_end
@@ -469,7 +482,7 @@ func _draw_shift(c: CanvasItem, at: Vector2) -> void:
 	var left := shift_end - anim
 	var k := clampf(left / maxf(shift_len, 0.01), 0.0, 1.0)
 	var since := shift_len - left
-	var eye := Color(String(stats.get("rage_eye", stats.get("eye", "#ffd27a"))))
+	var eye := PhaseFx.ring_colour(phase_fx_row(), Color(String(stats.get("rage_eye", stats.get("eye", "#ffd27a")))))
 	var r := maxf(w, h) * 0.72 * vis_scale
 	if since < 0.5:
 		var q := since / 0.5

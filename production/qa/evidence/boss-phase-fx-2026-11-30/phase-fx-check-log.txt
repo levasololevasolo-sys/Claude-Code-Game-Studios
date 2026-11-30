@@ -1,0 +1,111 @@
+--- kikimora
+OK   kikimora: has phase marks [0.7, 0.36]
+OK   kikimora: phase 2 after 8 blow(s)
+OK   kikimora: the blow stopped at the mark (hp 684, mark 685)
+OK   kikimora: immune in the change (1.60 s)
+OK   kikimora: a blow in the change takes no hp (684 -> 684)
+OK   kikimora: own motif «swamp»
+OK   kikimora: motif «swamp» not shared with 
+screenshot pfx-kikimora.png
+OK   kikimora: immunity over after 1.89 s
+--- likho
+OK   likho: has phase marks [0.62, 0.3]
+OK   likho: phase 2 after 10 blow(s)
+OK   likho: the blow stopped at the mark (hp 1520, mark 1521)
+OK   likho: immune in the change (1.60 s)
+OK   likho: a blow in the change takes no hp (1520 -> 1520)
+OK   likho: own motif «eye»
+OK   likho: motif «eye» not shared with 
+screenshot pfx-likho.png
+OK   likho: immunity over after 1.82 s
+--- morena
+OK   morena: has phase marks [0.6, 0.28]
+OK   morena: phase 2 after 10 blow(s)
+OK   morena: the blow stopped at the mark (hp 1835, mark 1835)
+OK   morena: immune in the change (1.60 s)
+OK   morena: a blow in the change takes no hp (1835 -> 1835)
+OK   morena: own motif «frost»
+OK   morena: motif «frost» not shared with 
+screenshot pfx-morena.png
+OK   morena: immunity over after 1.75 s
+--- gorynych
+OK   gorynych: has phase marks [0.72, 0.4]
+OK   gorynych: phase 2 after 7 blow(s)
+OK   gorynych: the blow stopped at the mark (hp 1655, mark 1655)
+OK   gorynych: immune in the change (1.60 s)
+OK   gorynych: a blow in the change takes no hp (1655 -> 1655)
+OK   gorynych: own motif «fire»
+OK   gorynych: motif «fire» not shared with 
+screenshot pfx-gorynych.png
+OK   gorynych: immunity over after 1.77 s
+--- koschei
+OK   koschei: has phase marks [0.75, 0.42]
+OK   koschei: phase 2 after 7 blow(s)
+OK   koschei: the blow stopped at the mark (hp 2746, mark 2747)
+OK   koschei: immune in the change (1.60 s)
+OK   koschei: a blow in the change takes no hp (2746 -> 2746)
+OK   koschei: own motif «bones»
+OK   koschei: motif «bones» not shared with 
+screenshot pfx-koschei.png
+OK   koschei: immunity over after 1.79 s
+--- yaga
+OK   yaga: has phase marks [0.67, 0.34]
+OK   yaga: phase 2 after 9 blow(s)
+OK   yaga: the blow stopped at the mark (hp 655, mark 656)
+OK   yaga: immune in the change (1.60 s)
+OK   yaga: a blow in the change takes no hp (655 -> 655)
+OK   yaga: own motif «crows»
+OK   yaga: motif «crows» not shared with 
+screenshot pfx-yaga.png
+OK   yaga: immunity over after 1.85 s
+--- vodyanoy
+OK   vodyanoy: has phase marks [0.5]
+OK   vodyanoy: phase 2 after 13 blow(s)
+OK   vodyanoy: the blow stopped at the mark (hp 382, mark 382)
+OK   vodyanoy: immune in the change (1.50 s)
+OK   vodyanoy: a blow in the change takes no hp (382 -> 382)
+OK   vodyanoy: own motif «water»
+OK   vodyanoy: motif «water» not shared with 
+screenshot pfx-vodyanoy.png
+OK   vodyanoy: immunity over after 1.61 s
+--- leshy
+OK   leshy: has phase marks [0.5]
+OK   leshy: phase 2 after 13 blow(s)
+OK   leshy: the blow stopped at the mark (hp 508, mark 509)
+OK   leshy: immune in the change (1.50 s)
+OK   leshy: a blow in the change takes no hp (508 -> 508)
+OK   leshy: own motif «leaves»
+OK   leshy: motif «leaves» not shared with 
+screenshot pfx-leshy.png
+OK   leshy: immunity over after 1.54 s
+--- metelitsa
+OK   metelitsa: has phase marks [0.5]
+OK   metelitsa: phase 2 after 13 blow(s)
+OK   metelitsa: the blow stopped at the mark (hp 635, mark 636)
+OK   metelitsa: immune in the change (1.50 s)
+OK   metelitsa: a blow in the change takes no hp (635 -> 635)
+OK   metelitsa: own motif «blizzard»
+OK   metelitsa: motif «blizzard» not shared with 
+screenshot pfx-metelitsa.png
+OK   metelitsa: immunity over after 1.56 s
+--- solovey
+OK   solovey: has phase marks [0.5]
+OK   solovey: phase 2 after 13 blow(s)
+OK   solovey: the blow stopped at the mark (hp 743, mark 744)
+OK   solovey: immune in the change (1.50 s)
+OK   solovey: a blow in the change takes no hp (743 -> 743)
+OK   solovey: own motif «whistle»
+OK   solovey: motif «whistle» not shared with 
+screenshot pfx-solovey.png
+OK   solovey: immunity over after 1.59 s
+--- viy
+OK   viy: has phase marks [0.5]
+OK   viy: phase 2 after 13 blow(s)
+OK   viy: the blow stopped at the mark (hp 867, mark 868)
+OK   viy: immune in the change (1.50 s)
+OK   viy: a blow in the change takes no hp (867 -> 867)
+OK   viy: own motif «lids»
+OK   viy: motif «lids» not shared with 
+screenshot pfx-viy.png
+OK   viy: immunity over after 1.57 s
+DONE: 0 failed checks
