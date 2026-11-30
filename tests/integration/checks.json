@@ -252,7 +252,8 @@
 			"flag": "--outfit-check",
 			"args": [],
 			"owner_feature": "hero outfit",
-			"est_s": 120
+			"timeout_s": 720,
+			"est_s": 480
 		},
 		"aim": {
 			"flag": "--aim-check",
