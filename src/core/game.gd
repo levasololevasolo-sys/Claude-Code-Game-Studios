@@ -142,6 +142,8 @@ func end_run(outcome: String) -> Dictionary:
 		# «Запасливый род» adds into the Подношение bracket (navi-legacy _effects.embers).
 		var got := ShopRules.banked_embers(run.embers, outcome, keep, bonus + Legacy.add("embers"))
 		summary["embers_banked"] = got
+		if run.daily <= 0:
+			RoadPack.note_banked(meta, got, RoadPack.table())  # ТЗ-ED-01: E5 of the bundle price
 		summary["embers_lost"] = run.embers - ShopRules.banked_embers(run.embers, outcome, keep, 0.0)
 		meta.embers += got
 		for k: String in run.res:

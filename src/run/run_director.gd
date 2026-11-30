@@ -162,6 +162,8 @@ func new_run(run_seed: int = -1) -> void:
 	RunRoute.bind(run)
 	if daily_seed > 0:
 		_daily_start()
+	else:
+		_road_pack_start()
 	build = RunBuild.make()
 	# Сова's amulet (economy §3.10 `lantern`) unless --amulet= picks one for a check.
 	var amulet_arg := false
@@ -199,9 +201,34 @@ func _daily_start() -> void:
 	daily_seed = 0
 	run.legacy = {}
 	_daily_mods()
+	if RoadPack.packed(game.meta) != "" or not (HeartTreba.state(game.meta).lit as Array).is_empty():
+		_say("Узелок и требы ждут обычного забега")
 	run.hp = Legacy.max_hp()
 	run.max_hp = Legacy.max_hp()
 	_note("daily run %d: seed %d, tree / ash / navi off" % [run.daily, run.run_seed])
+
+## Узелок в дорогу (ТЗ-ED-01): the packed bundle joins this ordinary run's fx
+## snapshot (with the tree and armor) and is spent; a toast names it.
+## Then the lit Сердечные требы (ТЗ-ED-03) join it the same way.
+func _road_pack_start() -> void:
+	var rp := RoadPack.table()
+	var tb := HeartTreba.table()
+	var id := RoadPack.packed(game.meta)
+	var trebas := HeartTreba.lit_names(game.meta, tb) if HeartTreba.open(game.meta) else ([] as Array[String])
+	if id == "" and trebas.is_empty():
+		return
+	var said: PackedStringArray = []
+	if id != "":
+		said.append("В котомке: " + String(RoadPack.item(id, rp).get("name", id)))
+		run.legacy = RoadPack.apply(game.meta, run.legacy, rp, false)
+	if not trebas.is_empty():
+		said.append("Треба: " + ", ".join(trebas))
+		run.legacy = HeartTreba.apply(game.meta, run.legacy, tb, false)
+	Legacy.fx = run.legacy.duplicate()
+	run.hp = Legacy.max_hp()
+	run.max_hp = Legacy.max_hp()
+	_say(" · ".join(said))
+	_note("road pack %s, trebas %s spent: fx %s" % [id, trebas, run.legacy])
 
 ## The meta mods a day's run plays without (restored by Game.end_run's sync).
 func _daily_mods() -> void:
