@@ -20,8 +20,8 @@ const WAVE_DEFAULTS: Dictionary = {
 ## Сумрак / Обычная / Кромешная (CD-7) when accessibility.json has no rows.
 const DEPTH_DEFAULTS: Array = [
 	{ "id": "dusk", "name": "Сумрак", "dk": 0.65, "r": 1.25, "edge_a": 0.7 },
-	{ "id": "normal", "name": "Обычная", "dk": 1.0, "r": 1.0, "edge_a": 0.45 },
-	{ "id": "pitch", "name": "Кромешная", "dk": 1.08, "r": 1.0, "edge_a": 0.45 },
+	{ "id": "normal", "name": "Обычная", "dk": 1.0, "r": 1.0, "edge_a": 0.6 },
+	{ "id": "pitch", "name": "Кромешная", "dk": 1.08, "r": 1.0, "edge_a": 0.6 },
 ]
 ## Index of «Обычная».
 const DEPTH_NORMAL: int = 1
@@ -104,7 +104,16 @@ static func depth_r(r: float, i: int, access: Dictionary) -> float:
 static func tint_k(c: Color, k: float) -> Color:
 	return Color(c.r * k, c.g * k, c.b * k, c.a)
 
-## Brightness kept outside every light: 1 − dk + dk × luma(tint) (the shader's
-## multiply). CD-1 aims at ≤ 0.30 for every location.
-static func keep_outside(dk: float, tint: Color) -> float:
-	return 1.0 - dk + dk * tint.get_luminance()
+## visuals.json "night_hue" ([r, g, b], channels may pass 1.0) as a Color; white
+## when absent or malformed. Pure.
+static func night_hue(v: Variant) -> Color:
+	if v is Array and (v as Array).size() == 3:
+		var a: Array = v
+		return Color(float(a[0]), float(a[1]), float(a[2]), 1.0)
+	return Color.WHITE
+
+## Brightness kept outside every light: (1 − dk) × luma(hue) + dk × luma(tint)
+## (the shader's multiply; hue = night_hue, white by default). CD-1 aims at ≤ 0.30
+## for every location.
+static func keep_outside(dk: float, tint: Color, hue: Color = Color.WHITE) -> float:
+	return (1.0 - dk) * hue.get_luminance() + dk * tint.get_luminance()

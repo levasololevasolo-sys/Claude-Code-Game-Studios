@@ -7,6 +7,12 @@
     "cols": 4,
     "rows": 1,
     "fps": 6,
+    "durations": [
+     0.55,
+     0.35,
+     0.55,
+     0.35
+    ],
     "loop": true,
     "hand": [
      [

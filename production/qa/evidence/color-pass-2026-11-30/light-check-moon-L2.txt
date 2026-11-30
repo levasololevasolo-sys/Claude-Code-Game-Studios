@@ -1,0 +1,47 @@
+location 2: base darkness 0.84, edge a8b4d8, tint k 0.40
+screenshot darkness-L2-0.png
+L2 0%: R 210 px (screen 210), dk 0.27; luma dark/plain in 0.3R 0.91, at 0.9R 0.72, past R 0.68
+OK   L2 0%: the lamp core keeps ≥ 0.80 (0.91)
+FAIL L2 0%: past R keeps ≤ 0.33 (0.68)
+L2 0%: R 210 (want 210)
+screenshot darkness-L2-50.png
+L2 50%: R 375 px (screen 375), dk 0.27; luma dark/plain in 0.3R 0.96, at 0.9R 0.73, past R 0.75
+L2 50%: R 375 (want 375)
+screenshot darkness-L2-100.png
+L2 100%: R 548 px (screen 548), dk 0.27; luma dark/plain in 0.3R 0.96, at 0.9R 0.79, past R 0.72
+L2 100%: R 540 (want 540)
+screenshot darkness-L2-150.png
+L2 150%: R 601 px (screen 601), dk 0.27; luma dark/plain in 0.3R 0.97, at 0.9R 0.74, past R 0.71
+L2 150%: R 600 (want 600)
+L2 silhouette: thrower at +720 in light false rim dark; crawler wind at -720 glow r 120
+OK   L2: enemy at 1.2 R is outside the light
+screenshot silhouette-L2.png
+screenshot flare-L2-m0.1.png
+OK   flare-L2: the light wave started
+screenshot flare-L2-0.1.png
+flare-L2 t=0.1: R 1400, dk 0.033, wave_t 0.27, fps 3, nav revealed true, world flash 0.20
+screenshot flare-L2-0.5.png
+flare-L2 t=0.5: R 1400, dk 0.040, wave_t 0.65, fps 3, nav revealed true, world flash 0.00
+OK   flare-L2 0.5 s: the wave lights the room (R 1400, before 533)
+OK   flare-L2 0.5 s: the Навий is revealed
+screenshot flare-L2-1.5.png
+flare-L2 t=1.5: R 242, dk 0.263, wave_t 1.72, fps 4, nav revealed true, world flash 0.00
+OK   flare-L2: the wave is over after ~2 s (R 210)
+screenshot flare-L2-noflash-m0.1.png
+OK   flare-L2-noflash: the light wave started
+screenshot flare-L2-noflash-0.1.png
+flare-L2-noflash t=0.1: R 1400, dk 0.040, wave_t 0.28, fps 4, nav revealed true, world flash 0.00
+screenshot flare-L2-noflash-0.5.png
+flare-L2-noflash t=0.5: R 1400, dk 0.040, wave_t 0.67, fps 3, nav revealed true, world flash 0.00
+OK   flare-L2-noflash 0.5 s: the wave lights the room (R 1400, before 544)
+OK   flare-L2-noflash 0.5 s: the Навий is revealed
+screenshot flare-L2-noflash-1.5.png
+flare-L2-noflash t=1.5: R 237, dk 0.264, wave_t 1.74, fps 3, nav revealed true, world flash 0.00
+OK   flare-L2-noflash: the wave is over after ~2 s (R 210)
+screenshot depth-L2-dusk.png
+L2 depth dusk: R 262 px (screen 262), dk 0.17; luma dark/plain in 0.3R 0.95, at 0.9R 0.80, past R 0.77
+screenshot depth-L2-normal.png
+L2 depth normal: R 210 px (screen 210), dk 0.27; luma dark/plain in 0.3R 0.99, at 0.9R 0.75, past R 0.68
+screenshot depth-L2-pitch.png
+L2 depth pitch: R 210 px (screen 210), dk 0.29; luma dark/plain in 0.3R 0.96, at 0.9R 0.73, past R 0.67
+DONE: 1 failed checks

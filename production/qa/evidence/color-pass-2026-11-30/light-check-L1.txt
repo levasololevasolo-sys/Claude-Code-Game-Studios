@@ -1,0 +1,63 @@
+location 1: base darkness 0.78, edge 8fa0d8, tint k 0.40
+screenshot darkness-L1-0.png
+L1 0%: R 210 px (screen 210), dk 0.78; luma dark/plain in 0.3R 0.86, at 0.9R 0.39, past R 0.29
+OK   L1 0%: the lamp core keeps ≥ 0.80 (0.86)
+OK   L1 0%: past R keeps ≤ 0.33 (0.29)
+L1 0%: R 210 (want 210)
+screenshot darkness-L1-50.png
+L1 50%: R 375 px (screen 375), dk 0.78; luma dark/plain in 0.3R 0.93, at 0.9R 0.40, past R 0.37
+L1 50%: R 375 (want 375)
+screenshot darkness-L1-100.png
+L1 100%: R 548 px (screen 548), dk 0.78; luma dark/plain in 0.3R 0.93, at 0.9R 0.42, past R 0.45
+L1 100%: R 540 (want 540)
+screenshot darkness-L1-150.png
+L1 150%: R 600 px (screen 600), dk 0.78; luma dark/plain in 0.3R 0.96, at 0.9R 0.45, past R 0.40
+L1 150%: R 600 (want 600)
+L1 silhouette: thrower at +720 in light false rim dark; crawler wind at -720 glow r 120
+OK   L1: enemy at 1.2 R is outside the light
+screenshot silhouette-L1.png
+screenshot flare-L1-m0.1.png
+OK   flare-L1: the light wave started
+screenshot flare-L1-0.1.png
+flare-L1 t=0.1: R 1400, dk 0.096, wave_t 0.27, fps 4, nav revealed true, world flash 0.20
+screenshot flare-L1-0.5.png
+flare-L1 t=0.5: R 1400, dk 0.117, wave_t 0.68, fps 2, nav revealed true, world flash 0.00
+OK   flare-L1 0.5 s: the wave lights the room (R 1400, before 532)
+OK   flare-L1 0.5 s: the Навий is revealed
+screenshot flare-L1-1.5.png
+flare-L1 t=1.5: R 237, dk 0.765, wave_t 1.74, fps 3, nav revealed true, world flash 0.00
+OK   flare-L1: the wave is over after ~2 s (R 210)
+screenshot flare-L1-noflash-m0.1.png
+OK   flare-L1-noflash: the light wave started
+screenshot flare-L1-noflash-0.1.png
+flare-L1-noflash t=0.1: R 1400, dk 0.117, wave_t 0.27, fps 4, nav revealed true, world flash 0.00
+screenshot flare-L1-noflash-0.5.png
+flare-L1-noflash t=0.5: R 1400, dk 0.117, wave_t 0.68, fps 2, nav revealed true, world flash 0.00
+OK   flare-L1-noflash 0.5 s: the wave lights the room (R 1400, before 540)
+OK   flare-L1-noflash 0.5 s: the Навий is revealed
+screenshot flare-L1-noflash-1.5.png
+flare-L1-noflash t=1.5: R 239, dk 0.764, wave_t 1.73, fps 4, nav revealed true, world flash 0.00
+OK   flare-L1-noflash: the wave is over after ~2 s (R 210)
+screenshot depth-L1-dusk.png
+L1 depth dusk: R 262 px (screen 262), dk 0.51; luma dark/plain in 0.3R 0.92, at 0.9R 0.61, past R 0.51
+screenshot depth-L1-normal.png
+L1 depth normal: R 210 px (screen 210), dk 0.78; luma dark/plain in 0.3R 0.97, at 0.9R 0.45, past R 0.29
+screenshot depth-L1-pitch.png
+L1 depth pitch: R 210 px (screen 210), dk 0.84; luma dark/plain in 0.3R 0.93, at 0.9R 0.41, past R 0.24
+first-run Навий: hp 34.0 -> 1.0, took 33.0, dead false, first_lit false
+OK   first-run Навий holds at 1 hp before it is lit (hp 1.0, nav true, revealed false)
+screenshot first-nav-before.png
+screenshot first-nav-after.png
+OK   the Flare lit the first-run Навий (first_lit true)
+OK   after the Flare it falls
+OK   Кикимора with 3 weak parts: window 4.5 s
+boss lit true, sign_a 1.00
+OK   glyphs over Кикимора in light (a 1.00)
+screenshot boss-sign-light.png
+OK   in the dark: no glyph (a 0.00), Перун opens nothing (x1.00)
+screenshot boss-sign-dark.png
+OK   in light: Перун opens the window x1.30 for 4.5 s
+screenshot boss-window.png
+haven: Говорят про Кикимору: Кикимора сохнет от солнца и грома, а от полыни бежит. Огонь в её болоте гаснет.
+Кикимору раскрывают в свете: Дажбог, Перун, полынь, Вспышка.
+DONE: 0 failed checks
