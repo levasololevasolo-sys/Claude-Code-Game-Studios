@@ -196,9 +196,9 @@ static func frame_at(t: float, anim: Dictionary) -> int:
 	if t < st:
 		return 1 if t >= st * float(anim.get("rattle_from", 0.4)) and sin(t * 38.0) > -0.2 else 0
 	var ft := t - st
-	if ft < float(anim.get("frame3_t", 0.07)):
+	if ft < float(anim.get("frame3_t", 0.13)):
 		return 2
-	if ft < float(anim.get("frame3_t", 0.07)) + float(anim.get("frame4_t", 0.6)):
+	if ft < float(anim.get("frame3_t", 0.13)) + float(anim.get("frame4_t", 0.6)):
 		return 3
 	return 4
 

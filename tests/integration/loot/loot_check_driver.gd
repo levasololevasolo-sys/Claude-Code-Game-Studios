@@ -266,9 +266,9 @@ func _location_chests(spots: Array[Vector2], mid: Vector2) -> void:
 			await _shot("loot-land-rattle.png")
 		await get_tree().process_frame
 	_check(rattled, "the lid rattles up before the pop")
-	await _frames(1)
+	_check(Chest.frame_at(lc[0].open_t, lc[0]._anim) == 2, "the lid pops to 45° first")
 	await _shot("loot-land-pop.png")
-	_note("frame at pop shot: %d" % Chest.frame_at(lc[0].open_t, lc[0]._anim))
+	_note("frame at pop shot: %d (%.3f s after the pop)" % [Chest.frame_at(lc[0].open_t, lc[0]._anim), lc[0].open_t - st])
 	await _secs(0.25)
 	_check(Chest.frame_at(lc[0].open_t, lc[0]._anim) == 3, "the lid stands thrown back after the pop")
 	await _shot("loot-land-back.png")

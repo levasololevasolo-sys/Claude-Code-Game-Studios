@@ -137,7 +137,7 @@
     "glow_open_t": 2.5,
     "_frames": "Location chest frames (navart/chests.py): the lid rattles up from rattle_from × shake_t, then frame 3 (lid 45°) for frame3_t s, frame 4 (lid back, light) for frame4_t s, then frame 5 (open).",
     "rattle_from": 0.4,
-    "frame3_t": 0.07,
+    "frame3_t": 0.13,
     "frame4_t": 0.6
   },
   "motes": {
