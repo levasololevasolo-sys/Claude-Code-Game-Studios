@@ -19,6 +19,8 @@
 		"--demo": "screenshot demo, no verdict",
 		"--rune-offer": "manual rune offer",
 		"--hero-shots": "screenshots only",
+		"--izba-shots": "screenshots only (LR-9 izba evidence)",
+		"--surface-shots": "screenshots only (LR-6 surface evidence)",
 		"--vis-shots": "screenshots only",
 		"--uptime-probe": "balance probe, no verdict",
 		"--late-shots": "screenshots only",

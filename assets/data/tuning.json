@@ -400,7 +400,7 @@
     "forks_per_loc": 2,
     "_forks_per_loc": "redesign У-1 (wave 3): 3 forks, 0.4 second branches, 0.45 three-trail forks, links up to 6/9 and 2 fights a late trail gave 60-90 rooms a level; these values give 38-50 (mean 43-45, tests/integration/qa/room_count_probe.gd)",
     "fork_three": 0.6, "_fork_three": "GD-03: 0.1 -> 0.6 (the spec's 0.5 gave 44% three-gate forks under rooms_max 55, 0.6 gives 49%) with link_max_three 6 -> 7, three_retry, trail_combat_three; tests/integration/qa/fork_map_probe.gd",
-    "trail_combat_late": 1,
+    "trail_combat_late": 2,
     "trail_combat_three": 1, "_trail_combat_three": "GD-03: fight rooms on a trail of a three-gate fork (its first room is the fight room), so three shrines meet at one junction and the level does not grow",
     "trail_combat_t1": 1,
     "sec1_rooms_t1": 2,
@@ -465,7 +465,7 @@
       "mini":   {"surface": [1, 2], "roots": [1, 2], "deep": [2, 2]},
       "shaft":  {"surface": [0, 1], "roots": [0, 2], "deep": [1, 2]}
     },
-    "room_mobs_tier": {"1": [-1, -1], "2": [0, -1], "3": [0, 0], "4": [0, 1], "5": [1, 2]},
+    "room_mobs_tier": {"1": [-1, -1], "2": [0, -1], "3": [-1, 0], "4": [0, 0], "5": [1, 1]},
     "_room_mobs_tier": "[low, high] shift of every room_mobs row by tier, except room_mobs_fixed; the result is clamped to room_mobs_floor..room_mobs_cap",
     "room_mobs_fixed": ["khutor", "mini", "shaft"],
     "room_mobs_floor": 2, "room_mobs_cap": 10,

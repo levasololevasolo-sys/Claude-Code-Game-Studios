@@ -38,6 +38,9 @@ var data: Dictionary = {}
 var _facade: Texture2D
 var _facade_key: String = ""
 var _interior: Texture2D
+## The same house in a cutaway (izba-interiors-ORDER.md), laid on the facade's
+## spot while inside; null until the art is in.
+var _cutaway: Texture2D
 var _alpha: float = 1.0
 var _t: float = 0.0
 var _glow: Node2D
@@ -191,6 +194,7 @@ func _ready() -> void:
 	if house.size.y >= int(look.get("min_rows", 3)):
 		_facade = _tex(_facade_key)
 		_interior = _tex(String(look.get("interior", "")))
+		_cutaway = _tex(_facade_key.replace("/facade", "/cutaway"))
 	# Window glow over the night (the Darkness layer would swallow it).
 	_glow = Node2D.new()
 	_glow.z_as_relative = false
@@ -339,11 +343,17 @@ func _draw_dim() -> void:
 		_dim.draw_rect(Rect2(hb.position.x - big, hb.end.y, big * 2.0 + hb.size.x, big), col)
 		_dim.draw_rect(Rect2(hb.position.x - big, hb.position.y, big, hb.size.y), col)
 		_dim.draw_rect(Rect2(hb.end.x, hb.position.y, big, hb.size.y), col)
+		if _cutaway != null:
+			_draw_prompt()
+			return
 		# log walls and the ceiling beam of the cutaway
 		var wood := Color("#2b1c13")
 		_dim.draw_rect(Rect2(hb.position.x - 10.0, hb.position.y - 14.0, hb.size.x + 20.0, 14.0), wood)
 		_dim.draw_rect(Rect2(hb.position.x - 10.0, hb.position.y, 10.0, hb.size.y), wood)
 		_dim.draw_rect(Rect2(hb.end.x, hb.position.y, 10.0, hb.size.y), wood)
+	_draw_prompt()
+
+func _draw_prompt() -> void:
 	if prompt != "":
 		_dim.draw_string(UiFont.get_font(), _prompt_at + Vector2(-80, 0), Loc.t(prompt), HORIZONTAL_ALIGNMENT_CENTER, 160, UiFont.px(18), Color(1, 1, 1, 0.9))
 
@@ -353,7 +363,18 @@ func _draw() -> void:
 		_draw_shed(hb)
 		return
 	if inside:
+		if _cutaway != null:
+			draw_texture_rect(_cutaway, facade_rect(), false)
+			return
+		# No cutaway art yet: the room inside the walls and this house's own
+		# roof kept over it (the facade above the room), so the roof stays.
 		_draw_interior(hb)
+		var fr := facade_rect()
+		var ts := _facade.get_size()
+		var top_h := hb.position.y - fr.position.y
+		if top_h > 0.0:
+			var k := ts.y / fr.size.y
+			draw_texture_rect_region(_facade, Rect2(fr.position, Vector2(fr.size.x, top_h)), Rect2(0, 0, ts.x, top_h * k))
 		return
 	draw_texture_rect(_facade, facade_rect(), false, Color(1, 1, 1, _alpha))
 

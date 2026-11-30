@@ -1,5 +1,5 @@
 {
- "_note": "LR-9 izba art, made by tools/level-proto/izba_art.py: tex, cut size px, windows [cx, cy, w, h] as fractions of the cut image (warm glow spots), door the drawn door x as a fraction of the width. look: hand-set, read by IzbaHouse (see its doc).",
+ "_note": "LR-9 izba art, made by tools/level-proto/izba_art.py: tex, cut size px, windows [cx, cy, w, h] as fractions of the cut image (warm glow spots), door the drawn door x as a fraction of the width. <loc>/cutaway: the same house in a cutaway (front wall off), on the facade's spot. look: hand-set, read by IzbaHouse (see its doc).",
  "forest/facade": {
   "door": 0.495,
   "h": 579,
@@ -34,7 +34,7 @@
    "sw": "swamp/facade"
   },
   "min_rows": 3,
-  "outside_dim": 0.78,
+  "outside_dim": 0.35,
   "room_glow_a": 0.35,
   "window": "#FF9A3C"
  },
