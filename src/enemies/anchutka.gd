@@ -110,17 +110,3 @@ func snap(loud: bool) -> void:
 func _after_hurt(hit: Hit) -> void:
 	snap(true)
 	super(hit)
-
-
-## The heal thread reads in the dark (amulet-and-flare §3.9): soft spots along
-## it and on the healed ally, so the hero sees what to cut.
-func light_spots() -> Array[Vector4]:
-	var out := super()
-	if link_to and is_instance_valid(link_to) and not dead:
-		var a := center()
-		var b := link_to.center()
-		var n := maxi(2, int(a.distance_to(b) / 70.0))
-		for i in n + 1:
-			var p := a.lerp(b, float(i) / float(n))
-			out.append(Vector4(p.x, p.y, 34.0, 0.55))
-	return out

@@ -106,21 +106,7 @@ func _draw() -> void:
 			draw_line(hand, tip, Color("#6a5a4e"), 2.5)
 			_draw_glow(tip, 12.0, c, 0.8)
 		else:
-			# The chain itself is a TetherLine (above the darkness); the hook head stays here.
+			# The chain itself is a TetherLine (above the ward layer); the hook head stays here.
 			var tip2 := Vector2(tip_x() - position.x, hand.y)
 			draw_arc(tip2 + Vector2(-face * 6.0, 6.0), 8.0, -PI / 2.0, PI / 2.0 if face > 0 else PI * 1.5, 8, c, 3.0)
 	super()
-
-## The hook and its chain read in the dark (amulet-and-flare §3.9) while it flies
-## and pulls, so a hook from the shadows can still be dodged.
-func light_spots() -> Array[Vector4]:
-	var out := super()
-	if not dead and st in ["hook", "pull"]:
-		var y := position.y - h * 0.55
-		var x0 := position.x + face * w * 0.4
-		var x1 := tip_x()
-		var n := maxi(1, int(absf(x1 - x0) / 80.0))
-		for i in n + 1:
-			out.append(Vector4(lerpf(x0, x1, float(i) / float(n)), y, 30.0, 0.5))
-		out.append(Vector4(x1, y, 40.0, 0.9))
-	return out

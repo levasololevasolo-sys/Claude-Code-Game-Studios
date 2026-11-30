@@ -1,7 +1,7 @@
 ## A line an enemy casts to something else (Анчутка's heal thread, Шуликун's hook
 ## chain; bestiary §3.5). It lives in the world, not under the enemy, and sits
-## above the darkness (Darkness.Z + 1): a Навья body fades to its silhouette
-## outside the light (Enemy._nav_look), but the line is a telegraph the hero
+## above the ward layer (Ward.Z + 1): a Навья body fades to its ghost silhouette
+## outside the ward (Enemy._nav_look), but the line is a telegraph the hero
 ## must read to cut it or dodge it. Frees itself once `ends` returns no points
 ## or its caster is gone.
 class_name TetherLine
@@ -43,7 +43,7 @@ static func wavy(a: Vector2, b: Vector2, segs: int, amp: float, t: float) -> Pac
 	return out
 
 func _ready() -> void:
-	z_index = Darkness.Z + 1
+	z_index = Ward.Z + 1
 
 func _process(dt: float) -> void:
 	_t += dt
