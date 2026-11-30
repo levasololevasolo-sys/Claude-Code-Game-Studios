@@ -41,7 +41,7 @@ func aim_path() -> PackedVector2Array:
 	var from := bow()
 	var probe := RicochetShot.new()
 	probe.world = world
-	var path := BridgeKoscheiRules.ricochet_path(from, aim_at - from, 1, stat("aim_line"), 12.0, probe.blocked)
+	var path := BridgeKoscheiRules.ricochet_path(from, aim_at - from, 1, stat("sight_len"), 12.0, probe.blocked)
 	probe.free()
 	return path
 
