@@ -1,0 +1,61 @@
+{
+ "anim": "land",
+ "frames": 3,
+ "cell": 512,
+ "hero_px": 360,
+ "ground_y": 470,
+ "root_x": 220,
+ "fps": 18,
+ "loop": false,
+ "durations": null,
+ "rows": [
+  {
+   "near": [
+    277.6,
+    362.0
+   ],
+   "far": [
+    254.6,
+    329.8
+   ],
+   "angle": 0.95,
+   "far_angle": 0.95,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "impact: deepest squash"
+  },
+  {
+   "near": [
+    270.4,
+    340.4
+   ],
+   "far": [
+    237.7,
+    318.0
+   ],
+   "angle": 0.6,
+   "far_angle": 0.6,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "absorb"
+  },
+  {
+   "near": [
+    267.9,
+    334.1
+   ],
+   "far": [
+    231.3,
+    319.0
+   ],
+   "angle": 0.39,
+   "far_angle": 0.39,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "recover to idle"
+  }
+ ]
+}

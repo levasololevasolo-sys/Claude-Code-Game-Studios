@@ -1,0 +1,61 @@
+{
+ "anim": "hurt",
+ "frames": 3,
+ "cell": 512,
+ "hero_px": 360,
+ "ground_y": 470,
+ "root_x": 220,
+ "fps": 12,
+ "loop": false,
+ "durations": null,
+ "rows": [
+  {
+   "near": [
+    241.6,
+    290.0
+   ],
+   "far": [
+    217.0,
+    259.0
+   ],
+   "angle": 0.9,
+   "far_angle": 0.9,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "hit: thrown back, head snaps back"
+  },
+  {
+   "near": [
+    248.8,
+    311.6
+   ],
+   "far": [
+    218.5,
+    286.1
+   ],
+   "angle": 0.7,
+   "far_angle": 0.7,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "stagger"
+  },
+  {
+   "near": [
+    259.6,
+    323.5
+   ],
+   "far": [
+    224.1,
+    305.9
+   ],
+   "angle": 0.46,
+   "far_angle": 0.46,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "recover"
+  }
+ ]
+}
