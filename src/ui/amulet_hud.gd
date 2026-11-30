@@ -112,7 +112,7 @@ static func meter_right() -> float:
 	return 2.0 * (RADIUS + WIDTH) + 12.0 + UiFont.get_font().get_string_size(Loc.t(meter_text(100.0)), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(27)).x
 
 static func meter_text(charge: float) -> String:
-	return "%s %d%%" % [METER_NAME, roundi(charge)]
+	return "%s %d%%" % [Loc.t(METER_NAME), roundi(charge)]
 
 ## The shape of the amulet's Flare, radius `r` (replaces the letter glyph):
 ## ring = a circle, beam = a ray, wave = an arc, knot = a twisted loop.

@@ -4020,3 +4020,6 @@
 "gd:6e531c69d7","Утка выронила яйцо!","The duck dropped an egg!","src/world/oak_piece.gd toast"
 "gd:fa9cf68cb1","Заяц убежал...","The hare got away...","src/world/oak_piece.gd toast"
 "gd:2c295f5cbe","Кощеева смерть: игла в яйце","Koschei's death: the needle in the egg","src/world/oak_piece.gd toast"
+"gd:48543d0301"," · нужен %s"," · needs %s","src/loot/weapon_drop.gd tip"
+"gd:8802207dc5","Свойства: %s","Traits: %s","src/gods/run_build.gd hud_text"
+"gd:858669dbb4","Примета: %s","Omen: %s","src/world/features_overlay.gd banner_line"
