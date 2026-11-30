@@ -534,6 +534,10 @@ def main():
             "reach посчитан моделью прыжка gen_map.py (подъём <= 3, яма <= 5; R — платформа, f — пустота). "
             "Клетка 40 px, модуль 16x9 клеток, grid: строка 0 сверху.")
     out, problems = L.export(path, note, LEGEND)
+    # Two-way rooms (owner 2026-11-30): every socket reaches every other one.
+    import two_way
+    problems += [f"{tid}: one-way {left[:4]}" for tid, left in two_way.fix_file(path, two_way.lib_for("bridge"))]
+    out = json.load(open(path, encoding="utf-8"))
     core = [t for t in out["templates"] if t["kind"] != "seal"]
     haz = [t for t in out["templates"] if any(c in "".join(t["grid"]) for c in "Rj")]
     print(f"hazard share (R or j): {len(haz)}/{len(out['templates'])}")

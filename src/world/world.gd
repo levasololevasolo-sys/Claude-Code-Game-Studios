@@ -404,6 +404,10 @@ func _ready() -> void:
 			var mc: Node = (load("res://tests/integration/core/menu_check_driver.gd") as GDScript).new()
 			mc.set("out_dir", a.trim_prefix("--menu-check="))
 			add_child(mc)
+		elif a.begins_with("--surface-shots="):
+			var ssd: Node = (load("res://tests/integration/world/surface_shot_driver.gd") as GDScript).new()
+			ssd.set("out_dir", a.trim_prefix("--surface-shots="))
+			add_child(ssd)
 		elif a.begins_with("--late-shots="):
 			var lsd: Node = (load("res://tests/integration/world/late_levels_shot_driver.gd") as GDScript).new()
 			lsd.set("out_dir", a.trim_prefix("--late-shots="))
