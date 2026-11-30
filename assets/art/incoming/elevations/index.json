@@ -37,9 +37,16 @@
    "note": "wraps on X, RGBA; bottom rows = last rows of frost earth_tile; edge_2 follows"
   },
   {
-   "name": "swamp earth_tile, edges (other lands)",
+   "name": "swamp earth_tile 1024 seamless",
+   "file": "swamp/earth_tile.webp",
+   "tries": 9,
+   "status": "ok",
+   "note": "lossless webp"
+  },
+  {
+   "name": "edges for other lands",
    "file": "",
-   "tries": 8,
+   "tries": 3,
    "status": "rejected",
    "note": "in progress"
   }
