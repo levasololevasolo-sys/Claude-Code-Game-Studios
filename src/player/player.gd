@@ -1647,9 +1647,14 @@ func _tick_frost(dt: float) -> void:
 	frost_clock = d.y
 
 func _parry_success(e: Enemy) -> void:
-	var res := e.parried(position.x)
 	# Отражённый свет (overhaul plan Б-10): the clash strikes a short light.
-	if world and world.nav_light:
+	# CD-01 (r4): the spark lights BEFORE the parry is decided, so a parried Навья
+	# in the dark is revealed and caught like any other (nav_light.parry_reveals).
+	var lit_first := world != null and world.nav_light != null and bool(world.nav_light.cfg.get("parry_reveals", true))
+	if lit_first:
+		world.nav_light.spark(position + Vector2(face * 30.0, -H * 0.62))
+	var res := e.parried(position.x)
+	if world and world.nav_light and not lit_first:
 		world.nav_light.spark(position + Vector2(face * 30.0, -H * 0.62))
 	_parry_fx_common()
 	parry_succeeded.emit(e, res)

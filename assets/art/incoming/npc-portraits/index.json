@@ -1,0 +1,68 @@
+{
+ "model": "seedream-5.5-uncensored",
+ "sheets": [
+  {
+   "name": "hero",
+   "file": "hero.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "Seedream + ref/<id>_ref.png + STYLE_MASTER; badge cropped off (bottom 10%, sides 5%); face sits right of centre"
+  },
+  {
+   "name": "dolya",
+   "file": "dolya.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "Seedream + ref/<id>_ref.png + STYLE_MASTER; badge cropped off (bottom 10%, sides 5%)"
+  },
+  {
+   "name": "dolya_sister",
+   "file": "dolya_sister.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "Seedream + ref/<id>_ref.png + STYLE_MASTER; badge cropped off (bottom 10%, sides 5%)"
+  },
+  {
+   "name": "sova",
+   "file": "sova.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "Seedream + ref/<id>_ref.png + STYLE_MASTER; badge cropped off (bottom 10%, sides 5%); face sits right of centre"
+  },
+  {
+   "name": "potap",
+   "file": "potap.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "Seedream + ref/<id>_ref.png + STYLE_MASTER; badge cropped off (bottom 10%, sides 5%)"
+  },
+  {
+   "name": "ofenya",
+   "file": "ofenya.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "Seedream + ref/<id>_ref.png + STYLE_MASTER; badge cropped off (bottom 10%, sides 5%)"
+  },
+  {
+   "name": "chur",
+   "file": "chur.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "Seedream + ref/<id>_ref.png + STYLE_MASTER; badge cropped off (bottom 10%, sides 5%)"
+  },
+  {
+   "name": "bayun",
+   "file": "bayun.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "Seedream + ref/<id>_ref.png + STYLE_MASTER; badge cropped off (bottom 10%, sides 5%)"
+  },
+  {
+   "name": "prorok",
+   "file": "prorok.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "Seedream + ref/<id>_ref.png + STYLE_MASTER; badge cropped off (bottom 10%, sides 5%)"
+  }
+ ]
+}

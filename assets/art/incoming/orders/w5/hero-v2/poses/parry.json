@@ -1,0 +1,93 @@
+{
+ "anim": "parry",
+ "frames": 5,
+ "cell": 512,
+ "hero_px": 360,
+ "ground_y": 470,
+ "root_x": 220,
+ "fps": 12,
+ "loop": false,
+ "durations": null,
+ "rows": [
+  {
+   "near": [
+    292.0,
+    268.4
+   ],
+   "far": [
+    277.7,
+    305.3
+   ],
+   "angle": -1.2,
+   "far_angle": -1.2,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "raise the guard"
+  },
+  {
+   "near": [
+    306.4,
+    232.4
+   ],
+   "far": [
+    301.6,
+    271.7
+   ],
+   "angle": -1.45,
+   "far_angle": -1.45,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "guard: handle upright before the face, braced"
+  },
+  {
+   "near": [
+    306.4,
+    232.4
+   ],
+   "far": [
+    301.6,
+    271.7
+   ],
+   "angle": -1.45,
+   "far_angle": -1.45,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "guard held"
+  },
+  {
+   "near": [
+    263.2,
+    225.2
+   ],
+   "far": [
+    265.6,
+    261.2
+   ],
+   "angle": -1.85,
+   "far_angle": -1.85,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "catch: torso pushed back, back foot slides, sparks at the handle"
+  },
+  {
+   "near": [
+    241.6,
+    182.0
+   ],
+   "far": [
+    270.8,
+    208.7
+   ],
+   "angle": -2.4,
+   "far_angle": -2.4,
+   "layer": "back",
+   "weapon": true,
+   "two_hand": true,
+   "note": "whiff: guard knocked up and open, back arched, front foot up"
+  }
+ ]
+}

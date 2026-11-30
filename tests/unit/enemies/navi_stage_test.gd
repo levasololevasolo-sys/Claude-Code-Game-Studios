@@ -62,10 +62,10 @@ func test_koschei_two_stages_marks_match_f4_example() -> void:
 	var rows := Navi.boss_stages_at("koschei", 19, _tbl("navi"))
 	assert_int(rows.size()).is_equal(2)
 	var sm := NaviStage.stage_marks(rows)
-	# F4 with the balance pass 3 shares 0.2 + 0.15 (s = 0.35): (s2 + s1)/(1 + s), s2/(1 + s).
-	assert_float(float(sm[0])).is_equal_approx(0.35 / 1.35, 0.001)
-	assert_float(float(sm[1])).is_equal_approx(0.15 / 1.35, 0.001)
-	assert_float(NaviStage.hp_mult(rows)).is_equal_approx(1.35, 0.0001)
+	# F4 with the balance pass 6 shares 0.15 + 0.07 (s = 0.22): (s2 + s1)/(1 + s), s2/(1 + s).
+	assert_float(float(sm[0])).is_equal_approx(0.22 / 1.22, 0.001)
+	assert_float(float(sm[1])).is_equal_approx(0.07 / 1.22, 0.001)
+	assert_float(NaviStage.hp_mult(rows)).is_equal_approx(1.22, 0.0001)
 
 func test_marks_without_stages_are_unchanged() -> void:
 	assert_array(NaviStage.marks([0.67, 0.34], [])).is_equal([0.67, 0.34])

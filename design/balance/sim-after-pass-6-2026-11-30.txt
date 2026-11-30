@@ -1,0 +1,150 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+LEVEL tier 1 kills 46.0 chests 7.4 fight rooms 8.5
+LEVEL tier 2 kills 66.6 chests 7.1 fight rooms 9.8
+LEVEL tier 3 kills 75.0 chests 6.9 fight rooms 9.4
+LEVEL tier 4 kills 92.9 chests 6.0 fight rooms 11.1
+LEVEL tier 5 kills 70.4 chests 4.9 fight rooms 9.0
+ROUTE 1,2,3,4,5 tier 1 loc 1 boss kikimora hp 890 TTK med 69.7 p90 90.6 dmg 18.0 | rooms lost 76.0 lair entry hp 64.0 boss fight lost 125.4 | lost before this lair 76.0
+ROUTE 1,2,3,4,5 tier 2 loc 2 alt boss yaga hp 825 TTK med 69.6 p90 95.4 dmg 19.0
+ROUTE 1,2,3,4,5 tier 2 loc 2 boss likho hp 2062 TTK med 80.1 p90 110.0 dmg 19.0 | rooms lost 161.0 lair entry hp 40.0 boss fight lost 152.4 | lost before this lair 362.5
+ROUTE 1,2,3,4,5 tier 3 loc 3 boss morena hp 2640 TTK med 87.8 p90 120.2 dmg 23.6 | rooms lost 189.9 lair entry hp 40.0 boss fight lost 206.8 | lost before this lair 704.8
+ROUTE 1,3,2,4,5 tier 1 loc 1 boss kikimora hp 890 TTK med 69.7 p90 90.6 dmg 18.0 | rooms lost 76.0 lair entry hp 64.0 boss fight lost 125.4 | lost before this lair 76.0
+ROUTE 1,3,2,4,5 tier 2 loc 3 boss morena hp 2057 TTK med 82.5 p90 112.5 dmg 19.2 | rooms lost 146.7 lair entry hp 40.0 boss fight lost 157.9 | lost before this lair 348.1
+ROUTE 1,3,2,4,5 tier 3 loc 2 alt boss yaga hp 1035 TTK med 72.8 p90 98.9 dmg 23.2
+ROUTE 1,3,2,4,5 tier 3 loc 2 boss likho hp 2588 TTK med 84.0 p90 114.1 dmg 23.2 | rooms lost 213.3 lair entry hp 40.0 boss fight lost 194.7 | lost before this lair 719.4
+DPS tier 1 boss p10 29.3 med 38.1 p90 49.5 | room med 39.0
+DPS tier 2 boss p10 38.1 med 52.1 p90 72.4 | room med 52.7
+DPS tier 3 boss p10 46.1 med 62.6 p90 88.7 | room med 63.5
+DPS tier 4 boss p10 52.2 med 71.8 p90 102.5 | room med 73.2
+DPS tier 5 boss p10 55.2 med 77.2 p90 107.7 | room med 78.8
+BOSS skazka/ash0/1 kikimora hp 668 TTK p10 40 med 52 p90 68 (trophy med 52)
+BOSS skazka/ash0/2 likho hp 1547 TTK p10 53 med 60 p90 70 (trophy med 60)
+BOSS skazka/ash0/3 morena hp 1980 TTK p10 53 med 66 p90 82 (trophy med 65)
+BOSS skazka/ash0/4 gorynych hp 1540 TTK p10 52 med 71 p90 94 (trophy med 70)
+BOSS skazka/ash0/5 koschei hp 2342 TTK p10 57 med 75 p90 100 (trophy med 75)
+BOSS bylina/ash0/1 kikimora hp 890 TTK p10 54 med 70 p90 91 (trophy med 69)
+BOSS bylina/ash0/2 likho hp 2062 TTK p10 70 med 80 p90 94 (trophy med 79)
+BOSS bylina/ash0/3 morena hp 2640 TTK p10 71 med 88 p90 109 (trophy med 87)
+BOSS bylina/ash0/4 gorynych hp 2054 TTK p10 70 med 95 p90 125 (trophy med 94)
+BOSS bylina/ash0/5 koschei hp 3122 TTK p10 77 med 101 p90 134 (trophy med 100)
+BOSS bylina/ash6/1 kikimora hp 1246 TTK p10 75 med 98 p90 127 (trophy med 97)
+BOSS bylina/ash6/2 likho hp 2888 TTK p10 98 med 112 p90 131 (trophy med 111)
+BOSS bylina/ash6/3 morena hp 3696 TTK p10 99 med 123 p90 153 (trophy med 122)
+BOSS bylina/ash6/4 gorynych hp 2876 TTK p10 97 med 132 p90 175 (trophy med 131)
+BOSS bylina/ash6/5 koschei hp 4371 TTK p10 107 med 141 p90 187 (trophy med 140)
+BOSS bylina/ash12/1 kikimora hp 1424 TTK p10 86 med 112 p90 145 (trophy med 111)
+BOSS bylina/ash12/2 likho hp 3300 TTK p10 112 med 128 p90 150 (trophy med 127)
+BOSS bylina/ash12/3 morena hp 4224 TTK p10 113 med 140 p90 175 (trophy med 139)
+BOSS bylina/ash12/4 gorynych hp 3286 TTK p10 111 med 151 p90 200 (trophy med 150)
+BOSS bylina/ash12/5 koschei hp 4995 TTK p10 123 med 161 p90 214 (trophy med 160)
+BOSS bylina/ash24/1 kikimora hp 1424 TTK p10 86 med 112 p90 145 (trophy med 111)
+BOSS bylina/ash24/2 likho hp 3300 TTK p10 112 med 128 p90 150 (trophy med 127)
+BOSS bylina/ash24/3 morena hp 4224 TTK p10 113 med 140 p90 175 (trophy med 139)
+BOSS bylina/ash24/4 gorynych hp 3286 TTK p10 111 med 151 p90 200 (trophy med 150)
+BOSS bylina/ash24/5 koschei hp 4995 TTK p10 123 med 161 p90 214 (trophy med 160)
+BOSS nav/ash0/1 kikimora hp 1112 TTK p10 67 med 87 p90 113 (trophy med 86)
+BOSS nav/ash0/2 likho hp 2578 TTK p10 88 med 100 p90 117 (trophy med 99)
+BOSS nav/ash0/3 morena hp 3300 TTK p10 89 med 110 p90 136 (trophy med 109)
+BOSS nav/ash0/4 gorynych hp 2568 TTK p10 87 med 118 p90 156 (trophy med 117)
+BOSS nav/ash0/5 koschei hp 3902 TTK p10 96 med 126 p90 167 (trophy med 125)
+MINI vodyanoy skazka tier 1 hp 574 TTK p10 29 med 38 p90 49
+MINI vodyanoy bylina tier 1 hp 765 TTK p10 39 med 50 p90 65
+MINI vodyanoy nav tier 1 hp 956 TTK p10 48 med 63 p90 82
+MINI leshy skazka tier 2 hp 763 TTK p10 26 med 37 p90 50
+MINI leshy bylina tier 2 hp 1018 TTK p10 35 med 49 p90 67
+MINI leshy nav tier 2 hp 1272 TTK p10 44 med 61 p90 84
+MINI metelitsa skazka tier 3 hp 954 TTK p10 27 med 38 p90 52
+MINI metelitsa bylina tier 3 hp 1272 TTK p10 36 med 51 p90 70
+MINI metelitsa nav tier 3 hp 1590 TTK p10 45 med 64 p90 87
+MINI solovey skazka tier 4 hp 1116 TTK p10 27 med 39 p90 54
+MINI solovey bylina tier 4 hp 1488 TTK p10 37 med 52 p90 71
+MINI solovey nav tier 4 hp 1861 TTK p10 46 med 65 p90 89
+MINI viy skazka tier 5 hp 1302 TTK p10 30 med 42 p90 59
+MINI viy bylina tier 5 hp 1736 TTK p10 40 med 56 p90 79
+MINI viy nav tier 5 hp 2170 TTK p10 50 med 70 p90 98
+UPLIFT legend/kupala_leg x1.28
+UPLIFT veles_f/simple x1.24
+UPLIFT veles_f/epic x1.24
+UPLIFT veles_d/simple x1.23
+UPLIFT veles_d/epic x1.23
+UPLIFT legend/perun_leg x1.22
+UPLIFT stribog_p/epic x1.22
+UPLIFT chernobog_d/epic x1.21
+UPLIFT perun_d/epic x1.15
+UPLIFT stribog_p/simple x1.13
+UPLIFT chernobog_d/simple x1.11
+UPLIFT kindling/epic x1.10
+UPLIFT edge/epic x1.09
+UPLIFT chernobog_f/epic x1.08
+UPLIFT swift/epic x1.08
+UPLIFT perun_d/simple x1.08
+UPLIFT kupala_f/epic x1.07
+UPLIFT legend/stribog_leg x1.06
+UPLIFT kupala_f/simple x1.06
+UPLIFT kindling/simple x1.06
+UPLIFT reaper/epic x1.06
+UPLIFT swift/simple x1.06
+UPLIFT edge/simple x1.05
+UPLIFT chernobog_f/simple x1.05
+UPLIFT gifts/gorazd_anvil x1.04
+UPLIFT fates/durak x1.04
+UPLIFT gifts/potap_whetstone x1.04
+UPLIFT reaper/simple x1.03
+UPLIFT fates/begly x1.03
+UPLIFT crossroads/mute_charm x1.03
+DAMAGE skazka tier 1 pack 5.4 fight 5.2 s hp lost a location 34 (hero 100)
+DAMAGE skazka tier 2 pack 6.8 fight 6.4 s hp lost a location 72 (hero 100)
+DAMAGE skazka tier 3 pack 8.0 fight 7.0 s hp lost a location 85 (hero 100)
+DAMAGE skazka tier 4 pack 8.3 fight 6.8 s hp lost a location 122 (hero 100)
+DAMAGE skazka tier 5 pack 7.8 fight 6.3 s hp lost a location 91 (hero 100)
+DAMAGE bylina tier 1 pack 5.4 fight 7.0 s hp lost a location 76 (hero 100)
+DAMAGE bylina tier 2 pack 6.8 fight 8.5 s hp lost a location 161 (hero 100)
+DAMAGE bylina tier 3 pack 8.0 fight 9.3 s hp lost a location 190 (hero 100)
+DAMAGE bylina tier 4 pack 8.3 fight 9.1 s hp lost a location 271 (hero 100)
+DAMAGE bylina tier 5 pack 7.8 fight 8.4 s hp lost a location 201 (hero 100)
+DAMAGE nav tier 1 pack 5.4 fight 8.7 s hp lost a location 124 (hero 100)
+DAMAGE nav tier 2 pack 6.8 fight 10.6 s hp lost a location 262 (hero 100)
+DAMAGE nav tier 3 pack 8.0 fight 11.6 s hp lost a location 309 (hero 100)
+DAMAGE nav tier 4 pack 8.3 fight 11.4 s hp lost a location 440 (hero 100)
+DAMAGE nav tier 5 pack 7.8 fight 10.5 s hp lost a location 327 (hero 100)
+EMBERS bylina plain diff 1.00 ash 1.00 mods 1.00 (raw 1.00) uncapped x1.00 total x1.00
+EMBERS nav plain diff 1.20 ash 1.00 mods 1.00 (raw 1.00) uncapped x1.20 total x1.20
+EMBERS bylina sirota diff 1.00 ash 1.00 mods 1.38 (raw 1.38) uncapped x1.38 total x1.38
+EMBERS bylina durak diff 1.00 ash 1.00 mods 1.43 (raw 1.43) uncapped x1.43 total x1.43
+EMBERS bylina gifts diff 1.00 ash 1.00 mods 1.44 (raw 1.44) uncapped x1.44 total x1.44
+EMBERS bylina all diff 1.00 ash 1.00 mods 1.50 (raw 1.99) uncapped x1.99 total x1.50
+EMBERS nav all diff 1.20 ash 1.00 mods 1.50 (raw 1.99) uncapped x2.38 total x1.80
+EMBERS nav ash12 all diff 1.20 ash 2.20 mods 1.50 (raw 1.99) uncapped x5.25 total x3.00
+EMBERS nav ash24 all diff 1.20 ash 3.50 mods 1.50 (raw 1.99) uncapped x8.35 total x3.00
+EMBERS bylina ash24 diff 1.00 ash 3.50 mods 1.00 (raw 1.00) uncapped x3.50 total x3.00
+ARMOR full set { "embers": 22500, "res": { "gears": 360, "pearls": 480, "cores": 15, "gold": 192, "cinder": 288, "bronze": 480 } }
+CAREER skazka full armor at run 30 (embers at 30, res at 23; with the Капище sinks 31); banked run10 526 run20 960 run30 960
+CAREER bylina full armor at run 30 (embers at 30, res at 23; with the Капище sinks 31); banked run10 526 run20 960 run30 960
+CAREER nav full armor at run 26 (embers at 26, res at 23; with the Капище sinks 28); banked run10 631 run20 1152 run30 1152
+PEDDLER tier 1 location embers 338 carried at the Привал 338 prices { "live_water": 30, "dead_water": 40, "whetstone": 60, "candle": 20, "bundle": 45, "fortune": 70, "cheap_charm": 35 }
+PEDDLER tier 2 location embers 417 carried at the Привал 795 prices { "live_water": 42, "dead_water": 56, "whetstone": 84, "candle": 28, "bundle": 63, "fortune": 98, "cheap_charm": 49 }
+PEDDLER tier 3 location embers 491 carried at the Привал 1326 prices { "live_water": 54, "dead_water": 72, "whetstone": 108, "candle": 36, "bundle": 81, "fortune": 126, "cheap_charm": 63 }
+PEDDLER tier 4 location embers 423 carried at the Привал 1788 prices { "live_water": 66, "dead_water": 88, "whetstone": 132, "candle": 44, "bundle": 99, "fortune": 154, "cheap_charm": 77 }
+PEDDLER tier 5 location embers 425 carried at the Привал 2253 prices { "live_water": 78, "dead_water": 104, "whetstone": 156, "candle": 52, "bundle": 117, "fortune": 182, "cheap_charm": 91 }
+NAVI  0 D 1.000 (hp 1.00 dmg 1.00 elite 1.000 reinf 1.000 rise 1.000) P 1.000 (dmg 1.000 life 1.000 choice 1.000 a4 1.00) r 1.000
+NAVI  1 D 1.076 (hp 1.04 dmg 1.03 elite 1.004 reinf 1.000 rise 1.000) P 1.226 (dmg 1.045 life 1.128 choice 1.010 a4 1.03) r 1.140
+NAVI  2 D 1.155 (hp 1.08 dmg 1.06 elite 1.009 reinf 1.000 rise 1.000) P 1.364 (dmg 1.108 life 1.128 choice 1.020 a4 1.07) r 1.181
+NAVI  3 D 1.237 (hp 1.12 dmg 1.09 elite 1.013 reinf 1.000 rise 1.000) P 1.520 (dmg 1.153 life 1.176 choice 1.020 a4 1.10) r 1.229
+NAVI  4 D 1.322 (hp 1.16 dmg 1.12 elite 1.018 reinf 1.000 rise 1.000) P 1.684 (dmg 1.153 life 1.276 choice 1.041 a4 1.10) r 1.274
+NAVI  5 D 1.410 (hp 1.20 dmg 1.15 elite 1.022 reinf 1.000 rise 1.000) P 1.883 (dmg 1.203 life 1.354 choice 1.051 a4 1.10) r 1.335
+NAVI  6 D 1.566 (hp 1.24 dmg 1.18 elite 1.070 reinf 1.000 rise 1.000) P 2.017 (dmg 1.276 life 1.354 choice 1.061 a4 1.10) r 1.289
+NAVI  7 D 1.664 (hp 1.28 dmg 1.21 elite 1.074 reinf 1.000 rise 1.000) P 2.216 (dmg 1.276 life 1.459 choice 1.083 a4 1.10) r 1.332
+NAVI  8 D 1.766 (hp 1.32 dmg 1.24 elite 1.079 reinf 1.000 rise 1.000) P 2.249 (dmg 1.295 life 1.459 choice 1.083 a4 1.10) r 1.274
+NAVI  9 D 1.871 (hp 1.36 dmg 1.27 elite 1.083 reinf 1.000 rise 1.000) P 2.463 (dmg 1.314 life 1.574 choice 1.083 a4 1.10) r 1.317
+NAVI 10 D 1.979 (hp 1.40 dmg 1.30 elite 1.088 reinf 1.000 rise 1.000) P 2.592 (dmg 1.369 life 1.574 choice 1.093 a4 1.10) r 1.309
+NAVI 11 D 2.091 (hp 1.44 dmg 1.33 elite 1.092 reinf 1.000 rise 1.000) P 2.737 (dmg 1.396 life 1.630 choice 1.093 a4 1.10) r 1.309
+NAVI 12 D 2.531 (hp 1.48 dmg 1.36 elite 1.096 reinf 1.147 rise 1.000) P 3.067 (dmg 1.396 life 1.827 choice 1.093 a4 1.10) r 1.212
+NAVI 13 D 2.828 (hp 1.52 dmg 1.39 elite 1.101 reinf 1.147 rise 1.060) P 3.067 (dmg 1.396 life 1.827 choice 1.093 a4 1.10) r 1.085
+NAVI 14 D 2.976 (hp 1.56 dmg 1.42 elite 1.105 reinf 1.147 rise 1.060) P 3.212 (dmg 1.396 life 1.885 choice 1.110 a4 1.10) r 1.079
+NAVI 15 D 3.130 (hp 1.60 dmg 1.45 elite 1.109 reinf 1.147 rise 1.060) P 3.458 (dmg 1.445 life 1.885 choice 1.154 a4 1.10) r 1.105
+NAVI 16 D 3.194 (hp 1.64 dmg 1.48 elite 1.114 reinf 1.147 rise 1.030) P 3.493 (dmg 1.445 life 1.885 choice 1.166 a4 1.10) r 1.093
+NAVI 17 D 3.351 (hp 1.68 dmg 1.51 elite 1.118 reinf 1.147 rise 1.030) P 3.634 (dmg 1.445 life 1.885 choice 1.213 a4 1.10) r 1.084
+NAVI 18 D 3.513 (hp 1.72 dmg 1.54 elite 1.123 reinf 1.147 rise 1.030) P 3.780 (dmg 1.445 life 1.885 choice 1.262 a4 1.10) r 1.076
+NAVI 19 D 3.679 (hp 1.76 dmg 1.57 elite 1.127 reinf 1.147 rise 1.030) P 4.057 (dmg 1.445 life 2.023 choice 1.262 a4 1.10) r 1.103
+NAVI 20 D 3.850 (hp 1.80 dmg 1.60 elite 1.131 reinf 1.147 rise 1.030) P 4.057 (dmg 1.445 life 2.023 choice 1.262 a4 1.10) r 1.054

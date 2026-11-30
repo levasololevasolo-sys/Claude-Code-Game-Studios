@@ -1,0 +1,34 @@
+{
+  "accept": 1.05,
+  "accept_ref": 1.0,
+  "boss": "morena",
+  "dead": true,
+  "dodge": true,
+  "dps_mult": 0.715,
+  "hp": 2736.0,
+  "phases": {
+    "1": {
+      "accept": 1.04639175257732,
+      "reach": 0.836206896551724,
+      "seconds": 23.2,
+      "uptime": 0.874999999999999
+    },
+    "2": {
+      "accept": 1.05921052631579,
+      "reach": 0.666666666666667,
+      "seconds": 22.8,
+      "uptime": 0.706140350877193
+    },
+    "3": {
+      "accept": 1.0,
+      "reach": 1.0,
+      "seconds": 1.4,
+      "uptime": 1.0
+    }
+  },
+  "reach": 0.759493670886076,
+  "rolls": 17,
+  "seconds": 47.4,
+  "seed": 2,
+  "uptime": 0.797468354430379
+}
