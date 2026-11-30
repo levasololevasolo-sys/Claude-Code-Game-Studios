@@ -1,0 +1,21 @@
+screenshot perf-start.png
+everything on                frame  125.8 ms (p50 125.9, p95 136.6, p99 151.0, ~8 FPS) | process 114.3 ms | physics   4.0 ms | draw calls   498 | nodes 800 | mem 166 MB
+without vfx (grass, lamps, hits) frame  126.6 ms (p50 124.3, p95 145.4, p99 151.1, ~8 FPS) | process 113.2 ms | physics   5.5 ms | draw calls   462 | nodes 800 | mem 166 MB
+    -> saves -0.9 ms of frame, 1.1 ms of process
+without atmosphere (air, glow) frame  124.2 ms (p50 124.3, p95 138.1, p99 142.3, ~8 FPS) | process 108.5 ms | physics   4.5 ms | draw calls   453 | nodes 800 | mem 166 MB
+    -> saves 1.5 ms of frame, 5.7 ms of process
+without darkness             frame  118.7 ms (p50 116.8, p95 141.8, p99 149.2, ~8 FPS) | process 107.4 ms | physics   4.4 ms | draw calls   507 | nodes 800 | mem 166 MB
+    -> saves 7.0 ms of frame, 6.9 ms of process
+without room (terrain, backdrop) frame   65.5 ms (p50 63.8, p95 76.0, p99 102.4, ~15 FPS) | process  90.1 ms | physics   5.4 ms | draw calls    77 | nodes 800 | mem 166 MB
+    -> saves 60.3 ms of frame, 24.2 ms of process
+without enemies              frame  114.3 ms (p50 111.2, p95 139.0, p99 148.2, ~9 FPS) | process 114.8 ms | physics   3.8 ms | draw calls   440 | nodes 800 | mem 166 MB
+    -> saves 11.4 ms of frame, -0.5 ms of process
+  +Node2D VfxLayer           frame  107.4 ms (p50 105.3, p95 126.4, p99 130.8, ~9 FPS) | process  96.0 ms | physics   4.4 ms | draw calls   447 | nodes 800 | mem 166 MB
+  -Node2D VfxLayer           frame  118.8 ms (p50 116.5, p95 135.6, p99 147.7, ~8 FPS) | process 107.3 ms | physics   5.0 ms | draw calls   456 | nodes 800 | mem 166 MB
+    => VfxLayer costs -11.4 ms frame, -11.3 ms process
+  +Node2D VfxLayer           frame  106.0 ms (p50 104.5, p95 121.1, p99 135.4, ~9 FPS) | process  98.1 ms | physics   4.5 ms | draw calls   447 | nodes 800 | mem 166 MB
+  -Node2D VfxLayer           frame  108.7 ms (p50 107.1, p95 125.6, p99 146.5, ~9 FPS) | process 105.3 ms | physics   4.7 ms | draw calls   447 | nodes 800 | mem 166 MB
+    => VfxLayer costs -2.7 ms frame, -7.3 ms process
+  +Node2D VfxSprites         frame  135.8 ms (p50 134.4, p95 185.0, p99 201.9, ~7 FPS) | process 130.3 ms | physics   4.8 ms | draw calls   456 | nodes 800 | mem 166 MB
+  -Node2D VfxSprites         frame  134.3 ms (p50 125.2, p95 195.8, p99 209.7, ~7 FPS) | process 146.0 ms | physics   5.2 ms | draw calls   447 | nodes 800 | mem 166 MB
+    => VfxSprites costs 1.4 ms frame, -15.7 ms process
