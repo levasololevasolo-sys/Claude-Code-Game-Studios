@@ -1139,6 +1139,7 @@ static func _fill(st: St, out: Dictionary, tier: int, t: Dictionary, opts: Dicti
 		(by_room[ri] as Array).append(m)
 	var packs: Array = []
 	var chests: Array = []
+	var cmarks: Array = []
 	var budget_max := int(t.get("trail_budget_base", 6)) + int(t.get("trail_budget_tier", 2)) * (tier - 1)
 	var trail_sum := {}
 	for room: Dictionary in out.rooms:
@@ -1166,9 +1167,11 @@ static func _fill(st: St, out: Dictionary, tier: int, t: Dictionary, opts: Dicti
 				"V":
 					chests.append({ "c": m.c, "rich": true, "room": ri, "vault": true })
 				"C":
-					var rich := String(room.kind) == "secret"
-					if rich or String(room.kind) == "nook" or rng.randf() < float(t.get("chest_chance", 0.5)):
-						chests.append({ "c": m.c, "rich": rich, "room": ri })
+					# Loot-and-chests §3.7: ChestPlacement keeps or drops the mark by
+					# its room; the old chest_chance draw stays so the stream is unchanged.
+					var free := String(room.kind) in ["secret", "nook"]
+					cmarks.append({ "c": m.c, "room": ri, "roll": 0.0 if free else rng.randf() })
+	chests.append_array(ChestPlacement.place(out, cmarks, packs, Tune.table("loot").get("placement", {})))
 	# Витки law 6 (navi-turns.md §3.5): the first combat room of the location holds
 	# a guaranteed elite: the first member of its first pack (lowest k, then room).
 	if bool(opts.get("first_elite", false)):

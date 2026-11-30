@@ -280,6 +280,28 @@ func _challenges(spots: Array[Vector2], mid: Vector2) -> void:
 	_check(got and tc.state == "won" and _d.run.embers > e0, "N kills with no hp lost open the casket (+%d embers)" % (_d.run.embers - e0))
 	await _secs(0.4)
 	await _shot("loot-challenge-won.png")
+	# §3.7: an arena reward chest opens only once its room is cleared.
+	_kill_all()
+	await _secs(0.3)
+	var ac := Chest.new()
+	ac.world = _w
+	ac.grade_min = ChestLoot.STURDY
+	ac.clear_room = _w.level_room.room_at(spots[0])
+	ac.position = spots[0]
+	_w.add_child(ac)
+	var foe := _w.spawn_enemy(EnemyRoster.make(kid), spots[0] + Vector2(320.0, -10.0), 9400, true, 91)
+	_tp(Vector2(spots[0].x - 40.0, spots[0].y))
+	await _frames(3)
+	_check(ac.grade != ChestLoot.PLAIN, "an arena chest is sturdy or better (%s)" % ac.grade)
+	_check(ac.locked() and _w.level_room.room_at(foe.position) == ac.clear_room, "the arena chest is locked while its room holds an enemy")
+	await _secs(0.4)
+	await _shot("loot-arena-locked.png")
+	foe.hurt(Hit.make(Hit.Kind.STRIKE, 1.0e6, foe.position.x, 0.0))
+	await _frames(3)
+	_check(not ac.locked(), "the arena chest unlocks when the room is cleared")
+	ac.open()
+	got = await _wait(func() -> bool: return ac.looted, 120)
+	_check(got, "the cleared arena chest gives its loot")
 	# A second casket: a hit during the trial kills the hero.
 	var t2 := ChallengeChest.new()
 	t2.world = _w

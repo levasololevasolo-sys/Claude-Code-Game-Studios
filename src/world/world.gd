@@ -1054,6 +1054,8 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 			(ch as ChallengeChest).kind = String(chal.kind)
 		ch.world = self
 		ch.rich = bool(c.rich)
+		ch.grade_min = String(c.get("grade_min", ""))  # loot-and-chests §3.7
+		ch.clear_room = int(c.room) if bool(c.get("clear", false)) and not ch is ChallengeChest else -1
 		ch.vault = bool(c.get("vault", false))
 		if ch.vault:
 			ch.seal = String((level.rooms[int(c.room)] as Dictionary).get("seal", ""))

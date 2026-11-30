@@ -117,6 +117,32 @@ loot_rare, chest_rattle, chest_burst, res_pickup, heart_pickup (audio.json rows)
   Мара's sickle for the trial), glow `look.guard` / `look.trial`.
   Location art is ordered in `/mnt/project-files/last-lumen/art-requests/chests/ORDER.md`.
 
+### 3.7 Where chests stand (owner 2026-11-30: «не в рандомных местах»)
+ChestPlacement (called by LevelGen._fill, `loot.json placement`) makes a
+chest's worth follow its room's risk:
+
+| Room | Chest | Rule |
+|---|---|---|
+| secret | тайник (rich) | always (template C mark) |
+| nook (dead end), yard (an izba house) | plain | always, an easy reward for looking |
+| hall | any grade | the C mark only when the room holds a fight, chance `keep.hall` 0.25 |
+| arena | sturdy or better | one a level, in the biggest fight (≥ `add.arena.min_pack` enemies). Placed by the exit farthest from the entry; opens only once the room is cleared («Сначала очисти комнату») |
+| gauntlet | ornate | at its far end, one a level |
+| corridors, shafts, forks, entry | none | — |
+
+- The floor cell is flat 2 cells to each side, with air above, and
+  `door_gap` cells from a door, so it is not on a slope spot (LevelRoom.find_ramps).
+- IzbaHouse.clear_spot still moves a chest away from an izba door.
+- Challenge chests (§3.6) are picked among the arena and gauntlet chests. A
+  challenge chest is not locked by the clear rule.
+- Grades: the spot's `grade_min` raises a lower rolled grade (Chest.at_least).
+- Budget, measured over 50 levels, tiers 1–5: about 5 ordinary chests a level,
+  as before.
+  - Before: hall C × 0.5 ≈ 2.4, plus nook 2.0.
+  - Now: hall 1.1, nook 2.0, arena 1.0, gauntlet 0.3. The arena and gauntlet
+    chests are richer grades, so a level holds a bit more loot, earned in its
+    hardest rooms.
+
 ## 4. Formulas
 
 - `weights(T, N)`: w = w_by_tier[T]; s = min(navi_shift × N, navi_cap, w.plain);
@@ -147,7 +173,8 @@ All of `assets/data/loot.json`: grade weights and multipliers, navi shift,
 gift chances and amounts, look colours, chest animation
 timings, mote physics and caps, popup timing, beam sizes, the comparison card
 (`card`: position, width, expand / hide distances, label height), challenge
-chests (`challenge`: chances, kinds, trial size, rewards).
+chests (`challenge`: chances, kinds, trial size, rewards), placement
+(`placement`: kept kinds and chances, added kinds, grade floors, clear-first).
 
 ## 8. Acceptance Criteria
 1. Mean grade multiplier is 1.0 at tiers 1–5 and витки 0–7 (`chest_loot_test`).
@@ -166,4 +193,7 @@ chests (`challenge`: chances, kinds, trial size, rewards).
 13. A guard chest raises an elite; it opens when the guard dies. A Ларец Мары
     opens after N kills with no hp lost; a hit during it kills the hero
     (`loot` check, `challenge_chest_test`).
+14. Chests stand only by the §3.7 table. An arena chest is sturdy or better, is
+    locked while an enemy of its room lives, and opens once the room is cleared
+    (`chest_placement_test`, `loot` check).
 Evidence: `production/qa/evidence/loot/`.
