@@ -299,6 +299,11 @@ func on_boss_killed(boss_id: String = "") -> void:
 	_boss_down = true
 	if boss_id != "" and boss_id == String(cfg.get("final_boss", "koschei")):
 		on_run_win()
+		# the run is won: no location stem under the victory scenes (Тема 6), even
+		# when the run_win stinger is missing or quantized and has not stopped the theme yet
+		play_theme("", float(cfg.get("duck_attack", 0.08)))
+		_set_under(false, 0.01)
+		return
 	else:
 		on_boss_down()
 	if current.begins_with("boss_"):
