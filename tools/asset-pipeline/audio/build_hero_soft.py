@@ -10,7 +10,7 @@ soft, with no hiss and no sharp transient. Three variants for the player to pick
   b  «глухие шлепки»: synthesized soft pats and smooth air, nothing above ~1.5 kHz
   c  «почти без звука»: b, shorter and quieter still
 
-  python3 build_hero_soft.py b            build variant b into assets/audio/sfx/
+  python3 build_hero_soft.py a            build variant a (the player's pick) into assets/audio/sfx/
   python3 build_hero_soft.py a --out DIR  build into DIR instead
 
 The audio.json `db` for each id comes with the variant (LEVELS); --out prints them.
@@ -184,6 +184,6 @@ def build(variant, out):
 
 
 if __name__ == "__main__":
-    v = sys.argv[1] if len(sys.argv) > 1 else "b"
+    v = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("-") else "a"
     out = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else OUT
     print(build(v, out))
