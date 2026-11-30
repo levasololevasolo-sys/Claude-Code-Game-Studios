@@ -13,8 +13,6 @@ const ICON: float = 54.0
 const TEXT_X: float = 102.0
 ## Smallest text size on the panel, 1080p px (UX review 2026-11-29).
 const SMALL: int = 22
-## Empty secondary slot line.
-const NO_SUB: String = "доп. оружия нет"
 const ICONS: String = "res://assets/art/icons/weapons/weapon_icons.json"
 static var _icons: Dictionary = {}
 
@@ -57,15 +55,13 @@ func _draw() -> void:
 	var s := hero.sub
 	var kind := String(w.row().get("kind_name", w.body().get("name", ""))) if w else ""
 	var wide := TEXT_X + 120.0
-	# UX-2: the U slot shows with a sub in hand or after the «sub» lesson.
-	var show_u := s != null or HudReveal.sub_slot(HudReveal.staged(), false, HudReveal.flags(), HudReveal.live())
+	# The U slot shows only with a sub in hand (user 2026-11-30).
+	var show_u := HudReveal.sub_slot(s != null)
 	if w:
 		wide = maxf(wide, TEXT_X + font.get_string_size(Loc.t(w.title()), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(26)).x)
 		wide = maxf(wide, TEXT_X + 70.0 + font.get_string_size(Loc.t(kind), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(SMALL)).x)
 	if s:
 		wide = maxf(wide, TEXT_X + font.get_string_size(Loc.t(s.title()), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(24)).x + 70.0)
-	elif show_u:
-		wide = maxf(wide, 40.0 + 24.0 * (GameSettings.text_mult - 1.0) + font.get_string_size(Loc.t(NO_SUB), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(SMALL)).x)
 	wide = minf(wide + 14.0, W)
 	_wide = wide
 	draw_rect(Rect2(0, 0, wide, (124 if show_u else 64) * _k), Color(0.03, 0.05, 0.06, 0.72))
@@ -80,9 +76,6 @@ func _draw() -> void:
 	if not show_u:
 		return
 	key_cap(self, font, Vector2(8, 80 * _k), "U")
-	if s == null:
-		draw_string(font, Vector2(40 + 24.0 * (_k - 1.0), 101 * _k), Loc.t(NO_SUB), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(SMALL), Color(0.95, 0.93, 0.87, 0.85))
-		return
 	if _si:
 		draw_texture_rect(_si, Rect2(40, 66 * _k, ICON, ICON), false)
 	draw_string(font, Vector2(TEXT_X, 92 * _k), Loc.t(s.title()), HORIZONTAL_ALIGNMENT_LEFT, W - TEXT_X - 70, UiFont.px(24), s.colour() if s.q < 3 else Color("#ffd27a"))

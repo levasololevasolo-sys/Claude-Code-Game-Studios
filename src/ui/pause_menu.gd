@@ -71,6 +71,7 @@ func _ready() -> void:
 	var title := Label.new()
 	title.text = Loc.t("Пауза")
 	UiFont.size_to(title, 64)
+	UiFont.title_to(title)
 	title.add_theme_color_override("font_color", Color("#f0e2c0"))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.position = Vector2(0, 220)
@@ -283,7 +284,7 @@ class MovesPage extends Control:
 		var pr := Rect2(360, 150, 1200, 780)
 		if not UiArt.draw_panel(self, pr, "panel_card"):
 			draw_rect(pr, Color(0.07, 0.09, 0.1, 0.96))
-		draw_string(font, Vector2(pr.position.x, pr.position.y + 80), Loc.t("Приёмы"), HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, UiFont.px(48), Color("#f0e2c0"))
+		draw_string(UiFont.title(), Vector2(pr.position.x, pr.position.y + 80), Loc.t("Приёмы"), HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, UiFont.px(48), Color("#f0e2c0"))
 		var y := pr.position.y + 150.0
 		var pad := InputGlyph.pad_first()
 		for r: Dictionary in rows:

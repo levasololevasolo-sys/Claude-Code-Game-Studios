@@ -98,8 +98,8 @@ func _draw() -> void:
 	var font: Font = UiFont.get_font()
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.03, 0.07, 0.86))
 	var title := "Встреча: " + String(event.get("name", ""))
-	draw_string_outline(font, Vector2(0, 120), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(50), 10, INK)
-	draw_string(font, Vector2(0, 120), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(50), Color("#e8dcc0"))
+	draw_string_outline(UiFont.title(), Vector2(0, 120), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(50), 10, INK)
+	draw_string(UiFont.title(), Vector2(0, 120), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(50), Color("#e8dcc0"))
 	# the character panel
 	var pr := Rect2(150, 200, 520, 760)
 	draw_rect(pr.grow(8.0), INK)

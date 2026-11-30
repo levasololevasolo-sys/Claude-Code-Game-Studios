@@ -10,8 +10,10 @@ extends Control
 
 signal closed
 
-const TABS: Array[String] = ["gods", "foes", "places", "letters", "threads"]
-const TAB_NAME: Dictionary = { "gods": "Боги", "foes": "Нечисть", "places": "Места", "letters": "Находки", "threads": "Нити" }
+## Every tab; "polon" (ransomed captives, ransom-captives.md §3.11) shows
+## only once someone is ransomed (shown_tabs).
+const TABS: Array[String] = ["gods", "foes", "places", "letters", "threads", "polon"]
+const TAB_NAME: Dictionary = { "gods": "Боги", "foes": "Нечисть", "places": "Места", "letters": "Находки", "threads": "Нити", "polon": "Полоняне" }
 const LIST_X: float = 220.0
 const LIST_W: float = 520.0
 const TOP: float = 250.0
@@ -26,6 +28,16 @@ var tab: int = 0
 var sel: int = 0
 var top_i: int = 0
 var entries: Array[Dictionary] = []
+## The tabs shown now (shown_tabs(meta)); `tab` indexes this list.
+var tabs: Array[String] = []
+
+## TABS without "polon" while nobody is ransomed. Pure.
+static func shown_tabs(meta: MetaState) -> Array[String]:
+	var out: Array[String] = []
+	for t in TABS:
+		if t != "polon" or (meta != null and RansomRules.count(meta) > 0):
+			out.append(t)
+	return out
 
 ## Entries of page `tab_id` for `meta`: [{title, text, known}]. Reads the data
 ## tables (gods, enemies, locations, dialogue); pure on meta.
@@ -92,6 +104,9 @@ static func page(tab_id: String, meta: MetaState) -> Array[Dictionary]:
 					title = "Нить: %s · %s" % [_place_name(loc, dlg), killer_name(String(l.killer))]
 				out.append({ "title": title, "known": known,
 					"text": "\n\n".join(PackedStringArray(ru)) if ru is Array else String(ru) })
+			out.append_array(DolyaThreads.codex_entries(meta, DolyaThreads.table()))  # paid Нити Доли, dolya-late-threads.md §3.9
+		"polon":
+			out.append_array(RansomRules.codex_entries(meta, RansomRules.table()))
 	return out
 
 ## «Сказ о хозяине» (design/gdd/mini-boss-rewards.md): one entry per Хозяин
@@ -149,8 +164,9 @@ func _ready() -> void:
 
 ## Shows page `i` (wraps), first entry selected.
 func show_tab(i: int) -> void:
-	tab = posmod(i, TABS.size())
-	entries = page(TABS[tab], meta) if meta else []
+	tabs = shown_tabs(meta)
+	tab = posmod(i, tabs.size())
+	entries = page(tabs[tab], meta) if meta else []
 	sel = 0
 	top_i = 0
 	queue_redraw()
@@ -208,12 +224,12 @@ func _draw() -> void:
 	var font := UiFont.get_font()
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.025, 0.02, 0.96))
 	draw_rect(Rect2(160, 70, 1600, 940), Color("#B3262E"), false, 4.0)
-	draw_string(font, Vector2(0, 140), Loc.t("Летопись Нави"), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(56), C_GOLD)
+	draw_string(UiFont.title(), Vector2(0, 140), Loc.t("Летопись Нави"), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(56), C_GOLD)
 	var x := 260.0
-	for i in TABS.size():
-		var lst := page(TABS[i], meta) if meta else ([] as Array[Dictionary])
+	for i in tabs.size():
+		var lst := page(tabs[i], meta) if meta else ([] as Array[Dictionary])
 		var c := counts(lst)
-		var label := "%s %d/%d" % [Loc.t(String(TAB_NAME[TABS[i]])), c.x, c.y]
+		var label := "%s %d/%d" % [Loc.t(String(TAB_NAME[tabs[i]])), c.x, c.y]
 		var w := font.get_string_size(Loc.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(28)).x + 40
 		var r := Rect2(x, 170, w, 48)
 		if i == tab:

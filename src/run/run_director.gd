@@ -1074,12 +1074,21 @@ func _save_build() -> void:
 	run.sub = world.sub_arm.to_dict() if world.sub_arm else {}
 	run.spare = world.spare_arm.to_dict() if world.spare_arm else {}
 
+## Start quality of weapon `id`: `base_q` (Legacy «Добрая заготовка»), capped at
+## forge.start_q_max for a Перековка row (late-weapons-prices.md F3). Pure.
+static func start_q_for(id: String, base_q: int, weapons: Dictionary, base: Dictionary) -> int:
+	var wrow: Variant = weapons.get(id, null)
+	if wrow is Dictionary and ShopRules.is_late(wrow):
+		return mini(base_q, int(ShopRules.forge_cfg(base).start_q_max))
+	return base_q
+
 ## §3.9 p.6, AC 12, edge case 18: the run starts with the bought kinds at ★, no
 ## affix; a kind missing from the data falls back to blade (if bought) or stick.
 func _start_weapons() -> void:
 	var m: MetaState = game.meta
 	# Родовое древо «Добрая заготовка»: the bought weapon leaves the gate at ★★.
-	var w := Weapon.from_dict({ "id": m.weapon, "q": Legacy.start_q() })
+	var q := start_q_for(m.weapon, Legacy.start_q(), Tune.table("weapons"), Tune.table("base"))
+	var w := Weapon.from_dict({ "id": m.weapon, "q": q })
 	if run and run.daily > 0:  # GD-09: the day's weapon, no bought sub-weapon
 		w = Weapon.make(DailyRules.weapon(run.daily, Tune.data))
 	if w == null:

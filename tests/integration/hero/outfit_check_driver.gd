@@ -16,6 +16,9 @@ const ZOOM_K: float = 2.0
 const LABEL_W: int = 0
 var _main: World
 var _x0: float = 0.0
+## QA-03: outfit-check-log.txt lines (run_checks.sh needs a log, FAIL = red).
+var _lines: PackedStringArray = []
+var _fails: int = 0
 
 func _ready() -> void:
 	_main = get_parent() as World
@@ -79,7 +82,11 @@ func _look(t: int) -> void:
 		for pi in POSES.size():
 			var c: Image = await _pose(POSES[pi])
 			grid.blit_rect(c, Rect2i(Vector2i.ZERO, c.get_size()), Vector2i(CELL.x * pi, CELL.y * wi))
-	grid.save_png(out_dir.path_join("outfit-t%d.png" % t))
+	var err := grid.save_png(out_dir.path_join("outfit-t%d.png" % t))
+	var ok := err == OK and not grid.is_invisible()
+	if not ok:
+		_fails += 1
+	_lines.append(("OK   " if ok else "FAIL ") + "t%d sheet outfit-t%d.png saved (%d poses x %d weapons, err %d)" % [t, t, POSES.size(), WEAPONS.size(), err])
 	print("[outfit] t%d saved" % t)
 
 func _run() -> void:
@@ -100,4 +107,8 @@ func _run() -> void:
 		tiers = [1]
 	for t: int in tiers:
 		await _look(t)
-	get_tree().quit()
+	var f := FileAccess.open(out_dir.path_join("outfit-check-log.txt"), FileAccess.WRITE)
+	f.store_string("\n".join(_lines) + "\nDONE: %d failed checks\n" % _fails)
+	f.close()
+	await _frames(5)  # QA-03: settle before the exit
+	get_tree().quit(1 if _fails > 0 else 0)

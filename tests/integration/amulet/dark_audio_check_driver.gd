@@ -83,9 +83,9 @@ func _run() -> void:
 	for i in 8:  # real frames: the first ones after the room load are long
 		await _wait(0.2)
 	var lp := _music_lp()
-	# the floor comes from dark_audio.json filter.lo (1600 Hz since audio-director A-07)
-	var lo := float((DarkAudio.load_config(DarkAudio.CONFIG_PATH).get("filter", {}) as Dictionary).get("lo", 900.0))
-	_note(lp != null and _lp_on(&"Music") and lp.cutoff_hz < lo * 1.2, "charge 0: Music low-pass on at %.0f Hz (target %.0f, charge %.1f, time_scale %.2f)" % [lp.cutoff_hz if lp else -1.0, lo, p.amulet.charge, Engine.time_scale])
+	# the target is the data's (dark_audio.json filter.lo, A-07 raised it 900 -> 1600)
+	var lo_hz := DarkAudio.cutoff_for(0.0, _da.cfg.get("filter", {}) as Dictionary)
+	_note(lp != null and _lp_on(&"Music") and lp.cutoff_hz < lo_hz * 1.15, "charge 0: Music low-pass on at %.0f Hz (target %.0f, charge %.1f, time_scale %.2f)" % [lp.cutoff_hz if lp else -1.0, lo_hz, p.amulet.charge, Engine.time_scale])
 	_note(_lp_on(&"Amb"), "charge 0: Amb low-pass on")
 	# the voice fades in (presence.fade) and the pick runs every presence.poll s: give it a few polls
 	for i in 10:

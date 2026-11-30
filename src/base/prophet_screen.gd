@@ -145,7 +145,7 @@ func close() -> void:
 	queue_free()
 
 func _draw() -> void:
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = UiFont.get_font()
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.02, 0.05, 0.62))
 	var rects := _rects()
 	var last: Rect2 = rects[rects.size() - 1]
@@ -153,7 +153,7 @@ func _draw() -> void:
 	draw_rect(panel, C_PANEL)
 	draw_rect(panel, C_VIOLET, false, 4.0)
 	draw_rect(panel.grow(-8), Color("#E9DFC9", 0.4), false, 1.5)
-	draw_string(font, Vector2(panel.position.x + 40, 160), Loc.t("Пророк — кого звать в забег"), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(44), C_GOLD)
+	draw_string(UiFont.title(), Vector2(panel.position.x + 40, 160), Loc.t("Пророк — кого звать в забег"), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(44), C_GOLD)
 	var on := ProphetRules.on_count(meta, tbl)
 	draw_string(font, Vector2(panel.position.x + 40, 206),
 		Loc.f("Призваны: %d из %d  ·  не меньше %d. Изгнанный бог не встретится в забеге.", [on, ids.size(), min_on]),

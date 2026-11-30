@@ -95,7 +95,7 @@ static func draw_badge(ci: CanvasItem, at: Vector2, name: String, col: Color) ->
 	ci.draw_circle(at, 10.0, col)
 	ci.draw_circle(at + Vector2(-3, -3), 3.5, Color(1, 1, 1, 0.55))
 	ci.draw_line(at + Vector2(-5, 4), at + Vector2(5, 4), ink, 2.0)
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = UiFont.get_font()
 	var tp := at + Vector2(-300.0, 5.0)
 	ci.draw_string_outline(font, tp, Loc.t(name), HORIZONTAL_ALIGNMENT_RIGHT, 282.0, UiFont.px(18), 4, ink)
 	ci.draw_string(font, tp, Loc.t(name), HORIZONTAL_ALIGNMENT_RIGHT, 282.0, UiFont.px(18), col.lightened(0.3))

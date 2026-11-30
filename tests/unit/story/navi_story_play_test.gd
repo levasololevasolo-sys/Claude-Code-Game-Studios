@@ -23,6 +23,15 @@ func _frames(n: int) -> void:
 	for i in n:
 		await get_tree().process_frame
 
+## Waits up to max_frames for cond (a slow CI runner needs more frames than a
+## fixed wait gives); true when it held.
+func _until(cond: Callable, max_frames: int = 300) -> bool:
+	for i in max_frames:
+		if cond.call():
+			return true
+		await get_tree().process_frame
+	return cond.call()
+
 # ---------------- step logic ----------------
 
 func test_step_ok_without_if_always_plays() -> void:
@@ -83,6 +92,7 @@ func test_prompt_step_waits_for_the_press() -> void:
 	var done := [false]
 	s.finished.connect(func() -> void: done[0] = true)
 	add_child(s)
+	await _until(func() -> bool: return s.current is StoryPrompt)
 	await _frames(30)
 	# Assert: still waiting, the prompt is shown with its label
 	assert_bool(done[0]).is_false()
@@ -90,7 +100,7 @@ func test_prompt_step_waits_for_the_press() -> void:
 	assert_str((s.current as StoryPrompt).label).is_equal("Посмотреть вниз")
 	# Act: the press
 	(s.current as StoryPrompt).press()
-	await _frames(5)
+	await _until(func() -> bool: return done[0])
 	assert_bool(done[0]).is_true()
 
 func test_choice_step_sets_flags_and_the_hero_says_the_pick() -> void:
@@ -101,14 +111,14 @@ func test_choice_step_sets_flags_and_the_hero_says_the_pick() -> void:
 	var done := [false]
 	s.finished.connect(func() -> void: done[0] = true)
 	add_child(s)
-	await _frames(5)
+	await _until(func() -> bool: return s.current is DialogueBox)
 	var box := s.current as DialogueBox
 	assert_object(box).is_not_null()
 	assert_array(Array(box.options)).is_equal(["Записать", "Не писать"])
 	# Act: pick the second button
 	box.selected = 1
 	box.confirm()
-	await _frames(10)
+	await _until(func() -> bool: return s.current is DialogueBox and s.current != box)
 	var said := s.current as DialogueBox
 	# Assert
 	assert_object(said).is_not_null()
@@ -117,7 +127,7 @@ func test_choice_step_sets_flags_and_the_hero_says_the_pick() -> void:
 	assert_bool(m.story.flags.has("nv_koschei_left")).is_true()
 	assert_bool(m.story.flags.has("nv_koschei_named")).is_false()
 	said.close()
-	await _frames(10)
+	await _until(func() -> bool: return done[0])
 	assert_bool(done[0]).is_true()
 	get_tree().paused = false
 

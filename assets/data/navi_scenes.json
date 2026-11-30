@@ -1,7 +1,7 @@
 {
- "_note": "Major scenes of the story layers (design/narrative/story-layers.md §2, §6), one per clear 5..20: nv_s05_dalshe on the first visit after the finale (first in file order, so it comes before «Не сейчас»; skipped when the finale comes after scene 7, then nv_bayun_frame / nv_dolya_frame_stay carry the frame), base_visit scenes wins 6-11, 13-19, the lair scene nv_b12_sunduk (Кощей, виток 11+ reached) in the run of clear 12 (lair triggers count meta.wins before the win: wins_min 11), «Деды» on the 20th clear. Ids keep their old numbers (nv_s12..nv_s14 play on clears 14, 15, 17; nv_s13_lozhki is clear 13; «Пустая строка» was merged into nv_b11_slovo, which also sets nv_s11_seen); the trigger is the truth. Cues are on-screen narration (StoryCaption, read at tuning navi_cue_cps, the interact key taps one on or holds it): a cue must not repeat the line or card right after it. Read by src/story/navi_story.gd: next_scene() plays the FIRST ready scene in file order for the moment `on` (file order = the queue: one scene per base visit, a scene that is not ready waits and the next one may play). trigger keys: on (base_visit | win | summary | lair), win_n (meta.wins == n), wins_min, navi (picked виток == n), navi_min, navi_reached_min, boss (lair only), hosts_min, flags_all, flags_none, wins_max (meta.wins <= n), and the death keys (ТЗ N-1, the main line that death moves): deaths_min / deaths_max (meta.story.deaths), death_to_boss {boss, n_min} (meta.story.deaths_by), death_streak_min (meta.story.death_streak). The nd_* death scenes stand at the head of the file, so they come first in the queue, still one scene per visit. sets: flags set when the scene ends (mark_seen). Steps: the scenes.json kinds {who, ru} (who = key of names; 'hero' is the hero), {hero: key} (hero_lines), {card, sub, t}, {wait: s}; plus four new kinds: {cue: text, t: s} a narration caption in plain words, shown at least t s (default 1.0) and long enough to read, {prompt: label} wait for [E] with that label, {choice: [{label, ru, sets}...]} two buttons, the hero says ru and the option's flags are set, and an optional `if` on any step {flags_all, flags_none} - the step is skipped when it fails. Lines <= 120 chars.",
- "names": {"potap": "Потап", "dolya": "Пряха", "dolya_sister": "Доля", "sova": "Сова", "chur": "Чур", "bayun": "Кот Баюн", "ofenya": "Офеня", "prorok": "Пророк", "morena": "Морена", "likho": "Лихо", "gorynych": "Змей Горыныч", "voice": "", "hero": "Ждан", "koschei": "Кощей", "miron": "Мирон", "yaga": "Баба Яга"},
- "colours": {"morena": "#E8F0FF", "potap": "#E0A060", "dolya_sister": "#FFF6E0", "voice": "#D8E4F0", "koschei": "#E8D890"},
+ "_note": "rs_* — сцены выкупа полонян (design/gdd/ransom-captives.md). Major scenes of the story layers (design/narrative/story-layers.md §2, §6), one per clear 5..20: nv_s05_dalshe on the first visit after the finale (first in file order, so it comes before «Не сейчас»; skipped when the finale comes after scene 7, then nv_bayun_frame / nv_dolya_frame_stay carry the frame), base_visit scenes wins 6-11, 13-19, the lair scene nv_b12_sunduk (Кощей, виток 11+ reached) in the run of clear 12 (lair triggers count meta.wins before the win: wins_min 11), «Деды» on the 20th clear. Ids keep their old numbers (nv_s12..nv_s14 play on clears 14, 15, 17; nv_s13_lozhki is clear 13; «Пустая строка» was merged into nv_b11_slovo, which also sets nv_s11_seen); the trigger is the truth. Cues are on-screen narration (StoryCaption, read at tuning navi_cue_cps, the interact key taps one on or holds it): a cue must not repeat the line or card right after it. Read by src/story/navi_story.gd: next_scene() plays the FIRST ready scene in file order for the moment `on` (file order = the queue: one scene per base visit, a scene that is not ready waits and the next one may play). trigger keys: on (base_visit | win | summary | lair), win_n (meta.wins == n), wins_min, navi (picked виток == n), navi_min, navi_reached_min, boss (lair only), hosts_min, flags_all, flags_none, wins_max (meta.wins <= n), and the death keys (ТЗ N-1, the main line that death moves): deaths_min / deaths_max (meta.story.deaths), death_to_boss {boss, n_min} (meta.story.deaths_by), death_streak_min (meta.story.death_streak). The nd_* death scenes stand at the head of the file, so they come first in the queue, still one scene per visit. sets: flags set when the scene ends (mark_seen). Steps: the scenes.json kinds {who, ru} (who = key of names; 'hero' is the hero), {hero: key} (hero_lines), {card, sub, t}, {wait: s}; plus four new kinds: {cue: text, t: s} a narration caption in plain words, shown at least t s (default 1.0) and long enough to read, {prompt: label} wait for [E] with that label, {choice: [{label, ru, sets}...]} two buttons, the hero says ru and the option's flags are set, and an optional `if` on any step {flags_all, flags_none} - the step is skipped when it fails. Lines <= 120 chars.",
+ "names": {"potap": "Потап", "dolya": "Пряха", "dolya_sister": "Доля", "sova": "Сова", "chur": "Чур", "bayun": "Кот Баюн", "ofenya": "Офеня", "prorok": "Пророк", "morena": "Морена", "likho": "Лихо", "gorynych": "Змей Горыныч", "voice": "", "hero": "Ждан", "koschei": "Кощей", "miron": "Мирон", "yaga": "Баба Яга", "rs_gorazd": "Горазд", "rs_milava": "Милава", "rs_ratibor": "Ратибор", "rs_budimir": "Будимир", "rs_nezhdan": "Неждан"},
+ "colours": {"morena": "#E8F0FF", "potap": "#E0A060", "dolya_sister": "#FFF6E0", "voice": "#D8E4F0", "koschei": "#E8D890", "rs_gorazd": "#C8B8A0", "rs_milava": "#C8B8A0", "rs_ratibor": "#C8B8A0", "rs_budimir": "#C8B8A0", "rs_nezhdan": "#C8B8A0"},
  "scenes": {
   "nd_d03_uzel": {
    "title": "Узел",
@@ -436,6 +436,86 @@
     {"card": "Каша остыла. Пар ушёл к тем, кому он нужен.", "sub": "На этой заставе больше не забывают.", "t": 5.0}
    ],
    "sets": ["nv_true_end"]
-  }
+  },
+ "rs_gorazd": {
+  "title": "Горазд",
+  "trigger": {"on": "base_visit", "flags_all": ["ransom_gorazd"]},
+  "steps": [
+   {"if": {"flags_none": ["ransom_free"]}, "cue": "Вечер. Офеня ставит у ворот пустой мешок. За ним идёт парень в ржавой кольчуге.", "t": 1.5},
+   {"if": {"flags_all": ["ransom_free"]}, "cue": "Утро. У ворот пустой мешок Офени. Рядом стоит парень в ржавой кольчуге.", "t": 1.5},
+   {"if": {"flags_none": ["ransom_free"]}, "who": "ofenya", "ru": "Принимай. Отсыпал Кощею, сколько ты дал. Он считал, а не глядел."},
+   {"who": "rs_gorazd", "ru": "Кощей звал меня седьмым. А звали Горазд. Подмастерье я. Меч себе не доковал."},
+   {"who": "rs_gorazd", "ru": "У брода меня и взяли. Там цепь звенит, а я думал: молот. Так и держался."},
+   {"who": "hero", "ru": "Горазд. Тут кузня есть. Потап не откажет."},
+   {"who": "rs_gorazd", "ru": "Не останусь, к мосту пойду. Возьми наковаленку. Мне она там ни к чему."},
+   {"cue": "Горазд идёт к мосту. У края он оборачивается и кивает.", "t": 1.5},
+   {"card": "Горазд", "sub": "Выкуплен. Наковаленка у Совы, в Гостинцах.", "t": 3.0}
+  ],
+  "sets": ["rs_gorazd_seen"]
+ },
+ "rs_milava": {
+  "title": "Милава",
+  "trigger": {"on": "base_visit", "flags_all": ["ransom_milava"]},
+  "steps": [
+   {"if": {"flags_none": ["ransom_free"]}, "cue": "Офеня ведёт высокую женщину. На запястье след цепи, пальцы держат тетиву, которой нет.", "t": 1.5},
+   {"if": {"flags_all": ["ransom_free"]}, "cue": "У ворот стоит высокая женщина. На запястье след цепи. Офени рядом нет.", "t": 1.5},
+   {"if": {"flags_none": ["ransom_free"]}, "who": "ofenya", "ru": "Эту он пересчитал два раза. Сказал: стрелок, товар дорогой. Сошлось."},
+   {"who": "rs_milava", "ru": "Милава. Стерегла переправу на другой реке. Наши уходили, а я стреляла."},
+   {"who": "rs_milava", "ru": "Кощей звал меня второй. Я считала до тысячи, чтобы не забыть своё имя."},
+   {"who": "hero", "ru": "Милава. Запомню."},
+   {"who": "rs_milava", "ru": "Запомни. А тетиву возьми. Со мной она только порвётся."},
+   {"cue": "Милава уходит к мосту быстро, не оглядываясь, как уходят с поста.", "t": 1.5},
+   {"card": "Милава", "sub": "Выкуплена. Тетива у Совы, в Гостинцах.", "t": 3.0}
+  ],
+  "sets": ["rs_milava_seen"]
+ },
+ "rs_ratibor": {
+  "title": "Ратибор",
+  "trigger": {"on": "base_visit", "flags_all": ["ransom_ratibor"]},
+  "steps": [
+   {"if": {"flags_none": ["ransom_free"]}, "cue": "У ворот старик в шлеме без верха. Он смотрит на частокол, как на свой.", "t": 1.5},
+   {"if": {"flags_all": ["ransom_free"]}, "cue": "Утро. У ворот старик в шлеме без верха. Он смотрит на частокол, как на свой.", "t": 1.5},
+   {"if": {"flags_none": ["ransom_free"]}, "who": "ofenya", "ru": "Сотника он отдавать не хотел. Пересчитал трижды. Счёт сошёлся, ему и спокойно."},
+   {"who": "rs_ratibor", "ru": "Ратибор. Сотник. Своим велел отходить, а сам не отошёл. Кощей звал меня первым."},
+   {"who": "rs_ratibor", "ru": "Навьи там ходят толпой. Я трубил, чтобы шли на меня, а не на моих."},
+   {"who": "hero", "ru": "Я не отхожу. Мне некуда."},
+   {"who": "rs_ratibor", "ru": "Тогда труби. Пусть идут на тебя, а ты их встречай. Рог твой."},
+   {"cue": "Ратибор идёт к мосту медленно и прямо, как идут впереди своих.", "t": 1.5},
+   {"card": "Ратибор", "sub": "Выкуплен. Рог у Совы, в Гостинцах.", "t": 3.0}
+  ],
+  "sets": ["rs_ratibor_seen"]
+ },
+ "rs_budimir": {
+  "title": "Будимир",
+  "trigger": {"on": "base_visit", "flags_all": ["ransom_budimir"]},
+  "steps": [
+   {"if": {"flags_none": ["ransom_free"]}, "cue": "Офеня ведёт худого парня. Тот молчит и слушает, как скрипит застава.", "t": 1.5},
+   {"if": {"flags_all": ["ransom_free"]}, "cue": "У ворот сидит худой парень и слушает, как скрипит застава.", "t": 1.5},
+   {"if": {"flags_none": ["ransom_free"]}, "who": "ofenya", "ru": "Кощей сказал: этот пел, мне надоело. Злато взял, а смотреть не стал."},
+   {"who": "rs_budimir", "ru": "Будимир. Гусляр. Пел дружине перед боем. Меча не носил, вот и пал первым."},
+   {"who": "rs_budimir", "ru": "В царстве петь нельзя, там тихо, как в кладовой. Я был девятый и пел про себя."},
+   {"who": "hero", "ru": "Тут можно вслух."},
+   {"who": "rs_budimir", "ru": "Спою, когда перейду. А гусли возьми. В темноте они светят, если в них бить."},
+   {"cue": "Будимир идёт к мосту. Издалека слышно, как он что-то напевает.", "t": 1.8},
+   {"card": "Будимир", "sub": "Выкуплен. Гусли у Совы, в Гостинцах.", "t": 3.0}
+  ],
+  "sets": ["rs_budimir_seen"]
+ },
+ "rs_nezhdan": {
+  "title": "Неждан",
+  "trigger": {"on": "base_visit", "flags_all": ["ransom_nezhdan"]},
+  "steps": [
+   {"if": {"flags_none": ["ransom_free"]}, "cue": "Офеня приводит мальчишку. Тот держит руки за спиной, будто они ещё в цепи.", "t": 1.5},
+   {"if": {"flags_all": ["ransom_free"]}, "cue": "У ворот стоит мальчишка. Руки держит за спиной, будто они ещё в цепи.", "t": 1.5},
+   {"if": {"flags_none": ["ransom_free"]}, "who": "ofenya", "ru": "Этого Кощей и не заметил. Злато взял, а цепь я сам снял."},
+   {"who": "rs_nezhdan", "ru": "Неждан я. Ушёл с ополчением. Мать не пускала. Первый бой, и всё."},
+   {"who": "rs_nezhdan", "ru": "Кощей звал меня пятым. А ты? Ты тоже был без имени?"},
+   {"who": "hero", "ru": "Был. Мне его вернули. Тебе вот тоже."},
+   {"who": "rs_nezhdan", "ru": "Тогда возьми оберег. Мамин. Держит много, только жадный: углей ему жалко."},
+   {"cue": "Неждан бежит к мосту. На краю он переходит на шаг.", "t": 1.5},
+   {"card": "Неждан", "sub": "Выкуплен. Оберег у Совы, в Гостинцах.", "t": 3.0}
+  ],
+  "sets": ["rs_nezhdan_seen"]
+ }
  }
 }

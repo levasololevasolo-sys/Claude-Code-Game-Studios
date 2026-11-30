@@ -153,7 +153,7 @@ func _draw() -> void:
 	var font: Font = UiFont.get_font()
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.03, 0.04, 0.85))
 	var hd := heading(gods, title)
-	draw_string(font, Vector2(0, 160), Loc.t(String(hd.title)), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(48), Color("#f0e2c0"))
+	draw_string(UiFont.title(), Vector2(0, 160), Loc.t(String(hd.title)), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(48), Color("#f0e2c0"))
 	draw_string(font, Vector2(0, 215), Loc.t(String(hd.hint)), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(24), Color(0.7, 0.7, 0.65))
 	var rects := card_rects()
 	for i in gods.size():

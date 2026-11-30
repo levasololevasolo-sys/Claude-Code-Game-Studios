@@ -56,7 +56,7 @@ func _physics_process(dt: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	var font := ThemeDB.fallback_font
+	var font := UiFont.get_font()
 	var r := _row()
 	var col := Color(String(r.get("colour", "#ffffff")))
 	var p := world.player if world else null
