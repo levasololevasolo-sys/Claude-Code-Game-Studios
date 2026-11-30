@@ -237,10 +237,18 @@ func _update_room() -> void:
 		# the room (review r2 D2), but CameraFollow's frame guard beats it.
 		world.cam_follow.dead_k = 0.5 if String(r.kind) == "shaft" else 1.0
 		var edge := float(_lv("cam_room_margin", 120))
-		world.cam_follow.bounds = lr.room_rect(ri).grow_individual(edge, 0.0, edge, 0.0)
+		# LR-5: over a room under the open sky the camera may rise
+		# sky_margin_modules above its frame, so the moon sky is not cut off.
+		var up := sky_margin(r, float(_lv("sky_margin_modules", 1)), int(level.get("module_h", 9)), lr.cell)
+		world.cam_follow.bounds = lr.room_rect(ri).grow_individual(edge, up, edge, 0.0)
 	for fi in forks.size():
 		if int(forks[fi].room) == ri:
 			fork_entered.emit(fi)
+
+## LR-5: px the camera may rise above room `r` (a level room dictionary):
+## `modules` module rows for a room under the open sky, else 0. Pure.
+static func sky_margin(r: Dictionary, modules: float, module_h: int, cell: float) -> float:
+	return modules * module_h * cell if bool(r.get("sky", false)) else 0.0
 
 ## True when room `r` lies under the open sky and takes the location's sky look: its
 ## `sky` flag when the level generator sets one (level review LR-3 / LR-40),

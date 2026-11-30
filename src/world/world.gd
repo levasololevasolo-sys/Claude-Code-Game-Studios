@@ -441,6 +441,10 @@ func _ready() -> void:
 			var ssd: Node = (load("res://tests/integration/world/surface_shot_driver.gd") as GDScript).new()
 			ssd.set("out_dir", a.trim_prefix("--surface-shots="))
 			add_child(ssd)
+		elif a.begins_with("--izba-shots="):
+			var izd: Node = (load("res://tests/integration/world/izba_shot_driver.gd") as GDScript).new()
+			izd.set("out_dir", a.trim_prefix("--izba-shots="))
+			add_child(izd)
 		elif a.begins_with("--late-shots="):
 			var lsd: Node = (load("res://tests/integration/world/late_levels_shot_driver.gd") as GDScript).new()
 			lsd.set("out_dir", a.trim_prefix("--late-shots="))
@@ -984,7 +988,7 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 		# LR-10: a lone mark is no formation: no recipe, its own kind below.
 		var rec := PackRecipes.pick(rng, recipes, tier, k, n, intro, rcfg) if spot == "" else {}
 		var kinds: Array[String] = []
-		var lone_kind := spot_mob_kind(spot, intro, table, k) if not intro.is_empty() else ""
+		var lone_kind := spot_mob_kind(spot, intro, table, k, i) if not intro.is_empty() else ""
 		if lone_kind != "":
 			for j in n:
 				kinds.append(lone_kind)
@@ -1055,6 +1059,9 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 		if ch.vault:
 			ch.seal = String((level.rooms[int(c.room)] as Dictionary).get("seal", ""))
 		ch.position = lr.cell_floor(c.c)
+		for h: Node in lr.get_children():
+			if h is IzbaHouse:
+				ch.position = (h as IzbaHouse).clear_spot(ch.position, lr)
 		add_child(ch)
 	for wl: Dictionary in level.walls:
 		var bw := BreakableWall.new()
@@ -1280,8 +1287,8 @@ func spawn_enemy(e: Enemy, at: Vector2, pack_id: int, sleeping: bool, rng_seed: 
 ## LR-10: the kind of a lone mark among the kinds open at room `k` (`intro`:
 ## kind -> first k): an archer nest N takes a ranged walker, an ambush A an
 ## ambusher (else any walker); a lone e and a mini-scene m take the pack's
-## kinds (""). Pure.
-static func spot_mob_kind(spot: String, intro: Dictionary, table: Dictionary, k: int) -> String:
+## kinds (""). `pick` chooses among the kinds that fit (pack index). Pure.
+static func spot_mob_kind(spot: String, intro: Dictionary, table: Dictionary, k: int, pick: int = 0) -> String:
 	var want := ""
 	match spot:
 		"N":
@@ -1292,12 +1299,15 @@ static func spot_mob_kind(spot: String, intro: Dictionary, table: Dictionary, k:
 			return ""
 	var ids: Array = intro.keys()
 	ids.sort()
+	var fit: Array = []
 	for id: String in ids:
 		var row: Dictionary = table.get(id, {})
 		if int(intro[id]) <= k and not bool(row.get("flies", false)) and String(row.get("pack_role", "")) == want \
 				and String(row.get("spot", "")) == "":
-			return id
-	return ""
+			fit.append(id)
+	# re-review 2026-11-30: not always the first by name; `pick` (the pack
+	# index) spreads the nests and ambushes of a level over every kind that fits.
+	return "" if fit.is_empty() else String(fit[posmod(pick, fit.size())])
 
 ## CD-4 «Первый забег показывает правило»: the first run's room_n-th fight room
 ## (encounters.json first_nav) gets one scripted Навий beside its pack. Pure pick

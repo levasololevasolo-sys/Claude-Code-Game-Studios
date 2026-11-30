@@ -129,6 +129,10 @@ func _draw_glow() -> void:
 	var art := current_tex()
 	if art:
 		if ph == "idle":
+			# a vent always reads as one: a slow ember glow in its mouth
+			var a := 0.25 + 0.15 * sin(t * 3.0 + offset)
+			_glow.draw_circle(Vector2(0, -10), cell * 0.35, Color(1.0, 0.45, 0.15, a * 0.5))
+			_glow.draw_circle(Vector2(0, -8), cell * 0.18, Color(1.0, 0.7, 0.3, a))
 			return
 		# what comes out of the well: smoke at its own size, fire up to the column height
 		var sz := PieceArt.size_of(art)
@@ -138,6 +142,8 @@ func _draw_glow() -> void:
 		var fw := sz.x * (FLAME_W if ph == "burn" else 1.0)
 		_glow.draw_texture_rect_region(art, Rect2(-fw * 0.5, top, fw, -bh + 3.0 - top), Rect2(0, 0, art.get_width(), y0))
 		return
+	if ph == "idle":
+		_glow.draw_circle(Vector2(0, -6), cell * 0.25, Color(1.0, 0.45, 0.15, 0.2 + 0.1 * sin(t * 3.0 + offset)))
 	if ph == "warn":
 		for i in 4:
 			var y := -fmod(t * 120.0 + i * 25.0, 100.0)

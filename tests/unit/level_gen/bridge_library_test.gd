@@ -138,14 +138,14 @@ func test_vent_cycle_has_a_telegraph_before_the_fire() -> void:
 	var warn := float(lv.vent_warn)
 	var burn := float(lv.vent_burn)
 	assert_float(c).is_equal(3.0)
-	assert_float(warn).is_equal(0.6)
+	assert_float(warn).is_equal(0.9)  # 0.6 -> 0.9: bot 7c, the tell was too short on L4
 	assert_str(FireVent.phase_at(0.1, c, warn, burn)).is_equal("idle")
 	assert_str(FireVent.phase_at(c - burn - warn + 0.01, c, warn, burn)).is_equal("warn")
 	assert_str(FireVent.phase_at(c - burn + 0.01, c, warn, burn)).is_equal("burn")
 	assert_str(FireVent.phase_at(c + 0.1, c, warn, burn)).is_equal("idle")
 
-func test_fire_costs_15_percent_and_never_marks_a_span_safe() -> void:
-	assert_float(SmorodinaFire.touch_damage(120.0, _tune().level)).is_equal_approx(18.0, 0.001)
+func test_fire_costs_10_percent_and_never_marks_a_span_safe() -> void:
+	assert_float(SmorodinaFire.touch_damage(120.0, _tune().level)).is_equal_approx(12.0, 0.001)
 	var grid := { Vector2i(0, 0): "#", Vector2i(1, 0): "R", Vector2i(2, 0): "#", Vector2i(3, 0): "f" }
 	var at := func(c: Vector2i) -> String: return String(grid.get(c, "."))
 	assert_bool(SmorodinaFire.safe_floor(at, Vector2i(0, 0))).is_true()

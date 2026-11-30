@@ -56,19 +56,32 @@ func place() -> void:
 		var hs := s + int(run[0]) * 37 + int(run[2]) * 59
 		if n < 3 or Room._h(hs, 11) >= chance:
 			continue
-		var name := String(names[int(Room._h(hs, 12) * names.size()) % names.size()])
-		var sp: Dictionary = (m.get("species", {}) as Dictionary).get(name, {})
-		if sp.is_empty():
-			continue
-		var x := (float(run[0]) + 0.5 + Room._h(hs, 13) * (n - 1)) * c
-		var y := float(run[2]) * c
-		if String(sp.kind) == "flyer":
-			y -= 50.0 + Room._h(hs, 14) * 70.0
-		for f: Variant in (sp.get("idle", []) as Array) + (sp.get("move", []) as Array):
-			_texture(String(f))  # now, not in _draw (would stay blank)
-		items.append({ "name": name, "kind": String(sp.kind), "h": float(sp.h), "pos": Vector2(x, y), "home": Vector2(x, y),
-			"face": 1.0 if Room._h(hs, 15) < 0.5 else -1.0, "state": "idle", "t": Room._h(hs, 16) * 3.0, "f": 0,
-			"a": 1.0, "vel": Vector2.ZERO })
+		_add(m, names, run, hs, c)
+	# LR-26: every room has at least one living thing, on its longest floor.
+	if items.is_empty():
+		var best: Array = []
+		for run: Array in decor.floor_runs():
+			if best.is_empty() or int(run[1]) - int(run[0]) > int(best[1]) - int(best[0]):
+				best = run
+		if not best.is_empty() and int(best[1]) - int(best[0]) >= 3:
+			_add(m, names, best, s + int(best[0]) * 37 + int(best[2]) * 59, c)
+
+## One critter on floor run `run` ([x0, x1, y] cells), picked by hash `hs`.
+func _add(m: Dictionary, names: Array, run: Array, hs: int, c: float) -> void:
+	var n := int(run[1]) - int(run[0])
+	var name := String(names[int(Room._h(hs, 12) * names.size()) % names.size()])
+	var sp: Dictionary = (m.get("species", {}) as Dictionary).get(name, {})
+	if sp.is_empty():
+		return
+	var x := (float(run[0]) + 0.5 + Room._h(hs, 13) * (n - 1)) * c
+	var y := float(run[2]) * c
+	if String(sp.kind) == "flyer":
+		y -= 50.0 + Room._h(hs, 14) * 70.0
+	for f: Variant in (sp.get("idle", []) as Array) + (sp.get("move", []) as Array):
+		_texture(String(f))  # now, not in _draw (would stay blank)
+	items.append({ "name": name, "kind": String(sp.kind), "h": float(sp.h), "pos": Vector2(x, y), "home": Vector2(x, y),
+		"face": 1.0 if Room._h(hs, 15) < 0.5 else -1.0, "state": "idle", "t": Room._h(hs, 16) * 3.0, "f": 0,
+		"a": 1.0, "vel": Vector2.ZERO })
 
 ## Advances every critter by dt with the hero at `at` (world px); drops the
 ## ones that have run off and faded. Returns how many are fleeing.
