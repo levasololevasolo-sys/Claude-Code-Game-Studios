@@ -389,6 +389,83 @@
    ]
   }
  },
+ "viy": {
+  "dead_hands": {
+   "cell": [
+    170,
+    167
+   ],
+   "frames": 9,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/viy/dead_hands.png",
+   "phases": [
+    [
+     "in",
+     3
+    ],
+    [
+     "loop",
+     3
+    ],
+    [
+     "out",
+     3
+    ]
+   ]
+  },
+  "fist_quake": {
+   "cell": [
+    339,
+    255
+   ],
+   "frames": 4,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/viy/fist_quake.png",
+   "phases": []
+  },
+  "gaze": {
+   "cell": [
+    204,
+    93
+   ],
+   "frames": 10,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/viy/gaze.png",
+   "phases": [
+    [
+     "in",
+     3
+    ],
+    [
+     "loop",
+     4
+    ],
+    [
+     "out",
+     3
+    ]
+   ]
+  },
+  "grave_slab": {
+   "cell": [
+    348,
+    240
+   ],
+   "frames": 4,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/viy/grave_slab.png",
+   "phases": [
+    [
+     "whole",
+     1
+    ],
+    [
+     "crack",
+     3
+    ]
+   ]
+  }
+ },
  "yaga": {
   "broom_fire": {
    "cell": [

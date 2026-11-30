@@ -4,12 +4,12 @@
    "anims": {
     "attack1": {
      "fps": 8,
-     "frames": 4,
+     "frames": 8,
      "loop": true
     },
     "attack2": {
      "fps": 8,
-     "frames": 6,
+     "frames": 7,
      "loop": true
     },
     "attack3": {
@@ -19,12 +19,12 @@
     },
     "death": {
      "fps": 8,
-     "frames": 7,
+     "frames": 10,
      "loop": false
     },
     "hurt": {
      "fps": 8,
-     "frames": 2,
+     "frames": 3,
      "loop": false
     },
     "idle": {
@@ -34,16 +34,16 @@
     },
     "kneel": {
      "fps": 8,
-     "frames": 4,
+     "frames": 6,
      "loop": false
     },
     "move": {
      "fps": 9,
-     "frames": 6,
+     "frames": 4,
      "loop": true
     }
    },
-   "cell_h": 395,
+   "cell_h": 393,
    "foot": 0.9465,
    "h": 210
   }

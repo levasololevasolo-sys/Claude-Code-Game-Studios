@@ -56,15 +56,16 @@ func _run() -> void:
 
 func _one(id: String, strips: Dictionary) -> void:
 	_note("--- %s (%d strips)" % [id, strips.size()])
-	var lw := LairBoss.arena_w(id)
-	_w.tier = int(Tune.row("bosses", id).get("tier", 2))
+	var mini := not Tune.table("bosses").has(id)
+	var lw := Tune.f("lair_room_w") if mini else LairBoss.arena_w(id)
+	_w.tier = int(MiniBossRules.row(Tune.table(MiniBossRules.TABLE), id).tier) if mini else int(Tune.row("bosses", id).get("tier", 2))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
 	_w.start_room({ "w": lw, "plats": [], "packs": [], "portal": false, "lair": true }, rng)
 	await _frames(3)
 	var p := _w.player
 	p.scripted = true
-	var boss: LairBoss = LairBoss.make(id)
+	var boss: LairBoss = MiniBoss.make_mb(id) if mini else LairBoss.make(id)
 	var g := Tune.f("ground_y")
 	_w.spawn_enemy(boss, Vector2(lw * 0.8, g), 0, false, 4242)
 	p.position = Vector2(lw * 0.3, g)
@@ -133,6 +134,8 @@ func _hazards(id: String, boss: LairBoss, hx: float, g: float) -> Array[Dictiona
 			out.append({ "kind": "woe", "x": hx + 220.0, "t": ww * 0.6, "hit": true })
 			out.append({ "kind": "woe", "x": hx + 450.0, "t": ww + boss.stat("woe_act") * 0.5, "hit": true })
 			out.append({ "kind": "wave", "x": hx - 250.0, "dir": -1, "t": 1.0, "hit": true, "v": 300.0 })
+		"viy":
+			out.append({ "kind": "mzone", "look": "slam", "x": hx + 300.0, "w": 200.0, "h": 120.0, "t": 1.0 + 0.15, "warn": 1.0, "act": 0.4, "hit": true })
 		"yaga":
 			out.append({ "kind": "flask", "p": Vector2(hx + 150.0, g - 260.0), "v": Vector2(200.0, -50.0), "t": 9.0, "brew": "poison" })
 			out.append({ "kind": "flask", "p": Vector2(hx + 300.0, g - 330.0), "v": Vector2(-260.0, 60.0), "t": 9.0, "brew": "slow", "win": true })
@@ -156,6 +159,8 @@ func _moves(id: String, boss: LairBoss, hx: float, g: float) -> Array[Dictionary
 			boss.position = Vector2(hx + 520.0, g)
 			boss.face = -1
 			out.append({ "st": "gaze", "t": 0.8, "gaze_ang": PI - 0.35, "shot": "gaze" })
+	if id == "viy":
+		out.append({ "st": "beam", "t": 0.8, "beam_on": true, "beam_ang": PI - 0.3, "shot": "gaze" })
 	if id == "koschei":
 		out.append({ "st": "idle", "t": 0.0, "tele_t": boss.stat("p1_tele_warn") * 0.5, "tele_x": hx - 260.0, "shot": "tele" })
 	return out
