@@ -1,0 +1,35 @@
+level 16000 x 9360 px, view (1280.0, 720.0); tallest room 16 [P: (8960.0, 3240.0), S: (640.0, 1080.0)], widest room 11 [P: (8320.0, 2880.0), S: (2560.0, 360.0)]
+fall column x 263 cells 37..79
+fall step 0 hero (10540.0, 1583.0) vel (0.0, 307.0) frame 0.14, 0.60
+fall step 20 hero (10540.0, 3200.0) vel (0.0, 0.0) frame 0.53, 0.86
+screenshot cam-fall-20.png
+fall step 40 hero (10540.0, 3200.0) vel (0.0, 0.0) frame 0.53, 0.86
+screenshot cam-fall-45.png
+fall step 60 hero (10540.0, 3200.0) vel (0.0, 0.0) frame 0.53, 0.86
+screenshot cam-fall-70.png
+fall step 80 hero (10540.0, 3200.0) vel (0.0, 0.0) frame 0.53, 0.86
+fall step 100 hero (10540.0, 3200.0) vel (0.0, 0.0) frame 0.53, 0.86
+screenshot cam-fall-100.png
+OK   fall frame x 0.53..0.53 y 0.69..0.86
+run step 0 hero (8571.0, 3200.0) vel (263.0, 0.0) frame 0.18, 0.86
+run step 20 hero (9294.0, 3258.0) vel (360.0, 498.0) frame 0.43, 0.94
+screenshot cam-run-30.png
+run step 40 hero (9546.0, 3560.0) vel (0.0, 0.0) frame 0.60, 0.61
+run step 60 hero (9546.0, 3560.0) vel (0.0, 0.0) frame 0.60, 0.61
+run step 80 hero (9546.0, 3560.0) vel (0.0, 0.0) frame 0.60, 0.61
+screenshot cam-run-90.png
+run step 100 hero (9546.0, 3560.0) vel (0.0, 0.0) frame 0.60, 0.61
+run step 120 hero (9546.0, 3560.0) vel (0.0, 0.0) frame 0.60, 0.61
+run step 140 hero (9546.0, 3560.0) vel (0.0, 0.0) frame 0.60, 0.61
+run step 160 hero (9546.0, 3560.0) vel (0.0, 0.0) frame 0.60, 0.61
+screenshot cam-run-160.png
+run step 180 hero (9546.0, 3560.0) vel (0.0, 0.0) frame 0.60, 0.61
+FAIL run frame x 0.41..0.60 y 0.22..0.94
+rise step 0 hero (10540.0, 3075.0) vel (0.0, -56.0) frame 0.51, 0.71
+rise step 20 hero (10540.0, 2174.0) vel (0.0, -56.0) frame 0.38, 0.92
+screenshot cam-rise-25.png
+rise step 40 hero (10540.0, 1557.0) vel (0.0, 230.0) frame 0.22, 0.58
+rise step 60 hero (10540.0, 1557.0) vel (0.0, 230.0) frame 0.22, 0.58
+screenshot cam-rise-60.png
+FAIL rise frame x 0.21..0.38 y 0.50..0.95
+screenshot fog-wave.png
