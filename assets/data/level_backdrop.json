@@ -76,7 +76,7 @@
     "cave_tex": "res://assets/art/backgrounds/forest/cave_far.webp",
     "cave_mid_tex": "res://assets/art/backgrounds/forest/cave_mid.webp",
     "cave_fit_room": true,
-    "cave_fit_rows": 1.0,
+    "cave_fit_rows": 2.0,
     "landmarks_off": [
       "giant_pine",
       "idol",
@@ -128,7 +128,7 @@
     "cave_tex": "res://assets/art/backgrounds/frost/cave_far.webp",
     "cave_mid_tex": "res://assets/art/backgrounds/frost/cave_mid.webp",
     "cave_fit_room": true,
-    "cave_fit_rows": 1.0,
+    "cave_fit_rows": 2.0,
     "landmarks_off": [
       "ice_spire",
       "frozen_idol",
@@ -232,7 +232,7 @@
     "cave_tex": "res://assets/art/backgrounds/koschei/cave_far.webp",
     "cave_mid_tex": "res://assets/art/backgrounds/koschei/cave_mid.webp",
     "cave_fit_room": true,
-    "cave_fit_rows": 1.0,
+    "cave_fit_rows": 2.0,
     "landmarks_off": [
       "stilt_hut",
       "dead_oak",
