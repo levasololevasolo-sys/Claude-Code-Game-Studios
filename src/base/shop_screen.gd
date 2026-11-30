@@ -233,7 +233,7 @@ func _draw() -> void:
 		var sub := String(row.get("sub", ""))
 		if not en and String(row.get("note", "")) != "":
 			sub += "   — " + String(row.note)
-		draw_string(font, r.position + Vector2(20, 70), Loc.t(sub), HORIZONTAL_ALIGNMENT_LEFT, WIDTH - 40, 22, (C_GOLD if bool(row.get("taken", false)) else C_DIM) if en else Color("#C2502A"))
+		draw_string(font, r.position + Vector2(20, 70), Loc.t(sub), HORIZONTAL_ALIGNMENT_LEFT, WIDTH - 40, 22, (C_GOLD if bool(row.get("taken", false)) else C_DIM) if en or String(row.get("note", "")) == "" else Color("#C2502A"))
 	if status != "":
 		draw_string(font, Vector2(LEFT, h + 20), Loc.t(status), HORIZONTAL_ALIGNMENT_LEFT, WIDTH, 26, Color("#C2502A"))
 	draw_string(font, Vector2(0, 1040), Loc.t("↑↓ / ←→ выбрать · Enter / E / A — взять · Esc — уйти") + ((" · " + Loc.t(alt_hint)) if alt_hint != "" else ""), HORIZONTAL_ALIGNMENT_CENTER, size.x, 24, C_DIM)

@@ -119,9 +119,18 @@ func lines() -> PackedStringArray:
 	out.append_array(legacy_lines(summary, Navi.table(), Legacy.table()))
 	var bank: Variant = summary.get("bank_after", null)
 	if bank is Dictionary and not (bank as Dictionary).is_empty():
-		var goal := ShopRules.next_goal(MetaState.from_dict(bank), Tune.table("armor"))
+		var bm := MetaState.from_dict(bank)
+		var goal := ShopRules.next_goal(bm, Tune.table("armor"))
 		if goal != "":
 			out.append(goal)
+		# Кудель Пряхи (ТЗ-LO-01 rule 8): the nearest task, the run's weapon first.
+		var run_arm: Dictionary = (summary.get("run", {}) as Dictionary).get("arm", {})
+		var kl := KudelRules.summary_line(bm, KudelRules.table(), KudelRules.body_of(String(run_arm.get("id", bm.weapon))))
+		if kl != "":
+			out.append(kl)
+		var nk: Array = summary.get("kudel_new", [])
+		if not nk.is_empty():
+			out.append("Кудель: выполнено %d — награда ждёт у Пряхи" % nk.size())
 	out.append_array(GrudgeRules.summary_lines(summary.get("grudge", {}), Tune.table("grudge")))
 	if not bool(summary.get("saved", false)):
 		out.append("Сохранение НЕ записано — см. журнал")
@@ -177,7 +186,7 @@ func _draw() -> void:
 	var tcfg := Tune.table("run_towel")
 	var tr: Array = tcfg.get("rect", [150, 96, 300, 900])
 	var ms := towel()
-	RunTowel.draw(self, Rect2(float(tr[0]), float(tr[1]), float(tr[2]), float(tr[3])), ms, tcfg)
+	RunTowel.draw(self, Rect2(float(tr[0]), float(tr[1]), float(tr[2]), float(tr[3])), ms, tcfg, towel_pattern())
 	_draw_legend(font, ms, tcfg)
 	# Lines shrink a little when there are many, so the button stays clear.
 	var ls := PackedStringArray()
@@ -222,6 +231,15 @@ func bylina() -> PackedStringArray:
 	var flags: Dictionary = (bank.get("story", {}) as Dictionary).get("flags", {}) if bank.get("story", {}) is Dictionary else {}
 	var f := Bylina.facts(summary, gods, "Ждан" if flags.has("hero_named") else "Нитка")
 	return Bylina.compose(Tune.table("bayun"), f, int(f.get("runs", 0)))
+
+## Colours of the Кудель rushnik pattern this towel wears (the last taken, from
+## the bank after the run); [] for none.
+func towel_pattern() -> Array[Color]:
+	var bank: Variant = summary.get("bank_after", null)
+	if not bank is Dictionary or (bank as Dictionary).is_empty():
+		return []
+	var kt := KudelRules.table()
+	return KudelRules.rushnik_colors(KudelRules.towel_pattern(MetaState.from_dict(bank)), kt)
 
 ## Motifs of the towel for this summary (RunTowel.motifs).
 func towel() -> Array[Dictionary]:

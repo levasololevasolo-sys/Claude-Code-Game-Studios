@@ -54,6 +54,9 @@ func setup(p_world: World, p_meta: MetaState) -> void:
 	if meta.wins > 0:
 		Legacy.state(meta)  # an old winning save gets its tree (navi-legacy §5 edge 2)
 	var freed := _free_captives()
+	# Кудель Пряхи (ТЗ-LO-01 edge 3): an old save counts what it already did.
+	KudelRules.evaluate(meta, KudelRules.table())
+	print("[base] ", KudelRules.log_line(meta, KudelRules.table()))
 	for row: Dictionary in station_rows():
 		if not station_open(row, meta):
 			continue
@@ -379,7 +382,10 @@ func _physics_process(_dt: float) -> void:
 	var n := nearest()
 	for s in stations:
 		s.near = s == n
-		s.afford = StationMarks.affordable(station_kind(s.row, meta), meta, Tune.table("base"), Tune.table("armor"))  # И-8 «⟡»
+		var sk := station_kind(s.row, meta)
+		s.afford = StationMarks.affordable(sk, meta, Tune.table("base"), Tune.table("armor"))  # И-8 «⟡»
+		if sk == "dolya" and not s.spark and KudelRules.pending(meta, KudelRules.table()) > 0:
+			s.spark = true  # Кудель: a reward waits («!», the one news queue of UX-3)
 		if world and world.player:
 			s.face = signf(world.player.position.x - s.position.x) if world.player.position.x != s.position.x else 1.0
 	if n and screen == null and story == null and not world.player.scripted and Input.is_action_just_pressed(&"interact"):
@@ -389,9 +395,19 @@ func _physics_process(_dt: float) -> void:
 ## (Пряха's paid threads after the first Горыныч, design/gdd/dolya-late-threads.md §3.6),
 ## else its "kind". Pure.
 static func station_kind(row: Dictionary, m: MetaState) -> String:
-	if String(row.get("menu", "")) == "threads" and m != null and DolyaThreads.menu_open(m, DolyaThreads.table()):
-		return "threads"
+	if String(row.get("menu", "")) == "threads" and m != null:
+		# Кудель Пряхи (ТЗ-LO-01 rule 4): once a run is done the Пряха has a menu
+		# of «Кудель» and, after the first Горыныч, «Нити».
+		if kudel_open(m):
+			return "dolya"
+		if DolyaThreads.menu_open(m, DolyaThreads.table()):
+			return "threads"
 	return String(row.get("kind", "talk"))
+
+## True when the Пряха keeps the «Кудель»: after the first run (the first visit
+## stays a plain talk, edge 9) and when the table has tasks. Pure.
+static func kudel_open(m: MetaState) -> bool:
+	return m.runs >= 1 and not KudelRules.tasks(KudelRules.table()).is_empty()
 
 ## Uses station `id`: the gate, or the NPC's talk (talk_queue: its unlock
 ## news, its picked line, then its lead lines) and then its menu.
@@ -603,6 +619,9 @@ func _open_menu(kind: String) -> void:
 	if kind == "threads":
 		_open_threads(0)
 		return
+	if kind == "dolya":
+		_open_dolya(0)
+		return
 	var scr := ShopScreen.new()
 	scr.bank_fn = _bank
 	match kind:
@@ -800,6 +819,71 @@ func _open_treba(sel: int) -> void:
 			_changed()
 	scr.closed.connect(func() -> void: screen = null)
 	_show(scr)
+
+## The Пряха's menu (ТЗ-LO-01 rule 4): «Кудель», then «Нити» once they open.
+func _open_dolya(sel: int) -> void:
+	var kt := KudelRules.table()
+	var threads := DolyaThreads.menu_open(meta, DolyaThreads.table())
+	var st := _station("dolya")
+	var scr := ShopScreen.new()
+	scr.title = String(named_row(st.row, meta).get("name", "Пряха") if st else "Пряха")
+	scr.bank_fn = _bank
+	scr.rows_fn = func() -> Array:
+		var n := KudelRules.pending(meta, kt)
+		var r: Array = [{ "text": "Кудель", "sub": ("ждут награды: %d" % n) if n > 0 else "задания Пряхи и награды за них", "enabled": true, "taken": n > 0 }]
+		if threads:
+			r.append({ "text": "Нити", "sub": "Пряха спрядёт за дар", "enabled": true })
+		return r
+	scr.sel = sel
+	scr.pick_fn = func(i: int) -> void:
+		if i == 0:
+			scr.close()
+			_open_kudel.call_deferred(0)
+		elif i == 1 and threads:
+			scr.close()
+			_open_threads.call_deferred(0)
+	scr.closed.connect(func() -> void: screen = null)
+	_show(scr)
+
+## The «Кудель» list (ТЗ-LO-01): done tasks on top with «Забрать»; a pick takes
+## the reward (a Пряха word plays as a box, the menu opens again after it).
+func _open_kudel(sel: int) -> void:
+	var kt := KudelRules.table()
+	var body := KudelRules.body_of(meta.weapon)
+	var scr := ShopScreen.new()
+	scr.title = "Кудель Пряхи"
+	scr.bank_fn = func() -> String:
+		var s := KudelRules.state(meta)
+		return "Взято наград: %d из %d · угли %d   Жар-цвет %d" % [(s.claimed as Dictionary).size(), KudelRules.tasks(kt).size(), meta.embers, Legacy.fern(meta)]
+	scr.rows_fn = func() -> Array: return KudelRules.rows(meta, kt, body)
+	scr.sel = sel
+	scr.pick_fn = func(i: int) -> void:
+		var list := KudelRules.shown(meta, kt, body)
+		if i >= list.size():
+			return
+		var id := String((list[i] as Dictionary).get("id", ""))
+		var got := KudelRules.claim(meta, id, kt)
+		if got.is_empty():
+			return
+		Events.picked.emit("kudel", list.map(func(x: Dictionary) -> String: return String(x.get("id", ""))), id, {})
+		_changed()
+		print("[base] kudel claimed %s: %s" % [id, got])
+		scr.status = "Забрано: " + KudelRules.reward_text(got, kt)
+		if String(got.get("type", "")) == "line" and String(got.get("text", "")) != "":
+			scr.close()
+			_kudel_word.call_deferred(String(got.text), i)
+	scr.closed.connect(func() -> void: screen = null)
+	_show(scr)
+
+## The Пряха says a «Кудель» word (reward type line), then the list opens again.
+func _kudel_word(text: String, sel: int) -> void:
+	var box := DialogueBox.new()
+	box.speaker = String(named_row(_station("dolya").row, meta).get("name", "Пряха")) if _station("dolya") else "Пряха"
+	box.text = text
+	box.closed.connect(func() -> void:
+		screen = null
+		_open_kudel.call_deferred(sel))
+	_show(box)
 
 ## The Пряха's «Нити» menu (dolya-late-threads.md §3.7) with row `sel`
 ## highlighted: a bought thread replays its scene, an open affordable one is
@@ -1109,8 +1193,14 @@ func _offering_alt_row(off: Dictionary, res: String) -> Dictionary:
 ## «Пепел 4 из 6 · углей ×1.4» for the Пророк's bank line.
 func _ash_line(at: Dictionary) -> String:
 	var v: Dictionary = meta.story.get("vows", {})
-	return "Пепел %d из %d · угли в забеге ×%.1f · лучшая победа: Пепел %d" % [Ash.points_of(v, at), Ash.cap(meta.wins, at, meta.bosses_beaten()),
+	var line := "Пепел %d из %d · угли в забеге ×%.1f · лучшая победа: Пепел %d" % [Ash.points_of(v, at), Ash.cap(meta.wins, at, meta.bosses_beaten()),
 		Ash.embers_of(v, at), int(meta.story.get("ash_best", 0))]
+	# Кудель Пряхи (ТЗ-LO-01): the best Пепел won with the weapon in hand.
+	var body := KudelRules.body_of(meta.weapon)
+	var bname := String(((KudelRules.table().get("bodies", {}) as Dictionary).get(body, {}) as Dictionary).get("name", ""))
+	if bname != "":
+		line += " · %s: Пепел %d" % [bname, int((KudelRules.state(meta).ash_body as Dictionary).get(body, 0))]
+	return line
 
 func _ash_rows(at: Dictionary, vids: Array[String]) -> Array:
 	var v: Dictionary = meta.story.get("vows", {})

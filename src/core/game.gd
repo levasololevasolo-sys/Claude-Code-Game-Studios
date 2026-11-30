@@ -174,6 +174,11 @@ func end_run(outcome: String) -> Dictionary:
 		int(summary.ash), passives, Legacy.table())
 	if outcome == "win":
 		Navi.on_win(meta, Navi.table())
+	# Кудель Пряхи (ТЗ-LO-01): the best Пепел per weapon body, then the tasks met.
+	var daily_run := run != null and run.daily > 0
+	if outcome == "win" and run and not daily_run:
+		KudelRules.note_win(meta, KudelRules.body_of(String(run.arm.get("id", meta.weapon))), int(summary.ash))
+	summary["kudel_new"] = KudelRules.evaluate(meta, KudelRules.table(), daily_run)
 	summary["navi_after"] = Navi.picked(meta)
 	summary["navi_max_after"] = Navi.reached(meta)
 	# Сюжет слоями: the Пророк's виток lines answer the виток just opened (event navi_new).
