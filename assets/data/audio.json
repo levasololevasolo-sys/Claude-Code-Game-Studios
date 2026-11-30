@@ -462,15 +462,6 @@
 			"pitch": 0.03,
 			"cd": 0.03
 		},
-		"ui_confirm": {
-			"files": [
-				"ui_confirm_gold"
-			],
-			"bus": "UI",
-			"db": -12.0,
-			"pitch": 0.0,
-			"cd": 0.1
-		},
 		"ui_hover_wood": {
 			"prio": 0,
 			"files": [
@@ -2049,6 +2040,9 @@
 		"p3_boost": 2.0,
 		"mb_boost": 2.0,
 		"hush_fade": 1.5,
+		"scene_fade": 2.0,
+		"summary_duck_db": -9.0,
+		"_scenes_note": "audio-director AU-01: scenes.json <scene>.music {beat: track key}, \"*\" = at the scene start, \"\" = silence over scene_fade s (the ambient stays), \"keep\" or no field = the music goes on. MusicPlayer.on_scene / on_beat. stg_run_win plays on the run summary of a win; over finale / base it ducks by summary_duck_db instead of stopping the theme.",
 		"beats_per_bar": 4,
 		"duck_attack": 0.08,
 		"duck_release": 0.6,
@@ -2087,6 +2081,18 @@
 			"haven": {
 				"file": "mus_haven",
 				"db": -11.0
+			},
+			"story_bridge": {
+				"file": "mus_story_bridge",
+				"db": -12.0
+			},
+			"story_chamber": {
+				"file": "mus_story_chamber",
+				"db": -14.0
+			},
+			"finale": {
+				"file": "mus_finale",
+				"db": -10.0
 			},
 			"swamp": {
 				"file": "mus_swamp",

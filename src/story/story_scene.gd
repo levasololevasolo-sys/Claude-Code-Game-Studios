@@ -18,6 +18,9 @@ extends Node
 signal finished
 ## A step started (index, step) — the story check listens.
 signal step_started(i: int, step: Dictionary)
+## Music beat (audio-director AU-01): "*" at the start, "step_<i>" on each step
+## played; MusicPlayer.on_beat reads scenes.json <story_id>.music[name].
+signal beat(name: String)
 
 var world: Node
 var meta: MetaState
@@ -35,6 +38,8 @@ var needle: bool = false
 var played: Array = []
 ## Id of the navi_scenes.json scene (navi() scenes), "" for the old ones.
 var scene_id: String = ""
+## scenes.json id of a named() / first_win() scene (its `music` row), "" otherwise.
+var story_id: String = ""
 ## Speaker names / colours: navi_scenes.json first, scenes.json as fallback.
 var names: Dictionary = {}
 var colours: Dictionary = {}
@@ -56,6 +61,7 @@ static func named(p_world: Node, p_meta: MetaState, id: String, p_black: bool = 
 	var row: Dictionary = Tune.table("scenes").get(id, {})
 	var s := StoryScene.new()
 	s.name = "StoryScene_" + id
+	s.story_id = id
 	s.world = p_world
 	s.meta = p_meta
 	s.steps = row.get("steps", [])
@@ -68,6 +74,7 @@ static func named(p_world: Node, p_meta: MetaState, id: String, p_black: bool = 
 static func first_win(p_world: Node, p_meta: MetaState) -> StoryScene:
 	var row: Dictionary = Tune.table("scenes").get("first_win", {})
 	var s := StoryScene.new()
+	s.story_id = "first_win"
 	s.world = p_world
 	s.meta = p_meta
 	s.steps = row.get("steps", [])
@@ -152,6 +159,7 @@ func _ready() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
+	beat.emit("*")
 	if delay > 0.0:
 		await get_tree().create_timer(delay, false).timeout
 		if hold:
@@ -163,6 +171,7 @@ func _run() -> void:
 			continue
 		played.append(steps[i])
 		step_started.emit(i, steps[i])
+		beat.emit("step_%d" % i)
 		await play_step(steps[i])
 		# a step's own "sets" land as soon as it played (first_win: Доля names
 		# him, so his answer at step 12 is already Ждан's, not Нитка's)

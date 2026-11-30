@@ -323,7 +323,8 @@ func _sec(key: String) -> Dictionary:
 func _process(dt: float) -> void:
 	var hero: Player = world.player if world and is_instance_valid(world.player) else null
 	var dk := world.darkness if world else null
-	var active := GameSettings.dark_filter_on and hero != null and hero.amulet != null and dk != null and not dk.calm
+	var active := GameSettings.dark_filter_on and hero != null and hero.amulet != null and dk != null and not dk.calm \
+		and not _in_scene()
 	dawn_t = maxf(0.0, dawn_t - dt)
 	var target := OPEN_HZ
 	if active and dawn_t <= 0.0:
@@ -339,6 +340,14 @@ func _process(dt: float) -> void:
 		_poll_t = float(_sec("presence").get("poll", 0.2))
 		_pick_presence(hero)
 	_follow_presence(dt)
+
+## True while a story scene with music runs (AU-01 edge case 8: the filter
+## stays open, the finale must not sound «from under a blanket»).
+func _in_scene() -> bool:
+	if not _has_audio() or not ("music" in Audio):
+		return false
+	var m: Variant = Audio.get("music")
+	return m is MusicPlayer and (m as MusicPlayer).scene != ""
 
 ## The ambient beds of Audio play on Music; while a room is live they go to Amb.
 func _route_ambient() -> void:

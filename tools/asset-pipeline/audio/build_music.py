@@ -1000,6 +1000,89 @@ def t_boss_yaga():
     choir_chords(mx, prog, 2, 16, vowel="a", gain=0.35, octave=3, a=0.3, r=0.8, only={16, 20, 24, 28})
     return mx
 
+
+# ---------------------------------------------------------------- the story scenes and the Навь layer
+# audio-director TZ AU-01 («мотив моста») and AU-02 (витки Нави слышны). The
+# bridge motif is five quarter notes, F-Ab-C-Bb-Ab in F minor (the prologue,
+# the bridge), F-A-C-Bb-A in F major (the finale): one contour in both modes.
+
+MOTIF_MINOR = "F4:1 Ab4:1 C5:1 Bb4:1 Ab4:4"
+MOTIF_MAJOR = "F4:1 A4:1 C5:1 Bb4:1 A4:4"
+STORY_BRIDGE = dict(bpm=66, bars=64, prog=[("F", "m"), ("Db", "M"), ("Bb", "m"), ("C", "M"), ("F", "m"), ("Ab", "M"), ("Bb", "m"), ("C", "sus4")])
+STORY_CHAMBER = dict(bpm=48, bars=32, bpb=3, prog=[("C", "m"), ("Ab", "M"), ("F", "m"), ("G", "sus4")])
+FINALE = dict(bpm=66, bars=48, prog=[("F", "M"), ("Bb", "M"), ("D", "m"), ("C", "M"), ("F", "M"), ("Bb", "M"), ("C", "sus4"), ("F", "M")])
+
+
+def t_story_bridge():
+    """Prologue and finale walk: F minor, 66 bpm 4/4, 64 bars (116 s), under the
+    lines. A quiet F drone and the bridge motif on the gusli, never thick."""
+    c = STORY_BRIDGE
+    mx = Mix(c["bpm"], c["bars"], seed=121, room=5.5, room_dark=4200, wet=0.45)
+    prog = c["prog"]
+    bed_lira(mx, ["F2", "C3"], 0.42, bright=0.35, buzz=0.05, swell=0.4, seed=21)
+    mx.add_bed(wind(mx.n, mx.loop_n, mx.rng, 150, 700, 0.8), 0.07, rev=0.5)
+    choir_chords(mx, prog, 8, 0, vowel="u", gain=0.38, octave=3, a=3.0, r=3.5)
+    # the motif every 8 bars from bar 4, answered an octave down on the odd ones
+    for k, bar in enumerate(range(4, c["bars"], 8)):
+        seq = MOTIF_MINOR if k % 2 == 0 else "F3:1 Ab3:1 C4:1 Bb3:1 Ab3:4"
+        play_line(mx, seq, bar, "gusli", gain=0.46 if k % 2 == 0 else 0.4, pan=0.2 if k % 2 == 0 else -0.2, rev=0.55, bright=0.75, decay=3.2)
+    # the far bell over the water, every 16 bars
+    for bar in range(0, c["bars"], 16):
+        mx.add(bell(f_of("F4"), mx.rng, "bell", 7.0), mx.t(bar), 0.16, -0.35, 0.85)
+    return mx
+
+
+def t_story_chamber():
+    """Кощей's chamber (koschei_first, koschei_truth, the finale's chamber): C minor,
+    48 bpm 3/4, 32 bars (120 s). One glass harmonica and a choir «у» on C; no
+    pendulum, time has stopped and run out."""
+    c = STORY_CHAMBER
+    mx = Mix(c["bpm"], c["bars"], c["bpb"], seed=131, room=7.5, room_dark=4500, wet=0.5)
+    prog = c["prog"]
+    bed_lira(mx, ["C2"], 0.22, bright=0.25, buzz=0.02, swell=0.5, seed=23)
+    choir_chords(mx, prog, 8, 0, vowel="u", gain=0.5, octave=3, a=4.0, r=4.0)
+    play_line(mx, "G5:3 Ab5:3 G5:3 F5:3 Eb5:6 r:6 C5:3 Eb5:3 D5:3 C5:9 r:6", 4, "glass", gain=0.36, pan=0.1, rev=0.7, a=0.4, r=1.8)
+    play_line(mx, "Eb5:3 F5:3 G5:6 Ab5:3 G5:3 F5:3 Eb5:3 D5:3 C5:12", 18, "glass", gain=0.32, pan=-0.1, rev=0.7, a=0.4, r=1.8)
+    return mx
+
+
+def t_finale():
+    """The souls cross the bridge: F major, 66 bpm 4/4, 48 bars (87 s), a loop.
+    The bridge motif resolved into the major, the whole ensemble."""
+    c = FINALE
+    mx = Mix(c["bpm"], c["bars"], seed=141, room=5.0, room_dark=6500, wet=0.4)
+    prog = c["prog"]
+    bed_lira(mx, ["F2", "C3"], 0.38, bright=0.55, buzz=0.08, swell=0.3, seed=25)
+    choir_chords(mx, prog, 2, 0, vowel="o", gain=0.62, octave=3, a=1.6, r=2.4)
+    arp(mx, prog, 2, [0, 1, 2, 4, 3, 2, 1, 2], 4, 48, octave=3, gain=0.36, step=0.5, bright=0.95, decay=2.6,
+        vel=[1, .6, .7, .9, .7, .6, .7, .6])
+    # the motif in the major: gusli, then flute, then the voices on it
+    play_line(mx, MOTIF_MAJOR + " r:8", 4, "gusli", gain=0.5, pan=0.15, rev=0.5, bright=1.0, decay=3.0)
+    play_line(mx, MOTIF_MAJOR + " C5:1 D5:1 F5:2 E5:2 F5:4 r:4", 12, "flute", gain=0.48, rev=0.55, glide=True)
+    play_line(mx, MOTIF_MAJOR + " r:8 " + "A4:1 C5:1 F5:1 E5:1 D5:4 C5:2 Bb4:2 A4:2 G4:2 F4:8", 24, "voice", gain=0.36, rev=0.7, vowel="a", a=0.35, r=1.5)
+    play_line(mx, "F5:1 A5:1 C6:1 Bb5:1 A5:4 r:4 G5:2 A5:2 F5:4", 36, "flute", gain=0.42, rev=0.6, glide=True)
+    drums(mx, [(0, 0.7, "lo"), (2, 0.4, "tom")], 16, 46, gain=0.3, rev=0.4)
+    for bar in range(0, c["bars"], 8):
+        mx.add(bell(f_of("F5" if bar % 16 == 0 else "C5"), mx.rng, "glass", 5.0), mx.t(bar), 0.2, 0.3, 0.7)
+    return mx
+
+
+def t_navi_layer():
+    """The Навь layer under the location themes (витки Нави): a drone on C, whispers
+    and breath, no rhythm, a 32 s loop (60 bpm, 8 bars of 4), mono. MusicPlayer
+    transposes it to the theme's key and sets its level by виток."""
+    mx = Mix(60, 8, seed=151, room=8.0, room_dark=2500, wet=0.55)
+    bed_lira(mx, ["C1", "C2", "G2"], 0.6, bright=0.2, buzz=0.04, swell=0.6, seed=27)
+    mx.add_bed(wind(mx.n, mx.loop_n, mx.rng, 90, 420, 0.9), 0.22, rev=0.6)  # breath
+    rng = np.random.default_rng(153)
+    for k in range(14):  # whispers at uneven places, never on a grid
+        at = float(rng.uniform(0.0, mx.loop_n / SR - 2.5))
+        nt = ["C3", "Eb3", "G3", "Bb2", "Db3"][int(rng.integers(0, 5))]
+        x = whisper(f_of(nt), float(rng.uniform(1.2, 2.6)), mx.rng, "aeiou"[int(rng.integers(0, 5))])
+        mx.add(x, at, float(rng.uniform(0.35, 0.7)), float(rng.uniform(-0.7, 0.7)), 0.7)
+    return mx
+
+
 TRACKS = {
     "mus_swamp": lambda: t_swamp(False),
     "mus_swamp_cave": lambda: t_swamp(True),
@@ -1019,6 +1102,10 @@ TRACKS = {
     "mus_boss_gorynych": t_boss_gorynych,
     "mus_boss_koschei": t_boss_koschei,
     "mus_boss_yaga": t_boss_yaga,
+    "mus_story_bridge": t_story_bridge,
+    "mus_story_chamber": t_story_chamber,
+    "mus_finale": t_finale,
+    "mus_navi_layer": t_navi_layer,
 }
 # A-08 targets, integrated LUFS: location themes -18, battle themes -16. The
 # Ogg files committed before A-08 were normalised by RMS (-20 / -17 dBFS); their
@@ -1027,11 +1114,16 @@ TRACKS = {
 # on the targets, after which tools/asset-pipeline/audio/loudness_report.py
 # --music-db prints the db column again.
 LOUD = {"mus_boss_kikimora": -16.0, "mus_boss_likho": -16.0, "mus_boss_morena": -16.0,
-        "mus_boss_gorynych": -16.0, "mus_boss_koschei": -16.0, "mus_boss_yaga": -16.0}
+        "mus_boss_gorynych": -16.0, "mus_boss_koschei": -16.0, "mus_boss_yaga": -16.0,
+        # AU-01: the story themes sit under the lines, the finale at battle level; AU-02: the Навь layer
+        "mus_story_bridge": -18.0, "mus_story_chamber": -18.0, "mus_finale": -16.0, "mus_navi_layer": -24.0}
+# Mono files (AU-02: the Навь layer has no stereo image of its own).
+MONO = {"mus_navi_layer"}
 # Vorbis quality: the TZ A-01/A-02 tracks are q6 (~160-192 kbit/s); the older ones
 # stay q5 so a rebuild of them is byte-identical to what ships.
 QUALITY = {k: "6" for k in ("mus_bridge", "mus_bridge_cave", "mus_koschei", "mus_koschei_cave",
-                            "mus_boss_gorynych", "mus_boss_koschei", "mus_boss_yaga")}
+                            "mus_boss_gorynych", "mus_boss_koschei", "mus_boss_yaga",
+                            "mus_story_bridge", "mus_story_chamber", "mus_finale", "mus_navi_layer")}
 
 
 def write_wav(path, x):
@@ -1057,13 +1149,16 @@ def main():
             continue
         mx = fn()
         x = mx.render(LOUD.get(tid, -18.0))
+        if tid in MONO:
+            x = np.repeat(x.mean(axis=0, keepdims=True), 2, axis=0)
+            x *= 10 ** ((LOUD.get(tid, -18.0) - lufs_of(x)) / 20)
         with tempfile.TemporaryDirectory() as td:
             wp = os.path.join(td, tid + ".wav")
             write_wav(wp, x)
             if a.wav:
                 write_wav(os.path.join(a.out, tid + ".wav"), x)
-            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", wp, "-c:a", "libvorbis", "-q:a", QUALITY.get(tid, "5"),
-                            os.path.join(a.out, tid + ".ogg")], check=True)
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", wp, "-c:a", "libvorbis", "-q:a", QUALITY.get(tid, "5")]
+                           + (["-ac", "1"] if tid in MONO else []) + [os.path.join(a.out, tid + ".ogg")], check=True)
         print(f"{tid}: {x.shape[1] / SR:.1f} s, {mx.bpm} bpm, peak {20 * np.log10(np.abs(x).max()):.1f} dB")
 
 

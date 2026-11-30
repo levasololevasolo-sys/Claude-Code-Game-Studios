@@ -107,9 +107,9 @@ func test_on_room_tiers_4_5_and_their_lairs() -> void:
 		m.on_boss_killed()
 		assert_str(m.current).is_equal(["", "", "", "", "bridge", "koschei"][tier])
 
-## «Тема 6» (audit 2026-11-30): the final boss's death plays stg_run_win, which
-## stops the theme, and the location's underground stem must not come back
-## under the victory scenes.
+## «Тема 6» (audit 2026-11-30): the final boss's death stops the theme (the
+## victory scenes bring their own, AU-01), and the location's underground stem
+## must not come back under them.
 func test_final_boss_death_leaves_the_victory_silent() -> void:
 	var m: MusicPlayer = auto_free(MusicScript.new())
 	add_child(m)

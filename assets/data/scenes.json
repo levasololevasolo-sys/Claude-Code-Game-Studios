@@ -28,6 +28,8 @@
     "bayun": "#C8B0E8"
   },
   "prologue": {
+    "music": { "watch": "story_bridge", "meet": "story_bridge", "ask": "keep", "pass": "", "fall": "boss_gorynych", "after": "title" },
+    "music_fade": { "pass": 1.0, "fall": 0.3 },
     "layout_w": 2600,
     "guard_x": 1250,
     "tower_x": 260,
@@ -95,6 +97,7 @@
     ]
   },
   "first_win": {
+    "music": { "*": "base" },
     "steps": [
       {
         "card": "Калинов мост",
@@ -172,6 +175,7 @@
     "ending_wins_min": 4
   },
   "koschei_first": {
+    "music": { "*": "story_chamber" },
     "steps": [
       {
         "card": "Кощеево царство",
@@ -199,6 +203,7 @@
     ]
   },
   "koschei_truth": {
+    "music": { "*": "story_chamber" },
     "steps": [
       {
         "card": "",
@@ -235,6 +240,7 @@
     ]
   },
   "bridge_whole": {
+    "music": { "chamber": "story_chamber", "walk": "story_bridge", "souls": "finale", "ending": "keep", "epilogue": "base" },
     "_note": "§4.1-4.3 staged by Finale (src/story/finale.gd): chamber on black, then the whole bridge on the look of location 4 — the hero walks left from far_x to near_x (walk only), stops by himself for mid_stop s at mid_x, the Змей's back rises once if gorynych_freed; at the near end the folk and the souls, Мирон, [E] Пропустить, Мирон walks right to Морена, the souls follow (souls_t s), then `near_after`; the ending scene follows on the same stage.",
     "layout_w": 2600,
     "look_tier": 4,

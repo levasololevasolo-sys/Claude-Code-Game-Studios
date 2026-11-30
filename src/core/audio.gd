@@ -426,6 +426,17 @@ func _on_node_added(n: Node) -> void:
 			if music != null:
 				music.on_title()
 			return
+		"Prologue", "Finale", "StoryScene":
+			_hook_scene(n, cls)
+			return
+		"SoulKnot":  # Узел гибели taken back: the reward pick-up
+			n.connect("picked", func(k: Node) -> void: play_at(&"reward_take", (k as Node2D).global_position))
+			return
+		"NaviRun":
+			n.connect("omen_raised", func(t: float) -> void:
+				if music != null:
+					music.on_omen(t))
+			return
 	# A-04 §4: any node with music_hush(on) (the room of Горыныч's shield) hushes the music.
 	if n.has_signal("music_hush"):
 		n.connect("music_hush", func(on: bool) -> void:
@@ -525,9 +536,32 @@ func _on_room_started(stage: String, _k: int, dir: Node) -> void:
 	var tier := RunRoute.key(int(run.get("tier"))) if run != null else "1"  # the route's location (LD-4)
 	set_ambient(String((Tune.table("locations").get(tier, {}) as Dictionary).get("lib", "swamp")))
 
+## Story scenes (audio-director AU-01): their beats drive the music
+## (scenes.json <id>.music). Prologue = "prologue" (a skip ends on "after"),
+## Finale = "bridge_whole", a StoryScene its story_id ("" = a spoken part of the
+## two above or a navi scene: nothing).
+func _hook_scene(n: Node, cls: String) -> void:
+	var id := "prologue" if cls == "Prologue" else "bridge_whole" if cls == "Finale" else String(n.get("story_id"))
+	if id == "":
+		return
+	n.connect("beat", func(b: String) -> void:
+		if music != null:
+			music.on_beat(id, b))
+	n.connect("finished", func() -> void:
+		if music == null:
+			return
+		if cls == "Prologue":
+			music.on_beat(id, "after")
+		music.on_scene_end())
+	if cls == "Finale" and music != null:
+		music.on_scene(id)
+
 func _add_screen(n: Node, cfg: Dictionary) -> void:
 	if not is_instance_valid(n) or not n.is_inside_tree():
 		return
+	if n is RunSummaryScreen and music != null:
+		var sm: Variant = n.get("summary")
+		music.on_summary(String((sm as Dictionary).get("outcome", "dead")) if sm is Dictionary else "dead")
 	var open := String(cfg.get("open", ""))
 	if cfg.has("open_outcome"):
 		var summary: Variant = n.get("summary")

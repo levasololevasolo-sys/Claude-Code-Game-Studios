@@ -28,6 +28,19 @@
   "rise": 40,
   "post_h": 150
  },
+ "audio": {
+  "_note": "audio-director AU-02 (src/core/music.gd): the Навь layer mus_navi_layer (a C drone, whispers, breath; a 32 s loop, tools/asset-pipeline/audio/build_music.py t_navi_layer) under the themes of a run's rooms once Navi.level > 0, transposed to the theme's key (dark_audio.json keys.<theme>.root, nearest octave). bands: the last row with from <= виток sets db (player level), wet (chorus on the MusicNavi bus) and drive (distortion, off at 0). fade_in / fade_out s; the boss omen raises it by omen_boost_db for omen.show_time s.",
+  "file": "mus_navi_layer",
+  "bands": [
+   { "from": 1, "db": -26.0, "wet": 0.0, "drive": 0.0 },
+   { "from": 4, "db": -22.0, "wet": 0.25, "drive": 0.0 },
+   { "from": 8, "db": -19.0, "wet": 0.4, "drive": 0.15 },
+   { "from": 12, "db": -16.0, "wet": 0.55, "drive": 0.3 }
+  ],
+  "fade_in": 3.0,
+  "fade_out": 2.0,
+  "omen_boost_db": 6.0
+ },
  "levels": [
   {
    "n": 1,

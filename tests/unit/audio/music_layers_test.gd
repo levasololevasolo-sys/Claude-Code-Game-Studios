@@ -96,8 +96,8 @@ func test_every_event_has_a_stinger_and_a_hook() -> void:
 	# the subscriptions in Audio
 	for call: String in ["music.on_doors_opened()", "music.on_hero_death()", "music.on_boss_killed(", "music.on_boss_phase(p)", "music.on_miniboss_woke()", "music.on_miniboss_died()", "music.on_rune_legend()", "music.on_fight_start()"]:
 		assert_bool(src.contains(call)).override_failure_message("no hook %s" % call).is_true()
-	# on_boss_killed picks run_win for the final boss, boss_down otherwise
-	assert_bool(src.contains("on_run_win()") and src.contains("on_boss_down()")).is_true()
+	# on_boss_killed plays boss_down; run_win waits for the run summary (AU-01 rule 8)
+	assert_bool(src.contains("func on_run_win()") and src.contains("on_boss_down()") and src.contains("func on_summary(")).is_true()
 
 func test_lair_boss_has_the_phase_signal() -> void:
 	var b: Node = auto_free(LairBoss.new())
@@ -159,7 +159,8 @@ func test_mix_block_has_the_bus_effects() -> void:
 func test_every_location_theme_has_a_fight_stem_and_every_boss_a_p2() -> void:
 	var tracks: Dictionary = _music().get("tracks", {})
 	for k: String in tracks:
-		if k in ["title", "base", "haven"]:
+		# no stems: the menu, the base, the rest stop and the story scene themes (AU-01)
+		if k in ["title", "base", "haven", "story_bridge", "story_chamber", "finale"]:
 			continue
 		var f := "p2" if k.begins_with("boss_") else "fight"
 		var row: Dictionary = tracks[k]
