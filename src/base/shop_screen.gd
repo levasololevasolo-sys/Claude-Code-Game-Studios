@@ -167,12 +167,21 @@ func alt(i: int) -> void:
 ## 2026-11-29, affordability): `parts` = ShopRules.price_parts. A currency
 ## the bank holds: a filled gold diamond and linen text; a short one: a hollow
 ## red diamond and red «have/need» (shape and colour both differ).
-func _draw_price(font: Font, r: Rect2, parts: Array) -> void:
+## When the full tags would run into the row's name (`left` = where the name
+## ends), each tag falls back to its "short" text (short resource name, no
+## «добывается» hint).
+func _draw_price(font: Font, r: Rect2, parts: Array, left: float = 0.0) -> void:
 	var x := r.end.x - 20.0
+	var key := "text"
+	var full := 0.0
+	for p: Dictionary in parts:
+		full += font.get_string_size(Loc.t(String(p.get("text", ""))), HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x + 36.0
+	if x - full < left:
+		key = "short"
 	for i in range(parts.size() - 1, -1, -1):
 		var p: Dictionary = parts[i]
 		var ok := bool(p.get("ok", true))
-		var txt := String(p.get("text", ""))
+		var txt := String(p.get(key, p.get("text", "")))
 		var tw := font.get_string_size(Loc.t(txt), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(26)).x
 		x -= tw
 		draw_string(font, Vector2(x, r.position.y + 37), Loc.t(txt), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(26), C_LINEN if ok else C_SHORT)
@@ -216,8 +225,9 @@ func _draw() -> void:
 		if on:
 			draw_rect(r, Color(1.0, 0.79, 0.29, 0.14))
 			draw_rect(r, C_GOLD, false, 3.0)
-		draw_string(font, r.position + Vector2(20, 38), Loc.t(String(row.get("text", ""))), HORIZONTAL_ALIGNMENT_LEFT, WIDTH - 40, UiFont.px(30), C_LINEN if en else C_DIM)
-		_draw_price(font, r, row.get("price", []))
+		var name_t := Loc.t(String(row.get("text", "")))
+		draw_string(font, r.position + Vector2(20, 38), name_t, HORIZONTAL_ALIGNMENT_LEFT, WIDTH - 40, UiFont.px(30), C_LINEN if en else C_DIM)
+		_draw_price(font, r, row.get("price", []), r.position.x + 44.0 + font.get_string_size(name_t, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(30)).x)
 		var sub := String(row.get("sub", ""))
 		if not en and String(row.get("note", "")) != "":
 			sub += "   — " + String(row.note)
