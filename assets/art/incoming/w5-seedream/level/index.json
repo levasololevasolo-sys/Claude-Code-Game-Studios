@@ -14,11 +14,11 @@
   {
    "id": "B2",
    "name": "lvl_bridge_b2_fire",
-   "file": null,
-   "tries": 2,
-   "status": "redo",
-   "note": "10 frames in a 5x2 grid instead of 8 stacked; knot symbols inside the fire",
-   "time": "2026-11-30T05:56"
+   "file": "bridge/fire_river_f.png",
+   "tries": 3,
+   "status": "ok",
+   "note": "8 flat flame strips stacked in one column",
+   "time": "2026-11-30T06:09"
   },
   {
    "id": "B3",
