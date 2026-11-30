@@ -1985,7 +1985,7 @@ func _knight_here() -> bool:
 func _plan_mb_door() -> void:
 	mb_slot = Vector2i(-1, -1)
 	miniboss = null
-	if not TrophyRules.door_allowed(game.meta.runs, false, run.mb_tiers, run.tier) or not MiniBossRules.door_ok(_mb_tbl(), run.tier, run.mb_tiers, String(_loc().get("land", ""))):
+	if not TrophyRules.door_allowed(game.meta.runs, false, run.mb_tiers, run.tier) or not _mb_door_ok():
 		return
 	var trails: Array = []
 	for f: Dictionary in level.forks:
@@ -2190,3 +2190,14 @@ func _bark(moment: String) -> void:
 	_bark_ms = now
 	_bark_recent = BarkRules.remember(_bark_recent, line, int(bank.get("recent_keep", 6)))
 	_note("bark %s: %s" % [moment, line])
+
+## The mini-boss door rule of this location (MiniBossRules.door_ok). In a
+## release build a mini-boss without its drawn sheet is skipped, with a
+## warning in the log (art-director TZ VD-02).
+func _mb_door_ok() -> bool:
+	var land := String(_loc().get("land", ""))
+	var release := not OS.is_debug_build()
+	var ok := MiniBossRules.door_ok(_mb_tbl(), run.tier, run.mb_tiers, land, release)
+	if not ok and release and MiniBossRules.door_ok(_mb_tbl(), run.tier, run.mb_tiers, land, false):
+		push_warning("mini-boss %s has no drawn sheet: left out of the release pool" % MiniBossRules.id_here(_mb_tbl(), run.tier, land))
+	return ok

@@ -27,8 +27,10 @@ WARNING: All audio drivers failed, falling back to the dummy driver.
 [boss-check] OK   rage below 50%: phase 2, line «Кикимора: «В топь, в тину, ко дну!»»
 [boss-check] OK   water rose to 80 px
 [boss-check] screenshot boss-kikimora-phase2.png
-[boss-check] OK   4 different attacks: ["lunge", "pend", "lunge", "pend", "lunge", "pend", "wave", "lunge", "throw"]
+[boss-check] screenshot boss-kikimora-surface.png
+[boss-check] OK   4 different attacks: ["lunge", "pend", "lunge", "grab", "throw", "grab"]
 [boss-check] OK   second summon at 30%: summons 2
+[boss-check] screenshot boss-kikimora-hang.png
 [boss-check] OK   she dies
 [boss-check] screenshot boss-kikimora-dead.png
 [boss-check] OK   death line: Вода... светлеет. Иди. Забирай своих. Моих. (kneel line: Не смотри... через камень не смотри...)
