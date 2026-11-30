@@ -611,12 +611,12 @@
   },
   "morena": {
    "cell": [
-    360,
-    489
+    416,
+    504
    ],
    "origin": [
-    180.0,
-    439.2
+    208.0,
+    454.0
    ],
    "anims": {
     "idle": {
@@ -630,28 +630,18 @@
      ]
     },
     "move": {
-     "frames": 6,
+     "frames": 4,
      "fps": 8,
      "loop": true,
-     "cols": 6,
+     "cols": 4,
      "rows": 1,
      "variants": [
       "rage"
      ]
     },
     "breath_w": {
-     "frames": 6,
-     "fps": 8,
-     "loop": false,
-     "cols": 6,
-     "rows": 1,
-     "variants": [
-      "rage"
-     ]
-    },
-    "breath": {
      "frames": 4,
-     "fps": 10,
+     "fps": 8,
      "loop": false,
      "cols": 4,
      "rows": 1,
@@ -659,11 +649,21 @@
       "rage"
      ]
     },
+    "breath": {
+     "frames": 7,
+     "fps": 10,
+     "loop": false,
+     "cols": 7,
+     "rows": 1,
+     "variants": [
+      "rage"
+     ]
+    },
     "spears_w": {
-     "frames": 5,
+     "frames": 6,
      "fps": 8,
      "loop": false,
-     "cols": 5,
+     "cols": 6,
      "rows": 1,
      "variants": [
       "rage"
@@ -710,10 +710,10 @@
      ]
     },
     "dive": {
-     "frames": 3,
+     "frames": 4,
      "fps": 10,
      "loop": true,
-     "cols": 3,
+     "cols": 4,
      "rows": 1,
      "variants": [
       "rage"
@@ -760,20 +760,20 @@
      ]
     },
     "summon": {
-     "frames": 3,
+     "frames": 4,
      "fps": 10,
      "loop": false,
-     "cols": 3,
+     "cols": 4,
      "rows": 1,
      "variants": [
       "rage"
      ]
     },
     "roar": {
-     "frames": 8,
+     "frames": 6,
      "fps": 8,
      "loop": false,
-     "cols": 8,
+     "cols": 6,
      "rows": 1,
      "variants": []
     },
@@ -788,19 +788,19 @@
      ]
     },
     "intro": {
-     "frames": 10,
+     "frames": 6,
      "fps": 6,
      "loop": false,
-     "cols": 8,
-     "rows": 2,
+     "cols": 6,
+     "rows": 1,
      "variants": []
     },
     "death": {
-     "frames": 12,
+     "frames": 10,
      "fps": 4,
      "loop": false,
-     "cols": 8,
-     "rows": 2,
+     "cols": 10,
+     "rows": 1,
      "variants": []
     }
    },
