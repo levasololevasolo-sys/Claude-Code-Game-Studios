@@ -23,7 +23,10 @@ const REPEATABLE: Array[String] = ["shaft", "climb"]
 ## Marker characters a template grid may hold; they become "." in the composed grid.
 ## Late locations (LD-1, LD-2): j fire vent, U landmark «Щит героя», Y svetets,
 ## T Istukan spot, M chain pendulum.
-const MARKS: String = "EFCHPGLKIZOVjUYTMoaw"
+## LR-10: e (one enemy on a ledge), N (archer nest), A (ambush), m (mini-scene).
+const MARKS: String = "EFCHPGLKIZOVjUYTMoaweNAm"
+## LR-17: kinds a level may repeat more than repeat_max times, and kinds never counted.
+const REPEAT_FREE: Array[String] = ["link", "seal", "secret_trail", "junction", "lairgate", "entry"]
 
 static var _libs: Dictionary = {}
 
@@ -89,6 +92,16 @@ class St:
 	var lairgate: R
 	var why: String = ""
 	var t: Dictionary = {}
+	## LR-4: the library has rooms under the open sky; section 1 then runs on the surface.
+	var surface: bool = false
+	## LR-7: while a trail grows on from its transition room, rooms stand at
+	## module row >= min_y (the trail has gone under the ground).
+	var min_y: int = -1000000
+	## LR-17: rooms placed per template base.
+	var count: Dictionary = {}
+	## LR-24: after this many rooms the next landmark option wins; once one
+	## landmark stands, the others give way (one landmark a level).
+	var landmark_at: int = 3
 
 # ---------------------------------------------------------------- library
 
@@ -122,6 +135,15 @@ static func prepare(raw: Dictionary) -> Dictionary:
 			"socks": [], "reach": {}, "grid": PackedStringArray(src.grid), "mirrored": false }
 		if src.has("seal"):
 			tp["seal"] = String(src.seal)
+		# LR-2: a room under the open sky (no ceiling): sky_rows top rows are air.
+		if bool(src.get("sky", false)):
+			tp["sky"] = true
+			tp["sky_rows"] = int(src.get("sky_rows", 4))
+		if src.has("tags"):
+			tp["tags"] = (src.tags as Array).duplicate()
+		# LR-17: a template's own repeat limit (over repeat_max / repeat_max_kind).
+		if src.has("repeat_max"):
+			tp["repeat_max"] = int(src.repeat_max)
 		if is_landmark(src):
 			tp["landmark"] = true  # LD-7: a distinctive room, labelled on the full map
 		# LD-3: a step of the oak trail (secret_trail rooms: chest, hare, duck).
@@ -203,6 +225,7 @@ static func build(seed_value: int, tier: int, lib: Dictionary, t: Dictionary, op
 		var st := St.new()
 		st.t = t
 		st.rng.seed = seed_value * 1000 + n
+		st.landmark_at = int(t.get("landmark_after_min", 2)) + posmod(seed_value * 7 + n, maxi(1, int(t.get("landmark_after_span", 6))))
 		st.lib = _lib_for(lib, tier)
 		if _build(st, tier) and _validate(st, t):
 			var out := _export(st, lib, tier, t, opts)
@@ -272,12 +295,33 @@ static func _put(st: St, r: R) -> R:
 	for c in r.cells():
 		st.occ[c] = r
 	st.rooms.append(r)
+	var b := String(r.t.get("base", r.t.id))
+	st.count[b] = int(st.count.get(b, 0)) + 1
 	return r
 
 static func _remove(st: St, r: R) -> void:
 	for c in r.cells():
 		st.occ.erase(c)
 	st.rooms.erase(r)
+	var b := String(r.t.get("base", r.t.id))
+	st.count[b] = maxi(0, int(st.count.get(b, 0)) - 1)
+
+## LR-17: how many times template `tp` may stand on one level (repeat_max,
+## repeat_max_kind overrides); -1 = no limit.
+static func repeat_cap(tp: Dictionary, t: Dictionary) -> int:
+	var k := String(tp.kind)
+	if k in REPEAT_FREE:
+		return -1
+	if tp.has("repeat_max"):
+		return int(tp.repeat_max)
+	var per: Dictionary = t.get("repeat_max_kind", {})
+	if per.has(k):
+		return int(per[k])
+	return int(t.get("repeat_max", -1))
+
+## True when template `tp` is a room under the open sky (LR-2).
+static func is_sky(tp: Dictionary) -> bool:
+	return bool(tp.get("sky", false))
 
 ## All [tpl, x, y, sock] that dock onto free socket `s` of `room`.
 static func _attach_options(st: St, room: R, s: String, kinds: Array) -> Array:
@@ -302,7 +346,47 @@ static func _attach_options(st: St, room: R, s: String, kinds: Array) -> Array:
 				y = nxt.y if want == "T" else nxt.y - int(tp.h) + 1
 			if _fits(st, tp, x, y):
 				opts.append([tp, x, y, ts])
-	return opts
+	return _filter_opts(st, opts)
+
+## LR-4 / LR-17: with a surface library nothing stands above the surface row
+## (y < 0), rooms under the sky stand only on it (y == 0) and win there when
+## there is one; then templates under their repeat cap win over those past it.
+## Pure on `opts` ([tpl, x, y, sock]).
+static func _filter_opts(st: St, opts: Array) -> Array:
+	var out := opts
+	if st.surface:
+		var keep: Array = []
+		var has_sky0 := false
+		for o: Array in out:
+			var y := int(o[2])
+			if y < 0 or y < st.min_y or (is_sky(o[0]) and y != 0):
+				continue
+			keep.append(o)
+			has_sky0 = has_sky0 or (y == 0 and is_sky(o[0]))
+		if has_sky0:
+			keep = keep.filter(func(o: Array) -> bool: return int(o[2]) != 0 or is_sky(o[0]))
+		out = keep
+	var under: Array = []
+	for o: Array in out:
+		var cap := repeat_cap(o[0], st.t)
+		if cap < 0 or int(st.count.get(String((o[0] as Dictionary).get("base", (o[0] as Dictionary).id)), 0)) < cap:
+			under.append(o)
+	out = under if not under.is_empty() else out
+	# LR-24: one landmark a level. The first wins once landmark_at rooms stand;
+	# after it the other landmarks are left out (a role with nothing else
+	# fails this way and the generator tries another way or seed).
+	var has_lm := false
+	for r in st.rooms:
+		if is_landmark(r.t):
+			has_lm = true
+			break
+	var lm: Array = out.filter(func(o: Array) -> bool: return is_landmark(o[0]))
+	var plain: Array = out.filter(func(o: Array) -> bool: return not is_landmark(o[0]))
+	if has_lm:
+		return plain
+	if not has_lm and not lm.is_empty() and st.rooms.size() >= st.landmark_at:
+		return lm
+	return out
 
 ## Index of the fork of `level` whose gates include the oak trail «Дубовая
 ## тропа» (LD-3), -1 when the level has none.
@@ -504,12 +588,17 @@ static func link_template(socks: Array, mw: int = 16, mh: int = 9) -> Dictionary
 				g[mh - 1] = (g[mh - 1] as String).substr(0, 6) + "DDDD" + (g[mh - 1] as String).substr(10)
 	if sides.has("T") and sides.has("B"):
 		g[4] = (g[4] as String).substr(0, 2) + "===" + (g[4] as String).substr(5)
-	# Reach: in through a side or from the top, out through any other opening except up.
+	if sides.has("T"):
+		# Two-way (owner 2026-11-30): a ladder of one-way planks up to the top hole,
+		# each half over the hole so a fall through the other half stays free.
+		g[5] = (g[5] as String).substr(0, 8) + "====" + (g[5] as String).substr(12)
+		g[2] = (g[2] as String).substr(0, 6) + "==" + (g[2] as String).substr(8)
+	# Reach: every opening reaches every other one, up included (two-way rooms).
 	var reach := {}
 	for a: String in socks:
 		var list: Array = []
 		for b: String in socks:
-			if b != a and b[0] != "T":
+			if b != a:
 				list.append(b)
 		reach[a] = list
 	return { "id": "link", "base": "link", "name": "связка", "kind": "link", "w": 1, "h": 1, "weight": 0.0,
@@ -566,12 +655,29 @@ static func _build(st: St, tier: int) -> bool:
 	if entries.is_empty():
 		st.why = "no entry"
 		return false
+	st.surface = false
+	for tp: Dictionary in st.lib:
+		if is_sky(tp):
+			st.surface = true
+			break
+	# LR-4: with a surface library the level starts under the sky.
+	if st.surface:
+		var sky_e: Array = entries.filter(func(tp: Dictionary) -> bool: return is_sky(tp))
+		if not sky_e.is_empty():
+			entries = sky_e
 	var entry := _put(st, R.new(entries[rng.randi_range(0, entries.size() - 1)], 0, 0, "entry", 0, "main"))
 	# Section 1 (surface, heads east); tier 1 is one room shorter (§3.4 step 1).
 	var sec0: Array = [["corr"], ["arena", "bridge"], ["corr", "hall"], ["altar"], ["fork"]]
 	if int(t.get("sec1_rooms_t1", 2)) < 3 and tier == 1:
 		sec0 = [["corr"], ["arena", "bridge", "hall"], ["altar"], ["fork"]]
-	var chain := _grow(st, entry, sec0, 0, "main", ["R", "B"])
+	# LR-4, TZ §6.6: the surface strip is entry -> corridor -> yard (хутор) ->
+	# glade -> shrine -> fork when the library has yards (tier 1 one room shorter).
+	if st.surface and not _by_kind(st, ["yard"]).is_empty():
+		sec0 = [["corr"], ["yard", "corr"], ["arena", "bridge", "hall"], ["altar"], ["fork"]]
+		if int(t.get("sec1_rooms_t1", 2)) < 3 and tier == 1:
+			sec0 = [["corr"], ["yard", "arena"], ["altar"], ["fork"]]
+	# LR-4: section 1 and fork 1 stay on the surface row (east only).
+	var chain := _grow(st, entry, sec0, 0, "main", ["R"] if st.surface else ["R", "B"])
 	if chain.is_empty():
 		st.why = "section 1"
 		return false
@@ -621,6 +727,12 @@ static func _build(st: St, tier: int) -> bool:
 		# its gate sealed (edge case 2).
 		var link3 := int(t.get("link_max_three", link_max))
 		var bestc: Array = _place_junction(st, trails, stage, link3 if trails.size() == 3 else link_max)
+		# LR-19: short links first; the old lengths (link_max_loose /
+		# link_max_three_loose) only when the short ones cannot meet.
+		var loose := int(t.get("link_max_loose", link_max))
+		var loose3 := int(t.get("link_max_three_loose", link3))
+		if bestc.is_empty():
+			bestc = _place_junction(st, trails, stage, loose3 if trails.size() == 3 else loose)
 		var dropped := false
 		if bestc.is_empty() and trails.size() == 3:
 			dropped = true
@@ -642,6 +754,8 @@ static func _build(st: St, tier: int) -> bool:
 					trails.resize(2)
 		if bestc.is_empty() and dropped and trails.size() == 2:
 			bestc = _place_junction(st, trails, stage, link_max)
+			if bestc.is_empty():
+				bestc = _place_junction(st, trails, stage, loose)
 		if bestc.is_empty():
 			st.why = "junction st%d" % stage
 			return false
@@ -713,14 +827,26 @@ static func _grow_trail(st: St, fork: R, s: String, stage: int, combat: int, idx
 	var first_kinds: Array = ["shaft", "climb", "hall"] if s[0] in ["L", "R"] else ["shaft", "hall", "arena", "bridge"]
 	if three:
 		first_kinds = ["hall"] if s[0] in ["L", "R"] else ["hall", "arena"]
+	# LR-7: off a surface room sideways the trail goes down through a transition
+	# room (cave mouth, well, ravine, barrow, cellar), never straight into a shaft.
+	if st.surface and is_sky(fork.t) and s[0] in ["L", "R"] and not _by_kind(st, ["transition"]).is_empty():
+		first_kinds = ["transition"]
 	var opts := _attach_options(st, fork, s, first_kinds)
 	var keys: Array = []
 	for o: Array in opts:
 		keys.append(rng.randf())
 	opts = _sort_by(opts, keys)
+	var down := first_kinds == ["transition"]
+	# Under a transition the next room is entered from above: a fight room
+	# (or a shaft when the trail has no fight room of its own) with a top hole.
+	if down and roles[0] == ["altar"]:
+		roles.push_front(["hall", "arena", "shaft"])
 	for o: Array in opts:
 		var r := _dock(st, fork, s, o[0], o[1], o[2], o[3], "trail", stage, "trail")
+		if down:
+			st.min_y = r.y + 1
 		var tail := _grow(st, r, roles, stage, "trail", ["B", "R", "L"] if s[0] != "L" else ["B", "L", "R"])
+		st.min_y = -1000000
 		if not tail.is_empty():
 			var got: Array = [r] + tail.slice(1)
 			for q: R in got:
@@ -751,9 +877,25 @@ static func _add_vaults(st: St, stages: int) -> void:
 	shuffle(secs, vr)
 	var done := 0
 	var used_secs := {}
+	# Pass 0 docks on main-path rooms; when that leaves fewer than seal_min seals,
+	# pass 1 also takes trail rooms and a section that has one, so seal_min holds.
+	for pass_i in 2:
+		if done >= lo:
+			break
+		done = _vault_pass(st, keep_lib, kinds, secs, want, done, used_secs if pass_i == 0 else {}, vr, pass_i == 1)
+	st.lib = keep_lib
+	st.rng = keep
+
+static func _vault_pass(st: St, keep_lib: Array, kinds: Array, secs: Array, want: int, done: int, used_secs: Dictionary, vr: RandomNumberGenerator, any_path: bool) -> int:
+	var placed_kinds := {}
+	for r in st.rooms:
+		if String(r.t.kind) == "seal":
+			placed_kinds[String(r.t.get("seal", ""))] = true
 	for kind: Variant in kinds:
 		if done >= want:
 			break
+		if placed_kinds.has(String(kind)):
+			continue
 		var lib_k: Array = []
 		for tp: Dictionary in keep_lib:
 			if String(tp.kind) != "seal" or String(tp.get("seal", "")) == String(kind):
@@ -767,7 +909,7 @@ static func _add_vaults(st: St, stages: int) -> void:
 				continue
 			var hosts: Array = []
 			for r in st.rooms:
-				if r.sec == sec and r.path == "main" and not r.role in ["fork", "junction", "lairgate", "link"]:
+				if r.sec == sec and (r.path == "main" or (any_path and r.role != "seal")) and not r.role in ["fork", "junction", "lairgate", "link", "seal"]:
 					hosts.append(r)
 			shuffle(hosts, vr)
 			for h: R in hosts:
@@ -784,7 +926,7 @@ static func _add_vaults(st: St, stages: int) -> void:
 						done += 1
 						break
 	st.lib = keep_lib
-	st.rng = keep
+	return done
 
 ## Junction below all `trails` (§3.4 step 4, F7): the cheapest place where every
 ## trail's shrine reaches its own top hole through at most `link_max` free
@@ -1004,6 +1146,18 @@ static func _validate(st: St, t: Dictionary) -> bool:
 static func band_of(r_sec: int, r_path: String) -> int:
 	return clampi(r_sec - (1 if r_path == "trail" or (r_path == "link") else 0), 0, 2)
 
+## LR-3: depth band of a room by where it stands, not by its section:
+## 0 "поверхность" = the room's top is on the top module row (y <= 0) and it is
+## at most band0_rows modules tall below it; 2 "глубь" = its top is at or below
+## band_deep_frac of the level's depth (`bottom` = lowest room edge, modules,
+## entry row = 0); 1 "под корнями" otherwise. Pure.
+static func depth_band(y: int, h: int, bottom: int, t: Dictionary) -> int:
+	if y <= 0 and y + h <= int(t.get("band0_rows", 2)):
+		return 0
+	if float(y) >= float(bottom) * float(t.get("band_deep_frac", 0.6)):
+		return 2
+	return 1
+
 ## Plain-data level: rooms [{i, id, kind, x, y, w, h (modules, origin at the
 ## level's top-left module), role, sec, path, band, used, entry, trail, sealed}],
 ## edges [[a, b, kind, sock_a, sock_b]], forks [{room, junction, trails: [{sock,
@@ -1067,8 +1221,15 @@ static func _export(st: St, lib: Dictionary, tier: int, t: Dictionary, opts: Dic
 				sealed.append(s)
 		rooms.append({ "i": r.i, "id": String(r.t.id), "name": String(r.t.get("name", "")), "kind": String(r.t.kind), "seal": String(r.t.get("seal", "")),
 			"x": r.x + ox, "y": r.y + oy, "w": int(r.t.w), "h": int(r.t.h), "role": r.role, "sec": r.sec, "path": r.path,
-			"band": band_of(r.sec, r.path), "used": r.used.keys(), "entry": r.entry, "trail": r.trail.duplicate(), "sealed": sealed,
-			"landmark": is_landmark(r.t) })
+			"band": depth_band(r.y, int(r.t.h), maxy, t), "used": r.used.keys(), "entry": r.entry, "trail": r.trail.duplicate(), "sealed": sealed,
+			"landmark": is_landmark(r.t), "sky": is_sky(r.t), "sky_rows": int(r.t.get("sky_rows", 0)) if is_sky(r.t) else 0,
+			"tags": (r.t.get("tags", []) as Array).duplicate() })
+	if st.surface:
+		_open_sky(grid, rooms, mw, mh, cols)
+	if bool(t.get("sink_water", true)):
+		sink_water(grid)
+	if bool(t.get("merge_links", true)):
+		_merge_links(grid, rooms, mw, mh)
 	var out_grid := PackedStringArray()
 	for row in grid:
 		out_grid.append(row.get_string_from_ascii())
@@ -1095,6 +1256,71 @@ static func _export(st: St, lib: Dictionary, tier: int, t: Dictionary, opts: Dic
 			out.oak_fork = fi
 	_fill(st, out, tier, t, opts)
 	return out
+
+## LR-2 / LR-5: over the surface there is only sky. The level's top border
+## module becomes air (".") except its outermost `edge` columns, so the open
+## tops of the sky rooms below show the sky. Rooms keep their own cells: a sky
+## template is drawn open at the top, a closed room or an empty module on the
+## surface row reads as a hill. A sky template never lets the hero stand within
+## 4 rows of its top (tools/level-proto/room_kit.py checks it), so nothing
+## above the rooms can be walked.
+static func _open_sky(grid: Array, rooms: Array, mw: int, mh: int, cols: int) -> void:
+	var edge := 2
+	for y in mh:
+		for x in range(edge, cols - edge):
+			grid[y][x] = 46
+
+## Standing water lies in a dip, not on the floor (owner's note 2026-11-30): a
+## `~` cell on the floor (solid under it, and solid under that) sinks one row:
+## the cell becomes air and the floor cell under it becomes water, so the pool
+## is a one-cell hollow with the dry floor as its banks. Rows of bytes. Pure.
+static func sink_water(grid: Array) -> void:
+	for y in range(grid.size() - 3, -1, -1):
+		var row: PackedByteArray = grid[y]
+		for x in row.size():
+			if row[x] == 126 and grid[y + 1][x] == 35 and grid[y + 2][x] == 35:
+				grid[y][x] = 46
+				grid[y + 1][x] = 126
+
+## LR-19 (TZ §6.5 в): links joined to each other become one generated passage:
+## side by side -> a burrow (the double wall opens above the floor), one over
+## the other -> a crawl shaft (the floor between them opens across the module),
+## 2x2 and more -> a grotto. Only links joined by a used socket merge, so two
+## trails' links that merely touch stay apart. Every link gets "link_group",
+## the index of its passage (the probe counts passages, not modules).
+static func _merge_links(grid: Array, rooms: Array, mw: int, mh: int) -> void:
+	var at := {}
+	var parent := {}
+	for r: Dictionary in rooms:
+		if String(r.kind) == "link":
+			at[Vector2i(int(r.x), int(r.y))] = r
+			parent[int(r.i)] = int(r.i)
+	var find := func(i: int) -> int:
+		var k := i
+		while int(parent[k]) != k:
+			k = int(parent[k])
+		return k
+	for m: Vector2i in at:
+		var a: Dictionary = at[m]
+		var used: Array = a.used
+		if at.has(m + Vector2i(1, 0)) and "R0" in used and "L0" in ((at[m + Vector2i(1, 0)] as Dictionary).used as Array):
+			var x1 := (m.x + 1) * mw
+			for y in range(m.y * mh + 1, m.y * mh + mh - 1):
+				grid[y][x1 - 1] = 46
+				grid[y][x1] = 46
+			parent[find.call(int((at[m + Vector2i(1, 0)] as Dictionary).i))] = find.call(int(a.i))
+		if at.has(m + Vector2i(0, 1)) and "B0" in used and "T0" in ((at[m + Vector2i(0, 1)] as Dictionary).used as Array):
+			var y1 := (m.y + 1) * mh
+			for x in range(m.x * mw + 1, m.x * mw + mw - 1):
+				# The upper floor turns into one-way planks (the hole stays open) so
+				# the merged shaft can be climbed back up to the upper doors.
+				var lx := x - m.x * mw
+				grid[y1 - 1][x] = 46 if lx >= 6 and lx < 10 else 61
+				grid[y1][x] = 46
+			parent[find.call(int((at[m + Vector2i(0, 1)] as Dictionary).i))] = find.call(int(a.i))
+	for m: Vector2i in at:
+		var r: Dictionary = at[m]
+		r["link_group"] = find.call(int(r.i))
 
 ## Cells of socket `s` of room `r` in level cells (the 4-cell opening).
 static func socket_cells(r: R, s: String, mw: int, mh: int, ox: int, oy: int) -> Array[Vector2i]:
@@ -1247,7 +1473,7 @@ static func _fill(st: St, out: Dictionary, tier: int, t: Dictionary, opts: Dicti
 	out.encounters = assign_encounters(out, t, tier, st.rng.seed * 53 + 11)
 
 ## Kinds a заслон (stage zaslon / elite) may stand in, best first.
-const ZASLON_KINDS: Array[String] = ["arena", "hall", "bridge", "corr"]
+const ZASLON_KINDS: Array[String] = ["arena", "hall", "bridge", "yard", "corr"]
 
 ## Stage roles of the level's rooms (redesign plan У-1: «вход → заслон →
 ## переход → развилка → заслон → святилище → элитный заслон → логово»), set as
@@ -1258,8 +1484,12 @@ const ZASLON_KINDS: Array[String] = ["arena", "hall", "bridge", "corr"]
 static func stage_roles(out: Dictionary) -> void:
 	var nf := (out.get("forks", []) as Array).size()
 	var has_e := {}
+	var has_pack := {}
 	for m: Dictionary in out.get("marks", []):
 		if String(m.ch) == "E":
+			has_pack[int(m.room)] = true
+		# LR-10: any enemy mark makes a fight room (packs and the lone e N A m).
+		if String(m.ch) in ["E", "e", "N", "A", "m"]:
 			has_e[int(m.room)] = true
 	# Best room per group: by ZASLON_KINDS order (arena first, a corridor last),
 	# then the earliest; only rooms with pack markers.
@@ -1278,7 +1508,8 @@ static func stage_roles(out: Dictionary) -> void:
 			key = "elite"
 		if key == "":
 			continue
-		var score := pri * 1000 + ri
+		# A room with a pack spot is the better заслон (its waves stand on E).
+		var score := pri * 1000 + ri + (0 if has_pack.has(ri) else 100000)
 		if not best.has(key) or score < int((best[key] as Array)[0]):
 			best[key] = [score, ri]
 	var first_sec0 := int((best.get("sec0", [0, -1]) as Array)[1])
@@ -1337,9 +1568,15 @@ static func assign_encounters(out: Dictionary, t: Dictionary, tier: int, rseed: 
 		if id == "":
 			continue
 		var marks: Array = []
+		var lone: Array = []
 		for m: Dictionary in out.marks:
 			if int(m.room) == int(room.i) and String(m.ch) == "E":
 				marks.append(m.c)
+			elif int(m.room) == int(room.i) and String(m.ch) in ["e", "N", "A", "m"]:
+				lone.append(m.c)
+		# LR-10: a room with only lone marks spawns its waves on them.
+		if marks.is_empty():
+			marks = lone
 		var k := 1 if int(room.sec) == 0 else int(room.sec) + 1
 		res.append({ "room": int(room.i), "id": id, "kind": String(EncounterRunner.row(enc, id).kind), "stage": stage, "k": k, "marks": marks })
 	return res

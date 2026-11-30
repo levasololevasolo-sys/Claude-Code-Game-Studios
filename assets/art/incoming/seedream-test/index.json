@@ -122,5 +122,19 @@
    "status": "ok",
    "note": "3136x1344, 4 frames, on-model, faces left, 54 s; 'AI generated' watermark bottom-right; faint ground shadow; comparison sheet (accepted GPT version unchanged)"
   }
+ ],
+ "trial_3_reference": [
+  {
+   "name": "enf_lesavka_move",
+   "file": "enf_lesavka_move_ref_trial.png",
+   "model": "seedream-5.5-uncensored",
+   "endpoint": "images/edits (input_images = accepted Seedream lesavka idle)",
+   "params": {
+    "n": 1
+   },
+   "time": "2026-11-30T02:38Z",
+   "status": "ok",
+   "note": "8 frames, one row, same design as the reference idle (leaf mop, beak nose, patterned legs, orange shoes), faces left, 70 s; drawn ~30% smaller than the idle (normalise); bg flattened, badge erased"
+  }
  ]
 }

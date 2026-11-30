@@ -16,17 +16,23 @@ func _lib() -> Dictionary:
 func _build(s: int, opts: Dictionary = {}) -> Dictionary:
 	return LevelGen.build(s, 1, _lib(), _t(), opts)
 
-func test_library_has_12_to_20_templates_of_every_kind() -> void:
+## LR-23 (level review 2026-11-30): at least 45 rooms besides the seals, 14 of them
+## under the sky, and every kind the generator asks for.
+func test_library_has_45_templates_of_every_kind_14_open() -> void:
 	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/room_templates_swamp.json"))
 	var kinds := {}
 	var core := 0
+	var open := 0
 	for tp: Dictionary in raw.templates:
 		kinds[tp.kind] = true
 		# Seal rooms (artifacts-and-secrets §3.3) come on top: one per seal kind.
 		if String(tp.kind) != "seal":
 			core += 1
-	assert_int(core).is_between(12, 20)
-	for k in ["entry", "corr", "bridge", "arena", "hall", "shaft", "climb", "nook", "secret", "gauntlet", "fork", "altar", "junction", "lairgate"]:
+		if bool(tp.get("sky", false)):
+			open += 1
+	assert_int(core).is_greater_equal(45)
+	assert_int(open).is_greater_equal(14)
+	for k in ["entry", "corr", "bridge", "arena", "hall", "shaft", "climb", "nook", "secret", "gauntlet", "fork", "altar", "junction", "lairgate", "yard", "transition"]:
 		assert_bool(kinds.has(k)).override_failure_message("missing kind " + k).is_true()
 	assert_bool(raw.has("legend")).is_true()
 
@@ -38,9 +44,16 @@ func test_templates_use_standard_sockets_and_solid_borders() -> void:
 			assert_int(row.length()).is_equal(int(tp.w) * 16)
 		var w := int(tp.w) * 16
 		var h := int(tp.h) * 9
+		# LR-2: a sky room has no top frame, and its side frame is open only in
+		# rows 0..3 above a top-module side door.
+		var sky := LevelGen.is_sky(tp)
 		for y in h:
 			for x in w:
 				if x == 0 or y == 0 or x == w - 1 or y == h - 1:
+					if sky and y == 0 and x > 0 and x < w - 1:
+						continue
+					if sky and y < 4 and (x == 0 or x == w - 1) and g[4][x] == "D":
+						continue
 					assert_bool(g[y][x] == "#" or g[y][x] == "D").override_failure_message("%s border %d,%d" % [tp.id, x, y]).is_true()
 		for s: String in tp.socks:
 			assert_bool((tp.reach as Dictionary).has(s)).is_true()

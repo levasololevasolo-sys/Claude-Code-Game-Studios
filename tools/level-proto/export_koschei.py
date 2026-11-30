@@ -530,6 +530,11 @@ def main():
             "Дубовая тропа (kind secret_trail: o, a, w). reach — решётки открыты (светцы горят), reach_dark — закрыты. "
             "Клетка 40 px, модуль 16x9 клеток, grid: строка 0 сверху.")
     out, problems = L.export(path, note, LEGEND)
+    # Two-way rooms (owner 2026-11-30): every socket reaches every other one.
+    import json
+    import two_way
+    problems += [f"{tid}: one-way {left[:4]}" for tid, left in two_way.fix_file(path, two_way.lib_for("koschei"))]
+    out = json.load(open(path, encoding="utf-8"))
     problems += check_light(out)
     for p in problems:
         print("PROBLEM", p)

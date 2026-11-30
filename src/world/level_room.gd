@@ -147,7 +147,7 @@ static func _floor_cell(ch: String, above: String) -> bool:
 	return (ch == "#" or _oneway(ch)) and not (above == "#" or _oneway(above) or above == "~" or above == "^" or above == "f" or above == "R" or above == "Q")
 
 static func _oneway(ch: String) -> bool:
-	return ch == "=" or ch == "B"
+	return ch == "=" or ch == "B" or ch == "r"
 
 ## Grid character at cell `c` ("#" outside the level).
 func at(c: Vector2i) -> String:
