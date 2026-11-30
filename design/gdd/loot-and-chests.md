@@ -17,14 +17,14 @@ before, and the chest grades are normalised to the old mean.
 
 ## 2. Player Fantasy
 
-A dark cave, a soft gold glow ahead: a carved chest. It rattles, the lid
+A night swamp, a soft gold glow ahead: a carved chest. It rattles, the lid
 bangs open, light fans out and sparks spill toward you. You always know what you
-got and where it came from, even underground.
+got and where it came from, even at night.
 
 ## 3. Detailed Rules
 
 ### 3.1 Motes (LootFx)
-- One `LootFx` node per World, drawn above the darkness (z = Darkness.Z + 2).
+- One `LootFx` node per World, drawn over the room, enemies and hero (z 52).
 - `burst(at, kind, amount)` makes `ceil(amount / per_mote)` motes (capped by
   `max_motes`), the amount split over them. Kinds: embers (orange), res (colour
   of the resource), cores (red hearts).
@@ -44,11 +44,11 @@ got and where it came from, even underground.
 - `open()`: `is_open` is true at once; the chest shakes for `shake_t`
   (rattle sound), then the lid pops: the director gives the loot (`open_chest`),
   `opened` is emitted (chest_open sound; chest_burst too for a better chest), a
-  squash-stretch, a screen shake, a flash with `rays` light rays and a bright
-  darkness spot of `flash_light_r` fading over `flash_t`.
+  squash-stretch, a screen shake and a flash with `rays` light rays fading
+  over `flash_t`.
 - Closed chests glow in their grade colour (halo, floor ellipse, rising sparks)
-  and light the darkness around them (`light_r`); they are drawn above the
-  darkness. Near the chest the grade name shows above «E — открыть».
+  and are drawn over the room (z 51), so they read at the Swamp's night. Near
+  the chest the grade name shows above «E — открыть».
 
 ### 3.3 Chest grades and gifts
 - Ordinary chests (not a cache, not a vault) get a grade: plain «Сундук»,
@@ -69,11 +69,10 @@ got and where it came from, even underground.
 
 ### 3.4 Weapons on the floor
 - A rarity beam (`beam`): c none (a floor ring only), r 90 px, e 150 px,
-  l 230 px, with rising sparks; the drop lights the darkness by rarity and is
-  drawn above it, so its card reads in a cave.
+  l 230 px, with rising sparks; drawn over the room, so it and its card read
+  at night.
 - A drop pops in an arc (`pop_t`, `pop_h`, `pop_dx`) onto its spot.
 - Sounds: loot_drop, loot_rare for e / l.
-- Darkness: when the 64 light spots overflow, the vfx lights nearest the hero win.
 
 ### 3.5 Sounds
 Synthesised by `tools/asset-pipeline/audio/build_loot_sfx.py`: loot_drop,
@@ -94,16 +93,15 @@ loot_rare, chest_rattle, chest_burst, res_pickup, heart_pickup (audio.json rows)
 - Hero dead or absent: motes fall, rest, and fade after `life` s (the amount was
   already credited).
 - A vault is never graded; a cursed chest is a cache (rich) and keeps its vow.
-- Far chests and drops (> 1500 px from the hero) give no light spot.
 
 ## 6. Dependencies
-RunDirector (credits), Darkness (vfx_lights, spot priority), Audio,
+RunDirector (credits), Audio,
 LootRoller / drop_from (weapons), Tune tables loot / tuning / audio.
 Economy thread owns `heart_chance` (`extras.heart`), balance thread models it.
 
 ## 7. Tuning Knobs
 All of `assets/data/loot.json`: grade weights and multipliers, navi shift,
-gift chances and amounts, look colours and light radii, chest animation
+gift chances and amounts, look colours, chest animation
 timings, mote physics and caps, popup timing, beam sizes.
 
 ## 8. Acceptance Criteria
@@ -115,6 +113,6 @@ timings, mote physics and caps, popup timing, beam sizes.
 6. A sturdy chest gives chest_embers × norm_mult ± 1.
 7. Loot bursts as motes that reach the hero; a «+N» popup shows.
 8. All four chest looks give loot.
-9. Weapons of every rarity drop, light the darkness, l beam > r beam.
+9. Weapons of every rarity drop; the l beam stands taller than the r beam.
 10. A kill bursts motes.
 Evidence: `production/qa/evidence/loot/`.

@@ -3,8 +3,8 @@
 ## (drop_from "chest" / "cache").
 ## Loot readability (design/gdd/loot-and-chests.md §3.2-3.3): an ordinary chest
 ## has a grade (ChestLoot: plain / sturdy / ornate, rolled from the run seed and
-## its spot, so it shows before opening), glows in its grade colour and lights
-## the darkness around it (group vfx_lights); its name shows when the hero comes
+## its spot, so it shows before opening), glows in its grade colour (drawn over
+## the room so it reads at night); its name shows when the hero comes
 ## near. Opening plays shake → lid pop → flash with rays, and the loot bursts out
 ## when the lid pops (`opened` and the director call come then). Tables:
 ## assets/data/loot.json grades, look, chest_anim.
@@ -12,6 +12,9 @@ class_name Chest
 extends Node2D
 
 signal opened(chest: Chest)
+
+## Draw order: over the room art and the hero, so a chest and its glow read at night.
+const Z: int = 51
 
 var world: World
 var rich: bool = false
@@ -116,38 +119,9 @@ func _enter_tree() -> void:
 			if not _art.has(p):
 				_art[p] = load(p) as Texture2D if ResourceLoader.exists(p) else null
 	_anim = Tune.table("loot").get("chest_anim", {})
-	add_to_group(&"vfx_lights")
-	# Loot reads in a dark cave (owner 2026-11-30): the chest is drawn above the
-	# darkness, like the enemies' eyes, and lights the floor around it.
-	z_index = Darkness.Z + 1
+	z_index = Z
 	if not rich and not vault:
 		roll_grade()
-
-## The chest lights the darkness: a soft spot while closed, a bright flash when
-## the lid pops, fading after (Darkness, group vfx_lights).
-func light_spots() -> Array[Vector4]:
-	if not _near_hero(world, global_position):
-		return []
-	var lk := look()
-	var r := float(lk.get("light_r", 80))
-	var s := 0.7
-	if looted:
-		var ft := open_t - float(_anim.get("shake_t", 0.5))
-		var fl := float(_anim.get("flash_t", 0.9))
-		var k := clampf(1.0 - ft / maxf(fl, 0.01), 0.0, 1.0)
-		r = lerpf(r * 0.6, float(_anim.get("flash_light_r", 320)), k)
-		var go := float(_anim.get("glow_open_t", 2.5))
-		s = 0.4 + 0.6 * k if ft < go else 0.3
-	elif open_t >= 0.0:
-		r *= 1.0 + 0.3 * open_t
-		s = 0.9
-	return [Vector4(global_position.x, global_position.y - 30.0, r, s)]
-
-## True when `at` is near enough to the hero for its light to matter (the
-## darkness holds 64 spots in all; far chests must not take them).
-static func _near_hero(w: World, at: Vector2) -> bool:
-	var p := w.player if w else null
-	return p != null and is_instance_valid(p) and p.position.distance_to(at) < 1500.0
 
 ## Shake offset and tilt (degrees) at time `t` of the shake, the lid pop squash.
 static func shake_at(t: float, anim: Dictionary) -> Vector3:

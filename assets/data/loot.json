@@ -22,12 +22,12 @@
     "heart": { "chance": { "ornate": 0.2 }, "amount": 1 }
   },
   "look": {
-    "_note": "Colours of a chest grade: glow (halo, rays, light spot) and trim (the metal of the code-drawn bands). light_r = the darkness light spot of the closed chest, px.",
-    "plain": { "glow": "#ffcf7a", "trim": "#b08a4a", "light_r": 80, "rays": 6, "art": "plain" },
-    "sturdy": { "glow": "#9fd8ff", "trim": "#c9d6e0", "light_r": 110, "rays": 10, "art": "plain" },
-    "ornate": { "glow": "#ffd84a", "trim": "#ffd84a", "light_r": 140, "rays": 14, "art": "gold" },
-    "cache": { "glow": "#ffd84a", "trim": "#e8c060", "light_r": 130, "rays": 12, "art": "gold" },
-    "vault": { "glow": "#9fe0ff", "trim": "#9fe0ff", "light_r": 130, "rays": 12, "art": "iron" }
+    "_note": "Colours of a chest grade: glow (halo, rays) and trim (the metal of the code-drawn bands).",
+    "plain": { "glow": "#ffcf7a", "trim": "#b08a4a", "rays": 6, "art": "plain" },
+    "sturdy": { "glow": "#9fd8ff", "trim": "#c9d6e0", "rays": 10, "art": "plain" },
+    "ornate": { "glow": "#ffd84a", "trim": "#ffd84a", "rays": 14, "art": "gold" },
+    "cache": { "glow": "#ffd84a", "trim": "#e8c060", "rays": 12, "art": "gold" },
+    "vault": { "glow": "#9fe0ff", "trim": "#9fe0ff", "rays": 12, "art": "iron" }
   },
   "chest_anim": {
     "shake_t": 0.5,
@@ -35,7 +35,6 @@
     "shake_deg": 5.0,
     "pop_t": 0.16,
     "flash_t": 0.9,
-    "flash_light_r": 320,
     "glow_open_t": 2.5
   },
   "motes": {
@@ -53,8 +52,7 @@
     "collect_r": 28,
     "life": 4.0,
     "colour": { "embers": "#ffb347", "cores": "#ff4a5a", "gears": "#a9b6c2", "bronze": "#e2a84a", "pearls": "#c8ecff", "cinder": "#ff6a3a", "gold": "#ffd84a" },
-    "size": { "embers": 4.0, "res": 5.5, "cores": 7.0 },
-    "light_r": 46
+    "size": { "embers": 4.0, "res": 5.5, "cores": 7.0 }
   },
   "popup": {
     "merge_t": 0.8,
@@ -63,11 +61,11 @@
     "px": 18
   },
   "beam": {
-    "_note": "The light column over a weapon on the floor, by rarity (Weapon.colour). h = px, w = px, sparks = motes rising in it, light_r = darkness spot.",
-    "c": { "h": 0, "w": 0, "sparks": 0, "light_r": 60 },
-    "r": { "h": 90, "w": 18, "sparks": 3, "light_r": 90 },
-    "e": { "h": 150, "w": 24, "sparks": 5, "light_r": 120 },
-    "l": { "h": 230, "w": 30, "sparks": 8, "light_r": 160 },
+    "_note": "The light column over a weapon on the floor, by rarity (Weapon.colour). h = px, w = px, sparks = motes rising in it.",
+    "c": { "h": 0, "w": 0, "sparks": 0 },
+    "r": { "h": 90, "w": 18, "sparks": 3 },
+    "e": { "h": 150, "w": 24, "sparks": 5 },
+    "l": { "h": 230, "w": 30, "sparks": 8 },
     "pop_t": 0.55,
     "pop_h": 70,
     "pop_dx": 46

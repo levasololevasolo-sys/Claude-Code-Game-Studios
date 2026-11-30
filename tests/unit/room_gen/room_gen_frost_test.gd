@@ -41,5 +41,5 @@ func test_location_3_is_live_and_light_and_4_is_live_too() -> void:
 	assert_bool(bool(l["3"].get("stub", false))).is_false()
 	assert_str(String(l["3"].boss)).is_equal("morena")
 	assert_str(String(l["3"].look.props)).is_equal("frost")
-	assert_float(float(l["3"].darkness)).is_less(float(l["2"].darkness))
+	assert_str(String(l["3"].time)).is_equal("day")
 	assert_bool(bool(l["4"].get("stub", false))).is_false()

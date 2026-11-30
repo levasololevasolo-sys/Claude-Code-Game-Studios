@@ -3,13 +3,12 @@
 ## ornate, cache) on the hero's floor and checks: the grade shows before
 ## opening, opening shakes first and gives the loot only at the pop, the loot
 ## bursts out as motes that reach the hero, the embers of an ordinary chest are
-## the grade share of chest_embers, weapons on the floor have a rarity beam and
-## light the darkness, a kill sends its embers to the hero.
-## Saves <out_dir>/loot-chests-surface.png (closed chests under the moon),
-## loot-chests-cave.png (the same, underground darkness), loot-chest-shake.png,
-## loot-chest-flash.png, loot-chest-motes.png, loot-chest-popup.png,
-## loot-weapons-cave.png (c / r / e / l beams in the dark), loot-kill.png and
-## loot-check-log.txt.
+## the grade share of chest_embers, weapons on the floor have a rarity beam
+## (taller for rarer), a kill sends its embers to the hero.
+## Saves <out_dir>/loot-chests.png (closed chests at the Swamp's night),
+## loot-chest-shake.png, loot-chest-flash.png, loot-chest-motes.png,
+## loot-chest-popup.png, loot-chests-open.png, loot-weapons.png (c / r / e / l
+## beams), loot-kill.png and loot-check-log.txt.
 ## Started by world.gd with `-- --loot-check=<dir> --fresh --save=user://loot.json`.
 extends Node
 
@@ -134,12 +133,8 @@ func _run() -> void:
 	await _frames(1)
 	_w.cam.position = mid
 	await _frames(30)
-	_w.darkness.force_surface = 1
 	await _secs(1.2)
-	await _shot("loot-chests-surface.png")
-	_w.darkness.force_surface = 0
-	await _secs(1.4)
-	await _shot("loot-chests-cave.png")
+	await _shot("loot-chests.png")
 	# Open the sturdy chest: shake first, loot at the pop.
 	var c := chests[1]
 	var e0 := _d.run.embers
@@ -169,7 +164,7 @@ func _run() -> void:
 	for k in [0, 2, 3]:
 		chests[k].open()
 	await _secs(0.62)
-	await _shot("loot-chests-open-cave.png")
+	await _shot("loot-chests-open.png")
 	await _secs(2.5)
 	for k in 4:
 		_check(chests[k].looted, "%s chest gave its loot" % chests[k].look_key())
@@ -192,14 +187,10 @@ func _run() -> void:
 	await _frames(1)
 	_w.cam.position = mid
 	await _secs(1.2)
-	var lit := 0
-	for wd in drops:
-		lit += 1 if not wd.light_spots().is_empty() else 0
-	_check(lit == 4 and _w.darkness.spot_count >= 4, "weapons light the darkness (%d spots)" % _w.darkness.spot_count)
+	_check(drops.size() == 4, "4 weapons lie on the floor")
 	_check(float(drops[3].beam().get("h", 0)) > float(drops[1].beam().get("h", 0)), "a legendary beam stands taller than a rare one")
-	await _shot("loot-weapons-cave.png")
+	await _shot("loot-weapons.png")
 	# A kill: its embers fly to the hero.
-	_w.darkness.force_surface = 1
 	var en: Enemy = null
 	for e: Enemy in get_tree().get_nodes_in_group("enemies"):
 		if not e.dead and not e.prop:

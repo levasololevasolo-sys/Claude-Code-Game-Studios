@@ -2,16 +2,15 @@
 ## burst out of a kill or a chest with a little physics, fall, bounce, then fly
 ## to the hero (a magnet), and a «+N углей» line over the hero when they land.
 ## Visual only: RunDirector credits the amount at once, the motes just show
-## where it came from. One node per World (LootFx.of), drawn above the darkness
-## (z Darkness.Z + 2) so loot reads in a dark cave; the brightest motes also
-## light the darkness (group vfx_lights). Tables: assets/data/loot.json motes, popup.
+## where it came from. One node per World (LootFx.of), drawn over the room,
+## enemies and hero (z Z) so loot reads at night. Tables: assets/data/loot.json
+## motes, popup.
 class_name LootFx
 extends Node2D
 
 const NODE_NAME: String = "LootFx"
-const Z: int = Darkness.Z + 2
-## Darkness spots the motes may take (the shader holds 64 in all).
-const MAX_SPOTS: int = 6
+## Above the room, enemies and hero (they draw below 50).
+const Z: int = 52
 
 var world: World
 ## Live motes: {p, v, kind, res, col, size, t, home, n, floor_y}.
@@ -41,7 +40,6 @@ static func of(w: World) -> LootFx:
 func _ready() -> void:
 	z_index = Z
 	z_as_relative = false
-	add_to_group(&"vfx_lights")
 	var t := Tune.table("loot")
 	_cfg = t.get("motes", {})
 	_pop = t.get("popup", {})
@@ -186,20 +184,6 @@ func add_popup(key: String, n: int, col: Color, word: String) -> void:
 ## The popup text: «+12 углей».
 static func popup_text(n: int, word: String) -> String:
 	return ("+%d %s" % [n, word]).strip_edges()
-
-## The brightest motes light the darkness (Darkness, group vfx_lights).
-func light_spots() -> Array[Vector4]:
-	var out: Array[Vector4] = []
-	if motes.is_empty():
-		return out
-	var step := maxi(1, motes.size() / MAX_SPOTS)
-	var r := float(_cfg.get("light_r", 46))
-	for i in range(0, motes.size(), step):
-		var p: Vector2 = motes[i].p
-		out.append(Vector4(p.x, p.y, r, 0.8))
-		if out.size() >= MAX_SPOTS:
-			break
-	return out
 
 func _draw() -> void:
 	_drawn = not motes.is_empty() or not popups.is_empty()

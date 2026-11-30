@@ -9,12 +9,15 @@
 ## - woe («лихо» = bad luck): eye sigils on the floor at the hero and at random
 ##   gaps around him (3, phase 2: 5); after woe_warn a dead branch falls on each.
 ## Deviation (approved in the task brief): §3.10's ring of 10 notes is replaced by
-## gaze and woe, weights in bosses.json "likho". Phase 2 mechanic «гаснет свет»:
-## every dark_every s the eye blinks for dark_blink s, then for dark_time s the
-## hero's light shrinks to light_min (Darkness reads light_cap()); the eye, the
-## wind-ups and the hazards still glow. All numbers: bosses.json "likho".
+## gaze and woe, weights in bosses.json "likho". Phase 2 mechanic «Лихо уходит в
+## Навь» (was «гаснет свет»; the darkness was removed 2026-11-30): every
+## dark_every s the eye blinks for dark_blink s, then for dark_time s the
+## amulet's ward shrinks to light_min (Ward reads light_cap()) and Лихо is a
+## ghost outside it: faded, hurt × nav_light dark_mult, not caught by a parry,
+## until the hero closes in or a Flare reveals it. The wind-ups and the hazards
+## stay readable. All numbers: bosses.json "likho".
 ## Навья стадия «Лихо Навье» (виток 3+, design/gdd/navi-turns.md §3.6): the eye
-## comes back in the Навь tint; Затмение (the room goes dark, two leaps, each
+## comes back in the Навь tint; Затмение (Лихо goes into the Навь, two leaps, each
 ## onto a sigil shown first), Два взгляда (two beams from eyes at both arena
 ## edges turn after the hero), Лихолетье (7 eye sigils strike in two waves).
 ## Numbers: navi.json boss_stages.likho.
@@ -24,7 +27,7 @@ extends LairBoss
 ## Gaze beam angle (rad, world space) and seconds until it may hit again.
 var gaze_ang: float = 0.0
 var gaze_cd: float = 0.0
-## Darkness cycle: "" (off), "blink" (eye blinks, telegraph), "dark". Timer of
+## Навь cycle: "" (off), "blink" (eye blinks, telegraph), "dark" (veiled). Timer of
 ## the current step and seconds until the next blink.
 var dark_state: String = ""
 var dark_left: float = 0.0
@@ -40,7 +43,7 @@ var noise_x: float = 0.0
 ## Sound rings to draw: {p, t}.
 var sound_rings: Array[Dictionary] = []
 var _hooked: bool = false
-## Length of the current darkness, s (0 = the bosses.json dark_time).
+## Length of the current veil, s (0 = the bosses.json dark_time).
 var dark_total: float = 0.0
 ## Лихо Навье: beam angles of the two edge eyes (Два взгляда).
 var twin_ang: Array[float] = [0.0, 0.0]
@@ -112,7 +115,7 @@ func _dead_tick(dt: float) -> void:
 func contact_damage() -> float:
 	return stat("dmg") * (stat("lunge_contact_mult") if st == "lunge" or st == "leap" or st == "charge" or st == "nv_leap" else stat("contact_mult"))
 
-## Cap of the hero's light radius right now (0 = none): light_min while dark,
+## Cap of the amulet's ward right now (0 = none): light_min while veiled,
 ## eased over dark_fade at both ends.
 func light_cap() -> float:
 	if dead or dark_state != "dark":
@@ -144,7 +147,7 @@ func _enter_rage() -> void:
 
 # ---------------- behaviour ----------------
 
-## One tick of the state machine, the darkness cycle and the hazards.
+## One tick of the state machine, the Навь cycle and the hazards.
 func think(dt: float, hp_pos: Vector2) -> void:
 	if navi_think(dt, hp_pos):
 		return
@@ -320,7 +323,7 @@ func _ng_tick(dt: float, hp_pos: Vector2) -> void:
 			if t <= 0.0:
 				_start_leap(hp_pos, ngv("up_k", 0.8))
 
-## Phase 2 «гаснет свет»: off -> blink (telegraph) -> dark -> off, every dark_every s.
+## Phase 2 «Лихо уходит в Навь»: off -> blink (telegraph) -> dark (veiled) -> off, every dark_every s.
 func _tick_dark(dt: float) -> void:
 	if (phase < 2 and dark_state != "dark") or dead or blind:
 		dark_state = ""
@@ -477,36 +480,6 @@ func check_moment() -> String:
 	return ""
 
 # ---------------- light and drawing ----------------
-
-func light_spots() -> Array[Vector4]:
-	var out: Array[Vector4] = []
-	var e := eye_pos()
-	var big := 1.6 if dark_state != "" or st == "gaze" or st == "gaze_w" else 1.0
-	out.append(Vector4(e.x, e.y, 70.0 * big, 1.0))
-	if is_winding():
-		var c := center()
-		out.append(Vector4(c.x, c.y, Tune.f("windup_glow_r"), Tune.f("windup_glow_a")))
-	var r := stat("hazard_glow_r")
-	var a := stat("hazard_glow_a")
-	var ground := ground()
-	for hz: Dictionary in hazards:
-		match String(hz.kind):
-			"wave":
-				out.append(Vector4(float(hz.x), ground - 24.0, r, a))
-			"woe":
-				out.append(Vector4(float(hz.x), ground - 20.0, r, a))
-	if st == "gaze" or st == "gaze_w":
-		var dir := Vector2.from_angle(gaze_ang)
-		for i in range(1, 9):
-			var p := e + dir * (stat("gaze_len") * i / 9.0)
-			out.append(Vector4(p.x, p.y, 46.0 if st == "gaze" else 26.0, a))
-	if in_stage():
-		for i in 2:
-			var o := twin_eye(i)
-			out.append(Vector4(o.x, o.y, 60.0, 0.9))
-		if st == "nv_sig":
-			out.append(Vector4(leap_x, ground() - 20.0, r * 1.4, 0.9))
-	return out
 
 func _draw() -> void:
 	if _skin_draw():
@@ -780,7 +753,7 @@ func _stage_tick(dt: float, hp_pos: Vector2) -> void:
 		_:
 			_rest(0.0)
 
-## The stage's darkness runs out on its own; then LikhoBoss hazards.
+## The stage's veil runs out on its own; then LikhoBoss hazards.
 func _stage_hazards(dt: float, hp_pos: Vector2) -> void:
 	if dark_state == "dark":
 		dark_left -= dt

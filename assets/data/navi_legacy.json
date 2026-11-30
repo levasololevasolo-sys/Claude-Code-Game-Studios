@@ -57,7 +57,7 @@
     "flare_dmg": "+share of Flare damage (all amulet forms)",
     "flare_charge_start": "+charge (of 100) the amulet holds at the start of each location",
     "kill_charge": "+flat charge per kill, added to the amulet kill_charge",
-    "light_radius": "+share of the amulet light radius (against darkness laws and the Навь темнее vow)",
+    "light_radius": "+share of the amulet light radius (against the ward laws and the Навь гуще vow)",
     "patrons": "+gods added to tuning patrons_n (4 -> 5) when Patrons.pick draws the run's patrons; never more than the open gods",
     "charge_cap": "+charge added to the amulet cap through the existing c_cap_add mod (c_cap 150 -> 200; forge level 2 c_cap_l2 200 -> 250)",
     "legend_chance": "+ added to tuning legend_chance (0.35 -> 0.50), the roll for the legend rune «Гнев богов» in rune_offer.gd"

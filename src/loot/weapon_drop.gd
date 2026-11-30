@@ -4,7 +4,7 @@
 ## reach with up/down arrows, stars, affix). E swaps: the old weapon of that slot
 ## lies down here with its quality and affix; an empty slot just takes it.
 ## Loot-and-chests §3.4: a light column of its rarity colour (loot.json beam),
-## a pop arc onto its spot, drop sounds, drawn above the darkness and lighting it.
+## a pop arc onto its spot, drop sounds, drawn over the room.
 ## The item itself is drawn in _draw (the stick shape after _draw_beam).
 class_name WeaponDrop
 extends Node2D
@@ -26,8 +26,7 @@ const CARD_W: float = 440.0
 
 func _ready() -> void:
 	add_to_group(UiState.HINT_GROUP)
-	add_to_group(&"vfx_lights")
-	z_index = Darkness.Z + 1  # the beam and the card read through a dark cave
+	z_index = Chest.Z  # the beam and the card read over the room at night
 	_beam = Tune.table("loot").get("beam", {})
 	if is_nan(pop_from.x):
 		var dx := float(_beam.get("pop_dx", 46))
@@ -47,13 +46,6 @@ static func pop_offset(t: float, from: Vector2, h: float, dur: float) -> Vector2
 		return Vector2.ZERO
 	var k := clampf(t / dur, 0.0, 1.0)
 	return from * (1.0 - k) + Vector2(0, -4.0 * h * k * (1.0 - k))
-
-## The drop lights the darkness in its rarity's radius (group vfx_lights).
-func light_spots() -> Array[Vector4]:
-	if not Chest._near_hero(world, global_position):
-		return []
-	var r := float(beam().get("light_r", 60))
-	return [Vector4(global_position.x, global_position.y - 30.0, r, 0.85)]
 
 func _physics_process(dt: float) -> void:
 	_t += dt
