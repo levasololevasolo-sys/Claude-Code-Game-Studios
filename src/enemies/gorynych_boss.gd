@@ -416,6 +416,7 @@ func _tick_hazards(dt: float, hp_pos: Vector2) -> void:
 					hurt_hero(dmg * float(hz.get("dmgk", stat("tail_dmg_mult"))), Hit.Kind.PROJECTILE)
 				if absf(float(hz.t) - warn) < dt and world:
 					world.add_shake(10.0)
+					BossFx.impact(_fx, Vector2(float(hz.x), g + 6.0), BossFx.row(fx_id(), "tail_sweep").get("impact", {}))
 			"rain":
 				if not hz.get("boom", false) and hz.t >= warn:
 					hz.boom = true
@@ -471,7 +472,9 @@ func _draw_fx() -> void:
 				else:
 					var tr := BossFx.row(fx_id(), "tail_sweep")
 					var tk := (float(hz.t) - warn) / maxf(stat("tail_act"), 0.01)
-					if not BossFx.draw(_fx, fx_id(), "tail_sweep", BossFx.frame_k(tr, "", tk), Vector2(x, g + 6.0), stat("tail_h") * 1.1, 0.0, x > v.get_center().x):
+					var env := BossFx.envelope(tk)
+					if not BossFx.draw(_fx, fx_id(), "tail_sweep", BossFx.frame_k(tr, "", tk), Vector2(x, g + 6.0), stat("tail_h") * 1.1 * env.x, 0.0,
+							x > v.get_center().x, BossFx.FOOT, Color(1, 1, 1, env.y)):
 						var up := clampf((float(hz.t) - warn) / 0.12, 0.0, 1.0) * stat("tail_h")
 						_spike(Vector2(x, g), tw * 0.55, up)
 			"rain":

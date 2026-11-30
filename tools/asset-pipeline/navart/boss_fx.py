@@ -36,6 +36,34 @@ PAD = 4
 LEFT = {'fire_breath'}
 # The sheets are drawn about twice the game size (FX_ORDER.md, Формат).
 SHEET_K = 0.5
+# Effects with no solid body (fire, dust, water, light, shock): their painted
+# dark outline is faded and their edge feathered, so they melt into the scene
+# instead of sitting on it like a sticker. Solid props (spears, slabs, crows,
+# flasks, hands) keep their ink.
+SOFT = {'breath', 'scythe_arc', 'snow_burst', 'grave_breath', 'sword_arc', 'dash_trail', 'gaze_beam', 'gaze_hit',
+        'shock_wave', 'woe', 'land_crack', 'bog_wave', 'ripple', 'whirl', 'water_column', 'splash', 'gaze',
+        'fist_quake', 'fire_breath', 'fireball', 'fire_pool', 'tail_sweep', 'puddle', 'pestle_wave', 'broom_fire',
+        'stomp_dust', 'bone_scatter', 'strand'}
+# Dust and debris strips are drawn lighter still (alpha scale): the impact
+# layers in the game carry the weight, the strip is only the texture.
+THIN = {'stomp_dust': 0.6, 'tail_sweep': 0.6, 'land_crack': 0.75, 'fist_quake': 0.7, 'bone_scatter': 0.8,
+        'snow_burst': 0.8, 'splash': 0.85}
+# The impact layers the game adds under a burst (BossFx.Impact): kind (fire,
+# ice, dark, water, dust, bone), colour of the flash and bits, size in game px.
+IMPACT = {
+    'morena': {'snow_burst': ('ice', '#bfe6ff', 70), 'spear': ('ice', '#cfeaff', 50),
+               'ice_spikes': ('ice', '#bfe6ff', 60)},
+    'koschei': {'bone_scatter': ('bone', '#e8e0c8', 60), 'bone_shot': ('dark', '#9fffc0', 40),
+                'bone_spear': ('bone', '#d8d0b8', 55)},
+    'likho': {'gaze_hit': ('dark', '#ff6a5a', 50), 'land_crack': ('dust', '#a08a70', 80),
+              'woe': ('dark', '#b070ff', 50)},
+    'kikimora': {'spindle': ('dust', '#c8b890', 35), 'glob': ('water', '#7fbf6a', 45)},
+    'vodyanoy': {'splash': ('water', '#9fd8ff', 70), 'water_column': ('water', '#9fd8ff', 60)},
+    'viy': {'fist_quake': ('dust', '#8a7a68', 90), 'grave_slab': ('dust', '#9a9080', 70)},
+    'gorynych': {'fireball': ('fire', '#ffb04a', 60), 'tail_sweep': ('dust', '#8a7660', 80)},
+    'yaga': {'flask': ('water', '#9fe07a', 45), 'crow': ('dark', '#c0a0ff', 35), 'window_shot': ('fire', '#ffc060', 40),
+             'stomp_dust': ('dust', '#8a7a60', 80)},
+}
 
 # (name or None, frames, phases) per row, in sheet order.
 SPEC = {
@@ -114,6 +142,27 @@ def split(prof, n):
     return [(edges[i], edges[i + 1]) for i in range(n)]
 
 
+def soften(im, k=1.0):
+    """`im` (RGBA) with its dark rim faded and its edge feathered; alpha * k."""
+    from PIL import ImageFilter
+    a = np.asarray(im, dtype=np.float32).copy()
+    al = a[..., 3] / 255.0
+    lum = (a[..., 0] * 0.3 + a[..., 1] * 0.59 + a[..., 2] * 0.11) / 255.0
+    # distance-ish to the outside: blurred alpha is low near the edge
+    near = np.asarray(Image.fromarray((al * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3)),
+                      dtype=np.float32) / 255.0
+    rim = np.clip((0.9 - near) / 0.5, 0.0, 1.0)  # 1 at the edge, 0 well inside
+    dark = np.clip((0.32 - lum) / 0.22, 0.0, 1.0)  # 1 for ink, 0 for lit paint
+    edge = np.clip((0.5 - lum) / 0.25, 0.0, 1.0)  # the coloured outline (dark red, navy) at the rim
+    al = al * (1.0 - 0.85 * edge * rim) * (1.0 - 0.35 * dark * (1.0 - rim))
+    # feather: never more opaque than a blur of itself near the edge
+    soft = np.asarray(Image.fromarray((al * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(2)),
+                      dtype=np.float32) / 255.0
+    al = np.minimum(al, np.clip(soft * 1.6, 0.0, 1.0)) * k
+    a[..., 3] = np.clip(al * 255.0, 0, 255)
+    return Image.fromarray(a.astype(np.uint8), 'RGBA')
+
+
 def cut_sheet(path, rows):
     rgba = br.key(Image.open(path))
     mask = rgba[..., 3] > 100
@@ -165,9 +214,14 @@ def build(boss, preview=None):
             # trim the common empty top and bottom
             bb = strip.getchannel('A').getbbox()
             strip = strip.crop((0, max(0, bb[1] - PAD), strip.width, min(strip.height, bb[3] + PAD)))
+            if name in SOFT:
+                strip = soften(strip, THIN.get(name, 1.0))
             strip.save(os.path.join(od, name + '.png'))
             row[name] = {'path': 'res://assets/art/fx/bosses/%s/%s.png' % (boss, name), 'frames': len(frames),
                          'cell': [cw, strip.height], 'phases': [[k, v] for k, v in phases.items()], 'k': SHEET_K}
+            imp = IMPACT.get(boss, {}).get(name)
+            if imp:
+                row[name]['impact'] = {'kind': imp[0], 'col': imp[1], 'size': imp[2]}
             print('%s/%s: %d frames, cell %dx%d' % (boss, name, len(frames), cw, strip.height))
             if preview:
                 os.makedirs(preview, exist_ok=True)

@@ -96,8 +96,172 @@ static func rot_for(dv: Vector2) -> float:
 		return 0.0
 	return atan2(-dv.y, -dv.x) if dv.x < 0.0 else atan2(dv.y, dv.x)
 
+## Life of a burst at progress k (0..1): (scale, alpha). It pops in from 0.8
+## past full size over the first quarter, settles back, and dissolves over the
+## last 45%, so a painted burst flashes, grows and breaks up instead of sitting
+## on the screen like a sticker. Pure.
+static func envelope(k: float) -> Vector2:
+	var kk := clampf(k, 0.0, 1.0)
+	var grow := minf(kk / 0.25, 1.0)
+	var sc := lerpf(0.8, 1.06, 1.0 - pow(1.0 - grow, 3.0)) - 0.06 * clampf((kk - 0.25) / 0.3, 0.0, 1.0)
+	var al := 1.0 if kk < 0.55 else 1.0 - smoothstep(0.55, 1.0, kk)
+	return Vector2(sc, al)
+
+## The impact layers under a painted burst (row "impact" of the registry:
+## {kind: dust|fire|ice|water|bone|dark, col, size px}): an additive flash at
+## the core, a flat light on the ground, sparks or chips thrown out as
+## particles, a mark on the floor that fades, a touch of shake. Nothing when
+## the row has no "impact" or `parent` is null. Returns the holder node.
+static func impact(parent: Node, at: Vector2, imp: Dictionary, scale_k: float = 1.0) -> Node2D:
+	if parent == null or imp.is_empty():
+		return null
+	var h := Impact.new()
+	h.kind = String(imp.get("kind", "dust"))
+	h.col = Color(String(imp.get("col", "#c8b8a0")))
+	h.size = float(imp.get("size", 120.0)) * scale_k
+	h.position = at
+	parent.add_child(h)
+	var w: Variant = parent.get_tree().current_scene if parent.is_inside_tree() else null
+	if w != null and w.has_method("add_shake"):
+		w.call("add_shake", clampf(h.size / 40.0, 2.0, 6.0))
+	return h
+
+## The impact of a painted strike: flash, ground light, particles, floor mark.
+class Impact extends Node2D:
+	var kind: String = "dust"
+	var col: Color = Color(0.8, 0.72, 0.6)
+	var size: float = 120.0
+	var t: float = 0.0
+	var _flash: Sprite2D
+	var _light: Sprite2D
+	const LIFE: float = 1.6
+
+	func _ready() -> void:
+		z_index = 0
+		var add := CanvasItemMaterial.new()
+		add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		var hot := col.lerp(Color(1.0, 0.95, 0.8), 0.5) if kind in ["fire", "ice", "dark"] else col.lerp(Color.WHITE, 0.4)
+		_light = Sprite2D.new()
+		_light.texture = Atmosphere.dot()
+		_light.material = add
+		_light.modulate = Color(hot, 0.0)
+		_light.position = Vector2(0, -size * 0.06)
+		add_child(_light)
+		_flash = Sprite2D.new()
+		_flash.texture = Atmosphere.dot()
+		_flash.material = add
+		_flash.modulate = Color(hot, 0.0)
+		_flash.position = Vector2(0, -size * 0.3)
+		_flash.z_index = 3
+		add_child(_flash)
+		var lv := VfxRules.level_mult(GameSettings.particles_level, Tune.table("vfx"), "levels")
+		if lv > 0.0:
+			add_child(_bits(lv))
+			if kind == "dust" or kind == "bone":
+				add_child(_puffs(lv))
+
+	## Sparks (fire, ice, dark) or chips and grit (dust, bone, water) thrown up and out.
+	func _bits(lv: float) -> CPUParticles2D:
+		var e := CPUParticles2D.new()
+		e.one_shot = true
+		e.explosiveness = 0.95
+		e.amount = maxi(4, roundi(14.0 * lv))
+		e.lifetime = 0.7
+		e.local_coords = false
+		e.position = Vector2(0, -size * 0.1)
+		e.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		e.emission_rect_extents = Vector2(size * 0.3, 6.0)
+		e.direction = Vector2(0, -1)
+		e.spread = 65.0
+		e.initial_velocity_min = size * 1.6
+		e.initial_velocity_max = size * 3.4
+		e.gravity = Vector2(0, 1400) if kind != "fire" else Vector2(0, 500)
+		e.texture = Atmosphere.dot()
+		e.scale_amount_min = 0.1
+		e.scale_amount_max = 0.24
+		var c := col
+		if kind == "fire":
+			c = Color(1.0, 0.75, 0.3)
+			var add := CanvasItemMaterial.new()
+			add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+			e.material = add
+		elif kind == "ice" or kind == "dark":
+			var add2 := CanvasItemMaterial.new()
+			add2.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+			e.material = add2
+		else:
+			c = col.darkened(0.35)
+		e.color = c
+		var ramp := Gradient.new()
+		ramp.set_color(0, Color(1, 1, 1, 1))
+		ramp.set_color(1, Color(1, 1, 1, 0))
+		e.color_ramp = ramp
+		e.emitting = true
+		return e
+
+	## Soft dust that rolls out low and rises a little while it thins.
+	func _puffs(lv: float) -> CPUParticles2D:
+		var e := CPUParticles2D.new()
+		e.one_shot = true
+		e.explosiveness = 0.85
+		e.amount = maxi(3, roundi(8.0 * lv))
+		e.lifetime = 1.1
+		e.local_coords = false
+		e.position = Vector2(0, -size * 0.08)
+		e.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		e.emission_rect_extents = Vector2(size * 0.25, 4.0)
+		e.direction = Vector2(0, -1)
+		e.spread = 85.0
+		e.initial_velocity_min = size * 0.5
+		e.initial_velocity_max = size * 1.1
+		e.damping_min = size * 0.8
+		e.damping_max = size * 1.2
+		e.gravity = Vector2(0, -30)
+		e.texture = Atmosphere.dot()
+		e.scale_amount_min = size / 140.0
+		e.scale_amount_max = size / 80.0
+		var grow := Curve.new()
+		grow.add_point(Vector2(0, 0.5))
+		grow.add_point(Vector2(1, 1.0))
+		e.scale_amount_curve = grow
+		e.color = Color(col, 0.35)
+		var ramp := Gradient.new()
+		ramp.set_color(0, Color(1, 1, 1, 1))
+		ramp.set_color(1, Color(1, 1, 1, 0))
+		e.color_ramp = ramp
+		e.emitting = true
+		return e
+
+	func _process(dt: float) -> void:
+		t += dt
+		if t >= LIFE:
+			queue_free()
+			return
+		# the core flash: 0.3 s, swells and goes
+		var fk := clampf(t / 0.3, 0.0, 1.0)
+		var hot := 1.0 if kind in ["fire", "ice", "dark"] else 0.4  # dust and water do not glow
+		_flash.modulate.a = pow(1.0 - fk, 1.5) * hot
+		_flash.scale = Vector2.ONE * size / 64.0 * lerpf(1.0, 2.2, sqrt(fk))
+		# the light on the ground: flat, holds a moment, fades by 0.6 s
+		var lk := clampf(t / 0.6, 0.0, 1.0)
+		_light.modulate.a = (1.0 - lk * lk) * (0.8 if kind in ["fire", "ice", "dark"] else 0.35)
+		_light.scale = Vector2(size * 4.0, size * 0.9) / 64.0
+		queue_redraw()
+
+	## The mark left on the floor: a soft dark smudge (a wet one for water)
+	## fading out over the whole life.
+	func _draw() -> void:
+		var k := clampf(t / LIFE, 0.0, 1.0)
+		var a := 0.28 * (1.0 - k) * minf(t / 0.1, 1.0)
+		var mark := Color(0.05, 0.03, 0.02, a) if kind != "water" else Color(0.1, 0.18, 0.25, a)
+		draw_set_transform(Vector2(0, 2), 0.0, Vector2(1.0, 0.18))
+		for i in 3:
+			draw_circle(Vector2.ZERO, size * (0.55 - i * 0.15), Color(mark, a * 0.45))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
 ## A one-off burst: plays phase `ph` of the strip once at `fps` at `at` (world
-## space, a child of `parent`) and frees itself. Null when the strip is missing.
+## space, a child of `parent`) and frees itself, with its impact layers (row
+## "impact") under it. Null when the strip is missing.
 static func spawn(parent: Node, boss: String, fx_name: String, at: Vector2, ph: String = "", fps: float = 14.0,
 		height: float = -1.0, flip: bool = false, anchor: Vector2 = FOOT) -> Burst:
 	if parent == null or not has(boss, fx_name):
@@ -112,6 +276,14 @@ static func spawn(parent: Node, boss: String, fx_name: String, at: Vector2, ph: 
 	b.anchor = anchor
 	b.position = at
 	parent.add_child(b)
+	var r := row(boss, fx_name)
+	var imp: Dictionary = r.get("impact", {})
+	if not imp.is_empty() and (ph == "" or ph == "hit" or ph == "crack" or ph == "out"):
+		var hk := 1.0
+		if height > 0.0:
+			var cell: Array = r.get("cell", [1, 1])
+			hk = height / maxf(float(cell[1]) * float(r.get("k", 0.5)), 1.0)
+		impact(parent, at if anchor == FOOT else at + Vector2(0, 30), imp, clampf(hk, 0.4, 2.0))
 	return b
 
 ## One play of a strip phase, then gone.
@@ -125,9 +297,11 @@ class Burst extends Node2D:
 	var anchor: Vector2 = BossFx.FOOT
 	var t: float = 0.0
 
-	## Seconds the burst lasts.
+	## Seconds the burst lasts: its frames at `fps`, but never under vfx.json
+	## boss_burst.min_life (the last frame holds while it dissolves).
 	func length() -> float:
-		return float(BossFx.span(BossFx.row(boss, fx_name), ph).y) / maxf(fps, 1.0)
+		var min_life := float((Tune.table("vfx").get("boss_burst", {}) as Dictionary).get("min_life", 0.4))
+		return maxf(float(BossFx.span(BossFx.row(boss, fx_name), ph).y) / maxf(fps, 1.0), min_life)
 
 	func _process(dt: float) -> void:
 		t += dt
@@ -140,4 +314,7 @@ class Burst extends Node2D:
 		var r := BossFx.row(boss, fx_name)
 		var s := BossFx.span(r, ph)
 		var f := s.x + mini(int(t * fps), s.y - 1)
-		BossFx.draw(self, boss, fx_name, f, Vector2.ZERO, height, 0.0, flip, anchor)
+		var env := BossFx.envelope(t / maxf(length(), 0.01))
+		var cell: Array = r.get("cell", [1, 1])
+		var h := height if height > 0.0 else float(cell[1]) * float(r.get("k", 0.5))
+		BossFx.draw(self, boss, fx_name, f, Vector2.ZERO, h * env.x, 0.0, flip, anchor, Color(1, 1, 1, env.y))
