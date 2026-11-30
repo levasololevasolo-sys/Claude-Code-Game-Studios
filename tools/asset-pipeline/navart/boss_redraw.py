@@ -204,6 +204,66 @@ def build(kind, preview=None):
           ', '.join('%s %d' % (a, len(fs)) for a, fs in figs.items())))
 
 
+# BossSheets bosses (assets/art/sprites/bosses_giant/<boss>/sheets.json): the
+# game sizes a form by its "h" over the idle cell height, so only the layout
+# matters here. boss -> {form: (incoming folder, {anim: frames}, stand-ins)}
+GIANT = {
+    'yaga': {
+        'yaga': ('yaga', {'idle': 6, 'move': 6, 'pestle_w': 8, 'pestle': 4, 'brew_w': 6, 'brew': 4,
+                          'crows_w': 6, 'jump_in': 8, 'hurt': 3, 'death': 10}, {'intro': 'crows_w'}),
+        'hut': ('yaga_hut', {'idle': 6, 'walk': 8, 'run': 8, 'stomp_w': 7, 'stomp': 6, 'kick_w': 6, 'kick': 4,
+                             'kneel': 7, 'collapse': 8}, {}),
+        'stupa': ('yaga_stupa', {'fly': 6, 'dive_w': 6, 'dive': 4, 'sweep': 6, 'land': 4, 'grounded': 8,
+                                 'hurt': 3, 'death': 10}, {}),
+    },
+}
+# Sheets the cloud drew at another size than the form's idle (first frame measured against idle, 2026-11-30).
+GIANT_SCALE = {
+    'yaga': {'yaga': {'death': 1.5, 'brew': 1.2, 'jump_in': 1.2}, 'hut': {'collapse': 1.27},
+             'stupa': {'death': 1.65, 'dive': 0.88, 'hurt': 0.85, 'land': 0.85}},
+}
+GIANT_OUT = os.path.join(REPO, 'assets', 'art', 'sprites', 'bosses_giant')
+
+
+def build_giant(boss, preview=None):
+    sys.path.insert(0, HERE)
+    import boss_frames as bf  # noqa: E402  (FPS, ONCE: the same timing as the cut sheets)
+    od = os.path.join(GIANT_OUT, boss)
+    meta_p = os.path.join(od, 'sheets.json')
+    meta = json.load(open(meta_p))
+    for form, (folder, frames, stand) in GIANT[boss].items():
+        row = meta['forms'][form]
+        figs = {a: cells(os.path.join(SRC, folder, a + '.png'), n) for a, n in frames.items()}
+        for a, k in GIANT_SCALE.get(boss, {}).get(form, {}).items():
+            figs[a] = [im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
+                       for im in figs[a]]
+        for a, src_a in stand.items():
+            figs.setdefault(a, list(figs[src_a]))
+        foot = float(row.get('foot', 0.97))
+        half = max(max(body_cx(im), im.width - body_cx(im)) for fs in figs.values() for im in fs)
+        cw = int(math.ceil(half)) * 2 + PAD * 2
+        chh = max(im.height for fs in figs.values() for im in fs) + PAD * 2
+        idle = figs.get('idle') or figs.get('fly')
+        base = int(round(chh * foot))
+        for f in os.listdir(od):
+            if f.startswith(form + '_') and f.endswith('.png') and f[len(form) + 1:-4] not in figs:
+                print('  kept old %s' % f)
+        row['anims'] = {}
+        for a, fs in figs.items():
+            sheet = Image.new('RGBA', (cw * len(fs), chh), (0, 0, 0, 0))
+            for i, im in enumerate(fs):
+                x = int(round(i * cw + cw / 2.0 - body_cx(im)))
+                sheet.alpha_composite(im, (x, max(base - im.height, 0)))
+            sheet.save(os.path.join(od, '%s_%s.png' % (form, a)), optimize=True)
+            if preview:
+                os.makedirs(preview, exist_ok=True)
+                sheet.save(os.path.join(preview, '%s_%s.png' % (form, a)))
+            row['anims'][a] = {'frames': len(fs), 'fps': bf.FPS.get(a, 8), 'loop': a not in bf.ONCE}
+        row['cell_h'] = max(im.height for im in idle)
+        print('%s/%s: cell %dx%d, %s' % (boss, form, cw, chh, ', '.join('%s %d' % (a, len(fs)) for a, fs in figs.items())))
+    json.dump(meta, open(meta_p, 'w'), indent=1, ensure_ascii=False, sort_keys=True)
+
+
 def main():
     args = sys.argv[1:]
     preview = None
@@ -211,8 +271,11 @@ def main():
         i = args.index('--preview')
         preview = args[i + 1]
         del args[i:i + 2]
-    for kind in args or list(FRAMES):
-        build(kind, preview)
+    for kind in args or list(FRAMES) + list(GIANT):
+        if kind in GIANT:
+            build_giant(kind, preview)
+        else:
+            build(kind, preview)
 
 
 if __name__ == '__main__':
