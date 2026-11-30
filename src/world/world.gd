@@ -320,6 +320,10 @@ func _ready() -> void:
 			var uxc: Node = (load("res://tests/integration/ui/ux_check_driver.gd") as GDScript).new()
 			uxc.set("out_dir", a.trim_prefix("--ux-check="))
 			add_child(uxc)
+		elif a.begins_with("--lobby-check="):  # the Застава look and dialogue portraits
+			var lbc: Node = (load("res://tests/integration/base/lobby_check_driver.gd") as GDScript).new()
+			lbc.set("out_dir", a.trim_prefix("--lobby-check="))
+			add_child(lbc)
 		elif a.begins_with("--base-check="):
 			var bc: Node = (load("res://tests/integration/base/base_check_driver.gd") as GDScript).new()
 			bc.set("out_dir", a.trim_prefix("--base-check="))
