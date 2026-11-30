@@ -1,0 +1,34 @@
+{
+  "accept": 1.06993006993007,
+  "accept_ref": 1.0,
+  "boss": "koschei",
+  "dead": true,
+  "dodge": true,
+  "dps_mult": 1.0,
+  "hp": 2366.0,
+  "phases": {
+    "1": {
+      "accept": 1.0,
+      "reach": 0.775862068965517,
+      "seconds": 11.6,
+      "uptime": 0.775862068965517
+    },
+    "2": {
+      "accept": 1.2,
+      "reach": 0.423728813559322,
+      "seconds": 23.6,
+      "uptime": 0.508474576271187
+    },
+    "3": {
+      "accept": 1.0,
+      "reach": 0.695652173913043,
+      "seconds": 13.8,
+      "uptime": 0.695652173913043
+    }
+  },
+  "reach": 0.583673469387755,
+  "rolls": 20,
+  "seconds": 49.0,
+  "seed": 5,
+  "uptime": 0.624489795918368
+}
