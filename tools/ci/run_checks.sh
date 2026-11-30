@@ -19,7 +19,8 @@
 #          printed but does not colour the run
 # Environment: OUT (default /tmp/navi-checks) holds one folder per check.
 #   LEAK_GATE=0 reports leaks without failing; ENGINE_ERROR_GATE=0 likewise for
-#   `ERROR:` lines (local triage only). TIMEOUT (s) overrides every timeout_s.
+#   `ERROR:` lines (local triage only). LEAK_DIAG=1 launches a leaking check
+#   once more with --verbose and writes the leaked objects to leak-why.txt. TIMEOUT (s) overrides every timeout_s.
 #   Slots checks (menu, music, slot-damage) delete save slots: refused without
 #   CI=1 or NAVI_CHECKS_ALLOW_SLOTS=1 (their user dir is sandboxed under OUT).
 # The editor version is checked against tools/ci/toolchain.env (WARN, exit 2 in CI).
@@ -29,6 +30,7 @@ cd "$(dirname "$0")/../.." || exit 2
 OUT="${OUT:-/tmp/navi-checks}"
 GODOT="${GODOT:-godot}"
 LEAK_GATE="${LEAK_GATE:-1}"
+LEAK_DIAG="${LEAK_DIAG:-0}"
 ENGINE_ERROR_GATE="${ENGINE_ERROR_GATE:-1}"
 MAN="python3 tools/ci/checks_manifest.py"
 names_required=0
@@ -99,15 +101,20 @@ for name in "${CHECKS[@]}"; do
 	fi
 	runenv=()
 	[ "$M_SAVE" = "slots" ] && runenv=("XDG_DATA_HOME=$dir/xdg")
+	# run_one <stdout file> [extra engine args]: one launch of the check
+	run_one() {
+		local outf="$1"; shift
+		if [ "$M_RENDERER" = "headless" ]; then
+			env "${runenv[@]}" timeout "$timeout_s" "$GODOT" --headless --path . "$@" "${M_GODOT_ARGS[@]}" "${M_SCRIPT[@]}" -- \
+				"$flagarg" "${M_ARGS[@]}" "${saves[@]}" "${watch[@]}" > "$outf" 2>&1
+		else
+			env "${runenv[@]}" timeout "$timeout_s" xvfb-run -a -s "-screen 0 1920x1080x24" "$GODOT" --path . \
+				--rendering-driver opengl3 --rendering-method gl_compatibility "$@" "${M_GODOT_ARGS[@]}" "${M_SCRIPT[@]}" -- \
+				"$flagarg" "${M_ARGS[@]}" "${saves[@]}" "${watch[@]}" > "$outf" 2>&1
+		fi
+	}
 	start=$SECONDS
-	if [ "$M_RENDERER" = "headless" ]; then
-		env "${runenv[@]}" timeout "$timeout_s" "$GODOT" --headless --path . "${M_GODOT_ARGS[@]}" "${M_SCRIPT[@]}" -- \
-			"$flagarg" "${M_ARGS[@]}" "${saves[@]}" "${watch[@]}" > "$dir/stdout.txt" 2>&1
-	else
-		env "${runenv[@]}" timeout "$timeout_s" xvfb-run -a -s "-screen 0 1920x1080x24" "$GODOT" --path . \
-			--rendering-driver opengl3 --rendering-method gl_compatibility "${M_GODOT_ARGS[@]}" "${M_SCRIPT[@]}" -- \
-			"$flagarg" "${M_ARGS[@]}" "${saves[@]}" "${watch[@]}" > "$dir/stdout.txt" 2>&1
-	fi
+	run_one "$dir/stdout.txt"
 	code=$?
 	secs=$((SECONDS - start))
 	bad=0
@@ -135,6 +142,14 @@ for name in "${CHECKS[@]}"; do
 	if grep -Eq "$LEAK_RE" "$dir/stdout.txt"; then
 		leaky+=("$name")
 		[ "$LEAK_GATE" = "1" ] && bad=1
+		# LEAK_DIAG=1: launch the check once more with --verbose, which names
+		# the leaked objects (an observation for the log; the result stands)
+		if [ "$LEAK_DIAG" = "1" ]; then
+			run_one "$dir/stdout-verbose.txt" --verbose
+			grep -h -E "Leaked instance|Orphan StringName|Resource still in use|resources still in use" "$dir/stdout-verbose.txt" \
+				| sort | uniq -c | sort -rn | head -12 > "$dir/leak-why.txt"
+			[ -s "$dir/leak-why.txt" ] || echo "(the --verbose launch did not leak)" > "$dir/leak-why.txt"
+		fi
 	fi
 	eng=$(python3 tools/ci/engine_errors.py "$dir/stdout.txt" tools/ci/allowed_engine_errors.txt)
 	if [ -n "$eng" ] && [ "$ENGINE_ERROR_GATE" = "1" ]; then
@@ -160,6 +175,7 @@ for name in "${CHECKS[@]}"; do
 		grep -h -v -E "^\s*[0-9]+ FAILS?\s*$" "$dir"/*-log.txt 2>/dev/null | grep "FAIL" | head -5 | sed "s/^/      /"
 		grep -h -A2 "SCRIPT ERROR" "$dir/stdout.txt" | head -6 | sed 's/^/      /'
 		grep -h -E "$LEAK_RE" "$dir/stdout.txt" | head -3 | sed 's/^/      leak: /'
+		[ -f "$dir/leak-why.txt" ] && sed 's/^/      leak-why: /' "$dir/leak-why.txt"
 		[ -n "$eng" ] && [ "$ENGINE_ERROR_GATE" = "1" ] && echo "$eng" | head -6 | sed 's/^/      engine: /'
 	fi
 	if [ $selftest -eq 1 ] && [ "$name" = "selftest-error" ]; then

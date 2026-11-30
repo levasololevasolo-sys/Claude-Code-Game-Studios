@@ -117,7 +117,7 @@ jobs:
         run: |
           names=$(python3 tools/ci/shard_checks.py --shards 5 --index ${{ matrix.shard }})
           echo "shard ${{ matrix.shard }}: ${names:-empty}"
-          CI=1 OUT="$PWD/checks" tools/ci/run_checks.sh --names-required $names
+          CI=1 LEAK_DIAG=1 OUT="$PWD/checks" tools/ci/run_checks.sh --names-required $names
 
       - name: Upload check logs
         if: always()
