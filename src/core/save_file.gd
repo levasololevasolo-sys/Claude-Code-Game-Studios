@@ -78,7 +78,12 @@ static func _parse(src: String) -> Variant:
 	var text := FileAccess.get_file_as_string(src)
 	if text.strip_edges() == "":
 		return null
-	var parsed: Variant = JSON.parse_string(text)
+	# JSON.new().parse() reports a broken file by its return code; the static
+	# JSON.parse_string() also prints an engine ERROR for an expected case.
+	var json := JSON.new()
+	if json.parse(text) != OK:
+		return null
+	var parsed: Variant = json.data
 	if not parsed is Dictionary:
 		return null
 	if (parsed as Dictionary).has("meta") and not (parsed as Dictionary).meta is Dictionary:

@@ -13,6 +13,10 @@ extends Node
 ## her inside the check's time budget).
 const BLOW: float = 34.0
 const BLOW_GAP: int = 30
+## Every boss id the check has a script for (QL-03). Must equal the keys of
+## bosses.json (boss_check_ids_test.gd); an id outside it is a FAIL, never a
+## silent run of another boss's script.
+const SCENARIOS: Array[String] = ["kikimora", "likho", "morena", "gorynych", "koschei", "yaga"]
 
 var out_dir: String = "user://boss_check"
 ## Boss row id: `--boss=<id>` (kikimora default, likho = Лихо Одноглазое on tier 2,
@@ -28,6 +32,10 @@ func _ready() -> void:
 	_w = get_parent() as World
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	_run.call_deferred()
+
+## True when `id` (exact case, no normalisation) has a scripted fight here.
+static func is_known_id(id: String) -> bool:
+	return SCENARIOS.has(id)
 
 func _note(s: String) -> void:
 	print("[boss-check] ", s)
@@ -86,6 +94,19 @@ func _run() -> void:
 		var nd: Node = (load("res://tests/integration/enemies/navi_boss_check_driver.gd") as GDScript).new()
 		nd.set("out_dir", out_dir)
 		_w.add_child(nd)
+		queue_free()
+		return
+	if not is_known_id(boss_id):
+		_ok(false, "unknown boss id '%s': no scripted fight" % boss_id)
+		_finish()
+		return
+	if boss_id == "yaga":
+		# Yaga's three modes have their own live check (boss_fight_check_driver.gd,
+		# the `fight-yaga` log); the generic path below is Kikimora's script only.
+		var fd: Node = (load("res://tests/integration/enemies/boss_fight_check_driver.gd") as GDScript).new()
+		fd.set("out_dir", out_dir)
+		fd.set("boss_id", "yaga")
+		_w.add_child(fd)
 		queue_free()
 		return
 	if boss_id == "likho":

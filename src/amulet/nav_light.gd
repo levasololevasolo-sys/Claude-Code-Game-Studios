@@ -11,7 +11,7 @@ extends Node2D
 
 const DEFAULTS: Dictionary = {
 	"dark_mult": 0.5, "reveal_time": 4.0, "spark_r": 160.0, "spark_time": 1.2,
-	"brazier_r": 230.0, "silhouette": "#4a5872", "silhouette_a": 0.55, "fade": 6.0,
+	"brazier_r": 230.0, "silhouette": "#4a5872", "silhouette_a": 0.55, "fade": 6.0, "parry_reveals": true,
 }
 
 var world: World

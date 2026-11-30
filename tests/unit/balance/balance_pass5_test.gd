@@ -19,7 +19,7 @@ const MINI_BAND := [45.0, 70.0]
 func _boss_ttk(id: String, tier: int) -> float:
 	var cfg: Dictionary = Tune.table("mini_bosses").ttk
 	var row: Dictionary = Tune.table("bosses")[id]
-	var up := float(row.get("uptime", cfg.uptime))
+	var up := float(row.get("uptime", cfg.uptime)) * float(row.get("live_k", 1.0))
 	return MiniBoss.ttk_estimate(float(row.hp), tier, Tune.f("tier_hp"), float(cfg.build_dps1) * up, float(cfg.dps_growth))
 
 func test_probe_summary_divides_by_the_reference_acceptance() -> void:

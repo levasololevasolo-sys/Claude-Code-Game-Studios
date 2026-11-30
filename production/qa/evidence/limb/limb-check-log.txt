@@ -1,0 +1,24 @@
+OK   parried swipe in light stuns, keeps the arm: ["stun"]
+OK   no damage to the hero on a parry in light: hp 1000
+OK   attacker stunned, attack gone in light: stun 0.60, state recover
+screenshot limb-parry.png
+dark case: hero r 13, enemy at 70 px, lights [], reveal_t 0.0
+OK   dark case starts dark: the Аука is not revealed
+OK   parried swipe in the dark stuns, keeps the arm: ["stun"]
+OK   no damage to the hero on a parry in the dark: hp 1000
+OK   attacker stunned, attack gone in the dark: stun 0.60, state recover
+OK   the parry spark revealed the Аука
+screenshot limb-parry-dark.png
+OK   plain swing on the arm in its attack: no cut, damage [17.6] = blow [17.6] × weakness 1.00 (no limb bonus)
+screenshot limb-knight.png
+knight parry 1: ["nick"], arm_off false
+OK   knight keeps the arm after parry 1
+knight parry 2: ["nick", "nick"], arm_off false
+OK   knight keeps the arm after parry 2
+knight parry 3: ["nick", "nick", "arm"], arm_off true
+OK   knight arm flies on the 3rd parry: ["nick", "nick", "arm"]
+OK   down-air on the head during its attack: head on, damage [17.6] = blow [17.6] × weakness 1.00 (no head bonus)
+screenshot limb-head.png
+screenshot limb-death.png
+OK   wolf dies plainly at death_sever_chance 1: ''
+DONE: 0 failed checks
