@@ -3,7 +3,7 @@
 ## fades him out while Доля's line shows at the bottom of the screen. Display
 ## only: moves the hero's visual, never the body. Freed with the room.
 ## ТЗ N-3: the line has its speaker — the name (dialogue.json names[npc],
-## «Пряха») over it and her portrait bust to the left (NpcSprite.portrait, the
+## «Пряха») over it and her portrait bust to the left (NpcPortrait.for_npc, the
 ## one the base dialogue boxes use); while it shows, DeathPull.showing() is true
 ## and the in-run name tags (Коробейник, Чур's banner, finds) hide.
 class_name DeathPull
@@ -79,7 +79,7 @@ func _ready() -> void:
 		_name.add_theme_constant_override("outline_size", 8)
 		_name.modulate.a = 0.0
 		layer.add_child(_name)
-	var tex: Texture2D = NpcSprite.portrait(npc) if npc != "" else null
+	var tex: Texture2D = NpcPortrait.for_npc(npc, 1.0) if npc != "" else null
 	if tex:
 		var font := _label.get_theme_font("font")
 		var w := font.get_string_size(_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(LINE_SIZE)).x

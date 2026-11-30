@@ -1,0 +1,109 @@
+{
+ "anim": "throw",
+ "frames": 6,
+ "cell": 512,
+ "hero_px": 360,
+ "ground_y": 470,
+ "root_x": 220,
+ "fps": 18,
+ "loop": false,
+ "durations": null,
+ "rows": [
+  {
+   "near": [
+    270.4,
+    326.0
+   ],
+   "far": [
+    212.8,
+    282.8
+   ],
+   "angle": 0.5,
+   "far_angle": 0.5,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": false,
+   "note": "reach for the throw"
+  },
+  {
+   "near": [
+    264.4,
+    322.3
+   ],
+   "far": [
+    182.2,
+    226.0
+   ],
+   "angle": 0.5606,
+   "far_angle": 0.5606,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": false,
+   "note": "wind-up: far arm back and up"
+  },
+  {
+   "near": [
+    261.7,
+    323.0
+   ],
+   "far": [
+    183.4,
+    194.4
+   ],
+   "angle": 0.6208,
+   "far_angle": 0.6208,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": false,
+   "note": "wind-up: far arm back and up"
+  },
+  {
+   "near": [
+    263.2,
+    326.0
+   ],
+   "far": [
+    364.0,
+    239.6
+   ],
+   "angle": 0.8,
+   "far_angle": 0.8,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": false,
+   "note": "release: far arm thrown forward"
+  },
+  {
+   "near": [
+    266.8,
+    326.0
+   ],
+   "far": [
+    310.0,
+    272.0
+   ],
+   "angle": 0.65,
+   "far_angle": 0.65,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": false,
+   "note": "recover"
+  },
+  {
+   "near": [
+    270.4,
+    326.0
+   ],
+   "far": [
+    256.0,
+    304.4
+   ],
+   "angle": 0.5,
+   "far_angle": 0.5,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": false,
+   "note": "recover"
+  }
+ ]
+}

@@ -1,0 +1,125 @@
+{
+ "anim": "strike_up",
+ "frames": 7,
+ "cell": 512,
+ "hero_px": 360,
+ "ground_y": 470,
+ "root_x": 220,
+ "fps": 24,
+ "loop": false,
+ "durations": null,
+ "rows": [
+  {
+   "near": [
+    277.6,
+    354.8
+   ],
+   "far": [
+    259.6,
+    319.5
+   ],
+   "angle": 1.1,
+   "far_angle": 1.1,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "anticipation: crouch, club low-forward"
+  },
+  {
+   "near": [
+    286.0,
+    270.8
+   ],
+   "far": [
+    246.6,
+    266.5
+   ],
+   "angle": 0.1089,
+   "far_angle": 0.1089,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "swing up: smear frame"
+  },
+  {
+   "near": [
+    288.8,
+    201.7
+   ],
+   "far": [
+    258.3,
+    227.0
+   ],
+   "angle": -0.692,
+   "far_angle": -0.692,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "swing up: smear frame"
+  },
+  {
+   "near": [
+    255.3,
+    110.3
+   ],
+   "far": [
+    257.7,
+    149.8
+   ],
+   "angle": -1.6304,
+   "far_angle": -1.6304,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "impact: club straight up, body stretched"
+  },
+  {
+   "near": [
+    224.5,
+    122.6
+   ],
+   "far": [
+    244.0,
+    157.1
+   ],
+   "angle": -2.0831,
+   "far_angle": -2.0831,
+   "layer": "back",
+   "weapon": true,
+   "two_hand": true,
+   "note": "follow-through behind the head"
+  },
+  {
+   "near": [
+    230.1,
+    167.4
+   ],
+   "far": [
+    232.1,
+    207.0
+   ],
+   "angle": -1.6225,
+   "far_angle": -1.6225,
+   "layer": "back",
+   "weapon": true,
+   "two_hand": true,
+   "note": "follow-through behind the head"
+  },
+  {
+   "near": [
+    248.1,
+    244.3
+   ],
+   "far": [
+    217.3,
+    269.2
+   ],
+   "angle": -0.68,
+   "far_angle": -0.68,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "recover"
+  }
+ ]
+}

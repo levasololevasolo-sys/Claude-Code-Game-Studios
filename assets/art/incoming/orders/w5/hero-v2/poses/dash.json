@@ -1,0 +1,93 @@
+{
+ "anim": "dash",
+ "frames": 5,
+ "cell": 512,
+ "hero_px": 360,
+ "ground_y": 470,
+ "root_x": 220,
+ "fps": 26,
+ "loop": false,
+ "durations": null,
+ "rows": [
+  {
+   "near": [
+    227.2,
+    326.0
+   ],
+   "far": [
+    264.4,
+    312.4
+   ],
+   "angle": 2.7916,
+   "far_angle": 2.7916,
+   "layer": "back",
+   "weapon": true,
+   "two_hand": true,
+   "note": "lean in"
+  },
+  {
+   "near": [
+    240.2,
+    324.4
+   ],
+   "far": [
+    266.4,
+    327.3
+   ],
+   "angle": 2.9916,
+   "far_angle": 2.9916,
+   "layer": "back",
+   "weapon": true,
+   "two_hand": true,
+   "note": "burst: body almost flat, shoulder first"
+  },
+  {
+   "near": [
+    245.5,
+    321.5
+   ],
+   "far": [
+    266.4,
+    327.3
+   ],
+   "angle": 2.9916,
+   "far_angle": 2.9916,
+   "layer": "back",
+   "weapon": true,
+   "two_hand": true,
+   "note": "hold (afterimage frame)"
+  },
+  {
+   "near": [
+    256.0,
+    318.8
+   ],
+   "far": [
+    288.7,
+    296.4
+   ],
+   "angle": 2.5416,
+   "far_angle": 2.5416,
+   "layer": "back",
+   "weapon": true,
+   "two_hand": true,
+   "note": "brake: front foot plants"
+  },
+  {
+   "near": [
+    262.5,
+    322.0
+   ],
+   "far": [
+    248.0,
+    285.2
+   ],
+   "angle": 1.1966,
+   "far_angle": 1.1966,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "recover"
+  }
+ ]
+}
