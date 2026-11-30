@@ -5,7 +5,8 @@ class_name MetaState
 extends RefCounted
 
 var embers: int = 0
-## Bank of resources and hearts: gears, bronze, pearls, cores.
+## Bank of resources and hearts: gears, bronze, pearls, cinder, gold (locations
+## 4-5, LD-5), cores.
 var res: Dictionary = {}
 var runs: int = 0
 var wins: int = 0
@@ -36,7 +37,9 @@ var lantern: String = "ring"
 ## the next visit), god_seen / god_recent (god lines), history (last runs);
 ## Пепел (Ash): vows (id -> rank), ash (their points), ash_best (most points won with);
 ## codex (fix-plan P1-14): met (enemy kind -> kills), places (location -> true),
-## threads (location -> thread lines open, 1..3).
+## threads (location -> thread lines open, 1..3); arms_found (weapon kind ->
+## drops seen, the Перековка gate, late-weapons-prices.md); paid_threads
+## (paid Нити Доли id -> runs at purchase, dolya-late-threads.md).
 var story: Dictionary = story_defaults()
 ## Difficulty level id (GDD difficulty): "" on a new save until the player
 ## picks it (reads as «Былина»); old saves migrate to "bylina".
@@ -61,7 +64,7 @@ var hosts: Array = []
 
 ## Defaults of every field (save keys as in economy-and-meta §3.10).
 static func defaults() -> Dictionary:
-	return { "embers": 0, "res": { "gears": 0, "bronze": 0, "pearls": 0, "cores": 0 },
+	return { "embers": 0, "res": { "gears": 0, "bronze": 0, "pearls": 0, "cinder": 0, "gold": 0, "cores": 0 },
 		"runs": 0, "wins": 0, "bestRooms": 0, "bosses": {},
 		"weapon": "stick", "sub": "", "weapons": { "stick": true }, "subs": {}, "pity": { "e": 0, "l": 0 },
 		"armor": { "head": 0, "torso": 0, "arms": 0, "legs": 0, "cloak": 0 }, "armor_pick": {},
@@ -76,7 +79,7 @@ static func story_defaults() -> Dictionary:
 		"embers_spent": 0, "embers_spent_total": 0, "koschei_fled": 0, "pending": [],
 		"god_seen": {}, "god_recent": [], "history": [], "deaths": 0,
 		"vows": {}, "ash": 0, "ash_best": 0,
-		"met": {}, "places": {}, "threads": {} }
+		"met": {}, "places": {}, "threads": {}, "arms_found": {}, "paid_threads": {} }
 
 func to_dict() -> Dictionary:
 	var d := extra.duplicate(true)
@@ -140,6 +143,14 @@ static func from_dict(d: Dictionary) -> MetaState:
 	st.visits = int(st.visits)
 	for k: String in ["weapons_found", "needles", "death_streak", "embers_spent", "embers_spent_total", "koschei_fled"]:
 		st[k] = int(st[k])
+	if st.get("arms_found") is Dictionary:  # Перековка finds (late-weapons-prices.md §3.4)
+		var af: Dictionary = st.arms_found
+		for k: String in af:
+			af[k] = int(af[k])
+	else:
+		st["arms_found"] = {}
+	if not st.get("paid_threads") is Dictionary:  # paid Нити Доли (dolya-late-threads.md §3.10)
+		st["paid_threads"] = {}
 	m.story = st
 	m.difficulty = String(d.get("difficulty", "")) if d.get("difficulty") is String else ""
 	if d.get("artifacts") is Dictionary:

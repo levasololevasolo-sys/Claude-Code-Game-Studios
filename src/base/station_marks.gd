@@ -1,6 +1,6 @@
 ## Marks over the base stations (redesign-plan И-8, UX-8): «!» when the NPC has
 ## a new line, «⟡» when the station sells something the hero can afford now
-## (an armor tier, an amulet not yet owned, a Капище level). Pure on MetaState
+## (an armor tier, an amulet not yet owned, a Капище level, a paid Пряха thread). Pure on MetaState
 ## and the data tables, so the base just asks and the Station draws.
 class_name StationMarks
 extends RefCounted
@@ -26,6 +26,8 @@ static func affordable(kind: String, meta: MetaState, base: Dictionary, armor_cf
 				var p := ShopRules.up_price(meta, id, base)
 				if p >= 0 and meta.embers >= p:
 					return true
+		"threads":  # paid Нити Доли (dolya-late-threads.md §3.6)
+			return DolyaThreads.any_affordable(meta, DolyaThreads.table())
 	return false
 
 ## The marks to draw, in order: "news" («!») then "afford" («⟡»). Pure.

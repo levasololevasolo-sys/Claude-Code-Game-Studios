@@ -1,0 +1,81 @@
+  rune taken: kupala_f (offer ["kupala_f", "kupala_p", "kupala_a"])
+  prebuild level tier 1 seed 1038509980 on a worker thread
+  run ended (dead): Где: Топь Кикиморы, комната 1 | Сложность: Былина | Комнат зачищено: 0   Убито врагов: 0   Хозяев логова повержено: 0 | Дары богов в этом забеге: |   Вспышка — Костёр на воде (ур. 1) | Добыча забега: угли 0    | Банк углей: 0 → 0   (забегов всего: 1) | Цель у Потапа: Голова, ярус 1. Не хватает: угли: есть 0 из 300, болотное железо: есть 0 из 24 | На месте гибели остался узел: 0 углей, его сторожит Трясинник
+  bylina: Пошёл Нитка в Топь Кикиморы. Сапоги не жалел, они и так чужие. / Ничего он ещё не умел. Ни бить, ни прыгать. Учился по дороге, на чужих зубах. / Да налетело на него с разбегу — . Кто с разбегу, того обходить надо.
+OK   summary after the run
+  enter base: visit 1, lines ["dolya", "potap", "sova", "bayun", "chur"], save true
+OK   the base opens after the summary
+OK   stations: 6
+OK   Доля: first death (80) beats the swamp line (45): dolya_first_death
+OK   Потап greets the first visit: potap_first
+OK   Баюн speaks of the crawler: bayun_crawler
+screenshot base-overview.png
+screenshot base-play.png
+OK   hero stands at Доля
+OK   no Горыныч yet: the Пряха only talks
+OK   Доля's dialogue box opens
+screenshot base-dialogue.png
+Доля: Встал. Голый, как из бани, зато живой. Это нить тебя дёрнула назад.
+OK   Капище menu opens after Чур's line
+OK   Второй взгляд bought: reroll 1, embers 49940
+OK   Крепкая сума level 1
+OK   offering to Род: 500 embers, count 1
+OK   offering to Род in gold: 46, count 2
+screenshot base-kapishe-offering.png
+OK   Луч bought and worn at Сова
+OK   Сова opens «Летопись Нави»
+screenshot base-codex-foes.png
+screenshot base-codex-threads.png
+OK   Потап's armor menu opens
+OK   torso tier 1 for 300 embers
+OK   even growth blocks torso 3: «Сначала нужен ярус 1 для части «Голова»»
+screenshot base-potap-shop.png
+OK   every slot at tier 4: { "head": 4, "torso": 4, "arms": 4, "legs": 4, "cloak": 4 }
+OK   Потап's weapon rack opens from the armor list
+OK   Рогатина bought and taken to the start
+screenshot base-potap-weapons.png
+screenshot base-potap-weapons-scrolled.png
+OK   Коса Мары stands on Потап's forge shelf
+screenshot base-potap-forge-unknown.png
+OK   an unfound Коса Мары cannot be forged: «Сначала найди в забеге»
+OK   Коса Мары forged for 30 камня, 45 злата, 1 сердце (bank 0)
+screenshot base-potap-forge-bought.png
+OK   Офеня's barter takes 3 gears
+OK   Офеня takes 2 калёный камень for 1 болотное железо
+screenshot base-ofenya-trade.png
+OK   the Пророк opens the Пепел list
+OK   vows taken: Пепел 4, hp ×1.40
+OK   filled to the cap 8 after 2 wins: Пепел 8
+OK   the cap refuses one more point: «Пепел исчерпан: победите ещё раз»
+screenshot base-prophet-ash.png
+OK   Горыныч beaten: the Пряха has the «Нити» menu
+OK   «⟡» over the Пряха with a thread affordable
+OK   E at the Пряха opens «Пряха — Нити»
+screenshot base-dolya-threads.png
+OK   «Смородина» spun for 200 углей и 40 камня
+OK   the purchase is in the save before the scene
+screenshot base-dolya-thread-scene.png
+Пряха: Смородина. От смрада, говорят: дым у неё горький. Так говорят на этой заставе.
+Пряха: Я раз полоскала в ней кудель. Не сгорела. Выцвела добела, будто её и не пряли.
+Пряха: Ты в ней тоже побывал. Что вынес, то твоё. Что оставил, я не достану.
+OK   three Пряха boxes, then the menu again (3)
+OK   the menu reopens on «Смородина», spun
+screenshot base-dolya-thread-bought.png
+OK   a short bank buys nothing: «Не хватает: угли: есть 100 из 300»
+screenshot base-dolya-thread-short.png
+OK   codex: «Пряжа: Смородина» open, the rest «???»
+screenshot base-codex-paid-threads.png
+OK   hero look: tier 5
+screenshot base-hero-armored.png
+OK   save v5 holds armor { "arms": 4.0, "cloak": 4.0, "head": 4.0, "legs": 4.0, "torso": 4.0 } and said lines
+  gate: new run
+  patrons: ["perun", "stribog", "veles", "zhiva"] (duo pairs 6)
+  new run seed 1874535342, finished runs 1, gods open ["perun", "stribog", "veles", "zhiva"], door types ["god", "loot", "heal", "rod", "arms", "surica"]
+  prebuilt level used (waited 0 ms, built in the background)
+  grudge: knot laid in section 1 (pack 4), 0 embers, guard crawler
+  enter level tier 1 seed 1038509980: 45 rooms, 2 forks (3,2 trails), 16 packs, 9 chests, attempts 1, reward 1 { "type": "loot", "god": "" }
+  start offer: zhiva
+  god voice zhiva: Дыши. Это не просьба.
+OK   the gate starts a new run
+OK   new run: armored hero (tier 5), amulet beam
+DONE: 0 failed checks

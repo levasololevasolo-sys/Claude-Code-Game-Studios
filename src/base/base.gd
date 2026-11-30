@@ -53,6 +53,7 @@ func setup(p_world: World, p_meta: MetaState) -> void:
 	rules = DialogueRules.make(Tune.table("dialogue"))
 	if meta.wins > 0:
 		Legacy.state(meta)  # an old winning save gets its tree (navi-legacy §5 edge 2)
+	var freed := _free_captives()
 	for row: Dictionary in station_rows():
 		if not station_open(row, meta):
 			continue
@@ -68,6 +69,19 @@ func setup(p_world: World, p_meta: MetaState) -> void:
 	_streak_line.call_deferred()
 	_mokosh_offer.call_deferred()
 	_navi_scene.call_deferred()
+	if not freed.is_empty():
+		_changed.call_deferred()
+
+## Офеня left for good (ransom-captives.md §3.8, «Последнее даром»): the
+## captives not yet ransomed go free for nothing. Returns the freed ids.
+func _free_captives() -> Array[String]:
+	var rt := RansomRules.table()
+	if not RansomRules.open(meta, rt):
+		return []
+	for row: Dictionary in station_rows():
+		if String(row.get("id", "")) == "ofenya" and gone(row, meta):
+			return RansomRules.free_rest(meta, rt)
+	return []
 
 ## Сюжет слоями (design/narrative/story-layers.md §1): at most one scene of
 ## navi_scenes.json per visit, the first ready one in file order, before the
@@ -365,11 +379,19 @@ func _physics_process(_dt: float) -> void:
 	var n := nearest()
 	for s in stations:
 		s.near = s == n
-		s.afford = StationMarks.affordable(String(s.row.get("kind", "")), meta, Tune.table("base"), Tune.table("armor"))  # И-8 «⟡»
+		s.afford = StationMarks.affordable(station_kind(s.row, meta), meta, Tune.table("base"), Tune.table("armor"))  # И-8 «⟡»
 		if world and world.player:
 			s.face = signf(world.player.position.x - s.position.x) if world.player.position.x != s.position.x else 1.0
 	if n and screen == null and story == null and not world.player.scripted and Input.is_action_just_pressed(&"interact"):
 		use(n.id())
+
+## The kind a station acts as now: its "menu" once that menu is open for `m`
+## (Пряха's paid threads after the first Горыныч, design/gdd/dolya-late-threads.md §3.6),
+## else its "kind". Pure.
+static func station_kind(row: Dictionary, m: MetaState) -> String:
+	if String(row.get("menu", "")) == "threads" and m != null and DolyaThreads.menu_open(m, DolyaThreads.table()):
+		return "threads"
+	return String(row.get("kind", "talk"))
 
 ## Uses station `id`: the gate, or the NPC's talk (talk_queue: its unlock
 ## news, its picked line, then its lead lines) and then its menu.
@@ -385,7 +407,7 @@ func use(id: String) -> void:
 	if not planned:
 		return
 	var line: Dictionary = picked.get(id, {})
-	var kind := String(st.row.get("kind", "talk"))
+	var kind := station_kind(st.row, meta)
 	var q := talk_queue(leads.get(id, []), line, heard.has(id), kind)
 	if q.is_empty():
 		if kind != "talk":
@@ -452,9 +474,28 @@ func _bank() -> String:
 	var lg: Variant = meta.extra.get(Legacy.SAVE_KEY)
 	if lg is Dictionary:  # Жар-цвет next to the embers once the tree exists
 		parts.append("%s %d" % [String((Legacy.table().get("currency", {}) as Dictionary).get("name", "Жар-цвет")), int((lg as Dictionary).get("fern", 0))])
+	var late: Array = (Tune.table("base").get("late_trade", {}) as Dictionary).get("ids", [])
+	var full := parts.duplicate()
+	var short := parts.duplicate()
 	for k: String in meta.res:
-		parts.append("%s %d" % [RunDirector.res_name(k), int(meta.res[k])])
-	return "   ".join(parts)
+		if k in late and int(meta.res[k]) == 0:
+			continue  # cinder / gold only once the player has some (UX-2: no unseen systems)
+		full.append("%s %d" % [RunDirector.res_name(k), int(meta.res[k])])
+		short.append("%s %d" % [res_short(k), int(meta.res[k])])
+	# Seven currencies at once overflow the menu width (LD-5): short names then.
+	var line := "   ".join(full)
+	return line if line.length() <= BANK_MAX_CHARS else "  ".join(short)
+
+## Bank line length that still fits the ShopScreen width at its font size.
+const BANK_MAX_CHARS: int = 95
+
+## Short display name of a resource (locations.json res_short), else res_name.
+static func res_short(k: String) -> String:
+	for id: String in Tune.table("locations"):
+		var row: Variant = Tune.table("locations")[id]
+		if row is Dictionary and String(row.get("res", "")) == k and String(row.get("res_short", "")) != "":
+			return String(row.res_short)
+	return RunDirector.res_name(k)
 
 func _open_menu(kind: String) -> void:
 	if kind == "prophet":
@@ -559,6 +600,9 @@ func _open_menu(kind: String) -> void:
 		ps.closed.connect(func() -> void: screen = null)
 		_show(ps)
 		return
+	if kind == "threads":
+		_open_threads(0)
+		return
 	var scr := ShopScreen.new()
 	scr.bank_fn = _bank
 	match kind:
@@ -582,7 +626,7 @@ func _open_menu(kind: String) -> void:
 			var base_rows := scr.rows_fn
 			scr.rows_fn = func() -> Array:
 				var r: Array = base_rows.call()
-				r.append({ "text": "Оружейная Потапа", "sub": "купить оружие: оно ляжет в руки на старте и будет выпадать в забегах", "enabled": true })
+				r.append({ "text": "Оружейная Потапа", "sub": "купить оружие на старт: купленное за ресурсы начинает выпадать в забегах; перекованное выпадает и так", "enabled": true })
 				return r
 			var armor_pick := scr.pick_fn
 			scr.pick_fn = func(i: int) -> void:
@@ -597,16 +641,44 @@ func _open_menu(kind: String) -> void:
 			scr.rows_fn = func() -> Array: return _weapon_rows(ids)
 			scr.pick_fn = func(i: int) -> void:
 				var it: Dictionary = ids[i]
-				if ShopRules.buy_weapon(meta, String(it.id), bool(it.sub), Tune.table("subweapons" if it.sub else "weapons")):
+				if ShopRules.buy_weapon(meta, String(it.id), bool(it.sub), Tune.table("subweapons" if it.sub else "weapons"), ShopRules.forge_cfg(Tune.table("base"))):
 					_changed()
 		"trade":
 			var cfg: Dictionary = Tune.table("base").get("trade", {})
-			var pairs := trade_pairs(cfg)
+			var pairs := trade_offers(meta, cfg, Tune.table("base").get("late_trade", {}))
+			var rt := RansomRules.table()
 			scr.title = "Офеня — мена"
-			scr.rows_fn = func() -> Array: return _trade_rows(pairs, cfg)
+			scr.rows_fn = func() -> Array:
+				var r := _trade_rows(pairs)
+				if RansomRules.open(meta, rt):  # ransom-captives.md §3.2: always the last row
+					r.append({ "text": "Выкуп полонян", "sub": "Кощеево злато за имя: выкуплено %d из %d" % [RansomRules.count(meta), RansomRules.ids(rt).size()], "enabled": true })
+				return r
 			scr.pick_fn = func(i: int) -> void:
-				if ShopRules.trade(meta, String(pairs[i][0]), String(pairs[i][1]), cfg):
+				if i == pairs.size() and RansomRules.open(meta, rt):
+					scr.close()
+					_open_menu.call_deferred("ransom")
+					return
+				if i < pairs.size() and ShopRules.trade(meta, String(pairs[i][0]), String(pairs[i][1]), pairs[i][2]):
 					_changed()
+		"ransom":
+			var rt := RansomRules.table()
+			var rids := RansomRules.ids(rt)
+			scr.title = "Офеня — выкуп полонян"
+			scr.rows_fn = func() -> Array: return ransom_rows(meta, rt)
+			scr.pick_fn = func(i: int) -> void:
+				if i >= rids.size():
+					return
+				var why := RansomRules.block(meta, rids[i], rt)
+				if why != "":
+					if why == "gold":
+						scr.status = "Не хватает злата"
+					return
+				if not RansomRules.pay(meta, rids[i], rt):
+					return
+				_changed()  # saved before the scene (§3.6 step 5)
+				scr.close()
+				screen = null
+				_ransom_scene(rids[i])
 		"amulet":
 			var base := Tune.table("base")
 			var ids: Array = (base.amulets as Dictionary).keys()
@@ -627,7 +699,7 @@ func _open_menu(kind: String) -> void:
 					_changed()
 		"gifts":
 			var gt := GiftRules.table()
-			var gids := GiftRules.ids(gt)
+			var gids := GiftRules.visible_ids(meta, gt)
 			scr.title = "Гостинцы — один бери с собой"
 			scr.rows_fn = func() -> Array: return gift_rows(meta, gt)
 			scr.pick_fn = func(i: int) -> void:
@@ -638,19 +710,105 @@ func _open_menu(kind: String) -> void:
 			var ids: Array = (base.kapishe as Dictionary).keys()
 			scr.title = "Капище Рода — правила забега"
 			var off: Dictionary = base.get("offering", {})
+			var pays := offering_pays(meta, off)
 			scr.rows_fn = func() -> Array:
 				var r := _up_rows(base, ids)
-				if not off.is_empty():
-					r.append(_offering_row(off))
+				for res: String in pays:
+					r.append(_offering_row(off, res))
 				return r
 			scr.pick_fn = func(i: int) -> void:
 				if i >= ids.size():
-					if ShopRules.make_offering(meta, off):
+					if i - ids.size() < pays.size() and ShopRules.make_offering(meta, off, pays[i - ids.size()]):
 						_changed()
 				elif ShopRules.buy_up(meta, ids[i], base):
 					_changed()
 	scr.closed.connect(func() -> void: screen = null)
 	_show(scr)
+
+## The Пряха's «Нити» menu (dolya-late-threads.md §3.7) with row `sel`
+## highlighted: a bought thread replays its scene, an open affordable one is
+## bought (saved before the scene) and played; the menu opens again after.
+func _open_threads(sel: int) -> void:
+	var t := DolyaThreads.table()
+	var st := _station("dolya")
+	var scr := ShopScreen.new()
+	scr.title = "%s — Нити" % String(named_row(st.row, meta).get("name", "Пряха") if st else "Пряха")
+	scr.bank_fn = func() -> String: return threads_bank(meta, t)
+	scr.rows_fn = func() -> Array: return DolyaThreads.rows(meta, t)
+	scr.sel = sel
+	scr.pick_fn = func(i: int) -> void:
+		var list := DolyaThreads.shown(meta, t)
+		if i >= list.size():
+			return
+		var id := String((list[i] as Dictionary).get("id", ""))
+		if DolyaThreads.bought(meta, id) or DolyaThreads.buy(meta, id, t):
+			_changed()
+			scr.close()
+			_play_thread.call_deferred(id, i)
+	scr.closed.connect(func() -> void: screen = null)
+	_show(scr)
+
+## The bank line of the «Нити» menu: embers and cinder, plus gold once a
+## Кощеево царство thread shows (zeros are shown: they are the goal here). Pure.
+static func threads_bank(m: MetaState, t: Dictionary) -> String:
+	var line := "Угли %d   калёный камень %d" % [m.embers, int(m.res.get("cinder", 0))]
+	for th: Dictionary in DolyaThreads.shown(m, t):
+		if String(DolyaThreads.place(th, t).get("res", "")) == "gold":
+			return line + "   Кощеево злато %d" % int(m.res.get("gold", 0))
+	return line
+
+## Plays paid thread `id` (§3.8): the Пряха's boxes, then the hero's line as a
+## bark held for a moment, then the «Нити» menu again on row `sel`. The lines
+## are not written to story.said: the scene can be replayed.
+func _play_thread(id: String, sel: int) -> void:
+	var th := DolyaThreads.find(id, DolyaThreads.table())
+	if th.is_empty() or not is_inside_tree():
+		return
+	_talking = true
+	var hero: Dictionary = {}
+	for l: Dictionary in DolyaThreads.lines_of(meta, th):
+		if String(l.get("who", "")) == "hero":
+			hero = l
+			continue
+		await _npc_box("dolya", Loc.key(String(l.get("text", "")), String(l.get("ru", ""))))
+		if not is_inside_tree():
+			return
+	if not hero.is_empty():
+		HeroBark.say(world, Loc.key(String(hero.get("text", "")), String(hero.get("ru", ""))), true)
+		await get_tree().create_timer(float(Tune.data.get("hero_bark_hold", 2.0)), false).timeout
+		if not is_inside_tree():
+			return
+	_talking = false
+	_open_threads.call_deferred(sel)
+
+## The scene of a ransomed captive over the yard (ransom-captives.md §3.6
+## step 7): like _navi_scene() but without plan_visit (the visit is planned).
+func _ransom_scene(id: String) -> void:
+	if world == null or not is_inside_tree():
+		return
+	story = StoryScene.navi(world, meta, RansomRules.scene_id(id))
+	story.finished.connect(func() -> void:
+		story = null
+		_changed())
+	world.add_child(story)
+
+## The «Офеня — выкуп полонян» rows (§3.5), one per captive in file order. Pure.
+static func ransom_rows(meta: MetaState, t: Dictionary) -> Array:
+	var gt := GiftRules.table()
+	var p := RansomRules.price(meta, t)
+	var gold := int(meta.res.get("gold", 0))
+	var out: Array = []
+	for id in RansomRules.ids(t):
+		var c := RansomRules.captive(id, t)
+		var gname := String(GiftRules.row(String(c.get("gift", "")), gt).get("name", ""))
+		if RansomRules.done(meta, id):
+			out.append({ "text": "%s — выкуплен" % String(c.get("name", id)), "sub": "ушёл к мосту · Гостинец «%s» у Совы" % gname, "enabled": false, "note": "" })
+		else:
+			var ok := p >= 0 and gold >= p
+			out.append({ "text": "%s — %s" % [String(c.get("name", id)), String(c.get("who", ""))],
+				"sub": "Гостинец: %s · отдать: Кощеево злато %d" % [gname, p], "enabled": ok,
+				"note": "" if ok else "Не хватает злата: есть %d из %d" % [gold, p] })
+	return out
 
 ## С-11: the Гостинцы menu rows: an earned gift can be taken (the carried one
 ## is marked), the others show their errand and progress. Pure over `meta`.
@@ -658,7 +816,7 @@ static func gift_rows(meta: MetaState, gt: Dictionary) -> Array:
 	var names: Dictionary = Tune.table("dialogue").get("names", {})
 	var have := GiftRules.carried(meta, gt)
 	var out: Array = []
-	for id in GiftRules.ids(gt):
+	for id in GiftRules.visible_ids(meta, gt):
 		var r := GiftRules.row(id, gt)
 		var who := String(names.get(String(r.get("giver", "")), r.get("giver", "")))
 		if GiftRules.earned(meta, id, gt):
@@ -720,26 +878,38 @@ static func weapon_ids() -> Array:
 		var rows: Dictionary = Tune.table(t)
 		var ids: Array = []
 		for id: String in rows:
-			if not id.begins_with("_") and rows[id] is Dictionary and not (rows[id].get("price", {}) as Dictionary).is_empty():
+			if not id.begins_with("_") and rows[id] is Dictionary and (not (rows[id].get("price", {}) as Dictionary).is_empty() or ShopRules.is_late(rows[id])):
 				ids.append(id)
 		ids.sort_custom(func(a: String, b: String) -> bool:
 			return _price_sum(rows[a]) < _price_sum(rows[b]) or (_price_sum(rows[a]) == _price_sum(rows[b]) and a < b))
 		for id: String in ids:
-			out.append({ "id": id, "sub": t == "subweapons" })
+			out.append({ "id": id, "sub": t == "subweapons", "late": ShopRules.is_late(rows[id]) })
 	return out
 
+## Sort weight of a row's acting price (late-weapons-prices.md F2): `price`, else
+## `late_price`; each key × forge.sort_w (cores 10, cinder 2, gold 3), others 1.
 static func _price_sum(row: Dictionary) -> int:
+	var p: Dictionary = row.get("price", {})
+	if p.is_empty() and ShopRules.is_late(row):
+		p = row.late_price
+	var w: Dictionary = ShopRules.forge_cfg(Tune.table("base")).get("sort_w", {})
 	var n := 0
-	for k: String in row.get("price", {}):
-		n += int(row.price[k]) * (10 if k == "cores" else 1)
+	for k: String in p:
+		n += int(p[k]) * int(w.get(k, 1))
 	return n
+
+const RAR_WORD := { "r": "редкое", "e": "эпическое", "l": "легендарное" }
 
 func _weapon_rows(ids: Array) -> Array:
 	var out: Array = []
+	var forge := ShopRules.forge_cfg(Tune.table("base"))
 	for it: Dictionary in ids:
 		var t := "subweapons" if it.sub else "weapons"
 		var row: Dictionary = Tune.table(t)[it.id]
 		var owned: bool = (meta.subs if it.sub else meta.weapons).get(it.id, false)
+		if bool(it.get("late", false)):
+			out.append(forge_row(meta, String(it.id), bool(it.sub), row, forge, owned))
+			continue
 		var cost := ShopRules.weapon_price(row)
 		var worn: bool = (meta.sub if it.sub else meta.weapon) == it.id
 		var state := ("в руках на старте" + (" — снять" if it.sub else "")) if worn else ("куплено — взять на старт" if owned else "")
@@ -751,6 +921,31 @@ func _weapon_rows(ids: Array) -> Array:
 			"price": [] if owned else ShopRules.price_parts(meta, cost), "owned": owned })
 	return out
 
+## One Перековка row of the rack (late-weapons-prices.md §3.9): an unfound kind
+## hides its name («??? — легендарное»), a boss gate shows «Сначала одолей: …»,
+## a bought kind is taken to the start for free. Pure over `m`.
+static func forge_row(m: MetaState, id: String, sub: bool, row: Dictionary, forge: Dictionary, owned: bool) -> Dictionary:
+	var dop := "  (доп.)" if sub else ""
+	var cost := ShopRules.late_price(row)
+	var sq := int(forge.get("start_q_max", 1))
+	var start := " · на старте ★" if sq == 1 else " · на старте до " + "★".repeat(sq)
+	var s := "Перековка · " + ("Своя связка · " if row.get("moves") is Dictionary else "") + String(row.get("tip", "")) + start
+	if owned:
+		var worn := (m.sub if sub else m.weapon) == id
+		var st := (" · в руках на старте" + (" — снять" if sub else "")) if worn else " · куплено — взять на старт"
+		return { "text": String(row.get("name", id)) + dop, "sub": s + st, "enabled": true, "note": "", "price": [], "owned": true }
+	var block := ShopRules.late_block(m, id, row, forge)
+	if block == "Сначала найди в забеге":
+		return { "text": "??? — " + String(RAR_WORD.get(String(row.get("rar", "r")), "")) + dop,
+			"sub": "Перековка · найди такое оружие в забеге — Потап скуёт его по образцу", "enabled": false,
+			"note": block, "price": ShopRules.price_parts(m, cost), "owned": false }
+	if block != "":
+		return { "text": String(row.get("name", id)) + dop, "sub": s, "enabled": false, "note": block,
+			"price": ShopRules.price_parts(m, cost), "owned": false }
+	var ok := ShopRules.can_pay(m, cost)
+	return { "text": String(row.get("name", id)) + dop, "sub": s, "enabled": ok, "note": "" if ok else "Не хватает",
+		"price": ShopRules.price_parts(m, cost), "owned": false }
+
 ## Офеня's barter pairs [from, to] over cfg.ids.
 static func trade_pairs(cfg: Dictionary) -> Array:
 	var out: Array = []
@@ -760,16 +955,50 @@ static func trade_pairs(cfg: Dictionary) -> Array:
 				out.append([a, b])
 	return out
 
-func _trade_rows(pairs: Array, cfg: Dictionary) -> Array:
+## Офеня's offers [from, to, cfg]: the barter pairs of `cfg`, then (LD-5) the
+## late resources of `late` (cinder, gold) into each of cfg.ids, listed only
+## for a late resource the bank holds when the menu opens.
+static func trade_offers(meta: MetaState, cfg: Dictionary, late: Dictionary) -> Array:
+	var out: Array = []
+	for p: Array in trade_pairs(cfg):
+		out.append([p[0], p[1], cfg])
+	if late.is_empty():
+		return out
+	var lc := late.duplicate()
+	lc["from"] = late.get("ids", [])
+	lc["ids"] = cfg.get("ids", [])  # into base resources only: no cinder <-> gold
+	for a: String in late.get("ids", []):
+		if int(meta.res.get(a, 0)) <= 0:
+			continue
+		for b: String in cfg.get("ids", []):
+			out.append([a, b, lc])
+	return out
+
+func _trade_rows(pairs: Array) -> Array:
 	var out: Array = []
 	for p: Array in pairs:
+		var cfg: Dictionary = p[2]
 		var cost := { "embers": int(cfg.get("embers", 60)), "res": { p[0]: int(cfg.get("give", 3)) } }
 		var ok := ShopRules.can_pay(meta, cost)
 		out.append({ "text": "%s → %s 1" % [RunDirector.res_name(p[0]), RunDirector.res_name(p[1])],
 			"sub": "отдать: " + ShopRules.cost_text(cost), "enabled": ok, "note": "" if ok else "Не хватает" })
 	return out
 
-func _offering_row(off: Dictionary) -> Dictionary:
+## How the Подношение can be paid: "embers", then each `off.alt` resource
+## (cinder, gold) the bank holds when the menu opens. [] without an offering.
+static func offering_pays(m: MetaState, off: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	if off.is_empty():
+		return out
+	out.append("embers")
+	for k: String in off.get("alt", {}):
+		if int(m.res.get(k, 0)) > 0:
+			out.append(k)
+	return out
+
+func _offering_row(off: Dictionary, res: String = "embers") -> Dictionary:
+	if res != "embers":
+		return _offering_alt_row(off, res)
 	var n := int(meta.up.get("offer", 0))
 	var p := ShopRules.offering_price(n, off)
 	var b := ShopRules.offering_bonus(n, off)
@@ -778,6 +1007,18 @@ func _offering_row(off: Dictionary) -> Dictionary:
 	sub += (" → +%d%%" % roundi(nb * 100.0)) if nb > b else " (предел; дальше — только честь)"
 	sub += " · подношений %d · угли %d" % [n, p]
 	return { "text": String(off.get("name", "Подношение Роду")), "sub": sub, "enabled": meta.embers >= p, "note": "" if meta.embers >= p else "Не хватает углей" }
+
+## The Подношение paid in a late resource (cinder / gold): same ladder and bonus.
+func _offering_alt_row(off: Dictionary, res: String) -> Dictionary:
+	var n := int(meta.up.get("offer", 0))
+	var cost := ShopRules.offering_cost(meta, off, res)
+	var ok := ShopRules.can_pay(meta, cost)
+	var b := ShopRules.offering_bonus(n, off)
+	var nb := ShopRules.offering_bonus(n + 1, off)
+	var sub := "углей из забега в банк +%d%%" % roundi(b * 100.0)
+	sub += (" → +%d%%" % roundi(nb * 100.0)) if nb > b else " (предел; дальше — только честь)"
+	sub += " · отдать: " + ShopRules.cost_text(cost)
+	return { "text": "%s — %s" % [String(off.get("name", "Подношение Роду")), RunDirector.res_name(res)], "sub": sub, "enabled": ok, "note": "" if ok else "Не хватает" }
 
 ## «Пепел 4 из 6 · углей ×1.4» for the Пророк's bank line.
 func _ash_line(at: Dictionary) -> String:
