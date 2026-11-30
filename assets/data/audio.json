@@ -7,7 +7,9 @@
 		"UI": -6.0
 	},
 	"pool": 16,
-	"pool_2d": 16,
+	"pool_2d": 20,
+	"default_prio": 1,
+	"_prio_note": "ТЗ-SN-04: sounds.<id>.prio 0..3 decides which busy player a new sound may take over (3 telegraphs, hit on the hero, parry; 2 hero hits and deaths; 1 default; 0 steps and ticks). A telegraph is never cut for a footstep. pool_2d 16 -> 20 for the second hit layer.",
 	"max_distance": 4000.0,
 	"attenuation": 0.5,
 	"panning": 0.6,
@@ -16,6 +18,154 @@
 	"land_min": 0.35,
 	"land_light_max": 0.5,
 	"sounds": {
+		"koschei_bone_rattle": {
+			"prio": 3,
+			"files": [
+				"koschei_bone_rattle_1",
+				"koschei_bone_rattle_2"
+			],
+			"bus": "SFX",
+			"db": -2.0,
+			"pitch": 0.04,
+			"cd": 0.3,
+			"max": 1
+		},
+		"koschei_egg_crack": {
+			"prio": 3,
+			"files": [
+				"koschei_egg_crack_1",
+				"koschei_egg_crack_2"
+			],
+			"bus": "SFX",
+			"db": -2.0,
+			"pitch": 0.04,
+			"cd": 0.3,
+			"max": 1
+		},
+		"yaga_mortar_wind": {
+			"prio": 3,
+			"files": [
+				"yaga_mortar_wind_1",
+				"yaga_mortar_wind_2"
+			],
+			"bus": "SFX",
+			"db": -2.0,
+			"pitch": 0.04,
+			"cd": 0.3,
+			"max": 1
+		},
+		"gorynych_inhale": {
+			"prio": 3,
+			"files": [
+				"gorynych_inhale_1",
+				"gorynych_inhale_2"
+			],
+			"bus": "SFX",
+			"db": -2.0,
+			"pitch": 0.04,
+			"cd": 0.3,
+			"max": 1
+		},
+		"solovey_whistle": {
+			"prio": 3,
+			"files": [
+				"solovey_whistle_1",
+				"solovey_whistle_2"
+			],
+			"bus": "SFX",
+			"db": -2.0,
+			"pitch": 0.04,
+			"cd": 0.3,
+			"max": 1
+		},
+		"viy_lid": {
+			"prio": 3,
+			"files": [
+				"viy_lid_1",
+				"viy_lid_2"
+			],
+			"bus": "SFX",
+			"db": -2.0,
+			"pitch": 0.04,
+			"cd": 0.3,
+			"max": 1
+		},
+		"hit_wood": {
+			"prio": 2,
+			"files": [
+				"hit_wood_1",
+				"hit_wood_2",
+				"hit_wood_3"
+			],
+			"bus": "SFX",
+			"db": -2.0,
+			"pitch": 0.06,
+			"cd": 0.03,
+			"max": 3
+		},
+		"hit_metal": {
+			"prio": 2,
+			"files": [
+				"hit_metal_1",
+				"hit_metal_2",
+				"hit_metal_3"
+			],
+			"bus": "SFX",
+			"db": -2.0,
+			"pitch": 0.06,
+			"cd": 0.03,
+			"max": 3
+		},
+		"hit_bone": {
+			"prio": 2,
+			"files": [
+				"hit_bone_1",
+				"hit_bone_2",
+				"hit_bone_3"
+			],
+			"bus": "SFX",
+			"db": -2.0,
+			"pitch": 0.06,
+			"cd": 0.03,
+			"max": 3
+		},
+		"hit_ice": {
+			"prio": 2,
+			"files": [
+				"hit_ice_1",
+				"hit_ice_2",
+				"hit_ice_3"
+			],
+			"bus": "SFX",
+			"db": -2.0,
+			"pitch": 0.06,
+			"cd": 0.03,
+			"max": 3
+		},
+		"hit_weight_mid": {
+			"prio": 2,
+			"files": [
+				"hit_weight_mid_1",
+				"hit_weight_mid_2"
+			],
+			"bus": "SFX",
+			"db": -8.0,
+			"pitch": 0.06,
+			"cd": 0.03,
+			"max": 2
+		},
+		"hit_weight_heavy": {
+			"prio": 2,
+			"files": [
+				"hit_weight_heavy_1",
+				"hit_weight_heavy_2"
+			],
+			"bus": "SFX",
+			"db": -8.0,
+			"pitch": 0.06,
+			"cd": 0.03,
+			"max": 2
+		},
 		"swing": {
 			"files": [
 				"swing_1",
@@ -28,6 +178,7 @@
 			"cd": 0.05
 		},
 		"hit": {
+			"prio": 2,
 			"files": [
 				"hit_flesh_1",
 				"hit_flesh_2",
@@ -39,6 +190,7 @@
 			"cd": 0.03
 		},
 		"hit_heavy": {
+			"prio": 3,
 			"files": [
 				"hit_heavy"
 			],
@@ -204,6 +356,7 @@
 			"cd": 0.1
 		},
 		"hero_hurt": {
+			"prio": 3,
 			"files": [
 				"hero_hurt"
 			],
@@ -213,6 +366,7 @@
 			"cd": 0.15
 		},
 		"enemy_death": {
+			"prio": 2,
 			"files": [
 				"enemy_death",
 				"enemy_death_2",
@@ -224,6 +378,7 @@
 			"cd": 0.05
 		},
 		"amulet_tick": {
+			"prio": 0,
 			"files": [
 				"amulet_tick"
 			],
@@ -288,6 +443,7 @@
 			"cd": 0.08
 		},
 		"boss_roar": {
+			"prio": 3,
 			"files": [
 				"boss_roar"
 			],
@@ -297,6 +453,7 @@
 			"cd": 1.0
 		},
 		"ui_move": {
+			"prio": 0,
 			"files": [
 				"ui_hover_wood"
 			],
@@ -315,6 +472,7 @@
 			"cd": 0.1
 		},
 		"ui_hover_wood": {
+			"prio": 0,
 			"files": [
 				"ui_hover_wood"
 			],
@@ -425,6 +583,7 @@
 			"max": 2
 		},
 		"ui_text_tick": {
+			"prio": 0,
 			"files": [
 				"ui_text_tick"
 			],
@@ -475,6 +634,7 @@
 			"max": 2
 		},
 		"ui_count_tick": {
+			"prio": 0,
 			"files": [
 				"ui_count_tick"
 			],
@@ -577,6 +737,7 @@
 			"max": 3
 		},
 		"parry_clang": {
+			"prio": 3,
 			"files": [
 				"parry_clang_1",
 				"parry_clang_2"
@@ -588,6 +749,7 @@
 			"max": 3
 		},
 		"parry_start": {
+			"prio": 3,
 			"files": [
 				"parry_start"
 			],
@@ -598,6 +760,7 @@
 			"max": 2
 		},
 		"parry_whiff": {
+			"prio": 3,
 			"files": [
 				"parry_whiff"
 			],
@@ -608,6 +771,7 @@
 			"max": 3
 		},
 		"step_mud": {
+			"prio": 0,
 			"files": [
 				"step_mud_1",
 				"step_mud_2",
@@ -620,6 +784,7 @@
 			"max": 2
 		},
 		"step_dirt": {
+			"prio": 0,
 			"files": [
 				"step_dirt_1",
 				"step_dirt_2",
@@ -632,6 +797,7 @@
 			"max": 2
 		},
 		"step_snow": {
+			"prio": 0,
 			"files": [
 				"step_snow_1",
 				"step_snow_2",
@@ -644,6 +810,7 @@
 			"max": 2
 		},
 		"step_wood": {
+			"prio": 0,
 			"files": [
 				"step_wood_1",
 				"step_wood_2",
@@ -656,6 +823,7 @@
 			"max": 2
 		},
 		"step_stone": {
+			"prio": 0,
 			"files": [
 				"step_stone_1",
 				"step_stone_2",
@@ -668,6 +836,7 @@
 			"max": 2
 		},
 		"step_bone": {
+			"prio": 0,
 			"files": [
 				"step_bone_1",
 				"step_bone_2",
@@ -770,6 +939,7 @@
 			"max": 3
 		},
 		"wolf_growl": {
+			"prio": 3,
 			"files": [
 				"wolf_growl"
 			],
@@ -780,6 +950,7 @@
 			"max": 3
 		},
 		"bite_snap": {
+			"prio": 3,
 			"files": [
 				"bite_snap"
 			],
@@ -790,6 +961,7 @@
 			"max": 3
 		},
 		"claw_swipe": {
+			"prio": 3,
 			"files": [
 				"claw_swipe"
 			],
@@ -800,6 +972,7 @@
 			"max": 3
 		},
 		"bat_screech": {
+			"prio": 3,
 			"files": [
 				"bat_screech"
 			],
@@ -810,6 +983,7 @@
 			"max": 3
 		},
 		"spit_wind": {
+			"prio": 3,
 			"files": [
 				"spit_wind"
 			],
@@ -820,6 +994,7 @@
 			"max": 3
 		},
 		"bloat_swell": {
+			"prio": 3,
 			"files": [
 				"bloat_swell"
 			],
@@ -830,6 +1005,7 @@
 			"max": 3
 		},
 		"bloat_burst": {
+			"prio": 2,
 			"files": [
 				"bloat_burst"
 			],
@@ -840,6 +1016,7 @@
 			"max": 3
 		},
 		"frost_charge": {
+			"prio": 3,
 			"files": [
 				"frost_charge"
 			],
@@ -850,6 +1027,7 @@
 			"max": 3
 		},
 		"frost_breath": {
+			"prio": 3,
 			"files": [
 				"frost_breath"
 			],
@@ -860,6 +1038,7 @@
 			"max": 3
 		},
 		"knight_windup": {
+			"prio": 3,
 			"files": [
 				"knight_windup"
 			],
@@ -870,6 +1049,7 @@
 			"max": 3
 		},
 		"shield_raise": {
+			"prio": 3,
 			"files": [
 				"shield_raise"
 			],
@@ -890,6 +1070,7 @@
 			"max": 3
 		},
 		"shield_bash": {
+			"prio": 3,
 			"files": [
 				"shield_bash"
 			],
@@ -910,6 +1091,7 @@
 			"max": 3
 		},
 		"spirit_appear": {
+			"prio": 3,
 			"files": [
 				"spirit_appear"
 			],
@@ -920,6 +1102,7 @@
 			"max": 3
 		},
 		"spirit_vanish": {
+			"prio": 3,
 			"files": [
 				"spirit_vanish"
 			],
@@ -930,6 +1113,7 @@
 			"max": 3
 		},
 		"dig_dirt": {
+			"prio": 3,
 			"files": [
 				"dig_dirt"
 			],
@@ -940,6 +1124,7 @@
 			"max": 3
 		},
 		"dirt_burst": {
+			"prio": 3,
 			"files": [
 				"dirt_burst"
 			],
@@ -950,6 +1135,7 @@
 			"max": 3
 		},
 		"bow_draw": {
+			"prio": 3,
 			"files": [
 				"bow_draw"
 			],
@@ -970,6 +1156,7 @@
 			"max": 3
 		},
 		"fire_whoosh": {
+			"prio": 3,
 			"files": [
 				"fire_whoosh"
 			],
@@ -980,6 +1167,7 @@
 			"max": 3
 		},
 		"boss_summon": {
+			"prio": 3,
 			"files": [
 				"boss_summon"
 			],
@@ -990,6 +1178,7 @@
 			"max": 3
 		},
 		"boss_death": {
+			"prio": 2,
 			"files": [
 				"boss_death"
 			],
@@ -1000,6 +1189,7 @@
 			"max": 3
 		},
 		"likho_gaze": {
+			"prio": 3,
 			"files": [
 				"likho_gaze"
 			],
@@ -1010,6 +1200,7 @@
 			"max": 3
 		},
 		"darkness_fall": {
+			"prio": 3,
 			"files": [
 				"darkness_fall"
 			],
@@ -1020,6 +1211,7 @@
 			"max": 3
 		},
 		"scythe_windup": {
+			"prio": 3,
 			"files": [
 				"scythe_windup"
 			],
@@ -1030,6 +1222,7 @@
 			"max": 3
 		},
 		"scythe_swing": {
+			"prio": 3,
 			"files": [
 				"scythe_swing"
 			],
@@ -1040,6 +1233,7 @@
 			"max": 3
 		},
 		"dive_whoosh": {
+			"prio": 3,
 			"files": [
 				"dive_whoosh"
 			],
@@ -1050,6 +1244,7 @@
 			"max": 3
 		},
 		"heavy_thud": {
+			"prio": 3,
 			"files": [
 				"heavy_thud"
 			],
@@ -1070,6 +1265,7 @@
 			"max": 3
 		},
 		"trap_warn": {
+			"prio": 3,
 			"files": [
 				"trap_warn"
 			],
@@ -1100,6 +1296,7 @@
 			"max": 3
 		},
 		"wall_crack": {
+			"prio": 3,
 			"files": [
 				"wall_crack"
 			],
@@ -1140,6 +1337,7 @@
 			"max": 3
 		},
 		"growl_small": {
+			"prio": 3,
 			"files": [
 				"growl_small_1",
 				"growl_small_2"
@@ -1151,6 +1349,7 @@
 			"max": 3
 		},
 		"lunge_whoosh": {
+			"prio": 3,
 			"files": [
 				"lunge_whoosh_1",
 				"lunge_whoosh_2"
@@ -1228,6 +1427,7 @@
 			"loop": true
 		},
 		"swing_heavy": {
+			"prio": 3,
 			"files": [
 				"swing_heavy"
 			],
@@ -1238,6 +1438,7 @@
 			"max": 3
 		},
 		"shishiga_squeak": {
+			"prio": 3,
 			"files": [
 				"shishiga_squeak_1",
 				"shishiga_squeak_2"
@@ -1249,6 +1450,7 @@
 			"max": 3
 		},
 		"cling_latch": {
+			"prio": 3,
 			"files": [
 				"cling_latch"
 			],
@@ -1259,6 +1461,7 @@
 			"max": 3
 		},
 		"bog_bubble": {
+			"prio": 3,
 			"files": [
 				"bog_bubble"
 			],
@@ -1269,6 +1472,7 @@
 			"max": 2
 		},
 		"bog_plunge": {
+			"prio": 3,
 			"files": [
 				"bog_plunge"
 			],
@@ -1279,6 +1483,7 @@
 			"max": 2
 		},
 		"song_ward": {
+			"prio": 3,
 			"files": [
 				"song_ward"
 			],
@@ -1309,6 +1514,7 @@
 			"max": 3
 		},
 		"water_push": {
+			"prio": 3,
 			"files": [
 				"water_push"
 			],
@@ -1319,6 +1525,7 @@
 			"max": 3
 		},
 		"staff_raise": {
+			"prio": 3,
 			"bus": "SFX",
 			"pitch": 0.05,
 			"max": 3,
@@ -1339,6 +1546,7 @@
 			"cd": 0.2
 		},
 		"needle_cast": {
+			"prio": 3,
 			"bus": "SFX",
 			"pitch": 0.05,
 			"max": 3,
@@ -1379,6 +1587,7 @@
 			"cd": 0.3
 		},
 		"icicle_creak": {
+			"prio": 3,
 			"bus": "SFX",
 			"pitch": 0.05,
 			"max": 3,
@@ -1389,6 +1598,7 @@
 			"cd": 0.3
 		},
 		"icicle_fall": {
+			"prio": 3,
 			"bus": "SFX",
 			"pitch": 0.05,
 			"max": 3,
@@ -1399,6 +1609,7 @@
 			"cd": 0.2
 		},
 		"ice_shatter": {
+			"prio": 2,
 			"bus": "SFX",
 			"pitch": 0.05,
 			"max": 3,
@@ -1409,6 +1620,7 @@
 			"cd": 0.15
 		},
 		"mara_raise": {
+			"prio": 3,
 			"bus": "SFX",
 			"pitch": 0.05,
 			"max": 3,
@@ -1439,6 +1651,7 @@
 			"cd": 0.1
 		},
 		"auka_call": {
+			"prio": 3,
 			"files": [
 				"auka_call"
 			],
@@ -1449,6 +1662,7 @@
 			"max": 2
 		},
 		"branch_creak": {
+			"prio": 3,
 			"files": [
 				"branch_creak"
 			],
@@ -1479,6 +1693,7 @@
 			"max": 3
 		},
 		"lesavka_whistle": {
+			"prio": 3,
 			"files": [
 				"lesavka_whistle"
 			],
@@ -1519,6 +1734,64 @@
 		"koschei": "step_bone"
 	},
 	"states": {
+		"koschei": {
+			"breath_w": "frost_charge",
+			"breath": "frost_breath",
+			"scythe_w": "scythe_windup",
+			"scythe": "scythe_swing",
+			"dive": "dive_whoosh",
+			"stuck": "heavy_thud",
+			"summon_w": "boss_summon",
+			"dash_w": "knight_windup",
+			"dash": "lunge_whoosh",
+			"nv_dash_w": "knight_windup",
+			"nv_dash": "lunge_whoosh",
+			"nv_needle": "needle_cast",
+			"nv_volley": "koschei_bone_rattle",
+			"nv_egg": "koschei_egg_crack",
+			"nv_walls": "wall_crack",
+			"nv_stagger": "heavy_thud"
+		},
+		"yaga": {
+			"nv_lock": "yaga_mortar_wind",
+			"nv_stomp": "heavy_thud",
+			"nv_sweep": "scythe_swing",
+			"nv_land": "heavy_thud",
+			"summon_w": "boss_summon"
+		},
+		"gorynych_giant": {
+			"nv_triple": "gorynych_inhale",
+			"nv_river": "fire_whoosh",
+			"nv_bridge": "wall_crack"
+		},
+		"leshy": {
+			"swap_w": "branch_creak",
+			"line_w": "dig_dirt",
+			"zone_w": "branch_creak",
+			"charge_w": "knight_windup",
+			"charge": "lunge_whoosh"
+		},
+		"metelitsa": {
+			"veil_w": "frost_breath",
+			"zone_w": "frost_charge",
+			"volley_w": "icicle_creak",
+			"line_w": "frost_charge"
+		},
+		"solovey": {
+			"cone_w": "solovey_whistle",
+			"dive_w": "dive_whoosh",
+			"dive_hang": "dive_whoosh",
+			"dive_fall": "heavy_thud",
+			"charge_w": "knight_windup",
+			"charge": "lunge_whoosh",
+			"volley_w": "bow_draw"
+		},
+		"viy": {
+			"beam_w": "viy_lid",
+			"zone_w": "knight_windup",
+			"summon_w": "boss_summon",
+			"line_w": "dig_dirt"
+		},
 		"crawler": {
 			"wind": "growl_small",
 			"leap": "lunge_whoosh",
@@ -1631,6 +1904,38 @@
 		"boss": "boss_death",
 		"wall": "",
 		"sosulnik": "ice_shatter"
+	},
+	"_skin_note": "ТЗ-SN-01: a reskin (enemies.json base) plays its base enemy's states/deaths sounds unless it has its own row; skin_pitch scales the pitch (1.0 when absent).",
+	"skin_pitch": {
+		"polkan": 0.85,
+		"bagnik": 0.9,
+		"letavets": 1.1,
+		"vran": 1.15,
+		"veshtitsa": 0.95,
+		"bone_warrior": 1.05,
+		"bone_archer": 1.05,
+		"kostnik": 1.1,
+		"znamenosets": 0.95,
+		"statue": 0.8
+	},
+	"_hit_note": "ТЗ-SN-03: a hero hit plays a body by the target's enemies.json material (hit_material, unknown -> hit) and a weight layer by the weapon family (weight_class -> hit_weight; light has none). A combo finisher swaps the weight for hit_heavy.",
+	"hit_material": {
+		"flesh": "hit",
+		"wood": "hit_wood",
+		"metal": "hit_metal",
+		"undead": "hit_bone",
+		"ice": "hit_ice"
+	},
+	"hit_weight": {
+		"mid": "hit_weight_mid",
+		"heavy": "hit_weight_heavy"
+	},
+	"weight_class": {
+		"hammer": "heavy",
+		"staff": "mid",
+		"blade": "mid",
+		"spear": "mid",
+		"sickles": "light"
 	},
 	"traps": {
 		"warn": "trap_warn",
