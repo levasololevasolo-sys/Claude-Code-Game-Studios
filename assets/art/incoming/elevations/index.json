@@ -72,11 +72,11 @@
    "note": "procedural, icicles over the earth"
   },
   {
-   "name": "bridge edges",
-   "file": "",
-   "tries": 5,
-   "status": "rejected",
-   "note": "planks being redrawn"
+   "name": "bridge edge_1/edge_2 2048x256",
+   "file": "bridge/edge_1.webp, bridge/edge_2.webp",
+   "tries": 6,
+   "status": "ok",
+   "note": "procedural comic style, wraps on X"
   }
  ]
 }
