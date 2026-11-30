@@ -87,6 +87,14 @@ func _draw() -> void:
 			_b.tri3(prev, b1, b0, c0, c1, c1)
 		prev = p
 	_b.flush(get_canvas_item())
+	# Painted foreground (owner 2026-11-30: no procedural reeds on every
+	# location): the location's own painted pieces, tinted toward the band.
+	var sp := sprites_for(spec, dress)
+	if not sp.is_empty():
+		_draw_sprites(sp)
+		return
+	if not bool(spec.get("procedural", true)):
+		return
 	# Ink silhouettes along the strip: built once per chunk of CHUNK items into
 	# a mesh and only moved with the camera (the per-frame rebuild was ~4-6 ms
 	# of GDScript, the frame's biggest script cost; FPS 180 work, QA-07).
@@ -99,6 +107,54 @@ func _draw() -> void:
 		if m.get_surface_count() > 0:
 			draw_mesh(m, null, Transform2D(0.0, Vector2(float(ch * CHUNK) * step - off, 0.0)))
 	_trim_cache(floori(float(r.x) / CHUNK))
+
+## The painted pieces of `dress` from spec "sprites" ({dress: [res paths]}),
+## only those that exist. Pure but for the file check.
+static func sprites_for(sp: Dictionary, d: String) -> Array:
+	var out: Array = []
+	var all: Variant = sp.get("sprites", {})
+	if not all is Dictionary:
+		return out
+	for f: Variant in (all as Dictionary).get(d, []):
+		if ResourceLoader.exists(String(f)):
+			out.append(String(f))
+	return out
+
+## Screen rect of the painted piece at strip index `i`, or an empty rect for a
+## gap: `step` px apart with jitter, sprite_h [min, max] tall, sunk by `sink`
+## of its height below the screen edge, `aspect` = its width / height. Pure.
+static func sprite_rect(i: int, s: int, step: float, off: float, hr: Array, gap: float, sink: float, aspect: float) -> Rect2:
+	if hash01(i, s, 5) < gap:
+		return Rect2()
+	var h := lerpf(float(hr[0]), float(hr[1]), hash01(i, s, 2))
+	var w := h * aspect
+	var x := float(i) * step - off + (hash01(i, s, 1) - 0.5) * step * 0.6
+	return Rect2(x - w * 0.5, VIEW.y - h * (1.0 - sink), w, h)
+
+var _sprite_tex: Dictionary = {}
+
+func _draw_sprites(files: Array) -> void:
+	var step := float(spec.get("sprite_step", 300.0))
+	var off := _cam_x * float(spec.get("par", 1.25))
+	var hr: Array = spec.get("sprite_h", [150, 260])
+	var gap := float(spec.get("sprite_gap", 0.35))
+	var sink := float(spec.get("sprite_sink", 0.18))
+	var mod := Color(String(spec.get("sprite_mod", "#3a3c4c")))
+	var r := visible_range(off, VIEW.x, step)
+	for i in range(r.x - 1, r.y + 2):
+		var f: String = files[int(hash01(i, seed_i, 3) * files.size()) % files.size()]
+		if not _sprite_tex.has(f):
+			_sprite_tex[f] = load(f)
+		var tx: Texture2D = _sprite_tex[f]
+		if tx == null:
+			continue
+		var rc := sprite_rect(i, seed_i, step, off, hr, gap, sink, float(tx.get_width()) / maxf(1.0, float(tx.get_height())))
+		if rc.size.x <= 0.0:
+			continue
+		# Every other piece mirrored, so a repeat does not read as a copy.
+		if hash01(i, seed_i, 6) < 0.5:
+			rc = Rect2(rc.position.x + rc.size.x, rc.position.y, -rc.size.x, rc.size.y)
+		draw_texture_rect(tx, rc, false, mod)
 
 ## Items per cached silhouette mesh.
 const CHUNK: int = 16
