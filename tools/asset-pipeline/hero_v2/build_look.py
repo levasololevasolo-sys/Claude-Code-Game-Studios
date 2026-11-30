@@ -90,7 +90,7 @@ FIST_K = 0.045
 
 
 def rod_grip(mask, guide_angle, fist_px):
-    """(x, y, angle) of a grip rod: its pixels' main axis, the head end the one
+    """(x, y, angle, through) of a grip rod: its pixels' main axis, the head end the one
     the guide's angle points to, the grip a fist radius behind the other end
     (the fist hides the rod's grip end), or the middle of the gap the fist
     leaves when the rod also shows behind it. None for fewer than 30 pixels."""
@@ -117,11 +117,12 @@ def rod_grip(mask, guide_angle, fist_px):
                 best = (run, start)
         else:
             run = 0
-    if best[0] >= max(3.0, 0.8 * fist_px):
+    gap = best[0] >= max(3.0, 0.8 * fist_px)
+    if gap:
         g = c + d * (t.min() + best[1] + best[0] / 2.0)
     else:
         g = c + d * t.min() - d * fist_px
-    return float(g[0]), float(g[1]), float(math.atan2(d[1], d[0]))
+    return float(g[0]), float(g[1]), float(math.atan2(d[1], d[0])), gap
 
 
 def grid_of(n, w, h):
@@ -159,6 +160,15 @@ def build_anim(name, path, ref_stats=None, colour_match=True):
     # guide's own cell, no re-anchoring (no jitter between frames)
     on_guide = grows == 1 and gcols == n and abs(cw - ch) < 0.03 * ch
     rgba, cyan = key_sheet(src)
+    # key_sheet keeps an enclosed keyed patch as painted glow, and a rod drawn
+    # across the body is such a patch: clear every rod pixel and its tinted,
+    # shaded edge again (batch 1 left cyan by the fists, 2026-11-30)
+    o = np.asarray(src.convert('RGB')).astype(np.float32)
+    tint = np.minimum(o[..., 1], o[..., 2]) - o[..., 0]
+    rod = (tint > 60) & (o[..., 2] > 100)
+    rod = rod | ((tint > 25) & (o[..., 2] > 50) & ndimage.binary_dilation(rod, iterations=5))
+    rgba[..., 3] = np.where(ndimage.binary_dilation(rod, iterations=1), 0.0, rgba[..., 3])
+    cyan = cyan | ndimage.binary_opening((tint > 60) & (o[..., 2] > 100))
     lime = lime_mask(np.asarray(src).astype(np.float32))
     rgba[..., 3] = np.where(ndimage.binary_dilation(lime, iterations=2), 0.0, rgba[..., 3])
     if colour_match and ref_stats is not None:
@@ -223,10 +233,12 @@ def build_anim(name, path, ref_stats=None, colour_match=True):
                 return gp, round(guide_a, 4), 'guide'
             q = to_game((g[0], g[1]))
             rp = [round(q[0], 1), round(q[1], 1)]
-            if math.hypot(rp[0] - gp[0], rp[1] - gp[1]) > OCCLUDED_K * HEIGHT_PX:
+            if not g[3] and math.hypot(rp[0] - gp[0], rp[1] - gp[1]) > OCCLUDED_K * HEIGHT_PX:
                 # the body hides the rod's grip end (a weapon behind the back):
-                # the guide's point, the rod's angle
-                return gp, round(g[2], 4), 'rod angle, guide point'
+                # the guide's point slid onto the rod's line, the rod's angle
+                ux, uy = math.cos(g[2]), math.sin(g[2])
+                t = (gp[0] - rp[0]) * ux + (gp[1] - rp[1]) * uy
+                return [round(rp[0] + ux * t, 1), round(rp[1] + uy * t, 1)], round(g[2], 4), 'rod line, guide point'
             return rp, round(g[2], 4), 'rod'
         near, na, nsrc = place(g_near, r['near'], r['angle'])
         far, fa_, fsrc = place(g_far, r['far'], r['far_angle'])
