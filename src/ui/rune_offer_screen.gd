@@ -494,11 +494,17 @@ func _draw_card(font: Font, r: Rect2, id: String, i: int) -> void:
 			draw_weak_mark(self, font, Vector2(r.position.x + r.size.x / 2.0, r.end.y + 34), wm)
 	var line := replace_line(id)
 	var lc := Color("#ffb070") if line.begins_with("Заменит") or line.begins_with("Уровень") else Color(0.7, 0.8, 0.7)
-	# long «Заменит: …» lines shrink to fit the card (review P1-4)
+	# long «Заменит: …» lines shrink to 18 px, then wrap to 2 lines inside the
+	# card width − 2 × 16 px (review P1-4; r4 ТЗ-UX-12: it ran past the frame)
+	var wrap_w := r.size.x - 32.0
+	var txt := Loc.t(line)
 	var fs := 24
-	while fs > 15 and font.get_string_size(Loc.t(line), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > r.size.x - 24:
+	while fs > 18 and font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > wrap_w:
 		fs -= 1
-	draw_string(font, r.position + Vector2(0, r.size.y - 30), Loc.t(line), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, fs, lc)
+	if font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > wrap_w:
+		draw_multiline_string(font, r.position + Vector2(16, r.size.y - 30 - fs), txt, HORIZONTAL_ALIGNMENT_CENTER, wrap_w, fs, 2, lc)
+	else:
+		draw_string(font, r.position + Vector2(16, r.size.y - 30), txt, HORIZONTAL_ALIGNMENT_CENTER, wrap_w, fs, lc)
 
 ## The С-14 ribbon «против X» (gold on green) or «не против X» (dull red), centred at `c`.
 static func draw_weak_mark(ci: CanvasItem, font: Font, c: Vector2, text: String) -> void:

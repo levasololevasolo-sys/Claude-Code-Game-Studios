@@ -89,7 +89,7 @@ static func stat_lines(level: String, t: Dictionary) -> PackedStringArray:
 			out.append("%s ×%s" % [names[k], String.num(v, 2)])
 	var rv := Difficulty.revives_for(level, t)
 	if rv > 0:
-		out.append("Нить Мокоши: %d за забег" % rv)
+		out.append("Узелок Пряхи: %d за забег" % rv)  # lexicon.json knot_pryaha
 	if out.is_empty():
 		out.append("Все числа как задумано")
 	return out
@@ -111,7 +111,7 @@ static func card_lines(level: String, t: Dictionary) -> PackedStringArray:
 			txt = ("+%d%%" if v > 1.0 else "−%d%%") % pct
 		out.append("%s: %s" % [names[k], txt])
 	var rv := Difficulty.revives_for(level, t)
-	out.append("Нить Мокоши: %s" % ("%d за забег" % rv if rv > 0 else "нет"))
+	out.append("Узелок Пряхи: %s" % ("%d за забег" % rv if rv > 0 else "нет"))
 	return out
 
 func _draw() -> void:

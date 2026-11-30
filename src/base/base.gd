@@ -1113,12 +1113,12 @@ static func legacy_branch_rows(m: MetaState, t: Dictionary) -> Array:
 		out.append({ "text": String(b.get("name", b.id)), "sub": sub, "enabled": true })
 	return out
 
-## Why a bought node sleeps this run in `m` ("" = it acts): «Крепче нить»
-## needs the Капище «Крепкая нить», «Тёплый привал» sleeps under «Холодный привал».
+## Why a bought node sleeps this run in `m` ("" = it acts): «Крепче узелок»
+## needs the Капище «Крепкий узелок», «Тёплый привал» sleeps under «Холодный привал».
 static func legacy_sleep(m: MetaState, n: Dictionary) -> String:
 	var fx: Dictionary = n.get("effects", {})
 	if fx.has("revive_hp") and int(m.up.get("second", 0)) <= 0:
-		return "нужна Крепкая нить (Капище)"
+		return "нужен Крепкий узелок (Капище)"
 	if fx.has("haven_heal") and Ash.mult_of("haven_heal", m.story.get("vows", {}), Ash.table()) <= 0.0:
 		return "спит под обетом"
 	return ""
