@@ -720,6 +720,12 @@ func _draw() -> void:
 	if _sheets and _draw_sheet(sx, sy, bob - lift):
 		_draw_overlay_mb()
 		return
+	# The code-drawn look is a debug placeholder only (art-director TZ VD-02):
+	# a release build never ships it (MiniBossRules.shippable keeps such a
+	# mini-boss out of the pool there).
+	if not OS.is_debug_build():
+		_draw_overlay_mb()
+		return
 	draw_set_transform(Vector2(0, bob - lift), 0.0, Vector2(face * sx, sy))
 	var mod_a := 0.4 if veil_t > 0.0 else 1.0
 	modulate.a = mod_a if not dead else modulate.a

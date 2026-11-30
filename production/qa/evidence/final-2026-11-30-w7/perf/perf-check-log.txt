@@ -19,3 +19,21 @@ without enemies              frame  114.3 ms (p50 111.2, p95 139.0, p99 148.2, ~
   +Node2D VfxSprites         frame  135.8 ms (p50 134.4, p95 185.0, p99 201.9, ~7 FPS) | process 130.3 ms | physics   4.8 ms | draw calls   456 | nodes 800 | mem 166 MB
   -Node2D VfxSprites         frame  134.3 ms (p50 125.2, p95 195.8, p99 209.7, ~7 FPS) | process 146.0 ms | physics   5.2 ms | draw calls   447 | nodes 800 | mem 166 MB
     => VfxSprites costs 1.4 ms frame, -15.7 ms process
+  +Node2D VfxSprites         frame  136.3 ms (p50 120.9, p95 207.4, p99 254.1, ~7 FPS) | process 132.7 ms | physics   5.0 ms | draw calls   447 | nodes 800 | mem 166 MB
+  -Node2D VfxSprites         frame  128.8 ms (p50 126.4, p95 154.8, p99 184.0, ~8 FPS) | process 120.8 ms | physics   5.8 ms | draw calls   456 | nodes 800 | mem 166 MB
+    => VfxSprites costs 7.6 ms frame, 11.9 ms process
+  +Node2D VfxGrass           frame  106.8 ms (p50 106.8, p95 118.9, p99 125.2, ~9 FPS) | process  96.2 ms | physics   4.7 ms | draw calls   447 | nodes 800 | mem 166 MB
+  -Node2D VfxGrass           frame  107.9 ms (p50 105.8, p95 123.1, p99 139.4, ~9 FPS) | process  94.4 ms | physics   5.3 ms | draw calls   445 | nodes 800 | mem 166 MB
+    => VfxGrass costs -1.1 ms frame, 1.8 ms process
+  +Node2D VfxLamps           frame  115.9 ms (p50 113.9, p95 134.0, p99 142.9, ~9 FPS) | process 105.5 ms | physics   5.0 ms | draw calls   454 | nodes 800 | mem 166 MB
+  -Node2D VfxLamps           frame  103.5 ms (p50 102.3, p95 117.5, p99 122.6, ~10 FPS) | process  93.7 ms | physics   4.9 ms | draw calls   442 | nodes 800 | mem 166 MB
+    => VfxLamps costs 12.4 ms frame, 11.8 ms process
+  +Node2D @Node2D@616        frame  107.8 ms (p50 106.0, p95 119.9, p99 125.6, ~9 FPS) | process  97.2 ms | physics   4.6 ms | draw calls   447 | nodes 800 | mem 166 MB
+  -Node2D @Node2D@616        frame  108.5 ms (p50 105.6, p95 125.2, p99 139.7, ~9 FPS) | process  97.1 ms | physics   4.6 ms | draw calls   451 | nodes 800 | mem 166 MB
+    => @Node2D@616 costs -0.7 ms frame, 0.2 ms process
+canvas layer @CanvasLayer@39 (layer 120) children 1
+canvas layer FpsLayer (layer 100) children 1
+canvas layer @CanvasLayer@587 (layer 1) children 1
+canvas layer @CanvasLayer@594 (layer 2) children 7
+screenshot perf-end.png
+DONE
