@@ -12,7 +12,7 @@ extends RefCounted
 ## Folder of the separate painted portraits.
 const DIR: String = "res://assets/art/portraits/"
 ## Aspect (w / h) of DialogueBox's portrait frame.
-const FRAME_ASPECT: float = 240.0 / 280.0
+const FRAME_ASPECT: float = 220.0 / 280.0
 ## Margin above the head, share of the figure's height.
 const TOP_PAD: float = 0.06
 ## Tallest crop, share of the texture height (a full-length figure shows head and chest).

@@ -52,6 +52,9 @@ func _ready() -> void:
 	m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	_tag.material = m
 	_tag.draw.connect(_draw_tag)
+	# redrawn when a modal opens or closes (World._sync_hud): the tree is paused
+	# under a dialogue box, so _process would not clear the plate
+	_tag.add_to_group(UiState.HINT_GROUP)
 	add_child(_tag)
 
 var _tag: Node2D

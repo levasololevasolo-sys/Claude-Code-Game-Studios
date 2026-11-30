@@ -102,6 +102,12 @@ func _ready() -> void:
 			widest = maxf(widest, ThemeDB.fallback_font.get_string_size(Loc.t(o), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(28)).x)
 		_opt = Vector2(maxf(OPT.x, widest + 48.0), OPT.y * UiFont.px(28) / 28.0)
 		_grow = choice_box_h(text_h, _opt.y, _opt_margin()) - BOX.size.y
+	else:
+		# a plain line grows the box too: at 150 % a long line takes three rows
+		# and ran under the hint and out of the box (lobby check 2026-11-30)
+		var lh := _label.get_theme_font("font").get_multiline_string_size(_label.text, HORIZONTAL_ALIGNMENT_LEFT, tw, UiFont.px(34)).y + 6.0
+		text_h = maxf(text_h, lh)
+		_grow = line_box_h(text_h, _hint_row()) - BOX.size.y
 	_label.position = panel_rect().position + Vector2(TEXT_X, 90)
 	_label.size = Vector2(tw, text_h)
 
@@ -124,6 +130,16 @@ func box() -> Rect2:
 ## less than the plain box. Pure.
 static func choice_box_h(text_h: float, opt_h: float, margin: float) -> float:
 	return maxf(BOX.size.y, 90.0 + text_h + 14.0 + opt_h + margin)
+
+## Height of a plain box: the 90 px header, the line (`text_h`) and the
+## `hint` row under it — never less than the plain box. Pure.
+static func line_box_h(text_h: float, hint: float) -> float:
+	return maxf(BOX.size.y, 90.0 + text_h + hint)
+
+## Room under a plain line for the «дальше» hint and the lower rim, px.
+func _hint_row() -> float:
+	return 50.0 + float(UiFont.px(30) - 30) * 1.4
+
 
 ## Space under the option buttons for the «выбрать · решить» hint, px
 ## (grows with the text scale).
