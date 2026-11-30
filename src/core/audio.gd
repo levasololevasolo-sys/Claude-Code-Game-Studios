@@ -289,14 +289,43 @@ func set_ambient(key: String) -> void:
 # ---------------- hooks ----------------
 
 func _on_hero_acted(action: StringName, power: float) -> void:
+	var hero: Node = _hero.get_ref() if _hero else null
+	var airborne := hero != null and "on_floor" in hero and not bool(hero.get("on_floor"))
+	var family := ""
+	if hero != null and "weapon" in hero:
+		family = RunBuild.family_of(hero.get("weapon") as Weapon)
+	var id := hero_sound_id(action, power, airborne, family, config)
+	if id == &"":
+		return
 	match action:
 		&"swing":
-			play(&"swing", clampi(int(power) - 1, 0, 2))
+			play(id, clampi(int(power) - 1, 0, 2))
 		&"land":
-			if power >= float(config.get("land_min", 0.35)):
-				play(&"land", -1, 1.1 - power * 0.2)
+			play(id, -1, 1.1 - power * 0.2)
 		_:
-			play(action)
+			play(id)
+
+## The sound row for a hero move, or &"" for silence. Every weapon family has its
+## own swing (`swing_<family>`, falling back to `swing`); a dash in the air is
+## `dash_air`, a double jump (power < 1) `jump_air`; a landing below `land_min` is
+## silent, below `land_light_max` it is `land_light`. Rows absent from `cfg`
+## fall back to the plain action, so an old audio.json still plays.
+static func hero_sound_id(action: StringName, power: float, airborne: bool, family: String, cfg: Dictionary) -> StringName:
+	var rows: Dictionary = cfg.get("sounds", {})
+	var pick := func(want: String, plain: StringName) -> StringName:
+		return StringName(want) if rows.has(want) else plain
+	match action:
+		&"swing":
+			return pick.call("swing_" + family, &"swing") if family != "" else &"swing"
+		&"dash":
+			return pick.call("dash_air", &"dash") if airborne else &"dash"
+		&"jump":
+			return pick.call("jump_air", &"jump") if power < 1.0 else &"jump"
+		&"land":
+			if power < float(cfg.get("land_min", 0.35)):
+				return &""
+			return pick.call("land_light", &"land") if power < float(cfg.get("land_light_max", 0.5)) else &"land"
+	return action
 
 func _on_enemy_killed(e: Node2D, _h: RefCounted) -> void:
 	# a хозяин места (MiniBoss) has boss = true too: only a lair boss ends the battle theme
