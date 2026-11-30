@@ -15,6 +15,8 @@
 ##   --perf-frames=N    frames per measure (default FRAMES)
 ##   --perf-budget-s=S  stop the timed per-part measures after S seconds of run
 ##   --perf-shots       swing strips (perf-attack-*.png)
+##   --perf-cpu         process + physics ms per script class (each class's
+##                      nodes stopped in turn, drawing left on), then quit
 ##
 ## Lines read by tools/perf/check_budgets.py:
 ##   "everything on  frame … | draw calls N | nodes N | …"  (scene budget)
@@ -311,6 +313,10 @@ func _run() -> void:
 		return
 	var base := await _measure("everything on")
 	_vfx_stats()
+	if _has("--perf-cpu"):
+		await _cpu_costs()
+		_quit()
+		return
 	if _has("--perf-shots"):
 		await _swing_strips(p)
 		_quit()
@@ -402,6 +408,48 @@ func _run() -> void:
 			_note("canvas layer %s (layer %d) children %d" % [c.name, c.layer, c.get_child_count()])
 	await _shot("perf-end.png")
 	_quit()
+
+## Mean [process, physics] ms over `n` frames.
+func _cpu_now(n: int) -> Vector2:
+	var t := Vector2.ZERO
+	for i in n:
+		await get_tree().process_frame
+		t += Vector2(Performance.get_monitor(Performance.TIME_PROCESS), Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS))
+	return t * 1000.0 / float(n)
+
+## --perf-cpu: every scripted node under the world (the player and the world
+## left running), grouped by script class; each group is stopped in turn and the
+## drop of process + physics ms is its CPU cost. Observations only.
+func _cpu_costs() -> void:
+	var groups := {}
+	for c in _w.find_children("*", "", true, false):
+		if c == _w.player or c == self or c.get_script() == null:
+			continue
+		var sc: Script = c.get_script()
+		var key: String = sc.get_global_name() if sc.get_global_name() != &"" else sc.resource_path.get_file()
+		if not groups.has(key):
+			groups[key] = []
+		groups[key].append(c)
+	_note("cpu: %d script classes" % groups.size())
+	var rows: Array = []
+	for key: String in groups:
+		var base := await _cpu_now(_frames_n)
+		var saved := []
+		for n: Node in groups[key]:
+			if is_instance_valid(n):
+				saved.append([n, n.process_mode])
+				n.process_mode = Node.PROCESS_MODE_DISABLED
+		await _frames(3)
+		var off := await _cpu_now(_frames_n)
+		for s2 in saved:
+			if is_instance_valid(s2[0]):
+				s2[0].process_mode = s2[1]
+		var d := base - off
+		rows.append([d.x + d.y, key, (groups[key] as Array).size(), d.x, d.y])
+		await _frames(3)
+	rows.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) > float(b[0]))
+	for r: Array in rows:
+		_note("cpu %-32s %6.2f ms  (process %5.2f, physics %5.2f; %d nodes)" % [r[1], r[0], r[3], r[4], r[2]])
 
 func _quit() -> void:
 	_note("DONE in %.0f s" % _elapsed_s())
