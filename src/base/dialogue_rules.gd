@@ -59,6 +59,8 @@ static func record_run(meta: MetaState, outcome: String, run: Dictionary, bosses
 		ev.append({ "event": "death", "location": loc, "killer": killer })
 		if loc != "":  # fix-plan P1-14: each death here opens the next thread of the place
 			StoryRules.note_thread(meta, loc, int(p_data.get("thread_max_k", 3)))
+			# ТЗ N-2: and the pair «place × killer» opens its own threads past the cap
+			StoryRules.note_killer_thread(meta, loc, killer, p_data.get("thread_lines", []))
 		# first_death = the first death ever, counted in story.deaths (runs also
 		# grows on a quit through the pause menu, review P0-5). Older saves
 		# without the counter: a veteran (runs > 1) has died before.

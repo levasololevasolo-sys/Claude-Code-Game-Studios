@@ -36,6 +36,10 @@ static var _templates: Dictionary = {}
 static var _memo: Dictionary = {}
 static var _loaded: bool = false
 static var _registered: Translation = null
+## QA-05: when on, every Loc.t() that returns Cyrillic under a non-Russian
+## language is recorded here (text -> true). The l10n check reads and clears it.
+static var track_misses: bool = false
+static var misses: Dictionary = {}
 
 ## Translates `text` into the current language; the text itself when there is
 ## no translation (or the language is Russian).
@@ -44,12 +48,25 @@ static func t(text: String) -> String:
 		return text
 	_ensure()
 	if _memo.has(text):
+		if track_misses and _has_cyrillic(String(_memo[text])):
+			misses[text] = true
 		return _memo[text]
 	var out := lookup(text, lang, _tables.get(lang, {}), _templates.get(lang, []))
+	if track_misses and _has_cyrillic(out):
+		misses[text] = true
 	if _memo.size() >= MEMO_MAX:
 		_memo.clear()
 	_memo[text] = out
 	return out
+
+## `Loc.t(fmt) % args` with every String argument translated first (QA-05:
+## a glued line such as «Хозяин: Кикимора» has no row of its own, so its
+## parts are translated before they are put together). Numbers pass as is.
+static func f(fmt: String, args: Array) -> String:
+	var a: Array = []
+	for v: Variant in args:
+		a.append(t(v) if v is String else v)
+	return t(fmt) % a
 
 ## Translation of a keyed line: `key` (DLG_… or a json id) first, then the
 ## Russian text `ru`, then `ru` itself.

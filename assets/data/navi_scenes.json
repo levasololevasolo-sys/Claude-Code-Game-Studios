@@ -1,8 +1,89 @@
 {
- "_note": "rs_* — сцены выкупа полонян (design/gdd/ransom-captives.md). Major scenes of the story layers (design/narrative/story-layers.md §2, §6), one per clear 5..20: nv_s05_dalshe on the first visit after the finale (first in file order, so it comes before «Не сейчас»; skipped when the finale comes after scene 7, then nv_bayun_frame / nv_dolya_frame_stay carry the frame), base_visit scenes wins 6-11, 13-19, the lair scene nv_b12_sunduk (Кощей, виток 11+ reached) in the run of clear 12 (lair triggers count meta.wins before the win: wins_min 11), «Деды» on the 20th clear. Ids keep their old numbers (nv_s12..nv_s14 play on clears 14, 15, 17; nv_s13_lozhki is clear 13; «Пустая строка» was merged into nv_b11_slovo, which also sets nv_s11_seen); the trigger is the truth. Cues are on-screen narration (StoryCaption, read at tuning navi_cue_cps, the interact key taps one on or holds it): a cue must not repeat the line or card right after it. Read by src/story/navi_story.gd: next_scene() plays the FIRST ready scene in file order for the moment `on` (file order = the queue: one scene per base visit, a scene that is not ready waits and the next one may play). trigger keys: on (base_visit | win | summary | lair), win_n (meta.wins == n), wins_min, navi (picked виток == n), navi_min, navi_reached_min, boss (lair only), hosts_min, flags_all, flags_none. sets: flags set when the scene ends (mark_seen). Steps: the scenes.json kinds {who, ru} (who = key of names; 'hero' is the hero), {hero: key} (hero_lines), {card, sub, t}, {wait: s}; plus four new kinds: {cue: text, t: s} a narration caption in plain words, shown at least t s (default 1.0) and long enough to read, {prompt: label} wait for [E] with that label, {choice: [{label, ru, sets}...]} two buttons, the hero says ru and the option's flags are set, and an optional `if` on any step {flags_all, flags_none} - the step is skipped when it fails. Lines <= 120 chars.",
+ "_note": "rs_* — сцены выкупа полонян (design/gdd/ransom-captives.md). Major scenes of the story layers (design/narrative/story-layers.md §2, §6), one per clear 5..20: nv_s05_dalshe on the first visit after the finale (first in file order, so it comes before «Не сейчас»; skipped when the finale comes after scene 7, then nv_bayun_frame / nv_dolya_frame_stay carry the frame), base_visit scenes wins 6-11, 13-19, the lair scene nv_b12_sunduk (Кощей, виток 11+ reached) in the run of clear 12 (lair triggers count meta.wins before the win: wins_min 11), «Деды» on the 20th clear. Ids keep their old numbers (nv_s12..nv_s14 play on clears 14, 15, 17; nv_s13_lozhki is clear 13; «Пустая строка» was merged into nv_b11_slovo, which also sets nv_s11_seen); the trigger is the truth. Cues are on-screen narration (StoryCaption, read at tuning navi_cue_cps, the interact key taps one on or holds it): a cue must not repeat the line or card right after it. Read by src/story/navi_story.gd: next_scene() plays the FIRST ready scene in file order for the moment `on` (file order = the queue: one scene per base visit, a scene that is not ready waits and the next one may play). trigger keys: on (base_visit | win | summary | lair), win_n (meta.wins == n), wins_min, navi (picked виток == n), navi_min, navi_reached_min, boss (lair only), hosts_min, flags_all, flags_none, wins_max (meta.wins <= n), and the death keys (ТЗ N-1, the main line that death moves): deaths_min / deaths_max (meta.story.deaths), death_to_boss {boss, n_min} (meta.story.deaths_by), death_streak_min (meta.story.death_streak). The nd_* death scenes stand at the head of the file, so they come first in the queue, still one scene per visit. sets: flags set when the scene ends (mark_seen). Steps: the scenes.json kinds {who, ru} (who = key of names; 'hero' is the hero), {hero: key} (hero_lines), {card, sub, t}, {wait: s}; plus four new kinds: {cue: text, t: s} a narration caption in plain words, shown at least t s (default 1.0) and long enough to read, {prompt: label} wait for [E] with that label, {choice: [{label, ru, sets}...]} two buttons, the hero says ru and the option's flags are set, and an optional `if` on any step {flags_all, flags_none} - the step is skipped when it fails. Lines <= 120 chars.",
  "names": {"potap": "Потап", "dolya": "Пряха", "dolya_sister": "Доля", "sova": "Сова", "chur": "Чур", "bayun": "Кот Баюн", "ofenya": "Офеня", "prorok": "Пророк", "morena": "Морена", "likho": "Лихо", "gorynych": "Змей Горыныч", "voice": "", "hero": "Ждан", "koschei": "Кощей", "miron": "Мирон", "yaga": "Баба Яга", "rs_gorazd": "Горазд", "rs_milava": "Милава", "rs_ratibor": "Ратибор", "rs_budimir": "Будимир", "rs_nezhdan": "Неждан"},
  "colours": {"morena": "#E8F0FF", "potap": "#E0A060", "dolya_sister": "#FFF6E0", "voice": "#D8E4F0", "koschei": "#E8D890", "rs_gorazd": "#C8B8A0", "rs_milava": "#C8B8A0", "rs_ratibor": "#C8B8A0", "rs_budimir": "#C8B8A0", "rs_nezhdan": "#C8B8A0"},
  "scenes": {
+  "nd_d03_uzel": {
+   "title": "Узел",
+   "trigger": {"on": "base_visit", "deaths_min": 3, "deaths_max": 7},
+   "steps": [
+    {"cue": "У печи Пряха. На нити, что уходит в ворота, три тёмных узелка.", "t": 1.2},
+    {"who": "dolya", "ru": "Не трогай. Это узлы. На каждую твою смерть по одному."},
+    {"who": "hero", "ru": "Зачем вязать? Порвалась, так срасти."},
+    {"who": "dolya", "ru": "Третий узел. Нить от них толще. Ты от них — нет."},
+    {"who": "dolya", "ru": "Узел держит крепче целой нити. Только много узлов на одной нити не бывает. Иди."},
+    {"card": "Узел", "sub": "Каждая смерть вяжется на нить.", "t": 2.5}
+   ],
+   "sets": ["nd_d03_seen"]
+  },
+  "nd_d08_nedolya": {
+   "title": "Счёт пряхи",
+   "trigger": {"on": "base_visit", "deaths_min": 8, "wins_max": 0},
+   "steps": [
+    {"cue": "Ночь. Веретено крутится само. Пряха сидит к нему спиной.", "t": 1.2},
+    {"who": "hero", "ru": "Почему ты держишь меня? Мёртвых за рекой сотни."},
+    {"who": "dolya", "ru": "Не всякая пряха удачу прядёт. У моей пряжи другой счёт. Ты по нему и падаешь."},
+    {"who": "dolya", "ru": "Кудели у меня мало. Трачу какая есть. Не спрашивай какую."},
+    {"who": "hero", "ru": "А тебе с меня какая выгода?"},
+    {"who": "dolya", "ru": "Никакой. Мне вообще мало везёт. Имя своё скажу потом, когда хозяина свалишь. Сейчас иди."},
+    {"card": "Счёт пряхи", "sub": "Она держит. Почему, скажет потом.", "t": 2.5}
+   ],
+   "sets": ["nd_d08_seen"]
+  },
+  "nd_kik3": {
+   "title": "Невытянутые",
+   "trigger": {"on": "base_visit", "death_to_boss": {"boss": "kikimora", "n_min": 3}},
+   "steps": [
+    {"cue": "Сова на крыльце, перья мокрые. Пахнет тиной.", "t": 1.2},
+    {"who": "sova", "ru": "Три раза тебя Топь брала. Три раза Пряха вытянула. Знаешь, скольких там не вытянули?"},
+    {"who": "hero", "ru": "Утопленников?"},
+    {"who": "sova", "ru": "Людей с деревень у луга. Нить у них рвалась, а ловить было некому. Так и лежат под тиной."},
+    {"who": "sova", "ru": "Я считала огоньки над кочками. Каждый — кто-то, кто не дошёл. Счёт у меня не сходится."},
+    {"who": "sova", "ru": "Не злись на них, когда топят. Им не ты нужен. Им нитка твоя нужна. Свою потеряли."},
+    {"card": "Невытянутые", "sub": "Над кочками горят те, кого не поймали.", "t": 2.5}
+   ],
+   "sets": ["nd_kik3_seen"]
+  },
+  "nd_mor3": {
+   "title": "Иней у прялки",
+   "trigger": {"on": "base_visit", "death_to_boss": {"boss": "morena", "n_min": 3}, "flags_none": ["nv_s06_seen"]},
+   "steps": [
+    {"cue": "Сон. Застава в инее. У прялки стоит женщина в белом, руки за спиной.", "t": 1.2},
+    {"who": "morena", "ru": "Здравствуй, Ждан. Не вставай. Во сне ко мне можно и лёжа."},
+    {"who": "hero", "ru": "Ты пришла резать?"},
+    {"who": "morena", "ru": "Ножницы при мне. Я смотрю на нить. Крепко вяжет. Я бы так не смогла."},
+    {"cue": "Иней тает. У прялки никого. На нити тонкая полоска льда.", "t": 1.2},
+    {"who": "dolya", "ru": "Была тут? Ничего. Нить не тронула. Значит, ей ещё не время."}
+   ],
+   "sets": ["nd_mor3_seen"]
+  },
+  "nd_streak5": {
+   "title": "Пятый раз",
+   "trigger": {"on": "base_visit", "death_streak_min": 5, "wins_max": 0},
+   "steps": [
+    {"cue": "У кузни шумно. Потап стучит не по железу, а по столу.", "t": 1.2},
+    {"who": "potap", "ru": "Хватит его гонять. Пятый раз подряд. Пусть посидит у печи, каши поест."},
+    {"who": "dolya", "ru": "Посидит, и нить провиснет. Провисшая рвётся первой."},
+    {"who": "potap", "ru": "Он не железо, Пряха. Железо и то устаёт. Я знаю, я с ним живу."},
+    {"who": "dolya", "ru": "Не железо. Потому и пускаю. Железо я бы на полку положила."},
+    {"who": "hero", "ru": "Я сам пойду. Не спорьте за меня."},
+    {"who": "potap", "ru": "Сам он. Ладно. Сначала каша. Потом сам."}
+   ],
+   "sets": ["nd_streak5_seen"]
+  },
+  "nd_kos2": {
+   "title": "Счёт Кощея",
+   "trigger": {"on": "base_visit", "death_to_boss": {"boss": "koschei", "n_min": 2}},
+   "steps": [
+    {"cue": "Ночью нить у прялки звенит. Из неё говорит чужой голос, тихо и сухо.", "t": 1.2},
+    {"who": "koschei", "ru": "Два. Я записал. У меня всё записано, гость: кто пришёл, с чем ушёл."},
+    {"who": "koschei", "ru": "Ты уходишь пустым. Это убыток. Твой, не мой."},
+    {"who": "dolya", "ru": "Не слушай. Он через нить считает, а нить моя."},
+    {"who": "koschei", "ru": "Твоя, твоя. Пока держишь. Держать, пряха, дорого. Я знаю цену."},
+    {"card": "Счёт Кощея", "sub": "Он помнит каждую твою смерть.", "t": 2.5}
+   ],
+   "sets": ["nd_kos2_seen"]
+  },
   "nv_s05_dalshe": {
    "title": "Дальше",
    "trigger": {"on": "base_visit", "flags_all": ["finale_seen"], "flags_none": ["nv_s07_seen"]},

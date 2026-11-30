@@ -19,6 +19,9 @@ const GATE_ART: String = "res://assets/art/props/gate_door.webp"
 var row: Dictionary = {}
 var near: bool = false
 var spark: bool = false
+## UX-3 mark of the news: "focus" (the one big pulsing «!»), "dot" (a small grey
+## dot: news waits its turn), "news" (a plain «!»), "" none. Set by Base.refocus.
+var news_mark: String = ""
 ## Something here is affordable now (И-8 «⟡», StationMarks.affordable; set by Base).
 var afford: bool = false
 ## -1 = faces left, 1 = right (towards the hero).
@@ -75,22 +78,35 @@ func _process(dt: float) -> void:
 
 ## Name plate and the E key (drawn by _tag, above the darkness).
 func _draw_tag() -> void:
-	var font := ThemeDB.fallback_font
+	var font := UiFont.get_font()
 	var h := top_h()
 	var label := String(row.get("name", ""))
-	var w := font.get_string_size(Loc.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
+	var w := font.get_string_size(Loc.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(28)).x
 	_tag.draw_rect(Rect2(-w / 2.0 - 14, -h - 100, w + 28, 40), Color(0.06, 0.04, 0.03, 0.72))
-	_tag.draw_string_outline(font, Vector2(-200, -h - 70), Loc.t(label), HORIZONTAL_ALIGNMENT_CENTER, 400, 28, 6, Color(0.06, 0.04, 0.03))
-	_tag.draw_string(font, Vector2(-200, -h - 70), Loc.t(label), HORIZONTAL_ALIGNMENT_CENTER, 400, 28, C_LINEN)
+	_tag.draw_string_outline(font, Vector2(-200, -h - 70), Loc.t(label), HORIZONTAL_ALIGNMENT_CENTER, 400, UiFont.px(28), 6, Color(0.06, 0.04, 0.03))
+	_tag.draw_string(font, Vector2(-200, -h - 70), Loc.t(label), HORIZONTAL_ALIGNMENT_CENTER, 400, UiFont.px(28), C_LINEN)
 	# И-8: «!» new line, «⟡» something affordable, above the plate.
-	var mk := StationMarks.marks(spark, afford)
+	var mk := StationMarks.marks(spark and news_mark != "dot", afford)
+	var bm: Dictionary = UnlockFlow.table().get("base_marks", {})
+	var still := GameSettings.reduce_motion_on
 	for i in mk.size():
-		_draw_mark(Vector2((i - (mk.size() - 1) / 2.0) * 44.0, -h - 128 + sin(_t * 4.0 + i) * 4.0), mk[i])
+		var k := 1.0
+		if mk[i] == "news" and news_mark == "focus":
+			k = float(bm.get("focus_d", 56)) / float(bm.get("news_d", 40))
+			if not still:
+				k *= 1.0 + 0.08 * sin(_t * TAU / float(bm.get("pulse_s", 1.2)))
+		var bob := 0.0 if still else sin(_t * 4.0 + i) * 4.0
+		_draw_mark(Vector2((i - (mk.size() - 1) / 2.0) * 44.0 * maxf(k, 1.0), -h - 128 - (k - 1.0) * 20.0 + bob), mk[i], k)
+	if spark and news_mark == "dot":
+		var dr := float(bm.get("dot_d", 10)) * 0.5
+		var dc := Vector2(0, -h - 116)
+		_tag.draw_circle(dc, dr + 2.0, Color("#0e0a08"))
+		_tag.draw_circle(dc, dr, Color(0.62, 0.6, 0.58))
 	if near:
 		var b := Rect2(-22, -h - 196 if not mk.is_empty() else -h - 146, 44, 40)
 		_tag.draw_rect(b, Color("#21170F", 0.95))
 		_tag.draw_rect(b, C_GOLD, false, 2.5)
-		_tag.draw_string(font, b.position + Vector2(0, 30), Loc.t("E"), HORIZONTAL_ALIGNMENT_CENTER, b.size.x, 28, C_GOLD)
+		_tag.draw_string(font, b.position + Vector2(0, 30), Loc.t("E"), HORIZONTAL_ALIGNMENT_CENTER, b.size.x, UiFont.px(28), C_GOLD)
 
 ## Height the plate and the drawing are laid from: the drawn NPC's own height
 ## when it has art (bot QA 2026-11-28: plates hung at base.json heights, far
@@ -103,7 +119,7 @@ func top_h() -> float:
 	return float(row.get("h", 160))
 
 func _draw() -> void:
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = UiFont.get_font()
 	var h := top_h()
 	var body := Color(String(row.get("body", "#5B3A24")))
 	var trim := Color(String(row.get("trim", "#C8902E")))
@@ -196,7 +212,13 @@ func _draw() -> void:
 
 ## One station mark at `c` on the tag layer: "news" = a gold «!» medallion,
 ## "afford" = a moon-blue four-point «⟡» star; thick ink outlines.
-func _draw_mark(c: Vector2, kind: String) -> void:
+## `k` scales the medallion (UX-3: 56 px for the one «!» against 40).
+func _draw_mark(c: Vector2, kind: String, k: float = 1.0) -> void:
+	_tag.draw_set_transform(c * (1.0 - k), 0.0, Vector2(k, k))
+	_draw_mark_at(c, kind)
+	_tag.draw_set_transform(Vector2.ZERO)
+
+func _draw_mark_at(c: Vector2, kind: String) -> void:
 	var ink := Color("#0e0a08")
 	var col := C_GOLD if kind == "news" else Color("#9fd8ff")
 	_tag.draw_circle(c, 21.0, Color(col, 0.22))

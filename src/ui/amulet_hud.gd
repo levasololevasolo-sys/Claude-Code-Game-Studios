@@ -86,16 +86,16 @@ func _draw() -> void:
 	_draw_icon(bc, amulet.id, FILL, BADGE_R - 6.0)
 	# The meter has one name in every amulet: it charges the Flare (not «Коло
 	# 20%» with one amulet and «Луч 20%» with another).
-	draw_string_outline(font, o + Vector2(RADIUS + WIDTH + 12, 10), Loc.t(meter_text(c)), HORIZONTAL_ALIGNMENT_LEFT, -1, 27, 5, Color(0.1, 0.05, 0.0))
+	draw_string_outline(font, o + Vector2(RADIUS + WIDTH + 12, 10), Loc.t(meter_text(c)), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(27), 5, Color(0.1, 0.05, 0.0))
 	draw_string(font, o + Vector2(RADIUS + WIDTH + 12, 10), Loc.t(meter_text(c)),
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 27, Color.WHITE)
+		HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(27), Color.WHITE)
 	if amulet.udal_text != "":  # Удаль (Б-6): the no-hit kill streak under the ring
 		var up := o + Vector2(RADIUS + WIDTH + 12, 74 if amulet.is_ready() else 44)
-		draw_string_outline(font, up, Loc.t(amulet.udal_text), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 7, Color("#0e0a08"))
-		draw_string(font, up, Loc.t(amulet.udal_text), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color("#b8c8ff") if not amulet.udal_text.contains("×") else OVER)
+		draw_string_outline(font, up, Loc.t(amulet.udal_text), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(24), 7, Color("#0e0a08"))
+		draw_string(font, up, Loc.t(amulet.udal_text), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(24), Color("#b8c8ff") if not amulet.udal_text.contains("×") else OVER)
 	if amulet.is_ready():
-		draw_string_outline(font, o + Vector2(RADIUS + WIDTH + 12, 44), Loc.t("%s — Вспышка" % _flare_key()), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 5, Color(0.1, 0.05, 0.0))
-		draw_string(font, o + Vector2(RADIUS + WIDTH + 12, 44), Loc.t("%s — Вспышка" % _flare_key()), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, FILL)
+		draw_string_outline(font, o + Vector2(RADIUS + WIDTH + 12, 44), Loc.t("%s — Вспышка" % _flare_key()), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(24), 5, Color(0.1, 0.05, 0.0))
+		draw_string(font, o + Vector2(RADIUS + WIDTH + 12, 44), Loc.t("%s — Вспышка" % _flare_key()), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(24), FILL)
 
 ## Key of the Flare on the device in use.
 func _flare_key() -> String:
@@ -106,8 +106,13 @@ func _flare_key() -> String:
 	return GameSettings.label_of(String(st.call("code_at", "flare", dev, 0)))
 
 ## Text beside the ring: the one name of the meter and its charge. Pure.
+## Right edge of the widest meter line («Вспышка 100%») from the HUD origin
+## at the current text scale; World places the weapon panel past it (UX-1).
+static func meter_right() -> float:
+	return 2.0 * (RADIUS + WIDTH) + 12.0 + UiFont.get_font().get_string_size(Loc.t(meter_text(100.0)), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(27)).x
+
 static func meter_text(charge: float) -> String:
-	return "%s %d%%" % [METER_NAME, roundi(charge)]
+	return "%s %d%%" % [Loc.t(METER_NAME), roundi(charge)]
 
 ## The shape of the amulet's Flare, radius `r` (replaces the letter glyph):
 ## ring = a circle, beam = a ray, wave = an arc, knot = a twisted loop.

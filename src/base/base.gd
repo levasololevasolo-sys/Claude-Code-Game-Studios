@@ -65,6 +65,7 @@ func setup(p_world: World, p_meta: MetaState) -> void:
 	if NaviStory.next_scene(Tune.table("navi_scenes"), "base_visit", meta) == "":
 		plan_visit()
 	dress_hero()
+	_add_focus_arrow()
 	_embers = meta.embers
 	_streak_line.call_deferred()
 	_mokosh_offer.call_deferred()
@@ -82,6 +83,46 @@ func _free_captives() -> Array[String]:
 		if String(row.get("id", "")) == "ofenya" and gone(row, meta):
 			return RansomRules.free_rest(meta, rt)
 	return []
+
+## UX-3: a gold arrow at the screen edge toward the «!» NPC when it is off
+## screen (OffscreenWarn.edge_point), on its own HUD layer under modal screens.
+func _add_focus_arrow() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = PostFx.LAYER + 1
+	var c := Control.new()
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	c.draw.connect(func() -> void: _draw_focus_arrow(c))
+	c.set_process(true)
+	layer.add_child(c)
+	add_child(layer)
+	_arrow_ci = c
+
+var _arrow_ci: Control
+
+func _draw_focus_arrow(c: Control) -> void:
+	var st := focus_station()
+	if st == null or not is_instance_valid(st) or UiState.modal_open:
+		return
+	var view := c.get_viewport_rect()
+	var p := st.get_global_transform_with_canvas() * Vector2(0, -st.top_h() * 0.5)
+	if view.has_point(p):
+		return
+	var e := OffscreenWarn.edge_point(view, p, Tune.f("offscreen_arrow_inset"))
+	var at := Vector2(e.x, e.y)
+	var dir := Vector2.from_angle(e.z)
+	var side := dir.orthogonal()
+	var sz := Tune.f("offscreen_arrow_size") * 1.2
+	var tip := at + dir * sz * 0.6
+	var pts := PackedVector2Array([tip, at - dir * sz * 0.5 + side * sz * 0.55, at - dir * sz * 0.5 - side * sz * 0.55])
+	c.draw_colored_polygon(pts, Color("#0e0a08"))
+	var inner := PackedVector2Array([tip - dir * 5.0, pts[1] * 0.82 + at * 0.18, pts[2] * 0.82 + at * 0.18])
+	c.draw_colored_polygon(inner, Station.C_GOLD)
+	var font := UiFont.get_font()
+	var nm := Loc.t(String(st.row.get("name", "")))
+	var tp := at - dir * sz * 1.4 + Vector2(0, 8)
+	c.draw_string_outline(font, tp - Vector2(120, 0), nm, HORIZONTAL_ALIGNMENT_CENTER, 240, UiFont.px(22), 6, Color("#0e0a08"))
+	c.draw_string(font, tp - Vector2(120, 0), nm, HORIZONTAL_ALIGNMENT_CENTER, 240, UiFont.px(22), Station.C_LINEN)
 
 ## Сюжет слоями (design/narrative/story-layers.md §1): at most one scene of
 ## navi_scenes.json per visit, the first ready one in file order, before the
@@ -113,6 +154,45 @@ func plan_visit() -> void:
 	for s in stations:
 		var id := s.id()
 		s.spark = rules.spark(picked.get(id, {})) or not (leads.get(id, []) as Array).is_empty()
+	refocus()
+
+## UX-3: which NPCs with news get which mark. While an NPC of `order` has news
+## (`news`: id -> true), the first of them gets "focus" (the one «!») and every
+## other NPC with news a "dot"; with none of `order` left, each NPC with news
+## gets "news". NPCs without news are absent. Pure.
+static func news_marks(order: Array, news: Dictionary) -> Dictionary:
+	var out := {}
+	var first := ""
+	for id: Variant in order:
+		if bool(news.get(String(id), false)):
+			first = String(id)
+			break
+	for id: String in news:
+		if not bool(news[id]):
+			continue
+		out[id] = ("focus" if id == first else "dot") if first != "" else "news"
+	return out
+
+## UX-3: «⟡» shows only after the first `after` visits (`visits` counts this one). Pure.
+static func afford_on(visits: int, after: int) -> bool:
+	return visits > after
+
+## Re-deals the «!» over the stations by unlock_flow.json base_first_order.
+func refocus() -> void:
+	var news := {}
+	for s in stations:
+		if s.spark:
+			news[s.id()] = true
+	var marks := news_marks(UnlockFlow.table().get("base_first_order", []), news)
+	for s in stations:
+		s.news_mark = String(marks.get(s.id(), ""))
+
+## The station holding the one «!», null when none.
+func focus_station() -> Station:
+	for s in stations:
+		if s.news_mark == "focus":
+			return s
+	return null
 
 ## Redesign И-3: after `streak` deaths in a row Доля offers «Нить Мокоши»
 ## (difficulty.json mokosh_offer; MokoshOffer rules). «Вплести нить» switches
@@ -375,11 +455,17 @@ func nearest() -> Station:
 			return s
 	return null
 
+func _process(_dt: float) -> void:
+	if _arrow_ci and is_instance_valid(_arrow_ci):
+		_arrow_ci.queue_redraw()
+
 func _physics_process(_dt: float) -> void:
 	var n := nearest()
+	var marks_cfg: Dictionary = UnlockFlow.table().get("base_marks", {})
+	var afford_ok := afford_on(int(meta.story.get("visits", 0)), int(marks_cfg.get("afford_after_visits", 2)))
 	for s in stations:
 		s.near = s == n
-		s.afford = StationMarks.affordable(station_kind(s.row, meta), meta, Tune.table("base"), Tune.table("armor"))  # И-8 «⟡»
+		s.afford = afford_ok and StationMarks.affordable(station_kind(s.row, meta), meta, Tune.table("base"), Tune.table("armor"))  # И-8 «⟡»
 		if world and world.player:
 			s.face = signf(world.player.position.x - s.position.x) if world.player.position.x != s.position.x else 1.0
 	if n and screen == null and story == null and not world.player.scripted and Input.is_action_just_pressed(&"interact"):
@@ -415,6 +501,7 @@ func use(id: String) -> void:
 		return
 	heard[id] = true
 	st.spark = false
+	refocus()  # UX-3: the «!» moves on to the next in order
 	_talk(id, q, kind, line if line in q else q.back())
 
 ## Shows the boxes of `q` one after another; each line is recorded as heard
@@ -470,18 +557,18 @@ func _show(scr: Control) -> void:
 	screen_opened.emit(scr)
 
 func _bank() -> String:
-	var parts: PackedStringArray = ["Угли %d" % meta.embers]
+	var parts: PackedStringArray = [Loc.f("Угли %d", [meta.embers])]
 	var lg: Variant = meta.extra.get(Legacy.SAVE_KEY)
 	if lg is Dictionary:  # Жар-цвет next to the embers once the tree exists
-		parts.append("%s %d" % [String((Legacy.table().get("currency", {}) as Dictionary).get("name", "Жар-цвет")), int((lg as Dictionary).get("fern", 0))])
+		parts.append("%s %d" % [Loc.t(String((Legacy.table().get("currency", {}) as Dictionary).get("name", "Жар-цвет"))), int((lg as Dictionary).get("fern", 0))])
 	var late: Array = (Tune.table("base").get("late_trade", {}) as Dictionary).get("ids", [])
 	var full := parts.duplicate()
 	var short := parts.duplicate()
 	for k: String in meta.res:
 		if k in late and int(meta.res[k]) == 0:
 			continue  # cinder / gold only once the player has some (UX-2: no unseen systems)
-		full.append("%s %d" % [RunDirector.res_name(k), int(meta.res[k])])
-		short.append("%s %d" % [res_short(k), int(meta.res[k])])
+		full.append("%s %d" % [Loc.t(RunDirector.res_name(k)), int(meta.res[k])])
+		short.append("%s %d" % [Loc.t(res_short(k)), int(meta.res[k])])
 	# Seven currencies at once overflow the menu width (LD-5): short names then.
 	var line := "   ".join(full)
 	return line if line.length() <= BANK_MAX_CHARS else "  ".join(short)
@@ -840,10 +927,10 @@ func _armor_rows(cfg: Dictionary, slots: Array) -> Array:
 		var t := int(meta.armor.get(s, 0))
 		var looks: Array = row.looks
 		var block := ShopRules.armor_block(meta, s, cfg)
-		var next := "" if t >= int(cfg.max_tier) else " → %s (ярус %d)" % [looks[t + 1], t + 1]
+		var next := "" if t >= int(cfg.max_tier) else Loc.f(" → %s (ярус %d)", [String(looks[t + 1]), t + 1])
 		var price := "" if t >= int(cfg.max_tier) else ShopRules.cost_text(ShopRules.armor_price(s, t + 1, cfg))
-		out.append({ "text": "%s: %s%s" % [row.name, looks[t], next],
-			"sub": "%s · %s" % [row.bonus, price] if price != "" else String(row.bonus),
+		out.append({ "text": "%s: %s%s" % [Loc.t(String(row.name)), Loc.t(String(looks[t])), next],
+			"sub": "%s · %s" % [Loc.t(String(row.bonus)), price] if price != "" else Loc.t(String(row.bonus)),
 			"enabled": block == "", "note": block })
 	return out
 
@@ -852,8 +939,8 @@ func _amulet_rows(base: Dictionary, ids: Array) -> Array:
 	for id: String in ids:
 		var owned: bool = meta.lanterns.has(id) or (ShopRules.amulet_price(id, base).res as Dictionary).is_empty()
 		var cost := ShopRules.amulet_price(id, base)
-		var nm := String(Tune.table("amulets").get(id, {}).get("name", id))
-		var sub := "надет" if meta.lantern == id else ("куплен — надеть" if owned else ShopRules.cost_text(cost))
+		var nm := Loc.t(String(Tune.table("amulets").get(id, {}).get("name", id)))
+		var sub := Loc.t("надет") if meta.lantern == id else (Loc.t("куплен — надеть") if owned else ShopRules.cost_text(cost))
 		var ok: bool = owned or ShopRules.can_pay(meta, cost)
 		out.append({ "text": nm, "sub": sub, "enabled": ok, "note": "" if ok else "Не хватает" })
 	return out
@@ -864,10 +951,10 @@ func _up_rows(base: Dictionary, ids: Array) -> Array:
 		var row: Dictionary = base.kapishe[id]
 		var p := ShopRules.up_price(meta, id, base)
 		var lvl := int(meta.up.get(id, 0))
-		var sub := "%s · ур. %d/%d" % [row.text, lvl, (row.prices as Array).size()]
+		var sub := "%s · %s" % [Loc.t(String(row.text)), Loc.f("ур. %d/%d", [lvl, (row.prices as Array).size()])]
 		var note := "Уже на максимуме" if p < 0 else ("" if meta.embers >= p else "Не хватает углей")
 		if p >= 0:
-			sub += " · угли %d" % p
+			sub += " · " + Loc.f("угли %d", [p])
 		out.append({ "text": String(row.name), "sub": sub, "enabled": note == "", "note": note })
 	return out
 
@@ -912,12 +999,12 @@ func _weapon_rows(ids: Array) -> Array:
 			continue
 		var cost := ShopRules.weapon_price(row)
 		var worn: bool = (meta.sub if it.sub else meta.weapon) == it.id
-		var state := ("в руках на старте" + (" — снять" if it.sub else "")) if worn else ("куплено — взять на старт" if owned else "")
+		var state := (Loc.t("в руках на старте") + (Loc.t(" — снять") if it.sub else "")) if worn else (Loc.t("куплено — взять на старт") if owned else "")
 		var ok: bool = owned or ShopRules.can_pay(meta, cost)
 		# UX review 2026-11-29: the price sits right of the name, each currency
 		# marked as there / short (ShopScreen draws `price`).
-		out.append({ "text": "%s%s" % [row.get("name", it.id), "  (доп.)" if it.sub else ""],
-			"sub": ("Своя связка · " if row.get("moves") is Dictionary else "") + String(row.get("tip", "")) + ((" · " + state) if state != "" else ""), "enabled": ok, "note": "" if ok else "Не хватает",
+		out.append({ "text": "%s%s" % [Loc.t(String(row.get("name", it.id))), Loc.t("  (доп.)") if it.sub else ""],
+			"sub": (Loc.t("Своя связка · ") if row.get("moves") is Dictionary else "") + Loc.t(String(row.get("tip", ""))) + ((" · " + state) if state != "" else ""), "enabled": ok, "note": "" if ok else "Не хватает",
 			"price": [] if owned else ShopRules.price_parts(meta, cost), "owned": owned })
 	return out
 
@@ -980,8 +1067,8 @@ func _trade_rows(pairs: Array) -> Array:
 		var cfg: Dictionary = p[2]
 		var cost := { "embers": int(cfg.get("embers", 60)), "res": { p[0]: int(cfg.get("give", 3)) } }
 		var ok := ShopRules.can_pay(meta, cost)
-		out.append({ "text": "%s → %s 1" % [RunDirector.res_name(p[0]), RunDirector.res_name(p[1])],
-			"sub": "отдать: " + ShopRules.cost_text(cost), "enabled": ok, "note": "" if ok else "Не хватает" })
+		out.append({ "text": "%s → %s 1" % [Loc.t(RunDirector.res_name(p[0])), Loc.t(RunDirector.res_name(p[1]))],
+			"sub": Loc.f("отдать: %s", [ShopRules.cost_text(cost)]), "enabled": ok, "note": "" if ok else "Не хватает" })
 	return out
 
 ## How the Подношение can be paid: "embers", then each `off.alt` resource
@@ -1003,10 +1090,10 @@ func _offering_row(off: Dictionary, res: String = "embers") -> Dictionary:
 	var p := ShopRules.offering_price(n, off)
 	var b := ShopRules.offering_bonus(n, off)
 	var nb := ShopRules.offering_bonus(n + 1, off)
-	var sub := "углей из забега в банк +%d%%" % roundi(b * 100.0)
-	sub += (" → +%d%%" % roundi(nb * 100.0)) if nb > b else " (предел; дальше — только честь)"
-	sub += " · подношений %d · угли %d" % [n, p]
-	return { "text": String(off.get("name", "Подношение Роду")), "sub": sub, "enabled": meta.embers >= p, "note": "" if meta.embers >= p else "Не хватает углей" }
+	var sub := Loc.f("углей из забега в банк +%d%%", [roundi(b * 100.0)])
+	sub += (" → +%d%%" % roundi(nb * 100.0)) if nb > b else Loc.t(" (предел; дальше — только честь)")
+	sub += Loc.f(" · подношений %d · угли %d", [n, p])
+	return { "text": Loc.t(String(off.get("name", "Подношение Роду"))), "sub": sub, "enabled": meta.embers >= p, "note": "" if meta.embers >= p else "Не хватает углей" }
 
 ## The Подношение paid in a late resource (cinder / gold): same ladder and bonus.
 func _offering_alt_row(off: Dictionary, res: String) -> Dictionary:
@@ -1023,8 +1110,8 @@ func _offering_alt_row(off: Dictionary, res: String) -> Dictionary:
 ## «Пепел 4 из 6 · углей ×1.4» for the Пророк's bank line.
 func _ash_line(at: Dictionary) -> String:
 	var v: Dictionary = meta.story.get("vows", {})
-	return "Пепел %d из %d · угли в забеге ×%.1f · лучшая победа: Пепел %d" % [Ash.points_of(v, at), Ash.cap(meta.wins, at, meta.bosses_beaten()),
-		Ash.embers_of(v, at), int(meta.story.get("ash_best", 0))]
+	return Loc.f("Пепел %d из %d · угли в забеге ×%.1f · лучшая победа: Пепел %d", [Ash.points_of(v, at), Ash.cap(meta.wins, at, meta.bosses_beaten()),
+		Ash.embers_of(v, at), int(meta.story.get("ash_best", 0))])
 
 func _ash_rows(at: Dictionary, vids: Array[String]) -> Array:
 	var v: Dictionary = meta.story.get("vows", {})
@@ -1035,9 +1122,9 @@ func _ash_rows(at: Dictionary, vids: Array[String]) -> Array:
 		var mx := int(row.get("max", 1))
 		var nxt := Ash.next_rank(v, id, meta.wins, at, meta.bosses_beaten())
 		var marks := "●".repeat(r) + "○".repeat(mx - r)
-		var kind := "правило · " if bool(row.get("rule", false)) else ""
-		var hint := " · выбрать — снять" if nxt == 0 and r > 0 else (" · выбрать — ступень %d" % nxt if nxt > 0 else "")
-		out.append({ "text": "%s  %s" % [row.get("name", id), marks], "sub": "%s%s · вес %d%s" % [kind, row.get("desc", ""), int(row.get("weight", 1)), hint],
+		var kind := Loc.t("правило · ") if bool(row.get("rule", false)) else ""
+		var hint := Loc.t(" · выбрать — снять") if nxt == 0 and r > 0 else (Loc.f(" · выбрать — ступень %d", [nxt]) if nxt > 0 else "")
+		out.append({ "text": "%s  %s" % [Loc.t(String(row.get("name", id))), marks], "sub": "%s%s%s%s" % [kind, Loc.t(String(row.get("desc", ""))), Loc.f(" · вес %d", [int(row.get("weight", 1))]), hint],
 			"enabled": nxt > 0 or r > 0, "note": "Пепел исчерпан: победите ещё раз" if meta.wins > 0 or meta.bosses_beaten() > 0 else "Узлы откроются после первого хозяина" })
 	return out
 
@@ -1051,18 +1138,18 @@ func _legacy_changed() -> void:
 
 ## The Пророк's «Виток Нави» row: the picked виток and the opened count. Pure over meta.
 static func navi_row(m: MetaState, t: Dictionary) -> Dictionary:
-	return { "text": "Виток Нави", "sub": "сейчас: %s · открыто до витка %d" % [Navi.title_of(Navi.picked(m), t), Navi.reached(m)], "enabled": true }
+	return { "text": "Виток Нави", "sub": Loc.f("сейчас: %s · открыто до витка %d", [Navi.title_of(Navi.picked(m), t), Navi.reached(m)]), "enabled": true }
 
 ## «следующий: Виток N · Закон …» or the line for the last виток. Pure.
 static func navi_next(m: MetaState, t: Dictionary) -> String:
 	var nx := Navi.reached(m) + 1
 	if nx > Navi.cap(t) or Navi.law_of(nx, t).is_empty():
 		return "все витки открыты"
-	return "следующий: " + Navi.title_of(nx, t)
+	return Loc.f("следующий: %s", [Navi.title_of(nx, t)])
 
 ## Bank line of the виток list. Pure.
 static func navi_bank(m: MetaState, t: Dictionary) -> String:
-	return "Открыто витков: %d · %s" % [Navi.reached(m), navi_next(m, t)]
+	return Loc.f("Открыто витков: %d · %s", [Navi.reached(m), navi_next(m, t)])
 
 ## One row per opened виток 0..max: its law and what it does; the picked one marked. Pure.
 static func navi_rows(m: MetaState, t: Dictionary) -> Array:
@@ -1070,19 +1157,19 @@ static func navi_rows(m: MetaState, t: Dictionary) -> Array:
 	var cur := Navi.picked(m)
 	for n in range(0, Navi.reached(m) + 1):
 		var law := Navi.law_of(n, t)
-		var text := "Явь — без законов Нави" if n == 0 else "Виток %d · %s" % [n, String(law.get("name", ""))]
+		var text := Loc.t("Явь — без законов Нави") if n == 0 else Loc.f("Виток %d · %s", [n, String(law.get("name", ""))])
 		if n == cur:
-			text = "● " + text + "   (выбран)"
-		var sub := "нечисть как прежде" if n == 0 else String(law.get("desc", ""))
+			text = "● " + text + Loc.t("   (выбран)")
+		var sub := Loc.t("нечисть как прежде") if n == 0 else Loc.t(String(law.get("desc", "")))
 		if n > 1:
-			sub += " · и законы витков 1–%d" % (n - 1)
+			sub += Loc.f(" · и законы витков 1–%d", [n - 1])
 		out.append({ "text": text, "sub": sub, "enabled": true })
 	# the next виток's law, not pickable yet: what the next win brings
 	var nx := Navi.reached(m) + 1
 	var nl := Navi.law_of(nx, t)
 	if nx <= Navi.cap(t) and not nl.is_empty():
-		out.append({ "text": "Следующий: " + Navi.title_of(nx, t), "sub": String(nl.get("desc", "")), "enabled": false,
-			"note": "откроется победой на витке %d" % Navi.reached(m) })
+		out.append({ "text": Loc.f("Следующий: %s", [Navi.title_of(nx, t)]), "sub": Loc.t(String(nl.get("desc", ""))), "enabled": false,
+			"note": Loc.f("откроется победой на витке %d", [Navi.reached(m)]) })
 	return out
 
 # ---------------- Родовое древо ----------------
@@ -1090,9 +1177,9 @@ static func navi_rows(m: MetaState, t: Dictionary) -> Array:
 ## «Жар-цвет 12 · угли 900 · виток открыт до 3» over the tree menus. Pure over meta.
 static func legacy_bank(m: MetaState, t: Dictionary) -> String:
 	var cur: Dictionary = t.get("currency", {})
-	var line := "%s %d · угли %d · витки открыты до %d" % [String(cur.get("name", "Жар-цвет")), Legacy.fern(m), m.embers, Navi.reached(m)]
+	var line := Loc.f("%s %d · угли %d · витки открыты до %d", [String(cur.get("name", "Жар-цвет")), Legacy.fern(m), m.embers, Navi.reached(m)])
 	if Legacy.full(m, t):
-		line += " · древо полное: цвет идёт углями"
+		line += Loc.t(" · древо полное: цвет идёт углями")
 	return line
 
 ## One row per branch: name, desc, ranks bought of all. Pure over meta.
@@ -1107,10 +1194,10 @@ static func legacy_branch_rows(m: MetaState, t: Dictionary) -> Array:
 			all += Legacy.max_rank(n)
 			if Legacy.block(m, String(n.id), t) == "":
 				open += 1
-		var sub := "%s · ступеней %d из %d" % [String(b.get("desc", "")), have, all]
+		var sub := Loc.f("%s · ступеней %d из %d", [String(b.get("desc", "")), have, all])
 		if open > 0:
-			sub += " · можно купить: %d" % open
-		out.append({ "text": String(b.get("name", b.id)), "sub": sub, "enabled": true })
+			sub += Loc.f(" · можно купить: %d", [open])
+		out.append({ "text": Loc.t(String(b.get("name", b.id))), "sub": sub, "enabled": true })
 	return out
 
 ## Why a bought node sleeps this run in `m` ("" = it acts): «Крепче нить»
@@ -1132,37 +1219,37 @@ static func legacy_node_rows(m: MetaState, t: Dictionary, ns: Array) -> Array:
 		var r := Legacy.rank(m, id)
 		var mx := Legacy.max_rank(n)
 		var blk := Legacy.block(m, id, t)
-		var text := "%s  %s" % [String(n.get("name", id)), "●".repeat(r) + "○".repeat(mx - r)]
+		var text := "%s  %s" % [Loc.t(String(n.get("name", id))), "●".repeat(r) + "○".repeat(mx - r)]
 		if Legacy.is_off(m, id):
-			text += "   (погашен)"
-		var sub := String(n.get("desc", ""))
+			text += Loc.t("   (погашен)")
+		var sub := Loc.t(String(n.get("desc", "")))
 		var price: Array = []
 		var note := ""
 		match blk:
 			"max":
-				sub += " · все ступени"
+				sub += Loc.t(" · все ступени")
 			"locked":
 				# the disabled row shows the note after the sub; an enabled (bought) one in the sub
-				note = "откроется на витке %d" % Legacy.rank_level(n, r + 1)
+				note = Loc.f("откроется на витке %d", [Legacy.rank_level(n, r + 1)])
 				if r > 0:
-					sub += " · ступень %d %s" % [r + 1, note]
+					sub += Loc.f(" · ступень %d %s", [r + 1, note])
 			"excl":
-				note = "нельзя вместе с «%s»" % String(Legacy.node(String(n.excl), t).get("name", n.excl))
+				note = Loc.f("нельзя вместе с «%s»", [String(Legacy.node(String(n.excl), t).get("name", n.excl))])
 			_:
 				var c := Legacy.cost(n, r + 1, t)
-				sub += " · ступень %d" % (r + 1)
+				sub += Loc.f(" · ступень %d", [r + 1])
 				var fern := Legacy.fern(m)
-				price = [{ "text": ("угли %d" % int(c.embers)) if m.embers >= int(c.embers) else ("угли %d/%d" % [m.embers, int(c.embers)]), "ok": m.embers >= int(c.embers) },
-					{ "text": ("цвет %d" % int(c.fern)) if fern >= int(c.fern) else ("цвет %d/%d" % [fern, int(c.fern)]), "ok": fern >= int(c.fern) }]
+				price = [{ "text": Loc.f("угли %d", [int(c.embers)]) if m.embers >= int(c.embers) else Loc.f("угли %d/%d", [m.embers, int(c.embers)]), "ok": m.embers >= int(c.embers) },
+					{ "text": Loc.f("цвет %d", [int(c.fern)]) if fern >= int(c.fern) else Loc.f("цвет %d/%d", [fern, int(c.fern)]), "ok": fern >= int(c.fern) }]
 				if blk == "fern":
 					note = "Не хватает Жар-цвета"
 				elif blk == "embers":
 					note = "Не хватает углей"
 		var sl := legacy_sleep(m, n) if r > 0 else ""
 		if sl != "":
-			sub += " · " + sl
+			sub += " · " + Loc.t(sl)
 		if r > 0 and blk != "":
-			sub += " · выбрать — %s" % ("зажечь" if Legacy.is_off(m, id) else "погасить")
+			sub += Loc.f(" · выбрать — %s", ["зажечь" if Legacy.is_off(m, id) else "погасить"])
 		out.append({ "text": text, "sub": sub, "enabled": blk == "" or r > 0, "note": note, "price": price })
 	return out
 

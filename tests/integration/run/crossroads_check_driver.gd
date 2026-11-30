@@ -9,6 +9,9 @@ extends Node
 
 var out_dir: String = "user://crossroads_check"
 var _main: World
+## QA-03: OK / FAIL lines for the log run_checks.sh reads.
+var _lines: PackedStringArray = []
+var _fails: int = 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -18,6 +21,22 @@ func _ready() -> void:
 
 func _note(s: String) -> void:
 	print("[crossroads-check] ", s)
+	_lines.append(s)
+
+func _ok(cond: bool, what: String) -> void:
+	if not cond:
+		_fails += 1
+	_note(("OK   " if cond else "FAIL ") + what)
+
+## Writes crossroads-check-log.txt, lets freed screens settle, quits (QA-03).
+func _finish() -> void:
+	_note("DONE: %d failed checks" % _fails)
+	var f := FileAccess.open(out_dir.path_join("crossroads-check-log.txt"), FileAccess.WRITE)
+	f.store_string("\n".join(_lines) + "\n")
+	f.close()
+	for i in 10:
+		await get_tree().process_frame
+	get_tree().quit(1 if _fails > 0 else 0)
 
 func _shot(file: String) -> void:
 	await RenderingServer.frame_post_draw
@@ -54,6 +73,7 @@ func _run() -> void:
 	_main.cam.reset_smoothing()
 	await _ticks(20)
 	_note("door label: %s" % doors[1].label())
+	_ok(doors[1].label() != "", "Недоля's door has its label")
 	await _shot("crossroads-door.png")
 	for d in doors:
 		d.queue_free()
@@ -69,6 +89,7 @@ func _run() -> void:
 	p.position.x = x
 	_main.cam.reset_smoothing()
 	_note("light radius %d -> %d, cap %d" % [roundi(r0), roundi(p.amulet.light_radius()), roundi(p.amulet.cap)])
+	_ok(p.amulet.light_radius() > r0, "Купальская ночь widens the light")
 	var kind := "lesavka"
 	for k in 2:
 		var e := EnemyRoster.make(kind)
@@ -79,11 +100,13 @@ func _run() -> void:
 		n += 1
 		(e as Enemy).status.add_timer("wet", 4.0)
 	_note("enemies after nav_mult %.0f: %d (2 spawned)" % [_main.nav_mult, n])
+	_ok(n >= 2, "the spawned enemies stand")
 	await _ticks(90)
 	var burning := 0
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if (e as Enemy).status.burning():
 			burning += 1
 	_note("aura pulses %d, burning %d of %d" % [_main.light_aura.pulses, burning, n])
+	_ok(_main.light_aura.pulses > 0, "Сияние aura pulses")
 	await _shot("kupala-night.png")
-	get_tree().quit()
+	_finish()

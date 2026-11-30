@@ -57,7 +57,10 @@ func test_every_boss_has_its_battle_theme() -> void:
 	for b: String in BOSSES:
 		assert_str(MusicScript.theme_for("lair", "swamp", b, false, cfg)).override_failure_message(b).is_equal("boss_" + b)
 		assert_bool(keys.has("boss_" + b)).override_failure_message("no keys row boss_%s" % b).is_true()
-		assert_float(float((cfg.tracks["boss_" + b] as Dictionary).get("db", 0.0))).is_equal(-9.0)
+		# A-08: db is set per file from its measured LUFS (loudness_report.py
+		# --music-db), so it differs by boss; it only has to be a sane level.
+		assert_bool((cfg.tracks["boss_" + b] as Dictionary).has("db")).override_failure_message("no db boss_%s" % b).is_true()
+		assert_float(float((cfg.tracks["boss_" + b] as Dictionary).get("db", 0.0))).is_between(-14.0, -6.0)
 
 func test_every_new_file_is_shipped() -> void:
 	for f: String in ["mus_bridge", "mus_bridge_cave", "mus_koschei", "mus_koschei_cave",
