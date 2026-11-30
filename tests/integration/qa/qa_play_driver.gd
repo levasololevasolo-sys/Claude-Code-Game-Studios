@@ -1265,14 +1265,14 @@ func _on_hero_hurt(amount: float, hit: Hit) -> void:
 	_hits3.append([_game_frames, amount])
 	if not _boss_rec.is_empty():
 		# path to 9 R5.3: lair damage by who dealt it (the boss by its state, else the kind)
-		var src: Variant = _hit.source if _hit and is_instance_valid(_hit.source) else null
+		var bsrc: Variant = hit.source if hit and is_instance_valid(hit.source) else null
 		var k := "?"
-		if src is LairBoss:
-			k = "boss:" + String((src as LairBoss).st)
-		elif src is Enemy:
-			k = (src as Enemy).kind_id
-		elif src is Node:
-			k = (src as Node).get_class()
+		if bsrc is LairBoss:
+			k = "boss:" + String((bsrc as LairBoss).st)
+		elif bsrc is Enemy:
+			k = (bsrc as Enemy).kind_id
+		elif bsrc is Node:
+			k = (bsrc as Node).get_class()
 		var hb: Dictionary = _boss_rec.get("hurt_by", {})
 		hb[k] = float(hb.get(k, 0.0)) + amount
 		_boss_rec["hurt_by"] = hb
