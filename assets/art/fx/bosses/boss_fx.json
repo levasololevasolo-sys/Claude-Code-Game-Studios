@@ -142,7 +142,7 @@
    "impact": {
     "col": "#c8b890",
     "kind": "dust",
-    "size": 35
+    "size": 50
    },
    "k": 0.5,
    "path": "res://assets/art/fx/bosses/kikimora/spindle.png",
@@ -700,7 +700,7 @@
    "impact": {
     "col": "#c0a0ff",
     "kind": "dark",
-    "size": 35
+    "size": 55
    },
    "k": 0.5,
    "path": "res://assets/art/fx/bosses/yaga/crow.png",
@@ -805,7 +805,7 @@
    "impact": {
     "col": "#ffc060",
     "kind": "fire",
-    "size": 40
+    "size": 55
    },
    "k": 0.5,
    "path": "res://assets/art/fx/bosses/yaga/window_shot.png",

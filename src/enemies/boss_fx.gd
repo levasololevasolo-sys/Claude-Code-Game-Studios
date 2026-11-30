@@ -165,7 +165,7 @@ class Impact extends Node2D:
 		var e := CPUParticles2D.new()
 		e.one_shot = true
 		e.explosiveness = 0.95
-		e.amount = maxi(4, roundi(14.0 * lv))
+		e.amount = maxi(6, roundi(16.0 * lv))
 		e.lifetime = 0.7
 		e.local_coords = false
 		e.position = Vector2(0, -size * 0.1)
@@ -241,12 +241,17 @@ class Impact extends Node2D:
 		var fk := clampf(t / 0.3, 0.0, 1.0)
 		var hot := 1.0 if kind in ["fire", "ice", "dark"] else 0.4  # dust and water do not glow
 		_flash.modulate.a = pow(1.0 - fk, 1.5) * hot
-		_flash.scale = Vector2.ONE * size / 64.0 * lerpf(1.0, 2.2, sqrt(fk))
+		_flash.scale = Vector2.ONE * _seen() / 64.0 * lerpf(1.0, 2.2, sqrt(fk))
 		# the light on the ground: flat, holds a moment, fades by 0.6 s
 		var lk := clampf(t / 0.6, 0.0, 1.0)
 		_light.modulate.a = (1.0 - lk * lk) * (0.8 if kind in ["fire", "ice", "dark"] else 0.35)
-		_light.scale = Vector2(size * 4.0, size * 0.9) / 64.0
+		_light.scale = Vector2(_seen() * 4.0, _seen() * 0.9) / 64.0
 		queue_redraw()
+
+	## The size the flash and the ground light use: a small strike (a crow, a
+	## spark) still gets a flash the eye catches (vfx.json boss_burst.min_flash).
+	func _seen() -> float:
+		return maxf(size, float((Tune.table("vfx").get("boss_burst", {}) as Dictionary).get("min_flash", 70.0)))
 
 	## The mark left on the floor: a soft dark smudge (a wet one for water)
 	## fading out over the whole life.

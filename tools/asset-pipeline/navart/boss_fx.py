@@ -44,6 +44,12 @@ SOFT = {'breath', 'scythe_arc', 'snow_burst', 'grave_breath', 'sword_arc', 'dash
         'shock_wave', 'woe', 'land_crack', 'bog_wave', 'ripple', 'whirl', 'water_column', 'splash', 'gaze',
         'fist_quake', 'fire_breath', 'fireball', 'fire_pool', 'tail_sweep', 'puddle', 'pestle_wave', 'broom_fire',
         'stomp_dust', 'bone_scatter', 'strand'}
+# Projectiles keep their ink in flight, but the frames where they break
+# (phase -> softened) melt like the other effects: shards, splashes, feathers.
+SOFT_PH = {'flask': 'hit', 'crow': 'hit', 'window_shot': 'hit', 'glob': 'hit', 'spindle': 'hit', 'bone_shot': 'hit',
+           'spear': 'hit'}
+# Breaking glass: its pale shards are see-through, not cardboard.
+GLASS = {'flask'}
 # Dust and debris strips are drawn lighter still (alpha scale): the impact
 # layers in the game carry the weight, the strip is only the texture.
 THIN = {'stomp_dust': 0.6, 'tail_sweep': 0.6, 'land_crack': 0.75, 'fist_quake': 0.7, 'bone_scatter': 0.8,
@@ -57,11 +63,11 @@ IMPACT = {
                 'bone_spear': ('bone', '#d8d0b8', 55)},
     'likho': {'gaze_hit': ('dark', '#ff6a5a', 50), 'land_crack': ('dust', '#a08a70', 80),
               'woe': ('dark', '#b070ff', 50)},
-    'kikimora': {'spindle': ('dust', '#c8b890', 35), 'glob': ('water', '#7fbf6a', 45)},
+    'kikimora': {'spindle': ('dust', '#c8b890', 50), 'glob': ('water', '#7fbf6a', 45)},
     'vodyanoy': {'splash': ('water', '#9fd8ff', 70), 'water_column': ('water', '#9fd8ff', 60)},
     'viy': {'fist_quake': ('dust', '#8a7a68', 90), 'grave_slab': ('dust', '#9a9080', 70)},
     'gorynych': {'fireball': ('fire', '#ffb04a', 60), 'tail_sweep': ('dust', '#8a7660', 80)},
-    'yaga': {'flask': ('water', '#9fe07a', 45), 'crow': ('dark', '#c0a0ff', 35), 'window_shot': ('fire', '#ffc060', 40),
+    'yaga': {'flask': ('water', '#9fe07a', 45), 'crow': ('dark', '#c0a0ff', 55), 'window_shot': ('fire', '#ffc060', 55),
              'stomp_dust': ('dust', '#8a7a60', 80)},
 }
 
@@ -163,6 +169,17 @@ def soften(im, k=1.0):
     return Image.fromarray(a.astype(np.uint8), 'RGBA')
 
 
+def glassy(im, k=0.4):
+    """`im` with its pale, colourless pixels (glass shards) see-through: alpha * k."""
+    a = np.asarray(im, dtype=np.float32).copy()
+    rgb = a[..., :3] / 255.0
+    mx, mn = rgb.max(-1), rgb.min(-1)
+    sat = (mx - mn) / np.maximum(mx, 1e-3)
+    pale = np.clip((0.22 - sat) / 0.12, 0.0, 1.0) * np.clip((mx - 0.5) / 0.2, 0.0, 1.0)
+    a[..., 3] *= 1.0 - (1.0 - k) * pale
+    return Image.fromarray(a.astype(np.uint8), 'RGBA')
+
+
 def cut_sheet(path, rows):
     rgba = br.key(Image.open(path))
     mask = rgba[..., 3] > 100
@@ -216,6 +233,14 @@ def build(boss, preview=None):
             strip = strip.crop((0, max(0, bb[1] - PAD), strip.width, min(strip.height, bb[3] + PAD)))
             if name in SOFT:
                 strip = soften(strip, THIN.get(name, 1.0))
+            elif name in SOFT_PH:
+                i0 = 0
+                for ph, cnt in phases.items():
+                    if ph == SOFT_PH[name]:
+                        box = (i0 * cw, 0, (i0 + cnt) * cw, strip.height)
+                        part = soften(strip.crop(box))
+                        strip.paste(glassy(part) if name in GLASS else part, box[:2])
+                    i0 += cnt
             strip.save(os.path.join(od, name + '.png'))
             row[name] = {'path': 'res://assets/art/fx/bosses/%s/%s.png' % (boss, name), 'frames': len(frames),
                          'cell': [cw, strip.height], 'phases': [[k, v] for k, v in phases.items()], 'k': SHEET_K}
