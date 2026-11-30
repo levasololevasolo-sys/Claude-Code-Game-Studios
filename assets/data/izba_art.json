@@ -1,0 +1,103 @@
+{
+ "_note": "LR-9 izba art, made by tools/level-proto/izba_art.py: tex, cut size px, windows [cx, cy, w, h] as fractions of the cut image (warm glow spots). look: hand-set, read by IzbaHouse (see its doc).",
+ "forest/facade": {
+  "h": 579,
+  "tex": "res://assets/art/rooms/forest/izba_facade_cut.webp",
+  "w": 900,
+  "windows": [
+   [
+    0.2983,
+    0.6883,
+    0.0833,
+    0.1537
+   ],
+   [
+    0.6839,
+    0.6874,
+    0.0922,
+    0.1554
+   ]
+  ]
+ },
+ "look": {
+  "_note": "LR-9 (level review §8.1): fade_s seconds for the facade to go see-through when the hero is inside; inside_alpha facade alpha then; window/core warm window colours (#FF9A3C rim, #FFB060 core); glow_a the window glow alpha (kept ≤0.6 of the hero light); room_glow_a the warm light inside; loc_art room id prefix (sw_, fo_, fr_, br_, ko_) -> facade art key; interior the art behind the facade; min_rows a house lower than this gets a lean-to shed drawn instead of a facade.",
+  "core": "#FFB060",
+  "fade_s": 0.3,
+  "glow_a": 0.55,
+  "inside_alpha": 0.12,
+  "interior": "swamp/interior",
+  "loc_art": {
+   "br": "forest/facade",
+   "fo": "forest/facade",
+   "fr": "morena/facade",
+   "ko": "swamp/facade",
+   "sw": "swamp/facade"
+  },
+  "min_rows": 3,
+  "room_glow_a": 0.35,
+  "window": "#FF9A3C"
+ },
+ "morena/facade": {
+  "h": 535,
+  "tex": "res://assets/art/rooms/morena/izba_facade_cut.webp",
+  "w": 900,
+  "windows": [
+   [
+    0.233,
+    0.67,
+    0.07,
+    0.16
+   ],
+   [
+    0.79,
+    0.67,
+    0.07,
+    0.16
+   ]
+  ]
+ },
+ "swamp/facade": {
+  "h": 529,
+  "tex": "res://assets/art/rooms/swamp/izba_facade_cut.webp",
+  "w": 900,
+  "windows": [
+   [
+    0.3044,
+    0.7098,
+    0.0711,
+    0.1456
+   ],
+   [
+    0.705,
+    0.7079,
+    0.0656,
+    0.1456
+   ]
+  ]
+ },
+ "swamp/interior": {
+  "h": 493,
+  "tex": "res://assets/art/rooms/swamp/izba_interior_cut.webp",
+  "w": 900,
+  "windows": [
+   [
+    0.1711,
+    0.3773,
+    0.0622,
+    0.1258
+   ],
+   [
+    0.3222,
+    0.712,
+    0.0956,
+    0.1014
+   ],
+   [
+    0.7017,
+    0.568,
+    0.09,
+    0.1785
+   ]
+  ]
+ }
+}

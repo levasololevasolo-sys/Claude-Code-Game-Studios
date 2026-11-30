@@ -230,6 +230,7 @@ static func build(seed_value: int, tier: int, lib: Dictionary, t: Dictionary, op
 		if _build(st, tier) and _validate(st, t):
 			var out := _export(st, lib, tier, t, opts)
 			out.attempts = n + 1
+			out.seed = seed_value
 			out.fallback = false
 			out.seed = seed_value
 			return out
