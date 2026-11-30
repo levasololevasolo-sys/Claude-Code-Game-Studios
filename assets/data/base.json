@@ -31,5 +31,16 @@
   "_trade": "Офеня's barter (fix-plan P1-6): give `give` of one resource and `embers` embers, take 1 of another. ids: the resources he trades.",
   "trade": { "give": 3, "embers": 60, "ids": ["gears", "bronze", "pearls"] },
   "_late_trade": "LD-5: Офеня takes the resources of locations 4-5 (cinder, gold) `give` for one (economy review 2026-11-30: 1:1 made them a universal currency), for `embers` embers, into any of trade.ids; nothing is traded into them. The rows show only while the bank holds some.",
-  "late_trade": { "give": 2, "embers": 25, "ids": ["cinder", "gold"] }
+  "late_trade": { "give": 2, "embers": 25, "ids": ["cinder", "gold"] },
+  "_forge": "late-weapons-prices.md: Potap's Перековка. start_q_max = highest start quality of a weapon bought by late_price (★ = 1); need_found = drops of the kind seen in runs before it may be forged (story.arms_found); req[rar] = boss id and wins needed, name = boss name shown in the rack; sort_w = weight of each currency in the rack's price sort (other keys weigh 1). Never drop late_price from a sold row without a migration.",
+  "forge": {
+    "start_q_max": 1,
+    "need_found": 1,
+    "req": {
+      "r": {},
+      "e": { "boss": "gorynych", "n": 1, "name": "Змей Горыныч" },
+      "l": { "boss": "koschei", "n": 1, "name": "Кощей Бессмертный" }
+    },
+    "sort_w": { "cores": 10, "cinder": 2, "gold": 3 }
+  }
 }

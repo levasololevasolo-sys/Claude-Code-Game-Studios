@@ -59,7 +59,8 @@ static func price_parts(meta: MetaState, cost: Dictionary) -> Array:
 		var need := int(res[k])
 		var have := int(meta.res.get(k, 0))
 		var ok := have >= need
-		out.append({ "text": ("%s %d" % [RunDirector.res_name(k), need]) if ok else ("%s %d/%d" % [RunDirector.res_name(k), have, need]) + where_hint(k, have), "ok": ok })
+		out.append({ "text": ("%s %d" % [RunDirector.res_name(k), need]) if ok else ("%s %d/%d" % [RunDirector.res_name(k), have, need]) + where_hint(k, have), "ok": ok,
+			"short": ("%s %d" % [Base.res_short(k), need]) if ok else ("%s %d/%d" % [Base.res_short(k), have, need]) })
 	return out
 
 # ---------------- armor (Потап) ----------------
@@ -274,20 +275,73 @@ static func weapon_price(row: Dictionary) -> Dictionary:
 			res[k] = int(p[k])
 	return { "embers": int(p.get("embers", 0)), "res": res }
 
+## Перековка defaults (late-weapons-prices.md §3.3) when base.json has no `forge`.
+const FORGE_DEFAULTS := { "start_q_max": 1, "need_found": 1,
+	"req": { "r": {}, "e": { "boss": "gorynych", "n": 1, "name": "Змей Горыныч" },
+		"l": { "boss": "koschei", "n": 1, "name": "Кощей Бессмертный" } },
+	"sort_w": { "cores": 10, "cinder": 2, "gold": 3 } }
+
+## Forge settings: base.json `forge` over FORGE_DEFAULTS (shallow). Pure.
+static func forge_cfg(base: Dictionary) -> Dictionary:
+	var out := FORGE_DEFAULTS.duplicate(true)
+	var f: Variant = base.get("forge", {})
+	if f is Dictionary:
+		out.merge((f as Dictionary).duplicate(true), true)
+	return out
+
+## Cost of a weapon row's `late_price` in the bank shape {embers, res};
+## {} late_price -> {"embers": 0, "res": {}}. Pure.
+static func late_price(row: Dictionary) -> Dictionary:
+	var p: Dictionary = row.get("late_price", {}) if row.get("late_price") is Dictionary else {}
+	var res := {}
+	for k: String in p:
+		if k != "embers":
+			res[k] = int(p[k])
+	return { "embers": int(p.get("embers", 0)), "res": res }
+
+## True when the row sits on the Перековка shelf: price empty, late_price
+## non-empty, no no_drop (late-weapons-prices.md §3.1). Pure.
+static func is_late(row: Dictionary) -> bool:
+	if bool(row.get("no_drop", false)) or not (row.get("price", {}) as Dictionary).is_empty():
+		return false
+	return row.get("late_price") is Dictionary and not (row.late_price as Dictionary).is_empty()
+
+## Why weapon `id` (row) cannot be forged yet: "" = it can be (affordability
+## NOT checked here); «Сначала найди в забеге» when story.arms_found[id] <
+## need_found; «Сначала одолей: <req.name>» when bosses[req.boss] < req.n.
+## Found is checked first. Pure.
+static func late_block(meta: MetaState, id: String, row: Dictionary, forge: Dictionary) -> String:
+	var found: Dictionary = meta.story.get("arms_found", {}) if meta.story.get("arms_found") is Dictionary else {}
+	if int(found.get(id, 0)) < int(forge.get("need_found", 1)):
+		return "Сначала найди в забеге"
+	var req: Variant = (forge.get("req", {}) as Dictionary).get(String(row.get("rar", "c")), {})
+	if req is Dictionary and not (req as Dictionary).is_empty():
+		if int(meta.bosses.get(String(req.get("boss", "")), 0)) < int(req.get("n", 1)):
+			return "Сначала одолей: " + String(req.get("name", req.get("boss", "")))
+	return ""
+
 ## Buys weapon `id` (sub = a secondary weapon) and makes it the start weapon;
 ## an owned one is only taken as the start weapon (a sub taken again is put
-## away). Bought kinds also join the drop pool (LootRoller.pool). False when
+## away). Bought kinds also join the drop pool (LootRoller.pool). A Перековка
+## row (is_late) is sold for its late_price only with `forge` settings and
+## once late_block allows it; it never changes the drop pool. False when
 ## unaffordable or not for sale.
-static func buy_weapon(meta: MetaState, id: String, sub: bool, rows: Dictionary) -> bool:
+static func buy_weapon(meta: MetaState, id: String, sub: bool, rows: Dictionary, forge: Dictionary = {}) -> bool:
 	var row: Variant = rows.get(id, null)
 	if not row is Dictionary:
 		return false
 	var owned: Dictionary = meta.subs if sub else meta.weapons
 	if not bool(owned.get(id, false)):
 		var cost := weapon_price(row)
-		if (cost.res as Dictionary).is_empty() and int(cost.embers) == 0:
-			return false
-		if not pay(meta, cost):
+		if not ((cost.res as Dictionary).is_empty() and int(cost.embers) == 0):
+			if not pay(meta, cost):
+				return false
+		elif is_late(row):
+			if forge.is_empty() or late_block(meta, id, row, forge) != "":
+				return false
+			if not pay(meta, late_price(row)):
+				return false
+		else:
 			return false
 		owned[id] = true
 	if sub:

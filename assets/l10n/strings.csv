@@ -3880,3 +3880,116 @@
 "locations.json:3/res_short","иней","rime","locations.json:3/res_short"
 "locations.json:4/res_short","камень","cinder","locations.json:4/res_short"
 "locations.json:5/res_short","злато","gold","locations.json:5/res_short"
+room_templates_bridge.json:legend/#,твердь (камень опор),,room_templates_bridge.json:legend/#
+room_templates_bridge.json:legend/=,"настил (ловит сверху, вниз+прыжок сквозь)",,room_templates_bridge.json:legend/=
+room_templates_bridge.json:legend/R,"рушащийся пролёт (держит как настил, трещит и падает, потом возвращается)",,room_templates_bridge.json:legend/R
+room_templates_bridge.json:legend/f,огонь Смородины (нижняя кромка: урон и возврат на уступ),,room_templates_bridge.json:legend/f
+room_templates_bridge.json:legend/j,"жаровая отдушина (столб огня по циклу, с телеграфом)",,room_templates_bridge.json:legend/j
+room_templates_bridge.json:legend/U,ориентир «Щит героя» (фон-предмет),,room_templates_bridge.json:legend/U
+room_templates_bridge.json:legend/^,шипы,,room_templates_bridge.json:legend/^
+room_templates_bridge.json:legend/D,гнездо (проём на краю),,room_templates_bridge.json:legend/D | room_templates_koschei.json:legend/D
+room_templates_bridge.json:legend/E,стая (центр на полу),,room_templates_bridge.json:legend/E | room_templates_koschei.json:legend/E
+room_templates_bridge.json:legend/F,летун,,room_templates_bridge.json:legend/F | room_templates_koschei.json:legend/F
+room_templates_bridge.json:legend/S,ломкая стена,,room_templates_bridge.json:legend/S | room_templates_koschei.json:legend/S
+room_templates_bridge.json:legend/H,капище / родник / идол,,room_templates_bridge.json:legend/H | room_templates_koschei.json:legend/H
+room_templates_bridge.json:legend/G,врата тропы (только fork),,room_templates_bridge.json:legend/G | room_templates_koschei.json:legend/G
+room_templates_bridge.json:legend/K,место витязя,,room_templates_bridge.json:legend/K | room_templates_koschei.json:legend/K
+room_templates_bridge.json:legend/P,старт героя (только entry),,room_templates_bridge.json:legend/P | room_templates_koschei.json:legend/P
+room_templates_bridge.json:legend/L,дверь логова (только lairgate),,room_templates_bridge.json:legend/L | room_templates_koschei.json:legend/L
+room_templates_bridge.json:legend/O,крюк для аркана,,room_templates_bridge.json:legend/O | room_templates_koschei.json:legend/O
+room_templates_bridge.json:legend/Z,печать (где стоит герой),,room_templates_bridge.json:legend/Z | room_templates_koschei.json:legend/Z
+room_templates_bridge.json:legend/X,"заслон печати (твердь, пока закрыта)",,room_templates_bridge.json:legend/X | room_templates_koschei.json:legend/X
+room_templates_bridge.json:legend/W,"будущий настил (пусто, пока печать закрыта)",,room_templates_bridge.json:legend/W
+room_templates_bridge.json:legend/V,закрома (богатый сундук),,room_templates_bridge.json:legend/V | room_templates_koschei.json:legend/V
+room_templates_bridge.json:templates[br_entry_01]/name,Вход: обломок перил,,room_templates_bridge.json:templates[br_entry_01]/name
+room_templates_bridge.json:templates[br_entry_02]/name,Вход: опорный камень,,room_templates_bridge.json:templates[br_entry_02]/name
+room_templates_bridge.json:templates[br_corr_01]/name,Обгорелый настил,,room_templates_bridge.json:templates[br_corr_01]/name
+room_templates_bridge.json:templates[br_corr_02]/name,Под цепями,,room_templates_bridge.json:templates[br_corr_02]/name
+room_templates_bridge.json:templates[br_corr_03]/name,Настил на сваях,,room_templates_bridge.json:templates[br_corr_03]/name
+room_templates_bridge.json:templates[br_bridge_01]/name,Пролёты над Смородиной,,room_templates_bridge.json:templates[br_bridge_01]/name
+room_templates_bridge.json:templates[br_bridge_02]/name,Провал пролёта,,room_templates_bridge.json:templates[br_bridge_02]/name
+room_templates_bridge.json:templates[br_bridge_03]/name,Рассыпной мост,,room_templates_bridge.json:templates[br_bridge_03]/name
+room_templates_bridge.json:templates[br_bridge_04]/name,Опоры под дымом,,room_templates_bridge.json:templates[br_bridge_04]/name
+room_templates_bridge.json:templates[br_shaft_01]/name,Пролом в опоре,,room_templates_bridge.json:templates[br_shaft_01]/name
+room_templates_bridge.json:templates[br_shaft_02]/name,Дымоход,,room_templates_bridge.json:templates[br_shaft_02]/name
+room_templates_bridge.json:templates[br_arena_01]/name,Площадь у отдушины,,room_templates_bridge.json:templates[br_arena_01]/name
+room_templates_bridge.json:templates[br_arena_02]/name,Обрушенный круг,,room_templates_bridge.json:templates[br_arena_02]/name
+room_templates_bridge.json:templates[br_arena_03]/name,Сторожевая площадка,,room_templates_bridge.json:templates[br_arena_03]/name
+room_templates_bridge.json:templates[br_hall_01]/name,Караульня под мостом,,room_templates_bridge.json:templates[br_hall_01]/name
+room_templates_bridge.json:templates[br_hall_02]/name,Пороховой погреб,,room_templates_bridge.json:templates[br_hall_02]/name
+room_templates_bridge.json:templates[br_climb_01]/name,Лестница опоры,,room_templates_bridge.json:templates[br_climb_01]/name
+room_templates_bridge.json:templates[br_nook_01]/name,Ниша в опоре,,room_templates_bridge.json:templates[br_nook_01]/name
+room_templates_bridge.json:templates[br_secret_01]/name,Тайник за кладкой,,room_templates_bridge.json:templates[br_secret_01]/name
+room_templates_bridge.json:templates[br_secret_02]/name,Схрон над огнём,,room_templates_bridge.json:templates[br_secret_02]/name
+room_templates_bridge.json:templates[br_gauntlet_01]/name,Огненная гать,,room_templates_bridge.json:templates[br_gauntlet_01]/name
+room_templates_bridge.json:templates[br_gauntlet_02]/name,Перелёт над Смородиной,,room_templates_bridge.json:templates[br_gauntlet_02]/name
+room_templates_bridge.json:templates[br_fork_01]/name,Распутье у вехи,,room_templates_bridge.json:templates[br_fork_01]/name
+room_templates_bridge.json:templates[br_fork_02]/name,Развилка у сваи,,room_templates_bridge.json:templates[br_fork_02]/name
+room_templates_bridge.json:templates[br_altar_01]/name,Капище на пролёте,,room_templates_bridge.json:templates[br_altar_01]/name
+room_templates_bridge.json:templates[br_junction_01]/name,Сход опор,,room_templates_bridge.json:templates[br_junction_01]/name
+room_templates_bridge.json:templates[br_lairgate_01]/name,Ворота Горыныча,,room_templates_bridge.json:templates[br_lairgate_01]/name
+room_templates_bridge.json:templates[br_seal_moroc_01]/name,Печать Мороки на опоре,,room_templates_bridge.json:templates[br_seal_moroc_01]/name
+room_templates_bridge.json:templates[br_seal_hook_01]/name,Крюк над огнём,,room_templates_bridge.json:templates[br_seal_hook_01]/name
+room_templates_bridge.json:templates[br_seal_still_water_01]/name,Тихая вода под мостом,,room_templates_bridge.json:templates[br_seal_still_water_01]/name
+room_templates_koschei.json:legend/#,твердь (сухой камень),,room_templates_koschei.json:legend/#
+room_templates_koschei.json:legend/=,"полка (ловит сверху, вниз+прыжок сквозь)",,room_templates_koschei.json:legend/=
+room_templates_koschei.json:legend/^,костяные шипы,,room_templates_koschei.json:legend/^
+room_templates_koschei.json:legend/W,"будущая полка (пусто, пока печать закрыта)",,room_templates_koschei.json:legend/W
+room_templates_koschei.json:legend/Y,светец (удар или Вспышка зажигает на время),,room_templates_koschei.json:legend/Y
+room_templates_koschei.json:legend/Q,"решётка (твердь в темноте, проход, пока рядом горит светец)",,room_templates_koschei.json:legend/Q
+room_templates_koschei.json:legend/T,место Истукана (в свете светца замирает),,room_templates_koschei.json:legend/T
+room_templates_koschei.json:legend/M,цепной маятник (подвес),,room_templates_koschei.json:legend/M
+room_templates_koschei.json:legend/o,сундук на дубе (Дубовая тропа),,room_templates_koschei.json:legend/o
+room_templates_koschei.json:legend/a,заяц (Дубовая тропа),,room_templates_koschei.json:legend/a
+room_templates_koschei.json:legend/w,утиный омут (Дубовая тропа),,room_templates_koschei.json:legend/w
+room_templates_koschei.json:templates[ko_entry_01]/name,Вход: кладовые ворота,,room_templates_koschei.json:templates[ko_entry_01]/name
+room_templates_koschei.json:templates[ko_entry_02]/name,Вход: костяной порог,,room_templates_koschei.json:templates[ko_entry_02]/name
+room_templates_koschei.json:templates[ko_corr_01]/name,Кладовой коридор,,room_templates_koschei.json:templates[ko_corr_01]/name
+room_templates_koschei.json:templates[ko_corr_02]/name,Решётчатый проход,,room_templates_koschei.json:templates[ko_corr_02]/name
+room_templates_koschei.json:templates[ko_corr_03]/name,Цепной ход,,room_templates_koschei.json:templates[ko_corr_03]/name
+room_templates_koschei.json:templates[ko_corr_04]/name,Склеп-галерея,,room_templates_koschei.json:templates[ko_corr_04]/name
+room_templates_koschei.json:templates[ko_bridge_01]/name,Костяной мост,,room_templates_koschei.json:templates[ko_bridge_01]/name
+room_templates_koschei.json:templates[ko_shaft_01]/name,Костяной колодец,,room_templates_koschei.json:templates[ko_shaft_01]/name
+room_templates_koschei.json:templates[ko_shaft_02]/name,Цепная шахта,,room_templates_koschei.json:templates[ko_shaft_02]/name
+room_templates_koschei.json:templates[ko_arena_02]/name,Цепная палата,,room_templates_koschei.json:templates[ko_arena_02]/name
+room_templates_koschei.json:templates[ko_arena_03]/name,Темница,,room_templates_koschei.json:templates[ko_arena_03]/name
+room_templates_koschei.json:templates[ko_hall_02]/name,Склеп ярусами,,room_templates_koschei.json:templates[ko_hall_02]/name
+room_templates_koschei.json:templates[ko_hall_03]/name,Палата саркофагов,,room_templates_koschei.json:templates[ko_hall_03]/name
+room_templates_koschei.json:templates[ko_climb_01]/name,Костяная лестница,,room_templates_koschei.json:templates[ko_climb_01]/name
+room_templates_koschei.json:templates[ko_nook_01]/name,Кладовая ниша,,room_templates_koschei.json:templates[ko_nook_01]/name
+room_templates_koschei.json:templates[ko_secret_01]/name,Тайник в стене склепа,,room_templates_koschei.json:templates[ko_secret_01]/name
+room_templates_koschei.json:templates[ko_secret_02]/name,Схрон Истукана,,room_templates_koschei.json:templates[ko_secret_02]/name
+room_templates_koschei.json:templates[ko_gauntlet_01]/name,Две решётки,,room_templates_koschei.json:templates[ko_gauntlet_01]/name
+room_templates_koschei.json:templates[ko_gauntlet_02]/name,Костяная гать,,room_templates_koschei.json:templates[ko_gauntlet_02]/name
+room_templates_koschei.json:templates[ko_fork_01]/name,Распутье у трона,,room_templates_koschei.json:templates[ko_fork_01]/name
+room_templates_koschei.json:templates[ko_fork_02]/name,Развилка цепей,,room_templates_koschei.json:templates[ko_fork_02]/name
+room_templates_koschei.json:templates[ko_altar_01]/name,Капище в казне,,room_templates_koschei.json:templates[ko_altar_01]/name
+room_templates_koschei.json:templates[ko_junction_01]/name,Сход в подземелье,,room_templates_koschei.json:templates[ko_junction_01]/name
+room_templates_koschei.json:templates[ko_lairgate_01]/name,Решётка Кощея,,room_templates_koschei.json:templates[ko_lairgate_01]/name
+room_templates_koschei.json:templates[ko_seal_moroc_01]/name,Печать Мороки в склепе,,room_templates_koschei.json:templates[ko_seal_moroc_01]/name
+room_templates_koschei.json:templates[ko_seal_curse_stone_01]/name,Проклятый камень казны,,room_templates_koschei.json:templates[ko_seal_curse_stone_01]/name
+room_templates_koschei.json:templates[ko_trail_oak]/name,Дуб на цепях,,room_templates_koschei.json:templates[ko_trail_oak]/name
+room_templates_koschei.json:templates[ko_trail_hare]/name,Заячья гоньба,,room_templates_koschei.json:templates[ko_trail_hare]/name
+room_templates_koschei.json:templates[ko_trail_duck]/name,Утиный омут,,room_templates_koschei.json:templates[ko_trail_duck]/name
+gd:4f6710cad5,купить оружие на старт: купленное за ресурсы начинает выпадать в забегах; перекованное выпадает и так,,src/base/base.gd:604
+gd:fbb4230593,редкое,,src/base/base.gd:763
+gd:0088d30453,эпическое,,src/base/base.gd:763
+gd:7b5dc6ae12,легендарное,,src/base/base.gd:763
+gd:776dfcdb6e, · на старте ★,,src/base/base.gd:793
+gd:9776827973, · на старте до ,,src/base/base.gd:793
+gd:c365fe7363,Перековка · ,,src/base/base.gd:794
+gd:3ae8cb5f7c, · в руках на старте,,src/base/base.gd:797
+gd:a951bbd351, · куплено — взять на старт,,src/base/base.gd:797
+gd:8134aaa189,Сначала найди в забеге,,src/base/base.gd:800 | src/base/shop_rules.gd:316
+gd:89347b56ee,Перековка · найди такое оружие в забеге — Потап скуёт его по образцу,,src/base/base.gd:802
+gd:6de7ed2b6b,Сначала одолей: ,,src/base/shop_rules.gd:320
+gd:668db253ec,Хозяин: ,,src/run/run_director.gd:1647
+gd:34292933c3,Добыча: ,,src/run/run_director.gd:1649
+gd:a9dd37bd78,Цепной маятник,,src/world/chain_pendulum.gd:28
+gd:2e0714b989,Жаровая отдушина,,src/world/fire_vent.gd:63
+gd:8971a80173,Сундук раскрылся — заяц дал стрекача!,,src/world/oak_piece.gd:76
+gd:140b395971,Заяц пойман — из него вылетела утка!,,src/world/oak_piece.gd:81
+gd:6e531c69d7,Утка выронила яйцо!,,src/world/oak_piece.gd:94
+gd:fa9cf68cb1,Заяц убежал...,,src/world/oak_piece.gd:116
+gd:2c295f5cbe,Кощеева смерть: игла в яйце,,src/world/oak_piece.gd:133
+gd:efab6b27d9,Огонь Смородины,,src/world/smorodina_fire.gd:77

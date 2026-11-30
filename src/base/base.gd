@@ -601,7 +601,7 @@ func _open_menu(kind: String) -> void:
 			var base_rows := scr.rows_fn
 			scr.rows_fn = func() -> Array:
 				var r: Array = base_rows.call()
-				r.append({ "text": "Оружейная Потапа", "sub": "купить оружие: оно ляжет в руки на старте и будет выпадать в забегах", "enabled": true })
+				r.append({ "text": "Оружейная Потапа", "sub": "купить оружие на старт: купленное за ресурсы начинает выпадать в забегах; перекованное выпадает и так", "enabled": true })
 				return r
 			var armor_pick := scr.pick_fn
 			scr.pick_fn = func(i: int) -> void:
@@ -616,7 +616,7 @@ func _open_menu(kind: String) -> void:
 			scr.rows_fn = func() -> Array: return _weapon_rows(ids)
 			scr.pick_fn = func(i: int) -> void:
 				var it: Dictionary = ids[i]
-				if ShopRules.buy_weapon(meta, String(it.id), bool(it.sub), Tune.table("subweapons" if it.sub else "weapons")):
+				if ShopRules.buy_weapon(meta, String(it.id), bool(it.sub), Tune.table("subweapons" if it.sub else "weapons"), ShopRules.forge_cfg(Tune.table("base"))):
 					_changed()
 		"trade":
 			var cfg: Dictionary = Tune.table("base").get("trade", {})
@@ -740,26 +740,38 @@ static func weapon_ids() -> Array:
 		var rows: Dictionary = Tune.table(t)
 		var ids: Array = []
 		for id: String in rows:
-			if not id.begins_with("_") and rows[id] is Dictionary and not (rows[id].get("price", {}) as Dictionary).is_empty():
+			if not id.begins_with("_") and rows[id] is Dictionary and (not (rows[id].get("price", {}) as Dictionary).is_empty() or ShopRules.is_late(rows[id])):
 				ids.append(id)
 		ids.sort_custom(func(a: String, b: String) -> bool:
 			return _price_sum(rows[a]) < _price_sum(rows[b]) or (_price_sum(rows[a]) == _price_sum(rows[b]) and a < b))
 		for id: String in ids:
-			out.append({ "id": id, "sub": t == "subweapons" })
+			out.append({ "id": id, "sub": t == "subweapons", "late": ShopRules.is_late(rows[id]) })
 	return out
 
+## Sort weight of a row's acting price (late-weapons-prices.md F2): `price`, else
+## `late_price`; each key × forge.sort_w (cores 10, cinder 2, gold 3), others 1.
 static func _price_sum(row: Dictionary) -> int:
+	var p: Dictionary = row.get("price", {})
+	if p.is_empty() and ShopRules.is_late(row):
+		p = row.late_price
+	var w: Dictionary = ShopRules.forge_cfg(Tune.table("base")).get("sort_w", {})
 	var n := 0
-	for k: String in row.get("price", {}):
-		n += int(row.price[k]) * (10 if k == "cores" else 1)
+	for k: String in p:
+		n += int(p[k]) * int(w.get(k, 1))
 	return n
+
+const RAR_WORD := { "r": "редкое", "e": "эпическое", "l": "легендарное" }
 
 func _weapon_rows(ids: Array) -> Array:
 	var out: Array = []
+	var forge := ShopRules.forge_cfg(Tune.table("base"))
 	for it: Dictionary in ids:
 		var t := "subweapons" if it.sub else "weapons"
 		var row: Dictionary = Tune.table(t)[it.id]
 		var owned: bool = (meta.subs if it.sub else meta.weapons).get(it.id, false)
+		if bool(it.get("late", false)):
+			out.append(forge_row(meta, String(it.id), bool(it.sub), row, forge, owned))
+			continue
 		var cost := ShopRules.weapon_price(row)
 		var worn: bool = (meta.sub if it.sub else meta.weapon) == it.id
 		var state := ("в руках на старте" + (" — снять" if it.sub else "")) if worn else ("куплено — взять на старт" if owned else "")
@@ -770,6 +782,31 @@ func _weapon_rows(ids: Array) -> Array:
 			"sub": ("Своя связка · " if row.get("moves") is Dictionary else "") + String(row.get("tip", "")) + ((" · " + state) if state != "" else ""), "enabled": ok, "note": "" if ok else "Не хватает",
 			"price": [] if owned else ShopRules.price_parts(meta, cost), "owned": owned })
 	return out
+
+## One Перековка row of the rack (late-weapons-prices.md §3.9): an unfound kind
+## hides its name («??? — легендарное»), a boss gate shows «Сначала одолей: …»,
+## a bought kind is taken to the start for free. Pure over `m`.
+static func forge_row(m: MetaState, id: String, sub: bool, row: Dictionary, forge: Dictionary, owned: bool) -> Dictionary:
+	var dop := "  (доп.)" if sub else ""
+	var cost := ShopRules.late_price(row)
+	var sq := int(forge.get("start_q_max", 1))
+	var start := " · на старте ★" if sq == 1 else " · на старте до " + "★".repeat(sq)
+	var s := "Перековка · " + ("Своя связка · " if row.get("moves") is Dictionary else "") + String(row.get("tip", "")) + start
+	if owned:
+		var worn := (m.sub if sub else m.weapon) == id
+		var st := (" · в руках на старте" + (" — снять" if sub else "")) if worn else " · куплено — взять на старт"
+		return { "text": String(row.get("name", id)) + dop, "sub": s + st, "enabled": true, "note": "", "price": [], "owned": true }
+	var block := ShopRules.late_block(m, id, row, forge)
+	if block == "Сначала найди в забеге":
+		return { "text": "??? — " + String(RAR_WORD.get(String(row.get("rar", "r")), "")) + dop,
+			"sub": "Перековка · найди такое оружие в забеге — Потап скуёт его по образцу", "enabled": false,
+			"note": block, "price": ShopRules.price_parts(m, cost), "owned": false }
+	if block != "":
+		return { "text": String(row.get("name", id)) + dop, "sub": s, "enabled": false, "note": block,
+			"price": ShopRules.price_parts(m, cost), "owned": false }
+	var ok := ShopRules.can_pay(m, cost)
+	return { "text": String(row.get("name", id)) + dop, "sub": s, "enabled": ok, "note": "" if ok else "Не хватает",
+		"price": ShopRules.price_parts(m, cost), "owned": false }
 
 ## Офеня's barter pairs [from, to] over cfg.ids.
 static func trade_pairs(cfg: Dictionary) -> Array:

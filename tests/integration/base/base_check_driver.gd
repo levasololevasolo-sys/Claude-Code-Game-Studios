@@ -217,6 +217,33 @@ func _run() -> void:
 		rack._move(0)
 		await _frames(3)
 		await _shot("base-potap-weapons-scrolled.png")
+		# Перековка (late-weapons-prices.md §8.3): Коса Мары, not found yet, then forged.
+		var mi := wids.find_custom(func(it: Dictionary) -> bool: return it.id == "marascythe" and not it.sub)
+		_check(mi >= 0, "Коса Мары stands on Потап's forge shelf")
+		var keep := { "cinder": int(game.meta.res.cinder), "gold": int(game.meta.res.gold), "cores": int(game.meta.res.cores) }
+		var kos0 := int(game.meta.bosses.get("koschei", 0))
+		rack.sel = mi
+		rack._move(0)
+		await _frames(4)
+		await _shot("base-potap-forge-unknown.png")
+		rack.pick(mi)
+		_check(game.meta.weapon != "marascythe", "an unfound Коса Мары cannot be forged: «%s»" % rack.status)
+		game.meta.story.arms_found["marascythe"] = 1
+		game.meta.bosses["koschei"] = maxi(kos0, 1)
+		game.meta.res.cinder = 30
+		game.meta.res.gold = 45
+		game.meta.res.cores = 1
+		rack.refresh()
+		rack.pick(mi)
+		var bank0 := int(game.meta.res.cinder) + int(game.meta.res.gold) + int(game.meta.res.cores)
+		_check(game.meta.weapon == "marascythe" and bank0 == 0, "Коса Мары forged for 30 камня, 45 злата, 1 сердце (bank %d)" % bank0)
+		rack.sel = Base.weapon_ids().find_custom(func(it: Dictionary) -> bool: return it.id == "marascythe" and not it.sub)
+		rack._move(0)
+		await _frames(4)
+		await _shot("base-potap-forge-bought.png")
+		for k: String in keep:
+			game.meta.res[k] = keep[k]
+		game.meta.bosses["koschei"] = kos0
 		rack.close()
 		await _frames(3)
 		game.meta.weapon = "stick"

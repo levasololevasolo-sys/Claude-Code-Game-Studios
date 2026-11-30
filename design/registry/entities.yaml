@@ -608,6 +608,18 @@ items:
     added: 2026-11-30
     revised: ""
 
+  - name: forge
+    status: active
+    source: design/gdd/late-weapons-prices.md
+    referenced_by:
+      - design/gdd/weapons-and-loot.md
+      - design/gdd/economy-and-meta.md
+    display_name: Перековка
+    category: base_service
+    notes: "Потап куёт найденное в забеге позднее оружие за cinder / gold / cores (late_price, base.json forge)"
+    added: 2026-11-30
+    revised: ""
+
   - name: cores
     status: active
     source: design/gdd/economy-and-meta.md
