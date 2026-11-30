@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bsaclst2op4kr"
-path="res://.godot/imported/needle.webp-9ce361cd812ff678ebbeb4a0634e5de5.ctex"
+uid="uid://dnqm18ys42jvi"
+path="res://.godot/imported/app_icon_1024.png-e32ab63918f62a7d0494424c0880cee4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/level/koschei/needle.webp"
-dest_files=["res://.godot/imported/needle.webp-9ce361cd812ff678ebbeb4a0634e5de5.ctex"]
+source_file="res://assets/branding/app_icon_1024.png"
+dest_files=["res://.godot/imported/app_icon_1024.png-e32ab63918f62a7d0494424c0880cee4.ctex"]
 
 [params]
 

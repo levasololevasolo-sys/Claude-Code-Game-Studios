@@ -60,9 +60,9 @@
   {
    "name": "prorok",
    "file": "prorok.png",
-   "tries": 3,
+   "tries": 4,
    "status": "ok",
-   "note": "redo 2: lantern by the right shoulder; scaled 0.84 into the visible band x55-457"
+   "note": "redo 3: lantern pressed to the temple, no scaling"
   },
   {
    "name": "morena",
@@ -88,9 +88,9 @@
   {
    "name": "gorynych",
    "file": "gorynych.png",
-   "tries": 2,
+   "tries": 3,
    "status": "ok",
-   "note": "redo 2: heads clustered; scaled 0.76 into the visible band"
+   "note": "redo 3: heads in a tight cluster, no scaling; side snouts reach slightly past x55/x457"
   },
   {
    "name": "kikimora",
@@ -137,9 +137,9 @@
   {
    "name": "rs_budimir",
    "file": "rs_budimir.png",
-   "tries": 2,
+   "tries": 3,
    "status": "ok",
-   "note": "redo 2: gusli neck behind the shoulder; scaled 0.81 into the band"
+   "note": "redo 3: gusli wing against the chest, no scaling"
   },
   {
    "name": "rs_nezhdan",
