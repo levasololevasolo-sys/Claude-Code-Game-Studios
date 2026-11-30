@@ -39,4 +39,4 @@ func _ready() -> void:
 		tot.sort()
 		nolink.sort()
 		print("tier %d min %d median %d max %d mean %d nolink %d-%d fallback %d/%d" % [tier, tot[0], tot[seeds / 2], tot[-1], sum / seeds, nolink[0], nolink[-1], fb, seeds])
-	get_tree().quit()
+	CheckExit.quit(self)

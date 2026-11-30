@@ -514,7 +514,9 @@ func _summon_mb() -> void:
 		if bool(Tune.row("enemies", String(kinds[j])).get("flies", false)):
 			y = ground() - float(mv.get("fly_dy", 160.0))
 		minions.append(e)
+		fx_burst("dead_hands", Vector2(x, ground() + 8.0), "", BossFx.FOOT, 120.0, side > 0.0, 12.0)
 		if String(mv.get("look", "")) == "drowned":
+			fx_burst("drowned_rise", Vector2(x, ground() + 8.0), "", BossFx.FOOT, 110.0, false, 8.0)
 			_splash(Vector2(x, ground()), 14, 260.0)
 		if world:
 			world.spawn_enemy(e, Vector2(x, y), -1, false, rng.randi())
@@ -625,6 +627,7 @@ func _sfx_id(id: String, at: Vector2) -> void:
 
 ## Throws `n` water drops up from `at` (speed up to `up` px/s).
 func _splash(at: Vector2, n: int, up: float) -> void:
+	fx_burst("splash", at + Vector2(0, 8.0), "", BossFx.FOOT, clampf(up * 0.4, 60.0, 140.0), false, 12.0)
 	for i in n:
 		var a := rng.randf_range(-PI * 0.85, -PI * 0.15)
 		drops.append({ "p": at + Vector2(rng.randf_range(-20, 20), -4.0), "v": Vector2.from_angle(a) * rng.randf_range(up * 0.4, up),
@@ -1092,9 +1095,12 @@ func _draw_fx() -> void:
 		var o2 := eye_at()
 		var end := o2 + Vector2(cos(beam_ang), sin(beam_ang)) * 2400.0
 		var hw := float(mv.get("half_w", 26.0))
-		_fx.draw_line(o2, end, Color(INK, 0.85), hw * 2.0 + 8.0)
-		_fx.draw_line(o2, end, Color(1.0, 0.35, 0.15, 0.85), hw * 2.0)
-		_fx.draw_line(o2, end, Color(1.0, 0.95, 0.8), hw * 0.6)
+		if sin(beam_ang) > 0.05:
+			end = o2 + Vector2(cos(beam_ang), sin(beam_ang)) * minf(2400.0, (g - o2.y) / sin(beam_ang))
+		if not _draw_beam_art(o2, end, hw):
+			_fx.draw_line(o2, end, Color(INK, 0.85), hw * 2.0 + 8.0)
+			_fx.draw_line(o2, end, Color(1.0, 0.35, 0.15, 0.85), hw * 2.0)
+			_fx.draw_line(o2, end, Color(1.0, 0.95, 0.8), hw * 0.6)
 	for hz: Dictionary in hazards:
 		match String(hz.kind):
 			"mzone":
@@ -1168,6 +1174,14 @@ func _spout_fx(hz: Dictionary, g: float) -> void:
 	var k2 := (zt - warn) / maxf(act, 0.01)
 	var up := minf(k2 * 4.0, 1.0)
 	var sink := clampf((zt - warn - act) / 0.25, 0.0, 1.0)
+	# the painted column (Водяной's fx sheet): rises, plays while it hits, falls
+	var col_row := BossFx.row(fx_id(), "water_column")
+	if not col_row.is_empty():
+		var cf := posmod(int(anim * 10.0), 3) if sink <= 0.0 else 3 + mini(int(sink * 3.0), 2)
+		var ch := hh * 1.15 * maxf(up, 0.35)
+		_floor_ellipse(Vector2(x, g - 2.0), hw * (0.9 + 0.3 * up), 0.24, Color(WATER_DEEP, 0.9 * (1.0 - sink)))
+		BossFx.draw(_fx, fx_id(), "water_column", cf, Vector2(x, g + 8.0), ch, 0.0, false, BossFx.FOOT, Color(1, 1, 1, 1.0 - sink * 0.5))
+		return
 	var top2 := g - hh * up * (1.0 - sink)
 	var cw := hw * (0.62 + 0.08 * sin(anim * 30.0))
 	var n := 10
@@ -1268,6 +1282,12 @@ func _whirl_fx(g: float, kk: float) -> void:
 	_floor_ellipse(c, rr * 0.9, sy, Color(WATER_BODY, 0.8 * kk))
 	_floor_ellipse(c, rr * 0.35, sy, Color(INK, 0.85 * kk))
 	var spin := anim * (3.0 + 3.0 * kk)
+	var wr := BossFx.row(fx_id(), "whirl")
+	if not wr.is_empty():
+		BossFx.draw(_fx, fx_id(), "whirl", BossFx.frame_loop(wr, "loop", anim, 10.0), c + Vector2(0, 10.0), rr * 2.2, 0.0, false,
+			BossFx.FOOT, Color(1, 1, 1, kk))
+		_floor_ring(c, r, sy, threat_col(t), 5.0)
+		return
 	for arm in 4:
 		var pts := PackedVector2Array()
 		for i in 13:
@@ -1317,7 +1337,29 @@ func _drops_fx() -> void:
 		_fx.draw_circle(p, rr, Color(WATER_LIGHT, 0.95 * a))
 
 ## A grave slab Вий's servants raised: cover from the gaze.
+## The painted gaze (Вий's fx sheet): one beam frame stretched from the eye to
+## `end`, hw half-width. False when there is no art.
+func _draw_beam_art(o: Vector2, end: Vector2, hw: float) -> bool:
+	var br := BossFx.row(fx_id(), "gaze")
+	var tex := BossFx.texture(br)
+	if tex == null:
+		return false
+	var cell: Array = br.get("cell", [1, 1])
+	var cw := float(cell[0])
+	var ch := float(cell[1])
+	var f := BossFx.frame_loop(br, "loop", anim, 12.0)
+	_fx.draw_set_transform(o, (end - o).angle(), Vector2(o.distance_to(end) / cw, hw * 2.6 / ch))
+	_fx.draw_texture_rect_region(tex, Rect2(0.0, -ch * 0.5, cw, ch), Rect2(cw * f, 0.0, cw, ch))
+	_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	return true
+
 func _slab(c: Vector3, g: float) -> void:
+	# the painted grave slab (Вий's fx sheet); cracked while the gaze burns on it
+	var fr := 0
+	if beam_on and absf(c.x - eye_at().x) > 1.0:
+		fr = 1 + posmod(int(anim * 6.0), 2)
+	if BossFx.draw(_fx, fx_id(), "grave_slab", fr, Vector2(c.x, g + 10.0), c.z * 1.3):
+		return
 	var hw := c.y * 0.5
 	var pts := PackedVector2Array([Vector2(c.x - hw, g), Vector2(c.x - hw, g - c.z + 12.0), Vector2(c.x - hw * 0.6, g - c.z),
 		Vector2(c.x + hw * 0.6, g - c.z), Vector2(c.x + hw, g - c.z + 12.0), Vector2(c.x + hw, g)])
@@ -1367,6 +1409,9 @@ func _zone_fx(hz: Dictionary, g: float) -> void:
 			cl.append(pts[0])
 			_fx.draw_polyline(cl, INK, 5.0)
 			_fx.draw_line(Vector2(x - hw * 0.15, g), Vector2(x - hw * 0.1, g - rise * 0.9), Color(0.85, 0.97, 1.0), 4.0)
+		"slam" when BossFx.has(fx_id(), "fist_quake"):
+			BossFx.draw(_fx, fx_id(), "fist_quake", BossFx.frame_k(BossFx.row(fx_id(), "fist_quake"), "", k2),
+				Vector2(x, g + 10.0), hw * 2.0 * 255.0 / 339.0 * 1.2)
 		"spike", "roots", "slam", "earth":
 			var col := Color("#b8dcff") if look == "spike" else (Color("#5a4630") if look == "roots" else Color("#6a6470"))
 			var n := 3 if look != "slam" else 1

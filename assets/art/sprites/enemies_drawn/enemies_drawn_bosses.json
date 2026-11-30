@@ -611,11 +611,11 @@
   },
   "morena": {
    "cell": [
-    418,
+    454,
     507
    ],
    "origin": [
-    209.0,
+    227.0,
     457.0
    ],
    "anims": {
@@ -690,10 +690,10 @@
      ]
     },
     "scythe": {
-     "frames": 4,
+     "frames": 5,
      "fps": 16,
      "loop": false,
-     "cols": 4,
+     "cols": 5,
      "rows": 1,
      "variants": [
       "rage"

@@ -1,0 +1,10 @@
+--- viy (4 strips)
+OK   viy/dead_hands: strip loads (9 frames)
+OK   viy/fist_quake: strip loads (4 frames)
+OK   viy/gaze: strip loads (10 frames)
+OK   viy/grave_slab: strip loads (4 frames)
+screenshot bfx-viy.png
+OK   viy: every burst freed itself
+screenshot bfx-viy-hazards.png
+screenshot bfx-viy-gaze.png
+DONE: 0 failed checks

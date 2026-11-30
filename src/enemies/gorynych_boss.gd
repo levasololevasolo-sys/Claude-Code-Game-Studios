@@ -174,6 +174,7 @@ func _rest_of(hd: Dictionary) -> Vector2:
 func _head_to(hd: Dictionary, s: String, time: float = 0.0) -> void:
 	hd.st = s
 	hd.t = time
+	hd.t0 = time
 	hd.at = 0.0
 	hd.hit = false
 	head_log.append("%d:%s" % [int(hd.side), s])
@@ -415,7 +416,11 @@ func _tick_hazards(dt: float, hp_pos: Vector2) -> void:
 					hurt_hero(dmg * float(hz.get("dmgk", stat("tail_dmg_mult"))), Hit.Kind.PROJECTILE)
 				if absf(float(hz.t) - warn) < dt and world:
 					world.add_shake(10.0)
+					BossFx.impact(_fx, Vector2(float(hz.x), g + 6.0), BossFx.row(fx_id(), "tail_sweep").get("impact", {}))
 			"rain":
+				if not hz.get("boom", false) and hz.t >= warn:
+					hz.boom = true
+					fx_burst("fireball", Vector2(float(hz.x), g + 8.0), "hit", BossFx.FOOT, stat("rain_r") * 3.6)
 				if not hz.hit and hz.t > warn and hz.t < warn + 0.15 \
 						and absf(hp_pos.x - float(hz.x)) < stat("rain_r") + Player.W / 2.0 and hp_pos.y > g - stat("rain_r") * 2.0 and _hero_open():
 					hz.hit = true
@@ -465,8 +470,13 @@ func _draw_fx() -> void:
 						var cx := x - tw / 2.0 + tw * (float(i) + 0.5) / 4.0
 						_fx.draw_line(Vector2(cx, g), Vector2(cx + sin(i * 2.1) * 14.0, g - 18.0 * k), c, 4.0)
 				else:
-					var up := clampf((float(hz.t) - warn) / 0.12, 0.0, 1.0) * stat("tail_h")
-					_spike(Vector2(x, g), tw * 0.55, up)
+					var tr := BossFx.row(fx_id(), "tail_sweep")
+					var tk := (float(hz.t) - warn) / maxf(stat("tail_act"), 0.01)
+					var env := BossFx.envelope(tk)
+					if not BossFx.draw(_fx, fx_id(), "tail_sweep", BossFx.frame_k(tr, "", tk), Vector2(x, g + 6.0), stat("tail_h") * 1.1 * env.x, 0.0,
+							x > v.get_center().x, BossFx.FOOT, Color(1, 1, 1, env.y)):
+						var up := clampf((float(hz.t) - warn) / 0.12, 0.0, 1.0) * stat("tail_h")
+						_spike(Vector2(x, g), tw * 0.55, up)
 			"rain":
 				if float(hz.t) < 0.0:
 					continue
@@ -477,8 +487,10 @@ func _draw_fx() -> void:
 					# the falling ball, already in view for the last part of the warning
 					var by := lerpf(v.position.y - 60.0, g - r, maxf(0.0, (k - 0.55) / 0.45))
 					if k > 0.55:
-						_fireball(Vector2(x, by), r * 0.8)
-				else:
+						var fr := BossFx.row(fx_id(), "fireball")
+						if not BossFx.draw(_fx, fx_id(), "fireball", BossFx.frame_loop(fr, "fall", anim, 12.0), Vector2(x, by), r * 4.0, PI * 0.25, false, Vector2(0.8, 0.75)):
+							_fireball(Vector2(x, by), r * 0.8)
+				elif not BossFx.has(fx_id(), "fireball"):
 					_fx.draw_circle(Vector2(x, g - r * 0.6), r * 1.3, Color(1.0, 0.55, 0.15, 0.7))
 	for hd in heads:
 		_draw_head(hd, v, g, th)
@@ -505,8 +517,11 @@ func _anchor(hd: Dictionary, v: Rect2, g: float) -> Vector2:
 	return Vector2((hd.p as Vector2).x * 0.5 + v.get_center().x * 0.5, v.position.y - 300.0)
 
 func _draw_head(hd: Dictionary, v: Rect2, g: float, th: Color) -> void:
-	var p: Vector2 = hd.p
 	var side := int(hd.side)
+	# where the head is drawn: its place plus the wind-up, the thrust and the
+	# shudder of the blow (looks only; hits use hd.p)
+	var p: Vector2 = (hd.p as Vector2) + pose_offset(String(hd.st), float(hd.get("t", 0.0)), float(hd.get("t0", 0.0)),
+		float(hd.get("at", 0.0)), side, anim)
 	var look := int(hd.look)
 	var hw := stat("head_w")
 	var hh := stat("head_h")
@@ -543,40 +558,296 @@ func _draw_head(hd: Dictionary, v: Rect2, g: float, th: Color) -> void:
 			var zone := Rect2(span.x, g - stat("fire_h"), span.y - span.x, stat("fire_h"))
 			_fx.draw_rect(zone, Color(c3, 0.18))
 			_fx.draw_rect(zone, c3, false, 3.0)
-	# 2) the neck: a thick outlined curve from beyond the edge to the head
+	# 2) the neck: a chain of bones from beyond the edge to the head, scaled
+	# tiles laid bone by bone (else the old outlined curve)
 	var a := _anchor(hd, v, g)
 	var col := _skin(look)
-	var neck := PackedVector2Array()
-	var mid := (a + p) / 2.0 + Vector2(0, -120.0 if side != 0 else 0.0) + Vector2(60.0 * side, 0)
-	for i in 13:
-		var s := float(i) / 12.0
-		neck.append(a.lerp(mid, s).lerp(mid.lerp(p - dirv * hw * 0.2, s), s))
-	var nw := stat("neck_w")
-	_fx.draw_polyline(neck, Color(0.02, 0.02, 0.04), nw + 12.0, true)
-	_fx.draw_polyline(neck, col, nw, true)
-	_fx.draw_polyline(neck, Color(col.lightened(0.25), 0.9), nw * 0.35, true)
-	for i in range(1, 12):
-		var q := neck[i]
-		_fx.draw_arc(q, nw * 0.36, 0.0, PI, 6, Color(0.02, 0.02, 0.04, 0.6), 3.0)
+	_collar = {}
+	if not _draw_neck(hd, a, p, side, look):
+		var neck := PackedVector2Array()
+		var mid := (a + p) / 2.0 + Vector2(0, -120.0 if side != 0 else 0.0) + Vector2(60.0 * side, 0)
+		for i in 13:
+			var s := float(i) / 12.0
+			neck.append(a.lerp(mid, s).lerp(mid.lerp(p - dirv * hw * 0.2, s), s))
+		var nw := stat("neck_w")
+		_fx.draw_polyline(neck, Color(0.02, 0.02, 0.04), nw + 12.0, true)
+		_fx.draw_polyline(neck, col, nw, true)
+		_fx.draw_polyline(neck, Color(col.lightened(0.25), 0.9), nw * 0.35, true)
+		for i in range(1, 12):
+			var q := neck[i]
+			_fx.draw_arc(q, nw * 0.36, 0.0, PI, 6, Color(0.02, 0.02, 0.04, 0.6), 3.0)
 	# 3) the head: sheet frame when the art is in, else outlined code shapes
 	var mod := Color(1, 1, 1) if float(hd.hurt_t) <= 0.0 else Color(1.8, 1.8, 1.8)
 	if not _sheets.draw(_fx, "head%d" % look, _sheets.fallback("head%d" % look, anim_for(String(hd.st))), float(hd.get("at", 0.0)), p, -side if side != 0 else 1, 1.0, mod, PI * 0.5 if side == 0 else 0.0):
 		_draw_code_head(hd, p, side, look, col)
+	else:
+		_draw_collar()
 	# 4) fire of the breath over everything
 	if hd.st == "breath":
 		var span2 := breath_span(edge_of(v, side), -side, stat("breath_sweep"), float(hd.k))
-		var mouth := p + dirv * hw * 0.45 + Vector2(0, hh * 0.15)
-		var tip := Vector2(span2.x if side > 0 else span2.y, g - stat("fire_h") * 0.5)
+		var face := -side if side != 0 else 1
+		var mp := cell_point(_sheets, "head%d" % look, _sheets.fallback("head%d" % look, "breath"), float(hd.get("at", 0.0)), p, face, 0.0, "mouth")
+		var mouth: Vector2 = mp[0] if float(mp[1]) > 0.0 else p + dirv * hw * 0.45 + Vector2(0, hh * 0.15)
+		var tip := Vector2(span2.x if side > 0 else span2.y, g)
+		var fz := Rect2(span2.x, g - stat("fire_h"), span2.y - span2.x, stat("fire_h"))
+		if _draw_breath_art(mouth, tip, fz, g, look):
+			return
 		for i in 5:
 			var wob := Vector2(0, sin(anim * 20.0 + i) * 10.0)
 			_fx.draw_line(mouth, tip + wob, Color(1.0, 0.4 + 0.1 * i, 0.1, 0.5), 46.0 - i * 7.0)
-		var fz := Rect2(span2.x, g - stat("fire_h"), span2.y - span2.x, stat("fire_h"))
 		_fx.draw_rect(fz, Color(1.0, 0.45, 0.1, 0.55))
 		var fx := fz.position.x
 		while fx < fz.end.x:
 			var fh := stat("fire_h") * (0.6 + 0.4 * sin(anim * 14.0 + fx * 0.05))
 			_fx.draw_colored_polygon(PackedVector2Array([Vector2(fx, g), Vector2(fx + 18.0, g - fh), Vector2(fx + 36.0, g)]), Color(1.0, 0.75, 0.25, 0.85))
 			fx += 30.0
+
+## The fire tint of head `look` over the orange painted fire: 1 green-yellow,
+## 2 orange, 3 red-white. Pure.
+static func fire_tint(look: int) -> Color:
+	match look:
+		1:
+			return Color(0.95, 1.08, 0.62)
+		3:
+			return Color(1.25, 0.85, 0.85)
+	return Color.WHITE
+
+## The painted breath: one stream from the jaws to the deck (narrow at the
+## mouth, widening as it falls, two painted frames over each other so it
+## churns), the splash and the glow where it hits, burning planks along the
+## sweep, tinted per head. False when the art is missing.
+func _draw_breath_art(mouth: Vector2, tip: Vector2, fz: Rect2, g: float, look: int) -> bool:
+	var br := BossFx.row(fx_id(), "fire_breath")
+	var tex := BossFx.texture(br)
+	if tex == null:
+		return false
+	var tint := fire_tint(look)
+	var fh := stat("fire_h")
+	var pr := BossFx.row(fx_id(), "fire_pool")
+	var step := fh * 1.5
+	var x := fz.position.x + step * 0.5
+	var i := 0
+	while x < fz.end.x:
+		BossFx.draw(_fx, fx_id(), "fire_pool", BossFx.frame_loop(pr, "loop", anim + i * 0.13, 10.0), Vector2(x, g + 6.0), fh * 1.4, 0.0, i % 2 == 1, BossFx.FOOT, tint)
+		x += step
+		i += 1
+	# the glow it throws on the deck: flat, so it lights the planks, not the dark under them
+	_fx.draw_set_transform(Vector2(tip.x, g - fh * 0.15), 0.0, Vector2(1.0, 0.42))
+	for r: float in [fh * 2.6, fh * 1.7, fh * 1.0]:
+		_fx.draw_circle(Vector2.ZERO, r, Color(1.0, 0.55, 0.15, 0.12) * tint)
+	_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var n := maxi(int(br.get("frames", 1)), 1)
+	var w0 := fh * 0.45
+	var w1 := fh * 1.7
+	for layer in 2:
+		var f := BossFx.frame_loop(br, "loop", anim + layer * 0.21, 14.0)
+		var mod := tint if layer == 0 else Color(tint, 0.75)
+		var wk := 1.0 if layer == 0 else 0.7
+		var u0 := float(f) / float(n)
+		var u1 := u0 + 1.0 / float(n)
+		_fx.draw_primitive(jet_quad(mouth, tip, w0 * wk, w1 * wk), PackedColorArray([mod, mod, mod, mod]),
+			PackedVector2Array([Vector2(u0, 0.0), Vector2(u1, 0.0), Vector2(u1, 1.0), Vector2(u0, 1.0)]), tex)
+	var hr := BossFx.row(fx_id(), "fireball")
+	BossFx.draw(_fx, fx_id(), "fireball", BossFx.frame_loop(hr, "hit", anim, 12.0), Vector2(tip.x, g + 8.0), fh * 2.4, 0.0, false, BossFx.FOOT, tint)
+	_fx.draw_circle(mouth, fh * 0.35, Color(1.0, 0.85, 0.5, 0.35) * tint)
+	return true
+
+## The four corners of a jet from `a` to `b`: `w0` wide at `a`, `w1` at `b`, in
+## the order top-a, top-b, bottom-b, bottom-a (the painted strip runs a to b). Pure.
+static func jet_quad(a: Vector2, b: Vector2, w0: float, w1: float) -> PackedVector2Array:
+	var d := (b - a).normalized()
+	if d == Vector2.ZERO:
+		d = Vector2.RIGHT
+	var nrm := Vector2(-d.y, d.x)
+	return PackedVector2Array([a - nrm * w0 * 0.5, b - nrm * w1 * 0.5, b + nrm * w1 * 0.5, a + nrm * w0 * 0.5])
+
+## The look-only offset of a head in state `st` (`t` left of `t0`, `at` s in
+## the state, `side` it comes from, `clock` the boss's anim time): it rears back
+## and up over a breath wind-up, thrusts at the first breath and shudders while
+## it burns, lifts before a slam, and jolts as a bite or slam lands. Pure.
+static func pose_offset(st: String, t: float, t0: float, at: float, side: int, clock: float) -> Vector2:
+	var back := Vector2(side, 0.0) if side != 0 else Vector2(0.0, -1.0)
+	var k := 1.0 - clampf(t / maxf(t0, 0.01), 0.0, 1.0)
+	match st:
+		"breath_w":
+			var e := k * k * (3.0 - 2.0 * k)
+			return back * 55.0 * e + Vector2(0.0, -35.0 * e)
+		"breath":
+			# a snap forward peaking at 1/12 s, then held leaning in while it burns
+			var x := at * 12.0
+			var thrust := 20.0 * minf(x, 1.0) + 45.0 * x * exp(1.0 - x)
+			return -back * thrust + Vector2(sin(clock * 47.0) * 2.5, cos(clock * 39.0) * 2.5)
+		"slam_w":
+			return Vector2(0.0, -40.0 * k)
+		"down":
+			return back * 26.0 * exp(-at * 9.0) * cos(at * 30.0)
+	return Vector2.ZERO
+
+## The bones of a neck from `root` (beyond the edge) to `tip` (the back of the
+## head), `n` + 1 joints along a quadratic curve through `bend`. A wave runs from
+## the body to the head (amplitude `wave` px, `wave_len` waves over the neck,
+## `wave_speed` waves/s at time `t`), pinned at both ends; `recoil` px pushes the
+## head end back along `push` (a blow), fading toward the body. Pure.
+static func neck_bones(root: Vector2, bend: Vector2, tip: Vector2, n: int, t: float, wave: float, wave_len: float,
+		wave_speed: float, recoil: float = 0.0, push: Vector2 = Vector2.ZERO) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var m := maxi(n, 1)
+	for i in m + 1:
+		var s := float(i) / float(m)
+		var q := root.lerp(bend, s).lerp(bend.lerp(tip, s), s)
+		var d := (bend.lerp(tip, s) - root.lerp(bend, s)).normalized()
+		var nrm := Vector2(-d.y, d.x)
+		var pin := 4.0 * s * (1.0 - s)
+		q += nrm * sin(TAU * (s * wave_len - t * wave_speed)) * wave * pin
+		q += push * recoil * s * s * (1.0 - s) * 4.0
+		out.append(q)
+	return out
+
+## Thickness of the neck at joint `s` (0 body .. 1 head): `taper` x at the body,
+## 1 at the head (the height of the head's own neck cut), breathing by `breath`
+## at `breath_speed` rad/s, still at the head so the join holds. Pure.
+static func neck_thick(s: float, taper: float, t: float, breath: float, breath_speed: float) -> float:
+	var k := clampf(s, 0.0, 1.0)
+	return lerpf(taper, 1.0, k) * (1.0 + breath * (1.0 - k) * sin(t * breath_speed - k * 2.0))
+
+## The back (top) and belly (bottom) edges of a neck through `bones`: each
+## joint pushed half its thickness (neck_thick of `h` px) to either side, the
+## back always on the upper side whichever way the bones run. [top, bottom]. Pure.
+static func neck_edges(bones: PackedVector2Array, h: float, taper: float, t: float, breath: float,
+		breath_speed: float) -> Array[PackedVector2Array]:
+	var top := PackedVector2Array()
+	var bot := PackedVector2Array()
+	var n := bones.size()
+	for i in n:
+		var d := bones[mini(i + 1, n - 1)] - bones[maxi(i - 1, 0)]
+		var up := Vector2(d.y, -d.x).normalized()
+		if up.y > 0.0 or (absf(up.y) < 0.2 and up.x > 0.0):
+			up = -up
+		var s := float(i) / float(maxi(n - 1, 1))
+		var half := h * neck_thick(s, taper, t, breath, breath_speed) * 0.5
+		top.append(bones[i] + up * half)
+		bot.append(bones[i] - up * half)
+	return [top, bot]
+
+## The cut end of the neck on the frame a BossSheets.draw(form, anim, time,
+## feet, face, 1.0, _, rot) call shows: [world centre, unit vector from the cut
+## into the head, world height]. Height 0 when the sheets carry no "stub" row.
+static func neck_stub(sh: BossSheets, form: String, anim_name: String, time: float, feet: Vector2, face: int,
+		rot: float) -> Array:
+	var c := cell_point(sh, form, anim_name, time, feet, face, rot, "stub")
+	return [c[0], Vector2(face, 0).rotated(rot), float(c[2]) * float(c[1])]
+
+## The world place of a marked point of the frame BossSheets.draw(form, anim,
+## time, feet, face, 1.0, _, rot) shows: the anim row's `key` list ([x, y, ...]
+## in cell px per frame, from boss_redraw.py). [world point, cell-to-world
+## scale, the third value of the mark or 0]; scale 0 when the row has no marks.
+static func cell_point(sh: BossSheets, form: String, anim_name: String, time: float, feet: Vector2, face: int,
+		rot: float, key: String) -> Array:
+	var f: Dictionary = (sh.meta.get("forms", {}) as Dictionary).get(form, {})
+	var row := sh.anim_row(form, anim_name)
+	var marks: Array = row.get(key, [])
+	var t2 := sh.tex(form, anim_name)
+	if marks.is_empty() or t2 == null:
+		return [feet, 0.0, 0.0]
+	var n := maxi(int(row.get("frames", 1)), 1)
+	var fi := clampi(BossSheets.frame_at(time, n, float(row.get("fps", 8)), bool(row.get("loop", true))), 0, marks.size() - 1)
+	var fw := float(t2.get_width()) / n
+	var fh := float(t2.get_height())
+	var sc := float(f.get("h", fh)) / maxf(float(f.get("cell_h", fh)), 1.0)
+	var foot := float(f.get("foot", 0.95))
+	var c: Array = marks[fi]
+	var local := Vector2((float(c[0]) - fw * 0.5) * sc * face, (float(c[1]) - fh * foot) * sc)
+	return [feet + local.rotated(rot), sc, float(c[2]) if c.size() > 2 else 0.0]
+
+## Tile coordinate of each joint: the length along the bones from the head end
+## (u 0 at the cut, so the join shows the tile as cut) over `tile_w`. Pure.
+static func neck_u(bones: PackedVector2Array, tile_w: float) -> PackedFloat32Array:
+	var n := bones.size()
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var acc := 0.0
+	for j in n:
+		var i := n - 1 - j
+		if i < n - 1:
+			acc += bones[i].distance_to(bones[i + 1])
+		out[i] = acc / maxf(tile_w, 0.001)
+	return out
+
+var _neck_tex: Dictionary = {}
+## The join of the last neck drawn: {c, into, h, tex, w}, for _draw_collar.
+var _collar: Dictionary = {}
+
+## A short piece of neck over the line where the head's art was cut, opaque on
+## the line and fading to either side, so the head reads as growing from it.
+func _draw_collar() -> void:
+	if _collar.is_empty():
+		return
+	var c: Vector2 = _collar.c
+	var into: Vector2 = _collar.into
+	var h := float(_collar.h)
+	var w := h * float(_collar.w)
+	var up := Vector2(into.y, -into.x)
+	if up.y > 0.0 or (absf(up.y) < 0.2 and up.x > 0.0):
+		up = -up
+	var tex: Texture2D = _collar.tex
+	var clear := Color(1, 1, 1, 0)
+	for k: float in [-1.0, 1.0]:
+		var a := c + into * w * k
+		var pts := PackedVector2Array([a + up * h * 0.5, c + up * h * 0.5, c - up * h * 0.5, a - up * h * 0.5])
+		var u := 0.5 + 0.5 * k
+		_fx.draw_primitive(pts, PackedColorArray([clear, Color.WHITE, Color.WHITE, clear]),
+			PackedVector2Array([Vector2(u, 0.0), Vector2(0.5, 0.0), Vector2(0.5, 1.0), Vector2(u, 1.0)]), tex)
+	_collar = {}
+
+## The scaled neck of head `hd`: bones from `root` to the back of the head at
+## `p`, each bone a slice of the neck tile turned along it, back up, belly down.
+## Tuning: sheets.json "neck". False when the tile is missing.
+func _draw_neck(hd: Dictionary, root: Vector2, p: Vector2, side: int, look: int) -> bool:
+	var form := "head%d" % look
+	var fm: Dictionary = (_sheets.meta.get("forms", {}) as Dictionary).get(form, {})
+	var tp := String(fm.get("neck_tex", ""))
+	if tp == "":
+		return false
+	if not _neck_tex.has(tp):
+		_neck_tex[tp] = load(ART_ROOT + tp) as Texture2D if ResourceLoader.exists(ART_ROOT + tp) else null
+	var tex: Texture2D = _neck_tex[tp]
+	if tex == null:
+		return false
+	var nk: Dictionary = _sheets.meta.get("neck", {})
+	# where this frame's own cut of the neck is: the neck ends just inside it
+	var st := neck_stub(_sheets, form, _sheets.fallback(form, anim_for(String(hd.st))), float(hd.get("at", 0.0)), p,
+		-side if side != 0 else 1, PI * 0.5 if side == 0 else 0.0)
+	var stub_p: Vector2 = st[0]
+	var into: Vector2 = st[1]
+	var stub_h: float = st[2]
+	if stub_h <= 1.0:
+		return false
+	var tip := stub_p + into * stub_h * float(nk.get("tuck", 0.3))
+	_collar = { "c": stub_p, "into": into, "h": stub_h, "tex": tex, "w": float(nk.get("collar", 0.3)) }
+	var reach := clampf(absf(root.x - tip.x) * 0.55, 160.0, 640.0) if side != 0 else clampf(absf(root.y - tip.y) * 0.5, 120.0, 500.0)
+	var bend := tip - into * reach + (Vector2(0.0, -40.0) if side != 0 else Vector2.ZERO)
+	var hurt_k := clampf(float(hd.hurt_t) / 0.2, 0.0, 1.0)
+	var push := -into
+	var n := int(nk.get("bones", 16))
+	var tt := anim + float(look) * 0.7
+	var bones := neck_bones(root, bend, tip, n, tt, float(nk.get("wave", 26.0)), float(nk.get("wave_len", 1.15)),
+		float(nk.get("wave_speed", 0.55)), float(nk.get("recoil", 70.0)) * hurt_k, push)
+	var base_h := stub_h
+	var mod := Color(1, 1, 1) if hurt_k <= 0.0 else Color(1.5, 1.5, 1.5)
+	var edges := neck_edges(bones, base_h, float(nk.get("taper", 1.35)), anim, float(nk.get("breath", 0.05)),
+		float(nk.get("breath_speed", 1.7)))
+	var top: PackedVector2Array = edges[0]
+	var bot: PackedVector2Array = edges[1]
+	# the tile repeats mirrored along the neck at its own proportions (one tile =
+	# its width at the cut's scale), so the scales are not stretched
+	if _fx.texture_repeat != CanvasItem.TEXTURE_REPEAT_MIRROR:
+		_fx.texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
+	var tile_w := maxf(float(tex.get_width()) * base_h / maxf(float(tex.get_height()), 1.0), 1.0)
+	var u := neck_u(bones, tile_w)
+	for i in n:
+		_fx.draw_primitive(PackedVector2Array([top[i], top[i + 1], bot[i + 1], bot[i]]), PackedColorArray([mod, mod, mod, mod]),
+			PackedVector2Array([Vector2(u[i], 0.0), Vector2(u[i + 1], 0.0), Vector2(u[i + 1], 1.0), Vector2(u[i], 1.0)]), tex)
+	return true
 
 static func _skin(look: int) -> Color:
 	match look:

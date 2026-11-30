@@ -44,7 +44,7 @@ func _run() -> void:
 		for sd: int in seeds:
 			await _do(tier, sd)
 	FileAccess.open(out_dir.path_join("log.txt"), FileAccess.WRITE).store_string("\n".join(_log) + "\n")
-	get_tree().quit()
+	CheckExit.quit(self)
 
 func _do(tier: int, sd: int) -> void:
 	var loc: Dictionary = Tune.table("locations").get(str(tier), {})

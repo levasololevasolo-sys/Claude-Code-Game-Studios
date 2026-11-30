@@ -405,6 +405,10 @@ func check_moment() -> String:
 
 # ---------------- drawing ----------------
 
+## Кощей's own painted effects for the moves he shares with Морена.
+func fxn(role: String) -> String:
+	return String({ "breath": "grave_breath", "spear": "bone_spear", "arc": "sword_arc" }.get(role, ""))
+
 func _draw_phase_fx() -> void:
 	_oak_want = Vector2(NAN, 0.0)
 	if _sheets == null:
@@ -415,7 +419,11 @@ func _draw_phase_fx() -> void:
 	if tele_t > 0.0:
 		var k := 1.0 - clampf(tele_t / maxf(stat("p1_tele_warn"), 0.01), 0.0, 1.0)
 		var th := threat_col(tele_t)
-		for i in 7:
+		var sr := BossFx.row(fx_id(), "bone_scatter")
+		# the painted bones gather where he will stand (the scatter run backwards)
+		if not sr.is_empty():
+			BossFx.draw(_fx, fx_id(), "bone_scatter", BossFx.frame_k(sr, "", 1.0 - k), Vector2(tele_x, g + 10.0), 170.0)
+		for i in (0 if not sr.is_empty() else 7):
 			var bx := tele_x - 60.0 + i * 20.0 + sin(i * 2.3) * 6.0
 			_fx.draw_line(Vector2(bx - 10, g - 4 - (i % 2) * 6), Vector2(bx + 10, g - 8 + (i % 3) * 3), ink, 8.0)
 			_fx.draw_line(Vector2(bx - 10, g - 4 - (i % 2) * 6), Vector2(bx + 10, g - 8 + (i % 3) * 3), bone.lerp(th, k), 4.0)
@@ -434,6 +442,9 @@ func _draw_phase_fx() -> void:
 				var wx := wall_r if int(b.dir) < 0 else wall_l
 				_fx.draw_dashed_line(Vector2(wx, at.y), Vector2(wx - int(b.dir) * -220.0, at.y), th, 4.0, 14.0)
 				_fx.draw_circle(Vector2(wx, at.y), 14.0, th)
+			elif BossFx.draw(_fx, fx_id(), "bone_shot", BossFx.frame_loop(BossFx.row(fx_id(), "bone_shot"), "fly", anim, 12.0),
+					at, 64.0, 0.0, int(b.dir) < 0, BossFx.MID):
+				pass
 			else:
 				var tip := at + Vector2(int(b.dir) * 40.0, 0)
 				var tail := at - Vector2(int(b.dir) * 40.0, 0)
@@ -450,6 +461,10 @@ func _draw_phase_fx() -> void:
 			for i in 4:
 				var ax := position.x + face * (60.0 + i * 70.0 + fposmod(anim * 200.0, 70.0))
 				_fx.draw_colored_polygon(PackedVector2Array([Vector2(ax, g - stat("p3_dash_band") * 0.5 - 12), Vector2(ax + face * 22.0, g - stat("p3_dash_band") * 0.5), Vector2(ax, g - stat("p3_dash_band") * 0.5 + 12)]), th2)
+		elif st == "dash" and not dead and BossFx.draw(_fx, fx_id(), "dash_trail",
+				BossFx.frame_loop(BossFx.row(fx_id(), "dash_trail"), "", anim, 12.0), Vector2(position.x - face * 150.0, g + 8.0),
+				120.0, 0.0, face < 0):
+			pass
 		elif st == "dash" and not dead:
 			for i in 6:
 				var sx := position.x - face * (40.0 + i * 36.0)

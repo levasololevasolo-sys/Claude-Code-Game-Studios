@@ -34,7 +34,7 @@ REG = {'morena': 'enemies_drawn_bosses', 'koschei': 'enemies_drawn_koschei', 'li
 # kind -> {anim: frames on the delivered sheet}
 FRAMES = {
     'morena': {'idle': 6, 'move': 4, 'breath_w': 4, 'breath': 6, 'spears_w': 6, 'spears': 4,
-               'scythe_w': 6, 'scythe': 4, 'dive_w': 6, 'dive': 4, 'stuck': 4, 'unstick': 4,
+               'scythe_w': 6, 'scythe': 5, 'dive_w': 6, 'dive': 4, 'stuck': 4, 'unstick': 4,
                'hurt': 3, 'death': 10},
     'koschei': {'idle': 6, 'move': 6, 'breath_w': 6, 'breath': 6, 'spears_w': 6, 'spears': 4,
                 'scythe_w': 6, 'scythe': 4, 'dive_w': 6, 'dive': 4, 'stuck': 4, 'unstick': 4,
@@ -126,6 +126,42 @@ def cells(path, n):
     return out
 
 
+def blobs(path, n=0):
+    """The figures of a sheet laid out freely (not on a grid), in reading order
+    (rows top to bottom, then left to right), cropped and facing right. n > 0
+    keeps the n largest. Small specks (sparks, smoke puffs apart from a figure)
+    are left out."""
+    from scipy import ndimage
+    rgba = key(Image.open(path))
+    al = rgba[..., 3] > 30
+    lab, k = ndimage.label(ndimage.binary_dilation(al, iterations=8))
+    sl = ndimage.find_objects(lab)
+    sz = ndimage.sum(al, lab, range(1, k + 1))
+    keep = [i for i in range(k) if sz[i] > 0.15 * sz.max()]
+    if n:
+        keep = sorted(keep, key=lambda i: -sz[i])[:n]
+    boxes = [(sl[i][0].start, sl[i][0].stop, sl[i][1].start, sl[i][1].stop, i) for i in keep]
+    boxes.sort(key=lambda b: (b[0] + b[1]) / 2.0)
+    rows, cur = [], []
+    for b in boxes:
+        if cur and (b[0] + b[1]) / 2.0 > max(c[1] for c in cur):
+            rows.append(cur)
+            cur = []
+        cur.append(b)
+    if cur:
+        rows.append(cur)
+    out = []
+    for r in rows:
+        for y0, y1, x0, x1, i in sorted(r, key=lambda b: b[2]):
+            c = rgba[y0:y1, x0:x1].copy()
+            c[..., 3] *= (lab[y0:y1, x0:x1] == i + 1)
+            m = c[..., 3] > 30
+            ys, xs = np.where(m)
+            c = c[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+            out.append(Image.fromarray(np.clip(c, 0, 255).astype(np.uint8), 'RGBA').transpose(Image.FLIP_LEFT_RIGHT))
+    return out
+
+
 def body_cx(im):
     """x of the alpha centre of mass of the bottom 60% of `im`."""
     a = np.asarray(im)[..., 3].astype(np.float32)
@@ -208,6 +244,10 @@ def build(kind, preview=None):
 # game sizes a form by its "h" over the idle cell height, so only the layout
 # matters here. boss -> {form: (incoming folder, {anim: frames}, stand-ins)}
 GIANT = {
+    # Горыныч's heads: free layouts (frames 0 = cut by blobs()), profile left
+    # with the neck leaving at the right; the game draws the neck itself.
+    'gorynych': {'head%d' % h: ('gorynych_head%d' % h, {a: 0 for a in ('idle', 'bite_w', 'bite', 'breath_w', 'breath',
+                                                                         'down', 'hurt')}, {}) for h in (1, 2, 3)},
     'yaga': {
         'yaga': ('yaga', {'idle': 6, 'move': 6, 'pestle_w': 8, 'pestle': 4, 'brew_w': 6, 'brew': 4,
                           'crows_w': 6, 'jump_in': 8, 'hurt': 3, 'death': 10}, {'intro': 'crows_w'}),
@@ -216,11 +256,20 @@ GIANT = {
         'stupa': ('yaga_stupa', {'fly': 6, 'dive_w': 6, 'dive': 4, 'sweep': 6, 'land': 4, 'grounded': 8,
                                  'hurt': 3, 'death': 10}, {}),
     },
+    'mb_vodyanoy': {
+        'vodyanoy': ('vodyanoy', {'idle': 6, 'move': 6, 'attack1': 6, 'attack2': 7, 'attack3': 6, 'hurt': 3,
+                                  'kneel': 6, 'death': 8}, {}),
+    },
+    'mb_viy': {
+        'viy': ('viy', {'idle': 6, 'move': 6, 'attack1': 8, 'attack2': 7, 'attack3': 6, 'hurt': 3, 'kneel': 8,
+                        'death': 10}, {}),
+    },
 }
 # Sheets the cloud drew at another size than the form's idle (first frame measured against idle, 2026-11-30).
 GIANT_SCALE = {
     'yaga': {'yaga': {'death': 1.5, 'brew': 1.2, 'jump_in': 1.2}, 'hut': {'collapse': 1.27},
              'stupa': {'death': 1.65, 'dive': 0.88, 'hurt': 0.85, 'land': 0.85}},
+    'mb_viy': {'viy': {'death': 1.07}},
 }
 GIANT_OUT = os.path.join(REPO, 'assets', 'art', 'sprites', 'bosses_giant')
 
@@ -233,12 +282,20 @@ def build_giant(boss, preview=None):
     meta = json.load(open(meta_p))
     for form, (folder, frames, stand) in GIANT[boss].items():
         row = meta['forms'][form]
-        figs = {a: cells(os.path.join(SRC, folder, a + '.png'), n) for a, n in frames.items()}
+        figs = {a: (cells(os.path.join(SRC, folder, a + '.png'), n) if n else blobs(os.path.join(SRC, folder, a + '.png')))
+                for a, n in frames.items()}
         for a, k in GIANT_SCALE.get(boss, {}).get(form, {}).items():
             figs[a] = [im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
                        for im in figs[a]]
         for a, src_a in stand.items():
             figs.setdefault(a, list(figs[src_a]))
+        if boss == 'gorynych':
+            # the cloud drew the opening of the jaws with the fire in them on
+            # breath_w: the blast loops its wide-open frames, the wind-up plays
+            # the whole opening once and holds it
+            ws = figs['breath_w']
+            fire = [fire_px(im) for im in ws]
+            figs['breath'] = [im for im, f in zip(ws, fire) if f >= 0.5 * max(fire)]
         foot = float(row.get('foot', 0.97))
         half = max(max(body_cx(im), im.width - body_cx(im)) for fs in figs.values() for im in fs)
         cw = int(math.ceil(half)) * 2 + PAD * 2
@@ -259,9 +316,80 @@ def build_giant(boss, preview=None):
                 os.makedirs(preview, exist_ok=True)
                 sheet.save(os.path.join(preview, '%s_%s.png' % (form, a)))
             row['anims'][a] = {'frames': len(fs), 'fps': bf.FPS.get(a, 8), 'loop': a not in bf.ONCE}
+            if boss == 'gorynych':
+                row['anims'][a]['stub'] = [stub(im, cw, base) for im in fs]
+                row['anims'][a]['mouth'] = [mouth(im, cw, base) for im in fs]
+                if a == 'breath_w':
+                    row['anims'][a]['loop'] = False
         row['cell_h'] = max(im.height for im in idle)
         print('%s/%s: cell %dx%d, %s' % (boss, form, cw, chh, ', '.join('%s %d' % (a, len(fs)) for a, fs in figs.items())))
+    if boss == 'gorynych':
+        neck_tiles(od, meta)
     json.dump(meta, open(meta_p, 'w'), indent=1, ensure_ascii=False, sort_keys=True)
+
+
+# Горыныч's neck: a horizontal tile per head, back on top, belly below, that the
+# game lays bone by bone along the neck (GorynychBoss._draw_neck). The painted
+# tiles from incoming/boss-redraw/gorynych/body/neck<h>.png when they are in,
+# else the stub of the neck cut off the right edge of the head's idle frame.
+NECK = {'tuck': 0.3, 'collar': 0.3, 'bones': 16, 'taper': 1.35, 'wave': 26.0, 'wave_len': 1.15,
+        'wave_speed': 0.55, 'breath': 0.05, 'breath_speed': 1.7, 'recoil': 70.0}
+
+
+def stub(im, cw, base):
+    """[x, y, h] in cell px of the cut end of the neck on a head frame that faces
+    right (the stub is its leftmost columns): its centre and its height."""
+    a = np.asarray(im)[..., 3] > 60
+    col = a[:, :10].any(1)
+    ys = np.flatnonzero(col)
+    if ys.size == 0:
+        return [0, 0, 0]
+    x0 = int(round(cw / 2.0 - body_cx(im)))
+    y0 = max(base - im.height, 0)  # as build_giant places it
+    return [x0 + 5, int(y0 + (ys[0] + ys[-1]) / 2), int(ys[-1] - ys[0])]
+
+
+def _fire_mask(im):
+    a = np.asarray(im.convert('RGBA')).astype(int)
+    return (a[..., 3] > 100) & (a[..., 0] > 220) & (a[..., 1] > 110) & (a[..., 2] < 120)
+
+
+def fire_px(im):
+    """Fire-coloured pixels of a frame: how wide its jaws glow."""
+    return int(_fire_mask(im).sum())
+
+
+def mouth(im, cw, base):
+    """[x, y] in cell px of the mouth of a head frame that faces right: the
+    centre of the fire in its jaws, else a point behind and under the snout."""
+    m = _fire_mask(im)
+    x0 = int(round(cw / 2.0 - body_cx(im)))
+    y0 = max(base - im.height, 0)
+    if m.sum() > 150:
+        ys, xs = np.nonzero(m)
+        # the front of the glow: where the fire leaves the jaws
+        k = xs >= np.percentile(xs, 70)
+        return [int(x0 + xs[k].mean()), int(y0 + ys[k].mean())]
+    al = np.asarray(im)[..., 3] > 60
+    xs = np.flatnonzero(al.any(0))
+    tip = xs[-1]
+    rows = np.flatnonzero(al[:, max(tip - 4, 0):tip + 1].any(1))
+    return [int(x0 + tip * 0.9), int(y0 + rows.mean() + im.height * 0.08)]
+
+
+def neck_tiles(od, meta):
+    for h in (1, 2, 3):
+        painted = os.path.join(SRC, 'gorynych', 'body', 'neck%d.png' % h)
+        if os.path.exists(painted):
+            im = blobs(painted, 1)[0].transpose(Image.FLIP_LEFT_RIGHT)
+        else:
+            head = blobs(os.path.join(SRC, 'gorynych_head%d' % h, 'idle.png'))[0].transpose(Image.FLIP_LEFT_RIGHT)
+            im = head.crop((head.width - 44, 0, head.width - 4, head.height))
+            im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 30 else 0).getbbox())
+        im.save(os.path.join(od, 'neck%d.png' % h), optimize=True)
+        meta['forms']['head%d' % h]['neck_tex'] = 'neck%d.png' % h
+        print('gorynych/neck%d: %dx%d%s' % (h, im.width, im.height, ' (painted)' if os.path.exists(painted) else ' (from the head)'))
+    meta['neck'] = dict(NECK, **meta.get('neck', {}))
 
 
 def main():

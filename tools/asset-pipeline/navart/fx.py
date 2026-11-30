@@ -44,6 +44,10 @@ PLAN = {
     'hero_hurt': ('vfx_blood_red', [8, 10, 12]),
 }
 SIDE = 256
+# Uses that pop in the air: their dark ink rim is faded and the edge feathered
+# (boss_fx.soften), so a hit flashes and dissolves instead of reading as a
+# sticker. The floor pools keep their ink: they lie on the ground.
+SOFT = {'hit', 'puff', 'parry', 'hero_hurt'}
 
 
 def piece(sheet, i):
@@ -53,13 +57,18 @@ def piece(sheet, i):
     return im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
 
 
-def write(sheet, nums):
+def write(sheet, nums, soft=False):
     out = []
     for i in nums:
         name = '%s_%02d.webp' % (sheet.replace('vfx_', ''), i)
         path = os.path.join(OUT, name)
-        if not os.path.exists(path):
-            piece(sheet, i).save(path, 'WEBP', quality=88)
+        im = piece(sheet, i)
+        if soft:
+            import sys
+            sys.path.insert(0, HERE)
+            from boss_fx import soften
+            im = soften(im)
+        im.save(path, 'WEBP', quality=88)
         out.append(RES + name)
     return out
 
@@ -69,9 +78,9 @@ def main():
     meta = {'_note': 'Painted hit / death effects (tools/asset-pipeline/navart/fx.py), read by VfxSprites.'}
     for use, spec in PLAN.items():
         if isinstance(spec, dict):
-            meta[use] = {m: write(*s) for m, s in spec.items()}
+            meta[use] = {m: write(*s, soft=use in SOFT) for m, s in spec.items()}
         else:
-            meta[use] = write(*spec)
+            meta[use] = write(*spec, soft=use in SOFT)
     with open(os.path.join(REPO, 'assets', 'art', 'fx', 'painted.json'), 'w') as f:
         json.dump(meta, f, indent=1)
     print('painted fx:', len(os.listdir(OUT)))
