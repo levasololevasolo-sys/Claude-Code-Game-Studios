@@ -40,8 +40,27 @@ func _ready() -> void:
 	add_to_group(UiState.HINT_GROUP)
 	add_to_group(GROUP)
 
+## Screen margin (px) around the view inside which a door counts as on screen.
+const VIEW_MARGIN: float = 320.0
+
+var _was_on_screen: bool = false
+
 func _process(_dt: float) -> void:
-	queue_redraw()  # the plate follows the camera in screen space
+	# The plate follows the camera in screen space, so a door in view redraws
+	# every frame; one far off screen does not (a level holds ~100 doors, and
+	# each plate lays out against its neighbours: redrawing all of them every
+	# frame cost ~11 ms on an RTX 3050 PC, perf 2026-11-30).
+	var on := on_screen()
+	if on or _was_on_screen:
+		queue_redraw()
+	_was_on_screen = on
+
+## True when the door stands inside the view grown by VIEW_MARGIN.
+func on_screen() -> bool:
+	if not is_inside_tree():
+		return false
+	var at := get_global_transform_with_canvas().origin
+	return Rect2(Vector2.ZERO, get_viewport_rect().size).grow(VIEW_MARGIN).has_point(at)
 
 ## Text under the sign (doors.json label).
 func label() -> String:
@@ -212,18 +231,33 @@ static func separate(rects: Array[Rect2]) -> Array[float]:
 ## This door's plate in screen px before separation (text_y = local y of its
 ## bottom), with the line heights in `hs`.
 func _screen_plate(font: Font, text_y: float, lines: Array[Dictionary], hs: Array[float]) -> Rect2:
-	var ws: Array[float] = []
+	# text measures are cached per line set (texts, sizes, text scale)
+	var key := str(UiFont.px(100))
 	for l in lines:
-		ws.append(font.get_string_size(String(l.text), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(int(l.size))).x)
-		hs.append(font.get_height(UiFont.px(int(l.size))))
+		key += "|%s@%d" % [l.text, int(l.size)]
+	if key != _measure_key:
+		_measure_key = key
+		_measure_ws.clear()
+		_measure_hs.clear()
+		for l in lines:
+			_measure_ws.append(font.get_string_size(String(l.text), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(int(l.size))).x)
+			_measure_hs.append(font.get_height(UiFont.px(int(l.size))))
+	var ws: Array[float] = _measure_ws.duplicate()
+	hs.append_array(_measure_hs)
 	var at := get_global_transform_with_canvas() * Vector2(0, text_y)
 	return plate_rect(at.x, at.y, plate_size(ws, hs), get_viewport_rect().size)
+
+var _measure_key: String = ""
+var _measure_ws: Array[float] = []
+var _measure_hs: Array[float] = []
 
 ## Draws the plate in screen space (UX-7): fill, the lines centred, clamped to
 ## the safe zone with the camera, lifted when it overlaps a neighbour's plate.
 func _draw_lines(font: Font, text_y: float, a: float) -> void:
 	if UiState.modal_open:
 		return  # UX-8: no world hint under a modal screen
+	if not on_screen():
+		return
 	font = UiFont.get_font()
 	var lines := plate_lines(a)
 	var hs: Array[float] = []
@@ -231,7 +265,7 @@ func _draw_lines(font: Font, text_y: float, a: float) -> void:
 	_plate_y = text_y
 	# lay out with the other doors' plates, ordered by screen x then id
 	var doors: Array = get_tree().get_nodes_in_group(GROUP).filter(func(d: Node) -> bool:
-		return d is Door and d.is_inside_tree() and d.visible and not d.is_queued_for_deletion())
+		return d is Door and d.is_inside_tree() and d.visible and not d.is_queued_for_deletion() and (d == self or (d as Door).on_screen()))
 	doors.sort_custom(func(p: Door, q: Door) -> bool:
 		var px := p.get_global_transform_with_canvas().origin.x
 		var qx := q.get_global_transform_with_canvas().origin.x
