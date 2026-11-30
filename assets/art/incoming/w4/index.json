@@ -1174,5 +1174,109 @@
   "status": "failed",
   "file": null,
   "note": "4 tries: head comes out off-model/small and never lies on the bridge; last try in out/bf_gorynych_death.png"
+ },
+ {
+  "name": "mb_viy_idle",
+  "queue_index": 455,
+  "tries": 2,
+  "status": "ok",
+  "file": "minibosses/char_mb_viy_idle.png",
+  "note": "source out/mb_viy_idle.png; fixed Viy model; 324px standing (within 10% of 301)"
+ },
+ {
+  "name": "mb_viy_attack1",
+  "queue_index": 456,
+  "tries": 2,
+  "status": "ok",
+  "file": "minibosses/char_mb_viy_attack1.png",
+  "note": "source out/mb_viy_attack1.png; fixed Viy model; 275px standing (within 10% of 301); beam tips close to previous frame, slice by figure"
+ },
+ {
+  "name": "mb_viy_attack2",
+  "queue_index": 457,
+  "tries": 2,
+  "status": "ok",
+  "file": "minibosses/char_mb_viy_attack2.png",
+  "note": "source out/mb_viy_attack2_r.png; frames re-laid with 80px gaps; 272-283px (within 10% of 301)"
+ },
+ {
+  "name": "mb_viy_hurt",
+  "queue_index": 459,
+  "tries": 2,
+  "status": "ok",
+  "file": "minibosses/char_mb_viy_hurt.png",
+  "note": "source out/mb_viy_hurt_n.png; scale-normalised x0.513 to 301px"
+ },
+ {
+  "name": "mb_viy_kneel",
+  "queue_index": 460,
+  "tries": 2,
+  "status": "ok",
+  "file": "minibosses/char_mb_viy_kneel.png",
+  "note": "source out/mb_viy_kneel_n.png; scale-normalised x0.573 to 301px"
+ },
+ {
+  "name": "mb_viy_move",
+  "queue_index": 560,
+  "tries": 1,
+  "status": "ok",
+  "file": "minibosses/char_mb_viy_move.png",
+  "note": "source out/mb_viy_move_r_n.png; frames re-laid with 80px gaps, scale-normalised x0.891 to 301px"
+ },
+ {
+  "name": "mb_leshy_idle",
+  "queue_index": 437,
+  "tries": 1,
+  "status": "ok",
+  "file": "minibosses/char_mb_leshy_idle.png",
+  "note": "source out/mb_leshy_idle_n.png; scale-normalised x0.779 to 406px"
+ },
+ {
+  "name": "mb_leshy_attack1",
+  "queue_index": 438,
+  "tries": 1,
+  "status": "ok",
+  "file": "minibosses/char_mb_leshy_attack1.png",
+  "note": "source out/mb_leshy_attack1_n.png; scale-normalised x0.842 to 406px"
+ },
+ {
+  "name": "mb_leshy_hurt",
+  "queue_index": 441,
+  "tries": 1,
+  "status": "ok",
+  "file": "minibosses/char_mb_leshy_hurt.png",
+  "note": "source out/mb_leshy_hurt_n.png; scale-normalised x0.538 to 406px; erase impact wedges"
+ },
+ {
+  "name": "mb_leshy_kneel",
+  "queue_index": 442,
+  "tries": 1,
+  "status": "ok",
+  "file": "minibosses/char_mb_leshy_kneel.png",
+  "note": "source out/mb_leshy_kneel_n.png; scale-normalised x0.635 to 406px"
+ },
+ {
+  "name": "mb_metelitsa_idle",
+  "queue_index": 443,
+  "tries": 1,
+  "status": "ok",
+  "file": "minibosses/char_mb_metelitsa_idle.png",
+  "note": "source out/mb_metelitsa_idle_n.png; scale-normalised x0.720 to 329px"
+ },
+ {
+  "name": "mb_metelitsa_kneel",
+  "queue_index": 448,
+  "tries": 1,
+  "status": "ok",
+  "file": "minibosses/char_mb_metelitsa_kneel.png",
+  "note": "source out/mb_metelitsa_kneel_n.png; scale-normalised x0.528 to 329px"
+ },
+ {
+  "name": "mb_solovey_idle",
+  "queue_index": 449,
+  "tries": 1,
+  "status": "ok",
+  "file": "minibosses/char_mb_solovey_idle.png",
+  "note": "source out/mb_solovey_idle.png; 398px standing = Solovey reference height"
  }
 ]
