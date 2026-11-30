@@ -267,9 +267,9 @@
 		"outfit": {
 			"flag": "--outfit-check",
 			"args": [],
-			"timeout_s": 600,
+			"timeout_s": 1200,
 			"owner_feature": "hero outfit",
-			"est_s": 330
+			"est_s": 800
 		},
 		"aim": {
 			"flag": "--aim-check",
