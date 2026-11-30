@@ -318,9 +318,19 @@ func _physics_process(_dt: float) -> void:
 			_tap(KEY_ENTER)
 			_tap(KEY_E, 12)
 		if _frame % 600 == 0:
-			_note("story scene / prologue running")
+			_note("story scene / prologue running%s" % _story_detail())
 		return
 	_track_screen()
+	# pass 6: a pause menu over the base (opened by a stray key under a base
+	# menu) has no screen slot: close it like a player, with Esc
+	if paused and _screen == null and not get_tree().root.find_children("*", "PauseMenu", true, false).is_empty():
+		_release_all()
+		if _frame % 60 == 0:
+			_tap(KEY_ESCAPE)
+		if int(_counts.get("pause_menu_closed", 0)) == 0 or _frame % 600 == 0:
+			_counts["pause_menu_closed"] = int(_counts.get("pause_menu_closed", 0)) + 1
+			_note("pause menu open: Esc")
+		return
 	if paused or d.screen != null:
 		if mash and _frame % 9 == 0:
 			_tap(KEY_J)
@@ -368,6 +378,16 @@ func _ui_names() -> String:
 	return ",".join(out)
 
 ## True while the prologue or a story box / card is up (outside RunDirector.screen).
+## What the open story box shows (diagnostic for a bot stuck in a scene).
+func _story_detail() -> String:
+	var out := ""
+	for n in get_tree().root.find_children("*", "DialogueBox", true, false):
+		var b := n as DialogueBox
+		out += " | box %s '%s' opts %s locked %s vis %s" % [b.get_path(), b.text.left(40), b.options, b.input.locked() if b.input else "?", b.is_visible_in_tree()]
+	for n in get_tree().root.find_children("*", "StoryCaption", true, false):
+		out += " | caption %s" % n.get_path()
+	return out
+
 func _story_open() -> bool:
 	if d.screen != null:
 		return false
@@ -423,6 +443,7 @@ func _drive_screen() -> void:
 			_anomaly("SCREEN_HANG", "%s did not close after 10 s of input" % _screen_name(_screen))
 			_screen_frame = _frame
 			_screen_acted = false
+			_tap(KEY_ESCAPE)  # pass 6: a base menu the bot does not know closes on Esc
 		return
 	_screen_acted = true
 	if _screen is ShopScreen:  # pass 6: the bot walked into a base shop and sat paused in it
@@ -497,30 +518,62 @@ func _nearest(p: Player) -> Enemy:
 ## A kneeling boss waits for its finisher: fetch the folk weapon from its cache,
 ## then press E next to the boss (the bot sat in the lair forever, pass 5).
 ## True while a finisher waits (the fight logic is skipped).
-func _finisher(p: Player) -> bool:
+## Where a waiting finisher sends the hero: the cache while the weapon is
+## not fetched, else the kneeling boss. INF when no finisher waits.
+func _finisher_target() -> Vector2:
 	for n in get_tree().get_nodes_in_group(BossFinisher.GROUP):
 		var f := n as BossFinisher
 		if f == null or not is_instance_valid(f) or f.state != "wait":
 			continue
+		# a finisher that 60 s of trying did not reach is logged and left
+		if not f.has_meta("qa_seen"):
+			f.set_meta("qa_seen", _game_frames)
+		if _game_frames - int(f.get_meta("qa_seen")) > 3600:
+			if not f.has_meta("qa_left"):
+				f.set_meta("qa_left", true)
+				_anomaly("FINISHER_UNREACHED", "kneeling %s at (%d,%d) not finished in 60 s" % [String(f.boss.boss_id) if f.boss and is_instance_valid(f.boss) else "?", f.position.x, f.position.y])
+			continue
 		var at: Vector2 = f.boss.position if f.boss and is_instance_valid(f.boss) else f.position
-		if not f.has_item() and f.boss.cache and is_instance_valid(f.boss.cache):
+		if not f.has_item() and f.boss and is_instance_valid(f.boss) and f.boss.cache and is_instance_valid(f.boss.cache):
 			at = f.boss.cache.position
-		_walk_to(p, at.x)
-		# pass 6: the cache can sit on a ledge over the hero: jump up to it
-		if absf(p.position.x - at.x) < 120.0 and at.y < p.position.y - 60.0 and p.is_on_floor() and _frame % 30 == 0:
-			_tap(KEY_SPACE)
-			_hold(KEY_D, at.x > p.position.x)
-			_hold(KEY_A, at.x < p.position.x)
-		elif absf(p.position.x - at.x) < 80.0 and _frame % 30 == 0:
-			_release_all()
-			_tap(KEY_E)
-		if _frame % 600 == 0:
-			_note("finisher wait: hero (%d,%d) target (%d,%d) item %s" % [p.position.x, p.position.y, at.x, at.y, f.has_item()])
-		if int(_counts.get("finisher_note", 0)) < 1:
-			_counts["finisher_note"] = 1
-			_note("finisher: fetching the weapon and finishing the boss")
-		return true
+		return at
+	return Vector2.INF
+
+func _finisher_has_item() -> bool:
+	for n in get_tree().get_nodes_in_group(BossFinisher.GROUP):
+		var f := n as BossFinisher
+		if f != null and is_instance_valid(f) and f.state == "wait":
+			return f.has_item()
 	return false
+
+func _finisher(p: Player) -> bool:
+	var at := _finisher_target()
+	if at == Vector2.INF:
+		return false
+	# pass 6: in a level a far kneeling mini-boss is a nav goal (_level_goal),
+	# not a straight walk that runs the hero into walls
+	if d.phase == "level" and p.position.distance_to(at) > 250.0:
+		return false
+	_walk_to(p, at.x)
+	var under := absf(p.position.x - at.x) < 120.0 and at.y > p.position.y + 60.0
+	_hold(KEY_S, under)
+	# pass 6: the cache can sit on a ledge over the hero: jump up to it
+	if absf(p.position.x - at.x) < 120.0 and at.y < p.position.y - 60.0 and p.is_on_floor() and _frame % 30 == 0:
+		_tap(KEY_SPACE)
+		_hold(KEY_D, at.x > p.position.x)
+		_hold(KEY_A, at.x < p.position.x)
+	# pass 6: or under the hero's platform: drop through it (S + jump)
+	elif under and p.is_on_floor() and _frame % 30 == 0:
+		_tap(KEY_SPACE)
+	elif absf(p.position.x - at.x) < 80.0 and _frame % 30 == 0:
+		_release_all()
+		_tap(KEY_E)
+	if _frame % 600 == 0:
+		_note("finisher wait: hero (%d,%d) target (%d,%d) item %s" % [p.position.x, p.position.y, at.x, at.y, _finisher_has_item()])
+	if int(_counts.get("finisher_note", 0)) < 1:
+		_counts["finisher_note"] = 1
+		_note("finisher: fetching the weapon and finishing the boss")
+	return true
 
 func _fight(p: Player) -> void:
 	if _finisher(p):
@@ -742,6 +795,8 @@ func _level(p: Player) -> void:
 	var lr := world.level_room
 	if fl == null or lr == null:
 		return
+	if _finisher(p):
+		return
 	var e := _nearest(p)
 	var hero_room := lr.room_at(p.position - Vector2(0, 20))
 	var near := e != null and absf(e.position.y - p.position.y) < (330.0 if e.flies else 220.0) and (e.center().distance_to(p.position) < 420.0
@@ -840,12 +895,15 @@ func _level_nav(p: Player, goal: Dictionary, dist: float) -> void:
 		_goal_best = dist
 		_goal_frame = _game_frames
 	var stall := _game_frames - _goal_frame > 2400
+	if _game_frames - _goal_frame > 900 and _frame % 120 == 0:
+		_note("nav stall: hero (%d,%d) node %s on_floor %s phase '%s' edge %s path %d state %s hold %s; %s" % [p.position.x, p.position.y, nav.node_of(p), p.is_on_floor(), nav.phase, nav.edge, nav.path.size(), r.state, r.hold, _blocker(p, gpos)])
 	if String(r.state) == "nopath" or stall:
 		_goal_frame = _game_frames
 		_goal_best = INF
 		_counts["nav_fail"] = int(_counts.get("nav_fail", 0)) + 1
 		_anomaly("NAV_FAIL", "%s: %s to %s at (%d,%d), hero (%d,%d) cell %s, bans %d" % [_room_name, "no path" if String(r.state) == "nopath" else "40 s no progress",
 			gname, gpos.x, gpos.y, p.position.x, p.position.y, nav.node_of(p), nav.bans])
+		_note("  blocker: %s" % _blocker(p, gpos))
 		_nav_fail_spots.append([d.run.tier if d.run else 0, int(d.level.get("seed", 0)), roundi(p.position.x), roundi(p.position.y), gname])
 		var to := gpos
 		var lr := world.level_room
@@ -868,6 +926,28 @@ func _level_nav(p: Player, goal: Dictionary, dist: float) -> void:
 		var dxa := gpos.x - p.position.x
 		_hold(KEY_D, dxa > 20.0)
 		_hold(KEY_A, dxa < -20.0)
+
+## What stops the hero going toward `to` (diagnostic of a NAV_FAIL): the
+## first body a ray 120 px sideways at chest height hits.
+func _blocker(p: Player, to: Vector2) -> String:
+	var dir := signf(to.x - p.position.x)
+	var from := p.global_position + Vector2(0, -30)
+	var q := PhysicsRayQueryParameters2D.create(from, from + Vector2(dir * 120.0, 0))
+	q.exclude = [p.get_rid()]
+	var hit := p.get_world_2d().direct_space_state.intersect_ray(q)
+	if hit.is_empty():
+		return "nothing within 120 px"
+	var c: Object = hit.collider
+	var shape := ""
+	if c is CollisionObject2D:
+		var co := c as CollisionObject2D
+		var owner_id := co.shape_find_owner(int(hit.shape))
+		var sh := co.shape_owner_get_owner(owner_id) as CollisionShape2D
+		if sh and sh.shape is RectangleShape2D:
+			var ext := (sh.shape as RectangleShape2D).size
+			var at := sh.global_position
+			shape = " shape rect (%d,%d)-(%d,%d) one_way %s parent %s script %s" % [at.x - ext.x / 2, at.y - ext.y / 2, at.x + ext.x / 2, at.y + ext.y / 2, sh.one_way_collision, co.get_parent().name, co.get_parent().get_script().resource_path if co.get_parent().get_script() else "-"]
+	return "%s %s at (%d,%d)%s" % [c.get_class(), (c as Node).get_path() if c is Node else "", (hit.position as Vector2).x, (hit.position as Vector2).y, shape]
 
 ## Off-graph unstick: the hero has not moved 8 px in 2.5 s while the path
 ## finder holds keys -> back off the other way for 18 frames with a jump, then
@@ -892,11 +972,27 @@ func _wiggle(p: Player) -> void:
 	_wig_frame = _frame
 	_wiggles += 1
 	if nav:
+		nav.fail_current()
 		nav.reset()
 	_tap(KEY_SPACE)
 
 ## {name, pos, use (press interact there)} of the level objective now.
 func _level_goal(fl: LevelFlow, lr: LevelRoom) -> Dictionary:
+	var fin := _finisher_target()
+	if fin != Vector2.INF:
+		return { "name": "kneeling boss", "pos": fin }
+	# pass 6: an encounter that shut its roots round the hero opens only when
+	# its waves are dead: hunt them first (the bot walked into the roots for
+	# 40 s, a foe 9 cells below out of its fight reach)
+	for n in _sites():
+		var es := n as EncounterSite
+		if es == null or not is_instance_valid(es) or es.runner == null or es.runner.state == "idle" or es.runner.done() or es.mine.is_empty():
+			continue
+		if not lr.room_rect(int(es.info.room)).has_point(world.player.position - Vector2(0, 20)):
+			continue
+		for en: Enemy in es.mine:
+			if is_instance_valid(en) and not en.dead:
+				return { "name": "enemy %s of the shut encounter" % en.kind_id, "pos": _foe_floor(lr, en) }
 	var lv := fl.level
 	var cand: Array[int] = [0]
 	for fi in fl.forks.size():
@@ -909,7 +1005,7 @@ func _level_goal(fl: LevelFlow, lr: LevelRoom) -> Dictionary:
 		# its rooms must be clear first: go to a living enemy there
 		for en: Enemy in get_tree().get_nodes_in_group("enemies"):
 			if not en.dead and not en.prop and lr.room_at(en.position) in (fl.shrines[si].rooms as Array):
-				return { "name": "enemy %s for shrine %d" % [en.kind_id, si + 1], "pos": en.position }
+				return { "name": "enemy %s for shrine %d" % [en.kind_id, si + 1], "pos": _foe_floor(lr, en) }
 		return { "name": "shrine %d" % (si + 1), "pos": fl.shrines[si].pos }
 	for fi in fl.forks.size():
 		var f: Dictionary = fl.forks[fi]
@@ -924,6 +1020,31 @@ func _level_goal(fl: LevelFlow, lr: LevelRoom) -> Dictionary:
 	if fl.spring_node and not fl.spring_node.taken:
 		return { "name": "spring before the lair", "pos": fl.spring_node.position }
 	return { "name": "lair door", "pos": fl.lair_pos, "use": true }
+
+var _sites_cache: Array = []
+var _sites_frame: int = -9999
+
+## The level's encounter sites, looked up once a second (a tree walk).
+func _sites() -> Array:
+	if _frame - _sites_frame > 60:
+		_sites_frame = _frame
+		_sites_cache = world.find_children("*", "EncounterSite", true, false)
+	return _sites_cache.filter(func(n: Node) -> bool: return is_instance_valid(n))
+
+## Where the bot stands to fight `en` (pass 6): the floor straight under a
+## flyer (a bat over the floor was a goal in the air: no path, 11 assists), the
+## nearest standing cell of its room for a foe on a ledge or in water.
+func _foe_floor(lr: LevelRoom, en: Enemy) -> Vector2:
+	var c := lr.cell_of(en.position - Vector2(0, 20))
+	var ri := lr.room_at(en.position - Vector2(0, 20))
+	if en.flies:
+		for dy in range(0, 30):
+			var b := c + Vector2i(0, dy)
+			if lr.floor_cell(b + Vector2i(0, 1)) and not lr.solid(b) and not lr.solid(b + Vector2i(0, -1)):
+				return lr.cell_floor(b)
+	if ri >= 0:
+		return lr.cell_floor(lr.stand_near(c, ri))
+	return en.position
 
 ## Writes the log so far (also every 10 s of wall frames: a hung run keeps its trail).
 func _flush() -> void:
