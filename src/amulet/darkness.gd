@@ -23,6 +23,9 @@ var base: float = -1.0
 ## Night tint the darkness multiplies toward (visuals.json dark_tint); alpha 0 =
 ## the tuning "darkness_color".
 var tint: Color = Color(0, 0, 0, 0)
+## Colour of the night past the light (visuals.json night_hue, shader uniform of the
+## same name); white = plain multiply. Set before _ready like `tint`.
+var night_hue: Color = Color.WHITE
 ## Ash level "Навь темнее" open (0/1).
 var ash_level: int = 0
 ## Darkness held at least at this by a room event until it ends (GD-08 lamp
@@ -52,6 +55,7 @@ func _ready() -> void:
 		_mat.set_shader_parameter("dark_color", Color(String(c)))
 	if tint.a > 0.0:
 		_mat.set_shader_parameter("dark_color", LightRules.tint_k(tint, Tune.f("dark_tint_k") if Tune.data.has("dark_tint_k") else 1.0))
+	_mat.set_shader_parameter("night_hue", Vector3(night_hue.r, night_hue.g, night_hue.b))
 	_wave_cfg = LightRules.wave_cfg(Tune.data)
 	Events.flare_fired.connect(_on_flare)
 

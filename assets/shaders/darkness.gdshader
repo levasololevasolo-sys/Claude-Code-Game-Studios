@@ -24,6 +24,11 @@ uniform int spot_count = 0;
 // А-6: the hero's light takes the dominant god's colour (BuildTint "light_mix");
 // white = untinted. Multiplied in by the hero light only.
 uniform vec4 light_tint : source_color = vec4(1.0);
+// Colour of the night past the light (visuals.json "night_hue"): the part of the
+// scene the darkness leaves (1 − dk) is multiplied by it, so the dark reads as
+// moonlit blue instead of grey. Channels may pass 1.0; keep its luminance near
+// 1.0 so the CD-1 gate (past R ≤ 0.30) holds. White = the old multiply exactly.
+uniform vec3 night_hue = vec3(1.0);
 
 varying vec2 world_pos;
 
@@ -51,5 +56,6 @@ void fragment() {
 		keep *= 1.0 - f;
 	}
 	vec3 lit = mix(vec3(1.0), light_tint.rgb, hl);
+	lit = mix(lit, night_hue, clamp(keep, 0.0, 1.0));
 	COLOR = vec4(mix(lit, dark_color.rgb, clamp(dk * keep, 0.0, 1.0)), 1.0);
 }
