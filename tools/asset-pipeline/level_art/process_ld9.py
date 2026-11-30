@@ -85,15 +85,14 @@ ASSETS = [
     # B8 oak with chains and the chest (Дубовая тропа, Кощей phase 2), game 320x400.
     {'loc': 'koschei', 'name': 'oak', 'raw': 'koschei/oak_chained.png', 'box': (640, 800),
      'states': [('closed', 0, None), ('open', 1, None)]},
-    # B9 hare run 6 / duck flight 6 (game ~60x40, facing left), egg, needle.
+    # B9 hare run 6 / duck flight 6 (game ~60x40, facing left), egg (the needle cell is
+    # not cut: Koschei's fight draws its own needle).
     {'loc': 'koschei', 'name': 'hare', 'raw': 'koschei/critters_hare_duck_egg_needle.png', 'box': (120, 80),
      'states': [('run_%d' % (i + 1), i, None) for i in range(6)]},
     {'loc': 'koschei', 'name': 'duck', 'raw': 'koschei/critters_hare_duck_egg_needle.png', 'box': (120, 80),
      'states': [('fly_%d' % (i + 1), 6 + i, None) for i in range(6)], 'align': 'center'},
     {'loc': 'koschei', 'name': 'egg', 'raw': 'koschei/critters_hare_duck_egg_needle.png', 'box': (48, 60),
      'states': [(None, 12, None)]},
-    {'loc': 'koschei', 'name': 'needle', 'raw': 'koschei/critters_hare_duck_egg_needle.png', 'box': (120, 24),
-     'states': [(None, 13, None)]},
     # B11 oak minimap icon, game 16x16 (square canvas).
     {'loc': 'oak', 'name': 'icon_oak', 'raw': 'oak/icon_oak.png', 'box': (32, 32),
      'states': [(None, 0, None)], 'square': 32},
