@@ -1228,3 +1228,7 @@ STATES = {
                'stuck': {'anim': 'stuck', 'after': 'unstick'}, 'mirror_w': {'anim': 'mirror_w', 'k': 'mirror_wind'},
                'summon_w': {'anim': 'summon_w', 'k': 'summon_wind', 'after': 'summon'}, 'roar': {'anim': 'roar', 'k': 'roar_time'}},
 }
+
+from nv_states import NV_STATES  # noqa: E402  (the Navi stages, LairBoss nv_*)
+for _k in STATES:
+    STATES[_k].update({s: e for s, e in NV_STATES.get(_k, {}).items() if s not in STATES[_k]})

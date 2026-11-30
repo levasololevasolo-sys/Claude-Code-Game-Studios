@@ -180,14 +180,23 @@ static func state_of(p: Player) -> Dictionary:
 		"on_floor": p.is_on_floor() if p.is_inside_tree() else true,
 		"vx": p.velocity.x, "vy": p.velocity.y,
 		"parry": p.parry_pose(), "parry_t": p.parry_t, "parry_window": Tune.f("parry_window"),
+		"spin_t": p.spin_t, "charging": p.charging, "throw_t": p.throw_t, "throw_dur": p.throw_dur,
+		"land": p.land, "pose": p.pose_anim, "pose_k": p.pose_k,
 	}
 
 ## Picks the animation for a state: {anim, k} where k in 0..1 is the progress to
-## seek to, or -1 for time-driven animations. Priority: death, Flare breath,
-## dash/roll, strike, hurt, air, run, idle. `hurt_t` is the visual's hurt clock.
-static func choose(s: Dictionary, hurt_t: float = 0.0) -> Dictionary:
+## seek to, or -1 for time-driven animations. Priority: death, scripted pose,
+## Flare breath, dash/roll, parry, spin, strike, charge, throw, hurt, air,
+## land, run, idle. `hurt_t` is the visual's hurt clock. `avail` = the anims the
+## visual has (name -> anything): the moves added with the redrawn hero (pose,
+## spin, charge, throw, land; design/art/hero-v2-order.md) are picked only when
+## the visual has their sheet, else the state falls through as before.
+static func choose(s: Dictionary, hurt_t: float = 0.0, avail: Dictionary = {}) -> Dictionary:
 	if bool(s.dead):
 		return { "anim": "death", "k": -1.0 }
+	var pose := String(s.get("pose", ""))
+	if pose != "" and avail.has(pose):
+		return { "anim": pose, "k": clampf(float(s.get("pose_k", 0.0)), 0.0, 1.0) }
 	if float(s.flare_t) > 0.0:
 		return { "anim": "flare", "k": clampf(1.0 - float(s.flare_t) / maxf(float(s.flare_dur), 0.001), 0.0, 1.0) }
 	if float(s.dash_t) > 0.0:
@@ -196,19 +205,31 @@ static func choose(s: Dictionary, hurt_t: float = 0.0) -> Dictionary:
 	var pp := String(s.get("parry", ""))
 	if pp != "":
 		return { "anim": "parry", "k": parry_k(pp, float(s.get("parry_t", 0.0)), float(s.get("parry_window", 1.0))) }
+	if float(s.get("spin_t", 0.0)) > 0.0 and avail.has("spin"):
+		return { "anim": "spin", "k": -1.0 }
 	if float(s.atk_t) > 0.0:
 		var k := clampf(1.0 - float(s.atk_t) / maxf(float(s.atk_dur), 0.001), 0.0, 1.0)
 		match String(s.atk_dir):
 			"up": return { "anim": "strike_up", "k": k }
 			"down": return { "anim": "strike_down", "k": k }
 		return { "anim": "strike_%d" % clampi(int(s.combo), 1, 3), "k": k }
+	if bool(s.get("charging", false)) and avail.has("charge"):
+		return { "anim": "charge", "k": -1.0 }
+	if float(s.get("throw_t", 0.0)) > 0.0 and avail.has("throw") and bool(s.on_floor) and absf(float(s.vx)) <= 20.0:
+		return { "anim": "throw", "k": clampf(1.0 - float(s.throw_t) / maxf(float(s.get("throw_dur", 0.25)), 0.001), 0.0, 1.0) }
 	if hurt_t > 0.0:
 		return { "anim": "hurt", "k": -1.0 }
 	if not bool(s.on_floor):
 		return { "anim": "jump" if float(s.vy) < 0.0 else "fall", "k": -1.0 }
 	if absf(float(s.vx)) > 20.0:
 		return { "anim": "run", "k": -1.0 }
+	if float(s.get("land", 0.0)) > LAND_MIN and avail.has("land"):
+		return { "anim": "land", "k": clampf(1.0 - float(s.land), 0.0, 1.0) }
 	return { "anim": "idle", "k": -1.0 }
+
+## Player.land (squash 0.2..1 on touch-down, -5/s) above which a standing hero
+## shows the landing sheet.
+const LAND_MIN: float = 0.05
 
 ## Progress into the 5-frame parry sheet for Player.parry_pose(): frames 0-2
 ## raise and hold the guard over the window, 3 = recoil after a catch, 4 = the

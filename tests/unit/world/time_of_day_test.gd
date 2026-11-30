@@ -74,3 +74,10 @@ func test_sun_rays_sit_over_the_far_layers() -> void:
 	assert_int(SunRays.layer_z(layers, 0.4)).is_equal(2)
 	assert_int(SunRays.layer_z(layers, 0.05)).is_equal(0)
 	assert_int(SunRays.layer_z([], 0.4)).is_equal(0)
+
+func test_omen_sign_is_a_sun_by_day_except_moon_phases() -> void:
+	assert_str(FeaturesOverlay.sign_kind("sorochiy", "day")).is_equal("sun")
+	assert_str(FeaturesOverlay.sign_kind("novolunie", "day")).is_equal("sickle")
+	assert_str(FeaturesOverlay.sign_kind("polnolunie", "day")).is_equal("full")
+	assert_str(FeaturesOverlay.sign_kind("sorochiy", "night")).is_equal("sickle")
+	assert_str(FeaturesOverlay.sign_kind("sorochiy", "dusk")).is_equal("sickle")

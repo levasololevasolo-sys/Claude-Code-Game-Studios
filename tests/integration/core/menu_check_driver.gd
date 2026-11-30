@@ -215,6 +215,11 @@ func _run() -> void:
 	_ok(ok, "the base gate starts a run")
 	var t_run := clock
 	var d := INF
+	# A player runs right and jumps over what stops him (a step, the slope's
+	# lip of the level rework): stuck for 20 frames -> hold jump for 18.
+	var last_x := -INF
+	var still := 0
+	var jump_left := 0
 	for i in 6000:
 		if not get_tree().get_nodes_in_group("modal_screens").is_empty():
 			await _hold(MENU_T)
@@ -224,7 +229,16 @@ func _run() -> void:
 		p = _w.player
 		if p and is_instance_valid(p):
 			p.scripted = true
-			p.fake = { "move_right": true }
+			if absf(p.position.x - last_x) < 1.0:
+				still += 1
+			else:
+				still = 0
+			last_x = p.position.x
+			if still >= 20 and jump_left <= 0:
+				jump_left = 18
+				still = 0
+			p.fake = { "move_right": true, "jump": jump_left > 0 }
+			jump_left -= 1
 		d = _enemy_dist()
 		if d < FIGHT_R:
 			break

@@ -31,3 +31,37 @@ func test_kikimora_touch_is_free_while_she_sinks_or_lies_open() -> void:
 func test_kikimora_touch_still_hurts_while_she_walks_or_lunges() -> void:
 	for state: String in ["walk", "lunge"]:
 		assert_bool(KikimoraBoss.touch_off(state)).override_failure_message(state).is_false()
+
+func test_fire_vent_death_names_its_killer() -> void:
+	var vent: FireVent = auto_free(FireVent.new())
+	assert_array(RunDirector.hazard_killer(vent)).is_equal(["fire_vent", "огненная отдушина"])
+
+func test_enemy_is_not_a_hazard_killer() -> void:
+	var n: Node2D = auto_free(Node2D.new())
+	assert_array(RunDirector.hazard_killer(n)).is_empty()
+
+func test_enemy_shot_keeps_its_shooter_name_for_the_hit() -> void:
+	var e := auto_free(EnemyRoster.make("crawler")) as Enemy
+	e.kind_id = "crawler"  # set in _ready outside a tree
+	var s: EnemyShot = e.fire(Vector2.ZERO, Vector2.RIGHT, 8.0, 10.0, 1.0)
+	auto_free(s)
+	assert_str(s.source_id).is_equal("crawler")
+	assert_str(s.source_name).is_not_empty()
+
+func test_phase_change_blow_stops_at_the_mark() -> void:
+	# marks [0.66, 0.33]: a blow from 70 % to 50 % enters phase 2 and stops just under 66 %
+	assert_float(LairBoss.shift_hp(500.0, 1000.0, [0.66, 0.33], 2)).is_equal(659.0)
+
+func test_phase_change_keeps_hp_above_the_mark() -> void:
+	assert_float(LairBoss.shift_hp(700.0, 1000.0, [0.66, 0.33], 1)).is_equal(700.0)
+
+func test_boss_takes_no_damage_during_its_phase_change() -> void:
+	var b := auto_free(EnemyRoster.make("crawler")) as Enemy
+	assert_bool(b.damage_immune()).is_false()
+	var lb := LairBoss.new()
+	lb.anim = 10.0
+	lb.shift_end = 11.0
+	assert_bool(lb.damage_immune()).is_true()
+	lb.anim = 11.5
+	assert_bool(lb.damage_immune()).is_false()
+	lb.free()

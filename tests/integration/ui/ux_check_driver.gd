@@ -217,7 +217,11 @@ func _run() -> void:
 	_d.base.use("dolya")
 	await _frames(10)
 	await _close_dialogue()
-	await _frames(40)
+	await _frames(10)
+	# Кудель Пряхи (ТЗ-LO-01): after a run her talk ends in her menu; close it.
+	if _d.base.screen is ShopScreen:
+		(_d.base.screen as ShopScreen).close()
+	await _frames(30)
 	m = _base_marks()
 	_note("base marks after Пряха: %s" % m)
 	_check(String(m.get("bayun", "")) == "focus" or (m.values().count("focus") == 1 and not m.has("dolya")), "the «!» moved on after Пряха")

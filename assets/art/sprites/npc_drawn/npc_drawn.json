@@ -38,10 +38,6 @@
      "rows": 2
     }
    },
-   "portraits": {
-    "calm": "dolya/dolya_portrait_calm.png",
-    "warm": "dolya/dolya_portrait_warm.png"
-   },
    "height_world": 96.0
   },
   "potap": {
@@ -79,10 +75,6 @@
      "cols": 8,
      "rows": 2
     }
-   },
-   "portraits": {
-    "calm": "potap/potap_portrait_calm.png",
-    "warm": "potap/potap_portrait_warm.png"
    },
    "height_world": 154.5
   },
@@ -122,10 +114,6 @@
      "rows": 2
     }
    },
-   "portraits": {
-    "calm": "sova/sova_portrait_calm.png",
-    "warm": "sova/sova_portrait_warm.png"
-   },
    "height_world": 106.0
   },
   "bayun": {
@@ -163,10 +151,6 @@
      "cols": 8,
      "rows": 2
     }
-   },
-   "portraits": {
-    "calm": "bayun/bayun_portrait_calm.png",
-    "warm": "bayun/bayun_portrait_warm.png"
    },
    "height_world": 91.5
   },
@@ -206,10 +190,6 @@
      "rows": 2
     }
    },
-   "portraits": {
-    "calm": "chur/chur_portrait_calm.png",
-    "warm": "chur/chur_portrait_warm.png"
-   },
    "height_world": 186.0
   },
   "ofenya": {
@@ -248,19 +228,15 @@
      "rows": 2
     }
    },
-   "portraits": {
-    "calm": "ofenya/ofenya_portrait_calm.png",
-    "warm": "ofenya/ofenya_portrait_warm.png"
-   },
    "height_world": 117.5
   },
   "prorok": {
    "cell": [
-    187,
+    208,
     307
    ],
    "origin": [
-    91.2,
+    101.0,
     292.8
    ],
    "flip": true,
@@ -289,10 +265,6 @@
      "cols": 8,
      "rows": 2
     }
-   },
-   "portraits": {
-    "calm": "prorok/prorok_portrait_calm.png",
-    "warm": "prorok/prorok_portrait_warm.png"
    },
    "height_world": 135.5
   },

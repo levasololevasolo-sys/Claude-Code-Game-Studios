@@ -1,0 +1,55 @@
+tier 1: entry room y 360..720, ground 680
+cam view h 720, limits 56..776
+tier 1 spot 0: darkness dk 0.25 surf_k 1.00 surface true
+screenshot sky-1-open.png
+cam view h 720, limits 416..1136
+tier 1 spot 1: darkness dk 0.25 surf_k 1.00 surface true
+cam view h 720, limits 296..1016
+tier 1 spot 2: darkness dk 0.25 surf_k 1.00 surface true
+cam view h 720, limits 56..776
+tier 1 spot 3: darkness dk 0.25 surf_k 1.00 surface true
+screenshot sky-1-walk.png
+tier 2: entry room y 720..1080, ground 1040
+cam view h 720, limits 416..1136
+tier 2 spot 0: darkness dk 0.23 surf_k 1.00 surface true
+screenshot sky-2-open.png
+cam view h 720, limits 416..1136
+tier 2 spot 1: darkness dk 0.23 surf_k 1.00 surface true
+cam view h 720, limits 776..1496
+tier 2 spot 2: darkness dk 0.23 surf_k 1.00 surface true
+cam view h 720, limits 416..1136
+tier 2 spot 3: darkness dk 0.23 surf_k 1.00 surface true
+screenshot sky-2-walk.png
+tier 3: entry room y 720..1080, ground 1040
+cam view h 720, limits 416..1136
+tier 3 spot 0: darkness dk 0.27 surf_k 1.00 surface true
+screenshot sky-3-open.png
+cam view h 720, limits 376..1096
+tier 3 spot 1: darkness dk 0.27 surf_k 1.00 surface true
+cam view h 720, limits 296..1016
+tier 3 spot 2: darkness dk 0.28 surf_k 1.00 surface true
+cam view h 720, limits 776..1496
+tier 3 spot 3: darkness dk 0.26 surf_k 1.00 surface true
+screenshot sky-3-walk.png
+tier 4: entry room y 720..1080, ground 1040
+cam view h 720, limits 416..1136
+tier 4 spot 0: darkness dk 0.26 surf_k 1.00 surface true
+screenshot sky-4-open.png
+cam view h 720, limits 776..1496
+tier 4 spot 1: darkness dk 0.27 surf_k 1.00 surface true
+cam view h 720, limits 416..1136
+tier 4 spot 2: darkness dk 0.27 surf_k 1.00 surface true
+cam view h 720, limits 416..1136
+tier 4 spot 3: darkness dk 0.27 surf_k 1.00 surface true
+screenshot sky-4-walk.png
+tier 5: entry room y 720..1080, ground 1040
+cam view h 720, limits 416..1136
+tier 5 spot 0: darkness dk 0.27 surf_k 1.00 surface true
+screenshot sky-5-open.png
+cam view h 720, limits 416..1136
+tier 5 spot 1: darkness dk 0.28 surf_k 1.00 surface true
+cam view h 720, limits 416..1136
+tier 5 spot 2: darkness dk 0.28 surf_k 1.00 surface true
+cam view h 720, limits 1136..1856
+tier 5 spot 3: darkness dk 0.28 surf_k 1.00 surface true
+screenshot sky-5-walk.png

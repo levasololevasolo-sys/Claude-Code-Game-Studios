@@ -1,4 +1,4 @@
-# Требования доступности «Навь»
+# Требования доступности «Chur: Last Light of Nav»
 
 Статус: черновик ux-designer, на проверку accessibility-specialist.
 Уровень: **Стандартный** (близко к Game Accessibility Guidelines, уровни Basic + часть Intermediate). Платформа PC/Steam, клавиатура и мышь, геймпад.

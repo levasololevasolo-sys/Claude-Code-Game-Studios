@@ -25,6 +25,9 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import enemy_rig  # noqa: E402
+import boss_redraw  # noqa: E402
+sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'enemies2d'))
+from nv_states import NV_STATES  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
@@ -80,6 +83,101 @@ SKINS = {
     'gorynych': {'base': 'likho', 'reg': 'bridge', 'sheet': 'char_boss_zmey_gorynych', 'head': 0, 'arm': None, 'body': 5,
                  'cell_w': 640},
     'koschei': {'base': 'morena', 'reg': 'koschei', 'sheet': 'char_boss_koschei', 'head': 0, 'arm': 5},
+}
+
+# Own states of the location 4-5 kinds (package 17, bestiary §3.5: src/enemies/<kind>.gd)
+# added over the base kind's state map when the registry row is rebuilt.
+SKIN_STATES = {
+    "letavets": {
+        "hover": {
+            "anim": "idle",
+            "moving": "move"
+        },
+        "drop_w": {
+            "anim": "spit",
+            "k": "drop_w"
+        },
+        "downed": {
+            "anim": "hurt"
+        }
+    },
+    "polkan": {
+        "poke_w": {
+            "anim": "windup",
+            "k": "poke_w"
+        },
+        "poke": {
+            "anim": "attack",
+            "k": "poke_time"
+        },
+        "kick_w": {
+            "anim": "windup",
+            "k": "kick_w"
+        },
+        "kick": {
+            "anim": "charge",
+            "k": "kick_time"
+        }
+    },
+    "ognevitsa": {
+        "ember_w": {
+            "anim": "song",
+            "k": "ember_w"
+        }
+    },
+    "shulikun": {
+        "hook_w": {
+            "anim": "windup",
+            "k": "hook_w"
+        },
+        "hook": {
+            "anim": "attack"
+        },
+        "pull": {
+            "anim": "attack"
+        }
+    },
+    "vran": {
+        "flee": {
+            "anim": "move"
+        }
+    },
+    "kladovik": {
+        "debt_w": {
+            "anim": "call",
+            "k": "debt_w"
+        },
+        "keys_w": {
+            "anim": "windup",
+            "k": "keys_w"
+        }
+    },
+    "statue": {
+        "frozen": {
+            "anim": "idle"
+        },
+        "walk": {
+            "anim": "idle",
+            "moving": "move"
+        }
+    },
+    "kostnik": {
+        "pile": {
+            "anim": "death"
+        },
+        "rise": {
+            "anim": "burrow",
+            "k": "rise_time"
+        },
+        "swing_w": {
+            "anim": "windup",
+            "k": "swing_w"
+        },
+        "swing": {
+            "anim": "attack",
+            "k": "swing_time"
+        }
+    }
 }
 
 WIND = ('windup', 'aim', 'inflate', 'call', 'whistle', 'song', 'shake', 'summon', 'block', 'poke_wind', 'roar',
@@ -361,6 +459,8 @@ def skins(only, preview):
         else:
             kd.sheets(d)
         meta['base'] = b
+        meta['states'].update(SKIN_STATES.get(name, {}))
+        meta['states'].update({s: e for s, e in NV_STATES.get(name, {}).items() if s not in meta['states']})
         regs.setdefault(spec['reg'], {})[name] = meta
         done.append(name)
     if not preview:
@@ -387,6 +487,8 @@ def main():
         for name, meta in reg['kinds'].items():
             if name not in KINDS or (only and name not in only):
                 continue
+            if name in boss_redraw.FRAMES:
+                continue  # drawn frame by frame now: boss_redraw.py owns its strips
             kd = Kind(name, KINDS[name], meta)
             if preview:
                 os.makedirs(preview, exist_ok=True)

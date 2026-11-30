@@ -18,6 +18,8 @@ var earth: Dictionary = {}
 
 
 func _ready() -> void:
+	if edge.is_empty() and not earth.is_empty():
+		edge = edge_set(earth)
 	super._ready()
 	if mode == "fill" and not earth.is_empty():
 		material = earth_material(earth)
@@ -89,6 +91,8 @@ static func earth_material(e: Dictionary) -> ShaderMaterial:
 		m.set_shader_parameter("use_tex", true)
 		m.set_shader_parameter("earth_tex", load(tex) as Texture2D)
 		m.set_shader_parameter("tex_scale", float(e.get("earth_tex_scale", 1.0)))
+		m.set_shader_parameter("tint", Color(String(e.get("earth_tint", "#ffffff"))))
+		m.set_shader_parameter("recolor", float(e.get("earth_recolor", 0.0)))
 	return m
 
 func _depth_k(y: float) -> float:
@@ -113,6 +117,56 @@ func _draw_fill() -> void:
 	for r: Rect2 in lr.layout.get("solids", []):
 		var k := _depth_k(r.position.y) * 0.8
 		draw_rect(r, top.lerp(deep, k))
+	# Slopes on the low steps (LevelRoom.find_ramps), in the same earth.
+	for rp: Dictionary in lr.ramps:
+		var pts := PackedVector2Array()
+		for q: Vector2 in rp.pts:
+			pts.append(q * lr.cell)
+		draw_colored_polygon(pts, top.lerp(deep, _depth_k(pts[0].y) * 0.8))
+	# Cliff faces broken into a natural, uneven edge instead of a cut wall.
+	for f: Dictionary in faces(lr):
+		draw_colored_polygon(face_poly(f, lr.cell), top.lerp(deep, _depth_k(float(f.y0) * lr.cell) * 0.8))
+
+## Exposed side faces of the rock: runs of `#` cells with open air on side
+## `side` (not a ramp's air). [{x (cell column of the rock), side, y0, y1
+## (cell rows, y1 exclusive), top_open (the run's top cell has air above)}].
+static func faces(l: LevelRoom) -> Array:
+	var out: Array = []
+	for x in l.cols:
+		for side: int in [-1, 1]:
+			var y := 0
+			while y < l.rows:
+				if _face_cell(l, x, y, side):
+					var y0 := y
+					while y < l.rows and _face_cell(l, x, y, side):
+						y += 1
+					out.append({ "x": x, "side": side, "y0": y0, "y1": y, "top_open": not l.solid(Vector2i(x, y0 - 1)) })
+				else:
+					y += 1
+	return out
+
+static func _face_cell(l: LevelRoom, x: int, y: int, side: int) -> bool:
+	var n := Vector2i(x + side, y)
+	return l.at(Vector2i(x, y)) == "#" and not l.solid(n) and not l.ramp_cells.has(n) and n.x >= 0 and n.x < l.cols
+
+## The uneven edge of face `f` (faces()) in world px: the rock bulges up to
+## ~10 px into the air and back, by a hash of the cell, so no two faces match.
+static func face_poly(f: Dictionary, c: float) -> PackedVector2Array:
+	var side := int(f.side)
+	var fx := (int(f.x) + (1 if side > 0 else 0)) * c
+	var ya := int(f.y0) * c
+	var yb := int(f.y1) * c
+	var pts := PackedVector2Array([Vector2(fx, ya)])
+	var n := maxi(2, int((yb - ya) / 11.0))
+	for i in range(1, n):
+		var y := ya + (yb - ya) * i / n
+		var u := fposmod(sin(float(int(f.x) * 12.9898 + y * 0.0781 + side * 3.1)) * 43758.5453, 1.0)
+		var bulge := 2.0 + u * 9.0
+		if i == 1 and bool(f.top_open):
+			bulge += 4.0  # sod and roots lip over the top
+		pts.append(Vector2(fx + side * bulge, y))
+	pts.append(Vector2(fx, yb))
+	return pts
 
 func _room_cells() -> Rect2i:
 	return Rect2i(int(room.x) * lr.mw, int(room.y) * lr.mh, int(room.w) * lr.mw, int(room.h) * lr.mh)
@@ -126,10 +180,10 @@ func _draw_room() -> void:
 		var x := rc.position.x
 		while x < rc.end.x:
 			var ch := lr.at(Vector2i(x, y))
-			var top_open := (ch == "#") and not lr.solid(Vector2i(x, y - 1)) and lr.at(Vector2i(x, y - 1)) != "S"
+			var top_open := _top_open(x, y)
 			if top_open:
 				var x0 := x
-				while x < rc.end.x and lr.at(Vector2i(x, y)) == "#" and not lr.solid(Vector2i(x, y - 1)) and lr.at(Vector2i(x, y - 1)) != "S":
+				while x < rc.end.x and _top_open(x, y):
 					x += 1
 				_rim(x0 * c - 2.0, x * c + 2.0, y * c, seed_i + y * 131 + x0)
 			else:
@@ -149,10 +203,21 @@ func _draw_room() -> void:
 		for x in range(rc.position.x, rc.end.x):
 			if lr.at(Vector2i(x, y)) != "#":
 				continue
-			if not lr.solid(Vector2i(x + 1, y)):
+			if not lr.solid(Vector2i(x + 1, y)) and not lr.ramp_cells.has(Vector2i(x + 1, y)):
 				draw_rect(Rect2((x + 1) * c - 6.0, y * c, 6.0, c), Color(0, 0, 0, 0.3))
-			if not lr.solid(Vector2i(x - 1, y)):
+			if not lr.solid(Vector2i(x - 1, y)) and not lr.ramp_cells.has(Vector2i(x - 1, y)):
 				draw_rect(Rect2(x * c, y * c, 5.0, c), Color(1, 1, 1, 0.04))
+	# Slopes: the sod rim runs down them.
+	for rp: Dictionary in lr.ramps:
+		var a: Vector2 = (rp.pts[0] as Vector2) * c
+		var b: Vector2 = (rp.pts[1] as Vector2) * c
+		if rc.has_point(Vector2i((rp.cells[0] as Vector2i))):
+			_rim_slope(a, b, seed_i + int(a.x))
+	# Cliffs: grass and roots hanging over the top, scree at the foot.
+	for f: Dictionary in LevelArt.faces(lr):
+		if not rc.has_point(Vector2i(int(f.x), int(f.y0))):
+			continue
+		_cliff_dress(f, c, seed_i + int(f.x) * 7 + int(f.y0))
 	# One-way platforms (mostki and bog hummocks) and bog water.
 	var k := 0
 	for y in range(rc.position.y, rc.end.y):
@@ -175,6 +240,59 @@ func _draw_room() -> void:
 				_water(Rect2(x0 * c, y * c + 6.0, (x - x0) * c, c - 6.0), seed_i + x0)
 			else:
 				x += 1
+
+func _top_open(x: int, y: int) -> bool:
+	return lr.at(Vector2i(x, y)) == "#" and not lr.solid(Vector2i(x, y - 1)) and lr.at(Vector2i(x, y - 1)) != "S" and not lr.ramp_cells.has(Vector2i(x, y - 1))
+
+## The top rim drawn along a slope from `a` (top) to `b` (foot), world px: the
+## painted strip turned to the slope when there is one, else the drawn sod.
+func _rim_slope(a: Vector2, b: Vector2, s: int) -> void:
+	var d := b - a
+	var ang := d.angle() if d.x > 0.0 else (a - b).angle()
+	var p0 := a if d.x > 0.0 else b
+	var ln := d.length()
+	if not tiles.is_empty():
+		var tex: Texture2D = tiles.top
+		var sc: float = tiles.top_scale
+		var w := ln / sc
+		draw_set_transform_matrix(Transform2D(ang, p0) * Transform2D(0.0, Vector2(sc, sc), 0.0, Vector2(0.0, -float(tiles.top_surface) * sc)))
+		var off := fposmod(p0.x / sc, float(tex.get_width()))
+		draw_texture_rect_region(tex, Rect2(0, 0, w, tex.get_height()), Rect2(off, 0, w, tex.get_height()))
+		draw_set_transform(Vector2.ZERO)
+		return
+	draw_set_transform(p0, ang, Vector2.ONE)
+	_rim(-2.0, ln + 2.0, 0.0, s)
+	draw_set_transform(Vector2.ZERO)
+
+## Natural cliff `f` (LevelArt.faces): sod and roots over its top edge when the
+## top is open, a scree of stones on the floor at its foot when it is 2+ cells
+## tall and stands on ground.
+func _cliff_dress(f: Dictionary, c: float, s: int) -> void:
+	var side := int(f.side)
+	var fx := (int(f.x) + (1 if side > 0 else 0)) * c
+	var tall := int(f.y1) - int(f.y0)
+	if bool(f.top_open):
+		var hang := _c("hang", "#3f5a32")
+		var rim := _c("rim", "#5f6b3c")
+		var ty := int(f.y0) * c
+		# a tuft of sod rolling over the edge
+		draw_colored_polygon(PackedVector2Array([Vector2(fx - side * 10.0, ty - 2.0), Vector2(fx + side * 9.0, ty + 1.0),
+			Vector2(fx + side * 6.0, ty + 9.0 + _h(s, 31) * 6.0), Vector2(fx - side * 4.0, ty + 8.0)]), rim)
+		for i in 2 + int(_h(s, 32) * 3.0):
+			var hx := fx + side * (1.0 + _h(s + i, 33) * 7.0)
+			var hl := 10.0 + pow(_h(s + i, 34), 1.4) * minf(60.0, tall * c * 0.6)
+			draw_line(Vector2(hx, ty + 4.0), Vector2(hx + side * (2.0 + _h(s + i, 35) * 5.0), ty + 4.0 + hl), Color(hang, 0.85), 1.5 + _h(s + i, 36) * 2.0)
+	var foot := Vector2i(int(f.x) + side, int(f.y1))
+	if tall >= 2 and lr.solid(foot) and not lr.solid(foot - Vector2i(0, 1)):
+		var fy := int(f.y1) * c
+		var stone := _c("solid", "#2a3530").lightened(0.18)
+		var w := 26.0 + minf(tall, 5) * 8.0
+		var hgt := 8.0 + minf(tall, 5) * 4.0
+		draw_colored_polygon(PackedVector2Array([Vector2(fx, fy), Vector2(fx, fy - hgt), Vector2(fx + side * w * 0.4, fy - hgt * 0.45), Vector2(fx + side * w, fy)]), stone.darkened(0.25))
+		for i in 4:
+			var px := fx + side * (4.0 + _h(s + i, 41) * w * 0.85)
+			var r := 3.0 + _h(s + i, 42) * 5.0
+			draw_circle(Vector2(px, fy - r * 0.6), r, stone.lerp(Color(0.5, 0.5, 0.45), _h(s + i, 43) * 0.3))
 
 ## Dark lip and hanging roots under an overhang at height y.
 func _lip(x0: float, x1: float, y: float, s: int) -> void:

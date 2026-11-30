@@ -4,12 +4,12 @@
  "kinds": {
   "kikimora": {
    "cell": [
-    403,
-    457
+    422,
+    478
    ],
    "origin": [
-    194.4,
-    432.0
+    211.0,
+    453.0
    ],
    "anims": {
     "idle": {
@@ -73,10 +73,10 @@
      ]
     },
     "lunge_w": {
-     "frames": 5,
+     "frames": 6,
      "fps": 8,
      "loop": false,
-     "cols": 5,
+     "cols": 6,
      "rows": 1,
      "variants": [
       "rage"
@@ -133,10 +133,10 @@
      ]
     },
     "roar": {
-     "frames": 8,
+     "frames": 6,
      "fps": 8,
      "loop": false,
-     "cols": 8,
+     "cols": 6,
      "rows": 1,
      "variants": []
     },
@@ -151,36 +151,36 @@
      ]
     },
     "intro": {
-     "frames": 10,
+     "frames": 6,
      "fps": 6,
      "loop": false,
-     "cols": 8,
-     "rows": 2,
+     "cols": 6,
+     "rows": 1,
      "variants": []
     },
     "death": {
-     "frames": 12,
+     "frames": 10,
      "fps": 4,
      "loop": false,
-     "cols": 8,
-     "rows": 2,
+     "cols": 10,
+     "rows": 1,
      "variants": []
     },
     "dive": {
-     "frames": 4,
+     "frames": 6,
      "fps": 8,
      "loop": false,
-     "cols": 4,
+     "cols": 6,
      "rows": 1,
      "variants": [
       "rage"
      ]
     },
     "surface": {
-     "frames": 4,
+     "frames": 6,
      "fps": 10,
      "loop": false,
-     "cols": 4,
+     "cols": 6,
      "rows": 1,
      "variants": [
       "rage"
@@ -283,18 +283,42 @@
     },
     "surface_w": {
      "anim": "surface_w"
+    },
+    "nv_w": {
+     "anim": "summon_w"
+    },
+    "nv_whirl": {
+     "anim": "wave"
+    },
+    "nv_reeds": {
+     "anim": "summon"
+    },
+    "nv_stuck": {
+     "anim": "hang"
+    },
+    "open": {
+     "anim": "idle"
+    },
+    "under": {
+     "anim": "dive"
+    },
+    "ng_w": {
+     "anim": "summon_w"
+    },
+    "ng_tide": {
+     "anim": "roar"
     }
    },
    "intro": "intro"
   },
   "likho": {
    "cell": [
-    381,
-    457
+    572,
+    600
    ],
    "origin": [
-    180.0,
-    439.2
+    286.0,
+    582.0
    ],
    "anims": {
     "idle": {
@@ -308,30 +332,30 @@
      ]
     },
     "move": {
-     "frames": 8,
+     "frames": 6,
      "fps": 9,
      "loop": true,
-     "cols": 8,
+     "cols": 6,
      "rows": 1,
      "variants": [
       "rage"
      ]
     },
     "leap_w": {
-     "frames": 5,
+     "frames": 6,
      "fps": 8,
      "loop": false,
-     "cols": 5,
+     "cols": 6,
      "rows": 1,
      "variants": [
       "rage"
      ]
     },
     "leap": {
-     "frames": 5,
+     "frames": 6,
      "fps": 7,
      "loop": false,
-     "cols": 5,
+     "cols": 6,
      "rows": 1,
      "variants": [
       "rage"
@@ -368,10 +392,10 @@
      ]
     },
     "lunge_w": {
-     "frames": 5,
+     "frames": 6,
      "fps": 8,
      "loop": false,
-     "cols": 5,
+     "cols": 6,
      "rows": 1,
      "variants": [
       "rage"
@@ -418,20 +442,20 @@
      ]
     },
     "summon": {
-     "frames": 3,
+     "frames": 4,
      "fps": 10,
      "loop": false,
-     "cols": 3,
+     "cols": 4,
      "rows": 1,
      "variants": [
       "rage"
      ]
     },
     "roar": {
-     "frames": 8,
+     "frames": 6,
      "fps": 8,
      "loop": false,
-     "cols": 8,
+     "cols": 6,
      "rows": 1,
      "variants": []
     },
@@ -446,26 +470,26 @@
      ]
     },
     "intro": {
-     "frames": 10,
+     "frames": 6,
      "fps": 6,
      "loop": false,
-     "cols": 8,
-     "rows": 2,
+     "cols": 6,
+     "rows": 1,
      "variants": []
     },
     "death": {
-     "frames": 12,
+     "frames": 10,
      "fps": 4,
      "loop": false,
-     "cols": 8,
-     "rows": 2,
+     "cols": 10,
+     "rows": 1,
      "variants": []
     },
     "blind_idle": {
-     "frames": 4,
+     "frames": 6,
      "fps": 6,
      "loop": true,
-     "cols": 4,
+     "cols": 6,
      "rows": 1,
      "variants": []
     },
@@ -486,10 +510,10 @@
      "variants": []
     },
     "blind_stun": {
-     "frames": 4,
+     "frames": 3,
      "fps": 6,
      "loop": true,
-     "cols": 4,
+     "cols": 3,
      "rows": 1,
      "variants": []
     }
@@ -551,18 +575,48 @@
     },
     "stun": {
      "anim": "blind_stun"
+    },
+    "nv_w": {
+     "anim": "summon_w"
+    },
+    "nv_leap": {
+     "anim": "leap"
+    },
+    "ng_leap": {
+     "anim": "leap"
+    },
+    "nv_gaze": {
+     "anim": "gaze"
+    },
+    "nv_woe": {
+     "anim": "woe"
+    },
+    "nv_sig": {
+     "anim": "leap_w"
+    },
+    "nv_gap": {
+     "anim": "land"
+    },
+    "ng_gap": {
+     "anim": "land"
+    },
+    "ng_w": {
+     "anim": "summon_w"
+    },
+    "ng_tide": {
+     "anim": "roar"
     }
    },
    "intro": "intro"
   },
   "morena": {
    "cell": [
-    360,
-    489
+    418,
+    507
    ],
    "origin": [
-    180.0,
-    439.2
+    209.0,
+    457.0
    ],
    "anims": {
     "idle": {
@@ -576,28 +630,18 @@
      ]
     },
     "move": {
-     "frames": 6,
+     "frames": 4,
      "fps": 8,
      "loop": true,
-     "cols": 6,
+     "cols": 4,
      "rows": 1,
      "variants": [
       "rage"
      ]
     },
     "breath_w": {
-     "frames": 6,
-     "fps": 8,
-     "loop": false,
-     "cols": 6,
-     "rows": 1,
-     "variants": [
-      "rage"
-     ]
-    },
-    "breath": {
      "frames": 4,
-     "fps": 10,
+     "fps": 8,
      "loop": false,
      "cols": 4,
      "rows": 1,
@@ -605,11 +649,21 @@
       "rage"
      ]
     },
+    "breath": {
+     "frames": 6,
+     "fps": 10,
+     "loop": false,
+     "cols": 6,
+     "rows": 1,
+     "variants": [
+      "rage"
+     ]
+    },
     "spears_w": {
-     "frames": 5,
+     "frames": 6,
      "fps": 8,
      "loop": false,
-     "cols": 5,
+     "cols": 6,
      "rows": 1,
      "variants": [
       "rage"
@@ -656,10 +710,10 @@
      ]
     },
     "dive": {
-     "frames": 3,
+     "frames": 4,
      "fps": 10,
      "loop": true,
-     "cols": 3,
+     "cols": 4,
      "rows": 1,
      "variants": [
       "rage"
@@ -706,20 +760,20 @@
      ]
     },
     "summon": {
-     "frames": 3,
+     "frames": 4,
      "fps": 10,
      "loop": false,
-     "cols": 3,
+     "cols": 4,
      "rows": 1,
      "variants": [
       "rage"
      ]
     },
     "roar": {
-     "frames": 8,
+     "frames": 6,
      "fps": 8,
      "loop": false,
-     "cols": 8,
+     "cols": 6,
      "rows": 1,
      "variants": []
     },
@@ -734,19 +788,19 @@
      ]
     },
     "intro": {
-     "frames": 10,
+     "frames": 6,
      "fps": 6,
      "loop": false,
-     "cols": 8,
-     "rows": 2,
+     "cols": 6,
+     "rows": 1,
      "variants": []
     },
     "death": {
-     "frames": 12,
+     "frames": 10,
      "fps": 4,
      "loop": false,
-     "cols": 8,
-     "rows": 2,
+     "cols": 10,
+     "rows": 1,
      "variants": []
     }
    },
@@ -799,6 +853,46 @@
     "roar": {
      "anim": "roar",
      "k": "roar_time"
+    },
+    "nv_w": {
+     "anim": "summon_w"
+    },
+    "nv_breath": {
+     "anim": "breath"
+    },
+    "nv_inhale": {
+     "anim": "breath_w"
+    },
+    "nv_dive": {
+     "anim": "dive"
+    },
+    "nv_rise": {
+     "anim": "dive_w"
+    },
+    "nv_stuck": {
+     "anim": "stuck",
+     "after": "unstick"
+    },
+    "nv_glide": {
+     "anim": "move"
+    },
+    "nv_glide_w": {
+     "anim": "scythe_w"
+    },
+    "nv_mirror": {
+     "anim": "mirror_w"
+    },
+    "nv_forest": {
+     "anim": "summon"
+    },
+    "ng_w": {
+     "anim": "summon_w"
+    },
+    "ng_tide": {
+     "anim": "roar"
+    },
+    "lunge": {
+     "anim": "scythe"
     }
    },
    "intro": "intro"

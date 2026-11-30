@@ -143,6 +143,8 @@ func end_run(outcome: String) -> Dictionary:
 		# «Запасливый род» adds into the Подношение bracket (navi-legacy _effects.embers).
 		var got := ShopRules.banked_embers(run.embers, outcome, keep, bonus + Legacy.add("embers"))
 		summary["embers_banked"] = got
+		if run.daily <= 0:
+			RoadPack.note_banked(meta, got, RoadPack.table())  # ТЗ-ED-01: E5 of the bundle price
 		summary["embers_lost"] = run.embers - ShopRules.banked_embers(run.embers, outcome, keep, 0.0)
 		meta.embers += got
 		for k: String in run.res:
@@ -173,6 +175,11 @@ func end_run(outcome: String) -> Dictionary:
 		int(summary.ash), passives, Legacy.table())
 	if outcome == "win":
 		Navi.on_win(meta, Navi.table())
+	# Кудель Пряхи (ТЗ-LO-01): the best Пепел per weapon body, then the tasks met.
+	var daily_run := run != null and run.daily > 0
+	if outcome == "win" and run and not daily_run:
+		KudelRules.note_win(meta, KudelRules.body_of(String(run.arm.get("id", meta.weapon))), int(summary.ash))
+	summary["kudel_new"] = KudelRules.evaluate(meta, KudelRules.table(), daily_run)
 	summary["navi_after"] = Navi.picked(meta)
 	summary["navi_max_after"] = Navi.reached(meta)
 	# Сюжет слоями: the Пророк's виток lines answer the виток just opened (event navi_new).

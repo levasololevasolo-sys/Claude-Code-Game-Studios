@@ -1,7 +1,7 @@
 ## A station menu of the base (Потап's armor, Сова's amulets, Капище Рода):
 ## a list of rows, the bank on top (economy-and-meta §3.6), the last row leaves.
 ## Rows come from `rows_fn` (re-read after every pick): {text, sub, enabled,
-## note}. Up/down/left/right, d-pad, stick, number keys and the mouse move the
+## note, price?, taken? (a thin gold frame and a gold sub: «куплено»)}. Up/down/left/right, d-pad, stick, number keys and the mouse move the
 ## highlight; Enter / E / pad A / B / a click picks (ChoiceInput, BUG-0002,
 ## BUG-0003); Esc leaves. Pauses the tree while open. 1920x1080 layout.
 class_name ShopScreen
@@ -47,6 +47,7 @@ var top_i: int = 0
 const MAX_ROWS: int = 8
 
 func _ready() -> void:
+	UiArt.warm()  # the painted skin, loaded before the first _draw
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	size = Vector2(1920, 1080)
 	input = ChoiceInput.make(Tune.f("screen_input_lock"))
@@ -206,9 +207,10 @@ func _draw() -> void:
 	var w := window(n, MAX_ROWS)
 	var h := TOP + w * ROW_H + 40.0
 	var panel := Rect2(LEFT - 40, 110, WIDTH + 80, h - 70)
-	draw_rect(panel, C_PANEL)
-	draw_rect(panel, C_RED, false, 4.0)
-	draw_rect(panel.grow(-8), Color("#E9DFC9", 0.5), false, 1.5)
+	if not UiArt.draw_nine(self, panel, "panel_big", 0.5):
+		draw_rect(panel, C_PANEL)
+		draw_rect(panel, C_RED, false, 4.0)
+		draw_rect(panel.grow(-8), Color("#E9DFC9", 0.5), false, 1.5)
 	draw_string(UiFont.title(), Vector2(LEFT, 170), Loc.t(title), HORIZONTAL_ALIGNMENT_LEFT, WIDTH, UiFont.px(44), C_GOLD)
 	if bank_fn.is_valid():
 		draw_string(font, Vector2(LEFT, 218), Loc.t(String(bank_fn.call())), HORIZONTAL_ALIGNMENT_LEFT, WIDTH, UiFont.px(26), C_DIM)
@@ -225,13 +227,15 @@ func _draw() -> void:
 		if on:
 			draw_rect(r, Color(1.0, 0.79, 0.29, 0.14))
 			draw_rect(r, C_GOLD, false, 3.0)
+		elif bool(row.get("taken", false)):
+			draw_rect(r.grow(-2), C_GOLD, false, 1.5)  # «куплено» (road pack): a thin gold frame
 		var name_t := Loc.t(String(row.get("text", "")))
 		draw_string(font, r.position + Vector2(20, 38), name_t, HORIZONTAL_ALIGNMENT_LEFT, WIDTH - 40, UiFont.px(30), C_LINEN if en else C_DIM)
 		_draw_price(font, r, row.get("price", []), r.position.x + 44.0 + font.get_string_size(name_t, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(30)).x)
 		var sub := String(row.get("sub", ""))
 		if not en and String(row.get("note", "")) != "":
 			sub += "   — " + String(row.note)
-		draw_string(font, r.position + Vector2(20, 70), Loc.t(sub), HORIZONTAL_ALIGNMENT_LEFT, WIDTH - 40, UiFont.px(22), C_DIM if en else Color("#C2502A"))
+		draw_string(font, r.position + Vector2(20, 70), Loc.t(sub), HORIZONTAL_ALIGNMENT_LEFT, WIDTH - 40, UiFont.px(22), (C_GOLD if bool(row.get("taken", false)) else C_DIM) if en or String(row.get("note", "")) == "" else Color("#C2502A"))
 	if status != "":
 		draw_string(font, Vector2(LEFT, h + 20), Loc.t(status), HORIZONTAL_ALIGNMENT_LEFT, WIDTH, UiFont.px(26), Color("#C2502A"))
 	draw_string(font, Vector2(0, 1040), Loc.t("↑↓ / ←→ выбрать · Enter / E / A — взять · Esc — уйти") + ((" · " + Loc.t(alt_hint)) if alt_hint != "" else ""), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(24), C_DIM)

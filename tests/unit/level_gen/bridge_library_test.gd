@@ -33,7 +33,25 @@ func test_library_has_the_ld1_kinds_and_counts() -> void:
 	for tp: Dictionary in _raw().templates:
 		got[tp.kind] = int(got.get(tp.kind, 0)) + 1
 	for k: String in want:
-		assert_int(int(got.get(k, 0))).override_failure_message("kind %s" % k).is_equal(int(want[k]))
+		# the LD cave rooms stay; the open rooms of LR-50 (room_kit) come on top
+		assert_int(int(got.get(k, 0))).override_failure_message("kind %s" % k).is_greater_equal(int(want[k]))
+	for k: String in ["yard", "transition"]:
+		assert_int(int(got.get(k, 0))).override_failure_message("kind %s" % k).is_greater_equal(1)
+
+## LR-50: rooms under the open sky (surface strip), three altar variants (LR-55).
+func test_library_has_open_rooms_and_three_altars() -> void:
+	# Arrange
+	var sky := 0
+	var altars := 0
+	# Act
+	for tp: Dictionary in _raw().templates:
+		if bool(tp.get("sky", false)):
+			sky += 1
+		if String(tp.kind) == "altar":
+			altars += 1
+	# Assert
+	assert_int(sky).is_greater_equal(4)
+	assert_int(altars).is_greater_equal(3)
 
 func test_half_the_templates_hold_a_crumbling_span_or_a_vent() -> void:
 	var n := 0
@@ -120,7 +138,7 @@ func test_vent_cycle_has_a_telegraph_before_the_fire() -> void:
 	var warn := float(lv.vent_warn)
 	var burn := float(lv.vent_burn)
 	assert_float(c).is_equal(3.0)
-	assert_float(warn).is_equal(0.6)
+	assert_float(warn).is_equal(0.9)  # 0.6 -> 0.9: bot 7c, the tell was too short on L4
 	assert_str(FireVent.phase_at(0.1, c, warn, burn)).is_equal("idle")
 	assert_str(FireVent.phase_at(c - burn - warn + 0.01, c, warn, burn)).is_equal("warn")
 	assert_str(FireVent.phase_at(c - burn + 0.01, c, warn, burn)).is_equal("burn")

@@ -4,8 +4,7 @@
 ## before the third crow lays a rich cache (a gold Chest, RunDirector cache
 ## loot); later, a plain chest. Every crow sends a wave of morning light from
 ## the hero: the room is revealed for `stun` s (NavLight.reveal_t) and every
-## awake Навья creature within wave_r is stunned for `stun` s. For udal_time s
-## after a crow Удаль (Б-6) reads udal_mult (udal_mult_now()).
+## awake Навья creature within wave_r is stunned for `stun` s.
 ## Drawn in code: a log hut with a lit window and the rooster on the ridge; the
 ## clock and the crows left show on the HUD; the dawn wave is drawn above the
 ## room layer.
@@ -18,7 +17,7 @@ const DAWN: Color = Color("#ffd9a0")
 const DEFAULTS: Dictionary = {
 	"deadline_base": 150.0, "deadline_per_tier": 15.0, "deadline_min": 150.0, "deadline_max": 210.0,
 	"hut_dx": -260.0, "reach": 90.0, "stun": 1.5, "wave_r": 2200.0, "wave_speed": 1800.0,
-	"udal_mult": 2.0, "udal_time": 6.0,
+	"from_run": 1,
 }
 
 ## Emitted at each crow (1..3).
@@ -56,20 +55,14 @@ static func crows_due(time: float, dl: float) -> int:
 		return 3
 	return clampi(int(floor(time * 3.0 / dl + 1.0e-6)), 0, 3)
 
+## True when the hut stands in a run of a save with `n_runs` finished runs:
+## from c.from_run on (1 = never in the first run). Pure.
+static func stands(n_runs: int, c: Dictionary) -> bool:
+	return n_runs >= int(c.get("from_run", 1))
+
 ## True when `time` is before the third crow.
 static func is_in_time(time: float, dl: float) -> bool:
 	return time < dl
-
-## Удаль multiplier `since` s after a crow (< 0 = no crow yet).
-static func udal_mult(since: float, c: Dictionary) -> float:
-	return float(c.get("udal_mult", 2.0)) if since >= 0.0 and since < float(c.get("udal_time", 6.0)) else 1.0
-
-## Удаль multiplier now in `tree` (1.0 without a hut). For Б-6.
-static func udal_mult_now(tree: SceneTree) -> float:
-	if tree == null:
-		return 1.0
-	var h := tree.get_first_node_in_group(GROUP) as RoosterHut
-	return udal_mult(h.since_crow, h.cfg) if h else 1.0
 
 ## "2:14" for `s` seconds.
 static func clock(s: float) -> String:

@@ -961,3 +961,7 @@ def fx_needle():
 
 
 FX = {'jelly': {'puddle': fx_puddle}, 'karachun': {'spike': fx_spike}, 'snezhnitsa': {'needle': fx_needle}}
+
+from nv_states import NV_STATES  # noqa: E402  (the wolf's Navi flank)
+for _k in STATES_FROST:
+    STATES_FROST[_k].update({s: e for s, e in NV_STATES.get(_k, {}).items() if s not in STATES_FROST[_k]})
