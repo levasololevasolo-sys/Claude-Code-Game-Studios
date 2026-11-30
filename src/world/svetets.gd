@@ -2,7 +2,7 @@
 ## царство. A hit (through its SvetetsTarget) or a Flare lights it for
 ## svetets_time s with a svetets_r px light; while it burns, light grates Q in
 ## its radius stand open and Истуканы in its light are frozen. Relighting a
-## burning one restarts its time. A Brazier, so the Darkness and NavLight see it.
+## burning one restarts its time. A Brazier, so NavLight sees it.
 class_name Svetets
 extends Brazier
 
@@ -80,7 +80,7 @@ func _process(dt: float) -> void:
 	if _glint:
 		_glint.queue_redraw()
 
-## Over the darkness: cold embers when out, the patina flame and its halo when lit.
+## Over the room layer: cold embers when out, the patina flame and its halo when lit.
 func _draw_glint() -> void:
 	if not lit:
 		for i in 3:
@@ -90,7 +90,7 @@ func _draw_glint() -> void:
 	for r in [90.0, 60.0, 34.0]:
 		_glint.draw_circle(Vector2(0, -60 * (ART_SCALE if has_art() else 1.0)), r * (0.6 + 0.4 * k), Color(0.62, 0.88, 0.78, 0.06 + 0.04 * (90.0 - r) / 30.0))
 	if has_art():
-		# the painted flame (the part over the cup) burns over the darkness;
+		# the painted flame (the part over the cup) burns over the room layer;
 		# the stand stays behind the hero
 		var t := current_tex()
 		var sz := PieceArt.size_of(t) * ART_SCALE

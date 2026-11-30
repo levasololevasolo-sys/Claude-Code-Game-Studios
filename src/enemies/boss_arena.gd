@@ -3,7 +3,7 @@
 ## terrain (z -10: over the painted layers, under the floor, the hero and the
 ## boss). Each phase of a bosses.json row's "phases" list has an "arena":
 ## {"wash": "#hex", "wash_a": 0..1, "layers": [{"kind": ..., params}]}; layer
-## kinds: mist, flood, threads, dark, eye, snow, frost, cracks, embers,
+## kinds: mist, flood, threads, eye, snow, frost, cracks, embers,
 ## glow_low, ash, chains, ribs. A phase change blends the old arena into the
 ## new one over tuning boss_arena_shift s, and is telegraphed: an ink shock ring
 ## runs out of the boss and a lubok banner shows the phase number and name for
@@ -178,8 +178,6 @@ func _layer(l: Dictionary, v: Rect2, a: float, ph: int) -> void:
 					draw_circle(Vector2.ZERO, 30.0, Color(ink, 0.9 * a))
 					draw_circle(Vector2.ZERO, 25.0, Color(col.darkened(0.4), 0.9 * a))
 					draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		"dark":
-			draw_rect(v, Color(0.0, 0.0, 0.02, float(l.get("a", 0.7)) * a))
 		"eye":
 			_eye(l, v, a)
 		"snow":
@@ -261,8 +259,8 @@ func _layer(l: Dictionary, v: Rect2, a: float, ph: int) -> void:
 			draw_line(Vector2(cx2, top2), Vector2(cx2, top2 + 70.0 * n + 60.0), Color(ink, 0.9 * a), 22.0)
 			draw_line(Vector2(cx2, top2), Vector2(cx2, top2 + 70.0 * n + 60.0), Color(col, 0.85 * a), 12.0)
 
-## The big eye of Лихо in the dark sky: open (0..1), blind (a burnt slit);
-## it blinks with the boss's own darkness cycle.
+## The big eye of Лихо in the sky: open (0..1), blind (a burnt slit); it
+## blinks with the boss's own Навь cycle (dark_state).
 func _eye(l: Dictionary, v: Rect2, a: float) -> void:
 	var c := v.get_center() + Vector2(0.0, -v.size.y * float(l.get("up", 0.18)))
 	var r := float(l.get("r", 170.0))

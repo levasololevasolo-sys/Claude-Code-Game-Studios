@@ -107,7 +107,7 @@ func test_mini_boss_shorter_than_its_location_boss() -> void:
 		var row: Dictionary = Tune.table("bosses")[lb]
 		var t := int(r.tier)
 		var mini := MiniBoss.ttk_estimate(float(r.hp), t, Tune.f("tier_hp"), float(cfg.build_dps1) * float(cfg.uptime), float(cfg.dps_growth))
-		var boss := MiniBoss.ttk_estimate(float(row.hp), t, Tune.f("tier_hp"), float(cfg.build_dps1) * float(row.get("uptime", cfg.uptime)), float(cfg.dps_growth))
+		var boss := MiniBoss.ttk_estimate(float(row.hp), t, Tune.f("tier_hp"), float(cfg.build_dps1) * float(row.get("uptime", cfg.uptime)) * float(row.get("live_k", 1.0)), float(cfg.dps_growth))
 		assert_float(mini).override_failure_message("%s %.1f s vs %s %.1f s" % [id, mini, lb, boss]).is_less(boss)
 
 func test_cone_hits() -> void:

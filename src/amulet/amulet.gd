@@ -1,6 +1,6 @@
 ## The amulet the hero wears: its charge and its rules (GDD amulet-and-flare
 ## §3.1-3.4). Plain state + AmuletRules, no nodes, so tests can drive it. The
-## hero owns one (Player.amulet); the HUD and the darkness read it.
+## hero owns one (Player.amulet); the HUD and the Ward read it.
 class_name Amulet
 extends RefCounted
 

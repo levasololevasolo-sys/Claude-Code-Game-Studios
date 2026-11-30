@@ -17,7 +17,7 @@
 | Weapons, secondary weapons, loot | `combat/weapon.gd`, `combat/sub_weapons.gd`, `combat/aim_rules.gd`, `loot/loot_roller.gd` | `weapons.json`, `subweapons.json`, `affixes.json` | `loot/`, `combat/` |
 | Statuses | `combat/status_set.gd` | `tuning.json` | `combat/` |
 | Amulet and Вспышка | `amulet/amulet.gd`, `amulet_rules.gd`, `flare.gd`, `flare_element.gd` | `amulets.json` | `amulet/` |
-| Darkness, nav light, dark audio | `amulet/darkness.gd`, `nav_light.gd`, `dark_audio.gd` | `tuning.json`, `dark_audio.json` | `amulet/` |
+| Ward (оберег богов), nav light, dark audio | `amulet/ward.gd`, `nav_light.gd`, `dark_audio.gd` | `tuning.json`, `dark_audio.json` | `amulet/` |
 | Gods, runes, offers | `gods/run_build.gd`, `gods/rune_offer.gd`, `gods/god_powers.gd` | `gods.json`, `runes.json`, `rune_nums.json` | `gods/` |
 | Rune rarity | `gods/rune_rarity.gd` | `rune_rarity.json` | `gods/` |
 | Patrons, duo pity | `gods/patrons.gd` | `tuning.json` | `gods/` |

@@ -130,13 +130,13 @@ func _parry_case(lit: bool) -> void:
 	for i in 30:
 		await _tick()
 		_light(lit)
-		if lit or (_w.darkness and _w.darkness.light_r < NEAR_DX * 0.5):
+		if lit or (_w.ward and _w.ward.light_r < NEAR_DX * 0.5):
 			break
 	var tag := "in light" if lit else "in the dark"
 	if not lit:
 		var hc := _w.player.position - Vector2(0, Player.H / 2.0)
 		_note("dark case: hero r %.0f, enemy at %.0f px, lights %s, reveal_t %.1f" % [
-			_w.darkness.light_r if _w.darkness else -1.0, e.center().distance_to(hc), _w.nav_light.circles(), _w.nav_light.reveal_t])
+			_w.ward.light_r if _w.ward else -1.0, e.center().distance_to(hc), _w.nav_light.circles(), _w.nav_light.reveal_t])
 		_ok(not e.revealed(), "dark case starts dark: the Аука is not revealed")
 	var res: Array[String] = []
 	_w.player.parry_succeeded.connect(func(_e: Enemy, r: String) -> void: res.append(r), CONNECT_ONE_SHOT)

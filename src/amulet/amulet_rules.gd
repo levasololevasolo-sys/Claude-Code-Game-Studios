@@ -58,22 +58,10 @@ static func size_mult(p: float, tune: Dictionary) -> float:
 static func flare_damage(flare_dmg: float, shape_dmg: float, p: float, up_bright: int = 0, bright_step: float = 0.15) -> float:
 	return flare_dmg * shape_dmg * p * (1.0 + bright_step * float(up_bright))
 
-# ---------------- light and darkness (F4, F5) ----------------
+# ---------------- the ward radius (F4) ----------------
 
-## Light level 0..1 of the soft hero circle at distance `d` from its centre for
-## radius `r`: 1 up to full_frac·R, linear to mid_level at mid_frac·R, linear to 0 at R.
-static func light_at(d: float, r: float, full_frac: float, mid_frac: float, mid_level: float) -> float:
-	if r <= 0.0 or d >= r:
-		return 0.0
-	var x := d / r
-	if x <= full_frac:
-		return 1.0
-	if x <= mid_frac:
-		return lerpf(1.0, mid_level, (x - full_frac) / maxf(mid_frac - full_frac, 0.0001))
-	return lerpf(mid_level, 0.0, (x - mid_frac) / maxf(1.0 - mid_frac, 0.0001))
-
-## F4: the fraction of R where the soft circle lifts exactly half of the darkness
-## (0.714 for the default 0.15 / 0.6 / 0.7 profile).
+## F4: the fraction of R where the soft profile reaches half strength (0.714
+## for the default 0.15 / 0.6 / 0.7 profile); keeps light_min above threat_reach.
 static func half_light_frac(full_frac: float, mid_frac: float, mid_level: float) -> float:
 	if mid_level <= 0.5:
 		return full_frac + (mid_frac - full_frac) * (1.0 - 0.5) / maxf(1.0 - mid_level, 0.0001)
@@ -94,14 +82,6 @@ static func light_radius(c: float, tune: Dictionary, hub_mult: float = 1.0, base
 	var base := float(tune.get("light_base", 360.0)) * base_mult + minf(c, ready) / ready * float(tune.get("light_gain", 200.0))
 	var r := maxf(light_min(tune) * base_mult, base) + float(tune.get("over_glow", 60.0)) * maxf(0.0, c - ready) / ready
 	return r * hub_mult
-
-## `base` >= 0 replaces tuning "darkness" (per-location darkness, locations.json).
-## F5: dk = clamp(darkness × k_calm + ash_dark × ash_level, 0, max) × (1 − flash_dim × flash).
-static func darkness(tune: Dictionary, calm: bool = false, ash_level: int = 0, flash: float = 0.0, base: float = -1.0) -> float:
-	var k_calm := float(tune.get("darkness_calm", 0.55)) if calm else 1.0
-	var dk := clampf((base if base >= 0.0 else float(tune.get("darkness", 0.78))) * k_calm + float(tune.get("ash_dark", 0.08)) * float(ash_level),
-		0.0, float(tune.get("darkness_max", 0.95)))
-	return dk * (1.0 - float(tune.get("flash_dim", 0.9)) * clampf(flash, 0.0, 1.0))
 
 # ---------------- shape hit tests (§3.5) ----------------
 
