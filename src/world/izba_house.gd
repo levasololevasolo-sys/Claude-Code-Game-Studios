@@ -149,6 +149,33 @@ static func fit_rect(tex: Vector2, target: Rect2, max_skew: float = 1.25) -> Rec
 static func at_door(box: Rect2i, door_x: float, p: Vector2, c: float, reach: float = 40.0) -> bool:
 	return absf(p.x - door_x) <= reach and p.y >= (box.end.y - 2) * c and p.y <= box.end.y * c + c * 0.5
 
+## World x for a chest at `x` near a door at `door`: unchanged when it already
+## stands `clear` px off; else `clear` px to its own side of the door (left
+## when on it), then the other side, each only inside [lo, hi] and where
+## `free` (x -> bool) says it can stand; unchanged when neither fits. Pure (tested).
+static func clear_of_door(x: float, door: float, lo: float, hi: float, clear: float, free: Callable) -> float:
+	if absf(x - door) >= clear:
+		return x
+	var side := 1.0 if x > door else -1.0
+	for s: float in [side, -side]:
+		var nx := door + s * clear
+		if nx >= lo and nx <= hi and bool(free.call(nx)):
+			return nx
+	return x
+
+## Chest feet point `p` moved clear of this house's door (LR-9: the chest's
+## «E — открыть» must not sit on «E — войти»); `lr` checks the new spot's
+## floor. Points outside the house, and houses without a door, stay put.
+func clear_spot(p: Vector2, lr: LevelRoom) -> Vector2:
+	var hb := _house_px()
+	if _facade == null or not hb.grow(cell * 0.5).has_point(p - Vector2(0, 4)):
+		return p
+	var clear := float(_look().get("chest_clear", 160.0))
+	var free := func(nx: float) -> bool:
+		var c := lr.cell_of(Vector2(nx, p.y - 4.0))
+		return not lr.solid(c) and lr.floor_cell(c + Vector2i(0, 1))
+	return Vector2(clear_of_door(p.x, door_x(), hb.position.x + cell, hb.end.x - cell, clear, free), p.y)
+
 ## Builds one IzbaHouse per house of LevelRoom `lr` and adds them to it.
 static func attach(lr: LevelRoom) -> Array:
 	var out: Array = []

@@ -1055,6 +1055,9 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 		if ch.vault:
 			ch.seal = String((level.rooms[int(c.room)] as Dictionary).get("seal", ""))
 		ch.position = lr.cell_floor(c.c)
+		for h: Node in lr.get_children():
+			if h is IzbaHouse:
+				ch.position = (h as IzbaHouse).clear_spot(ch.position, lr)
 		add_child(ch)
 	for wl: Dictionary in level.walls:
 		var bw := BreakableWall.new()

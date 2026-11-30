@@ -36,6 +36,10 @@ ARTS = {
     "idol/birch": ("swamp/shrine_birch.png", 1.0),
 }
 MAX_H = 640
+# Boxes (x0, y0, x1, y1, fractions of the cut) of a cutaway taken back from its
+# facade where the painter added what the facade lacks: Morena's cutaway grew a
+# chimney the facade has not, so the roof there is the facade's own.
+FACADE_PATCH = {"morena": [(0.58, 0.0, 0.69, 0.21)]}
 # Where the door is drawn on a facade, as a fraction of the cut width (set by
 # eye): IzbaHouse puts the "E — войти" spot there.
 DOOR = {"swamp/facade": 0.5, "forest/facade": 0.495, "morena/facade": 0.40}
@@ -119,6 +123,12 @@ def main(repo):
             continue
         canvas = Image.open(os.path.join(rooms, ARTS[fac][0])).size
         im, _b = cut(src, ARTS[fac][1], boxes[fac], canvas)
+        if loc in FACADE_PATCH:
+            face = Image.open(os.path.join(rooms, ARTS[fac][0].replace('.png', '_cut.webp'))).convert('RGBA')
+            im = im.convert('RGBA')
+            for (x0, y0, x1, y1) in FACADE_PATCH[loc]:
+                b = (int(x0 * im.width), int(y0 * im.height), int(x1 * im.width), int(y1 * im.height))
+                im.paste(face.crop(b), b[:2])
         out = os.path.join(rooms, loc, "izba_cutaway_cut.webp")
         im.save(out, 'WEBP', quality=92, method=6)
         meta[loc + "/cutaway"] = {"tex": "res://assets/art/rooms/%s/izba_cutaway_cut.webp" % loc, "w": im.width, "h": im.height}

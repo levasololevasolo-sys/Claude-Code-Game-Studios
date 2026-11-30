@@ -73,3 +73,18 @@ func test_fork_idols_differ_inside_a_level() -> void:
 		got[ForkIdols.kind_for(fi, 7)] = true
 	# Assert: three different idols
 	assert_int(got.size()).is_equal(3)
+
+## LR-9: a chest by the door moves aside so its «E — открыть» does not sit on
+## «E — войти»; to its own side first, the other side when that one is blocked.
+func test_chest_at_the_door_moves_clear_of_it() -> void:
+	# Arrange: door at 780, house floor 560..1000, chests need 160 px
+	var free_all := func(_x: float) -> bool: return true
+	var left_blocked := func(x: float) -> bool: return x > 780.0
+	# Act / Assert
+	assert_float(IzbaHouse.clear_of_door(770.0, 780.0, 560.0, 1000.0, 160.0, free_all)).is_equal(620.0)
+	assert_float(IzbaHouse.clear_of_door(790.0, 780.0, 560.0, 1000.0, 160.0, free_all)).is_equal(940.0)
+	assert_float(IzbaHouse.clear_of_door(770.0, 780.0, 560.0, 1000.0, 160.0, left_blocked)).is_equal(940.0)
+	# far enough already: stays
+	assert_float(IzbaHouse.clear_of_door(600.0, 780.0, 560.0, 1000.0, 160.0, free_all)).is_equal(600.0)
+	# nowhere to go inside the house: stays
+	assert_float(IzbaHouse.clear_of_door(780.0, 780.0, 700.0, 860.0, 160.0, free_all)).is_equal(780.0)
