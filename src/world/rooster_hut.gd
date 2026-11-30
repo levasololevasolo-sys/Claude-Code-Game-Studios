@@ -233,7 +233,7 @@ func _draw_hud() -> void:
 		if t > 0.0 and chest and chest.is_open:
 			return
 	var hc := HudReveal.live()
-	if not HudReveal.timer(HudReveal.staged(), _rooms_seen.size(), hc):
+	if not HudReveal.timer(HudReveal.staged(), _rooms_seen.size(), hc, HudReveal.runs()):
 		return
 	var at := Vector2(960, 64)
 	_draw_timer_hint(font, at, hc)
