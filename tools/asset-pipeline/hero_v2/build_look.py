@@ -168,6 +168,11 @@ def build_anim(name, path, ref_stats=None, colour_match=True):
     rod = (tint > 60) & (o[..., 2] > 100)
     rod = rod | ((tint > 25) & (o[..., 2] > 50) & ndimage.binary_dilation(rod, iterations=5))
     rgba[..., 3] = np.where(ndimage.binary_dilation(rod, iterations=1), 0.0, rgba[..., 3])
+    # the hero has no painted magenta glow: background shut in between the
+    # arms and the head, off-white of the flat key (g ~64, batch 2 strike_3),
+    # is background too
+    bright = (np.minimum(o[..., 0], o[..., 2]) > 190) & (o[..., 1] < 110)
+    rgba[..., 3] = np.where(ndimage.binary_dilation(bright, iterations=1), 0.0, rgba[..., 3])
     cyan = cyan | ndimage.binary_opening((tint > 60) & (o[..., 2] > 100))
     lime = lime_mask(np.asarray(src).astype(np.float32))
     rgba[..., 3] = np.where(ndimage.binary_dilation(lime, iterations=2), 0.0, rgba[..., 3])
