@@ -211,7 +211,7 @@ func story_line(moment: String) -> String:
 		if not l.is_empty():
 			if bool(l.get("once", false)):
 				meta.story.said[String(l.id)] = true
-			return String(l.get("ru", ""))
+			return _chorus_first(l)
 	var lines: Dictionary = stats.get("lines", {})
 	match moment:
 		"defeat":
@@ -220,9 +220,37 @@ func story_line(moment: String) -> String:
 			return String(lines.get("hero_death", ""))
 	return pick_line(lines, moment, beaten_before)
 
-## The hero fell in the lair: the boss says its hero_death line over the body.
+## r4 ТЗ-WR-01: the rest of a multi-head line (Горыныч's chorus), shown one
+## part after another, line_gap s each, by _tick_line_queue (think ticks it, so
+## a pause stops it).
+var line_queue: Array[String] = []
+## Seconds one queued part stays up (dialogue.json chorus.part_gap_s).
+var line_gap: float = 1.6
+
+## The banner text of boss line row `l`: its `ru`, or for a chorus row its first
+## part «<head>: <words>» with the other parts queued.
+func _chorus_first(l: Dictionary) -> String:
+	var cfg := StoryRules.chorus_cfg()
+	var parts := StoryRules.chorus_parts(l, cfg)
+	line_queue.clear()
+	if parts.is_empty():
+		return String(l.get("ru", ""))
+	line_gap = StoryRules.chorus_gap(cfg)
+	for i in range(1, parts.size()):
+		line_queue.append(StoryRules.chorus_banner(parts[i]))
+	return StoryRules.chorus_banner(parts[0])
+
+## Shows the next queued chorus part once the current line has run out.
+func _tick_line_queue() -> void:
+	if line_t <= 0.0 and stage_line_next == "" and not line_queue.is_empty():
+		line = line_queue.pop_front()
+		line_t = line_gap
+
+## The hero fell in the lair: the boss says its hero_death line over the body
+## (an unfinished chorus queue is dropped first).
 func on_hero_died() -> void:
 	if not dead:
+		line_queue.clear()
 		say(story_line("hero_death"), stat("death_linger"))
 
 ## New boss node of location boss `id`: the row's "script" class (likho:
@@ -292,7 +320,7 @@ func _ready() -> void:
 	add_child(_fx)
 	_ui = Node2D.new()
 	_ui.top_level = true
-	_ui.z_index = Darkness.Z + 2
+	_ui.z_index = Ward.Z + 2
 	_ui.draw.connect(_draw_ui)
 	add_child(_ui)
 	bar = BossBar.attach(self)
@@ -411,6 +439,7 @@ func _dead_tick(dt: float) -> void:
 		return
 	_linger += dt
 	line_t -= dt
+	_tick_line_queue()
 	_redraw_fx()
 	if _linger >= stat("death_linger"):
 		queue_free()
@@ -443,6 +472,7 @@ func think(dt: float, hp_pos: Vector2) -> void:
 		return
 	t -= dt
 	line_t -= dt
+	_tick_line_queue()
 	drain_t -= dt
 	var dx := hp_pos.x - position.x
 	if st != "lunge":
@@ -706,23 +736,6 @@ func _hero_open() -> bool:
 
 # ---------------- light and drawing ----------------
 
-## Eyes, wind-up, and every hazard glow through the darkness (amulet-and-flare §3.9).
-func light_spots() -> Array[Vector4]:
-	var out := super()
-	var r := stat("hazard_glow_r")
-	var a := stat("hazard_glow_a")
-	var ground := ground()
-	for hz: Dictionary in hazards:
-		match String(hz.kind):
-			"clod":
-				out.append(Vector4(hz.p.x, hz.p.y, r, a))
-			"pend":
-				out.append(Vector4(float(hz.x), ground - 40.0, r, a))
-				out.append(Vector4(float(hz.x), stat("pend_top") + 80.0, r, a))
-			"wave":
-				out.append(Vector4(float(hz.x), ground - 20.0, r, a))
-	return out
-
 func _redraw_fx() -> void:
 	if _fx:
 		_fx.queue_redraw()
@@ -862,7 +875,7 @@ func bar_info() -> Dictionary:
 func bubble_anchor() -> Vector2:
 	return position + Vector2(0, -h * maxf(vis_scale, 1.0) - 16.0)
 
-## Over-the-darkness world layer: only the Навь entry ring now (the bar, the
+## Over-the-room world layer: only the Навь entry ring now (the bar, the
 ## name and the line moved to the screen BossBar, UX-5).
 func _draw_ui() -> void:
 	# CD-5 / SD-02: no «Слабость:» line; the remedies' glyphs float over the
@@ -1131,7 +1144,7 @@ func stage_lore(k: int, mark: bool = true) -> String:
 					meta.story.said[String(l.id)] = true
 				else:
 					stage_line_next_id = String(l.id)
-			return String(l.get("ru", ""))
+			return _chorus_first(l)
 	return ""
 
 ## Enters Навья стадия `k`: the phase-change beat (roar, the stage line, hitstop,
@@ -1157,10 +1170,27 @@ func _enter_stage(k: int) -> void:
 	# the stage row's entry line first, then the story layer's lore line
 	# (navi_boss_lines.json _note: «after the stage entry line»)
 	var own := String(stage_row.get("line", ""))
+	var own_rest: Array[String] = []
+	if stage_row.get("line_parts") is Array:  # r4 ТЗ-WR-01: a chorus stage line
+		own = _chorus_first({ "parts": stage_row.line_parts })
+		own_rest = line_queue.duplicate()
+	line_queue.clear()
 	stage_line_next_id = ""
 	var story := stage_lore(k, own == "")
 	say(own if own != "" else story)
 	stage_line_next = story if own != "" else ""
+	if not own_rest.is_empty():
+		# the chorus entry line plays whole, then the story line joins the queue
+		var rest: Array[String] = own_rest.duplicate()
+		if story != "":
+			rest.append(story)
+			rest.append_array(line_queue)
+		line_queue = rest
+		stage_line_next = ""
+		var sm: MetaState = _meta()
+		if stage_line_next_id != "" and sm != null:
+			sm.story.said[stage_line_next_id] = true
+		stage_line_next_id = ""
 	if finisher_on and k >= stage_rows.size():
 		BossFinisher.show_hint(self)
 	if world:
@@ -1178,6 +1208,7 @@ func navi_think(dt: float, hp_pos: Vector2) -> bool:
 		return false
 	t -= dt
 	line_t -= dt
+	_tick_line_queue()
 	drain_t -= dt
 	stage_ring_t -= dt
 	if line_t <= 0.0 and stage_line_next != "":

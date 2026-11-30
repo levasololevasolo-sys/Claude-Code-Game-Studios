@@ -995,7 +995,8 @@
     "hp_share": 0.25,
     "rest": 1.0,
     "fast": 1.45,
-    "line": "С: Срубишь одну… Л: …три вырастут. П: Считай!",
+    "line": "Срубишь одну… …три вырастут. Считай!",
+    "line_parts": [{"head": "mid", "text": "BOSS_NV_GOR_REGROW_P1", "ru": "Срубишь одну…"}, {"head": "left", "text": "BOSS_NV_GOR_REGROW_P2", "ru": "…три вырастут."}, {"head": "right", "text": "BOSS_NV_GOR_REGROW_P3", "ru": "Считай!"}],
     "regrow": {
      "down_time": 3.0,
      "hp_heal": 0.0,

@@ -138,7 +138,7 @@ func _run() -> void:
 	if String(Tune.table("locations").get("5", {}).get("lib", "")) == "koschei":
 		await _koschei()
 	FileAccess.open(out_dir.path_join("late-shots-log.txt"), FileAccess.WRITE).store_string("\n".join(_log) + "\n")
-	get_tree().quit()
+	CheckExit.quit(self)
 
 ## Кощеево царство shots (LD-2 / LD-3); filled by those passes.
 func _koschei() -> void:

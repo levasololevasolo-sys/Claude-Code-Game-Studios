@@ -1114,7 +1114,7 @@ func _finish() -> void:
 		bf.close()
 	_shot("end.png")
 	await get_tree().create_timer(0.2, true, false, true).timeout
-	get_tree().quit()
+	CheckExit.quit(self)
 
 # ---------------- shared run log (qa-lead.md, schema 1) ----------------
 
@@ -1218,12 +1218,12 @@ func _on_hero_died(hit: Hit) -> void:
 	var wind := -1
 	if e and _wind_start.has(e.get_instance_id()):
 		wind = roundi((_game_frames - int(_wind_start[e.get_instance_id()])) * 1000.0 / 60.0)
-	var dk: Variant = world.darkness.base if world.darkness else null
+	var dk: Variant = world.ward.light_r if world.ward else null
 	_jl_ev("death", { "killer_id": d.run.killer_id if d.run else "", "hit_kind": Hit.Kind.keys()[hit.kind] if hit else "",
 		"damage": hit.dmg if hit else 0.0, "hp_before": (hit.dmg if hit else 0.0) + maxf(0.0, world.player.hp if world.player else 0.0),
 		"killer_on_screen": e != null and view.has_area() and view.intersects(e.hurt_rect()),
 		"killer_lit": e.revealed() if e else null, "windup_ms": wind, "iframes_left_ms": null,
-		"dark_mutator": null, "darkness": dk, "hits_last_3s": _hits3.size(), "loc": d.run.tier if d.run else 0,
+		"dark_mutator": null, "ward_r": dk, "hits_last_3s": _hits3.size(), "loc": d.run.tier if d.run else 0,
 		"room_k": d.run.room_k if d.run else 0, "god": god, "assist": _run_assist,
 		"killer_st": String(e.st) if e else "", "killer_phase": int(e.get("phase")) if e and e.get("phase") != null else 0 })
 

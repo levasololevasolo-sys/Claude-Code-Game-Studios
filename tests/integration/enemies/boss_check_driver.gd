@@ -13,6 +13,10 @@ extends Node
 ## her inside the check's time budget).
 const BLOW: float = 34.0
 const BLOW_GAP: int = 30
+## Every boss id the check has a script for (QL-03). Must equal the keys of
+## bosses.json (boss_check_ids_test.gd); an id outside it is a FAIL, never a
+## silent run of another boss's script.
+const SCENARIOS: Array[String] = ["kikimora", "likho", "morena", "gorynych", "koschei", "yaga"]
 
 var out_dir: String = "user://boss_check"
 ## Boss row id: `--boss=<id>` (kikimora default, likho = Лихо Одноглазое on tier 2,
@@ -28,6 +32,10 @@ func _ready() -> void:
 	_w = get_parent() as World
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	_run.call_deferred()
+
+## True when `id` (exact case, no normalisation) has a scripted fight here.
+static func is_known_id(id: String) -> bool:
+	return SCENARIOS.has(id)
 
 func _note(s: String) -> void:
 	print("[boss-check] ", s)
@@ -86,6 +94,19 @@ func _run() -> void:
 		var nd: Node = (load("res://tests/integration/enemies/navi_boss_check_driver.gd") as GDScript).new()
 		nd.set("out_dir", out_dir)
 		_w.add_child(nd)
+		queue_free()
+		return
+	if not is_known_id(boss_id):
+		_ok(false, "unknown boss id '%s': no scripted fight" % boss_id)
+		_finish()
+		return
+	if boss_id == "yaga":
+		# Yaga's three modes have their own live check (boss_fight_check_driver.gd,
+		# the `fight-yaga` log); the generic path below is Kikimora's script only.
+		var fd: Node = (load("res://tests/integration/enemies/boss_fight_check_driver.gd") as GDScript).new()
+		fd.set("out_dir", out_dir)
+		fd.set("boss_id", "yaga")
+		_w.add_child(fd)
 		queue_free()
 		return
 	if boss_id == "likho":
@@ -175,7 +196,7 @@ func _finish() -> void:
 	var f := FileAccess.open(out_dir.path_join("boss-check-log.txt" if boss_id == "kikimora" else "boss-check-%s-log.txt" % boss_id), FileAccess.WRITE)
 	f.store_string("\n".join(_lines) + "\n")
 	f.close()
-	get_tree().quit(1 if _fails > 0 else 0)
+	CheckExit.quit(self, 1 if _fails > 0 else 0)
 
 func _distinct(a: Array) -> int:
 	var seen := {}
@@ -185,7 +206,7 @@ func _distinct(a: Array) -> int:
 
 ## Лихо Одноглазое (enemies-and-elites §3.10): tier 2 (forest look), intro line,
 ## the gaze beam and the woe zones seen, summons, rage below 50% and the
-## darkness (hero light at light_min while the eye glows), 4 different attacks,
+## «уходит в Навь» phase (the ward at light_min while the eye glows), 4 different attacks,
 ## death line and cleanup. Saves boss-likho-intro/-phase2/-dead.png.
 func _run_likho(id: String = "likho") -> void:
 	_w.tier = 2
@@ -236,7 +257,7 @@ func _run_likho(id: String = "likho") -> void:
 	ok = await _fight(func() -> bool: return lk.dark_state == "dark" and lk.dark_left < float(row.dark_time) - float(row.dark_fade) - 0.1, 900, 0.0)
 	await _frames(2)
 	var lmin := AmuletRules.light_min(Tune.data)
-	_ok(ok and absf(_w.darkness.light_r - lmin) < 1.0, "lights out: hero light %d (light_min %d)" % [_w.darkness.light_r, lmin])
+	_ok(ok and absf(_w.ward.light_r - lmin) < 1.0, "Лихо уходит в Навь: ward %d (light_min %d)" % [_w.ward.light_r, lmin])
 	p.position.x = _boss.position.x - 320.0
 	ok = await _fight(func() -> bool: return lk.dark_state == "dark" and (_boss.is_winding() or not _boss.hazards.is_empty()), 600, 0.0)
 	await _shot("boss-%s-phase2.png" % id)

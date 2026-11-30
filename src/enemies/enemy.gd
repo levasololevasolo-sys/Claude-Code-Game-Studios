@@ -96,7 +96,7 @@ var show_state: bool = false
 var rng: RandomNumberGenerator
 ## Shots fired while not in a world (tests read and free them).
 var orphan_shots: Array[EnemyShot] = []
-## Eye points in local space recorded by the last _draw_eyes() (light_spots()).
+## Eye points in local space recorded by the last _draw_eyes().
 var eye_pts: Array[Vector2] = []
 var eye_size: float = 0.0
 ## God statuses on this enemy (gods-and-runes §3.7). Created in setup().
@@ -297,17 +297,25 @@ var first_lit: bool = false
 static func first_nav_dmg(dmg: float, hp_now: float, lit_once: bool) -> float:
 	return dmg if lit_once else minf(dmg, maxf(0.0, hp_now - 1.0))
 
-## True unless this is a Навья creature outside every light (NavLight.revealed).
-func revealed() -> bool:
-	return not is_nav() or world.nav_light.revealed(center())
+## True for what can hide outside the amulet's ward: a Навья creature, or an
+## enemy that caps the ward right now (Лихо «уходит в Навь», the snow veil).
+func veiled_kind() -> bool:
+	if world == null or world.nav_light == null:
+		return false
+	return is_nav() or light_cap() > 0.0
 
-## Fades the body toward the silhouette colour outside light (telegraph and eyes
-## are drawn above the darkness, so they stay readable).
+## True unless this enemy is veiled and outside every light (NavLight.revealed).
+func revealed() -> bool:
+	return not veiled_kind() or world.nav_light.revealed(center())
+
+## Fades the body toward the ghost silhouette outside the ward (telegraph and
+## eyes are drawn on their own layers, so they stay readable).
 func _nav_look(dt: float) -> void:
 	var c: Dictionary = world.nav_light.cfg
 	nav_k = move_toward(nav_k, 0.0 if revealed() else 1.0, float(c.fade) * dt)
 	var sil := Color(String(c.silhouette))
-	modulate = Color.WHITE.lerp(Color(sil, float(c.silhouette_a)), nav_k)
+	var a := float(c.silhouette_a) if is_nav() else float(c.get("veil_a", 0.45))
+	modulate = Color.WHITE.lerp(Color(sil, a), nav_k)
 
 ## CD-4: notes the first Flare / spark light on the first-run Навий and says Сова's line once it wakes.
 func _first_nav_tick() -> void:
@@ -763,7 +771,7 @@ func _nick(n: int) -> void:
 func parried(from_x: float) -> String:
 	if dead:
 		return ""
-	# Unrevealed Навь slips through a parry in the dark (overhaul plan Б-4).
+	# Unrevealed Навь slips through a parry outside the ward (overhaul plan Б-4).
 	if not revealed():
 		return "dark"
 	var s := ParryRules.stun_for(boss, Tune.data)
@@ -916,10 +924,10 @@ func _physics_process(dt: float) -> void:
 		dt *= world.time_mult()
 	if _brk and not dead:
 		_brk.tick(dt)
-	if is_nav():
+	if nav_k > 0.0 or veiled_kind():
 		_nav_look(dt)
-		if has_meta(&"first_nav"):
-			_first_nav_tick()
+	if is_nav() and has_meta(&"first_nav"):
+		_first_nav_tick()
 	anim += dt
 	flash -= dt
 	# CD-3: the wind-up glow counts as «seen» for unseen_grace s after it ends.
@@ -1054,58 +1062,29 @@ func _touch_hero() -> void:
 
 # ---------------- drawing helpers (placeholder art) ----------------
 
-## Soft light spot (wind-ups and shots glow through darkness, amulet-and-flare §3).
+## Soft light spot (wind-ups and shots glow, amulet-and-flare §3).
 func _draw_glow(at: Vector2, radius: float, c: Color, alpha: float) -> void:
 	for i in 6:
 		var k := 1.0 - float(i) / 6.0
 		draw_circle(at, radius * k, Color(c, alpha * 0.18))
 
 ## Cap of the hero's light radius this enemy imposes, px (0 = none; Лихо's
-## «гаснет свет», enemies-and-elites §3.10). Darkness takes the smallest cap.
+## «уходит в Навь», enemies-and-elites §3.10). The Ward takes the smallest cap;
+## while it is > 0 the enemy is veiled outside the ward like a Навья creature.
 func light_cap() -> float:
 	return 0.0
 
-## What glows through the darkness (amulet-and-flare §3.9): Vector4(x, y, radius,
-## strength) in world space. Eyes always at full strength; the wind-up adds a
-## windup_glow_r spot at windup_glow_a over the body.
-func light_spots() -> Array[Vector4]:
-	var out: Array[Vector4] = []
-	if navi_hidden:
-		# Law 20: only the two eye glints over the earth read in the dark.
-		for s in [-1.0, 1.0]:
-			out.append(Vector4(position.x + s * w * 0.14, position.y - 12.0, 26.0, 1.0))
-		return out
-	if navi_down >= 0.0:
-		var bc := center()
-		out.append(Vector4(bc.x, bc.y, maxf(w, h) * 0.9, 0.8))  # law 13: the glowing body
-	var r := eye_size * Tune.f("eye_glow_mult")
-	for p: Vector2 in eye_pts:
-		out.append(Vector4(position.x + p.x, position.y + p.y, r, 1.0))
-	if is_winding():
-		# CD-3: the whole body glows for the whole wind-up, big enemies too.
-		var c := center()
-		out.append(Vector4(c.x, c.y, LightRules.windup_glow_r(w, h, Tune.data), Tune.f("windup_glow_a")))
-	elif is_nav() and world.nav_light.reveal_t > 0.0:
-		# CD-2: a Flare-revealed Навий glows, so the reveal is seen, not only counted.
-		var bc := center()
-		out.append(Vector4(bc.x, bc.y, maxf(w, h) * 0.9, 0.8))
-	return out
-
-## True when the hero's light (circle, sparks, braziers, a Flare's reveal) reaches
-## this enemy's centre. Read by the rim (CD-3), the weakness rule (CD-5) and the
-## unseen-hit count (CD-3).
+## True when this enemy stands in the light: always, unless it can hide
+## outside the ward (veiled_kind) and is not revealed now. Read by the rim
+## (CD-3), the weakness rule (CD-5) and the unseen-hit count (CD-3).
 func in_light() -> bool:
 	if world == null or world.player == null or not is_instance_valid(world.player):
 		return true
-	if world.nav_light and world.nav_light.reveal_t > 0.0:
-		return true
-	var r := world.darkness.light_r if world.darkness else 1.0e9
-	var extra: Array[Vector3] = world.nav_light.circles() if world.nav_light else ([] as Array[Vector3])
-	return NavLight.in_light(center(), world.player.position - Vector2(0, Player.H / 2.0), r, extra)
+	return revealed()
 
 ## Two glowing eyes of the kind's colour; closed slits while asleep. `flip` is the
 ## x scale of the current draw transform (kinds that mirror with face pass it),
-## so the recorded eye points for light_spots() are in plain local space.
+## so the recorded eye points are in plain local space.
 func _draw_eyes(a: Vector2, b: Vector2, size: float, flip: float = 1.0) -> void:
 	if head_off:
 		eye_pts.clear()

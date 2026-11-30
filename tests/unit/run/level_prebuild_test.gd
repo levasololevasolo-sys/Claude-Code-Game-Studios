@@ -24,3 +24,24 @@ func test_worker_thread_builds_the_same_level_as_in_place() -> void:
 	WorkerThreadPool.wait_for_task_completion(task)
 	assert_int(hash(holder[0])).is_equal(hash(here))
 	assert_int((holder[0].rooms as Array).size()).is_equal((here.rooms as Array).size())
+
+# EP-02 (r4 package 47): the knight's tier lives in RunState, so a new run in
+# the same session starts with no knight stood, and an old save reads -1.
+func test_key_does_not_depend_on_the_previous_run() -> void:
+	var d: RunDirector = auto_free(RunDirector.new())
+	var old := RunState.new()
+	d.run = old
+	d.knight_tier = 1  # the knight stood on tier 1 in the ending run
+	assert_int(old.knight_tier).is_equal(1)
+	d.run = RunState.new()  # the next run of the same session
+	assert_int(d.knight_tier).is_equal(-1)
+	d.run = null  # summary / base: no run
+	assert_int(d.knight_tier).is_equal(-1)
+
+func test_knight_tier_survives_save_and_old_save_reads_minus_one() -> void:
+	var r := RunState.new()
+	r.knight_tier = 2
+	assert_int(RunState.from_dict(r.to_dict()).knight_tier).is_equal(2)
+	var old := r.to_dict()
+	old.erase("knight_tier")
+	assert_int(RunState.from_dict(old).knight_tier).is_equal(-1)

@@ -557,27 +557,6 @@ func check_moment() -> String:
 
 # ---------------- drawing ----------------
 
-func light_spots() -> Array[Vector4]:
-	var out := super()
-	var g := ground()
-	match mode:
-		"hut":
-			out.append(Vector4(position.x, g - stat("window_y"), 120.0, 0.85))
-			out.append(Vector4(position.x, g - stat("hut_h") * 0.5, stat("hut_w") * 0.8, 0.45))
-		"stupa":
-			out.append(Vector4(position.x, position.y - 60.0, 150.0, 0.6))
-		_:
-			out.append(Vector4(position.x, position.y - h * 0.5, 120.0, 0.5))
-	for hz: Dictionary in hazards:
-		match String(hz.kind):
-			"puddle":
-				out.append(Vector4(float(hz.x), g - 10.0, stat("puddle_w") * 0.6, 0.6))
-			"fire":
-				out.append(Vector4(float(hz.x), g - 20.0, 40.0, 0.7))
-			"flask", "crow":
-				out.append(Vector4((hz.p as Vector2).x, (hz.p as Vector2).y, 50.0, 0.7))
-	return out
-
 ## Sheet anim for the current state.
 func sheet_anim() -> String:
 	match mode:

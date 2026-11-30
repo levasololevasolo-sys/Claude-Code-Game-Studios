@@ -160,7 +160,7 @@ func _run() -> void:
 	f.store_string("\n".join(summary) + "\n")
 	f.close()
 	_note("done")
-	get_tree().quit()
+	CheckExit.quit(self)
 
 ## gods-expansion §3.3-3.11: Khors orbit disks on a dash, Dazhbog's sun, the
 ## Semargl dog and Mokosh's thread, all at once on three dummies.

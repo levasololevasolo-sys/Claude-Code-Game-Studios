@@ -205,7 +205,16 @@ func _run() -> void:
 	var offer := StoryRules.gor_choice_offer(m, StoryRules.boss_bank(), 3)
 	_check(String(offer.get("id", "")) == "gor_choice", "the Змей's choice is due after win 4 (%s)" % offer.get("id", ""))
 	_d.call("_gor_choice", offer)
-	var box_ok := await _wait(func() -> bool: return _d.screen is DialogueBox and (_d.screen as DialogueBox).options.size() == 2, 300)
+	# r4 ТЗ-WR-01: the heads speak one box each first; read them through
+	# (close each line box), the two buttons come with the last part.
+	var heads := [0]
+	var box_ok := await _wait(func() -> bool:
+		var b := _d.screen as DialogueBox
+		if b != null and b.options.is_empty() and b.is_inside_tree() and not b.is_queued_for_deletion():
+			heads[0] += 1
+			b.close()
+		return b != null and b.options.size() == 2, 600)
+	_note("  chorus: %d head line(s) before the choice" % heads[0])
 	_check(box_ok, "the choice shows two buttons")
 	if box_ok:
 		await _frames(20)
@@ -223,4 +232,4 @@ func _finish() -> void:
 	var f := FileAccess.open(out_dir.path_join("navi-story-check-log.txt"), FileAccess.WRITE)
 	f.store_string("\n".join(_log) + "\n")
 	f.close()
-	get_tree().quit(1 if _fail > 0 else 0)
+	CheckExit.quit(self, 1 if _fail > 0 else 0)

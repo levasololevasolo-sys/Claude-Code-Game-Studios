@@ -321,18 +321,6 @@ func check_moment() -> String:
 
 # ---------------- drawing ----------------
 
-func light_spots() -> Array[Vector4]:
-	var out := super()
-	var g := ground()
-	if st in ["under", "surface_w"]:
-		out.append(Vector4(rip_x, g - water, 90.0, 0.9))
-	for hz: Dictionary in hazards:
-		if hz.kind == "strand":
-			out.append(Vector4(float(hz.x), (position.y + g) * 0.5, 70.0, 0.6))
-	if phase >= 3 and st in ["hang", "strand_w", "drop_w"]:
-		out.append(Vector4(position.x, position.y + h * 0.5, 120.0, 0.6))
-	return out
-
 func _draw_fx() -> void:
 	super()
 	var g := ground()
