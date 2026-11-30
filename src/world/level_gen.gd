@@ -1158,6 +1158,17 @@ static func depth_band(y: int, h: int, bottom: int, t: Dictionary) -> int:
 		return 2
 	return 1
 
+## Depth band of a room by the module row of its floor (sign-off §2.6: the
+## mobs stand on the floor): 0 while the floor row is above band0_rows, 2 from
+## band_deep_frac of the level's depth. Pure.
+static func floor_band(y: int, h: int, bottom: int, t: Dictionary) -> int:
+	var fy := y + h - 1
+	if fy < int(t.get("band0_rows", 2)):
+		return 0
+	if float(fy) >= float(bottom) * float(t.get("band_deep_frac", 0.6)):
+		return 2
+	return 1
+
 ## Plain-data level: rooms [{i, id, kind, x, y, w, h (modules, origin at the
 ## level's top-left module), role, sec, path, band, used, entry, trail, sealed}],
 ## edges [[a, b, kind, sock_a, sock_b]], forks [{room, junction, trails: [{sock,
@@ -1221,7 +1232,7 @@ static func _export(st: St, lib: Dictionary, tier: int, t: Dictionary, opts: Dic
 				sealed.append(s)
 		rooms.append({ "i": r.i, "id": String(r.t.id), "name": String(r.t.get("name", "")), "kind": String(r.t.kind), "seal": String(r.t.get("seal", "")),
 			"x": r.x + ox, "y": r.y + oy, "w": int(r.t.w), "h": int(r.t.h), "role": r.role, "sec": r.sec, "path": r.path,
-			"band": depth_band(r.y, int(r.t.h), maxy, t), "used": r.used.keys(), "entry": r.entry, "trail": r.trail.duplicate(), "sealed": sealed,
+			"band": depth_band(r.y, int(r.t.h), maxy, t), "floor_band": floor_band(r.y, int(r.t.h), maxy, t), "used": r.used.keys(), "entry": r.entry, "trail": r.trail.duplicate(), "sealed": sealed,
 			"landmark": is_landmark(r.t), "sky": is_sky(r.t), "sky_rows": int(r.t.get("sky_rows", 0)) if is_sky(r.t) else 0,
 			"tags": (r.t.get("tags", []) as Array).duplicate() })
 	if st.surface:
@@ -1347,8 +1358,16 @@ static func socket_cells(r: R, s: String, mw: int, mh: int, ox: int, oy: int) ->
 ## then the first in order), -1 when there are no packs. Pure.
 static func first_combat_pack(packs: Array) -> int:
 	var best := -1
+	# LR-16 / sign-off §2.4: the first pack of 3+ that is no lone spot (ambush,
+	# mini-scene); any first pack when the level has none.
+	var big := false
+	for p: Dictionary in packs:
+		if int(p.get("size", 0)) >= 3 and String(p.get("spot", "")) == "":
+			big = true
 	for i in packs.size():
 		var p: Dictionary = packs[i]
+		if big and (int(p.get("size", 0)) < 3 or String(p.get("spot", "")) != ""):
+			continue
 		if best < 0 or int(p.k) < int(packs[best].k) or (int(p.k) == int(packs[best].k) and int(p.room) < int(packs[best].room)):
 			best = i
 	return best
@@ -1367,13 +1386,32 @@ static func _fill(st: St, out: Dictionary, tier: int, t: Dictionary, opts: Dicti
 	var chests: Array = []
 	var budget_max := int(t.get("trail_budget_base", 6)) + int(t.get("trail_budget_tier", 2)) * (tier - 1)
 	var trail_sum := {}
+	var by_rows := t.has("room_mobs")
+	if by_rows:
+		stage_roles(out)  # the mob rows read the stage (zaslon / elite)
+	var fight_n := 0
 	for room: Dictionary in out.rooms:
 		var ri := int(room.i)
 		var k := 1 if int(room.sec) == 0 else int(room.sec) + 1
 		var tkey := str(room.trail) if not (room.trail as Array).is_empty() else "room%d" % ri
+		if by_rows:
+			var made := _room_mobs(room, by_room.get(ri, []), out, tier, k, t, rng, fight_n, opts)
+			if not made.is_empty():
+				fight_n += 1
+			for pk: Dictionary in made:
+				var used := int(trail_sum.get(tkey, 0))
+				if used + int(pk.size) > budget_max:
+					pk.size = budget_max - used
+					if int(pk.size) < 1:
+						continue
+				trail_sum[tkey] = used + int(pk.size)
+				pk["trail"] = room.trail
+				packs.append(pk)
 		for m: Dictionary in by_room.get(ri, []):
 			match String(m.ch):
 				"E":
+					if by_rows:
+						continue  # LR-12: made by _room_mobs above
 					var size := 2 if tier == 1 and k == 1 else clampi(RoomGen.pack_base(k, tier) + rng.randi_range(0, 1), 2, 8)
 					# F5: the trail's packs share trail_budget_max; the pack that overflows
 					# is cut (not below 2), markers past the budget stay empty.
@@ -1395,6 +1433,10 @@ static func _fill(st: St, out: Dictionary, tier: int, t: Dictionary, opts: Dicti
 					var rich := String(room.kind) == "secret"
 					if rich or String(room.kind) == "nook" or rng.randf() < float(t.get("chest_chance", 0.5)):
 						chests.append({ "c": m.c, "rich": rich, "room": ri })
+	# Sign-off §2.7: flyers in at most flyer_room_share of the fight rooms; the F
+	# marks of the other rooms are dropped (rooms without a fight keep none).
+	if by_rows:
+		_cap_flyers(out, packs, float(t.get("flyer_room_share", 0.35)), rng)
 	# Витки law 6 (navi-turns.md §3.5): the first combat room of the location holds
 	# a guaranteed elite: the first member of its first pack (lowest k, then room).
 	if bool(opts.get("first_elite", false)):
@@ -1471,6 +1513,223 @@ static func _fill(st: St, out: Dictionary, tier: int, t: Dictionary, opts: Dicti
 	out.elites_ok = bool(opts.get("elites_ok", false))
 	stage_roles(out)
 	out.encounters = assign_encounters(out, t, tier, st.rng.seed * 53 + 11)
+
+## LR-12 (game-designer sign-off 2026-11-30 §3): the level.room_mobs row of
+## `room`: the stage first (zaslon, elite), then the room: a room with only
+## mini-scene marks is "mini", a yard "khutor", shafts and climbs "shaft", an
+## open corridor "open", else its kind (corr when the kind has no row). Pure.
+static func mob_row(room: Dictionary, chs: Array, t: Dictionary) -> String:
+	var rows: Dictionary = t.get("room_mobs", {})
+	var stage := String(room.get("stage", ""))
+	if stage in ["zaslon", "elite"] and rows.has(stage):
+		return stage
+	var only_m := not chs.is_empty()
+	for ch: String in chs:
+		if ch != "m":
+			only_m = false
+	if only_m:
+		return "mini"
+	var kind := String(room.kind)
+	match kind:
+		"yard":
+			return "khutor"
+		"shaft", "climb", "transition":
+			return "shaft"
+		"corr":
+			return "open" if bool(room.get("sky", false)) else "corr"
+	return kind if rows.has(kind) else "corr"
+
+## [low, high] mobs of row `row` in depth band `band` (0 surface, 1 roots,
+## 2 deep; the nearest band the row has) with the tier shift (not for the fixed
+## rows), clamped to room_mobs_floor..room_mobs_cap. Pure.
+static func mob_range(row: String, band: int, tier: int, t: Dictionary) -> Vector2i:
+	var r: Dictionary = (t.get("room_mobs", {}) as Dictionary).get(row, {})
+	var names: Array[String] = ["surface", "roots", "deep"]
+	var pair: Array = []
+	for d in [0, -1, 1, -2, 2]:
+		var b := clampi(band + int(d), 0, 2)
+		if r.has(names[b]):
+			pair = r[names[b]]
+			break
+	if pair.size() < 2:
+		return Vector2i(0, 0)
+	var lo := int(pair[0])
+	var hi := int(pair[1])
+	if not row in (t.get("room_mobs_fixed", []) as Array):
+		var sh: Array = (t.get("room_mobs_tier", {}) as Dictionary).get(str(tier), [0, 0])
+		lo += int(sh[0])
+		hi += int(sh[1])
+		lo = maxi(lo, int(t.get("room_mobs_floor", 2)))
+	hi = mini(hi, int(t.get("room_mobs_cap", 10)))
+	return Vector2i(mini(lo, hi), hi)
+
+## LR-10 / LR-12 / LR-13: the packs of one room. N mobs are rolled from the
+## room's row; the lone marks take theirs first (e and N one each, A 1-3, m
+## 1-2), the rest is split over the E marks (at most pack_point_max a point,
+## a pack of pack_split_at or more on two points). Each lone mark is a pack
+## with "spot" = its letter (the World places it: N an archer, A hidden, m
+## asleep). An ambush is a plain e in a room of 5+ mobs and on tier 1 in the
+## first two fight rooms (a mini-scene there). Marks too close to the door
+## the hero comes in by are moved away (entry_gap cells). Elites only in E
+## packs, one a room (two in the elite fight).
+static func _room_mobs(room: Dictionary, marks: Array, out: Dictionary, tier: int, k: int, t: Dictionary,
+		rng: RandomNumberGenerator, fight_n: int, opts: Dictionary) -> Array:
+	var es: Array = []
+	var lone: Array = []
+	var chs: Array = []
+	for m: Dictionary in marks:
+		var ch := String(m.ch)
+		if ch == "E":
+			es.append(m)
+			chs.append(ch)
+		elif ch in ["e", "N", "A", "m"]:
+			lone.append(m)
+			chs.append(ch)
+	if chs.is_empty():
+		return []
+	var row := mob_row(room, chs, t)
+	var rg := mob_range(row, int(room.get("floor_band", room.get("band", 1))), tier, t)
+	var n := rng.randi_range(rg.x, rg.y)
+	var res: Array = []
+	var gap_cells := int(t.get("entry_gap", 8))
+	for m: Dictionary in lone:
+		if n <= 0:
+			break
+		var ch := String(m.ch)
+		var size := 1
+		if ch == "A":
+			if n >= 5:
+				ch = "e"
+			elif tier == 1 and fight_n < 2:
+				ch = "m"
+			else:
+				size = mini(rng.randi_range(1, 3), n)
+		if ch == "m":
+			size = mini(rng.randi_range(1, 2), n)
+		var c := entry_shift(out, room, m.c, gap_cells + (4 if ch == "N" else 0))
+		if near_entry(out, room, c, gap_cells):
+			continue  # the floor ends by the door: its mobs go to the packs
+		n -= size
+		res.append({ "room": int(room.i), "c": c, "size": size, "k": k, "elites": [], "spot": ch })
+	if not es.is_empty() and n > 0:
+		var per := int(t.get("pack_point_max", 4))
+		var split := int(t.get("pack_split_at", 4))
+		var pts: Array = []
+		for m: Dictionary in es:
+			var c := entry_shift(out, room, m.c, gap_cells)
+			if not near_entry(out, room, c, gap_cells):
+				pts.append(c)
+		if pts.is_empty():
+			# Every E is by the door: the pack stands on the one farthest from it.
+			var door_x := int(room.x) * int(out.module_w)
+			if String(room.get("entry", "")).begins_with("R"):
+				door_x += int(room.w) * int(out.module_w) - 1
+			for m: Dictionary in es:
+				var c2 := entry_shift(out, room, m.c, gap_cells)
+				if pts.is_empty() or absi(c2.x - door_x) > absi((pts[0] as Vector2i).x - door_x):
+					pts = [c2]
+		# One E and a big pack: the second point stands 6 cells further from the door.
+		if pts.size() == 1 and n >= split:
+			var p2 := _second_point(out, room, pts[0])
+			if p2.x >= 0:
+				pts.append(p2)
+		var left := n
+		var sizes: Array = []
+		for i in pts.size():
+			var share := ceili(float(left) / float(pts.size() - i))
+			share = mini(share, per)
+			sizes.append(share)
+			left -= share
+		var elite_cap := 2 if String(room.get("stage", "")) == "elite" else 1
+		var elites_n := 0
+		for i in pts.size():
+			if int(sizes[i]) <= 0:
+				continue
+			var elites: Array = []
+			if bool(opts.get("elites_ok", false)):
+				for j in int(sizes[i]):
+					if elites_n < elite_cap and elites.size() < int(t.get("elite_max", 2)) and rng.randf() < float(t.get("elite_chance", 0.18)) * 0.5:
+						elites.append(j)
+						elites_n += 1
+			res.append({ "room": int(room.i), "c": pts[i], "size": int(sizes[i]), "k": k, "elites": elites, "spot": "" })
+	return res
+
+## Drops F marks so that at most `share` of the fight rooms (rooms with a pack)
+## hold a flyer; the rooms kept are picked at random. Marks of rooms without a
+## pack go too (a flyer alone is no fight room).
+static func _cap_flyers(out: Dictionary, packs: Array, share: float, rng: RandomNumberGenerator) -> void:
+	var fight := {}
+	for p: Dictionary in packs:
+		fight[int(p.room)] = true
+	var with_f: Array = []
+	for m: Dictionary in out.marks:
+		if String(m.ch) == "F" and fight.has(int(m.room)) and not int(m.room) in with_f:
+			with_f.append(int(m.room))
+	shuffle(with_f, rng)
+	var keep := {}
+	var n := roundi(float(fight.size()) * share)
+	for i in mini(n, with_f.size()):
+		keep[with_f[i]] = true
+	out.marks = (out.marks as Array).filter(func(m: Dictionary) -> bool: return String(m.ch) != "F" or keep.has(int(m.room)))
+
+## LR-13: cell `c` of `room` moved along its floor so it stands at least
+## `gap` cells from the room's entry door (the socket the main way comes in
+## by); unchanged when the floor there does not reach, or the door is not on
+## that floor's side. Pure.
+static func entry_shift(out: Dictionary, room: Dictionary, c: Vector2i, gap: int) -> Vector2i:
+	var ent := String(room.get("entry", ""))
+	if ent == "" or not ent[0] in ["L", "R"]:
+		return c
+	var mw := int(out.module_w)
+	var mh := int(out.module_h)
+	var x0 := int(room.x) * mw
+	var y0 := int(room.y) * mh
+	var dx := x0 if ent[0] == "L" else x0 + int(room.w) * mw - 1
+	var dy := y0 + int(ent.substr(1)) * mh + 7
+	if absi(c.x - dx) >= gap or absi(c.y - dy) > 4:
+		return c
+	var dir := 1 if ent[0] == "L" else -1
+	var grid: PackedStringArray = out.grid
+	var x := c.x
+	while absi(x - dx) < gap:
+		var nx := x + dir
+		if nx <= x0 or nx >= x0 + int(room.w) * mw - 1:
+			return c
+		if not _floor_cell(grid, nx, c.y):
+			return Vector2i(x, c.y) if absi(x - dx) >= 4 else c
+		x = nx
+	return Vector2i(x, c.y)
+
+## True when cell `c` stands on the floor of `room`'s entry door (within 4
+## rows of it) closer than `gap` cells to the door. Pure.
+static func near_entry(out: Dictionary, room: Dictionary, c: Vector2i, gap: int) -> bool:
+	var ent := String(room.get("entry", ""))
+	if ent == "" or not ent[0] in ["L", "R"]:
+		return false
+	var mw := int(out.module_w)
+	var dx := int(room.x) * mw if ent[0] == "L" else (int(room.x) + int(room.w)) * mw - 1
+	var dy := (int(room.y) + int(ent.substr(1))) * int(out.module_h) + 7
+	return absi(c.y - dy) <= 4 and absi(c.x - dx) < gap
+
+## A second pack point on the floor of `c`, 6 cells further from the room's
+## entry; (-1, -1) when the floor does not go on that far. Pure.
+static func _second_point(out: Dictionary, room: Dictionary, c: Vector2i) -> Vector2i:
+	var ent := String(room.get("entry", ""))
+	var dir := -1 if ent.begins_with("R") else 1
+	var grid: PackedStringArray = out.grid
+	var x := c.x
+	for i in 6:
+		if not _floor_cell(grid, x + dir, c.y):
+			return Vector2i(-1, -1)
+		x += dir
+	return Vector2i(x, c.y)
+
+## True when a mob can stand in cell (x, y): air with solid or a plank under it.
+static func _floor_cell(grid: PackedStringArray, x: int, y: int) -> bool:
+	if y < 0 or y + 1 >= grid.size() or x < 0 or x >= grid[y].length():
+		return false
+	var below := grid[y + 1][x]
+	return grid[y][x] == "." and (below == "#" or below == "=" or below == "r" or below == "B" or below == "R")
 
 ## Kinds a заслон (stage zaslon / elite) may stand in, best first.
 const ZASLON_KINDS: Array[String] = ["arena", "hall", "bridge", "yard", "corr"]

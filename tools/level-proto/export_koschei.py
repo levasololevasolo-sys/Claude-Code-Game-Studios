@@ -539,6 +539,8 @@ def main():
     import json
     import two_way
     problems += [f"{tid}: one-way {left[:4]}" for tid, left in two_way.fix_file(path, two_way.lib_for("koschei"))]
+    import mob_marks
+    mob_marks.apply(path)  # LR-14: lone mobs on the ledges of the older cave rooms
     out = json.load(open(path, encoding="utf-8"))
     problems += check_light(out)
     for p in problems:

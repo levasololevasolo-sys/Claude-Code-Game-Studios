@@ -118,22 +118,30 @@ func _draw() -> void:
 ## One tapering curved blade from `base`, `hh` px tall, leaning `lean` rad,
 ## `w` px wide at the root; ink body and a thin moonlit rim. Returns the tip.
 func _blade(base: Vector2, hh: float, lean: float, w: float, ink: Color, rim: Color) -> Vector2:
-	var pts := PackedVector2Array()
-	var left := PackedVector2Array()
+	var mid := PackedVector2Array()
 	var steps := 6
-	var tip := base
 	for s in steps + 1:
 		var k := float(s) / steps
-		var p := base + Vector2(sin(lean * k * 1.6) * hh * k, -cos(lean * k) * hh * k)
-		var half := w * 0.5 * (1.0 - k * 0.9)
-		pts.append(p + Vector2(half, 0))
-		left.append(p - Vector2(half, 0))
-		tip = p
-	for s in range(steps, -1, -1):
-		pts.append(left[s])
-	draw_colored_polygon(pts, ink)
+		mid.append(base + Vector2(sin(lean * k * 1.6) * hh * k, -cos(lean * k) * hh * k))
+	# Edges offset across the blade (not along x), drawn as one quad a segment:
+	# a strongly leaning blade folded the old single outline into a polygon
+	# the renderer could not triangulate (an error a blade a frame).
+	var right := PackedVector2Array()
+	var left := PackedVector2Array()
+	for s in steps + 1:
+		var k := float(s) / steps
+		var dir := (mid[mini(s + 1, steps)] - mid[maxi(s - 1, 0)]).normalized()
+		if dir == Vector2.ZERO:
+			dir = Vector2.UP
+		var n := Vector2(-dir.y, dir.x) * (w * 0.5 * (1.0 - k * 0.9))
+		right.append(mid[s] + n)
+		left.append(mid[s] - n)
+	for s in steps:
+		var quad := PackedVector2Array([left[s], right[s], right[s + 1], left[s + 1]])
+		if absf((quad[1] - quad[0]).cross(quad[3] - quad[0])) + absf((quad[2] - quad[1]).cross(quad[3] - quad[1])) > 0.01:
+			draw_colored_polygon(quad, ink)
 	draw_polyline(left, rim, 1.2)
-	return tip
+	return mid[steps]
 
 func _ellipse(c: Vector2, rx: float, ry: float, col: Color) -> void:
 	var pts := PackedVector2Array()

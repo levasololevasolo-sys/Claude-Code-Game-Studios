@@ -334,9 +334,11 @@ def main():
     problems += write(repo, "frost", FR, FROST)
     # Two-way rooms (owner 2026-11-30): every socket reaches every other one.
     import two_way
+    import mob_marks
     for loc in ("swamp", "forest", "frost"):
         p_ = os.path.join(repo, f"assets/data/room_templates_{loc}.json")
         problems += [f"{tid}: one-way {left[:4]}" for tid, left in two_way.fix_file(p_, two_way.lib_for(loc))]
+        mob_marks.apply(p_)  # LR-14: lone mobs on the ledges of the older cave rooms
     for p in problems:
         print("PROBLEM", p)
     print("ok" if not problems else f"{len(problems)} PROBLEMS")
