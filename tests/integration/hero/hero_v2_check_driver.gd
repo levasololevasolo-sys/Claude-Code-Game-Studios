@@ -80,8 +80,6 @@ func _run() -> void:
 	for e: Enemy in get_tree().get_nodes_in_group("enemies"):
 		e.remove_from_group("enemies")
 		e.queue_free()
-	if _main.darkness:
-		_main.darkness.visible = false
 	_main.cam.zoom = Vector2.ONE * Tune.f("camera_zoom") * ZOOM_K
 	_main.cam.position_smoothing_enabled = false
 	var p: Player = _main.player

@@ -404,12 +404,14 @@ func _setup_hazards() -> void:
 	for k: int in keys:
 		if NaviLateLaws.blocked(rooms[k].tags, cfg) or int(rooms[k].spawned) <= 0:
 			continue
-		var cands := _floor_points(k, float(cfg.get("cand_step", 40.0)), avoid)
+		var cands := _floor_points(k, float(cfg.get("cand_step", 40.0)), avoid, float(cfg.get("w", 140.0)) * 0.5)
 		hazards.add(NaviLateLaws.place_patches(cands, entry_of(k), spawns_by.get(k, []), avoid, cfg, rng), k)
 
 ## Floor points of room `k` every `step` px where a patch may lie (not bog
-## water, not thorns); `avoid` gets the bog and trap spots of a chain room.
-func _floor_points(k: int, step: float, avoid: Array) -> Array:
+## water, not thorns, flat floor `half_w` px to each side with no ramp on it:
+## a patch half over a slope or an edge would float above the ground the hero
+## stands on); `avoid` gets the bog and trap spots of a chain room.
+func _floor_points(k: int, step: float, avoid: Array, half_w: float = 0.0) -> Array:
 	var out: Array = []
 	var lr := world.level_room
 	if lr:
@@ -419,6 +421,8 @@ func _floor_points(k: int, step: float, avoid: Array) -> Array:
 			for x in range(int(rr.position.x / lr.cell) + 1, int(rr.end.x / lr.cell) - 1, cs):
 				var c := Vector2i(x, y)
 				if lr.solid(c) or lr.solid(c + Vector2i(0, -1)) or not lr.floor_cell(c + Vector2i(0, 1)) or lr.floor_cell(c):
+					continue
+				if not _flat_at(lr, c, ceili(half_w / lr.cell)):
 					continue
 				var at := lr.cell_floor(c)
 				if lr.in_bog(at) or lr.at(c) == "^" or lr.at(c + Vector2i(0, 1)) == "^":
@@ -436,6 +440,14 @@ func _floor_points(k: int, step: float, avoid: Array) -> Array:
 		out.append(Vector2(x0, Tune.f("ground_y")))
 		x0 += step
 	return out
+
+## Cells c-n..c+n are open air on solid floor, none of them under a ramp.
+func _flat_at(lr: LevelRoom, c: Vector2i, n: int) -> bool:
+	for dx in range(-n, n + 1):
+		var d := c + Vector2i(dx, 0)
+		if lr.solid(d) or not lr.floor_cell(d + Vector2i(0, 1)) or lr.ramp_cells.has(d):
+			return false
+	return true
 
 ## A Хозяин места came into room `k` after the scan (the dangerous door): the
 ## room is a mini-boss room now — its patches go, no reinforcements come.
