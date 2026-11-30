@@ -1,0 +1,27 @@
+screenshot fight-likho-poster.png
+OK   poster of likho shown and gone (98 frames)
+OK   likho runs likho_boss.gd, hp 2453
+screenshot fight-likho-start.png
+screenshot fight-likho-p1-arena.png
+screenshot fight-likho-p1-warn.png
+phase 1 attacks: ["leap", "leap", "lunge", "lunge", "woe"]
+-> phase 2 at hp 1519 (line «Лихо в ярости»)
+screenshot fight-likho-p2-roar.png
+screenshot fight-likho-p2-arena.png
+screenshot fight-likho-p2-warn.png
+screenshot fight-likho-p2-dark.png
+phase 2 attacks: ["lunge", "gaze", "woe"]
+-> phase 3 at hp 734 (line «Лихо: «Глаз выбил?.. Ничего. Я тебя и так слышу.»»)
+screenshot fight-likho-p3-roar.png
+screenshot fight-likho-p3-listen.png
+screenshot fight-likho-p3-arena.png
+screenshot fight-likho-p3-warn.png
+screenshot fight-likho-p3-attack.png
+phase 3 attacks: ["flail", "flail", "charge", "charge", "charge", "charge", "charge"]
+OK   likho beaten in 2685 frames, all 3 phases (reached 3)
+OK   three phases reached
+OK   phase 2 brings new attacks ["gaze"] (phase 1 had ["leap", "lunge", "woe"])
+OK   phase 3 brings new attacks ["flail", "charge"] (phase 2 had ["lunge", "gaze", "woe"])
+screenshot fight-likho-dead.png
+hero hp lost (kept topped up): 100
+DONE: 0 failed checks

@@ -39,6 +39,8 @@ FRAMES = {
     'koschei': {'idle': 6, 'move': 6, 'breath_w': 6, 'breath': 6, 'spears_w': 6, 'spears': 4,
                 'scythe_w': 6, 'scythe': 4, 'dive_w': 6, 'dive': 4, 'stuck': 4, 'unstick': 4,
                 'dash_w': 6, 'dash': 4, 'teleport': 6, 'hurt': 3, 'death': 9},
+    'likho': {'idle': 6, 'move': 6, 'leap_w': 6, 'leap': 6, 'land': 4, 'gaze_w': 6, 'gaze': 4,
+              'lunge_w': 6, 'lunge': 4, 'woe_w': 6, 'woe': 4, 'hurt': 3, 'death': 10},
 }
 # kind -> {anim: frame indices to leave out}: a frame drawn out of order
 DROP = {'koschei': {'death': (4,)}}
@@ -52,14 +54,18 @@ STAND_IN = {
                'summon': ('spears', None), 'intro': ('idle', None)},
     'koschei': {'roar': ('scythe_w', None), 'mirror_w': ('teleport', None), 'summon_w': ('spears_w', None),
                 'summon': ('spears', None), 'intro': ('idle', None)},
+    # blind Лихо: the code draws the bandage over the eye on top of these
+    'likho': {'roar': ('woe_w', None), 'summon_w': ('woe_w', None), 'summon': ('woe', None), 'intro': ('idle', None),
+              'blind_idle': ('idle', None), 'blind_charge': ('move', None), 'blind_smash': ('land', None),
+              'blind_stun': ('hurt', None)},
 }
 # kind -> anims not stood on the ground (centred on the idle body instead)
-AIR = {'morena': {'dive'}, 'koschei': set()}
+AIR = {'morena': {'dive'}, 'koschei': set(), 'likho': set()}
 PAD = 6
 # kind -> standing height (px, alpha > 30) of the idle the game showed before
 # the redraw: the new idle is scaled to it, so the in-game size does not move.
 # Fixed, not re-measured, so re-running the script does not drift.
-IDLE_H = {'morena': 385.0, 'koschei': 388.0}
+IDLE_H = {'morena': 385.0, 'koschei': 388.0, 'likho': 446.5}
 
 
 def grid(n):

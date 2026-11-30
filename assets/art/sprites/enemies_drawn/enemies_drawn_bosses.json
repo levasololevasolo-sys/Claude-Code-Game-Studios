@@ -313,12 +313,12 @@
   },
   "likho": {
    "cell": [
-    381,
-    457
+    572,
+    600
    ],
    "origin": [
-    180.0,
-    439.2
+    286.0,
+    582.0
    ],
    "anims": {
     "idle": {
@@ -332,30 +332,30 @@
      ]
     },
     "move": {
-     "frames": 8,
+     "frames": 6,
      "fps": 9,
      "loop": true,
-     "cols": 8,
+     "cols": 6,
      "rows": 1,
      "variants": [
       "rage"
      ]
     },
     "leap_w": {
-     "frames": 5,
+     "frames": 6,
      "fps": 8,
      "loop": false,
-     "cols": 5,
+     "cols": 6,
      "rows": 1,
      "variants": [
       "rage"
      ]
     },
     "leap": {
-     "frames": 5,
+     "frames": 6,
      "fps": 7,
      "loop": false,
-     "cols": 5,
+     "cols": 6,
      "rows": 1,
      "variants": [
       "rage"
@@ -392,10 +392,10 @@
      ]
     },
     "lunge_w": {
-     "frames": 5,
+     "frames": 6,
      "fps": 8,
      "loop": false,
-     "cols": 5,
+     "cols": 6,
      "rows": 1,
      "variants": [
       "rage"
@@ -442,20 +442,20 @@
      ]
     },
     "summon": {
-     "frames": 3,
+     "frames": 4,
      "fps": 10,
      "loop": false,
-     "cols": 3,
+     "cols": 4,
      "rows": 1,
      "variants": [
       "rage"
      ]
     },
     "roar": {
-     "frames": 8,
+     "frames": 6,
      "fps": 8,
      "loop": false,
-     "cols": 8,
+     "cols": 6,
      "rows": 1,
      "variants": []
     },
@@ -470,26 +470,26 @@
      ]
     },
     "intro": {
-     "frames": 10,
+     "frames": 6,
      "fps": 6,
      "loop": false,
-     "cols": 8,
-     "rows": 2,
+     "cols": 6,
+     "rows": 1,
      "variants": []
     },
     "death": {
-     "frames": 12,
+     "frames": 10,
      "fps": 4,
      "loop": false,
-     "cols": 8,
-     "rows": 2,
+     "cols": 10,
+     "rows": 1,
      "variants": []
     },
     "blind_idle": {
-     "frames": 4,
+     "frames": 6,
      "fps": 6,
      "loop": true,
-     "cols": 4,
+     "cols": 6,
      "rows": 1,
      "variants": []
     },
@@ -510,10 +510,10 @@
      "variants": []
     },
     "blind_stun": {
-     "frames": 4,
+     "frames": 3,
      "fps": 6,
      "loop": true,
-     "cols": 4,
+     "cols": 3,
      "rows": 1,
      "variants": []
     }
