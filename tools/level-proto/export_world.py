@@ -182,6 +182,79 @@ FROST = [
     (K.village, dict(), "village_01", "Мёртвая деревня"),
 ]
 
+# LR-50: Калинов мост under the moon. Hummocks become crumbling spans (R), floor
+# hazards are the Smorodina fire (f), so the open rooms keep the bridge's hazards.
+def _bridge_post(r):
+    """Калинов мост: a fire vent j on the floor of every fight / walk room, and
+    the open span's planks crumble (R)."""
+    g, H, W = r.g, r.H, r.W
+    if r.kind == "bridge":
+        for y in range(1, H - 3):
+            x = 0
+            while x < W:
+                if g[y][x] != "=":
+                    x += 1
+                    continue
+                x1 = x
+                while x1 + 1 < W and g[y][x1 + 1] == "=":
+                    x1 += 1
+                if all(g[y - 1][xx] in ".=" for xx in range(x, x1 + 1)):  # nobody stands on it
+                    for xx in range(x, x1 + 1):
+                        g[y][xx] = "R"
+                x = x1 + 1
+    if r.kind not in ("corr", "arena", "bridge", "yard"):
+        return
+    marks = [(x, y) for y in range(H) for x in range(W) if g[y][x] not in "#.=Rr^fDhd~"]
+    for y in range(H - 2, 0, -1):
+        for dx in range(0, W // 2):
+            for x in (W // 2 + dx, W // 2 - dx - 1):
+                if not (6 <= x <= W - 7) or g[y][x] != "." or g[y + 1][x] != "#":
+                    continue
+                if g[y - 1][x] != "." or any(abs(mx - x) <= 3 and abs(my - y) <= 2 for mx, my in marks):
+                    continue
+                g[y][x] = "j"
+                return
+
+
+BR = K.Theme("br", haz="f", hum="=", post=_bridge_post)
+BRIDGE_OPEN = [
+    (K.entry_open, dict(v=2), "entry_open_01", "Берег Смородины"),
+    (K.corr_open, dict(w=2, v=0), "corr_open_01", "Пролёт под луной"),
+    (K.corr_open, dict(w=3, v=3), "corr_open_02", "Пролёты над огнём"),
+    (K.corr_open, dict(w=2, v=2), "corr_open_03", "Настил у быков"),
+    (K.glade, dict(v=2), "arena_open_01", "Пролёт над огненной рекой"),
+    (K.glade, dict(v=0, bottom=False), "arena_open_02", "Сторожевой дуб у моста"),
+    (K.bridge_open, dict(), "bridge_open_01", "Пролёт с провалом"),
+    (K.yard, dict(v=0), "yard_01", "Застава-изба"),
+    (K.village, dict(), "village_01", "Городище-застава"),
+    (K.altar_open, dict(v=0), "altar_open_01", "Капище у моста"),
+    (K.altar_open, dict(v=1), "altar_open_02", "Круг камней на берегу"),
+    (K.altar_cave, dict(v=2), "altar_02", "Идол под быком"),
+    (K.fork_open, dict(v=1), "fork_open_01", "Распутье на мосту"),
+    (K.cave_mouth, dict(v=0), "cave_mouth_01", "Спуск в бык-опору"),
+    (K.well_drop, dict(), "well_01", "Колодец заставы"),
+]
+
+# LR-51: Кощеево царство under the moon: the castle yard and walls, a graveyard,
+# a dead wood, the way down through a crypt, a barrow or a cellar gate.
+KO = K.Theme("ko", haz="^", hum="=")
+KOSCHEI_OPEN = [
+    (K.entry_open, dict(v=0), "entry_open_01", "У ворот царства"),
+    (K.corr_open, dict(w=2, v=1), "corr_open_01", "Стена замка"),
+    (K.corr_open, dict(w=3, v=2), "corr_open_02", "Мёртвый лес"),
+    (K.graveyard, dict(), "corr_open_03", "Погост у стены"),
+    (K.glade, dict(v=1), "arena_open_01", "Двор замка"),
+    (K.glade, dict(v=0, bottom=False), "arena_open_02", "Сухой дуб на дворе"),
+    (K.yard, dict(v=2), "yard_01", "Сторожка у ворот"),
+    (K.altar_open, dict(v=0), "altar_open_01", "Чёрное капище"),
+    (K.altar_open, dict(v=2), "altar_open_02", "Мёртвая берёза"),
+    (K.altar_cave, dict(v=1), "altar_02", "Склеп с идолом"),
+    (K.fork_open, dict(v=0), "fork_open_01", "Распутье у костяных ворот"),
+    (K.cave_mouth, dict(v=1), "cave_mouth_01", "Вход в склеп"),
+    (K.barrow, dict(), "barrow_01", "Курган"),
+    (K.cellar, dict(), "cellar_01", "Ворота подвала"),
+]
+
 # One distinctive room a level (LR-24): the village of each location.
 LANDMARK_IDS = {"village_01", "pier_01", "climb_open_01", "arena_open_02"}
 
@@ -189,7 +262,10 @@ LANDMARK_IDS = {"village_01", "pier_01", "climb_open_01", "arena_open_02"}
 def build(theme, specs, lib):
     problems = []
     for fn, kw, tid, name in specs:
-        r = fn(theme, **kw).finish()
+        r = fn(theme, **kw)
+        if theme.post:
+            theme.post(r)
+        r = r.finish()
         problems += K.check_room(r, f"{theme.prefix}_{tid}")
         extra = r.extra_fields()
         if tid in LANDMARK_IDS:

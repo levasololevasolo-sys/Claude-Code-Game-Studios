@@ -417,8 +417,8 @@ LIBS = {
     "swamp": dict(prefix="sw", oneway="=Br", hazard="^"),
     "forest": dict(prefix="fo", oneway="=Br", hazard="^"),
     "frost": dict(prefix="fr", oneway="=Br", hazard="^"),
-    "bridge": dict(prefix="br", oneway="=R", hazard="^f"),
-    "koschei": dict(prefix="ko", oneway="=", hazard="^", gates="Q"),
+    "bridge": dict(prefix="br", oneway="=Rr", hazard="^f"),
+    "koschei": dict(prefix="ko", oneway="=r", hazard="^", gates="Q"),
 }
 
 

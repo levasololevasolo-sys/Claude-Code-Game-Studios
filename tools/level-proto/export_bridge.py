@@ -27,7 +27,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib_build import Lib, canvas, door, rect, row, put, ceiling, ledge, MW, MH  # noqa: E402
 
-L = Lib("br", oneway="=R", hazard="^f")
+L = Lib("br", oneway="=Rr", hazard="^f")
 
 LEGEND = {
     "#": "твердь (камень опор)", ".": "пусто", "=": "настил (ловит сверху, вниз+прыжок сквозь)",
@@ -533,7 +533,12 @@ def main():
             "свои комнаты (опоры над Смородиной, рушащиеся пролёты R, огонь f, отдушины j), не перекраска Топи; "
             "reach посчитан моделью прыжка gen_map.py (подъём <= 3, яма <= 5; R — платформа, f — пустота). "
             "Клетка 40 px, модуль 16x9 клеток, grid: строка 0 сверху.")
+    # LR-50/51: rooms under the open sky from tools/level-proto/room_kit.py.
+    import export_world as EW
+    kit_problems = EW.build(EW.BR, EW.BRIDGE_OPEN, L)
+    LEGEND.update({k: v for k, v in EW.NEW_LEGEND.items() if k not in LEGEND})
     out, problems = L.export(path, note, LEGEND)
+    problems += kit_problems
     # Two-way rooms (owner 2026-11-30): every socket reaches every other one.
     import two_way
     problems += [f"{tid}: one-way {left[:4]}" for tid, left in two_way.fix_file(path, two_way.lib_for("bridge"))]
