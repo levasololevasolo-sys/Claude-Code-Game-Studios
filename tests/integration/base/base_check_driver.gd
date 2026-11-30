@@ -118,7 +118,7 @@ func _run() -> void:
 	await _frames(3)
 	# Капище
 	game.meta.embers = 50000
-	game.meta.res = { "gears": 1000, "bronze": 1000, "pearls": 1000, "cores": 40 }
+	game.meta.res = { "gears": 1000, "bronze": 1000, "pearls": 1000, "cinder": 200, "gold": 200, "cores": 40 }
 	await _walk_to(_station_x("chur"))
 	b.use("chur")
 	await _wait(func() -> bool: return b.screen is DialogueBox, 60)
@@ -222,6 +222,10 @@ func _run() -> void:
 		var g0 := int(game.meta.res.gears)
 		(b.screen as ShopScreen).pick(0)
 		_check(int(game.meta.res.gears) == g0 - 3, "Офеня's barter takes 3 gears")
+		# LD-5: with cinder in the bank Офеня also takes it one for one (row 6 = cinder -> gears).
+		var c0 := int(game.meta.res.cinder)
+		(b.screen as ShopScreen).pick(6)
+		_check(int(game.meta.res.cinder) == c0 - 1, "Офеня takes 1 калёный камень for 1 болотное железо")
 		await _frames(4)
 		await _shot("base-ofenya-trade.png")
 		(b.screen as ShopScreen).close()

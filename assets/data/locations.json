@@ -1,5 +1,5 @@
 {
-  "_note": "Locations by tier, land = location id of navi.json kinds (Витки Нави, Navi.kinds_at), GDD room-generation-and-doors §3.1, enemies-and-elites §3.3, art-bible §4.1. lib = chunk library chunks_<lib>.json; roster/late = pack kinds; look = room colours (sky = clear colour, far/mid = parallax layers with their scroll factor par_far/par_mid, near = ground, plat, accent = eyes/glow, props = background props kind) and darkness = base darkness of the room (amulet-and-flare F5 'darkness'). Tiers 4-5 have their own graph libraries (bridge, koschei: LD-1, LD-2). intro (bestiary §3.6) = room number k from which a kind joins packs; a location with intro builds packs by EnemyRoster.pack_kinds_intro (role caps §3.7) and ignores late.",
+  "_note": "Locations by tier, land = location id of navi.json kinds (Витки Нави, Navi.kinds_at), GDD room-generation-and-doors §3.1, enemies-and-elites §3.3, art-bible §4.1. lib = chunk library chunks_<lib>.json; roster/late = pack kinds; look = room colours (sky = clear colour, far/mid = parallax layers with their scroll factor par_far/par_mid, near = ground, plat, accent = eyes/glow, props = background props kind) and darkness = base darkness of the room (amulet-and-flare F5 'darkness'). Tiers 4-5 have their own graph libraries (bridge, koschei: LD-1, LD-2) and their own resources (story bible §2.6, LD-5): cinder (калёный камень) and gold (Кощеево злато), spent on armor tier 4 (armor.json late) and traded at Офеня (base.json late_trade); SaveFile 4 -> 5 moves the bridge / Koschei share of an old bank over. intro (bestiary §3.6) = room number k from which a kind joins packs; a location with intro builds packs by EnemyRoster.pack_kinds_intro (role caps §3.7) and ignores late.",
   "1": {
     "land": "swamp",
     "name": "Топь Кикиморы",
@@ -134,8 +134,8 @@
     "music": "bridge",
     "boss": "gorynych",
     "boss_name": "Змей Горыныч",
-    "res": "gears",
-    "res_name": "болотное железо",
+    "res": "cinder",
+    "res_name": "калёный камень",
     "lib": "bridge",
     "roster": [
       "polkan",
@@ -177,8 +177,8 @@
     "music": "koschei",
     "boss": "koschei",
     "boss_name": "Кощей Бессмертный",
-    "res": "pearls",
-    "res_name": "иней-камень",
+    "res": "gold",
+    "res_name": "Кощеево злато",
     "lib": "koschei",
     "roster": [
       "bone_warrior",

@@ -29,5 +29,7 @@
   "_offering": "Подношение Роду (fix-plan P1-6, endless ember sink): price = embers × grow^n for the n-th offering (n from meta.up.offer); each one adds bonus to the embers a run banks, up to bonus_cap; past the cap it is honour only.",
   "offering": { "name": "Подношение Роду", "embers": 500, "grow": 1.15, "bonus": 0.01, "bonus_cap": 0.25 },
   "_trade": "Офеня's barter (fix-plan P1-6): give `give` of one resource and `embers` embers, take 1 of another. ids: the resources he trades.",
-  "trade": { "give": 3, "embers": 60, "ids": ["gears", "bronze", "pearls"] }
+  "trade": { "give": 3, "embers": 60, "ids": ["gears", "bronze", "pearls"] },
+  "_late_trade": "LD-5: Офеня takes the resources of locations 4-5 (cinder, gold) one for one, for `embers` embers, into any of trade.ids; nothing is traded into them. The rows show only while the bank holds some.",
+  "late_trade": { "give": 1, "embers": 20, "ids": ["cinder", "gold"] }
 }

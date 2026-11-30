@@ -543,7 +543,7 @@ items:
       - design/gdd/weapons-and-loot.md
     display_name: Угли
     category: currency
-    notes: "Единственная «золотая» валюта игры (cinder/gold в брифах = embers). Банк пополняется только в endRun"
+    notes: "Основная валюта игры. Банк пополняется только в endRun. cinder и gold с 30.11 — отдельные ресурсы локаций 4–5, не угли"
     added: 2026-11-27
     revised: ""
 
@@ -584,6 +584,28 @@ items:
     category: location_resource
     location: Царство Морены
     added: 2026-11-27
+    revised: ""
+
+  - name: cinder
+    status: active
+    source: design/gdd/economy-and-meta.md
+    referenced_by:
+      - design/narrative/story-bible.md
+    display_name: Калёный камень
+    category: location_resource
+    location: Калинов мост
+    added: 2026-11-30
+    revised: ""
+
+  - name: gold
+    status: active
+    source: design/gdd/economy-and-meta.md
+    referenced_by:
+      - design/narrative/story-bible.md
+    display_name: Кощеево злато
+    category: location_resource
+    location: Кощеево царство
+    added: 2026-11-30
     revised: ""
 
   - name: cores

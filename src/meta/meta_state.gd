@@ -5,7 +5,8 @@ class_name MetaState
 extends RefCounted
 
 var embers: int = 0
-## Bank of resources and hearts: gears, bronze, pearls, cores.
+## Bank of resources and hearts: gears, bronze, pearls, cinder, gold (locations
+## 4-5, LD-5), cores.
 var res: Dictionary = {}
 var runs: int = 0
 var wins: int = 0
@@ -61,7 +62,7 @@ var hosts: Array = []
 
 ## Defaults of every field (save keys as in economy-and-meta §3.10).
 static func defaults() -> Dictionary:
-	return { "embers": 0, "res": { "gears": 0, "bronze": 0, "pearls": 0, "cores": 0 },
+	return { "embers": 0, "res": { "gears": 0, "bronze": 0, "pearls": 0, "cinder": 0, "gold": 0, "cores": 0 },
 		"runs": 0, "wins": 0, "bestRooms": 0, "bosses": {},
 		"weapon": "stick", "sub": "", "weapons": { "stick": true }, "subs": {}, "pity": { "e": 0, "l": 0 },
 		"armor": { "head": 0, "torso": 0, "arms": 0, "legs": 0, "cloak": 0 }, "armor_pick": {},

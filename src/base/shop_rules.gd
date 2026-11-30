@@ -64,12 +64,23 @@ static func price_parts(meta: MetaState, cost: Dictionary) -> Array:
 
 # ---------------- armor (Потап) ----------------
 
-## Price of tier `t` (1..max) of `slot` (armor §4.1).
+## Price of tier `t` (1..max) of `slot` (armor §4.1). From tier `late.tier`
+## a slot with a `late` resource (cinder / gold of locations 4-5, LD-5) pays
+## `late.n` of it in place of as much of its own res.
 static func armor_price(slot: String, t: int, cfg: Dictionary) -> Dictionary:
 	var s: Dictionary = cfg.slots[slot]
 	var scale := float(cfg.get("cost_scale", 1.0))
 	var res := {}
-	res[String(s.res1 if t == 1 else s.res)] = roundi(float(cfg.r1) * pow(float(cfg.gr), t - 1) * scale)
+	var own := roundi(float(cfg.r1) * pow(float(cfg.gr), t - 1) * scale)
+	var late: Dictionary = cfg.get("late", {})
+	var late_id := String(s.get("late", ""))
+	if late_id != "" and not late.is_empty() and t >= int(late.get("tier", 99)):
+		var n := mini(int(late.get("n", 0)), own)
+		if n > 0:
+			res[late_id] = n
+			own -= n
+	if own > 0:
+		res[String(s.res1 if t == 1 else s.res)] = own
 	var hearts: Array = cfg.get("hearts", [])
 	var h := int(hearts[t - 1]) if t - 1 < hearts.size() else 0
 	if h > 0:
@@ -258,10 +269,12 @@ static func buy_weapon(meta: MetaState, id: String, sub: bool, rows: Dictionary)
 # ---------------- Офеня (barter) ----------------
 
 ## Trades `cfg.give` of `from` and `cfg.embers` embers for 1 of `to`; false when
-## short or the ids are not traded.
+## short or the ids are not traded. `cfg.from` (LD-5 late_trade) limits what
+## may be given; without it any of cfg.ids.
 static func trade(meta: MetaState, from: String, to: String, cfg: Dictionary) -> bool:
 	var ids: Array = cfg.get("ids", [])
-	if from == to or not from in ids or not to in ids:
+	var froms: Array = cfg.get("from", ids)
+	if from == to or not from in froms or not to in ids:
 		return false
 	if not pay(meta, { "embers": int(cfg.get("embers", 60)), "res": { from: int(cfg.get("give", 3)) } }):
 		return false

@@ -452,7 +452,10 @@ func _bank() -> String:
 	var lg: Variant = meta.extra.get(Legacy.SAVE_KEY)
 	if lg is Dictionary:  # Жар-цвет next to the embers once the tree exists
 		parts.append("%s %d" % [String((Legacy.table().get("currency", {}) as Dictionary).get("name", "Жар-цвет")), int((lg as Dictionary).get("fern", 0))])
+	var late: Array = (Tune.table("base").get("late_trade", {}) as Dictionary).get("ids", [])
 	for k: String in meta.res:
+		if k in late and int(meta.res[k]) == 0:
+			continue  # cinder / gold only once the player has some (UX-2: no unseen systems)
 		parts.append("%s %d" % [RunDirector.res_name(k), int(meta.res[k])])
 	return "   ".join(parts)
 
@@ -601,11 +604,11 @@ func _open_menu(kind: String) -> void:
 					_changed()
 		"trade":
 			var cfg: Dictionary = Tune.table("base").get("trade", {})
-			var pairs := trade_pairs(cfg)
+			var pairs := trade_offers(meta, cfg, Tune.table("base").get("late_trade", {}))
 			scr.title = "Офеня — мена"
-			scr.rows_fn = func() -> Array: return _trade_rows(pairs, cfg)
+			scr.rows_fn = func() -> Array: return _trade_rows(pairs)
 			scr.pick_fn = func(i: int) -> void:
-				if ShopRules.trade(meta, String(pairs[i][0]), String(pairs[i][1]), cfg):
+				if ShopRules.trade(meta, String(pairs[i][0]), String(pairs[i][1]), pairs[i][2]):
 					_changed()
 		"amulet":
 			var base := Tune.table("base")
@@ -760,9 +763,29 @@ static func trade_pairs(cfg: Dictionary) -> Array:
 				out.append([a, b])
 	return out
 
-func _trade_rows(pairs: Array, cfg: Dictionary) -> Array:
+## Офеня's offers [from, to, cfg]: the barter pairs of `cfg`, then (LD-5) the
+## late resources of `late` (cinder, gold) into each of cfg.ids, listed only
+## for a late resource the bank holds when the menu opens.
+static func trade_offers(meta: MetaState, cfg: Dictionary, late: Dictionary) -> Array:
+	var out: Array = []
+	for p: Array in trade_pairs(cfg):
+		out.append([p[0], p[1], cfg])
+	if late.is_empty():
+		return out
+	var lc := late.duplicate()
+	lc["from"] = late.get("ids", [])
+	lc["ids"] = (late.get("ids", []) as Array) + (cfg.get("ids", []) as Array)
+	for a: String in late.get("ids", []):
+		if int(meta.res.get(a, 0)) <= 0:
+			continue
+		for b: String in cfg.get("ids", []):
+			out.append([a, b, lc])
+	return out
+
+func _trade_rows(pairs: Array) -> Array:
 	var out: Array = []
 	for p: Array in pairs:
+		var cfg: Dictionary = p[2]
 		var cost := { "embers": int(cfg.get("embers", 60)), "res": { p[0]: int(cfg.get("give", 3)) } }
 		var ok := ShopRules.can_pay(meta, cost)
 		out.append({ "text": "%s → %s 1" % [RunDirector.res_name(p[0]), RunDirector.res_name(p[1])],

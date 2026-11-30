@@ -11,7 +11,14 @@ extends RefCounted
 ## 3: story wiring fields in meta.story (StoryRules: gods_seen, death_streak,
 ## history...) and story_ev / needle in the run snapshot.
 ## 4: meta.difficulty (GDD difficulty); older saves read as «Былина».
-const VERSION: int = 4
+## 5: meta.res cinder / gold, the own resources of locations 4-5 (LD-5).
+const VERSION: int = 5
+
+## 4 -> 5: [boss id, old resource, new resource] of locations 4-5 (LD-5) and
+## how much of the old one a single clear of that location moves over (about
+## one clear's pickup, the armor tier-4 late price, armor.json late.n).
+const LATE_MOVES: Array = [["gorynych", "gears", "cinder"], ["koschei", "pearls", "gold"]]
+const LATE_SHARE: int = 40
 
 ## Writes `data` (version is added) to `path`. False on any failure.
 static func write(path: String, data: Dictionary) -> bool:
@@ -79,7 +86,8 @@ static func read(path: String, side_effects: bool = true) -> Dictionary:
 
 ## Brings an older file up to VERSION, one step per version. 1 -> 2 fills the
 ## base fields (armor at tier 0, no Капище rules, the free ring, empty story);
-## 2 -> 3 the story wiring fields.
+## 2 -> 3 the story wiring fields; 3 -> 4 the difficulty; 4 -> 5 the own
+## resources of locations 4-5 (cinder, gold).
 static func migrate(d: Dictionary) -> Dictionary:
 	var out := d.duplicate(true)
 	var v := int(out.get("version", 1))
@@ -120,5 +128,22 @@ static func migrate(d: Dictionary) -> Dictionary:
 			meta4["difficulty"] = Difficulty.DEFAULT
 		out["meta"] = meta4
 		v = 4
+	if v < 5:
+		# 4 -> 5 (LD-5, story bible §2.6): Калинов мост and Кощеево царство drop
+		# their own cinder / gold; before, they dropped gears / pearls into the
+		# same bank. Each clear of a location (its boss beaten) moves its share
+		# back: LATE_SHARE of gears to cinder per Горыныч, of pearls to gold per
+		# Кощей, never more than the bank holds.
+		var meta5: Dictionary = out.get("meta", {}) if out.get("meta") is Dictionary else {}
+		var res5: Dictionary = meta5.get("res", {}) if meta5.get("res") is Dictionary else {}
+		var b5: Dictionary = meta5.get("bosses", {}) if meta5.get("bosses") is Dictionary else {}
+		for row: Array in LATE_MOVES:
+			var have := int(res5.get(row[1], 0))
+			var n := mini(have, int(b5.get(row[0], 0)) * LATE_SHARE)
+			res5[row[1]] = have - n
+			res5[row[2]] = int(res5.get(row[2], 0)) + n
+		meta5["res"] = res5
+		out["meta"] = meta5
+		v = 5
 	out["version"] = v
 	return out
