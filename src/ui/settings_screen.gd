@@ -145,17 +145,6 @@ func _sound_tab() -> Control:
 			set_volume(b, val / 100.0))
 		grid.add_child(s)
 		grid.add_child(pct)
-	# «Звук тьмы» (З-6, accessibility; was «Фильтр тьмы», CD-7): off = the music never goes dull in the dark.
-	var dl := Label.new()
-	dl.text = Loc.t("Звук тьмы")
-	grid.add_child(dl)
-	var dc := CheckButton.new()
-	dc.name = "dark_filter"
-	dc.text = Loc.t("Глухой звук при малом заряде")
-	dc.button_pressed = bool(settings.get("dark_filter")) if settings else true
-	dc.toggled.connect(func(on: bool) -> void: set_toggle("dark_filter", on))
-	grid.add_child(dc)
-	grid.add_child(Control.new())
 	return grid
 
 func _screen_tab() -> Control:
@@ -183,12 +172,6 @@ func _screen_tab() -> Control:
 	ob.item_selected.connect(func(i: int) -> void: set_particles(ob.get_item_id(i)))
 	row.add_child(ob)
 	v.add_child(row)
-	# «Глубина тьмы» (CD-7): eases the darkness, never switches it off.
-	var dnames: Array[String] = []
-	for r: Dictionary in LightRules.depth_rows(GameSettings.access_table()):
-		dnames.append(Loc.t(String(r.get("name", ""))))
-	v.add_child(_option("dark_depth", "Глубина тьмы", dnames, int(settings.dark_depth_step) if settings else LightRules.DEPTH_NORMAL,
-		func(i: int) -> void: set_value("dark_depth_step", i)))
 	# «Цвет телеграфов» (fix-plan P1-2): the colour of every enemy wind-up
 	var trow := HBoxContainer.new()
 	trow.add_theme_constant_override("separation", 24)
@@ -451,7 +434,7 @@ func set_volume(bus: String, v: float) -> void:
 		settings.apply_audio()
 		settings.save()
 
-## Sets "shake", "flash" or "dark_filter", applies and saves.
+## Sets "shake" or "flash", applies and saves.
 func set_toggle(key: String, on: bool) -> void:
 	if settings:
 		settings.set(key, on)

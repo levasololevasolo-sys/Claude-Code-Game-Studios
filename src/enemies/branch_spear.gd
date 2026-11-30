@@ -91,11 +91,6 @@ func _hit_enemies() -> void:
 			life = 0.0
 			return
 
-func light_spots() -> Array[Vector4]:
-	if stuck or life <= 0.0:
-		return []
-	return super.light_spots()
-
 ## Drawn spear sprites (enemies_drawn_forest.json, kinds.suchkovik.projectile),
 ## loaded once: {ok, fly, stuck, tip}; ok false = the code shape below.
 static var _art: Dictionary = {}

@@ -6,7 +6,7 @@
 ## (nest). Won: the roots open, a defended чур flares and burns the nav, a
 ## chest appears. Failed (time out or the чур drained): the roots open, no
 ## chest. Lamp (GD-08): the чур is a lamp lighting light_r px; drained, it goes
-## out and the room holds out_dark darkness until the fight ends. Hunt: the
+## out and the room holds the ward at light_min until the fight ends. Hunt: the
 ## first enemy is the quarry; it leaves at time_max. Guard (LD-6 kladovaya):
 ## клады stand on the room's marks; an enemy that stands at one grab_t s
 ## carries it off. Drawn procedurally: ink outline #0e0a08, moonlit palette.
@@ -61,8 +61,6 @@ func setup(p_world: World, p_lr: LevelRoom, p_info: Dictionary, rseed: int) -> v
 		nest.world = world
 		nest.position = _far_mark()
 		world.add_child(nest)
-	if is_lamp():
-		add_to_group(&"vfx_lights")
 	if runner.win_rule() == "keep":
 		var n_items := int(runner.kind_row.get("items", 3))
 		items = item_spots(info.get("marks", []), n_items)
@@ -97,13 +95,6 @@ static func item_spots(marks: Array, n: int) -> Array[Vector2]:
 	for j in mini(n, cs.size()):
 		var idx := 0 if n == 1 else roundi(float(j) * float(cs.size() - 1) / float(n - 1))
 		out.append(Vector2(cs[idx] as Vector2i))
-	return out
-
-## The lit lamp's light for the darkness (group vfx_lights); none once out.
-func light_spots() -> Array[Vector4]:
-	var out: Array[Vector4] = []
-	if is_lamp() and not runner.lamp_out and runner.state != "failed":
-		out.append(Vector4(chur_at.x, chur_at.y - 150.0, float(runner.kind_row.get("light_r", 260.0)), float(runner.kind_row.get("light_a", 0.9))))
 	return out
 
 ## Room-rect inset the hero must be inside to start the encounter.
@@ -160,8 +151,8 @@ func _physics_process(dt: float) -> void:
 	for ev: Dictionary in runner.tick(sdt, ctx):
 		match String(ev.ev):
 			"lamp_out":
-				if world.darkness:
-					world.darkness.hold = float(runner.kind_row.get("out_dark", 0.9))
+				if world.ward:
+					world.ward.hold = float(runner.kind_row.get("out_dark", 0.9))
 				_banner = "Лампа погасла!"
 				_banner_t = 1.6
 			"spawn":
@@ -217,8 +208,8 @@ func _tick_items(dt: float) -> int:
 	return lost
 
 func _end() -> void:
-	if world and world.darkness and is_lamp():
-		world.darkness.hold = 0.0
+	if world and world.ward and is_lamp():
+		world.ward.hold = 0.0
 	if runner.win_rule() == "hunt" and runner.state == "failed" and quarry and is_instance_valid(quarry) and not quarry.dead:
 		# The quarry got away: it leaves the room, no reward.
 		world.add_ring(quarry.position, 90.0)

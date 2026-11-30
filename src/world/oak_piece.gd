@@ -94,9 +94,6 @@ func _load_stats() -> void:
 func _behave(_dt: float) -> void:
 	pass
 
-func light_spots() -> Array[Vector4]:
-	return [Vector4(position.x, position.y - chest_lift(), 110.0, 0.8)] if state != "gone" else []
-
 ## The koschei boss row (bosses.json): the p2_* numbers of his own quest.
 static func boss_row() -> Dictionary:
 	return (Tune.table("bosses").get("koschei", {}) as Dictionary)

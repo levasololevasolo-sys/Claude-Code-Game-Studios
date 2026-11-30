@@ -320,7 +320,7 @@ func _ready() -> void:
 	add_child(_fx)
 	_ui = Node2D.new()
 	_ui.top_level = true
-	_ui.z_index = Darkness.Z + 2
+	_ui.z_index = Ward.Z + 2
 	_ui.draw.connect(_draw_ui)
 	add_child(_ui)
 	bar = BossBar.attach(self)
@@ -736,23 +736,6 @@ func _hero_open() -> bool:
 
 # ---------------- light and drawing ----------------
 
-## Eyes, wind-up, and every hazard glow through the darkness (amulet-and-flare §3.9).
-func light_spots() -> Array[Vector4]:
-	var out := super()
-	var r := stat("hazard_glow_r")
-	var a := stat("hazard_glow_a")
-	var ground := ground()
-	for hz: Dictionary in hazards:
-		match String(hz.kind):
-			"clod":
-				out.append(Vector4(hz.p.x, hz.p.y, r, a))
-			"pend":
-				out.append(Vector4(float(hz.x), ground - 40.0, r, a))
-				out.append(Vector4(float(hz.x), stat("pend_top") + 80.0, r, a))
-			"wave":
-				out.append(Vector4(float(hz.x), ground - 20.0, r, a))
-	return out
-
 func _redraw_fx() -> void:
 	if _fx:
 		_fx.queue_redraw()
@@ -892,7 +875,7 @@ func bar_info() -> Dictionary:
 func bubble_anchor() -> Vector2:
 	return position + Vector2(0, -h * maxf(vis_scale, 1.0) - 16.0)
 
-## Over-the-darkness world layer: only the Навь entry ring now (the bar, the
+## Over-the-room world layer: only the Навь entry ring now (the bar, the
 ## name and the line moved to the screen BossBar, UX-5).
 func _draw_ui() -> void:
 	# CD-5 / SD-02: no «Слабость:» line; the remedies' glyphs float over the

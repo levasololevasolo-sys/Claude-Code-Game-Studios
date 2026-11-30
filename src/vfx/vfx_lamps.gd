@@ -1,12 +1,10 @@
 ## Flickering lights of a location (vfx-spec §4.4): a rotten-wood glow stump in
 ## the swamp, votive candles on a post in the forest, a pitch torch in the
 ## frost. Wooden Rus only (art-bible §6). The flame and a soft additive halo
-## flicker by two sines; light_spots() lets the darkness shader open a lit
-## spot around each one (group "vfx_lights"). Visual only.
+## flicker by two sines. Visual only.
 class_name VfxLamps
 extends Node2D
 
-const GROUP: StringName = &"vfx_lights"
 const SPAWN_CLEAR: float = 320.0
 
 ## The "lamps" block of a vfx.json world style.
@@ -21,7 +19,6 @@ var _glow: Node2D
 
 func _ready() -> void:
 	z_index = -1
-	add_to_group(GROUP)
 	_glow = Node2D.new()
 	_glow.z_index = 56
 	_glow.z_as_relative = false
@@ -74,14 +71,6 @@ func _build_on_surfaces(surfaces: Array) -> void:
 func flick(i: int) -> float:
 	var f := float(spec.get("flicker", 0.25))
 	return 1.0 + f * (0.6 * sin(_t * 13.0 + i * 1.7) + 0.4 * sin(_t * 7.3 + i * 3.1)) * 0.5
-
-## Light spots for the darkness: Vector4(x, y, radius, strength).
-func light_spots() -> Array[Vector4]:
-	var out: Array[Vector4] = []
-	for i in at.size():
-		var f := _flame(i)
-		out.append(Vector4(f.x, f.y, float(spec.get("light", 120.0)) * flick(i), float(spec.get("light_a", 0.8))))
-	return out
 
 func _flame(i: int) -> Vector2:
 	return at[i] - Vector2(0, float(spec.get("post_h", 60.0)) + 8.0)

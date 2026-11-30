@@ -37,8 +37,6 @@ var _t: float = 0.0
 var _falls: Array = []
 var _fall_cd: float = 0.0
 var _drop_cd: float = 0.0
-var _dark_set: float = -100.0
-var _dark_flow: float = -1.0
 var _hp_scan: float = 0.0
 ## Static art per room (flood runs, vines, rubble, webs) built once.
 var _art: Array = []
@@ -230,7 +228,7 @@ func _physics_process(dt: float) -> void:
 	BiomeEventRules.step(event, ev_state, dt, _rng.randf())
 	var ri := lr.room_at(p.position - Vector2(0, 20))
 	var mut := String(muts.get(ri, ""))
-	_tick_dark(mut)
+	_tick_navi(mut)
 	_tick_omen_hp(dt)
 	if mut == "collapse" and not p.dead:
 		_fall_cd -= dt
@@ -252,27 +250,23 @@ func _physics_process(dt: float) -> void:
 	_tick_falls(dt, p)
 	queue_redraw()
 
-## Darkness: the flow's base (depth band) + omen + event; the omen light_base_mult.
-func _tick_dark(mut_id: String) -> void:
-	var dk := world.darkness
-	if dk == null:
+## Навь of the room for the ward (owner 2026-11-30: no darkness, the old
+## dark_add of omens, events, the dark path and the `dark` mutator now thin the
+## amulet's ward instead): sets world.ward.navi; the omen light_base_mult.
+func _tick_navi(mut_id: String) -> void:
+	var wd := world.ward
+	if wd == null:
 		return
-	if not is_equal_approx(dk.base, _dark_set):
-		_dark_flow = dk.base
-	var flow := _dark_flow if _dark_flow >= 0.0 else Tune.f("darkness")
 	var add := Omens.num(omen, "dark_add", 0.0) + float(event.get("dark_add", 0.0)) * BiomeEventRules.strength(event, ev_state)
 	# GD-05: the dark path and the room's own `dark` mutator never stack (the
 	# larger counts); a room without the mutator (or no such mutator) adds 0.
 	var mut_add := float(_mut("dark").get("dark_add", 0.18)) if mut_id == "dark" else 0.0
 	var path := String(world.director.run.path) if world.director and world.director.run else ""
 	add += RoutePaths.room_dark_add(path, mut_add, Tune.data)
-	# Новолуние (CD-1): the omen scales the hero light_base instead of a darker room.
+	# Новолуние (CD-1): the omen scales the hero light_base, so the ward too.
 	if world.player and world.player.amulet:
 		world.player.amulet.omen_light = Omens.num(omen, "light_base_mult", 1.0)
-	if is_zero_approx(add) and _dark_flow < 0.0:
-		return
-	dk.base = clampf(flow + add, 0.0, 0.97)
-	_dark_set = dk.base
+	wd.navi = maxf(0.0, add)
 
 ## Omen enemy_hp on every enemy once (encounter waves arrive later).
 func _tick_omen_hp(dt: float) -> void:

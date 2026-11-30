@@ -43,7 +43,7 @@ func test_layer_grade_lays_the_layer_over_the_look() -> void:
 	# Assert: the layer's own keys win, the look's others stay.
 	assert_float(float(g.bright)).is_equal(2.4)
 	assert_array(g.tint).is_equal([1.5, 1.5, 0.9])
-	assert_bool(g.has("haze_col")).is_true()
+	assert_float(float(g.sat)).is_equal(1.2)
 
 func test_layer_grade_ignores_the_look_row_when_no_look() -> void:
 	VisualLook.use("")

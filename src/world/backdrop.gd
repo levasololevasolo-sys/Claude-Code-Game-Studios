@@ -27,12 +27,19 @@ const Y_SOFT: float = 0.55
 var built_ground: float = 0.0
 ## Per layer: {par: Parallax2D, holder: Node2D, base_y: float, sy: float, scale: float}.
 var layer_info: Array = []
+## Grade of the painted layers: the style's resolved "grade" (TimeOfDay.resolve),
+## else the global layer_grade with the look.
+var grade: Dictionary = {}
+## Sun shafts over the far layers (SunRays), null when the style has no "rays".
+var rays: SunRays
 
 ## Builds the layers of `vis` (one visuals.json style) for a room whose floor is
 ## at `ground` and whose highest point is `top`.
 func build(vis: Dictionary, ground: float, top: float) -> void:
 	z_index = -100
 	built_ground = ground
+	var g: Variant = vis.get("grade", null)
+	grade = g if g is Dictionary else VisualLook.grade(Tune.table("visuals").get("layer_grade", {}))
 	var fog := Color(String(vis.get("fog", "#3e5878")))
 	var layers: Array = vis.get("layers", [])
 	for i in layers.size():
@@ -81,20 +88,32 @@ func build(vis: Dictionary, ground: float, top: float) -> void:
 		_grade(par, holder, spec)
 		add_child(par)
 		layer_info.append({ "par": par, "holder": holder, "base_y": holder.position.y, "sy": par.scroll_scale.y, "scale": s })
+	var rs: Variant = vis.get("rays", null)
+	if rs is Dictionary and not (rs as Dictionary).is_empty():
+		rays = SunRays.new()
+		rays.spec = rs
+		var rz := SunRays.layer_z(layers, float((rs as Dictionary).get("over_scale", 0.4)))
+		# Same z as the last far layer and right after it in the tree, so the
+		# middle layers (z = rz and up) stand in front of the shafts.
+		rays.z_index = maxi(rz - 1, 0)
+		add_child(rays)
+		move_child(rays, rz)
 
-## Grades a painted layer with visuals.json "layer_grade" (А-2: background
-## −30% saturation, −40% contrast); procedural painters keep their own material.
+## Grades a painted layer with `grade` (the style's resolved grade: layer_grade,
+## the look and the time of day; А-2 quiet background) under the layer's own
+## "grade" keys; procedural painters keep their own material. tint multiplies
+## the layer (a night layer warmed for day).
 func _grade(par: Parallax2D, holder: Node2D, spec: Dictionary = {}) -> void:
-	var g: Variant = layer_grade(spec)
-	if not g is Dictionary or (g as Dictionary).is_empty() or not ResourceLoader.exists(GRADE_SHADER):
+	var g: Dictionary = layer_grade(spec, grade)
+	if g.is_empty() or not ResourceLoader.exists(GRADE_SHADER):
 		return
 	var m := ShaderMaterial.new()
 	m.shader = load(GRADE_SHADER) as Shader
-	for k: String in ["sat", "contrast", "pivot", "bright"]:
-		if (g as Dictionary).has(k):
+	for k: String in ["sat", "contrast", "pivot", "bright", "hue_from", "hue_w", "hue_shift"]:
+		if g.has(k):
 			m.set_shader_parameter(k, float(g[k]))
-	_tint(m, g as Dictionary)
-	_haze(m, g as Dictionary, par.scroll_scale.x)
+	_tint(m, g)
+	_haze(m, g, par.scroll_scale.x)
 	par.material = m
 	holder.use_parent_material = true
 	for c in holder.get_children():
@@ -104,8 +123,8 @@ func _grade(par: Parallax2D, holder: Node2D, spec: Dictionary = {}) -> void:
 ## The grade of one layer: visuals.json "layer_grade", the active look's
 ## "grade" over it, then the layer's own "grade" (and, under a look, its
 ## "grade_<look>") over that, so each depth can take its own haze and brightness.
-static func layer_grade(spec: Dictionary) -> Dictionary:
-	var g := VisualLook.grade(Tune.table("visuals").get("layer_grade", {}))
+static func layer_grade(spec: Dictionary, base: Dictionary = {}) -> Dictionary:
+	var g := base if not base.is_empty() else VisualLook.grade(Tune.table("visuals").get("layer_grade", {}))
 	g = VisualLook.merged(g, spec.get("grade", {}))
 	var look := VisualLook.current_name()
 	if look != "":
@@ -122,11 +141,14 @@ static func _haze(m: ShaderMaterial, g: Dictionary, scroll: float) -> void:
 	m.set_shader_parameter("haze", h)
 	m.set_shader_parameter("haze_col", Color(String(g.get("haze_col", "#8c8cd0"))))
 
-## Sets the grade's "tint" [r, g, b] (channel multipliers) on `m`, if any.
+## Sets the grade's "tint" on `m`, if any: a colour string (time of day) or
+## [r, g, b] channel multipliers (a layer's own grade).
 static func _tint(m: ShaderMaterial, g: Dictionary) -> void:
 	var t: Variant = g.get("tint")
 	if t is Array and (t as Array).size() == 3:
-		m.set_shader_parameter("tint", Vector3(float(t[0]), float(t[1]), float(t[2])))
+		m.set_shader_parameter("tint", Color(float(t[0]), float(t[1]), float(t[2])))
+	elif t is String:
+		m.set_shader_parameter("tint", Color(String(t)))
 
 ## Haze of a layer scrolling at `scroll` (1 = moves with the world). Pure.
 static func haze_for(haze: float, scroll: float) -> float:
@@ -239,13 +261,12 @@ func _tile_mat(flip: bool, feather: float, scroll: float = 0.5, spec: Dictionary
 		return null
 	var m := ShaderMaterial.new()
 	m.shader = load(TILE_SHADER) as Shader
-	var g: Variant = layer_grade(spec)
-	if g is Dictionary:
-		for key: String in ["sat", "contrast", "pivot", "bright"]:
-			if (g as Dictionary).has(key):
-				m.set_shader_parameter(key, float(g[key]))
-		_tint(m, g as Dictionary)
-		_haze(m, g as Dictionary, scroll)
+	var g: Dictionary = layer_grade(spec, grade)
+	for key: String in ["sat", "contrast", "pivot", "bright", "hue_from", "hue_w", "hue_shift"]:
+		if g.has(key):
+			m.set_shader_parameter(key, float(g[key]))
+	_tint(m, g)
+	_haze(m, g, scroll)
 	m.set_shader_parameter("flip", flip)
 	m.set_shader_parameter("feather", feather)
 	return m
