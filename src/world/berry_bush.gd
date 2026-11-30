@@ -22,9 +22,16 @@ func _load_stats() -> void:
 func _behave(_dt: float) -> void:
 	pass
 
+## Margin for the on-screen redraw check, px.
+const VIEW_PAD: float = 200.0
+var _was_near: bool = true
+
 func _physics_process(dt: float) -> void:
 	flash -= dt
-	queue_redraw()
+	var near := ViewCull.near(self, Rect2(-120, -200, 240, 240), VIEW_PAD)
+	if near or _was_near:
+		queue_redraw()  # off screen it is not redrawn (180 FPS work)
+	_was_near = near
 
 func light_spots() -> Array[Vector4]:
 	return []
