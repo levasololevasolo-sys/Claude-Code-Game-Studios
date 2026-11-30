@@ -94,8 +94,18 @@ func _one(id: String) -> void:
 	for frac: float in [0.45, 0.15]:
 		p.hp = 500.0
 		p.inv = 99.0
+		await _wait_immunity(boss)
 		boss.hurt(Hit.make(Hit.Kind.STRIKE, boss.hp - boss.max_hp * frac, boss.position.x, 0.0))
 		await _frames(20)
+	# a blow stops at the phase mark and the boss is immune through the change
+	# (LairBoss._begin_shift): wait it out, then drive it on to the last phase
+	for i in 3:
+		await _wait_immunity(boss)
+		if boss.phase >= 3:
+			break
+		boss.hurt(Hit.make(Hit.Kind.STRIKE, boss.hp - boss.max_hp * 0.15, boss.position.x, 0.0))
+		await _frames(20)
+	await _wait_immunity(boss)
 	_ok(boss.phase >= 3, "%s: last phase %d (hp %d/%d)" % [id, boss.phase, boss.hp, boss.max_hp])
 	var hint := _w.get_children().any(func(c: Node) -> bool: return c is BossFinisher.FinisherHint)
 	_ok(hint, "%s: weakness hint over the hero" % id)
@@ -185,3 +195,10 @@ func _one(id: String) -> void:
 	_ok(p.inv > 0.0, "%s: the finisher's Добивание reward (i-frames %.2f s)" % [id, p.inv])
 	_ok(not is_instance_valid(boss), "%s: boss body gone" % id)
 	_ok(not BossFinisher.busy(get_tree()), "%s: no finisher left busy" % id)
+
+## Waits (at most 6 s) while the boss is immune in a phase change.
+func _wait_immunity(boss: LairBoss) -> void:
+	var n := 0
+	while is_instance_valid(boss) and boss.damage_immune() and n < 360:
+		n += 1
+		await _frames(1)
