@@ -1480,6 +1480,21 @@ func hurt(hit: Hit) -> float:
 		world.request_hitstop(Tune.f("hitstop_hurt"))
 	hurt_taken.emit(split.y, hit)
 	Events.player_hurt.emit(split.y, hit)
+	_death_check(hit)
+	return split.y
+
+## Kills the hero at once, past i-frames and the shield (loot-and-chests §3.6:
+## a hit during the Ларец Мары trial). A Нить Мокоши token still keeps the
+## hero up, as for any death.
+func doom(hit: Hit) -> void:
+	if dead:
+		return
+	hp = 0.0
+	_death_check(hit)
+
+## Death at hp 0: a Нить Мокоши token revives (GDD difficulty §3.5), else the
+## hero dies.
+func _death_check(hit: Hit) -> void:
 	if hp <= 0.0 and revives > 0:
 		# GDD difficulty §3.5: a Нить Мокоши token keeps the hero up instead of dying.
 		var dt := Difficulty.table()
@@ -1488,14 +1503,13 @@ func hurt(hit: Hit) -> float:
 		hp = Legacy.max_hp() * frac
 		inv = float(dt.get("revive_iframes", 2.0))
 		revived.emit()
-		return split.y
+		return
 	if hp <= 0.0:
 		hp = 0.0
 		dead = true
 		if world:
 			world.request_hitstop(Tune.f("hitstop_player_death"))
 		died.emit(hit)
-	return split.y
 
 # ---------------- parry (GDD parry) ----------------
 

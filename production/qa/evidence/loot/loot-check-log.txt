@@ -1,13 +1,13 @@
-  rune taken: perun_s (offer ["perun_s", "perun_p", "perun_d"])
+  rune taken: kupala_p (offer ["kupala_p", "kupala_s", "kupala_f"])
 OK   the run reaches the Swamp level
 OK   found a floor for 4 chests (room try 0)
 OK   every chest look is set before opening
 OK   grade names: Окованный сундук, Узорчатый сундук
+OK   the hero draws over a chest, its name tag over the hero
 screenshot loot-chests.png
 OK   the chest shakes before giving loot (embers 3)
 screenshot loot-chest-shake.png
-  arms drop (chest): arm velesspear ★☆☆ [], pity { "e": 0, "l": 1 }
-  chest (sturdy ×1.36) opened: +24 embers, +4 res, gifts { "light": 25.0 }, weapon velesspear
+  chest (sturdy ×1.36) opened: +24 embers, +4 res, gifts {  }, weapon -
 OK   the lid pops after the shake
 OK   sturdy chest gave 24 embers (want 24.5 ± 1)
 OK   sturdy chest gave болотное железо (1 → 5)
@@ -17,25 +17,47 @@ screenshot loot-chest-motes.png
 OK   the motes reach the hero (14 collected)
 OK   a «+N» popup shows over the hero
 screenshot loot-chest-popup.png
-  chest (plain ×0.78) opened: +14 embers, +2 res, gifts {  }, weapon -
-  chest (ornate ×2.14) opened: +39 embers, +6 res, gifts { "light": 25.0 }, weapon -
-  cache chest opened: +40 embers, heal 0, gifts { "light": 25.0 }, weapon -
+  chest (plain ×0.78) opened: +14 embers, +3 res, gifts {  }, weapon -
+  arms drop (cache): arm ringsword ★☆☆ [], pity { "e": 1, "l": 1 }
+  chest (ornate ×2.14) opened: +38 embers, +7 res, gifts { "light": 25.0 }, weapon ringsword
+  cache chest opened: +40 embers, heal 0, gifts {  }, weapon -
 screenshot loot-chests-open.png
 OK   plain chest gave its loot
 OK   sturdy chest gave its loot
 OK   ornate chest gave its loot
 OK   cache chest gave its loot
-  arms drop (boss): arm ringsword ★★☆ [], pity { "e": 1, "l": 2 }
+  arms drop (boss): arm koromyslo ★★★ [a_svarog], pity { "e": 2, "l": 2 }
 OK   a c weapon drops
-  arms drop (boss): arm arrowspear ★★☆ [], pity { "e": 2, "l": 3 }
+  arms drop (boss): arm arrowspear ★★★ [a_svarog], pity { "e": 3, "l": 3 }
 OK   a r weapon drops
-  arms drop (boss): arm perunsword ★★☆ [], pity { "e": 0, "l": 4 }
+  arms drop (boss): arm oslop ★★★ [a_svarog], pity { "e": 0, "l": 4 }
 OK   a e weapon drops
-  arms drop (boss): arm marascythe ★★☆ [], pity { "e": 0, "l": 0 }
+  arms drop (boss): arm thunderpike ★☆☆ [], pity { "e": 0, "l": 0 }
 OK   a l weapon drops
 OK   4 weapons lie on the floor
 OK   a legendary beam stands taller than a rare one
 screenshot loot-weapons.png
+OK   the hero draws over a weapon on the floor
+OK   the HUD card shows the weapon by the hero (compact)
+OK   the card sits at the left screen edge (x 30)
+screenshot loot-card.png
+OK   the card opens the tip and lore after a moment with no enemy near
+screenshot loot-card-full.png
+OK   the card hides when the hero walks off
 OK   a kill bursts 1 motes
 screenshot loot-kill.png
+OK   challenge chest names: Сторожевой ларь, Ларец Мары
+screenshot loot-challenge-chests.png
+OK   the guard chest raises an elite (thrower, blink)
+screenshot loot-challenge-guard.png
+  challenge chest (guard) opened: +40 embers, +6 res, gifts {  }, weapon -
+OK   the guard chest opens when its guard dies (+44 embers)
+OK   the Мара trial runs (10 kills to make)
+screenshot loot-challenge-trial.png
+  arms drop (knight): arm batog ★☆☆ [], pity { "e": 1, "l": 1 }
+  challenge chest (trial) opened: +60 embers, +9 res, gifts { "heart": 1 }, weapon batog r
+OK   N kills with no hp lost open the casket (+100 embers)
+screenshot loot-challenge-won.png
+  hero died in room 1, killed by неизвестно
+OK   a hit during the trial kills the hero (state failed)
 DONE: 0 failed checks

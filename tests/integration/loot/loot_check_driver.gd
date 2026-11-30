@@ -128,6 +128,7 @@ func _run() -> void:
 		chests.append(c)
 	_check(chests[0].look_key() == "plain" and chests[1].look_key() == "sturdy" and chests[2].look_key() == "ornate" and chests[3].look_key() == "cache", "every chest look is set before opening")
 	_check(chests[1].title() == "Окованный сундук" and chests[2].title() == "Узорчатый сундук", "grade names: %s, %s" % [chests[1].title(), chests[2].title()])
+	_check(chests[0].z_index < p.z_index and chests[0].get_node("Tag").z_index > p.z_index, "the hero draws over a chest, its name tag over the hero")
 	var mid := (spots[0] + spots[3]) * 0.5
 	_tp(Vector2(spots[1].x + 40.0, spots[1].y))
 	await _frames(1)
@@ -178,6 +179,7 @@ func _run() -> void:
 	var rars := ["c", "r", "e", "l"]
 	var drops: Array[WeaponDrop] = []
 	for i in 4:
+		_d.run.arms_auto = 0  # the run's auto-drop cap is not what this checks
 		var wpn := _d.drop_from("boss", spots[i], "arm", rars[i])
 		_check(wpn != null and wpn.rarity() == rars[i], "a %s weapon drops" % rars[i])
 	for wd in _w.get_children():
@@ -190,6 +192,24 @@ func _run() -> void:
 	_check(drops.size() == 4, "4 weapons lie on the floor")
 	_check(float(drops[3].beam().get("h", 0)) > float(drops[1].beam().get("h", 0)), "a legendary beam stands taller than a rare one")
 	await _shot("loot-weapons.png")
+	# Owner 2026-11-30: the hero over the drop, one line over the head, the
+	# comparison card at the screen edge (not over the fight).
+	_check(drops[3].z_index < p.z_index, "the hero draws over a weapon on the floor")
+	_kill_all()
+	_tp(drops[3].position)
+	await _frames(1)
+	_w.cam.position = drops[3].position
+	await _secs(0.3)
+	var card := _w.loot_card
+	_check(card.visible and card.drop == drops[3] and not card.expanded, "the HUD card shows the weapon by the hero (compact)")
+	_check(card.get_global_rect().position.x < 200.0, "the card sits at the left screen edge (x %d)" % int(card.position.x))
+	await _shot("loot-card.png")
+	await _secs(0.6)
+	_check(card.expanded, "the card opens the tip and lore after a moment with no enemy near")
+	await _shot("loot-card-full.png")
+	_tp(Vector2(spots[0].x - 260.0, spots[0].y))
+	await _frames(2)
+	_check(not card.visible, "the card hides when the hero walks off")
 	# A kill: its embers fly to the hero.
 	var en: Enemy = null
 	for e: Enemy in get_tree().get_nodes_in_group("enemies"):
@@ -206,7 +226,74 @@ func _run() -> void:
 		await _shot("loot-kill.png")
 	else:
 		_check(false, "an enemy left for the kill shot")
+	await _challenges(spots, mid)
 	_finish()
+
+## Loot-and-chests §3.6: a guard chest (an elite stands up, the chest opens when
+## it dies), a Ларец Мары (N kills give the loot; then a second one: a hit kills).
+func _challenges(spots: Array[Vector2], mid: Vector2) -> void:
+	var p := _w.player
+	for wd in _w.get_children():
+		if wd is WeaponDrop:
+			wd.queue_free()
+	_kill_all()
+	await _secs(0.5)
+	var gc := ChallengeChest.new()
+	gc.world = _w
+	gc.kind = ChallengeChest.GUARD
+	gc.position = spots[1]
+	_w.add_child(gc)
+	var tc := ChallengeChest.new()
+	tc.world = _w
+	tc.kind = ChallengeChest.TRIAL
+	tc.position = spots[2]
+	_w.add_child(tc)
+	_tp(Vector2(spots[1].x - 60.0, spots[1].y))
+	await _frames(1)
+	_w.cam.position = mid
+	await _secs(0.8)
+	_check(gc.title() == "Сторожевой ларь" and tc.title() == "Ларец Мары", "challenge chest names: %s, %s" % [gc.title(), tc.title()])
+	await _shot("loot-challenge-chests.png")
+	gc.open()
+	await _frames(2)
+	_check(gc.state == "guarded" and gc.guard != null and gc.guard.mark != "" and not gc.looted, "the guard chest raises an elite (%s, %s)" % [gc.guard.kind_id if gc.guard else "-", gc.guard.mark if gc.guard else "-"])
+	await _secs(0.6)
+	await _shot("loot-challenge-guard.png")
+	var kid := gc.guard.kind_id
+	var e0 := _d.run.embers
+	gc.guard.hurt(Hit.make(Hit.Kind.STRIKE, 1.0e6, gc.guard.position.x, 0.0))
+	var got := await _wait(func() -> bool: return gc.looted, 200)
+	_check(got and _d.run.embers > e0, "the guard chest opens when its guard dies (+%d embers)" % (_d.run.embers - e0))
+	_tp(Vector2(spots[2].x - 60.0, spots[2].y))
+	await _frames(2)
+	tc.open()
+	await _frames(2)
+	_check(tc.state == "running" and tc.need >= 10 and not tc.looted, "the Мара trial runs (%d kills to make)" % tc.need)
+	await _shot("loot-challenge-trial.png")
+	e0 = _d.run.embers
+	for i in tc.need:
+		var en := _w.spawn_enemy(EnemyRoster.make(kid), spots[0] + Vector2(-80.0 * (i % 3), -10.0), 9300 + i, false, 77 + i)
+		await _frames(1)
+		en.hurt(Hit.make(Hit.Kind.STRIKE, 1.0e6, en.position.x, 0.0))
+		await _frames(1)
+	got = await _wait(func() -> bool: return tc.looted, 200)
+	_check(got and tc.state == "won" and _d.run.embers > e0, "N kills with no hp lost open the casket (+%d embers)" % (_d.run.embers - e0))
+	await _secs(0.4)
+	await _shot("loot-challenge-won.png")
+	# A second casket: a hit during the trial kills the hero.
+	var t2 := ChallengeChest.new()
+	t2.world = _w
+	t2.kind = ChallengeChest.TRIAL
+	t2.position = spots[3]
+	_w.add_child(t2)
+	await _frames(2)
+	t2.open()
+	await _frames(2)
+	p.revives = 0
+	p.inv = 0.0
+	p.hurt(Hit.make(Hit.Kind.STRIKE, 3.0, p.position.x + 40.0, 0.0))
+	var dead := await _wait(func() -> bool: return p.dead, 30)
+	_check(dead and t2.state == "failed", "a hit during the trial kills the hero (state %s)" % t2.state)
 
 func _finish() -> void:
 	_note("DONE: %d failed checks" % _fail)

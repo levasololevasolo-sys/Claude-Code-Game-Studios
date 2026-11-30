@@ -88,6 +88,8 @@ var sub_arm: Weapon
 ## The hero's second main weapon (overhaul plan Б-2); null = one hand.
 var spare_arm: Weapon
 var weapon_hud: WeaponHud
+## The comparison card of the weapon the hero stands by (screen-anchored).
+var loot_card: LootCard
 ## The painted health / shield bars (HUD).
 var hero_bars: HeroBars
 ## Embers and resources of the run under the health bar (fix-plan P1-11).
@@ -734,6 +736,11 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	run_hud.base_pos = HUD_RUN_POS
 	run_hud.get_lift = func() -> float: return hero_bars.lift if is_instance_valid(hero_bars) else 0.0
 	layer.add_child(run_hud)
+	loot_card = LootCard.new()  # loot-and-chests §3.4: the weapon comparison, off the fight
+	loot_card.hero = player
+	var lc: Array = (Tune.table("loot").get("card", {}) as Dictionary).get("pos", [30, 360])
+	loot_card.position = Vector2(float(lc[0]), float(lc[1]))
+	layer.add_child(loot_card)
 	add_child(layer)
 	hud_layer = layer
 	ward = Ward.new()  # «Оберег богов»: the amulet's ward radius, no darkness (owner 2026-11-30)
@@ -1055,8 +1062,16 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 	var kn: Dictionary = level.get("knight", {})
 	if not kn.is_empty():
 		spawn_enemy(Knight.new(), lr.cell_floor(kn.c), npk + 50, true, rng.randi())
-	for c: Dictionary in level.chests:
+	# Loot-and-chests §3.6: at most one challenge chest a level (from the level seed).
+	var meta0: MetaState = director.game.meta if director and director.game else null
+	var chal := ChallengeChest.pick(level.chests, level.rooms, int(level.get("seed", 0)), tier, Navi.level,
+		meta0 == null or meta0.runs <= 1, Tune.table("loot").get("challenge", {}))
+	for ci in (level.chests as Array).size():
+		var c: Dictionary = level.chests[ci]
 		var ch := Chest.new()
+		if ci == int(chal.i):
+			ch = ChallengeChest.new()
+			(ch as ChallengeChest).kind = String(chal.kind)
 		ch.world = self
 		ch.rich = bool(c.rich)
 		ch.vault = bool(c.get("vault", false))
