@@ -904,6 +904,7 @@ def sounds():
     s["lunge_whoosh_1"] = lambda: lunge_whoosh(5301)
     s["lunge_whoosh_2"] = lambda: lunge_whoosh(5302)
     s.update(SWAMP)
+    s.update(VODYANOY)
     s.update(FROST)
     s.update(FOREST)
     return s
@@ -1000,6 +1001,91 @@ SWAMP = {"swing_heavy": swing_heavy, "shishiga_squeak_1": lambda: shishiga_squea
          "shishiga_squeak_2": lambda: shishiga_squeak(8082), "cling_latch": cling_latch, "bog_bubble": bog_bubble,
          "bog_plunge": bog_plunge, "song_ward": song_ward, "ward_gain": ward_gain, "ward_break": ward_break,
          "water_push": water_push}
+
+
+# ---------------------------------------------------------------- Водяной, хозяин места (mini_bosses.json)
+
+def vod_croak():
+    """Водяной winds up: a deep wet frog croak with a throat rattle."""
+    r = rng_of(8301)
+    n = n_of(0.7)
+    v = voice(0.7, r, 70, 55, [(260, 4, 1.0), (620, 5, 0.6), (1400, 7, 0.25)], 0.55, 0.8)
+    v = v * env(n, 0.04, 0.3) * (0.6 + 0.4 * np.abs(np.sin(2 * np.pi * 9.0 * t_of(n))))
+    gulp = at(thump(0.18, 180, 70, 0.05) * 0.5, 0.02)
+    return tail(drive(mix(v, gulp), 1.6), r, 0.35, 0.09, 0.16)
+
+
+def vod_whirl():
+    """The whirlpool opens: a deep swirling rush that circles (panning-free), sucking down."""
+    r = rng_of(8311)
+    n = n_of(1.6)
+    tt = t_of(n)
+    swirl = svf(noise(n, r), 500 + 380 * np.sin(2 * np.pi * 2.2 * tt) + sweep(n, 200, 900), 3.0, "bp")
+    swirl = swirl * env(n, 0.35, 0.9) * 0.9
+    low = svf(noise(n, r), 160, 0.9, "lp") * env(n, 0.3, 1.0) * 1.4
+    suck = at(svf(noise(n_of(0.5), r) * env(n_of(0.5), 0.15, 0.2), sweep(n_of(0.5), 1400, 180), 5.0, "bp") * 0.6, 1.0)
+    return tail(mix(swirl, low, suck), r, 0.5, 0.12, 0.2)
+
+
+def vod_spout_warn():
+    """Water boils under the floor before a spout: quick rising bubbles."""
+    r = rng_of(8321)
+    buf = np.zeros(n_of(0.9))
+    for i in range(14):
+        f0 = 180 + i * 22 + r.uniform(-20, 20)
+        g = thump(0.07, f0 * 1.8, f0, 0.02) * r.uniform(0.3, 0.6)
+        g = mix(g, burst(0.04, r, 1600 + i * 60, 500, 0.01, 2.5, "bp") * 0.35)
+        st = int((0.02 + i * 0.055 + r.uniform(0, 0.02)) * SR)
+        buf[st:st + len(g)] += g[:len(buf) - st]
+    hiss = svf(noise(n_of(0.9), r), sweep(n_of(0.9), 600, 2600), 1.2, "bp") * env(n_of(0.9), 0.6, 0.2) * 0.25
+    return tail(mix(buf, hiss), r, 0.25, 0.06, 0.12)
+
+
+def vod_spout():
+    """The spout bursts up out of the ground: a hard wet blast and spray falling back."""
+    r = rng_of(8331)
+    blast = burst(0.45, r, 4200, 700, 0.12, 0.8) * 1.1
+    boom = thump(0.35, 120, 40, 0.1) * 0.9
+    spray = at(grains(0.7, r, 60, 0.02, 0.5, 1500, 7000) * 0.5, 0.15)
+    return tail(drive(mix(blast, boom, spray), 1.3), r, 0.4, 0.1, 0.18)
+
+
+def vod_wave():
+    """A wave runs along the floor: rolling surf with a foam hiss on top."""
+    r = rng_of(8341)
+    n = n_of(1.3)
+    roll = svf(noise(n, r), sweep(n, 300, 1100, 0.6), 1.4, "bp") * env(n, 0.12, 0.7)
+    roll = roll * (0.7 + 0.3 * np.sin(2 * np.pi * 3.0 * t_of(n)))
+    foam = svf(noise(n, r), 5200, 0.7, "hp") * env(n, 0.2, 0.5) * 0.35
+    body = thump(0.3, 90, 45, 0.15) * 0.7
+    return tail(mix(roll * 1.1, foam, body), r, 0.45, 0.1, 0.18)
+
+
+def vod_rise():
+    """The drowned rise from the pool: a gurgle, a slap of water, mud letting go."""
+    r = rng_of(8351)
+    gurgle = np.zeros(n_of(0.5))
+    for i in range(5):
+        g = thump(0.1, r.uniform(120, 200), r.uniform(50, 80), 0.03) * r.uniform(0.5, 0.9)
+        st = int(i * 0.07 * SR)
+        gurgle[st:st + len(g)] += g[:len(gurgle) - st]
+    slap = at(burst(0.3, r, 3000, 400, 0.07, 0.9), 0.38)
+    suck = at(svf(noise(n_of(0.35), r) * env(n_of(0.35), 0.05, 0.12), sweep(n_of(0.35), 300, 1400), 4.0, "bp") * 0.5, 0.5)
+    return tail(mix(gurgle, slap, suck), r, 0.4, 0.1, 0.18)
+
+
+def vod_fin_burst():
+    """Finisher: Водяной bursts into water — a heavy collapse, a sheet of water, drain into the ground."""
+    r = rng_of(8361)
+    crash = burst(0.8, r, 3600, 300, 0.25, 0.8) * 1.1
+    boom = thump(0.6, 90, 28, 0.25) * 1.2
+    rain = at(grains(1.4, r, 140, 0.015, 0.9, 1800, 8000) * 0.45, 0.3)
+    drain = at(svf(noise(n_of(1.0), r) * env(n_of(1.0), 0.2, 0.4), sweep(n_of(1.0), 900, 120), 3.0, "bp") * 0.6, 1.0)
+    return tail(drive(mix(crash, boom, rain, drain), 1.3), r, 0.6, 0.14, 0.2)
+
+
+VODYANOY = {"vod_croak": vod_croak, "vod_whirl": vod_whirl, "vod_spout_warn": vod_spout_warn, "vod_spout": vod_spout,
+            "vod_wave": vod_wave, "vod_rise": vod_rise, "vod_fin_burst": vod_fin_burst}
 
 
 # ---------------------------------------------------------------- Царство Морены roster (bestiary §3.4)
