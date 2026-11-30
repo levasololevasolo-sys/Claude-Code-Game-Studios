@@ -153,3 +153,43 @@ func test_mix_block_has_the_bus_effects() -> void:
 	var before := AudioServer.get_bus_effect_count(mi)
 	MusicScript.ensure_mix(m)
 	assert_int(AudioServer.get_bus_effect_count(mi)).is_equal(before)
+
+# ---- third pass (thread «Доделать звук»): every theme has its layer, every location its bed ----
+
+func test_every_location_theme_has_a_fight_stem_and_every_boss_a_p2() -> void:
+	var tracks: Dictionary = _music().get("tracks", {})
+	for k: String in tracks:
+		if k in ["title", "base", "haven"]:
+			continue
+		var f := "p2" if k.begins_with("boss_") else "fight"
+		var row: Dictionary = tracks[k]
+		assert_bool(row.has(f)).override_failure_message("%s has no %s" % [k, f]).is_true()
+		assert_bool(ResourceLoader.exists(MusicScript.file_path(String(row.get(f, ""))))).override_failure_message("%s %s file" % [k, f]).is_true()
+
+func test_every_location_lib_has_its_own_ambient_bed() -> void:
+	var cfg := AudioScript.load_config(AudioScript.CONFIG_PATH)
+	var locs := Tune.table("locations")
+	var beds := {}
+	for tier: String in locs:
+		if not (locs[tier] is Dictionary):
+			continue
+		var lib := String((locs[tier] as Dictionary).get("lib", ""))
+		if lib == "":
+			continue
+		var id := AudioScript.lookup(cfg, "ambient", lib)
+		assert_str(id).override_failure_message("no ambient for %s" % lib).is_equal("amb_" + lib)
+		var row: Dictionary = cfg.get("sounds", {}).get(id, {})
+		assert_bool(bool(row.get("loop", false))).override_failure_message("%s is not a loop" % id).is_true()
+		assert_bool(ResourceLoader.exists(AudioScript.file_path(String((row.get("files", [""]) as Array)[0])))).override_failure_message("%s file" % id).is_true()
+		beds[id] = true
+	assert_int(beds.size()).is_greater_equal(5)
+
+func test_every_location_lib_has_its_own_footsteps() -> void:
+	var cfg := AudioScript.load_config(AudioScript.CONFIG_PATH)
+	assert_str(AudioScript.lookup(cfg, "surfaces", "bridge")).is_equal("step_stone")
+	assert_str(AudioScript.lookup(cfg, "surfaces", "koschei")).is_equal("step_bone")
+	for id: String in ["step_stone", "step_bone"]:
+		var files: Array = (cfg.get("sounds", {}).get(id, {}) as Dictionary).get("files", [])
+		assert_int(files.size()).is_equal(3)
+		for f: String in files:
+			assert_bool(ResourceLoader.exists(AudioScript.file_path(f))).override_failure_message("no %s" % f).is_true()

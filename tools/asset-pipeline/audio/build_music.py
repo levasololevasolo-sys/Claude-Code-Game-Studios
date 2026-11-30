@@ -975,8 +975,14 @@ def t_boss_yaga():
     prog = [("A", "m"), ("D", "M"), ("A", "m"), ("G", "M"), ("C", "M"), ("D", "M"), ("E", "m"), ("A", "m")] * 2 + [("A", "m"), ("D", "M")]
     bed_lira(mx, ["A2", "E3"], 0.35, bright=0.8, buzz=0.45, swell=0.2, seed=16)
     limp = [(0, 1.0, "lo"), (1, 0.4, "jing"), (1.5, 0.55, "hi"), (2, 0.45, "jing"), (3, 0.9, "tom"), (4, 0.6, "hi"), (4.5, 0.45, "jing")]
-    drums(mx, [(0, 0.9, "lo"), (3, 0.7, "tom")], 0, 2, gain=0.5)
-    drums(mx, limp, 2, 36, gain=0.5, rev=0.2)
+    # loop seam (A-08 «шов петли»): the first two bars open on a soft «boom», not a hard
+    # «lo», and the last bar runs a tom ruff with a held lira note into the downbeat, so the
+    # restart is no louder than the dance itself
+    drums(mx, [(0, 0.55, "boom"), (1, 0.3, "jing"), (3, 0.7, "tom"), (4.5, 0.4, "jing")], 0, 2, gain=0.5)
+    drums(mx, limp, 2, 35, gain=0.5, rev=0.2)
+    drums(mx, [(0, 1.0, "lo"), (1, 0.4, "jing"), (1.5, 0.55, "hi"), (2, 0.45, "jing"), (3, 0.9, "tom"),
+               (4.0, 0.5, "hi"), (4.25, 0.55, "hi"), (4.5, 0.6, "tom"), (4.75, 0.7, "tom")], 35, 36, gain=0.5, rev=0.2)
+    play_line(mx, "r:3 E3:2.2", 35, "lira", gain=0.55, pan=-0.3, rev=0.35, buzz=0.5, bright=0.85, creak=0.6, legato=1.0)
     arp(mx, prog, 2, [0, 1, 2, None, 1, 0, 2, None, 3, None], 4, 36, octave=3, gain=0.38, step=0.5, bright=1.0, decay=1.2,
         vel=[1, .6, .8, 1, .6, .9, .7, 1, .8, 1])
     tune = "A3:1 C4:.5 D4:.5 E4:1 F#4:1 E4:1 D4:1 C4:.5 B3:.5 A3:1 G3:1 A3:1"
