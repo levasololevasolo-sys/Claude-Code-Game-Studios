@@ -9,7 +9,7 @@ func _ready() -> void:
 	position = Vector2(1760, 8)
 	size = Vector2(150, 40)
 	horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	add_theme_font_size_override("font_size", 26)
+	UiFont.size_to(self, 26)
 	add_theme_color_override("font_color", Color("#e0c27a"))
 	add_theme_color_override("font_outline_color", Color.BLACK)
 	add_theme_constant_override("outline_size", 6)

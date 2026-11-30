@@ -36,7 +36,7 @@ func test_every_location_keeps_at_most_30_percent_outside_light() -> void:
 		var row: Dictionary = locs[id]
 		var v: Dictionary = World.visuals_for({}, row.get("look", {}))
 		var tint := LightRules.tint_k(Color(String(v.get("dark_tint", "#05080b"))), k)
-		var keep := LightRules.keep_outside(float(row.darkness), tint)
+		var keep := LightRules.keep_outside(float(row.darkness), tint, LightRules.night_hue(v.get("night_hue", [])))
 		assert_float(keep).override_failure_message("location %s keeps %.2f" % [id, keep]).is_less_equal(0.30)
 
 func test_location_darkness_is_the_rule_values() -> void:
@@ -165,3 +165,42 @@ func test_depth_setting_round_trips() -> void:
 	assert_int(t.dark_depth_step).is_equal(0)
 	t.reset_all()
 	assert_int(t.dark_depth_step).is_equal(1)
+
+func test_night_hue_white_when_absent_or_malformed() -> void:
+	assert_object(LightRules.night_hue([])).is_equal(Color.WHITE)
+	assert_object(LightRules.night_hue("blue")).is_equal(Color.WHITE)
+	assert_object(LightRules.night_hue([0.9, 1.0, 1.4])).is_equal(Color(0.9, 1.0, 1.4, 1.0))
+
+func test_white_night_hue_keeps_the_plain_multiply() -> void:
+	var tint := Color(0.1, 0.1, 0.2)
+	assert_float(LightRules.keep_outside(0.78, tint)).is_equal_approx(1.0 - 0.78 + 0.78 * tint.get_luminance(), 0.0001)
+
+func test_every_night_hue_keeps_its_brightness_near_white() -> void:
+	# A coloured night may shift hue, not lighten the dark (CD-1).
+	var vis := Tune.table("visuals")
+	for id: String in vis:
+		var st: Variant = vis[id]
+		if id.begins_with("_") or not st is Dictionary or not (st as Dictionary).has("night_hue"):
+			continue
+		var l := LightRules.night_hue(st.night_hue).get_luminance()
+		assert_float(l).override_failure_message("%s night_hue luma %.2f" % [id, l]).is_between(0.9, 1.05)
+
+# Owner 2026-11-30: moonlit surface, full darkness only underground.
+
+func test_surface_mult_is_full_darkness_underground_and_tuned_on_the_surface() -> void:
+	var m := Tune.f("surface_dark_mult")
+	assert_float(Darkness.surface_mult(0.0, m)).is_equal(1.0)
+	assert_float(Darkness.surface_mult(1.0, m)).is_equal_approx(m, 0.0001)
+	assert_float(m).is_less(1.0)
+
+func test_surface_blend_jumps_on_the_first_frame_then_fades() -> void:
+	assert_float(Darkness.surface_blend(-1.0, true, 0.016, 0.8)).is_equal(1.0)
+	assert_float(Darkness.surface_blend(-1.0, false, 0.016, 0.8)).is_equal(0.0)
+	assert_float(Darkness.surface_blend(1.0, false, 0.4, 0.8)).is_equal_approx(0.5, 0.0001)
+	assert_float(Darkness.surface_blend(0.9, true, 0.4, 0.8)).is_equal(1.0)
+
+func test_open_sky_follows_the_sky_flag_else_band_zero() -> void:
+	assert_bool(LevelFlow.open_sky({ "band": 0 })).is_true()
+	assert_bool(LevelFlow.open_sky({ "band": 1 })).is_false()
+	assert_bool(LevelFlow.open_sky({ "band": 0, "sky": false })).is_false()
+	assert_bool(LevelFlow.open_sky({ "band": 2, "sky": true })).is_true()

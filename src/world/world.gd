@@ -316,6 +316,10 @@ func _ready() -> void:
 			var ftc: Node = (load("res://tests/integration/world/features_check_driver.gd") as GDScript).new()
 			ftc.set("out_dir", a.trim_prefix("--features-check="))
 			add_child(ftc)
+		elif a.begins_with("--ux-check="):  # ux-designer ТЗ UX-2/3/7/8 screenshots
+			var uxc: Node = (load("res://tests/integration/ui/ux_check_driver.gd") as GDScript).new()
+			uxc.set("out_dir", a.trim_prefix("--ux-check="))
+			add_child(uxc)
 		elif a.begins_with("--base-check="):
 			var bc: Node = (load("res://tests/integration/base/base_check_driver.gd") as GDScript).new()
 			bc.set("out_dir", a.trim_prefix("--base-check="))
@@ -336,6 +340,10 @@ func _ready() -> void:
 			var fnl: Node = (load("res://tests/integration/story/finale_check_driver.gd") as GDScript).new()
 			fnl.set("out_dir", a.trim_prefix("--finale-check="))
 			add_child(fnl)
+		elif a.begins_with("--death-story-check="):  # ТЗ narrative N-1/N-3/N-6
+			var dsc: Node = (load("res://tests/integration/story/death_story_check_driver.gd") as GDScript).new()
+			dsc.set("out_dir", a.trim_prefix("--death-story-check="))
+			add_child(dsc)
 		elif a.begins_with("--needle-check="):  # narrative N-4 / LD-3: the needle, live
 			var ndc: Node = (load("res://tests/integration/story/needle_real_check.gd") as GDScript).new()
 			ndc.set("out_dir", a.trim_prefix("--needle-check="))
@@ -408,6 +416,10 @@ func _ready() -> void:
 			var lsd: Node = (load("res://tests/integration/world/late_levels_shot_driver.gd") as GDScript).new()
 			lsd.set("out_dir", a.trim_prefix("--late-shots="))
 			add_child(lsd)
+		elif a.begins_with("--ld9-shots="):
+			var l9: Node = (load("res://tests/integration/world/ld9_art_shot_driver.gd") as GDScript).new()
+			l9.set("out_dir", a.trim_prefix("--ld9-shots="))
+			add_child(l9)
 		elif a.begins_with("--look-check="):
 			var lkc: Node = (load("res://tests/integration/visual/look_check_driver.gd") as GDScript).new()
 			lkc.set("out_dir", a.trim_prefix("--look-check="))
@@ -465,6 +477,12 @@ static func wants_main_menu(args: PackedStringArray, save_from_args: bool) -> bo
 		if a.contains("-check=") or a.begins_with("--demo=") or a == "--skip-menu":
 			return false
 	return true
+
+## Moves the weapon panel right of the amulet meter when larger text (UX-1)
+## makes «Вспышка 0%» wider than the gap.
+func _place_text_hud() -> void:
+	if weapon_hud:
+		weapon_hud.position.x = maxf(HUD_WEAPON_POS.x, HUD_RING_POS.x + AmuletHud.meter_right() + 16.0)
 
 ## `--base-view`: the base yard «Застава» alone (stations, no run, no save
 ## written), for art screenshots (production/qa/evidence/art3d-pipeline.md).
@@ -638,13 +656,13 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	cam.zoom = Vector2.ONE * Tune.f("camera_zoom")
 	player.add_child(cam)
 	cam.offset = CAM_OFFSET
-	add_child(PostFx.make(vis.get("post", {})))
+	add_child(PostFx.make(VisualLook.post(vis.get("post", {}))))
 	var layer := CanvasLayer.new()
 	layer.layer = PostFx.LAYER + 1
 	hud = Label.new()
 	hud.visible = debug_hud
 	hud.position = HUD_MARGIN
-	hud.add_theme_font_size_override("font_size", HUD_FONT_SIZE)
+	UiFont.size_to(hud, HUD_FONT_SIZE)
 	layer.add_child(hud)
 	amulet_hud = AmuletHud.new()
 	amulet_hud.amulet = player.amulet
@@ -660,6 +678,10 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	weapon_hud.hero = player
 	weapon_hud.position = HUD_WEAPON_POS
 	layer.add_child(weapon_hud)
+	_place_text_hud()
+	var st := get_node_or_null("/root/Settings")
+	if st:
+		st.changed.connect(_place_text_hud)
 	var bb := BuildBar.new()  # И-4: rune slots flash in the god's colour
 	bb.name = "BuildBar"
 	bb.hero = player
@@ -670,6 +692,8 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	run_hud.get_bank = func() -> int: return int(get_node("/root/Game").meta.embers) if has_node("/root/Game") else -1
 	run_hud.get_meta_state = func() -> MetaState: return get_node("/root/Game").meta if has_node("/root/Game") else null
 	run_hud.position = HUD_RUN_POS
+	run_hud.base_pos = HUD_RUN_POS
+	run_hud.get_lift = func() -> float: return hero_bars.lift if is_instance_valid(hero_bars) else 0.0
 	layer.add_child(run_hud)
 	add_child(layer)
 	hud_layer = layer
@@ -678,6 +702,8 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	darkness.base = float(loc.get("darkness", -1.0))
 	darkness.ash_level = Ash.dark()  # Пепел «Навь темнее»
 	darkness.tint = Color(String(vis.get("dark_tint", "#00000000")))
+	darkness.night_hue = LightRules.night_hue(vis.get("night_hue", []))
+	darkness.night_hue_surface = LightRules.night_hue(VisualLook.night_hue(vis.get("night_hue", [])))
 	darkness.edge = Color(String((loc.get("look", {}) as Dictionary).get("edge", "#4f6d5c")))
 	add_child(darkness)
 	var dark_audio := DarkAudio.new()  # З-6/З-4/З-7/З-11: lives and dies with the darkness
@@ -788,6 +814,8 @@ func _spawn_lore(level: Dictionary, lr: LevelRoom, meta: MetaState, lseed: int) 
 func open_pause() -> PauseMenu:
 	var pm := PauseMenu.new()
 	pm.can_quit = director != null and director.phase != "base" and director.run != null
+	if director and director.game:
+		pm.meta = director.game.meta  # UX-6: «Приёмы» and «Кодекс»
 	var fl := level_flow()
 	if fl:
 		pm.on_map = func() -> void: fl.open_full_map.call_deferred()
@@ -799,6 +827,9 @@ func open_pause() -> PauseMenu:
 			bp.sub = player.sub
 			bp.amulet_id = amulet_id
 			bp.run = director.run
+			for c in get_children():  # UX-2: «Секреты n/m» lives in «Сборка» now
+				if c is LevelFeatures and int(c.secrets_total) > 0:
+					bp.secrets = RoomMutators.counter_text(c.secrets_found, c.secrets_total)
 			return bp
 	pm.quit_to_base.connect(func() -> void:
 		if director and director.run:
@@ -1155,19 +1186,31 @@ func show_screen(scr: Control, layer_index: int = 20) -> void:
 		_sync_hud())
 	_sync_hud()
 
-## The HUD hides under a cutscene and under modal screens (review r2 D20: it
-## read through the dim of the summary and the rune cards).
+## The HUD hides under a cutscene; under a modal screen it dims to
+## UiState.MODAL_HUD_ALPHA and the world hints stop drawing (ux-designer ТЗ
+## UX-8, one flag UiState.modal_open; review r2 D20 had hidden it outright).
 func _sync_hud() -> void:
-	if hud_layer == null or not is_instance_valid(hud_layer) or not is_inside_tree():
+	if not is_inside_tree():
 		return
 	var modal := false
 	for n in get_tree().get_nodes_in_group("modal_screens"):
 		if is_instance_valid(n) and not n.is_queued_for_deletion():
 			modal = true
-	hud_layer.visible = not modal and not (is_instance_valid(scene_node) and scene_node.is_inside_tree())
+	UiState.modal_open = modal
+	get_tree().call_group(UiState.HINT_GROUP, "queue_redraw")
+	if hud_layer == null or not is_instance_valid(hud_layer):
+		return
+	hud_layer.visible = not (is_instance_valid(scene_node) and scene_node.is_inside_tree())
+	var layers: Array = [hud_layer]
 	for n in get_tree().get_nodes_in_group("hud_extra"):
 		if n is CanvasLayer:
 			(n as CanvasLayer).visible = hud_layer.visible
+			layers.append(n)
+	var a := UiState.hud_alpha(modal)
+	for l: CanvasLayer in layers:
+		for c in l.get_children():
+			if c is CanvasItem:
+				(c as CanvasItem).modulate.a = a
 
 ## Adds an enemy to the room: injects world, tier and walls, seeds its random
 ## stream, and puts it to sleep in pack `pack_id` (-1 = no pack) if `sleeping`.

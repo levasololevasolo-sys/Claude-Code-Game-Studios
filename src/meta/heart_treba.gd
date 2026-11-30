@@ -142,9 +142,9 @@ static func kapishe_row(m: MetaState, cfg: Dictionary) -> Dictionary:
 	if n >= mx:
 		sub = "горят все · выбрать — погасить, сердца вернутся"
 	elif n > 0:
-		sub = "горит %d из %d · следующая — сердца %d" % [n, mx, step_price(n, cfg)]
+		sub = Loc.f("горит %d из %d · следующая — сердца %d", [n, mx, step_price(n, cfg)])
 	else:
-		sub = "на один забег · первая — сердца %d" % step_price(0, cfg)
+		sub = Loc.f("на один забег · первая — сердца %d", [step_price(0, cfg)])
 		var cost := { "res": { res(cfg): step_price(0, cfg) } }
 		if not ShopRules.can_pay(m, cost):
 			note = "Не хватает: " + ShopRules.have_need_text(m, cost, ShopRules.missing(m, cost))
@@ -157,18 +157,18 @@ static func rows(m: MetaState, cfg: Dictionary) -> Array:
 	var n := (s.lit as Array).size()
 	for id: String in ids(cfg):
 		var it := item(id, cfg)
-		var text := "%s: %s" % [String(it.get("name", id)), String(it.get("text", ""))]
+		var text := Loc.f("%s: %s", [String(it.get("name", id)), String(it.get("text", ""))])
 		var b := block(m, id, cfg)
 		match b:
 			"lit":
 				var back := int(s.paid) if n <= 1 else mini(int(s.paid), step_price(n - 1, cfg))
-				out.append({ "text": text, "sub": "горит · выбрать — погасить, сердца %d вернутся" % back, "enabled": true, "note": "", "taken": true })
+				out.append({ "text": text, "sub": Loc.f("горит · выбрать — погасить, сердца %d вернутся", [back]), "enabled": true, "note": "", "taken": true })
 			"max":
 				out.append({ "text": text, "sub": "на один забег", "enabled": false, "note": "больше треб на забег нельзя", "taken": false })
 			_:
 				var p := step_price(n, cfg)
 				var cost := { "res": { res(cfg): p } }
-				var sub := "на один забег · сердца %d" % p
+				var sub := Loc.f("на один забег · сердца %d", [p])
 				if (it.get("fx", {}) as Dictionary).has("haven_heal") and cold_haven(m):
 					sub += " (при обете «Холодный привал» — без толку)"
 				out.append({ "text": text, "sub": sub, "enabled": b == "",

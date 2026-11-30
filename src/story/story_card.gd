@@ -45,10 +45,10 @@ func close() -> void:
 	queue_free()
 
 func _draw() -> void:
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = UiFont.get_font()
 	var a := clampf(minf(_t, time - _t) * 2.0, 0.0, 1.0)
 	draw_rect(Rect2(Vector2.ZERO, size), Color("#05070A"))
 	var big := 120 if text.length() <= 8 else 52
-	draw_string(font, Vector2(0, 520), Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, size.x, big, Color(0.93, 0.9, 0.84, a))
+	draw_string(font, Vector2(0, 520), Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(big), Color(0.93, 0.9, 0.84, a))
 	if sub != "":
-		draw_string(font, Vector2(0, 620), Loc.t(sub), HORIZONTAL_ALIGNMENT_CENTER, size.x, 32, Color(0.75, 0.72, 0.66, a))
+		draw_string(font, Vector2(0, 620), Loc.t(sub), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(32), Color(0.75, 0.72, 0.66, a))

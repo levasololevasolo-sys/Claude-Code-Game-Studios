@@ -240,7 +240,11 @@ static func scenes(t: Dictionary) -> Dictionary:
 ## True when scene `sc` triggers on `on` ("base_visit", "win", "summary",
 ## "lair") for `meta` and was not seen. Trigger keys (scene "trigger"): on,
 ## win_n (meta.wins == n), wins_min, navi (picked виток == n), navi_min,
-## navi_reached_min, flags_all, flags_none, boss (lair boss id, `on` lair).
+## navi_reached_min, flags_all, flags_none, boss (lair boss id, `on` lair),
+## wins_max (meta.wins <= n), and the death keys of ТЗ N-1 (the main line that
+## death moves): deaths_min / deaths_max (meta.story.deaths), death_to_boss
+## {boss, n_min} (meta.story.deaths_by[boss] >= n_min), death_streak_min
+## (meta.story.death_streak). See death_ok().
 static func scene_ready(id: String, sc: Dictionary, on: String, meta: MetaState, boss: String = "") -> bool:
 	var trg: Dictionary = sc.get("trigger", {})
 	if String(trg.get("on", "base_visit")) != on:
@@ -264,6 +268,10 @@ static func scene_ready(id: String, sc: Dictionary, on: String, meta: MetaState,
 		return false
 	if trg.has("hosts_min") and hosts(meta) < int(trg.hosts_min):
 		return false
+	if trg.has("wins_max") and wins > int(trg.wins_max):
+		return false
+	if not death_ok(trg, meta.story):
+		return false
 	var flags: Dictionary = meta.story.flags
 	for f: String in trg.get("flags_all", []):
 		if not flags.has(f):
@@ -271,6 +279,25 @@ static func scene_ready(id: String, sc: Dictionary, on: String, meta: MetaState,
 	for f: String in trg.get("flags_none", []):
 		if flags.has(f):
 			return false
+	return true
+
+## The death keys of a scene trigger (ТЗ N-1) against `st` = meta.story:
+## deaths_min / deaths_max on story.deaths (a save from before the counter
+## holds -1 there and counts as 0), death_to_boss {boss, n_min} on
+## story.deaths_by, death_streak_min on story.death_streak. Missing keys hold. Pure.
+static func death_ok(trg: Dictionary, st: Dictionary) -> bool:
+	var deaths := maxi(int(st.get("deaths", 0)), 0)
+	if trg.has("deaths_min") and deaths < int(trg.deaths_min):
+		return false
+	if trg.has("deaths_max") and deaths > int(trg.deaths_max):
+		return false
+	if trg.get("death_to_boss") is Dictionary:
+		var d: Dictionary = trg.death_to_boss
+		var by: Dictionary = st.get("deaths_by", {}) if st.get("deaths_by") is Dictionary else {}
+		if int(by.get(String(d.get("boss", "")), 0)) < int(d.get("n_min", 1)):
+			return false
+	if trg.has("death_streak_min") and int(st.get("death_streak", 0)) < int(trg.death_streak_min):
+		return false
 	return true
 
 ## The first ready scene id for `on` in file order ("" when none). Pure.

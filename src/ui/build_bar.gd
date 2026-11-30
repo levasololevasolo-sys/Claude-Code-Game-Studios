@@ -79,10 +79,21 @@ func _draw() -> void:
 	var labels: Dictionary = cfg.get("labels", {})
 	var font := UiFont.get_font()
 	var x := r
+	# UX-2: empty slots are not drawn in the first run.
+	var empties := HudReveal.empty_slots(HudReveal.staged(), HudReveal.runs(), HudReveal.live())
+	var slots_drawn := 0
+	# labels drop a line in turn when any is wider than the medallion pitch
+	# (font task: «Вспышка» in PT Serif touched «Рывок» at 100 % too)
+	var widest := 0.0
+	for v: Variant in labels.values():
+		widest = maxf(widest, font.get_string_size(Loc.t(String(v)), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(18)).x)
+	var stagger := GameSettings.text_mult > 1.0 or widest > r * 2.0 + gap - 8.0
 	for slot: String in cfg.get("slots", ["strike", "dash", "flare", "aura"]):
+		var id := String(b.slots.get(slot, ""))
+		if id == "" and not empties:
+			continue
 		var c := Vector2(x, r)
 		x += r * 2.0 + gap
-		var id := String(b.slots.get(slot, ""))
 		var god := b.god_of(id) if id != "" else ""
 		var gc := Enemy.god_colour(god) if god != "" else Color(0.6, 0.6, 0.65)
 		var fk := flash_k(float(flashes.get(slot, 0.0)), float(cfg.get("flash_time", 0.45)))
@@ -113,5 +124,8 @@ func _draw() -> void:
 			if ch > 0.0:
 				draw_arc(c, r + rw, -PI / 2.0, -PI / 2.0 + TAU * ch, 40, Color(gc, 0.95), rw)
 		var lab := String(labels.get(slot, slot))
-		draw_string_outline(font, Vector2(c.x - 60.0, c.y + r + rw + 22.0), Loc.t(lab), HORIZONTAL_ALIGNMENT_CENTER, 120, 17, 5, INK)
-		draw_string(font, Vector2(c.x - 60.0, c.y + r + rw + 22.0), Loc.t(lab), HORIZONTAL_ALIGNMENT_CENTER, 120, 17, Color("#d8cfb4") if id != "" else Color(0.6, 0.6, 0.6))
+		# UX-1: at larger text (or a wide label), every second label drops a line so neighbours never touch.
+		var ly := c.y + r + rw + 22.0 + (float(UiFont.px(18) + 2) if stagger and slots_drawn % 2 == 1 else 0.0)
+		slots_drawn += 1
+		draw_string_outline(font, Vector2(c.x - 100.0, ly), Loc.t(lab), HORIZONTAL_ALIGNMENT_CENTER, 200, UiFont.px(18), 5, INK)
+		draw_string(font, Vector2(c.x - 100.0, ly), Loc.t(lab), HORIZONTAL_ALIGNMENT_CENTER, 200, UiFont.px(18), Color("#d8cfb4") if id != "" else Color(0.6, 0.6, 0.6))

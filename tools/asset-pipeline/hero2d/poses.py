@@ -220,7 +220,7 @@ def parry(body):
 
 # name -> (poses, fps, loop)
 ANIMS = {
-    'idle': (idle(12), 10, True),
+    'idle': (idle(12), 6.5, True),  # 1.85 s a breath (owner 2026-11-30: idle too fast)
     'run': (run(8), 16, True),
     'jump': (jump(4), 12, False),
     'fall': (fall(4), 10, True),

@@ -24,6 +24,8 @@
 class_name DarkAudio
 extends Node
 
+## Presence voices fade to and from this level (dB) instead of starting or stopping hard.
+const SILENT_DB := -60.0
 const CONFIG_PATH: String = "res://assets/data/dark_audio.json"
 const SFX_DIR: String = "res://assets/audio/sfx/"
 const AMB_BUS: StringName = &"Amb"
@@ -48,6 +50,9 @@ var _poll_t: float = 0.0
 var _motif: Array[AudioStreamPlayer] = []
 var _next_motif: int = 0
 var _presence: Array[AudioStreamPlayer2D] = []
+## Enemy each presence voice is bound to (null = free) and the one it should follow next.
+var _slot_on: Array[Node2D] = []
+var _slot_want: Array[Node2D] = []
 var _streams: Dictionary = {}
 
 func _ready() -> void:
@@ -64,6 +69,8 @@ func _ready() -> void:
 		p2.max_distance = float(_sec("presence").get("radius", 500.0)) * 1.6
 		add_child(p2)
 		_presence.append(p2)
+		_slot_on.append(null)
+		_slot_want.append(null)
 	_take_over()
 	Events.flare_fired.connect(_on_flare)
 	Events.rune_taken.connect(_on_rune_taken)
@@ -94,14 +101,26 @@ static func load_config(path: String) -> Dictionary:
 	return d if d is Dictionary else {}
 
 ## Cutoff (Hz) for amulet `charge`: lo at 0, hi at `full` and above. curve "log"
-## steps evenly in pitch (the ear's scale), "linear" is a plain lerp.
+## steps evenly in pitch (the ear's scale), "linear" is a plain lerp. With
+## `plateau` > 0 (audio-director A-07) the top share `plateau` of the charge
+## maps to plateau_hz..hi and the rest to lo..plateau_hz, so the first quarter
+## of the charge lost never takes the music below plateau_hz.
 static func cutoff_for(charge: float, f: Dictionary) -> float:
 	var lo := float(f.get("lo", 900.0))
 	var hi := float(f.get("hi", OPEN_HZ))
 	var k := clampf(charge / maxf(1.0, float(f.get("full", 100.0))), 0.0, 1.0)
+	var pl := clampf(float(f.get("plateau", 0.0)), 0.0, 0.99)
+	if pl > 0.0:
+		var ph := clampf(float(f.get("plateau_hz", hi)), lo, hi)
+		if k >= 1.0 - pl:
+			return _span(ph, hi, (k - (1.0 - pl)) / pl, f)
+		return _span(lo, ph, k / (1.0 - pl), f)
+	return _span(lo, hi, k, f)
+
+static func _span(lo: float, hi: float, k: float, f: Dictionary) -> float:
 	if String(f.get("curve", "log")) == "linear":
 		return lerpf(lo, hi, k)
-	return lo * pow(hi / lo, k)
+	return lo * pow(hi / maxf(lo, 1.0), k)
 
 ## One smoothing tick toward `target` with time constant `tau` s (in pitch space).
 static func smooth(cur: float, target: float, dt: float, tau: float) -> float:
@@ -176,6 +195,34 @@ static func pick_presence(cands: Array, radius: float, limit: int) -> Array[int]
 		idx.resize(limit)
 	return idx
 
+## Keeps each presence voice on the enemy it already follows while that enemy is
+## still heard, and gives only the free voices to newly heard ones (in `want`
+## order). `prev` / `want` hold instance ids, -1 = none; returns one id per voice.
+## A voice that jumped between two enemies at every poll restarted its loop
+## mid-wave five times a second: that hard cut was the constant crackle in dark rooms.
+static func assign_slots(prev: Array, want: Array) -> Array:
+	var out: Array = []
+	var left: Array = want.duplicate()
+	for id: Variant in prev:
+		if int(id) >= 0 and left.has(id):
+			out.append(id)
+			left.erase(id)
+		else:
+			out.append(-1)
+	for i in out.size():
+		if int(out[i]) < 0 and not left.is_empty():
+			out[i] = left.pop_front()
+	return out
+
+## One step of a presence voice's fade, linear in amplitude over `time` s:
+## from `db` towards `target` (dB, SILENT_DB = off).
+static func fade_db(db: float, target: float, dt: float, time: float) -> float:
+	var a := db_to_linear(db) if db > SILENT_DB else 0.0
+	var b := db_to_linear(target) if target > SILENT_DB else 0.0
+	var step := dt / maxf(0.001, time) * maxf(db_to_linear(target), db_to_linear(db))
+	var v := move_toward(a, b, step)
+	return linear_to_db(v) if v > 0.000001 else SILENT_DB
+
 ## Presence loop of enemy kind `kind`.
 static func presence_kind(c: Dictionary, kind: String) -> String:
 	var p: Dictionary = c.get("presence", {})
@@ -206,6 +253,9 @@ static func ensure_buses() -> void:
 		rv.wet = 0.0
 		AudioServer.add_bus_effect(mi, rv)
 		AudioServer.set_bus_effect_enabled(mi, AudioServer.get_bus_effect_count(mi) - 1, false)
+	# A-07: the Music compressor stays last, the Master compressor + limiter too
+	MusicPlayer.ensure_theme_bus()
+	MusicPlayer.ensure_mix({})
 
 ## Index of the first effect of class `cls` on bus `bi`, -1 if none.
 static func _effect(bi: int, cls: String) -> int:
@@ -227,7 +277,7 @@ func _set_filter(hz: float, wet: float) -> void:
 		if k < 0:
 			continue
 		var lpf := AudioServer.get_bus_effect(bi, k) as AudioEffectLowPassFilter
-		lpf.cutoff_hz = hz if b == MUSIC_BUS else maxf(200.0, hz * float(f.get("amb_ratio", 0.75)))
+		lpf.cutoff_hz = hz if b == MUSIC_BUS else maxf(200.0, hz * float(f.get("amb_ratio", 0.85)))
 		AudioServer.set_bus_effect_enabled(bi, k, not open)
 	var mi := AudioServer.get_bus_index(MUSIC_BUS)
 	var r := _effect(mi, "AudioEffectReverb")
@@ -288,7 +338,7 @@ func _process(dt: float) -> void:
 	if _poll_t <= 0.0:
 		_poll_t = float(_sec("presence").get("poll", 0.2))
 		_pick_presence(hero)
-	_follow_presence()
+	_follow_presence(dt)
 
 ## The ambient beds of Audio play on Music; while a room is live they go to Amb.
 func _route_ambient() -> void:
@@ -329,6 +379,8 @@ func _ladder(c: float) -> void:
 func _pick_presence(hero: Player) -> void:
 	heard.clear()
 	if hero == null or world.nav_light == null or world.nav_light.reveal_t > 0.0:
+		for i in _slot_want.size():
+			_slot_want[i] = null
 		return
 	var hc := hero.position - Vector2(0, Player.H / 2.0)
 	var r := world.darkness.light_r if world.darkness else 0.0
@@ -344,23 +396,43 @@ func _pick_presence(hero: Player) -> void:
 	var pr := _sec("presence")
 	for i in pick_presence(cands, float(pr.get("radius", 500.0)), _presence.size()):
 		heard.append(enemies[i])
+	var prev: Array = []
+	for e: Node2D in _slot_want:
+		prev.append(e.get_instance_id() if is_instance_valid(e) else -1)
+	var want: Array = []
+	for e: Node2D in heard:
+		want.append(e.get_instance_id())
+	var slots := assign_slots(prev, want)
+	for i in _slot_want.size():
+		_slot_want[i] = instance_from_id(int(slots[i])) as Node2D if int(slots[i]) >= 0 else null
 
-func _follow_presence() -> void:
+func _follow_presence(dt: float) -> void:
 	var pr := _sec("presence")
+	var level := float(pr.get("db", -24.0))
+	var fade := float(pr.get("fade", 0.35))
 	for i in _presence.size():
 		var p := _presence[i]
-		var e: Node2D = heard[i] if i < heard.size() and is_instance_valid(heard[i]) else null
-		if e == null:
-			if p.playing:
-				p.stop()
-			continue
-		p.global_position = e.global_position
-		var file := String(_sec("files").get("presence", "dark/presence_%s")) % presence_kind(cfg, String(e.get("kind_id")))
-		if p.get_meta(&"file", "") != file or not p.playing:
-			p.set_meta(&"file", file)
-			p.stream = _stream(file, true)
-			p.volume_db = float(pr.get("db", -24.0))
+		var want: Node2D = _slot_want[i] if is_instance_valid(_slot_want[i]) else null
+		var on: Node2D = _slot_on[i] if is_instance_valid(_slot_on[i]) else null
+		if on != null:
+			p.global_position = on.global_position
+		if on != want or not p.playing:
+			# fade the old loop out before the voice moves on: never a hard cut
+			if p.playing and p.volume_db > SILENT_DB + 1.0:
+				p.volume_db = fade_db(p.volume_db, SILENT_DB, dt, fade)
+				continue
+			p.stop()
+			_slot_on[i] = want
+			if want == null:
+				continue
+			p.global_position = want.global_position
+			var file := String(_sec("files").get("presence", "dark/presence_%s")) % presence_kind(cfg, String(want.get("kind_id")))
+			if p.get_meta(&"file", "") != file:
+				p.set_meta(&"file", file)
+				p.stream = _stream(file, true)
+			p.volume_db = SILENT_DB
 			p.play()
+		p.volume_db = fade_db(p.volume_db, level, dt, fade)
 
 # ---------------- events ----------------
 

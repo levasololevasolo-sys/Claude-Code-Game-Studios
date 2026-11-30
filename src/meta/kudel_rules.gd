@@ -230,13 +230,13 @@ static func reward_text(r: Dictionary, t: Dictionary) -> String:
 	var n := int(r.get("n", 0))
 	match String(r.get("type", "")):
 		"embers":
-			return "угли %d" % n
+			return Loc.f("угли %d", [n])
 		"fern":
-			return "Жар-цвет %d" % n
+			return Loc.f("Жар-цвет %d", [n])
 		"res":
-			return "%s %d" % [RunDirector.res_name(String(r.get("id", ""))), n]
+			return Loc.f("%s %d", [RunDirector.res_name(String(r.get("id", ""))), n])
 		"rushnik":
-			return "узор рушника: %s" % String(rushnik_row(String(r.get("id", "")), t).get("name", ""))
+			return Loc.f("узор рушника: %s", [String(rushnik_row(String(r.get("id", "")), t).get("name", ""))])
 		"line":
 			return "слово Пряхи"
 	return ""
@@ -282,7 +282,7 @@ static func summary_line(m: MetaState, t: Dictionary, body_first: String = "") -
 	if x.is_empty():
 		return ""
 	var p := progress(m, x)
-	return "Кудель: %s — %d / %d" % [String(x.get("name", "")), p[0], p[1]]
+	return Loc.f("Кудель: %s — %d / %d", [String(x.get("name", "")), p[0], p[1]])
 
 ## The «Кудель» menu rows: {text, sub, enabled, note, taken}, one per shown task.
 static func rows(m: MetaState, t: Dictionary, body_first: String = "") -> Array:
@@ -294,10 +294,10 @@ static func rows(m: MetaState, t: Dictionary, body_first: String = "") -> Array:
 		var p := progress(m, x)
 		var rw := reward_text(x.get("reward", {}), t)
 		if claimable(m, id):
-			out.append({ "text": "%s — Забрать" % String(x.get("name", id)), "sub": "%s · %s · награда: %s" % [g, String(x.get("desc", "")), rw],
+			out.append({ "text": Loc.f("%s — Забрать", [String(x.get("name", id))]), "sub": Loc.f("%s · %s · награда: %s", [g, String(x.get("desc", "")), rw]),
 				"enabled": true, "note": "", "taken": true })
 		else:
-			out.append({ "text": "%s   %d / %d" % [String(x.get("name", id)), p[0], p[1]], "sub": "%s · %s · награда: %s" % [g, String(x.get("desc", "")), rw],
+			out.append({ "text": Loc.f("%s   %d / %d", [String(x.get("name", id)), p[0], p[1]]), "sub": Loc.f("%s · %s · награда: %s", [g, String(x.get("desc", "")), rw]),
 				"enabled": false, "note": "", "taken": false })
 	return out
 

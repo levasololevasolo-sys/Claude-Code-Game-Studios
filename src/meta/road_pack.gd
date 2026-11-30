@@ -150,9 +150,9 @@ static func apply(m: MetaState, fx: Dictionary, cfg: Dictionary, daily: bool) ->
 static func kapishe_row(m: MetaState, cfg: Dictionary) -> Dictionary:
 	var p := price(m, cfg)
 	var id := packed(m)
-	var sub := "на один забег · угли %d" % p
+	var sub := Loc.f("на один забег · угли %d", [p])
 	if id != "":
-		sub = "в котомке: %s · заменить — угли вернутся" % String(item(id, cfg).get("name", id))
+		sub = Loc.f("в котомке: %s · заменить — угли вернутся", [String(item(id, cfg).get("name", id))])
 	return { "text": String(cfg.get("name", "Узелок в дорогу")), "sub": sub, "enabled": true, "note": "" }
 
 ## The submenu rows, one per item: {text, sub, enabled, note, taken}.
@@ -162,11 +162,11 @@ static func rows(m: MetaState, cfg: Dictionary) -> Array:
 	for id: String in ids(cfg):
 		var it := item(id, cfg)
 		var b := block(m, id, cfg)
-		var text := "%s: %s" % [String(it.get("name", id)), String(it.get("text", ""))]
+		var text := Loc.f("%s: %s", [String(it.get("name", id)), String(it.get("text", ""))])
 		if b == "packed":
-			out.append({ "text": text, "sub": "в котомке · выбрать — вынуть, угли %d вернутся" % int(econ(m).paid), "enabled": true, "note": "", "taken": true })
+			out.append({ "text": text, "sub": Loc.f("в котомке · выбрать — вынуть, угли %d вернутся", [int(econ(m).paid)]), "enabled": true, "note": "", "taken": true })
 		else:
 			var cost := { "embers": maxi(0, p - int(econ(m).paid)) }
-			out.append({ "text": text, "sub": "на один забег · угли %d" % p, "enabled": b == "",
+			out.append({ "text": text, "sub": Loc.f("на один забег · угли %d", [p]), "enabled": b == "",
 				"note": "" if b == "" else "Не хватает: " + ShopRules.have_need_text(m, cost, ShopRules.missing(m, cost)), "taken": false })
 	return out

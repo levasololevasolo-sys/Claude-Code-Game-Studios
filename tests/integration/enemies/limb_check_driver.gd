@@ -69,6 +69,11 @@ func _hero_at(at: Vector2) -> void:
 	p.face = 1
 	p.parry_cd = 0.0
 	p.parry_lock = 0.0
+	# QA-03: the ringer and wolf are Навь; unrevealed they slip a parry and a
+	# cut («dark», light is a combat rule, light_check covers it). The limb
+	# rules are checked in light: the room stays revealed.
+	if _w.nav_light:
+		_w.nav_light.reveal_t = 1e6
 	_w.cam.reset_smoothing()
 
 func _plain() -> float:
@@ -130,9 +135,12 @@ func _plain_arm_case() -> void:
 	e.face = -1
 	e.st = "appear"
 	e.t = 2.0
+	# a strike into a wind-up takes the weapon's crit (overhaul plan Б-3); the
+	# limb rule is about the cut, so the expected damage carries that crit
+	var ck := CritRules.mult(_w.player.crit_row(), _w.player.crit_ctx(e))
 	await _tick({ &"strike": true })
 	await _ticks(20)
-	_ok(not e.arm_off and took.size() == 1 and absf(took[0] - _plain()) < 0.01, "plain swing on the arm in its attack: no cut, damage %s" % [took])
+	_ok(not e.arm_off and took.size() == 1 and absf(took[0] - _plain() * ck) < 0.01, "plain swing on the arm in its attack: no cut, damage %s" % [took])
 
 ## 3. The knight loses the arm only on the 3rd parried lunge.
 func _knight_case() -> void:
@@ -173,6 +181,9 @@ func _head_case() -> void:
 	var e := _w.spawn_enemy(EnemyRoster.make("ringer"), Vector2(HERO_X, g), 0, false, 9) as Ringer
 	var idol := _w.spawn_enemy(StrawDummy.new(), Vector2(HERO_X + IDOL_DX, g), -1, false, 1)
 	_hero_at(Vector2(HERO_X, g - HEAD_UP))
+	# QA-03: room for the plain hit and the crit head blow (Б-3) before «lives on headless»
+	e.max_hp = 200.0
+	e.hp = 200.0
 	await _tick()
 	var took: Array[float] = []
 	e.damaged.connect(func(_e: Enemy, amount: float, _h: Hit) -> void: took.append(amount))
@@ -195,12 +206,13 @@ func _head_case() -> void:
 	e.st = "appear"
 	e.t = 5.0
 	took.clear()
+	var hk := CritRules.mult(_w.player.crit_row(), _w.player.crit_ctx(e))
 	await _tick({ &"move_down": true, &"strike": true })
 	for i in 40:
 		if e.head_off:
 			break
 		await _tick({ &"move_down": true })
-	_ok(e.head_off and took.size() >= 1 and absf(took[0] - _plain() * Tune.f("limb_head_bonus")) < 0.01,
+	_ok(e.head_off and took.size() >= 1 and absf(took[0] - _plain() * Tune.f("limb_head_bonus") * hk) < 0.01,
 		"down-air on the head during its attack: head off, damage %s" % [took])
 	_ok(not e.dead and e.hp > 0.0, "it lives on headless: hp %.1f / %.1f" % [e.hp, e.max_hp])
 	await _ticks(12)

@@ -671,31 +671,23 @@ func _draw_code_head(hd: Dictionary, p: Vector2, side: int, look: int, col: Colo
 		var pk := 0.6 + 0.4 * sin(anim * 8.0)
 		_fx.draw_arc(p, hw * 0.55, 0.0, TAU, 40, Color(1.0, 0.95, 0.5, 0.5 * pk), 5.0)
 
-## Boss bar and lines at the top of the view (the body is beyond the frame).
+## The bubble points at the living head nearest the middle of the view (the
+## body is beyond the frame; a head off screen would push it to the edge).
+func bubble_anchor() -> Vector2:
+	var mid := view_rect().get_center().x
+	var best: Variant = null
+	for hd: Dictionary in heads:
+		if String(hd.get("st", "")) == "dead":
+			continue
+		var p := hd.p as Vector2
+		if best == null or absf(p.x - mid) < absf((best as Vector2).x - mid):
+			best = p
+	if best == null:
+		return super()
+	return (best as Vector2) + Vector2(0, -stat("head_h") * 0.6)
+
+## The bar, name and line are the screen BossBar (UX-5); only the Навь ring here.
 func _draw_ui() -> void:
-	var v := view_rect()
-	var font: Font = ThemeDB.fallback_font
-	var at := Vector2(v.get_center().x, v.position.y + 70.0)
-	if not dead:
-		var bw := 420.0
-		_ui.draw_rect(Rect2(at.x - bw / 2.0, at.y, bw, 10), Color(0, 0, 0, 0.7))
-		var bar_c := Color("#c8503e") if phase >= 2 else Color("#7fae5a")
-		if in_stage():
-			bar_c = stage_look.glow
-		_ui.draw_rect(Rect2(at.x - bw / 2.0, at.y, bw * maxf(hp, 0.0) / maxf(max_hp, 1.0), 10), bar_c)
-		for m: Variant in stats.get("phase_marks", []):
-			var mx := at.x - bw / 2.0 + bw * float(m)
-			_ui.draw_line(Vector2(mx, at.y - 2), Vector2(mx, at.y + 12), Color.WHITE, 2.0)
-		var ttl := Loc.t(title) if not in_stage() else "%s · %s" % [Loc.t(title), Loc.t(String(stage_row.get("name", "")))]
-		_ui.draw_string_outline(font, at + Vector2(-bw / 2.0, -6), ttl, HORIZONTAL_ALIGNMENT_CENTER, bw, 18, 4, Color.BLACK)
-		_ui.draw_string(font, at + Vector2(-bw / 2.0, -6), ttl, HORIZONTAL_ALIGNMENT_CENTER, bw, 18, Color("#e8dcb8"))
-		if trophy_name != "":
-			TrophyRules.draw_badge(_ui, at + Vector2(-bw / 2.0 - 30.0, 5.0), trophy_name, trophy_colour)
-	if line_t > 0.0 and line != "":
-		var al :=clampf(line_t * 2.0, 0.0, 1.0)
-		var lp := at + Vector2(-360, 50)
-		_ui.draw_string_outline(font, lp, Loc.t("«%s»" % line), HORIZONTAL_ALIGNMENT_CENTER, 720, 24, 6, Color(0, 0, 0, al))
-		_ui.draw_string(font, lp, Loc.t("«%s»" % line), HORIZONTAL_ALIGNMENT_CENTER, 720, 24, Color(1.0, 0.85, 0.6, al))
 	_draw_stage_ring(_ui)
 
 ## What the fight shows now, for the boss check's screenshots: "warn" while an
@@ -917,7 +909,7 @@ func _draw_stage_fx(c: CanvasItem) -> void:
 	var g := ground()
 	var ink := Color(0.02, 0.02, 0.04, 0.9)
 	var id := String(stage_move.get("id", ""))
-	var font := ThemeDB.fallback_font
+	var font := UiFont.get_font()
 	# a lying head's regrow timer, and the green burst of a head that regrew
 	for hd in heads:
 		var p: Vector2 = hd.p
@@ -930,8 +922,8 @@ func _draw_stage_fx(c: CanvasItem) -> void:
 			c.draw_arc(p, stat("head_w") * (0.4 + 0.5 * (1.0 - kr)), 0.0, TAU, 40, Color(0.5, 1.0, 0.4, kr), 8.0)
 		var heal_k := float((stage_row.get("regrow", {}) as Dictionary).get("hp_heal", 0.02))
 		if float(hd.get("regrow_t", 0.0)) > 0.0 and heal_k > 0.0:
-			c.draw_string_outline(font, p + Vector2(-60, -stat("head_h") * 0.7), "+%d%%" % roundi(100.0 * float((stage_row.get("regrow", {}) as Dictionary).get("hp_heal", 0.02))), HORIZONTAL_ALIGNMENT_CENTER, 120, 20, 5, ink)
-			c.draw_string(font, p + Vector2(-60, -stat("head_h") * 0.7), "+%d%%" % roundi(100.0 * float((stage_row.get("regrow", {}) as Dictionary).get("hp_heal", 0.02))), HORIZONTAL_ALIGNMENT_CENTER, 120, 20, Color("#9dff8a"))
+			c.draw_string_outline(font, p + Vector2(-60, -stat("head_h") * 0.7), "+%d%%" % roundi(100.0 * float((stage_row.get("regrow", {}) as Dictionary).get("hp_heal", 0.02))), HORIZONTAL_ALIGNMENT_CENTER, 120, UiFont.px(20), 5, ink)
+			c.draw_string(font, p + Vector2(-60, -stat("head_h") * 0.7), "+%d%%" % roundi(100.0 * float((stage_row.get("regrow", {}) as Dictionary).get("hp_heal", 0.02))), HORIZONTAL_ALIGNMENT_CENTER, 120, UiFont.px(20), Color("#9dff8a"))
 	if st != "nv_w":
 		if st == "nv_bridge" and nv_step == "push":
 			var th := Color(1.0, 0.85, 0.4)
@@ -951,7 +943,7 @@ func _draw_stage_fx(c: CanvasItem) -> void:
 				var at: Vector2 = m[0]
 				c.draw_circle(at, 24.0, ink)
 				c.draw_circle(at, 20.0, Color(th2, 0.85))
-				c.draw_string(font, at + Vector2(-20, 8), String(m[1]), HORIZONTAL_ALIGNMENT_CENTER, 40, 24, Color(0.05, 0.02, 0.0))
+				c.draw_string(font, at + Vector2(-20, 8), String(m[1]), HORIZONTAL_ALIGNMENT_CENTER, 40, UiFont.px(24), Color(0.05, 0.02, 0.0))
 		"gor_n_fire_river":
 			# glow under the bridge, sparks above
 			c.draw_rect(Rect2(v.position.x, g - 18.0, v.size.x, 22.0), Color(1.0, 0.45, 0.1, 0.35 + 0.25 * sin(anim * 9.0)))

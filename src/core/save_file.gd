@@ -20,6 +20,11 @@ const VERSION: int = 5
 const LATE_MOVES: Array = [["gorynych", "gears", "cinder"], ["koschei", "pearls", "gold"]]
 const LATE_SHARE: int = 40
 
+## `v` as an int when it is a number, else 0 (a hand-edited or foreign save
+## field must not stop the migration; QA-08). Pure.
+static func num_or_zero(v: Variant) -> int:
+	return int(v) if v is int or v is float else 0
+
 ## How much of late resource `res` the armor still needs: armor.json late.n
 ## for each slot taking `res` that is below late.tier (systems review
 ## 2026-11-30: a save that already bought tier 4 paid its own resource in full
@@ -30,7 +35,7 @@ static func late_need(armor: Dictionary, res: String) -> int:
 	var need := 0
 	for slot: String in cfg.get("slots", {}):
 		var row: Dictionary = cfg.slots[slot]
-		if String(row.get("late", "")) == res and int(armor.get(slot, 0)) < int(late.get("tier", 99)):
+		if String(row.get("late", "")) == res and num_or_zero(armor.get(slot, 0)) < int(late.get("tier", 99)):
 			need += int(late.get("n", 0))
 	return need
 
@@ -65,12 +70,85 @@ static func write(path: String, data: Dictionary) -> bool:
 static func bak_path(path: String) -> String:
 	return path.get_basename() + ".bak.json"
 
-## Parses one file: its Dictionary, or null when it is missing or broken.
+## Parses one file: its Dictionary, or null when it is missing or broken
+## (empty, cut off mid-write, not a JSON object, or `meta` not an object).
 static func _parse(src: String) -> Variant:
 	if not FileAccess.file_exists(src):
 		return null
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(src))
-	return parsed if parsed is Dictionary else null
+	var text := FileAccess.get_file_as_string(src)
+	if text.strip_edges() == "":
+		return null
+	var parsed: Variant = JSON.parse_string(text)
+	if not parsed is Dictionary:
+		return null
+	if (parsed as Dictionary).has("meta") and not (parsed as Dictionary).meta is Dictionary:
+		return null
+	return parsed
+
+## Version number of a parsed file; 0 when missing or not a number (QA-08:
+## int() of an Array or a Dictionary is a script error).
+static func version_of(d: Dictionary) -> int:
+	var v: Variant = d.get("version", 0)
+	if v is int or v is float:
+		return int(v)
+	if v is String and (v as String).is_valid_int():
+		return (v as String).to_int()
+	return 0
+
+## What reading `path` would give, for the slot menu (QA-08), never moving a
+## file: "missing" (nothing there), "ok", "restored" (the file is broken, the
+## backup or the temp file of a cut-off write is used), "corrupt" (broken and
+## no usable copy), "foreign" (from a newer game).
+static func status(path: String) -> String:
+	var alts := [bak_path(path), path.get_basename() + ".tmp"]
+	var main: Variant = _parse(path)
+	if main == null:
+		for alt: String in alts:
+			if _parse(alt) != null:
+				return "restored"
+		var any := FileAccess.file_exists(path)
+		for alt: String in alts:
+			any = any or FileAccess.file_exists(alt)
+		return "corrupt" if any else "missing"
+	return "foreign" if version_of(main) > VERSION else "ok"
+
+## Puts every top-level meta field (and one level inside the fixed-shape
+## ones: res, armor, up, pity) back to its MetaState.defaults() value when the
+## file has a value of another type (QA-08: a hand-edited or damaged save had
+## "embers": [1], and MetaState.from_dict stopped on int([1])). A run that is
+## not an object is dropped. Adds "_repaired": [field paths] when anything was
+## replaced. Pure.
+static func sanitize(d: Dictionary) -> Dictionary:
+	var out := d.duplicate(true)
+	var fixed: Array = []
+	if out.has("run") and out.run != null and not out.run is Dictionary:
+		out.erase("run")
+		fixed.append("run")
+	if out.get("meta") is Dictionary:
+		var meta: Dictionary = out.meta
+		var base := MetaState.defaults()
+		for k: String in base:
+			if not meta.has(k):
+				continue
+			if not _same_kind(meta[k], base[k]):
+				meta[k] = base[k]
+				fixed.append("meta." + k)
+			elif base[k] is Dictionary and not (base[k] as Dictionary).is_empty() and k != "story":
+				for kk: String in meta[k]:
+					if (base[k] as Dictionary).has(kk) and not _same_kind(meta[k][kk], base[k][kk]):
+						meta[k][kk] = base[k][kk]
+						fixed.append("meta.%s.%s" % [k, kk])
+	if not fixed.is_empty():
+		push_warning("SaveFile: fields of a wrong type put back to defaults: %s" % ", ".join(PackedStringArray(fixed)))
+		out["_repaired"] = fixed
+	return out
+
+## True when `v` may stand where the default `def` is (numbers mix freely).
+static func _same_kind(v: Variant, def: Variant) -> bool:
+	var num := [TYPE_INT, TYPE_FLOAT]
+	if typeof(def) in num:
+		return typeof(v) in num
+	return typeof(v) == typeof(def)
 
 ## Reads `path`: {version, meta, run}; {} when there is nothing usable;
 ## {"_foreign": true, "version": N} for a file of a newer game. With
@@ -88,7 +166,7 @@ static func read(path: String, side_effects: bool = true) -> Dictionary:
 	if parsed == null:
 		return {}
 	var d: Dictionary = parsed
-	var v := int(d.get("version", 0))
+	var v := version_of(d)
 	if v > VERSION:
 		push_warning("SaveFile: %s is from a newer version %d, not touching it" % [path, v])
 		return { "_foreign": true, "version": v }
@@ -96,7 +174,8 @@ static func read(path: String, side_effects: bool = true) -> Dictionary:
 		var keep := path.get_basename() + ".v%d.json" % v
 		if not FileAccess.file_exists(keep):
 			DirAccess.copy_absolute(ProjectSettings.globalize_path(path), ProjectSettings.globalize_path(keep))
-	return migrate(d)
+	d["version"] = v
+	return sanitize(migrate(d))
 
 ## Brings an older file up to VERSION, one step per version. 1 -> 2 fills the
 ## base fields (armor at tier 0, no Капище rules, the free ring, empty story);
@@ -154,10 +233,13 @@ static func migrate(d: Dictionary) -> Dictionary:
 		var b5: Dictionary = meta5.get("bosses", {}) if meta5.get("bosses") is Dictionary else {}
 		var arm5: Dictionary = meta5.get("armor", {}) if meta5.get("armor") is Dictionary else {}
 		for row: Array in LATE_MOVES:
-			var have := int(res5.get(row[1], 0))
-			var n := mini(mini(have, int(b5.get(row[0], 0)) * LATE_SHARE), late_need(arm5, String(row[2])))
+			var hv: Variant = res5.get(row[1], 0)
+			if not (hv is int or hv is float):
+				continue  # a foreign field: left for the type check to report and reset
+			var have := int(hv)
+			var n := mini(mini(have, num_or_zero(b5.get(row[0], 0)) * LATE_SHARE), late_need(arm5, String(row[2])))
 			res5[row[1]] = have - n
-			res5[row[2]] = int(res5.get(row[2], 0)) + n
+			res5[row[2]] = num_or_zero(res5.get(row[2], 0)) + n
 		meta5["res"] = res5
 		out["meta"] = meta5
 		v = 5

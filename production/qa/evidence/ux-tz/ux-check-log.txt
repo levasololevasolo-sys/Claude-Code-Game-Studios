@@ -1,0 +1,54 @@
+OK   the start rune offer opens
+OK   the onboarding gate is on, run 0
+OK   UiState.modal_open under the rune offer
+screenshot modal/rune-offer-clean.png
+  rune taken: kupala_s (offer ["kupala_s", "kupala_d", "kupala_f"])
+OK   the flag drops when the offer closes
+screenshot firstrun/00s.png
+screenshot firstrun/after-ember.png
+OK   the hero is in room 2
+rooster: rooms seen 2, hint shown 0.50 s, staged true, flag true
+screenshot firstrun/room2.png
+screenshot doors/fork-3.png
+edge door at screen x 20
+screenshot doors/door-edge.png
+  lair gods offered: ["kupala"]
+OK   the god choice opens
+OK   UiState.modal_open under the god choice
+screenshot modal/god-choice-clean.png
+  lair god chosen: kupala (of ["kupala"])
+  god voice kupala: Прыгай через костёр. Не спрашивай зачем.
+  rune taken: kupala_p (offer ["kupala_p", "kupala_f", "kupala_s"])
+  fork 1 gates: loot , heal 
+  prebuild level tier 1 seed 2094845403 on a worker thread
+  run ended (dead): Где: Топь Кикиморы, комната 1 | Сложность: Былина | Комнат зачищено: 0   Убито врагов: 0   Хозяев логова повержено: 0 | Дары богов в этом забеге: |   Свойство — Купальский жар (ур. 1) | Добыча забега: угли 3    | Угли забега: 1 потеряно в Нави, 2 донесено в банк | Банк углей: 0 → 2   (забегов всего: 1) | Цель у Потапа: Голова, ярус 1. Не хватает: угли: есть 2 из 300, болотное железо: есть 0 из 24 | На месте гибели остался узел: 1 углей, его сторожит Трясинник
+  bylina: Пошёл Нитка в Топь Кикиморы. Сапоги не жалел, они и так чужие. / Ничего он ещё не умел. Ни бить, ни прыгать. Учился по дороге, на чужих зубах. / Да налетело на него с разбегу — . Кто с разбегу, того обходить надо.
+OK   the summary opens
+screenshot modal/summary-clean.png
+  enter base: visit 1, lines ["dolya", "potap", "sova", "bayun", "chur"], save true
+OK   the base after the summary
+base marks: { "dolya": "focus", "bayun": "dot", "chur": "dot", "sova": "dot", "potap": "dot" }
+OK   exactly one «!» on the first visit
+base view: darkness 0.32, cam (780.0, 380.0), hero (291.982, 639.9252), modal 0, scene false
+  layer @CanvasLayer@39 120 visible true kids ["PanelContainer:@PanelContainer@43"]
+  layer FpsLayer 100 visible true kids ["Label:@Label@44"]
+  layer @CanvasLayer@817 1 visible true kids ["ColorRect:@ColorRect@816"]
+  layer @CanvasLayer@824 2 visible true kids ["Label:@Label@818", "Control:@Control@819", "Control:@Control@820", "Control:@Control@821", "Control:@Control@822", "Control:BuildBar", "Control:@Control@823"]
+screenshot base/first-visit.png
+base marks after Пряха: { "bayun": "focus", "chur": "dot", "sova": "dot", "potap": "dot" }
+OK   the «!» moved on after Пряха
+screenshot base/after-pryakha.png
+  gate: new run
+  patrons: ["perun", "stribog", "veles", "zhiva"] (duo pairs 6)
+  new run seed 1698129796, finished runs 1, gods open ["perun", "stribog", "veles", "zhiva"], door types ["god", "loot", "heal", "rod", "arms", "surica"]
+  prebuilt level used (waited 0 ms, built in the background)
+  grudge: knot laid in section 1 (pack 4), 1 embers, guard crawler
+  enter level tier 1 seed 2094845403: 38 rooms, 2 forks (2,2 trails), 14 packs, 6 chests, attempts 3, reward 1 { "type": "loot", "god": "" }
+  start offer: veles
+  god voice veles: Мёртвые мои. Ты пока нет.
+OK   run 2 starts
+  rune taken: veles_a (offer ["veles_a", "veles_d", "veles_s"])
+OK   run 2 counts one finished run
+screenshot firstrun/run2-start.png
+screenshot firstrun/run2-omen-folded.png
+DONE: 0 failed checks

@@ -60,7 +60,7 @@ static func banner_text(rows: Array, p: int) -> String:
 	var n := ROMAN[clampi(p, 1, ROMAN.size()) - 1]
 	var r: Variant = rows[clampi(p, 1, rows.size()) - 1] if not rows.is_empty() else {}
 	var nm := String((r as Dictionary).get("name", "")) if r is Dictionary else ""
-	return n if nm == "" else "%s · %s" % [n, nm]
+	return n if nm == "" else "%s · %s" % [n, Loc.t(nm)]  # QA-05: the name is translated before the glue
 
 ## Banner opacity `t` s into a `dur` s banner (0.2 s in, 0.4 s out). Pure.
 static func banner_a(t: float, dur: float) -> float:
@@ -318,9 +318,5 @@ func _draw_banner() -> void:
 	var ba := banner_a(shift_t, dur)
 	if ba <= 0.0:
 		return
-	var font: Font = UiFont.get_font()
-	var text := banner_text(phases, phase)
-	var bw := 620.0
-	var r := Rect2((vs.x - bw) * 0.5, vs.y * float(boss.stats.get("banner_y", Tune.f("boss_banner_y"))), bw, 78.0)
-	LubokInk.plaque(_bn, r, ba)
-	_bn.draw_string(font, r.position + Vector2(0, 54), Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, bw, 40, Color(Color("#7a1e16"), ba))
+	# UX-5: the banner sits in BossBar's banner zone (y 200, under the HUD).
+	BossBar.draw_banner(_bn, BossBar.layout(vs).banner, Loc.t(banner_text(phases, phase)), ba)
