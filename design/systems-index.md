@@ -28,7 +28,7 @@
 | Dangerous door, mini-bosses, trophies | `enemies/mini_boss.gd`, `run/miniboss_rules.gd`, `run/trophy_rules.gd`, `run/trophy_pickup.gd` | `mini_bosses.json` | `enemies/`, `run/` |
 | Встреча door, barks | `run/meeting_rules.gd`, `ui/meeting_screen.gd`, `story/bark_rules.gd` | `meetings.json`, `barks.json` | `run/`, `story/` |
 | Encounters, threat budget | `world/encounter_runner.gd`, `world/encounter_site.gd`, `run/threat_budget.gd` | `encounters.json`, `threat.json` | `world/`, `run/` |
-| Удаль, boss weakness, Коробейник | `run/udal_rules.gd`, `run/boss_weak_rules.gd`, `run/peddler_rules.gd` | `tuning.json`, `boss_weak.json`, `peddler.json` | `run/` |
+| Boss weakness, Коробейник | `run/boss_weak_rules.gd`, `run/peddler_rules.gd` | `boss_weak.json`, `peddler.json` | `run/` |
 | Level generation | `world/level_gen.gd`, `world/room_gen.gd`, `world/level_mode.gd`, `world/rooster_hut.gd` | `locations.json`, `room_templates_*.json`, `chunks_*.json` | `level_gen/`, `room_gen/`, `world/` |
 | Enemies, elites, packs, lore rules | `enemies/enemy.gd`, `elite_marks.gd`, `pack_recipes.gd`, `lore_rule.gd` | `enemies.json`, `packs.json`, `enemy_scale.json` | `enemies/` |
 | Lair bosses, finishers | `enemies/lair_boss.gd`, `*_boss.gd`, `boss_finisher.gd` | `bosses.json`, `boss_ng.json`, `finishers.json` | `enemies/` |

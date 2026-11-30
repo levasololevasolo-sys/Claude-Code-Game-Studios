@@ -308,12 +308,6 @@ static func location_income(T: Dictionary, tier: int, kills: float, chests: floa
 	p["loot"] = float(mc.loot_rooms_per_loc) * float(tu.loot_embers) * f_mult
 	var rw: Dictionary = (T.mini_bosses as Dictionary).get("reward", {})
 	p["mini"] = float(mc.mini_share) * float(rw.get("mini_embers", 0)) * f_mult
-	var udal: Dictionary = tu.udal
-	var u := 0.0
-	var udal_n := (udal.embers as Array).size() if bool(udal.get("enabled", false)) else 0  # Удаль cut (ТЗ «Что вырезать»)
-	for i in udal_n:
-		u += float((mc.udal_p as Array)[i]) * float(udal.embers[i])
-	p["udal"] = u * float(mc.fights_per_loc) * k_mult
 	p["curios"] = float(mc.curio_embers) * f_mult
 	var sec: Dictionary = ((T.get("mutators", {}) as Dictionary).get("secrets", {}) as Dictionary)
 	p["cursed"] = float(sec.get("cursed_chance", 0.0)) * float(mc.vow_kept) * float(sec.get("bonus_embers", 0)) * f_mult

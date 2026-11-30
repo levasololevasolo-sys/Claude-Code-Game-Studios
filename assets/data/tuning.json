@@ -805,13 +805,11 @@
       "flare": { "name": "Вспышка", "colour": "#ffc94a" }
     }
   },
-  "_note_rooster": "«До третьих петухов» (redesign-plan У-9; src/world/rooster_hut.gd). A hut stands hut_dx px before the lair door of a graph level. The rooster crows at 1/3, 2/3 and 3/3 of deadline s from the level start (deadline = clamp(deadline_base + deadline_per_tier × (tier − 1), deadline_min, deadline_max)). Reaching the hut (reach px) before the third crow opens a rich cache (RunDirector cache chest); later it gives a plain chest. Each crow during a fight (awake enemies) sends a wave of morning light: the room is revealed for stun s and every awake Навья creature within wave_r px of the hero is stunned stun s; Удаль (Б-6) reads udal_mult for udal_time s after a crow.",
+  "_note_rooster": "«До третьих петухов» (redesign-plan У-9; src/world/rooster_hut.gd). A hut stands hut_dx px before the lair door of a graph level. The rooster crows at 1/3, 2/3 and 3/3 of deadline s from the level start (deadline = clamp(deadline_base + deadline_per_tier × (tier − 1), deadline_min, deadline_max)). Reaching the hut (reach px) before the third crow opens a rich cache (RunDirector cache chest); later it gives a plain chest. Each crow during a fight (awake enemies) sends a wave of morning light: the room is revealed for stun s and every awake Навья creature within wave_r px of the hero is stunned stun s.",
   "rooster": {
     "deadline_base": 150.0, "deadline_per_tier": 15.0, "deadline_min": 150.0, "deadline_max": 210.0,
-    "hut_dx": -260.0, "reach": 90.0, "stun": 1.5, "wave_r": 2200.0, "wave_speed": 1800.0, "udal_mult": 2.0, "udal_time": 6.0
+    "hut_dx": -260.0, "reach": 90.0, "stun": 1.5, "wave_r": 2200.0, "wave_speed": 1800.0
   },
-  "_note_udal": "Удаль (redesign-plan Б-6; src/run/udal_rules.gd). Kills without losing hp inside one заслон (a fight room, or a whole graph level) count up; a kill during a rooster crow window counts rooster.udal_mult. Crossing steps[i] pays once per streak: charge_hits[i] × charge_per_hit of Вспышка charge and embers[i] embers (× difficulty embers multiplier). Any hp lost resets the count; a new заслон starts at 0. Shown under the amulet ring.",
   "_note_haven_weak": "С-14: seconds the Привал toast with the next boss's weakness stays up (assets/data/boss_weak.json).",
-  "haven_weak_time": 9.0,
-  "udal": { "enabled": false, "steps": [5, 10, 20], "charge_hits": [2, 4, 8], "embers": [5, 12, 30] }
+  "haven_weak_time": 9.0
 }
