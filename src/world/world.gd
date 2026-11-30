@@ -88,6 +88,8 @@ var sub_arm: Weapon
 ## The hero's second main weapon (overhaul plan Б-2); null = one hand.
 var spare_arm: Weapon
 var weapon_hud: WeaponHud
+## The comparison card of the weapon the hero stands by (screen-anchored).
+var loot_card: LootCard
 ## The painted health / shield bars (HUD).
 var hero_bars: HeroBars
 ## Embers and resources of the run under the health bar (fix-plan P1-11).
@@ -105,7 +107,7 @@ var first_run: bool = false
 var hero_armor: Dictionary = {}
 
 ## Flags that start the old single-room checks instead of a run.
-const LEGACY_FLAGS: Array[String] = ["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--light-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--finisher-check=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--bestiary-check=", "--frost-check=", "--vfx-check=", "--outfit-check=", "--boss-fight=", "--uptime-probe=", "--crossroads-check=", "--wave2-check=", "--swap-check=", "--lore-check=", "--encounter-check=", "--feel-check=", "--miniboss-check=", "--gods3-check=", "--meet-check=", "--features-check=", "--late-chunks-check=", "--phase-fx-check=", "--boss-fx-check="]
+const LEGACY_FLAGS: Array[String] = ["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--light-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--finisher-check=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--bestiary-check=", "--frost-check=", "--vfx-check=", "--outfit-check=", "--boss-fight=", "--uptime-probe=", "--crossroads-check=", "--wave2-check=", "--swap-check=", "--lore-check=", "--encounter-check=", "--feel-check=", "--miniboss-check=", "--gods3-check=", "--meet-check=", "--features-check=", "--late-chunks-check=", "--phase-fx-check=", "--boss-fx-check=", "--hero-v2-check="]
 
 ## Base camera offset (shake rides on it). The framing (the hero below centre,
 ## look-ahead, fall lead) is CameraFollow's, tuned in visuals.json "camera".
@@ -309,6 +311,10 @@ func _ready() -> void:
 			var oc: Node = (load("res://tests/integration/hero/outfit_check_driver.gd") as GDScript).new()
 			oc.set("out_dir", a.trim_prefix("--outfit-check="))
 			add_child(oc)
+		elif a.begins_with("--hero-v2-check="):
+			var hv: Node = (load("res://tests/integration/hero/hero_v2_check_driver.gd") as GDScript).new()
+			hv.set("out_dir", a.trim_prefix("--hero-v2-check="))
+			add_child(hv)
 		elif a.begins_with("--hero-shots="):
 			var hs: Node = (load("res://tests/integration/hero/hero_shots_driver.gd") as GDScript).new()
 			hs.set("out_dir", a.trim_prefix("--hero-shots="))
@@ -373,6 +379,10 @@ func _ready() -> void:
 			var rc: Node = (load("res://tests/integration/run/run_check_driver.gd") as GDScript).new()
 			rc.set("out_dir", a.trim_prefix("--run-check="))
 			add_child(rc)
+		elif a.begins_with("--loot-check="):  # loot-and-chests: chests, motes, beams
+			var ltk: Node = (load("res://tests/integration/loot/loot_check_driver.gd") as GDScript).new()
+			ltk.set("out_dir", a.trim_prefix("--loot-check="))
+			add_child(ltk)
 		elif a.begins_with("--level2-check="):
 			var l2: Node = (load("res://tests/integration/run/level2_check_driver.gd") as GDScript).new()
 			l2.set("out_dir", a.trim_prefix("--level2-check="))
@@ -401,10 +411,6 @@ func _ready() -> void:
 			var mbr: Node = (load("res://tests/integration/run/miniboss_run_check_driver.gd") as GDScript).new()
 			mbr.set("out_dir", a.trim_prefix("--mbrun-check="))
 			add_child(mbr)
-		elif a.begins_with("--swap-check="):
-			var swc: Node = (load("res://tests/integration/combat/swap_check_driver.gd") as GDScript).new()
-			swc.set("out_dir", a.trim_prefix("--swap-check="))
-			add_child(swc)
 		elif a.begins_with("--feel-check="):  # redesign А-3 / А-2b / А-6
 			var fl: Node = (load("res://tests/integration/vfx/feel_check_driver.gd") as GDScript).new()
 			fl.set("out_dir", a.trim_prefix("--feel-check="))
@@ -429,6 +435,10 @@ func _ready() -> void:
 			var bgc: Node = (load("res://tests/integration/visual/bg_check_driver.gd") as GDScript).new()
 			bgc.set("out_dir", a.trim_prefix("--bg-check="))
 			add_child(bgc)
+		elif a.begins_with("--sky-check="):
+			var skc: Node = (load("res://tests/integration/visual/sky_check_driver.gd") as GDScript).new()
+			skc.set("out_dir", a.trim_prefix("--sky-check="))
+			add_child(skc)
 		elif a.begins_with("--cam-check="):  # camera follow + fog wave discs (owner 2026-11-30)
 			var cmc: Node = (load("res://tests/integration/camera/cam_check_driver.gd") as GDScript).new()
 			cmc.set("out_dir", a.trim_prefix("--cam-check="))
@@ -734,6 +744,11 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	run_hud.base_pos = HUD_RUN_POS
 	run_hud.get_lift = func() -> float: return hero_bars.lift if is_instance_valid(hero_bars) else 0.0
 	layer.add_child(run_hud)
+	loot_card = LootCard.new()  # loot-and-chests §3.4: the weapon comparison, off the fight
+	loot_card.hero = player
+	var lc: Array = (Tune.table("loot").get("card", {}) as Dictionary).get("pos", [30, 360])
+	loot_card.position = Vector2(float(lc[0]), float(lc[1]))
+	layer.add_child(loot_card)
 	add_child(layer)
 	hud_layer = layer
 	ward = Ward.new()  # «Оберег богов»: the amulet's ward radius, no darkness (owner 2026-11-30)
@@ -1055,10 +1070,19 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 	var kn: Dictionary = level.get("knight", {})
 	if not kn.is_empty():
 		spawn_enemy(Knight.new(), lr.cell_floor(kn.c), npk + 50, true, rng.randi())
-	for c: Dictionary in level.chests:
-		var ch := Chest.new()
+	# Loot-and-chests §3.6: at most one challenge chest a level (from the level seed).
+	var meta0: MetaState = director.game.meta if director and director.game else null
+	var chal := ChallengeChest.pick(level.chests, level.rooms, int(level.get("seed", 0)), tier, Navi.level,
+		meta0 == null or meta0.runs <= 1, Tune.table("loot").get("challenge", {}))
+	for ci in (level.chests as Array).size():
+		var c: Dictionary = level.chests[ci]
+		var ch: Chest = ChallengeChest.new() if ci == int(chal.i) else Chest.new()  # one node, no orphan
+		if ch is ChallengeChest:
+			(ch as ChallengeChest).kind = String(chal.kind)
 		ch.world = self
 		ch.rich = bool(c.rich)
+		ch.grade_min = String(c.get("grade_min", ""))  # loot-and-chests §3.7
+		ch.clear_room = int(c.room) if bool(c.get("clear", false)) and not ch is ChallengeChest else -1
 		ch.vault = bool(c.get("vault", false))
 		if ch.vault:
 			ch.seal = String((level.rooms[int(c.room)] as Dictionary).get("seal", ""))

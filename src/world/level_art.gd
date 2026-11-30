@@ -18,6 +18,8 @@ var earth: Dictionary = {}
 
 
 func _ready() -> void:
+	if edge.is_empty() and not earth.is_empty():
+		edge = edge_set(earth)
 	super._ready()
 	if mode == "fill" and not earth.is_empty():
 		material = earth_material(earth)
@@ -89,6 +91,8 @@ static func earth_material(e: Dictionary) -> ShaderMaterial:
 		m.set_shader_parameter("use_tex", true)
 		m.set_shader_parameter("earth_tex", load(tex) as Texture2D)
 		m.set_shader_parameter("tex_scale", float(e.get("earth_tex_scale", 1.0)))
+		m.set_shader_parameter("tint", Color(String(e.get("earth_tint", "#ffffff"))))
+		m.set_shader_parameter("recolor", float(e.get("earth_recolor", 0.0)))
 	return m
 
 func _depth_k(y: float) -> float:

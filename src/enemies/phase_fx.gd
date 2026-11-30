@@ -26,6 +26,23 @@ static func ring_colour(row: Dictionary, fallback: Color) -> Color:
 	var s := String(row.get("colour", ""))
 	return Color(s) if s != "" else fallback
 
+## Fills polygon `pts` on `c`, skipping one that has collapsed (the motif
+## grows from 0 at the start of the shift: a zero-length shard is a degenerate
+## triangle and the renderer fails to triangulate it).
+static func _fill(c: CanvasItem, pts: PackedVector2Array, col: Color) -> void:
+	if poly_area(pts) < 1.0:
+		return
+	c.draw_colored_polygon(pts, col)
+
+## Area (px²) of polygon `pts` by the shoelace formula, 0 for fewer than 3 points. Pure.
+static func poly_area(pts: PackedVector2Array) -> float:
+	if pts.size() < 3:
+		return 0.0
+	var area := 0.0
+	for i in pts.size():
+		area += pts[i].cross(pts[(i + 1) % pts.size()])
+	return absf(area) * 0.5
+
 ## Opening burst progress 0..1 at `since` seconds into the shift (1 = over). Pure.
 static func burst_q(row: Dictionary, since: float) -> float:
 	return clampf(since / maxf(float(row.get("burst_s", 0.6)), 0.01), 0.0, 1.0)
@@ -104,7 +121,7 @@ static func _eye(c: CanvasItem, at: Vector2, r: float, t: float, q: float, a: fl
 	for j in range(bot.size() - 2, 0, -1):
 		lens.append(bot[j])
 	if eh > 6.0:
-		c.draw_colored_polygon(lens, Color(c2, a * 0.9))
+		_fill(c, lens, Color(c2, a * 0.9))
 		c.draw_circle(e, eh * 0.75, Color(c1, a))
 		c.draw_circle(e, eh * 0.32, Color(0.05, 0.02, 0.02, a))
 	c.draw_polyline(top, Color(0.06, 0.04, 0.03, a), 5.0)
@@ -129,7 +146,7 @@ static func _frost(c: CanvasItem, at: Vector2, r: float, t: float, q: float, a: 
 		var l := r * (0.28 + 0.12 * float(i % 3)) * q
 		var b0 := at + d * r * 0.95
 		var poly := PackedVector2Array([b0 + nrm * 9.0, b0 + d * l, b0 - nrm * 9.0])
-		c.draw_colored_polygon(poly, Color(c1, a * 0.85))
+		_fill(c, poly, Color(c1, a * 0.85))
 		c.draw_polyline(PackedVector2Array([poly[0], poly[1], poly[2]]), Color(c2, a), 2.0)
 
 ## Горыныч: a crown of flame tongues licks up round the ring, embers rise.
@@ -141,8 +158,8 @@ static func _fire(c: CanvasItem, at: Vector2, r: float, t: float, q: float, a: f
 		var fl := (0.22 + 0.12 * sin(t * 13.0 + float(i) * 1.9)) * r * (0.4 + 0.6 * q)
 		var b0 := at + d * r * 0.92
 		var tip := b0 + d * fl + Vector2(0, -fl * 0.6)
-		c.draw_colored_polygon(PackedVector2Array([b0 + nrm * 14.0, tip, b0 - nrm * 14.0]), Color(c1, a * 0.85))
-		c.draw_colored_polygon(PackedVector2Array([b0 + nrm * 7.0, b0.lerp(tip, 0.7), b0 - nrm * 7.0]), Color(c2, a * 0.9))
+		_fill(c, PackedVector2Array([b0 + nrm * 14.0, tip, b0 - nrm * 14.0]), Color(c1, a * 0.85))
+		_fill(c, PackedVector2Array([b0 + nrm * 7.0, b0.lerp(tip, 0.7), b0 - nrm * 7.0]), Color(c2, a * 0.9))
 	for i in n:
 		var ph := fmod(t * 0.8 + float(i) * 0.29, 1.0)
 		var x := sin(float(i) * 2.3) * r
@@ -173,8 +190,8 @@ static func _crows(c: CanvasItem, at: Vector2, r: float, t: float, q: float, a: 
 		var s := maxf(22.0, r * 0.2)
 		var wl := p + Vector2(-s, -s * flap)
 		var wr := p + Vector2(s, -s * flap)
-		c.draw_colored_polygon(PackedVector2Array([wl, p + Vector2(0, -s * 0.12), p + Vector2(0, s * 0.3)]), Color(c2, a))
-		c.draw_colored_polygon(PackedVector2Array([wr, p + Vector2(0, s * 0.3), p + Vector2(0, -s * 0.12)]), Color(c2, a))
+		_fill(c, PackedVector2Array([wl, p + Vector2(0, -s * 0.12), p + Vector2(0, s * 0.3)]), Color(c2, a))
+		_fill(c, PackedVector2Array([wr, p + Vector2(0, s * 0.3), p + Vector2(0, -s * 0.12)]), Color(c2, a))
 		c.draw_circle(p + Vector2(0, s * 0.05), s * 0.22, Color(c2, a))
 		c.draw_polyline(PackedVector2Array([wl, p + Vector2(0, -s * 0.12), wr]), Color(c1, a), 3.0)
 		c.draw_circle(p + Vector2(-s * 0.08, -s * 0.02), 2.5, Color(c1, a))
@@ -208,7 +225,7 @@ static func _leaves(c: CanvasItem, at: Vector2, r: float, t: float, q: float, a:
 		var nrm := dir.orthogonal()
 		var col := c1 if i % 3 != 0 else c2
 		var leaf := PackedVector2Array([p - dir * 14.0, p + nrm * 7.0, p + dir * 14.0, p - nrm * 7.0])
-		c.draw_colored_polygon(leaf, Color(col, a))
+		_fill(c, leaf, Color(col, a))
 		c.draw_line(p - dir * 14.0, p + dir * 14.0, Color(0.1, 0.08, 0.04, a * 0.8), 1.5)
 
 ## Метелица: snow streaks spiral in round her.
@@ -235,7 +252,7 @@ static func _whistle(c: CanvasItem, at: Vector2, r: float, t: float, q: float, a
 		var p := at + Vector2(sin(float(i) * 2.1) * r * 0.9 + sin(t * 4.0 + float(i)) * 16.0, -r + ph * r * 2.0)
 		var d := Vector2(cos(t * 3.0 + float(i)), 1.0).normalized()
 		var nrm := d.orthogonal()
-		c.draw_colored_polygon(PackedVector2Array([p - d * 16.0, p + nrm * 5.0, p + d * 16.0, p - nrm * 5.0]), Color(c2, a * (1.0 - ph * 0.6)))
+		_fill(c, PackedVector2Array([p - d * 16.0, p + nrm * 5.0, p + d * 16.0, p - nrm * 5.0]), Color(c2, a * (1.0 - ph * 0.6)))
 		c.draw_line(p - d * 16.0, p + d * 16.0, Color(c1, a * (1.0 - ph * 0.6)), 1.5)
 	if q < 1.0:
 		c.draw_arc(m, r * (0.3 + 2.0 * q), 0.0, TAU, 48, Color(c1, 0.8 * (1.0 - q)), 8.0 * (1.0 - q) + 2.0)
@@ -255,7 +272,7 @@ static func _lids(c: CanvasItem, at: Vector2, foot: float, r: float, t: float, q
 		for j in range(15, 0, -1):
 			var u := float(j) / 16.0 * 2.0 - 1.0
 			lid.append(e + Vector2(u * ew, s * (ew * open * 0.5 * (1.0 - u * u) + 26.0 * (1.0 - u * u))))
-		c.draw_colored_polygon(lid, Color(c2, a * 0.9))
+		_fill(c, lid, Color(c2, a * 0.9))
 		lid.append(lid[0])
 		c.draw_polyline(lid, Color(0.06, 0.05, 0.06, a), 3.0)
 	for i in n:

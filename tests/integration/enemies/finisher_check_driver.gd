@@ -69,6 +69,16 @@ func _run() -> void:
 	f.close()
 	CheckExit.quit(self, 1 if _fails > 0 else 0)
 
+## Waits, as a player would, until the boss can be hurt in full: the phase
+## change ward is over (LairBoss._begin_shift, roar_time + phase_immune_extra)
+## and no veil hides it outside the hero's ward (hurt × dark_mult).
+func _open(boss: Enemy, id: String) -> void:
+	for i in 600:
+		if boss.dead or (boss.revealed() and not boss.damage_immune()):
+			return
+		await _frames(1)
+	_ok(false, "%s: the phase ward and the veil end by themselves" % id)
+
 func _one(id: String) -> void:
 	_note("--- %s" % id)
 	_w.tier = int(TIERS.get(id, 1))
@@ -94,6 +104,7 @@ func _one(id: String) -> void:
 	for frac: float in [0.45, 0.15]:
 		p.hp = 500.0
 		p.inv = 99.0
+		await _open(boss, id)
 		boss.hurt(Hit.make(Hit.Kind.STRIKE, boss.hp - boss.max_hp * frac, boss.position.x, 0.0))
 		await _frames(20)
 	_ok(boss.phase >= 3, "%s: last phase %d (hp %d/%d)" % [id, boss.phase, boss.hp, boss.max_hp])
@@ -101,6 +112,7 @@ func _one(id: String) -> void:
 	_ok(hint, "%s: weakness hint over the hero" % id)
 	await _shot("fin-%s-hint.png" % id)
 	await _frames(90)
+	await _open(boss, id)
 	if id == "likho":
 		# Plan Б-1/БС-4: a full Надлом in the last phase kneels her (no final blow).
 		var filled := false

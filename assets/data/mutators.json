@@ -17,11 +17,11 @@
     "collapse": {
       "name": "Обвал", "weight": 0.8, "kinds": ["arena", "hall", "corr", "shaft", "gauntlet"],
       "_effect": "rubble on the floor; while the hero is inside a stone falls every interval s near him after warn s of dust, dmg to whoever stands under it",
-      "interval": [2.6, 4.2], "warn": 0.8, "dmg": 9, "radius": 34, "fall_speed": 900, "near_x": 260
+      "interval": [3.2, 5.0], "warn": 1.0, "dmg": 9, "_tune": "interval [2.6, 4.2] -> [3.2, 5.0], warn 0.8 -> 1.0 (R5.2: falling stones were 30 a level of L4 damage on 4 god seeds)", "radius": 34, "fall_speed": 900, "near_x": 260
     }
   },
   "curios": {
-    "_note": "Диковина (У-13): min..max per level (+ omen curio_add), in fight or transit rooms of kinds, on a floor cell near the room centre. E by it: a line and its gift once (heal_pct of max hp, embers).",
+    "_note": "Диковина (У-13): min..max per level (+ omen curio_add), in fight or transit rooms of kinds, on a floor cell near the room centre. E by it: a line and its gift once (heal_pct of max hp, embers). Painted art: assets/art/props/curio_<id>.webp, drawn sprite_h px tall (optional per row, default 120); without it CurioProp draws its procedural stand-in.",
     "min": 1, "max": 2, "kinds": ["arena", "hall", "corr", "bridge"],
     "list": [
       { "id": "kamennaya_baba", "name": "Каменная баба", "line": "Баба каменная глядит на восход. Тронешь — теплее станет.", "heal_pct": 0.15, "embers": 0, "weight": 1.0 },

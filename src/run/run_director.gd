@@ -68,7 +68,7 @@ static var level_seed_override: int = -1
 
 func _ready() -> void:
 	Events.enemy_killed.connect(_on_enemy_killed)
-	Events.player_hurt.connect(_on_hurt_udal)
+	Events.player_hurt.connect(_on_hurt_ash)
 	Events.player_hurt.connect(_on_hurt_light)
 	Events.rune_taken.connect(_on_rune_taken)
 	Events.story_beat.connect(_on_story_beat)
@@ -168,6 +168,8 @@ func new_run(run_seed: int = -1) -> void:
 	RunRoute.bind(run)
 	if daily_seed > 0:
 		_daily_start()
+	else:
+		_road_pack_start()
 	build = RunBuild.make()
 	# Сова's amulet (economy §3.10 `lantern`) unless --amulet= picks one for a check.
 	var amulet_arg := false
@@ -206,9 +208,34 @@ func _daily_start() -> void:
 	daily_seed = 0
 	run.legacy = {}
 	_daily_mods()
+	if RoadPack.packed(game.meta) != "" or not (HeartTreba.state(game.meta).lit as Array).is_empty():
+		_say("Узелок и требы ждут обычного забега")
 	run.hp = Legacy.max_hp()
 	run.max_hp = Legacy.max_hp()
 	_note("daily run %d: seed %d, tree / ash / navi off" % [run.daily, run.run_seed])
+
+## Узелок в дорогу (ТЗ-ED-01): the packed bundle joins this ordinary run's fx
+## snapshot (with the tree and armor) and is spent; a toast names it.
+## Then the lit Сердечные требы (ТЗ-ED-03) join it the same way.
+func _road_pack_start() -> void:
+	var rp := RoadPack.table()
+	var tb := HeartTreba.table()
+	var id := RoadPack.packed(game.meta)
+	var trebas := HeartTreba.lit_names(game.meta, tb) if HeartTreba.open(game.meta) else ([] as Array[String])
+	if id == "" and trebas.is_empty():
+		return
+	var said: PackedStringArray = []
+	if id != "":
+		said.append(Loc.f("В котомке: %s", [String(RoadPack.item(id, rp).get("name", id))]))
+		run.legacy = RoadPack.apply(game.meta, run.legacy, rp, false)
+	if not trebas.is_empty():
+		said.append(Loc.f("Треба: %s", [", ".join(trebas.map(func(x: String) -> String: return Loc.t(x)))]))
+		run.legacy = HeartTreba.apply(game.meta, run.legacy, tb, false)
+	Legacy.fx = run.legacy.duplicate()
+	run.hp = Legacy.max_hp()
+	run.max_hp = Legacy.max_hp()
+	_say(" · ".join(said))
+	_note("road pack %s, trebas %s spent: fx %s" % [id, trebas, run.legacy])
 
 ## The meta mods a day's run plays without (restored by Game.end_run's sync).
 func _daily_mods() -> void:
@@ -384,7 +411,6 @@ func enter_room() -> void:
 	phase = "fight"
 	_clear_t = Tune.f("clear_delay")
 	_note("enter %s tier %d room %d (w %d, packs %d), reward %s, hp %d" % [run.stage, run.tier, run.room_k, int(layout.w), (layout.packs as Array).size(), run.reward, roundi(run.hp)])
-	_udal_reset()
 	room_started.emit(run.stage, run.room_k)
 	if run.stage == "haven":
 		_enter_haven()
@@ -430,7 +456,6 @@ func _enter_level(rng: RandomNumberGenerator) -> void:
 		int(level.seed), (level.rooms as Array).size(), (level.forks as Array).size(),
 		",".join(PackedStringArray((level.forks as Array).map(func(f: Dictionary) -> String: return str((f.trails as Array).size())))),
 		(level.packs as Array).size(), (level.chests as Array).size(), int(level.attempts), " FALLBACK" if bool(level.fallback) else "", run.reward])
-	_udal_reset()
 	room_started.emit("level", run.room_k)
 
 ## Everything LevelGen.build needs for the level of `tier` in a run on `run_seed`
@@ -663,30 +688,117 @@ func room_opts() -> Dictionary:
 
 ## A chest was opened (§3.13): ordinary 18 embers, 3 resource, drop_from("chest");
 ## secret pocket 40 embers, 6 resource, drop_from("cache"), 50% heal 20.
+## Loot-and-chests §3.3: an ordinary chest's grade scales its embers and resource
+## (ChestLoot.norm_mult, mean 1.0 per tier) and may add in-run gifts (loot.json
+## extras); everything bursts out of the chest as motes (LootFx).
 func open_chest(c: Chest) -> void:
 	var res_id := String(_loc().get("res", "gears"))
 	var at := c.position + Vector2(0, 0)
 	if c.vault:
 		_open_vault(c)
 		return
+	var lt := Tune.table("loot")
+	var rng: RandomNumberGenerator = game.rng.stream("loot")
+	if c is ChallengeChest:
+		_challenge_loot(c as ChallengeChest, res_id, at, lt, rng)
+		return
 	if c.rich:
 		var e := roundi(Tune.f("cache_embers") * Difficulty.embers_mult())
 		run.embers += e
 		run.add_res(res_id, int(Tune.f("cache_res")))
 		var healed := 0.0
-		if game.rng.stream("loot").randf() < Tune.f("cache_heal_chance") and world.player:
+		if rng.randf() < Tune.f("cache_heal_chance") and world.player:
 			healed = minf(run.max_hp - world.player.hp, Difficulty.heal(Tune.f("cache_heal")))
 			world.player.hp += healed
+		var gift := _chest_gifts("cache", rng, lt)
 		var it := drop_from("cache", at)
-		_say("Тайник: +%d углей, +%d %s%s" % [e, int(Tune.f("cache_res")), _loc().get("res_name", ""), (", +%d здоровья" % int(healed)) if healed > 0.0 else ""])
-		_note("cache chest opened: +%d embers, heal %d, weapon %s" % [e, int(healed), it.id if it else "-"])
+		_loot_burst(c.mouth(), e, res_id, int(Tune.f("cache_res")), int(gift.get("heart", 0)), c.position.y, 1.25)
+		_say("Тайник: +%d углей, +%d %s%s%s" % [e, int(Tune.f("cache_res")), _loc().get("res_name", ""), (", +%d здоровья" % int(healed)) if healed > 0.0 else "", _gift_text(gift)])
+		_note("cache chest opened: +%d embers, heal %d, gifts %s, weapon %s" % [e, int(healed), gift, it.id if it else "-"])
 	else:
-		var e := roundi(Tune.f("chest_embers") * Difficulty.embers_mult())
+		var g: Dictionary = lt.get("grades", {})
+		var m := ChestLoot.norm_mult(c.grade, run.tier, Navi.level, g)
+		var e := ChestLoot.scaled(Tune.f("chest_embers") * Difficulty.embers_mult(), m, rng.randf())
+		var rn := ChestLoot.scaled(Tune.f("chest_res"), m, rng.randf())
 		run.embers += e
-		run.add_res(res_id, int(Tune.f("chest_res")))
-		var it := drop_from("chest", at)
-		_say("Сундук: +%d углей" % e)
-		_note("chest opened: +%d embers, weapon %s" % [e, it.id if it else "-"])
+		run.add_res(res_id, rn)
+		var gift := _chest_gifts(c.grade, rng, lt)
+		var src := String((g.get("arms_source", {}) as Dictionary).get(c.grade, "chest"))
+		var it := drop_from(src, at)
+		_loot_burst(c.mouth(), e, res_id, rn, int(gift.get("heart", 0)), c.position.y, 1.0 + 0.15 * ["plain", "sturdy", "ornate"].find(c.grade))
+		_say("%s: +%d углей, +%d %s%s" % [c.title(), e, rn, _loc().get("res_name", ""), _gift_text(gift)])
+		_note("chest (%s ×%.2f) opened: +%d embers, +%d res, gifts %s, weapon %s" % [c.grade, m, e, rn, gift, it.id if it else "-"])
+
+## Loot-and-chests §3.6: the reward of a won challenge chest (loot.json
+## challenge.reward): the cache embers and resource × mult, Сила света by the
+## cache chance, a heart by heart_chance, the weapon of its arms source (the
+## trial's rarity by rarity_w).
+func _challenge_loot(c: ChallengeChest, res_id: String, at: Vector2, lt: Dictionary, rng: RandomNumberGenerator) -> void:
+	var r: Dictionary = ((lt.get("challenge", {}) as Dictionary).get("reward", {}) as Dictionary).get(c.kind, {})
+	var e := roundi(Tune.f("cache_embers") * float(r.get("embers_mult", 1.0)) * Difficulty.embers_mult())
+	var rn := roundi(Tune.f("cache_res") * float(r.get("res_mult", 1.0)))
+	run.embers += e
+	run.add_res(res_id, rn)
+	var gift := _chest_gifts("cache", rng, lt)
+	if not gift.has("heart") and rng.randf() < float(r.get("heart_chance", 0.0)):
+		run.add_res("cores", 1)
+		gift["heart"] = 1
+	var rar := ""
+	var rw: Dictionary = r.get("rarity_w", {})
+	if not rw.is_empty():
+		var tot := 0.0
+		for k: String in rw:
+			tot += float(rw[k])
+		var u := rng.randf() * tot
+		for k: String in rw:
+			u -= float(rw[k])
+			if u < 0.0:
+				rar = k
+				break
+	var it := drop_from(String(r.get("arms", "cache")), at, "", rar)
+	_loot_burst(c.mouth(), e, res_id, rn, int(gift.get("heart", 0)), c.position.y, 1.4)
+	_say("%s: +%d углей, +%d %s%s" % [c.title(), e, rn, _loc().get("res_name", ""), _gift_text(gift)])
+	_note("challenge chest (%s) opened: +%d embers, +%d res, gifts %s, weapon %s" % [c.kind, e, rn, gift, (it.id + " " + it.rarity()) if it else "-"])
+
+## In-run gifts of a chest kind (loot.json extras): Сила света (amulet charge),
+## лечение (hp), сердце (cores). Applied here; returns what fell.
+func _chest_gifts(kind: String, rng: RandomNumberGenerator, lt: Dictionary) -> Dictionary:
+	var gift := ChestLoot.extras(kind, [rng.randf(), rng.randf(), rng.randf()], lt.get("extras", {}))
+	var p := world.player if world else null
+	if gift.has("light") and p and p.amulet:
+		p.amulet.add_flat(float(gift.light))
+	if gift.has("heal") and p:
+		var hv := minf(run.max_hp - p.hp, Difficulty.heal(float(gift.heal)))
+		p.hp += hv
+		gift.heal = int(hv)
+		if hv <= 0.0:
+			gift.erase("heal")
+	if gift.has("heart"):
+		run.add_res("cores", int(gift.heart))
+	return gift
+
+## The toast tail of chest gifts («, Сила света, +15 здоровья, +1 сердце»).
+static func _gift_text(gift: Dictionary) -> String:
+	var parts: PackedStringArray = []
+	if gift.has("light"):
+		parts.append("Сила света")
+	if gift.has("heal"):
+		parts.append("+%d здоровья" % int(gift.heal))
+	if gift.has("heart"):
+		parts.append("+%d сердце" % int(gift.heart))
+	return (", " + ", ".join(parts)) if not parts.is_empty() else ""
+
+## Loot-and-chests §3.1: shows loot already credited as motes bursting from
+## `at` toward the hero (embers, the resource `res_id` × `res_n`, `cores` hearts).
+func _loot_burst(at: Vector2, embers: int, res_id: String, res_n: int, cores: int, floor_y: float = NAN, power: float = 1.0) -> void:
+	var fx := LootFx.of(world)
+	if fx == null:
+		return
+	fx.burst(at, "embers", embers, "", "углей", power, floor_y)
+	if res_n > 0:
+		fx.burst(at, "res", res_n, res_id, res_name(res_id), power, floor_y)
+	if cores > 0:
+		fx.burst(at, "cores", cores, "", res_name("cores"), power * 1.1, floor_y)
 
 ## A seal vault (artifacts-and-secrets §3.5): embers × M and resources by tier
 ## from artifacts.json vault, a core by chance, and the seal's lore line once per save.
@@ -700,9 +812,21 @@ func _open_vault(c: Chest) -> void:
 	for k: String in res:
 		run.add_res(k, int(res[k]))
 		parts.append("+%d %s" % [int(res[k]), res_name(k)])
+	var core := 0
 	if game.rng.stream("loot").randf() < float(row.get("core", 0.0)):
 		run.add_res("cores", 1)
+		core = 1
 		parts.append("+1 %s" % res_name("cores"))
+	var gift := _chest_gifts("vault", game.rng.stream("loot"), Tune.table("loot"))
+	if gift.has("light"):
+		parts.append("Сила света")
+	var fx := LootFx.of(world)
+	if fx:
+		fx.burst(c.mouth(), "embers", e, "", "углей", 1.3, c.position.y)
+		for k: String in res:
+			fx.burst(c.mouth(), "res", int(res[k]), k, res_name(k), 1.3, c.position.y)
+		if core > 0:
+			fx.burst(c.mouth(), "cores", core, "", res_name("cores"), 1.4, c.position.y)
 	var msg := "Закрома: " + ", ".join(parts)
 	var flag := "seal_lore_" + c.seal
 	var lore := String(((tbl.get("seals", {}) as Dictionary).get(c.seal, {}) as Dictionary).get("lore", ""))
@@ -726,6 +850,7 @@ func knight_reward(i: int, at: Vector2) -> void:
 			var e := roundi(Tune.f("knight_chest_embers") * Difficulty.embers_mult())
 			run.embers += e
 			run.add_res(String(_loc().get("res", "gears")), int(Tune.f("knight_chest_res")))
+			_loot_burst(at + Vector2(0, -30), e, String(_loc().get("res", "gears")), int(Tune.f("knight_chest_res")), 0, at.y, 1.2)
 			if world.player:
 				world.player.hp = minf(run.max_hp, world.player.hp + Difficulty.heal(Tune.f("knight_chest_heal")))
 			_say("Богатый сундук: +%d углей" % e)
@@ -1561,7 +1686,6 @@ func _on_enemy_killed(enemy: Node2D, _hit: RefCounted) -> void:
 		return
 	var e := enemy as Enemy
 	run.kills += 1
-	_udal_kill(e)
 	if e is KoscheiBoss and (e as KoscheiBoss).needle_broken and not run.needle:  # redesign Н-1
 		run.needle = true
 		StoryRules.note_needle(game.meta, run.story_ev)
@@ -1575,9 +1699,11 @@ func _on_enemy_killed(enemy: Node2D, _hit: RefCounted) -> void:
 		_on_mb_killed(e as MiniBoss)
 	elif e.boss:
 		run.bosses += 1
-		run.embers += roundi(Tune.f("lair_embers") * Difficulty.embers_mult())
+		var le := roundi(Tune.f("lair_embers") * Difficulty.embers_mult())
+		run.embers += le
 		run.add_res(res_id, int(Tune.f("lair_res")))
 		run.add_res("cores", int(Tune.f("lair_hearts")))
+		_loot_burst(e.position + Vector2(0, -40), le, res_id, int(Tune.f("lair_res")), int(Tune.f("lair_hearts")), e.ground(), 1.6)
 		var id := String(_loc().get("boss", "boss"))
 		game.meta.bosses[id] = int(game.meta.bosses.get(id, 0)) + 1
 		game.meta.story.flags[MeetingRules.freed_flag(id)] = true  # БС-5 boss_freed
@@ -1596,14 +1722,23 @@ func _on_enemy_killed(enemy: Node2D, _hit: RefCounted) -> void:
 			_note("knight killed at x %d: reward stones laid" % int(e.position.x))
 		elif e.mark != "":
 			drop_from("elite", e.position)
-		# Picked up at once for now: ground pickups (economy §3.2) come with the loot step.
+		# Credited at once; LootFx shows it as motes flying to the hero (loot-and-chests §3.1).
 		# Мара's ice copies give no embers (bestiary §3.4).
 		_nav_kill(e)
 		var em := CrossroadsRules.mod(_fate(), "embers_mult")
+		var ke := 0
 		if not e.ice_copy and em > 0.0:
-			run.embers += maxi(1, roundi(float(e.stats.get("embers", 0)) * Difficulty.cap_embers(Difficulty.embers_mult() * em * RodRunes.loot_mult(build), Difficulty.table()) * EnvExecution.ember_mult(e)))
-		if game.rng.stream("loot").randf() < Tune.f("res_drop"):
+			# kill_embers_mult: the fewer-mobs compensation (tuning.json), outside the difficulty cap.
+			ke = maxi(1, roundi(float(e.stats.get("embers", 0)) * Difficulty.cap_embers(Difficulty.embers_mult() * em * RodRunes.loot_mult(build), Difficulty.table()) * EnvExecution.ember_mult(e) * Tune.f("kill_embers_mult")))
+			run.embers += ke
+		var kr := 0
+		# game.rng is null with no saved run behind the director (scripted checks
+		# such as `look` kill enemies with no run seed): no resource roll then.
+		if game.rng != null and game.rng.stream("loot").randf() < Tune.f("res_drop"):
 			run.add_res(res_id, 1)
+			kr = 1
+		# Loot-and-chests §3.1: the kill's embers and resource fly to the hero.
+		_loot_burst(e.position + Vector2(0, -24), ke, res_id, kr, 0, e.ground(), 0.75)
 
 ## HUD text (World shows it): hp, embers and resources of this run (§3.2: no
 ## bank line), location and room x/4, rune slots with names and levels.
@@ -1844,15 +1979,6 @@ func _hero_weapon() -> Weapon:
 		return world.player.weapon
 	return world.arm if world else null
 
-# ---------------- Удаль (redesign-plan Б-6) ----------------
-
-## The streak of this заслон (UdalRules state).
-var udal: Dictionary = UdalRules.fresh()
-
-func _udal_reset() -> void:
-	udal = UdalRules.fresh()
-	_udal_show()
-
 ## CD-3 «unseen_hits»: a hit from an enemy that was outside light and not
 ## self-lit (no wind-up glow, not a shot) when the attack began.
 func _on_hurt_light(amount: float, hit: RefCounted) -> void:
@@ -1865,33 +1991,11 @@ func _on_hurt_light(amount: float, hit: RefCounted) -> void:
 		run.unseen_hits += 1
 		_note("unseen hit from %s (%s)" % [e.kind_id, Hit.Kind.keys()[h.kind]])
 
-func _on_hurt_udal(amount: float, _hit: RefCounted) -> void:
-	var steal := int(Ash.add("steal_embers"))  # Пепел «Тать» (БЛ-2)
+## Пепел «Тать» (БЛ-2): a hit that costs hp steals embers.
+func _on_hurt_ash(amount: float, _hit: RefCounted) -> void:
+	var steal := int(Ash.add("steal_embers"))
 	if amount > 0.0 and steal > 0 and run and run.embers > 0:
 		run.embers = maxi(0, run.embers - steal)
-	if amount > 0.0 and float(udal.get("n", 0.0)) > 0.0:
-		UdalRules.hurt(udal)
-		_udal_show()
-
-## A kill adds to the streak (×2 in a rooster crow window); a crossed step pays
-## charge and embers.
-func _udal_kill(e: Enemy) -> void:
-	var c := UdalRules.cfg(Tune.data)
-	if e.ice_copy or e.prop or not UdalRules.enabled(c):
-		return
-	for i in UdalRules.add_kill(udal, RoosterHut.udal_mult_now(get_tree()), c):
-		var p := world.player if world else null
-		if p and is_instance_valid(p) and p.amulet:
-			p.amulet.add_flat(UdalRules.charge_of(i, c, Tune.f("charge_per_hit")))
-		var em := roundi(UdalRules.embers_of(i, c) * Difficulty.cap_embers(Difficulty.embers_mult() * CrossroadsRules.mod(_fate(), "embers_mult"), Difficulty.table()))
-		run.embers += em
-		_say("Удаль %d! Вспышка полнее, +%d углей" % [int((c.steps as Array)[i]), em])
-		_note("udal step %d reached: +%d embers" % [int((c.steps as Array)[i]), em])
-	_udal_show()
-
-func _udal_show() -> void:
-	if world and world.player and is_instance_valid(world.player) and world.player.amulet:
-		world.player.amulet.udal_text = UdalRules.hud(udal, UdalRules.cfg(Tune.data), RoosterHut.udal_mult_now(get_tree()))
 
 # ---------------- Слабость хозяина (redesign-plan С-14) ----------------
 

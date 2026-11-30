@@ -1,8 +1,7 @@
-## Scripted look check of wave 2 (redesign-plan С-7, С-14, С-10, Б-6). In a
+## Scripted look check of wave 2 (redesign-plan С-7, С-14, С-10). In a
 ## single legacy room: the Доли cards (fates.png), a rune offer with the
-## «против Кикиморы» marks (weakness-cards.png), the Коробейник with the Удаль
-## counter under the amulet ring (peddler-udal.png) and his goods
-## (peddler-shop.png). Started by world.gd with `-- --wave2-check=<dir>`.
+## «против Кикиморы» marks (weakness-cards.png), the Коробейник
+## (peddler.png) and his goods (peddler-shop.png). Started by world.gd with `-- --wave2-check=<dir>`.
 extends Node
 
 var out_dir: String = "user://wave2_check"
@@ -81,18 +80,15 @@ func _run() -> void:
 	_ok(ro.ids.size() > 0 and ro.ids.all(func(i: String) -> bool: return BossWeakRules.mark(BossWeakRules.rune_tags(_main.build.row(i)), "kikimora", BossWeakRules.table()) != ""), "every card shows its weakness mark")
 	await _shot("weakness-cards.png")
 	await _close(ro)
-	# 3. Коробейник + Удаль.
+	# 3. Коробейник.
 	var ped := Peddler.new()
 	ped.world = _main
 	ped.position = Vector2(1060.0, Tune.f("ground_y"))
 	_main.add_child(ped)
 	p.position.x = 1000.0
 	_main.cam.reset_smoothing()
-	var udal_on := UdalRules.cfg(Tune.data)
-	udal_on["enabled"] = true  # Удаль ships off (ТЗ «Что вырезать»); the shot shows the flag-on line
-	p.amulet.udal_text = UdalRules.hud({ "n": 7.0, "got": [0] }, udal_on, 2.0)
 	await _frames(20)
-	await _shot("peddler-udal.png")
+	await _shot("peddler.png")
 	var ptbl := PeddlerRules.table()
 	rng.seed = 11
 	var goods := PeddlerRules.pick_goods(rng, ptbl)

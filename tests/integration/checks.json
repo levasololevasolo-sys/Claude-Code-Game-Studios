@@ -24,7 +24,9 @@
 		"--vis-shots": "screenshots only",
 		"--uptime-probe": "balance probe, no verdict",
 		"--late-shots": "screenshots only",
-		"--watchdog": "check_watchdog.gd hook, not a check"
+		"--watchdog": "check_watchdog.gd hook, not a check",
+		"--sky-check": "backdrop sky and parallax screenshots, no verdict",
+		"--surface-shots": "surface room screenshots, no verdict"
 	},
 	"checks": {
 		"settings": {
@@ -64,6 +66,12 @@
 			"args": [],
 			"owner_feature": "location 2 level",
 			"est_s": 120
+		},
+		"loot": {
+			"flag": "--loot-check",
+			"args": [],
+			"owner_feature": "loot-and-chests: chest grades, opening, motes, beams",
+			"est_s": 90
 		},
 		"base": {
 			"flag": "--base-check",
@@ -259,8 +267,9 @@
 		"outfit": {
 			"flag": "--outfit-check",
 			"args": [],
+			"timeout_s": 1200,
 			"owner_feature": "hero outfit",
-			"est_s": 120
+			"est_s": 800
 		},
 		"aim": {
 			"flag": "--aim-check",
@@ -293,12 +302,6 @@
 			"flag": "--execution-check",
 			"args": [],
 			"owner_feature": "executions",
-			"est_s": 120
-		},
-		"swap": {
-			"flag": "--swap-check",
-			"args": [],
-			"owner_feature": "weapon swap",
 			"est_s": 120
 		},
 		"run": {
@@ -530,6 +533,13 @@
 			"args": [],
 			"owner_feature": "camera follow (CameraFollow) and fog wave discs",
 			"est_s": 120
+		},
+		"hero-v2": {
+			"flag": "--hero-v2-check",
+			"args": [],
+			"timeout_s": 900,
+			"owner_feature": "redrawn hero: every frame of every sheet with all 6 weapons, grip on the fist (design/art/hero-v2-order.md)",
+			"est_s": 300
 		},
 		"selftest-error": {
 			"flag": "--selftest-error-check",

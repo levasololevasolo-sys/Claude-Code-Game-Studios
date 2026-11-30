@@ -1,4 +1,4 @@
-# Cultural Glossary — «Навь» / *Nav*
+# Cultural Glossary — «Chur: Last Light of Nav»
 
 Source of truth for the English localization (redesign-plan Т-12 / И-12).
 Russian is the source language; English must use the spellings below so a

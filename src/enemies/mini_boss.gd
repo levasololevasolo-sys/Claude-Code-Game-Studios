@@ -393,6 +393,7 @@ func _fire(hp_pos: Vector2) -> void:
 					"wait": float(mv.get("pre", 0.4)), "pre": float(mv.get("pre", 0.4)), "v": float(mv.get("speed", 400.0)),
 					"w": float(mv.get("w", 36.0)), "h": float(mv.get("h", 56.0)), "look": String(mv.get("look", "wave")),
 					"dmgk": float(mv.get("dmgk", 1.0)), "hit": false })
+			_sfx("act")
 			_rest(0.0)
 		"pull":
 			st = "pull"
@@ -404,6 +405,7 @@ func _fire(hp_pos: Vector2) -> void:
 			_rest(0.0)
 		"swap":
 			_swap(hp_pos)
+			_sfx("act")
 			_rest(0.0)
 		"veil":
 			veil_mv = mv.duplicate()
@@ -411,9 +413,11 @@ func _fire(hp_pos: Vector2) -> void:
 			veil_shot_t = 0.3
 			if world:
 				world.add_flash(0.15)
+			_sfx("act")
 			_rest(0.0)
 		"volley":
 			_volley(hp_pos)
+			_sfx("act")
 			_rest(0.0)
 		"cone":
 			st = "cone"

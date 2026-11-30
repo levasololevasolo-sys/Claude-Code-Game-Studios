@@ -1,0 +1,12 @@
+OK   no Горыныч yet: no threads, no «⟡» over the Пряха (dolya)
+OK   Горыныч beaten: the Пряха has the «Нити» menu
+OK   «⟡» over the Пряха with a thread affordable
+OK   E at the Пряха opens «Пряха — Нити»
+OK   three Пряха boxes, then the menu again (3)
+OK   after a run the Пряха has her menu
+OK   «!» over the Пряха: a Кудель reward waits
+screenshot base-kudel-mark.png
+OK   E at the Пряха opens her menu
+OK   «Кудель» opens from the Пряха's menu
+screenshot base-kudel-menu.png
+screenshot base-kudel-claim.png

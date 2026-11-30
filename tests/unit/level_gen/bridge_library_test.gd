@@ -144,8 +144,8 @@ func test_vent_cycle_has_a_telegraph_before_the_fire() -> void:
 	assert_str(FireVent.phase_at(c - burn + 0.01, c, warn, burn)).is_equal("burn")
 	assert_str(FireVent.phase_at(c + 0.1, c, warn, burn)).is_equal("idle")
 
-func test_fire_costs_10_percent_and_never_marks_a_span_safe() -> void:
-	assert_float(SmorodinaFire.touch_damage(120.0, _tune().level)).is_equal_approx(12.0, 0.001)
+func test_fire_costs_6_percent_and_never_marks_a_span_safe() -> void:
+	assert_float(SmorodinaFire.touch_damage(120.0, _tune().level)).is_equal_approx(7.2, 0.001)
 	var grid := { Vector2i(0, 0): "#", Vector2i(1, 0): "R", Vector2i(2, 0): "#", Vector2i(3, 0): "f" }
 	var at := func(c: Vector2i) -> String: return String(grid.get(c, "."))
 	assert_bool(SmorodinaFire.safe_floor(at, Vector2i(0, 0))).is_true()

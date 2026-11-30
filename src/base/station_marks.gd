@@ -26,7 +26,7 @@ static func affordable(kind: String, meta: MetaState, base: Dictionary, armor_cf
 				var p := ShopRules.up_price(meta, id, base)
 				if p >= 0 and meta.embers >= p:
 					return true
-		"threads":  # paid Нити Доли (dolya-late-threads.md §3.6)
+		"threads", "dolya":  # paid Нити Доли (dolya-late-threads.md §3.6); «dolya» = Кудель + Нити
 			return DolyaThreads.any_affordable(meta, DolyaThreads.table())
 	return false
 

@@ -63,7 +63,10 @@ static func height_of(id: String) -> float:
 	return float(((registry().get("npcs", {}) as Dictionary).get(id, {}) as Dictionary).get("height_world", 0.0))
 
 
-## Portrait bust of `id` (variant "calm" | "warm"), null when there is none.
+## Sheet portrait bust of `id` (registry "portraits", variant "calm" | "warm"),
+## null when there is none. Only NpcPortrait's fallback: the dialogue shows
+## the painted portraits in assets/art/portraits, and since 2026-11-30 every
+## speaker has one, so the registry carries no sheet busts.
 static func portrait(id: String, variant: String = "calm") -> Texture2D:
 	if art_mode(OS.get_cmdline_user_args()) != "drawn":
 		return null
