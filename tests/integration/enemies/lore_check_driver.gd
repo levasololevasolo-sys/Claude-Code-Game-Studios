@@ -1,8 +1,8 @@
 ## Scripted check of «Закон нечисти» (redesign-plan СВ-2, У-7) and «До третьих
-## петухов» (У-9). Real hero, real elites in a dark room:
-## a Заслон elite's signs show inside the amulet light and hide in the dark;
-## a Зов elite's sign shows in light like every other (CD-5: one light mode);
-## a poppy in the dark opens nothing (CD-5 «Чем светить»); a poppy hit in light opens the
+## петухов» (У-9). Real hero, real elites:
+## a Заслон elite's signs show near the hero and past the ward alike (no
+## darkness since 2026-11-30; only Навьи and veiled bosses hide);
+## a Зов elite's sign shows like every other (CD-5: one light mode); a poppy hit opens the
 ## window (ward down), a Flare finishes the elite «по закону»; the rooster crow
 ## stuns an awake Навья creature; reaching the hut in time lays a rich cache.
 ## Saves lore-sign-light.png, lore-overcharge.png, lore-window.png,
@@ -96,14 +96,12 @@ func _run() -> void:
 	var ids := _ids(e)
 	_ok("mark_ward" in ids and "upyr" in ids, "ward elite in light shows its signs %s" % str(ids))
 	await _shot("lore-sign-light.png")
-	# 2. Out of the light: hidden.
+	# 2. Past the ward: no darkness any more (owner 2026-11-30), so an ordinary
+	# elite, never veiled, keeps its signs far from the hero too.
 	e.position.x = HERO_X + 1100.0
 	e.stun = 10.0
 	await _ticks(10)
-	_ok(_ids(e).is_empty(), "elite in the dark shows no sign %s (light r %.0f)" % [str(_ids(e)), _w.ward.light_r])
-	# CD-5 «Чем светить»: the remedy in the dark opens no window.
-	e.hurt(_remedy("poppy"))
-	_ok(e.lore.window_t <= 0.0, "poppy in the dark opened nothing: t %.1f" % e.lore.window_t)
+	_ok("mark_ward" in _ids(e), "elite past the ward still shows its signs %s (ward r %.0f)" % [str(_ids(e)), _w.ward.light_r])
 	# 3. The Зов elite's sign shows in light too (light_over is gone); overcharge shows every sign.
 	var c := _elite("thrower", "call", HERO_X + 260.0, 12)
 	c.stun = 10.0

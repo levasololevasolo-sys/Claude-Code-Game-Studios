@@ -18,7 +18,7 @@
     "base": "dusk",
     "day": {
       "sky_body": "sun",
-      "grade": { "sat": 1.15, "contrast": 0.95, "pivot": 0.3, "bright": 1.32, "tint": "#fff2dc", "haze": 0.3, "haze_col": "#d6ecff" },
+      "grade": { "sat": 1.15, "contrast": 0.95, "pivot": 0.3, "bright": 1.38, "tint": "#fff2dc", "haze": 0.3, "haze_col": "#d6ecff" },
       "post": { "tone": 0.08, "vignette": 0.12, "vignette_col": "#24365a", "shadow": "#34508c", "light": "#fff2c8", "sat": 1.15, "glow_thr": 0.82, "glow": 0.45, "grain": 0.012, "hero_glow": 0.04 },
       "ambient": "#ffffff"
     },
@@ -30,7 +30,7 @@
     },
     "night": {
       "sky_body": "moon",
-      "grade": { "bright": 1.32, "haze": 0.42, "haze_col": "#8c8ed8" },
+      "grade": { "bright": 1.28, "haze": 0.42, "haze_col": "#8c8ed8" },
       "post": { "tone": 0.08, "vignette": 0.22, "vignette_col": "#0a0a1e", "shadow": "#24205e", "light": "#f0e8ff", "sat": 1.12, "glow_thr": 0.7, "glow": 0.8, "grain": 0.02, "hero_glow": 0.1 }
     }
   },
