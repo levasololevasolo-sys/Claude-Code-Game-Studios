@@ -113,6 +113,20 @@ func _measure(lv: Dictionary, t: Dictionary, acc: Dictionary, viol: Dictionary) 
 	_add(acc, "sky rooms", sky)
 	_add(acc, "band0 under sky share", float(sky) / maxi(1, band0))
 	_add(acc, "transitions", trans)
+	# LR-7: down from a sky room only through a transition; transitions differ.
+	var tr_ids := {}
+	for r: Dictionary in rooms:
+		if String(r.kind) == "transition":
+			tr_ids[String(r.id).trim_suffix("~m")] = true
+	_add(acc, "distinct transitions", tr_ids.size())
+	if trans >= 2 and tr_ids.size() < trans:
+		_bad(viol, "two same transitions")
+	for e: Array in lv.get("edges", []):
+		var ra: Dictionary = rooms[int(e[0])]
+		var rb: Dictionary = rooms[int(e[1])]
+		if bool(ra.get("sky", false)) and not bool(rb.get("sky", false)) and int(rb.y) > int(ra.y) \
+				and String(rb.kind) != "transition" and String(ra.kind) != "transition":
+			_bad(viol, "surface drop not via a transition (%s -> %s)" % [String(ra.kind), String(rb.kind)])
 	_add(acc, "landmarks", landmarks)
 	_add(acc, "distinct shrines", altars.size())
 	var worst := 0

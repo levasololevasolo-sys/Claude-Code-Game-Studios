@@ -33,14 +33,17 @@ func test_fit_rect_keeps_bottom_and_width() -> void:
 	assert_float(r.end.y).is_equal(300.0)
 	assert_float(r.size.y).is_equal_approx(480.0, 0.01)
 
-func test_step_alpha_fades_in_fade_time() -> void:
-	# 0.3 s inside takes the facade from 1 to inside_alpha, and back out
-	var a := 1.0
-	for i in 3:
-		a = IzbaHouse.step_alpha(a, true, 0.1, 0.3, 0.12)
-	assert_float(a).is_equal_approx(0.12, 0.001)
-	a = IzbaHouse.step_alpha(a, false, 0.15, 0.3, 0.12)
-	assert_float(a).is_equal_approx(0.56, 0.001)
+func test_at_door_needs_the_hero_on_the_floor_by_the_drawn_door() -> void:
+	# Arrange: house box x 1..8, rows 3..4 (cell 40), the door drawn at x 200
+	var box := Rect2i(1, 3, 8, 2)
+	# Act / Assert: feet on the floor under the door; a step aside; the roof
+	assert_bool(IzbaHouse.at_door(box, 200.0, Vector2(210, 200), 40.0)).is_true()
+	assert_bool(IzbaHouse.at_door(box, 200.0, Vector2(120, 200), 40.0)).is_false()
+	assert_bool(IzbaHouse.at_door(box, 200.0, Vector2(200, 80), 40.0)).is_false()
+
+func test_regions_lists_the_door_columns() -> void:
+	var regs := IzbaHouse.regions(PackedStringArray(GRID))
+	assert_array(regs[0].doors).is_equal([1, 8])
 
 func test_every_library_house_has_a_facade_art() -> void:
 	var d := IzbaHouse.load_data()

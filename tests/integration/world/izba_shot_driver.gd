@@ -67,9 +67,8 @@ func _do(tier: int) -> void:
 			if c is IzbaHouse and (house == null or (c as IzbaHouse).house.size.y > house.house.size.y):
 				house = c
 		var b := house.house
-		var out_c := lr.stand_near(Vector2i(b.position.x - 4, b.end.y - 1), lr.room_at(Vector2(b.position) * lr.cell))
-		var in_c := Vector2i(b.position.x + b.size.x / 2, b.end.y - 1)
-		await _place(lr.cell_floor(out_c), 40)
+		# outside, at the drawn door: the facade and the "E — войти" prompt
+		await _place(Vector2(house.door_x(), lr.cell_floor(Vector2i(b.position.x + b.size.x / 2, b.end.y - 1)).y), 40)
 		var f1 := "t%d-s%d-%s-outside.png" % [tier, sd, house.room_id]
 		await _shot(f1)
 		if tier == 2:  # LR-26: a flock over the surface
@@ -81,7 +80,17 @@ func _do(tier: int) -> void:
 				if c is NightBirds:
 					_log.append("birds in flight: %d at %s, view %s" % [(c as NightBirds).birds.size(), str((c as NightBirds).birds.map(func(b: Dictionary) -> Vector2: return b.pos).slice(0, 2)), str(c.call("_view"))])
 			await _shot("t%d-s%d-birds.png" % [tier, sd])
-		await _place(lr.cell_floor(in_c), 40)
+		# in by the door (as the interact button does): fade, then the room
+		get_tree().paused = false
+		_w.player.scripted = false
+		house.enter(true)
+		if tier == 2:  # the fade on its way to black
+			await _frames(2)
+			await _shot("t%d-s%d-fade.png" % [tier, sd])
+		await _frames(30)
+		_freeze()
+		_w.player.scripted = true
+		await _frames(10)
 		var f2 := "t%d-s%d-%s-inside.png" % [tier, sd, house.room_id]
 		await _shot(f2)
 		_log.append("%s / %s house %s roof %s" % [f1, f2, str(b), str(house.roof)])

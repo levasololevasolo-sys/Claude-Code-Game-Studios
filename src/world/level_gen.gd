@@ -1358,20 +1358,28 @@ static func socket_cells(r: R, s: String, mw: int, mh: int, ox: int, oy: int) ->
 ## Index of the pack of the first combat room (lowest k, then lowest room index,
 ## then the first in order), -1 when there are no packs. Pure.
 static func first_combat_pack(packs: Array) -> int:
-	var best := -1
-	# LR-16 / sign-off §2.4: the first pack of 3+ that is no lone spot (ambush,
-	# mini-scene); any first pack when the level has none.
-	var big := false
+	# LR-16 / sign-off §2.4: the first elite goes to a skirmish room of 3-4
+	# mobs in all (re-review: the room's sum, not one pack), to a pack of 3+
+	# that is no lone spot (ambush, mini-scene); failing that any pack of 3+
+	# with no spot; any first pack when the level has none.
+	var room_n := {}
 	for p: Dictionary in packs:
-		if int(p.get("size", 0)) >= 3 and String(p.get("spot", "")) == "":
-			big = true
-	for i in packs.size():
-		var p: Dictionary = packs[i]
-		if big and (int(p.get("size", 0)) < 3 or String(p.get("spot", "")) != ""):
-			continue
-		if best < 0 or int(p.k) < int(packs[best].k) or (int(p.k) == int(packs[best].k) and int(p.room) < int(packs[best].room)):
-			best = i
-	return best
+		room_n[int(p.room)] = int(room_n.get(int(p.room), 0)) + int(p.get("size", 0))
+	for pass_i in 3:
+		var best := -1
+		for i in packs.size():
+			var p: Dictionary = packs[i]
+			var plain := int(p.get("size", 0)) >= 3 and String(p.get("spot", "")) == ""
+			var n := int(room_n[int(p.room)])
+			if pass_i == 0 and not (plain and n >= 3 and n <= 4):
+				continue
+			if pass_i == 1 and not plain:
+				continue
+			if best < 0 or int(p.k) < int(packs[best].k) or (int(p.k) == int(packs[best].k) and int(p.room) < int(packs[best].room)):
+				best = i
+		if best >= 0:
+			return best
+	return -1
 
 ## Step 6: packs on E by F4.3 / F5, chests on C, breakable walls on S, the knight.
 static func _fill(st: St, out: Dictionary, tier: int, t: Dictionary, opts: Dictionary) -> void:
@@ -1437,7 +1445,7 @@ static func _fill(st: St, out: Dictionary, tier: int, t: Dictionary, opts: Dicti
 	# LR-20 (rhythm §6.6): after a fight of 5+ (6+ on tier 5) the next room on
 	# the way is no such fight; its packs are trimmed under the bar.
 	if by_rows:
-		rhythm_trim(out, packs, int(t.get("rhythm_big", 5)) + (1 if tier >= 5 else 0))
+		rhythm_trim(out, packs, int(t.get("rhythm_big", 5)) + (1 if tier >= 5 else 0), int(t.get("rhythm_calm", 2)), int(t.get("rhythm_streak", 2)))
 	# Sign-off §2.7: flyers in at most flyer_room_share of the fight rooms; the F
 	# marks of the other rooms are dropped (rooms without a fight keep none).
 	if by_rows:
@@ -1659,10 +1667,13 @@ static func _room_mobs(room: Dictionary, marks: Array, out: Dictionary, tier: in
 			res.append({ "room": int(room.i), "c": pts[i], "size": int(sizes[i]), "k": k, "elites": elites, "spot": "" })
 	return res
 
-## LR-20: walks the level's edges from the entry (links passed through) and,
-## where a room of `big`+ mobs leads straight into another one, trims the
-## second room's E packs (largest first) to big - 1 mobs. Pure on `packs`.
-static func rhythm_trim(out: Dictionary, packs: Array, big: int) -> void:
+## LR-20 (§6.6): walks the level's edges from the entry (links passed
+## through). A room that follows a fight of `big`+ mobs, or follows
+## `streak_max` fights in a row (a fight = 3+ mobs), is made calm: its packs
+## are cut (plain E packs largest first, then lone spots, never below 1 a
+## pack) to `calm` mobs, so it reads as a breather or a mini-scene. Pure on
+## `packs`.
+static func rhythm_trim(out: Dictionary, packs: Array, big: int, calm: int = 2, streak_max: int = 2) -> void:
 	var total := {}
 	for p: Dictionary in packs:
 		total[int(p.room)] = int(total.get(int(p.room), 0)) + int(p.size)
@@ -1673,6 +1684,7 @@ static func rhythm_trim(out: Dictionary, packs: Array, big: int) -> void:
 			kids[a] = []
 		(kids[a] as Array).append(int(e[1]))
 	var rooms: Array = out.rooms
+	var streak := { 0: 1 if int(total.get(0, 0)) >= 3 else 0 }
 	var seen := {}
 	var queue: Array = [0]
 	while not queue.is_empty():
@@ -1690,21 +1702,32 @@ static func rhythm_trim(out: Dictionary, packs: Array, big: int) -> void:
 			else:
 				nxt.append(b)
 		for b: int in nxt:
-			if int(total.get(a, 0)) >= big and int(total.get(b, 0)) >= big:
-				var over := int(total[b]) - (big - 1)
-				var mine: Array = packs.filter(func(p: Dictionary) -> bool: return int(p.room) == b and String(p.get("spot", "")) == "")
-				mine.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return int(x.size) > int(y.size))
-				for p: Dictionary in mine:
-					if over <= 0:
-						break
-					var cut := mini(over, int(p.size) - 1)
-					p.size = int(p.size) - cut
-					p.elites = (p.elites as Array).filter(func(j: int) -> bool: return j < int(p.size))
-					over -= cut
-				total[b] = (big - 1) + maxi(over, 0)
+			if seen.has(b):
+				continue
+			if (int(total.get(a, 0)) >= big or int(streak.get(a, 0)) >= streak_max) and int(total.get(b, 0)) > calm:
+				total[b] = _cut_room(packs, b, int(total[b]) - calm)
+			streak[b] = int(streak.get(a, 0)) + 1 if int(total.get(b, 0)) >= 3 else 0
 			queue.append(b)
-		for b: int in kids.get(a, []):
-			queue.append(b)
+
+## Takes up to `over` mobs off room `ri`'s packs (plain packs largest first,
+## then lone spots; each keeps 1); returns the room's new total.
+static func _cut_room(packs: Array, ri: int, over: int) -> int:
+	var mine: Array = packs.filter(func(p: Dictionary) -> bool: return int(p.room) == ri)
+	mine.sort_custom(func(x: Dictionary, y: Dictionary) -> bool:
+		var xs := String(x.get("spot", "")) != ""
+		var ys := String(y.get("spot", "")) != ""
+		return (not xs and ys) or (xs == ys and int(x.size) > int(y.size)))
+	for p: Dictionary in mine:
+		if over <= 0:
+			break
+		var cut := mini(over, int(p.size) - 1)
+		p.size = int(p.size) - cut
+		p.elites = (p.get("elites", []) as Array).filter(func(j: int) -> bool: return j < int(p.size))
+		over -= cut
+	var n := 0
+	for p: Dictionary in mine:
+		n += int(p.size)
+	return n
 
 ## Drops F marks so that at most `share` of the fight rooms (rooms with a pack)
 ## hold a flyer; the rooms kept are picked at random. Marks of rooms without a

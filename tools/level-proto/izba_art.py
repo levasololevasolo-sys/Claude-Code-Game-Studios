@@ -31,6 +31,9 @@ ARTS = {
     "forest/facade": ("forest/izba_facade.png", 1.0),
     "morena/facade": ("morena/izba_facade.png", 1.0),
 }
+# Where the door is drawn on a facade, as a fraction of the cut width (set by
+# eye): IzbaHouse puts the "E — войти" spot there.
+DOOR = {"swamp/facade": 0.5, "forest/facade": 0.495, "morena/facade": 0.40}
 # Art whose windows are drawn dark (frozen glass): glow spots set by eye on the cut image.
 MANUAL_WINDOWS = {
     "morena/facade": [[0.233, 0.67, 0.07, 0.16], [0.79, 0.67, 0.07, 0.16]],
@@ -82,10 +85,11 @@ def main(repo):
         im.save(out, 'WEBP', quality=92, method=6)
         rel = 'res://assets/art/rooms/' + src.replace('.png', '_cut.webp')
         meta[name] = {"tex": rel, "w": im.width, "h": im.height,
+                      "door": DOOR.get(name, 0.5),
                       "windows": MANUAL_WINDOWS.get(name) or windows(np.asarray(im).astype(np.float32) / 255.0)}
         print(name, im.size, len(meta[name]["windows"]), 'windows')
     meta["_note"] = ("LR-9 izba art, made by tools/level-proto/izba_art.py: tex, cut size px, "
-                     "windows [cx, cy, w, h] as fractions of the cut image (warm glow spots). "
+                     "windows [cx, cy, w, h] as fractions of the cut image (warm glow spots), door the drawn door x as a fraction of the width. "
                      "look: hand-set, read by IzbaHouse (see its doc).")
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(meta, f, ensure_ascii=False, indent=1, sort_keys=True)

@@ -1,18 +1,21 @@
-## A house the hero walks into (level review LR-9, GDD level-structure §3.3 "h /
-## d / r"): one per connected run of `h` (inside) and `d` (wall with a doorway)
-## cells of the level grid, with the `r` roof rows over it. Drawn as a plane
-## behind the actors:
-##   * the interior art (stove, polati, bench) fills the h/d box;
-##   * the location's facade art covers the house and its roof; while the hero
-##     stands inside the h/d box it fades to `inside_alpha` in `fade_s` seconds,
-##     and back when he leaves, so the interior and whoever waits in it show;
-##   * the facade's windows glow warm (#FF9A3C rim, #FFB060 core) over the
-##     night, and a soft warm light fills the room once it is open;
-##   * a house lower than `min_rows` (a lean-to) gets a log back wall and plank
-##     roof drawn instead of a facade.
-## The roof `r` cells are one-way platforms (LevelRoom._oneway), so the roof is
-## a ledge. Art and look values: assets/data/izba_art.json (izba_art.py). Visual
-## only.
+## A house the hero walks into (level review LR-9, GDD level-structure §3.8.9
+## "h / d / r"): one per connected run of `h` (inside) and `d` (wall with a
+## door) cells of the level grid, with the `r` roof rows over it.
+##   * Outside, the location's facade art stands behind the actors as a
+##     background house the hero walks past; its windows glow warm (#FF9A3C
+##     rim, #FFB060 core) over the night.
+##   * At the facade's drawn door (izba_art.json `door`, a fraction of the art
+##     width) the hero sees "E — войти"; the interact button fades the screen to
+##     black (`fade_s`) and back in on the interior: the stove-room art fills the
+##     house box, a warm light fills it, the world outside the walls is dimmed
+##     (`outside_dim`) under a log frame, and the `d` walls and the ceiling turn
+##     solid, so the room reads as a cutaway, not as a missing roof. "E — выйти"
+##     at the same door takes him back out the same way; falling out of the
+##     room (a cellar hole) takes him out too.
+##   * A house lower than `min_rows` (a lean-to) is open: a log back wall and a
+##     plank roof, no door.
+## The roof `r` cells are one-way platforms (LevelRoom._oneway): the roof is a
+## ledge. Art and look values: assets/data/izba_art.json (izba_art.py).
 class_name IzbaHouse
 extends Node2D
 
@@ -25,8 +28,10 @@ var roof: Rect2i
 ## Room template id (its prefix picks the facade art).
 var room_id: String = ""
 var cell: float = 40.0
-## Returns the hero's world position (or Vector2.INF when there is none).
-var hero_pos: Callable
+## Columns of the door walls (`d` cells), grid x.
+var doors: Array = []
+## Returns the hero (Player) or null.
+var get_player: Callable
 ## izba_art.json (art entries and "look").
 var data: Dictionary = {}
 
@@ -36,8 +41,22 @@ var _interior: Texture2D
 var _alpha: float = 1.0
 var _t: float = 0.0
 var _glow: Node2D
+var _dim: Node2D
+var _fade_layer: CanvasLayer
+var _fade_rect: ColorRect
+## The hero is inside (the interior is shown).
+var inside: bool = false
+## Fade: 0 none, 1 going black, 2 coming back; _fade_in: the inside state at
+## full black.
+var _phase: int = 0
+var _fade_k: float = 0.0
+var _fade_in: bool = false
+## Prompt over the door the hero stands at ("" = none).
+var prompt: String = ""
+var _walls: Array = []
+var _prompt_at: Vector2 = Vector2.ZERO
 
-## Houses of a level grid: [{house: Rect2i, roof: Rect2i}] for every
+## Houses of a level grid: [{house: Rect2i, roof: Rect2i, doors: [x]}] for every
 ## 4-connected run of `h`/`d` cells, with the `r` cells that sit over it (the
 ## roof rows straight above, as far as they run). Pure (tested).
 static func regions(g: PackedStringArray) -> Array:
@@ -65,7 +84,13 @@ static func regions(g: PackedStringArray) -> Array:
 						seen[n] = true
 						q.append(n)
 			var box := Rect2i(lo, hi - lo + Vector2i.ONE)
-			out.append({ "house": box, "roof": _roof_over(g, box) })
+			var doors: Array = []
+			for dx in range(box.position.x, box.end.x):
+				for dy in range(box.position.y, box.end.y):
+					if g[dy][dx] == "d":
+						doors.append(dx)
+						break
+			out.append({ "house": box, "roof": _roof_over(g, box), "doors": doors })
 	return out
 
 ## The r cells over house box `box`: rows of `r` straight above it (each row
@@ -115,12 +140,11 @@ static func fit_rect(tex: Vector2, target: Rect2, max_skew: float = 1.25) -> Rec
 	var size := Vector2(target.size.x, tex.y * sy)
 	return Rect2(Vector2(target.position.x, target.end.y - size.y), size)
 
-## The facade alpha one frame on: toward `inside_a` while the hero is inside,
-## toward 1 when he is out, over `fade_s` seconds. Pure.
-static func step_alpha(a: float, inside: bool, dt: float, fade_s: float, inside_a: float) -> float:
-	var goal := inside_a if inside else 1.0
-	var rate := (1.0 - inside_a) / maxf(fade_s, 0.001)
-	return move_toward(a, goal, rate * dt)
+## True when feet point `p` (world px) stands at the door whose centre is
+## world x `door_x`: within `reach` px of it and on the house's bottom rows of
+## box `box` (grid cells, cell size `c`). Pure (tested).
+static func at_door(box: Rect2i, door_x: float, p: Vector2, c: float, reach: float = 40.0) -> bool:
+	return absf(p.x - door_x) <= reach and p.y >= (box.end.y - 2) * c and p.y <= box.end.y * c + c * 0.5
 
 ## Builds one IzbaHouse per house of LevelRoom `lr` and adds them to it.
 static func attach(lr: LevelRoom) -> Array:
@@ -133,6 +157,7 @@ static func attach(lr: LevelRoom) -> Array:
 		var h := IzbaHouse.new()
 		h.house = reg.house
 		h.roof = reg.roof
+		h.doors = reg.get("doors", [])
 		h.cell = lr.cell
 		h.data = d
 		var box: Rect2i = reg.house
@@ -140,11 +165,11 @@ static func attach(lr: LevelRoom) -> Array:
 		for room: Dictionary in lr.level.get("rooms", []):
 			if int(room.i) == ri:
 				h.room_id = String(room.id)
-		h.hero_pos = func() -> Vector2:
+		h.get_player = func() -> Node2D:
 			var w := lr.get_parent() as World
 			if w != null and is_instance_valid(w.player):
-				return w.player.global_position
-			return Vector2.INF
+				return w.player
+			return null
 		lr.add_child(h)
 		out.append(h)
 	return out
@@ -175,6 +200,40 @@ func _ready() -> void:
 	_glow.material = mat
 	_glow.draw.connect(_draw_glow)
 	add_child(_glow)
+	if _facade == null:
+		return  # a lean-to stays open
+	# The walls and the ceiling: solid only while the hero is inside.
+	var body := StaticBody2D.new()
+	body.collision_layer = 1
+	var hb := _house_px()
+	var rects: Array = [Rect2(hb.position.x, hb.position.y - 8.0, hb.size.x, 8.0)]
+	for dx: int in doors:
+		rects.append(Rect2(dx * cell, hb.position.y, cell, hb.size.y))
+	for r: Rect2 in rects:
+		var sh := CollisionShape2D.new()
+		var rs := RectangleShape2D.new()
+		rs.size = r.size
+		sh.shape = rs
+		sh.position = r.get_center()
+		sh.disabled = true
+		body.add_child(sh)
+		_walls.append(sh)
+	add_child(body)
+	# The dimmed world around the room while the hero is inside, the door
+	# prompt, over the actors and under the night.
+	_dim = Node2D.new()
+	_dim.z_as_relative = false
+	_dim.z_index = Darkness.Z - 1
+	_dim.draw.connect(_draw_dim)
+	add_child(_dim)
+	_fade_layer = CanvasLayer.new()
+	_fade_layer.layer = 90
+	_fade_rect = ColorRect.new()
+	_fade_rect.color = Color(0, 0, 0, 0)
+	_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fade_layer.add_child(_fade_rect)
+	add_child(_fade_layer)
 
 func _tex(k: String) -> Texture2D:
 	var e: Dictionary = data.get(k, {})
@@ -208,22 +267,94 @@ func facade_rect() -> Rect2:
 
 func _process(dt: float) -> void:
 	_t += dt
-	var look := _look()
-	var p: Vector2 = hero_pos.call() if hero_pos.is_valid() else Vector2.INF
-	var inside := p != Vector2.INF and is_inside(p)
-	var na := step_alpha(_alpha, inside, dt, float(look.get("fade_s", 0.3)), float(look.get("inside_alpha", 0.12)))
-	if not is_equal_approx(na, _alpha):
-		_alpha = na
-		queue_redraw()
 	_glow.queue_redraw()
+	if _facade == null:
+		return
+	var pl: Node2D = get_player.call() if get_player.is_valid() else null
+	var fade_s := float(_look().get("fade_s", 0.3))
+	if _phase != 0:
+		_step_fade(dt, fade_s, pl)
+		return
+	prompt = ""
+	if pl == null:
+		return
+	var p := pl.global_position
+	# Fell out of the room (a cellar hole): back to the outside view.
+	if inside and not is_inside(p):
+		_start_fade(false)
+		return
+	var dx := door_x()
+	if not at_door(house, dx, p, cell):
+		_dim.queue_redraw()
+		return
+	prompt = "E — выйти" if inside else "E — войти"
+	_prompt_at = Vector2(dx, (house.end.y - 3) * cell - 24.0)
+	_dim.queue_redraw()
+	if not bool(pl.get("scripted")) and Input.is_action_just_pressed(&"interact"):
+		enter(not inside)
+
+## World x of the door drawn on the facade (art `door`, default the middle).
+func door_x() -> float:
+	var fr := facade_rect()
+	var f := float((data.get(_facade_key, {}) as Dictionary).get("door", 0.5))
+	return clampf(fr.position.x + fr.size.x * f, (house.position.x + 1.5) * cell, (house.end.x - 1.5) * cell)
+
+## Goes in (or out when `going_in` is false) through a fade to black; the view
+## turns over at full black.
+func enter(going_in: bool) -> void:
+	_start_fade(going_in)
+
+func _start_fade(now_inside: bool) -> void:
+	_phase = 1
+	_fade_k = 0.0
+	_fade_in = now_inside
+	prompt = ""
+
+func _step_fade(dt: float, fade_s: float, _pl: Node2D) -> void:
+	var half := maxf(fade_s * 0.5, 0.01)
+	if _phase == 1:
+		_fade_k = minf(1.0, _fade_k + dt / half)
+		if _fade_k >= 1.0:
+			inside = _fade_in
+			for sh: CollisionShape2D in _walls:
+				sh.set_deferred("disabled", not inside)
+			_alpha = 0.0 if inside else 1.0
+			queue_redraw()
+			_dim.queue_redraw()
+			_phase = 2
+	else:
+		_fade_k = maxf(0.0, _fade_k - dt / half)
+		if _fade_k <= 0.0:
+			_phase = 0
+	_fade_rect.color = Color(0, 0, 0, _fade_k)
+
+## The world around the room dimmed while inside (a cutaway framed by its
+## walls), and the door prompt.
+func _draw_dim() -> void:
+	if inside:
+		var hb := _house_px()
+		var big := 4000.0
+		var col := Color(0.02, 0.02, 0.04, float(_look().get("outside_dim", 0.78)))
+		_dim.draw_rect(Rect2(hb.position.x - big, hb.position.y - big, big * 2.0 + hb.size.x, big), col)
+		_dim.draw_rect(Rect2(hb.position.x - big, hb.end.y, big * 2.0 + hb.size.x, big), col)
+		_dim.draw_rect(Rect2(hb.position.x - big, hb.position.y, big, hb.size.y), col)
+		_dim.draw_rect(Rect2(hb.end.x, hb.position.y, big, hb.size.y), col)
+		# log walls and the ceiling beam of the cutaway
+		var wood := Color("#2b1c13")
+		_dim.draw_rect(Rect2(hb.position.x - 10.0, hb.position.y - 14.0, hb.size.x + 20.0, 14.0), wood)
+		_dim.draw_rect(Rect2(hb.position.x - 10.0, hb.position.y, 10.0, hb.size.y), wood)
+		_dim.draw_rect(Rect2(hb.end.x, hb.position.y, 10.0, hb.size.y), wood)
+	if prompt != "":
+		_dim.draw_string(UiFont.get_font(), _prompt_at + Vector2(-80, 0), Loc.t(prompt), HORIZONTAL_ALIGNMENT_CENTER, 160, UiFont.px(18), Color(1, 1, 1, 0.9))
 
 func _draw() -> void:
 	var hb := _house_px()
 	if _facade == null:
 		_draw_shed(hb)
 		return
-	if _alpha < 0.999:
+	if inside:
 		_draw_interior(hb)
+		return
 	draw_texture_rect(_facade, facade_rect(), false, Color(1, 1, 1, _alpha))
 
 func _draw_interior(hb: Rect2) -> void:
