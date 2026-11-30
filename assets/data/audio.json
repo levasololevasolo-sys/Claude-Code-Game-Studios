@@ -1577,9 +1577,9 @@
 			"cd": 0.1,
 			"max": 3
 		},
-    "vod_croak": { "files": ["vod_croak"], "bus": "SFX", "db": -4.0, "pitch": 0.05, "cd": 0.3, "max": 2 },
+    "vod_croak": { "prio": 3, "files": ["vod_croak"], "bus": "SFX", "db": -4.0, "pitch": 0.05, "cd": 0.3, "max": 2 },
     "vod_whirl": { "files": ["vod_whirl"], "bus": "SFX", "db": -3.0, "pitch": 0.05, "cd": 0.5, "max": 1 },
-    "vod_spout_warn": { "files": ["vod_spout_warn"], "bus": "SFX", "db": -6.0, "pitch": 0.05, "cd": 0.08, "max": 3 },
+    "vod_spout_warn": { "prio": 3, "files": ["vod_spout_warn"], "bus": "SFX", "db": -6.0, "pitch": 0.05, "cd": 0.08, "max": 3 },
     "vod_spout": { "files": ["vod_spout"], "bus": "SFX", "db": -2.0, "pitch": 0.05, "cd": 0.08, "max": 3 },
     "vod_wave": { "files": ["vod_wave"], "bus": "SFX", "db": -3.0, "pitch": 0.05, "cd": 0.3, "max": 2 },
     "vod_rise": { "files": ["vod_rise"], "bus": "SFX", "db": -3.0, "pitch": 0.05, "cd": 0.2, "max": 3 },
@@ -1765,6 +1765,17 @@
 			"cd": 0.4,
 			"max": 2
 		},
+		"sol_whistle_blast": {
+			"prio": 3,
+			"files": [
+				"sol_whistle_blast"
+			],
+			"bus": "SFX",
+			"db": -1.0,
+			"pitch": 0.04,
+			"cd": 0.5,
+			"max": 1
+		},
 		"haste_on": {
 			"files": [
 				"haste_on"
@@ -1847,6 +1858,7 @@
 			"line_w": "frost_charge"
 		},
 		"solovey": {
+			"cone": "sol_whistle_blast",
 			"cone_w": "solovey_whistle",
 			"dive_w": "dive_whoosh",
 			"dive_hang": "dive_whoosh",
@@ -1856,6 +1868,7 @@
 			"volley_w": "bow_draw"
 		},
 		"viy": {
+			"beam": "likho_gaze",
 			"beam_w": "viy_lid",
 			"zone_w": "knight_windup",
 			"summon_w": "boss_summon",

@@ -304,7 +304,8 @@
         "w": 170,
         "h": 170,
         "dmgk": 1.1,
-        "rest": 0.7
+        "rest": 0.7,
+        "sfx": { "act": "spirit_vanish" }
       },
       "roots": {
         "kind": "line",
@@ -318,7 +319,8 @@
         "pre": 0.45,
         "dmgk": 0.9,
         "wind": 0.75,
-        "rest": 0.6
+        "rest": 0.6,
+        "sfx": { "act": "roots_close" }
       },
       "roots2": {
         "kind": "line",
@@ -332,7 +334,8 @@
         "pre": 0.45,
         "dmgk": 0.9,
         "wind": 0.7,
-        "rest": 0.6
+        "rest": 0.6,
+        "sfx": { "act": "roots_close" }
       },
       "decoys": {
         "kind": "zone",
@@ -349,7 +352,8 @@
         "act": 0.4,
         "dmgk": 1.0,
         "wind": 0.7,
-        "rest": 0.5
+        "rest": 0.5,
+        "sfx": { "warn": "auka_call", "act": "spirit_appear" }
       },
       "decoys3": {
         "kind": "zone",
@@ -368,7 +372,8 @@
         "act": 0.4,
         "dmgk": 1.0,
         "wind": 0.7,
-        "rest": 0.6
+        "rest": 0.6,
+        "sfx": { "warn": "auka_call", "act": "spirit_appear" }
       },
       "rush": {
         "kind": "charge",
@@ -486,7 +491,8 @@
         "r": 12,
         "life": 3.0,
         "dmgk": 0.6,
-        "rest": 0.3
+        "rest": 0.3,
+        "sfx": { "act": "frost_breath" }
       },
       "spikes": {
         "kind": "zone",
@@ -507,7 +513,8 @@
         "act": 0.4,
         "dmgk": 1.0,
         "wind": 0.6,
-        "rest": 0.6
+        "rest": 0.6,
+        "sfx": { "warn": "icicle_creak", "act": "frozen_rise" }
       },
       "shards": {
         "kind": "volley",
@@ -519,7 +526,8 @@
         "life": 2.4,
         "dmgk": 0.7,
         "wind": 0.7,
-        "rest": 0.6
+        "rest": 0.6,
+        "sfx": { "act": "ice_shatter" }
       },
       "drift": {
         "kind": "line",
@@ -533,7 +541,8 @@
         "pre": 0.5,
         "dmgk": 0.8,
         "wind": 0.8,
-        "rest": 0.7
+        "rest": 0.7,
+        "sfx": { "act": "ice_wave" }
       }
     },
     "trophy": {
@@ -681,7 +690,8 @@
         "life": 2.2,
         "dmgk": 0.7,
         "wind": 0.7,
-        "rest": 0.6
+        "rest": 0.6,
+        "sfx": { "act": "shot_fire" }
       }
     },
     "trophy": {
@@ -818,7 +828,8 @@
         "act": 0.35,
         "dmgk": 1.2,
         "wind": 0.5,
-        "rest": 0.7
+        "rest": 0.7,
+        "sfx": { "warn": "trap_warn", "act": "ground_slam" }
       },
       "servants": {
         "kind": "summon",
@@ -831,7 +842,8 @@
         "dx": 200,
         "fly_dy": 160,
         "wind": 1.0,
-        "rest": 1.0
+        "rest": 1.0,
+        "sfx": { "act": "mara_raise" }
       },
       "quake": {
         "kind": "line",
@@ -845,7 +857,8 @@
         "pre": 0.5,
         "dmgk": 0.9,
         "wind": 0.8,
-        "rest": 0.8
+        "rest": 0.8,
+        "sfx": { "act": "ground_slam" }
       }
     },
     "trophy": {
