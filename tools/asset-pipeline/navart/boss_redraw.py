@@ -33,7 +33,7 @@ REG = {'morena': 'enemies_drawn_bosses', 'koschei': 'enemies_drawn_koschei', 'li
 
 # kind -> {anim: frames on the delivered sheet}
 FRAMES = {
-    'morena': {'idle': 6, 'move': 4, 'breath_w': 4, 'breath': 7, 'spears_w': 6, 'spears': 4,
+    'morena': {'idle': 6, 'move': 4, 'breath_w': 4, 'breath': 6, 'spears_w': 6, 'spears': 4,
                'scythe_w': 6, 'scythe': 4, 'dive_w': 6, 'dive': 4, 'stuck': 4, 'unstick': 4,
                'hurt': 3, 'death': 10},
     'koschei': {'idle': 6, 'move': 6, 'breath_w': 6, 'breath': 6, 'spears_w': 6, 'spears': 4,

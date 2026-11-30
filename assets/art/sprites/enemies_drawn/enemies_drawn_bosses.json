@@ -650,10 +650,10 @@
      ]
     },
     "breath": {
-     "frames": 7,
+     "frames": 6,
      "fps": 10,
      "loop": false,
-     "cols": 7,
+     "cols": 6,
      "rows": 1,
      "variants": [
       "rage"
