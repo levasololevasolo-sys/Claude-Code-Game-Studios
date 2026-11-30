@@ -1,12 +1,12 @@
 {
-  "_note": "Locations by tier, land = location id of navi.json kinds (Витки Нави, Navi.kinds_at), GDD room-generation-and-doors §3.1, enemies-and-elites §3.3, art-bible §4.1. lib = chunk library chunks_<lib>.json; roster/late = pack kinds; look = room colours (sky = clear colour, far/mid = parallax layers with their scroll factor par_far/par_mid, near = ground, plat, accent = eyes/glow, props = background props kind) and darkness = base darkness of the room (amulet-and-flare F5 'darkness'). Tiers 4-5 have their own graph libraries (bridge, koschei: LD-1, LD-2) and their own resources (story bible §2.6, LD-5): cinder (калёный камень) and gold (Кощеево злато), spent on armor tier 4 (armor.json late) and traded at Офеня (base.json late_trade); SaveFile 4 -> 5 moves the bridge / Koschei share of an old bank over. intro (bestiary §3.6) = room number k from which a kind joins packs; a location with intro builds packs by EnemyRoster.pack_kinds_intro (role caps §3.7) and ignores late.",
+  "_note": "Locations by tier, land = location id of navi.json kinds (Витки Нави, Navi.kinds_at), GDD room-generation-and-doors §3.1, enemies-and-elites §3.3, art-bible §4.1. lib = chunk library chunks_<lib>.json; roster/late = pack kinds; look = room colours (sky = clear colour, far/mid = parallax layers with their scroll factor par_far/par_mid, near = ground, plat, accent = eyes/glow, props = background props kind) res_short = the resource's short name for a crowded bank line (Base._bank) and darkness = base darkness of the room (amulet-and-flare F5 'darkness'). Tiers 4-5 have their own graph libraries (bridge, koschei: LD-1, LD-2) and their own resources (story bible §2.6, LD-5): cinder (калёный камень) and gold (Кощеево злато), spent on armor tier 4 (armor.json late) and traded at Офеня (base.json late_trade); SaveFile 4 -> 5 moves the bridge / Koschei share of an old bank over. intro (bestiary §3.6) = room number k from which a kind joins packs; a location with intro builds packs by EnemyRoster.pack_kinds_intro (role caps §3.7) and ignores late.",
   "1": {
     "land": "swamp",
     "name": "Топь Кикиморы",
     "boss": "kikimora",
     "boss_name": "Кикимора Болотная",
     "res": "gears",
-    "res_name": "болотное железо",
+    "res_name": "болотное железо", "res_short": "железо",
     "lib": "swamp",
     "roster": [
       "balvan",
@@ -50,7 +50,7 @@
     "boss": "likho",
     "alt_boss": {"boss": "yaga", "boss_name": "Баба Яга", "beaten": "повержена", "after": 1}, "boss_name": "Лихо Одноглазое",
     "res": "bronze",
-    "res_name": "живица",
+    "res_name": "живица", "res_short": "живица",
     "lib": "forest",
     "roster": [
       "ringer",
@@ -92,7 +92,7 @@
     "boss": "morena",
     "boss_name": "Морена",
     "res": "pearls",
-    "res_name": "иней-камень",
+    "res_name": "иней-камень", "res_short": "иней",
     "lib": "frost",
     "roster": [
       "wolf",
@@ -135,7 +135,7 @@
     "boss": "gorynych",
     "boss_name": "Змей Горыныч",
     "res": "cinder",
-    "res_name": "калёный камень",
+    "res_name": "калёный камень", "res_short": "камень",
     "lib": "bridge",
     "roster": [
       "polkan",
@@ -178,7 +178,7 @@
     "boss": "koschei",
     "boss_name": "Кощей Бессмертный",
     "res": "gold",
-    "res_name": "Кощеево злато",
+    "res_name": "Кощеево злато", "res_short": "злато",
     "lib": "koschei",
     "roster": [
       "bone_warrior",

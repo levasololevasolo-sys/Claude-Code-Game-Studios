@@ -3876,3 +3876,7 @@
 "room_templates_koschei.json:templates[ko_arena_01]/name","Зал двух светцов","Hall of Two Lamps","room_templates_koschei.json:templates[ko_arena_01]/name"
 "gd:385b93e68a"," (добывается: %s)"," (found in: %s)","src/base/shop_rules.gd"
 "gd:12cc934162"," · отдать: "," · give: ","src/base/base.gd"
+"locations.json:1/res_short","железо","iron","locations.json:1/res_short"
+"locations.json:3/res_short","иней","rime","locations.json:3/res_short"
+"locations.json:4/res_short","камень","cinder","locations.json:4/res_short"
+"locations.json:5/res_short","злато","gold","locations.json:5/res_short"

@@ -164,3 +164,11 @@ func test_missing_late_resource_says_where_it_drops() -> void:
 	assert_str(ShopRules.where_hint("gears", 0)).is_empty()
 	var parts := ShopRules.price_parts(m, ShopRules.armor_price("head", 4, Tune.table("armor")))
 	assert_bool(parts.any(func(p: Dictionary) -> bool: return String(p.text).contains("Кощеево царство"))).is_true()
+
+func test_short_names_cover_every_location_resource() -> void:
+	var locs := Tune.table("locations")
+	for id: String in locs:
+		if locs[id] is Dictionary:
+			assert_str(Base.res_short(String(locs[id].res))).override_failure_message("loc %s" % id).is_not_empty()
+	assert_str(Base.res_short("gold")).is_equal("злато")
+	assert_str(Base.res_short("cores")).is_equal("сердца")

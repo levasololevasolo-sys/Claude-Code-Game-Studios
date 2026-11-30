@@ -453,11 +453,27 @@ func _bank() -> String:
 	if lg is Dictionary:  # Жар-цвет next to the embers once the tree exists
 		parts.append("%s %d" % [String((Legacy.table().get("currency", {}) as Dictionary).get("name", "Жар-цвет")), int((lg as Dictionary).get("fern", 0))])
 	var late: Array = (Tune.table("base").get("late_trade", {}) as Dictionary).get("ids", [])
+	var full := parts.duplicate()
+	var short := parts.duplicate()
 	for k: String in meta.res:
 		if k in late and int(meta.res[k]) == 0:
 			continue  # cinder / gold only once the player has some (UX-2: no unseen systems)
-		parts.append("%s %d" % [RunDirector.res_name(k), int(meta.res[k])])
-	return "   ".join(parts)
+		full.append("%s %d" % [RunDirector.res_name(k), int(meta.res[k])])
+		short.append("%s %d" % [res_short(k), int(meta.res[k])])
+	# Seven currencies at once overflow the menu width (LD-5): short names then.
+	var line := "   ".join(full)
+	return line if line.length() <= BANK_MAX_CHARS else "  ".join(short)
+
+## Bank line length that still fits the ShopScreen width at its font size.
+const BANK_MAX_CHARS: int = 95
+
+## Short display name of a resource (locations.json res_short), else res_name.
+static func res_short(k: String) -> String:
+	for id: String in Tune.table("locations"):
+		var row: Variant = Tune.table("locations")[id]
+		if row is Dictionary and String(row.get("res", "")) == k and String(row.get("res_short", "")) != "":
+			return String(row.res_short)
+	return RunDirector.res_name(k)
 
 func _open_menu(kind: String) -> void:
 	if kind == "prophet":
