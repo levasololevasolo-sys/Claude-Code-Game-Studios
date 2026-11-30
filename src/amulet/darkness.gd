@@ -80,6 +80,7 @@ func _process(dt: float) -> void:
 	light_r = LightRules.depth_r(p.amulet.light_radius() if p.amulet else AmuletRules.light_radius(0.0, Tune.data), depth, acc)
 	base_r = light_r
 	dk = LightRules.depth_dk(AmuletRules.darkness(Tune.data, calm, ash_level, world.flash, base), depth, acc, Tune.f("darkness_max"))
+	dk *= VisualLook.dk_mult()  # look preset (visuals.json "looks")
 	if p.amulet and p.amulet.is_ready():
 		light_r = LightRules.ready_radius(light_r, _clock, _wave_cfg)  # CD-2: the ready pulse
 	if p.flare_t > 0.0:

@@ -41,3 +41,24 @@ driver `tests/integration/amulet/light_check_driver.gd` (`--light-check=<dir> --
   The one orphan reported by `combat/break_meter_test.gd` is there on the base branch too.
 - `tools/ci/run_checks.sh vfx level settings`: all green.
 - Not checked here: the look on a real GPU (RTX 3050), and the idle feel in motion (needs a live run).
+
+## Variant 2: «moon» look toward the master image (trial, off by default)
+
+Owner after variant 1: «still nothing like the master image». `visuals.json looks.moon`
+(src/world/visual_look.gd), on with `--look=moon` or the project setting `navi/art/look`:
+darkness × 0.32 (Топь 0.78 → 0.25), night_hue [1.0, 0.95, 1.25], background grade
+sat 1.2 / bright 1.2 with lavender haze `#7d80c8` stronger on far layers, post sat 1.08,
+bloom from 0.55 at 1.0, vignette 0.22.
+
+`moon-L<tier>-vs-reference.jpg`: master image / variant 1 / variant 2, same spot at 0%.
+`light-check-moon-L<tier>.txt`: the light gate fails by design in this look: past R
+keeps 0.67 / 0.68 / 0.62 of the plain frame (rule ≤ 0.33). The light circle, the
+weakness-in-light rule and the Flare wave still run, but the darkness no longer hides
+anything, so they barely show.
+
+Not reachable by grading: the master is a single painting with a moon, a close-up
+hero and a foreground framed for one shot; the game frame is a level with a HUD, a
+small hero and procedural rooms. The moon, the sky and the lush foreground are art.
+
+Checks: gdUnit 1970 / 1970 (the intermittent orphan in combat/break_meter_test and
+enemies/lore_rule_test shows on the base branch too).
