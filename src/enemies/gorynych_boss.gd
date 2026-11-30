@@ -704,17 +704,21 @@ static func neck_bones(root: Vector2, bend: Vector2, tip: Vector2, n: int, t: fl
 	return out
 
 ## Thickness of the neck at joint `s` (0 body .. 1 head): `taper` x at the body,
-## 1 at the head (the height of the head's own neck cut), breathing by `breath`
-## at `breath_speed` rad/s, still at the head so the join holds. Pure.
-static func neck_thick(s: float, taper: float, t: float, breath: float, breath_speed: float) -> float:
+## 1 along the thin of the throat, widening to `flare` x over the last
+## `flare_len` into the head's own cut, breathing by `breath` at `breath_speed`
+## rad/s, still at the head so the join holds. Pure.
+static func neck_thick(s: float, taper: float, t: float, breath: float, breath_speed: float, flare: float = 1.0,
+		flare_len: float = 0.2) -> float:
 	var k := clampf(s, 0.0, 1.0)
-	return lerpf(taper, 1.0, k) * (1.0 + breath * (1.0 - k) * sin(t * breath_speed - k * 2.0))
+	# the throat widens over the last flare_len into the head's own cut (flare x)
+	var f := lerpf(1.0, flare, smoothstep(1.0 - flare_len, 1.0, k)) if flare_len > 0.0 else 1.0
+	return lerpf(taper, 1.0, k) * f * (1.0 + breath * (1.0 - k) * sin(t * breath_speed - k * 2.0))
 
 ## The back (top) and belly (bottom) edges of a neck through `bones`: each
 ## joint pushed half its thickness (neck_thick of `h` px) to either side, the
 ## back always on the upper side whichever way the bones run. [top, bottom]. Pure.
 static func neck_edges(bones: PackedVector2Array, h: float, taper: float, t: float, breath: float,
-		breath_speed: float) -> Array[PackedVector2Array]:
+		breath_speed: float, flare: float = 1.0, flare_len: float = 0.2) -> Array[PackedVector2Array]:
 	var top := PackedVector2Array()
 	var bot := PackedVector2Array()
 	var n := bones.size()
@@ -724,7 +728,7 @@ static func neck_edges(bones: PackedVector2Array, h: float, taper: float, t: flo
 		if up.y > 0.0 or (absf(up.y) < 0.2 and up.x > 0.0):
 			up = -up
 		var s := float(i) / float(maxi(n - 1, 1))
-		var half := h * neck_thick(s, taper, t, breath, breath_speed) * 0.5
+		var half := h * neck_thick(s, taper, t, breath, breath_speed, flare, flare_len) * 0.5
 		top.append(bones[i] + up * half)
 		bot.append(bones[i] - up * half)
 	return [top, bot]
@@ -826,7 +830,7 @@ func _draw_neck(hd: Dictionary, root: Vector2, p: Vector2, side: int, look: int)
 	if stub_h <= 1.0:
 		return false
 	var tip := stub_p + into * stub_h * float(nk.get("tuck", 0.3))
-	_collar = { "c": stub_p, "into": into, "h": stub_h, "tex": tex, "w": float(nk.get("collar", 0.3)) }
+	_collar = { "c": stub_p, "into": into, "h": stub_h * float(nk.get("flare", 0.9)), "tex": tex, "w": float(nk.get("collar", 0.3)) }
 	var reach := clampf(absf(root.x - tip.x) * 0.55, 160.0, 640.0) if side != 0 else clampf(absf(root.y - tip.y) * 0.5, 120.0, 500.0)
 	var bend := tip - into * reach + (Vector2(0.0, -40.0) if side != 0 else Vector2.ZERO)
 	var hurt_k := clampf(float(hd.hurt_t) / 0.2, 0.0, 1.0)
@@ -835,10 +839,14 @@ func _draw_neck(hd: Dictionary, root: Vector2, p: Vector2, side: int, look: int)
 	var tt := anim + float(look) * 0.7
 	var bones := neck_bones(root, bend, tip, n, tt, float(nk.get("wave", 26.0)), float(nk.get("wave_len", 1.15)),
 		float(nk.get("wave_speed", 0.55)), float(nk.get("recoil", 70.0)) * hurt_k, push)
-	var base_h := stub_h
+	# the neck is thinner than the head's own cut and thickens toward the body
+	# (sheets.json neck.thick at the head, x taper at the root), so the scales
+	# shrink with it and the head reads as the bigger mass
+	var base_h := stub_h * float(nk.get("thick", 1.0))
 	var mod := Color(1, 1, 1) if hurt_k <= 0.0 else Color(1.5, 1.5, 1.5)
+	var flare := float(nk.get("flare", 0.9)) / maxf(float(nk.get("thick", 1.0)), 0.05)
 	var edges := neck_edges(bones, base_h, float(nk.get("taper", 1.35)), anim, float(nk.get("breath", 0.05)),
-		float(nk.get("breath_speed", 1.7)))
+		float(nk.get("breath_speed", 1.7)), flare, float(nk.get("flare_len", 0.2)))
 	var top: PackedVector2Array = edges[0]
 	var bot: PackedVector2Array = edges[1]
 	# the tile repeats along the neck at its own proportions (one tile = its
