@@ -69,3 +69,30 @@ func test_boss_takes_no_damage_during_its_phase_change() -> void:
 	lb.anim = 11.5
 	assert_bool(lb.damage_immune()).is_false()
 	lb.free()
+
+class SpyHero extends Player:
+	var got := 0.0
+	func hurt(hit: Hit) -> float:
+		got += hit.dmg
+		return hit.dmg
+
+func test_boss_body_does_not_hurt_during_its_phase_change() -> void:
+	# path to 9 F.7: the ward stops both sides' damage, body touch included
+	var lb := LairBoss.new()
+	lb.stats = {"dmg": 10.0, "contact_mult": 1.0, "lunge_contact_mult": 1.0, "w": 100, "h": 100}
+	lb.w = 100
+	lb.h = 100
+	lb.st = "lunge"  # an active body (a passive one hits for contact_idle_mult)
+	var spy := SpyHero.new()
+	lb.target = spy
+	lb.position = Vector2(500, 500)
+	spy.position = Vector2(500, 500)
+	lb.anim = 10.0
+	lb.shift_end = 11.0
+	lb._touch_hero()
+	assert_float(spy.got).is_equal(0.0)
+	lb.anim = 11.5
+	lb._touch_hero()
+	assert_float(spy.got).is_greater(0.0)
+	lb.free()
+	spy.free()

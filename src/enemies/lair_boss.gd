@@ -356,6 +356,11 @@ func touch_rect() -> Rect2:
 	return Rect2(position.x - w / 2.0, position.y - h, w, h)
 
 func _touch_hero() -> void:
+	# path to 9 F.7: while the stage-change ward holds the boss cannot be hurt, so
+	# its body does not hurt either (bot9g: about 4 hp a Кикимора fight came from
+	# touching her roar)
+	if damage_immune():
+		return
 	var c := contact_damage()
 	if passive_touch():
 		c *= Tune.f("contact_idle_mult")
