@@ -86,6 +86,11 @@ Status: **had** = first pass, **new** = this pass, **re-skinned** = id kept, new
 ## Ambient loops (Music bus, 36 s, seamless, cross-fade 1.5 s on `room_started`)
 
 `amb_swamp`, `amb_forest`, `amb_frost` (by location `lib`), `amb_base` — new.
+`amb_bridge` (Калинов мост: low roar of the fire river Smorodina, molten bubbles bursting, dense ember
+crackle, hot gusts, planks creaking in the heat) and `amb_koschei` (Кощеево царство: a cold draught
+through stone halls, slow drips, a far chain stirring, a bone settling, one far bell toll on G2 per loop,
+a breath that is almost a word) — third pass; before it both locations borrowed `amb_swamp`.
+Rebuild only these: `python3 tools/asset-pipeline/audio/build_sfx.py --only amb_bridge,amb_koschei`.
 
 ## UI (ui-style-guide §10.2; map `screens` in audio.json)
 
@@ -122,7 +127,7 @@ shield_raise, shield_block, shield_bash, bell_ring, spirit_appear, spirit_vanish
 bow_draw, shot_fire, fire_whoosh, boss_summon, boss_death, likho_gaze, darkness_fall, scythe_windup,
 scythe_swing, dive_whoosh, heavy_thud, chest_open, trap_warn, trap_spikes, trap_log, wall_crack,
 reward_take, gate_whoosh, god_voice, growl_small_1, growl_small_2, lunge_whoosh_1, lunge_whoosh_2,
-amb_swamp, amb_forest, amb_frost, amb_base.
+amb_swamp, amb_forest, amb_frost, amb_base, amb_bridge, amb_koschei.
 
 ## Known gaps
 

@@ -1087,6 +1087,28 @@
 			"max": 1,
 			"loop": true
 		},
+		"amb_bridge": {
+			"files": [
+				"amb_bridge"
+			],
+			"bus": "Music",
+			"db": -17.0,
+			"pitch": 0.0,
+			"cd": 0.0,
+			"max": 1,
+			"loop": true
+		},
+		"amb_koschei": {
+			"files": [
+				"amb_koschei"
+			],
+			"bus": "Music",
+			"db": -17.0,
+			"pitch": 0.0,
+			"cd": 0.0,
+			"max": 1,
+			"loop": true
+		},
 		"swing_heavy": {
 			"files": [
 				"swing_heavy"
@@ -1366,8 +1388,8 @@
 		"swamp": "amb_swamp",
 		"forest": "amb_forest",
 		"frost": "amb_frost",
-		"bridge": "amb_swamp",
-		"koschei": "amb_swamp"
+		"bridge": "amb_bridge",
+		"koschei": "amb_koschei"
 	},
 	"ambient_fade": 1.5,
 	"surfaces": {
@@ -1679,24 +1701,29 @@
 			"bridge": {
 				"file": "mus_bridge",
 				"cave": "mus_bridge_cave",
-				"db": -10.0
+				"fight": "mus_bridge_fight",
+				"db": -9.2
 			},
 			"koschei": {
 				"file": "mus_koschei",
 				"cave": "mus_koschei_cave",
-				"db": -10.0
+				"fight": "mus_koschei_fight",
+				"db": -10.2
 			},
 			"boss_gorynych": {
 				"file": "mus_boss_gorynych",
-				"db": -9.0
+				"p2": "mus_boss_gorynych_p2",
+				"db": -8.9
 			},
 			"boss_koschei": {
 				"file": "mus_boss_koschei",
-				"db": -9.0
+				"p2": "mus_boss_koschei_p2",
+				"db": -10.3
 			},
 			"boss_yaga": {
 				"file": "mus_boss_yaga",
-				"db": -9.0
+				"p2": "mus_boss_yaga_p2",
+				"db": -9.9
 			}
 		}
 	}

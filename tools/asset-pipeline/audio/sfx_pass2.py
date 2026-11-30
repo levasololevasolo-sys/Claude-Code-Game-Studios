@@ -877,7 +877,78 @@ def amb_base():
     return _circ_tail(buf, r, 1.0, 0.3, 0.2)
 
 
-AMBIENT = {"amb_swamp": amb_swamp, "amb_forest": amb_forest, "amb_frost": amb_frost, "amb_base": amb_base}
+def amb_bridge():
+    """Калинов мост: the fire river Smorodina below, a timber bridge above it.
+    A low roar of flowing fire, slow bubbles of molten pitch bursting, ember
+    crackle, hot gusts rising past the planks and the planks creaking."""
+    r = rng_of(7005)
+    n = n_of(AMB_SEC)
+    roar = band(noise(n, r), 35, 420, -4.0)
+    roar /= np.max(np.abs(roar)) + 1e-9
+    roar *= 0.65 + 0.35 * _slow_lfo(n, 3, r) * _slow_lfo(n, 5, r)
+    buf = roar * 0.55
+    flow = band(noise(n, r), 400, 1800)  # the hiss of the surface
+    flow /= np.max(np.abs(flow)) + 1e-9
+    buf += flow * 0.07 * (0.5 + 0.5 * _slow_lfo(n, 4, r))
+    for _ in range(26):  # thick bubbles of the fire river: a low glide up, a soft burst
+        m = n_of(r.uniform(0.18, 0.35))
+        f0 = r.uniform(55, 110)
+        body = osc(sweep(m, f0, f0 * r.uniform(1.6, 2.4), 0.7), m) * env(m, 0.04, 0.08)
+        pop = band(noise(n_of(0.05), r) * env(n_of(0.05), 0.001, 0.012), 300, 2500)
+        ev = mix(body * 0.22, at(pop * 0.18, m / SR * 0.8)) * r.uniform(0.5, 1.0)
+        _place(buf, ev, int(r.uniform(0, n)))
+    for _ in range(320):  # ember crackle, denser than the hearth
+        k = n_of(0.007)
+        ev = band(noise(k, r) * env(k, 0.0004, 0.0018), 1800, 10000) * r.uniform(0.03, 0.2)
+        _place(buf, ev, int(r.uniform(0, n)))
+    for i in range(5):  # hot gusts rising past the bridge
+        m = n_of(r.uniform(1.6, 2.6))
+        g = band(noise(m, r), 250, 3000) * np.sin(np.pi * np.arange(m) / m) ** 2
+        _place(buf, g * 0.16, int((i + r.uniform(0, 0.5)) * n / 5))
+    for _ in range(7):  # the planks creak in the heat
+        m = n_of(r.uniform(0.4, 0.8))
+        f = r.uniform(140, 220) * (1 + 0.1 * np.sin(2 * np.pi * r.uniform(2, 5) * t_of(m)))
+        ev = svf(osc(f, m, "saw"), r.uniform(700, 1200), 5.0, "bp") * np.sin(np.pi * np.arange(m) / m) * r.uniform(0.03, 0.06)
+        _place(buf, ev, int(r.uniform(0, n)))
+    return _circ_tail(buf, r, 1.4, 0.45, 0.22, 150.0, 3500.0)
+
+
+def amb_koschei():
+    """Кощеево царство: a dead stone kingdom where time has stopped. A cold draught
+    through empty halls, slow drips, a far chain stirring, a bone settling, a
+    great bell tolling once far away and a breath that is almost a whisper."""
+    r = rng_of(7006)
+    n = n_of(AMB_SEC)
+    draught = band(noise(n, r), 120, 900, -3.0)
+    draught /= np.max(np.abs(draught)) + 1e-9
+    draught *= 0.3 + 0.7 * _slow_lfo(n, 2, r) ** 2
+    buf = draught * 0.4 + amb_bed(r, 30, 160, (1, 3)) * 0.3  # the weight of the stone
+    for _ in range(22):  # slow drips in the vaults
+        f = r.uniform(900, 1700)
+        m = n_of(0.08)
+        ev = osc(sweep(m, f, f * 1.5), m) * env(m, 0.001, 0.02) * r.uniform(0.04, 0.1)
+        _place(buf, ev, int(r.uniform(0, n)))
+    for _ in range(4):  # a far chain stirs: a run of small iron hits
+        start = int(r.uniform(0, n))
+        for k in range(int(r.integers(4, 8))):
+            ev = modes(0.25, r, [(r.uniform(1800, 2600), 1.0, 0.05), (r.uniform(3800, 5200), 0.5, 0.03)])
+            _place(buf, band(ev, 600, 6000) * r.uniform(0.012, 0.03), start + n_of(k * r.uniform(0.05, 0.11)))
+    for _ in range(5):  # a bone settles somewhere: dry, hollow
+        ev = modes(0.12, r, [(r.uniform(500, 800), 1.0, 0.02), (r.uniform(1300, 1900), 0.6, 0.012)])
+        _place(buf, ev * r.uniform(0.03, 0.06), int(r.uniform(0, n)))
+    toll = modes(9.0, r, [(98.0 * k, a, d) for k, a, d in [(0.5, 0.6, 3.5), (1.0, 1.0, 3.0), (1.19, 0.5, 2.2), (1.5, 0.35, 2.0),
+                                                              (2.0, 0.3, 1.6), (2.52, 0.2, 1.1), (3.0, 0.12, 0.9)]])
+    _place(buf, band(toll, 60, 1500) * 0.05, int(n * 0.4))  # one far toll per loop (G2, the dominant of C minor)
+    for _ in range(3):  # a breath that is almost a word
+        m = n_of(r.uniform(1.2, 1.8))
+        w = band(noise(m, r), 700, 3200) * np.sin(np.pi * np.arange(m) / m) ** 3
+        w = svf(w, 1100 + 400 * np.sin(np.pi * np.arange(m) / m), 3.0, "bp")
+        _place(buf, w * 0.05, int(r.uniform(0, n)))
+    return _circ_tail(buf, r, 2.6, 0.9, 0.35, 120.0, 3000.0)
+
+
+AMBIENT = {"amb_swamp": amb_swamp, "amb_forest": amb_forest, "amb_frost": amb_frost, "amb_base": amb_base,
+           "amb_bridge": amb_bridge, "amb_koschei": amb_koschei}
 
 
 def sounds():

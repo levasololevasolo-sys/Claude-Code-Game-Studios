@@ -379,14 +379,22 @@ def reel(path, names):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
+    # --only a,b: rebuild just these ids (e.g. --only amb_bridge,amb_koschei); the rest stay as they are
+    only = set(sys.argv[sys.argv.index("--only") + 1].split(",")) if "--only" in sys.argv else None
     for name, fn in SOUNDS.items():
+        if only is not None and name not in only:
+            continue
         path, dur = write(name, fn())
         print("%-18s %5.2f s  %s" % (name, dur, path))
     new = sfx_pass2.sounds()
     for name, fn in new.items():
+        if only is not None and name not in only:
+            continue
         path, dur = write(name, [float(x) for x in fn()], )
         print("%-18s %5.2f s  %s" % (name, dur, path))
     for name, fn in sfx_pass2.AMBIENT.items():
+        if only is not None and name not in only:
+            continue
         path, dur = write_loop(name, fn())
         print("%-18s %5.2f s  %s (loop)" % (name, dur, path))
     if "--reel" in sys.argv:
