@@ -36,6 +36,98 @@ func _shot(file: String) -> void:
 	get_viewport().get_texture().get_image().save_png(out_dir.path_join(file))
 	_note("screenshot %s" % file)
 
+## Ransom of the captives (ransom-captives.md §8.2): the row at Офеня after a
+## win, Горазд ransomed for 20 gold, his scene over the yard, the save, his gift.
+func _ransom(b: Base) -> void:
+	var game: Node = get_node("/root/Game")
+	await _frames(3)
+	game.meta.wins = 1
+	game.meta.res.gold = 500
+	b._open_menu("trade")
+	var ok := await _wait(func() -> bool: return b.screen is ShopScreen, 30)
+	if not ok:
+		_check(false, "Офеня's trade opens")
+		return
+	var tr := b.screen as ShopScreen
+	var last: Dictionary = tr.rows[tr.rows.size() - 1]
+	_check(String(last.text) == "Выкуп полонян", "Офеня shows the ransom row after a win")
+	tr.pick(tr.rows.size() - 1)
+	ok = await _wait(func() -> bool: return b.screen is ShopScreen and (b.screen as ShopScreen).title == "Офеня — выкуп полонян", 30)
+	_check(ok, "«Офеня — выкуп полонян» opens")
+	if not ok:
+		return
+	var rs := b.screen as ShopScreen
+	rs.sel = 0
+	rs.queue_redraw()
+	await _frames(4)
+	await _shot("base-ransom-menu.png")
+	rs.pick(0)
+	_check(int(game.meta.res.gold) == 480 and RansomRules.done(game.meta, "gorazd") and game.meta.story.flags.has("ransom_gorazd"), "Горазд ransomed for 20 gold")
+	ok = await _wait(func() -> bool: return b.story != null, 120)
+	_check(ok, "Горазд's scene starts over the yard")
+	await _play_ransom_scene(b, "gorazd", "base-ransom-scene.png")
+	_check(b.story == null and (game.meta.story.get("navi_scenes", {}) as Dictionary).has("rs_gorazd"), "the scene ends and is marked seen")
+	var sd := SaveFile.read(game.save_path)
+	var sm: Dictionary = sd.get("meta", {})
+	var sr: Variant = (sm.get("story", {}) as Dictionary).get("ransom", {})
+	_check(sr is Dictionary and int(((sr as Dictionary).get("gorazd", {}) as Dictionary).get("paid", 0)) == 20 and int((sm.get("res", {}) as Dictionary).get("gold", 0)) == 480, "the save holds the ransom and 480 gold")
+	b._open_menu("gifts")
+	ok = await _wait(func() -> bool: return b.screen is ShopScreen, 30)
+	if ok:
+		var gs := b.screen as ShopScreen
+		var gi := gs.rows.find_custom(func(r: Dictionary) -> bool: return String(r.text).contains("Наковаленка Горазда"))
+		_check(gi >= 0 and bool(gs.rows[gi].enabled) and String(gs.rows[gi].text).contains("от: Горазд"), "Сова offers «Наковаленка Горазда — от: Горазд»")
+		gs.sel = maxi(gi, 0)
+		gs._move(0)
+		await _frames(4)
+		await _shot("base-ransom-gift.png")
+		gs.close()
+		await _frames(3)
+	b._open_menu("codex")
+	ok = await _wait(func() -> bool: return b.screen is CodexScreen, 30)
+	if ok:
+		var cx := b.screen as CodexScreen
+		cx.show_tab(cx.tabs.find("polon"))
+		await _frames(4)
+		_check(cx.tabs.has("polon") and cx.entries.size() == 1, "the «Полоняне» tab shows Горазд")
+		await _shot("base-codex-polon.png")
+		cx.close()
+		await _frames(3)
+	# §8.3: every captive's scene plays and reads (one shot of each captive's line).
+	for id in ["milava", "ratibor", "budimir", "nezhdan"]:
+		var g0 := int(game.meta.res.gold)
+		var price := RansomRules.price(game.meta, RansomRules.table())
+		_check(RansomRules.pay(game.meta, id, RansomRules.table()) and int(game.meta.res.gold) == g0 - price, "%s ransomed for %d" % [id, price])
+		b._ransom_scene(id)
+		await _play_ransom_scene(b, id, "")
+		_check((game.meta.story.get("navi_scenes", {}) as Dictionary).has("rs_" + id), "rs_%s played" % id)
+	_check(RansomRules.count(game.meta) == 5 and int(game.meta.res.gold) == 500 - 150, "all five ransomed for 150 gold")
+
+## Plays the ransom scene of `id` to its end, closing its boxes; shoots the
+## first box to `first_shot` (if any) and the captive's first line to
+## base-ransom-<id>.png.
+func _play_ransom_scene(b: Base, id: String, first_shot: String) -> void:
+	await _wait(func() -> bool: return b.story != null, 120)
+	var shot := first_shot == ""
+	var own := false
+	var name := String(RansomRules.captive(id, RansomRules.table()).get("name", id))
+	for i in 3000:
+		if b.story == null:
+			break
+		var cur: Variant = b.story.get("current")
+		if cur is DialogueBox:
+			await _frames(8)
+			if not shot:
+				await _shot(first_shot)
+				shot = true
+			if not own and (cur as DialogueBox).speaker == name:
+				await _shot("base-ransom-%s.png" % id)
+				own = true
+			if b.story != null and b.story.get("current") == cur:
+				(cur as DialogueBox).close()
+		await get_tree().process_frame
+	_check(own, "%s speaks in the scene" % name)
+
 ## Paid Нити Доли (dolya-late-threads.md AC 15-18): the «Нити» menu after the
 ## first Горыныч, buying «Смородина» with its scene, a short bank, the codex.
 func _paid_threads(b: Base) -> void:
@@ -347,6 +439,7 @@ func _run() -> void:
 		await _frames(4)
 		await _shot("base-ofenya-trade.png")
 		(b.screen as ShopScreen).close()
+	await _ransom(b)
 	# fix-plan P1-9: Пепел vows at the Пророк.
 	game.meta.wins = 2
 	b._open_menu("prophet")

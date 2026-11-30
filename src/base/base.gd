@@ -53,6 +53,7 @@ func setup(p_world: World, p_meta: MetaState) -> void:
 	rules = DialogueRules.make(Tune.table("dialogue"))
 	if meta.wins > 0:
 		Legacy.state(meta)  # an old winning save gets its tree (navi-legacy §5 edge 2)
+	var freed := _free_captives()
 	for row: Dictionary in station_rows():
 		if not station_open(row, meta):
 			continue
@@ -68,6 +69,19 @@ func setup(p_world: World, p_meta: MetaState) -> void:
 	_streak_line.call_deferred()
 	_mokosh_offer.call_deferred()
 	_navi_scene.call_deferred()
+	if not freed.is_empty():
+		_changed.call_deferred()
+
+## Офеня left for good (ransom-captives.md §3.8, «Последнее даром»): the
+## captives not yet ransomed go free for nothing. Returns the freed ids.
+func _free_captives() -> Array[String]:
+	var rt := RansomRules.table()
+	if not RansomRules.open(meta, rt):
+		return []
+	for row: Dictionary in station_rows():
+		if String(row.get("id", "")) == "ofenya" and gone(row, meta):
+			return RansomRules.free_rest(meta, rt)
+	return []
 
 ## Сюжет слоями (design/narrative/story-layers.md §1): at most one scene of
 ## navi_scenes.json per visit, the first ready one in file order, before the
@@ -632,11 +646,39 @@ func _open_menu(kind: String) -> void:
 		"trade":
 			var cfg: Dictionary = Tune.table("base").get("trade", {})
 			var pairs := trade_offers(meta, cfg, Tune.table("base").get("late_trade", {}))
+			var rt := RansomRules.table()
 			scr.title = "Офеня — мена"
-			scr.rows_fn = func() -> Array: return _trade_rows(pairs)
+			scr.rows_fn = func() -> Array:
+				var r := _trade_rows(pairs)
+				if RansomRules.open(meta, rt):  # ransom-captives.md §3.2: always the last row
+					r.append({ "text": "Выкуп полонян", "sub": "Кощеево злато за имя: выкуплено %d из %d" % [RansomRules.count(meta), RansomRules.ids(rt).size()], "enabled": true })
+				return r
 			scr.pick_fn = func(i: int) -> void:
-				if ShopRules.trade(meta, String(pairs[i][0]), String(pairs[i][1]), pairs[i][2]):
+				if i == pairs.size() and RansomRules.open(meta, rt):
+					scr.close()
+					_open_menu.call_deferred("ransom")
+					return
+				if i < pairs.size() and ShopRules.trade(meta, String(pairs[i][0]), String(pairs[i][1]), pairs[i][2]):
 					_changed()
+		"ransom":
+			var rt := RansomRules.table()
+			var rids := RansomRules.ids(rt)
+			scr.title = "Офеня — выкуп полонян"
+			scr.rows_fn = func() -> Array: return ransom_rows(meta, rt)
+			scr.pick_fn = func(i: int) -> void:
+				if i >= rids.size():
+					return
+				var why := RansomRules.block(meta, rids[i], rt)
+				if why != "":
+					if why == "gold":
+						scr.status = "Не хватает злата"
+					return
+				if not RansomRules.pay(meta, rids[i], rt):
+					return
+				_changed()  # saved before the scene (§3.6 step 5)
+				scr.close()
+				screen = null
+				_ransom_scene(rids[i])
 		"amulet":
 			var base := Tune.table("base")
 			var ids: Array = (base.amulets as Dictionary).keys()
@@ -657,7 +699,7 @@ func _open_menu(kind: String) -> void:
 					_changed()
 		"gifts":
 			var gt := GiftRules.table()
-			var gids := GiftRules.ids(gt)
+			var gids := GiftRules.visible_ids(meta, gt)
 			scr.title = "Гостинцы — один бери с собой"
 			scr.rows_fn = func() -> Array: return gift_rows(meta, gt)
 			scr.pick_fn = func(i: int) -> void:
@@ -739,13 +781,42 @@ func _play_thread(id: String, sel: int) -> void:
 	_talking = false
 	_open_threads.call_deferred(sel)
 
+## The scene of a ransomed captive over the yard (ransom-captives.md §3.6
+## step 7): like _navi_scene() but without plan_visit (the visit is planned).
+func _ransom_scene(id: String) -> void:
+	if world == null or not is_inside_tree():
+		return
+	story = StoryScene.navi(world, meta, RansomRules.scene_id(id))
+	story.finished.connect(func() -> void:
+		story = null
+		_changed())
+	world.add_child(story)
+
+## The «Офеня — выкуп полонян» rows (§3.5), one per captive in file order. Pure.
+static func ransom_rows(meta: MetaState, t: Dictionary) -> Array:
+	var gt := GiftRules.table()
+	var p := RansomRules.price(meta, t)
+	var gold := int(meta.res.get("gold", 0))
+	var out: Array = []
+	for id in RansomRules.ids(t):
+		var c := RansomRules.captive(id, t)
+		var gname := String(GiftRules.row(String(c.get("gift", "")), gt).get("name", ""))
+		if RansomRules.done(meta, id):
+			out.append({ "text": "%s — выкуплен" % String(c.get("name", id)), "sub": "ушёл к мосту · Гостинец «%s» у Совы" % gname, "enabled": false, "note": "" })
+		else:
+			var ok := p >= 0 and gold >= p
+			out.append({ "text": "%s — %s" % [String(c.get("name", id)), String(c.get("who", ""))],
+				"sub": "Гостинец: %s · отдать: Кощеево злато %d" % [gname, p], "enabled": ok,
+				"note": "" if ok else "Не хватает злата: есть %d из %d" % [gold, p] })
+	return out
+
 ## С-11: the Гостинцы menu rows: an earned gift can be taken (the carried one
 ## is marked), the others show their errand and progress. Pure over `meta`.
 static func gift_rows(meta: MetaState, gt: Dictionary) -> Array:
 	var names: Dictionary = Tune.table("dialogue").get("names", {})
 	var have := GiftRules.carried(meta, gt)
 	var out: Array = []
-	for id in GiftRules.ids(gt):
+	for id in GiftRules.visible_ids(meta, gt):
 		var r := GiftRules.row(id, gt)
 		var who := String(names.get(String(r.get("giver", "")), r.get("giver", "")))
 		if GiftRules.earned(meta, id, gt):
