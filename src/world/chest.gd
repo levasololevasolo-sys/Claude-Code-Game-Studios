@@ -59,7 +59,7 @@ func _draw() -> void:
 			draw_circle(Vector2(0, -sz.y * 0.5), sz.x * 0.6, Color(gold, 0.18))
 		draw_texture_rect(tex, Rect2(Vector2(-sz.x * 0.5, -sz.y + 2.0), sz), false)
 		if near and not is_open:
-			draw_string(UiFont.get_font(), Vector2(-80, -sz.y - 14.0), Loc.t("E — открыть"), HORIZONTAL_ALIGNMENT_CENTER, 160, UiFont.px(16), Color(1, 1, 1, 0.9))
+			draw_string(UiFont.get_font(), Vector2(-80, -sz.y - 14.0), GameSettings.prompt("E — открыть"), HORIZONTAL_ALIGNMENT_CENTER, 160, UiFont.px(16), Color(1, 1, 1, 0.9))
 		return
 	draw_rect(Rect2(-26, -30, 52, 30), Color("#5b3a1e"))
 	draw_rect(Rect2(-26, -30, 52, 30), gold, false, 3.0)
@@ -70,4 +70,4 @@ func _draw() -> void:
 		draw_rect(Rect2(-26, -42, 52, 12), Color("#6b4524"))
 		draw_rect(Rect2(-5, -36, 10, 10), gold)
 	if near and not is_open:
-		draw_string(UiFont.get_font(), Vector2(-80, -70), Loc.t("E — открыть"), HORIZONTAL_ALIGNMENT_CENTER, 160, UiFont.px(16), Color(1, 1, 1, 0.9))
+		draw_string(UiFont.get_font(), Vector2(-80, -70), GameSettings.prompt("E — открыть"), HORIZONTAL_ALIGNMENT_CENTER, 160, UiFont.px(16), Color(1, 1, 1, 0.9))

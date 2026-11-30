@@ -68,7 +68,7 @@ func test_save_load_roundtrip() -> void:
 	s.bind("sub", 1, "mouse:%d" % MOUSE_BUTTON_XBUTTON2)
 	s.volumes["Music"] = 0.25
 	s.volumes["SFX"] = 0.0
-	s.shake = false
+	s.shake_amount = 0.0
 	var text := s.to_config().encode_to_text()
 	var cfg := ConfigFile.new()
 	assert_int(cfg.parse(text)).is_equal(OK)
@@ -77,8 +77,8 @@ func test_save_load_roundtrip() -> void:
 	assert_dict(t.bindings).is_equal(s.bindings)
 	assert_float(float(t.volumes.Music)).is_equal(0.25)
 	assert_float(float(t.volumes.SFX)).is_equal(0.0)
-	assert_bool(t.shake).is_false()
-	assert_bool(t.flash).is_true()
+	assert_float(t.shake_amount).is_equal(0.0)
+	assert_float(t.flash_amount).is_equal(1.0)
 
 func test_broken_values_and_newer_format_fall_back() -> void:
 	var cfg := ConfigFile.new()

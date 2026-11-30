@@ -219,8 +219,8 @@ func plate_lines(a: float) -> Array[Dictionary]:
 		out.append({ "text": Loc.t(String(l)), "size": FS_HEAD, "colour": Color(1, 1, 1, a) })
 	if note != "":
 		out.append({ "text": Loc.t(note), "size": FS_KEY, "colour": Color(1, 1, 1, a) })
-	elif near and active:
-		out.append({ "text": Loc.t("E — войти"), "size": FS_KEY, "colour": Color(1.0, 0.86, 0.5, a) })
+	elif near and active and GameSettings.prompts_on:
+		out.append({ "text": GameSettings.prompt("E — войти"), "size": FS_KEY, "colour": Color(1.0, 0.86, 0.5, a) })
 	return out
 
 ## Plate size for lines of widths `ws` and heights `hs`: text plus PAD, at least

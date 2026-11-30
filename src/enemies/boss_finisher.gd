@@ -232,6 +232,7 @@ func unsilence_hit(hold: float, out: float) -> void:
 		tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 		tw.tween_method(set_db, -60.0, -60.0, maxf(hold, 0.01))
 		tw.tween_method(set_db, -60.0, db0, maxf(out, 0.01))
+		tw.finished.connect(_reapply_volumes)
 
 ## Puts every still-silenced bus back (a skipped scene, a freed node).
 func restore_buses() -> void:
@@ -240,6 +241,15 @@ func restore_buses() -> void:
 	for bus: Variant in _bus_db:
 		AudioServer.set_bus_volume_db(int(bus), float(_bus_db[bus]))
 	_bus_db.clear()
+	_reapply_volumes()
+
+## The player's bus volumes again (Settings.apply_audio): a slider moved while
+## the buses were silenced must not be undone by the remembered values.
+func _reapply_volumes() -> void:
+	var tl := Engine.get_main_loop() as SceneTree
+	var st := tl.root.get_node_or_null("Settings") if tl else null
+	if st and st.has_method("apply_audio"):
+		st.call("apply_audio")
 
 func _exit_tree() -> void:
 	restore_buses()
