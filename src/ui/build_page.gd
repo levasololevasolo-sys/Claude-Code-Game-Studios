@@ -149,7 +149,7 @@ func _paint(ci: CanvasItem) -> void:
 		var tex: Texture2D = _icons.get(String(r.get("icon", "")))
 		if tex:
 			ci.draw_texture_rect(tex, Rect2(Vector2(x0 - 4, y - 4 + 12.0 * (k - 1.0)), Vector2(52, 52)), false)
-		ci.draw_string(font, Vector2(x0 + 56, y + 24 * k), Loc.t(String(r.label)), HORIZONTAL_ALIGNMENT_LEFT, 150, UiFont.px(22), Color(1, 1, 1, 0.55))
+		ci.draw_string(font, Vector2(x0 + 56, y + 24 * k), Loc.t(String(r.label)), HORIZONTAL_ALIGNMENT_LEFT, 150, UiFont.fit(font, Loc.t(String(r.label)), 150.0, 22), Color(1, 1, 1, 0.55))
 		ci.draw_string(font, Vector2(x0 + 210, y + 24 * k), Loc.t(String(r.text)), HORIZONTAL_ALIGNMENT_LEFT, tw, UiFont.px(26), col)
 		if String(r.sub) != "":
 			ci.draw_string(font, Vector2(x0 + 210, y + 50 * k), Loc.t(String(r.sub)), HORIZONTAL_ALIGNMENT_LEFT, tw, UiFont.px(18), Color(1, 1, 1, 0.6))

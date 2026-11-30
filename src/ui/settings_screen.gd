@@ -328,6 +328,9 @@ func _check(key: String, text: String, cb: Callable) -> CheckButton:
 	var c := CheckButton.new()
 	c.name = key
 	c.text = Loc.t(text)
+	# a long toggle name wraps inside the panel at 150 % text instead of widening
+	# the row past it (font task: PT Serif is a little wider than Philosopher)
+	c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	c.button_pressed = bool(settings.get(key)) if settings else false
 	c.toggled.connect(cb)
 	return c
