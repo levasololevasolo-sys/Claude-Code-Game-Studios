@@ -61,6 +61,9 @@ for name in "${CHECKS[@]}"; do
 		music) flag="--out=$dir"; script=("-s" "res://tests/integration/core/music_check.gd"); saves=() ;;
 		slot-damage) flag="--out=$dir"; script=("-s" "res://tests/integration/core/slot_damage_check.gd"); saves=() ;;
 		ux) flag="--ux-check=$dir"; extra=("--unlock-flow") ;;
+		weapons) flag="--weapons-check=$dir"; extra=("--room=1") ;;
+		duo) flag="--duo-check=$dir"; extra=("--room=1") ;;
+		light) flag="--light-check=$dir"; extra=("--tier=1") ;;
 		navi-habits) flag="--out=$dir"; script=("res://tests/integration/enemies/navi_habits_check.tscn") ;;
 		# a normal launch (no --save=) is what opens the menu; it uses the real slots
 		menu) flag="--menu-check=$dir"; saves=() ;;
