@@ -196,6 +196,7 @@ static func level_seed(run_seed: int, tier: int) -> int:
 ## trail), secret_ok (bool). Returns the level dictionary (see _export) with
 ## ok, attempts, fallback.
 static func build(seed_value: int, tier: int, lib: Dictionary, t: Dictionary, opts: Dictionary = {}) -> Dictionary:
+	t = for_tier(t, tier)
 	var attempts := int(t.get("gen_attempts", 50))
 	var last_why := ""
 	for n in attempts:
@@ -218,6 +219,16 @@ static func build(seed_value: int, tier: int, lib: Dictionary, t: Dictionary, op
 		out.fallback = true
 		return out
 	return { "ok": false, "why": last_why, "rooms": [], "fallback": true }
+
+## `t` with the per-location overrides of `t.by_tier[str(tier)]` laid on top
+## (LD-1/LD-2: Л4/Л5 keep rooms_max 50). Pure; `t` is not changed.
+static func for_tier(t: Dictionary, tier: int) -> Dictionary:
+	var over: Variant = (t.get("by_tier", {}) as Dictionary).get(str(tier)) if t.get("by_tier") is Dictionary else null
+	if not over is Dictionary or (over as Dictionary).is_empty():
+		return t
+	var out := t.duplicate()
+	out.merge(over, true)
+	return out
 
 ## The generator's tuning: tuning.json "level" with the root keys it reads.
 static func tuning_for(data: Dictionary) -> Dictionary:

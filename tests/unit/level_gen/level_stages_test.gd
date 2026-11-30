@@ -135,12 +135,35 @@ func test_encounter_waves_of_every_seed_fit_the_room_budget() -> void:
 func test_room_count_stays_in_rooms_min_to_rooms_max_mean_at_most_50() -> void:
 	# У-1: 65-90 rooms a level became 35-45 on average. GD-03 (three-gate forks)
 	# and LD-7 (second branches) add rooms: every level keeps level.rooms_min..
-	# rooms_max (38-55, links counted), the mean stays at most 50.
+	# rooms_max (38-55, links counted), the mean stays at most 50. LD-1 / LD-2:
+	# Калинов мост and Кощеево царство keep 38-50 (level.by_tier).
 	var lt: Dictionary = _json("tuning").level
 	var sum := 0
 	for e: Dictionary in _levels():
 		var n := (e.lv.rooms as Array).size()
 		sum += n
-		assert_int(n).override_failure_message("tier %d: %d rooms" % [e.tier, n]).is_between(int(lt.rooms_min), int(lt.rooms_max))
+		var tt := LevelGen.for_tier(lt, int(e.tier))
+		assert_int(n).override_failure_message("tier %d: %d rooms" % [e.tier, n]).is_between(int(tt.rooms_min), int(tt.rooms_max))
+		if int(e.tier) >= 4:
+			assert_int(n).override_failure_message("tier %d: %d rooms" % [e.tier, n]).is_between(38, 50)
 	var mean := float(sum) / SEEDS
 	assert_float(mean).is_between(38.0, 50.0)
+
+func test_for_tier_lays_the_location_overrides_over_the_level_keys() -> void:
+	# Arrange
+	var t := { "rooms_min": 38, "rooms_max": 55, "by_tier": { "4": { "rooms_max": 50 } } }
+	# Act
+	var t4 := LevelGen.for_tier(t, 4)
+	var t1 := LevelGen.for_tier(t, 1)
+	# Assert: tier 4 takes its cap, other tiers and the input stay as they were.
+	assert_int(int(t4.rooms_max)).is_equal(50)
+	assert_int(int(t4.rooms_min)).is_equal(38)
+	assert_int(int(t1.rooms_max)).is_equal(55)
+	assert_int(int(t.rooms_max)).is_equal(55)
+
+func test_tuning_caps_bridge_and_koschei_at_50_rooms() -> void:
+	var lt: Dictionary = _json("tuning").level
+	for tier in [4, 5]:
+		assert_int(int(LevelGen.for_tier(lt, tier).rooms_max)).is_equal(50)
+	for tier in [1, 2, 3]:
+		assert_int(int(LevelGen.for_tier(lt, tier).rooms_max)).is_equal(int(lt.rooms_max))
