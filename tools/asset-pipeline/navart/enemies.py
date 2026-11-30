@@ -82,6 +82,101 @@ SKINS = {
     'koschei': {'base': 'morena', 'reg': 'koschei', 'sheet': 'char_boss_koschei', 'head': 0, 'arm': 5},
 }
 
+# Own states of the location 4-5 kinds (package 17, bestiary §3.5: src/enemies/<kind>.gd)
+# added over the base kind's state map when the registry row is rebuilt.
+SKIN_STATES = {
+    "letavets": {
+        "hover": {
+            "anim": "idle",
+            "moving": "move"
+        },
+        "drop_w": {
+            "anim": "spit",
+            "k": "drop_w"
+        },
+        "downed": {
+            "anim": "hurt"
+        }
+    },
+    "polkan": {
+        "poke_w": {
+            "anim": "windup",
+            "k": "poke_w"
+        },
+        "poke": {
+            "anim": "attack",
+            "k": "poke_time"
+        },
+        "kick_w": {
+            "anim": "windup",
+            "k": "kick_w"
+        },
+        "kick": {
+            "anim": "charge",
+            "k": "kick_time"
+        }
+    },
+    "ognevitsa": {
+        "ember_w": {
+            "anim": "song",
+            "k": "ember_w"
+        }
+    },
+    "shulikun": {
+        "hook_w": {
+            "anim": "windup",
+            "k": "hook_w"
+        },
+        "hook": {
+            "anim": "attack"
+        },
+        "pull": {
+            "anim": "attack"
+        }
+    },
+    "vran": {
+        "flee": {
+            "anim": "move"
+        }
+    },
+    "kladovik": {
+        "debt_w": {
+            "anim": "call",
+            "k": "debt_w"
+        },
+        "keys_w": {
+            "anim": "windup",
+            "k": "keys_w"
+        }
+    },
+    "statue": {
+        "frozen": {
+            "anim": "idle"
+        },
+        "walk": {
+            "anim": "idle",
+            "moving": "move"
+        }
+    },
+    "kostnik": {
+        "pile": {
+            "anim": "death"
+        },
+        "rise": {
+            "anim": "burrow",
+            "k": "rise_time"
+        },
+        "swing_w": {
+            "anim": "windup",
+            "k": "swing_w"
+        },
+        "swing": {
+            "anim": "attack",
+            "k": "swing_time"
+        }
+    }
+}
+
 WIND = ('windup', 'aim', 'inflate', 'call', 'whistle', 'song', 'shake', 'summon', 'block', 'poke_wind', 'roar',
         'mirror_w', 'stuck')
 STRIKE = ('attack', 'throw', 'lunge', 'charge', 'poke', 'spit', 'slam', 'leap', 'gaze', 'woe', 'wave', 'pend',
@@ -361,6 +456,7 @@ def skins(only, preview):
         else:
             kd.sheets(d)
         meta['base'] = b
+        meta['states'].update(SKIN_STATES.get(name, {}))
         regs.setdefault(spec['reg'], {})[name] = meta
         done.append(name)
     if not preview:

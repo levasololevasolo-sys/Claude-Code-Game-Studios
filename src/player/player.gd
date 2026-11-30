@@ -1491,6 +1491,7 @@ func hurt(hit: Hit) -> float:
 		return 0.0
 	var dmg_in := hit.dmg * (build.hurt_mult() if build else 1.0) * (amulet.mod("hurt_mult") if amulet else 1.0)  # Перекрёсток (С-9)
 	dmg_in *= Legacy.hurt_mult()  # Родовое древо «Дубовая кора»
+	dmg_in *= DebtMark.take(self)  # долг Кладовика (bestiary §3.5 Кощей 4)
 	if build and build.has("svyatovit_p") and position.x != hit.from_x and signf(hit.from_x - position.x) != float(face):
 		dmg_in *= build.value("svyatovit_p", "back_hurt", 1.0)
 	var split := DamageRules.split_shield(dmg_in, shield)

@@ -350,6 +350,9 @@
     "spitwind": {
      "anim": "spit",
      "k": "wind"
+    },
+    "flee": {
+     "anim": "move"
     }
    },
    "base": "bat"
@@ -521,6 +524,14 @@
     },
     "recover": {
      "anim": "idle"
+    },
+    "debt_w": {
+     "anim": "call",
+     "k": "debt_w"
+    },
+    "keys_w": {
+     "anim": "windup",
+     "k": "keys_w"
     }
    },
    "base": "ringer"
@@ -696,6 +707,9 @@
     },
     "recover": {
      "anim": "idle"
+    },
+    "frozen": {
+     "anim": "idle"
     }
    },
    "fx": {
@@ -846,6 +860,21 @@
     },
     "recover": {
      "anim": "idle"
+    },
+    "pile": {
+     "anim": "death"
+    },
+    "rise": {
+     "anim": "burrow",
+     "k": "rise_time"
+    },
+    "swing_w": {
+     "anim": "windup",
+     "k": "swing_w"
+    },
+    "swing": {
+     "anim": "attack",
+     "k": "swing_time"
     }
    },
    "base": "rootling"

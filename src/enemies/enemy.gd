@@ -514,7 +514,11 @@ func hurt_hero(dmg: float, kind: Hit.Kind) -> float:
 
 ## Fires a shot from `from` with velocity `v`. In a world it is added to it.
 func fire(from: Vector2, v: Vector2, radius: float, dmg: float, life: float) -> EnemyShot:
-	var s := EnemyShot.new()
+	return fire_shot(EnemyShot.new(), from, v, radius, dmg, life)
+
+## fire() with a given shot node (a subclass: the spit that leaves a puddle,
+## the homing ember, the ricochet arrow). Returns `s`.
+func fire_shot(s: EnemyShot, from: Vector2, v: Vector2, radius: float, dmg: float, life: float) -> EnemyShot:
 	s.position = from
 	s.vel = v
 	s.r = radius
