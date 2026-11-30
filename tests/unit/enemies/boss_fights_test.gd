@@ -153,3 +153,18 @@ func test_gorynych_neck_u_counts_tiles_from_the_head() -> void:
 	assert_float(u[2]).is_equal_approx(0.0, 0.001)
 	assert_float(u[1]).is_equal_approx(2.0, 0.001)
 	assert_float(u[0]).is_equal_approx(5.0, 0.001)
+
+func test_gorynych_jet_quad_widens_from_the_mouth_to_the_ground() -> void:
+	var q := GorynychBoss.jet_quad(Vector2(0, 0), Vector2(0, 300), 20.0, 80.0)
+	assert_float(q[0].distance_to(q[3])).is_equal_approx(20.0, 0.01)
+	assert_float(q[1].distance_to(q[2])).is_equal_approx(80.0, 0.01)
+
+func test_gorynych_breath_rears_back_then_thrusts_forward() -> void:
+	var rear := GorynychBoss.pose_offset("breath_w", 0.0, 0.9, 0.9, 1, 0.0)
+	assert_float(rear.x).is_greater(30.0)
+	assert_float(rear.y).is_less(-20.0)
+	var thrust := GorynychBoss.pose_offset("breath", 1.2, 1.3, 1.0 / 12.0, 1, 0.0)
+	assert_float(thrust.x).is_less(-55.0)
+	var held := GorynychBoss.pose_offset("breath", 0.3, 1.3, 1.0, 1, 0.0)
+	assert_float(held.x).is_between(-30.0, -10.0)
+	assert_bool(GorynychBoss.pose_offset("rest", 0.0, 0.0, 1.0, 1, 0.0) == Vector2.ZERO).is_true()

@@ -111,9 +111,48 @@ func _one(id: String, strips: Dictionary) -> void:
 		boss._fx.queue_redraw()
 		await _frames(2)
 		await _shot("bfx-%s-%s.png" % [id, String(mv.shot)])
+	if id == "gorynych":
+		await _gorynych_reel(boss)
 	boss.st = "idle"
 	boss.queue_free()
 	await _frames(2)
+
+## Горыныч's blows played live, shot through wind-up, blow and recoil (user
+## 2026-11-30 «анимации атаки»): a breath, a bite. Asserts each reaches its blow.
+func _gorynych_reel(boss: LairBoss) -> void:
+	boss.set_physics_process(true)
+	await _frames(90)
+	for plan: Array in [[1, "breath", ["breath_w", "breath", "breath", "down"], [0.55, 0.08, 0.7, 0.05]],
+			[1, "bite", ["bite_w", "bite", "down"], [0.6, 0.3, 0.08]]]:
+		var hd: Dictionary = boss.call("_head", int(plan[0]))
+		if hd.is_empty():
+			_ok(false, "gorynych: head %d for the %s reel" % [int(plan[0]), String(plan[1])])
+			continue
+		var waited := 0
+		while String(hd.st) != "rest" and waited < 1200:
+			await _frames(1)
+			waited += 1
+		boss.call("_start", hd, String(plan[1]))
+		var states: Array = plan[2]
+		var after: Array = plan[3]
+		var seen := 0
+		for i in states.size():
+			var st := String(states[i])
+			waited = 0
+			while String(hd.st) != st and waited < 400:
+				await _frames(1)
+				waited += 1
+			var hold := float(after[i])
+			if st.ends_with("_w"):
+				hold = float(hd.get("t0", 0.0)) * hold
+			var since := float(hd.get("at", 0.0))
+			while float(hd.get("at", 0.0)) - since < hold and String(hd.st) == st:
+				await _frames(1)
+			if String(hd.st) == st:
+				seen += 1
+				await _shot("bfx-gorynych-reel-%s-%d-%s.png" % [String(plan[1]), i, st])
+		_ok(seen == states.size(), "gorynych: the %s reel shows wind-up, blow and recoil (%d/%d)" % [String(plan[1]), seen, states.size()])
+	boss.set_physics_process(false)
 
 ## One of each hazard the boss draws with a painted strip, placed round the hero.
 func _hazards(id: String, boss: LairBoss, hx: float, g: float) -> Array[Dictionary]:

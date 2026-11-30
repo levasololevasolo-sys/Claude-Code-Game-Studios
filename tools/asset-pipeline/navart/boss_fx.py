@@ -31,8 +31,8 @@ REPO = br.REPO
 SRC = br.SRC
 OUT = os.path.join(REPO, 'assets', 'art', 'fx', 'bosses')
 PAD = 4
-# Strips whose frames sit at the left of the cell instead of its centre: a jet
-# the game stretches from the mouth (left edge) along the blow.
+# Strips whose frames fill their cell's width instead of sitting at its centre:
+# a jet the game lays from the mouth (left edge) to where it hits.
 LEFT = {'fire_breath'}
 # The sheets are drawn about twice the game size (FX_ORDER.md, Формат).
 SHEET_K = 0.5
@@ -159,6 +159,8 @@ def build(boss, preview=None):
             strip = Image.new('RGBA', (cw * len(frames), ch), (0, 0, 0, 0))
             for i, f in enumerate(frames):
                 if f is not None:
+                    if name in LEFT:  # stretched to the cell: the game lays it mouth to target
+                        f = f.resize((cw - PAD * 2, f.height), Image.LANCZOS)
                     strip.alpha_composite(f, (i * cw + (PAD if name in LEFT else (cw - f.width) // 2), PAD))
             # trim the common empty top and bottom
             bb = strip.getchannel('A').getbbox()

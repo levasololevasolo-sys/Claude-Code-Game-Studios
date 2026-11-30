@@ -289,6 +289,13 @@ def build_giant(boss, preview=None):
                        for im in figs[a]]
         for a, src_a in stand.items():
             figs.setdefault(a, list(figs[src_a]))
+        if boss == 'gorynych':
+            # the cloud drew the opening of the jaws with the fire in them on
+            # breath_w: the blast loops its wide-open frames, the wind-up plays
+            # the whole opening once and holds it
+            ws = figs['breath_w']
+            fire = [fire_px(im) for im in ws]
+            figs['breath'] = [im for im, f in zip(ws, fire) if f >= 0.5 * max(fire)]
         foot = float(row.get('foot', 0.97))
         half = max(max(body_cx(im), im.width - body_cx(im)) for fs in figs.values() for im in fs)
         cw = int(math.ceil(half)) * 2 + PAD * 2
@@ -311,6 +318,9 @@ def build_giant(boss, preview=None):
             row['anims'][a] = {'frames': len(fs), 'fps': bf.FPS.get(a, 8), 'loop': a not in bf.ONCE}
             if boss == 'gorynych':
                 row['anims'][a]['stub'] = [stub(im, cw, base) for im in fs]
+                row['anims'][a]['mouth'] = [mouth(im, cw, base) for im in fs]
+                if a == 'breath_w':
+                    row['anims'][a]['loop'] = False
         row['cell_h'] = max(im.height for im in idle)
         print('%s/%s: cell %dx%d, %s' % (boss, form, cw, chh, ', '.join('%s %d' % (a, len(fs)) for a, fs in figs.items())))
     if boss == 'gorynych':
@@ -337,6 +347,34 @@ def stub(im, cw, base):
     x0 = int(round(cw / 2.0 - body_cx(im)))
     y0 = max(base - im.height, 0)  # as build_giant places it
     return [x0 + 5, int(y0 + (ys[0] + ys[-1]) / 2), int(ys[-1] - ys[0])]
+
+
+def _fire_mask(im):
+    a = np.asarray(im.convert('RGBA')).astype(int)
+    return (a[..., 3] > 100) & (a[..., 0] > 220) & (a[..., 1] > 110) & (a[..., 2] < 120)
+
+
+def fire_px(im):
+    """Fire-coloured pixels of a frame: how wide its jaws glow."""
+    return int(_fire_mask(im).sum())
+
+
+def mouth(im, cw, base):
+    """[x, y] in cell px of the mouth of a head frame that faces right: the
+    centre of the fire in its jaws, else a point behind and under the snout."""
+    m = _fire_mask(im)
+    x0 = int(round(cw / 2.0 - body_cx(im)))
+    y0 = max(base - im.height, 0)
+    if m.sum() > 150:
+        ys, xs = np.nonzero(m)
+        # the front of the glow: where the fire leaves the jaws
+        k = xs >= np.percentile(xs, 70)
+        return [int(x0 + xs[k].mean()), int(y0 + ys[k].mean())]
+    al = np.asarray(im)[..., 3] > 60
+    xs = np.flatnonzero(al.any(0))
+    tip = xs[-1]
+    rows = np.flatnonzero(al[:, max(tip - 4, 0):tip + 1].any(1))
+    return [int(x0 + tip * 0.9), int(y0 + rows.mean() + im.height * 0.08)]
 
 
 def neck_tiles(od, meta):
