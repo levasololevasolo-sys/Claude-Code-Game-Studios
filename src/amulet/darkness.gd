@@ -55,6 +55,8 @@ var edge: Color = Color("#4f6d5c")
 var _wave_cfg: Dictionary = {}
 var _clock: float = 0.0
 var _mat: ShaderMaterial
+## The painted ring of the light wave (src/vfx/flare_wave.gd), above the dark.
+var flare_wave: FlareWave
 
 func _ready() -> void:
 	z_index = Z
@@ -69,6 +71,12 @@ func _ready() -> void:
 	_mat.set_shader_parameter("night_hue", Vector3(night_hue.r, night_hue.g, night_hue.b))
 	_wave_cfg = LightRules.wave_cfg(Tune.data)
 	Events.flare_fired.connect(_on_flare)
+	flare_wave = FlareWave.new()
+	flare_wave.z_index = 1  # relative: over the darkness overlay
+	flare_wave.hero_of = func() -> Vector2:
+		var pl := world.player if world else null
+		return pl.position - Vector2(0, Player.H / 2.0) if pl else Vector2.ZERO
+	add_child(flare_wave)
 
 func _exit_tree() -> void:
 	if Events.flare_fired.is_connected(_on_flare):
@@ -77,6 +85,8 @@ func _exit_tree() -> void:
 ## CD-2: a Flare starts the light wave.
 func _on_flare(_shape: String, _power: float) -> void:
 	wave_t = 0.0
+	if flare_wave:
+		flare_wave.fire(base_r if base_r > 0.0 else Tune.f("light_min") if Tune.data.has("light_min") else 200.0)
 	_mat.set_shader_parameter("full_frac", Tune.f("light_full_frac"))
 	_mat.set_shader_parameter("mid_frac", Tune.f("light_mid_frac"))
 	_mat.set_shader_parameter("mid_level", Tune.f("light_mid_level"))

@@ -152,5 +152,6 @@
       "gusts": { "every": [4.0, 8.0], "time": 1.4, "power": 0.55, "air_push": 160, "streaks": 26, "col": "#ffffff" }
     }
   },
+  "flare_wave": { "_note": "The painted ring of the Flare light wave (src/vfx/flare_wave.gd, CD-2). file = 6 frames of cell px in a row; ring_r = the painted ring radius of each frame in cell px (measured from the alpha); the ring grows from the light radius at the shot × from_k to to_px over time s (ease-out), drawn additively above the darkness at alpha.", "file": "res://assets/art/fx/fx_vspyshka_wave_alpha.png", "frames": 6, "cell": 512, "ring_r": [62.6, 92.3, 122.3, 152.6, 182.9, 213.3], "time": 0.7, "from_k": 1.0, "to_px": 1100.0, "alpha": 0.75 },
   "lod": { "_note": "Distance LOD (redesign Т-7). A burst farther than near px from the screen centre gets its count scaled down linearly to min at far px; no burst is emitted beyond far px unless the spec is always. emit_cap_frame caps particles emitted in one frame (a swarm hit at once); lamp_far is the distance beyond which a lamp skips its glow quad.", "near": 900, "far": 2200, "min": 0.25, "emit_cap_frame": 220, "lamp_far": 1800 }
 }

@@ -169,6 +169,12 @@ func _run() -> void:
 					k += 1
 				_note("knot: boom after %d ticks (armed at %.2f s, trigger %.0f px)" % [k, f.row.get("arm", 0.0), f.row.get("trigger", 0.0)])
 				await _frames(2)
+		# the painted ring of the light wave (src/vfx/flare_wave.gd) runs over the burst
+		var fw: FlareWave = _main.darkness.flare_wave if _main.darkness else null
+		var ring_on := fw != null and fw.t >= 0.0
+		if not ring_on and shape in ["ring", "beam"]:
+			_fails += 1
+		_note("%s %s: Flare ring %s (t %.2f)" % ["OK  " if ring_on or not shape in ["ring", "beam"] else "FAIL", shape, "drawn" if ring_on else "idle", fw.t if fw else -1.0])
 		await _shot("flare-%s.png" % shape)
 		var w2 := 0
 		while is_instance_valid(f) and w2 < 120:
