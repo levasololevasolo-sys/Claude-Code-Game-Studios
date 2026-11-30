@@ -56,7 +56,26 @@ static func quit(node: Node, code: int = 0) -> void:
 			break
 	if _alive(refs):
 		push_warning("CheckExit: audio playbacks still held after %.1f s" % MAX_WAIT_S)
+	# An observation for run_checks.sh, which prints it under a leak at exit.
+	print("[check-exit] %s" % exit_note(tree.root, refs, waited))
 	tree.quit(code)
+
+## One line on the state the check quits in: object and resource counts, the
+## playbacks still held, and every audio player that still has a stream.
+static func exit_note(root: Node, refs: Array[WeakRef], waited: float) -> String:
+	var held := 0
+	for r in refs:
+		if r.get_ref() != null:
+			held += 1
+	var with_stream: Array[String] = []
+	for t in PLAYER_TYPES:
+		for p in root.find_children("*", t, true, false):
+			if p.stream != null or p.playing:
+				with_stream.append("%s(%s%s)" % [p.get_path(), p.stream.resource_path if p.stream else "-", " playing" if p.playing else ""])
+	return "waited %.2f s, objects %d, resources %d, playbacks held %d/%d, players with a stream: %s" % [
+		waited, int(Performance.get_monitor(Performance.OBJECT_COUNT)),
+		int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)), held, refs.size(),
+		", ".join(with_stream) if not with_stream.is_empty() else "none"]
 
 ## Stops every audio player under `root` (internal children too), clears its
 ## stream and returns weak references to the playbacks it held.
