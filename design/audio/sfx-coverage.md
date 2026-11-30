@@ -21,7 +21,7 @@ Status: **had** = first pass, **new** = this pass, **re-skinned** = id kept, new
 | sub-weapon hit | `sub_landed` | `hit` pitched up | new hook |
 | jump / land | `hero_acted` | `jump` / `land` | had |
 | roll / dash / pogo / ground slam | `hero_acted` | `roll` `dash` `pogo` `ground_slam` | had |
-| footsteps | poll `run_ph` half-cycles on floor | `step_mud` / `step_dirt` / `step_snow` / `step_wood` (3 each, by location) | new |
+| footsteps | poll `run_ph` half-cycles on floor | `step_mud` / `step_dirt` / `step_snow` / `step_wood` / `step_stone` (Калинов мост) / `step_bone` (Кощеево царство) (3 each, by location `lib`, audio.json `surfaces`) | new |
 | hurt | `Events.player_hurt` | `hero_hurt` | had |
 | death | `died` | `hero_death` | new |
 | revive | `revived` | `hero_revive` | new |

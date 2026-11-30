@@ -405,6 +405,14 @@ def step(seed, surface):
     if surface == "wood":
         return mix(modes(0.1, r, [(180 + v * 15, 1.0, 0.025), (410 + v * 20, 0.5, 0.015), (950, 0.2, 0.008)]),
                    burst(0.05, r, 2500, 600, 0.008) * 0.4, thump(0.08, 110, 55, 0.02) * 0.5)
+    if surface == "stone":  # Калинов мост: a hard heel on stone, grit, a short dry ring
+        return mix(modes(0.09, r, [(310 + v * 25, 1.0, 0.012), (760 + v * 40, 0.45, 0.008), (1900, 0.2, 0.004)]) * 0.7,
+                   thump(0.07, 120 + v * 10, 60, 0.015) * 0.6, grains(0.08, r, 10, 0.002, 0.03, 2500, 9000) * 0.35,
+                   burst(0.05, r, 3500, 900, 0.006) * 0.3)
+    if surface == "bone":  # Кощеево царство: dry bones shifting underfoot, hollow clacks
+        clacks = mix(*[at(modes(0.08, r, [(r.uniform(700, 1100), 1.0, 0.012), (r.uniform(1700, 2600), 0.5, 0.007)]) * r.uniform(0.3, 0.6),
+                          k * r.uniform(0.012, 0.03)) for k in range(3 + v)])
+        return mix(clacks, thump(0.08, 105 + v * 8, 50, 0.02) * 0.5, grains(0.09, r, 6, 0.002, 0.03, 1500, 6000) * 0.3)
     # dirt / forest floor: leaves and soil
     return mix(thump(0.1, 100 + v * 10, 48, 0.025) * 0.7, burst(0.1, r, 1800 + v * 200, 400, 0.02, 0.7) * 0.6,
                grains(0.1, r, 8, 0.003, 0.05, 2000, 7000) * 0.4)
@@ -960,7 +968,7 @@ def sounds():
               "parry_clang_1": lambda: parry_clang(3401), "parry_clang_2": lambda: parry_clang(3402),
               "parry_whiff": parry_whiff, "parry_start": parry_start,
               "enemy_death_2": lambda: enemy_death_v(3501), "enemy_death_3": lambda: enemy_death_v(3502)})
-    for surf, base in [("mud", 4001), ("dirt", 4011), ("snow", 4021), ("wood", 4031)]:
+    for surf, base in [("mud", 4001), ("dirt", 4011), ("snow", 4021), ("wood", 4031), ("stone", 4041), ("bone", 4051)]:
         for i in range(3):
             s["step_%s_%d" % (surf, i + 1)] = (lambda b=base + i, sf=surf: step(b, sf))
     for f in [hero_death, hero_revive, weapon_swap, weapon_pickup, amulet_ready, amulet_overcharge, amulet_crack,

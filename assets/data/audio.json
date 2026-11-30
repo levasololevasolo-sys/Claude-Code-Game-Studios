@@ -561,6 +561,30 @@
 			"cd": 0.12,
 			"max": 2
 		},
+		"step_stone": {
+			"files": [
+				"step_stone_1",
+				"step_stone_2",
+				"step_stone_3"
+			],
+			"bus": "SFX",
+			"db": -16.0,
+			"pitch": 0.05,
+			"cd": 0.12,
+			"max": 2
+		},
+		"step_bone": {
+			"files": [
+				"step_bone_1",
+				"step_bone_2",
+				"step_bone_3"
+			],
+			"bus": "SFX",
+			"db": -16.0,
+			"pitch": 0.05,
+			"cd": 0.12,
+			"max": 2
+		},
 		"hero_death": {
 			"files": [
 				"hero_death"
@@ -1397,8 +1421,8 @@
 		"swamp": "step_mud",
 		"forest": "step_dirt",
 		"frost": "step_snow",
-		"bridge": "step_dirt",
-		"koschei": "step_dirt"
+		"bridge": "step_stone",
+		"koschei": "step_bone"
 	},
 	"states": {
 		"crawler": {

@@ -183,3 +183,13 @@ func test_every_location_lib_has_its_own_ambient_bed() -> void:
 		assert_bool(ResourceLoader.exists(AudioScript.file_path(String((row.get("files", [""]) as Array)[0])))).override_failure_message("%s file" % id).is_true()
 		beds[id] = true
 	assert_int(beds.size()).is_greater_equal(5)
+
+func test_every_location_lib_has_its_own_footsteps() -> void:
+	var cfg := AudioScript.load_config(AudioScript.CONFIG_PATH)
+	assert_str(AudioScript.lookup(cfg, "surfaces", "bridge")).is_equal("step_stone")
+	assert_str(AudioScript.lookup(cfg, "surfaces", "koschei")).is_equal("step_bone")
+	for id: String in ["step_stone", "step_bone"]:
+		var files: Array = (cfg.get("sounds", {}).get(id, {}) as Dictionary).get("files", [])
+		assert_int(files.size()).is_equal(3)
+		for f: String in files:
+			assert_bool(ResourceLoader.exists(AudioScript.file_path(f))).override_failure_message("no %s" % f).is_true()
