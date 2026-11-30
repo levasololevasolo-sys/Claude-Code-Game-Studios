@@ -69,9 +69,11 @@ for name in "${CHECKS[@]}"; do
 		menu) flag="--menu-check=$dir"; saves=() ;;
 		*) flag="--$name-check=$dir" ;;
 	esac
-	# arena-exit walks every mini-boss and lair of tiers 1-5 (exits after each finisher).
+	# arena-exit walks every mini-boss and lair of tiers 1-5 (exits after each finisher);
+	# room-frame walks every tall room of tiers 1-5 (the hero in the frame); run by
+	# name until the shafts pass (sw_shaft_01: the bottom is below the frame).
 	limit="$TIMEOUT"
-	[ "$name" = "arena-exit" ] && [ "$limit" -lt 1800 ] && limit=1800
+	case "$name" in arena-exit|room-frame) [ "$limit" -lt 1800 ] && limit=1800 ;; esac
 	timeout "$limit" xvfb-run -a -s "-screen 0 1920x1080x24" "$GODOT" --path . \
 		--rendering-driver opengl3 --rendering-method gl_compatibility "${script[@]}" -- \
 		"$flag" "${extra[@]}" "${saves[@]}" \
