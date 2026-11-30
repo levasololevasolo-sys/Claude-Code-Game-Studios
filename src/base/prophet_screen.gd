@@ -37,6 +37,7 @@ var status: String = ""
 var _t: float = 0.0
 
 func _ready() -> void:
+	UiArt.warm()  # the painted skin, loaded before the first _draw
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	size = Vector2(1920, 1080)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -150,9 +151,10 @@ func _draw() -> void:
 	var rects := _rects()
 	var last: Rect2 = rects[rects.size() - 1]
 	var panel := Rect2(_left() - 40, 100, size.x - 2.0 * (_left() - 40), last.end.y + 70 - 100)
-	draw_rect(panel, C_PANEL)
-	draw_rect(panel, C_VIOLET, false, 4.0)
-	draw_rect(panel.grow(-8), Color("#E9DFC9", 0.4), false, 1.5)
+	if not UiArt.draw_nine(self, panel, "panel_big", 0.5):
+		draw_rect(panel, C_PANEL)
+		draw_rect(panel, C_VIOLET, false, 4.0)
+		draw_rect(panel.grow(-8), Color("#E9DFC9", 0.4), false, 1.5)
 	draw_string(UiFont.title(), Vector2(panel.position.x + 40, 160), Loc.t("Пророк — кого звать в забег"), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(44), C_GOLD)
 	var on := ProphetRules.on_count(meta, tbl)
 	draw_string(font, Vector2(panel.position.x + 40, 206),
@@ -161,9 +163,11 @@ func _draw() -> void:
 	for i in ids.size():
 		_card(font, rects[i], ids[i], i == sel)
 	var hot := sel >= ids.size()
-	draw_rect(last, Color(1.0, 0.79, 0.29, 0.14) if hot else Color("#2A2030"))
-	draw_rect(last, C_GOLD if hot else C_DIM, false, 3.0 if hot else 1.5)
-	draw_string(font, last.position + Vector2(0, 42), Loc.t("Уйти"), HORIZONTAL_ALIGNMENT_CENTER, last.size.x, UiFont.px(30), C_LINEN)
+	var skin := UiArt.draw_nine(self, last, "button_hover" if hot else "button_normal")
+	if not skin:
+		draw_rect(last, Color(1.0, 0.79, 0.29, 0.14) if hot else Color("#2A2030"))
+		draw_rect(last, C_GOLD if hot else C_DIM, false, 3.0 if hot else 1.5)
+	draw_string(font, last.position + Vector2(0, 42), Loc.t("Уйти"), HORIZONTAL_ALIGNMENT_CENTER, last.size.x, UiFont.px(30), Color("#2a1608") if skin and hot else C_LINEN)
 	if status != "":
 		draw_string(font, Vector2(0, panel.end.y + 40), Loc.t(status), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(28), C_RED)
 	draw_string(font, Vector2(0, 1050), Loc.t("Стрелки — выбрать · Enter / E / A — призвать или изгнать · Esc — уйти"), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(22), C_DIM)

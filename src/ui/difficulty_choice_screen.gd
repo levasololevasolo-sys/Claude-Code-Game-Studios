@@ -20,6 +20,7 @@ var selected: int = 0
 var input: ChoiceInput
 
 func _ready() -> void:
+	UiArt.warm()  # the painted skin, loaded before the first _draw
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	size = Vector2(1920, 1080)
 	var t := Difficulty.table()
@@ -128,8 +129,13 @@ func _draw() -> void:
 		var row: Dictionary = (t.get("levels", {}) as Dictionary).get(id, {})
 		var col: Color = cols[mini(i, cols.size() - 1)]
 		var r := Rect2((rects[i] as Rect2).position - Vector2(0, 16.0 if i == selected else 0.0), CARD)
-		draw_rect(r, Color(0.07, 0.09, 0.1, 0.96))
-		draw_rect(r, col if i == selected else Color(col, 0.5), false, 6.0 if i == selected else 3.0)
+		# the painted card (assets/art/ui panel_card), the level's colour marks the choice
+		if UiArt.draw_nine(self, r, "panel_card", 0.7, Color.WHITE if i == selected else Color(0.78, 0.78, 0.78)):
+			if i == selected:
+				draw_rect(r.grow(-16.0), col, false, 3.0)
+		else:
+			draw_rect(r, Color(0.07, 0.09, 0.1, 0.96))
+			draw_rect(r, col if i == selected else Color(col, 0.5), false, 6.0 if i == selected else 3.0)
 		draw_string(font, r.position + Vector2(0, 46), Loc.t("%d" % (i + 1)), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(28), col)
 		draw_string(UiFont.title(), r.position + Vector2(0, 120), Loc.t(String(row.get("name", id))), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.fit(UiFont.title(), Loc.t(String(row.get("name", id))), r.size.x - 24.0, 54, 24), Color("#f4ecd8"))
 		# the description shrinks (never under 18 px) to stay above the stat lines

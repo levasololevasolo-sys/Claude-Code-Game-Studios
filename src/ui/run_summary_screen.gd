@@ -29,6 +29,7 @@ var hover: bool = false
 var quick: bool = false
 
 func _ready() -> void:
+	UiArt.warm()  # the painted skin, loaded before the first _draw
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	size = Vector2(1920, 1080)
 	input = ChoiceInput.make(Tune.f("screen_input_lock"))
@@ -208,9 +209,10 @@ func _draw() -> void:
 				tfs -= 1
 			draw_string(font, Vector2(580, y), Loc.t(t), HORIZONTAL_ALIGNMENT_LEFT, 900, UiFont.px(tfs), Color("#f0ead8").lerp(bcol, 0.35))
 			y += 36.0
-	draw_rect(BUTTON, Color(1.0, 0.82, 0.48, 0.22 if hover else 0.08))
-	draw_rect(BUTTON, Color("#ffd27a") if hover else Color(1.0, 0.82, 0.48, 0.45), false, 4.0 if hover else 2.0)
-	draw_string(font, Vector2(0, 1000), Loc.t("Enter / E / A — на заставу     R / Y — сразу в бой"), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(28), Color("#ffd27a"))
+	if not UiArt.draw_nine(self, BUTTON, "button_hover" if hover else "button_normal"):
+		draw_rect(BUTTON, Color(1.0, 0.82, 0.48, 0.22 if hover else 0.08))
+		draw_rect(BUTTON, Color("#ffd27a") if hover else Color(1.0, 0.82, 0.48, 0.45), false, 4.0 if hover else 2.0)
+	draw_string(font, Vector2(0, 1000), Loc.t("Enter / E / A — на заставу     R / Y — сразу в бой"), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(28), Color("#2a1608") if hover and UiArt.texture("button_hover") != null else Color("#ffd27a"))
 
 ## Баюн's 3-line былина of this run (Bylina over assets/data/bayun.json).
 func bylina() -> PackedStringArray:
