@@ -30,13 +30,22 @@ static func _tex(p: String) -> Texture2D:
 static func art(name: String) -> Texture2D:
 	return _tex(ART_DIR + name + ".webp")
 
+## A painted twin of an SVG icon (ui_icon_<kind>_<id>.webp, e.g. the LD-9 oak
+## door), preferred over the SVG when it exists.
+static func raster_path(kind: String, id: String) -> String:
+	return ICON_DIR + "ui_icon_%s_%s.webp" % [kind, id]
+
 ## The icon texture (cached), or null when the file does not exist. A rune
-## takes its painted card picture (boon_<rune>.webp) when there is one.
+## takes its painted card picture (boon_<rune>.webp) when there is one; any
+## icon its painted twin (raster_path()).
 static func icon(kind: String, id: String) -> Texture2D:
 	if kind == "rune":
 		var b := art("boon_" + id)
 		if b:
 			return b
+	var r := _tex(raster_path(kind, id))
+	if r:
+		return r
 	return _tex(icon_path(kind, id))
 
 ## The god's framed portrait centred at `c`, fitted into a `half`-radius box

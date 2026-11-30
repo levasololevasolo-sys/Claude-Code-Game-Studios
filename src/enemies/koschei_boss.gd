@@ -458,7 +458,19 @@ func _draw_phase_fx() -> void:
 				var sx := position.x - face * (40.0 + i * 36.0)
 				_fx.draw_line(Vector2(sx, g - 20.0 - i * 9.0), Vector2(sx - face * 60.0, g - 20.0 - i * 9.0), Color(0.7, 1.0, 0.5, 0.6 - i * 0.08), 4.0)
 
+## LD-9 B8 art of the chained oak (shut chest / broken open), shared with the
+## oak trail's OakPiece; its chest hangs over oak_x.
+func oak_tex() -> Texture2D:
+	var shut := String(quest.get("stage", "")) == "chest"
+	return PieceArt.tex(OakPiece.ART_OAK + ("closed" if shut else "open"))
+
 func _draw_oak(g: float, shake: float = 0.0) -> void:
+	var art := oak_tex()
+	if art:
+		var sz := PieceArt.size_of(art)
+		var hot := String(quest.get("stage", "")) == "chest" and float(quest.get("flash", 0.0)) > 0.0
+		_fx.draw_texture_rect(art, Rect2(Vector2(oak_x - sz.x * OakPiece.OAK_CHEST.x + shake, g - sz.y), sz), false, Color(1.5, 1.5, 1.5) if hot else Color.WHITE)
+		return
 	var cx := oak_x - 50.0 + shake
 	var ink := Color(0.03, 0.02, 0.05)
 	var trunk := PackedVector2Array([Vector2(cx - 34, g), Vector2(cx - 22, g - 200), Vector2(cx - 60, g - 290), Vector2(cx - 10, g - 250),
@@ -491,6 +503,11 @@ func _draw_quest(g: float) -> void:
 		return
 	match stage:
 		"chest":
+			var oak := oak_tex()
+			if oak:  # the painted oak holds the chest; the hint goes over it
+				var lift := PieceArt.size_of(oak).y * (1.0 - OakPiece.OAK_CHEST.y)
+				_draw_quest_hint(Vector2(at.x, g - lift + 8.0), stage)
+				return
 			var cx := at.x
 			var r := Rect2(cx - 34, at.y - 22, 68, 44)
 			_fx.draw_rect(r, Color("#6b4423").lerp(lit, 0.2 if float(q.flash) > 0.0 else 0.0))

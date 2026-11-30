@@ -18,6 +18,49 @@ var state: String = "wait"
 var dir: float = 1.0
 var vy: float = 0.0
 var _home: Vector2 = Vector2.ZERO
+## Duck: the way it flies (-1 left, 1 right), from its last move.
+var fly_dir: float = -1.0
+
+## LD-9 B8/B9 art (PieceArt): the chained oak (chest shut / broken open), the
+## hare's run and the duck's flight (6 frames each, facing left) and the egg.
+const ART_OAK: String = "koschei/oak_"
+const ART_HARE: String = "koschei/hare_run"
+const ART_DUCK: String = "koschei/duck_fly"
+const ART_EGG: String = "koschei/egg"
+## Where the chest hangs in the oak art (share of its width, height from the top).
+const OAK_CHEST: Vector2 = Vector2(0.39, 0.61)
+## Run / flight frames per second.
+const RUN_FPS: float = 12.0
+const FLY_FPS: float = 10.0
+## Root of the art (tests point it elsewhere to check the fallback).
+var art_root: String = PieceArt.DIR
+## Art of this mode: one texture per state or frame; empty without art.
+var tex: Array[Texture2D] = []
+
+## Loads the painted art of `mode`; false when it is missing (procedural fallback).
+func load_art() -> bool:
+	tex = []
+	match mode:
+		"chest":
+			var a := PieceArt.tex(ART_OAK + "closed", art_root)
+			var b := PieceArt.tex(ART_OAK + "open", art_root)
+			if a and b:
+				tex = [a, b]
+		"hare":
+			tex = PieceArt.frames(ART_HARE, 6, art_root)
+		"duck":
+			tex = PieceArt.frames(ART_DUCK, 6, art_root)
+		"egg":
+			var e := PieceArt.tex(ART_EGG, art_root)
+			if e:
+				tex = [e]
+	return not tex.is_empty()
+
+## Height above the floor of the chest's middle in the oak art (game px).
+func chest_lift() -> float:
+	if mode != "chest" or tex.is_empty():
+		return 30.0
+	return PieceArt.size_of(tex[0]).y * (1.0 - OAK_CHEST.y)
 
 func _load_stats() -> void:
 	kind_id = "oak_" + mode
@@ -26,15 +69,19 @@ func _load_stats() -> void:
 	max_hp = 1.0
 	hp = 1.0
 	weight = 99.0
+	load_art()
 	w = 70.0 if mode == "chest" else 40.0
 	h = 60.0 if mode == "chest" else 36.0
+	if mode == "chest":
+		# the painted chest hangs high in the crown: the hit box reaches up to it
+		h = maxf(h, chest_lift() + 40.0)
 	_home = position
 
 func _behave(_dt: float) -> void:
 	pass
 
 func light_spots() -> Array[Vector4]:
-	return [Vector4(position.x, position.y - 30.0, 110.0, 0.8)] if state != "gone" else []
+	return [Vector4(position.x, position.y - chest_lift(), 110.0, 0.8)] if state != "gone" else []
 
 ## The koschei boss row (bosses.json): the p2_* numbers of his own quest.
 static func boss_row() -> Dictionary:
@@ -120,9 +167,12 @@ func _physics_process(dt: float) -> void:
 			elif state == "fly":
 				var row := boss_row()
 				var half := room_rect.size.x * 0.35
+				var was_x := position.x
 				position.x = _home.x + sin(t * TAU / maxf(float(row.get("p2_duck_period", 2.6)) * 2.0, 0.1)) * half
 				var k := 0.5 + 0.5 * cos(t * TAU / maxf(float(row.get("p2_duck_period", 2.6)), 0.1))
 				position.y = floor_y - float(row.get("p2_duck_low", 50.0)) - k * (float(row.get("p2_duck_high", 300.0)) - float(row.get("p2_duck_low", 50.0)))
+				if absf(position.x - was_x) > 0.01:
+					fly_dir = signf(position.x - was_x)
 		"egg":
 			if state == "fall":
 				vy += Tune.f("gravity") * dt
@@ -141,6 +191,9 @@ func _draw() -> void:
 	if mode == "duck" and state == "wait" and not OakTrail.reached(_stage(), "hare"):
 		return
 	var hot := flash > 0.0
+	if not tex.is_empty():
+		_draw_art(hot)
+		return
 	match mode:
 		"chest":
 			# the oak: trunk and crown behind, chains, the chest hung on them
@@ -172,3 +225,22 @@ func _draw() -> void:
 		"egg":
 			draw_circle(Vector2(0, -12), 12.0, Color("#f0ecd8"))
 			draw_circle(Vector2(0, -12), 22.0, Color(0.7, 1.0, 0.5, 0.15 + 0.1 * sin(t * 4.0)))
+
+## The painted step: the oak (its chest over the hit point), the running hare,
+## the flying duck (both face their way), the egg with its glow.
+func _draw_art(hot: bool) -> void:
+	var mod := Color(1.6, 1.6, 1.6) if hot else Color.WHITE
+	match mode:
+		"chest":
+			var ot: Texture2D = tex[1] if state == "done" else tex[0]
+			var sz := PieceArt.size_of(ot)
+			draw_texture_rect(ot, Rect2(Vector2(-sz.x * OAK_CHEST.x, -sz.y), sz), false, mod)
+			for i in chest_hits():
+				draw_circle(Vector2(-30 + i * 12, -8), 3.0, Color("#e0c060") if i < hits else Color("#40301c"))
+		"hare":
+			PieceArt.draw_foot(self, tex[PieceArt.frame_at(t, 6, RUN_FPS)], Vector2.ZERO, dir > 0.0, mod)
+		"duck":
+			PieceArt.draw_foot(self, tex[PieceArt.frame_at(t, 6, FLY_FPS)], Vector2(0, 16), fly_dir > 0.0, mod)
+		"egg":
+			draw_circle(Vector2(0, -14), 24.0, Color(0.7, 1.0, 0.5, 0.15 + 0.1 * sin(t * 4.0)))
+			PieceArt.draw_foot(self, tex[0], Vector2.ZERO, false, mod)
