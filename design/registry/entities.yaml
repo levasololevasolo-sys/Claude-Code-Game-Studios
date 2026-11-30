@@ -53,7 +53,7 @@
 #   line belongs to the field above it. Quote a value that holds ": ". A line
 #   in any other shape is reported as unsupported layout, with its number.
 #
-# PROJECT NOTE («Навь»): this game has no gold. The currency named "gold" in
+# PROJECT NOTE («Chur: Last Light of Nav»): this game has no gold. The currency named "gold" in
 # the template is `embers` (Угли); value_gold is therefore not used — prices
 # are given as price_embers / price_<resource> fields.
 

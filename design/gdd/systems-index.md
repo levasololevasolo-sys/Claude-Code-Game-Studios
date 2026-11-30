@@ -1,4 +1,4 @@
-# Навь — список систем игры
+# Chur: Last Light of Nav — список систем игры
 
 > Источник правды по механике: браузерный прототип `prototypes/last-lumen/index.html`
 > (все числа — в `prototypes/last-lumen/config.js`). Игра переносится в Godot 4.7.

@@ -18,6 +18,10 @@ signal daily(slot: int)
 
 ## Slot facts, injectable for tests: Callable(i) -> Dictionary ({} = empty).
 var summary_of: Callable = SaveSlots.slot_summary
+## The game's name as the logo shows it: project.godot's application/config/name
+## (also the window title and the export's product name), never translated.
+const TITLE_FALLBACK: String = "Chur: Last Light of Nav"
+
 ## Last used slot (0 = none), injectable for tests.
 var last: int = -1
 var _box: VBoxContainer
@@ -63,11 +67,11 @@ func _ready() -> void:
 	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(left)
 	var logo := Label.new()
-	logo.text = Loc.t("Н А В Ь")
-	UiFont.size_to(logo, 140)
+	logo.text = game_title()
+	UiFont.size_to(logo, 88)
 	UiFont.title_to(logo)
 	logo.add_theme_color_override("font_color", Color("#e0c27a"))
-	logo.position = Vector2(160, 150)
+	logo.position = Vector2(160, 200)
 	add_child(logo)
 	var sub := Label.new()
 	sub.text = Loc.t("сказ о павшем богатыре")
@@ -259,3 +263,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 			_ask("Удалить слот %d навсегда?" % i, "Удалить", func() -> void:
 				SaveSlots.delete_slot(i)
 				show_slots(_mode))
+
+## The game's name for the logo: application/config/name, TITLE_FALLBACK when unset.
+static func game_title() -> String:
+	var n := String(ProjectSettings.get_setting("application/config/name", ""))
+	return n if n != "" else TITLE_FALLBACK

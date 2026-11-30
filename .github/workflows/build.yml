@@ -49,10 +49,10 @@ jobs:
         include:
           - preset: Windows Desktop
             dir: windows
-            file: Nav.exe
+            file: ChurLastLightOfNav.exe
           - preset: Linux (Steam Deck)
             dir: linux
-            file: Nav.x86_64
+            file: ChurLastLightOfNav.x86_64
     steps:
       - uses: actions/checkout@v7
         with:
@@ -74,7 +74,7 @@ jobs:
           test -f "build/${{ matrix.dir }}/${{ matrix.file }}"
       - uses: actions/upload-artifact@v7
         with:
-          name: nav-${{ matrix.dir }}
+          name: chur-last-light-of-nav-${{ matrix.dir }}
           path: build/${{ matrix.dir }}/
           retention-days: 14
 

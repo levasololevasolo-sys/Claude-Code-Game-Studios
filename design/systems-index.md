@@ -1,4 +1,4 @@
-# Навь — systems index (code map)
+# Chur: Last Light of Nav — systems index (code map)
 
 > 2026-11-29, from the game branch at 898d379. A map from each system to where it lives.
 > All rows are merged into the game branch (wave 3 merge). The design-side list with GDD status is
