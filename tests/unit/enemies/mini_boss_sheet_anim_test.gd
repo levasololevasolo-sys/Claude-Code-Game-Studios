@@ -25,3 +25,23 @@ func test_sheet_anim_idle_standing_shows_idle() -> void:
 
 func test_sheet_anim_roar_standing_shows_idle() -> void:
 	assert_str(MiniBoss.sheet_anim("roar", "attack3", false, false, false)).is_equal("idle")
+
+
+func test_sheet_fallback_keeps_anim_the_set_has() -> void:
+	var has := func(a: String) -> bool: return a in ["idle", "attack1", "death"]
+	assert_str(MiniBoss.sheet_fallback("attack1", has)).is_equal("attack1")
+
+
+func test_sheet_fallback_death_sinks_to_kneel_when_no_death_sheet() -> void:
+	var has := func(a: String) -> bool: return a in ["idle", "kneel"]
+	assert_str(MiniBoss.sheet_fallback("death", has)).is_equal("kneel")
+
+
+func test_sheet_fallback_missing_attack_shows_idle() -> void:
+	var has := func(a: String) -> bool: return a in ["idle", "kneel"]
+	assert_str(MiniBoss.sheet_fallback("attack2", has)).is_equal("idle")
+
+
+func test_sheet_fallback_death_without_kneel_shows_idle() -> void:
+	var has := func(a: String) -> bool: return a == "idle"
+	assert_str(MiniBoss.sheet_fallback("death", has)).is_equal("idle")
