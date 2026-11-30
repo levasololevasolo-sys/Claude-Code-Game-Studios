@@ -80,6 +80,7 @@ func build_level(l: Dictionary) -> void:
 		a.lr = self
 		a.t = vis.get("terrain", {})
 		a.room = room
+		a.earth = bspec
 		a.mode = "room"
 		add_child(a)
 		if bspec.has("dress"):
