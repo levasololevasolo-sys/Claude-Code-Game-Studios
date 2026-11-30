@@ -1,0 +1,31 @@
+OK   the base opens
+screenshot yard-arrival.png
+screenshot yard-0.png
+screenshot yard-1.png
+screenshot yard-2.png
+screenshot yard-3.png
+screenshot yard-4.png
+screenshot yard-5.png
+screenshot yard-overview.png
+OK   Баюн's dialogue opens through Base.use
+screenshot dialogue-bayun-real.png
+screenshot dialogue-dolya.png
+screenshot dialogue-bayun.png
+screenshot dialogue-chur.png
+no station morena
+screenshot dialogue-sova.png
+screenshot dialogue-potap.png
+no station prorok
+no station ofenya
+screenshot dialogue-choice.png
+screenshot yard-150.png
+screenshot dialogue-dolya-150.png
+screenshot dialogue-bayun-150.png
+screenshot dialogue-chur-150.png
+no station morena
+screenshot dialogue-sova-150.png
+screenshot dialogue-potap-150.png
+no station prorok
+no station ofenya
+screenshot dialogue-choice-150.png
+lobby check done: 0 fail(s)
