@@ -86,15 +86,62 @@ func _draw() -> void:
 			_b.tri3(prev, p, b1, c0, c0, c1)
 			_b.tri3(prev, b1, b0, c0, c1, c1)
 		prev = p
-	# Ink silhouettes along the strip.
-	var per := maxf(float(spec.get("reeds", 22.0)), 1.0)
-	var step := 1000.0 / per
+	_b.flush(get_canvas_item())
+	# Ink silhouettes along the strip: built once per chunk of CHUNK items into
+	# a mesh and only moved with the camera (the per-frame rebuild was ~4-6 ms
+	# of GDScript, the frame's biggest script cost; FPS 180 work, QA-07).
+	var step := strip_step(spec)
 	var off := _cam_x * float(spec.get("par", 1.25))
 	var r := visible_range(off, VIEW.x, step)
+	_check_cache()
+	for ch in range(floori(float(r.x) / CHUNK), floori(float(r.y) / CHUNK) + 1):
+		var m := _chunk(ch)
+		if m.get_surface_count() > 0:
+			draw_mesh(m, null, Transform2D(0.0, Vector2(float(ch * CHUNK) * step - off, 0.0)))
+	_trim_cache(floori(float(r.x) / CHUNK))
+
+## Items per cached silhouette mesh.
+const CHUNK: int = 16
+## Cached chunk meshes kept at most (the rest are dropped, far ones first).
+const CACHE_MAX: int = 8
+var _meshes: Dictionary = {}
+var _cache_key: Array = []
+
+## Strip spacing of the silhouettes from spec "reeds" (items per 1000 px). Pure.
+static func strip_step(sp: Dictionary) -> float:
+	return 1000.0 / maxf(float(sp.get("reeds", 22.0)), 1.0)
+
+## Cached chunk meshes now (tests read it).
+func cached_chunks() -> int:
+	return _meshes.size()
+
+func _check_cache() -> void:
+	var key := [spec, dress, seed_i]
+	if _cache_key.size() != 3 or not is_same(_cache_key[0], spec) or _cache_key[1] != dress or _cache_key[2] != seed_i:
+		_meshes.clear()
+		_cache_key = key
+
+func _trim_cache(first: int) -> void:
+	if _meshes.size() <= CACHE_MAX:
+		return
+	var ks: Array = _meshes.keys()
+	ks.sort_custom(func(a: int, b: int) -> bool: return absi(a - first) > absi(b - first))
+	for k: int in ks.slice(0, _meshes.size() - CACHE_MAX):
+		_meshes.erase(k)
+
+## The silhouettes of chunk `ch` as a mesh in chunk-local px (x 0 = item ch * CHUNK).
+func _chunk(ch: int) -> ArrayMesh:
+	if _meshes.has(ch):
+		return _meshes[ch]
+	_b.clear()
+	var ink := Color(String(spec.get("ink", "#0e0a08")), float(spec.get("ink_a", 0.92)))
+	var rim := Color(String(spec.get("rim", "#6f7fb8")), float(spec.get("rim_a", 0.35)))
+	var step := strip_step(spec)
 	var hr: Array = spec.get("reed_h", [40, 120])
 	var kinds: Array = (spec.get("kinds", {}) as Dictionary).get(dress, ["tuft", "stump"])
-	for i in range(r.x, r.y + 1):
-		var x := float(i) * step - off + (hash01(i, seed_i, 1) - 0.5) * step * 0.9
+	var x0 := float(ch * CHUNK) * step
+	for i in range(ch * CHUNK, (ch + 1) * CHUNK):
+		var x := float(i) * step - x0 + (hash01(i, seed_i, 1) - 0.5) * step * 0.9
 		var hh := lerpf(float(hr[0]), float(hr[1]), hash01(i, seed_i, 2))
 		var lean := (hash01(i, seed_i, 4) - 0.5) * 0.5
 		var base := Vector2(x, VIEW.y + 6.0)
@@ -123,7 +170,15 @@ func _draw() -> void:
 			"snag":
 				var tip := _blade(base, hh * 0.9, lean, 9.0, ink, rim)
 				_blade(base + (tip - base) * 0.55, hh * 0.35, lean + 0.7, 4.0, ink, rim)
-	_b.flush(get_canvas_item())
+	var m := ArrayMesh.new()
+	if _b.n > 0:
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = _b.pts.slice(0, _b.n)
+		arr[Mesh.ARRAY_COLOR] = _b.cols.slice(0, _b.n)
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	_meshes[ch] = m
+	return m
 
 ## One tapering curved blade from `base`, `hh` px tall, leaning `lean` rad,
 ## `w` px wide at the root; ink body and a thin moonlit rim. Returns the tip.

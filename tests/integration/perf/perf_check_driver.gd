@@ -409,47 +409,90 @@ func _run() -> void:
 	await _shot("perf-end.png")
 	_quit()
 
-## Mean [process, physics] ms over `n` frames.
-func _cpu_now(n: int) -> Vector2:
-	var t := Vector2.ZERO
-	for i in n:
-		await get_tree().process_frame
-		t += Vector2(Performance.get_monitor(Performance.TIME_PROCESS), Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS))
-	return t * 1000.0 / float(n)
-
-## --perf-cpu: every scripted node under the world (the player and the world
-## left running), grouped by script class; each group is stopped in turn and the
-## drop of process + physics ms is its CPU cost. Observations only.
+## --perf-cpu: the physics server counts, then A/B pairs (on, off, on, off …,
+## 10 frames each, so drift cancels) for wide groups: enemies, the world's
+## other scripted nodes (their _process / _physics_process only, the nodes stay
+## in the physics server and keep drawing), the HUD layers, and every node's
+## redraw. Then the same per script class, sorted. Observations only.
 func _cpu_costs() -> void:
-	var groups := {}
+	_note("physics2d | active objects %d | collision pairs %d | islands %d" % [
+		int(Performance.get_monitor(Performance.PHYSICS_2D_ACTIVE_OBJECTS)),
+		int(Performance.get_monitor(Performance.PHYSICS_2D_COLLISION_PAIRS)),
+		int(Performance.get_monitor(Performance.PHYSICS_2D_ISLAND_COUNT))])
+	var enemies: Array = get_tree().get_nodes_in_group("enemies")
+	var props: Array = []
+	var hud: Array = []
+	var by_class := {}
 	for c in _w.find_children("*", "", true, false):
 		if c == _w.player or c == self or c.get_script() == null:
 			continue
+		var in_layer := false
+		var up: Node = c.get_parent()
+		while up and up != _w:
+			if up is CanvasLayer:
+				in_layer = true
+				break
+			up = up.get_parent()
+		if in_layer:
+			hud.append(c)
+		elif not (c in enemies):
+			props.append(c)
 		var sc: Script = c.get_script()
 		var key: String = sc.get_global_name() if sc.get_global_name() != &"" else sc.resource_path.get_file()
-		if not groups.has(key):
-			groups[key] = []
-		groups[key].append(c)
-	_note("cpu: %d script classes" % groups.size())
+		if not by_class.has(key):
+			by_class[key] = []
+		by_class[key].append(c)
+	_note("cpu groups: enemies %d, world scripts %d, hud scripts %d" % [enemies.size(), props.size(), hud.size()])
+	for g: Array in [["enemies (all off)", enemies, true], ["world scripts (callbacks off)", props, false], ["hud scripts (callbacks off)", hud, false]]:
+		var d := await _ab(g[1], g[2], 8)
+		_note("cpu-group %-32s %6.2f ms frame  (process %5.2f, physics %5.2f)" % [g[0], d.x, d.y, d.z])
 	var rows: Array = []
-	for key: String in groups:
-		var base := await _cpu_now(_frames_n)
-		var saved := []
-		for n: Node in groups[key]:
-			if is_instance_valid(n):
-				saved.append([n, n.process_mode])
-				n.process_mode = Node.PROCESS_MODE_DISABLED
-		await _frames(3)
-		var off := await _cpu_now(_frames_n)
-		for s2 in saved:
-			if is_instance_valid(s2[0]):
-				s2[0].process_mode = s2[1]
-		var d := base - off
-		rows.append([d.x + d.y, key, (groups[key] as Array).size(), d.x, d.y])
-		await _frames(3)
+	for key: String in by_class:
+		var d := await _ab(by_class[key], false, 3)
+		rows.append([d.x, key, (by_class[key] as Array).size(), d.y, d.z])
 	rows.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) > float(b[0]))
 	for r: Array in rows:
-		_note("cpu %-32s %6.2f ms  (process %5.2f, physics %5.2f; %d nodes)" % [r[1], r[0], r[3], r[4], r[2]])
+		_note("cpu %-32s %6.2f ms frame  (process %5.2f, physics %5.2f; %d nodes)" % [r[1], r[0], r[3], r[4], r[2]])
+
+## Mean [frame wall, process, physics] ms over `n` frames.
+func _cpu_now(n: int) -> Vector3:
+	var t := Vector3.ZERO
+	var last := Time.get_ticks_usec()
+	for i in n:
+		await get_tree().process_frame
+		var now := Time.get_ticks_usec()
+		t += Vector3(float(now - last) / 1000.0, Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0)
+		last = now
+	return t / float(n)
+
+## Cost of `nodes` as on-minus-off, averaged over `pairs` interleaved pairs of
+## 10-frame windows. `full` stops the nodes (process_mode, also out of physics);
+## else only their _process / _physics_process callbacks stop.
+func _ab(nodes: Array, full: bool, pairs: int) -> Vector3:
+	var on := Vector3.ZERO
+	var off := Vector3.ZERO
+	for i in pairs:
+		on += await _cpu_now(10)
+		var saved := []
+		for n: Node in nodes:
+			if not is_instance_valid(n):
+				continue
+			saved.append([n, n.process_mode, n.is_processing(), n.is_physics_processing()])
+			if full:
+				n.process_mode = Node.PROCESS_MODE_DISABLED
+			else:
+				n.set_process(false)
+				n.set_physics_process(false)
+		await get_tree().process_frame
+		off += await _cpu_now(10)
+		for sv in saved:
+			var n: Node = sv[0]
+			if is_instance_valid(n):
+				n.process_mode = sv[1]
+				n.set_process(sv[2])
+				n.set_physics_process(sv[3])
+		await get_tree().process_frame
+	return (on - off) / float(pairs)
 
 func _quit() -> void:
 	_note("DONE in %.0f s" % _elapsed_s())
