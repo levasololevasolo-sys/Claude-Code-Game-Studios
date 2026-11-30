@@ -5,29 +5,29 @@
   {
    "id": "B1",
    "name": "lvl_bridge_b1_span",
-   "file": null,
-   "tries": 1,
-   "status": "redo",
-   "note": "drawn as boxed background scenes with fire behind, not an isolated plank strip",
-   "time": "2026-11-30T05:49"
+   "file": "bridge/collapse_span_R.png",
+   "tries": 2,
+   "status": "ok",
+   "note": "3 states intact/cracking/breaking; isolated planks",
+   "time": "2026-11-30T05:56"
   },
   {
    "id": "B2",
    "name": "lvl_bridge_b2_fire",
    "file": null,
-   "tries": 1,
+   "tries": 2,
    "status": "redo",
-   "note": "8 boxed scenes with forest background, not an isolated flame strip",
-   "time": "2026-11-30T05:49"
+   "note": "10 frames in a 5x2 grid instead of 8 stacked; knot symbols inside the fire",
+   "time": "2026-11-30T05:56"
   },
   {
    "id": "B3",
    "name": "lvl_bridge_b3_vent",
-   "file": null,
-   "tries": 1,
-   "status": "redo",
-   "note": "boxed background frames and small text labels under frames",
-   "time": "2026-11-30T05:49"
+   "file": "bridge/fire_vent_j.png",
+   "tries": 2,
+   "status": "ok",
+   "note": "6 frames: embers+smoke 1-2, fire pillar 3-6",
+   "time": "2026-11-30T05:56"
   },
   {
    "id": "B4",
@@ -68,11 +68,29 @@
   {
    "id": "B8",
    "name": "lvl_koschei_b8_oak",
-   "file": null,
+   "file": "koschei/oak_chained.png",
+   "tries": 2,
+   "status": "ok",
+   "note": "2 states: chest closed / broken open; isolated tree",
+   "time": "2026-11-30T05:56"
+  },
+  {
+   "id": "B9",
+   "name": "lvl_koschei_b9_critters",
+   "file": "koschei/critters_hare_duck_egg_needle.png",
    "tries": 1,
-   "status": "redo",
-   "note": "boxed scenes with sky and moon, not an isolated tree",
-   "time": "2026-11-30T05:49"
+   "status": "ok",
+   "note": "hare run 6, duck fly 6, speckled egg, dark needle (rows); facing left",
+   "time": "2026-11-30T05:56"
+  },
+  {
+   "id": "B11",
+   "name": "lvl_oak_b11_icon",
+   "file": "oak/icon_oak.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "flat ink oak icon; downscale to 16x16",
+   "time": "2026-11-30T05:56"
   }
  ]
 }
