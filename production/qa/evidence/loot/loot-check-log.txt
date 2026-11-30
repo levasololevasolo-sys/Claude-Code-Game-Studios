@@ -1,0 +1,41 @@
+  rune taken: perun_s (offer ["perun_s", "perun_p", "perun_d"])
+OK   the run reaches the Swamp level
+OK   found a floor for 4 chests (room try 0)
+OK   every chest look is set before opening
+OK   grade names: Окованный сундук, Узорчатый сундук
+screenshot loot-chests.png
+OK   the chest shakes before giving loot (embers 3)
+screenshot loot-chest-shake.png
+  arms drop (chest): arm velesspear ★☆☆ [], pity { "e": 0, "l": 1 }
+  chest (sturdy ×1.36) opened: +24 embers, +4 res, gifts { "light": 25.0 }, weapon velesspear
+OK   the lid pops after the shake
+OK   sturdy chest gave 24 embers (want 24.5 ± 1)
+OK   sturdy chest gave болотное железо (1 → 5)
+OK   loot bursts out as 8 motes
+screenshot loot-chest-flash.png
+screenshot loot-chest-motes.png
+OK   the motes reach the hero (14 collected)
+OK   a «+N» popup shows over the hero
+screenshot loot-chest-popup.png
+  chest (plain ×0.78) opened: +14 embers, +2 res, gifts {  }, weapon -
+  chest (ornate ×2.14) opened: +39 embers, +6 res, gifts { "light": 25.0 }, weapon -
+  cache chest opened: +40 embers, heal 0, gifts { "light": 25.0 }, weapon -
+screenshot loot-chests-open.png
+OK   plain chest gave its loot
+OK   sturdy chest gave its loot
+OK   ornate chest gave its loot
+OK   cache chest gave its loot
+  arms drop (boss): arm ringsword ★★☆ [], pity { "e": 1, "l": 2 }
+OK   a c weapon drops
+  arms drop (boss): arm arrowspear ★★☆ [], pity { "e": 2, "l": 3 }
+OK   a r weapon drops
+  arms drop (boss): arm perunsword ★★☆ [], pity { "e": 0, "l": 4 }
+OK   a e weapon drops
+  arms drop (boss): arm marascythe ★★☆ [], pity { "e": 0, "l": 0 }
+OK   a l weapon drops
+OK   4 weapons lie on the floor
+OK   a legendary beam stands taller than a rare one
+screenshot loot-weapons.png
+OK   a kill bursts 1 motes
+screenshot loot-kill.png
+DONE: 0 failed checks

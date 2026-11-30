@@ -67,6 +67,12 @@
 			"owner_feature": "location 2 level",
 			"est_s": 120
 		},
+		"loot": {
+			"flag": "--loot-check",
+			"args": [],
+			"owner_feature": "loot-and-chests: chest grades, opening, motes, beams",
+			"est_s": 90
+		},
 		"base": {
 			"flag": "--base-check",
 			"args": [],

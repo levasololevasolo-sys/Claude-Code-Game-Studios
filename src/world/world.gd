@@ -369,6 +369,10 @@ func _ready() -> void:
 			var rc: Node = (load("res://tests/integration/run/run_check_driver.gd") as GDScript).new()
 			rc.set("out_dir", a.trim_prefix("--run-check="))
 			add_child(rc)
+		elif a.begins_with("--loot-check="):  # loot-and-chests: chests, motes, beams
+			var ltk: Node = (load("res://tests/integration/loot/loot_check_driver.gd") as GDScript).new()
+			ltk.set("out_dir", a.trim_prefix("--loot-check="))
+			add_child(ltk)
 		elif a.begins_with("--level2-check="):
 			var l2: Node = (load("res://tests/integration/run/level2_check_driver.gd") as GDScript).new()
 			l2.set("out_dir", a.trim_prefix("--level2-check="))

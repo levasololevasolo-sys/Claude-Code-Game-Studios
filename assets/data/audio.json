@@ -1069,6 +1069,66 @@
 			"cd": 0.3,
 			"max": 3
 		},
+		"loot_drop": {
+			"files": [
+				"loot_drop"
+			],
+			"bus": "SFX",
+			"db": -9.0,
+			"pitch": 0.06,
+			"cd": 0.08,
+			"max": 3
+		},
+		"loot_rare": {
+			"files": [
+				"loot_rare"
+			],
+			"bus": "SFX",
+			"db": -7.0,
+			"pitch": 0.02,
+			"cd": 0.4,
+			"max": 2
+		},
+		"chest_rattle": {
+			"files": [
+				"chest_rattle"
+			],
+			"bus": "SFX",
+			"db": -8.0,
+			"pitch": 0.05,
+			"cd": 0.3,
+			"max": 2
+		},
+		"chest_burst": {
+			"files": [
+				"chest_burst"
+			],
+			"bus": "SFX",
+			"db": -7.0,
+			"pitch": 0.03,
+			"cd": 0.4,
+			"max": 2
+		},
+		"res_pickup": {
+			"files": [
+				"res_pickup"
+			],
+			"bus": "SFX",
+			"db": -13.0,
+			"pitch": 0.08,
+			"cd": 0.04,
+			"max": 3
+		},
+		"heart_pickup": {
+			"files": [
+				"heart_pickup"
+			],
+			"bus": "SFX",
+			"db": -7.0,
+			"pitch": 0.03,
+			"cd": 0.2,
+			"max": 2
+		},
 		"trap_warn": {
 			"files": [
 				"trap_warn"
