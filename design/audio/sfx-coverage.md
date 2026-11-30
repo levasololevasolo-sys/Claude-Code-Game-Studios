@@ -33,25 +33,32 @@ Status: **had** = first pass, **new** = this pass, **re-skinned** = id kept, new
 Hero mix (2026-11-30, by the player's ear on PC): roll, dash, jump, land, swing, swing_heavy,
 hit, hit_heavy, pogo, ground_slam are 40 % quieter in amplitude than before (-4.4 dB on each audio.json `db`).
 
-Hero moves, third pass (2026-11-30, player: «звук атаки и деша в воздухе почти одинаковые, прыжок
-не подходит»; sound-designer spec). Routing: `Audio.hero_sound_id()` (tests/unit/audio/hero_moves_test.gd),
-built by `sfx_pass2.py` HERO. Every swing carries its weapon and lives at 800-5500 Hz with no cloth or foot;
-the dashes, jumps and landings carry the foot or the cloth below 1-2 kHz; the jump has no tone.
+Hero moves, fourth pass (2026-11-30). The player rejected the synthesized third pass
+(«по звукам, все еще плохо»): every hero move is now built from recorded CC0 foley by
+`tools/asset-pipeline/audio/build_hero_foley.py`. The sources are real sword, axe, dagger,
+seax and spear swings (MedicineStorm), Kenney cloth, footsteps and impact punches, listed in
+`tools/asset-pipeline/audio/foley_src/CREDITS.md`. The layer recipes and reference study are in
+`design/audio/hero-moves-reference.md`. Routing is `Audio.hero_sound_id()`
+(tests/unit/audio/hero_moves_test.gd).
 
-| Id | Sound | db |
+| Id | Layers | db |
 |---|---|---|
-| swing_stick | low-mid swish + wooden knock, 180 ms | -10.4 |
-| swing_blade | narrow whistle + steel shimmer, 150 ms | -10.4 |
-| swing_spear | rising thrust, hard stop, shaft hum, 110 ms | -10.9 |
-| swing_staff | pulsing spin, 260 ms | -11.4 |
-| swing_sickles | two thin whips + metal ticks, 140 ms | -11.4 |
-| swing_hammer | slow low swell + sub, 320 ms | -10.4 |
-| dash / dash_air | bast-shoe push-off + falling rush / cloth snap, no foot | -10.4 / -11.4 |
-| roll | shoulder and hip thumps + grit | -11.4 |
-| jump / jump_air | straw scuff, knee, shirt lift / two cloth flaps + breath | -14.4 / -15.4 |
-| land_light / land | sole pat + dirt puff / body thump, knees, dust | -15.4 / -13.4 |
+| swing_blade | katana / sabre swish + knife-draw sheen above 3.5 kHz + cloth flick | -9.8 |
+| swing_stick | axe-handle swish +2 st, low-passed 6 kHz + cloth flick | -3.8 |
+| swing_spear | dagger swish -2 st, cut off hard at 110 ms + cloth flick | -6.7 |
+| swing_staff | two pole swishes 90 ms apart + cloth flick | -11.3 |
+| swing_sickles | two seax swishes 45 ms apart + metal tick | -8.9 |
+| swing_hammer | axe swish -5 st, low-passed 4 kHz + cloth | -7.8 |
+| combo 3 (all) | the same family lower and longer + cloth wind-up 35 ms early + low body push | as above |
+| dash | footstep push-off + shirt + sabre swish -7 st under 3 kHz | -11.8 |
+| dash_air | cloth snap + cloth billow + pole swish -5 st under 2.5 kHz, no foot | -14.5 |
+| roll | cloth tumble + shoulder thump at 60 ms + foot scuff at 280 ms | -7.9 |
+| jump / jump_air | toe push + shirt flick / cloth billow + low air puff | -14.4 / -17.7 |
+| land_light / land | two soft steps 25 ms apart + cloth / body thump + two stamps + cloth | -17.2 / -8.9 |
 
-Combo 2 and 3 are pitched 1.07 and 0.93; the third is 25 % longer. Reel: production/qa/evidence/audio-finish/hero-moves-reel-marks.txt.
+The db values put each move at the reference's relative loudness (swing 0, dash -3,
+dash_air and roll -4, land -2, jump -9, jump_air and land_light -10 dB), anchored to the
+accepted level of the old swing. Reel: production/qa/evidence/audio-finish/hero-moves-reel-2-marks.txt.
 
 ## Amulet and flare
 

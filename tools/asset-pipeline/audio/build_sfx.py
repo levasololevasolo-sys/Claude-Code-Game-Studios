@@ -332,8 +332,9 @@ def ui_confirm():
 SOUNDS = {
     "swing_1": lambda: swing(101), "swing_2": lambda: swing(102), "swing_3": lambda: swing(103),
     "hit_flesh_1": lambda: hit_flesh(201), "hit_flesh_2": lambda: hit_flesh(202), "hit_flesh_3": lambda: hit_flesh(203),
-    "hit_heavy": hit_heavy, "wall_slam": wall_slam, "pogo": pogo, "roll": roll, "dash": dash,
-    "jump": jump, "land": land, "hero_hurt": hero_hurt, "enemy_death": enemy_death,
+    "hit_heavy": hit_heavy, "wall_slam": wall_slam, "pogo": pogo,
+    # roll, dash, jump, land: recorded CC0 foley now, built by build_hero_foley.py
+    "hero_hurt": hero_hurt, "enemy_death": enemy_death,
     "amulet_tick": amulet_tick, "flare": flare, "rune_chime": rune_chime, "door_open": door_open,
     "ember_pickup": ember_pickup, "boss_roar": boss_roar, "ui_move": ui_move, "ui_confirm": ui_confirm,
 }
