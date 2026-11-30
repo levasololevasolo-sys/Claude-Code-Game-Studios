@@ -686,19 +686,18 @@
       },
       {
         "kind": "trunks",
-        "scale": 0.6,
+        "scale": 1.0,
         "col": "#2a1a12",
         "fog": 0.1,
         "gap": 900,
         "rim": "#ffb070",
         "tex_scale": 0.85,
-        "tex_y": -712,
+        "tex_y": -722,
         "tex_mod": "#ffffff",
         "tex_up": 1600,
         "tex_list": [
           "res://assets/art/backgrounds/hub/near_1.webp",
-          "res://assets/art/backgrounds/hub/near_2.webp",
-          "res://assets/art/backgrounds/hub/near_3.webp"
+          "res://assets/art/backgrounds/hub/near_2.webp"
         ],
         "tex_overlap": 160
       }

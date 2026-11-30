@@ -90,7 +90,7 @@ func _box_of(npc: String, text: String) -> DialogueBox:
 	var box := DialogueBox.new()
 	box.speaker = String(st.row.get("name", npc)) if st else npc
 	box.text = text
-	box.portrait = _d.base.portrait_of(npc) if _d.base.has_method("portrait_of") else NpcSprite.portrait(npc)
+	box.portrait = NpcPortrait.for_npc(npc)
 	if st:
 		st.set_talking(true)
 	_d.base._show(box)

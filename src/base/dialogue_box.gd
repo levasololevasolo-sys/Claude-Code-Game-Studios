@@ -4,9 +4,11 @@
 ## With `options` (prologue-and-endings §7 choices) it shows buttons instead:
 ## ← → / d-pad / mouse pick one, confirm emits `picked` and closes.
 ## Pauses the tree while open (`pause` false: the scene behind keeps moving).
-## 1920x1080 layout. With a `portrait` (the speaker's drawn bust, NpcSprite)
-## it shows it left in a 240x280 frame rising 80 px above the box and moves the
-## name and text right (design/ux/dialogue-box.md §2).
+## 1920x1080 layout. With a `portrait` (NpcPortrait: head and shoulders,
+## cropped to the frame's aspect) it shows it left in a 220x280 frame rising
+## 80 px above the box; the parchment then starts right of the frame, so its
+## header tab with the name never runs under the frame (lobby fix 2026-11-30;
+## design/ux/dialogue-box.md §2).
 class_name DialogueBox
 extends Control
 
@@ -18,7 +20,18 @@ signal picked(i: int)
 const BOX: Rect2 = Rect2(Vector2(260, 730), Vector2(1400, 270))
 const OPT: Vector2 = Vector2(360, 56)
 ## Portrait frame (dialogue-box.md §2: 240x280, 80 px above the box).
-const PORTRAIT: Rect2 = Rect2(Vector2(284, 650), Vector2(240, 280))
+## Lobby fix 2026-11-30: 220 wide, set 14 px further left, so the frame art
+## (drawn 14 px out) ends where the parchment begins.
+const PORTRAIT: Rect2 = Rect2(Vector2(270, 650), Vector2(220, 280))
+## Inset of the line from the parchment's sides, px (clear of the painted rim).
+const TEXT_X: float = 58.0
+## Gap between the frame art and the parchment, px.
+const PANEL_GAP: float = 6.0
+## dialogue_box.webp: source px where the header tab ends, the art's width and
+## its nine-patch side margins (ui.json) — the tab's on-screen end follows.
+const TAB_END_SRC: float = 360.0
+const ART_W: float = 900.0
+const ART_MARGIN: float = 70.0
 
 ## Top edge of the box when `top` is set, px.
 const TOP_Y: float = 48.0
@@ -57,8 +70,8 @@ func _ready() -> void:
 	if pause:
 		get_tree().paused = true
 	_label = Label.new()
-	_label.position = box().position + Vector2(40 + _text_dx(), 90)
-	_label.size = Vector2(box().size.x - 80 - _text_dx(), 130 if options.is_empty() else 80)
+	_label.position = panel_rect().position + Vector2(TEXT_X, 90)
+	_label.size = Vector2(panel_rect().size.x - 2.0 * TEXT_X, 130 if options.is_empty() else 80)
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	UiFont.size_to(_label, 34)
 	# painted parchment (approved art): dark ink; loaded here, not in _draw
@@ -90,10 +103,27 @@ func portrait_rect() -> Rect2:
 		return Rect2(Vector2(PORTRAIT.position.x, TOP_Y + 60.0), PORTRAIT.size)
 	return PORTRAIT
 
-## Left inset of the speaker name, px from the box edge.
+## The parchment's rect: the box, or with a portrait the part of it right of
+## the frame (so the header tab starts after the frame, not under it).
+func panel_rect() -> Rect2:
+	return panel_for(box(), portrait_rect() if portrait else Rect2())
+
+## `b` trimmed to start right of the portrait frame `pr` (frame art 14 px out
+## + PANEL_GAP); `pr` empty = `b` itself. Pure.
+static func panel_for(b: Rect2, pr: Rect2) -> Rect2:
+	if pr.size.x <= 0.0:
+		return b
+	var x := pr.end.x + 14.0 + PANEL_GAP
+	return Rect2(Vector2(x, b.position.y), Vector2(b.end.x - x, b.size.y))
+
+## Width the speaker name may take on the header tab of a parchment `w` px
+## wide, from `name_x` (the tab's knot is left of it). Pure.
+static func name_room(w: float, name_x: float) -> float:
+	var tab_end := ART_MARGIN + (TAB_END_SRC - ART_MARGIN) * (w - 2.0 * ART_MARGIN) / (ART_W - 2.0 * ART_MARGIN)
+	return maxf(tab_end - name_x - 24.0, 80.0)
+
+## Left inset of the speaker name, px from the parchment's edge.
 func _name_x() -> float:
-	if portrait:
-		return 40.0 + _text_dx()
 	return NAME_X_PAPER if _paper else 40.0
 
 func _unhandled_input(ev: InputEvent) -> void:
@@ -125,15 +155,11 @@ func _gui_input(ev: InputEvent) -> void:
 		selected = int(r.i)
 		queue_redraw()
 
-## Left shift of the name and text when a portrait is shown, px.
-func _text_dx() -> float:
-	return portrait_rect().end.x - box().position.x - 10.0 if portrait else 0.0
-
 ## Button rects of the options, screen px.
 func option_rects() -> Array:
 	var out: Array = []
 	var total := options.size() * OPT.x + (options.size() - 1) * 40.0
-	var x0 := box().position.x + (box().size.x - total) / 2.0
+	var x0 := panel_rect().position.x + (panel_rect().size.x - total) / 2.0
 	for i in options.size():
 		out.append(Rect2(Vector2(x0 + i * (OPT.x + 40.0), box().end.y - OPT.y - 44.0), OPT))
 	return out
@@ -153,10 +179,11 @@ func close() -> void:
 
 func _draw() -> void:
 	var font: Font = ThemeDB.fallback_font
-	if not (_paper and UiArt.draw_panel(self, box(), "dialogue_box")):
-		draw_rect(box(), Color("#21170F", 0.93))
-		draw_rect(box(), Color("#B3262E"), false, 4.0)
-		draw_rect(box().grow(-8), Color("#E9DFC9", 0.5), false, 1.5)
+	var pb := panel_rect()
+	if not (_paper and UiArt.draw_panel(self, pb, "dialogue_box")):
+		draw_rect(pb, Color("#21170F", 0.93))
+		draw_rect(pb, Color("#B3262E"), false, 4.0)
+		draw_rect(pb.grow(-8), Color("#E9DFC9", 0.5), false, 1.5)
 	if portrait:
 		var pr := portrait_rect()
 		draw_rect(pr.grow(4), Color("#120D12"))
@@ -168,8 +195,10 @@ func _draw() -> void:
 			draw_rect(pr, Color("#B3262E"), false, 4.0)
 			draw_rect(pr.grow(-7), Color("#E9DFC9", 0.45), false, 1.5)
 	# the name sits on the parchment's dark header tab: light either way
-	draw_string_outline(font, box().position + Vector2(_name_x(), 62), Loc.t(speaker), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(36), 6, Color(0.08, 0.05, 0.03))
-	draw_string(font, box().position + Vector2(_name_x(), 62), Loc.t(speaker), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(36), speaker_colour)
+	# the name fits the tab (150 % text: «Ведунья Сова» shrinks, never spills off it)
+	var nfs := UiFont.fit(font, Loc.t(speaker), name_room(pb.size.x, _name_x()), 36) if _paper else UiFont.px(36)
+	draw_string_outline(font, pb.position + Vector2(_name_x(), 62), Loc.t(speaker), HORIZONTAL_ALIGNMENT_LEFT, -1, nfs, 6, Color(0.08, 0.05, 0.03))
+	draw_string(font, pb.position + Vector2(_name_x(), 62), Loc.t(speaker), HORIZONTAL_ALIGNMENT_LEFT, -1, nfs, speaker_colour)
 	if options.is_empty():
 		# UX review 2026-11-29: the old «Enter / E / A — дальше» read faint;
 		# now the key and pad glyphs in full ink, the last-used device bright.
