@@ -1,0 +1,362 @@
+{
+ "_note": "Застава floor and NPC places (src/base/outpost_dressing.gd, lobby dressing 2026-11-30). floor: plank walk tex deck (cut seam to seam by tools/asset-pipeline/navart/outpost.py; deck_h px tall, deck_surface = px of the source texture down to the walking surface, laid at ground_y, deck_mod tint, gaps [[x0, x1]] of bare earth) over tiled earth (earth_h tall, from ground_y+earth_y), fading into `dark`. pieces: id, tex, h (world px tall), at (station id; x is then relative) or x (absolute), dx, dy (+ = sink into the floor), layer back (behind the NPCs) | front (before them), flip, light [[fx, fy, radius]] glow spots as fractions of the piece box, unless (another piece id: this one hides once that texture exists). Missing textures are skipped: the structures of art-requests/outpost/ORDER.md appear when their webp lands.",
+ "light_a": 0.75,
+ "glow": "#ffb060",
+ "floor": {
+  "deck": "res://assets/art/outpost/walk_deck.webp",
+  "deck_h": 58,
+  "deck_surface": 12,
+  "deck_sink": 0,
+  "earth": "res://assets/art/backgrounds/hub/earth.webp",
+  "earth_h": 110,
+  "earth_y": 12,
+  "earth_mod": "#b8a898",
+  "dark": "#120c0a",
+  "from": -400,
+  "to": 3100,
+  "gaps": [],
+  "deck_mod": "#cdbcae"
+ },
+ "pieces": [
+  {
+   "id": "izba_pryakha",
+   "tex": "res://assets/art/outpost/izba_pryakha.webp",
+   "h": 330,
+   "at": "dolya",
+   "dx": -40,
+   "dy": 6
+  },
+  {
+   "id": "kapishe_rod",
+   "tex": "res://assets/art/outpost/kapishe_rod.webp",
+   "h": 300,
+   "at": "chur",
+   "dy": 6
+  },
+  {
+   "id": "shalash_sova",
+   "tex": "res://assets/art/outpost/shalash_sova.webp",
+   "h": 260,
+   "at": "sova",
+   "dx": -20,
+   "dy": 6
+  },
+  {
+   "id": "kuznitsa_potap",
+   "tex": "res://assets/art/outpost/kuznitsa_potap.webp",
+   "h": 300,
+   "at": "potap",
+   "dx": -10,
+   "dy": 6
+  },
+  {
+   "id": "lavka_ofenya",
+   "tex": "res://assets/art/outpost/lavka_ofenya.webp",
+   "h": 210,
+   "at": "ofenya",
+   "dy": 6
+  },
+  {
+   "id": "lantern_west",
+   "tex": "res://assets/art/outpost/lantern_post.webp",
+   "h": 200,
+   "x": 110,
+   "dy": 6,
+   "light": [
+    [
+     0.68,
+     0.74,
+     150
+    ]
+   ]
+  },
+  {
+   "id": "yoke",
+   "tex": "res://assets/art/dress/hub/surface_00.webp",
+   "h": 95,
+   "x": 230,
+   "dy": 4
+  },
+  {
+   "id": "trough",
+   "tex": "res://assets/art/dress/hub/surface_05.webp",
+   "h": 55,
+   "x": 360,
+   "dy": 4
+  },
+  {
+   "id": "loom",
+   "tex": "res://assets/art/dress/hub/surface_03.webp",
+   "h": 150,
+   "at": "dolya",
+   "dx": -105,
+   "dy": 4,
+   "unless": "izba_pryakha"
+  },
+  {
+   "id": "towel_post",
+   "tex": "res://assets/art/dress/hub/surface_45.webp",
+   "h": 135,
+   "at": "dolya",
+   "dx": -175,
+   "dy": 4
+  },
+  {
+   "id": "spinning_wheel",
+   "tex": "res://assets/art/dress/hub/surface_02.webp",
+   "h": 110,
+   "at": "dolya",
+   "dx": 78,
+   "dy": 4
+  },
+  {
+   "id": "stove",
+   "tex": "res://assets/art/dress/hub/surface_06.webp",
+   "h": 170,
+   "at": "bayun",
+   "dx": -6,
+   "dy": 4
+  },
+  {
+   "id": "stump_bayun",
+   "tex": "res://assets/art/dress/hub/surface_34.webp",
+   "h": 42,
+   "at": "bayun",
+   "dx": 80,
+   "dy": 4
+  },
+  {
+   "id": "idol_horse",
+   "tex": "res://assets/art/dress/hub/surface_36.webp",
+   "h": 175,
+   "at": "chur",
+   "dx": -92,
+   "dy": 4,
+   "unless": "kapishe_rod"
+  },
+  {
+   "id": "idol_face",
+   "tex": "res://assets/art/dress/hub/surface_37.webp",
+   "h": 185,
+   "at": "chur",
+   "dx": 92,
+   "dy": 4,
+   "unless": "kapishe_rod"
+  },
+  {
+   "id": "fire_morena",
+   "tex": "res://assets/art/dress/hub/surface_35.webp",
+   "h": 78,
+   "at": "morena",
+   "dx": 62,
+   "dy": 6,
+   "light": [
+    [
+     0.5,
+     0.45,
+     170
+    ]
+   ]
+  },
+  {
+   "id": "stump_morena",
+   "tex": "res://assets/art/dress/hub/surface_34.webp",
+   "h": 40,
+   "at": "morena",
+   "dx": -50,
+   "dy": 4
+  },
+  {
+   "id": "lantern_mid",
+   "tex": "res://assets/art/outpost/lantern_post.webp",
+   "h": 200,
+   "at": "morena",
+   "dx": -118,
+   "dy": 6,
+   "flip": true,
+   "light": [
+    [
+     0.32,
+     0.74,
+     150
+    ]
+   ]
+  },
+  {
+   "id": "herb_rack",
+   "tex": "res://assets/art/dress/hub/surface_16.webp",
+   "h": 150,
+   "at": "sova",
+   "dx": -95,
+   "dy": 4
+  },
+  {
+   "id": "herbs",
+   "tex": "res://assets/art/dress/hub/surface_39.webp",
+   "h": 140,
+   "at": "sova",
+   "dx": 92,
+   "dy": 4
+  },
+  {
+   "id": "pots",
+   "tex": "res://assets/art/dress/hub/surface_04.webp",
+   "h": 70,
+   "at": "sova",
+   "dx": 150,
+   "dy": 4,
+   "layer": "front"
+  },
+  {
+   "id": "cart",
+   "tex": "res://assets/art/dress/hub/surface_08.webp",
+   "h": 105,
+   "x": 1585,
+   "dy": 4
+  },
+  {
+   "id": "beehives",
+   "tex": "res://assets/art/dress/hub/surface_18.webp",
+   "h": 70,
+   "x": 1700,
+   "dy": 4
+  },
+  {
+   "id": "geese",
+   "tex": "res://assets/art/dress/hub/surface_25.webp",
+   "h": 48,
+   "x": 1515,
+   "dy": 6,
+   "layer": "front"
+  },
+  {
+   "id": "hens",
+   "tex": "res://assets/art/dress/hub/surface_24.webp",
+   "h": 40,
+   "x": 1650,
+   "dy": 8,
+   "layer": "front"
+  },
+  {
+   "id": "fence_rooster",
+   "tex": "res://assets/art/dress/hub/surface_23.webp",
+   "h": 100,
+   "x": 1760,
+   "dy": 4
+  },
+  {
+   "id": "sign_potap",
+   "tex": "res://assets/art/dress/hub/surface_22.webp",
+   "h": 165,
+   "at": "potap",
+   "dx": -118,
+   "dy": 4
+  },
+  {
+   "id": "hoops",
+   "tex": "res://assets/art/dress/hub/surface_14.webp",
+   "h": 95,
+   "at": "potap",
+   "dx": 20,
+   "dy": 4,
+   "unless": "kuznitsa_potap"
+  },
+  {
+   "id": "anvil",
+   "tex": "res://assets/art/outpost/anvil.webp",
+   "h": 62,
+   "at": "potap",
+   "dx": 78,
+   "dy": 6,
+   "layer": "front"
+  },
+  {
+   "id": "weapon_rack",
+   "tex": "res://assets/art/outpost/weapon_rack.webp",
+   "h": 100,
+   "at": "potap",
+   "dx": -60,
+   "dy": 4
+  },
+  {
+   "id": "lantern_forge",
+   "tex": "res://assets/art/outpost/lantern_post.webp",
+   "h": 200,
+   "at": "potap",
+   "dx": 110,
+   "dy": 6,
+   "light": [
+    [
+     0.68,
+     0.74,
+     150
+    ]
+   ]
+  },
+  {
+   "id": "bell",
+   "tex": "res://assets/art/dress/hub/surface_42.webp",
+   "h": 170,
+   "at": "prorok",
+   "dx": -8,
+   "dy": 4
+  },
+  {
+   "id": "stall",
+   "tex": "res://assets/art/dress/hub/surface_31.webp",
+   "h": 140,
+   "at": "ofenya",
+   "dx": -6,
+   "dy": 4,
+   "unless": "lavka_ofenya"
+  },
+  {
+   "id": "pottery",
+   "tex": "res://assets/art/dress/hub/surface_11.webp",
+   "h": 85,
+   "at": "ofenya",
+   "dx": 96,
+   "dy": 4
+  },
+  {
+   "id": "barrel_ofenya",
+   "tex": "res://assets/art/outpost/barrel_big.webp",
+   "h": 62,
+   "at": "ofenya",
+   "dx": -92,
+   "dy": 6
+  },
+  {
+   "id": "stakes_gate",
+   "tex": "res://assets/art/dress/hub/surface_41.webp",
+   "h": 170,
+   "at": "gate",
+   "dx": -150,
+   "dy": 4
+  },
+  {
+   "id": "lantern_gate",
+   "tex": "res://assets/art/outpost/lantern_post.webp",
+   "h": 210,
+   "at": "gate",
+   "dx": -95,
+   "dy": 6,
+   "flip": true,
+   "light": [
+    [
+     0.32,
+     0.74,
+     160
+    ]
+   ]
+  },
+  {
+   "id": "horseshoe",
+   "tex": "res://assets/art/dress/hub/surface_43.webp",
+   "h": 110,
+   "at": "gate",
+   "dx": 185,
+   "dy": 4
+  }
+ ]
+}

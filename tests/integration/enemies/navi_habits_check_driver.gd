@@ -185,7 +185,7 @@ func _run() -> void:
 		h.free()
 	_heroes.clear()
 	await get_tree().process_frame
-	get_tree().quit(1 if _fails > 0 else 0)
+	CheckExit.quit(self, 1 if _fails > 0 else 0)
 
 
 ## A plain ink-outlined stand-in of the hero (the check needs no Player node).

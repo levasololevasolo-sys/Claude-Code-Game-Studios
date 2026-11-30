@@ -196,7 +196,7 @@ func _finish() -> void:
 	var f := FileAccess.open(out_dir.path_join("boss-check-log.txt" if boss_id == "kikimora" else "boss-check-%s-log.txt" % boss_id), FileAccess.WRITE)
 	f.store_string("\n".join(_lines) + "\n")
 	f.close()
-	get_tree().quit(1 if _fails > 0 else 0)
+	CheckExit.quit(self, 1 if _fails > 0 else 0)
 
 func _distinct(a: Array) -> int:
 	var seen := {}

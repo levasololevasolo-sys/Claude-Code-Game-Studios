@@ -77,4 +77,4 @@ func _shoot() -> void:
 	var img := get_viewport().get_texture().get_image()
 	img.save_png(out_file)
 	print("[icon-sheet] saved ", out_file)
-	get_tree().quit()
+	CheckExit.quit(self)
