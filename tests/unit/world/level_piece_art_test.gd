@@ -22,7 +22,7 @@ const FILES: Array[String] = [
 	"koschei/hare_run_4", "koschei/hare_run_5", "koschei/hare_run_6",
 	"koschei/duck_fly_1", "koschei/duck_fly_2", "koschei/duck_fly_3",
 	"koschei/duck_fly_4", "koschei/duck_fly_5", "koschei/duck_fly_6",
-	"koschei/egg", "koschei/needle",
+	"koschei/egg",
 	"oak/icon_oak",
 ]
 
