@@ -92,6 +92,22 @@ func _bridge() -> void:
 		await _frames(40)
 		_note("hero shield at %s hero %s" % [hs.position, _w.player.position])
 		await _crop("ld9-bridge-shield.png", hs.position + Vector2(-50, -60))
+	# B2 the fire river
+	var fires := _props(SmorodinaFire)
+	if fires.is_empty():
+		_fail("no SmorodinaFire")
+	else:
+		var fr := fires[0] as SmorodinaFire
+		if fr.current_tex() == null:
+			_fail("fire river has no art")
+		var r0: Rect2 = fr.rects[0]
+		for r: Rect2 in fr.rects:
+			if r.size.x > r0.size.x:
+				r0 = r
+		_hero_at(_stand(r0.position + Vector2(-60, 0)))
+		await _frames(40)
+		_note("fire run %s of %d" % [r0, fr.rects.size()])
+		await _crop("ld9-bridge-fire.png", r0.position + Vector2(r0.size.x * 0.3, -60))
 	# B1 crumbling spans: three neighbours frozen whole / cracking / breaking
 	var spans := _props(CrumbleSpan)
 	if spans.is_empty():
@@ -199,7 +215,7 @@ func _oak_art(lv: Dictionary) -> void:
 		_fail("oak has no art")
 	_hero_at(_stand(oak.position + Vector2(-200, 0)))
 	await _frames(40)
-	_note("oak at %s vis %s mod %s self %s z %d state %s tex %d room %s hero %s" % [oak.position, oak.is_visible_in_tree(), oak.modulate, oak.self_modulate, oak.z_index, oak.state, oak.tex.size(), oak.room_rect, _w.player.position])
+	_note("oak at %s scale %s gt %s kids %s vis %s mod %s z %d state %s tex %d hero %s" % [oak.position, oak.scale, oak.get_global_transform_with_canvas(), oak.get_children().map(func(c: Node) -> String: return c.name), oak.is_visible_in_tree(), oak.modulate, oak.z_index, oak.state, oak.tex.size(), _w.player.position])
 	await _crop("ld9-oak-shut.png", oak.position + Vector2(-40, -170))
 	oak.state = "done"
 	var at := oak.position
@@ -215,13 +231,18 @@ func _oak_art(lv: Dictionary) -> void:
 		LateHazards._add(_w, p)
 		extra.append(p)
 	await _frames(2)
+	# frozen where they read best: the hare running on the floor, the duck in
+	# the air over it, the egg on the ground by the hero
+	var spots := {"hare": _stand(_w.player.position + Vector2(520, 0)), "duck": _stand(_w.player.position + Vector2(380, 0)) + Vector2(0, -170), "egg": _stand(_w.player.position + Vector2(70, 0))}
 	for p: OakPiece in extra:
 		p.process_mode = Node.PROCESS_MODE_DISABLED
+		p.position = spots[p.mode]
+		_note("%s at %s" % [p.mode, p.position])
 		if p.tex.is_empty():
 			_fail("%s has no art" % p.mode)
 		p.queue_redraw()
 	await _frames(10)
-	await _crop("ld9-oak-open.png", oak.position + Vector2(40, -170))
+	await _crop("ld9-oak-open.png", oak.position + Vector2(60, -120))
 	# the minimap's oak icon and the oak gate's door icon
 	var ic := PieceArt.tex(Minimap.OAK_ICON)
 	var door := GodGlyph.icon("door", "oak")

@@ -1,4 +1,4 @@
-"""Cuts the LD-9 level art (wave 2, ORDER.md section B: B1, B3-B9, B11 oak icon) out of the raw
+"""Cuts the LD-9 level art (wave 2, ORDER.md section B: B1-B9, B11 oak icon) out of the raw
 Seedream sheets and writes the per-state game textures.
 
     python3 tools/asset-pipeline/level_art/process_ld9.py
@@ -58,6 +58,12 @@ ASSETS = [
     {'loc': 'bridge', 'name': 'span', 'raw': 'bridge/collapse_span_R.png', 'box': (80, 80),
      'states': [('whole', 0, (0.0, 0.0, 1.0, 0.70)), ('crack', 1, (0.0, 0.0, 1.0, 0.70)),
                 ('fall', 2, (0.0, 0.0, 1.0, 0.52))], 'fit': 'w', 'align': 'top'},
+    # B2 Smorodina fire river `f`: 8 loop frames, game 640x60, tiled along the
+    # river: every frame is scaled to exactly the box width so the seams meet.
+    # The 8th strip carries a baked-in «AI generated» badge over the flames
+    # (no clean repair: inpainting smears the outline), so the loop is 7 frames.
+    {'loc': 'bridge', 'name': 'fire_river', 'raw': 'bridge/fire_river_f.png', 'box': (1280, 160),
+     'states': [('%d' % (i + 1), i, None) for i in range(7)], 'fit': 'each_w', 'gap': 8},
     # B3 fire vent `j`: 2 telegraph + 4 pillar frames, game 40x160 (the code
     # keeps the stone base and stretches the flame to the column height).
     {'loc': 'bridge', 'name': 'vent', 'raw': 'bridge/fire_vent_j.png', 'box': (80, 320),
@@ -144,12 +150,12 @@ def _runs(mask, gap, min_len):
     return [r for r in runs if r[1] - r[0] >= min_len]
 
 
-def figures(alpha):
+def figures(alpha, gap=GAP):
     """Boxes (y0, y1, x0, x1) of the figures of a sheet in reading order: rows
     of figures split by empty rows, then each row split by empty columns."""
     solid = alpha > 0.1
     out = []
-    for y0, y1 in _runs(solid.any(1), GAP, MIN_W // 2):
+    for y0, y1 in _runs(solid.any(1), gap, MIN_W // 2):
         for x0, x1 in _runs(solid[y0:y1].any(0), GAP, MIN_W):
             out.append((y0, y1, x0, x1))
     return out
@@ -162,9 +168,9 @@ def trim(img):
     return img[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
 
 
-def figure(img, idx, crop):
+def figure(img, idx, crop, gap=GAP):
     """Figure `idx` of a keyed sheet, trimmed, then cropped by fractions."""
-    y0, y1, x0, x1 = figures(img[..., 3])[idx]
+    y0, y1, x0, x1 = figures(img[..., 3], gap)[idx]
     fig = trim(img[y0:y1, x0:x1])
     if crop:
         h, w = fig.shape[:2]
@@ -189,6 +195,16 @@ def resize(img, scale):
     return out
 
 
+def resize_to(img, w):
+    """resize() to exactly `w` px wide (a tiling strip)."""
+    out = resize(img, w / img.shape[1])
+    if out.shape[1] != w:
+        h = out.shape[0]
+        chans = [np.asarray(Image.fromarray(out[..., i].astype(np.float32), 'F').resize((w, h), Image.LANCZOS)) for i in range(4)]
+        out = np.clip(np.dstack(chans), 0.0, 1.0)
+    return out
+
+
 def save(img, path):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     im = Image.fromarray((np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8), 'RGBA')
@@ -201,12 +217,15 @@ def build(asset, cache):
     if raw not in cache:
         cache[raw] = key_sheet(np.array(Image.open(os.path.join(RAW, raw)).convert('RGB')))
     img = cache[raw]
-    figs = [(st, figure(img, i, crop)) for st, i, crop in asset['states']]
+    figs = [(st, figure(img, i, crop, asset.get('gap', GAP))) for st, i, crop in asset['states']]
     bw, bh = asset['box']
     mw = max(f.shape[1] for _, f in figs)
     mh = max(f.shape[0] for _, f in figs)
     scale = bw / mw if asset.get('fit') == 'w' else min(bw / mw, bh / mh)
-    scaled = [(st, resize(f, scale)) for st, f in figs]
+    if asset.get('fit') == 'each_w':
+        scaled = [(st, resize_to(f, bw)) for st, f in figs]
+    else:
+        scaled = [(st, resize(f, scale)) for st, f in figs]
     cw = max(s.shape[1] for _, s in scaled)
     ch = max(s.shape[0] for _, s in scaled)
     lines = []

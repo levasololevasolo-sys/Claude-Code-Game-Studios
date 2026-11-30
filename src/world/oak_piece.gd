@@ -56,11 +56,25 @@ func load_art() -> bool:
 				tex = [e]
 	return not tex.is_empty()
 
+## Scale of the oak art: its game size, shrunk to stand under the room's
+## ceiling (the trail rooms are 9 cells tall; the oak may stand on a ledge). Pure on its inputs.
+static func fit_scale(art_h: float, floor_y: float, room: Rect2) -> float:
+	if room.size.y <= 0.0 or art_h <= 0.0:
+		return 1.0
+	return clampf((floor_y - room.position.y - 8.0) / art_h, 0.5, 1.0)
+
+## Size the oak is drawn at (game px); zero without art.
+func oak_size() -> Vector2:
+	if mode != "chest" or tex.is_empty():
+		return Vector2.ZERO
+	var s := PieceArt.size_of(tex[0])
+	return s * fit_scale(s.y, position.y, room_rect)
+
 ## Height above the floor of the chest's middle in the oak art (game px).
 func chest_lift() -> float:
 	if mode != "chest" or tex.is_empty():
 		return 30.0
-	return PieceArt.size_of(tex[0]).y * (1.0 - OAK_CHEST.y)
+	return oak_size().y * (1.0 - OAK_CHEST.y)
 
 func _load_stats() -> void:
 	kind_id = "oak_" + mode
@@ -233,7 +247,7 @@ func _draw_art(hot: bool) -> void:
 	match mode:
 		"chest":
 			var ot: Texture2D = tex[1] if state == "done" else tex[0]
-			var sz := PieceArt.size_of(ot)
+			var sz := oak_size()
 			draw_texture_rect(ot, Rect2(Vector2(-sz.x * OAK_CHEST.x, -sz.y), sz), false, mod)
 			for i in chest_hits():
 				draw_circle(Vector2(-30 + i * 12, -8), 3.0, Color("#e0c060") if i < hits else Color("#40301c"))

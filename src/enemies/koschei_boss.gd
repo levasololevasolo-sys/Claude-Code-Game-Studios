@@ -50,6 +50,12 @@ var dash_cd: float = 0.0
 var dash_to: float = 0.0
 var wall_hit_cd: float = 0.0
 var _sheets: BossSheets
+## The painted oak's own layer behind the hero (the _fx layer draws over him;
+## the 320 px tree would hide him at the chest). Drawn by _draw_oak_layer().
+var _oak_fx: Node2D
+## What _draw_phase_fx() asked of the oak this frame: Vector2(ground, shake), or
+## x = NAN when no oak is shown.
+var _oak_want: Vector2 = Vector2(NAN, 0.0)
 
 # ---------------- pure helpers (tests) ----------------
 
@@ -410,6 +416,7 @@ func light_spots() -> Array[Vector4]:
 # ---------------- drawing ----------------
 
 func _draw_phase_fx() -> void:
+	_oak_want = Vector2(NAN, 0.0)
 	if _sheets == null:
 		_sheets = BossSheets.open(ART_ROOT)
 	var g := ground()
@@ -464,12 +471,32 @@ func oak_tex() -> Texture2D:
 	var shut := String(quest.get("stage", "")) == "chest"
 	return PieceArt.tex(OakPiece.ART_OAK + ("closed" if shut else "open"))
 
-func _draw_oak(g: float, shake: float = 0.0) -> void:
+func _ready() -> void:
+	super()
+	_oak_fx = Node2D.new()
+	_oak_fx.top_level = true
+	_oak_fx.z_as_relative = false
+	_oak_fx.z_index = -1
+	_oak_fx.draw.connect(_draw_oak_layer)
+	add_child(_oak_fx)
+
+func _redraw_fx() -> void:
+	super()
+	if _oak_fx:
+		_oak_fx.queue_redraw()
+
+## The painted oak on its back layer, where _draw_phase_fx() last asked for it.
+func _draw_oak_layer() -> void:
 	var art := oak_tex()
-	if art:
-		var sz := PieceArt.size_of(art)
-		var hot := String(quest.get("stage", "")) == "chest" and float(quest.get("flash", 0.0)) > 0.0
-		_fx.draw_texture_rect(art, Rect2(Vector2(oak_x - sz.x * OakPiece.OAK_CHEST.x + shake, g - sz.y), sz), false, Color(1.5, 1.5, 1.5) if hot else Color.WHITE)
+	if art == null or is_nan(_oak_want.x):
+		return
+	var sz := PieceArt.size_of(art)
+	var hot := String(quest.get("stage", "")) == "chest" and float(quest.get("flash", 0.0)) > 0.0
+	_oak_fx.draw_texture_rect(art, Rect2(Vector2(oak_x - sz.x * OakPiece.OAK_CHEST.x + _oak_want.y, _oak_want.x - sz.y), sz), false, Color(1.5, 1.5, 1.5) if hot else Color.WHITE)
+
+func _draw_oak(g: float, shake: float = 0.0) -> void:
+	if oak_tex():  # painted: drawn behind the hero by _draw_oak_layer()
+		_oak_want = Vector2(g, shake)
 		return
 	var cx := oak_x - 50.0 + shake
 	var ink := Color(0.03, 0.02, 0.05)
