@@ -352,7 +352,7 @@ func from_config(cfg: ConfigFile) -> void:
 		return
 	for a: String in ACTIONS:
 		for dev: String in ["kbm", "pad"]:
-			var v: Variant = cfg.get_value("input", a + "." + dev, null)
+			var v: Variant = cfg.get_value("input", a + "." + dev) if cfg.has_section_key("input", a + "." + dev) else null  # GG-01: no ERROR per missing bind
 			if not (v is PackedStringArray or v is Array):
 				continue
 			var arr: Array = []
