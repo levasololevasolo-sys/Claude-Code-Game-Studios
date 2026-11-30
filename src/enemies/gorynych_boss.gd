@@ -488,7 +488,8 @@ func _draw_fx() -> void:
 					var by := lerpf(v.position.y - 60.0, g - r, maxf(0.0, (k - 0.55) / 0.45))
 					if k > 0.55:
 						var fr := BossFx.row(fx_id(), "fireball")
-						if not BossFx.draw(_fx, fx_id(), "fireball", BossFx.frame_loop(fr, "fall", anim, 12.0), Vector2(x, by), r * 4.0, PI * 0.25, false, Vector2(0.8, 0.75)):
+						if not BossFx.draw_shot(_fx, fx_id(), "fireball", BossFx.frame_loop(fr, "fall", anim, 12.0), Vector2(x, by), r * 4.0, PI * 0.25, false,
+								Vector2(0.8, 0.75), Vector2(0.0, 900.0), BossFx.shot_hue(fx_id(), "fireball"), anim):
 							_fireball(Vector2(x, by), r * 0.8)
 				elif not BossFx.has(fx_id(), "fireball"):
 					_fx.draw_circle(Vector2(x, g - r * 0.6), r * 1.3, Color(1.0, 0.55, 0.15, 0.7))

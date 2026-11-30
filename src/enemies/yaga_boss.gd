@@ -762,9 +762,9 @@ func _draw_fx() -> void:
 				_fx.draw_circle(p, 18.0, Color(col, 0.3))
 				var sf := "window_shot" if hz.get("win", false) else "flask"
 				var fv: Vector2 = hz.v
-				if BossFx.draw(_fx, fx_id(), sf, BossFx.frame_loop(BossFx.row(fx_id(), sf), "fly", anim), p,
+				if BossFx.draw_shot(_fx, fx_id(), sf, BossFx.frame_loop(BossFx.row(fx_id(), sf), "fly", anim), p,
 						56.0 if sf == "flask" else 52.0, BossFx.rot_for(fv) if sf == "window_shot" else 0.0,
-						BossFx.flip_for(fv), BossFx.MID):
+						BossFx.flip_for(fv), BossFx.MID, fv, col if sf == "flask" else BossFx.shot_hue(fx_id(), sf), anim):
 					continue
 				_fx.draw_circle(p, 10.0, INK)
 				_fx.draw_circle(p, 7.0, col)
@@ -805,8 +805,8 @@ func _draw_fx() -> void:
 					_fx.draw_colored_polygon(PackedVector2Array([Vector2(ex - int(hz.side) * 60.0, ey - 14.0), Vector2(ex - int(hz.side) * 84.0, ey), Vector2(ex - int(hz.side) * 60.0, ey + 14.0)]), th)
 				else:
 					var dv: Vector2 = hz.get("dir", Vector2.LEFT)
-					if BossFx.draw(_fx, fx_id(), "crow", BossFx.frame_loop(BossFx.row(fx_id(), "crow"), "fly", anim, 12.0), p2,
-							72.0, BossFx.rot_for(dv), BossFx.flip_for(dv), BossFx.MID):
+					if BossFx.draw_shot(_fx, fx_id(), "crow", BossFx.frame_loop(BossFx.row(fx_id(), "crow"), "fly", anim, 12.0), p2,
+							72.0, BossFx.rot_for(dv), BossFx.flip_for(dv), BossFx.MID, dv * 500.0, BossFx.shot_hue(fx_id(), "crow"), anim):
 						continue
 					var flap := sin(anim * 22.0) * 12.0
 					_fx.draw_colored_polygon(PackedVector2Array([p2 + dv * 18.0, p2 + Vector2(-dv.y, dv.x) * 24.0 + Vector2(0, -flap), p2 - dv * 14.0, p2 - Vector2(-dv.y, dv.x) * 24.0 + Vector2(0, -flap)]), Color("#141018"))

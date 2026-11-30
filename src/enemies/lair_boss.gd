@@ -891,8 +891,8 @@ func _draw_fx() -> void:
 				_fx.draw_circle(p, r * 2.2, Color(GameSettings.threat(), 0.3))
 				_fx.draw_arc(p, r * 2.2, 0.0, TAU, 24, GameSettings.threat(), 3.0)
 				var v: Vector2 = hz.v
-				if not BossFx.draw(_fx, fx_id(), "glob", BossFx.frame_loop(BossFx.row(fx_id(), "glob"), "fly", anim), p,
-						r * 5.0, v.angle(), false, Vector2(0.62, 0.5)):
+				if not BossFx.draw_shot(_fx, fx_id(), "glob", BossFx.frame_loop(BossFx.row(fx_id(), "glob"), "fly", anim), p,
+						r * 5.0, v.angle(), false, Vector2(0.62, 0.5), v, BossFx.shot_hue(fx_id(), "glob"), anim):
 					_fx.draw_circle(p, r, Color("#4a3b26"))
 					var s := float(hz.spin)
 					_fx.draw_line(p + Vector2(cos(s), sin(s)) * r, p - Vector2(cos(s), sin(s)) * r, Color("#7d9a5f"), 3.0)
