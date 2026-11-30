@@ -1,0 +1,70 @@
+{
+  "_note": "Paid threads of the Пряха for the late resources (design/gdd/dolya-late-threads.md). Separate from the death threads (dialogue.json thread_lines, story.threads). Bought ids live in meta.story.paid_threads {id: run}. A thread opens when meta.bosses[places[place].boss] >= kills. who: dolya (box) or hero (bark after the boxes). variants: the first whose flags_all all hold replaces lines.",
+  "version": 1,
+  "station": "dolya",
+  "menu_needs": { "boss": "gorynych", "kills": 1 },
+  "cost_scale": 1.0,
+  "places": {
+    "bridge":  { "boss": "gorynych", "name": "Калинов мост", "res": "cinder", "show_after_place": "bridge",
+                 "lock": "Змей Горыныч повержен %d из %d раз" },
+    "kingdom": { "boss": "koschei", "name": "Кощеево царство", "res": "gold", "show_after_place": "kingdom",
+                 "lock": "Кощей Бессмертный повержен %d из %d раз" }
+  },
+  "threads": [
+    { "id": "pt_bridge_smorodina", "place": "bridge", "kills": 1, "title": "Смородина",
+      "price": { "embers": 200, "res": { "cinder": 40 } },
+      "lines": [
+        { "who": "dolya", "text": "PT_BRIDGE_SMORODINA_1", "ru": "Смородина. От смрада, говорят: дым у неё горький. Так говорят на этой заставе." },
+        { "who": "dolya", "text": "PT_BRIDGE_SMORODINA_2", "ru": "Я раз полоскала в ней кудель. Не сгорела. Выцвела добела, будто её и не пряли." },
+        { "who": "dolya", "text": "PT_BRIDGE_SMORODINA_3", "ru": "Ты в ней тоже побывал. Что вынес, то твоё. Что оставил, я не достану." }
+      ] },
+    { "id": "pt_bridge_post", "place": "bridge", "kills": 2, "title": "Пост",
+      "price": { "embers": 300, "res": { "cinder": 60 } },
+      "lines": [
+        { "who": "dolya", "text": "PT_BRIDGE_POST_1", "ru": "Мост был раньше заставы. Заставу поставили, когда к мосту полезли живые." },
+        { "who": "dolya", "text": "PT_BRIDGE_POST_2", "ru": "За своими лезли. Мать за сыном, жена за мужем. Их разворачивали и вели домой." },
+        { "who": "dolya", "text": "PT_BRIDGE_POST_3", "ru": "Пост держали по одному. Ночь длинная, мёртвые идут тихо. Кто засыпал, того меняли." },
+        { "who": "dolya", "text": "PT_BRIDGE_POST_4", "ru": "Ты не засыпал. Это я про тебя помню. Остальное вспомнишь сам." }
+      ] },
+    { "id": "pt_bridge_palm", "place": "bridge", "kills": 3, "title": "Ладонь",
+      "price": { "embers": 400, "res": { "cinder": 80 } },
+      "lines": [
+        { "who": "dolya", "text": "PT_BRIDGE_PALM_1", "ru": "В ту ночь веретено встало само. Я поняла: на мосту беда." },
+        { "who": "dolya", "text": "PT_BRIDGE_PALM_2", "ru": "Нитей вниз пошло много. Красные, чужие. Я тянула руку и не доставала." },
+        { "who": "dolya", "text": "PT_BRIDGE_PALM_3", "ru": "Одна горела. До неё достала. Схватила голой рукой, так и держу." },
+        { "who": "dolya", "text": "PT_BRIDGE_PALM_4", "ru": "На ладони след остался. Не смотри. Я не для жалости рассказываю." },
+        { "who": "hero", "text": "PT_BRIDGE_PALM_H", "ru": "Ладонь покажи. ...Ладно. Не надо." }
+      ] },
+    { "id": "pt_kingdom_gold", "place": "kingdom", "kills": 1, "title": "Холодное злато",
+      "price": { "embers": 200, "res": { "gold": 45 } },
+      "lines": [
+        { "who": "dolya", "text": "PT_KINGDOM_GOLD_1", "ru": "Злато у него холодное. Не от Нави. Его ни разу не грели в ладони, только считали." },
+        { "who": "dolya", "text": "PT_KINGDOM_GOLD_2", "ru": "Монета теплеет, когда её отдают. У него ни одной тёплой." },
+        { "who": "dolya", "text": "PT_KINGDOM_GOLD_3", "ru": "Отдавай его. Потапу, Офене, Чуру. Пусть хоть раз погреется в чужой руке." }
+      ] },
+    { "id": "pt_kingdom_captives", "place": "kingdom", "kills": 2, "title": "Полоняне",
+      "price": { "embers": 300, "res": { "gold": 65 } },
+      "lines": [
+        { "who": "dolya", "text": "PT_KINGDOM_CAPTIVES_1", "ru": "Полоняне ему не войско. Это те, кто пал у моста и не дошёл до Морены." },
+        { "who": "dolya", "text": "PT_KINGDOM_CAPTIVES_2", "ru": "Он их подобрал, как монету с дороги. И каждого записал. Он всё пишет." },
+        { "who": "dolya", "text": "PT_KINGDOM_CAPTIVES_3", "ru": "Взято у него длинный столбец. Отдано пустой." },
+        { "who": "dolya", "text": "PT_KINGDOM_CAPTIVES_4", "ru": "Ты тоже пал у моста. Не поймай я нить, стоял бы у него в ряду. С краю, новенький." }
+      ] },
+    { "id": "pt_kingdom_apiary", "place": "kingdom", "kills": 3, "title": "Пасека",
+      "price": { "embers": 400, "res": { "gold": 85 } },
+      "lines": [
+        { "who": "dolya", "text": "PT_KINGDOM_APIARY_1", "ru": "Мирон, пасечник из-под Топи. Шёл помирать честно. Его срок, его дорога." },
+        { "who": "dolya", "text": "PT_KINGDOM_APIARY_2", "ru": "Кощей взял у него тулуп, лицо и дорогу. А самого оставил у обочины. Тот ждёт." },
+        { "who": "dolya", "text": "PT_KINGDOM_APIARY_3", "ru": "Пчёл его Кощей тоже запер. Не для мёда. Чтобы не улетели к хозяину." },
+        { "who": "hero", "text": "PT_KINGDOM_APIARY_H", "ru": "Я пустил не того. Того пущу." }
+      ],
+      "variants": [
+        { "flags_all": ["finale_seen"], "lines": [
+          { "who": "dolya", "text": "PT_KINGDOM_APIARY_1", "ru": "Мирон, пасечник из-под Топи. Шёл помирать честно. Его срок, его дорога." },
+          { "who": "dolya", "text": "PT_KINGDOM_APIARY_2B", "ru": "Кощей взял у него тулуп, лицо и дорогу. Мирон ждал у обочины, пока ты не пустил." },
+          { "who": "dolya", "text": "PT_KINGDOM_APIARY_3", "ru": "Пчёл его Кощей тоже запер. Не для мёда. Чтобы не улетели к хозяину." },
+          { "who": "hero", "text": "PT_KINGDOM_APIARY_HB", "ru": "Пустил. Того, кого надо." }
+        ] }
+      ] }
+  ]
+}

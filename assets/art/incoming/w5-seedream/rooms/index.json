@@ -77,11 +77,74 @@
   {
    "id": "E6",
    "name": "room_swamp_willow",
-   "file": null,
+   "file": "rooms/swamp/willow.png",
+   "tries": 2,
+   "status": "ok",
+   "note": "willow with flat plank-like horizontal branches",
+   "time": "2026-11-30T06:16"
+  },
+  {
+   "id": "E1",
+   "name": "room_forest_izba_facade",
+   "file": "rooms/forest/izba_facade.png",
    "tries": 1,
-   "status": "redo",
-   "note": "whole image washed pink/translucent",
-   "time": "2026-11-30T06:09"
+   "status": "ok",
+   "note": "forester hut on stone base, warm windows",
+   "time": "2026-11-30T06:16"
+  },
+  {
+   "id": "E1",
+   "name": "room_morena_izba_facade",
+   "file": "rooms/morena/izba_facade.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "frozen hut, icicles, dark windows",
+   "time": "2026-11-30T06:16"
+  },
+  {
+   "id": "E1",
+   "name": "room_bridge_guardhouse",
+   "file": "rooms/bridge/guardhouse.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "guard hut at the bridge end with plank deck, small fires",
+   "time": "2026-11-30T06:16"
+  },
+  {
+   "id": "E3",
+   "name": "room_forest_root_hole",
+   "file": "rooms/forest/root_hole.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "crawl hole under pine roots",
+   "time": "2026-11-30T06:16"
+  },
+  {
+   "id": "E3",
+   "name": "room_morena_ice_grotto",
+   "file": "rooms/morena/ice_grotto.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "ice arch with dark opening",
+   "time": "2026-11-30T06:16"
+  },
+  {
+   "id": "E3",
+   "name": "room_bridge_pier",
+   "file": "rooms/bridge/pier.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "stone pier with burning charred beams on top",
+   "time": "2026-11-30T06:16"
+  },
+  {
+   "id": "E3",
+   "name": "room_koschei_crypt_gate",
+   "file": "rooms/koschei/crypt_gate.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "black-oak wall on stone base, tent roof, two roofed golbtsy, patina bands",
+   "time": "2026-11-30T06:16"
   }
  ]
 }

@@ -59,17 +59,29 @@ static func price_parts(meta: MetaState, cost: Dictionary) -> Array:
 		var need := int(res[k])
 		var have := int(meta.res.get(k, 0))
 		var ok := have >= need
-		out.append({ "text": ("%s %d" % [RunDirector.res_name(k), need]) if ok else ("%s %d/%d" % [RunDirector.res_name(k), have, need]), "ok": ok })
+		out.append({ "text": ("%s %d" % [RunDirector.res_name(k), need]) if ok else ("%s %d/%d" % [RunDirector.res_name(k), have, need]) + where_hint(k, have), "ok": ok,
+			"short": ("%s %d" % [Base.res_short(k), need]) if ok else ("%s %d/%d" % [Base.res_short(k), have, need]) })
 	return out
 
 # ---------------- armor (Потап) ----------------
 
-## Price of tier `t` (1..max) of `slot` (armor §4.1).
+## Price of tier `t` (1..max) of `slot` (armor §4.1). From tier `late.tier`
+## a slot with a `late` resource (cinder / gold of locations 4-5, LD-5) pays
+## `late.n` of it in place of as much of its own res.
 static func armor_price(slot: String, t: int, cfg: Dictionary) -> Dictionary:
 	var s: Dictionary = cfg.slots[slot]
 	var scale := float(cfg.get("cost_scale", 1.0))
 	var res := {}
-	res[String(s.res1 if t == 1 else s.res)] = roundi(float(cfg.r1) * pow(float(cfg.gr), t - 1) * scale)
+	var own := roundi(float(cfg.r1) * pow(float(cfg.gr), t - 1) * scale)
+	var late: Dictionary = cfg.get("late", {})
+	var late_id := String(s.get("late", ""))
+	if late_id != "" and not late.is_empty() and t >= int(late.get("tier", 99)):
+		var n := mini(int(late.get("n", 0)), own)
+		if n > 0:
+			res[late_id] = n
+			own -= n
+	if own > 0:
+		res[String(s.res1 if t == 1 else s.res)] = own
 	var hearts: Array = cfg.get("hearts", [])
 	var h := int(hearts[t - 1]) if t - 1 < hearts.size() else 0
 	if h > 0:
@@ -100,8 +112,20 @@ static func have_need_text(meta: MetaState, cost: Dictionary, miss: Dictionary) 
 	for k: String in miss:
 		var have := meta.embers if k == "embers" else int(meta.res.get(k, 0))
 		var need := int(cost.get("embers", 0)) if k == "embers" else int(res.get(k, 0))
-		parts.append(Loc.t("%s: есть %d из %d") % [Loc.t("угли") if k == "embers" else Loc.t(RunDirector.res_name(k)), have, need])
+		parts.append(Loc.t("%s: есть %d из %d") % [Loc.t("угли") if k == "embers" else Loc.t(RunDirector.res_name(k)), have, need] + where_hint(k, have))
 	return ", ".join(parts)
+
+## « (добывается: Калинов мост)» for a location resource the bank has none of
+## (game-design review 2026-11-30: the player must see where cinder / gold come
+## from); "" otherwise.
+static func where_hint(k: String, have: int) -> String:
+	if have > 0 or k == "embers" or k == "cores":
+		return ""
+	var rows: Dictionary = Tune.table("locations")
+	for id: String in rows:
+		if rows[id] is Dictionary and String(rows[id].get("res", "")) == k and int(id) >= 4:
+			return Loc.t(" (добывается: %s)") % Loc.t(String(rows[id].get("name", "")))
+	return ""
 
 ## The nearest armor goal for the run summary (review P0-8): "Можно купить у
 ## Потапа: Шлем, ярус 2" when a tier is affordable now, else the one that
@@ -214,10 +238,28 @@ static func offering_price(n: int, cfg: Dictionary) -> int:
 static func offering_bonus(n: int, cfg: Dictionary) -> float:
 	return minf(float(n) * float(cfg.get("bonus", 0.01)), float(cfg.get("bonus_cap", 0.25)))
 
-## Makes the next offering; false when short of embers.
-static func make_offering(meta: MetaState, cfg: Dictionary) -> bool:
+## Price of the next offering paid in resource `res` (cfg.alt[res] × grow^n,
+## cinder / gold of locations 4-5); 0 when `res` is not accepted. Pure.
+static func offering_alt_price(n: int, res: String, cfg: Dictionary) -> int:
+	var alt: Dictionary = cfg.get("alt", {})
+	if not alt.has(res):
+		return 0
+	return roundi(float(alt[res]) * pow(float(cfg.get("grow", 1.15)), n))
+
+## Cost of the next offering: in embers, or (`res` != "embers") in cfg.alt[res].
+static func offering_cost(meta: MetaState, cfg: Dictionary, res: String = "embers") -> Dictionary:
 	var n := int(meta.up.get("offer", 0))
-	if not pay(meta, { "embers": offering_price(n, cfg) }):
+	if res == "embers":
+		return { "embers": offering_price(n, cfg) }
+	var p := offering_alt_price(n, res, cfg)
+	return { "res": { res: p } } if p > 0 else {}
+
+## Makes the next offering, paid in embers or (`res`) in a cfg.alt resource;
+## false when short or `res` is not accepted.
+static func make_offering(meta: MetaState, cfg: Dictionary, res: String = "embers") -> bool:
+	var n := int(meta.up.get("offer", 0))
+	var cost := offering_cost(meta, cfg, res)
+	if cost.is_empty() or not pay(meta, cost):
 		return false
 	meta.up["offer"] = n + 1
 	return true
@@ -233,20 +275,73 @@ static func weapon_price(row: Dictionary) -> Dictionary:
 			res[k] = int(p[k])
 	return { "embers": int(p.get("embers", 0)), "res": res }
 
+## Перековка defaults (late-weapons-prices.md §3.3) when base.json has no `forge`.
+const FORGE_DEFAULTS := { "start_q_max": 1, "need_found": 1,
+	"req": { "r": {}, "e": { "boss": "gorynych", "n": 1, "name": "Змей Горыныч" },
+		"l": { "boss": "koschei", "n": 1, "name": "Кощей Бессмертный" } },
+	"sort_w": { "cores": 10, "cinder": 2, "gold": 3 } }
+
+## Forge settings: base.json `forge` over FORGE_DEFAULTS (shallow). Pure.
+static func forge_cfg(base: Dictionary) -> Dictionary:
+	var out := FORGE_DEFAULTS.duplicate(true)
+	var f: Variant = base.get("forge", {})
+	if f is Dictionary:
+		out.merge((f as Dictionary).duplicate(true), true)
+	return out
+
+## Cost of a weapon row's `late_price` in the bank shape {embers, res};
+## {} late_price -> {"embers": 0, "res": {}}. Pure.
+static func late_price(row: Dictionary) -> Dictionary:
+	var p: Dictionary = row.get("late_price", {}) if row.get("late_price") is Dictionary else {}
+	var res := {}
+	for k: String in p:
+		if k != "embers":
+			res[k] = int(p[k])
+	return { "embers": int(p.get("embers", 0)), "res": res }
+
+## True when the row sits on the Перековка shelf: price empty, late_price
+## non-empty, no no_drop (late-weapons-prices.md §3.1). Pure.
+static func is_late(row: Dictionary) -> bool:
+	if bool(row.get("no_drop", false)) or not (row.get("price", {}) as Dictionary).is_empty():
+		return false
+	return row.get("late_price") is Dictionary and not (row.late_price as Dictionary).is_empty()
+
+## Why weapon `id` (row) cannot be forged yet: "" = it can be (affordability
+## NOT checked here); «Сначала найди в забеге» when story.arms_found[id] <
+## need_found; «Сначала одолей: <req.name>» when bosses[req.boss] < req.n.
+## Found is checked first. Pure.
+static func late_block(meta: MetaState, id: String, row: Dictionary, forge: Dictionary) -> String:
+	var found: Dictionary = meta.story.get("arms_found", {}) if meta.story.get("arms_found") is Dictionary else {}
+	if int(found.get(id, 0)) < int(forge.get("need_found", 1)):
+		return "Сначала найди в забеге"
+	var req: Variant = (forge.get("req", {}) as Dictionary).get(String(row.get("rar", "c")), {})
+	if req is Dictionary and not (req as Dictionary).is_empty():
+		if int(meta.bosses.get(String(req.get("boss", "")), 0)) < int(req.get("n", 1)):
+			return "Сначала одолей: " + String(req.get("name", req.get("boss", "")))
+	return ""
+
 ## Buys weapon `id` (sub = a secondary weapon) and makes it the start weapon;
 ## an owned one is only taken as the start weapon (a sub taken again is put
-## away). Bought kinds also join the drop pool (LootRoller.pool). False when
+## away). Bought kinds also join the drop pool (LootRoller.pool). A Перековка
+## row (is_late) is sold for its late_price only with `forge` settings and
+## once late_block allows it; it never changes the drop pool. False when
 ## unaffordable or not for sale.
-static func buy_weapon(meta: MetaState, id: String, sub: bool, rows: Dictionary) -> bool:
+static func buy_weapon(meta: MetaState, id: String, sub: bool, rows: Dictionary, forge: Dictionary = {}) -> bool:
 	var row: Variant = rows.get(id, null)
 	if not row is Dictionary:
 		return false
 	var owned: Dictionary = meta.subs if sub else meta.weapons
 	if not bool(owned.get(id, false)):
 		var cost := weapon_price(row)
-		if (cost.res as Dictionary).is_empty() and int(cost.embers) == 0:
-			return false
-		if not pay(meta, cost):
+		if not ((cost.res as Dictionary).is_empty() and int(cost.embers) == 0):
+			if not pay(meta, cost):
+				return false
+		elif is_late(row):
+			if forge.is_empty() or late_block(meta, id, row, forge) != "":
+				return false
+			if not pay(meta, late_price(row)):
+				return false
+		else:
 			return false
 		owned[id] = true
 	if sub:
@@ -258,10 +353,12 @@ static func buy_weapon(meta: MetaState, id: String, sub: bool, rows: Dictionary)
 # ---------------- Офеня (barter) ----------------
 
 ## Trades `cfg.give` of `from` and `cfg.embers` embers for 1 of `to`; false when
-## short or the ids are not traded.
+## short or the ids are not traded. `cfg.from` (LD-5 late_trade) limits what
+## may be given; without it any of cfg.ids.
 static func trade(meta: MetaState, from: String, to: String, cfg: Dictionary) -> bool:
 	var ids: Array = cfg.get("ids", [])
-	if from == to or not from in ids or not to in ids:
+	var froms: Array = cfg.get("from", ids)
+	if from == to or not from in froms or not to in ids:
 		return false
 	if not pay(meta, { "embers": int(cfg.get("embers", 60)), "res": { from: int(cfg.get("give", 3)) } }):
 		return false

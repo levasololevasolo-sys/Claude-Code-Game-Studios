@@ -7,7 +7,8 @@
   "sova": "Ведунья Сова",
   "chur": "Чур",
   "bayun": "Кот Баюн",
-  "ofenya": "Офеня", "prorok": "Пророк"
+  "ofenya": "Офеня", "prorok": "Пророк",
+  "rs_gorazd": "Горазд", "rs_milava": "Милава", "rs_ratibor": "Ратибор", "rs_budimir": "Будимир", "rs_nezhdan": "Неждан"
  },
  "locations": {
   "1": "swamp",
@@ -514,7 +515,8 @@
   {"id": "bayun_host_metelitsa", "npc": "bayun", "text": "DLG_BAYUN_HOST_METELITSA", "ru": "На полку, «Последний сноп». Мела Метелица, мела, а сноп под снегом сухим пролежал.", "priority": 90, "once": true, "chorus": false, "when": {"event": "runs", "flags_all": ["host_metelitsa"]}, "after": [], "sets": []},
   {"id": "bayun_host_solovey", "npc": "bayun", "text": "DLG_BAYUN_HOST_SOLOVEY", "ru": "На полку, «Звено». Свистел Соловей на девяти дубах, да пересвистели его.", "priority": 90, "once": true, "chorus": false, "when": {"event": "runs", "flags_all": ["host_solovey"]}, "after": [], "sets": []},
   {"id": "bayun_host_viy", "npc": "bayun", "text": "DLG_BAYUN_HOST_VIY", "ru": "На полку, «Железное веко». Подняли Вию веки, а он тебя и увидел. На свою беду.", "priority": 90, "once": true, "chorus": false, "when": {"event": "runs", "flags_all": ["host_viy"]}, "after": [], "sets": []},
-  {"id": "potap_host_solovey", "npc": "potap", "text": "DLG_POTAP_HOST_SOLOVEY", "ru": "Наше. С башни.", "priority": 90, "once": true, "chorus": false, "when": {"event": "runs", "flags_all": ["host_solovey"]}, "after": [], "sets": []}
+  {"id": "potap_host_solovey", "npc": "potap", "text": "DLG_POTAP_HOST_SOLOVEY", "ru": "Наше. С башни.", "priority": 90, "once": true, "chorus": false, "when": {"event": "runs", "flags_all": ["host_solovey"]}, "after": [], "sets": []},
+  {"id": "ofenya_ransom_open", "npc": "ofenya", "text": "DLG_OFENYA_RANSOM_OPEN", "ru": "Царство прошёл? На цепях там полоняне. Пятерых я по именам знаю. Неси злато, выкуплю.", "priority": 70, "once": true, "chorus": false, "when": {"event": "runs", "wins_min": 1}, "after": [], "sets": []}
  ],
  "boss_lines": [
   {"id": "kik_intro_1", "boss": "kikimora", "moment": "intro", "text": "BOSS_KIK_INTRO_1", "ru": "Натоптал, натоптал! Кто тебя звал в мою воду?", "once": true, "when": {"kills_max": 0, "deaths_max": 0}},
@@ -869,7 +871,9 @@
   {"id": "hero_miron", "after": "scene:finale:4.3.4", "text": "HERO_MIRON", "ru": "Иди, дед. Теперь можно."},
   {"id": "hero_cross", "after": "scene:finale:4.4", "text": "HERO_CROSS", "ru": "Посторожите тут без меня."},
   {"id": "hero_stay", "after": "scene:finale:4.5", "text": "HERO_STAY", "ru": "Я на посту. Мёртвых пускаю. Живых нет."},
-  {"id": "hero_after", "after": "bayun_gate_1", "text": "HERO_AFTER", "ru": "Опять эта сказка? Рассказывай."}
+  {"id": "hero_after", "after": "bayun_gate_1", "text": "HERO_AFTER", "ru": "Опять эта сказка? Рассказывай."},
+  {"id": "hero_ransom_open", "after": "ofenya_ransom_open", "text": "HERO_RANSOM_OPEN", "ru": "Кощей отдаст?"},
+  {"id": "ofenya_ransom_reply", "after": "hero_ransom_open", "text": "DLG_OFENYA_RANSOM_REPLY", "ru": "Он не отдаёт. Он считает. Сойдётся счёт, и ладно. Только с каждым он считает строже."}
  ],
  "item_lines": [
   {"id": "spear", "text": "ITEM_SPEAR", "ru": "Рогатиной на медведя ходили. Медведи кончились, рогатина осталась."},

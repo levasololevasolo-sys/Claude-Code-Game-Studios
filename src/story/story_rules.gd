@@ -36,6 +36,10 @@ static func note_rune(meta: MetaState, run_ev: Array, id: String, god: String, s
 ## A weapon dropped for the hero: weapon_found with n = weapons found in the save.
 static func note_weapon(meta: MetaState, run_ev: Array, id: String) -> void:
 	meta.story.weapons_found = int(meta.story.weapons_found) + 1
+	# late-weapons-prices.md §3.4: drops per kind, the Перековка «found» gate.
+	var af: Dictionary = meta.story.get("arms_found", {}) if meta.story.get("arms_found") is Dictionary else {}
+	af[id] = int(af.get(id, 0)) + 1
+	meta.story["arms_found"] = af
 	run_ev.append({ "event": "weapon_found", "n": int(meta.story.weapons_found), "weapon": id })
 
 ## The needle of Кощей was broken and he fell (RunDirector._on_enemy_killed on a

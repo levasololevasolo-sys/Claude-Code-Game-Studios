@@ -113,3 +113,52 @@ func test_new_save_defaults_ac13() -> void:
 	assert_dict(m.pity).is_equal({ "e": 0, "l": 0 })
 	assert_str(m.sub).is_empty()
 	assert_int(int(Tune.table("weapons").blade.price.gears)).is_equal(8)
+
+# ---- Перековка (late-weapons-prices.md table 3.2, AC 8.2) ----
+
+const LATE_TABLE := {
+	"ragesword": { "cinder": 20 }, "arrowspear": { "cinder": 20 }, "jumphammer": { "cinder": 20 }, "batog": { "cinder": 20 },
+	"axes": { "cinder": 20 }, "spikes": { "cinder": 20 },
+	"perunsword": { "cinder": 40, "gold": 15 }, "frostscythe": { "cinder": 40, "gold": 15 }, "oslop": { "cinder": 40, "gold": 15 },
+	"totem": { "cinder": 40, "gold": 15 }, "boltwand": { "cinder": 40, "gold": 15 },
+	"thunderpike": { "cinder": 30, "gold": 45, "cores": 1 }, "marascythe": { "cinder": 30, "gold": 45, "cores": 1 },
+	"whirlsickles": { "cinder": 30, "gold": 45, "cores": 1 }, "windflute": { "cinder": 30, "gold": 45, "cores": 1 },
+	"navbell": { "cinder": 30, "gold": 45, "cores": 1 } }
+
+func _late_rows() -> Dictionary:
+	var out := {}
+	for f: String in ["weapons", "subweapons"]:
+		var rows := _rows(f)
+		for id: String in rows:
+			if rows[id] is Dictionary and not (rows[id].get("late_price", {}) as Dictionary).is_empty():
+				out[id] = rows[id]
+	return out
+
+func test_late_prices_match_table_3_2() -> void:
+	var rows := _late_rows()
+	assert_int(rows.size()).is_equal(LATE_TABLE.size())
+	for id: String in LATE_TABLE:
+		assert_bool(rows.has(id)).override_failure_message(id).is_true()
+		var got := {}
+		for k: String in rows[id].late_price:
+			got[k] = int(rows[id].late_price[k])
+		assert_dict(got).override_failure_message(id).is_equal(LATE_TABLE[id])
+
+func test_late_price_rows_keep_empty_price() -> void:
+	var rows := _late_rows()
+	for id: String in rows:
+		var r: Dictionary = rows[id]
+		assert_dict(r.get("price", {})).override_failure_message(id).is_empty()
+		assert_bool(bool(r.get("no_drop", false))).override_failure_message(id).is_false()
+		for k: String in r.late_price:
+			assert_bool(k in ["cinder", "gold", "cores", "embers"]).override_failure_message("%s key %s" % [id, k]).is_true()
+			assert_int(int(r.late_price[k])).override_failure_message(id).is_greater(0)
+			assert_float(float(r.late_price[k])).is_equal(float(int(r.late_price[k])))
+
+func test_late_price_sums() -> void:
+	var sum := {}
+	var rows := _late_rows()
+	for id: String in rows:
+		for k: String in rows[id].late_price:
+			sum[k] = int(sum.get(k, 0)) + int(rows[id].late_price[k])
+	assert_dict(sum).is_equal({ "cinder": 470, "gold": 300, "cores": 5 })
