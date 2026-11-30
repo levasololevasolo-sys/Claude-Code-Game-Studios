@@ -791,10 +791,13 @@ func _draw_collar() -> void:
 		up = -up
 	var tex: Texture2D = _collar.tex
 	var clear := Color(1, 1, 1, 0)
+	# the slice of the tile as wide as the collar at the tile's own proportions,
+	# so the scales across the cut are not squeezed
+	var du := w * float(tex.get_height()) / maxf(h * float(tex.get_width()), 1.0)
 	for k: float in [-1.0, 1.0]:
 		var a := c + into * w * k
 		var pts := PackedVector2Array([a + up * h * 0.5, c + up * h * 0.5, c - up * h * 0.5, a - up * h * 0.5])
-		var u := 0.5 + 0.5 * k
+		var u := 0.5 + du * k
 		_fx.draw_primitive(pts, PackedColorArray([clear, Color.WHITE, Color.WHITE, clear]),
 			PackedVector2Array([Vector2(u, 0.0), Vector2(0.5, 0.0), Vector2(0.5, 1.0), Vector2(u, 1.0)]), tex)
 	_collar = {}
@@ -838,10 +841,11 @@ func _draw_neck(hd: Dictionary, root: Vector2, p: Vector2, side: int, look: int)
 		float(nk.get("breath_speed", 1.7)))
 	var top: PackedVector2Array = edges[0]
 	var bot: PackedVector2Array = edges[1]
-	# the tile repeats mirrored along the neck at its own proportions (one tile =
-	# its width at the cut's scale), so the scales are not stretched
-	if _fx.texture_repeat != CanvasItem.TEXTURE_REPEAT_MIRROR:
-		_fx.texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
+	# the tile repeats along the neck at its own proportions (one tile = its
+	# width at the cut's scale), so the scales are not stretched; the painted
+	# tiles are seamless (period 96 px), so they repeat straight, not mirrored
+	if _fx.texture_repeat != CanvasItem.TEXTURE_REPEAT_ENABLED:
+		_fx.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	var tile_w := maxf(float(tex.get_width()) * base_h / maxf(float(tex.get_height()), 1.0), 1.0)
 	var u := neck_u(bones, tile_w)
 	for i in n:
