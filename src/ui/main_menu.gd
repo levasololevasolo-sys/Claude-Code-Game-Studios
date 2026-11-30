@@ -25,9 +25,9 @@ const TITLE_FALLBACK: String = "Chur: Last Light of Nav"
 ## without them the menu shows the title text and the village.
 const LOGO: String = "res://assets/art/ui/logo_chur.webp"
 const KEYART: String = "res://assets/art/ui/keyart_menu.webp"
-## Logo box on the 1920x1080 menu (the art is 1355x486, kept in aspect).
+## Logo box on the 1920x1080 menu (the art is 1321x486, kept in aspect).
 const LOGO_POS: Vector2 = Vector2(130, 92)
-const LOGO_SIZE: Vector2 = Vector2(760, 273)
+const LOGO_SIZE: Vector2 = Vector2(742, 273)
 
 ## Last used slot (0 = none), injectable for tests.
 var last: int = -1
