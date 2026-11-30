@@ -118,6 +118,10 @@ func _run() -> void:
 				out.append(int((arr[int(round(k * (arr.size() - 1) / 3.0))] as Dictionary).i))
 			return out
 		_note("tier %d: %d surface rooms, %d underground, level %d x %d px" % [tier, surf.size(), under.size(), int(lr.layout.w), int(lr.layout.h)])
+		for tag: String in ["surface", "under"]:
+			for i: int in pick.call(surf if tag == "surface" else under):
+				var rr: Dictionary = lr.level.rooms[i]
+				_note("  %s room %d: %s" % [tag, i, str({ "id": rr.get("id", "?"), "kind": rr.get("kind", ""), "band": rr.get("band", 0), "sky": LevelFlow.open_sky(rr), "x": rr.get("x", 0), "y": rr.get("y", 0) })])
 		await _strip(pick.call(surf), "bg-%d-surface.png" % tier)
 		await _strip(pick.call(under), "bg-%d-under.png" % tier)
 		# LR-36 / LR-37: underground rooms right under an open-sky room (a
