@@ -467,7 +467,7 @@
       "mini":   {"surface": [1, 2], "roots": [1, 2], "deep": [2, 2]},
       "shaft":  {"surface": [0, 1], "roots": [0, 2], "deep": [1, 2]}
     },
-    "room_mobs_tier": {"1": [-1, -1], "2": [0, -1], "3": [0, 0], "4": [0, 1], "5": [1, 1]},
+    "room_mobs_tier": {"1": [-1, -1], "2": [0, -1], "3": [0, 0], "4": [0, 1], "5": [1, 2]},
     "_room_mobs_tier": "[low, high] shift of every room_mobs row by tier, except room_mobs_fixed; the result is clamped to room_mobs_floor..room_mobs_cap",
     "room_mobs_fixed": ["khutor", "mini", "shaft"],
     "room_mobs_floor": 2, "room_mobs_cap": 10,
