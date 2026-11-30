@@ -226,8 +226,58 @@ func _run() -> void:
 		await _shot("loot-kill.png")
 	else:
 		_check(false, "an enemy left for the kill shot")
+	await _location_chests(spots, mid)
 	await _challenges(spots, mid)
 	_finish()
+
+## Location chest art (navart/chests.py frames): a forest sturdy chest and a
+## bridge plain one open through their 5 frames (closed, the lid rattles, 45°
+## with the light, thrown back, open and empty).
+func _location_chests(spots: Array[Vector2], mid: Vector2) -> void:
+	_kill_all()
+	for wd in _w.get_children():
+		if wd is WeaponDrop:
+			wd.queue_free()
+	await _secs(0.3)
+	var keys := [["forest", ChestLoot.STURDY], ["bridge", ChestLoot.PLAIN]]
+	var lc: Array[Chest] = []
+	for i in keys.size():
+		var c := Chest.new()
+		c.world = _w
+		c.land = String(keys[i][0])
+		c.grade = String(keys[i][1])
+		c.position = spots[i + 1]
+		_w.add_child(c)
+		lc.append(c)
+	for c in lc:
+		_check(Chest.frames_of(c.frames_key()).size() == 5, "%s chest wears its 5 location frames" % c.frames_key())
+	_tp(Vector2(spots[0].x - 60.0, spots[0].y))
+	await _frames(1)
+	_w.cam.position = (spots[1] + spots[2]) * 0.5
+	await _secs(0.8)
+	await _shot("loot-land-closed.png")
+	var st := float(Tune.table("loot").chest_anim.get("shake_t", 0.5))
+	for c in lc:
+		c.open()
+	var rattled := false
+	while lc[0].open_t < st:
+		rattled = rattled or Chest.frame_at(lc[0].open_t, lc[0]._anim) == 1
+		if rattled and not FileAccess.file_exists(out_dir.path_join("loot-land-rattle.png")):
+			await _shot("loot-land-rattle.png")
+		await get_tree().process_frame
+	_check(rattled, "the lid rattles up before the pop")
+	await _frames(1)
+	await _shot("loot-land-pop.png")
+	_note("frame at pop shot: %d" % Chest.frame_at(lc[0].open_t, lc[0]._anim))
+	await _secs(0.25)
+	_check(Chest.frame_at(lc[0].open_t, lc[0]._anim) == 3, "the lid stands thrown back after the pop")
+	await _shot("loot-land-back.png")
+	await _secs(1.2)
+	_check(lc[0].looted and lc[1].looted and Chest.frame_at(lc[0].open_t, lc[0]._anim) == 4, "both rest open and empty")
+	await _shot("loot-land-open.png")
+	for c in lc:
+		c.queue_free()
+	await _frames(2)
 
 ## Loot-and-chests §3.6: a guard chest (an elite stands up, the chest opens when
 ## it dies), a Ларец Мары (N kills give the loot; then a second one: a hit kills).

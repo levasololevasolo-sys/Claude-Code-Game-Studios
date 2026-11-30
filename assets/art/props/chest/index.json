@@ -1,0 +1,16 @@
+{
+  "bridge_plain": {
+    "w": 167,
+    "h": 223,
+    "closed_h": 150,
+    "closed_w": 166,
+    "ground": 0
+  },
+  "forest_sturdy": {
+    "w": 168,
+    "h": 221,
+    "closed_h": 150,
+    "closed_w": 166,
+    "ground": 0
+  }
+}

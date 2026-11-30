@@ -134,7 +134,11 @@
     "shake_deg": 5.0,
     "pop_t": 0.16,
     "flash_t": 0.9,
-    "glow_open_t": 2.5
+    "glow_open_t": 2.5,
+    "_frames": "Location chest frames (navart/chests.py): the lid rattles up from rattle_from × shake_t, then frame 3 (lid 45°) for frame3_t s, frame 4 (lid back, light) for frame4_t s, then frame 5 (open).",
+    "rattle_from": 0.4,
+    "frame3_t": 0.07,
+    "frame4_t": 0.6
   },
   "motes": {
     "_note": "Glowing bits that burst from a kill or a chest and fly to the hero (LootFx). per_mote = embers one mote stands for; the amount is credited at once (RunDirector), the motes only show it.",
