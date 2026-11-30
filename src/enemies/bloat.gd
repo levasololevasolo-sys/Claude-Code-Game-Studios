@@ -69,6 +69,7 @@ func _dead_tick(dt: float) -> void:
 	if not exploded:
 		if death_t < 0.0:
 			death_t = stat("death_fuse")
+			st = "swell"  # the delayed blast telegraphs like a live swell (glow, rim)
 		death_t -= dt
 		if death_t <= 0.0:
 			burst()

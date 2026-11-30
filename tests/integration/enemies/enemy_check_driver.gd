@@ -104,8 +104,34 @@ func _run() -> void:
 		summary.append("%s=%s" % [c.kind, "DAMAGED" if not took.is_empty() else "NO_DAMAGE"])
 		for k in 40:
 			await _tick()
+	summary.append("bloat_killed=%s" % await _killed_bloat())
 	_note("summary: " + " ".join(summary))
 	var f := FileAccess.open(out_dir.path_join("enemy-check-log.txt"), FileAccess.WRITE)
 	f.store_string("\n".join(log_lines) + "\n")
 	f.close()
 	CheckExit.quit(self)
+
+## A killed bloat telegraphs its delayed blast (balance thread 2026-11-30):
+## kill one, shoot it half-way through death_fuse, log whether it winds up.
+func _killed_bloat() -> String:
+	_clear()
+	await _tick()
+	var p: Player = _main.player
+	var g := Tune.f("ground_y")
+	p.position = Vector2(HERO_X, g)
+	p.hp = 1000.0
+	var e := _main.spawn_enemy(EnemyRoster.make("bloat"), Vector2(HERO_X + 260.0, g - 120.0), 0, false, 7) as Bloat
+	for k in 10:
+		await _tick()
+	e.hurt(Hit.make(Hit.Kind.STRIKE, 9999.0, HERO_X, 0.0))
+	var half := int(e.stat("death_fuse") * 30.0)
+	var wound := true
+	for k in half:
+		await _tick()
+		wound = wound and is_instance_valid(e) and (e.exploded or e.is_winding())
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(out_dir.path_join("enemy-bloat-killed.png"))
+	_note("bloat killed: winds up through the death fuse %s, screenshot enemy-bloat-killed.png (exploded %s, death_t %.2f)" % [wound, e.exploded, e.death_t])
+	for k in 60:
+		await _tick()
+	return "WINDS_UP" if wound else "NO_TELEGRAPH"
