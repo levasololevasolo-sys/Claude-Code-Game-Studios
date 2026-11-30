@@ -103,16 +103,10 @@ func _draw_spare(font: Font) -> void:
 		return
 	# a box to the right of the main panel (under it, it covered the HP bar)
 	var x := _wide + 8.0
-	var fresh := hs.fresh()
-	draw_rect(Rect2(x, 0, 300 * _k, (52 if not fresh else 66) * _k), Color(0.03, 0.05, 0.06, 0.72))
+	draw_rect(Rect2(x, 0, 300 * _k, 52 * _k), Color(0.03, 0.05, 0.06, 0.72))
 	key_cap(self, font, Vector2(x + 8, 6 * _k), "Tab", 16)
 	draw_string(font, Vector2(x + 8, 46 * _k), Loc.t(hs.spare.title()), HORIZONTAL_ALIGNMENT_LEFT, 284 * _k, UiFont.px(SMALL), hs.spare.colour().lerp(Color(0.6, 0.6, 0.7), 0.35))
 	draw_string(font, Vector2(x + 64, 26 * _k), Loc.t("запасная рука"), HORIZONTAL_ALIGNMENT_LEFT, 228 * _k, UiFont.px(18), Color(0.85, 0.82, 0.72, 0.8))
-	if fresh:
-		var k := hs.fresh_t / maxf(float(hs.cfg.fresh_time), 0.01)
-		draw_rect(Rect2(x + 8, 54 * _k, 150, 6), Color(0.05, 0.04, 0.03, 0.8))
-		draw_rect(Rect2(x + 8, 54 * _k, 150 * k, 6), Color("#7fe3ff"))
-		draw_string(font, Vector2(x + 166, 62 * _k), Loc.t("свежая рука"), HORIZONTAL_ALIGNMENT_LEFT, 130 * _k, UiFont.px(18), Color("#7fe3ff"))
 
 ## A key drawn as a small key cap at `pos` (top left), so «I» or «J» never read
 ## as a bare stroke (review r2 D11). Static: other HUD pieces reuse it.

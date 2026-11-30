@@ -132,11 +132,8 @@ var _tap_strike: bool = false
 var _tap_dash: bool = false
 var _tap_flare: bool = false
 var _tap_sub: bool = false
-## Two hands and Перехват (overhaul plan Б-2, СВ-4): the second main weapon and
-## its timers. swap_now = the current swing is a Перехват (swap_strike).
+## Two hands (overhaul plan Б-2): the second main weapon and the swap cooldown.
 var hands: HandSwap
-var swap_now: bool = false
-var _swap_pending: bool = false
 var _tap_swap: bool = false
 ## Main weapon (weapons-and-loot §3.3). Injected by World; Меч-кладенец ★ if null.
 var weapon: Weapon
@@ -514,17 +511,11 @@ func _update_attack(dt: float, on_floor: bool) -> void:
 	var can_cancel := atk_t > 0.0 and atk_dir == "side" and not hit_set.is_empty() and in_recovery()
 	if atk_buf > 0.0 and dash_t <= 0.0 and (atk_t <= 0.0 or can_cancel):
 		atk_dir = "up" if _held(&"move_up") else ("down" if _held(&"move_down") and not on_floor else "side")
-		if _swap_pending:
-			atk_dir = "side"
 		combo = (combo % times.size()) + 1 if atk_dir == "side" and combo_t > 0.0 else 1
 		atk_t = float(times[combo - 1]) * (1.0 if atk_dir == "side" else Tune.f("vertical_strike_time_mult")) \
 			/ build.value("stribog_p", "swing", 1.0)
 		atk_dur = atk_t
 		combo_t = atk_t + Tune.f("combo_window")
-		swap_now = _swap_pending
-		_swap_pending = false
-		if hands and atk_dir == "side" and combo == times.size() and not swap_now:
-			hands.open_window(atk_t)
 		hit_set.clear()
 		slammed = false
 		_quaked = false
@@ -539,8 +530,8 @@ func _update_attack(dt: float, on_floor: bool) -> void:
 			powers.on_swing()
 		Events.hero_acted.emit(&"swing", float(combo))
 		if atk_dir == "side":
-			velocity.x += face * (float(b.lunge) + (float(HandSwap.strike_row(b).lunge) if swap_now else 0.0))
-			if combo == times.size() and not swap_now:
+			velocity.x += face * float(b.lunge)
+			if combo == times.size():
 				_start_fin_move(b)
 	if _mv_t > 0.0:
 		# the last tick covers only what is left; then the mover stops dead, or its
@@ -818,9 +809,6 @@ func _strike_hits() -> void:
 		# Crit by condition (overhaul plan Б-3).
 		var cm := CritRules.mult(crit_row(), crit_ctx(e))
 		base *= cm
-		# Перехват strike, else «свежая рука» (overhaul plan Б-2).
-		var ss := HandSwap.strike_row(b) if swap_now else {}
-		base *= float(ss.mult) if swap_now else (hands.dmg_mult() if hands else 1.0)
 		# Четыре лика: an enemy only behind the hero takes back_k (full with a both-sides weapon).
 		if back_strike() and weapon.mech() != "both_sides" and atk_dir == "side" and signf(e.position.x - position.x) != float(face):
 			base *= build.slot_value("strike", "back_k", 0.5)
@@ -837,9 +825,6 @@ func _strike_hits() -> void:
 			hit.mods["crit"] = true
 		hit.pierce = bool(b.get("pierce", false))
 		hit.stun = float(b.get("stun", 0.0))
-		if swap_now:
-			hit.stun = maxf(hit.stun, float(ss.stun))
-			hit.kb *= float(ss.kb)
 		if fin:
 			hit.stun = maxf(hit.stun, float(b.get("fin_stun", 0.0)))
 			hit.kb *= float(b.get("fin_kb_x", 1.0))
@@ -1035,7 +1020,7 @@ func _curse_blast(e: Enemy) -> void:
 
 # ---------------- weapon slots (weapons-and-loot §3.9) ----------------
 
-# ---------------- two hands and Перехват (overhaul plan Б-2, СВ-4) ----------------
+# ---------------- two hands (overhaul plan Б-2) ----------------
 
 ## Puts `w` into the empty second hand. False when the hand is taken (the
 ## caller drops `w`) or `w` is not a main weapon.
@@ -1046,10 +1031,8 @@ func take_spare(w: Weapon) -> bool:
 	weapon_changed.emit(Weapon.ARM)
 	return true
 
-## Trades the hands. `intercept` = a Перехват: the new weapon plays its
-## swap_strike at once (as its combo finisher). Outside the window the swing
-## in progress is cut and the combo starts over.
-func swap_hands(intercept: bool) -> void:
+## Trades the hands: the swing in progress is cut and the combo starts over.
+func swap_hands() -> void:
 	var w := weapon
 	weapon = hands.spare
 	hands.spare = w
@@ -1058,52 +1041,16 @@ func swap_hands(intercept: bool) -> void:
 	atk_t = 0.0
 	rage = 0.0
 	charging = false
-	swap_now = false
-	if intercept:
-		_swap_pending = true
-		atk_buf = maxf(atk_buf, Tune.f("strike_buffer"))
-		combo = maxi(1, (_body().get("mult", [1.0]) as Array).size() - 1)
-		combo_t = 1.0
 	weapon_changed.emit(Weapon.ARM)
 	queue_redraw()
 
 func _update_swap(dt: float) -> void:
 	if hands == null:
 		return
-	if _tap_swap:
-		var r := hands.press()
-		if not r.is_empty():
-			swap_hands(bool(r.intercept))
+	if _tap_swap and hands.press():
+		swap_hands()
 	_tap_swap = false
-	if hands.tick(dt, _held(&"swap"), amulet.charge if amulet else 0.0) == HandSwap.FLARE:
-		_swap_flare()
-
-## Перехват-зарница (СВ-4): spends flare_cost charge and releases a small Flare
-## (flare_scale of the shape, flare_dmg_k of the damage) of the amulet's shape
-## with the Flare-slot god's element.
-func _swap_flare() -> void:
-	var cost := float(hands.cfg.flare_cost)
-	if amulet == null or amulet.charge < cost or dead:
-		return
-	amulet.charge -= cost
-	var f := Flare.new()
-	f.setup(self, amulet.row, amulet.shape(), float(hands.cfg.flare_power), build.flare_element() if build else FlareElement.PURE)
-	f.size *= float(hands.cfg.flare_scale)
-	f.dmg *= float(hands.cfg.flare_dmg_k)
-	if world:
-		world.add_child(f)
-	elif get_parent():
-		get_parent().add_child(f)
-
-## «Перехват!» over the hero while hands.word_t lasts, ink outline, moonlit gold.
-func _draw_swap_word() -> void:
-	if hands == null or hands.word_t <= 0.0:
-		return
-	var a := clampf(hands.word_t / maxf(float(hands.cfg.word_time), 0.01) * 1.5, 0.0, 1.0)
-	var font: Font = UiFont.get_font()
-	var at := Vector2(-60, -H - 34 - (float(hands.cfg.word_time) - hands.word_t) * 40.0)
-	draw_string_outline(font, at, Loc.t("Перехват!"), HORIZONTAL_ALIGNMENT_CENTER, 120, UiFont.px(24), 6, Color(0.055, 0.04, 0.03, a))
-	draw_string(font, at, Loc.t("Перехват!"), HORIZONTAL_ALIGNMENT_CENTER, 120, UiFont.px(24), Color(1.0, 0.86, 0.45, a))
+	hands.tick(dt)
 
 ## Puts `w` into its slot and returns what was there (null if empty). Main:
 ## the combo resets; sub: the cooldown is cleared.
@@ -1325,7 +1272,7 @@ func _zhiva_wave() -> void:
 func _gain_hit(f: float) -> void:
 	if flare_t > 0.0 or amulet == null:
 		return
-	amulet.add_hit(f * (build.value("kindling", "charge", 1.0) if build else 1.0) * (hands.charge_mult() if hands else 1.0), weapon.charge())
+	amulet.add_hit(f * (build.value("kindling", "charge", 1.0) if build else 1.0), weapon.charge())
 
 ## Добивание (overhaul plan Б-1): killing a broken enemy gives i-frames,
 ## amulet charge and a light shard (heal). Numbers: tuning.json "break".
@@ -1660,7 +1607,6 @@ const GLOW := Color("#ffd27a")
 
 func _draw() -> void:
 	_draw_parry()
-	_draw_swap_word()
 	if visual != null:
 		# Until each weapon has its rig sprite, the weapon and chain bolts stay
 		# procedural over the rig (the rig's own stick sprite is hidden).
