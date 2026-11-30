@@ -1,7 +1,7 @@
-  rune taken: kupala_s (offer ["kupala_s", "kupala_a", "kupala_f"])
+  rune taken: stribog_a (offer ["stribog_a", "stribog_f", "stribog_s"])
 OK   the run starts on a graph level
   dangerous door: fork 2 gate 3 -> vodyanoy
-  fork 2 gates: heal , arms , miniboss 
+  fork 2 gates: arms , meet , miniboss 
   mini-boss vodyanoy waits in room 25
   gate 3 of fork 2 entered: { "type": "miniboss", "god": "", "id": "vodyanoy" }, others closed by roots
 tier 1: vodyanoy in room 25
@@ -27,18 +27,18 @@ screenshot arena-1-vodyanoy-lowest-floor.png
   trophy vodyanoy arms the lair boss kikimora
   enter lair tier 1 room 3 (w 2200, packs 0), reward {  }, hp 100000
 OK   tier 1: the lair holds its boss
-  bark lair: Сюда. Он ждёт.
-  arms drop (boss): sub sling ★★☆ [], pity { "e": 1, "l": 1 }
+  bark lair: Ну, здравствуй, хозяин.
+  arms drop (boss): sub totem ★☆☆ [], pity { "e": 0, "l": 1 }
   boss kikimora killed: +40 embers
 OK   tier 1 kikimora: the finisher plays to its end on interact
 OK   tier 1 kikimora: control is back after the finisher (scripted false, scene <null>, paused false)
   cleared lair 3 -> reward { "type": "lair", "god": "" } at x 1550 (room w 2200)
 OK   tier 1 kikimora: the lair clears after the finisher (phase reward)
 screenshot arena-1-kikimora-after.png
-  lair gods offered: ["stribog", "veles", "perun"]
-  lair god chosen: stribog (of ["stribog", "veles", "perun"])
-  god voice stribog: Не держись за землю.
-  rune taken: stribog_a (offer ["stribog_a", "stribog_f", "stribog_p"])
+  lair gods offered: ["perun", "veles", "stribog"]
+  lair god chosen: perun (of ["perun", "veles", "stribog"])
+  god voice perun: Бей, пока гремит. Потом поздно.
+  rune taken: perun_s (offer ["perun_s", "perun_a", "perun_p"])
   doors (since_god 0, gap_need 2): Привал
 OK   tier 1 kikimora: the doors open after the reward (phase doors, 1 doors)
 OK   tier 1 kikimora: the hero is in the frame at every door []
@@ -78,18 +78,18 @@ screenshot arena-2-leshy-lowest-floor.png
   trophy leshy arms the lair boss likho
   enter lair tier 2 room 3 (w 2200, packs 0), reward {  }, hp 100000
 OK   tier 2: the lair holds its boss
-  bark lair: Хозяин дома. Постучу.
-  arms drop (boss): sub javelin ★★★ [s_twice], pity { "e": 2, "l": 2 }
+  bark lair: Сюда. Он ждёт.
+  arms drop (boss): sub axes ★☆☆ [], pity { "e": 1, "l": 2 }
   boss likho killed: +40 embers
 OK   tier 2 likho: the finisher plays to its end on interact
 OK   tier 2 likho: control is back after the finisher (scripted false, scene <null>, paused false)
   cleared lair 3 -> reward { "type": "lair", "god": "" } at x 1550 (room w 2200)
 OK   tier 2 likho: the lair clears after the finisher (phase reward)
 screenshot arena-2-likho-after.png
-  lair gods offered: ["veles", "stribog", "kupala"]
-  lair god chosen: veles (of ["veles", "stribog", "kupala"])
-  god voice veles: Мёртвые мои. Ты пока нет.
-  rune taken: veles_d (offer ["veles_d", "veles_p", "veles_s"])
+  lair gods offered: ["stribog", "veles", "perun"]
+  lair god chosen: stribog (of ["stribog", "veles", "perun"])
+  god voice stribog: Что взял, отпусти. Что отпустил, забудь.
+  rune taken: stribog_d (offer ["stribog_d", "stribog_f", "stribog_s"])
   doors (since_god 0, gap_need 1): Привал
 OK   tier 2 likho: the doors open after the reward (phase doors, 1 doors)
 OK   tier 2 likho: the hero is in the frame at every door []
@@ -125,23 +125,23 @@ OK   tier 3 metelitsa: the level goes on after the shrine (phase level)
 OK   tier 3 metelitsa: the hero is in the frame on all 20 floor spots of the trail rooms [31, 32]
 screenshot arena-3-metelitsa-lowest-floor.png
   lair door entered
-  boss morena light window 4.0 s (n_weak 2)
+  boss morena light window 3.5 s (n_weak 1)
   trophy metelitsa arms the lair boss morena
   enter lair tier 3 room 3 (w 2200, packs 0), reward {  }, hp 100000
 OK   tier 3: the lair holds its boss
-  bark lair: Ну, здравствуй, хозяин.
-  arms drop (boss): arm batog ★★★ [a_boss], pity { "e": 3, "l": 3 }
+  bark lair: Чую его. Большой.
+  arms drop (boss): arm jumphammer ★★★ [a_stribog], pity { "e": 2, "l": 3 }
   boss morena killed: +40 embers
 OK   tier 3 morena: the finisher plays to its end on interact
 OK   tier 3 morena: control is back after the finisher (scripted false, scene <null>, paused false)
   cleared lair 3 -> reward { "type": "lair", "god": "" } at x 1550 (room w 2200)
 OK   tier 3 morena: the lair clears after the finisher (phase reward)
 screenshot arena-3-morena-after.png
-  lair gods offered: ["veles", "kupala", "perun"]
-  lair god chosen: veles (of ["veles", "kupala", "perun"])
-  god voice veles: Корову ведут за рога, врага за слабину.
-  rune taken: veles_a (offer ["veles_a", "veles_f", "veles_s"])
-  doors (since_god 0, gap_need 2): Привал
+  lair gods offered: ["veles", "perun", "kupala"]
+  lair god chosen: veles (of ["veles", "perun", "kupala"])
+  god voice veles: Мёртвые мои. Ты пока нет.
+  rune taken: veles_f (offer ["veles_f", "veles_s", "veles_a"])
+  doors (since_god 0, gap_need 1): Привал
 OK   tier 3 morena: the doors open after the reward (phase doors, 1 doors)
 OK   tier 3 morena: the hero is in the frame at every door []
 screenshot arena-3-morena-doors.png
@@ -150,7 +150,7 @@ screenshot arena-3-morena-doors.png
   haven weakness: Говорят про Змей Горыныч: Змея рубят громом Перуна, а солью присыпают раны, чтобы головы не росли. Огонь ему родня.
 Горыныча раскрывают в свете: Перун, соль, Вспышка.
   haven: healed +0 to 100, save written true to user://ci_arena-exit.json
-  doors (since_god 0, gap_need 2): Дальше: Калинов мост, Тёмная тропа, На заставу с добычей (E дважды)
+  doors (since_god 0, gap_need 1): Дальше: Калинов мост, Тёмная тропа, На заставу с добычей (E дважды)
 OK   tier 3 morena: interact at a door leads on (stage lair -> haven)
   enter level tier 4 seed 304389271: 39 rooms, 2 forks (2,2 trails), 19 packs, 6 chests, attempts 1, reward 1 {  }
   dangerous door: fork 2 gate 2 -> solovey
@@ -176,22 +176,22 @@ OK   tier 4 solovey: the level goes on after the shrine (phase level)
 OK   tier 4 solovey: the hero is in the frame on all 20 floor spots of the trail rooms [22, 23]
 screenshot arena-4-solovey-lowest-floor.png
   lair door entered
-  boss gorynych light window 3.5 s (n_weak 1)
+  boss gorynych light window 4.0 s (n_weak 2)
   trophy solovey arms the lair boss gorynych
   enter lair tier 4 room 3 (w 1280, packs 0), reward {  }, hp 100000
 OK   tier 4: the lair holds its boss
-  bark lair: Чую его. Большой.
-  arms drop (boss): sub javelin ★★★ [s_cd], pity { "e": 4, "l": 4 }
+  bark lair: Хозяин дома. Постучу.
+  arms drop (boss): arm batog ★★☆ [], pity { "e": 3, "l": 4 }
   boss gorynych killed: +40 embers
 OK   tier 4 gorynych: the finisher plays to its end on interact
 OK   tier 4 gorynych: control is back after the finisher (scripted false, scene <null>, paused false)
   cleared lair 3 -> reward { "type": "lair", "god": "" } at x 630 (room w 1280)
 OK   tier 4 gorynych: the lair clears after the finisher (phase reward)
 screenshot arena-4-gorynych-after.png
-  lair gods offered: ["veles", "stribog", "kupala"]
-  lair god chosen: veles (of ["veles", "stribog", "kupala"])
-  god voice veles: Пасу и тех, кто ушёл, и тех, кто бродит.
-  rune taken: veles_f (offer ["veles_f", "veles_p", "veles_s"])
+  lair gods offered: ["stribog", "veles", "kupala"]
+  lair god chosen: stribog (of ["stribog", "veles", "kupala"])
+  god voice stribog: Свистит? Значит, мимо тебя.
+  rune taken: stribog_s (offer ["stribog_s", "stribog_p", "stribog_f"])
   doors (since_god 0, gap_need 1): Привал
 OK   tier 4 gorynych: the doors open after the reward (phase doors, 1 doors)
 OK   tier 4 gorynych: the hero is in the frame at every door []

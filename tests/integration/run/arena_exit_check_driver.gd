@@ -216,6 +216,10 @@ func _enter_tier(tier: int) -> void:
 	_d.run.room_k = 1
 	_d.run.reward = {}
 	_d.run.hp = _d.run.max_hp
+	# The Перекрёсток door takes the dangerous door's fork when it rolls on the
+	# last fork (RunDirector._place_mb_door): mark it seen, so every tier keeps its Хозяин.
+	if not tier in _d.run.cross_tiers:
+		_d.run.cross_tiers.append(tier)
 	_d.enter_room()
 	await _wait(func() -> bool: return _d.screen != null or (_d.phase == "level" and _d.flow != null), 600)
 	await _take_screens()
