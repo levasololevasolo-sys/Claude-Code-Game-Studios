@@ -107,7 +107,7 @@ var first_run: bool = false
 var hero_armor: Dictionary = {}
 
 ## Flags that start the old single-room checks instead of a run.
-const LEGACY_FLAGS: Array[String] = ["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--light-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--finisher-check=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--bestiary-check=", "--frost-check=", "--vfx-check=", "--outfit-check=", "--hero-v2-check=", "--boss-fight=", "--uptime-probe=", "--crossroads-check=", "--wave2-check=", "--lore-check=", "--encounter-check=", "--feel-check=", "--miniboss-check=", "--gods3-check=", "--meet-check=", "--features-check=", "--late-chunks-check=", "--phase-fx-check="]
+const LEGACY_FLAGS: Array[String] = ["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--light-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--finisher-check=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--bestiary-check=", "--frost-check=", "--vfx-check=", "--outfit-check=", "--hero-v2-check=", "--boss-fight=", "--uptime-probe=", "--crossroads-check=", "--wave2-check=", "--lore-check=", "--encounter-check=", "--feel-check=", "--miniboss-check=", "--gods3-check=", "--meet-check=", "--features-check=", "--late-chunks-check=", "--phase-fx-check=", "--boss-fx-check="]
 
 ## Base camera offset (shake rides on it). The framing (the hero below centre,
 ## look-ahead, fall lead) is CameraFollow's, tuned in visuals.json "camera".
@@ -275,6 +275,10 @@ func _ready() -> void:
 			var pfx: Node = (load("res://tests/integration/enemies/phase_fx_check_driver.gd") as GDScript).new()
 			pfx.set("out_dir", a.trim_prefix("--phase-fx-check="))
 			add_child(pfx)
+		elif a.begins_with("--boss-fx-check="):  # painted boss projectiles and effects (FX_ORDER.md)
+			var bfx: Node = (load("res://tests/integration/enemies/boss_fx_check_driver.gd") as GDScript).new()
+			bfx.set("out_dir", a.trim_prefix("--boss-fx-check="))
+			add_child(bfx)
 		elif a.begins_with("--miniboss-check="):  # redesign БС-1
 			var mbc: Node = (load("res://tests/integration/enemies/miniboss_check_driver.gd") as GDScript).new()
 			mbc.set("out_dir", a.trim_prefix("--miniboss-check="))

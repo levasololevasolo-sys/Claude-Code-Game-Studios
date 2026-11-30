@@ -52,3 +52,17 @@ func test_killed_bloat_bursts_after_death_fuse() -> void:
 		e._dead_tick(EnemyFixtures.DT)
 		n += 1
 	assert_float(n * EnemyFixtures.DT).is_equal_approx(0.35, EnemyFixtures.DT + 0.001)
+
+## Balance thread 2026-11-30: a killed bloat must telegraph its delayed blast
+## (it was the top «death without a wind-up» in the honest series).
+func test_killed_bloat_winds_up_for_the_whole_death_fuse() -> void:
+	var e := _bloat()
+	e.hurt(Hit.make(Hit.Kind.STRIKE, 999.0, 900.0, 0.0))
+	var n := 0
+	while not e.exploded and n < 600:
+		e._dead_tick(EnemyFixtures.DT)
+		if not e.exploded:
+			assert_bool(e.is_winding()).is_true()
+		n += 1
+	assert_bool(e.exploded).is_true()
+	assert_bool(e.is_winding()).is_false()

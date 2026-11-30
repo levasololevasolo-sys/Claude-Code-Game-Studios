@@ -1,0 +1,719 @@
+{
+ "_note": "Boss effect strips cut by tools/asset-pipeline/navart/boss_fx.py from the cloud sheets (art-requests/boss-redraw/FX_ORDER.md). frames = cells in the strip, cell = [w, h] px, phases = [name, count] runs of frames in order, k = game px per strip px.",
+ "gorynych": {
+  "fire_breath": {
+   "cell": [
+    237,
+    124
+   ],
+   "frames": 9,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/gorynych/fire_breath.png",
+   "phases": [
+    [
+     "loop",
+     6
+    ],
+    [
+     "out",
+     3
+    ]
+   ]
+  },
+  "fire_pool": {
+   "cell": [
+    203,
+    180
+   ],
+   "frames": 7,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/gorynych/fire_pool.png",
+   "phases": [
+    [
+     "loop",
+     4
+    ],
+    [
+     "out",
+     3
+    ]
+   ]
+  },
+  "fireball": {
+   "cell": [
+    196,
+    180
+   ],
+   "frames": 8,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/gorynych/fireball.png",
+   "phases": [
+    [
+     "fall",
+     4
+    ],
+    [
+     "hit",
+     4
+    ]
+   ]
+  },
+  "tail_sweep": {
+   "cell": [
+    358,
+    196
+   ],
+   "frames": 4,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/gorynych/tail_sweep.png",
+   "phases": []
+  }
+ },
+ "kikimora": {
+  "bog_wave": {
+   "cell": [
+    220,
+    97
+   ],
+   "frames": 7,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/kikimora/bog_wave.png",
+   "phases": [
+    [
+     "in",
+     3
+    ],
+    [
+     "out",
+     4
+    ]
+   ]
+  },
+  "glob": {
+   "cell": [
+    172,
+    97
+   ],
+   "frames": 9,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/kikimora/glob.png",
+   "phases": [
+    [
+     "fly",
+     4
+    ],
+    [
+     "hit",
+     5
+    ]
+   ]
+  },
+  "ripple": {
+   "cell": [
+    378,
+    210
+   ],
+   "frames": 4,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/kikimora/ripple.png",
+   "phases": []
+  },
+  "spindle": {
+   "cell": [
+    152,
+    95
+   ],
+   "frames": 9,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/kikimora/spindle.png",
+   "phases": [
+    [
+     "fly",
+     4
+    ],
+    [
+     "hit",
+     5
+    ]
+   ]
+  },
+  "strand": {
+   "cell": [
+    117,
+    146
+   ],
+   "frames": 4,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/kikimora/strand.png",
+   "phases": []
+  },
+  "tow_pendulum": {
+   "cell": [
+    248,
+    350
+   ],
+   "frames": 4,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/kikimora/tow_pendulum.png",
+   "phases": []
+  }
+ },
+ "koschei": {
+  "bone_scatter": {
+   "cell": [
+    232,
+    169
+   ],
+   "frames": 6,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/koschei/bone_scatter.png",
+   "phases": []
+  },
+  "bone_shot": {
+   "cell": [
+    302,
+    114
+   ],
+   "frames": 9,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/koschei/bone_shot.png",
+   "phases": [
+    [
+     "fly",
+     4
+    ],
+    [
+     "hit",
+     5
+    ]
+   ]
+  },
+  "bone_spear": {
+   "cell": [
+    209,
+    172
+   ],
+   "frames": 7,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/koschei/bone_spear.png",
+   "phases": [
+    [
+     "in",
+     3
+    ],
+    [
+     "loop",
+     1
+    ],
+    [
+     "out",
+     3
+    ]
+   ]
+  },
+  "dash_trail": {
+   "cell": [
+    420,
+    137
+   ],
+   "frames": 4,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/koschei/dash_trail.png",
+   "phases": []
+  },
+  "grave_breath": {
+   "cell": [
+    206,
+    145
+   ],
+   "frames": 7,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/koschei/grave_breath.png",
+   "phases": [
+    [
+     "loop",
+     4
+    ],
+    [
+     "out",
+     3
+    ]
+   ]
+  },
+  "sword_arc": {
+   "cell": [
+    257,
+    177
+   ],
+   "frames": 4,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/koschei/sword_arc.png",
+   "phases": []
+  }
+ },
+ "likho": {
+  "gaze_beam": {
+   "cell": [
+    153,
+    75
+   ],
+   "frames": 10,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/likho/gaze_beam.png",
+   "phases": [
+    [
+     "in",
+     3
+    ],
+    [
+     "loop",
+     4
+    ],
+    [
+     "out",
+     3
+    ]
+   ]
+  },
+  "gaze_hit": {
+   "cell": [
+    265,
+    161
+   ],
+   "frames": 5,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/likho/gaze_hit.png",
+   "phases": []
+  },
+  "land_crack": {
+   "cell": [
+    259,
+    174
+   ],
+   "frames": 4,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/likho/land_crack.png",
+   "phases": []
+  },
+  "shock_wave": {
+   "cell": [
+    262,
+    168
+   ],
+   "frames": 7,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/likho/shock_wave.png",
+   "phases": [
+    [
+     "loop",
+     4
+    ],
+    [
+     "out",
+     3
+    ]
+   ]
+  },
+  "woe": {
+   "cell": [
+    159,
+    191
+   ],
+   "frames": 10,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/likho/woe.png",
+   "phases": [
+    [
+     "in",
+     3
+    ],
+    [
+     "loop",
+     4
+    ],
+    [
+     "hit",
+     3
+    ]
+   ]
+  }
+ },
+ "morena": {
+  "breath": {
+   "cell": [
+    240,
+    217
+   ],
+   "frames": 7,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/morena/breath.png",
+   "phases": [
+    [
+     "loop",
+     4
+    ],
+    [
+     "out",
+     3
+    ]
+   ]
+  },
+  "ice_clone": {
+   "cell": [
+    189,
+    155
+   ],
+   "frames": 4,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/morena/ice_clone.png",
+   "phases": []
+  },
+  "ice_pillar": {
+   "cell": [
+    197,
+    189
+   ],
+   "frames": 7,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/morena/ice_pillar.png",
+   "phases": [
+    [
+     "in",
+     3
+    ],
+    [
+     "loop",
+     1
+    ],
+    [
+     "out",
+     3
+    ]
+   ]
+  },
+  "ice_spikes": {
+   "cell": [
+    223,
+    147
+   ],
+   "frames": 7,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/morena/ice_spikes.png",
+   "phases": [
+    [
+     "in",
+     3
+    ],
+    [
+     "loop",
+     1
+    ],
+    [
+     "out",
+     3
+    ]
+   ]
+  },
+  "scythe_arc": {
+   "cell": [
+    283,
+    232
+   ],
+   "frames": 4,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/morena/scythe_arc.png",
+   "phases": []
+  },
+  "snow_burst": {
+   "cell": [
+    361,
+    259
+   ],
+   "frames": 4,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/morena/snow_burst.png",
+   "phases": []
+  },
+  "spear": {
+   "cell": [
+    151,
+    153
+   ],
+   "frames": 10,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/morena/spear.png",
+   "phases": [
+    [
+     "fall",
+     3
+    ],
+    [
+     "hit",
+     4
+    ],
+    [
+     "end",
+     3
+    ]
+   ]
+  }
+ },
+ "viy": {
+  "dead_hands": {
+   "cell": [
+    170,
+    167
+   ],
+   "frames": 9,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/viy/dead_hands.png",
+   "phases": [
+    [
+     "in",
+     3
+    ],
+    [
+     "loop",
+     3
+    ],
+    [
+     "out",
+     3
+    ]
+   ]
+  },
+  "fist_quake": {
+   "cell": [
+    380,
+    290
+   ],
+   "frames": 4,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/viy/fist_quake.png",
+   "phases": []
+  },
+  "gaze": {
+   "cell": [
+    204,
+    93
+   ],
+   "frames": 10,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/viy/gaze.png",
+   "phases": [
+    [
+     "in",
+     3
+    ],
+    [
+     "loop",
+     4
+    ],
+    [
+     "out",
+     3
+    ]
+   ]
+  },
+  "grave_slab": {
+   "cell": [
+    348,
+    240
+   ],
+   "frames": 4,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/viy/grave_slab.png",
+   "phases": [
+    [
+     "whole",
+     1
+    ],
+    [
+     "crack",
+     3
+    ]
+   ]
+  }
+ },
+ "vodyanoy": {
+  "drowned_rise": {
+   "cell": [
+    304,
+    195
+   ],
+   "frames": 4,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/vodyanoy/drowned_rise.png",
+   "phases": []
+  },
+  "splash": {
+   "cell": [
+    288,
+    184
+   ],
+   "frames": 4,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/vodyanoy/splash.png",
+   "phases": []
+  },
+  "water_column": {
+   "cell": [
+    203,
+    196
+   ],
+   "frames": 9,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/vodyanoy/water_column.png",
+   "phases": []
+  },
+  "whirl": {
+   "cell": [
+    227,
+    174
+   ],
+   "frames": 7,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/vodyanoy/whirl.png",
+   "phases": [
+    [
+     "loop",
+     4
+    ],
+    [
+     "out",
+     3
+    ]
+   ]
+  }
+ },
+ "yaga": {
+  "broom_fire": {
+   "cell": [
+    156,
+    120
+   ],
+   "frames": 7,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/yaga/broom_fire.png",
+   "phases": [
+    [
+     "loop",
+     4
+    ],
+    [
+     "out",
+     3
+    ]
+   ]
+  },
+  "crow": {
+   "cell": [
+    152,
+    139
+   ],
+   "frames": 7,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/yaga/crow.png",
+   "phases": [
+    [
+     "fly",
+     4
+    ],
+    [
+     "hit",
+     3
+    ]
+   ]
+  },
+  "flask": {
+   "cell": [
+    180,
+    115
+   ],
+   "frames": 7,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/yaga/flask.png",
+   "phases": [
+    [
+     "fly",
+     3
+    ],
+    [
+     "hit",
+     4
+    ]
+   ]
+  },
+  "pestle_wave": {
+   "cell": [
+    178,
+    123
+   ],
+   "frames": 7,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/yaga/pestle_wave.png",
+   "phases": [
+    [
+     "loop",
+     4
+    ],
+    [
+     "out",
+     3
+    ]
+   ]
+  },
+  "puddle": {
+   "cell": [
+    147,
+    96
+   ],
+   "frames": 9,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/yaga/puddle.png",
+   "phases": [
+    [
+     "in",
+     3
+    ],
+    [
+     "loop",
+     3
+    ],
+    [
+     "out",
+     3
+    ]
+   ]
+  },
+  "stomp_dust": {
+   "cell": [
+    426,
+    332
+   ],
+   "frames": 4,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/yaga/stomp_dust.png",
+   "phases": []
+  },
+  "window_shot": {
+   "cell": [
+    158,
+    124
+   ],
+   "frames": 6,
+   "k": 0.5,
+   "path": "res://assets/art/fx/bosses/yaga/window_shot.png",
+   "phases": [
+    [
+     "fly",
+     4
+    ],
+    [
+     "hit",
+     2
+    ]
+   ]
+  }
+ }
+}

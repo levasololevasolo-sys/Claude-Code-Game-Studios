@@ -611,10 +611,18 @@ func _ng_fire(id: String, hp_pos: Vector2) -> void:
 		_:
 			_rest(0.0)
 
+## The painted effect for a shared move role (breath, spear, arc, land, clone,
+## pillar): Морена's names; Кощей overrides with his own (KoscheiBoss).
+func fxn(role: String) -> String:
+	return String({ "breath": "breath", "spear": "spear", "arc": "scythe_arc", "land": "snow_burst",
+		"clone": "ice_clone", "pillar": "ice_pillar" }.get(role, ""))
+
 func _land() -> void:
 	var i := pillar_near(pillars, position.x, stat("pillar_hit_r"))
 	st = "stuck"
+	fx_burst(fxn("land"), Vector2(position.x, ground() + 8.0), "", BossFx.FOOT, 150.0)
 	if i >= 0:
+		fx_burst(fxn("pillar"), Vector2(pillars[i], ground() + 6.0), "out", BossFx.FOOT, stat("pillar_h") * 1.1)
 		pillars.remove_at(i)
 		pillar_breaks += 1
 		t = stat("dive_stuck_pillar")
@@ -654,6 +662,7 @@ func _tick_hazards(dt: float, hp_pos: Vector2) -> void:
 			"clone":
 				if not hz.hit and hz.t >= float(hz.warn):
 					hz.hit = true
+					fx_burst(fxn("clone"), Vector2(float(hz.x), float(hz.y) + 6.0), "", BossFx.FOOT, h * 1.05, hp_pos.x < float(hz.x), 10.0)
 					var c := Vector2(float(hz.x), float(hz.y) - h * 0.5)
 					var dir := 1 if hp_pos.x >= float(hz.x) else -1
 					if _sweep_hits(c, dir, float(hz.get("r", stat("scythe_r") * stat("mirror_r_k"))), hc) and _hero_open():
@@ -759,6 +768,8 @@ func _draw_fx() -> void:
 			_fx.draw_colored_polygon(pts, Color(th, LairBoss.zone_fill(k)))
 			_fx.draw_polyline(pts + PackedVector2Array([o]), Color(0.03, 0.0, 0.0, 0.9), 7.0)
 			_fx.draw_polyline(pts + PackedVector2Array([o]), th, 4.0)
+		elif _draw_breath_art(o, len, half):
+			pass
 		else:
 			_fx.draw_colored_polygon(pts, Color(Color("#e8f6ff"), 0.55))
 			for i in 7:
@@ -779,8 +790,12 @@ func _draw_fx() -> void:
 			_fx.draw_arc(cc, r, a0, a0 + PI * face, 24, Color(0.03, 0.0, 0.0, 0.9), 7.0)
 			_fx.draw_arc(cc, r, a0, a0 + PI * face, 24, LairBoss.threat_col(t), 4.0)
 		else:
-			_fx.draw_arc(cc, r, a0, a0 + PI * face, 24, Color("#f3f8ff"), 14.0)
-			_fx.draw_arc(cc, r - 10.0, a0, a0 + PI * face, 24, Color(ice, 0.8), 6.0)
+			var ar := BossFx.row(fx_id(), fxn("arc"))
+			var ak := 1.0 - clampf(t / maxf(stat("scythe_time"), 0.01), 0.0, 1.0)
+			if not BossFx.draw(_fx, fx_id(), fxn("arc"), BossFx.frame_k(ar, "", ak), cc + Vector2(face * r * 0.25, 0.0),
+					r * 1.7, 0.0, face < 0, BossFx.MID):
+				_fx.draw_arc(cc, r, a0, a0 + PI * face, 24, Color("#f3f8ff"), 14.0)
+				_fx.draw_arc(cc, r - 10.0, a0, a0 + PI * face, 24, Color(ice, 0.8), 6.0)
 	var warn := stat("spear_warn")
 	for hz: Dictionary in hazards:
 		var hx := float(hz.x)
@@ -800,6 +815,8 @@ func _draw_fx() -> void:
 				else:
 					var k4 := clampf((tt - warn) / float(hz.get("act", stat("spear_act"))), 0.0, 1.0)
 					var tip := lerpf(top + 46.0, ground, minf(k4 * 2.5, 1.0))
+					if _draw_spear_art(hx, tip, k4, ground):
+						continue
 					_fx.draw_colored_polygon(PackedVector2Array([Vector2(hx - sw * 0.4, tip - 90.0), Vector2(hx, tip), Vector2(hx + sw * 0.4, tip - 90.0)]), Color("#e8f6ff"))
 					_fx.draw_polyline(PackedVector2Array([Vector2(hx - sw * 0.4, tip - 90.0), Vector2(hx, tip), Vector2(hx + sw * 0.4, tip - 90.0)]), ice, 2.0)
 			"clone":
@@ -816,6 +833,34 @@ func _draw_fx() -> void:
 					_fx.draw_circle(cc2, r2, Color(threat, LairBoss.zone_fill(k5) * 0.5))
 					_fx.draw_arc(cc2, r2, 0.0, TAU, 32, Color(0.03, 0.0, 0.0, 0.9), 7.0)
 				_fx.draw_arc(cc2, r2, 0.0, TAU, 32, LairBoss.threat_col(float(hz.warn) - float(hz.t)) if not hz.hit else Color("#f3f8ff"), 4.0 if not hz.hit else 12.0)
+
+## The painted breath stretched along the cone from the mouth (its strip runs
+## from the cell's left edge to the right). False when there is no art.
+func _draw_breath_art(o: Vector2, len: float, half: float) -> bool:
+	var br := BossFx.row(fx_id(), fxn("breath"))
+	if br.is_empty():
+		return false
+	var cell: Array = br.get("cell", [1, 1])
+	var dv := Vector2.from_angle(breath_ang)
+	# as tall as the cone is wide at its end, but no wider than its length
+	var hgt := minf(2.0 * len * tan(half) * 1.1, len * float(cell[1]) / float(cell[0]))
+	var f := BossFx.frame_loop(br, "loop", anim, 10.0)
+	return BossFx.draw(_fx, fx_id(), fxn("breath"), f, o, hgt, BossFx.rot_for(dv), BossFx.flip_for(dv), Vector2(0.0, 0.5))
+
+## The painted spear: Морена's icicle falls from the ceiling (its tip at `tip`)
+## and bursts on the floor; Кощей's bone spear rises out of the floor over the
+## whole blow (k 0..1). False when there is no art.
+func _draw_spear_art(x: float, tip: float, k: float, ground_y: float) -> bool:
+	var n := fxn("spear")
+	var r := BossFx.row(fx_id(), n)
+	if r.is_empty():
+		return false
+	if BossFx.span(r, "fall").y > 0 and BossFx.span(r, "fall") != BossFx.span(r, ""):
+		if k < 0.4:
+			return BossFx.draw(_fx, fx_id(), n, BossFx.frame_k(r, "fall", k / 0.4), Vector2(x, tip + 10.0), 190.0)
+		return BossFx.draw(_fx, fx_id(), n, BossFx.frame_k(r, "hit", (k - 0.4) / 0.6), Vector2(x, ground_y + 8.0), 190.0)
+	var fr := BossFx.frame_k(r, "", k)
+	return BossFx.draw(_fx, fx_id(), n, fr, Vector2(x, ground_y + 8.0), 200.0)
 
 # ---------------- Навья стадия «Зимняя Морена» (navi-turns.md §3.6) ----------------
 # - Ледяной лес: six spear shadows around the hero (he stands between two);
