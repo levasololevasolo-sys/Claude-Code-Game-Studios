@@ -17,6 +17,7 @@ const DAWN: Color = Color("#ffd9a0")
 const DEFAULTS: Dictionary = {
 	"deadline_base": 150.0, "deadline_per_tier": 15.0, "deadline_min": 150.0, "deadline_max": 210.0,
 	"hut_dx": -260.0, "reach": 90.0, "stun": 1.5, "wave_r": 2200.0, "wave_speed": 1800.0,
+	"from_run": 1,
 }
 
 ## Emitted at each crow (1..3).
@@ -53,6 +54,11 @@ static func crows_due(time: float, dl: float) -> int:
 	if dl <= 0.0:
 		return 3
 	return clampi(int(floor(time * 3.0 / dl + 1.0e-6)), 0, 3)
+
+## True when the hut stands in a run of a save with `n_runs` finished runs:
+## from c.from_run on (1 = never in the first run). Pure.
+static func stands(n_runs: int, c: Dictionary) -> bool:
+	return n_runs >= int(c.get("from_run", 1))
 
 ## True when `time` is before the third crow.
 static func is_in_time(time: float, dl: float) -> bool:

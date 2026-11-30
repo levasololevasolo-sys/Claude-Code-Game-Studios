@@ -25,6 +25,16 @@ func test_in_time_only_before_the_third_crow() -> void:
 	assert_bool(RoosterHut.is_in_time(179.9, 180.0)).is_true()
 	assert_bool(RoosterHut.is_in_time(180.0, 180.0)).is_false()
 
+func test_no_hut_in_the_first_run() -> void:
+	var c: Dictionary = Tune.data.rooster
+	assert_bool(RoosterHut.stands(0, c)).is_false()
+	assert_bool(RoosterHut.stands(1, c)).is_true()
+	assert_bool(RoosterHut.stands(5, c)).is_true()
+
+func test_from_run_sets_the_threshold() -> void:
+	assert_bool(RoosterHut.stands(0, { "from_run": 0 })).is_true()
+	assert_bool(RoosterHut.stands(2, { "from_run": 3 })).is_false()
+
 func test_clock_reads_minutes_and_seconds() -> void:
 	assert_str(RoosterHut.clock(134.2)).is_equal("2:15")
 	assert_str(RoosterHut.clock(-3.0)).is_equal("0:00")
