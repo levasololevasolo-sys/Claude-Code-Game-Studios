@@ -35,7 +35,6 @@ var lair_pos: Vector2 = Vector2.ZERO
 var hut: RoosterHut
 var minimap: Minimap
 var cur_room: int = -1
-var _cam_margins: Vector2 = Vector2.ZERO
 var _base_dark: float = -1.0
 var _map_hold: float = 0.0
 var _full: Minimap
@@ -135,8 +134,6 @@ func setup(p_world: World) -> void:
 	add_child(layer)
 	if world.darkness:
 		_base_dark = world.darkness.base
-	if world.cam:
-		_cam_margins = Vector2(world.cam.drag_top_margin, world.cam.drag_bottom_margin)
 	_update_room()
 
 ## Level cells of socket `s` of a LevelGen room dictionary.
@@ -239,43 +236,15 @@ func _update_room() -> void:
 	var r: Dictionary = level.rooms[ri]
 	if world.darkness and _base_dark >= 0.0:
 		world.darkness.base = minf(0.97, _base_dark + float(_lv("depth_dark", 0.05)) * int(r.band))
-	if world.cam:
-		# Shafts read better with half the vertical dead zone (§3.5).
-		var k := 0.5 if String(r.kind) == "shaft" else 1.0
-		world.cam.drag_top_margin = _cam_margins.x * k
-		world.cam.drag_bottom_margin = _cam_margins.y * k
+	if world.cam_follow:
+		# Shafts read better with half the dead zone (§3.5). The view keeps to
+		# the room (review r2 D2), but CameraFollow's frame guard beats it.
+		world.cam_follow.dead_k = 0.5 if String(r.kind) == "shaft" else 1.0
 		var edge := float(_lv("cam_room_margin", 120))
-		room_limits(world.cam, lr.room_rect(ri).grow_individual(edge, 0.0, edge, 0.0), get_viewport_rect().size / world.cam.zoom)
+		world.cam_follow.bounds = lr.room_rect(ri).grow_individual(edge, 0.0, edge, 0.0)
 	for fi in forks.size():
 		if int(forks[fi].room) == ri:
 			fork_entered.emit(fi)
-
-## Holds the camera inside room `r` (world px) for a view of `view` world px
-## (review r2 D2: the camera roamed over the solid filler round a room, so most
-## of the first frame was grey stone). A room narrower or shorter than the view
-## is centred on that axis. The limits slide (limit_smoothed) between rooms.
-static func room_limits(cam: Camera2D, r: Rect2, view: Vector2) -> void:
-	var lim := cam_limits(r, view)
-	cam.limit_smoothed = true
-	cam.limit_left = lim.position.x
-	cam.limit_top = lim.position.y
-	cam.limit_right = lim.end.x
-	cam.limit_bottom = lim.end.y
-
-## The limit rect for room `r` and view size `view`: `r` itself, widened round
-## its centre on an axis where it is smaller than the view. Pure (tested).
-static func cam_limits(r: Rect2, view: Vector2) -> Rect2i:
-	var x0 := r.position.x
-	var x1 := r.end.x
-	if r.size.x < view.x:
-		x0 = r.get_center().x - view.x / 2.0
-		x1 = x0 + view.x
-	var y0 := r.position.y
-	var y1 := r.end.y
-	if r.size.y < view.y:
-		y0 = r.get_center().y - view.y / 2.0
-		y1 = y0 + view.y
-	return Rect2i(roundi(x0), roundi(y0), roundi(x1 - x0), roundi(y1 - y0))
 
 func _physics_process(dt: float) -> void:
 	var p := world.player if world else null

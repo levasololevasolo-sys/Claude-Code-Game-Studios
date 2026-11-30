@@ -109,17 +109,10 @@ func _draw_event(sz: Vector2) -> void:
 		draw_string(font, Vector2(0, 90), Loc.t(String(ev.get("name", "")) + "…"), HORIZONTAL_ALIGNMENT_CENTER, sz.x, UiFont.px(22), Color(0.85, 0.88, 1.0, 0.4 + k))
 	match String(ev.get("id", "")):
 		"fog_wave":
-			# A wall of fog rolling from left to right across the screen.
-			var span := float(ev.get("active", 7.0)) + float(ev.get("warn", 2.0))
-			var prog := (float(st.t) + (float(ev.get("warn", 2.0)) if String(st.state) == BiomeEventRules.ACTIVE else 0.0)) / span
-			var cx := lerpf(-sz.x * 0.4, sz.x * 1.4, prog)
-			for j in 7:
-				var y := sz.y * (0.2 + j * 0.12)
-				var rr := 160.0 + 40.0 * sin(j * 1.7)
-				var c := Vector2(cx + sin(_t * 0.8 + j) * 60.0 - j * 30.0, y)
-				draw_circle(c, rr + 6.0, Color(INK, 0.25 * k))
-				draw_circle(c, rr, Color(0.62, 0.68, 0.82, 0.32 * k))
-			draw_rect(Rect2(Vector2.ZERO, sz), Color(0.55, 0.6, 0.75, 0.12 * k))
+			# Owner 2026-11-30: the screen-space fog discs (grey-blue circles
+			# with an ink rim over the frame and the HUD) are removed; the wave
+			# reads by its warning line and the darkness it adds (dark_add).
+			pass
 		"likho_eye":
 			var c2 := Vector2(sz.x * 0.5, sz.y * 0.16)
 			var w := 260.0

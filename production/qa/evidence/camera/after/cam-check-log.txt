@@ -1,0 +1,39 @@
+level 11520 x 9360 px, view (1280.0, 720.0); tallest room 26 [P: (8320.0, 2880.0), S: (640.0, 1080.0)], widest room 11 [P: (7040.0, 2520.0), S: (2560.0, 360.0)]
+fall column x 215 cells 46..94
+fall step 0 hero (8620.0, 1921.0) vel (0.0, 38.0) frame 6.33, 1.92
+fall step 20 hero (8620.0, 2068.0) vel (0.0, 805.0) frame 0.33, 0.62
+screenshot cam-fall-20.png
+fall step 40 hero (8620.0, 2418.0) vel (0.0, 1100.0) frame 0.44, 0.64
+screenshot cam-fall-45.png
+fall step 60 hero (8620.0, 2784.0) vel (0.0, 1100.0) frame 0.43, 0.65
+screenshot cam-fall-70.png
+fall step 80 hero (8620.0, 3151.0) vel (0.0, 1100.0) frame 0.47, 0.38
+fall step 100 hero (8620.0, 3518.0) vel (0.0, 1100.0) frame 0.48, 0.44
+screenshot cam-fall-100.png
+OK   fall frame x 0.33..0.48 y 0.36..0.80
+run step 0 hero (7261.0, 2839.0) vel (54.0, 38.0) frame 0.20, 0.31
+run step 20 hero (7336.0, 2840.0) vel (217.0, 0.0) frame 0.32, 0.65
+screenshot cam-run-30.png
+run step 40 hero (7408.0, 2840.0) vel (216.0, 0.0) frame 0.36, 0.69
+run step 60 hero (7480.0, 2840.0) vel (216.0, 0.0) frame 0.36, 0.69
+run step 80 hero (7552.0, 2840.0) vel (216.0, 0.0) frame 0.36, 0.69
+screenshot cam-run-90.png
+run step 100 hero (7624.0, 2840.0) vel (216.0, 0.0) frame 0.37, 0.69
+run step 120 hero (7725.0, 2840.0) vel (359.0, 0.0) frame 0.38, 0.69
+run step 140 hero (7845.0, 2840.0) vel (360.0, 0.0) frame 0.38, 0.69
+run step 160 hero (7965.0, 2840.0) vel (360.0, 0.0) frame 0.39, 0.69
+screenshot cam-run-160.png
+run step 180 hero (8074.0, 2840.0) vel (232.0, 0.0) frame 0.39, 0.69
+OK   run frame x 0.28..0.39 y 0.59..0.69
+rise step 0 hero (8620.0, 3708.0) frame 0.39, 0.79
+rise step 20 hero (8620.0, 3475.0) frame 0.47, 0.51
+rise step 40 hero (8620.0, 3242.0) frame 0.48, 0.43
+rise step 60 hero (8620.0, 3008.0) frame 0.48, 0.31
+screenshot cam-rise-77.png
+rise step 80 hero (8620.0, 2775.0) frame 0.45, 0.43
+rise step 100 hero (8620.0, 2542.0) frame 0.43, 0.31
+rise step 120 hero (8620.0, 2308.0) frame 0.48, 0.38
+rise step 140 hero (8620.0, 2075.0) frame 0.40, 0.43
+screenshot cam-rise-153.png
+OK   rise frame y 0.31..0.58
+screenshot fog-wave.png
