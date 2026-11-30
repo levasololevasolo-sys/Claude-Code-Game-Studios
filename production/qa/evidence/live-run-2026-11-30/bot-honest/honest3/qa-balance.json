@@ -1,0 +1,109 @@
+[
+  {
+    "boss": "",
+    "boss_s": -1.0,
+    "died": true,
+    "dmg": 124.0,
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 42.85,
+    "levels": {
+      "flare": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 0,
+    "t_in": 47.4666666666667,
+    "t_out": -1.0,
+    "tier": 1
+  },
+  {
+    "boss": "",
+    "boss_s": -1.0,
+    "died": true,
+    "dmg": 100.0,
+    "forge": 0,
+    "hp_lair": -1.0,
+    "lair_s": -1.0,
+    "levels": {},
+    "max_lair": -1.0,
+    "run": 2,
+    "surica": 0,
+    "t_in": 155.733333333333,
+    "t_out": -1.0,
+    "tier": 1
+  },
+  {
+    "boss": "",
+    "boss_s": -1.0,
+    "died": true,
+    "dmg": 100.0,
+    "forge": 0,
+    "hp_lair": -1.0,
+    "lair_s": -1.0,
+    "levels": {},
+    "max_lair": -1.0,
+    "run": 3,
+    "surica": 0,
+    "t_in": 276.35,
+    "t_out": -1.0,
+    "tier": 1
+  },
+  {
+    "boss": "kikimora",
+    "boss_s": 24.9166666666667,
+    "died": false,
+    "dmg": 114.192001581192,
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 81.1333333333333,
+    "levels": {
+      "dash": 1,
+      "flare": 1
+    },
+    "max_lair": 100.0,
+    "run": 4,
+    "surica": 0,
+    "t_in": 371.366666666667,
+    "t_out": 477.416666666667,
+    "tier": 1
+  },
+  {
+    "boss": "likho",
+    "boss_s": 23.15,
+    "died": false,
+    "dmg": 121.195871829987,
+    "forge": 1,
+    "hp_lair": 100.0,
+    "lair_s": 132.133333333333,
+    "levels": {
+      "dash": 1,
+      "flare": 1
+    },
+    "max_lair": 100.0,
+    "run": 4,
+    "surica": 0,
+    "t_in": 505.783333333333,
+    "t_out": 661.066666666667,
+    "tier": 2
+  },
+  {
+    "boss": "",
+    "boss_s": -1.0,
+    "died": false,
+    "dmg": 78.3290408849716,
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 144.683333333333,
+    "levels": {
+      "dash": 2,
+      "flare": 1
+    },
+    "max_lair": 100.0,
+    "run": 4,
+    "surica": 1,
+    "t_in": 734.05,
+    "t_out": -1.0,
+    "tier": 3
+  }
+]

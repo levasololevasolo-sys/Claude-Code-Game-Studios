@@ -1,0 +1,13 @@
+{
+  "_note": "The one source of rune-slot names (r4 ТЗ-UX-12): every screen that names a slot (HUD build bar, rune offer card, pause «Сборка», run summary) reads RunBuild.SLOT_LABEL, which is built from this file. text = the strings.csv key (slot.*), ru = the Russian name. The aura slot is «Сияние» / Radiance everywhere (rune names «Грозовое сияние» etc.). Saves hold slot ids, never these names.",
+  "slots": {
+    "strike": {"text": "slot.strike", "ru": "Удар"},
+    "dash": {"text": "slot.dash", "ru": "Рывок"},
+    "flare": {"text": "slot.flare", "ru": "Вспышка"},
+    "aura": {"text": "slot.aura", "ru": "Сияние"},
+    "passive": {"text": "slot.passive", "ru": "Свойство"},
+    "duo": {"text": "slot.duo", "ru": "Союз"},
+    "legend": {"text": "slot.legend", "ru": "Легенда"},
+    "rest": {"text": "slot.rest", "ru": "Отдых"}
+  }
+}

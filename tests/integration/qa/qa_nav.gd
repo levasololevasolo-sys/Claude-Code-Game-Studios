@@ -318,6 +318,13 @@ func step(p: Player, goals: Dictionary, gkey: String, dt: float) -> Dictionary:
 		_fail()
 	return out
 
+## The move in progress is blocked (the bot's unstick saw no motion): counts as
+## a failed try, so a walk into a wall the grid does not show (fork roots, a
+## closed gate) is banned after 3 and the plan goes round (pass 6).
+func fail_current() -> void:
+	if not edge.is_empty():
+		_fail()
+
 ## Forget the move in progress (the hero was moved by hand).
 func reset() -> void:
 	edge = {}

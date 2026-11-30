@@ -56,7 +56,8 @@ func test_cornered_and_close_shoves_instead_of_fleeing() -> void:
 	assert_str(e.st).is_equal("shove")
 	assert_float(e.vel.x).is_equal(0.0)
 
-func test_parried_shove_cuts_throwing_arm() -> void:
+# r4 decision 2: ordinary enemies keep their limbs; the parried shove only stuns.
+func test_parried_shove_keeps_throwing_arm() -> void:
 	var e := _thrower()
 	var p: Player = auto_free(Player.new())
 	p.position = Vector2(950, G)
@@ -66,9 +67,8 @@ func test_parried_shove_cuts_throwing_arm() -> void:
 	e.t = 0.0
 	e.think(EnemyFixtures.DT, p.position)
 	assert_float(p.hp).is_equal(100.0)
-	assert_bool(e.arm_off).is_true()
-	for part in e.orphan_parts:
-		part.free()
+	assert_bool(e.arm_off).is_false()
+	assert_int(e.orphan_parts.size()).is_equal(0)
 
 func test_bump_parry_while_walking_only_stuns() -> void:
 	var e := _thrower()
