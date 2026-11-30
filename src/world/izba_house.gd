@@ -195,10 +195,10 @@ func _ready() -> void:
 		_facade = _tex(_facade_key)
 		_interior = _tex(String(look.get("interior", "")))
 		_cutaway = _tex(_facade_key.replace("/facade", "/cutaway"))
-	# Window glow over the night (the Darkness layer would swallow it).
+	# Window glow drawn above the Ward layer so it stays warm.
 	_glow = Node2D.new()
 	_glow.z_as_relative = false
-	_glow.z_index = Darkness.Z + 1
+	_glow.z_index = Ward.Z + 1
 	var mat := CanvasItemMaterial.new()
 	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	_glow.material = mat
@@ -227,7 +227,7 @@ func _ready() -> void:
 	# prompt, over the actors and under the night.
 	_dim = Node2D.new()
 	_dim.z_as_relative = false
-	_dim.z_index = Darkness.Z - 1
+	_dim.z_index = Ward.Z - 1
 	_dim.draw.connect(_draw_dim)
 	add_child(_dim)
 	_fade_layer = CanvasLayer.new()

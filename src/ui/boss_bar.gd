@@ -99,7 +99,7 @@ static func bubble_rect(head: Vector2, sz: Vector2, band: Rect2) -> Rect2:
 
 # ---------------- node ----------------
 
-## A bar for `b` on its own screen layer (above the post-fx and the darkness).
+## A bar for `b` on its own screen layer (above the post-fx).
 static func attach(b: LairBoss) -> BossBar:
 	var layer := CanvasLayer.new()
 	layer.layer = PostFx.LAYER + 2

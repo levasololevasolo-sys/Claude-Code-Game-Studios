@@ -66,7 +66,7 @@ func _ready() -> void:
 	load_art()
 	_glow = Node2D.new()
 	_glow.z_as_relative = false
-	_glow.z_index = Darkness.Z + 1
+	_glow.z_index = Ward.Z + 1
 	_glow.draw.connect(_draw_glow)
 	add_child(_glow)
 
@@ -111,7 +111,7 @@ func title() -> String:
 
 func _draw() -> void:
 	if current_tex():
-		# the river's body; the painted flames burn over it above the darkness
+		# the river's body; the painted flames burn over it above the room layer
 		for r: Rect2 in rects:
 			draw_rect(Rect2(r.position.x, r.position.y + r.size.y * 0.35, r.size.x, r.size.y * 0.65), Color("#5a1606"))
 		return

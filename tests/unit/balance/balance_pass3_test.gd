@@ -192,7 +192,7 @@ func _ttk(id: String, tier: int, n: int) -> float:
 	var k := NaviRunLaws.hp_step(true, n, Navi.table()) * LairBoss.ng_step(Tune.table("boss_ng"), n).x
 	var hp := float(row.hp) * Enemy.tier_mult(tier, Tune.f("tier_hp")) * Difficulty.cap_for(k, "boss_hp_cap", Difficulty.table()) \
 		* NaviStage.hp_mult(Navi.boss_stages_at(id, n, Navi.table()))
-	var dps := float(cfg.build_dps1) * float(row.get("uptime", cfg.uptime)) * (1.0 + float(cfg.dps_growth) * (tier - 1))
+	var dps := float(cfg.build_dps1) * float(row.get("uptime", cfg.uptime)) * float(row.get("live_k", 1.0)) * (1.0 + float(cfg.dps_growth) * (tier - 1))
 	return hp / dps
 
 func test_koschei_stays_under_150_s_on_every_vitok() -> void:

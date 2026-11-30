@@ -2,7 +2,7 @@
 ## fork gates (Door signs on the G markers), roots that close the other gates
 ## once the hero is gate_seal_cells past one, reward shrines on the H markers of
 ## the shrine rooms, the lair door on L, the map state (LevelMap) with the
-## minimap and the full map, darkness by depth band and the shaft camera.
+## minimap and the full map, the open-sky flag by room and the shaft camera.
 ## Owns no reward rules: it reports to the RunDirector through signals, and the
 ## director sets the gates' infos (DoorRules) and gives the rewards.
 class_name LevelFlow
@@ -35,7 +35,6 @@ var lair_pos: Vector2 = Vector2.ZERO
 var hut: RoosterHut
 var minimap: Minimap
 var cur_room: int = -1
-var _base_dark: float = -1.0
 var _map_hold: float = 0.0
 var _full: Minimap
 
@@ -132,8 +131,6 @@ func setup(p_world: World) -> void:
 	minimap.flow = self
 	layer.add_child(minimap)
 	add_child(layer)
-	if world.darkness:
-		_base_dark = world.darkness.base
 	_update_room()
 
 ## Level cells of socket `s` of a LevelGen room dictionary.
@@ -234,10 +231,7 @@ func _update_room() -> void:
 	cur_room = ri
 	map.visit(ri)
 	var r: Dictionary = level.rooms[ri]
-	if world.darkness and _base_dark >= 0.0:
-		world.darkness.base = minf(0.97, _base_dark + float(_lv("depth_dark", 0.05)) * int(r.band))
-	if world.darkness:
-		world.darkness.surface = open_sky(r)  # moonlit surface, dark caves (owner 2026-11-30)
+	world.set_surface(open_sky(r))  # open-sky look on the surface, cave look below (TimeOfDay)
 	if world.cam_follow:
 		# Shafts read better with half the dead zone (§3.5). The view keeps to
 		# the room (review r2 D2), but CameraFollow's frame guard beats it.
@@ -256,7 +250,7 @@ func _update_room() -> void:
 static func sky_margin(r: Dictionary, modules: float, module_h: int, cell: float) -> float:
 	return modules * module_h * cell if bool(r.get("sky", false)) else 0.0
 
-## True when room `r` lies under the open sky and takes the moonlit look: its
+## True when room `r` lies under the open sky and takes the location's sky look: its
 ## `sky` flag when the level generator sets one (level review LR-3 / LR-40),
 ## else depth band 0. Pure.
 static func open_sky(r: Dictionary) -> bool:
