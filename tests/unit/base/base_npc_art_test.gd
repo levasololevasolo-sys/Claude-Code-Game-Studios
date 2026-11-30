@@ -38,3 +38,22 @@ func test_ofenya_needs_a_boss_win() -> void:
 	m.bosses = { "kikimora": 1 }
 	assert_bool(Base.station_open(row, m)).is_true()
 	assert_bool(Base.station_open({ "id": "potap" }, MetaState.new())).is_true()
+
+## Н4: Пророк plays the painted frames (prorok_frames.py), every sheet one cell
+## per frame on the registry grid, the figure as tall as height_world says.
+func test_prorok_plays_painted_frames_on_the_registry_grid() -> void:
+	var row: Dictionary = (NpcSprite.registry().npcs as Dictionary).get("prorok", {})
+	assert_bool(row.is_empty()).is_false()
+	var frames := { "idle": 16, "talk": 8, "react": 10 }
+	for a: String in frames:
+		var m: Dictionary = row.anims[a]
+		assert_int(int(m.frames)).override_failure_message(a).is_equal(int(frames[a]))
+		assert_int(int(m.cols) * int(m.rows)).is_greater_equal(int(m.frames))
+		var tex: Texture2D = load(NpcSprite.ROOT + String(m.sheet))
+		assert_object(tex).override_failure_message(a).is_not_null()
+		assert_int(tex.get_width()).override_failure_message(a).is_equal(int(row.cell[0]) * int(m.cols))
+		assert_int(tex.get_height()).override_failure_message(a).is_equal(int(row.cell[1]) * int(m.rows))
+	# the staff and lantern fit: the origin sits inside the cell with the feet above its floor
+	assert_float(float(row.origin[0])).is_between(0.0, float(row.cell[0]))
+	assert_float(float(row.origin[1])).is_less(float(row.cell[1]))
+	assert_float(NpcSprite.height_of("prorok")).is_greater(40.0)
