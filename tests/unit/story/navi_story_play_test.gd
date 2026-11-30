@@ -23,6 +23,15 @@ func _frames(n: int) -> void:
 	for i in n:
 		await get_tree().process_frame
 
+## Waits until `cond` holds or `max_frames` pass. A box closes and the next one
+## opens after a 0.05 s timer (StoryScene._line), which a fast headless runner
+## can outlast in a fixed number of frames: wait for the state, not the count.
+func _until(cond: Callable, max_frames: int = 300) -> void:
+	for i in max_frames:
+		if cond.call():
+			return
+		await get_tree().process_frame
+
 # ---------------- step logic ----------------
 
 func test_step_ok_without_if_always_plays() -> void:
@@ -101,14 +110,14 @@ func test_choice_step_sets_flags_and_the_hero_says_the_pick() -> void:
 	var done := [false]
 	s.finished.connect(func() -> void: done[0] = true)
 	add_child(s)
-	await _frames(5)
+	await _until(func() -> bool: return s.current is DialogueBox)
 	var box := s.current as DialogueBox
 	assert_object(box).is_not_null()
 	assert_array(Array(box.options)).is_equal(["Записать", "Не писать"])
 	# Act: pick the second button
 	box.selected = 1
 	box.confirm()
-	await _frames(10)
+	await _until(func() -> bool: return s.current is DialogueBox and s.current != box)
 	var said := s.current as DialogueBox
 	# Assert
 	assert_object(said).is_not_null()
@@ -117,7 +126,7 @@ func test_choice_step_sets_flags_and_the_hero_says_the_pick() -> void:
 	assert_bool(m.story.flags.has("nv_koschei_left")).is_true()
 	assert_bool(m.story.flags.has("nv_koschei_named")).is_false()
 	said.close()
-	await _frames(10)
+	await _until(func() -> bool: return done[0])
 	assert_bool(done[0]).is_true()
 	get_tree().paused = false
 
