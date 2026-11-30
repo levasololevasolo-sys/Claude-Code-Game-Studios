@@ -144,4 +144,6 @@ func _draw() -> void:
 		y += lh * 1.2
 		draw_multiline_string(font, Vector2(x, y), "«%s»" % Loc.t(lore), HORIZONTAL_ALIGNMENT_LEFT, w - 32, UiFont.px(18), 2, Color("#c8b890"))
 		y += lh * 1.0
-	InputGlyph.draw_prompt(self, Vector2(x, h - 22.0 * k), "E", "A", "взять", int(18 * k), Color(1, 1, 1, 0.9))
+	var pt := GameSettings.prompt("E — взять")  # the bound key, "" with key prompts off
+	if pt != "":
+		draw_string(font, Vector2(x, h - 14.0 * k), pt, HORIZONTAL_ALIGNMENT_LEFT, w - 32, UiFont.px(18), Color(1, 1, 1, 0.9))

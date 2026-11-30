@@ -192,4 +192,4 @@ func _run() -> void:
 	var f := FileAccess.open(out_dir.path_join("look-check-log.txt"), FileAccess.WRITE)
 	f.store_string("\n".join(_log) + "\n")
 	f.close()
-	get_tree().quit()
+	CheckExit.quit(self)

@@ -203,11 +203,11 @@ func _draw() -> void:
 			draw_rect(Rect2(-26, -42, 52, 12), Color("#6b4524"))
 			draw_rect(Rect2(-5, -36, 10, 10), trim)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-## The verb of the open prompt («открыть»; a challenge chest is held).
+## The open prompt («E — открыть»; a challenge chest is held), for GameSettings.prompt.
 func prompt_text() -> String:
-	return "открыть"
+	return "E — открыть"
 
-## The name tag over the hero's head (grade name and the «[E] (A) открыть» prompt), on _tag.
+## The name tag over the hero's head (grade name and the «E — открыть» prompt with the bound key), on _tag.
 func _draw_tag() -> void:
 	if not near or is_open or UiState.modal_open:
 		return
@@ -216,9 +216,10 @@ func _draw_tag() -> void:
 	var y := label_y()
 	_tag.draw_string_outline(font, Vector2(-140, y - 20.0), Loc.t(title()), HORIZONTAL_ALIGNMENT_CENTER, 280, UiFont.px(17), 5, Color(0.02, 0.02, 0.03, 0.85))
 	_tag.draw_string(font, Vector2(-140, y - 20.0), Loc.t(title()), HORIZONTAL_ALIGNMENT_CENTER, 280, UiFont.px(17), glow.lightened(0.2))
-	var pt := prompt_text()
-	var pw := InputGlyph.prompt_w("E", "A", pt, 16)
-	InputGlyph.draw_prompt(_tag, Vector2(-pw * 0.5, y - 5.0), "E", "A", pt, 16, Color(1, 1, 1, 0.92), 4)
+	var pt := GameSettings.prompt(prompt_text())  # the bound key, "" with key prompts off
+	if pt != "":
+		_tag.draw_string_outline(font, Vector2(-120, y), pt, HORIZONTAL_ALIGNMENT_CENTER, 240, UiFont.px(16), 4, Color(0.02, 0.02, 0.03, 0.8))
+		_tag.draw_string(font, Vector2(-120, y), pt, HORIZONTAL_ALIGNMENT_CENTER, 240, UiFont.px(16), Color(1, 1, 1, 0.92))
 
 ## Lid pop squash and stretch (scale) right after the pop.
 func _squash() -> Vector2:

@@ -120,7 +120,7 @@ func _run() -> void:
 	if f:
 		f.store_string("\n".join(_lines) + "\n")
 		f.close()
-	get_tree().quit(1 if _fails > 0 else 0)
+	CheckExit.quit(self, 1 if _fails > 0 else 0)
 
 ## Меч Перуна: the third swing dashes 220 px through a row of dummies.
 func _perunsword() -> void:

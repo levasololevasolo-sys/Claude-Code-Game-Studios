@@ -133,7 +133,7 @@ func _run() -> void:
 	var st: SettingsScreen = mm.open_settings()
 	for i in SettingsScreen.TABS.size():
 		st.show_tab(i)
-		await _screen("settings-%s" % ["controls", "sound", "screen", "access", "difficulty"][i])
+		await _screen("settings-%s" % ["sound", "graphics", "effects", "controls", "access", "difficulty"][i])
 	await _drop(l1)
 	var scr := RuneOfferScreen.new()
 	scr.build = world.get("build")
@@ -186,7 +186,7 @@ func _run() -> void:
 	if f:
 		f.store_string("\n".join(_log) + "\n")
 		f.close()
-	get_tree().quit(1 if _fail > 0 else 0)
+	CheckExit.quit(self, 1 if _fail > 0 else 0)
 
 func _wait(cond: Callable, max_frames: int = 600) -> bool:
 	for i in max_frames:

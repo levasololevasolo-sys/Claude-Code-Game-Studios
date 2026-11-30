@@ -72,7 +72,7 @@ func look_key() -> String:
 	return kind
 
 func prompt_text() -> String:
-	return "удерживать: открыть"
+	return "E — удерживать, открыть"
 
 func _enter_tree() -> void:
 	grade = ChestLoot.PLAIN  # no grade roll: the challenge is its own look
