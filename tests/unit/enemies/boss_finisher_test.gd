@@ -120,6 +120,14 @@ func _boss() -> LairBoss:
 	e.setup()
 	return auto_free(e)
 
+## Hits the boss into its last phase: one phase change a blow, each ward let end.
+func _to_last(b: LairBoss) -> void:
+	var n := 0
+	while b.phase < b.last_phase() and n < 10:
+		b.hurt(Hit.make(Hit.Kind.STRIKE, b.max_hp * 0.85, b.position.x - 10.0, 0.0))
+		b.shift_end = -1.0
+		n += 1
+
 func test_on_break_before_the_last_phase_does_nothing() -> void:
 	var b := _boss()
 	b.hurt(Hit.make(Hit.Kind.STRIKE, b.max_hp * 0.6, b.position.x - 10.0, 0.0))
@@ -129,7 +137,7 @@ func test_on_break_before_the_last_phase_does_nothing() -> void:
 
 func test_on_break_in_the_last_phase_kneels_her() -> void:
 	var b := _boss()
-	b.hurt(Hit.make(Hit.Kind.STRIKE, b.max_hp * 0.85, b.position.x - 10.0, 0.0))
+	_to_last(b)
 	assert_int(b.phase).is_equal(b.last_phase())
 	assert_bool(b.on_break()).is_true()
 	assert_bool(b.dead).is_true()
@@ -137,7 +145,7 @@ func test_on_break_in_the_last_phase_kneels_her() -> void:
 func test_on_break_with_finishers_off_does_nothing() -> void:
 	var b := _boss()
 	b.finisher_on = false
-	b.hurt(Hit.make(Hit.Kind.STRIKE, b.max_hp * 0.85, b.position.x - 10.0, 0.0))
+	_to_last(b)
 	assert_bool(b.on_break()).is_false()
 
 func test_zoom_eases_in_and_back_out() -> void:
