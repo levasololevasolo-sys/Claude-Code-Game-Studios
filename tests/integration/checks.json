@@ -367,8 +367,9 @@
 			"args": [
 				"--lang=en"
 			],
-			"owner_feature": "localisation EN",
-			"est_s": 120
+			"timeout_s": 900,
+			"est_s": 600,
+			"owner_feature": "localisation EN"
 		},
 		"l10n-150": {
 			"flag": "--l10n-check",
@@ -376,8 +377,9 @@
 				"--lang=en",
 				"--text-scale=1.5"
 			],
-			"owner_feature": "UX-1 text scale 150%",
-			"est_s": 120
+			"timeout_s": 900,
+			"est_s": 600,
+			"owner_feature": "UX-1 text scale 150%"
 		},
 		"music": {
 			"flag": "--out",

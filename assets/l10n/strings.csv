@@ -4269,3 +4269,4 @@
 "gd:bc383c817f","ушёл к мосту · Гостинец «%s» у Совы","went to the bridge · Keepsake «%s» at Sova's","src/base/base.gd:805"
 "gd:bf13fa1fb6","Гостинец: %s · отдать: Кощеево злато %d","Keepsake: %s · give: Koschei's gold %d","src/base/base.gd:809"
 "gd:507fa78a54","Не хватает злата: есть %d из %d","Not enough gold: %d of %d","src/base/base.gd:810"
+"gd:e4301bbcc6","Сборка {0} · {1}","Build {0} · {1}","src/core/build_info.gd:15"
