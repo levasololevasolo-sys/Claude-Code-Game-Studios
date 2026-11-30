@@ -247,7 +247,8 @@ func _on_run_note(t: String) -> void:
 				"ward_ms": roundi(int(_boss_rec.ward_f) * 1000.0 / 60.0), "phase_ms": (_boss_rec.phase_ms as Array).duplicate(),
 				"hp_out": world.player.hp if world.player else -1.0, "assist": _run_assist, "fight_assist": _assist_n > int(_boss_rec.get("a0", 0)),
 				"dmg_src": _boss_dmg.duplicate(), "boss_hp": _boss_hp, "weapon": _weapon_info(), "runes": _bal_levels(),
-				"strike": _boss_strike.duplicate(), "strike_base": Tune.f("strike_dmg") })
+				"strike": _boss_strike.duplicate(), "strike_base": Tune.f("strike_dmg"),
+				"hurt_by": (_boss_rec.get("hurt_by", {}) as Dictionary).duplicate() })
 			_boss_dmg = {}
 			_boss_strike = {}
 			_boss_hp = 0.0
@@ -873,6 +874,16 @@ func _level(p: Player) -> void:
 			e.set_meta("qa_skip_until", _game_frames + 600)
 			e.remove_meta("qa_hp")
 			_counts["skip_above"] = int(_counts.get("skip_above", 0)) + 1
+		elif _game_frames - int(e.get_meta("qa_f")) > 1500 and honest and not e.has_meta("qa_unhurt_skip"):
+			# path to 9 (bot9f: 13 of 37 honest runs aborted here, the hero wedged in the
+			# level beside a foe): out in the level a player walks away from a foe it
+			# cannot reach, so the first time the bot leaves it for 15 s and follows its
+			# goal; the second time the run ends as before
+			e.set_meta("qa_unhurt_skip", true)
+			e.set_meta("qa_skip_until", _game_frames + 900)
+			e.remove_meta("qa_hp")
+			_counts["skip_unhurt"] = int(_counts.get("skip_unhurt", 0)) + 1
+			_note("SKIP: %s at (%d,%d) took no damage for 25 s, left for 15 s (hero %d,%d)" % [e.kind_id, e.position.x, e.position.y, p.position.x, p.position.y])
 		elif _game_frames - int(e.get_meta("qa_f")) > 1500:
 			_counts["fight_assist"] = int(_counts.get("fight_assist", 0)) + 1
 			_assist_mark("%s took no damage for 25 s" % e.kind_id)
@@ -1252,6 +1263,19 @@ func _jl_tick(p: Player) -> void:
 
 func _on_hero_hurt(amount: float, _hit: Hit) -> void:
 	_hits3.append([_game_frames, amount])
+	if not _boss_rec.is_empty():
+		# path to 9 R5.3: lair damage by who dealt it (the boss by its state, else the kind)
+		var src: Variant = _hit.source if _hit and is_instance_valid(_hit.source) else null
+		var k := "?"
+		if src is LairBoss:
+			k = "boss:" + String((src as LairBoss).st)
+		elif src is Enemy:
+			k = (src as Enemy).kind_id
+		elif src is Node:
+			k = (src as Node).get_class()
+		var hb: Dictionary = _boss_rec.get("hurt_by", {})
+		hb[k] = float(hb.get(k, 0.0)) + amount
+		_boss_rec["hurt_by"] = hb
 	if not _room_rec.is_empty():
 		_room_rec.dmg = float(_room_rec.dmg) + amount
 

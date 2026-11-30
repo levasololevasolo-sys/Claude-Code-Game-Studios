@@ -4,8 +4,10 @@ extends GdUnitTestSuite
 
 const LATE := ["likho", "yaga", "morena", "gorynych", "koschei"]
 
-## Pass-6 hp, the model's TTK anchor: live_k lengthens the live fight only.
-const PASS6_HP := {"likho": 1875, "yaga": 750, "morena": 2200, "gorynych": 1580, "koschei": 2230}
+## hp / live_k, the model's TTK anchor: live_k lengthens the live fight only.
+## Pass 6 set it; path to 9 (rune levels 1.35/1.7, the Дрын at location 1 in the
+## model) moved it so run_sim keeps 80 / 88 / 95 / 101 s on Былина ash 0.
+const PASS6_HP := {"likho": 1696, "yaga": 680, "morena": 2009, "gorynych": 1447, "koschei": 2140}
 
 func test_live_factor_keeps_the_model_ttk_of_pass_6() -> void:
 	var b := Tune.table("bosses")
