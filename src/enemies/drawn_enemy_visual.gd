@@ -277,16 +277,17 @@ func _process(dt: float) -> void:
 		_hurt_t = HURT_TIME
 	_last_flash = enemy.flash
 	_hurt_t -= dt
-	if enemy.st != _prev_st:
+	var est := enemy.skin_st()
+	if est != _prev_st:
 		var after := String((states.get(_prev_st, {}) as Dictionary).get("after", ""))
 		_oneshot = after if after != "" and not enemy.dead else ""
-		_prev_st = enemy.st
+		_prev_st = est
 	# Boss intro (registry "intro"): played once when the boss says its intro line.
 	if _meta.has("intro") and not _intro_done and enemy is LairBoss and (enemy as LairBoss).introduced:
 		_intro_done = true
-		if enemy.st == "idle":
+		if est == "idle":
 			_oneshot = String(_meta.intro)
-	var pick := choose(states, anims, enemy.st, enemy.dead, _hurt_t, absf(enemy.vel.x) > MOVING_SPEED,
+	var pick := choose(states, anims, est, enemy.dead, _hurt_t, absf(enemy.vel.x) > MOVING_SPEED,
 		enemy.is_winding(), enemy.death_severed, enemy.arm_off, enemy.head_off, _oneshot)
 	var anim := String(pick.anim)
 	if String(pick.variant) == "" and rage_variant(anims, anim, (enemy as LairBoss).phase if enemy is LairBoss else 1):
