@@ -218,6 +218,14 @@
 			"owner_feature": "bestiary forest",
 			"est_s": 120
 		},
+		"bestiary-bridge": {
+			"flag": "--bestiary-check",
+			"args": [
+				"--loc=45"
+			],
+			"owner_feature": "bestiary bridge and koschei kinds (package 17)",
+			"est_s": 120
+		},
 		"lore": {
 			"flag": "--lore-check",
 			"args": [],
@@ -530,6 +538,18 @@
 			"timeout_s": 30,
 			"owner_feature": "TD-01 harness self-test (script error must be RED, exit 3)",
 			"est_s": 120
+		},
+		"phase-fx": {
+			"flag": "--phase-fx-check",
+			"args": [],
+			"owner_feature": "boss phase change: immunity + own motif (phase_fx.json)",
+			"est_s": 90
+		},
+		"boss-fx": {
+			"flag": "--boss-fx-check",
+			"args": [],
+			"owner_feature": "painted boss projectiles and effects (assets/art/fx/bosses/boss_fx.json)",
+			"est_s": 90
 		}
 	}
 }

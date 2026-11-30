@@ -1,0 +1,122 @@
+## Live check of the painted boss effects (user request 2026-11-30 «сами снаряды
+## ... от атак боссов», art-requests/boss-redraw/FX_ORDER.md): for each boss with
+## strips in assets/art/fx/bosses/boss_fx.json it opens the boss's arena, spawns
+## the boss, lays every strip along the floor as a looping burst at its game size
+## next to the hero, and saves a shot. For a boss on the LairBoss hazards (clod,
+## pend, wave) it also injects one of each mid-flight and shoots the drawn hazard
+## layer. Asserts every strip loads and every burst frees itself after its run.
+## Started by world.gd with `-- --boss-fx-check=<dir> [--boss=<id>]`.
+## Writes <dir>/bfx-<id>.png, <dir>/bfx-<id>-hazards.png and boss-fx-check-log.txt.
+extends Node
+
+var out_dir: String = "user://boss_fx"
+var _w: World
+var _fails: int = 0
+var _lines: PackedStringArray = []
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_w = get_parent() as World
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	_run.call_deferred()
+
+func _note(s: String) -> void:
+	print("[boss-fx] ", s)
+	_lines.append(s)
+
+func _ok(cond: bool, what: String) -> void:
+	if not cond:
+		_fails += 1
+	_note(("OK   " if cond else "FAIL ") + what)
+
+func _shot(file: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(out_dir.path_join(file))
+	_note("screenshot %s" % file)
+
+func _frames(n: int) -> void:
+	for i in n:
+		if is_instance_valid(_w.player):
+			_w.player.hp = maxf(_w.player.hp, 300.0)
+		await get_tree().physics_frame
+
+func _run() -> void:
+	var reg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(BossFx.JSON_PATH))
+	var ids: Array = reg.keys().filter(func(k: String) -> bool: return not k.begins_with("_"))
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--boss="):
+			ids = [a.trim_prefix("--boss=")]
+	for id: String in ids:
+		await _one(id, reg.get(id, {}))
+	_note("DONE: %d failed checks" % _fails)
+	var f := FileAccess.open(out_dir.path_join("boss-fx-check-log.txt"), FileAccess.WRITE)
+	f.store_string("\n".join(_lines) + "\n")
+	f.close()
+	CheckExit.quit(self, 1 if _fails > 0 else 0)
+
+func _one(id: String, strips: Dictionary) -> void:
+	_note("--- %s (%d strips)" % [id, strips.size()])
+	var lw := LairBoss.arena_w(id)
+	_w.tier = int(Tune.row("bosses", id).get("tier", 2))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	_w.start_room({ "w": lw, "plats": [], "packs": [], "portal": false, "lair": true }, rng)
+	await _frames(3)
+	var p := _w.player
+	p.scripted = true
+	var boss: LairBoss = LairBoss.make(id)
+	var g := Tune.f("ground_y")
+	_w.spawn_enemy(boss, Vector2(lw * 0.8, g), 0, false, 4242)
+	p.position = Vector2(lw * 0.3, g)
+	_w.cam.reset_smoothing()
+	await _frames(20)
+	boss.set_physics_process(false)  # hold the boss still: the shot is about the strips
+	# every strip as a looping burst, in a row centred on the hero
+	var names: Array = strips.keys()
+	var gap := 1150.0 / maxf(names.size(), 1.0)
+	var x0 := p.position.x - 575.0 + gap * 0.5
+	var bursts: Array = []
+	for i in names.size():
+		var n := String(names[i])
+		_ok(BossFx.has(id, n), "%s/%s: strip loads (%d frames)" % [id, n, int((strips[n] as Dictionary).get("frames", 0))])
+		var row := i % 2
+		var b := BossFx.spawn(boss._fx, id, n, Vector2(x0 + gap * i, g - 260.0 * row), "", 8.0, -1.0, false)
+		if b:
+			bursts.append(b)
+	await _frames(15)
+	await _shot("bfx-%s.png" % id)
+	var longest := 0.0
+	for b: Variant in bursts:
+		if is_instance_valid(b):
+			longest = maxf(longest, b.length())
+	await _frames(int(60 * (longest + 0.3)))
+	_ok(bursts.all(func(b: Variant) -> bool: return not is_instance_valid(b)), "%s: every burst freed itself" % id)
+	# the boss's own hazard layer, one of each painted hazard mid-flight
+	var hz := _hazards(id, boss, p.position.x, g)
+	if not hz.is_empty():
+		boss.hazards.assign(hz)
+		boss._fx.queue_redraw()
+		await _frames(2)
+		await _shot("bfx-%s-hazards.png" % id)
+		boss.hazards.clear()
+	boss.queue_free()
+	await _frames(2)
+
+## One of each hazard the boss draws with a painted strip, placed round the hero.
+func _hazards(id: String, boss: LairBoss, hx: float, g: float) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	match id:
+		"kikimora":
+			out.append({ "kind": "clod", "p": Vector2(hx + 160.0, g - 200.0), "v": Vector2(300.0, -100.0), "t": 9.0, "b": 0, "spin": 0.0 })
+			out.append({ "kind": "pend", "x": hx + 420.0, "t": boss.stat("pend_warn") + boss.stat("pend_act") * 0.6, "hit": true })
+			out.append({ "kind": "wave", "x": hx - 260.0, "dir": 1, "t": boss.stat("wave_life") * 0.5, "hit": true })
+			out.append({ "kind": "pend", "x": hx - 520.0, "t": boss.stat("pend_warn") * 0.6, "hit": true })
+		"yaga":
+			out.append({ "kind": "flask", "p": Vector2(hx + 150.0, g - 260.0), "v": Vector2(200.0, -50.0), "t": 9.0, "brew": "poison" })
+			out.append({ "kind": "flask", "p": Vector2(hx + 300.0, g - 330.0), "v": Vector2(-260.0, 60.0), "t": 9.0, "brew": "slow", "win": true })
+			out.append({ "kind": "puddle", "x": hx + 260.0, "t": 2.0, "brew": "poison" })
+			out.append({ "kind": "puddle", "x": hx + 470.0, "t": 2.0, "brew": "slow" })
+			out.append({ "kind": "crow", "p": Vector2(hx - 200.0, g - 240.0), "side": -1, "t": 2.0, "warn": 0.5, "dir": Vector2(0.9, 0.4).normalized(), "aim": Vector2(hx, g), "hit": true, "life": 9.0 })
+			out.append({ "kind": "fire", "x": hx - 420.0, "t": 1.0, "hit": true })
+			out.append({ "kind": "wave", "x": hx - 300.0, "dir": -1, "t": 1.0, "hit": true })
+	return out

@@ -1,0 +1,176 @@
+"""Cuts the cloud's boss effect sheets (FX_ORDER.md) into game strips.
+
+Each delivery `assets/art/incoming/boss-redraw/<boss>/fx.png` (and the redo
+`fx2.png`) holds one effect per row on #FF00FF, frames left to right. SPEC
+below lists the rows of each sheet in order (from its fx.txt); a row named None
+is skipped (rejected or replaced by a redo). The rows are found as the widest
+empty horizontal gaps, the frames of a row as its widest empty vertical gaps
+(equal slots when the frames touch).
+
+Writes `assets/art/fx/bosses/<boss>/<name>.png`, one horizontal strip of
+equal cells. Every frame keeps its height in the row as drawn (a ground effect
+stays on its ground line), centred across its cell. The registry
+`assets/art/fx/bosses/boss_fx.json` gives each strip's frame count, cell size
+and phases (in/loop/out for zones, fly/hit/end for shots), read by BossFx
+(src/enemies/boss_fx.gd).
+
+    python3 tools/asset-pipeline/navart/boss_fx.py [boss ...] [--preview DIR]
+"""
+import json
+import os
+import sys
+
+import numpy as np
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import boss_redraw as br  # noqa: E402  (key(): the magenta key of the boss sheets)
+
+REPO = br.REPO
+SRC = br.SRC
+OUT = os.path.join(REPO, 'assets', 'art', 'fx', 'bosses')
+PAD = 4
+# The sheets are drawn about twice the game size (FX_ORDER.md, Формат).
+SHEET_K = 0.5
+
+# (name or None, frames, phases) per row, in sheet order.
+SPEC = {
+    'morena': {
+        'fx.png': [('spear', 10, {'fall': 3, 'hit': 4, 'end': 3}), ('ice_pillar', 7, {'in': 3, 'loop': 1, 'out': 3}),
+                   ('ice_clone', 4, {}), ('ice_spikes', 7, {'in': 3, 'loop': 1, 'out': 3})],
+        'fx2.png': [('breath', 7, {'loop': 4, 'out': 3}), ('scythe_arc', 4, {}), ('snow_burst', 4, {})],
+    },
+    'koschei': {
+        'fx.png': [('grave_breath', 7, {'loop': 4, 'out': 3}), ('bone_spear', 7, {'in': 3, 'loop': 1, 'out': 3}),
+                   ('sword_arc', 4, {}), ('dash_trail', 4, {}), ('bone_scatter', 6, {}),
+                   ('bone_shot', 9, {'fly': 4, 'hit': 5})],
+    },
+    'likho': {
+        'fx.png': [('gaze_beam', 10, {'in': 3, 'loop': 4, 'out': 3}), ('gaze_hit', 5, {}),
+                   ('shock_wave', 7, {'loop': 4, 'out': 3}), ('woe', 10, {'in': 3, 'loop': 4, 'hit': 3}),
+                   ('land_crack', 4, {})],
+    },
+    'kikimora': {
+        'fx.png': [('spindle', 9, {'fly': 4, 'hit': 5}), (None, 2, {}), ('bog_wave', 7, {'in': 3, 'out': 4}),
+                   ('glob', 9, {'fly': 4, 'hit': 5}), (None, 4, {}), ('strand', 4, {})],
+        'fx2.png': [('ripple', 4, {}), ('tow_pendulum', 4, {})],
+    },
+    'yaga': {
+        'fx.png': [('flask', 7, {'fly': 3, 'hit': 4}), ('puddle', 9, {'in': 3, 'loop': 3, 'out': 3}),
+                   ('crow', 7, {'fly': 4, 'hit': 3}), ('pestle_wave', 7, {'loop': 4, 'out': 3}),
+                   ('broom_fire', 7, {'loop': 4, 'out': 3}), (None, 4, {}), ('window_shot', 6, {'fly': 4, 'hit': 2})],
+        'fx2.png': [('stomp_dust', 4, {})],
+    },
+}
+
+
+def gaps(prof):
+    """(start, end) of every empty run strictly inside the content of `prof`."""
+    idx = np.flatnonzero(prof)
+    if idx.size == 0:
+        return [], None
+    lo, hi = int(idx[0]), int(idx[-1]) + 1
+    out, s = [], None
+    for i in range(lo, hi):
+        if not prof[i]:
+            s = i if s is None else s
+        elif s is not None:
+            out.append((s, i))
+            s = None
+    return out, (lo, hi)
+
+
+def split(prof, n):
+    """n (start, end) spans of `prof` cut at its n-1 widest empty gaps."""
+    gs, ext = gaps(prof)
+    if ext is None:
+        return []
+    if n == 1:
+        return [ext]
+    big = sorted(gs, key=lambda g: g[1] - g[0], reverse=True)[:n - 1]
+    if len(big) < n - 1 or min(g[1] - g[0] for g in big) < 3:
+        # frames touch: equal slots over the content
+        w = (ext[1] - ext[0]) / n
+        return [(int(ext[0] + i * w), int(ext[0] + (i + 1) * w)) for i in range(n)]
+    cuts = sorted((g[0] + g[1]) // 2 for g in big)
+    edges = [ext[0]] + cuts + [ext[1]]
+    return [(edges[i], edges[i + 1]) for i in range(n)]
+
+
+def cut_sheet(path, rows):
+    rgba = br.key(Image.open(path))
+    mask = rgba[..., 3] > 100
+    bands = split(mask.any(1), len(rows))
+    out = {}
+    for (name, n, phases), (y0, y1) in zip(rows, bands):
+        if name is None:
+            continue
+        band = mask[y0:y1]
+        frames = []
+        for x0, x1 in split(band.any(0), n):
+            sub = rgba[y0:y1, x0:x1]
+            m = sub[..., 3] > 8
+            xs = np.flatnonzero(m.any(0))
+            if xs.size == 0:
+                frames.append(None)
+                continue
+            frames.append(Image.fromarray(sub[:, xs[0]:xs[-1] + 1].astype(np.uint8), 'RGBA'))
+        if len(frames) != n:
+            print('  WARN %s: %d frames found, %d expected' % (name, len(frames), n))
+        out[name] = (frames, phases, y1 - y0)
+    return out
+
+
+def build(boss, preview=None):
+    od = os.path.join(OUT, boss)
+    os.makedirs(od, exist_ok=True)
+    reg_p = os.path.join(OUT, 'boss_fx.json')
+    reg = json.load(open(reg_p)) if os.path.exists(reg_p) else {}
+    reg['_note'] = ('Boss effect strips cut by tools/asset-pipeline/navart/boss_fx.py from the cloud sheets '
+                    '(art-requests/boss-redraw/FX_ORDER.md). frames = cells in the strip, cell = [w, h] px, '
+                    'phases = [name, count] runs of frames in order, k = game px per strip px.')
+    row = reg.setdefault(boss, {})
+    for sheet, rows in SPEC[boss].items():
+        p = os.path.join(SRC, boss, sheet)
+        if not os.path.exists(p):
+            print('  missing %s' % p)
+            continue
+        for name, (frames, phases, bh) in cut_sheet(p, rows).items():
+            fs = [f for f in frames if f is not None]
+            cw = max(f.width for f in fs) + PAD * 2
+            ch = bh + PAD * 2
+            strip = Image.new('RGBA', (cw * len(frames), ch), (0, 0, 0, 0))
+            for i, f in enumerate(frames):
+                if f is not None:
+                    strip.alpha_composite(f, (i * cw + (cw - f.width) // 2, PAD))
+            # trim the common empty top and bottom
+            bb = strip.getchannel('A').getbbox()
+            strip = strip.crop((0, max(0, bb[1] - PAD), strip.width, min(strip.height, bb[3] + PAD)))
+            strip.save(os.path.join(od, name + '.png'))
+            row[name] = {'path': 'res://assets/art/fx/bosses/%s/%s.png' % (boss, name), 'frames': len(frames),
+                         'cell': [cw, strip.height], 'phases': [[k, v] for k, v in phases.items()], 'k': SHEET_K}
+            print('%s/%s: %d frames, cell %dx%d' % (boss, name, len(frames), cw, strip.height))
+            if preview:
+                os.makedirs(preview, exist_ok=True)
+                bg = Image.new('RGBA', strip.size, (50, 50, 60, 255))
+                bg.alpha_composite(strip)
+                bg.convert('RGB').save(os.path.join(preview, '%s_%s.png' % (boss, name)))
+    with open(reg_p, 'w') as f:
+        json.dump(reg, f, indent=1, sort_keys=True, ensure_ascii=False)
+        f.write('\n')
+
+
+def main():
+    args = sys.argv[1:]
+    preview = None
+    if '--preview' in args:
+        i = args.index('--preview')
+        preview = args[i + 1]
+        del args[i:i + 2]
+    for b in args or list(SPEC):
+        build(b, preview)
+
+
+if __name__ == '__main__':
+    main()

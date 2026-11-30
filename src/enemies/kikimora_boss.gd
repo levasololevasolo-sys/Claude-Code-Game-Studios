@@ -283,8 +283,11 @@ func _tick_kudel_hazards(dt: float, hp_pos: Vector2) -> void:
 	for hz: Dictionary in hazards:
 		if hz.kind != "strand":
 			continue
+		var was := float(hz.t)
 		hz.t = float(hz.t) + dt
 		var warn := float(hz.warn)
+		if was < warn + stat("p3_cut_t") and float(hz.t) >= warn + stat("p3_cut_t"):
+			fx_burst("spindle", Vector2(float(hz.x), g - 20.0), "hit", BossFx.MID, 90.0)
 		# the cut runs down the strand in p3_cut_t s: it hits where it is now
 		if not hz.hit and hz.t > warn and hz.t < warn + stat("p3_cut_t") \
 				and absf(hp_pos.x - float(hz.x)) < stat("p3_strand_w") / 2.0 + Player.W / 2.0 and _hero_open():
@@ -328,11 +331,13 @@ func _draw_fx() -> void:
 	# phase 2: the ripple and the green ring of the burst
 	if st in ["under", "surface_w"]:
 		var wy := g - water
-		for i in 3:
-			var k := fmod(anim * 1.5 + i / 3.0, 1.0)
-			_fx.draw_set_transform(Vector2(rip_x, wy), 0.0, Vector2(1.0, 0.3))
-			_fx.draw_arc(Vector2.ZERO, 20.0 + 50.0 * k, 0.0, TAU, 24, Color(0.75, 1.0, 0.6, 0.8 * (1.0 - k)), 4.0)
-			_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		if not BossFx.draw(_fx, fx_id(), "ripple", BossFx.frame_loop(BossFx.row(fx_id(), "ripple"), "", anim, 6.0),
+				Vector2(rip_x, wy), 70.0, 0.0, false, BossFx.MID):
+			for i in 3:
+				var k := fmod(anim * 1.5 + i / 3.0, 1.0)
+				_fx.draw_set_transform(Vector2(rip_x, wy), 0.0, Vector2(1.0, 0.3))
+				_fx.draw_arc(Vector2.ZERO, 20.0 + 50.0 * k, 0.0, TAU, 24, Color(0.75, 1.0, 0.6, 0.8 * (1.0 - k)), 4.0)
+				_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		_fx.draw_circle(Vector2(rip_x + 8.0, wy - 6.0), 6.0, eye)
 		if st == "surface_w":
 			var th := threat_col(t)
@@ -364,8 +369,12 @@ func _draw_fx() -> void:
 			var cy := lerpf(top, g, k3)
 			var cx := lerpf(position.x, x, k3)
 			_fx.draw_line(Vector2(position.x, top), Vector2(x, g), Color(0.9, 1.0, 0.8, 0.9), 3.0)
-			_fx.draw_circle(Vector2(cx, cy), 16.0, Color(0.8, 1.0, 0.5, 0.9))
-			_fx.draw_circle(Vector2(cx, cy), 8.0, Color.WHITE)
+			# the spindle slides down the thread (the painted one when there is art)
+			var dir := Vector2(x, g) - Vector2(position.x, top)
+			if not BossFx.draw(_fx, fx_id(), "spindle", BossFx.frame_loop(BossFx.row(fx_id(), "spindle"), "fly", anim),
+					Vector2(cx, cy), 64.0, dir.angle(), false, BossFx.MID):
+				_fx.draw_circle(Vector2(cx, cy), 16.0, Color(0.8, 1.0, 0.5, 0.9))
+				_fx.draw_circle(Vector2(cx, cy), 8.0, Color.WHITE)
 	if st == "drop_w":
 		var th3 := threat_col(t)
 		var kk2 := 1.0 - clampf(t / maxf(stat("p3_drop_warn"), 0.01), 0.0, 1.0)

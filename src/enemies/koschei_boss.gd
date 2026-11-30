@@ -134,6 +134,10 @@ func think(dt: float, hp_pos: Vector2) -> void:
 		_start_tele(hp_pos)
 	super(dt, hp_pos)
 
+## The phase 1 bone teleport plays its own sheet while the bones glow.
+func skin_st() -> String:
+	return "teleport" if not dead and st == "idle" and tele_t > 0.0 else st
+
 func _start_tele(hp_pos: Vector2) -> void:
 	tele_cd = stat("p1_tele_every")
 	tele_t = windup(stat("p1_tele_warn"), fast(), stat("min_windup"))
