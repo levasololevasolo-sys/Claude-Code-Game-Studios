@@ -16,9 +16,30 @@
    "note": "replaces earth.webp strip"
   },
   {
-   "name": "swamp, forest, frost earth_tile",
+   "name": "forest earth_tile 1024 seamless",
+   "file": "forest/earth_tile.webp",
+   "tries": 8,
+   "status": "ok",
+   "note": "lossless webp"
+  },
+  {
+   "name": "frost earth_tile 1024 seamless",
+   "file": "frost/earth_tile.webp",
+   "tries": 5,
+   "status": "ok",
+   "note": "lossless webp"
+  },
+  {
+   "name": "frost edge_1 2048x256",
+   "file": "frost/edge_1.webp",
+   "tries": 2,
+   "status": "ok",
+   "note": "wraps on X, RGBA; bottom rows = last rows of frost earth_tile; edge_2 follows"
+  },
+  {
+   "name": "swamp earth_tile, edges (other lands)",
    "file": "",
-   "tries": 3,
+   "tries": 8,
    "status": "rejected",
    "note": "in progress"
   }
