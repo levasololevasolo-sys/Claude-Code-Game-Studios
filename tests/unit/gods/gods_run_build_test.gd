@@ -55,10 +55,12 @@ func test_data_has_twenty_three_duos_and_no_removed_runes() -> void:
 	assert_bool(b.table.has("shell")).is_false()
 	assert_bool(b.table.has("zhiva_step")).is_false()
 
-func test_storm_ctx_needs_two_charges_and_adds_jump() -> void:
+func test_storm_ctx_keeps_shock_need_and_jumps() -> void:
+	# ТЗ SD-01: Буря is a slam discharge now, not a charge threshold or a jump.
 	var c := _b("perun_s,stribog_d,duo_storm").ctx(TUNE)
-	assert_int(c.shock_need).is_equal(2)
-	assert_int(c.jumps_bonus).is_equal(1)
+	assert_int(c.shock_need).is_equal(3)
+	assert_int(c.jumps_bonus).is_equal(0)
+	assert_bool((c.duos as Dictionary).has("duo_storm")).is_true()
 
 func test_payload_levels_and_finisher_only() -> void:
 	var b := _b("kupala_s:3,zhiva_d")

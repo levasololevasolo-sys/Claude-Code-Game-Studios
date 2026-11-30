@@ -834,7 +834,7 @@ func _weapon_rows(ids: Array) -> Array:
 		# UX review 2026-11-29: the price sits right of the name, each currency
 		# marked as there / short (ShopScreen draws `price`).
 		out.append({ "text": "%s%s" % [row.get("name", it.id), "  (доп.)" if it.sub else ""],
-			"sub": String(row.get("tip", "")) + ((" · " + state) if state != "" else ""), "enabled": ok, "note": "" if ok else "Не хватает",
+			"sub": ("Своя связка · " if row.get("moves") is Dictionary else "") + String(row.get("tip", "")) + ((" · " + state) if state != "" else ""), "enabled": ok, "note": "" if ok else "Не хватает",
 			"price": [] if owned else ShopRules.price_parts(meta, cost), "owned": owned })
 	return out
 

@@ -1,5 +1,5 @@
 {
-  "_note": "Onboarding over the first runs (redesign-plan И-2, UX-2). A mechanic opens when MetaState.runs (finished runs) >= its run. The first run teaches only movement, strike, dash and the Flare; the rest open one at a time, each announced by its Застава teacher (a «!» over the station and the line `line` the next time the hero talks to them) and taught in the first run where it is open by the TutorialHint steps listed in `lessons` (tutorial.json step ids). gates: player actions or offers refused while closed (parry, sub, duos — duos also keep their old unlock_all_gods_runs rule). Only enforced in a real run (UnlockFlow.enforce, never under a -check flag), so checks and tests see everything open.",
+  "_note": "Onboarding over the first runs (redesign-plan И-2, UX-2). A mechanic opens when MetaState.runs (finished runs) >= its run. The first run teaches only movement, strike, dash and the Flare; the rest open one at a time, each announced by its Застава teacher (a «!» over the station and the line `line` the next time the hero talks to them) and taught in the first run where it is open by the TutorialHint steps listed in `lessons` (tutorial.json step ids). gates: player actions or offers refused while closed (parry, sub, duos — duos also keep their old unlock_all_gods_runs rule). Only enforced in a real run (UnlockFlow.enforce, never under a -check flag), so checks and tests see everything open. daily (ТЗ GD-09): the main menu item «Нить дня» shows from that run on (DailyRules.unlock_run).",
   "mechanics": [
     {
       "id": "core",
@@ -52,6 +52,10 @@
         "duos"
       ],
       "line": "Боги начали замечать друг друга. Возьмёшь дары двух — получишь их союз."
+    },
+    {
+      "id": "daily",
+      "run": 3
     },
     {
       "id": "armor",

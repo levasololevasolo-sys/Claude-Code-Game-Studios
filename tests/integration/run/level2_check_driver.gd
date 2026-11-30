@@ -105,6 +105,9 @@ func _kill_in(rooms: Array) -> int:
 func _walk(path: Array, edges: Dictionary) -> void:
 	for i in path.size():
 		var ri: int = path[i]
+		# A mini-boss killed on a trail kneels for its finisher scene, which
+		# holds the hero; let it play out before the next teleport.
+		await _wait(func() -> bool: return not BossFinisher.busy(get_tree()), 900)
 		if i > 0:
 			var prev: int = path[i - 1]
 			_check(edges.has("%d-%d" % [prev, ri]), "room %d -> %d is a level edge" % [prev, ri])

@@ -22,7 +22,7 @@ static func _levels() -> Array:
 		return _cache.l
 	var tune := _json("tuning")
 	var arts := _json("artifacts")
-	var enc := _json("encounters")
+	var enc := EncounterRunner.for_runs(_json("encounters"), 0)  # a fresh save: no trail encounters in Л1 (GD-08)
 	var locs := _json("locations")
 	var out: Array = []
 	for s in SEEDS:
@@ -132,12 +132,15 @@ func test_encounter_waves_of_every_seed_fit_the_room_budget() -> void:
 				if (w.kinds as Array).size() > 1:
 					assert_float(float(w.spent)).is_less_equal(ThreatBudget.budget(int(e.tier), int(en.k), 4, tc) + 0.001)
 
-func test_room_count_sits_near_the_target_of_35_to_45() -> void:
-	# У-1: 65-90 rooms a level became 35-45 on average; no level past 60 or under 30.
+func test_room_count_stays_in_rooms_min_to_rooms_max_mean_at_most_50() -> void:
+	# У-1: 65-90 rooms a level became 35-45 on average. GD-03 (three-gate forks)
+	# and LD-7 (second branches) add rooms: every level keeps level.rooms_min..
+	# rooms_max (38-55, links counted), the mean stays at most 50.
+	var lt: Dictionary = _json("tuning").level
 	var sum := 0
 	for e: Dictionary in _levels():
 		var n := (e.lv.rooms as Array).size()
 		sum += n
-		assert_int(n).override_failure_message("tier %d: %d rooms" % [e.tier, n]).is_between(30, 60)
+		assert_int(n).override_failure_message("tier %d: %d rooms" % [e.tier, n]).is_between(int(lt.rooms_min), int(lt.rooms_max))
 	var mean := float(sum) / SEEDS
-	assert_float(mean).is_between(35.0, 47.0)
+	assert_float(mean).is_between(38.0, 50.0)

@@ -64,9 +64,10 @@ static func embers_mult_for(base_mult: float, level: String, t: Dictionary) -> f
 
 ## Embers multiplier at the current level, times the Пепел bonus, held to the
 ## table's embers_cap (balance pass 2026-11-29).
-## The armor cloak (Legacy embers_drop, balance pass 3) is inside the cap too.
+## The armor cloak (Legacy embers_drop, balance pass 3) is inside the cap too,
+## and so is the «Тёмная тропа» path (RoutePaths.embers_k, GD-05).
 static func embers_mult() -> float:
-	return cap_embers(embers_mult_for(Tune.f("embers_mult"), current, table()) * Ash.embers() * Navi.mult("embers") * Legacy.mult("embers_drop"), table())
+	return cap_embers(embers_mult_for(Tune.f("embers_mult"), current, table()) * Ash.embers() * Navi.mult("embers") * Legacy.mult("embers_drop") * RoutePaths.embers_k, table())
 
 ## Total embers multiplier `m` held at table `t`'s embers_cap (absent = no cap):
 ## difficulty × Пепел × the run mods (Доля, Перекрёсток gift, Гостинец) never

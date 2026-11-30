@@ -171,6 +171,7 @@ func set_gates(fi: int, infos: Array) -> void:
 		(g.door as Door).info = g.info
 		(g.door as Door).active = forks[fi].chosen < 0
 		(g.door as Door).queue_redraw()
+	map.set_doors(int(forks[fi].room), infos)  # LD-7: meeting / forge icons on the map
 
 ## True when fork `fi` has its gate signs.
 func gates_set(fi: int) -> bool:

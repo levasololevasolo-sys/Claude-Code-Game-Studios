@@ -13,7 +13,7 @@
 ## fix this order is not written yet; the GDD order is used:
 ##   base → air (strikes) → edge (strikes, clean target) → reaper (not ticks,
 ##   stunned or rooted) → curse → heat (burning) → front shield.
-## Hit.mods keys read here: "edge", "reaper", "heat", "gloom", "white_black",
+## Hit.mods keys read here: "edge", "reaper", "heat", "gloom",
 ## "pact" (multipliers from RunBuild). View keys of gods-expansion: exposed,
 ## gloomed, blind.
 class_name DamageRules
@@ -32,6 +32,14 @@ static func strike_damage(strike_dmg: float, combo_mults: Array, combo: int) -> 
 ## True when `combo` is the last swing of a combo of `combo_len` swings.
 static func is_finisher(combo: int, combo_len: int) -> bool:
 	return combo >= combo_len
+
+## GD-07: true when `hit` (a combo finisher strike) cancels the wind-up of an
+## enemy of `weight` that is `winding` now: weight <= tune fin_interrupt_weight
+## (absent = never). `heavy` = an elite or a boss: never interrupted. Pure.
+static func fin_interrupts(hit: Hit, weight: float, winding: bool, heavy: bool, tune: Dictionary) -> bool:
+	if hit == null or not hit.finisher or hit.kind != Hit.Kind.STRIKE or not winding or heavy:
+		return false
+	return weight <= float(tune.get("fin_interrupt_weight", -1.0)) + 0.0001
 
 ## F8 kb_src for a weapon strike: knockback × finisher multiplier.
 static func strike_knockback(knockback: float, finisher: bool, finisher_mult: float) -> float:
@@ -95,12 +103,10 @@ static func status_mult(hit: Hit, view: Dictionary, tune: Dictionary) -> float:
 		m *= float(tune.get("curse_mult", 1.0))
 	if hit.mods.has("heat") and bool(view.get("burning", false)):
 		m *= float(hit.mods["heat"])
-	# gods-expansion §3.8, §3.10, §3.11: Цена крови, Святовит's open back,
-	# Белбог и Чернобог (gloom + blind).
+	# gods-expansion §3.8, §3.10: Цена крови, Святовит's open back. Белбог и
+	# Чернобог is a behaviour now (ТЗ SD-01, DuoRules), not a multiplier.
 	if hit.mods.has("gloom") and bool(view.get("gloomed", false)):
 		m *= float(hit.mods["gloom"])
-	if hit.mods.has("white_black") and bool(view.get("gloomed", false)) and bool(view.get("blind", false)):
-		m *= float(hit.mods["white_black"])
 	if bool(view.get("exposed", false)) and hit.kind != Hit.Kind.TICK \
 			and int(signf(hit.from_x - float(view.get("x", 0.0)))) == -int(view.get("face", 1)):
 		m *= float(tune.get("expose_back", 1.25))

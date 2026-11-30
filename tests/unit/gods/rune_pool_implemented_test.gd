@@ -1,22 +1,20 @@
-## Review P0-4: runes marked "implemented": false never reach an offer.
+## Review P0-4: runes marked "implemented": false never reach an offer. Since
+## SD-04 the shipped table has none, so the rule is held on a fixture table.
 extends GdUnitTestSuite
+
+const TABLE := {
+	"live_p": { "god": "rod", "slot": "passive", "name": "a" },
+	"dead_p": { "god": "rod", "slot": "passive", "name": "b", "implemented": false },
+	"veles_live": { "god": "veles", "slot": "strike", "name": "c" },
+	"veles_dead": { "god": "veles", "slot": "passive", "name": "d", "implemented": false },
+}
 
 func test_unimplemented_runes_stay_out_of_every_god_pool() -> void:
 	# Arrange
-	var dead: Array[String] = []
-	var t: Dictionary = Tune.table("runes")
-	for id: String in t:
-		if not id.begins_with("_") and t[id] is Dictionary and not bool((t[id] as Dictionary).get("implemented", true)):
-			dead.append(id)
-	var gods: Array[String] = []
-	for id: String in t:
-		if not id.begins_with("_") and t[id] is Dictionary:
-			var g := String((t[id] as Dictionary).get("god", ""))
-			if g != "" and not g in gods:
-				gods.append(g)
-	var b := RunBuild.make()
-	# Act / Assert
-	for g in gods:
-		var pool := RuneOffer._pool(b, g)
-		for id in dead:
-			assert_bool(pool.has(id)).override_failure_message("%s offered by %s" % [id, g]).is_false()
+	var b := RunBuild.make(TABLE)
+	# Act
+	var rod := RuneOffer._pool(b, "rod")
+	var veles := RuneOffer._pool(b, "veles")
+	# Assert
+	assert_array(rod).is_equal(["live_p"])
+	assert_array(veles).is_equal(["veles_live"])

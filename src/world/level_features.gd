@@ -253,7 +253,7 @@ func _physics_process(dt: float) -> void:
 	queue_redraw()
 
 ## Darkness: the flow's base (depth band) + omen + event; the omen light_base_mult.
-func _tick_dark(_mut_id: String) -> void:
+func _tick_dark(mut_id: String) -> void:
 	var dk := world.darkness
 	if dk == null:
 		return
@@ -261,6 +261,11 @@ func _tick_dark(_mut_id: String) -> void:
 		_dark_flow = dk.base
 	var flow := _dark_flow if _dark_flow >= 0.0 else Tune.f("darkness")
 	var add := Omens.num(omen, "dark_add", 0.0) + float(event.get("dark_add", 0.0)) * BiomeEventRules.strength(event, ev_state)
+	# GD-05: the dark path and the room's own `dark` mutator never stack (the
+	# larger counts); a room without the mutator (or no such mutator) adds 0.
+	var mut_add := float(_mut("dark").get("dark_add", 0.18)) if mut_id == "dark" else 0.0
+	var path := String(world.director.run.path) if world.director and world.director.run else ""
+	add += RoutePaths.room_dark_add(path, mut_add, Tune.data)
 	# Новолуние (CD-1): the omen scales the hero light_base instead of a darker room.
 	if world.player and world.player.amulet:
 		world.player.amulet.omen_light = Omens.num(omen, "light_base_mult", 1.0)

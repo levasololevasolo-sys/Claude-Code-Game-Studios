@@ -8,15 +8,19 @@ extends RefCounted
 
 const TABLE: String = "threat"
 const DEFAULTS: Dictionary = {
-	"B0": 7.0, "L": 1.35, "rho": 0.08, "sigma": 1.25, "rooms_per_loc": 6,
+	"B0": 7.0, "L": 1.35, "rho": 0.08, "sigma": 1.25,
 	"novice_start": 0.6, "novice_runs": 4, "min_pack": 1, "trap_floor": 0.5,
 	"elite_mult": 1.75, "default_enemy": 1.0, "enemy": {}, "trap": {},
 }
 
 ## threat.json over the defaults (`t` = a table instead of the file, tests).
+## rooms_per_loc has one source (LD-7): tuning.json "rooms_per_loc", unless `t`
+## gives its own.
 static func config(t: Dictionary = {}) -> Dictionary:
 	var c := DEFAULTS.duplicate(true)
 	c.merge(t if not t.is_empty() else Tune.table(TABLE), true)
+	if not c.has("rooms_per_loc"):
+		c["rooms_per_loc"] = int(Tune.data.get("rooms_per_loc", 1))
 	return c
 
 ## Lair-boss hp multiplier for a novice (balance pass 4): novice_boss in the

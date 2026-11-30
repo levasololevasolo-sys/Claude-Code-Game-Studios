@@ -178,6 +178,8 @@ static func nums_line(row: Dictionary, level: int, cfg: Dictionary, tune: Dictio
 		if out.size() >= int(cfg.get("max", 2)):
 			break
 		var v: Variant = row[f]
+		if (v is float or v is int) and per_rune.has(f):
+			v = [v]  # a single number with its own words (the duos of ТЗ SD-01)
 		if not v is Array or (v as Array).is_empty():
 			continue
 		var spec: Dictionary = per_rune.get(f, formats.get(f, {}))

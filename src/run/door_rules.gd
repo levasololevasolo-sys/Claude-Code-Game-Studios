@@ -114,15 +114,75 @@ static func ensure_surica(doors: Array, ctx: Dictionary, types: Array) -> bool:
 			return true
 	return false
 
+## Doors of "power" (GD-03): a fork of three at god time holds at least one.
+const POWER_TYPES: Array[String] = ["surica", "svarog", "arms", "rod"]
+## GD-03: a fork of exactly three gates at god time (ctx.god_time, a god open)
+## gets exactly one god door, at least one power door (POWER_TYPES) and at most
+## one heal, rewriting loot / heal / extra god / arms / rod doors in place
+## (never surica, svarog, miniboss, crossroads or meet: they carry their own
+## pacing). Other forks are left as they are. `rng` only picks a god when one
+## has to be added. Pure.
+static func three_door(doors: Array, ctx: Dictionary, rng: RandomNumberGenerator, t: Dictionary) -> void:
+	var types: Array = ctx.get("types", [])
+	var gods: Array = ctx.get("gods", [])
+	if doors.size() != 3 or not bool(ctx.get("god_time", false)) or not "god" in types or gods.is_empty():
+		return
+	# 1. Exactly one god door: extra gods become loot (step 3 may make them power).
+	var first_god := -1
+	for i in doors.size():
+		if String(doors[i].type) == "god":
+			if first_god < 0:
+				first_god = i
+			else:
+				doors[i] = { "type": "loot", "god": "" }
+	if first_god < 0:
+		var at := _slot(doors, ["loot", "heal", "arms", "rod"])
+		if at < 0:
+			return
+		doors[at] = _god_door(rng, gods, doors, ctx.get("held", []), float(t.get("god_held_w", 1.0)))
+	# 2. At most one heal.
+	var heal_seen := false
+	for i in doors.size():
+		if String(doors[i].type) == "heal":
+			if heal_seen:
+				doors[i] = { "type": "loot", "god": "" }
+			heal_seen = true
+	# 3. At least one power door, on a loot (else heal) door.
+	if doors.any(func(d: Dictionary) -> bool: return String(d.type) in POWER_TYPES):
+		return
+	var pw := ""
+	if "surica" in types and bool(ctx.get("can_surica", false)):
+		pw = "surica"
+	elif "rod" in types:
+		pw = "rod"
+	elif "arms" in types:
+		pw = "arms"
+	var at := _slot(doors, ["loot", "heal"])
+	if pw != "" and at >= 0:
+		doors[at] = { "type": pw, "god": "" }
+
+## Index of the last door whose type is the first of `order` found, -1 when none.
+static func _slot(doors: Array, order: Array) -> int:
+	for ty: String in order:
+		for i in range(doors.size() - 1, -1, -1):
+			if String(doors[i].type) == ty:
+				return i
+	return -1
+
 ## Door types the guaranteed Сурица never replaces.
 const KEEP_OVER_SURICA: Array[String] = ["god", "svarog", "miniboss", "crossroads", "meet"]
 
 ## Is the guaranteed Сурица of location `tier` still to show (balance pass 4)?
-## True from tuning surica_due_from (0 = never) when no Сурица door was put in
-## a fork of `tier` yet (`shown` = RunState.surica_shown). Pure.
-static func surica_due(tier: int, shown: Array, t: Dictionary) -> bool:
+## True from tuning surica_due_from (0 = never) while fewer than `need`
+## Сурица doors were put in forks of `tier` (`shown` = RunState.surica_shown,
+## one entry a door; GD-05 «Тёмная тропа» needs 2). Pure.
+static func surica_due(tier: int, shown: Array, t: Dictionary, need: int = 1) -> bool:
 	var from := int(t.get("surica_due_from", 0))
-	return from > 0 and tier >= from and not shown.any(func(x: Variant) -> bool: return int(x) == tier)
+	return from > 0 and tier >= from and shown_count(tier, shown) < need
+
+## How many entries of `shown` are location `tier` (save floats count). Pure.
+static func shown_count(tier: int, shown: Array) -> int:
+	return shown.filter(func(x: Variant) -> bool: return int(x) == tier).size()
 
 ## Is the guaranteed forge of location `tier` still to show (redesign-plan С-4)?
 ## True when `tier` is in svarog_locs and no forge door was put in a fork of it

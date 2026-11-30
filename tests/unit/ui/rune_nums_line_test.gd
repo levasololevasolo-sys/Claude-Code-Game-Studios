@@ -60,3 +60,10 @@ func test_card_head_skips_title_god() -> void:
 	assert_str(RuneOfferScreen.card_head(["perun"], "perun", "take", 0, nm)).is_equal("ур. 1")
 	assert_str(RuneOfferScreen.card_head(["perun", "veles"], "perun", "take", 0, nm)).is_equal("PERUN + VELES · ур. 1")
 	assert_str(RuneOfferScreen.card_head(["svarog"], "", "forge", -1, nm)).is_equal("")
+
+# ТЗ SD-01: a duo's single numbers show when the duo has its own words.
+func test_duo_single_number_reads_with_per_rune_words() -> void:
+	var cfg := { "max": 2, "formats": { "jumps": { "fmt": "ещё {v}", "as": "plain" } },
+		"rune": { "duo_x": { "bounce": { "fmt": "отскоков: {v}", "as": "plain" } } } }
+	assert_str(RuneOfferScreen.nums_line({ "blind": 0.5, "bounce": 2, "jumps": 1 }, 0, cfg, {}, "duo_x")).is_equal("отскоков: 2")
+	assert_str(RuneOfferScreen.nums_line({ "bounce": 2, "jumps": 1 }, 0, cfg, {}, "duo_y")).is_equal("")

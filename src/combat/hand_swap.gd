@@ -7,6 +7,9 @@
 ## Flare (СВ-4); holding the key past `hold` s makes it free (no charge, no
 ## flare). Pure state + timers, no nodes: Player owns one and acts on what
 ## press() / tick() report. Numbers: tuning.json "hand_swap".
+## cfg.intercept = false (the shipped default, creative-director ТЗ «Что
+## вырезать»): Перехват is off, every swap is a plain hand swap (no swap
+## strike, no «свежая рука», no flare). The code stays for a flag-on test.
 class_name HandSwap
 extends RefCounted
 
@@ -25,7 +28,7 @@ var hold_t: float = -1.0
 ## Seconds left of the «Перехват!» word over the hero.
 var word_t: float = 0.0
 
-const DEFAULTS: Dictionary = { "window": 0.3, "fresh_time": 3.0, "fresh_dmg": 0.15, "fresh_charge": 2.0,
+const DEFAULTS: Dictionary = { "intercept": false, "window": 0.3, "fresh_time": 3.0, "fresh_dmg": 0.15, "fresh_charge": 2.0,
 	"flare_cost": 30.0, "flare_scale": 0.35, "flare_dmg_k": 0.35, "flare_power": 1.0, "hold": 0.25, "cd": 0.25, "word_time": 0.7 }
 
 ## Results of tick(): nothing, a paid Перехват-зарница, a free Перехват.
@@ -54,13 +57,18 @@ static func strike_row(body: Dictionary) -> Dictionary:
 	return out
 
 ## A finisher swing of `swing_s` seconds started: the window lasts the swing
-## plus cfg.window after it.
+## plus cfg.window after it (stays shut with intercept off).
 func open_window(swing_s: float) -> void:
-	win_t = swing_s + float(cfg.window)
+	if intercept_on():
+		win_t = swing_s + float(cfg.window)
 
-## True when a swap now would be a Перехват.
+## True when Перехват is switched on (cfg.intercept).
+func intercept_on() -> bool:
+	return bool(cfg.get("intercept", false))
+
+## True when a swap now would be a Перехват (never with intercept off).
 func in_window() -> bool:
-	return win_t > 0.0
+	return intercept_on() and win_t > 0.0
 
 ## The swap key was pressed. {} when no swap happens (no spare, cooldown);
 ## else {"intercept": bool}. The caller trades Player.weapon with `spare`.

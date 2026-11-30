@@ -155,7 +155,11 @@ func plate_lines(a: float) -> Array[Dictionary]:
 	var col := colour().lightened(0.25)
 	col.a = a
 	out.append({ "text": Loc.t(label()), "size": FS_REWARD, "colour": col })
-	for l: Variant in info.get("lines", []):  # next_loc of the route choice: boss, resource (LD-4)
+	# Sign lines: the door's own (next_loc of the route choice: boss, resource,
+	# LD-4), then its type's (doors.json "lines", e.g. «Тёмная тропа»).
+	var extra: Array = (info.get("lines", []) as Array).duplicate()
+	extra.append_array((Tune.table("doors").get(String(info.get("type", "")), {}) as Dictionary).get("lines", []))
+	for l: Variant in extra:
 		out.append({ "text": Loc.t(String(l)), "size": FS_HEAD, "colour": Color(1, 1, 1, a) })
 	if note != "":
 		out.append({ "text": Loc.t(note), "size": FS_KEY, "colour": Color(1, 1, 1, a) })

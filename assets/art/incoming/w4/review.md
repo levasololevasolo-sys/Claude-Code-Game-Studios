@@ -2,7 +2,7 @@
 
 Эталон: orders-w4/STYLE_MASTER_ref.png. Проверка: стиль, силуэт, масштаб и линия земли, сетка/обрезка/кадры, оригинальность, славянский миф.
 
-Листов проверено: 157. Сейчас REDO: 13.
+Листов проверено: 173. Сейчас REDO: 16.
 
 Розовые глаза не критичны: фон в игре вырезается заливкой от краёв.
 
@@ -157,11 +157,27 @@
 | mb_vodyanoy_kneel | ACCEPT | Kneel steps are good. The cattail crown and slightly teal skin drift from idle, which is minor. Gaps fine. |  |
 | mb_vodyanoy_move | ACCEPT | Gap issue fixed by lossless re-layout to 80 px gaps; reviewer's design notes stand (minor crown/skin drift). | REDO: Reviewer: walk fine, minor crown/skin drift. Own gate: min gap 30 px at 1774 width, below the 40 px bar. |
 | mb_vodyanoy_death | ACCEPT | Gap issue fixed by lossless re-layout to 80 px gaps; reviewer's design notes stand (minor crown/skin drift). | REDO: Reviewer: good collapse, minor wheel drift. Own gate: min gap 29 px at 1774 width, below the 40 px bar. |
-| mb_viy_idle | REDO | Design is close to the model (lid slabs reach the ground, rune on the brow), but only one imp sits on his shoulders. The brief needs two holding the lid edges. | REDO: Eyelids open in frames 2-5, with a blazing red eye in 4-5. Idle must keep the lids closed; open eyes belong only in phase 2. |
-| mb_viy_attack1 | REDO | Different creature: bearded human face, a brown imp, rune on the shoulder. The lids just vanish from frame 3 instead of being hauled up by the imps. |  |
-| mb_viy_attack2 | REDO | Different design: tall, upright, violet-grey ogre with hooded imps and short cloth-like lids ending at the chest. Doesn't match attack3 or death. |  |
+| mb_viy_idle | ACCEPT | Matches the model: slabs closed, imps on the lids, mossy mantle, faces left. Breathing is subtle but reads. | REDO: Eyelids open in frames 2-5, with a blazing red eye in 4-5. Idle must keep the lids closed; open eyes belong only in phase 2.; REDO: Design is close to the model (lid slabs reach the ground, rune on the brow), but only one imp sits on his shoulders. The brief needs two holding the lid edges. |
+| mb_viy_attack1 | ACCEPT | Haul and beam read clearly. Notes: frame 4 has no beam yet, the beam is a crude stub, and the frame 5-6 beam tips nearly touch the previous figure. Check the slicing. | REDO: Different creature: bearded human face, a brown imp, rune on the shoulder. The lids just vanish from frame 3 instead of being hauled up by the imps. |
+| mb_viy_attack2 | ACCEPT | Fist goes up in frame 3 and slams with debris in 4-6. Minor drift: rounded lid tops and a brownish mantle compared with idle. | REDO: Different design: tall, upright, violet-grey ogre with hooded imps and short cloth-like lids ending at the chest. Doesn't match attack3 or death. |
 | mb_viy_attack3 | ACCEPT | On-brief and matches death. Squat stone giant, closed lid slabs, two black imps, palm slap, and imps crawl out of the ground. Faces left. |  |
-| mb_viy_hurt | REDO | Totally different creature: human face with an open mouth, red embroidered sash, hooded beaked imps. Has comic impact marks, and the lids don't hang down. |  |
-| mb_viy_kneel | REDO | Different design: old man with a grey beard, fur cape, hooded imps. The lids read as a beard, not iron eyelids. |  |
-| mb_viy_move | REDO | Different design: headband with cloth banner lids, visible face, upright ape walk, pointy-eared imps. Doesn't match attack3 or death. |  |
+| mb_viy_hurt | ACCEPT | On model with clean frames. Frame 1 reads more as a forward lurch than a recoil. Polish only. | REDO: Totally different creature: human face with an open mouth, red embroidered sash, hooded beaked imps. Has comic impact marks, and the lids don't hang down. |
+| mb_viy_kneel | ACCEPT | Sinks to his knees clearly over 4 frames. Same model, lids closed, faces left. | REDO: Different design: old man with a grey beard, fur cape, hooded imps. The lids read as a beard, not iron eyelids. |
+| mb_viy_move | ACCEPT | Heavy knuckle walk to the left over 6 frames. On model. Leg motion is a bit subtle but loops fine. | REDO: Different design: headband with cloth banner lids, visible face, upright ape walk, pointy-eared imps. Doesn't match attack3 or death. |
 | mb_viy_death | ACCEPT | Matches attack3: hunched stone giant, lid slabs, two black imps that jump off as he crumbles into a rubble mound. Faces left, one ground line. |  |
+| mb_viy_idle_open | REDO | Lids closed in frames 1-2 (a real defect). Frames 3-6 are open but near-frontal, and the eyes are a flat orange rather than blazing. | REDO: Lids never lifted: eyes glow through holes in hanging slabs. The slabs are jagged wooden planks, off model, and the breath puffs look semi-transparent. |
+| mb_viy_attack1_open | REDO | Lids closed in frames 1-2. Body turns frontal, off the accepted model. The gaze beam is a flat orange rectangle with no glow. | REDO: Lids are closed in frames 1-2, which breaks "already up". Frame 4's beam end has a pink/semi-transparent fade, and the beams nearly touch the previous figures. |
+| mb_leshy_idle | ACCEPT | Correct gaunt design: bark skin, leafy antlers, moss beard, one bast shoe and one root foot, faces left, clean background, feet steady. |  |
+| mb_leshy_attack1 | ACCEPT | Dissolve into leaves, pine silhouette, step-out all read clearly. Design matches. Loose leaves are opaque, so no transparency problem. |  |
+| mb_leshy_attack2 | REDO | Design drifts into a bulky muscular brute. Bast shoe is lost in the strike frames. No root furrow to the left, only a lime splash at the fist. |  |
+| mb_leshy_attack3 | REDO | Reviewer accepted (decoy pines lack eyes), but own gate: frames are joined by the pines (2 blobs for 6 frames), gap < 40 px, cannot be sliced or re-laid. |  |
+| mb_leshy_hurt | ACCEPT | Pained recoil and recovery read well, design consistent. Note: style slightly lighter and cartoonier, plus black impact wedges and a small white speck on frame 1. |  |
+| mb_leshy_kneel | ACCEPT | Clear sink to the knees, ending kneeling with head bowed. Design consistent, one ground line, faces left. |  |
+| mb_metelitsa_idle | ACCEPT | Clean left profile, consistent loop, opaque snow. Note: no fur collar here unlike other sheets, sleeves only moderately wide. |  |
+| mb_metelitsa_attack1 | REDO | Frames 4-5 snow swirl is semi-transparent with magenta bleeding through; design drifts (knotwork gown, fur collar) from idle. |  |
+| mb_metelitsa_attack2 | REDO | Pink/magenta glow bleeds at her hip/side in frames 3-6. Spikes erupting to the left and the profile are otherwise good. |  |
+| mb_metelitsa_attack3 | REDO | Washed-out semi-transparent watercolor rendering, pink tint in hair and gown; style doesn't match other sheets. Needle fan itself reads well. |  |
+| mb_metelitsa_hurt | REDO | Both frames are three-quarter front view, not strict left profile; frame 1 doesn't clearly recoil to the right; cleavage/fur design drifts. |  |
+| mb_metelitsa_kneel | ACCEPT | Good left profile, readable sink to knees, bowed head. Note: frame 1 hover feet slightly below others' ground line; fur trim differs from idle. |  |
+| mb_solovey_idle | ACCEPT | Consistent design matching brief (beak nose, golden eyes, feather cap, red kaftan, flail), left profile, clean. |  |
+| mb_solovey_attack1 | REDO | Design breaks: frames 1-3 a full eagle head, frames 4-6 dark face with red lips and no beak; frame 6 rings have pink tint. |  |

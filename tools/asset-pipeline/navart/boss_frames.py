@@ -35,6 +35,7 @@ FORMS = {
     'gorynych_head3': ('gorynych', 'head3', 260, 0.55, {}),
     'gorynych_death': ('gorynych', 'death', 260, 0.9, {}),
     'char_mb_vodyanoy': ('mb_vodyanoy', 'vodyanoy', 200, 0.97, {}),
+    'char_mb_viy': ('mb_viy', 'viy', 210, 0.97, {}),
     'koschei_quest': ('koschei', 'quest', 56, 0.95,
                       {'chest_closed': 'chest', 'hare_run': 'hare', 'duck_fly': 'duck'}),
 }

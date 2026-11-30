@@ -56,6 +56,7 @@ func _run() -> void:
 	p.hp = 1000.0
 	p.weapon = Weapon.make("blade")
 	p.hands.spare = Weapon.make("spear")
+	p.hands.cfg["intercept"] = true  # Перехват ships off (ТЗ «Что вырезать»); this check drives the flag-on rule
 	_w.cam.reset_smoothing()
 	var e := _w.spawn_enemy(EnemyRoster.make("crawler"), Vector2(HERO_X + 70, Tune.f("ground_y")), -1, false, 3)
 	e.hp = 5000.0

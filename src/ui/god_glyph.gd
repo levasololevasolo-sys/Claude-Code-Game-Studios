@@ -190,7 +190,7 @@ static func door_icon(ci: CanvasItem, type: String, god: String, c: Vector2, s: 
 			ci.draw_circle(c + Vector2(-s * 0.17, -s * 0.15), s * 0.12, Color.BLACK)
 			ci.draw_circle(c + Vector2(s * 0.17, -s * 0.15), s * 0.12, Color.BLACK)
 			ci.draw_rect(Rect2(c + Vector2(-s * 0.25, s * 0.25), Vector2(s * 0.5, s * 0.25)), col)
-		"haven", "next_loc":
+		"haven", "next_loc", "next_dark":
 			for k in 3:
 				var x := (k - 1) * s * 0.3
 				ci.draw_colored_polygon(PackedVector2Array([c + Vector2(x - s * 0.18, s * 0.45), c + Vector2(x, -s * 0.5 + absf(k - 1) * s * 0.25), c + Vector2(x + s * 0.18, s * 0.45)]), col)
