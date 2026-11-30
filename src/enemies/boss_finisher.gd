@@ -1027,7 +1027,8 @@ func _mb_draw(gy: float, end: float) -> void:
 				var sw := _bw() * float(_fx().get("stump_w_k", 0.5))
 				var sh := _hh() * 0.32 * k3
 				var bark := Color(_col(2), fade)
-				draw_colored_polygon(PackedVector2Array([Vector2(_boss_pos.x - sw * 0.62, gy), Vector2(_boss_pos.x - sw * 0.5, gy - sh),
+				if sh >= 1.0:  # a flat stump has no area to fill
+					draw_colored_polygon(PackedVector2Array([Vector2(_boss_pos.x - sw * 0.62, gy), Vector2(_boss_pos.x - sw * 0.5, gy - sh),
 					Vector2(_boss_pos.x + sw * 0.5, gy - sh), Vector2(_boss_pos.x + sw * 0.62, gy)]), bark)
 				_ellipse(Vector2(_boss_pos.x, gy - sh), sw * 0.5, sw * 0.14, Color(_col(1).lightened(0.25), fade))
 				_ellipse_ring(Vector2(_boss_pos.x, gy - sh), sw * 0.3, sw * 0.08, Color(_col(2), 0.8 * fade), 1.5)
@@ -1040,8 +1041,8 @@ func _mb_draw(gy: float, end: float) -> void:
 						var lb := base.lerp(tip, 0.7)
 						var lt := lb + Vector2(sgn * _hh() * 0.09 * k4, -_hh() * 0.04 * k4)
 						var nn := (lt - lb).orthogonal() * 0.35
-						if nn.length() < 0.5:
-							continue  # the leaf is still a dot: nothing to fill (no triangulation)
+						if lb.distance_to(lt) < 4.0:
+							continue  # a leaf of a pixel or two is not drawn: it cannot be triangulated
 						draw_colored_polygon(PackedVector2Array([lb, lb.lerp(lt, 0.5) + nn, lt, lb.lerp(lt, 0.5) - nn]), Color(_col(0), fade))
 		"feather":
 			pass
@@ -1155,6 +1156,8 @@ func _draw_spring(gy: float, end: float) -> void:
 			_ellipse_ring(Vector2(x, gy - 2.0), pw * 0.5 * rk, ph * rk, Color(_col(3), 0.5 * (1.0 - rk) * pa), 2.0)
 
 func _ellipse(c: Vector2, rx: float, ry: float, col: Color) -> void:
+	if rx < 1.0 or ry < 1.0:
+		return  # a growing shape still under a pixel: nothing to fill (no triangulation)
 	var pts := PackedVector2Array()
 	for i in 28:
 		var a := TAU * i / 28.0

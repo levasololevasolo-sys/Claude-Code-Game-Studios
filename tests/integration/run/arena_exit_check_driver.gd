@@ -364,7 +364,11 @@ func _lair(tier: int) -> void:
 			_tp(b.position + Vector2(-380, 0))
 		await _frames(2)
 	await _wait(func() -> bool: return b.introduced and b.poster_t <= 0.0, 600)
-	# Staged bosses (Кощей) have several bodies; beat them all.
+	# Staged bosses (Кощей) have several bodies; beat them all. gate_off lets the
+	# scripted blows past the fight's own gates (Горыныч takes hits only on a
+	# lying head, Яга only out of the hut), as in boss_check and finisher_check:
+	# this check is about the exit after the fight, not the fight.
+	b.gate_off = true
 	for k in 6:
 		if not is_instance_valid(b) or b.dead:
 			break
