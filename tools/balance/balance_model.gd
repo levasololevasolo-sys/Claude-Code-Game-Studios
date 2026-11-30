@@ -297,7 +297,7 @@ static func armor_total(T: Dictionary) -> Dictionary:
 ## Embers and resources one location `tier` gives on average (before banking),
 ## from `kills` ordinary kills and `chests` chests (LevelGen sample), at the
 ## kill multiplier `k_mult` and the flat multiplier `f_mult` (difficulty × Пепел,
-## the one chests, bosses and Удаль use). Returns {embers, res, cores, parts}.
+## the one chests and bosses use). Returns {embers, res, cores, parts}.
 static func location_income(T: Dictionary, tier: int, kills: float, chests: float, k_mult: float, f_mult: float, boss_killed: bool) -> Dictionary:
 	var tu: Dictionary = T.tuning
 	var mc: Dictionary = T.model
