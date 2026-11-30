@@ -41,7 +41,12 @@ FRAMES = {
                 'dash_w': 6, 'dash': 4, 'teleport': 6, 'hurt': 3, 'death': 9},
     'likho': {'idle': 6, 'move': 6, 'leap_w': 6, 'leap': 6, 'land': 4, 'gaze_w': 6, 'gaze': 4,
               'lunge_w': 6, 'lunge': 4, 'woe_w': 6, 'woe': 4, 'hurt': 3, 'death': 10},
+    'kikimora': {'idle': 6, 'move': 6, 'throw_w': 6, 'throw': 4, 'pend_w': 6, 'pend': 4, 'lunge_w': 6,
+                 'lunge': 4, 'wave_w': 6, 'wave': 4, 'hurt': 3, 'dive': 6, 'surface_w': 4, 'surface': 6,
+                 'hang': 6, 'drop': 4, 'death': 10},
 }
+# kind -> {anim: extra scale}: a sheet the generator drew larger than the model
+ANIM_SCALE = {'kikimora': {'drop': 0.82}}
 # kind -> {anim: frame indices to leave out}: a frame drawn out of order
 DROP = {'koschei': {'death': (4,)}}
 # kind -> {new anim: registry row} for anims the old registry did not have
@@ -58,14 +63,16 @@ STAND_IN = {
     'likho': {'roar': ('woe_w', None), 'summon_w': ('woe_w', None), 'summon': ('woe', None), 'intro': ('idle', None),
               'blind_idle': ('idle', None), 'blind_charge': ('move', None), 'blind_smash': ('land', None),
               'blind_stun': ('hurt', None)},
+    'kikimora': {'roar': ('wave_w', None), 'summon_w': ('wave_w', None), 'summon': ('wave', None),
+                 'intro': ('surface', None)},
 }
 # kind -> anims not stood on the ground (centred on the idle body instead)
-AIR = {'morena': {'dive'}, 'koschei': set(), 'likho': set()}
+AIR = {'morena': {'dive'}, 'koschei': set(), 'likho': set(), 'kikimora': set()}
 PAD = 6
 # kind -> standing height (px, alpha > 30) of the idle the game showed before
 # the redraw: the new idle is scaled to it, so the in-game size does not move.
 # Fixed, not re-measured, so re-running the script does not drift.
-IDLE_H = {'morena': 385.0, 'koschei': 388.0, 'likho': 446.5}
+IDLE_H = {'morena': 385.0, 'koschei': 388.0, 'likho': 446.5, 'kikimora': 320.0}
 
 
 def grid(n):
@@ -143,6 +150,8 @@ def build(kind, preview=None):
     target_h = IDLE_H[kind]
     src = os.path.join(SRC, kind)
     figs = {a: cells(os.path.join(src, a + '.png'), n) for a, n in FRAMES[kind].items()}
+    for a, ks in ANIM_SCALE.get(kind, {}).items():
+        figs[a] = [im.resize((max(1, round(im.width * ks)), max(1, round(im.height * ks))), Image.LANCZOS) for im in figs[a]]
     for a, idx in DROP.get(kind, {}).items():
         figs[a] = [im for i, im in enumerate(figs[a]) if i not in idx]
     for a, (s, idx) in STAND_IN.get(kind, {}).items():

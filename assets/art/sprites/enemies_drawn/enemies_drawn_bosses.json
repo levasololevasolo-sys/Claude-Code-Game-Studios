@@ -4,12 +4,12 @@
  "kinds": {
   "kikimora": {
    "cell": [
-    403,
-    457
+    422,
+    478
    ],
    "origin": [
-    194.4,
-    432.0
+    211.0,
+    453.0
    ],
    "anims": {
     "idle": {
@@ -73,10 +73,10 @@
      ]
     },
     "lunge_w": {
-     "frames": 5,
+     "frames": 6,
      "fps": 8,
      "loop": false,
-     "cols": 5,
+     "cols": 6,
      "rows": 1,
      "variants": [
       "rage"
@@ -133,10 +133,10 @@
      ]
     },
     "roar": {
-     "frames": 8,
+     "frames": 6,
      "fps": 8,
      "loop": false,
-     "cols": 8,
+     "cols": 6,
      "rows": 1,
      "variants": []
     },
@@ -151,36 +151,36 @@
      ]
     },
     "intro": {
-     "frames": 10,
+     "frames": 6,
      "fps": 6,
      "loop": false,
-     "cols": 8,
-     "rows": 2,
+     "cols": 6,
+     "rows": 1,
      "variants": []
     },
     "death": {
-     "frames": 12,
+     "frames": 10,
      "fps": 4,
      "loop": false,
-     "cols": 8,
-     "rows": 2,
+     "cols": 10,
+     "rows": 1,
      "variants": []
     },
     "dive": {
-     "frames": 4,
+     "frames": 6,
      "fps": 8,
      "loop": false,
-     "cols": 4,
+     "cols": 6,
      "rows": 1,
      "variants": [
       "rage"
      ]
     },
     "surface": {
-     "frames": 4,
+     "frames": 6,
      "fps": 10,
      "loop": false,
-     "cols": 4,
+     "cols": 6,
      "rows": 1,
      "variants": [
       "rage"
