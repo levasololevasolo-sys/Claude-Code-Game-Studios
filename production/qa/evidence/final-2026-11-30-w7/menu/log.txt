@@ -1,0 +1,50 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_server.cpp:258)
+
+[menu-check] OK   a normal launch opens the main menu
+[menu-check] OK   no run and no level behind the menu
+[menu-check] OK   no save: no «Продолжить», «Новая игра» is there
+[menu-check] screenshot menu-main-empty.png
+[menu-check] OK   «Новая игра» lists 5 slots
+[menu-check] screenshot menu-slots.png
+[menu-check] OK   a new slot goes straight to the prologue, no difficulty screen (И-3)
+[menu-check] OK   the new save plays on «bylina»
+[menu-check] screenshot menu-prologue.png
+[run] prebuild level tier 1 seed 65526267 on a worker thread
+[run] enter base: visit 1, lines ["dolya", "potap", "sova", "bayun", "chur"], save true
+[menu-check] prologue at the reading pace: 36.6 s
+[menu-check] OK   after the prologue the hero is in the base «Застава», not in location 1
+[menu-check] OK   no run is going on in the base
+[menu-check] screenshot menu-base.png
+[menu-check] OK   slot 1 is saved
+[menu-check] OK   slot 1 is remembered as the last one
+[menu-check] OK   with a save the menu offers «Продолжить»
+[menu-check] screenshot menu-main-continue.png
+[run] gate: new run
+[menu-check] base walk to the gate: 6.4 s
+[run] new run seed 1815294981, finished runs 0, gods open ["kupala"], door types ["god", "loot", "heal", "surica"]
+[run] prebuilt level used (waited 0 ms, built in the background)
+[run] enter level tier 1 seed 65526267: 52 rooms, 2 forks (2,3 trails), 16 packs, 6 chests, attempts 2, reward 1 { "type": "loot", "god": "" }
+[run] start offer: kupala
+[run] god voice kupala: Огонь и вода не враги. Они просто встретились.
+[menu-check] OK   the base gate starts a run
+[run] rune taken: kupala_d (offer ["kupala_d", "kupala_p", "kupala_a"])
+[menu-check] run start to the first enemy: 3.6 s
+[menu-check] OK   an enemy is within 700 px of the hero
+[menu-check] OK   first launch to first fight: 51.1 s (limit 60 s, redesign И-3)
+[menu-check] screenshot menu-run.png
+[menu-check] DONE: 0 failed checks

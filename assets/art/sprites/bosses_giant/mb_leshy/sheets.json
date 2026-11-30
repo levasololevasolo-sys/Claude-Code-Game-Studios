@@ -1,0 +1,31 @@
+{
+ "forms": {
+  "leshy": {
+   "anims": {
+    "attack1": {
+     "fps": 8,
+     "frames": 6,
+     "loop": true
+    },
+    "hurt": {
+     "fps": 8,
+     "frames": 2,
+     "loop": false
+    },
+    "idle": {
+     "fps": 6,
+     "frames": 6,
+     "loop": true
+    },
+    "kneel": {
+     "fps": 8,
+     "frames": 4,
+     "loop": false
+    }
+   },
+   "cell_h": 426,
+   "foot": 0.9483,
+   "h": 220
+  }
+ }
+}

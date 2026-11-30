@@ -50,3 +50,22 @@ func test_live_table_has_the_door_and_the_knight_rule() -> void:
 	assert_bool(MiniBossRules.knight_on(t, 1, false)).is_true()
 	for tier in range(1, 6):
 		assert_bool(MiniBossRules.door_ok(t, tier, [])).is_true()
+
+## VD-02: the code-drawn placeholder never ships.
+func _sheet_tbl() -> Dictionary:
+	return { "defaults": { "sheet": "" },
+		"drawn": { "tier": 1, "sheet": "res://x/" }, "bare": { "tier": 2 } }
+
+func test_release_build_without_sheet_has_no_door() -> void:
+	assert_bool(MiniBossRules.door_ok(_sheet_tbl(), 2, [], "", true)).is_false()
+
+func test_release_build_with_sheet_keeps_the_door() -> void:
+	assert_bool(MiniBossRules.door_ok(_sheet_tbl(), 1, [], "", true)).is_true()
+
+func test_debug_build_without_sheet_keeps_the_door() -> void:
+	assert_bool(MiniBossRules.door_ok(_sheet_tbl(), 2, [], "", false)).is_true()
+
+func test_shippable_needs_the_sheet_only_in_release() -> void:
+	assert_bool(MiniBossRules.shippable(_sheet_tbl(), "bare", true)).is_false()
+	assert_bool(MiniBossRules.shippable(_sheet_tbl(), "bare", false)).is_true()
+	assert_bool(MiniBossRules.shippable(_sheet_tbl(), "drawn", true)).is_true()
