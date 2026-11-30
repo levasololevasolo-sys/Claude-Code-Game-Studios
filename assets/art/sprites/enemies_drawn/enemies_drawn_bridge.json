@@ -221,7 +221,8 @@
    "parts": {},
    "states": {
     "hover": {
-     "anim": "idle"
+     "anim": "idle",
+     "moving": "move"
     },
     "wind": {
      "anim": "windup",
@@ -233,6 +234,13 @@
     "spitwind": {
      "anim": "spit",
      "k": "wind"
+    },
+    "drop_w": {
+     "anim": "spit",
+     "k": "drop_w"
+    },
+    "downed": {
+     "anim": "hurt"
     }
    },
    "base": "bat"
@@ -346,6 +354,22 @@
     },
     "recover": {
      "anim": "idle"
+    },
+    "poke_w": {
+     "anim": "windup",
+     "k": "poke_w"
+    },
+    "poke": {
+     "anim": "attack",
+     "k": "poke_time"
+    },
+    "kick_w": {
+     "anim": "windup",
+     "k": "kick_w"
+    },
+    "kick": {
+     "anim": "charge",
+     "k": "kick_time"
     }
    },
    "base": "crawler"
@@ -490,6 +514,10 @@
     "push": {
      "anim": "attack",
      "k": "push_time"
+    },
+    "ember_w": {
+     "anim": "song",
+     "k": "ember_w"
     }
    },
    "base": "vodyanitsa"
@@ -744,6 +772,16 @@
     },
     "recover": {
      "anim": "idle"
+    },
+    "hook_w": {
+     "anim": "windup",
+     "k": "hook_w"
+    },
+    "hook": {
+     "anim": "attack"
+    },
+    "pull": {
+     "anim": "attack"
     }
    },
    "base": "balvan"
@@ -965,6 +1003,24 @@
     "roar": {
      "anim": "roar",
      "k": "roar_time"
+    },
+    "nv_w": {
+     "anim": "summon_w"
+    },
+    "nv_triple": {
+     "anim": "roar"
+    },
+    "nv_river": {
+     "anim": "roar"
+    },
+    "nv_bridge": {
+     "anim": "roar"
+    },
+    "ng_w": {
+     "anim": "summon_w"
+    },
+    "ng_tide": {
+     "anim": "roar"
     }
    },
    "intro": "intro",

@@ -350,6 +350,9 @@
     "spitwind": {
      "anim": "spit",
      "k": "wind"
+    },
+    "flee": {
+     "anim": "move"
     }
    },
    "base": "bat"
@@ -521,6 +524,14 @@
     },
     "recover": {
      "anim": "idle"
+    },
+    "debt_w": {
+     "anim": "call",
+     "k": "debt_w"
+    },
+    "keys_w": {
+     "anim": "windup",
+     "k": "keys_w"
     }
    },
    "base": "ringer"
@@ -696,6 +707,9 @@
     },
     "recover": {
      "anim": "idle"
+    },
+    "frozen": {
+     "anim": "idle"
     }
    },
    "fx": {
@@ -846,6 +860,21 @@
     },
     "recover": {
      "anim": "idle"
+    },
+    "pile": {
+     "anim": "death"
+    },
+    "rise": {
+     "anim": "burrow",
+     "k": "rise_time"
+    },
+    "swing_w": {
+     "anim": "windup",
+     "k": "swing_w"
+    },
+    "swing": {
+     "anim": "attack",
+     "k": "swing_time"
     }
    },
    "base": "rootling"
@@ -1117,6 +1146,76 @@
     },
     "dash": {
      "anim": "dash"
+    },
+    "nv_w": {
+     "anim": "summon_w"
+    },
+    "nv_dash_w": {
+     "anim": "dash_w"
+    },
+    "nv_dash": {
+     "anim": "dash"
+    },
+    "nv_dash_gap": {
+     "anim": "idle"
+    },
+    "nv_tele": {
+     "anim": "summon_w"
+    },
+    "nv_volley": {
+     "anim": "spears"
+    },
+    "nv_walls": {
+     "anim": "summon"
+    },
+    "nv_egg": {
+     "anim": "roar"
+    },
+    "nv_needle": {
+     "anim": "roar"
+    },
+    "nv_mirror": {
+     "anim": "mirror_w"
+    },
+    "nv_spent": {
+     "anim": "stuck"
+    },
+    "nv_stagger": {
+     "anim": "stuck"
+    },
+    "ng_w": {
+     "anim": "summon_w"
+    },
+    "ng_tide": {
+     "anim": "roar"
+    },
+    "nv_breath": {
+     "anim": "breath"
+    },
+    "nv_inhale": {
+     "anim": "breath_w"
+    },
+    "nv_dive": {
+     "anim": "dive"
+    },
+    "nv_rise": {
+     "anim": "dive_w"
+    },
+    "nv_stuck": {
+     "anim": "stuck",
+     "after": "unstick"
+    },
+    "nv_glide": {
+     "anim": "move"
+    },
+    "nv_glide_w": {
+     "anim": "scythe_w"
+    },
+    "nv_forest": {
+     "anim": "summon"
+    },
+    "lunge": {
+     "anim": "scythe"
     }
    },
    "intro": "intro",

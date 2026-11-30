@@ -66,9 +66,7 @@ func think(dt: float, hp_pos: Vector2) -> void:
 				var from := muzzle()
 				# Витки Нави law 4: some stones are thrown where the hero will be.
 				var to := navi_aim(Vector2(hp_pos.x, hp_pos.y - Tune.f("hero_aim_dy")), navi_lead_roll())
-				var g := stat("lob_grav")
-				var s := fire(from, lob_velocity(from, to, stat("lob_speed"), stat("lob_t_min"), stat("lob_t_max"), g), stat("shot_r"), stat("shot_dmg"), stat("shot_life"))
-				s.grav = g
+				_throw_shot(from, to)
 				st = "walk"
 				var j := stat("fire_jitter")
 				cd = stat("fire") * rng.randf_range(1.0 - j, 1.0 + j)
@@ -92,6 +90,14 @@ func think(dt: float, hp_pos: Vector2) -> void:
 				st = "aim"
 				t = stat("aim")
 				vel.x = 0.0
+
+## The shot of a finished aim, from `from` at `to` (the stone lob; Змеёныш and
+## the bone archer override it).
+func _throw_shot(from: Vector2, to: Vector2) -> EnemyShot:
+	var g := stat("lob_grav")
+	var s := fire(from, lob_velocity(from, to, stat("lob_speed"), stat("lob_t_min"), stat("lob_t_max"), g), stat("shot_r"), stat("shot_dmg"), stat("shot_life"))
+	s.grav = g
+	return s
 
 func _draw() -> void:
 	if _skin_draw():

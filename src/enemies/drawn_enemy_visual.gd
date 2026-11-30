@@ -108,6 +108,8 @@ static func choose(states: Dictionary, anims: Dictionary, st: String, dead: bool
 		anim = oneshot
 	else:
 		var e: Dictionary = states.get(st, {})
+		if e.is_empty() and (st.begins_with("nv_") or st.begins_with("ng_")):
+			e = states.get("nv_w", {})  # an unmapped Navi / NG+ stage reads as the stage wind-up, not idle
 		anim = String(e.get("anim", "idle"))
 		k_stat = String(e.get("k", ""))
 		if moving and e.has("moving"):

@@ -218,6 +218,14 @@
 			"owner_feature": "bestiary forest",
 			"est_s": 120
 		},
+		"bestiary-bridge": {
+			"flag": "--bestiary-check",
+			"args": [
+				"--loc=45"
+			],
+			"owner_feature": "bestiary bridge and koschei kinds (package 17)",
+			"est_s": 120
+		},
 		"lore": {
 			"flag": "--lore-check",
 			"args": [],
