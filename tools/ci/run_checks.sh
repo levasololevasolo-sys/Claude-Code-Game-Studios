@@ -29,7 +29,7 @@ ALL=(settings menu level level2 base legacy
 	god gods3 outfit aim weapon flare dark-audio execution swap
 	run wave2 crossroads grudge meet mbrun navi navi-late
 	story navi-story finale encounter features l10n l10n-150 music navi-habits needle slot-damage late-chunks
-	death-story duo light route ux weapons arena-exit cam)
+	death-story duo light route ux weapons arena-exit cam room-frame)
 if [ "${1:-}" = "--list" ]; then
 	printf '%s\n' "${ALL[@]}"
 	exit 0
