@@ -1,0 +1,58 @@
+--- kikimora (6 strips)
+OK   kikimora/bog_wave: strip loads (7 frames)
+OK   kikimora/glob: strip loads (9 frames)
+OK   kikimora/ripple: strip loads (4 frames)
+OK   kikimora/spindle: strip loads (9 frames)
+OK   kikimora/strand: strip loads (4 frames)
+OK   kikimora/tow_pendulum: strip loads (4 frames)
+screenshot bfx-kikimora.png
+OK   kikimora: every burst freed itself
+screenshot bfx-kikimora-hazards.png
+--- koschei (6 strips)
+OK   koschei/bone_scatter: strip loads (6 frames)
+OK   koschei/bone_shot: strip loads (9 frames)
+OK   koschei/bone_spear: strip loads (7 frames)
+OK   koschei/dash_trail: strip loads (4 frames)
+OK   koschei/grave_breath: strip loads (7 frames)
+OK   koschei/sword_arc: strip loads (4 frames)
+screenshot bfx-koschei.png
+OK   koschei: every burst freed itself
+screenshot bfx-koschei-hazards.png
+screenshot bfx-koschei-breath.png
+screenshot bfx-koschei-arc.png
+screenshot bfx-koschei-tele.png
+--- likho (5 strips)
+OK   likho/gaze_beam: strip loads (10 frames)
+OK   likho/gaze_hit: strip loads (5 frames)
+OK   likho/land_crack: strip loads (4 frames)
+OK   likho/shock_wave: strip loads (7 frames)
+OK   likho/woe: strip loads (10 frames)
+screenshot bfx-likho.png
+OK   likho: every burst freed itself
+screenshot bfx-likho-hazards.png
+screenshot bfx-likho-gaze.png
+--- morena (7 strips)
+OK   morena/breath: strip loads (7 frames)
+OK   morena/ice_clone: strip loads (4 frames)
+OK   morena/ice_pillar: strip loads (7 frames)
+OK   morena/ice_spikes: strip loads (7 frames)
+OK   morena/scythe_arc: strip loads (4 frames)
+OK   morena/snow_burst: strip loads (4 frames)
+OK   morena/spear: strip loads (10 frames)
+screenshot bfx-morena.png
+OK   morena: every burst freed itself
+screenshot bfx-morena-hazards.png
+screenshot bfx-morena-breath.png
+screenshot bfx-morena-arc.png
+--- yaga (7 strips)
+OK   yaga/broom_fire: strip loads (7 frames)
+OK   yaga/crow: strip loads (7 frames)
+OK   yaga/flask: strip loads (7 frames)
+OK   yaga/pestle_wave: strip loads (7 frames)
+OK   yaga/puddle: strip loads (9 frames)
+OK   yaga/stomp_dust: strip loads (4 frames)
+OK   yaga/window_shot: strip loads (6 frames)
+screenshot bfx-yaga.png
+OK   yaga: every burst freed itself
+screenshot bfx-yaga-hazards.png
+DONE: 0 failed checks

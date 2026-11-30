@@ -242,7 +242,7 @@ func _physics_process(dt: float) -> void:
 		_drop_cd -= dt
 		if _drop_cd <= 0.0:
 			_drop_cd = float(event.get("drop_every", 0.6))
-			_add_fall(p, ri, { "near_x": event.get("near_x", 400), "warn": 0.5, "dmg": event.get("drop_dmg", 6), "radius": event.get("drop_r", 22), "fall_speed": 1100 }, "fire")
+			_add_fall(p, ri, { "near_x": event.get("near_x", 400), "warn": float(event.get("drop_warn", 0.5)), "dmg": event.get("drop_dmg", 6), "radius": event.get("drop_r", 22), "fall_speed": 1100 }, "fire")
 	if ev_on and float(event.get("push_x", 0.0)) != 0.0 and not p.dead and not p.scripted:
 		var dx := float(event.push_x) * dt * BiomeEventRules.strength(event, ev_state)
 		if not p.test_move(p.global_transform, Vector2(dx, 0)):

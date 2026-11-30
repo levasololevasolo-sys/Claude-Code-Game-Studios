@@ -554,6 +554,12 @@
 			"args": [],
 			"owner_feature": "boss phase change: immunity + own motif (phase_fx.json)",
 			"est_s": 90
+		},
+		"boss-fx": {
+			"flag": "--boss-fx-check",
+			"args": [],
+			"owner_feature": "painted boss projectiles and effects (assets/art/fx/bosses/boss_fx.json)",
+			"est_s": 90
 		}
 	}
 }

@@ -793,6 +793,8 @@ func _tick_hazards(dt: float, hp_pos: Vector2) -> void:
 				if hz.t > 0.0 and p.distance_to(hc) < r + Tune.f("shot_hit_r") and _hero_open():
 					hurt_hero(dmg * float(hz.get("dmgk", stat("throw_dmg_mult"))), Hit.Kind.PROJECTILE)
 					hz.t = 0.0
+				if hz.t <= 0.0:
+					fx_burst("glob", p, "hit", BossFx.MID, r * 5.0)
 			"pend":
 				hz.t += dt
 				var warn := float(hz.get("warn", stat("pend_warn")))
@@ -888,9 +890,12 @@ func _draw_fx() -> void:
 				var r := stat("throw_r")
 				_fx.draw_circle(p, r * 2.2, Color(GameSettings.threat(), 0.3))
 				_fx.draw_arc(p, r * 2.2, 0.0, TAU, 24, GameSettings.threat(), 3.0)
-				_fx.draw_circle(p, r, Color("#4a3b26"))
-				var s := float(hz.spin)
-				_fx.draw_line(p + Vector2(cos(s), sin(s)) * r, p - Vector2(cos(s), sin(s)) * r, Color("#7d9a5f"), 3.0)
+				var v: Vector2 = hz.v
+				if not BossFx.draw(_fx, fx_id(), "glob", BossFx.frame_loop(BossFx.row(fx_id(), "glob"), "fly", anim), p,
+						r * 5.0, v.angle(), false, Vector2(0.62, 0.5)):
+					_fx.draw_circle(p, r, Color("#4a3b26"))
+					var s := float(hz.spin)
+					_fx.draw_line(p + Vector2(cos(s), sin(s)) * r, p - Vector2(cos(s), sin(s)) * r, Color("#7d9a5f"), 3.0)
 			"pend":
 				var px := float(hz.x)
 				var top := stat("pend_top")
@@ -924,6 +929,9 @@ func _draw_fx() -> void:
 					var by := lerpf(top, ground - 30.0, minf(k2 * 2.0, 1.0))
 					_fx.draw_line(Vector2(px, top), Vector2(px, by), Color("#0e0a08"), 6.0)
 					_fx.draw_line(Vector2(px, top), Vector2(px, by), Color("#8a7448"), 3.0)
+					# the painted kudel ball on its thread (the thread part overlaps the rope)
+					if BossFx.draw(_fx, fx_id(), "tow_pendulum", 1, Vector2(px, by + 40.0), hw * 2.0 / 0.3 * 0.7):
+						continue
 					# a sharpened bog stake, inked like the master image
 					var stake := PackedVector2Array([Vector2(px - hw, by), Vector2(px + hw, by), Vector2(px, by + 34.0)])
 					var ink := PackedVector2Array([Vector2(px - hw - 4.0, by - 3.0), Vector2(px + hw + 4.0, by - 3.0), Vector2(px, by + 40.0)])
@@ -938,9 +946,23 @@ func _draw_fx() -> void:
 					_fx.draw_circle(Vector2(wx, ground - 8.0), 12.0, Color(0.03, 0.0, 0.0, 0.9))
 					_fx.draw_circle(Vector2(wx, ground - 8.0), 9.0, th2)
 					continue
+				var life := maxf(stat("wave_life"), 0.01)
+				var wr := BossFx.row(fx_id(), "bog_wave")
+				if BossFx.draw(_fx, fx_id(), "bog_wave", BossFx.frame_k(wr, "", 1.0 - float(hz.t) / life), Vector2(wx, ground + 6.0),
+						wh * 2.0, 0.0, int(hz.dir) < 0):
+					continue
 				_fx.draw_colored_polygon(PackedVector2Array([Vector2(wx - stat("wave_w") * int(hz.dir), ground), Vector2(wx, ground - wh),
 					Vector2(wx + stat("wave_w") * 0.6 * int(hz.dir), ground)]), Color(0.3, 0.5, 0.3, 0.9))
 				_fx.draw_circle(Vector2(wx, ground - wh), 6.0, Color(eye, 0.8))
+
+## The boss whose painted effects this one draws (assets/art/fx/bosses/boss_fx.json).
+func fx_id() -> String:
+	return boss_id
+
+## A one-off painted burst (BossFx.spawn) on the hazard layer, world space.
+func fx_burst(fx_name: String, at: Vector2, ph: String = "", anchor: Vector2 = BossFx.FOOT, height: float = -1.0,
+		flip: bool = false, fps: float = 14.0) -> void:
+	BossFx.spawn(_fx, fx_id(), fx_name, at, ph, fps, height, flip, anchor)
 
 ## Danger-zone fill alpha at warning progress k (0..1): 0.15 -> 0.5. Pure.
 static func zone_fill(k: float) -> float:

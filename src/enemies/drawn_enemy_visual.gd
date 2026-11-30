@@ -316,8 +316,10 @@ func _process(dt: float) -> void:
 	position.x = r.z * _react_dir
 	if _rim:
 		_rim.frame = _sprite.frame
-		_rim_mat.set_shader_parameter("fade", 0.0 if enemy.dead else 1.0)
-		_threat_rim(enemy.is_winding() and not enemy.dead, enemy.t <= Tune.f("windup_blink"))
+		# A killed bloat keeps its rim through the delayed blast: it still threatens.
+		var fuse := bloat != null and not bloat.exploded
+		_rim_mat.set_shader_parameter("fade", 0.0 if enemy.dead and not fuse else 1.0)
+		_threat_rim(enemy.is_winding() and (not enemy.dead or fuse), enemy.t <= Tune.f("windup_blink"))
 	modulate = windup_tint(enemy.flash > 0.0, enemy.is_winding(), enemy.t, Tune.f("windup_blink"))
 	_ice_look()
 	if _base == "vodyanitsa":

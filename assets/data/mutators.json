@@ -17,7 +17,7 @@
     "collapse": {
       "name": "Обвал", "weight": 0.8, "kinds": ["arena", "hall", "corr", "shaft", "gauntlet"],
       "_effect": "rubble on the floor; while the hero is inside a stone falls every interval s near him after warn s of dust, dmg to whoever stands under it",
-      "interval": [2.6, 4.2], "warn": 0.8, "dmg": 9, "radius": 34, "fall_speed": 900, "near_x": 260
+      "interval": [3.2, 5.0], "warn": 1.0, "dmg": 9, "_tune": "interval [2.6, 4.2] -> [3.2, 5.0], warn 0.8 -> 1.0 (R5.2: falling stones were 30 a level of L4 damage on 4 god seeds)", "radius": 34, "fall_speed": 900, "near_x": 260
     }
   },
   "curios": {

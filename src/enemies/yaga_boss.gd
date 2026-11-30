@@ -240,6 +240,7 @@ func _think_hut(_dt: float, hp_pos: Vector2, dx: float, mw: float) -> void:
 			vel.x = 0.0
 			if t <= 0.0:
 				_to("stomp", stat("stomp_act"))
+				fx_burst("stomp_dust", Vector2(tx, ground() + 10.0), "", BossFx.FOOT, stat("stomp_r") * 2.6)
 				if absf(hp_pos.x - tx) < stat("stomp_r") + Player.W / 2.0 and hp_pos.y > ground() - stat("stomp_h") and _hero_open():
 					hurt_hero(stat("dmg") * stat("stomp_dmg_mult"), Hit.Kind.PROJECTILE)
 				if world:
@@ -272,7 +273,10 @@ func _think_hut(_dt: float, hp_pos: Vector2, dx: float, mw: float) -> void:
 		"window_w":
 			vel.x = 0.0
 			if t <= 0.0:
+				var before := hazards.size()
 				_flasks(Vector2(position.x + face * 40.0, ground() - stat("window_y")), hp_pos, int(stat("window_n")))
+				for i in range(before, hazards.size()):
+					hazards[i]["win"] = true
 				_rest(0.0)
 		"stomp", "kick":
 			if t <= 0.0:
@@ -361,6 +365,7 @@ func _think_stupa(dt: float, hp_pos: Vector2, dx: float, mw: float) -> void:
 				vel = Vector2.ZERO
 				if world:
 					world.add_shake(stat("pound_shake"))
+				fx_burst("stomp_dust", Vector2(position.x, g + 10.0), "", BossFx.FOOT, 180.0)
 				for d: int in [-1, 1]:
 					hazards.append({ "kind": "wave", "x": position.x + d * 40.0, "dir": d, "t": stat("wave_life"), "hit": false })
 				_ground()
@@ -475,11 +480,14 @@ func _tick_hazards(dt: float, hp_pos: Vector2) -> void:
 				vv.y += stat("brew_g") * dt
 				hz.v = vv
 				hz.p = (hz.p as Vector2) + vv * dt
+				var shot_fx := "window_shot" if hz.get("win", false) else "flask"
 				if (hz.p as Vector2).distance_to(hc) < stat("brew_r") + 14.0 and _hero_open():
 					hurt_hero(dmg * float(hz.get("dmgk", stat("brew_dmg_mult"))), Hit.Kind.PROJECTILE)
 					hz.t = 0.0
+					fx_burst(shot_fx, hz.p, "hit", BossFx.MID, 80.0)
 				if (hz.p as Vector2).y >= g - 4.0:
 					hz.t = 0.0
+					fx_burst(shot_fx, Vector2((hz.p as Vector2).x, g), "hit", BossFx.FOOT, 80.0)
 					add.append({ "kind": "puddle", "x": (hz.p as Vector2).x, "t": stat("puddle_life"), "brew": hz.brew })
 			"crow":
 				hz.t = float(hz.t) + dt
@@ -491,6 +499,7 @@ func _tick_hazards(dt: float, hp_pos: Vector2) -> void:
 					if not hz.hit and (hz.p as Vector2).distance_to(hc) < 26.0 and _hero_open():
 						hz.hit = true
 						hurt_hero(dmg * float(hz.get("dmgk", stat("crow_dmg_mult"))), Hit.Kind.PROJECTILE)
+						fx_burst("crow", hz.p, "hit", BossFx.MID, 70.0, BossFx.flip_for(hz.dir))
 					hz.life = float(hz.life) - dt
 			"fire":
 				hz.t = float(hz.t) - dt
@@ -751,12 +760,31 @@ func _draw_fx() -> void:
 				var p: Vector2 = hz.p
 				var col := Color("#7dff6a") if hz.brew == "poison" else Color("#b77dff")
 				_fx.draw_circle(p, 18.0, Color(col, 0.3))
+				var sf := "window_shot" if hz.get("win", false) else "flask"
+				var fv: Vector2 = hz.v
+				if BossFx.draw(_fx, fx_id(), sf, BossFx.frame_loop(BossFx.row(fx_id(), sf), "fly", anim), p,
+						56.0 if sf == "flask" else 52.0, BossFx.rot_for(fv) if sf == "window_shot" else 0.0,
+						BossFx.flip_for(fv), BossFx.MID):
+					continue
 				_fx.draw_circle(p, 10.0, INK)
 				_fx.draw_circle(p, 7.0, col)
 			"puddle":
 				var col2 := Color("#7dff6a") if hz.brew == "poison" else Color("#b77dff")
 				var a := clampf(float(hz.t), 0.0, 1.0)
 				var pw := stat("puddle_w")
+				var pr := BossFx.row(fx_id(), "puddle")
+				if not pr.is_empty():
+					var age := stat("puddle_life") - float(hz.t)
+					var pf := BossFx.frame_loop(pr, "loop", anim, 6.0)
+					if age < 0.25:
+						pf = BossFx.frame_k(pr, "in", age / 0.25)
+					elif float(hz.t) < 0.45:
+						pf = BossFx.frame_k(pr, "out", 1.0 - float(hz.t) / 0.45)
+					# the violet (slowing) brew keeps its colour on the green painting
+					var tint := Color.WHITE if hz.brew == "poison" else Color(1.25, 0.55, 1.6)
+					if BossFx.draw(_fx, fx_id(), "puddle", pf, Vector2(float(hz.x), g + 8.0), pw * 1.15 * 96.0 / 147.0,
+							0.0, false, BossFx.FOOT, tint):
+						continue
 				_fx.draw_set_transform(Vector2(float(hz.x), g - 2.0), 0.0, Vector2(1.0, 0.18))
 				_fx.draw_circle(Vector2.ZERO, pw / 2.0, Color(col2, 0.55 * a))
 				_fx.draw_arc(Vector2.ZERO, pw / 2.0, 0.0, TAU, 24, Color(col2.lightened(0.3), a), 10.0)
@@ -776,13 +804,23 @@ func _draw_fx() -> void:
 					_fx.draw_arc(Vector2(ex - int(hz.side) * 26.0, ey), 26.0, 0.0, TAU, 20, th, 4.0)
 					_fx.draw_colored_polygon(PackedVector2Array([Vector2(ex - int(hz.side) * 60.0, ey - 14.0), Vector2(ex - int(hz.side) * 84.0, ey), Vector2(ex - int(hz.side) * 60.0, ey + 14.0)]), th)
 				else:
-					var flap := sin(anim * 22.0) * 12.0
 					var dv: Vector2 = hz.get("dir", Vector2.LEFT)
+					if BossFx.draw(_fx, fx_id(), "crow", BossFx.frame_loop(BossFx.row(fx_id(), "crow"), "fly", anim, 12.0), p2,
+							72.0, BossFx.rot_for(dv), BossFx.flip_for(dv), BossFx.MID):
+						continue
+					var flap := sin(anim * 22.0) * 12.0
 					_fx.draw_colored_polygon(PackedVector2Array([p2 + dv * 18.0, p2 + Vector2(-dv.y, dv.x) * 24.0 + Vector2(0, -flap), p2 - dv * 14.0, p2 - Vector2(-dv.y, dv.x) * 24.0 + Vector2(0, -flap)]), Color("#141018"))
 					_fx.draw_circle(p2 + dv * 10.0, 3.0, Color("#ff5a3a"))
 			"fire":
-				var fh := 26.0 + 10.0 * sin(anim * 18.0 + float(hz.x))
 				var fx := float(hz.x)
+				var br := BossFx.row(fx_id(), "broom_fire")
+				if not br.is_empty():
+					var bf := BossFx.frame_loop(br, "loop", anim + fx * 0.01, 10.0)
+					if float(hz.t) < 0.35:
+						bf = BossFx.frame_k(br, "out", 1.0 - float(hz.t) / 0.35)
+					BossFx.draw(_fx, fx_id(), "broom_fire", bf, Vector2(fx, g + 6.0), 62.0)
+					continue
+				var fh := 26.0 + 10.0 * sin(anim * 18.0 + float(hz.x))
 				_fx.draw_colored_polygon(PackedVector2Array([Vector2(fx - 14, g), Vector2(fx, g - fh), Vector2(fx + 14, g)]), Color(1.0, 0.55, 0.15, clampf(float(hz.t) * 2.0, 0.0, 0.9)))
 	# telegraphs of the forms
 	match st:
@@ -829,6 +867,13 @@ func _draw_fx() -> void:
 	for hz: Dictionary in only_waves:
 		var wx := float(hz.x)
 		var wh := stat("wave_h")
+		var wr := BossFx.row(fx_id(), "pestle_wave")
+		if not wr.is_empty():
+			var wf := BossFx.frame_loop(wr, "loop", anim, 10.0)
+			if float(hz.t) < 0.3:
+				wf = BossFx.frame_k(wr, "out", 1.0 - float(hz.t) / 0.3)
+			BossFx.draw(_fx, fx_id(), "pestle_wave", wf, Vector2(wx, g + 6.0), wh * 2.2, 0.0, int(hz.dir) < 0)
+			continue
 		_fx.draw_colored_polygon(PackedVector2Array([Vector2(wx - stat("wave_w") * int(hz.dir), g), Vector2(wx, g - wh), Vector2(wx + stat("wave_w") * 0.6 * int(hz.dir), g)]), Color(0.55, 0.45, 0.3, 0.9))
 		_fx.draw_polyline(PackedVector2Array([Vector2(wx - stat("wave_w") * int(hz.dir), g), Vector2(wx, g - wh), Vector2(wx + stat("wave_w") * 0.6 * int(hz.dir), g)]), INK, 3.0)
 	# leg health over the hut
@@ -910,6 +955,7 @@ func _stage_tick(dt: float, hp_pos: Vector2) -> void:
 			vel = Vector2.ZERO
 			if t <= 0.0:
 				foot_t = stat("stomp_act")
+				fx_burst("stomp_dust", Vector2(tx, g + 10.0), "", BossFx.FOOT, nvv("w") * 1.3)
 				if absf(hp_pos.x - tx) < nvv("w") / 2.0 + Player.W / 2.0 and hp_pos.y > g - stat("stomp_h") and _hero_open():
 					hurt_hero(nv_dmg("dmg"), Hit.Kind.STRIKE)
 				if world:

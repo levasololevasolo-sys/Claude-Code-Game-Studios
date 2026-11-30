@@ -344,7 +344,7 @@
 "bosses.json:gorynych/phases[two]/name","Смородина кипит","The Smorodina boils","bosses.json:gorynych/phases[two]/name"
 "bosses.json:gorynych/phases[three]/name","Три огня","Three fires","bosses.json:gorynych/phases[three]/name"
 "bosses.json:gorynych/poster/nick","о трёх головах, о трёх огнях","three heads, three fires","bosses.json:gorynych/poster/nick"
-"bosses.json:gorynych/poster/line","Из-за гор, из-за Пучай-реки летит Змей: где дохнёт — там пепел, где крылом махнёт — там ночь.","From beyond the hills, beyond the Puchai River flies the Serpent: where he breathes there is ash, where he beats a wing there is night.","bosses.json:gorynych/poster/line"
+"bosses.json:gorynych/poster/line","Из-за гор, из-за Пучай-реки идёт Змей: где дохнёт — там пепел, где хвостом махнёт — там ночь.","From beyond the hills, beyond the Puchai River comes the Serpent: where he breathes there is ash, where he lashes his tail there is night.","bosses.json:gorynych/poster/line"
 "bosses.json:gorynych/lines/intro_first","Три головы, Ждан. А ты один. Считать умеешь?","Three heads, Zhdan. And you are one. Can you count?","bosses.json:gorynych/lines/intro_first"
 "bosses.json:gorynych/lines/intro_repeat","Опять на мой мост. Мост держит только меня.","On my bridge again. The bridge holds only me.","bosses.json:gorynych/lines/intro_repeat"
 "bosses.json:gorynych/lines/rage","Змей Горыныч в ярости","Zmei Gorynych enraged","bosses.json:gorynych/lines/rage"
