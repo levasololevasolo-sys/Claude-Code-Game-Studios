@@ -1151,7 +1151,7 @@ func _jl_room_end() -> void:
 		"ttk_ms": roundi((_game_frames - int(_room_rec.f0)) * 1000.0 / 60.0), "hp_in": _room_rec.hp_in,
 		"hp_out": world.player.hp if world.player else -1.0, "kills": d.run.kills - int(_room_rec.kills0),
 		"fps_avg": 1000.0 / avg if avg > 0.0 else 0.0, "frame_p95_ms": ms[int(ms.size() * 0.95)] if not ms.is_empty() else 0.0,
-		"draw_calls_max": _calls_max, "assist": _run_assist, "god": god, "dmg_taken": _room_rec.dmg, "dmg_src_in": _room_rec.get("dmg_src", {}),
+		"draw_calls_max": _calls_max, "assist": _run_assist, "god": god, "dmg_taken": _room_rec.dmg, "dmg_src_in": _room_rec.get("dmg_src", {}), "haz_at": _room_rec.get("haz_at", {}),
 		"hero_hits": _run_int("hero_hits") - int(_room_rec.hh0), "unseen_hits": _run_int("unseen_hits") - int(_room_rec.uh0),
 		"dodges": _dodges - int(_room_rec.get("dg0", 0)), "wiggles": _wiggles - int(_room_rec.get("wg0", 0)), "hops": _hops - int(_room_rec.get("hp0", 0)) })
 	_room_rec = {}
@@ -1211,6 +1211,15 @@ func _on_hero_hurt(amount: float, hit: Hit) -> void:
 			key = String((src as Enemy).kind_id)
 		elif src is Node and is_instance_valid(src) and (src as Node).get_script() != null:
 			key = String(((src as Node).get_script() as Script).resource_path.get_file().get_basename())
+			# a hazard hit: which room template it was in (graph levels)
+			var lr: LevelRoom = world.level_room
+			var hp := world.player.position if world.player and is_instance_valid(world.player) else Vector2.ZERO
+			if lr and hp != Vector2.ZERO:
+				var ri := lr.room_at(hp)
+				var at: Dictionary = _room_rec.get("haz_at", {})
+				var where := "%s:%s" % [key, String(lr.level.rooms[ri].id) if ri >= 0 else "?"]
+				at[where] = int(at.get(where, 0)) + 1
+				_room_rec["haz_at"] = at
 		var by: Dictionary = _room_rec.get("dmg_src", {})
 		by[key] = float(by.get(key, 0.0)) + amount
 		_room_rec["dmg_src"] = by

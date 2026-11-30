@@ -384,7 +384,7 @@
     "gap_cells": 5,
     "gap_dash_cells": 8,
     "bridge_crack": 0.7, "bridge_fall": 0.3, "bridge_return": 6.0, "bridge_piece_cells": 3, "_bridge": "LD-1 рушащийся пролёт R: cracks bridge_crack s after a touch, falls bridge_fall s later, back bridge_return s after; a run of R is cut into pieces of bridge_piece_cells, each with its own timer",
-    "fire_dmg_frac": 0.15, "fire_back_cd": 0.6, "_fire": "LD-1 огонь Смородины f: share of max hp, then the hero is put back on the last solid ledge",
+    "fire_dmg_frac": 0.10, "fire_back_cd": 0.6, "_fire": "LD-1 огонь Смородины f: share of max hp, then the hero is put back on the last solid ledge. 0.15 -> 0.10 (path-to-9: fire was 55% of L4 level damage on 4 god seeds, 7 burns a level; a fall into fire now costs what a fall onto thorns does, thorn_dmg 10)",
     "svetets_time": 12.0, "svetets_r": 260.0, "_svetets": "LD-2 светец Y: a hit or a Flare lights it for svetets_time s; light radius px; light grates Q within it stand open; a Истукан (istukan_kind) inside it is frozen",
     "istukan_kind": "statue", "pendulum_period": 2.4, "pendulum_dmg_mult": 1.2, "pendulum_len_cells": 4, "pendulum_arc": 0.9, "_pendulum": "LD-2 цепной маятник M: period s, damage = trap_dmg x mult, chain length cells, half swing rad",
     "oak_chest_hits": 6, "oak_hare_speed_mult": 0.8, "_oak": "LD-3 Дубовая тропа: hits that open the chest on the oak; the hare runs at bosses.json koschei p2_hare_speed x this",
