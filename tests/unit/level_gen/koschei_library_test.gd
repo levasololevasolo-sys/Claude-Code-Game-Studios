@@ -30,7 +30,25 @@ func test_library_has_the_ld2_kinds_and_the_oak_trail() -> void:
 	for tp: Dictionary in _raw().templates:
 		got[tp.kind] = int(got.get(tp.kind, 0)) + 1
 	for k: String in want:
-		assert_int(int(got.get(k, 0))).override_failure_message("kind %s" % k).is_equal(int(want[k]))
+		# the LD cave rooms stay; the open rooms of LR-51 (room_kit) come on top
+		assert_int(int(got.get(k, 0))).override_failure_message("kind %s" % k).is_greater_equal(int(want[k]))
+	for k: String in ["yard", "transition"]:
+		assert_int(int(got.get(k, 0))).override_failure_message("kind %s" % k).is_greater_equal(1)
+
+## LR-51: rooms under the open sky (surface strip), three altar variants (LR-55).
+func test_library_has_open_rooms_and_three_altars() -> void:
+	# Arrange
+	var sky := 0
+	var altars := 0
+	# Act
+	for tp: Dictionary in _raw().templates:
+		if bool(tp.get("sky", false)):
+			sky += 1
+		if String(tp.kind) == "altar":
+			altars += 1
+	# Assert
+	assert_int(sky).is_greater_equal(5)
+	assert_int(altars).is_greater_equal(3)
 
 func test_every_gauntlet_and_two_arenas_hold_a_svetets() -> void:
 	var arenas := 0

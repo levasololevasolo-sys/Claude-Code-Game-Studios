@@ -66,7 +66,7 @@ func _run() -> void:
 	await _frames(30)
 	if _w.director and _w.director.screen:
 		_w.director.screen.queue_free()
-	await _enter(4)
+	await _enter(4, "hall_hero")
 	await _bridge()
 	var kl := await _enter(5)
 	await _koschei_art(kl)

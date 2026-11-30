@@ -399,12 +399,12 @@ func _setup_hazards() -> void:
 	for k: int in keys:
 		if NaviLateLaws.blocked(rooms[k].tags, cfg) or int(rooms[k].spawned) <= 0:
 			continue
-		var cands := _floor_points(k, float(cfg.get("cand_step", 40.0)), avoid)
+		var cands := _floor_points(k, float(cfg.get("cand_step", 40.0)), avoid, float(cfg.get("w", 140.0)))
 		hazards.add(NaviLateLaws.place_patches(cands, entry_of(k), spawns_by.get(k, []), avoid, cfg, rng), k)
 
 ## Floor points of room `k` every `step` px where a patch may lie (not bog
 ## water, not thorns); `avoid` gets the bog and trap spots of a chain room.
-func _floor_points(k: int, step: float, avoid: Array) -> Array:
+func _floor_points(k: int, step: float, avoid: Array, piece_w: float = 0.0) -> Array:
 	var out: Array = []
 	var lr := world.level_room
 	if lr:
@@ -417,6 +417,10 @@ func _floor_points(k: int, step: float, avoid: Array) -> Array:
 					continue
 				var at := lr.cell_floor(c)
 				if lr.in_bog(at) or lr.at(c) == "^" or lr.at(c + Vector2i(0, 1)) == "^":
+					continue
+				# a patch is wider than a cell: all of it on the same flat floor,
+				# none of it over bog water or on a ramp's slope
+				if piece_w > 0.0 and not LevelRoom.flat_span(lr.at, lr.ramp_cells, c, ceili(piece_w * 0.5 / lr.cell)):
 					continue
 				out.append(at)
 		return out
