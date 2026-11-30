@@ -386,7 +386,7 @@ func _track_screen() -> void:
 		for c in world.get_children():
 			if c is CanvasLayer:
 				for g in c.get_children():
-					if g is RunSummaryScreen or g is DifficultyChoiceScreen:
+					if g is RunSummaryScreen or g is DifficultyChoiceScreen or g is ShopScreen:
 						s = g
 	if s != _screen:
 		if _screen != null and _frame - _screen_frame < 18:
@@ -425,6 +425,11 @@ func _drive_screen() -> void:
 			_screen_acted = false
 		return
 	_screen_acted = true
+	if _screen is ShopScreen:  # pass 6: the bot walked into a base shop and sat paused in it
+		_tap(KEY_ESCAPE)
+		_queue.append([_frame + 60, KEY_ESCAPE, true])
+		_queue.append([_frame + 63, KEY_ESCAPE, false])
+		return
 	if _screen is DifficultyChoiceScreen:  # a fresh save asks first (the bot hung here)
 		_tap(KEY_ENTER)
 		_queue.append([_frame + 120, KEY_ENTER, true])
@@ -501,9 +506,16 @@ func _finisher(p: Player) -> bool:
 		if not f.has_item() and f.boss.cache and is_instance_valid(f.boss.cache):
 			at = f.boss.cache.position
 		_walk_to(p, at.x)
-		if absf(p.position.x - at.x) < 80.0 and _frame % 30 == 0:
+		# pass 6: the cache can sit on a ledge over the hero: jump up to it
+		if absf(p.position.x - at.x) < 120.0 and at.y < p.position.y - 60.0 and p.is_on_floor() and _frame % 30 == 0:
+			_tap(KEY_SPACE)
+			_hold(KEY_D, at.x > p.position.x)
+			_hold(KEY_A, at.x < p.position.x)
+		elif absf(p.position.x - at.x) < 80.0 and _frame % 30 == 0:
 			_release_all()
 			_tap(KEY_E)
+		if _frame % 600 == 0:
+			_note("finisher wait: hero (%d,%d) target (%d,%d) item %s" % [p.position.x, p.position.y, at.x, at.y, f.has_item()])
 		if int(_counts.get("finisher_note", 0)) < 1:
 			_counts["finisher_note"] = 1
 			_note("finisher: fetching the weapon and finishing the boss")
@@ -553,7 +565,11 @@ func _fight(p: Player) -> void:
 	if close and absf(dx) <= 60.0:
 		_hold(KEY_D, dx > 4.0 and p.face < 0)
 		_hold(KEY_A, dx < -4.0 and p.face > 0)
-	_hold(KEY_W, dy < -90.0 and close)
+	_hold(KEY_W, dy < -90.0 and (close or (e.flies and absf(dx) < 160.0)))
+	# pass 6: a flyer hanging over the hero: jump and strike up at it
+	if e.flies and dy < -110.0 and absf(dx) < 160.0 and p.is_on_floor() and _frame % 24 == 0:
+		_tap(KEY_SPACE)
+		_tap(KEY_J, 8)
 	# pass 6: a foe below (the hero on a ledge over it, or on its head): jump
 	# and strike down (S + J in the air)
 	var below := dy > 45.0 and absf(dx) < 110.0
@@ -737,7 +753,7 @@ func _level(p: Player) -> void:
 		if not e.has_meta("qa_hp") or float(e.get_meta("qa_hp")) > e.hp:
 			e.set_meta("qa_hp", e.hp)
 			e.set_meta("qa_f", _game_frames)
-		elif _game_frames - int(e.get_meta("qa_f")) > 360 and e.center().y < p.position.y - 150.0:
+		elif _game_frames - int(e.get_meta("qa_f")) > 360 and e.center().y < p.position.y - 150.0 and not e.flies:
 			# pass 6: a foe on a ledge above that 6 s of swinging did not reach:
 			# leave it for 10 s and go on, as a player would (no assist)
 			e.set_meta("qa_skip_until", _game_frames + 600)
