@@ -104,3 +104,13 @@ static func fit(font: Font, text: String, width: float, base: float, floor_px: i
 ## `per_step` px for every +50 % of text (0 at 100 %).
 static func lift(per_step: float) -> float:
 	return (GameSettings.text_mult - 1.0) * 2.0 * per_step
+
+## Font size for `text` wrapped to `width` so the block is at most `max_h` px
+## tall: px(`base`), shrunk until it fits, never under `floor_px` (UX-1: a card
+## description grows into its free room, then shrinks, never under the line
+## below it).
+static func fit_block(font: Font, text: String, width: float, base: float, max_h: float, floor_px: int = 18) -> int:
+	var fs := px(base)
+	while fs > floor_px and font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, width, fs).y > max_h:
+		fs -= 1
+	return fs

@@ -475,7 +475,11 @@ func _draw_card(font: Font, r: Rect2, id: String, i: int) -> void:
 	draw_string(font, r.position + Vector2(0, 240 + dy), Loc.t(card_head(gr, god, mode, build.level(id) if mode != "forge" and not build.slot_of(id) in ["duo", "legend", "rest"] else -1, _god_name)),
 		HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(24), Color(col, 0.9))
 	draw_string(font, r.position + Vector2(0, 290 + dy * 0.8), Loc.t(String(row.get("name", id))), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.fit(font, Loc.t(String(row.get("name", id))), r.size.x - 40.0, 34), Color("#f4ecd8"))
-	draw_multiline_string(font, r.position + Vector2(24, 345 + dy * 0.6), Loc.t(String(row.get("desc", ""))), HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 48, UiFont.px(24), 4, Color(0.85, 0.85, 0.8))
+	# UX-1: the description keeps clear of the numbers line under it.
+	var desc_y := 345 + dy * 0.6
+	var low_y := r.size.y - 98.0 - float(UiFont.px(22))
+	var dfs := UiFont.fit_block(font, Loc.t(String(row.get("desc", ""))), r.size.x - 48, 24, low_y - desc_y + font.get_ascent(UiFont.px(24)))
+	draw_multiline_string(font, r.position + Vector2(24, desc_y), Loc.t(String(row.get("desc", ""))), HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 48, dfs, 4, Color(0.85, 0.85, 0.8))
 	if mode == "forge" and hp_cost > 0 and id != LEAVE:
 		draw_string(font, r.position + Vector2(0, r.size.y - 64), Loc.t("Цена: %d здоровья" % hp_cost), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(22), Color("#ff6a6a"))
 	if mode != "forge":  # review P1-4: the numbers, and what the next level gives

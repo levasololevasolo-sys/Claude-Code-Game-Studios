@@ -222,5 +222,5 @@ func _draw_card(font: Font, r: Rect2, g: String, row: Dictionary, col: Color) ->
 	if String(pv.legend) != "":
 		draw_string(font, Vector2(r.position.x + pad, y), Loc.t("Легенда: %s") % Loc.t(String(pv.legend)), HORIZONTAL_ALIGNMENT_RIGHT, inner, UiFont.fit(font, Loc.t("Легенда: %s") % Loc.t(String(pv.legend)), inner * 0.6, 18), C_GOLD)
 	if String(pv.against) != "":
-		draw_string(font, Vector2(r.position.x + pad, y + 30 * k), Loc.t(String(pv.against)), HORIZONTAL_ALIGNMENT_CENTER, inner, UiFont.fit(font, Loc.t(String(pv.against)), inner, 20), C_GOLD)
-	draw_string(font, r.position + Vector2(pad, r.size.y - 34), Loc.t(String(pv.consequence)), HORIZONTAL_ALIGNMENT_CENTER, inner, UiFont.fit(font, Loc.t(String(pv.consequence)), inner, 20), Color(0.8, 0.88, 0.78) if int(pv.runes_held) == 0 else C_GOLD)
+		draw_string(font, Vector2(r.position.x + pad, y + 30 * k - UiFont.lift(14)), Loc.t(String(pv.against)), HORIZONTAL_ALIGNMENT_CENTER, inner, UiFont.fit(font, Loc.t(String(pv.against)), inner, 20), C_GOLD)
+	draw_string(font, r.position + Vector2(pad, r.size.y - 34 - UiFont.lift(8)), Loc.t(String(pv.consequence)), HORIZONTAL_ALIGNMENT_CENTER, inner, UiFont.fit(font, Loc.t(String(pv.consequence)), inner, 20), Color(0.8, 0.88, 0.78) if int(pv.runes_held) == 0 else C_GOLD)
