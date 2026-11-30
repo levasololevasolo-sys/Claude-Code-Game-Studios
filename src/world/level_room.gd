@@ -92,6 +92,13 @@ func build_level(l: Dictionary) -> void:
 			cr.decor = dec
 			cr.spec = bspec
 			add_child(cr)
+	# Painted columns and raised rock over the tiled earth (ElevationDress).
+	var eloc := String(bspec.get("elevations", bspec.get("dress", "")))
+	if eloc != "" and ElevationDress.has_art(eloc):
+		var ed := ElevationDress.new()
+		ed.lr = self
+		ed.loc = eloc
+		add_child(ed)
 
 ## Rectangles (world px) covering every cell of `chars`, rows merged vertically.
 func merged_rects(chars: String) -> Array:
