@@ -236,6 +236,8 @@ func _update_room() -> void:
 	var r: Dictionary = level.rooms[ri]
 	if world.darkness and _base_dark >= 0.0:
 		world.darkness.base = minf(0.97, _base_dark + float(_lv("depth_dark", 0.05)) * int(r.band))
+	if world.darkness:
+		world.darkness.surface = open_sky(r)  # moonlit surface, dark caves (owner 2026-11-30)
 	if world.cam_follow:
 		# Shafts read better with half the dead zone (§3.5). The view keeps to
 		# the room (review r2 D2), but CameraFollow's frame guard beats it.
@@ -245,6 +247,14 @@ func _update_room() -> void:
 	for fi in forks.size():
 		if int(forks[fi].room) == ri:
 			fork_entered.emit(fi)
+
+## True when room `r` lies under the open sky and takes the moonlit look: its
+## `sky` flag when the level generator sets one (level review LR-3 / LR-40),
+## else depth band 0. Pure.
+static func open_sky(r: Dictionary) -> bool:
+	if r.has("sky"):
+		return bool(r.sky)
+	return int(r.get("band", 0)) == 0
 
 func _physics_process(dt: float) -> void:
 	if is_queued_for_deletion():  # the level is being left (arena exit): no room updates
