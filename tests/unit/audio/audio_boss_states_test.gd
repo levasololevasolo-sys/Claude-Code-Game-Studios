@@ -61,3 +61,36 @@ func test_every_lair_boss_windup_and_stage_attack_sounds() -> void:
 		assert_int(states.size()).override_failure_message(kind).is_greater(0)
 		for st: String in states:
 			assert_str(AudioScript.state_sound(cfg, kind, st)).override_failure_message("%s %s is silent" % [kind, st]).is_not_empty()
+
+## Audit 2026-11-30: every move of a хозяин места lands with a sound, not only
+## its wind-up. Moves with an active state (cone, beam, charge, dive) sound from
+## the `states` row; the rest (zone, line, volley, swap, veil, summon, pull) from
+## the move's mini_bosses.json "sfx".act, which MiniBoss plays as the move fires.
+const ACT_STATE := { "cone": "cone", "beam": "beam", "charge": "charge", "dive": "dive_fall" }
+
+func test_every_mini_boss_move_lands_with_a_sound() -> void:
+	var cfg := _cfg()
+	var mb: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/mini_bosses.json"))
+	var n := 0
+	for kind: String in mb:
+		if not (mb[kind] is Dictionary) or not (mb[kind] as Dictionary).has("moves"):
+			continue
+		var moves: Dictionary = mb[kind].moves
+		for id: String in moves:
+			var mv: Dictionary = moves[id]
+			var k := String(mv.get("kind", "zone"))
+			var snd := String((mv.get("sfx", {}) as Dictionary).get("act", ""))
+			if snd == "" and ACT_STATE.has(k):
+				snd = AudioScript.state_sound(cfg, kind, String(ACT_STATE[k]))
+			assert_str(snd).override_failure_message("%s %s (%s) lands silent" % [kind, id, k]).is_not_empty()
+			assert_bool((cfg.sounds as Dictionary).has(snd)).override_failure_message("%s: no sound %s" % [id, snd]).is_true()
+			n += 1
+	assert_int(n).is_greater_equal(20)
+
+func test_mini_boss_plays_act_for_every_instant_move_kind() -> void:
+	var src := FileAccess.get_file_as_string("res://src/enemies/mini_boss.gd")
+	var fire := src.substr(src.find("func _fire("), 2400)
+	for k: String in ["\"line\":", "\"swap\":", "\"veil\":", "\"volley\":", "\"summon\":", "\"pull\":"]:
+		var at := fire.find(k)
+		var nxt := fire.find("\n\t\t\"", at + k.length())
+		assert_bool(fire.substr(at, nxt - at).contains("_sfx(\"act\")")).override_failure_message(k).is_true()
