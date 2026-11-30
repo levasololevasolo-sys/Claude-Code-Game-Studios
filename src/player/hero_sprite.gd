@@ -68,7 +68,7 @@ var _hurt_t: float = 0.0
 var _flash_t: float = 0.0
 var _scale: float = 0.5
 var _origin: Vector2 = Vector2.ZERO
-## Outline + warm back light above the darkness (fix-plan P1-2 (1): the hero is
+## Outline + warm back light above the room layer (fix-plan P1-2 (1): the hero is
 ## the most readable thing on screen). visuals.json "hero_rim" overrides RIM.
 var _rim: Sprite2D
 ## The near fist drawn over the weapon (hero_<anim>_fist.png, navart/hero.py
@@ -110,7 +110,7 @@ func _ready() -> void:
 	_show("idle")
 
 
-## The rim copy of the sprite (enemy_rim.gdshader), drawn just above the darkness.
+## The rim copy of the sprite (enemy_rim.gdshader), drawn just above the room layer.
 func _make_rim() -> void:
 	if not ResourceLoader.exists(DrawnEnemyVisual.RIM_SHADER):
 		return
@@ -122,7 +122,7 @@ func _make_rim() -> void:
 	_rim.offset = _sprite.offset
 	_rim.scale = _sprite.scale
 	_rim.z_as_relative = false
-	_rim.z_index = Darkness.Z + 1
+	_rim.z_index = Ward.Z + 1
 	var m := ShaderMaterial.new()
 	m.shader = load(DrawnEnemyVisual.RIM_SHADER) as Shader
 	m.set_shader_parameter("rim_col", Color(String(cfg.col)))

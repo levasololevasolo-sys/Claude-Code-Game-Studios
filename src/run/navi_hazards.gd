@@ -21,7 +21,7 @@ var cfg: Dictionary = {}
 var _age: float = 0.0
 
 func _ready() -> void:
-	z_index = Darkness.Z + 1  # read above the dark, like the other law signs
+	z_index = Ward.Z + 1  # read above the dark, like the other law signs
 	if cfg.is_empty():
 		cfg = NaviLateLaws.hazards_cfg(Navi.table())
 	ring = Color(String(cfg.get("ring", "#7dff6a")))

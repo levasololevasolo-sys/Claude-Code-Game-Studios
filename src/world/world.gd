@@ -57,12 +57,17 @@ var seed_value: int = 1
 var ai_debug: bool = false
 ## Amulet id the hero wears (--amulet=, default from tuning "amulet_default").
 var amulet_id: String = "ring"
-## Screen flash 0..1 (Flare), decays by flash_decay per s; lightens the darkness (F5).
+## Screen flash 0..1 (Flare), decays by flash_decay per s (the white flash of PostFx).
 var flash: float = 0.0
 ## World time multiplier while slow_t > 0 (Flare breath, ×flare_slow).
 var slow: float = 1.0
 var slow_t: float = 0.0
-var darkness: Darkness
+var ward: Ward
+## Time of day of the room's location ("day", "dusk", "night"; TimeOfDay).
+var time_of_day: String = TimeOfDay.DEFAULT
+## True while the hero is in an open-sky room (LevelFlow.open_sky): the sun
+## shafts show only there (SunRays reads it).
+var surface: bool = true
 ## Extra lights and the Flare reveal of «Явь и Навь» (overhaul plan Б-4).
 var nav_light: NavLight
 ## «Сияние» (redesign С-5): what the hero's light does with the aura rune.
@@ -565,14 +570,16 @@ func start_room(layout: Dictionary = {}, p_rng: RandomNumberGenerator = null) ->
 		# Legacy check modes only (the run passes its layout): old layout without the
 		# BUG-0004 safe start zone, so their recorded logs (--demo) stay comparable.
 		layout = RoomGen.generate(rng, room_k, tier, Tune.data, false)
-	# Location look (art-bible §4.1, locations.json "look" / "darkness");
+	# Location look (art-bible §4.1, locations.json "look" / "time");
 	# layout "look_tier" borrows another location's look (the prologue's bridge).
 	var loc: Dictionary = RunRoute.row(int(layout.get("look_tier", tier)))
 	room = Room.new()
 	room.look = loc.get("look", {})
-	var vis := visuals_for(layout, room.look)
+	var vis := visuals_for(layout, room.look, loc)
 	room.vis = vis
-	RenderingServer.set_default_clear_color(Color(String(room.look.get("sky", "#0c1418"))))
+	time_of_day = String(vis.get("time", TimeOfDay.DEFAULT))
+	surface = true
+	RenderingServer.set_default_clear_color(clear_color(vis, room.look))
 	add_child(room)
 	room.build(layout)
 	# Art slice (design/art/visual-upgrade-plan.md): pre-rendered enemy skins always;
@@ -640,7 +647,7 @@ func start_room(layout: Dictionary = {}, p_rng: RandomNumberGenerator = null) ->
 	_add_navi_run(layout)
 
 ## The hero (keeps the amulet charge), the camera with its limits `lim`, the HUD,
-## darkness and the room air. Shared by start_room() and start_level().
+## the ward and the room air. Shared by start_room() and start_level().
 func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> void:
 	var keep_charge := player.amulet.charge if player and is_instance_valid(player) and player.amulet else 0.0
 	player = Player.new()
@@ -717,18 +724,14 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	layer.add_child(run_hud)
 	add_child(layer)
 	hud_layer = layer
-	darkness = Darkness.new()
-	darkness.world = self
-	darkness.base = float(loc.get("darkness", -1.0))
-	darkness.ash_level = Ash.dark()  # Пепел «Навь темнее»
-	darkness.tint = Color(String(vis.get("dark_tint", "#00000000")))
-	darkness.night_hue = LightRules.night_hue(vis.get("night_hue", []))
-	darkness.night_hue_surface = LightRules.night_hue(VisualLook.night_hue(vis.get("night_hue", [])))
-	darkness.edge = Color(String((loc.get("look", {}) as Dictionary).get("edge", "#4f6d5c")))
-	add_child(darkness)
-	var dark_audio := DarkAudio.new()  # З-6/З-4/З-7/З-11: lives and dies with the darkness
+	ward = Ward.new()  # «Оберег богов»: the amulet's ward radius, no darkness (owner 2026-11-30)
+	ward.world = self
+	ward.ash_level = Ash.dark()  # Пепел «Навь гуще»
+	ward.edge = Color(String((loc.get("look", {}) as Dictionary).get("edge", "#4f6d5c")))
+	add_child(ward)
+	var dark_audio := DarkAudio.new()  # З-4/З-7/З-11: lives and dies with the room's ward
 	dark_audio.world = self
-	darkness.add_child(dark_audio)
+	ward.add_child(dark_audio)
 	nav_light = NavLight.new()
 	nav_light.world = self
 	add_child(nav_light)
@@ -754,7 +757,7 @@ func _clear_room() -> void:
 		if c.name == "FpsLayer" or c is DevConsole:
 			continue
 		if c is Room or c is Player or c is Enemy or c is EnemyShot or c is Camera2D or c is CanvasLayer \
-				or c is Flare or c is Darkness or c is Door or c is RewardOrb or c is WeaponDrop or c is HeroShot \
+				or c is Flare or c is Ward or c is Door or c is RewardOrb or c is WeaponDrop or c is HeroShot \
 				or c is Chest or c is Trap or c is FireTrail or c is KnightReward or c is Atmosphere or c is ArtSlice \
 				or c is LevelFlow or c is Seal or c is BreakableWall or c is NavLight or c is Brazier or c is NaviRun \
 				or c.is_in_group(LateHazards.GROUP):
@@ -765,10 +768,20 @@ func _clear_room() -> void:
 
 ## The visuals.json style of a room: "base" for the base yard, else the
 ## location's look.props ("ruins" = swamp, "forest", "frost").
-static func visuals_for(layout: Dictionary, look: Dictionary) -> Dictionary:
-	var key := "base" if bool(layout.get("base", false)) else String(look.get("props", "ruins"))
+## Resolved for the time of day of location row `loc` (TimeOfDay.resolve: the
+## style's <key>_<time> twins, the time row's post and grade, sky_body, rays).
+static func visuals_for(layout: Dictionary, look: Dictionary, loc: Dictionary = {}) -> Dictionary:
+	var base := bool(layout.get("base", false))
+	var key := "base" if base else String(look.get("props", "ruins"))
 	var t := Tune.table("visuals")
-	return t.get(key, t.get("ruins", {}))
+	var tod := TimeOfDay.table()
+	var time := TimeOfDay.of_loc(loc, base, tod)
+	return TimeOfDay.resolve(t.get(key, t.get("ruins", {})), time, tod, VisualLook.grade(t.get("layer_grade", {})))
+
+## Clear colour of a room: the resolved style's "clear" (time of day), else the
+## location look's sky. Pure.
+static func clear_color(vis: Dictionary, look: Dictionary) -> Color:
+	return Color(String(vis.get("clear", look.get("sky", "#0c1418"))))
 
 ## F3 shows or hides the debug text (visual-upgrade-plan §2.8); Esc / pad Start
 ## opens the pause menu.
@@ -914,9 +927,11 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 	var loc: Dictionary = RunRoute.row(tier)
 	var lr := LevelRoom.new()
 	lr.look = loc.get("look", {})
-	var vis := visuals_for({}, lr.look)
+	var vis := visuals_for({}, lr.look, loc)
 	lr.vis = vis
-	RenderingServer.set_default_clear_color(Color(String(lr.look.get("sky", "#0c1418"))))
+	time_of_day = String(vis.get("time", TimeOfDay.DEFAULT))
+	surface = true
+	RenderingServer.set_default_clear_color(clear_color(vis, lr.look))
 	room = lr
 	level_room = lr
 	add_child(lr)
@@ -1079,7 +1094,6 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 			start = lr.cell_floor(m.c)
 	_add_hero(loc, vis, start, Rect2i(0, 0, int(lr.cols * lr.cell), int(lr.rows * lr.cell)))
 	LevelFeatures.attach(self, level, lr, rng.seed)  # У-8 приметы, У-13 мутаторы, У-10 секреты, А-10
-	# Darkness grows with depth (level-structure §3.8 item 4) — LevelFlow updates it per band.
 	cam.reset_smoothing()
 	_add_navi_run({})
 
@@ -1298,7 +1312,7 @@ func wake_pack(pack_id: int) -> void:
 ## Freezes the action for `t` seconds. A running hitstop is extended to the
 ## larger of the two, never summed (GDD movement-and-combat §3.10, F13).
 func request_hitstop(t: float) -> void:
-	hitstop = maxf(hitstop, t)
+	hitstop = maxf(hitstop, t * GameSettings.hitstop_k)  # «Стоп-кадр при ударе» (Настройки)
 
 ## Shakes the screen with strength `s` px; the stronger shake wins.
 func add_shake(s: float) -> void:
@@ -1315,9 +1329,13 @@ func request_slow(scale: float, t: float) -> void:
 func time_mult() -> float:
 	return slow if slow_t > 0.0 else 1.0
 
-## Flashes the screen (lightens the darkness, F5 `flash`); the stronger wins.
+## Sets the open-sky flag of the room the hero is in (LevelFlow).
+func set_surface(on: bool) -> void:
+	surface = on
+
+## Flashes the screen (PostFx white flash, F5 `flash`); the stronger wins.
 func add_flash(v: float) -> void:
-	var m := 1.0 if GameSettings.flash_on else Tune.f("flash_off_mult")
+	var m := GameSettings.flash_k  # «Яркость вспышек» (Настройки), flash_off_mult..1
 	flash = clampf(maxf(flash, v * m), 0.0, 1.0)
 
 ## Adds a shock ring (down-strike slam) at a point.

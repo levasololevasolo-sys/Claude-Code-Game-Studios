@@ -1,6 +1,6 @@
 ## Маршрут забега (TZ GD-01 + LD-4): which location row of locations.json each
 ## tier plays. Content of a location (lib, roster, boss, look, alt_boss,
-## mini-boss, encounters, res, darkness) comes from route[tier-1]; difficulty
+## mini-boss, encounters, res, time of day) comes from route[tier-1]; difficulty
 ## (tier_hp, tier_dmg, threat budget, elite_from_tier, trail_combat_late, ...)
 ## stays keyed by RunState.tier. route = [] means the linear order 1..5.
 ## Tier slots listed in tuning `route_swap` (default [2, 3]) can take any of

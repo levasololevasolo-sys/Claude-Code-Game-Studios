@@ -4,12 +4,11 @@
 ## parry spark, a lit brazier, or the whole room for reveal_time s after a
 ## Flare. Unrevealed, they take nav_dark_mult damage, lose no limbs and are
 ## not caught by a parry; they show as a dim silhouette and their telegraph.
-## This node keeps the room's extra lights (sparks and braziers) and feeds them
-## to the Darkness as spots (group vfx_lights). Data: tuning.json "nav_light".
+## This node keeps the room's extra lights (sparks and braziers). The hero's own
+## circle is the amulet's ward (Ward.light_r). Data: tuning.json "nav_light".
 class_name NavLight
 extends Node2D
 
-const GROUP: StringName = &"vfx_lights"
 const DEFAULTS: Dictionary = {
 	"dark_mult": 0.5, "reveal_time": 4.0, "spark_r": 160.0, "spark_time": 1.2,
 	"brazier_r": 230.0, "silhouette": "#4a5872", "silhouette_a": 0.55, "fade": 6.0, "parry_reveals": true,
@@ -23,7 +22,6 @@ var reveal_t: float = 0.0
 var sparks: Array[Dictionary] = []
 
 func _ready() -> void:
-	add_to_group(GROUP)
 	cfg = DEFAULTS.duplicate(true)
 	cfg.merge(Tune.data.get("nav_light", {}) if Tune.data.get("nav_light") is Dictionary else {}, true)
 	if Navi.level > 0:
@@ -61,13 +59,6 @@ func circles() -> Array[Vector3]:
 			out.append(Vector3(bz.position.x, bz.position.y - 30.0, bz.light_r if bz.light_r > 0.0 else float(cfg.brazier_r)))
 	return out
 
-## Spots for the Darkness shader.
-func light_spots() -> Array[Vector4]:
-	var out: Array[Vector4] = []
-	for c in circles():
-		out.append(Vector4(c.x, c.y, c.z, 1.0))
-	return out
-
 ## True when `pos` is in any of the lights. Pure.
 static func in_light(pos: Vector2, hero_c: Vector2, hero_r: float, extra: Array[Vector3]) -> bool:
 	if pos.distance_to(hero_c) <= hero_r:
@@ -91,5 +82,5 @@ func lit_by_flare_or_spark(pos: Vector2) -> bool:
 func revealed(pos: Vector2) -> bool:
 	if reveal_t > 0.0 or world == null or world.player == null or not is_instance_valid(world.player):
 		return true
-	var r := world.darkness.light_r if world.darkness else 0.0
+	var r := world.ward.light_r if world.ward else 0.0
 	return in_light(pos, world.player.position - Vector2(0, Player.H / 2.0), r, circles())

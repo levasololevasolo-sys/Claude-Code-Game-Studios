@@ -3,6 +3,10 @@
 ## through the controls tab (dash had K: they swap), checks the InputMap and the
 ## file, sets the difficulty to «Навь» on its tab, checks the Difficulty helper
 ## and the save, then shows the new-save difficulty choice and takes «Навь».
+## Then walks the full settings menu: every volume bus, Графика (FPS cap 240,
+## counter, post-processing passes on and off, the window-size revert box),
+## Эффекты (shake, hit stop, key prompts with a rebound key), the stick dead
+## zone and the per-tab «По умолчанию».
 ## Saves <out_dir>/pause-menu.png, settings-controls.png, settings-difficulty.png,
 ## difficulty-choice.png, pause-quit-confirm.png and settings-check-log.txt. Started by world.gd with
 ## `-- --settings-check=<dir>`; run it with `--fresh --save=user://settings_save.json`.
@@ -142,14 +146,103 @@ func _run() -> void:
 	re.free()
 	await _frames(10)
 	await _shot("settings-controls.png")
-	ss.show_tab(SettingsScreen.TABS.find("Звук"))  # Звук: bus sliders and «Фильтр тьмы» (З-6)
+	ss.show_tab(SettingsScreen.TABS.find("Звук"))  # Звук: bus sliders (the «Фильтр тьмы» toggle is gone, owner 2026-11-30)
 	await _frames(5)
-	_check(ss.find_child("dark_filter", true, false) is CheckButton, "Звук tab has the «Фильтр тьмы» toggle")
+	_check(ss.find_child("dark_filter", true, false) == null, "Звук tab has no «Фильтр тьмы» toggle any more")
 	await _shot("settings-sound.png")
-	# И-10 / И-14: display and accessibility tabs.
-	ss.show_tab(SettingsScreen.TABS.find("Экран"))
+	# Settings menu: every bus, Amb included; a volume reaches its bus.
+	for bus: String in GameSettings.BUSES:
+		_check(ss.find_child(bus, true, false) is HSlider, "Звук has the «%s» slider" % GameSettings.BUS_LABELS[bus])
+	(ss.find_child("Amb", true, false) as HSlider).value = 50
+	var amb := AudioServer.get_bus_index(&"Amb")
+	var amb_base := float((Tune.table("audio").get("buses", {}) as Dictionary).get("Amb", 0.0))
+	_check(amb >= 0 and is_equal_approx(AudioServer.get_bus_volume_db(amb), amb_base + linear_to_db(0.5)), "«Окружение» 50 %% sets Amb to %.1f dB" % (amb_base + linear_to_db(0.5)))
+	(ss.find_child("Amb", true, false) as HSlider).value = 100
+	# Графика: window, FPS cap up to 240, counter, post-processing passes.
+	ss.show_tab(SettingsScreen.TABS.find("Графика"))
 	await _frames(5)
-	await _shot("settings-screen-display.png")
+	await _shot("settings-graphics.png")
+	for key: String in ["window_mode", "resolution", "vsync", "fps_cap", "show_fps", "brightness", "particles", "low_vfx"] + Array(GameSettings.POST_KEYS):
+		_check(ss.find_child(key, true, false) != null, "Графика has «%s»" % key)
+	var caps := ss.find_child("fps_cap", true, false) as OptionButton
+	_check(caps != null and caps.get_item_text(caps.item_count - 1) == "240", "FPS cap goes up to 240")
+	var pf := get_tree().get_first_node_in_group(PostFx.GROUP) as PostFx
+	_check(pf != null, "the run has its post-processing layer")
+	for key: String in GameSettings.POST_KEYS:
+		ss.set_value(key, false)
+	ss.set_value("brightness", 1.0)
+	await _frames(3)
+	_check(pf != null and not pf._rect.visible, "every pass off: the post layer is hidden")
+	await _shot("settings-post-off.png")
+	ss.set_value("post_vignette", true)
+	await _frames(2)
+	_check(pf != null and pf._rect.visible and is_zero_approx(float(pf._mat.get_shader_parameter("glow"))), "vignette back on alone: layer shown, bloom still 0")
+	for key: String in GameSettings.POST_KEYS:
+		ss.set_value(key, true)
+	ss.set_value("show_fps", true)
+	await _frames(2)
+	var fl := _find(FpsLabel) as FpsLabel
+	_check(fl != null and fl.visible, "«Счётчик кадров» shows the FPS label")
+	ss.set_value("show_fps", false)
+	ss.set_value("fps_cap", 240)
+	_check(Engine.max_fps == 240, "FPS cap 240 reaches the engine")
+	ss.set_value("fps_cap", 0)
+	# Display revert: a new window size waits for «Оставить», else comes back.
+	ss.set_display("resolution", Vector2i(1600, 900))
+	await _frames(3)
+	_check(ss.revert_box != null, "a new window size asks «Оставить?»")
+	await _shot("settings-display-revert.png")
+	ss.revert_display()
+	await _frames(3)
+	_check(ss.revert_box == null and st.resolution == GameSettings.DEFAULT_RES, "«Вернуть» brings the old size back")
+	# Эффекты: strength sliders reach the world.
+	ss.show_tab(SettingsScreen.TABS.find("Эффекты"))
+	await _frames(5)
+	await _shot("settings-effects.png")
+	ss.set_value("shake_amount", 0.0)
+	_w.shake = 0.0
+	_w.add_shake(20.0)
+	_check(_w.shake == 0.0, "shake 0 %: add_shake does nothing")
+	ss.set_value("shake_amount", 0.5)
+	_w.add_shake(20.0)
+	_check(is_equal_approx(_w.shake, 10.0), "shake 50 %%: 20 px becomes 10 (got %.1f)" % _w.shake)
+	_w.shake = 0.0
+	ss.set_value("shake_amount", 1.0)
+	ss.set_value("hitstop", 0.5)
+	_w.hitstop = 0.0
+	_w.request_hitstop(0.2)
+	_check(is_equal_approx(_w.hitstop, 0.1), "hit stop 50 %: 0.2 s becomes 0.1")
+	_w.hitstop = 0.0
+	ss.set_value("hitstop", 1.0)
+	ss.set_value("prompts", false)
+	_check(GameSettings.prompt("E — взять") == "", "key prompts off: «E — взять» is not drawn")
+	ss.set_value("prompts", true)
+	st.rebind("interact", 0, "key:%d" % KEY_F)
+	_check(GameSettings.prompt("E — взять") == "F — взять", "a rebound «Взять» shows its key (%s)" % GameSettings.prompt("E — взять"))
+	st.reset_controls()
+	st.apply()
+	ss.refresh()
+	# Управление: dead zone reaches the InputMap.
+	ss.show_tab(SettingsScreen.TABS.find("Управление"))
+	await _frames(3)
+	ss.set_value("deadzone", 0.45)
+	_check(is_equal_approx(InputMap.action_get_deadzone("move_left"), 0.45), "dead zone 45 % reaches move_left")
+	ss.set_value("deadzone", 0.3)
+	(ss.find_child("controls", true, false) as ScrollContainer).scroll_vertical = 0
+	await _frames(3)
+	await _shot("settings-controls-pad.png")
+	# «По умолчанию» resets only the open tab.
+	ss.show_tab(SettingsScreen.TABS.find("Эффекты"))
+	ss.set_value("shake_amount", 0.2)
+	st.volumes["Music"] = 0.4
+	ss.reset_tab(SettingsScreen.TABS.find("Эффекты"))
+	_check(is_equal_approx(st.shake_amount, 1.0) and is_equal_approx(float(st.volumes.Music), 0.4), "«По умолчанию» on Эффекты leaves the sound alone")
+	st.volumes["Music"] = 1.0
+	st.apply_audio()
+	var re2 := GameSettings.new()
+	re2.load_file(CHECK_CFG)
+	_check(is_equal_approx(re2.shake_amount, 1.0), "the file holds the reset value")
+	re2.free()
 	ss.show_tab(SettingsScreen.TABS.find("Доступность"))
 	await _frames(3)
 	_check(not GameSettings.numbers_on, "damage numbers are off by default (И-14)")
@@ -209,4 +302,4 @@ func _finish() -> void:
 	if f:
 		f.store_string("\n".join(_log) + "\n")
 		f.close()
-	get_tree().quit(1 if _fail > 0 else 0)
+	CheckExit.quit(self, 1 if _fail > 0 else 0)

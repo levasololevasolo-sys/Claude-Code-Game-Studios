@@ -89,7 +89,7 @@ func _ready() -> void:
 	load_art()
 	_glow = Node2D.new()
 	_glow.z_as_relative = false
-	_glow.z_index = Darkness.Z + 1
+	_glow.z_index = Ward.Z + 1
 	_glow.draw.connect(_draw_glow)
 	add_child(_glow)
 

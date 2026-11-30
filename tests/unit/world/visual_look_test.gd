@@ -17,13 +17,10 @@ func test_merged_lays_over_keys_and_skips_notes() -> void:
 
 func test_no_look_changes_nothing() -> void:
 	VisualLook.use("")
-	assert_float(VisualLook.dk_mult()).is_equal(1.0)
 	assert_dict(VisualLook.post({ "sat": 1.1 })).is_equal({ "sat": 1.1 })
 
-func test_moon_look_brightens_the_grade_and_leaves_cave_darkness_alone() -> void:
+func test_moon_look_brightens_the_grade() -> void:
 	VisualLook.use("moon")
-	# the surface darkness is tuning surface_dark_mult; the look must not dim caves too
-	assert_float(VisualLook.dk_mult()).is_equal(1.0)
 	assert_float(float(VisualLook.grade({}).get("bright", 1.0))).is_greater(1.0)
 
 func test_moon_is_the_default_look() -> void:

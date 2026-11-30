@@ -83,7 +83,7 @@ func _run() -> void:
 	var lf := FileAccess.open(out_dir.path_join("uptime-%s%s%s%s-log.txt" % [boss_id, "-dodge" if probe_dodge else "", "" if is_equal_approx(dps_mult, 1.0) else "-m%.2f" % dps_mult, "" if probe_seed == 0 else "-s%d" % probe_seed]), FileAccess.WRITE)
 	lf.store_string("\n".join(_lines) + "\n")
 	lf.close()
-	get_tree().quit(0 if bool(res.get("dead", false)) else 1)
+	CheckExit.quit(self, 0 if bool(res.get("dead", false)) else 1)
 
 ## The plain-rules acceptance: an awake crawler with a huge hp, probed 20 s.
 func _probe_ref() -> float:

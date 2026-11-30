@@ -8,7 +8,7 @@
 class_name Vfx
 extends Node2D
 
-## Both layers sit above the darkness (Darkness.Z = 50): hit feedback must read
+## Both layers sit above the room layer (Ward.Z = 50): hit feedback must read
 ## in the dark. The plain layer is not additive (blood stays dark red); the
 ## additive layer glows (sparks, ichor, embers, rings).
 const Z_NORM: int = 52
@@ -521,8 +521,9 @@ func _draw_vignette() -> void:
 		a = maxf(a, float(lv.get("alpha", 0.3)) * _low_k * (0.55 + 0.45 * beat))
 	if a <= 0.0:
 		return
-	if not GameSettings.flash_on:
-		a *= Tune.f("flash_off_mult")
+	a *= GameSettings.flash_k  # «Яркость вспышек» (Настройки)
+	if not GameSettings.hurt_edge_on:  # «Красная кромка при ранении» off
+		return
 	var c := Color(String(vs.get("col", "#b3262e")), a)
 	var z := Color(c, 0.0)
 	var sz := _vig.size

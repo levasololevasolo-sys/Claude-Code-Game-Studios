@@ -18,9 +18,9 @@ const H: float = 170.0
 ## Height of a painted door, px (its top carries the god's sign).
 const ART_H: float = 200.0
 ## z of the sign (glyph, text, enemy icons) relative to the door: above the
-## room's darkness (Darkness.Z), like the other signs (navi_hazards, braziers),
+## room layer (Ward.Z), like the other signs (navi_hazards, braziers),
 ## so a dark haven or fork still reads; the frame itself stays in the dark.
-const SIGN_Z: int = Darkness.Z + 1
+const SIGN_Z: int = Ward.Z + 1
 ## Width of the sign text box, px, centred on the door; a longer line wraps
 ## (Door.wrap) instead of running into the next door's sign.
 const SIGN_W: float = 180.0
@@ -193,7 +193,7 @@ func _redraw_sign() -> void:
 	if _sign != null:
 		_sign.queue_redraw()
 
-## Draws the sign on the `_sign` child (above the darkness): the type glyph
+## Draws the sign on the `_sign` child (above the room layer): the type glyph
 ## (when the door has one), the text lines and the route door's enemy icons.
 func _draw_sign() -> void:
 	var a := 1.0 if active else 0.35
@@ -219,8 +219,8 @@ func plate_lines(a: float) -> Array[Dictionary]:
 		out.append({ "text": Loc.t(String(l)), "size": FS_HEAD, "colour": Color(1, 1, 1, a) })
 	if note != "":
 		out.append({ "text": Loc.t(note), "size": FS_KEY, "colour": Color(1, 1, 1, a) })
-	elif near and active:
-		out.append({ "text": Loc.t("E — войти"), "size": FS_KEY, "colour": Color(1.0, 0.86, 0.5, a) })
+	elif near and active and GameSettings.prompts_on:
+		out.append({ "text": GameSettings.prompt("E — войти"), "size": FS_KEY, "colour": Color(1.0, 0.86, 0.5, a) })
 	return out
 
 ## Plate size for lines of widths `ws` and heights `hs`: text plus PAD, at least
@@ -288,7 +288,7 @@ var _measure_key: String = ""
 var _measure_ws: Array[float] = []
 var _measure_hs: Array[float] = []
 
-## Draws the plate on `ci` (the sign child, above the darkness) in screen space (UX-7): fill, the lines centred, clamped to
+## Draws the plate on `ci` (the sign child, above the room layer) in screen space (UX-7): fill, the lines centred, clamped to
 ## the safe zone with the camera, lifted when it overlaps a neighbour's plate.
 func _draw_lines(ci: CanvasItem, font: Font, text_y: float, a: float) -> void:
 	if UiState.modal_open:

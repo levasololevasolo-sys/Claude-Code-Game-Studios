@@ -1,5 +1,5 @@
 {
-  "_note": "Locations by tier, land = location id of navi.json kinds (Витки Нави, Navi.kinds_at), GDD room-generation-and-doors §3.1, enemies-and-elites §3.3, art-bible §4.1. lib = chunk library chunks_<lib>.json; roster/late = pack kinds; look = room colours (sky = clear colour, far/mid = parallax layers with their scroll factor par_far/par_mid, near = ground, plat, accent = eyes/glow, props = background props kind) res_short = the resource's short name for a crowded bank line (Base._bank) and darkness = base darkness of the room (amulet-and-flare F5 'darkness'). Tiers 4-5 have their own graph libraries (bridge, koschei: LD-1, LD-2) and their own resources (story bible §2.6, LD-5): cinder (калёный камень) and gold (Кощеево злато), spent on armor tier 4 (armor.json late) and traded at Офеня (base.json late_trade); SaveFile 4 -> 5 moves the bridge / Koschei share of an old bank over. intro (bestiary §3.6) = room number k from which a kind joins packs; a location with intro builds packs by EnemyRoster.pack_kinds_intro (role caps §3.7) and ignores late.",
+  "_note": "Locations by tier, land = location id of navi.json kinds (Витки Нави, Navi.kinds_at), GDD room-generation-and-doors §3.1, enemies-and-elites §3.3, art-bible §4.1. lib = chunk library chunks_<lib>.json; roster/late = pack kinds; look = room colours (sky = clear colour, far/mid = parallax layers with their scroll factor par_far/par_mid, near = ground, plat, accent = eyes/glow, props = background props kind) res_short = the resource's short name for a crowded bank line (Base._bank) and time = the location's time of day, day / dusk / night (src/world/time_of_day.gd, visuals.json time_of_day; owner 2026-11-30: no darkness, day and night locations). Tiers 4-5 have their own graph libraries (bridge, koschei: LD-1, LD-2) and their own resources (story bible §2.6, LD-5): cinder (калёный камень) and gold (Кощеево злато), spent on armor tier 4 (armor.json late) and traded at Офеня (base.json late_trade); SaveFile 4 -> 5 moves the bridge / Koschei share of an old bank over. intro (bestiary §3.6) = room number k from which a kind joins packs; a location with intro builds packs by EnemyRoster.pack_kinds_intro (role caps §3.7) and ignores late.",
   "1": {
     "land": "swamp",
     "name": "Топь Кикиморы",
@@ -18,7 +18,7 @@
       "vodyanitsa"
     ],
     "late": [],
-    "darkness": 0.78,
+    "time": "night",
     "look": {
       "sky": "#0c1418",
       "far": "#16232a",
@@ -61,7 +61,7 @@
       "lesavka"
     ],
     "late": [],
-    "darkness": 0.84,
+    "time": "day",
     "look": {
       "sky": "#2e4466",
       "far": "#1b2a44",
@@ -103,7 +103,7 @@
       "mara"
     ],
     "late": [],
-    "darkness": 0.82,
+    "time": "day",
     "look": {
       "sky": "#c9d8e6",
       "far": "#a8bccf",
@@ -146,7 +146,7 @@
       "ognevitsa"
     ],
     "late": [],
-    "darkness": 0.84,
+    "time": "dusk",
     "look": {
       "sky": "#1a0e0c",
       "far": "#3a1a12",
@@ -189,7 +189,7 @@
       "statue"
     ],
     "late": [],
-    "darkness": 0.88,
+    "time": "night",
     "look": {
       "sky": "#120c1c",
       "far": "#1e2a2a",

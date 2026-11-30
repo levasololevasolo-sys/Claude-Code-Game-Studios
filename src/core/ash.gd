@@ -3,7 +3,7 @@
 ## Пророк; every rank costs Ash points (cap grows with wins) and multiplies a
 ## difficulty key. The ONE place that turns the chosen vows into numbers:
 ## Difficulty.f / heal / embers_mult multiply Ash.mult(key); Enemy wind-ups,
-## the haven heal, the elite chance and the darkness read it too.
+## the haven heal, the elite chance and the ward read it too.
 ## Separate from the difficulty level: both multiply. Data: assets/data/ash.json.
 ## `vows` (id -> rank) is set by the Game autoload from meta.story.vows.
 class_name Ash
@@ -48,7 +48,7 @@ static func mult_of(key: String, v: Dictionary, t: Dictionary) -> float:
 			m *= maxf(0.0, 1.0 + float(fx[key]) * int(v[id]))
 	return m
 
-## Darkness steps added by `v` (effect `dark` × rank). Pure.
+## «Навь гуще» steps added by `v` (effect `dark` × rank; each thins the ward). Pure.
 static func dark_of(v: Dictionary, t: Dictionary) -> int:
 	var n := 0
 	var rows: Dictionary = t.get("vows", {})
@@ -113,7 +113,7 @@ static func mods() -> Dictionary:
 static func mult(key: String) -> float:
 	return mult_of(key, vows, table()) if not vows.is_empty() else 1.0
 
-## Darkness steps under the vows in force.
+## «Навь гуще» steps under the vows in force (Ward.ash_level).
 static func dark() -> int:
 	return dark_of(vows, table()) if not vows.is_empty() else 0
 

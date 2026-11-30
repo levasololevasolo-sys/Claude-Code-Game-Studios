@@ -93,4 +93,4 @@ func _run() -> void:
 	await _frames(80, { "move_right": true })
 	await _frames(20)
 	await _shot("vis-12-frost.png")
-	get_tree().quit()
+	CheckExit.quit(self)

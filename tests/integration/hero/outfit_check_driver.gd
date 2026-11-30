@@ -93,8 +93,8 @@ func _run() -> void:
 	for e: Enemy in get_tree().get_nodes_in_group("enemies"):
 		e.remove_from_group("enemies")
 		e.queue_free()
-	if _main.darkness:
-		_main.darkness.visible = false
+	if _main.ward:
+		_main.ward.visible = false
 	_main.cam.zoom = Vector2.ONE * Tune.f("camera_zoom") * ZOOM_K
 	_main.cam.position_smoothing_enabled = false
 	_x0 = _main.player.position.x + 240.0
@@ -111,4 +111,4 @@ func _run() -> void:
 	f.store_string("\n".join(_lines) + "\nDONE: %d failed checks\n" % _fails)
 	f.close()
 	await _frames(5)  # QA-03: settle before the exit
-	get_tree().quit(1 if _fails > 0 else 0)
+	CheckExit.quit(self, 1 if _fails > 0 else 0)

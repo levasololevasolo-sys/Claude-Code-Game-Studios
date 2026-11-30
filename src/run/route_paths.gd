@@ -25,7 +25,7 @@ static func cfg(path: String, t: Dictionary) -> Dictionary:
 		return {}
 	return ((t.get(KEY, {}) as Dictionary).get(path, {}) as Dictionary)
 
-## Darkness a room adds on path `path`: the path's dark_add and the room
+## Навь a room adds on path `path`: the path's dark_add and the room
 ## mutator's own add `mut_add` (0 when the room has no `dark` mutator, or the
 ## mutator no longer exists) do not stack, the larger counts.
 ## E.g. room_dark_add("dark", 0.18, t) == 0.18, room_dark_add("dark", 0.0, t) == 0.15.

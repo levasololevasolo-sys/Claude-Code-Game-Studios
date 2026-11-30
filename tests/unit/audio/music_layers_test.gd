@@ -1,7 +1,7 @@
 ## Music layers (status/tz/audio-director.md A-03..A-08, src/core/music.gd):
 ## stem levels by fight x depth, the p2 level by boss phase, stinger quantizing,
 ## the stinger table (every id has a file, every event a hook), the haven theme,
-## stems the length of their theme, the darkness filter plateau.
+## stems the length of their theme.
 extends GdUnitTestSuite
 
 const MusicScript := preload("res://src/core/music.gd")
@@ -128,16 +128,6 @@ func test_layer_stems_match_their_theme_length() -> void:
 			assert_float(absf(a.get_length() - b.get_length())).override_failure_message("%s %s" % [k, f]).is_less(0.001)
 			n += 1
 	assert_int(n).is_greater_equal(6)
-
-# ---- A-07: darkness filter ----
-
-func test_dark_filter_plateau() -> void:
-	var f: Dictionary = DarkScript.load_config(DarkScript.CONFIG_PATH).get("filter", {})
-	assert_float(DarkScript.cutoff_for(0.0, f)).is_equal_approx(1600.0, 0.5)
-	assert_float(DarkScript.cutoff_for(100.0, f)).is_equal_approx(20000.0, 0.5)
-	assert_float(DarkScript.cutoff_for(75.0, f)).is_equal_approx(6000.0, 0.5)
-	assert_float(DarkScript.cutoff_for(80.0, f)).is_greater(6000.0)
-	assert_float(float(f.amb_ratio)).is_equal(0.85)
 
 func test_mix_block_has_the_bus_effects() -> void:
 	var m: Dictionary = AudioScript.load_config(AudioScript.CONFIG_PATH).get("mix", {})

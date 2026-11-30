@@ -1,9 +1,7 @@
-## DarkAudio (redesign-plan З-4, З-6, З-7, З-11): filter by charge, ladder in
+## DarkAudio (redesign-plan З-4, З-6, З-7, З-11; owner 2026-11-30: no darkness filter): ladder in
 ## the mode, beat quantize, presence pick, motif gods, rarity stings, every
-## configured clip shipped, the Amb bus and filters in the layout, the setting.
+## configured clip shipped, the Amb bus in the layout with no low-pass left.
 extends GdUnitTestSuite
-
-const F := { "lo": 900.0, "hi": 20000.0, "full": 100.0, "curve": "log" }
 
 func _cfg() -> Dictionary:
 	return DarkAudio.load_config(DarkAudio.CONFIG_PATH)
@@ -11,26 +9,8 @@ func _cfg() -> Dictionary:
 func test_config_loads() -> void:
 	var c := _cfg()
 	assert_bool(c.is_empty()).is_false()
-	for k: String in ["filter", "dawn", "presence", "ladder", "keys", "rarity", "files"]:
+	for k: String in ["dawn", "presence", "ladder", "keys", "rarity", "files"]:
 		assert_bool(c.has(k)).override_failure_message(k).is_true()
-
-func test_cutoff_ends_and_clamp() -> void:
-	assert_float(DarkAudio.cutoff_for(0.0, F)).is_equal_approx(900.0, 0.01)
-	assert_float(DarkAudio.cutoff_for(100.0, F)).is_equal_approx(20000.0, 0.5)
-	assert_float(DarkAudio.cutoff_for(150.0, F)).is_equal_approx(20000.0, 0.5)
-	assert_float(DarkAudio.cutoff_for(-5.0, F)).is_equal_approx(900.0, 0.01)
-
-func test_cutoff_log_midpoint_is_geometric_and_linear_is_lerp() -> void:
-	assert_float(DarkAudio.cutoff_for(50.0, F)).is_equal_approx(sqrt(900.0 * 20000.0), 1.0)
-	var lin := F.duplicate()
-	lin.curve = "linear"
-	assert_float(DarkAudio.cutoff_for(50.0, lin)).is_equal_approx(10450.0, 0.5)
-
-func test_smooth_moves_toward_target_without_overshoot() -> void:
-	var v := DarkAudio.smooth(900.0, 20000.0, 0.3, 0.3)
-	assert_float(v).is_greater(900.0)
-	assert_float(v).is_less(20000.0)
-	assert_float(DarkAudio.smooth(900.0, 20000.0, 0.1, 0.0)).is_equal(20000.0)
 
 func test_ladder_steps_walk_the_mode() -> void:
 	var minor := [0, 2, 3, 5, 7]
@@ -110,27 +90,23 @@ func test_presence_kinds_are_real_enemies() -> void:
 	for kind: String in (c.presence.kinds as Dictionary):
 		assert_bool(enemies.has(kind)).override_failure_message(kind).is_true()
 
-func test_layout_has_amb_bus_into_music_and_filters() -> void:
+func _lpf_on(bi: int) -> bool:
+	var k := DarkAudio._effect(bi, "AudioEffectLowPassFilter")
+	return k >= 0 and AudioServer.is_bus_effect_enabled(bi, k)
+
+func test_layout_has_amb_bus_into_music_and_no_dark_filter() -> void:
 	DarkAudio.ensure_buses()
 	var amb := AudioServer.get_bus_index(DarkAudio.AMB_BUS)
 	assert_int(amb).is_greater_equal(0)
 	assert_str(String(AudioServer.get_bus_send(amb))).is_equal("Music")
-	assert_int(DarkAudio._effect(amb, "AudioEffectLowPassFilter")).is_greater_equal(0)
+	# owner 2026-11-30: the darkness low-pass is gone; a leftover one is off.
+	assert_bool(_lpf_on(amb)).is_false()
 	var mi := AudioServer.get_bus_index(&"Music")
-	assert_int(DarkAudio._effect(mi, "AudioEffectLowPassFilter")).is_greater_equal(0)
+	assert_bool(_lpf_on(mi)).is_false()
 	assert_int(DarkAudio._effect(mi, "AudioEffectReverb")).is_greater_equal(0)
 	# Telegraph buses stay unfiltered.
 	assert_int(DarkAudio._effect(AudioServer.get_bus_index(&"SFX"), "AudioEffectLowPassFilter")).is_equal(-1)
 
-func test_dark_filter_setting_round_trips() -> void:
-	var s: GameSettings = auto_free(GameSettings.new())
-	assert_bool(s.dark_filter).is_true()
-	s.dark_filter = false
-	var t: GameSettings = auto_free(GameSettings.new())
-	t.from_config(s.to_config())
-	assert_bool(t.dark_filter).is_false()
-	t.reset_all()
-	assert_bool(t.dark_filter).is_true()
 
 # ---- presence voices never jump between enemies (the constant crackle in dark rooms) ----
 
