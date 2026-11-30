@@ -278,7 +278,10 @@ func set_all_tiers(t: int) -> void:
 	# 1..5 armour tiers; 6..8 wardrobe skins when their sheets exist.
 	worn_tier = clampi(t, 1, 8)
 	if look_v2:
-		return  # one look for every tier until the redrawn tier sets exist
+		# one look for every tier until the redrawn tier sets exist; the
+		# armour tier worn is still recorded (shop, base check)
+		tier = clampi(t, 1, 5)
+		return
 	var top := 8 if sheet_dir.contains("%d") and DirAccess.dir_exists_absolute(sheet_dir % 8) else 5
 	if not sheet_dir.contains("%d") or clampi(t, 1, top) == tier:
 		return
