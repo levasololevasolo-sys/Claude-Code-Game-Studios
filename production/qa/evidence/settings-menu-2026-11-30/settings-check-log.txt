@@ -8,7 +8,7 @@ OK   «Сборка» opens over the buttons
 screenshot pause-build.png
 OK   «Назад» returns to the buttons
 FAIL loot line shows the embers
-OK   both rises pop «+N» ([{ "key": "embers", "n": 7, "t": 0.27381433333333 }, { "key": "gears", "n": 2, "t": 0.27381433333333 }])
+OK   both rises pop «+N» ([{ "key": "embers", "n": 7, "t": 0.27373066666667 }, { "key": "gears", "n": 2, "t": 0.27373066666667 }])
 screenshot hud-loot-pop.png
 OK   «На заставу» asks first
 screenshot pause-quit-confirm.png

@@ -30,7 +30,7 @@ const REVERT_S: float = 10.0
 const SAMPLES: Dictionary = { "Master": &"ui_confirm", "SFX": &"hit", "UI": &"ui_hover_wood" }
 ## Minimum seconds between two samples while a slider is dragged.
 const SAMPLE_GAP: float = 0.18
-const LABEL_W: float = 560.0
+const LABEL_W: float = 520.0
 const GOLD: Color = Color("#e0c27a")
 
 ## The settings model (the Settings autoload by default; tests may inject one).
@@ -66,6 +66,14 @@ func _ready() -> void:
 	bg.color = Color(0.03, 0.04, 0.05, 0.96)
 	bg.size = size
 	add_child(bg)
+	# The drawn frame behind the tabs (assets/art/ui panel_big); without the
+	# picture UiArt.draw_panel draws nothing and the plain background stays.
+	var frame := Control.new()
+	frame.name = "frame"
+	frame.size = size
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.draw.connect(func() -> void: UiArt.draw_panel(frame, Rect2(110, 110, 1700, 860), "panel_big"))
+	add_child(frame)
 	var title := Label.new()
 	title.text = Loc.t("Настройки")
 	UiFont.size_to(title, 52)
@@ -74,8 +82,8 @@ func _ready() -> void:
 	title.position = Vector2(160, 40)
 	add_child(title)
 	tabs = TabContainer.new()
-	tabs.position = Vector2(160, 125)
-	tabs.size = Vector2(1600, 770)
+	tabs.position = Vector2(200, 165)
+	tabs.size = Vector2(1520, 690)
 	add_child(tabs)
 	for i in TABS.size():
 		tabs.add_child(_build_tab(i))
@@ -83,8 +91,8 @@ func _ready() -> void:
 	tabs.tab_changed.connect(func(_i: int) -> void: _focus_tab.call_deferred())
 	desc = Label.new()
 	desc.name = "desc"
-	desc.position = Vector2(160, 905)
-	desc.size = Vector2(1600, 60)
+	desc.position = Vector2(200, 862)
+	desc.size = Vector2(1520, 56)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	UiFont.size_to(desc, 22)
 	desc.add_theme_color_override("font_color", Color(0.82, 0.8, 0.72))
@@ -203,7 +211,7 @@ func _slider(v: VBoxContainer, key: String, text: String, about: String, lo: flo
 	s.min_value = lo
 	s.max_value = hi
 	s.step = step
-	s.custom_minimum_size = Vector2(620, 40)
+	s.custom_minimum_size = Vector2(560, 40)
 	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	s.value = val
 	var out := Label.new()
@@ -237,7 +245,7 @@ func _choice(v: VBoxContainer, key: String, text: String, about: String, items: 
 		cb: Callable, extra: Array = [], translate: bool = true) -> OptionButton:
 	var ob := OptionButton.new()
 	ob.name = key
-	ob.custom_minimum_size = Vector2(620, 0)
+	ob.custom_minimum_size = Vector2(560, 0)
 	for i in items.size():
 		ob.add_item(Loc.t(items[i]) if translate else items[i], i)
 	ob.select(clampi(selected, 0, maxi(items.size() - 1, 0)))
@@ -478,12 +486,12 @@ func _difficulty_tab() -> Control:
 	v.add_child(row)
 	_diff_desc = Label.new()
 	_diff_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_diff_desc.custom_minimum_size = Vector2(1400, 0)
+	_diff_desc.custom_minimum_size = Vector2(1360, 0)
 	v.add_child(_diff_desc)
 	var note := Label.new()
 	note.text = Loc.t("Сменить можно в любой момент. Враги, что уже в комнате, сохраняют своё здоровье. Пепел после победы действует поверх сложности.")
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note.custom_minimum_size = Vector2(1400, 0)
+	note.custom_minimum_size = Vector2(1360, 0)
 	UiFont.size_to(note, 22)
 	note.add_theme_color_override("font_color", Color(0.7, 0.7, 0.65))
 	v.add_child(note)
