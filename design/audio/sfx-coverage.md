@@ -29,6 +29,9 @@ Status: **had** = first pass, **new** = this pass, **re-skinned** = id kept, new
 | weapon pick-up / compare card | WeaponDrop `taken` / `near` | `weapon_pickup` / `ui_card_deal` | new |
 | parry start / hit / miss | Player.start_parry() / parry code | `parry_start` / `parry_clang` (2) / `parry_whiff` | new |
 
+Hero mix (2026-11-30, by the player's ear on PC): roll, dash, jump, land, swing, swing_heavy,
+hit, hit_heavy, pogo, ground_slam are 40 % quieter in amplitude than before (-4.4 dB on each audio.json `db`).
+
 ## Amulet and flare
 
 | Event | Hook | Id | Status |
