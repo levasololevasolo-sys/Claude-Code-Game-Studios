@@ -37,13 +37,13 @@ Hero moves, fourth and fifth pass (2026-11-30). The player rejected a recorded-f
 («стало еще хуже») and kept the third-pass weapon swings above («прошлый вариант с оружием
 еще был ну приемлемый»). Movement and footsteps are soft now, in the Hollow Knight manner of
 barely-there feet: `tools/asset-pipeline/audio/build_hero_soft.py`, three variants offered in
-production/qa/evidence/audio-finish/hero-moves-soft-variants-marks.txt, variant b installed
-until the player picks:
+production/qa/evidence/audio-finish/hero-moves-soft-variants-marks.txt; the player picked
+variant a (2026-11-30), installed:
 
 | Variant | What it is | Levels (db) |
 |---|---|---|
-| a «мягкая ткань» | Kenney cloth and footsteps (CC0, foley_src/), low-passed at 500-1500 Hz, cut to 60-260 ms | steps -24, jump -20, jump_air -22, dash -17, dash_air -18, roll -18, land_light -22, land -16 |
-| b «глухие шлепки» (installed) | synthesized soft pats (low-passed noise + a low sine, rounded 5 ms onset) and smooth air swells under 1.5 kHz | as a |
+| a «мягкая ткань» (installed) | Kenney cloth and footsteps (CC0, foley_src/), low-passed at 500-1500 Hz, cut to 60-260 ms | steps -24, jump -20, jump_air -22, dash -17, dash_air -18, roll -18, land_light -22, land -16 |
+| b «глухие шлепки» | synthesized soft pats (low-passed noise + a low sine, rounded 5 ms onset) and smooth air swells under 1.5 kHz | as a |
 | c «почти без звука» | b, 25 % shorter | 5-6 dB under b |
 
 Footsteps per surface (`step_<surface>_1..3`) come from the same script: mud lower and
