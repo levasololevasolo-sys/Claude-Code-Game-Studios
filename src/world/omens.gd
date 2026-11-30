@@ -1,6 +1,6 @@
 ## Приметы (redesign plan /mnt/project-files/last-lumen/redesign-9/redesign-plan.md
 ## У-8): one location modifier per run, rolled from the level seed, read by the
-## level features (mutators, darkness, enemy hp, the biome event, secrets).
+## level features (mutators, the ward's Навь, enemy hp, the biome event, secrets).
 ## Data: assets/data/omens.json. Pure static rules, no nodes.
 class_name Omens
 extends RefCounted

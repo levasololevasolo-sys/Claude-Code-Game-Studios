@@ -3,13 +3,13 @@
 ## along the bottom of the screen with a fog veil behind them, scrolling at
 ## `par` x the camera so they read as nearer than the room. Laid out by seeded
 ## index along an endless strip, so nothing repeats. Drawn in screen pixels
-## (1920x1080 base view) by following the camera; above the darkness so it is
+## (1920x1080 base view) by following the camera; above the room layer so it is
 ## not swallowed, below the HUD. Data: visuals.json "foreground". Visual only.
 class_name ForegroundBand
 extends Node2D
 
 const VIEW: Vector2 = Vector2(1920, 1080)
-## Above the darkness (50) and the VFX layers (52, 56).
+## Above the room layer (Ward.Z = 50) and the VFX layers (52, 56).
 const Z: int = 58
 
 ## visuals.json "foreground" block.

@@ -64,10 +64,6 @@ static var post_grain_on: bool = true
 static var brightness_k: float = 1.0
 ## FPS counter in the corner (FpsLabel; F3 flips it and saves).
 static var show_fps_on: bool = false
-## «Звук тьмы» (З-6, was «Фильтр тьмы»): low charge muffles music and ambience (DarkAudio reads it).
-static var dark_filter_on: bool = true
-## «Глубина тьмы» (CD-7): 0 Сумрак, 1 Обычная, 2 Кромешная (LightRules.depth; Darkness reads it).
-static var dark_depth: int = 1
 ## «Частицы» level: 2 много, 1 мало, 0 выкл (VfxRules; Vfx and Atmosphere read it).
 static var particles_level: int = 2
 ## «Цвет телеграфов» (fix-plan P1-2): one threat colour for every enemy wind-up
@@ -223,7 +219,6 @@ var hitstop: float = 1.0
 var hurt_edge: bool = true
 var tutorial: bool = true
 var prompts: bool = true
-var dark_filter: bool = true
 ## Sound keeps playing when the window loses focus.
 var bg_audio: bool = true
 ## Left-stick dead zone of the move actions, 0.05..0.6.
@@ -237,8 +232,6 @@ var post_grain: bool = true
 ## Gamma 0.7..1.3.
 var brightness: float = 1.0
 var show_fps: bool = false
-## «Глубина тьмы» step (CD-7), see LightRules.DEPTH_DEFAULTS.
-var dark_depth_step: int = 1
 var particles: int = 2
 var threat_col: int = 0
 ## Instance values of the static flags above (saved; apply() copies them).
@@ -318,7 +311,6 @@ func reset_sound() -> void:
 	volumes = {}
 	for b in BUSES:
 		volumes[b] = 1.0
-	dark_filter = true
 	bg_audio = true
 
 ## «Графика» tab back to its defaults.
@@ -351,7 +343,6 @@ func reset_access() -> void:
 	text_scale = 1.0
 	cb_profile = 0
 	threat_col = 0
-	dark_depth_step = 1
 	game_speed = 1.0
 	reduce_motion = false
 	hc_windups = false
@@ -505,7 +496,6 @@ func to_config() -> ConfigFile:
 	cfg.set_value("screen", "hurt_edge", hurt_edge)
 	cfg.set_value("hints", "tutorial", tutorial)
 	cfg.set_value("hints", "prompts", prompts)
-	cfg.set_value("audio", "dark_filter", dark_filter)
 	cfg.set_value("audio", "bg_audio", bg_audio)
 	cfg.set_value("pad", "deadzone", deadzone)
 	cfg.set_value("pad", "vibration", vibration)
@@ -513,7 +503,6 @@ func to_config() -> ConfigFile:
 		cfg.set_value("post", k.trim_prefix("post_"), bool(get(k)))
 	cfg.set_value("post", "brightness", brightness)
 	cfg.set_value("display", "show_fps", show_fps)
-	cfg.set_value("screen", "dark_depth", dark_depth_step)
 	cfg.set_value("screen", "particles", particles)
 	cfg.set_value("screen", "threat", threat_col)
 	cfg.set_value("access", "numbers", numbers)
@@ -559,7 +548,6 @@ func from_config(cfg: ConfigFile) -> void:
 	hurt_edge = bool(cfg.get_value("screen", "hurt_edge", true))
 	tutorial = bool(cfg.get_value("hints", "tutorial", true))
 	prompts = bool(cfg.get_value("hints", "prompts", true))
-	dark_filter = bool(cfg.get_value("audio", "dark_filter", true))
 	bg_audio = bool(cfg.get_value("audio", "bg_audio", true))
 	deadzone = snap(float(cfg.get_value("pad", "deadzone", 0.3)), 0.05, 0.6, 0.05)
 	vibration = snap(float(cfg.get_value("pad", "vibration", 1.0)), 0.0, 1.0, 0.1)
@@ -567,7 +555,6 @@ func from_config(cfg: ConfigFile) -> void:
 		set(k, bool(cfg.get_value("post", k.trim_prefix("post_"), true)))
 	brightness = snap(float(cfg.get_value("post", "brightness", 1.0)), 0.7, 1.3, 0.05)
 	show_fps = bool(cfg.get_value("display", "show_fps", false))
-	dark_depth_step = clampi(int(cfg.get_value("screen", "dark_depth", 1)), 0, LightRules.depth_rows(access_table()).size() - 1)
 	particles = VfxRules.clamp_level(int(cfg.get_value("screen", "particles", 2)))
 	threat_col = clampi(int(cfg.get_value("screen", "threat", 0)), 0, THREATS.size() - 1)
 	var at := access_table()
@@ -628,8 +615,6 @@ func apply() -> void:
 	post_grain_on = post_grain
 	brightness_k = brightness
 	show_fps_on = show_fps
-	dark_filter_on = dark_filter
-	dark_depth = dark_depth_step
 	threat_index = threat_col
 	numbers_on = numbers
 	cb_index = cb_profile

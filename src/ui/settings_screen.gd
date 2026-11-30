@@ -1,7 +1,7 @@
 ## Settings screen (design/ux/settings.md): six tabs, every change applied and
 ## saved at once (Settings autoload; difficulty through the Game autoload).
 ##   Звук        — общая, музыка, звуки, окружение, интерфейс (0–100 %, шаг 5,
-##                 a sample of the channel plays), «Звук тьмы», «Звук в фоне».
+##                 a sample of the channel plays), «Звук в фоне».
 ##   Графика     — режим окна, разрешение (with a 10 s «Оставить?» revert),
 ##                 VSync, предел кадров (до 240), счётчик кадров, яркость,
 ##                 частицы, «Меньше эффектов», each post-processing pass.
@@ -11,7 +11,7 @@
 ##                 keyboard / mouse slots and one pad slot per action, swap on
 ##                 conflict), сброс.
 ##   Доступность — размер текста, цвет угрозы, профиль дальтоников, контрастные
-##                 замахи, глубина тьмы, скорость игры, меньше движения.
+##                 замахи, скорость игры, меньше движения.
 ##   Сложность   — GDD difficulty §3.3.
 ## The focused row's description shows under the tabs. «По умолчанию» resets
 ## the open tab. Esc / pad B closes it (or cancels a capture / the revert box);
@@ -265,7 +265,6 @@ func _sound_tab() -> Control:
 		_slider(v, b, String(GameSettings.BUS_LABELS[b]), String(about.get(b, "")), 0, 100, 5,
 			roundf(float(settings.volumes.get(b, 1.0)) * 100.0), "%d %%", func(x: float) -> void: set_volume(b, x / 100.0))
 	_heading(v, "Дополнительно")
-	_toggle(v, "dark_filter", "Звук тьмы", "При малом заряде оберега музыка и окружение глохнут. Выкл.: звук всегда чистый.")
 	_toggle(v, "bg_audio", "Звук в фоне", "Выкл.: игра молчит, пока её окно не в фокусе.")
 	return p[0]
 
@@ -319,7 +318,7 @@ func _effects_tab() -> Control:
 	_slider(v, "shake_amount", "Сила тряски экрана", "0 % — экран не трясётся совсем.", 0, 100, 10,
 		roundf(settings.shake_amount * 100.0), "%d %%", func(x: float) -> void: set_value("shake_amount", x / 100.0))
 	var fmin := roundf(GameSettings.flash_min() * 100.0)
-	_slider(v, "flash_amount", "Яркость вспышек", "Вспышки ударов, оберега и ранений. Совсем убрать нельзя: вспышка оберега освещает тьму.",
+	_slider(v, "flash_amount", "Яркость вспышек", "Вспышки ударов, оберега и ранений. Совсем убрать нельзя: вспышка оберега подсказывает в бою.",
 		fmin, 100, 5, roundf(settings.flash_amount * 100.0), "%d %%", func(x: float) -> void: set_value("flash_amount", x / 100.0))
 	_slider(v, "hitstop", "Стоп-кадр при ударе", "Короткая заморозка в миг сильного удара и парирования.", 50, 100, 5,
 		roundf(settings.hitstop * 100.0), "%d %%", func(x: float) -> void: set_value("hitstop", x / 100.0))
@@ -421,11 +420,6 @@ func _access_tab() -> Control:
 		sw.color = GameSettings.THREATS[i]
 		cb_sw.color = GameSettings.threat_of(i, settings.cb_profile, GameSettings.access_table()))
 	_toggle(v, "hc_windups", "Контрастные замахи", "Толстый контур угрозы вокруг замахнувшегося врага.")
-	var dnames: Array[String] = []
-	for r: Dictionary in LightRules.depth_rows(GameSettings.access_table()):
-		dnames.append(String(r.get("name", "")))
-	_choice(v, "dark_depth", "Глубина тьмы", "Насколько темно вдали от света. Тьма слабеет, но не пропадает.",
-		dnames, settings.dark_depth_step, func(i: int) -> void: set_value("dark_depth_step", i))
 	_heading(v, "Темп и движение")
 	var g: Dictionary = GameSettings.access_table().get("game_speed", {})
 	_slider(v, "game_speed", "Скорость игры", "Замедляет весь мир, чтобы успевать реагировать.", float(g.get("min", 60)), float(g.get("max", 100)),

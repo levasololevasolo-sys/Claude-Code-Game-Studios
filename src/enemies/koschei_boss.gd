@@ -399,20 +399,6 @@ func check_moment() -> String:
 		return ""
 	return super()
 
-func light_spots() -> Array[Vector4]:
-	var out := super()
-	if not quest.is_empty():
-		out.append(Vector4(float(quest.x), float(quest.y), 110.0, 0.9))
-	if tele_t > 0.0:
-		out.append(Vector4(tele_x, ground() - 20.0, 120.0, 0.8))
-	for b in bones:
-		out.append(Vector4(float(b.x), float(b.y), 70.0, 0.7))
-	if not egg.is_empty():
-		out.append(Vector4(float(egg.x), float(egg.y), 140.0, 1.0))
-	if not needle.is_empty():
-		out.append(Vector4(float(needle.x), float(needle.y), 140.0, 1.0))
-	return out
-
 # ---------------- drawing ----------------
 
 func _draw_phase_fx() -> void:

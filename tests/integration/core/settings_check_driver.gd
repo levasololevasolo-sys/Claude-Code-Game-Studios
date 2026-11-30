@@ -146,9 +146,9 @@ func _run() -> void:
 	re.free()
 	await _frames(10)
 	await _shot("settings-controls.png")
-	ss.show_tab(SettingsScreen.TABS.find("Звук"))  # Звук: bus sliders and «Фильтр тьмы» (З-6)
+	ss.show_tab(SettingsScreen.TABS.find("Звук"))  # Звук: bus sliders (the «Фильтр тьмы» toggle is gone, owner 2026-11-30)
 	await _frames(5)
-	_check(ss.find_child("dark_filter", true, false) is CheckButton, "Звук tab has the «Фильтр тьмы» toggle")
+	_check(ss.find_child("dark_filter", true, false) == null, "Звук tab has no «Фильтр тьмы» toggle any more")
 	await _shot("settings-sound.png")
 	# Settings menu: every bus, Amb included; a volume reaches its bus.
 	for bus: String in GameSettings.BUSES:

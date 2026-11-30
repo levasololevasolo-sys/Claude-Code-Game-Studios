@@ -5,7 +5,7 @@
 ## leaves its log). Started by world.gd with `-- --perf-check=<dir>`.
 ##
 ## Flags (after `--`):
-##   --perf-off=X       hide X (vfx, atmosphere, darkness, room, enemies, layers,
+##   --perf-off=X       hide X (vfx, atmosphere, ward, room, enemies, layers,
 ##                      a class name) and measure twice, then quit
 ##   --perf-quick       only the "everything on" line, the stats and `system vfx`
 ##   --perf-short       the CI gate: the groups and the last 8 VFX parts
@@ -176,7 +176,7 @@ func _disable(what: String) -> void:
 	match what:
 		"vfx": nodes = [_w.atmosphere.vfx]
 		"atmosphere": nodes = [_w.atmosphere]
-		"darkness": nodes = [_w.darkness]
+		"ward": nodes = [_w.ward]
 		"room": nodes = [_w.room]
 		"enemies", "enemy_draw": nodes = get_tree().get_nodes_in_group("enemies")
 		"player_draw": nodes = [_w.player]
@@ -325,11 +325,11 @@ func _run() -> void:
 	var groups := {
 		"vfx": [_w.atmosphere.vfx] if _w.atmosphere and _w.atmosphere.vfx else [],
 		"atmosphere": [_w.atmosphere],
-		"darkness": [_w.darkness],
+		"ward": [_w.ward],
 		"room": [_w.room],
 		"enemies": get_tree().get_nodes_in_group("enemies"),
 	}
-	var labels := { "vfx": "vfx (grass, lamps, hits)", "atmosphere": "atmosphere (air, glow)", "darkness": "darkness",
+	var labels := { "vfx": "vfx (grass, lamps, hits)", "atmosphere": "atmosphere (air, glow)", "ward": "ward ring",
 		"room": "room (terrain, backdrop)", "enemies": "enemies" }
 	for name: String in groups:
 		if _has("--perf-quick") and name != "vfx":

@@ -1,6 +1,6 @@
 ## «Сияние» (redesign-plan С-5; СВ-6): the rune in the hero's aura slot changes
 ## what the light around the hero does, inside the light circle R_light (F4,
-## the radius the Darkness draws):
+## the amulet's ward, Ward.light_r):
 ##   Перун  perun_a   — enemies in the light gain shock stacks;
 ##   Жива   zhiva_a   — the light heals the hero while he does not swing;
 ##   Велес  veles_a   — the light curses enemies in it;
@@ -10,11 +10,11 @@
 ## enemy in the light. Every effect × glow_mult of the Перекрёсток mods.
 ## Numbers: runes.json rows (shock, curse, burn, heal_ps, push, period, quiet).
 ## A distance test per tick instead of an Area2D: the circle already lives in
-## the Darkness and an Area2D would need its own collision layers.
+## the Ward and an Area2D would need its own collision layers.
 class_name LightAura
 extends Node2D
 
-## Drawn just above the Darkness so the ring reads in the dark.
+## Drawn just above the Ward ring (Ward.Z) so the aura reads over it.
 const Z: int = 51
 
 var world: World
@@ -77,8 +77,8 @@ func _hero() -> Player:
 	return world.player if world and world.player and is_instance_valid(world.player) else null
 
 func _radius(p: Player) -> float:
-	if world.darkness:
-		return world.darkness.light_r
+	if world.ward:
+		return world.ward.light_r
 	return p.amulet.light_radius() if p.amulet else 0.0
 
 func _glow(p: Player) -> float:

@@ -8,7 +8,7 @@
 class_name Vfx
 extends Node2D
 
-## Both layers sit above the darkness (Darkness.Z = 50): hit feedback must read
+## Both layers sit above the room layer (Ward.Z = 50): hit feedback must read
 ## in the dark. The plain layer is not additive (blood stays dark red); the
 ## additive layer glows (sparks, ichor, embers, rings).
 const Z_NORM: int = 52
