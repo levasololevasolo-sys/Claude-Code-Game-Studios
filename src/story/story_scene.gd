@@ -211,6 +211,7 @@ func play_step(step: Dictionary) -> void:
 	var speaker := ""
 	var text := ""
 	var col := Color("#FFC94A")
+	var pid := "hero"  # whose portrait (NpcPortrait id), "" = none
 	if step.has("hero"):
 		var l := StoryRules.hero_line(StoryRules.hero_bank(), String(step.hero), meta.story.said)
 		if l.is_empty():
@@ -221,6 +222,7 @@ func play_step(step: Dictionary) -> void:
 		col = Color("#9FC6E0")
 	else:
 		var who := String(step.get("who", ""))
+		pid = who
 		speaker = String(names.get(who, who))
 		text = String(step.get("ru", ""))
 		var cs := String(colours.get(who, ""))
@@ -238,11 +240,11 @@ func play_step(step: Dictionary) -> void:
 		for o: Dictionary in step.get("options", []):
 			ids.append(String(o.get("id", "")))
 			opts.append(String(o.get("ru", "")))
-		var k := await _line(speaker, text, col, opts)
+		var k := await _line(speaker, text, col, opts, pid)
 		if k >= 0 and k < ids.size():
 			StoryRules.choose(meta, String(step.choice), String(ids[k]))
 		return
-	await _line(speaker, text, col)
+	await _line(speaker, text, col, PackedStringArray(), pid)
 
 ## The hero's name over his line: «Ждан» once hero_named is set (also over a
 ## scene that started as «Нитка»), else `fixed` (the prologue's «Страж»), else
@@ -252,10 +254,14 @@ static func hero_speaker(fixed: String, flags: Dictionary) -> String:
 		return "Ждан"
 	return fixed if fixed != "" else "Нитка"
 
-## One line in the dialogue box; returns when it closed.
-func _line(speaker: String, text: String, col: Color, options: PackedStringArray = []) -> int:
+## One line in the dialogue box; returns when it closed. `who` is the speaker's
+## navi_scenes.json id: its painted portrait (NpcPortrait) shows beside the box
+## when it has one (NPC portraits thread 2026-11-30: story scenes showed none).
+func _line(speaker: String, text: String, col: Color, options: PackedStringArray = [], who: String = "") -> int:
 	var box := DialogueBox.new()
 	box.speaker = speaker
+	if who != "":
+		box.portrait = NpcPortrait.for_npc(who)
 	box.text = text
 	box.speaker_colour = col
 	box.options = options
@@ -278,11 +284,11 @@ func _choice(step: Dictionary) -> void:
 	for o: Dictionary in step.get("choice", []):
 		labels.append(String(o.get("label", "")))
 	var hero := String(names.get("hero", "Ждан"))
-	var i := await _line(hero, "", Color("#9FC6E0"), labels)
+	var i := await _line(hero, "", Color("#9FC6E0"), labels, "hero")
 	last_choice = i
 	var o := apply_choice(step, i, meta)
 	if String(o.get("ru", "")) != "":
-		await _line(hero, String(o.ru), Color("#9FC6E0"))
+		await _line(hero, String(o.ru), Color("#9FC6E0"), PackedStringArray(), "hero")
 
 ## The cue caption shown last (checks and tests read it), null before any.
 var caption: StoryCaption

@@ -26,7 +26,11 @@ func _frames(n: int) -> void:
 
 func _run() -> void:
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/navi_scenes.json"))
-	var names: Dictionary = (d as Dictionary).get("names", {})
+	var names: Dictionary = ((d as Dictionary).get("names", {}) as Dictionary).duplicate()
+	# portraits of bosses that have no scene line yet (Кикимора: story-layers Тема 5)
+	for extra: String in ["kikimora"]:
+		if not names.has(extra):
+			names[extra] = "Кикимора"
 	var n := 0
 	for pass_i in 2:
 		var suffix := "" if pass_i == 0 else "-150"
