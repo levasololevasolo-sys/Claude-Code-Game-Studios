@@ -199,7 +199,7 @@ func _draw_sign() -> void:
 	var a := 1.0 if active else 0.35
 	if _glyph_s > 0.0:
 		GodGlyph.door_icon(_sign, String(info.get("type", "")), String(info.get("god", "")), _glyph_at, _glyph_s, Color(colour(), a))
-	_draw_lines(_sign, ThemeDB.fallback_font, _sign_y, a)
+	_draw_lines(_sign, UiFont.get_font(), _sign_y, a)
 
 ## The plate's lines: [{text, size, colour}] — «за следующей комнатой:» (reward
 ## doors), the label in the sign colour, then the note or «E — войти» (nearest

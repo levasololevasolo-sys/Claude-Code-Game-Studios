@@ -548,7 +548,7 @@ func _draw_quest_hint(at: Vector2, stage: String) -> void:
 			text = "яйцо"
 		"needle":
 			text = "игла сломана!"
-	var font := ThemeDB.fallback_font
+	var font := UiFont.get_font()
 	var pos := at + Vector2(-60, -48)
 	_fx.draw_string_outline(font, pos, Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, 120, UiFont.px(16), 5, Color(0.03, 0.02, 0.05))
 	_fx.draw_string(font, pos, Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, 120, UiFont.px(16), Color("#d8ff9a"))
@@ -964,7 +964,7 @@ func _draw_stage_fx(c: CanvasItem) -> void:
 	var g := ground()
 	var ink := Color(0.03, 0.02, 0.05)
 	var acid := Color("#b4ff3a")
-	var font := ThemeDB.fallback_font
+	var font := UiFont.get_font()
 	# the dash stripe on the floor (and the arrows of its way)
 	if st == "nv_dash_w":
 		var k := 1.0 - clampf(t / maxf(nv_wind(nvv("dash_warn", stat("p3_dash_warn"))), 0.01), 0.0, 1.0)

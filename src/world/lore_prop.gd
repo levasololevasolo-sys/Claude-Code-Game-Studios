@@ -35,7 +35,7 @@ func open() -> void:
 	Audio.play(&"map_open")  # bark unrolling
 
 func _draw() -> void:
-	var font := ThemeDB.fallback_font
+	var font := UiFont.get_font()
 	# the post and the bark letter
 	draw_rect(Rect2(-5, -70, 10, 70), Color("#4a3424"))
 	var bark := Rect2(-26, -104, 52, 40)

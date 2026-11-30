@@ -109,6 +109,10 @@ func _run() -> void:
 	m.story["deaths"] = 3
 	m.story["death_streak"] = 3
 	m.story["deaths_by"] = {}
+	# the Mokosh offer of this streak counts as made: in the game it waits for
+	# the scene to end; here the next scenes are not the base's, so it would
+	# hang over them. It is shown on its own below.
+	m.story["mokosh_asked"] = 3
 	_d.enter_base()
 	ok = await _wait(func() -> bool: return _d.base != null and _d.base.story != null, 400)
 	_check(ok and _d.base.story.scene_id == "nd_d03_uzel", "3 deaths: the base visit plays «Узел»")
@@ -133,6 +137,29 @@ func _run() -> void:
 		_check(await _play(sc, 1, "death-scene-%s.png" % id) >= 4, "%s played through" % id)
 		get_tree().paused = false
 		await _frames(10)
+	# 2b) Пряха's «Нить Мокоши» offer (base.gd), alone: the buttons sit under
+	# the wrapped line (they overlapped it on death-scene-nd_kos2.png)
+	m.story["death_streak"] = 3
+	m.story["mokosh_asked"] = 0
+	var cur_diff := m.difficulty
+	_d.base.call("_mokosh_offer")
+	ok = await _wait(func() -> bool: return _d.base.screen is DialogueBox and not (_d.base.screen as DialogueBox).options.is_empty(), 600)
+	_check(ok, "Пряха offers «Нить Мокоши»")
+	if ok:
+		var db := _d.base.screen as DialogueBox
+		await _frames(30)
+		var lab: Label = db.get_child(0) as Label
+		var text_r := Rect2(lab.position, Vector2(lab.size.x, lab.get_line_count() * lab.get_line_height()))
+		var clear := true
+		for r: Rect2 in db.option_rects():
+			clear = clear and not r.intersects(text_r) and db.box().encloses(r) and not r.intersects(db.portrait_rect().grow(14))
+		_check(clear, "Mokosh buttons clear of the text and the portrait, inside the box (text %s, box %s)" % [text_r, db.box()])
+		await _shot("mokosh-offer.png")
+		db.selected = 1
+		db.confirm()
+		await _frames(10)
+		_check(m.difficulty == cur_diff, "«Сам дойду» keeps the difficulty")
+	get_tree().paused = false
 	# 3) N-2 / N-6: the codex
 	var data := Tune.table("dialogue")
 	for i in 3:

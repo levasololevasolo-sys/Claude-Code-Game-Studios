@@ -171,7 +171,7 @@ func _draw() -> void:
 	var font: Font = UiFont.get_font()
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.02, 0.03, 0.92))
 	var outcome := String(OUTCOME.get(summary.get("outcome", "dead"), "Конец забега"))
-	draw_string(font, Vector2(0, 170), Loc.t(outcome), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(72), Color("#e8c48a"))
+	draw_string(UiFont.title(), Vector2(0, 170), Loc.t(outcome), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(72), Color("#e8c48a"))
 	draw_string(font, Vector2(0, 225), Loc.t("Итоги забега"), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(28), Color(0.7, 0.7, 0.65))
 	# Рушник забега (redesign И-7): the towel on the left, its key on the right.
 	var tcfg := Tune.table("run_towel")

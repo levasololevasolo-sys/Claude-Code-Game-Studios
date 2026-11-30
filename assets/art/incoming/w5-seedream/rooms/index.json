@@ -145,6 +145,15 @@
    "status": "ok",
    "note": "black-oak wall on stone base, tent roof, two roofed golbtsy, patina bands",
    "time": "2026-11-30T06:16"
+  },
+  {
+   "id": "E4",
+   "name": "room_swamp_idol_kikimora_spindle",
+   "file": "rooms/swamp/idol_kikimora_spindle.png",
+   "tries": 1,
+   "status": "ok-unreviewed",
+   "note": "saved just before the 502 outage; not yet art-reviewed",
+   "time": "2026-11-30T06:55"
   }
  ]
 }
