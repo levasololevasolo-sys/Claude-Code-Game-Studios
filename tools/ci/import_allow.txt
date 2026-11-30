@@ -5,3 +5,8 @@
 # Philosopher-Bold.ttf: the font has no usable glyph table before its first
 # import; the four lines appear once, in the log of a clean checkout (run 46344242966)
 Philosopher-Bold\.ttf
+
+# PTSerif-Bold.ttf: the project's custom font (gui/theme/custom_font) since the
+# UiFont pass; on a clean checkout it is loaded before its first import and the
+# same four lines appear (PR #18 run 46356586491)
+PTSerif-Bold\.ttf
