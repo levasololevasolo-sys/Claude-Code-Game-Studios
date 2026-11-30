@@ -384,6 +384,16 @@ static func _filter_opts(st: St, opts: Array) -> Array:
 	var plain: Array = out.filter(func(o: Array) -> bool: return not is_landmark(o[0]))
 	if has_lm:
 		return plain
+	# A location's own landmark (unique, e.g. the bridge's «Щит героя» hall,
+	# LD-9) holds the one landmark slot: the shared landmarks give way to it.
+	if st.lib.any(func(tp: Dictionary) -> bool: return is_landmark(tp) and bool(tp.get("unique", false))):
+		var own: Array = lm.filter(func(o: Array) -> bool: return bool((o[0] as Dictionary).get("unique", false)))
+		if not own.is_empty() and st.rooms.size() >= mini(st.landmark_at, 3):
+			return own
+		# a shared landmark only late, when the own one found no place
+		if not lm.is_empty() and st.rooms.size() >= st.landmark_at + int(st.t.get("landmark_own_wait", 14)):
+			return lm
+		return plain
 	if not has_lm and not lm.is_empty() and st.rooms.size() >= st.landmark_at:
 		return lm
 	return out
