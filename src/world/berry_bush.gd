@@ -6,6 +6,14 @@ class_name BerryBush
 extends Enemy
 
 const INK: Color = Color("#0e0a08")
+## Painted bush (tools/asset-pipeline/navart/berry_bush.py): with berries, picked.
+const ART_FULL: String = "res://assets/art/props/berry_bush_full.webp"
+const ART_PICKED: String = "res://assets/art/props/berry_bush_picked.webp"
+## Drawn height in world px (the hit box stays w x h).
+const ART_H: float = 74.0
+
+var _full: Texture2D
+var _picked: Texture2D
 
 var heal_pct: float = 0.08
 var picked: bool = false
@@ -18,6 +26,10 @@ func _load_stats() -> void:
 	weight = 99.0
 	w = 56.0
 	h = 44.0
+	if ResourceLoader.exists(ART_FULL):
+		_full = load(ART_FULL) as Texture2D
+	if ResourceLoader.exists(ART_PICKED):
+		_picked = load(ART_PICKED) as Texture2D
 
 func _behave(_dt: float) -> void:
 	pass
@@ -45,7 +57,17 @@ func hurt(_hit: Hit) -> float:
 		world.add_ring(position + Vector2(0, -20), 50.0)
 	return 0.0
 
+## The texture for the bush's state: picked or full; null without the art.
+func art() -> Texture2D:
+	return _picked if picked else _full
+
 func _draw() -> void:
+	var tex := art()
+	if tex:
+		var dw := ART_H * tex.get_width() / float(tex.get_height())
+		var mod := Color(3, 3, 3) if flash > 0.0 else Color.WHITE
+		draw_texture_rect(tex, Rect2(-dw * 0.5, -ART_H + 2.0, dw, ART_H), false, mod)
+		return
 	var leaf := Color("#3c6a4a") if flash <= 0.0 else Color.WHITE
 	for k in 5:
 		var c := Vector2(-20 + k * 10, -16 - (8 if k % 2 == 0 else 18))

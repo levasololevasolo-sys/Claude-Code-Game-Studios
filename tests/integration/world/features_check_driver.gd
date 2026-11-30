@@ -102,6 +102,17 @@ func _run() -> void:
 		await _frames(28 if forced[ri] == "collapse" else 50)
 		_check(f.hero_mut() == String(forced[ri]), "hero stands in the %s room %d" % [forced[ri], ri])
 		await _shot("mutator-" + String(forced[ri]))
+		if forced[ri] == "overgrown":  # the painted berry bush, close up
+			var bush: BerryBush = null
+			for n in get_tree().get_nodes_in_group("enemies"):
+				if n is BerryBush and lr.room_at((n as Node2D).position) == ri:
+					bush = n
+					break
+			_check(bush != null and bush.art() != null, "the overgrown room grows a painted berry bush")
+			if bush:
+				_put_hero(bush.position + Vector2(-110, 0))
+				await _frames(30)
+				await _shot("mutator-overgrown-bush")
 	# Диковина.
 	if not f.curios.is_empty():
 		var cu: Dictionary = f.curios[0]
