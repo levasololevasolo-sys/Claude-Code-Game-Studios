@@ -45,6 +45,11 @@
     180
    ],
    "frames": 8,
+   "impact": {
+    "col": "#ffb04a",
+    "kind": "fire",
+    "size": 60
+   },
    "k": 0.5,
    "path": "res://assets/art/fx/bosses/gorynych/fireball.png",
    "phases": [
@@ -64,6 +69,11 @@
     196
    ],
    "frames": 4,
+   "impact": {
+    "col": "#8a7660",
+    "kind": "dust",
+    "size": 80
+   },
    "k": 0.5,
    "path": "res://assets/art/fx/bosses/gorynych/tail_sweep.png",
    "phases": []
@@ -95,6 +105,11 @@
     97
    ],
    "frames": 9,
+   "impact": {
+    "col": "#7fbf6a",
+    "kind": "water",
+    "size": 45
+   },
    "k": 0.5,
    "path": "res://assets/art/fx/bosses/kikimora/glob.png",
    "phases": [
@@ -124,6 +139,11 @@
     95
    ],
    "frames": 9,
+   "impact": {
+    "col": "#c8b890",
+    "kind": "dust",
+    "size": 50
+   },
    "k": 0.5,
    "path": "res://assets/art/fx/bosses/kikimora/spindle.png",
    "phases": [
@@ -165,6 +185,11 @@
     169
    ],
    "frames": 6,
+   "impact": {
+    "col": "#e8e0c8",
+    "kind": "bone",
+    "size": 60
+   },
    "k": 0.5,
    "path": "res://assets/art/fx/bosses/koschei/bone_scatter.png",
    "phases": []
@@ -175,6 +200,11 @@
     114
    ],
    "frames": 9,
+   "impact": {
+    "col": "#9fffc0",
+    "kind": "dark",
+    "size": 40
+   },
    "k": 0.5,
    "path": "res://assets/art/fx/bosses/koschei/bone_shot.png",
    "phases": [
@@ -194,6 +224,11 @@
     172
    ],
    "frames": 7,
+   "impact": {
+    "col": "#d8d0b8",
+    "kind": "bone",
+    "size": 55
+   },
    "k": 0.5,
    "path": "res://assets/art/fx/bosses/koschei/bone_spear.png",
    "phases": [
@@ -281,6 +316,11 @@
     161
    ],
    "frames": 5,
+   "impact": {
+    "col": "#ff6a5a",
+    "kind": "dark",
+    "size": 50
+   },
    "k": 0.5,
    "path": "res://assets/art/fx/bosses/likho/gaze_hit.png",
    "phases": []
@@ -291,6 +331,11 @@
     174
    ],
    "frames": 4,
+   "impact": {
+    "col": "#a08a70",
+    "kind": "dust",
+    "size": 80
+   },
    "k": 0.5,
    "path": "res://assets/art/fx/bosses/likho/land_crack.png",
    "phases": []
@@ -320,6 +365,11 @@
     191
    ],
    "frames": 10,
+   "impact": {
+    "col": "#b070ff",
+    "kind": "dark",
+    "size": 50
+   },
    "k": 0.5,
    "path": "res://assets/art/fx/bosses/likho/woe.png",
    "phases": [
@@ -397,6 +447,11 @@
     147
    ],
    "frames": 7,
+   "impact": {
+    "col": "#bfe6ff",
+    "kind": "ice",
+    "size": 60
+   },
    "k": 0.5,
    "path": "res://assets/art/fx/bosses/morena/ice_spikes.png",
    "phases": [
@@ -430,6 +485,11 @@
     259
    ],
    "frames": 4,
+   "impact": {
+    "col": "#bfe6ff",
+    "kind": "ice",
+    "size": 70
+   },
    "k": 0.5,
    "path": "res://assets/art/fx/bosses/morena/snow_burst.png",
    "phases": []
@@ -440,6 +500,11 @@
     153
    ],
    "frames": 10,
+   "impact": {
+    "col": "#cfeaff",
+    "kind": "ice",
+    "size": 50
+   },
    "k": 0.5,
    "path": "res://assets/art/fx/bosses/morena/spear.png",
    "phases": [
@@ -488,6 +553,11 @@
     290
    ],
    "frames": 4,
+   "impact": {
+    "col": "#8a7a68",
+    "kind": "dust",
+    "size": 90
+   },
    "k": 0.5,
    "path": "res://assets/art/fx/bosses/viy/fist_quake.png",
    "phases": []
@@ -521,6 +591,11 @@
     240
    ],
    "frames": 4,
+   "impact": {
+    "col": "#9a9080",
+    "kind": "dust",
+    "size": 70
+   },
    "k": 0.5,
    "path": "res://assets/art/fx/bosses/viy/grave_slab.png",
    "phases": [
@@ -552,6 +627,11 @@
     184
    ],
    "frames": 4,
+   "impact": {
+    "col": "#9fd8ff",
+    "kind": "water",
+    "size": 70
+   },
    "k": 0.5,
    "path": "res://assets/art/fx/bosses/vodyanoy/splash.png",
    "phases": []
@@ -562,6 +642,11 @@
     196
    ],
    "frames": 9,
+   "impact": {
+    "col": "#9fd8ff",
+    "kind": "water",
+    "size": 60
+   },
    "k": 0.5,
    "path": "res://assets/art/fx/bosses/vodyanoy/water_column.png",
    "phases": []
@@ -612,6 +697,11 @@
     139
    ],
    "frames": 7,
+   "impact": {
+    "col": "#c0a0ff",
+    "kind": "dark",
+    "size": 55
+   },
    "k": 0.5,
    "path": "res://assets/art/fx/bosses/yaga/crow.png",
    "phases": [
@@ -631,6 +721,11 @@
     115
    ],
    "frames": 7,
+   "impact": {
+    "col": "#9fe07a",
+    "kind": "water",
+    "size": 45
+   },
    "k": 0.5,
    "path": "res://assets/art/fx/bosses/yaga/flask.png",
    "phases": [
@@ -692,6 +787,11 @@
     332
    ],
    "frames": 4,
+   "impact": {
+    "col": "#8a7a60",
+    "kind": "dust",
+    "size": 80
+   },
    "k": 0.5,
    "path": "res://assets/art/fx/bosses/yaga/stomp_dust.png",
    "phases": []
@@ -702,6 +802,11 @@
     124
    ],
    "frames": 6,
+   "impact": {
+    "col": "#ffc060",
+    "kind": "fire",
+    "size": 55
+   },
    "k": 0.5,
    "path": "res://assets/art/fx/bosses/yaga/window_shot.png",
    "phases": [

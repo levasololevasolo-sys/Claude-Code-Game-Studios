@@ -2,7 +2,9 @@
 ## ... от атак боссов», art-requests/boss-redraw/FX_ORDER.md): for each boss with
 ## strips in assets/art/fx/bosses/boss_fx.json it opens the boss's arena, spawns
 ## the boss, lays every strip along the floor as a looping burst at its game size
-## next to the hero, and saves a shot. For a boss on the LairBoss hazards (clod,
+## next to the hero, and saves a shot; the strikes that land (registry
+## "impact") again on the floor, shot at the flash and as they break up
+## (bfx-<id>-impact-a/b.png). For a boss on the LairBoss hazards (clod,
 ## pend, wave) it also injects one of each mid-flight and shoots the drawn hazard
 ## layer. Asserts every strip loads and every burst frees itself after its run.
 ## Started by world.gd with `-- --boss-fx-check=<dir> [--boss=<id>]`.
@@ -92,6 +94,21 @@ func _one(id: String, strips: Dictionary) -> void:
 			longest = maxf(longest, b.length())
 	await _frames(int(60 * (longest + 0.3)))
 	_ok(bursts.all(func(b: Variant) -> bool: return not is_instance_valid(b)), "%s: every burst freed itself" % id)
+	# the strikes that land (row "impact"): each on the floor by the hero, shot
+	# at the flash (0.1 s) and as it breaks up (0.4 s) - flash, light on the
+	# ground, sparks or grit, the mark it leaves
+	var hits: Array = names.filter(func(n: Variant) -> bool: return not (strips[n] as Dictionary).get("impact", {}).is_empty())
+	if not hits.is_empty():
+		var hg := 1000.0 / float(hits.size())
+		for i in hits.size():
+			var n := String(hits[i])
+			var ph := "hit" if BossFx.span(BossFx.row(id, n), "hit").y < int((strips[n] as Dictionary).get("frames", 1)) else ""
+			BossFx.spawn(boss._fx, id, n, Vector2(p.position.x - 500.0 + hg * (i + 0.5), g + 8.0), ph, 12.0, 160.0)
+		await _frames(4)
+		await _shot("bfx-%s-impact-a.png" % id)
+		await _frames(20)
+		await _shot("bfx-%s-impact-b.png" % id)
+		await _frames(90)
 	# the boss's own hazard layer, one of each painted hazard mid-flight
 	var hz := _hazards(id, boss, p.position.x, g)
 	if not hz.is_empty():
