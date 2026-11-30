@@ -311,7 +311,32 @@ def build_giant(boss, preview=None):
             row['anims'][a] = {'frames': len(fs), 'fps': bf.FPS.get(a, 8), 'loop': a not in bf.ONCE}
         row['cell_h'] = max(im.height for im in idle)
         print('%s/%s: cell %dx%d, %s' % (boss, form, cw, chh, ', '.join('%s %d' % (a, len(fs)) for a, fs in figs.items())))
+    if boss == 'gorynych':
+        neck_tiles(od, meta)
     json.dump(meta, open(meta_p, 'w'), indent=1, ensure_ascii=False, sort_keys=True)
+
+
+# Горыныч's neck: a horizontal tile per head, back on top, belly below, that the
+# game lays bone by bone along the neck (GorynychBoss._draw_neck). The painted
+# tiles from incoming/boss-redraw/gorynych/body/neck<h>.png when they are in,
+# else the stub of the neck cut off the right edge of the head's idle frame.
+NECK = {'attach': [0.40, 0.18], 'bones': 16, 'taper': 1.25, 'thick': 0.5, 'wave': 26.0, 'wave_len': 1.15,
+        'wave_speed': 0.55, 'breath': 0.05, 'breath_speed': 1.7, 'recoil': 70.0}
+
+
+def neck_tiles(od, meta):
+    for h in (1, 2, 3):
+        painted = os.path.join(SRC, 'gorynych', 'body', 'neck%d.png' % h)
+        if os.path.exists(painted):
+            im = blobs(painted, 1)[0].transpose(Image.FLIP_LEFT_RIGHT)
+        else:
+            head = blobs(os.path.join(SRC, 'gorynych_head%d' % h, 'idle.png'))[0].transpose(Image.FLIP_LEFT_RIGHT)
+            im = head.crop((head.width - 44, 0, head.width - 4, head.height))
+            im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 30 else 0).getbbox())
+        im.save(os.path.join(od, 'neck%d.png' % h), optimize=True)
+        meta['forms']['head%d' % h]['neck_tex'] = 'neck%d.png' % h
+        print('gorynych/neck%d: %dx%d%s' % (h, im.width, im.height, ' (painted)' if os.path.exists(painted) else ' (from the head)'))
+    meta['neck'] = dict(NECK, **meta.get('neck', {}))
 
 
 def main():
