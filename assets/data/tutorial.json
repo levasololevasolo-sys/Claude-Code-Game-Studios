@@ -6,7 +6,6 @@
   "steps": [
     { "id": "jump", "action": "jump", "text": "{key} — прыжок", "done": ["jump"] },
     { "id": "strike", "action": "strike", "text": "{key} — удар", "done": ["swing"] },
-    { "id": "sever", "action": "strike", "text": "Бей ({key}) в голову, пока враг замахивается: голова полетит во врагов", "done": ["sever_head"] },
     { "id": "dash", "action": "dash", "text": "{key} — перекат: сквозь удар и снаряд", "done": ["dash", "roll"] },
     { "id": "parry", "action": "parry", "text": "{key} в миг удара врага — парирование", "done": ["parry"] },
     { "id": "sub", "action": "sub", "text": "{key} — доп. оружие (подбери его или купи у Потапа)", "done": ["sub"] },
