@@ -397,7 +397,7 @@ func _difficulty_tab() -> Control:
 ## Waits for the next key / mouse button (keyboard slots) or pad button.
 func begin_capture(action: String, device: String, slot: int) -> void:
 	capture = { "action": action, "device": device, "slot": slot }
-	(_slot_buttons["%s:%s:%d" % [action, device, slot]] as Button).text = "Нажмите…"
+	(_slot_buttons["%s:%s:%d" % [action, device, slot]] as Button).text = Loc.t("Нажмите…")
 	status.text = Loc.t("«%s»: нажмите %s (Esc: отмена)" % [GameSettings.LABELS[action], "клавишу или кнопку мыши" if device == "kbm" else "кнопку геймпада"])
 
 ## Feeds one event to a running capture; true when it was used.

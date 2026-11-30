@@ -96,7 +96,7 @@ func _ready() -> void:
 	_quit_btn = q
 	q.disabled = not can_quit
 	if not can_quit:
-		q.tooltip_text = "Вы уже в заставе"
+		q.tooltip_text = Loc.t("Вы уже в заставе")
 	var hint := Label.new()
 	hint.text = Loc.t("Esc / Start: вернуться в игру")
 	UiFont.size_to(hint, 22)

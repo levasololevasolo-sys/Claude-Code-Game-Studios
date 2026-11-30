@@ -59,6 +59,15 @@ static func t(text: String) -> String:
 	_memo[text] = out
 	return out
 
+## `Loc.t(fmt) % args` with every String argument translated first (QA-05:
+## a glued line such as «Хозяин: Кикимора» has no row of its own, so its
+## parts are translated before they are put together). Numbers pass as is.
+static func f(fmt: String, args: Array) -> String:
+	var a: Array = []
+	for v: Variant in args:
+		a.append(t(v) if v is String else v)
+	return t(fmt) % a
+
 ## Translation of a keyed line: `key` (DLG_… or a json id) first, then the
 ## Russian text `ru`, then `ru` itself.
 static func key(k: String, ru: String) -> String:

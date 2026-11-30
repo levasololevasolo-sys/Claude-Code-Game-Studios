@@ -28,7 +28,7 @@ ALL=(settings menu level level2 base legacy
 	enemy finisher limb parry bestiary bestiary-navi bestiary-forest lore frost miniboss
 	god gods3 outfit aim weapon flare dark-audio execution swap
 	run wave2 crossroads grudge meet mbrun navi navi-late
-	story navi-story finale encounter features l10n music navi-habits needle slot-damage)
+	story navi-story finale encounter features l10n l10n-150 music navi-habits needle slot-damage)
 if [ "${1:-}" = "--list" ]; then
 	printf '%s\n' "${ALL[@]}"
 	exit 0
@@ -54,6 +54,7 @@ for name in "${CHECKS[@]}"; do
 		navi) flag="--navi-check=$dir"; extra=("--navi=12") ;;
 		navi-late) flag="--navi-late-check=$dir"; extra=("--navi=20") ;;
 		l10n) flag="--l10n-check=$dir"; extra=("--lang=en") ;;
+		l10n-150) flag="--l10n-check=$dir"; extra=("--lang=en" "--text-scale=1.5") ;;  # UX-1: no clipped Label at 150 %
 		music) flag="--out=$dir"; script=("-s" "res://tests/integration/core/music_check.gd") ;;
 		navi-habits) flag="--out=$dir"; script=("res://tests/integration/enemies/navi_habits_check.tscn") ;;
 		# a normal launch (no --save=) is what opens the menu; it uses the real slots

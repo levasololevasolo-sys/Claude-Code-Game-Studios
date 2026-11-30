@@ -1550,24 +1550,26 @@ func _on_enemy_killed(enemy: Node2D, _hit: RefCounted) -> void:
 func hud_text() -> String:
 	if phase == "base" and base:
 		var n := base.nearest()
-		return "Застава    %s    Звание: %s\n%s" % [base._bank(), base._title(),
-			("E — " + String(n.row.get("name", ""))) if n else "Подойди к NPC и нажми E · Ворота — новый забег"]
+		return Loc.f("Застава    %s    Звание: %s\n%s", [base._bank(), base._title(),
+			Loc.f("E — %s", [String(n.row.get("name", ""))]) if n else "Подойди к NPC и нажми E · Ворота — новый забег"])
 	if run == null:
 		return ""
 	var p := world.player
 	var res_txt: PackedStringArray = []
 	for k: String in run.res:
-		res_txt.append("%s %d" % [res_name(k), int(run.res[k])])
-	var where := "логово" if run.stage == "lair" else ("уровень, награда %d/%d" % [run.room_k, int(Tune.f("rooms_per_loc"))]) if flow else ("привал" if run.stage == "haven" else "комната %d/%d" % [run.room_k, int(Tune.f("rooms_per_loc"))])
-	var t := "HP %d/%d    Угли %d    %s\n%s — %s    seed %d\n%s" % [roundi(p.hp), roundi(run.max_hp), run.embers,
-		"   ".join(res_txt), _loc().get("name", ""), where, run.run_seed, build.hud_text() if build else ""]
+		res_txt.append("%s %d" % [Loc.t(res_name(k)), int(run.res[k])])
+	# QA-05: every part is translated before it is glued (Loc.t of the whole
+	# line cannot translate a location name or a build line inside it).
+	var where := Loc.t("логово") if run.stage == "lair" else (Loc.t("уровень, награда %d/%d") % [run.room_k, int(Tune.f("rooms_per_loc"))]) if flow else (Loc.t("привал") if run.stage == "haven" else Loc.t("комната %d/%d") % [run.room_k, int(Tune.f("rooms_per_loc"))])
+	var t := Loc.t("HP %d/%d    Угли %d    %s\n%s — %s    seed %d\n%s") % [roundi(p.hp), roundi(run.max_hp), run.embers,
+		"   ".join(res_txt), Loc.t(String(_loc().get("name", ""))), where, run.run_seed, build.hud_text() if build else ""]
 	var cross := CrossroadsRules.status_text(run.curse, run.gifts, _cross_tbl())
 	if cross != "":
-		t += "\n" + cross
+		t += "\n" + Loc.t(cross)
 	if _toast_t > 0.0:
-		t += "\n" + _toast
+		t += "\n" + Loc.t(_toast)
 	elif phase == "doors":
-		t += "\nВстань у двери и нажми E"
+		t += Loc.t("\nВстань у двери и нажми E")
 	return t
 
 func _say(s: String) -> void:
@@ -1641,9 +1643,9 @@ static func route_door(k: String, locs: Dictionary, bosses: Dictionary, table: D
 			icons.append(String(id))
 	var lines: Array = []
 	if String(row.get("boss_name", "")) != "":
-		lines.append("Хозяин: " + String(row.boss_name))
+		lines.append(Loc.t("Хозяин: %s") % Loc.t(String(row.boss_name)))
 	if String(row.get("res_name", "")) != "":
-		lines.append("Добыча: " + String(row.res_name))
+		lines.append(Loc.t("Добыча: %s") % Loc.t(String(row.res_name)))
 	return { "type": "next_loc", "god": "", "loc": k, "arg": String(row.get("name", "?")) + (" (заглушка)" if bool(row.get("stub", false)) else ""),
 		"lines": lines, "icons": icons }
 
