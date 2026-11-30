@@ -23,8 +23,6 @@ const INK: Color = Color("#2b1a10")
 const WIDTH: float = 1200.0
 const Y_BLACK: float = 600.0
 const Y_LIVE: float = 860.0
-## Shear of the italic face (x per y).
-const ITALIC: float = 0.3
 
 var text: String = ""
 var time: float = 2.0
@@ -78,11 +76,9 @@ func _ready() -> void:
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.custom_minimum_size = Vector2(WIDTH - 60.0, 0)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var fv := FontVariation.new()
-	var base: Font = load(UiFont.PATH_REGULAR) as Font if ResourceLoader.exists(UiFont.PATH_REGULAR) else ThemeDB.fallback_font
-	fv.base_font = base
-	fv.variation_transform = Transform2D(Vector2(1, 0), Vector2(ITALIC, 1), Vector2.ZERO)
-	label.add_theme_font_override("font", fv)
+	# PT Serif's real italic (the font task, 2026-11-30) replaces the slanted
+	# regular weight.
+	label.add_theme_font_override("font", UiFont.variant(UiFont.PATH_ITALIC))
 	UiFont.size_to(label, 34)
 	label.add_theme_color_override("font_color", INK)
 	add_child(label)

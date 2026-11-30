@@ -73,7 +73,7 @@ static func _arrow(ci: CanvasItem, at: Vector2, up: bool) -> void:
 func _draw() -> void:
 	if weapon == null:
 		return
-	var font := ThemeDB.fallback_font
+	var font := UiFont.get_font()
 	var col := weapon.colour()
 	var y := -18.0 + sin(_t * 3.0) * 4.0
 	draw_circle(Vector2(0, y), 30.0, Color(col, 0.16))

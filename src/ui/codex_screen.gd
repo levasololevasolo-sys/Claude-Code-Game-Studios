@@ -208,7 +208,7 @@ func _draw() -> void:
 	var font := UiFont.get_font()
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.025, 0.02, 0.96))
 	draw_rect(Rect2(160, 70, 1600, 940), Color("#B3262E"), false, 4.0)
-	draw_string(font, Vector2(0, 140), Loc.t("Летопись Нави"), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(56), C_GOLD)
+	draw_string(UiFont.title(), Vector2(0, 140), Loc.t("Летопись Нави"), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(56), C_GOLD)
 	var x := 260.0
 	for i in TABS.size():
 		var lst := page(TABS[i], meta) if meta else ([] as Array[Dictionary])

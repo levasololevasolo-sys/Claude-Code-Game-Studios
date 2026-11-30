@@ -50,7 +50,7 @@ func take(i: int) -> void:
 	queue_free()
 
 func _draw() -> void:
-	var font := ThemeDB.fallback_font
+	var font := UiFont.get_font()
 	if not ready_now:
 		draw_string(font, Vector2(-100, -110), Loc.t("награда ждёт"), HORIZONTAL_ALIGNMENT_CENTER, 200, UiFont.px(18), Color("#ff8a8a"))
 		return

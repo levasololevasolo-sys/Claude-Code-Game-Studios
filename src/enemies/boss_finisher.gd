@@ -1080,7 +1080,7 @@ func _draw_back() -> void:
 func _draw_ui() -> void:
 	if state != "wait":
 		return
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = UiFont.get_font()
 	var top := _boss_pos + Vector2(0, -_bh() * 0.75 - 30.0)
 	if near:
 		var ok := has_item()
@@ -1119,7 +1119,7 @@ func _draw_screen() -> void:
 	_screen.draw_rect(Rect2(0, vs.y - bh, vs.x, bh), Color.BLACK)
 	if _freeze_t > 0.0:
 		_draw_freeze(vs)
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = UiFont.get_font()
 	# The title comes after the blow: the act first, then its name.
 	var tin := float(row.get("title_in", 0.25))
 	var hold := float(row.get("title_hold", 2.4))
@@ -1128,8 +1128,8 @@ func _draw_screen() -> void:
 	if ta > 0.0:
 		var title := String(row.get("title", ""))
 		var y := bh + vs.y * 0.1
-		_screen.draw_string_outline(font, Vector2(0, y), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, vs.x, UiFont.px(40), 8, Color(0, 0, 0, ta))
-		_screen.draw_string(font, Vector2(0, y), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, vs.x, UiFont.px(40), Color(Color("#d9bf78"), ta))
+		_screen.draw_string_outline(UiFont.title(), Vector2(0, y), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, vs.x, UiFont.px(40), 8, Color(0, 0, 0, ta))
+		_screen.draw_string(UiFont.title(), Vector2(0, y), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, vs.x, UiFont.px(40), Color(Color("#d9bf78"), ta))
 	var la := clampf((t - (end - 1.4)) / 0.3, 0.0, 1.0) * bk
 	if la > 0.0 and defeat_line != "":
 		var ly := vs.y - bh - vs.y * 0.05
@@ -1151,7 +1151,7 @@ func _draw_freeze(vs: Vector2) -> void:
 		var font: Font = UiFont.get_font()
 		var pr := Rect2(vs.x * 0.5 - 300.0, vs.y - 170.0, 600.0, 70.0)
 		LubokInk.plaque(_screen, pr, 1.0)
-		_screen.draw_string(font, pr.position + Vector2(0, 48), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, UiFont.px(36), Color("#7a1e16"))
+		_screen.draw_string(UiFont.title(), pr.position + Vector2(0, 48), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, UiFont.px(36), Color("#7a1e16"))
 
 ## A line over the hero for a few seconds (the boss's weakness at its last phase).
 class FinisherHint extends Node2D:
@@ -1176,7 +1176,7 @@ class FinisherHint extends Node2D:
 		if p == null:
 			return
 		var a := clampf(_t / 0.3, 0.0, 1.0) * clampf((life - _t) / 0.6, 0.0, 1.0)
-		var font: Font = ThemeDB.fallback_font
+		var font: Font = UiFont.get_font()
 		var s := Loc.t(text)
 		# Wrapped, never clipped: the block grows upward from above the head.
 		var tall := font.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_CENTER, 560, UiFont.px(22), 3).y

@@ -45,7 +45,7 @@ func close() -> void:
 	queue_free()
 
 func _draw() -> void:
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = UiFont.get_font()
 	var a := clampf(minf(_t, time - _t) * 2.0, 0.0, 1.0)
 	draw_rect(Rect2(Vector2.ZERO, size), Color("#05070A"))
 	var big := 120 if text.length() <= 8 else 52

@@ -91,7 +91,7 @@ func _draw() -> void:
 			draw_line(Vector2(-8, -62), Vector2(8, -62), INK, 3.0)
 			for k in 3:
 				draw_line(Vector2(-14, -40 + k * 12), Vector2(14, -36 + k * 12), Color(INK, 0.6), 2.0)
-	var font := ThemeDB.fallback_font
+	var font := UiFont.get_font()
 	if near and not used:
 		draw_string(font, Vector2(-120, -130), Loc.t("E — %s" % String(row.get("name", "диковина"))), HORIZONTAL_ALIGNMENT_CENTER, 240, UiFont.px(16), Color(1, 1, 1, 0.9))
 	if used and (near or _show_t > 0.0):

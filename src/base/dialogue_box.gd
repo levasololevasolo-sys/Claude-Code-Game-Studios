@@ -152,7 +152,7 @@ func close() -> void:
 	queue_free()
 
 func _draw() -> void:
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = UiFont.get_font()
 	if not (_paper and UiArt.draw_panel(self, box(), "dialogue_box")):
 		draw_rect(box(), Color("#21170F", 0.93))
 		draw_rect(box(), Color("#B3262E"), false, 4.0)
@@ -168,8 +168,8 @@ func _draw() -> void:
 			draw_rect(pr, Color("#B3262E"), false, 4.0)
 			draw_rect(pr.grow(-7), Color("#E9DFC9", 0.45), false, 1.5)
 	# the name sits on the parchment's dark header tab: light either way
-	draw_string_outline(font, box().position + Vector2(_name_x(), 62), Loc.t(speaker), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(36), 6, Color(0.08, 0.05, 0.03))
-	draw_string(font, box().position + Vector2(_name_x(), 62), Loc.t(speaker), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(36), speaker_colour)
+	draw_string_outline(UiFont.title(), box().position + Vector2(_name_x(), 62), Loc.t(speaker), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(36), 6, Color(0.08, 0.05, 0.03))
+	draw_string(UiFont.title(), box().position + Vector2(_name_x(), 62), Loc.t(speaker), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(36), speaker_colour)
 	if options.is_empty():
 		# UX review 2026-11-29: the old «Enter / E / A — дальше» read faint;
 		# now the key and pad glyphs in full ink, the last-used device bright.
@@ -189,7 +189,7 @@ func _draw() -> void:
 ## Draws the confirm hint at the box's lower right: `pre` text, then the E key
 ## and pad A glyphs and `what`. `dy` moves it down, px.
 func _draw_hint(what: String, pre: String, dy: float) -> void:
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = UiFont.get_font()
 	var fs := 30
 	var col := INK if _paper else Color("#F2EAD8")
 	var right := box().end.x - (110.0 if _paper else 40.0)

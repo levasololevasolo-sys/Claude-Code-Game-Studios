@@ -191,7 +191,7 @@ func close() -> void:
 	queue_free()
 
 func _draw() -> void:
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = UiFont.get_font()
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.02, 0.04, 0.55))
 	var n := rows.size() + 1
 	var w := window(n, MAX_ROWS)
@@ -200,7 +200,7 @@ func _draw() -> void:
 	draw_rect(panel, C_PANEL)
 	draw_rect(panel, C_RED, false, 4.0)
 	draw_rect(panel.grow(-8), Color("#E9DFC9", 0.5), false, 1.5)
-	draw_string(font, Vector2(LEFT, 170), Loc.t(title), HORIZONTAL_ALIGNMENT_LEFT, WIDTH, UiFont.px(44), C_GOLD)
+	draw_string(UiFont.title(), Vector2(LEFT, 170), Loc.t(title), HORIZONTAL_ALIGNMENT_LEFT, WIDTH, UiFont.px(44), C_GOLD)
 	if bank_fn.is_valid():
 		draw_string(font, Vector2(LEFT, 218), Loc.t(String(bank_fn.call())), HORIZONTAL_ALIGNMENT_LEFT, WIDTH, UiFont.px(26), C_DIM)
 	var rects := _rects()

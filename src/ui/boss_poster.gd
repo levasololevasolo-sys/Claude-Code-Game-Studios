@@ -128,7 +128,7 @@ func _draw_poster() -> void:
 		LubokInk.plaque(_canvas, plaque.grow(20), a)
 	var font: Font = UiFont.get_font()
 	var w := plaque.size.x
-	_canvas.draw_string(font, plaque.position + Vector2(0, 46), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, w, UiFont.px(48), Color(NAME_COL, a))
+	_canvas.draw_string(UiFont.title(), plaque.position + Vector2(0, 46), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, w, UiFont.px(48), Color(NAME_COL, a))
 	_canvas.draw_string(font, plaque.position + Vector2(0, 84), Loc.t(String(row.get("nick", ""))), HORIZONTAL_ALIGNMENT_CENTER, w, UiFont.px(24), Color(NICK_COL, a))
 	_canvas.draw_line(plaque.position + Vector2(w * 0.25, 100), plaque.position + Vector2(w * 0.75, 100), Color(NAME_COL, 0.6 * a), 2.0)
 	_canvas.draw_multiline_string(font, plaque.position + Vector2(10, 134), Loc.t("«%s»" % String(row.get("line", ""))), HORIZONTAL_ALIGNMENT_CENTER, w - 20, UiFont.px(22), 3, Color(LINE_COL, a))

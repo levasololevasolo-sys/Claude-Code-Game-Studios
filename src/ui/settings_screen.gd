@@ -43,6 +43,7 @@ func _ready() -> void:
 	var title := Label.new()
 	title.text = Loc.t("Настройки")
 	UiFont.size_to(title, 52)
+	UiFont.title_to(title)
 	title.add_theme_color_override("font_color", Color("#f0e2c0"))
 	title.position = Vector2(160, 60)
 	add_child(title)

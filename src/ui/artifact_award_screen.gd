@@ -64,7 +64,7 @@ func card(i: int) -> Rect2:
 func _draw() -> void:
 	var font: Font = UiFont.get_font()
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.02, 0.03, 0.94))
-	draw_string(font, Vector2(0, 120), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(64), Color("#e8c48a"))
+	draw_string(UiFont.title(), Vector2(0, 120), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(64), Color("#e8c48a"))
 	draw_string(font, Vector2(0, 180), Loc.t(subtitle), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(24), Color(0.78, 0.76, 0.7))
 	for i in rows.size():
 		var r: Dictionary = rows[i]

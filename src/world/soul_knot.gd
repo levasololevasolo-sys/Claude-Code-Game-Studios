@@ -62,7 +62,7 @@ func _draw() -> void:
 		var sp := c + Vector2(cos(a), sin(a * 1.3)) * 22.0
 		draw_circle(sp, 3.5, INK)
 		draw_circle(sp, 2.2, EMBER)
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = UiFont.get_font()
 	# While the guard stands its tag carries the knot line (one label stack per
 	# enemy, QA 2026-11-29 r2 grudge-guard); here only the refusal shows, low.
 	if guarded():

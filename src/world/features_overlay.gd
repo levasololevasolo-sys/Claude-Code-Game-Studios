@@ -104,7 +104,7 @@ func _draw_event(sz: Vector2) -> void:
 	var k := BiomeEventRules.strength(ev, st)
 	if k <= 0.0:
 		return
-	var font := ThemeDB.fallback_font
+	var font := UiFont.get_font()
 	if String(st.state) == BiomeEventRules.WARN:
 		draw_string(font, Vector2(0, 90), Loc.t(String(ev.get("name", "")) + "…"), HORIZONTAL_ALIGNMENT_CENTER, sz.x, UiFont.px(22), Color(0.85, 0.88, 1.0, 0.4 + k))
 	match String(ev.get("id", "")):

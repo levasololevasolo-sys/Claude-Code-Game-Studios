@@ -113,7 +113,7 @@ func close() -> void:
 
 func _paint(ci: CanvasItem) -> void:
 	var font := UiFont.get_font()
-	ci.draw_string(font, Vector2(0, 130), Loc.t("Сборка"), HORIZONTAL_ALIGNMENT_CENTER, 1920, UiFont.px(56), Color("#f0e2c0"))
+	ci.draw_string(UiFont.title(), Vector2(0, 130), Loc.t("Сборка"), HORIZONTAL_ALIGNMENT_CENTER, 1920, UiFont.px(56), Color("#f0e2c0"))
 	var y := Y0
 	var k := GameSettings.text_mult  # UX-1: rows spread with the text size
 	var rh := ROW_H * k + 20.0 * (k - 1.0)
