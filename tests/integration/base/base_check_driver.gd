@@ -130,18 +130,127 @@ func _play_ransom_scene(b: Base, id: String, first_shot: String) -> void:
 
 ## Paid Нити Доли (dolya-late-threads.md AC 15-18): the «Нити» menu after the
 ## first Горыныч, buying «Смородина» with its scene, a short bank, the codex.
+## ТЗ-ED-03 «Сердечная треба»: the Капище row after the Узелок, two lit (1 + 2
+## hearts), one put out (2 back), the zero-hearts state; shots of each.
+func _treba(b: Base) -> void:
+	var game: Node = get_node("/root/Game")
+	var tb := HeartTreba.table()
+	game.meta.extra.erase(RoadPack.SAVE_KEY)
+	b.use("chur")
+	await _wait(func() -> bool: return b.screen is DialogueBox or b.screen is ShopScreen, 60)
+	if b.screen is DialogueBox:
+		(b.screen as DialogueBox).close()
+	var ok := await _wait(func() -> bool: return b.screen is ShopScreen, 60)
+	_check(ok, "Капище opens again for the treba")
+	if not ok:
+		return
+	var kap := b.screen as ShopScreen
+	var row := (Tune.table("base").kapishe as Dictionary).size() + 1
+	kap.sel = row
+	kap.queue_redraw()
+	await _frames(4)
+	await _shot("base-kapishe-treba.png")
+	kap.pick(row)
+	ok = await _wait(func() -> bool: return b.screen is ShopScreen and b.screen != kap, 60)
+	_check(ok, "Сердечная треба submenu opens from the Капище")
+	if not ok:
+		return
+	var sub := b.screen as ShopScreen
+	game.meta.res["cores"] = 5
+	sub.refresh()
+	await _frames(4)
+	await _shot("base-treba-none.png")
+	sub.pick(0)
+	sub.pick(3)
+	_check(int(game.meta.res.cores) == 2 and (HeartTreba.state(game.meta, tb).lit as Array) == ["boss", "seer"],
+		"two trebas lit for 1 + 2 hearts (left %d, lit %s)" % [int(game.meta.res.cores), HeartTreba.state(game.meta, tb).lit])
+	sub.sel = 3
+	sub.queue_redraw()
+	await _frames(4)
+	await _shot("base-treba-two.png")
+	sub.pick(0)
+	_check(int(game.meta.res.cores) == 4 and (HeartTreba.state(game.meta, tb).lit as Array) == ["seer"], "putting one out returns the last step (2)")
+	game.meta.res["cores"] = 0
+	sub.refresh()
+	sub.sel = 1
+	sub.queue_redraw()
+	await _frames(4)
+	await _shot("base-treba-no-hearts.png")
+	game.meta.res["cores"] = 40
+	print("[base-check] treba: lit %s, paid %d" % [HeartTreba.state(game.meta, tb).lit, int(HeartTreba.state(game.meta, tb).paid)])
+	sub.close()
+	await _frames(3)
+
+## ТЗ-LO-01 «Кудель Пряхи»: after a run the Пряха has a menu; a beaten
+## Кикимора is a done task with «!» over her; taking it pays 80 embers once.
+func _kudel(b: Base) -> void:
+	var game: Node = get_node("/root/Game")
+	var kt := KudelRules.table()
+	await _frames(3)
+	game.meta.runs = maxi(1, game.meta.runs)
+	game.meta.extra.erase(KudelRules.SAVE_KEY)
+	game.meta.bosses["kikimora"] = maxi(1, int(game.meta.bosses.get("kikimora", 0)))
+	var fresh := KudelRules.evaluate(game.meta, kt)
+	_check("boss_kikimora_1" in fresh, "Кикимора beaten: the Кудель task is done (%s)" % [fresh])
+	print("[base-check] ", KudelRules.log_line(game.meta, kt))
+	_check(Base.station_kind(b._station("dolya").row, game.meta) == "dolya", "after a run the Пряха has her menu")
+	await _walk_to(_station_x("dolya"))
+	await _frames(3)
+	_check(b._station("dolya").spark, "«!» over the Пряха: a Кудель reward waits")
+	await _shot("base-kudel-mark.png")
+	b.use("dolya")
+	var ok := false
+	for i in 8:
+		ok = await _wait(func() -> bool: return b.screen is ShopScreen or b.screen is DialogueBox, 120)
+		if b.screen is DialogueBox:
+			await _frames(10)
+			(b.screen as DialogueBox).close()
+			await _frames(3)
+			continue
+		break
+	ok = b.screen is ShopScreen and not (b.screen as ShopScreen).title.ends_with("Нити")
+	_check(ok, "E at the Пряха opens her menu")
+	if not ok:
+		return
+	await _frames(4)
+	await _shot("base-dolya-menu.png")
+	var pm := b.screen as ShopScreen
+	pm.pick(0)
+	ok = await _wait(func() -> bool: return b.screen is ShopScreen and b.screen != pm, 60)
+	_check(ok and (b.screen as ShopScreen).title == "Кудель Пряхи", "«Кудель» opens from the Пряха's menu")
+	if not ok:
+		return
+	var ku := b.screen as ShopScreen
+	await _frames(4)
+	await _shot("base-kudel-menu.png")
+	var e0: int = game.meta.embers
+	var p0 := KudelRules.pending(game.meta, kt)
+	ku.pick(0)
+	_check(game.meta.embers == e0 + 80 and KudelRules.pending(game.meta, kt) == p0 - 1 and not KudelRules.claimable(game.meta, "boss_kikimora_1"),
+		"Кудель: taken 1, embers +80 (%d -> %d), waiting %d -> %d" % [e0, game.meta.embers, p0, KudelRules.pending(game.meta, kt)])
+	ku.pick(0)
+	_check(game.meta.embers == e0 + 80, "a taken reward is not paid twice")
+	print("[base-check] Кудель забрано 1, угли +%d" % (game.meta.embers - e0))
+	ku.refresh()
+	await _frames(4)
+	await _shot("base-kudel-claim.png")
+	ku.close()
+	await _frames(3)
+
 func _paid_threads(b: Base) -> void:
 	var game: Node = get_node("/root/Game")
 	var keep := { "embers": game.meta.embers, "cinder": int(game.meta.res.cinder), "gold": int(game.meta.res.gold), "visits": int(game.meta.story.get("visits", 0)) }
 	# UX-2: the «⟡» mark shows after base_marks.afford_after_visits visits (Base.afford_on).
 	game.meta.story["visits"] = maxi(int(keep.visits), int(UnlockFlow.table().get("base_marks", {}).get("afford_after_visits", 2)) + 1)
 	var gor0 := int(game.meta.bosses.get("gorynych", 0))
+	var visits0 := int(game.meta.story.get("visits", 0))
+	game.meta.story["visits"] = 9  # UX-3: «⟡» shows only after the first visits (afford_after_visits)
 	game.meta.bosses["gorynych"] = 1
 	game.meta.embers = 1000
 	game.meta.res.cinder = 100
 	game.meta.story.places["bridge"] = true
 	game.meta.story.paid_threads = {}
-	_check(Base.station_kind(b._station("dolya").row, game.meta) == "threads", "Горыныч beaten: the Пряха has the «Нити» menu")
+	_check(Base.station_kind(b._station("dolya").row, game.meta) in ["threads", "dolya"], "Горыныч beaten: the Пряха has the «Нити» menu")
 	await _walk_to(_station_x("dolya"))
 	await _frames(3)
 	_check(b._station("dolya").afford, "«⟡» over the Пряха with a thread affordable")
@@ -155,6 +264,11 @@ func _paid_threads(b: Base) -> void:
 			await _frames(3)
 			continue
 		break
+	# Кудель (ТЗ-LO-01): after a run the Пряха first shows her menu, «Нити» is its row 1.
+	if b.screen is ShopScreen and not (b.screen as ShopScreen).title.ends_with("Нити"):
+		var pm := b.screen as ShopScreen
+		pm.pick(1)
+		await _wait(func() -> bool: return b.screen is ShopScreen and b.screen != pm, 60)
 	ok = b.screen is ShopScreen and (b.screen as ShopScreen).title.ends_with("Нити")
 	_check(ok, "E at the Пряха opens «Пряха — Нити»")
 	if not ok:
@@ -211,6 +325,7 @@ func _paid_threads(b: Base) -> void:
 		cx.close()
 		await _frames(3)
 	game.meta.bosses["gorynych"] = gor0
+	game.meta.story["visits"] = visits0
 	game.meta.embers = int(keep.embers)
 	game.meta.res.cinder = int(keep.cinder)
 	game.meta.res.gold = int(keep.gold)
@@ -288,7 +403,9 @@ func _run() -> void:
 	await _walk_to(_station_x("dolya"))
 	_check(b.nearest() != null and b.nearest().id() == "dolya", "hero stands at Доля")
 	# dolya-late-threads.md AC 19: before Горыныч the Пряха only talks, no «⟡».
-	_check(Base.station_kind(b._station("dolya").row, game.meta) == "talk" and not StationMarks.affordable("talk", game.meta, Tune.table("base"), Tune.table("armor")), "no Горыныч yet: the Пряха only talks")
+	# Кудель (ТЗ-LO-01): after a run she has her menu («dolya»), still no «⟡».
+	var dk := Base.station_kind(b._station("dolya").row, game.meta)
+	_check(dk in ["talk", "dolya"] and not StationMarks.affordable(dk, game.meta, Tune.table("base"), Tune.table("armor")), "no Горыныч yet: no threads, no «⟡» over the Пряха (%s)" % dk)
 	b.use("dolya")
 	ok = await _wait(func() -> bool: return b.screen is DialogueBox, 60)
 	_check(ok, "Доля's dialogue box opens")
@@ -298,7 +415,14 @@ func _run() -> void:
 	await _frames(30)
 	(b.screen as DialogueBox).close()
 	await _frames(3)
+	if b.screen is DialogueBox:  # a lead line after the picked one
+		(b.screen as DialogueBox).close()
+		await _frames(3)
+	if await _wait(func() -> bool: return b.screen is ShopScreen, 20):
+		(b.screen as ShopScreen).close()  # the Пряха's menu (Кудель) after her line
+		await _frames(3)
 	# Капище
+	(Legacy.state(game.meta).clears as Dictionary)["0"] = true  # ТЗ-ED-01: the Узелок row shows after the first win
 	game.meta.embers = 50000
 	game.meta.res = { "gears": 1000, "bronze": 1000, "pearls": 1000, "cinder": 500, "gold": 500, "cores": 40 }
 	await _walk_to(_station_x("chur"))
@@ -316,18 +440,43 @@ func _run() -> void:
 	kap.pick(kids.find("purse"))
 	_check(int(game.meta.up.purse) == 1, "Крепкая сума level 1")
 	var e0: int = game.meta.embers
-	kap.pick(kids.size())
+	var picks: Array = []
+	Events.picked.connect(func(what: String, _o: Array, taken: String, price: Dictionary) -> void: picks.append([what, taken, price]))
+	kap.pick(kids.size() + 2)
 	_check(int(game.meta.up.offer) == 1 and game.meta.embers == e0 - 500, "offering to Род: 500 embers, count 1")
+	_check(not picks.is_empty() and picks[-1][0] == "offering" and int(picks[-1][2].embers) == 500, "pick event: offering 500 embers (%s)" % [picks])
 	# Economy review 2026-11-30: the same offering paid in Кощеево злато (rows: embers, cinder, gold).
 	var au0: int = int(game.meta.res.gold)
-	kap.pick(kids.size() + 2)
+	kap.pick(kids.size() + 4)
 	_check(int(game.meta.up.offer) == 2 and int(game.meta.res.gold) == au0 - 46, "offering to Род in gold: 46, count 2")
-	kap.sel = kids.size()
+	kap.sel = kids.size() + 2
 	kap.queue_redraw()
 	await _frames(4)
 	await _shot("base-kapishe-offering.png")
-	(b.screen as ShopScreen).close()
+	# ТЗ-ED-01 «Узелок в дорогу»: the row above the Подношение opens the bundle submenu.
+	var rp := RoadPack.table()
+	game.meta.extra.erase(RoadPack.SAVE_KEY)
+	kap.pick(kids.size())
+	ok = await _wait(func() -> bool: return b.screen is ShopScreen and b.screen != kap, 60)
+	_check(ok, "Узелок submenu opens from the Капище")
+	if ok:
+		var sub := b.screen as ShopScreen
+		await _frames(4)
+		await _shot("base-kapishe-roadpack-open.png")
+		var e1: int = game.meta.embers
+		sub.pick(0)
+		_check(RoadPack.packed(game.meta) == "flint" and game.meta.embers == e1 - int(rp.p_min), "Огниво packed for %d embers (bank %d -> %d)" % [int(rp.p_min), e1, game.meta.embers])
+		_check(picks[-1][0] == "road_pack" and picks[-1][1] == "flint", "pick event: road_pack flint")
+		sub.pick(1)
+		_check(RoadPack.packed(game.meta) == "amulet" and game.meta.embers == e1 - int(rp.p_min), "swap to Ладанка refunds the Огниво in full")
+		sub.sel = 1
+		sub.queue_redraw()
+		await _frames(4)
+		await _shot("base-kapishe-roadpack.png")
+		print("[base-check] road pack: packed %s, price %d, embers %d" % [RoadPack.packed(game.meta), RoadPack.price(game.meta, rp), game.meta.embers])
+		sub.close()
 	await _frames(3)
+	await _treba(b)
 	# Сова
 	await _walk_to(_station_x("sova"))
 	b.use("sova")
@@ -477,6 +626,7 @@ func _run() -> void:
 		Ash.vows = {}
 		game.meta.wins = 0
 	await _paid_threads(b)
+	await _kudel(b)
 	shop = null
 	await _frames(5)
 	_check(_look_tier() == 5, "hero look: tier %d" % _look_tier())

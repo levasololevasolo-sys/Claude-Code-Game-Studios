@@ -90,6 +90,12 @@ func _run() -> void:
 	if fin == null:
 		return _finish()
 	fin.beat.connect(func(b: String) -> void: _beats.append(b))
+	# AU-01: the theme of each beat (Audio hooked the beat first, so it is set)
+	var mus: Dictionary = {}
+	var music: MusicPlayer = get_node("/root/Audio").get("music") as MusicPlayer
+	fin.beat.connect(func(b: String) -> void: mus[b] = music.current if music else "?")
+	if fin.stage == "chamber":  # the first beat is out before the driver hooks in
+		mus["chamber"] = music.current if music else "?"
 	var shots := {}
 	var meta: MetaState = get_node("/root/Game").meta
 	for i in 20000:
@@ -139,6 +145,10 @@ func _run() -> void:
 			await _frames(4)
 		else:
 			await get_tree().physics_frame
+	_note("music by beat: %s" % [mus])
+	for pair: Array in [["chamber", "story_chamber"], ["walk", "story_bridge"], ["souls", "finale"], ["ending", "finale"], ["epilogue", "base"]]:
+		_check(String(mus.get(pair[0], "?")) == pair[1], "finale %s -> %s (heard %s)" % [pair[0], pair[1], mus.get(pair[0], "?")])
+	_check(not mus.values().any(func(v: Variant) -> bool: return String(v).contains("koschei")), "no koschei theme in the finale")
 	_check(_beats.has("mid"), "the hero stopped at the mark in the middle")
 	_check(_beats.has("ask") and _beats.has("souls"), "Мирон was let through and the souls walked")
 	_check(meta.story.flags.has("ending_crossed"), "«Перейти мост» set ending_crossed")
@@ -161,6 +171,8 @@ func _run() -> void:
 		_check(tale.size() == 3, "Баюн's былина has 3 lines")
 		await _frames(30)
 		await _shot("finale-summary.png")
+		_check(music != null and music.stinger_log.has("stg_run_win"), "stg_run_win plays on the summary of a win")
+		_check(music != null and music.current == "base", "the summary ducks the epilogue theme, not stops it (current %s)" % (music.current if music else "?"))
 	_finish()
 
 func _finish() -> void:

@@ -1,0 +1,176 @@
+[   0.0s] heartbeat: frame 600, game 0 s, phase fight, rooms 0, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[   0.0s] heartbeat: frame 1200, game 0 s, phase fight, rooms 0, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[   4.0s] heartbeat: frame 1800, game 4 s, phase level, rooms 1, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[  11.3s] heartbeat: frame 2400, game 11 s, phase level, rooms 1, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[  21.3s] heartbeat: frame 3000, game 21 s, phase level, rooms 1, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[  31.3s] heartbeat: frame 3600, game 31 s, phase level, rooms 1, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[  41.3s] heartbeat: frame 4200, game 41 s, phase level, rooms 1, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[  51.3s] heartbeat: frame 4800, game 51 s, phase level, rooms 1, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[  61.3s] heartbeat: frame 5400, game 61 s, phase level, rooms 1, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[  71.3s] heartbeat: frame 6000, game 71 s, phase level, rooms 1, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[  81.3s] heartbeat: frame 6600, game 81 s, phase level, rooms 1, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[  91.3s] heartbeat: frame 7200, game 91 s, phase fight, rooms 2, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 101.3s] heartbeat: frame 7800, game 101 s, phase fight, rooms 2, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 111.3s] heartbeat: frame 8400, game 111 s, phase fight, rooms 2, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 121.3s] heartbeat: frame 9000, game 121 s, phase fight, rooms 2, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 122.0s] ANOMALY NO_DOORS: lair t1 k3: 0 enemies for 8 s, phase still fight
+[ 127.9s] heartbeat: frame 9600, game 128 s, phase doors, rooms 2, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 137.9s] heartbeat: frame 10200, game 138 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 147.9s] heartbeat: frame 10800, game 148 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 157.9s] heartbeat: frame 11400, game 158 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 167.9s] heartbeat: frame 12000, game 168 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 177.2s] heartbeat: frame 12600, game 177 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 187.2s] heartbeat: frame 13200, game 187 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 197.2s] heartbeat: frame 13800, game 197 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 207.2s] heartbeat: frame 14400, game 207 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 217.2s] heartbeat: frame 15000, game 217 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 227.2s] heartbeat: frame 15600, game 227 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 237.2s] heartbeat: frame 16200, game 237 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 247.2s] heartbeat: frame 16800, game 247 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 257.1s] heartbeat: frame 17400, game 257 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 267.1s] heartbeat: frame 18000, game 267 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 277.1s] heartbeat: frame 18600, game 277 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 287.1s] heartbeat: frame 19200, game 287 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 293.2s] ANOMALY STUCK: hero x 11465 did not move 10 s in level t2 k1 phase level (held { 68: true, 83: false, 65: false, 32: false, 87: false }, vx 0, on_floor false) nav node (-1, -1) edge {  } phase  path [] plans 68 goal enemy lesavka of the shut encounter
+[ 297.0s] ANOMALY UNREACHABLE: lesavka in level t2 k1 at (11617,8600) st=run asleep=false took no damage for 30 s; hero (11465,8512)
+[ 297.1s] heartbeat: frame 19800, game 297 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 303.2s] ANOMALY STUCK: hero x 11465 did not move 10 s in level t2 k1 phase level (held { 68: true, 83: false, 65: false, 32: false, 87: false }, vx 0, on_floor false) nav node (-1, -1) edge {  } phase  path [] plans 68 goal enemy lesavka of the shut encounter
+[ 307.1s] heartbeat: frame 20400, game 307 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 317.1s] heartbeat: frame 21000, game 317 s, phase level, rooms 4, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 327.1s] heartbeat: frame 21600, game 327 s, phase fight, rooms 5, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 337.1s] heartbeat: frame 22200, game 337 s, phase fight, rooms 5, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 347.1s] heartbeat: frame 22800, game 347 s, phase fight, rooms 5, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 357.1s] heartbeat: frame 23400, game 357 s, phase fight, rooms 5, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 367.1s] heartbeat: frame 24000, game 367 s, phase fight, rooms 5, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 373.8s] ANOMALY NO_DOORS: lair t2 k3: 0 enemies for 8 s, phase still fight
+[ 377.1s] heartbeat: frame 24600, game 377 s, phase fight, rooms 5, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 377.7s] ANOMALY ROOM_SLOW: lair t2 k3 fight > 60 s, 0 alive
+[ 384.5s] heartbeat: frame 25200, game 384 s, phase doors, rooms 6, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 394.5s] heartbeat: frame 25800, game 394 s, phase level, rooms 7, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 404.5s] heartbeat: frame 26400, game 404 s, phase level, rooms 7, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 414.5s] heartbeat: frame 27000, game 414 s, phase level, rooms 7, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 418.8s] ANOMALY NAV_FAIL: level t3 k1: no path to enemy karachun for shrine 4 at (7380,1760), hero (7432,2119) cell (185, 53), bans 0
+[ 424.5s] heartbeat: frame 27600, game 424 s, phase level, rooms 7, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 434.5s] heartbeat: frame 28200, game 434 s, phase level, rooms 7, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 444.5s] heartbeat: frame 28800, game 444 s, phase level, rooms 7, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 454.5s] heartbeat: frame 29400, game 454 s, phase level, rooms 7, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 456.8s] ANOMALY NAV_FAIL: level t3 k1: no path to enemy jelly for shrine 6 at (8940,5720), hero (7453,5359) cell (186, 134), bans 0
+[ 459.1s] ANOMALY NAV_FAIL: level t3 k1: no path to enemy jelly for shrine 6 at (8900,5360), hero (8940,5720) cell (223, 143), bans 0
+[ 464.5s] heartbeat: frame 30000, game 464 s, phase level, rooms 7, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 474.3s] heartbeat: frame 30600, game 474 s, phase busy, rooms 7, deaths 0, paused true, screen @Control@3717:<Control#5904690843041>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd,rune_offer_screen.gd
+[ 481.8s] heartbeat: frame 31200, game 482 s, phase level, rooms 7, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 491.8s] heartbeat: frame 31800, game 492 s, phase level, rooms 7, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 501.8s] heartbeat: frame 32400, game 502 s, phase level, rooms 7, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 511.8s] heartbeat: frame 33000, game 512 s, phase fight, rooms 8, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 521.8s] heartbeat: frame 33600, game 522 s, phase fight, rooms 8, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 531.8s] heartbeat: frame 34200, game 532 s, phase fight, rooms 8, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 541.8s] heartbeat: frame 34800, game 542 s, phase fight, rooms 8, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 551.8s] heartbeat: frame 35400, game 552 s, phase fight, rooms 8, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 561.8s] heartbeat: frame 36000, game 562 s, phase fight, rooms 8, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 570.3s] ANOMALY ROOM_SLOW: lair t3 k3 fight > 60 s, 1 alive
+[ 571.8s] heartbeat: frame 36600, game 572 s, phase fight, rooms 8, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 581.8s] heartbeat: frame 37200, game 582 s, phase fight, rooms 8, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 589.4s] ANOMALY NO_DOORS: lair t3 k3: 0 enemies for 8 s, phase still fight
+[ 591.8s] heartbeat: frame 37800, game 592 s, phase fight, rooms 8, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 598.3s] heartbeat: frame 38400, game 598 s, phase doors, rooms 9, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 608.3s] heartbeat: frame 39000, game 608 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 618.3s] heartbeat: frame 39600, game 618 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 628.3s] heartbeat: frame 40200, game 628 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 638.3s] heartbeat: frame 40800, game 638 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 648.3s] heartbeat: frame 41400, game 648 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 658.3s] heartbeat: frame 42000, game 658 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 668.3s] heartbeat: frame 42600, game 668 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 678.3s] heartbeat: frame 43200, game 678 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 688.3s] heartbeat: frame 43800, game 688 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 698.3s] heartbeat: frame 44400, game 698 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 708.3s] heartbeat: frame 45000, game 708 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 718.3s] heartbeat: frame 45600, game 718 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 728.3s] heartbeat: frame 46200, game 728 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 738.3s] heartbeat: frame 46800, game 738 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 745.6s] heartbeat: frame 47400, game 746 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 755.6s] heartbeat: frame 48000, game 756 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 765.6s] heartbeat: frame 48600, game 766 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 775.6s] heartbeat: frame 49200, game 776 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 785.6s] heartbeat: frame 49800, game 786 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 795.6s] heartbeat: frame 50400, game 796 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 805.6s] heartbeat: frame 51000, game 806 s, phase level, rooms 10, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 815.6s] heartbeat: frame 51600, game 816 s, phase fight, rooms 11, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 825.6s] heartbeat: frame 52200, game 826 s, phase fight, rooms 11, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 835.6s] heartbeat: frame 52800, game 836 s, phase fight, rooms 11, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 845.6s] heartbeat: frame 53400, game 846 s, phase fight, rooms 11, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 855.6s] heartbeat: frame 54000, game 856 s, phase fight, rooms 11, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 857.9s] ANOMALY NO_DOORS: lair t4 k3: 0 enemies for 8 s, phase still fight
+[ 864.1s] heartbeat: frame 54600, game 864 s, phase doors, rooms 11, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 874.1s] heartbeat: frame 55200, game 874 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 884.1s] heartbeat: frame 55800, game 884 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 894.1s] heartbeat: frame 56400, game 894 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 904.1s] heartbeat: frame 57000, game 904 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 914.1s] heartbeat: frame 57600, game 914 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 924.1s] heartbeat: frame 58200, game 924 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 934.1s] heartbeat: frame 58800, game 934 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 944.1s] heartbeat: frame 59400, game 944 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 954.1s] heartbeat: frame 60000, game 954 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 964.1s] heartbeat: frame 60600, game 964 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 971.4s] heartbeat: frame 61200, game 971 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 981.4s] heartbeat: frame 61800, game 981 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[ 991.4s] heartbeat: frame 62400, game 991 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1001.4s] heartbeat: frame 63000, game 1001 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1011.4s] heartbeat: frame 63600, game 1011 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1021.4s] heartbeat: frame 64200, game 1021 s, phase level, rooms 13, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1029.4s] ANOMALY NAV_FAIL: level t5 k1: 40 s no progress to lair door at (9820,8240), hero (10178,8239) cell (254, 206), bans 12
+[1031.4s] heartbeat: frame 64800, game 1031 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1041.4s] heartbeat: frame 65400, game 1041 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1051.4s] heartbeat: frame 66000, game 1051 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1061.4s] heartbeat: frame 66600, game 1061 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1071.4s] heartbeat: frame 67200, game 1071 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1081.4s] heartbeat: frame 67800, game 1081 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1089.5s] ANOMALY ROOM_SLOW: lair t5 k3 fight > 60 s, 1 alive
+[1091.4s] heartbeat: frame 68400, game 1091 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1101.4s] heartbeat: frame 69000, game 1101 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1111.4s] heartbeat: frame 69600, game 1111 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1119.4s] ANOMALY NO_DOORS: lair t5 k3: 0 enemies for 8 s, phase still fight
+[1121.4s] heartbeat: frame 70200, game 1121 s, phase fight, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1128.0s] heartbeat: frame 70800, game 1128 s, phase doors, rooms 14, deaths 0, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1130.0s] heartbeat: frame 71400, game 1130 s, phase busy, rooms 14, deaths 0, paused true, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd,dialogue_box.gd
+[1132.2s] heartbeat: frame 72000, game 1132 s, phase base, rooms 15, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1140.8s] heartbeat: frame 72600, game 1141 s, phase level, rooms 16, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1150.8s] heartbeat: frame 73200, game 1151 s, phase level, rooms 16, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1160.8s] heartbeat: frame 73800, game 1161 s, phase level, rooms 16, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1170.8s] heartbeat: frame 74400, game 1171 s, phase level, rooms 16, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1180.0s] heartbeat: frame 75000, game 1180 s, phase level, rooms 16, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1190.0s] heartbeat: frame 75600, game 1190 s, phase level, rooms 16, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1200.0s] heartbeat: frame 76200, game 1200 s, phase level, rooms 16, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1210.0s] heartbeat: frame 76800, game 1210 s, phase level, rooms 16, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1220.0s] heartbeat: frame 77400, game 1220 s, phase level, rooms 16, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1230.0s] heartbeat: frame 78000, game 1230 s, phase level, rooms 16, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1240.0s] heartbeat: frame 78600, game 1240 s, phase fight, rooms 17, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1250.0s] heartbeat: frame 79200, game 1250 s, phase fight, rooms 17, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1260.0s] heartbeat: frame 79800, game 1260 s, phase fight, rooms 17, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1270.0s] heartbeat: frame 80400, game 1270 s, phase fight, rooms 17, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1270.2s] ANOMALY NO_DOORS: lair t1 k3: 0 enemies for 8 s, phase still fight
+[1276.6s] heartbeat: frame 81000, game 1277 s, phase doors, rooms 17, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1286.6s] heartbeat: frame 81600, game 1287 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1296.6s] heartbeat: frame 82200, game 1297 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1306.6s] heartbeat: frame 82800, game 1307 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1316.6s] heartbeat: frame 83400, game 1317 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1326.6s] heartbeat: frame 84000, game 1327 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1336.6s] heartbeat: frame 84600, game 1337 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1346.6s] heartbeat: frame 85200, game 1347 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1356.6s] heartbeat: frame 85800, game 1357 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1366.6s] heartbeat: frame 86400, game 1367 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1376.6s] heartbeat: frame 87000, game 1377 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1386.6s] heartbeat: frame 87600, game 1387 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1396.6s] heartbeat: frame 88200, game 1397 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1406.6s] heartbeat: frame 88800, game 1407 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1416.6s] heartbeat: frame 89400, game 1417 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1426.6s] heartbeat: frame 90000, game 1427 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1436.6s] heartbeat: frame 90600, game 1437 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1446.6s] heartbeat: frame 91200, game 1447 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1450.5s] ANOMALY NAV_FAIL: level t2 k1: 40 s no progress to enemy sentry of the shut encounter at (13860,11120), hero (13757,10399) cell (-1, -1), bans 3
+[1456.6s] heartbeat: frame 91800, game 1457 s, phase level, rooms 19, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1466.6s] heartbeat: frame 92400, game 1467 s, phase fight, rooms 20, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1467.7s] ANOMALY ENEMY_OOB: yaga at (-204,640) st=hut_enter in lair t2 k3 (room w 1700)
+[1476.6s] heartbeat: frame 93000, game 1477 s, phase fight, rooms 20, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1486.6s] heartbeat: frame 93600, game 1487 s, phase fight, rooms 20, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1493.2s] heartbeat: frame 94200, game 1493 s, phase doors, rooms 20, deaths 1, paused false, screen <null>, ui ColorRect,amulet_hud.gd,offscreen_warn.gd,hero_bars.gd,weapon_hud.gd,build_bar.gd,run_hud.gd
+[1500.0s] END rooms entered 22, deaths 1, runs 2, anomalies { "screen_RuneOffer_take": 1, "finisher_note": 1, "NO_DOORS": 6, "screen_GodChoice": 1, "door_shot": 3, "screen_RuneOffer_surica": 1, "skip_above": 3, "STUCK": 2, "UNREACHABLE": 1, "fight_assist": 4, "ROOM_SLOW": 3, "nav_fail": 5, "NAV_FAIL": 5, "nav_assist": 5, "screen_Control": 1, "screen_RunSummary": 1, "base_visits_2": 1, "ENEMY_OOB": 1 }

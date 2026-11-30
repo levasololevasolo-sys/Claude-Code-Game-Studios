@@ -47,10 +47,17 @@ static func layout(n: int, sz: Vector2, cfg: Dictionary) -> Dictionary:
 
 ## Paints the towel on `ci` in `r` with motifs `ms` (from motifs()). Motifs past
 ## the cloth are not drawn (the layout keeps them in for any real run).
-static func draw(ci: CanvasItem, r: Rect2, ms: Array[Dictionary], cfg: Dictionary) -> void:
+## `pattern`: colours of the Кудель rushnik pattern the towel wears (ТЗ-LO-01,
+## KudelRules.rushnik_colors: ground, then motif colours); [] = the plain red bands.
+static func draw(ci: CanvasItem, r: Rect2, ms: Array[Dictionary], cfg: Dictionary, pattern: Array[Color] = []) -> void:
 	var linen := Color(String(cfg.get("linen", "#e6d8ba")))
 	var red := Color(String(cfg.get("red", "#b8231c")))
 	var ink := Color(String(cfg.get("ink", "#0e0a08")))
+	var band := red
+	var wave_c := red
+	if pattern.size() >= 2:
+		band = pattern[1]
+		wave_c = pattern[2] if pattern.size() >= 3 else pattern[1]
 	# Cloth with the ink outline and a soft shade.
 	ci.draw_rect(Rect2(r.position + Vector2(10, 12), r.size), Color(0, 0, 0, 0.45))
 	ci.draw_rect(r, linen)
@@ -58,13 +65,20 @@ static func draw(ci: CanvasItem, r: Rect2, ms: Array[Dictionary], cfg: Dictionar
 	# Woven bands at the ends: red stripes and a wave («вода») between them.
 	for end in 2:
 		var y := r.position.y + (26.0 if end == 0 else r.size.y - 46.0)
-		ci.draw_rect(Rect2(r.position.x + 8, y, r.size.x - 16, 5), red)
-		ci.draw_rect(Rect2(r.position.x + 8, y + 17, r.size.x - 16, 5), red)
+		if pattern.size() >= 1:
+			ci.draw_rect(Rect2(r.position.x + 8, y - 2, r.size.x - 16, 26), pattern[0])
+		ci.draw_rect(Rect2(r.position.x + 8, y, r.size.x - 16, 5), band)
+		ci.draw_rect(Rect2(r.position.x + 8, y + 17, r.size.x - 16, 5), band)
 		var wave := PackedVector2Array()
 		for i in 25:
 			var x := r.position.x + 12.0 + (r.size.x - 24.0) * i / 24.0
 			wave.append(Vector2(x, y + 11.0 + (4.0 if i % 2 == 0 else -4.0)))
-		ci.draw_polyline(wave, red, 3.0)
+		ci.draw_polyline(wave, wave_c, 3.0)
+		if pattern.size() >= 2:  # the pattern's diamonds sewn between the wave's peaks
+			for i in 12:
+				var cx := r.position.x + 12.0 + (r.size.x - 24.0) * (2 * i + 1) / 24.0
+				var d := PackedVector2Array([Vector2(cx, y + 6), Vector2(cx + 4, y + 11), Vector2(cx, y + 16), Vector2(cx - 4, y + 11)])
+				ci.draw_colored_polygon(d, pattern[1 + i % (pattern.size() - 1)])
 	# Fringe.
 	for i in 22:
 		var x := r.position.x + 10.0 + (r.size.x - 20.0) * i / 21.0

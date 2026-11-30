@@ -135,6 +135,9 @@ func _run() -> void:
 		(_d.screen as RuneOfferScreen).take(0)
 		await _frames(5)
 		_d.run.killer_id = "crawler"
+		# a boss already beaten opens the late stations (Пророк, Офеня), so every NPC is looked at
+		if _d.game.meta.bosses.is_empty():
+			_d.game.meta.bosses = { "kikimora": 1 }
 		_d.finish("dead")
 		ok = await _wait(func() -> bool: return _d.screen is RunSummaryScreen, 200)
 		await _frames(30)

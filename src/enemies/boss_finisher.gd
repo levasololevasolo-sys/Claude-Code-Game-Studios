@@ -261,6 +261,11 @@ func _reapply_volumes() -> void:
 
 func _exit_tree() -> void:
 	restore_buses()
+	# a scene cut short (room change, boss freed) must not leave the hero posed
+	var p := _hero()
+	if p and state == "play":
+		p.pose_anim = ""
+		p.held_prop = {}
 
 ## Plan З-8: the music cuts on the first blow and comes back `hold` s later
 ## over `out` s (the Music bus, tweened on the Audio autoload so it outlives
@@ -498,6 +503,24 @@ func _hold_hero(_dt: float) -> void:
 		_swing -= 1
 	else:
 		p.fake = {}
+	var pose := finisher_pose(_held != "" and not p.held_prop.is_empty() and not bool(p.held_prop.get("swing", false)), t, beats)
+	p.pose_anim = String(pose.anim)
+	p.pose_k = float(pose.k)
+
+## The hero's whole-body pose while a folk prop is held (the redrawn hero's
+## fin_raise / fin_thrust sheets, design/art/hero-v2-order.md): around a
+## strike beat (0.25 s before to 0.45 s after) the two-handed thrust, else the
+## prop raised high, eased in over 0.6 s from the prop beat. {anim: "", k: 0}
+## when no prop is held. Pure.
+static func finisher_pose(holding: bool, at: float, beats: Dictionary) -> Dictionary:
+	if not holding:
+		return { "anim": "", "k": 0.0 }
+	for b: String in beats:
+		if b.begins_with("strike"):
+			var d := at - float(beats[b])
+			if d >= -0.25 and d <= 0.45:
+				return { "anim": "fin_thrust", "k": clampf((d + 0.25) / 0.7, 0.0, 1.0) }
+	return { "anim": "fin_raise", "k": clampf((at - float(beats.get("prop", 0.0))) / 0.6, 0.0, 1.0) }
 
 func _finish() -> void:
 	state = "done"
@@ -513,6 +536,7 @@ func _finish() -> void:
 		p.fake = _saved.get("fake", {})
 		p.inv = 0.6
 		p.held_prop = {}
+		p.pose_anim = ""
 		p.position.y = _floor_y
 	finished.emit(boss)
 	# The finisher is the boss's Добивание (plan Б-1): the hero gets its reward.
@@ -534,6 +558,7 @@ func _hold(key: String) -> void:
 	_held = key
 	if key == "":
 		p.held_prop = {}
+		p.pose_anim = ""
 		return
 	var tx := _texture(key)
 	var h: Dictionary = (row.get("hold", {}) as Dictionary).get(key, {})
@@ -1037,7 +1062,8 @@ func _mb_draw(gy: float, end: float) -> void:
 				var sw := _bw() * float(_fx().get("stump_w_k", 0.5))
 				var sh := _hh() * 0.32 * k3
 				var bark := Color(_col(2), fade)
-				draw_colored_polygon(PackedVector2Array([Vector2(_boss_pos.x - sw * 0.62, gy), Vector2(_boss_pos.x - sw * 0.5, gy - sh),
+				if sh >= 1.0:  # a flat stump has no area to fill
+					draw_colored_polygon(PackedVector2Array([Vector2(_boss_pos.x - sw * 0.62, gy), Vector2(_boss_pos.x - sw * 0.5, gy - sh),
 					Vector2(_boss_pos.x + sw * 0.5, gy - sh), Vector2(_boss_pos.x + sw * 0.62, gy)]), bark)
 				_ellipse(Vector2(_boss_pos.x, gy - sh), sw * 0.5, sw * 0.14, Color(_col(1).lightened(0.25), fade))
 				_ellipse_ring(Vector2(_boss_pos.x, gy - sh), sw * 0.3, sw * 0.08, Color(_col(2), 0.8 * fade), 1.5)
@@ -1050,6 +1076,8 @@ func _mb_draw(gy: float, end: float) -> void:
 						var lb := base.lerp(tip, 0.7)
 						var lt := lb + Vector2(sgn * _hh() * 0.09 * k4, -_hh() * 0.04 * k4)
 						var nn := (lt - lb).orthogonal() * 0.35
+						if lb.distance_to(lt) < 4.0:
+							continue  # a leaf of a pixel or two is not drawn: it cannot be triangulated
 						draw_colored_polygon(PackedVector2Array([lb, lb.lerp(lt, 0.5) + nn, lt, lb.lerp(lt, 0.5) - nn]), Color(_col(0), fade))
 		"feather":
 			pass
@@ -1163,6 +1191,8 @@ func _draw_spring(gy: float, end: float) -> void:
 			_ellipse_ring(Vector2(x, gy - 2.0), pw * 0.5 * rk, ph * rk, Color(_col(3), 0.5 * (1.0 - rk) * pa), 2.0)
 
 func _ellipse(c: Vector2, rx: float, ry: float, col: Color) -> void:
+	if rx < 2.0 or ry < 2.0:
+		return  # a shape a pixel or two across: nothing to fill (it cannot be triangulated)
 	var pts := PackedVector2Array()
 	for i in 28:
 		var a := TAU * i / 28.0

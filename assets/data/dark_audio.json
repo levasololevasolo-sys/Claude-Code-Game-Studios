@@ -22,7 +22,10 @@
     "koschei": { "root": 0, "mode": "minor", "bpm": 48 },
     "boss_gorynych": { "root": 5, "mode": "minor", "bpm": 132 },
     "boss_koschei": { "root": 0, "mode": "minor", "bpm": 96 },
-    "boss_yaga": { "root": -3, "mode": "minor", "bpm": 140 }
+    "boss_yaga": { "root": -3, "mode": "minor", "bpm": 140 },
+    "story_bridge": { "root": 5, "mode": "minor", "bpm": 66 },
+    "story_chamber": { "root": 0, "mode": "minor", "bpm": 48 },
+    "finale": { "root": 5, "mode": "major", "bpm": 66 }
   },
   "motif": { "db": -5.0, "bus": "UI", "offer_db": -10.0 },
   "flare_motif": { "db": -2.0, "bus": "SFX" },

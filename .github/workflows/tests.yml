@@ -1,12 +1,15 @@
 name: Automated Tests
 
-# ТЗ-DO-01 / DO-03: runs on every push to any branch and on every pull request.
+# ТЗ-DO-01 / DO-03: runs on every pull request and on pushes to main and the
+# integration branch. A feature branch is tested through its pull request only:
+# a push to it used to start a second, identical run (push + pull_request), and
+# with a dozen open PRs the doubled queue kept every check «pending» for hours.
 # Required checks of the protected branches (GitHub settings, a person):
 #   Validate room templates, Run GdUnit4 Tests, Scenario checks (shard 1..5).
 # The Godot version and checksums live in tools/ci/toolchain.env only.
 on:
   push:
-    branches: ['**']
+    branches: ['main', 'claude/project-thread-4dhwzb']
     tags: ['v*']   # the export (build.yml) starts from a green run on a tag
   pull_request:
   workflow_dispatch:

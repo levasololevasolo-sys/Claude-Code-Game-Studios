@@ -36,6 +36,9 @@ var light_r: float = 0.0
 var ring_k: float = 0.0
 var cfg: Dictionary = DEFAULTS
 var _t: float = 0.0
+## The painted ring of the Flare light wave (src/vfx/flare_wave.gd), fired on
+## Events.flare_fired from the ward radius.
+var flare_wave: FlareWave
 
 func _ready() -> void:
 	z_index = Z
@@ -43,6 +46,22 @@ func _ready() -> void:
 	var v: Variant = Tune.data.get("ward", {})
 	if v is Dictionary:
 		cfg.merge(v as Dictionary, true)
+	flare_wave = FlareWave.new()
+	flare_wave.z_index = 1  # relative: over the ward ring
+	flare_wave.hero_of = func() -> Vector2:
+		var pl := world.player if world else null
+		return pl.position - Vector2(0, Player.H / 2.0) if pl and is_instance_valid(pl) else Vector2.ZERO
+	add_child(flare_wave)
+	Events.flare_fired.connect(_on_flare)
+
+func _exit_tree() -> void:
+	if Events.flare_fired.is_connected(_on_flare):
+		Events.flare_fired.disconnect(_on_flare)
+
+## A Flare starts the painted light wave from the ward radius (light_min before the first tick).
+func _on_flare(_shape: String, _power: float) -> void:
+	if flare_wave:
+		flare_wave.fire(light_r if light_r > 0.0 else AmuletRules.light_min(Tune.data))
 
 ## Ward radius `r` under Навь `n` (0..1) and the Ash steps: never below
 ## `floor_k` × r. Pure. E.g. radius(400, 0.15, 0, 0.08, 1.0, 0.5) == 340.

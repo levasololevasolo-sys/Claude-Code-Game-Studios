@@ -190,6 +190,7 @@ static func counts(list: Array[Dictionary]) -> Vector2i:
 	return Vector2i(n, list.size())
 
 func _ready() -> void:
+	UiArt.warm()  # the painted skin, loaded before the first _draw
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	size = Vector2(1920, 1080)
 	get_tree().paused = true
@@ -256,7 +257,8 @@ func close() -> void:
 func _draw() -> void:
 	var font := UiFont.get_font()
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.025, 0.02, 0.96))
-	draw_rect(Rect2(160, 70, 1600, 940), Color("#B3262E"), false, 4.0)
+	if not UiArt.draw_nine(self, Rect2(160, 70, 1600, 940), "panel_big", 0.5):
+		draw_rect(Rect2(160, 70, 1600, 940), Color("#B3262E"), false, 4.0)
 	draw_string(UiFont.title(), Vector2(0, 140), Loc.t("Летопись Нави"), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(56), C_GOLD)
 	var x := 260.0
 	for i in tabs.size():
@@ -281,7 +283,8 @@ func _draw() -> void:
 	if sel < entries.size():
 		var e: Dictionary = entries[sel]
 		var dx := LIST_X + LIST_W + 60
-		draw_rect(Rect2(dx - 30, TOP - 20, 1700 - dx, 700), Color(0.09, 0.07, 0.05, 0.9))
+		if not UiArt.draw_nine(self, Rect2(dx - 30, TOP - 20, 1700 - dx, 700), "panel_card", 0.6):
+			draw_rect(Rect2(dx - 30, TOP - 20, 1700 - dx, 700), Color(0.09, 0.07, 0.05, 0.9))
 		draw_string(font, Vector2(dx, TOP + 30), Loc.t(String(e.title) if e.known else "???"), HORIZONTAL_ALIGNMENT_LEFT, 1640 - dx, UiFont.px(36), C_GOLD if e.known else C_DIM)
 		var body := String(e.text) if e.known else "Ещё не встречено. Нить приведёт."
 		if e.known and String(e.get("glyph", "")) != "":

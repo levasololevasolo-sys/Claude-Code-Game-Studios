@@ -47,6 +47,11 @@ func _wait(cond: Callable, max_frames: int) -> bool:
 		await _frames(1)
 	return cond.call()
 
+## Waits until no veil hides the boss from a full blow (veiled bosses only).
+func _unveiled(boss: MiniBoss, id: String) -> void:
+	var ok := await _wait(func() -> bool: return boss.revealed(), 600)
+	_ok(ok, "%s: the veil melts by itself (revealed again)" % id)
+
 func _run() -> void:
 	var tbl := Tune.table(MiniBossRules.TABLE)
 	var ids: Array[String] = []
@@ -92,6 +97,9 @@ func _one(id: String) -> void:
 	_ok(boss.title == String(row.name) and String(boss.stats.poster.nick) != "", "%s: name «%s», nick «%s»" % [id, boss.title, boss.stats.poster.nick])
 	for ph in [1, 2]:
 		if ph == 2:
+			# the snow veil hides the boss outside the ward (dark_mult damage, by
+			# design since the darkness went): the phase blow lands once it melts
+			await _unveiled(boss, id)
 			boss.hurt(Hit.make(Hit.Kind.STRIKE, boss.hp - boss.max_hp * 0.45, boss.position.x, 0.0))
 			await _frames(5)
 			_ok(boss.phase == 2, "%s: phase 2 below %.2f (line «%s»)" % [id, float(MiniBoss.phase_marks_of(row.phases)[0]), boss.line])
@@ -121,7 +129,8 @@ func _one(id: String) -> void:
 			await _shot("mb-%s-p%d-%s.png" % [id, ph, m])
 			await _wait(func() -> bool: return boss.st == "idle", 400)
 			_ok(boss.st == "idle", "%s: %s ends back in idle" % [id, m])
-	# the kill: it kneels, the finisher plays
+	# the kill: it kneels, the finisher plays (a full blow, out of the veil)
+	await _unveiled(boss, id)
 	boss.hurt(Hit.make(Hit.Kind.STRIKE, boss.hp + 10.0, boss.position.x, 0.0))
 	await _frames(30)
 	var fin := boss.finisher
