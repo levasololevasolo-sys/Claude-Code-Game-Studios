@@ -43,6 +43,7 @@ func build(l: LevelRoom, vis: Dictionary, s: Dictionary) -> void:
 	_ground = ground_at(_surf, (float(entry.x) + 0.5) * lr.mw * lr.cell, g0, g0)
 	backdrop = Backdrop.new()
 	backdrop.level_width = lr.cols * lr.cell
+	backdrop.start_x = (float(entry.x) + 0.5) * lr.mw * lr.cell
 	add_child(backdrop)
 	backdrop.build(vis, _ground, _ground - 1200.0)
 	_add_landmarks(vis)
@@ -50,7 +51,13 @@ func build(l: LevelRoom, vis: Dictionary, s: Dictionary) -> void:
 		if float(li.scale) <= 0.4:
 			_tinted.append(li.par)
 	_build_cave()
+	_band_seams(vis)
 	_add_foreground(vis)
+	if not backdrop.moons_at.is_empty():
+		var ml := MoonLights.new()
+		ml.moons = backdrop.moons_at
+		ml.spec = Tune.table("visuals").get("moon_halo", {})
+		add_child(ml)
 
 ## The foreground band of ink reeds and fog at the bottom of the screen (А-5 lite).
 func _add_foreground(vis: Dictionary) -> void:
@@ -90,12 +97,13 @@ func _add_landmarks(vis: Dictionary) -> void:
 			z = maxi(z, (li.par as Parallax2D).z_index + 1)
 	backdrop.add_layer(lp, s, z, _ground)
 
-## Floor of each surface (band 0) room: the lowest standing surface inside it,
-## else its top module's bottom row. Pure (tested).
+## Floor of each surface room (band 0, or flagged "sky" by the level generator:
+## an open-topped room, level-review-2026-11-30 §5.1): the lowest standing
+## surface inside it, else its top module's bottom row. Pure (tested).
 static func surface_grounds(level: Dictionary, surfaces: Array, mw: int, mh: int, cell: float) -> Array:
 	var out: Array = []
 	for r: Dictionary in level.get("rooms", []):
-		if int(r.get("band", 0)) != 0:
+		if int(r.get("band", 0)) != 0 and not bool(r.get("sky", false)):
 			continue
 		var rect := Rect2(float(r.x) * mw * cell, float(r.y) * mh * cell, float(r.w) * mw * cell, float(r.h) * mh * cell)
 		var g := -INF
@@ -124,7 +132,8 @@ static func ground_at(surf: Array, x: float, y: float, keep: float) -> float:
 	return best
 
 ## Room grid texture for the cave shader: one texel per module, r = depth band,
-## g = room top y (px), b = room id, a = 1 inside a room.
+## g = room top y (px), b = room id, a = room height in modules inside a room
+## (0 outside), so the painted cave spans a tall room floor to vault (LR-35).
 static func room_image(level: Dictionary, gw: int, gh: int, mh: int, cell: float) -> Image:
 	var img := Image.create(maxi(gw, 1), maxi(gh, 1), false, Image.FORMAT_RGBAF)
 	img.fill(Color(0, 0, 0, 0))
@@ -132,7 +141,7 @@ static func room_image(level: Dictionary, gw: int, gh: int, mh: int, cell: float
 		for y in range(int(r.y), int(r.y) + int(r.h)):
 			for x in range(int(r.x), int(r.x) + int(r.w)):
 				if x >= 0 and y >= 0 and x < gw and y < gh:
-					img.set_pixel(x, y, Color(float(int(r.get("band", 0))), float(r.y) * mh * cell, float(int(r.get("i", 0))) * 0.37, 1.0))
+					img.set_pixel(x, y, Color(float(int(r.get("band", 0))), float(r.y) * mh * cell, float(int(r.get("i", 0))) * 0.37, maxf(float(r.get("h", 1)), 1.0)))
 	return img
 
 func _build_cave() -> void:
@@ -168,6 +177,75 @@ func _build_cave() -> void:
 	cave.material = _cave_mat
 	add_child(cave)
 
+## LR-36 / LR-37 (level-review-2026-11-30): the cave fades into a neighbouring
+## open-sky room over `seam_feather` px instead of meeting it in a hard line,
+## and an underground room right under an open-sky room gets a moonlight
+## shaft in the moon's glow colour plus a light spot through the darkness
+## (visuals.json "skylight"). Visual only.
+func _band_seams(vis: Dictionary) -> void:
+	var sk: Dictionary = Tune.table("visuals").get("skylight", {})
+	_cave_mat.set_shader_parameter("edge_feather", float(sk.get("seam_feather", 0.0)))
+	var glow := Color(String(sk.get("col", "#d8e0ff")))
+	for l: Dictionary in vis.get("layers", []):
+		if String(l.get("kind", "")) == "moon" and l.has("glow"):
+			glow = Color(String(l.glow))
+	_cave_mat.set_shader_parameter("shaft_col", glow)
+	_cave_mat.set_shader_parameter("shaft_a", float(sk.get("shaft_a", 0.0)))
+	_cave_mat.set_shader_parameter("shaft_w", float(sk.get("shaft_w", 0.32)))
+	_cave_mat.set_shader_parameter("shaft_lean", float(sk.get("shaft_lean", 0.22)))
+	var pts := skylights(lr.level, lr.mw, lr.mh, lr.cell)
+	if pts.is_empty() or float(sk.get("light_a", 0.0)) <= 0.0:
+		return
+	var sl := SkyLights.new()
+	sl.points = pts
+	sl.r = float(sk.get("light_r", 220.0))
+	sl.a = float(sk.get("light_a", 0.0))
+	sl.drop = float(sk.get("light_drop", 160.0))
+	sl.lean = float(sk.get("shaft_lean", 0.22))
+	add_child(sl)
+
+## Skylights of a level: for every module column of an underground room whose
+## top touches an open-sky room right above (band 0), the point at that
+## column's centre on the room top (world px). Pure (tested).
+static func skylights(level: Dictionary, mw: int, mh: int, cell: float) -> Array:
+	var sky := {}
+	for r: Dictionary in level.get("rooms", []):
+		if int(r.get("band", 0)) == 0:
+			for y in range(int(r.y), int(r.y) + int(r.h)):
+				for x in range(int(r.x), int(r.x) + int(r.w)):
+					sky[Vector2i(x, y)] = true
+	var out: Array = []
+	for r: Dictionary in level.get("rooms", []):
+		if int(r.get("band", 0)) == 0:
+			continue
+		for x in range(int(r.x), int(r.x) + int(r.w)):
+			if sky.has(Vector2i(x, int(r.y) - 1)):
+				out.append(Vector2((float(x) + 0.5) * mw * cell, float(r.y) * mh * cell))
+	return out
+
+## Moonlight from skylights as light spots of the darkness (group
+## "vfx_lights"): a soft spot `drop` px under each skylight, along the shaft.
+class SkyLights:
+	extends Node
+	var points: Array = []
+	var r: float = 220.0
+	var a: float = 0.0
+	var drop: float = 160.0
+	var lean: float = 0.22
+	func _ready() -> void:
+		add_to_group(&"vfx_lights")
+	func light_spots() -> Array[Vector4]:
+		var out: Array[Vector4] = []
+		var cam := get_viewport().get_camera_2d()
+		if cam == null:
+			return out
+		var view := Rect2(cam.get_screen_center_position() - Vector2(1200, 700), Vector2(2400, 1400)).grow(r)
+		for p: Vector2 in points:
+			var at := p + Vector2(drop * lean, drop)
+			if view.has_point(at):
+				out.append(Vector4(at.x, at.y, r, a))
+		return out
+
 ## Share of the level behind the camera at x `x` (0 at the start, 1 at the end).
 static func progress(x: float, level_w: float) -> float:
 	return clampf((x - 960.0) / maxf(level_w - 1920.0, 1.0), 0.0, 1.0)
@@ -195,3 +273,31 @@ class CaveRect:
 	var size: Vector2 = Vector2.ZERO
 	func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), Color.WHITE)
+
+## The painted moons as light spots of the darkness (group "vfx_lights", like
+## VfxLamps): the darkness opens a soft spot of light_k × the moon radius
+## around each moon on screen, so the moon and the sky round it glow through
+## the surface darkness (LR-30). Visual only.
+class MoonLights:
+	extends Node
+	## Backdrop.moons_at.
+	var moons: Array = []
+	## visuals.json "moon_halo" (light_k, light_a).
+	var spec: Dictionary = {}
+	func _ready() -> void:
+		add_to_group(&"vfx_lights")
+	func light_spots() -> Array[Vector4]:
+		var out: Array[Vector4] = []
+		var cam := get_viewport().get_camera_2d()
+		if cam == null:
+			return out
+		var view := Rect2(cam.get_screen_center_position() - Vector2(1200, 700), Vector2(2400, 1400))
+		for m: Dictionary in moons:
+			var n := m.node as Node2D
+			if n == null or not n.is_visible_in_tree():
+				continue
+			var at := n.global_position
+			var r := float(m.r) * float(spec.get("light_k", 4.0))
+			if view.grow(r).has_point(at):
+				out.append(Vector4(at.x, at.y, r, float(spec.get("light_a", 0.85))))
+		return out

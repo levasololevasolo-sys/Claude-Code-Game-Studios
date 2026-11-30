@@ -1,0 +1,8 @@
+OK   the redrawn look is shown (look_v2 = true)
+OK   stick: 21 anims, grid hero-v2-stick.png (err 0), grip off the fist by 0.00 px at worst
+OK   blade: 21 anims, grid hero-v2-blade.png (err 0), grip off the fist by 0.00 px at worst
+OK   spear: 21 anims, grid hero-v2-spear.png (err 0), grip off the fist by 0.00 px at worst
+OK   sickles: 21 anims, grid hero-v2-sickles.png (err 0), grip off the fist by 0.00 px at worst
+OK   hammer: 21 anims, grid hero-v2-hammer.png (err 0), grip off the fist by 0.00 px at worst
+OK   staff: 21 anims, grid hero-v2-staff.png (err 0), grip off the fist by 0.00 px at worst
+DONE: 0 failed checks

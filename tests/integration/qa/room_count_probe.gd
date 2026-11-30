@@ -1,10 +1,11 @@
 ## Prints room counts per tier (LD-1/LD-2 acceptance: 38-50 rooms on tiers 4-5,
 ## no fallback). Default 12 seeds; `seeds=200` for the acceptance run. Other
 ## key=value args override LevelGen tuning keys.
-## godot --headless --path . -s res://tests/integration/qa/room_count_probe.gd -- seeds=200 key=value ...
-extends SceneTree
+## godot --headless --path . res://tests/integration/qa/room_count_probe.tscn -- seeds=200 key=value ...
+extends Node
 
-func _init() -> void:
+## Runs as a scene (not -s) so the Tune autoload, which LevelGen needs, is loaded.
+func _ready() -> void:
 	var tune: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/tuning.json"))
 	var arts: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/artifacts.json"))
 	var enc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/encounters.json"))
@@ -38,4 +39,4 @@ func _init() -> void:
 		tot.sort()
 		nolink.sort()
 		print("tier %d min %d median %d max %d mean %d nolink %d-%d fallback %d/%d" % [tier, tot[0], tot[seeds / 2], tot[-1], sum / seeds, nolink[0], nolink[-1], fb, seeds])
-	quit()
+	get_tree().quit()

@@ -54,6 +54,9 @@ func setup(p_world: World, p_meta: MetaState) -> void:
 	if meta.wins > 0:
 		Legacy.state(meta)  # an old winning save gets its tree (navi-legacy §5 edge 2)
 	var freed := _free_captives()
+	# Кудель Пряхи (ТЗ-LO-01 edge 3): an old save counts what it already did.
+	KudelRules.evaluate(meta, KudelRules.table())
+	print("[base] ", KudelRules.log_line(meta, KudelRules.table()))
 	_add_dressing("back")
 	for row: Dictionary in station_rows():
 		if not station_open(row, meta):
@@ -477,7 +480,10 @@ func _physics_process(_dt: float) -> void:
 	var afford_ok := afford_on(int(meta.story.get("visits", 0)), int(marks_cfg.get("afford_after_visits", 2)))
 	for s in stations:
 		s.near = s == n
-		s.afford = afford_ok and StationMarks.affordable(station_kind(s.row, meta), meta, Tune.table("base"), Tune.table("armor"))  # И-8 «⟡»
+		var sk := station_kind(s.row, meta)
+		s.afford = afford_ok and StationMarks.affordable(sk, meta, Tune.table("base"), Tune.table("armor"))  # И-8 «⟡»
+		if sk == "dolya" and not s.spark and KudelRules.pending(meta, KudelRules.table()) > 0:
+			s.spark = true  # Кудель: a reward waits («!», the one news queue of UX-3)
 		if world and world.player:
 			s.face = signf(world.player.position.x - s.position.x) if world.player.position.x != s.position.x else 1.0
 	if n and screen == null and story == null and not world.player.scripted and Input.is_action_just_pressed(&"interact"):
@@ -487,9 +493,19 @@ func _physics_process(_dt: float) -> void:
 ## (Пряха's paid threads after the first Горыныч, design/gdd/dolya-late-threads.md §3.6),
 ## else its "kind". Pure.
 static func station_kind(row: Dictionary, m: MetaState) -> String:
-	if String(row.get("menu", "")) == "threads" and m != null and DolyaThreads.menu_open(m, DolyaThreads.table()):
-		return "threads"
+	if String(row.get("menu", "")) == "threads" and m != null:
+		# Кудель Пряхи (ТЗ-LO-01 rule 4): once a run is done the Пряха has a menu
+		# of «Кудель» and, after the first Горыныч, «Нити».
+		if kudel_open(m):
+			return "dolya"
+		if DolyaThreads.menu_open(m, DolyaThreads.table()):
+			return "threads"
 	return String(row.get("kind", "talk"))
+
+## True when the Пряха keeps the «Кудель»: after the first run (the first visit
+## stays a plain talk, edge 9) and when the table has tasks. Pure.
+static func kudel_open(m: MetaState) -> bool:
+	return m.runs >= 1 and not KudelRules.tasks(KudelRules.table()).is_empty()
 
 ## Uses station `id`: the gate, or the NPC's talk (talk_queue: its unlock
 ## news, its picked line, then its lead lines) and then its menu.
@@ -702,6 +718,9 @@ func _open_menu(kind: String) -> void:
 	if kind == "threads":
 		_open_threads(0)
 		return
+	if kind == "dolya":
+		_open_dolya(0)
+		return
 	var scr := ShopScreen.new()
 	scr.bank_fn = _bank
 	match kind:
@@ -711,7 +730,7 @@ func _open_menu(kind: String) -> void:
 			scr.title = "Кузнец Потап — Доспех   (звание: %s)" % _title()
 			scr.rows_fn = func() -> Array: return _armor_rows(cfg, slots)
 			scr.pick_fn = func(i: int) -> void:
-				if ShopRules.buy_armor(meta, slots[i], cfg):
+				if _spend("armor", slots, String(slots[i]), func() -> bool: return ShopRules.buy_armor(meta, slots[i], cfg)):
 					scr.title = "Кузнец Потап — Доспех   (звание: %s)" % _title()
 					dress_hero()
 					_changed()
@@ -740,7 +759,10 @@ func _open_menu(kind: String) -> void:
 			scr.rows_fn = func() -> Array: return _weapon_rows(ids)
 			scr.pick_fn = func(i: int) -> void:
 				var it: Dictionary = ids[i]
-				if ShopRules.buy_weapon(meta, String(it.id), bool(it.sub), Tune.table("subweapons" if it.sub else "weapons"), ShopRules.forge_cfg(Tune.table("base"))):
+				var wt := Tune.table("subweapons" if it.sub else "weapons")
+				var what := "forge" if ShopRules.is_late(wt.get(String(it.id), {})) else "weapon"
+				if _spend(what, ids.map(func(x: Dictionary) -> String: return String(x.id)), String(it.id),
+						func() -> bool: return ShopRules.buy_weapon(meta, String(it.id), bool(it.sub), wt, ShopRules.forge_cfg(Tune.table("base")))):
 					_changed()
 		"trade":
 			var cfg: Dictionary = Tune.table("base").get("trade", {})
@@ -757,7 +779,8 @@ func _open_menu(kind: String) -> void:
 					scr.close()
 					_open_menu.call_deferred("ransom")
 					return
-				if i < pairs.size() and ShopRules.trade(meta, String(pairs[i][0]), String(pairs[i][1]), pairs[i][2]):
+				if i < pairs.size() and _spend("trade", pairs.map(func(p: Array) -> String: return "%s>%s" % [p[0], p[1]]), "%s>%s" % [pairs[i][0], pairs[i][1]],
+						func() -> bool: return ShopRules.trade(meta, String(pairs[i][0]), String(pairs[i][1]), pairs[i][2])):
 					_changed()
 		"ransom":
 			var rt := RansomRules.table()
@@ -772,7 +795,7 @@ func _open_menu(kind: String) -> void:
 					if why == "gold":
 						scr.status = "Не хватает злата"
 					return
-				if not RansomRules.pay(meta, rids[i], rt):
+				if not _spend("ransom", rids, rids[i], func() -> bool: return RansomRules.pay(meta, rids[i], rt)):
 					return
 				_changed()  # saved before the scene (§3.6 step 5)
 				scr.close()
@@ -810,19 +833,156 @@ func _open_menu(kind: String) -> void:
 			scr.title = "Капище Рода — правила забега"
 			var off: Dictionary = base.get("offering", {})
 			var pays := offering_pays(meta, off)
+			# Узелок в дорогу (ТЗ-ED-01): after the first win, just above the Подношение.
+			var rp := RoadPack.table()
+			var pack := 1 if RoadPack.open(meta) and not rp.is_empty() else 0
+			# Сердечная треба (ТЗ-ED-03): right after the Узелок, same gate.
+			var tb := HeartTreba.table()
+			var treba := 1 if HeartTreba.open(meta) and not tb.is_empty() else 0
 			scr.rows_fn = func() -> Array:
 				var r := _up_rows(base, ids)
+				if pack > 0:
+					r.append(RoadPack.kapishe_row(meta, rp))
+				if treba > 0:
+					r.append(HeartTreba.kapishe_row(meta, tb))
 				for res: String in pays:
 					r.append(_offering_row(off, res))
 				return r
 			scr.pick_fn = func(i: int) -> void:
-				if i >= ids.size():
-					if i - ids.size() < pays.size() and ShopRules.make_offering(meta, off, pays[i - ids.size()]):
+				if pack > 0 and i == ids.size():
+					scr.close()
+					_open_road_pack.call_deferred(0)
+				elif treba > 0 and i == ids.size() + pack:
+					scr.close()
+					_open_treba.call_deferred(0)
+				elif i >= ids.size():
+					var j := i - ids.size() - pack - treba
+					if j < pays.size() and _spend("offering", pays, pays[j], func() -> bool: return ShopRules.make_offering(meta, off, pays[j])):
 						_changed()
-				elif ShopRules.buy_up(meta, ids[i], base):
+				elif _spend("kapishe", ids, String(ids[i]), func() -> bool: return ShopRules.buy_up(meta, ids[i], base)):
 					_changed()
 	scr.closed.connect(func() -> void: screen = null)
 	_show(scr)
+
+## Runs one base spend `act` (-> bool) and, when it went through, emits
+## Events.picked (Тема 3 / AN-01 `pick`) with what left the bank. Returns its result.
+func _spend(what: String, offered: Array, taken: String, act: Callable) -> bool:
+	var e0 := meta.embers
+	var r0 := meta.res.duplicate()
+	var ok := bool(act.call())
+	if ok:
+		var ids: Array = offered.map(func(x: Variant) -> String: return String(x))
+		Events.picked.emit(what, ids, taken, ShopRules.spent(e0, r0, meta))
+	return ok
+
+## The «Узелок в дорогу» submenu (ТЗ-ED-01) with row `sel` highlighted: a
+## bundle is packed (a packed other one refunded first), the packed one is
+## taken out (embers back). Esc goes back to the Капище.
+func _open_road_pack(sel: int) -> void:
+	var rp := RoadPack.table()
+	var ids := RoadPack.ids(rp)
+	var scr := ShopScreen.new()
+	scr.title = Loc.f("%s — один на забег", [String(rp.get("name", "Узелок в дорогу"))])
+	scr.bank_fn = func() -> String: return Loc.f("Угли %d · цена — доля углей последних забегов", [meta.embers])
+	scr.rows_fn = func() -> Array: return RoadPack.rows(meta, rp)
+	scr.sel = sel
+	scr.pick_fn = func(i: int) -> void:
+		if i >= ids.size():
+			return
+		if RoadPack.packed(meta) == ids[i]:
+			RoadPack.refund(meta)
+			_changed()
+		elif _spend("road_pack", ids, ids[i], func() -> bool: return RoadPack.buy(meta, ids[i], rp)):
+			_changed()
+	scr.closed.connect(func() -> void: screen = null)
+	_show(scr)
+
+## The «Сердечная треба» submenu (ТЗ-ED-03) with row `sel` highlighted: an
+## unlit treba is lit (hearts paid), a lit one is put out (the last step back).
+## Esc goes back to the Капище.
+func _open_treba(sel: int) -> void:
+	var tb := HeartTreba.table()
+	var ids := HeartTreba.ids(tb)
+	var scr := ShopScreen.new()
+	scr.title = Loc.f("%s — на один забег", [String(tb.get("name", "Сердечная треба"))])
+	scr.bank_fn = func() -> String: return Loc.f("Сердца %d · каждая следующая треба на сердце дороже", [int(meta.res.get(HeartTreba.res(tb), 0))])
+	scr.rows_fn = func() -> Array: return HeartTreba.rows(meta, tb)
+	scr.sel = sel
+	scr.pick_fn = func(i: int) -> void:
+		if i >= ids.size():
+			return
+		if (HeartTreba.state(meta, tb).lit as Array).has(ids[i]):
+			HeartTreba.unlight(meta, ids[i], tb)
+			_changed()
+		elif _spend("treba", ids, ids[i], func() -> bool: return HeartTreba.light(meta, ids[i], tb)):
+			_changed()
+	scr.closed.connect(func() -> void: screen = null)
+	_show(scr)
+
+## The Пряха's menu (ТЗ-LO-01 rule 4): «Кудель», then «Нити» once they open.
+func _open_dolya(sel: int) -> void:
+	var kt := KudelRules.table()
+	var threads := DolyaThreads.menu_open(meta, DolyaThreads.table())
+	var st := _station("dolya")
+	var scr := ShopScreen.new()
+	scr.title = String(named_row(st.row, meta).get("name", "Пряха") if st else "Пряха")
+	scr.bank_fn = _bank
+	scr.rows_fn = func() -> Array:
+		var n := KudelRules.pending(meta, kt)
+		var r: Array = [{ "text": "Кудель", "sub": Loc.f("ждут награды: %d", [n]) if n > 0 else "задания Пряхи и награды за них", "enabled": true, "taken": n > 0 }]
+		if threads:
+			r.append({ "text": "Нити", "sub": "Пряха спрядёт за дар", "enabled": true })
+		return r
+	scr.sel = sel
+	scr.pick_fn = func(i: int) -> void:
+		if i == 0:
+			scr.close()
+			_open_kudel.call_deferred(0)
+		elif i == 1 and threads:
+			scr.close()
+			_open_threads.call_deferred(0)
+	scr.closed.connect(func() -> void: screen = null)
+	_show(scr)
+
+## The «Кудель» list (ТЗ-LO-01): done tasks on top with «Забрать»; a pick takes
+## the reward (a Пряха word plays as a box, the menu opens again after it).
+func _open_kudel(sel: int) -> void:
+	var kt := KudelRules.table()
+	var body := KudelRules.body_of(meta.weapon)
+	var scr := ShopScreen.new()
+	scr.title = "Кудель Пряхи"
+	scr.bank_fn = func() -> String:
+		var s := KudelRules.state(meta)
+		return Loc.f("Взято наград: %d из %d · угли %d   Жар-цвет %d", [(s.claimed as Dictionary).size(), KudelRules.tasks(kt).size(), meta.embers, Legacy.fern(meta)])
+	scr.rows_fn = func() -> Array: return KudelRules.rows(meta, kt, body)
+	scr.sel = sel
+	scr.pick_fn = func(i: int) -> void:
+		var list := KudelRules.shown(meta, kt, body)
+		if i >= list.size():
+			return
+		var id := String((list[i] as Dictionary).get("id", ""))
+		var got := KudelRules.claim(meta, id, kt)
+		if got.is_empty():
+			return
+		Events.picked.emit("kudel", list.map(func(x: Dictionary) -> String: return String(x.get("id", ""))), id, {})
+		_changed()
+		print("[base] kudel claimed %s: %s" % [id, got])
+		scr.status = Loc.f("Забрано: %s", [KudelRules.reward_text(got, kt)])
+		if String(got.get("type", "")) == "line" and String(got.get("text", "")) != "":
+			scr.close()
+			_kudel_word.call_deferred(String(got.text), i)
+	scr.closed.connect(func() -> void: screen = null)
+	_show(scr)
+
+## The Пряха says a «Кудель» word (reward type line), then the list opens again.
+func _kudel_word(text: String, sel: int) -> void:
+	var box := DialogueBox.new()
+	box.speaker = String(named_row(_station("dolya").row, meta).get("name", "Пряха")) if _station("dolya") else "Пряха"
+	box.text = text
+	box.closed.connect(func() -> void:
+		screen = null
+		_open_kudel.call_deferred(sel))
+	_show(box)
 
 ## The Пряха's «Нити» menu (dolya-late-threads.md §3.7) with row `sel`
 ## highlighted: a bought thread replays its scene, an open affordable one is
@@ -840,7 +1000,8 @@ func _open_threads(sel: int) -> void:
 		if i >= list.size():
 			return
 		var id := String((list[i] as Dictionary).get("id", ""))
-		if DolyaThreads.bought(meta, id) or DolyaThreads.buy(meta, id, t):
+		if DolyaThreads.bought(meta, id) or _spend("thread", list.map(func(x: Dictionary) -> String: return String(x.get("id", ""))), id,
+				func() -> bool: return DolyaThreads.buy(meta, id, t)):
 			_changed()
 			scr.close()
 			_play_thread.call_deferred(id, i)
@@ -1102,10 +1263,17 @@ func _offering_row(off: Dictionary, res: String = "embers") -> Dictionary:
 	var p := ShopRules.offering_price(n, off)
 	var b := ShopRules.offering_bonus(n, off)
 	var nb := ShopRules.offering_bonus(n + 1, off)
+	if ShopRules.offering_full(n, off):
+		return _offering_full_row(off, n, b)
 	var sub := Loc.f("углей из забега в банк +%d%%", [roundi(b * 100.0)])
-	sub += (" → +%d%%" % roundi(nb * 100.0)) if nb > b else Loc.t(" (предел; дальше — только честь)")
+	sub += " → +%d%%" % roundi(nb * 100.0)
 	sub += Loc.f(" · подношений %d · угли %d", [n, p])
 	return { "text": Loc.t(String(off.get("name", "Подношение Роду"))), "sub": sub, "enabled": meta.embers >= p, "note": "" if meta.embers >= p else "Не хватает углей" }
+
+## The Подношение at its cap (ТЗ-ED-01): closed, «Род доволен».
+func _offering_full_row(off: Dictionary, n: int, b: float) -> Dictionary:
+	return { "text": String(off.get("name", "Подношение Роду")), "sub": Loc.f("углей из забега в банк +%d%% · подношений %d", [roundi(b * 100.0), n]),
+		"enabled": false, "note": String(off.get("full", "Род доволен")) }
 
 ## The Подношение paid in a late resource (cinder / gold): same ladder and bonus.
 func _offering_alt_row(off: Dictionary, res: String) -> Dictionary:
@@ -1114,16 +1282,24 @@ func _offering_alt_row(off: Dictionary, res: String) -> Dictionary:
 	var ok := ShopRules.can_pay(meta, cost)
 	var b := ShopRules.offering_bonus(n, off)
 	var nb := ShopRules.offering_bonus(n + 1, off)
+	if ShopRules.offering_full(n, off):
+		return _offering_full_row(off, n, b)
 	var sub := "углей из забега в банк +%d%%" % roundi(b * 100.0)
-	sub += (" → +%d%%" % roundi(nb * 100.0)) if nb > b else " (предел; дальше — только честь)"
+	sub += " → +%d%%" % roundi(nb * 100.0)
 	sub += " · отдать: " + ShopRules.cost_text(cost)
 	return { "text": "%s — %s" % [String(off.get("name", "Подношение Роду")), RunDirector.res_name(res)], "sub": sub, "enabled": ok, "note": "" if ok else "Не хватает" }
 
 ## «Пепел 4 из 6 · углей ×1.4» for the Пророк's bank line.
 func _ash_line(at: Dictionary) -> String:
 	var v: Dictionary = meta.story.get("vows", {})
-	return Loc.f("Пепел %d из %d · угли в забеге ×%.1f · лучшая победа: Пепел %d", [Ash.points_of(v, at), Ash.cap(meta.wins, at, meta.bosses_beaten()),
+	var line := Loc.f("Пепел %d из %d · угли в забеге ×%.1f · лучшая победа: Пепел %d", [Ash.points_of(v, at), Ash.cap(meta.wins, at, meta.bosses_beaten()),
 		Ash.embers_of(v, at), int(meta.story.get("ash_best", 0))])
+	# Кудель Пряхи (ТЗ-LO-01): the best Пепел won with the weapon in hand.
+	var body := KudelRules.body_of(meta.weapon)
+	var bname := String(((KudelRules.table().get("bodies", {}) as Dictionary).get(body, {}) as Dictionary).get("name", ""))
+	if bname != "":
+		line += Loc.f(" · %s: Пепел %d", [bname, int((KudelRules.state(meta).ash_body as Dictionary).get(body, 0))])
+	return line
 
 func _ash_rows(at: Dictionary, vids: Array[String]) -> Array:
 	var v: Dictionary = meta.story.get("vows", {})

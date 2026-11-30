@@ -122,6 +122,7 @@ static func for_npc(id: String, aspect: float = FRAME_ASPECT) -> Texture2D:
 	if _cache.has(key):
 		return _cache[key]
 	var img: Image = _custom_image(id)
+	var painted := img != null
 	if img == null:
 		var t := NpcSprite.portrait(id)
 		if t:
@@ -130,9 +131,28 @@ static func for_npc(id: String, aspect: float = FRAME_ASPECT) -> Texture2D:
 				img.decompress()
 	var out: Texture2D = null
 	if img != null and not img.is_empty():
-		out = crop_of(img, aspect)
+		out = bust_of(img, aspect) if painted else crop_of(img, aspect)
 	_cache[key] = out
 	return out
+
+## Crop of a painted bust portrait `tex` px (art-requests/npc-portraits/ORDER.md:
+## a square bust, face and headwear inside the central 60 % of the width): the
+## full height, `aspect` wide, centred. The head search of crop_rect is for
+## full-length sheets; on a bust facing right it centres on the back of the
+## head and cuts the face at the frame edge (NPC portraits thread 2026-11-30).
+## Pure.
+static func bust_rect(tex: Vector2, aspect: float) -> Rect2:
+	var h := tex.y
+	var w := h * aspect
+	if w > tex.x:
+		w = tex.x
+		h = w / aspect
+	return Rect2((tex.x - w) * 0.5, 0.0, w, h)
+
+## A painted bust `img` cropped by bust_rect, as a texture.
+static func bust_of(img: Image, aspect: float) -> Texture2D:
+	var r := bust_rect(Vector2(img.get_size()), aspect)
+	return ImageTexture.create_from_image(img.get_region(Rect2i(r)))
 
 ## `img` cropped to head and shoulders at `aspect`, as a texture.
 static func crop_of(img: Image, aspect: float) -> Texture2D:

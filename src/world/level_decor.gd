@@ -100,6 +100,47 @@ func _on_hero_acted(action: StringName, _power: float) -> void:
 	if w and w.player and is_instance_valid(w.player):
 		smash(w.player.strike_rects())
 
+## LR-25 (level review §7.3): how many dress pieces room `r` takes, as
+## Vector2i(min, max): spec "dress_slots" per module, "open" for a surface
+## room, "cave" under the ground, "link" for a link. Pure (tested).
+static func slot_range(r: Dictionary, sp: Dictionary) -> Vector2i:
+	var slots: Dictionary = sp.get("dress_slots", { "open": [3, 6], "cave": [2, 4], "link": [1, 2] })
+	var key := "link" if String(r.get("kind", "")) == "link" else ("cave" if int(r.get("band", 0)) > 0 else "open")
+	var lohi: Array = slots.get(key, [0, 99])
+	var mods := maxi(1, int(r.get("w", 1)) * int(r.get("h", 1)))
+	return Vector2i(int(lohi[0]) * mods, int(lohi[1]) * mods)
+
+## Pieces per floor run: `raw` (by run length) brought into [lo, hi] in
+## total. Extra pieces go to the run with the most room per piece (a run takes
+## at most one per 2 cells), cuts come off the fullest run. Pure (tested).
+static func budget(raw: Array, lens: Array, lo: int, hi: int) -> Array:
+	var out: Array = raw.duplicate()
+	var total := 0
+	for v: int in out:
+		total += v
+	while total < lo:
+		var best := -1
+		var room_best := 0.0
+		for i in out.size():
+			if int(out[i]) + 1 > int(lens[i]) / 2:
+				continue
+			var per := float(lens[i]) / float(int(out[i]) + 1)
+			if per > room_best:
+				room_best = per
+				best = i
+		if best < 0:
+			break
+		out[best] = int(out[best]) + 1
+		total += 1
+	while total > hi:
+		var most := 0
+		for i in out.size():
+			if int(out[i]) > int(out[most]):
+				most = i
+		out[most] = int(out[most]) - 1
+		total -= 1
+	return out
+
 ## Floor runs of the room: [x0 cell, x1 cell, y cell of the floor] where the
 ## two cells above are open air.
 func floor_runs() -> Array:
@@ -131,12 +172,22 @@ func _draw() -> void:
 	var every := maxi(3, int(spec.get("dress_every", 7)))
 	var hr: Array = spec.get("dress_h", [70, 150])
 	var c := lr.cell
-	var s := int(room.get("i", 0)) * 7919 + 17
+	var s := int(room.get("i", 0)) * 7919 + 17 + int(lr.level.get("seed", 0)) * 104729
+	var runs: Array = []
+	var raw: Array = []
 	for run: Array in floor_runs():
 		var n := int(run[1]) - int(run[0])
 		if n < 3:
 			continue
-		var count := maxi(0, int(floor(float(n) / every + Room._h(s + int(run[0]), 3))))
+		runs.append(run)
+		raw.append(maxi(0, int(floor(float(n) / every + Room._h(s + int(run[0]), 3)))))
+	var lens: Array = runs.map(func(r: Array) -> int: return int(r[1]) - int(r[0]))
+	var slots := slot_range(room, spec)
+	var counts := budget(raw, lens, slots.x, slots.y)
+	for ri in runs.size():
+		var run: Array = runs[ri]
+		var n := int(run[1]) - int(run[0])
+		var count := int(counts[ri])
 		for k in count:
 			var hs := s + int(run[0]) * 31 + int(run[2]) * 97 + k * 13
 			var row: Dictionary = list[int(Room._h(hs, 1) * list.size()) % list.size()]

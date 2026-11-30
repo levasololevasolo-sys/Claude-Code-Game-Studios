@@ -18,6 +18,9 @@ extends Node
 signal finished
 ## A step started (index, step) — the story check listens.
 signal step_started(i: int, step: Dictionary)
+## Music beat (audio-director AU-01): "*" at the start, "step_<i>" on each step
+## played; MusicPlayer.on_beat reads scenes.json <story_id>.music[name].
+signal beat(name: String)
 
 var world: Node
 var meta: MetaState
@@ -35,6 +38,8 @@ var needle: bool = false
 var played: Array = []
 ## Id of the navi_scenes.json scene (navi() scenes), "" for the old ones.
 var scene_id: String = ""
+## scenes.json id of a named() / first_win() scene (its `music` row), "" otherwise.
+var story_id: String = ""
 ## Speaker names / colours: navi_scenes.json first, scenes.json as fallback.
 var names: Dictionary = {}
 var colours: Dictionary = {}
@@ -56,6 +61,7 @@ static func named(p_world: Node, p_meta: MetaState, id: String, p_black: bool = 
 	var row: Dictionary = Tune.table("scenes").get(id, {})
 	var s := StoryScene.new()
 	s.name = "StoryScene_" + id
+	s.story_id = id
 	s.world = p_world
 	s.meta = p_meta
 	s.steps = row.get("steps", [])
@@ -68,6 +74,7 @@ static func named(p_world: Node, p_meta: MetaState, id: String, p_black: bool = 
 static func first_win(p_world: Node, p_meta: MetaState) -> StoryScene:
 	var row: Dictionary = Tune.table("scenes").get("first_win", {})
 	var s := StoryScene.new()
+	s.story_id = "first_win"
 	s.world = p_world
 	s.meta = p_meta
 	s.steps = row.get("steps", [])
@@ -152,6 +159,7 @@ func _ready() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
+	beat.emit("*")
 	if delay > 0.0:
 		await get_tree().create_timer(delay, false).timeout
 		if hold:
@@ -163,6 +171,7 @@ func _run() -> void:
 			continue
 		played.append(steps[i])
 		step_started.emit(i, steps[i])
+		beat.emit("step_%d" % i)
 		await play_step(steps[i])
 		# a step's own "sets" land as soon as it played (first_win: Доля names
 		# him, so his answer at step 12 is already Ждан's, not Нитка's)
@@ -211,6 +220,7 @@ func play_step(step: Dictionary) -> void:
 	var speaker := ""
 	var text := ""
 	var col := Color("#FFC94A")
+	var pid := "hero"  # whose portrait (NpcPortrait id), "" = none
 	if step.has("hero"):
 		var l := StoryRules.hero_line(StoryRules.hero_bank(), String(step.hero), meta.story.said)
 		if l.is_empty():
@@ -221,6 +231,7 @@ func play_step(step: Dictionary) -> void:
 		col = Color("#9FC6E0")
 	else:
 		var who := String(step.get("who", ""))
+		pid = who
 		speaker = String(names.get(who, who))
 		text = String(step.get("ru", ""))
 		var cs := String(colours.get(who, ""))
@@ -238,11 +249,11 @@ func play_step(step: Dictionary) -> void:
 		for o: Dictionary in step.get("options", []):
 			ids.append(String(o.get("id", "")))
 			opts.append(String(o.get("ru", "")))
-		var k := await _line(speaker, text, col, opts)
+		var k := await _line(speaker, text, col, opts, pid)
 		if k >= 0 and k < ids.size():
 			StoryRules.choose(meta, String(step.choice), String(ids[k]))
 		return
-	await _line(speaker, text, col)
+	await _line(speaker, text, col, PackedStringArray(), pid)
 
 ## The hero's name over his line: «Ждан» once hero_named is set (also over a
 ## scene that started as «Нитка»), else `fixed` (the prologue's «Страж»), else
@@ -252,10 +263,14 @@ static func hero_speaker(fixed: String, flags: Dictionary) -> String:
 		return "Ждан"
 	return fixed if fixed != "" else "Нитка"
 
-## One line in the dialogue box; returns when it closed.
-func _line(speaker: String, text: String, col: Color, options: PackedStringArray = []) -> int:
+## One line in the dialogue box; returns when it closed. `who` is the speaker's
+## navi_scenes.json id: its painted portrait (NpcPortrait) shows beside the box
+## when it has one (NPC portraits thread 2026-11-30: story scenes showed none).
+func _line(speaker: String, text: String, col: Color, options: PackedStringArray = [], who: String = "") -> int:
 	var box := DialogueBox.new()
 	box.speaker = speaker
+	if who != "":
+		box.portrait = NpcPortrait.for_npc(who)
 	box.text = text
 	box.speaker_colour = col
 	box.options = options
@@ -278,11 +293,11 @@ func _choice(step: Dictionary) -> void:
 	for o: Dictionary in step.get("choice", []):
 		labels.append(String(o.get("label", "")))
 	var hero := String(names.get("hero", "Ждан"))
-	var i := await _line(hero, "", Color("#9FC6E0"), labels)
+	var i := await _line(hero, "", Color("#9FC6E0"), labels, "hero")
 	last_choice = i
 	var o := apply_choice(step, i, meta)
 	if String(o.get("ru", "")) != "":
-		await _line(hero, String(o.ru), Color("#9FC6E0"))
+		await _line(hero, String(o.ru), Color("#9FC6E0"), PackedStringArray(), "hero")
 
 ## The cue caption shown last (checks and tests read it), null before any.
 var caption: StoryCaption

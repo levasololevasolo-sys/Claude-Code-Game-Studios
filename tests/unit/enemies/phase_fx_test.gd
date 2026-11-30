@@ -48,3 +48,13 @@ func test_burst_runs_zero_to_one_over_burst_s() -> void:
 	assert_float(PhaseFx.burst_q(r, 0.0)).is_equal(0.0)
 	assert_float(PhaseFx.burst_q(r, 0.25)).is_equal_approx(0.5, 0.001)
 	assert_float(PhaseFx.burst_q(r, 3.0)).is_equal(1.0)
+
+func test_poly_area_of_a_collapsed_shard_is_zero() -> void:
+	# the frost shard at the start of the shift: length 0, both sides on one line
+	var b := Vector2(100.0, 50.0)
+	var shard := PackedVector2Array([b + Vector2(0, 9), b, b - Vector2(0, 9)])
+	assert_float(PhaseFx.poly_area(shard)).is_equal(0.0)
+
+func test_poly_area_of_a_grown_shard() -> void:
+	var shard := PackedVector2Array([Vector2(0, 9), Vector2(10, 0), Vector2(0, -9)])
+	assert_float(PhaseFx.poly_area(shard)).is_equal_approx(90.0, 0.001)

@@ -53,7 +53,7 @@ func test_first_pack_keeps_one_member_even_over_budget() -> void:
 	var g := ThreatBudget.fit(["sentry", "sentry"], [], 0.5, false, {}, c)
 	assert_int(int(g.n)).is_equal(0)
 
-## 100 seeds of real swamp packs: every room's packs stay inside its budget
+## 100 seeds of real swamp packs (sized by level.room_mobs): every room's packs stay inside its budget
 ## (but the first member of the first pack), in the first run and the fifth.
 func test_hundred_seeds_rooms_stay_inside_the_budget() -> void:
 	var c := ThreatBudget.config()
@@ -69,7 +69,9 @@ func test_hundred_seeds_rooms_stay_inside_the_budget() -> void:
 		var spent := 0.0
 		var lone := 0.0
 		for pi in 3:
-			var size := RoomGen.pack_base(k, 1) + rng.randi_range(0, 1)
+			# LR-12: graph levels size a room's packs by level.room_mobs (sign-off §3)
+			var rg := LevelGen.mob_range("arena", (k - 1) % 3, 1, LevelGen.tuning_for(Tune.data))
+			var size := mini(rng.randi_range(rg.x, rg.y), int(Tune.data.level.get("pack_point_max", 4)))
 			var kinds: Array[String] = EnemyRoster.pack_kinds_intro(rng, size, pi, k, 1, ros.intro, table, Tune.data) \
 				if not (ros.intro as Dictionary).is_empty() else EnemyRoster.pack_kinds(rng, size, pi, k, 1, ros.roster, ros.late, table, Tune.data)
 			var f := ThreatBudget.fit(kinds, [], left, pi == 0, table, c)

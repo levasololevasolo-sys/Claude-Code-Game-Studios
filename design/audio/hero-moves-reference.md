@@ -1,4 +1,4 @@
-# Hero move sounds: reference study and foley recipes «Навь»
+# Hero move sounds: reference study and foley recipes «Chur: Last Light of Nav»
 
 Fourth pass for the hero move ids in `sfx-coverage.md` (§ Hero): `swing_<family>`, `swing_heavy`,
 `dash`, `dash_air`, `roll`, `jump`, `jump_air`, `land_light`, `land`. Replaces the synthesized

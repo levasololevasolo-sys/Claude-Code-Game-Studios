@@ -91,11 +91,33 @@ static func banner_line(om: Dictionary) -> String:
 	# QA-05: name and line are translated apart (the glued line has no row).
 	return Loc.t("Примета: %s") % Loc.t(String(om.get("name", ""))) + ((" — " + Loc.t(line)) if line != "" else "")
 
-## The moon sign at `c` (scale `k`, alpha `a`): full for «Полнолуние», else a sickle.
+## The omen sign's body: "sun" in a day location (owner 2026-11-30: day
+## locations; the sky has no moon there) unless the omen is a moon phase,
+## else "full" for «Полнолуние» and "sickle" otherwise. Pure.
+## E.g. sign_kind("sorochiy", "day") == "sun"; sign_kind("novolunie", "day") == "sickle".
+static func sign_kind(id: String, time: String) -> String:
+	if id == "polnolunie":
+		return "full"
+	if time == "day" and id != "novolunie":
+		return "sun"
+	return "sickle"
+
+## The omen sign at `c` (scale `k`, alpha `a`): a sun by day, else the moon
+## (full for «Полнолуние», a sickle otherwise).
 func _moon(c: Vector2, k: float, a: float, id: String) -> void:
+	var w := RoosterHut.world_of(self) as World
+	var kind := sign_kind(id, w.time_of_day if w else TimeOfDay.DEFAULT)
+	if kind == "sun":
+		for i in 8:
+			var d := Vector2.from_angle(TAU * float(i) / 8.0)
+			draw_line(c + d * 17.0 * k, c + d * 27.0 * k, Color(INK, a), 6.0 * k, true)
+			draw_line(c + d * 18.0 * k, c + d * 25.0 * k, Color("#ffd36a", a), 3.0 * k, true)
+		draw_circle(c, 16.0 * k, Color(INK, a))
+		draw_circle(c, 13.0 * k, Color("#ffe08a", a))
+		return
 	draw_circle(c, 22.0 * k, Color(INK, a))
 	draw_circle(c, 18.0 * k, Color("#e8e4ff", a))
-	if id != "polnolunie":
+	if kind != "full":
 		draw_circle(c + Vector2(9, -4) * k, 16.0 * k, Color(0.05, 0.05, 0.1, a))
 
 func _draw_event(sz: Vector2) -> void:

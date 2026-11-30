@@ -106,3 +106,19 @@ func test_on_room_tiers_4_5_and_their_lairs() -> void:
 		assert_str(m.current).is_equal("boss_" + String(_loc(tier).boss))
 		m.on_boss_killed()
 		assert_str(m.current).is_equal(["", "", "", "", "bridge", "koschei"][tier])
+
+## «Тема 6» (audit 2026-11-30): the final boss's death stops the theme (the
+## victory scenes bring their own, AU-01), and the location's underground stem
+## must not come back under them.
+func test_final_boss_death_leaves_the_victory_silent() -> void:
+	var m: MusicPlayer = auto_free(MusicScript.new())
+	add_child(m)
+	m.cfg = _music()
+	var d: FakeDirector = auto_free(FakeDirector.new())
+	d.run.tier = 5
+	d.row = _loc(5)
+	m.on_room("lair", d)
+	assert_str(m.current).is_equal("boss_koschei")
+	m.on_boss_killed(String(m.cfg.get("final_boss", "koschei")))
+	assert_str(m.current).is_not_equal("koschei")
+	assert_bool(m.under).override_failure_message("cave stem back under the win").is_false()

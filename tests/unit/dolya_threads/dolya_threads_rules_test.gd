@@ -145,10 +145,23 @@ func test_codex_entry_of_a_bought_thread_has_the_hero_line() -> void:
 	assert_str(String(e[0].text)).ends_with("Калинов мост · за дар Пряхе")
 
 func test_station_kind_turns_to_threads_after_gorynych() -> void:
+	# Before any run: talk, then «Нити» alone after Горыныч (no Кудель yet).
 	var row := { "id": "dolya", "kind": "talk", "menu": "threads" }
-	assert_str(Base.station_kind(row, _meta(0))).is_equal("talk")
-	assert_str(Base.station_kind(row, _meta(1))).is_equal("threads")
+	var first := _meta(0)
+	first.runs = 0
+	assert_str(Base.station_kind(row, first)).is_equal("talk")
+	var gor := _meta(1)
+	gor.runs = 0
+	assert_str(Base.station_kind(row, gor)).is_equal("threads")
 	assert_str(Base.station_kind({ "id": "potap", "kind": "armor" }, _meta(5))).is_equal("armor")
+
+func test_station_kind_is_the_dolya_menu_after_a_run() -> void:
+	# Кудель Пряхи (ТЗ-LO-01): from the second visit the Пряха has her menu
+	# (Кудель, plus Нити after Горыныч); its «⟡» still follows the threads.
+	var row := { "id": "dolya", "kind": "talk", "menu": "threads" }
+	assert_str(Base.station_kind(row, _meta(0))).is_equal("dolya")
+	assert_str(Base.station_kind(row, _meta(1))).is_equal("dolya")
+	assert_bool(StationMarks.affordable("dolya", _meta(1, 1000, 100), Tune.table("base"), Tune.table("armor"))).is_true()
 
 func test_station_mark_lights_only_for_an_affordable_open_thread() -> void:
 	var base := Tune.table("base")

@@ -40,6 +40,8 @@ func build(vis: Dictionary, ground: float, top: float) -> void:
 	built_ground = ground
 	var g: Variant = vis.get("grade", null)
 	grade = g if g is Dictionary else VisualLook.grade(Tune.table("visuals").get("layer_grade", {}))
+	# The style resolved for its time of day names the sky body (TimeOfDay.resolve).
+	sky_body = String(vis.get("sky_body", sky_body))
 	var fog := Color(String(vis.get("fog", "#3e5878")))
 	var layers: Array = vis.get("layers", [])
 	for i in layers.size():
@@ -56,6 +58,13 @@ func build(vis: Dictionary, ground: float, top: float) -> void:
 		par.add_child(holder)
 		var tex_path := String(spec.get("tex", ""))
 		var variants := _existing(spec.get("tex_list", []))
+		if String(spec.get("kind", "")) == "moon":
+			if not _moon(par, holder, spec, ground):
+				par.free()
+				continue
+			add_child(par)
+			layer_info.append({ "par": par, "holder": holder, "base_y": holder.position.y, "sy": par.scroll_scale.y, "scale": s })
+			continue
 		if not variants.is_empty():
 			_variants(par, holder, spec, variants, ground, i)
 		elif tex_path != "" and ResourceLoader.exists(tex_path):
@@ -78,7 +87,7 @@ func build(vis: Dictionary, ground: float, top: float) -> void:
 			p.top = top
 			p.layer_seed = i * 101 + 7
 			holder.add_child(p)
-		_grade(par, holder)
+		_grade(par, holder, spec)
 		add_child(par)
 		layer_info.append({ "par": par, "holder": holder, "base_y": holder.position.y, "sy": par.scroll_scale.y, "scale": s })
 	var rs: Variant = vis.get("rays", null)
@@ -93,10 +102,11 @@ func build(vis: Dictionary, ground: float, top: float) -> void:
 		move_child(rays, rz)
 
 ## Grades a painted layer with `grade` (the style's resolved grade: layer_grade,
-## the look and the time of day; А-2 quiet background); procedural painters keep
-## their own material. tint multiplies the layer (a night layer warmed for day).
-func _grade(par: Parallax2D, holder: Node2D) -> void:
-	var g: Dictionary = grade
+## the look and the time of day; А-2 quiet background) under the layer's own
+## "grade" keys; procedural painters keep their own material. tint multiplies
+## the layer (a night layer warmed for day).
+func _grade(par: Parallax2D, holder: Node2D, spec: Dictionary = {}) -> void:
+	var g: Dictionary = layer_grade(spec, grade)
 	if g.is_empty() or not ResourceLoader.exists(GRADE_SHADER):
 		return
 	var m := ShaderMaterial.new()
@@ -104,8 +114,7 @@ func _grade(par: Parallax2D, holder: Node2D) -> void:
 	for k: String in ["sat", "contrast", "pivot", "bright", "hue_from", "hue_w", "hue_shift"]:
 		if g.has(k):
 			m.set_shader_parameter(k, float(g[k]))
-	if g.has("tint"):
-		m.set_shader_parameter("tint", Color(String(g.tint)))
+	_tint(m, g)
 	_haze(m, g, par.scroll_scale.x)
 	par.material = m
 	holder.use_parent_material = true
@@ -113,13 +122,35 @@ func _grade(par: Parallax2D, holder: Node2D) -> void:
 		if c is Sprite2D and (c as Sprite2D).material == null:
 			(c as Sprite2D).use_parent_material = true
 
+## The grade of one layer: visuals.json "layer_grade", the active look's
+## "grade" over it, then the layer's own "grade" (and, under a look, its
+## "grade_<look>") over that, so each depth can take its own haze and brightness.
+static func layer_grade(spec: Dictionary, base: Dictionary = {}) -> Dictionary:
+	var g := base if not base.is_empty() else VisualLook.grade(Tune.table("visuals").get("layer_grade", {}))
+	g = VisualLook.merged(g, spec.get("grade", {}))
+	var look := VisualLook.current_name()
+	if look != "":
+		g = VisualLook.merged(g, spec.get("grade_" + look, {}))
+	return g
+
 ## Sets the grade's haze on `m`: grade.haze × (1 − scroll) so far layers (small
 ## scroll scale) take more of grade.haze_col (look presets; 0 = none).
 static func _haze(m: ShaderMaterial, g: Dictionary, scroll: float) -> void:
-	if not g.has("haze"):
+	if not g.has("haze") and not g.has("haze_layer"):
 		return
-	m.set_shader_parameter("haze", haze_for(float(g.haze), scroll))
+	# haze_layer (a layer's own grade): this layer's haze as is, not by depth.
+	var h := float(g.haze_layer) if g.has("haze_layer") else haze_for(float(g.haze), scroll)
+	m.set_shader_parameter("haze", h)
 	m.set_shader_parameter("haze_col", Color(String(g.get("haze_col", "#8c8cd0"))))
+
+## Sets the grade's "tint" on `m`, if any: a colour string (time of day) or
+## [r, g, b] channel multipliers (a layer's own grade).
+static func _tint(m: ShaderMaterial, g: Dictionary) -> void:
+	var t: Variant = g.get("tint")
+	if t is Array and (t as Array).size() == 3:
+		m.set_shader_parameter("tint", Color(float(t[0]), float(t[1]), float(t[2])))
+	elif t is String:
+		m.set_shader_parameter("tint", Color(String(t)))
 
 ## Haze of a layer scrolling at `scroll` (1 = moves with the world). Pure.
 static func haze_for(haze: float, scroll: float) -> float:
@@ -227,18 +258,17 @@ const TILE_SHADER: String = "res://assets/shaders/backdrop_tile.gdshader"
 
 ## Material of one tile look: the А-2 grade plus mirroring with the feathered
 ## seam kept on the left (backdrop_tile.gdshader). Null when the shader is missing.
-func _tile_mat(flip: bool, feather: float) -> ShaderMaterial:
+func _tile_mat(flip: bool, feather: float, scroll: float = 0.5, spec: Dictionary = {}) -> ShaderMaterial:
 	if not ResourceLoader.exists(TILE_SHADER):
 		return null
 	var m := ShaderMaterial.new()
 	m.shader = load(TILE_SHADER) as Shader
-	var g: Dictionary = grade if not grade.is_empty() else VisualLook.grade(Tune.table("visuals").get("layer_grade", {}))
+	var g: Dictionary = layer_grade(spec, grade)
 	for key: String in ["sat", "contrast", "pivot", "bright", "hue_from", "hue_w", "hue_shift"]:
 		if g.has(key):
 			m.set_shader_parameter(key, float(g[key]))
-	if g.has("tint"):
-		m.set_shader_parameter("tint", Color(String(g.tint)))
-	_haze(m, g, 0.5)
+	_tint(m, g)
+	_haze(m, g, scroll)
 	m.set_shader_parameter("flip", flip)
 	m.set_shader_parameter("feather", feather)
 	return m
@@ -256,7 +286,9 @@ func _variants(par: Parallax2D, holder: Node2D, spec: Dictionary, paths: Array, 
 	var ov := float(spec.get("tex_overlap", 0.0)) * k
 	var tw := float((texs[0] as Texture2D).get_width()) * k - ov
 	var span := strip_width(level_width, par.scroll_scale.x)
-	var count := int(ceil((span + ov) / tw)) + 1
+	# A spare tile at each end of the strip: the camera must never see where
+	# the first or the last tile ends (a straight edge down the frame).
+	var count := int(ceil((span + ov) / tw)) + 3
 	par.repeat_size = Vector2(0.0, 0.0)
 	var vary: Dictionary = Tune.table("visuals").get("backdrop_vary", {})
 	var mirror := bool(vary.get("mirror", false))
@@ -265,8 +297,8 @@ func _variants(par: Parallax2D, holder: Node2D, spec: Dictionary, paths: Array, 
 	var feather := float(spec.get("tex_overlap", 0.0)) / maxf(float((texs[0] as Texture2D).get_width()), 1.0)
 	var mats: Array = [null, null]
 	if mirror:
-		mats = [_tile_mat(false, feather), _tile_mat(true, feather)]
-	var x := -ov
+		mats = [_tile_mat(false, feather, par.scroll_scale.x, spec), _tile_mat(true, feather, par.scroll_scale.x, spec)]
+	var x := -ov - tw
 	for j in count:
 		var tex: Texture2D = texs[looks[j].x]
 		var spr := Sprite2D.new()
@@ -288,3 +320,104 @@ var level_width: float = 0.0
 ## (layer point = world − cam·(1 − s)). Pure (tested).
 static func strip_width(w: float, s: float) -> float:
 	return maxf(w - HALF_VIEW.x * 2.0, 0.0) * s + HALF_VIEW.x * 2.0 + 400.0
+
+
+## Camera centre x when the level starts (LevelBackdrop sets it before build);
+## the moon layer is placed on screen for this camera.
+var start_x: float = HALF_VIEW.x
+## Moons laid by _moon: [{node: Sprite2D at the moon centre, r: radius px}],
+## for the darkness to open a moonlit spot (LevelBackdrop.MoonLights).
+var moons_at: Array = []
+## What the "moon" layer shows (time of day, thread «Убрать тьму»): "moon",
+## "sun" (visuals.json "sun" block over the layer's own optional "sun" keys)
+## or "none". build() takes the resolved style's "sky_body" (TimeOfDay.resolve);
+## without one it keeps this value.
+var sky_body: String = "moon"
+
+const VIEW_W: float = 1280.0
+
+## Layer x that puts a point at screen share `sx` (0 left, 1 right; base view
+## VIEW_W world px wide) when the camera centre is at `cam_x`, on a Parallax2D
+## of scroll `s` (draw x = layer x + (cam − HALF_VIEW.x)·(1 − s)). Pure (tested).
+static func moon_layer_x(sx: float, cam_x: float, s: float) -> float:
+	return HALF_VIEW.x + s * (cam_x - HALF_VIEW.x) + (sx - 0.5) * VIEW_W
+
+## The location's one moon (LR-30, visuals.json layer kind "moon"): moon.webp
+## on its own nearly still layer, `size` px across, at screen share `x` when the
+## level starts and `y` px above the floor, with additive halo rings
+## (visuals.json "moon_halo"). False when the image is missing.
+## The sky body spec of a moon layer for `body`: the layer itself for the
+## moon, the visuals.json "sun" block with the layer's "sun" keys over it for
+## the sun (the moon's x and scale stay), {} for "none". Pure.
+static func sky_body_spec(spec: Dictionary, body: String, sun_defaults: Dictionary) -> Dictionary:
+	match body:
+		"none":
+			return {}
+		"sun":
+			var out := sun_defaults.duplicate()
+			out.erase("_note")
+			for k: String in ["x", "y", "scale", "kind"]:
+				if spec.has(k) and not out.has(k):
+					out[k] = spec[k]
+			var own: Variant = spec.get("sun", {})
+			if own is Dictionary:
+				out.merge(own as Dictionary, true)
+			return out
+	return spec
+
+func _moon(par: Parallax2D, holder: Node2D, spec: Dictionary, ground: float) -> bool:
+	spec = sky_body_spec(spec, sky_body, Tune.table("visuals").get("sun", {}))
+	var path := String(spec.get("tex", ""))
+	if path == "" or not ResourceLoader.exists(path):
+		return false
+	par.repeat_size = Vector2.ZERO
+	# The moon holds its place on screen up and down too (no softened vertical
+	# parallax), so a high or low camera never loses it.
+	par.scroll_scale.y = par.scroll_scale.x
+	var cref := Vector2(HALF_VIEW.x, ground + CAM_REF_DY)
+	holder.position = -(cref - HALF_VIEW) * (Vector2.ONE - par.scroll_scale)
+	var tex := load(path) as Texture2D
+	var size := float(spec.get("size", 150.0))
+	var at := Vector2(moon_layer_x(float(spec.get("x", 0.72)), start_x, par.scroll_scale.x), ground + float(spec.get("y", -480.0)))
+	var hs: Dictionary = Tune.table("visuals").get("moon_halo", {})
+	var col := Color(String(spec.get("glow", "#f2e6cf")))
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	var r := size * 0.5
+	for ring: Array in hs.get("rings", []):
+		var h := Sprite2D.new()
+		h.texture = halo_texture()
+		h.material = mat
+		h.position = at
+		h.scale = Vector2.ONE * (r * float(ring[0]) * 2.0 / 256.0)
+		h.modulate = Color(col, float(ring[1]) * float(spec.get("halo_k", 1.0)))
+		holder.add_child(h)
+	var spr := Sprite2D.new()
+	spr.texture = tex
+	spr.position = at
+	spr.scale = Vector2.ONE * (size / float(maxi(tex.get_width(), 1)) * 1.15)
+	spr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	# "bright" lifts the disc past its painted white (a pale moon over a light sky).
+	var mb := float(spec.get("bright", 1.0))
+	var mm := Color(String(spec.get("tex_mod", "#ffffff")))
+	spr.modulate = Color(mm.r * mb, mm.g * mb, mm.b * mb, mm.a)
+	holder.add_child(spr)
+	moons_at.append({ "node": spr, "r": r })
+	return true
+
+static var _halo_tex: GradientTexture2D
+
+## A soft radial glow, white in the centre, clear at the edge.
+static func halo_texture() -> GradientTexture2D:
+	if _halo_tex == null:
+		var g := Gradient.new()
+		g.offsets = PackedFloat32Array([0.0, 0.18, 0.45, 1.0])
+		g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.55), Color(1, 1, 1, 0.14), Color(1, 1, 1, 0)])
+		_halo_tex = GradientTexture2D.new()
+		_halo_tex.gradient = g
+		_halo_tex.fill = GradientTexture2D.FILL_RADIAL
+		_halo_tex.fill_from = Vector2(0.5, 0.5)
+		_halo_tex.fill_to = Vector2(1.0, 0.5)
+		_halo_tex.width = 256
+		_halo_tex.height = 256
+	return _halo_tex

@@ -18,6 +18,12 @@
 ## the beat / bar of the theme, and duck the themes (the Theme bus, which sends
 ## into Music) by the stinger's duck_db while they sound.
 ## Two players cross-fade between themes. Everything ends on the Music bus.
+## Story scenes (audio-director AU-01): scenes.json <scene>.music maps the
+## scene's beats to themes (on_scene / on_beat, the bridge motif of the prologue
+## and the finale); while one runs the cave stem is not polled.
+## The Навь layer (AU-02): a third player, mus_navi_layer on the MusicNavi bus
+## (sends into Music; chorus + distortion), under the location and boss themes
+## once Navi.level > 0, its level and colour from navi.json audio.bands.
 class_name MusicPlayer
 extends Node
 
@@ -26,6 +32,8 @@ const SILENT_DB: float = -60.0
 ## Sub-bus of Music the themes play on (ducked under the stingers).
 const THEME_BUS: StringName = &"Theme"
 const MUSIC_BUS: StringName = &"Music"
+## Sub-bus of Music the Навь layer plays on (AU-02).
+const NAVI_BUS: StringName = &"MusicNavi"
 ## Stems of a theme row in AudioStreamSynchronized order (absent ones skipped).
 const STEMS: Array[String] = ["file", "cave", "fight", "p2"]
 ## Events that play a stinger (audio.json music.events maps them to ids); each
@@ -71,6 +79,18 @@ var _hush_from: String = ""
 ## One fade tween per player: a player reused before its fade-out ended must not
 ## be stopped by that old tween.
 var _fades: Array[Tween] = [null, null]
+## scenes.json id of the story scene the music follows, "" = none (AU-01).
+var scene: String = ""
+## navi.json `audio` (AU-02 bands, fades, omen boost).
+var navi_cfg: Dictionary = {}
+## Виток the layer follows; -1 = Navi.level (checks and tests set it).
+var navi_level: int = -1
+## True while the Навь layer is up.
+var navi_on: bool = false
+## Band row of the layer now ({} = off).
+var navi_row: Dictionary = {}
+var _navi: AudioStreamPlayer
+var _navi_tw: Tween
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -86,9 +106,16 @@ func _ready() -> void:
 	_stg = AudioStreamPlayer.new()
 	_stg.bus = MUSIC_BUS
 	add_child(_stg)
+	if navi_cfg.is_empty():
+		navi_cfg = (Navi.table().get("audio", {}) as Dictionary)
+	ensure_navi_bus()
+	_navi = AudioStreamPlayer.new()
+	_navi.bus = NAVI_BUS if AudioServer.get_bus_index(NAVI_BUS) >= 0 else MUSIC_BUS
+	_navi.volume_db = SILENT_DB
+	add_child(_navi)
 
 func _exit_tree() -> void:
-	for p: AudioStreamPlayer in _players + ([_stg] if _stg else []):
+	for p: AudioStreamPlayer in _players + ([_stg] if _stg else []) + ([_navi] if _navi else []):
 		p.stop()
 		p.stream = null
 	_streams.clear()
@@ -125,6 +152,35 @@ static func lair_boss(loc: Dictionary, row: Dictionary, c: Dictionary) -> String
 	if (c.get("tracks", {}) as Dictionary).has("boss_" + here):
 		return here
 	return boss
+
+## Theme of beat `beat` of a scenes.json row (AU-01): its music[beat], "keep"
+## when the row has no music for it (the music goes on), "" = silence.
+static func scene_theme(row: Dictionary, beat: String) -> String:
+	var m: Variant = row.get("music", {})
+	if not m is Dictionary:
+		return "keep"
+	return String((m as Dictionary).get(beat, "keep"))
+
+## Cross-fade (s) into beat `beat` of a scenes.json row: music_fade[beat], else
+## `fallback` (music.scene_fade).
+static func scene_fade_of(row: Dictionary, beat: String, fallback: float) -> float:
+	var f: Variant = row.get("music_fade", {})
+	return float((f as Dictionary).get(beat, fallback)) if f is Dictionary else fallback
+
+## Band row of the Навь layer at виток `level` (AU-02): the last of `bands`
+## (ascending `from`) with from <= level; {} below the first (виток 0: no layer).
+static func navi_band(level: int, bands: Array) -> Dictionary:
+	var out: Dictionary = {}
+	for b: Variant in bands:
+		if b is Dictionary and int((b as Dictionary).get("from", 1)) <= level:
+			out = b
+	return out
+
+## Pitch of the Навь layer (written on C) for a theme root of `root` semitones
+## from C, brought to the nearest octave (-6..+5): 2^(r/12).
+static func navi_pitch(root: float) -> float:
+	var r := fposmod(root + 6.0, 12.0) - 6.0
+	return pow(2.0, r / 12.0)
 
 ## True when the room holding the hero is underground (LevelGen depth band != 0).
 static func is_under(level: Dictionary, room_i: int) -> bool:
@@ -218,6 +274,28 @@ static func ensure_theme_bus() -> void:
 	AudioServer.set_bus_name(i, THEME_BUS)
 	AudioServer.set_bus_send(i, MUSIC_BUS)
 
+## Adds the MusicNavi bus (sends into Music, a chorus and a distortion, both
+## idle) when the layout lacks it (AU-02). Safe to call again.
+static func ensure_navi_bus() -> void:
+	if AudioServer.get_bus_index(MUSIC_BUS) < 0:
+		return
+	var bi := AudioServer.get_bus_index(NAVI_BUS)
+	if bi < 0:
+		AudioServer.add_bus(AudioServer.get_bus_index(MUSIC_BUS))
+		bi = AudioServer.get_bus_index(MUSIC_BUS) - 1
+		AudioServer.set_bus_name(bi, NAVI_BUS)
+		AudioServer.set_bus_send(bi, MUSIC_BUS)
+	if _bus_effect(bi, "AudioEffectChorus") == null:
+		var ch := AudioEffectChorus.new()
+		ch.wet = 0.0
+		AudioServer.add_bus_effect(bi, ch)
+	if _bus_effect(bi, "AudioEffectDistortion") == null:
+		var ds := AudioEffectDistortion.new()
+		ds.drive = 0.0
+		ds.mode = AudioEffectDistortion.MODE_OVERDRIVE
+		AudioServer.add_bus_effect(bi, ds)
+		AudioServer.set_bus_effect_enabled(bi, AudioServer.get_bus_effect_count(bi) - 1, false)
+
 ## A-07: the Music compressor keyed by SFX (last on Music), the Master glue
 ## compressor and hard limiter (last on Master), values from audio.json `mix`.
 ## Adds what is missing, keeps the compressor last; safe to call again.
@@ -258,6 +336,14 @@ static func _apply_comp(c: AudioEffectCompressor, d: Dictionary) -> void:
 	c.sidechain = StringName(String(d.get("sidechain", "")))
 
 ## Removes the first effect of class `cls` from bus `bi` and returns it (null if none).
+## First effect of class `cls` on bus `bi` (left in place), null if none.
+static func _bus_effect(bi: int, cls: String) -> AudioEffect:
+	for k in AudioServer.get_bus_effect_count(bi):
+		var e := AudioServer.get_bus_effect(bi, k)
+		if e.is_class(cls):
+			return e
+	return null
+
 static func _take_effect(bi: int, cls: String) -> AudioEffect:
 	for k in AudioServer.get_bus_effect_count(bi):
 		var e := AudioServer.get_bus_effect(bi, k)
@@ -271,16 +357,119 @@ static func _take_effect(bi: int, cls: String) -> AudioEffect:
 ## Main menu on screen.
 func on_title() -> void:
 	_director = null
+	scene = ""
+	_navi_to({})
 	play_theme("title")
 
 ## The base (застава) entered.
 func on_base() -> void:
 	_director = null
+	scene = ""
+	_navi_to({})
 	play_theme("base")
+
+## A story scene of scenes.json started (AU-01): its music["*"] plays. A scene
+## without music changes nothing (old behaviour, AU-01 edge case 6).
+func on_scene(scene_id: String) -> void:
+	on_beat(scene_id, "*")
+
+## Beat `beat` of scene `scene_id` reached: music[beat] over scene_fade s
+## ("keep" / none = nothing changes, "" = silence, the ambient stays). The Навь
+## layer and the cave stem rest while a scene with music runs.
+func on_beat(scene_id: String, beat: String) -> void:
+	var row: Dictionary = Tune.table("scenes").get(scene_id, {})
+	var key := scene_theme(row, beat)
+	if key == "keep":
+		return
+	scene = scene_id
+	_navi_to({})
+	_set_under(false, 0.01)
+	play_theme(key, scene_fade_of(row, beat, float(cfg.get("scene_fade", 2.0))))
+
+## A story scene ended: nothing changes, the next stage sets the music
+## (on_room, on_base, another on_scene or the run summary).
+func on_scene_end() -> void:
+	pass
+
+## The run summary opened (AU-01 rule 8): a win plays stg_run_win here; over the
+## finale / base themes it ducks them by summary_duck_db instead of stopping them.
+func on_summary(outcome: String) -> void:
+	scene = ""
+	_navi_to({})
+	if outcome != "win":
+		return
+	var id := stinger_for(cfg, "run_win")
+	if current in ["finale", "base"]:
+		var row := stinger_row(cfg, id).duplicate()
+		if not row.is_empty():
+			row.erase("stop")
+			row["duck_db"] = float(cfg.get("summary_duck_db", -9.0))
+			stinger(id, row)
+			return
+	stinger(id)
+
+## The omen post of a boss law rose (AU-02 rule 6): the Навь layer comes up by
+## omen_boost_db for `t` s.
+func on_omen(t: float) -> void:
+	if not navi_on or _navi == null:
+		return
+	var base := float(navi_row.get("db", SILENT_DB))
+	var up := base + float(navi_cfg.get("omen_boost_db", 6.0))
+	if _navi_tw != null and _navi_tw.is_valid():
+		_navi_tw.kill()
+	_navi_tw = create_tween()
+	_navi_tw.tween_property(_navi, "volume_db", up, 0.3)
+	_navi_tw.tween_interval(maxf(0.0, t - 0.6))
+	_navi_tw.tween_property(_navi, "volume_db", base, 0.3)
+
+## Виток the Навь layer follows (navi_level, else Navi.level).
+func _level() -> int:
+	return navi_level if navi_level >= 0 else Navi.level
+
+## Brings the Навь layer to band `row` ({} = off) at the pitch of the theme now.
+func _navi_to(row: Dictionary) -> void:
+	if _navi == null:
+		return
+	var was := navi_on
+	navi_on = not row.is_empty()
+	navi_row = row
+	if _navi_tw != null and _navi_tw.is_valid():
+		_navi_tw.kill()
+	if not navi_on:
+		if was and _navi.playing:
+			_navi_tw = create_tween()
+			_navi_tw.tween_property(_navi, "volume_db", SILENT_DB, float(navi_cfg.get("fade_out", 2.0)))
+			_navi_tw.tween_callback(_navi.stop)
+		return
+	var bi := AudioServer.get_bus_index(NAVI_BUS)
+	if bi >= 0:
+		var ch := _bus_effect(bi, "AudioEffectChorus") as AudioEffectChorus
+		if ch != null:
+			ch.wet = clampf(float(row.get("wet", 0.0)), 0.0, 1.0)
+		var drive := float(row.get("drive", 0.0))
+		for k in AudioServer.get_bus_effect_count(bi):
+			var ds := AudioServer.get_bus_effect(bi, k) as AudioEffectDistortion
+			if ds != null:
+				ds.drive = clampf(drive, 0.0, 1.0)
+				AudioServer.set_bus_effect_enabled(bi, k, drive > 0.0)
+	_navi.pitch_scale = navi_pitch(float(DarkAudio.key_for({ "keys": keys }, current).root))
+	if _navi.stream == null:
+		var path := file_path(String(navi_cfg.get("file", "mus_navi_layer")))
+		if not ResourceLoader.exists(path):
+			return
+		_navi.stream = load(path) as AudioStream
+		if _navi.stream is AudioStreamOggVorbis:
+			(_navi.stream as AudioStreamOggVorbis).loop = true
+	if not _navi.playing:
+		_navi.volume_db = SILENT_DB
+		_navi.play()
+	_navi_tw = create_tween()
+	_navi_tw.tween_property(_navi, "volume_db", float(row.get("db", SILENT_DB)), float(navi_cfg.get("fade_in", 3.0)))
 
 ## RunDirector.room_started.
 func on_room(stage: String, dir: Node) -> void:
 	_director = weakref(dir) if stage != "base" else null
+	scene = ""
 	_boss_down = false
 	miniboss = false
 	hushed = false
@@ -292,13 +481,23 @@ func on_room(stage: String, dir: Node) -> void:
 	var row: Dictionary = dir.call("loc_row") if dir != null and dir.has_method("loc_row") else loc
 	play_theme(theme_for(stage, loc_theme(loc), lair_boss(loc, row, cfg), false, cfg))
 	_set_under(false, 0.01)
+	# AU-02: the Навь layer under the rooms of a run (not the base / the rest stop)
+	var lv := _level()
+	_navi_to(navi_band(lv, navi_cfg.get("bands", [])) if lv > 0 and not stage in ["base", "haven"] else {})
 
 ## A boss fell: stg_boss_down (stg_run_win for the last one, music.final_boss),
 ## and the battle theme gives way to the location's underground stem.
 func on_boss_killed(boss_id: String = "") -> void:
 	_boss_down = true
 	if boss_id != "" and boss_id == String(cfg.get("final_boss", "koschei")):
-		on_run_win()
+		# the run is won: stg_boss_down now, stg_run_win waits for the run summary
+		# (AU-01 rule 8); no location stem under the victory scenes (Тема 6), whose
+		# own music (scenes.json "*") comes in over scene_fade
+		on_boss_down()
+		play_theme("", float(cfg.get("scene_fade", 2.0)))
+		_set_under(false, 0.01)
+		_navi_to({})
+		return
 	else:
 		on_boss_down()
 	if current.begins_with("boss_"):
@@ -436,8 +635,9 @@ func play_theme(key: String, fade: float = -1.0) -> void:
 ## Plays stinger `id` (music.stingers) on the stinger player, quantized to the
 ## theme's beat / bar, transposed to its key when `tonal`; the themes duck by
 ## duck_db for its length (stop = the theme stops for good). Unknown id / file: no-op.
-func stinger(id: String) -> void:
-	var row := stinger_row(cfg, id)
+## `over` replaces the stinger's row (on_summary: a duck in place of the stop).
+func stinger(id: String, over: Dictionary = {}) -> void:
+	var row := over if not over.is_empty() else stinger_row(cfg, id)
 	if row.is_empty() or _stg == null or not is_inside_tree():
 		return
 	var path := file_path(String(row.get("file", id)))
@@ -606,7 +806,7 @@ func _process(dt: float) -> void:
 		return
 	_poll_t = float(cfg.get("poll", 0.3))
 	var d: Node = _director.get_ref() as Node
-	if d == null or current.begins_with("boss_"):
+	if d == null or current.begins_with("boss_") or scene != "":
 		return
 	var w: Object = d.get("world")
 	var lr: Object = w.get("level_room") if w != null else null

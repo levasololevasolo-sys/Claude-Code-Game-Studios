@@ -44,8 +44,15 @@ var _step_ph: int = 0
 var _director: WeakRef = null
 var _enemies: Array[WeakRef] = []
 var _enemy_st: Dictionary = {}
+## instance id -> [kind_id seen, sound key, skin pitch] (reskins sound like their base, SN-01)
+var _kind_snd: Dictionary = {}
+var _steal_prios: Array = []  # reused by _free_player, no per-call allocation
+var _steal_ages: Array = []
 var _charge: float = 0.0
 var _embers: int = -1
+## Ticks (ms) of the last LootFx ember burst: its motes ring ember_pickup on
+## arrival, so the embers poll keeps quiet for a moment (loot-and-chests §3.1).
+var fx_embers_ms: int = -100000
 ## {ref: WeakRef, prop: String, last: Variant, kind: String} for polled `near` / phase props.
 var _watch: Array[Dictionary] = []
 ## {ref: WeakRef, cfg: Dictionary, hover: Variant, tab: int} for open screens.
@@ -131,6 +138,39 @@ static func lookup(cfg: Dictionary, table: String, key: String) -> String:
 static func state_sound(cfg: Dictionary, kind: String, st: String) -> String:
 	return String(((cfg.get("states", {}) as Dictionary).get(kind, {}) as Dictionary).get(st, ""))
 
+## Sound key of an enemy for config table `table` ("states" / "deaths"): its own
+## id when the table has a row for it, else its enemies.json `base` (a reskin
+## plays the sounds of its base enemy, ТЗ-SN-01), else the id itself.
+## Example: sound_kind(cfg, "states", "polkan", "crawler") -> "crawler".
+static func sound_kind(cfg: Dictionary, table: String, kind_id: String, base: String) -> String:
+	if base == "" or (cfg.get(table, {}) as Dictionary).has(kind_id):
+		return kind_id
+	return base
+
+## Pitch multiplier of a reskin over its base's sounds (audio.json skin_pitch, 1.0 by default).
+static func skin_pitch(cfg: Dictionary, kind_id: String) -> float:
+	return float((cfg.get("skin_pitch", {}) as Dictionary).get(kind_id, 1.0))
+
+## Priority of a sound row (audio.json `prio` 0..3, else `default_prio`), ТЗ-SN-04.
+## 3 = telegraphs and hits on the hero, 2 = hero hits and deaths, 1 = the rest, 0 = steps and ticks.
+static func prio_of(cfg: Dictionary, id: String) -> int:
+	var row: Dictionary = (cfg.get("sounds", {}) as Dictionary).get(id, {})
+	return clampi(int(row.get("prio", cfg.get("default_prio", 1))), 0, 3)
+
+## Which busy player a new sound of priority `new_prio` may take over, ТЗ-SN-04:
+## the lowest priority one, the one playing longest among equals; -1 when every
+## busy player plays something more important (the new sound is dropped).
+## Example: steal_index([3, 0, 0], [1.0, 0.2, 0.5], 2) -> 2.
+static func steal_index(prios: Array, ages: Array, new_prio: int) -> int:
+	var best := -1
+	for i in prios.size():
+		var p := int(prios[i])
+		if p > new_prio:
+			continue
+		if best < 0 or p < int(prios[best]) or (p == int(prios[best]) and float(ages[i]) > float(ages[best])):
+			best = i
+	return best
+
 ## Death sound of an enemy kind: per-kind override, then the boss one, then enemy_death.
 static func death_sound(cfg: Dictionary, kind: String, is_boss: bool) -> String:
 	var d: Dictionary = cfg.get("deaths", {})
@@ -209,10 +249,14 @@ func _play(id: StringName, variant: int, pitch_mul: float, positional: bool, at:
 		return
 	var spread := float(row.get("pitch", 0.0))
 	var pitch := maxf(0.05, (1.0 + _rng.randf_range(-spread, spread)) * pitch_mul)
-	var p: Node = _free_player(pool, positional)
+	var prio := prio_of(config, String(id))
+	var p: Node = _free_player(pool, positional, prio)
+	if p == null:
+		return
 	if positional:
 		(p as Node2D).global_position = at
 	p.set_meta(&"id", id)
+	p.set_meta(&"prio", prio)
 	_start(p, stream, row, pitch)
 
 func _voices(pool: Array, id: StringName) -> int:
@@ -222,15 +266,26 @@ func _voices(pool: Array, id: StringName) -> int:
 			n += 1
 	return n
 
-## Next idle player of the pool (round robin), or the oldest one if all are busy.
-func _free_player(pool: Array, positional: bool) -> Node:
+## Next idle player of the pool (round robin). When all are busy: the one
+## `steal_index` picks for a sound of priority `prio`, or null (drop the sound),
+## so a telegraph is never cut for a footstep (ТЗ-SN-04).
+func _free_player(pool: Array, positional: bool, prio: int = 1) -> Node:
 	var start := _next_2d if positional else _next
-	var pick := start
+	var pick := -1
 	for k in pool.size():
 		var i := (start + k) % pool.size()
 		if not bool(pool[i].get("playing")):
 			pick = i
 			break
+	if pick < 0:
+		_steal_prios.clear()
+		_steal_ages.clear()
+		for q: Node in pool:
+			_steal_prios.append(int(q.get_meta(&"prio", 1)))
+			_steal_ages.append(float(q.call("get_playback_position")))
+		pick = steal_index(_steal_prios, _steal_ages, prio)
+		if pick < 0:
+			return null
 	if positional:
 		_next_2d = (pick + 1) % pool.size()
 	else:
@@ -331,7 +386,11 @@ func _on_enemy_killed(e: Node2D, _h: RefCounted) -> void:
 	# a хозяин места (MiniBoss) has boss = true too: only a lair boss ends the battle theme
 	if bool(e.get("boss")) and music != null and _is_lair_boss(e):
 		music.on_boss_killed(String(e.get("boss_id")) if "boss_id" in e else "")
-	play_at(StringName(death_sound(config, String(e.get("kind_id")), bool(e.get("boss")))), e.global_position)
+	var kid := String(e.get("kind_id"))
+	var dk := sound_kind(config, "deaths", kid, _base_of(kid))
+	play_at(StringName(death_sound(config, dk, bool(e.get("boss")))), e.global_position, -1, skin_pitch(config, kid))
+	_kind_snd.erase(e.get_instance_id())
+	_enemy_st.erase(e.get_instance_id())
 
 func _on_node_added(n: Node) -> void:
 	var cls := _class_of(n)
@@ -370,6 +429,17 @@ func _on_node_added(n: Node) -> void:
 			if music != null:
 				music.on_title()
 			return
+		"Prologue", "Finale", "StoryScene":
+			_hook_scene(n, cls)
+			return
+		"SoulKnot":  # Узел гибели taken back: the reward pick-up
+			n.connect("picked", func(k: Node) -> void: play_at(&"reward_take", (k as Node2D).global_position))
+			return
+		"NaviRun":
+			n.connect("omen_raised", func(t: float) -> void:
+				if music != null:
+					music.on_omen(t))
+			return
 	# A-04 §4: any node with music_hush(on) (the room of Горыныч's shield) hushes the music.
 	if n.has_signal("music_hush"):
 		n.connect("music_hush", func(on: bool) -> void:
@@ -393,6 +463,9 @@ func _on_node_added(n: Node) -> void:
 		# `boss` / states change after the node enters the tree: track every enemy, filter when polling.
 		if _enemies.size() > 64:
 			_enemies = _enemies.filter(func(w: WeakRef) -> bool: return w.get_ref() != null)
+			if _kind_snd.size() > 256:  # freed without dying: rebuilt lazily
+				_kind_snd.clear()
+				_enemy_st.clear()
 		_enemies.append(weakref(n))
 	elif n.has_signal("opened"):
 		n.connect("opened", func(c: Node) -> void: play_at(&"chest_open", (c as Node2D).global_position if c is Node2D else Vector2.ZERO))
@@ -466,9 +539,32 @@ func _on_room_started(stage: String, _k: int, dir: Node) -> void:
 	var tier := RunRoute.key(int(run.get("tier"))) if run != null else "1"  # the route's location (LD-4)
 	set_ambient(String((Tune.table("locations").get(tier, {}) as Dictionary).get("lib", "swamp")))
 
+## Story scenes (audio-director AU-01): their beats drive the music
+## (scenes.json <id>.music). Prologue = "prologue" (a skip ends on "after"),
+## Finale = "bridge_whole", a StoryScene its story_id ("" = a spoken part of the
+## two above or a navi scene: nothing).
+func _hook_scene(n: Node, cls: String) -> void:
+	var id := "prologue" if cls == "Prologue" else "bridge_whole" if cls == "Finale" else String(n.get("story_id"))
+	if id == "":
+		return
+	n.connect("beat", func(b: String) -> void:
+		if music != null:
+			music.on_beat(id, b))
+	n.connect("finished", func() -> void:
+		if music == null:
+			return
+		if cls == "Prologue":
+			music.on_beat(id, "after")
+		music.on_scene_end())
+	if cls == "Finale" and music != null:
+		music.on_scene(id)
+
 func _add_screen(n: Node, cfg: Dictionary) -> void:
 	if not is_instance_valid(n) or not n.is_inside_tree():
 		return
+	if n is RunSummaryScreen and music != null:
+		var sm: Variant = n.get("summary")
+		music.on_summary(String((sm as Dictionary).get("outcome", "dead")) if sm is Dictionary else "dead")
 	var open := String(cfg.get("open", ""))
 	if cfg.has("open_outcome"):
 		var summary: Variant = n.get("summary")
@@ -506,10 +602,42 @@ func _repeat(id: StringName, count: int, delay: float, gap: float) -> void:
 
 func _on_hero_hit(e: Node, _dmg: float, hero: Node) -> void:
 	var at: Vector2 = (e as Node2D).global_position if e is Node2D else Vector2.ZERO
-	if _is_finisher(hero):
-		play_at(&"hit_heavy", at)
+	var fin := _is_finisher(hero)
+	var family := ""
+	if hero.get("weapon") is Weapon:
+		family = RunBuild.family_of(hero.get("weapon") as Weapon)
+	var ids := hit_ids(config, _material_of(e), weight_of(config, family), fin)
+	play_at(ids[0], at, -1, 0.9 if fin else 1.0)
+	if ids.size() > 1:
+		play_at(ids[1], at)
+
+## Hit layers, ТЗ-SN-03: [body by the target's material, weight by the weapon].
+## Unknown material -> `hit`; a light weapon has no weight layer; a combo
+## finisher's weight layer is `hit_heavy`.
+## Example: hit_ids(cfg, "metal", "heavy", false) -> [&"hit_metal", &"hit_weight_heavy"].
+static func hit_ids(cfg: Dictionary, material: String, weight: String, finisher: bool) -> Array[StringName]:
+	var body := lookup(cfg, "hit_material", material)
+	var out: Array[StringName] = [StringName(body if body != "" else "hit")]
+	if finisher:
+		out.append(&"hit_heavy")
 	else:
-		play_at(&"hit", at)
+		var w := lookup(cfg, "hit_weight", weight)
+		if w != "":
+			out.append(StringName(w))
+	return out
+
+## Weight class of a weapon family (audio.json weight_class, "mid" when unset).
+static func weight_of(cfg: Dictionary, family: String) -> String:
+	var w := lookup(cfg, "weight_class", family)
+	return w if w != "" else "mid"
+
+## enemies.json material of a target ("" for bosses and walls without a row).
+func _material_of(e: Node) -> String:
+	var st: Variant = e.get("stats")
+	if st is Dictionary and (st as Dictionary).has("material"):
+		return String(st.material)
+	var row: Variant = Tune.table("enemies").get(String(e.get("kind_id")), {})
+	return String((row as Dictionary).get("material", "")) if row is Dictionary else ""
 
 ## Last swing of the side combo = finisher (DamageRules.is_finisher: combo == length).
 func _is_finisher(hero: Node) -> bool:
@@ -570,7 +698,7 @@ func _process(_dt: float) -> void:
 		var run: Object = dir.get("run")
 		if run != null:
 			var em := int(run.get("embers"))
-			if _embers >= 0 and em > _embers:
+			if _embers >= 0 and em > _embers and Time.get_ticks_msec() - fx_embers_ms > 600:
 				play(&"ember_pickup")
 			_embers = em
 	_poll_enemies()
@@ -602,9 +730,30 @@ func _poll_enemies() -> void:
 		var key := b.get_instance_id()
 		if _enemy_st.get(key, "") != st:
 			_enemy_st[key] = st
-			var id := state_sound(config, String(b.get("kind_id")), st)
-			if id != "":
-				play_near(StringName(id), (b as Node2D).global_position)
+			var ks: Array = _enemy_kind(b)
+			var id := state_sound(config, String(ks[1]), st)
+			if id == "":
+				continue
+			if bool(b.get("boss")):  # ТЗ-SN-02: a boss telegraph always plays, at the boss
+				play_at(StringName(id), (b as Node2D).global_position, -1, float(ks[2]))
+			else:
+				play_near(StringName(id), (b as Node2D).global_position, float(ks[2]))
+
+## [kind_id, states key, pitch] of an enemy, cached per instance (kind_id is set
+## by the row setup after the node enters the tree, so re-read when it changes).
+func _enemy_kind(b: Node) -> Array:
+	var key := b.get_instance_id()
+	var kid := String(b.get("kind_id"))
+	var c: Array = _kind_snd.get(key, [])
+	if c.is_empty() or String(c[0]) != kid:
+		c = [kid, sound_kind(config, "states", kid, _base_of(kid)), skin_pitch(config, kid)]
+		_kind_snd[key] = c
+	return c
+
+## enemies.json `base` of a kind ("" for bosses and kinds without a row).
+static func _base_of(kind_id: String) -> String:
+	var row: Variant = Tune.table("enemies").get(kind_id, {})
+	return String((row as Dictionary).get("base", "")) if row is Dictionary else ""
 
 func _poll_watch() -> void:
 	for i in range(_watch.size() - 1, -1, -1):  # in place: no per-frame allocation

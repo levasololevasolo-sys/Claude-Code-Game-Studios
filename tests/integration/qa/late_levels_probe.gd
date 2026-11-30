@@ -29,6 +29,7 @@ func _init() -> void:
 		var lit_ok := 0
 		var dark_shut := 0
 		var uniq_twice := 0
+		var hero_levels := 0
 		var kinds := {}
 		var t0 := Time.get_ticks_msec()
 		for s in n:
@@ -47,6 +48,8 @@ func _init() -> void:
 				kinds[String(r.kind)] = int(kinds.get(String(r.kind), 0)) + 1
 				var base := String(r.id).trim_suffix("~m")
 				if String(r.id).contains("hall_hero"):
+					if not seen.has(base):
+						hero_levels += 1
 					if seen.has(base):
 						uniq_twice += 1
 					seen[base] = true
@@ -55,7 +58,7 @@ func _init() -> void:
 			if not LightGates.lair_open(lv, lib, {}):
 				dark_shut += 1
 		counts.sort()
-		print("tier %d lib %s seeds %d fallback %d rooms min %d median %d max %d bog_levels %d oak %d lit_open %d dark_shut %d hero_twice %d ms %d" % [
-			tier, libname, n, fb, counts[0], counts[counts.size() / 2], counts[-1], bog, oak, lit_ok, dark_shut, uniq_twice, Time.get_ticks_msec() - t0])
+		print("tier %d lib %s seeds %d fallback %d rooms min %d median %d max %d bog_levels %d oak %d lit_open %d dark_shut %d hero_twice %d hero_levels %d ms %d" % [
+			tier, libname, n, fb, counts[0], counts[counts.size() / 2], counts[-1], bog, oak, lit_ok, dark_shut, uniq_twice, hero_levels, Time.get_ticks_msec() - t0])
 		print("  kinds ", kinds)
 	quit()

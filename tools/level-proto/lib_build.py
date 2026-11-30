@@ -18,7 +18,7 @@ import gen_map as gm  # noqa: E402
 MW, MH = gm.MOD_W, gm.MOD_H
 
 # Markers the generator lifts out of the grid (LevelGen.MARKS plus the new ones).
-MARKERS = set("EFCHPGLKIZOVjYTMUoaw")
+MARKERS = set("EFCHPGLKIZOVjYTMUoaweNAmhd")
 
 
 # ---------------------------------------------------------------- drawing kit

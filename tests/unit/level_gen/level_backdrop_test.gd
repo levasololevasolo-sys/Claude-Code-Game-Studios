@@ -68,3 +68,22 @@ func test_room_image_marks_bands_and_empty_modules() -> void:
 	assert_float(img.get_pixel(2, 0).a).is_equal(0.0)
 	# g = the room's top y in px.
 	assert_float(img.get_pixel(2, 1).g).is_equal(360.0)
+
+func test_room_image_alpha_is_room_height_for_tall_rooms() -> void:
+	# LR-35: the cave shader fits its art to the whole room height.
+	var lvl := { "rooms": [{ "x": 0, "y": 0, "w": 1, "h": 3, "band": 1, "i": 0 }] }
+	var img := LevelBackdrop.room_image(lvl, 1, 3, 9, 40.0)
+	assert_float(img.get_pixel(0, 0).a).is_equal(3.0)
+	assert_float(img.get_pixel(0, 2).a).is_equal(3.0)
+
+func test_skylights_mark_underground_columns_under_open_sky() -> void:
+	# LR-37: a band-1 room under a surface room gets a skylight per shared column.
+	var lvl := { "rooms": [
+		{ "x": 0, "y": 0, "w": 2, "h": 1, "band": 0, "i": 0 },
+		{ "x": 1, "y": 1, "w": 2, "h": 1, "band": 1, "i": 1 },
+		{ "x": 3, "y": 1, "w": 1, "h": 1, "band": 1, "i": 2 },
+	] }
+	var pts := LevelBackdrop.skylights(lvl, 16, 9, 40.0)
+	# Only column 1 of room 1 lies under the surface room (columns 0..1).
+	assert_int(pts.size()).is_equal(1)
+	assert_vector(pts[0]).is_equal(Vector2(1.5 * 640.0, 360.0))
