@@ -236,6 +236,24 @@ func story_line(moment: String) -> String:
 			return String(lines.get("hero_death", ""))
 	return pick_line(lines, moment, beaten_before)
 
+## The intro as dialogue-box parts [{name, text, colour}] (BossIntro): the
+## bank line's chorus parts (Горыныч's heads, each its own name and colour) or
+## one part under the boss's name. [] when she has no intro line.
+func intro_parts() -> Array:
+	var nm := Loc.t(title)
+	var gold := Color("#FFC94A")
+	var meta: MetaState = _meta()
+	if meta != null and Tune.table("bosses").has(boss_id):
+		var l := StoryRules.boss_line(StoryRules.boss_bank(), boss_id, "intro", StoryRules.boss_ctx(meta, boss_id, maxi(beaten_before, 0), story_needle()))
+		if not l.is_empty():
+			if bool(l.get("once", false)):
+				meta.story.said[String(l.id)] = true
+			return BossIntro.parts_of(String(l.get("ru", "")), StoryRules.chorus_parts(l, StoryRules.chorus_cfg()), nm, gold)
+	return BossIntro.parts_of(pick_line(stats.get("lines", {}), "intro", beaten_before), [], nm, gold)
+
+## Intro parts still to show once the poster is gone (intro_hold).
+var _intro_parts: Array = []
+
 ## r4 ТЗ-WR-01: the rest of a multi-head line (Горыныч's chorus), shown one
 ## part after another, line_gap s each, by _tick_line_queue (think ticks it, so
 ## a pause stops it).
@@ -510,9 +528,16 @@ func _behave(dt: float) -> void:
 func intro_hold(dt: float) -> bool:
 	if not introduced:
 		introduced = true
-		say(story_line("intro"))
+		# User request 2026-12-01: the intro is a dialogue box the player
+		# closes (BossIntro), shown after the poster; no line over her.
+		_intro_parts = intro_parts()
 		if poster_on and BossPoster.show_for(self) != null:
 			poster_t = Tune.f("boss_poster_time")
+	if poster_t <= 0.0 and not _intro_parts.is_empty():
+		var parts := _intro_parts
+		_intro_parts = []
+		if BossIntro.open_for(self, parts) == null:
+			say(String(parts[0].get("text", "")))
 	if poster_t <= 0.0:
 		return false
 	poster_t -= dt

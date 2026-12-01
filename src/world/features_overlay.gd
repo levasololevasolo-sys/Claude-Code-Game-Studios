@@ -136,21 +136,12 @@ func _draw_event(sz: Vector2) -> void:
 			# reads by its warning line and the Навь it adds (dark_add, thins the ward).
 			pass
 		"likho_eye":
+			# The painted evil eye of Лихо (PhaseFx.draw_evil_eye), the same one
+			# as at his phase change and over his arena: it opens with the
+			# event, blinks, and its iris roams the room.
 			var c2 := Vector2(sz.x * 0.5, sz.y * 0.16)
-			var w := 260.0
-			var hgt := 70.0 * k
-			var lid := PackedVector2Array()
-			for j in 17:
-				var a := float(j) / 16.0
-				lid.append(c2 + Vector2(lerpf(-w, w, a), -sin(a * PI) * hgt))
-			for j in range(16, -1, -1):
-				var a3 := float(j) / 16.0
-				lid.append(c2 + Vector2(lerpf(-w, w, a3), sin(a3 * PI) * hgt))
-			draw_colored_polygon(lid, Color(0.75, 0.62, 0.55, 0.55 * k))
-			draw_circle(c2 + Vector2(sin(_t * 0.7) * 60.0, 0), 52.0 * k, Color(0.8, 0.2, 0.1, 0.8 * k))
-			draw_circle(c2 + Vector2(sin(_t * 0.7) * 60.0, 0), 18.0 * k, Color(INK, k))
-			lid.append(lid[0])
-			draw_polyline(lid, Color(INK, k), 8.0)
+			var open := k * PhaseFx.eye_open(1.0, _t)
+			PhaseFx.draw_evil_eye(self, c2, 200.0, open, Vector2(sin(_t * 0.7), 0.25 * sin(_t * 0.43)), k, Color("#ff5a2a"))
 		"blizzard":
 			draw_rect(Rect2(Vector2.ZERO, sz), Color(0.85, 0.9, 1.0, 0.1 * k))
 			for j in 90:
@@ -166,8 +157,15 @@ func _draw_event(sz: Vector2) -> void:
 				var top := Vector2(sz.x * (0.1 + j * 0.2), -10)
 				var ang := sin(_t * 0.9 + j * 1.3) * 0.25
 				var dir := Vector2(sin(ang), cos(ang))
-				for n in 14:
-					var p := top + dir * (n * 26.0)
-					var r := Rect2(p - Vector2(8, 13), Vector2(16, 26))
-					draw_rect(r, Color(INK, 0.85 * k), false, 6.0)
-					draw_rect(r, Color(0.45, 0.48, 0.6, 0.6 * k), false, 2.0)
+				# forged links: an open oval, then one seen edge-on, in turn
+				for n in 16:
+					var p := top + dir * (n * 22.0)
+					if n % 2 == 0:
+						draw_set_transform(p, ang, Vector2(0.62, 1.0))
+						draw_arc(Vector2.ZERO, 13.0, 0.0, TAU, 16, Color(INK, 0.9 * k), 7.0)
+						draw_arc(Vector2.ZERO, 13.0, 0.0, TAU, 16, Color(0.42, 0.42, 0.46, 0.95 * k), 3.5)
+						draw_arc(Vector2.ZERO, 13.0, PI * 1.1, PI * 1.5, 6, Color(0.82, 0.84, 0.92, 0.7 * k), 1.5)
+						draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+					else:
+						draw_line(p - dir * 12.0, p + dir * 12.0, Color(INK, 0.9 * k), 9.0)
+						draw_line(p - dir * 11.0, p + dir * 11.0, Color(0.36, 0.36, 0.4, 0.95 * k), 4.5)

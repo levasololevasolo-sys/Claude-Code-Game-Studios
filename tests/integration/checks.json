@@ -26,7 +26,9 @@
 		"--late-shots": "screenshots only",
 		"--watchdog": "check_watchdog.gd hook, not a check",
 		"--sky-check": "backdrop sky and parallax screenshots, no verdict",
-		"--surface-shots": "surface room screenshots, no verdict"
+		"--surface-shots": "surface room screenshots, no verdict",
+		"--finisher-film": "finisher scenes filmed frame by frame for the evidence video (run with --fixed-fps 60); checks the film direction but is slow (about 2 min per boss)",
+		"--stub-tour": "tour of code-drawn stand-ins for the art order, screenshots, no verdict"
 	},
 	"checks": {
 		"settings": {
@@ -53,6 +55,12 @@
 			"flag": "--ld9-shots",
 			"args": [],
 			"owner_feature": "LD-9 level piece art (PR #11)",
+			"est_s": 120
+		},
+		"rescue": {
+			"flag": "--rescue-check",
+			"args": ["--rescue"],
+			"owner_feature": "found NPCs (rescue.json, owner 2026-12-01)",
 			"est_s": 120
 		},
 		"lobby": {
@@ -162,6 +170,19 @@
 			"owner_feature": "redesign A-3/A-2b/A-6",
 			"est_s": 120
 		},
+		"pryakha": {
+			"flag": "--pryakha-check",
+			"args": [],
+			"owner_feature": "base: the Пряха after a death (crash 2026-12-01)",
+			"est_s": 90
+		},
+		"preload": {
+			"flag": "--preload-check",
+			"args": [],
+			"timeout_s": 600,
+			"owner_feature": "location art preload (no freeze at a new location)",
+			"est_s": 200
+		},
 		"seal": {
 			"flag": "--seal-check",
 			"args": [],
@@ -172,7 +193,8 @@
 			"flag": "--bg-check",
 			"args": [],
 			"owner_feature": "backdrop layers",
-			"est_s": 120
+			"timeout_s": 600,
+			"est_s": 240
 		},
 		"look": {
 			"flag": "--look-check",
@@ -276,6 +298,12 @@
 			"args": [],
 			"owner_feature": "aim",
 			"est_s": 120
+		},
+		"sub-fx": {
+			"flag": "--sub-fx-check",
+			"args": [],
+			"owner_feature": "secondary weapons look + hand swap",
+			"est_s": 150
 		},
 		"weapon": {
 			"flag": "--weapon-check",
@@ -566,6 +594,12 @@
 			"args": [],
 			"owner_feature": "painted boss projectiles and effects (assets/art/fx/bosses/boss_fx.json)",
 			"est_s": 90
+		},
+		"boss-intro": {
+			"flag": "--boss-intro-check",
+			"args": [],
+			"owner_feature": "finishers: the boss intro dialogue box",
+			"est_s": 120
 		}
 	}
 }

@@ -203,9 +203,10 @@ func _draw_glow() -> void:
 	var hh := _hh()
 	var d := Atmosphere.dot()
 	var fl := 0.85 + 0.15 * sin(_anim * 13.0) + 0.05 * sin(_anim * 29.0)
-	if float(cfg.get("light_a", 0.0)) > 0.0:
+	# a fire cache with a cold picture (Яга's oven) goes out once the brand is taken
+	if float(cfg.get("light_a", 0.0)) > 0.0 and not (taken and _texture("base_open") != null):
 		var c := Color(String(cfg.get("glow", "#ff9a3a")))
-		var f := Vector2(float(cfg.get("light_dx", 0.0)), -hh * 0.22)
+		var f := Vector2(float(cfg.get("light_dx", 0.0)), -hh * float(cfg.get("light_y_k", 0.22)))
 		var r := hh * 0.22 * fl
 		_glow.draw_texture_rect(d, Rect2(f - Vector2(r, r), Vector2(r, r) * 2.0), false, Color(c, 0.22))
 	# The weapon shines while the kneeling boss waits for it.

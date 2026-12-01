@@ -1,0 +1,259 @@
+{
+ "_note": "Hero secondary-weapon art (tools/asset-pipeline/navart/sub_fx.py), read by SubFx. Flying pieces face right; size = px of the file.",
+ "arrow": {
+  "path": "res://assets/art/fx/hero_sub/arrow.png",
+  "size": [
+   220,
+   36
+  ]
+ },
+ "bolt": {
+  "path": "res://assets/art/fx/hero_sub/bolt.png",
+  "size": [
+   160,
+   47
+  ]
+ },
+ "javelin": {
+  "path": "res://assets/art/fx/hero_sub/javelin.png",
+  "size": [
+   278,
+   43
+  ]
+ },
+ "stone": {
+  "path": "res://assets/art/fx/hero_sub/stone.png",
+  "size": [
+   72,
+   53
+  ]
+ },
+ "axe": {
+  "path": "res://assets/art/fx/hero_sub/axe.png",
+  "size": [
+   180,
+   77
+  ]
+ },
+ "pot": {
+  "path": "res://assets/art/fx/hero_sub/pot.png",
+  "size": [
+   98,
+   120
+  ]
+ },
+ "shard_0": {
+  "path": "res://assets/art/fx/hero_sub/shard_0.png",
+  "size": [
+   50,
+   64
+  ]
+ },
+ "shard_1": {
+  "path": "res://assets/art/fx/hero_sub/shard_1.png",
+  "size": [
+   32,
+   64
+  ]
+ },
+ "shard_2": {
+  "path": "res://assets/art/fx/hero_sub/shard_2.png",
+  "size": [
+   41,
+   64
+  ]
+ },
+ "idol": {
+  "path": "res://assets/art/fx/hero_sub/idol.png",
+  "size": [
+   193,
+   640
+  ],
+  "eye": [
+   0.5,
+   0.53
+  ]
+ },
+ "ember": {
+  "path": "res://assets/art/fx/hero_sub/ember.png",
+  "size": [
+   96,
+   45
+  ]
+ },
+ "blast": {
+  "path": "res://assets/art/fx/hero_sub/blast.png",
+  "size": [
+   260,
+   170
+  ]
+ },
+ "smoke_0": {
+  "path": "res://assets/art/fx/hero_sub/smoke_0.png",
+  "size": [
+   220,
+   114
+  ]
+ },
+ "smoke_1": {
+  "path": "res://assets/art/fx/hero_sub/smoke_1.png",
+  "size": [
+   220,
+   118
+  ]
+ },
+ "spark_0": {
+  "path": "res://assets/art/fx/hero_sub/spark_0.png",
+  "size": [
+   156,
+   160
+  ]
+ },
+ "spark_1": {
+  "path": "res://assets/art/fx/hero_sub/spark_1.png",
+  "size": [
+   160,
+   134
+  ]
+ },
+ "spark_2": {
+  "path": "res://assets/art/fx/hero_sub/spark_2.png",
+  "size": [
+   160,
+   143
+  ]
+ },
+ "dust": {
+  "path": "res://assets/art/fx/hero_sub/dust.png",
+  "size": [
+   220,
+   77
+  ]
+ },
+ "leaf": {
+  "path": "res://assets/art/fx/hero_sub/leaf.png",
+  "size": [
+   64,
+   28
+  ]
+ },
+ "wind": {
+  "path": "res://assets/art/fx/hero_sub/wind.png",
+  "size": [
+   220,
+   127
+  ]
+ },
+ "spikes_low": {
+  "path": "res://assets/art/fx/hero_sub/spikes_low.png",
+  "size": [
+   219,
+   66
+  ]
+ },
+ "spikes_high": {
+  "path": "res://assets/art/fx/hero_sub/spikes_high.png",
+  "size": [
+   218,
+   123
+  ]
+ },
+ "bow": {
+  "path": "res://assets/art/fx/hero_sub/bow.png",
+  "size": [
+   200,
+   67
+  ]
+ },
+ "crossbow": {
+  "path": "res://assets/art/fx/hero_sub/crossbow.png",
+  "size": [
+   200,
+   91
+  ]
+ },
+ "sling": {
+  "path": "res://assets/art/fx/hero_sub/sling.png",
+  "size": [
+   65,
+   160
+  ]
+ },
+ "wand": {
+  "path": "res://assets/art/fx/hero_sub/wand.png",
+  "size": [
+   41,
+   220
+  ]
+ },
+ "trap_open": {
+  "path": "res://assets/art/fx/hero_sub/trap_open.png",
+  "size": [
+   309,
+   124
+  ]
+ },
+ "trap_shut": {
+  "path": "res://assets/art/fx/hero_sub/trap_shut.png",
+  "size": [
+   309,
+   124
+  ]
+ },
+ "bell": {
+  "path": "res://assets/art/fx/hero_sub/bell.png",
+  "size": [
+   137,
+   234
+  ]
+ },
+ "flute": {
+  "path": "res://assets/art/fx/hero_sub/flute.png",
+  "size": [
+   280,
+   101
+  ]
+ },
+ "lightning_0": {
+  "path": "res://assets/art/fx/hero_sub/lightning_0.png",
+  "size": [
+   512,
+   112
+  ]
+ },
+ "lightning_1": {
+  "path": "res://assets/art/fx/hero_sub/lightning_1.png",
+  "size": [
+   512,
+   112
+  ]
+ },
+ "lightning_2": {
+  "path": "res://assets/art/fx/hero_sub/lightning_2.png",
+  "size": [
+   512,
+   112
+  ]
+ },
+ "lightning_3": {
+  "path": "res://assets/art/fx/hero_sub/lightning_3.png",
+  "size": [
+   512,
+   112
+  ]
+ },
+ "streak": {
+  "path": "res://assets/art/fx/hero_sub/streak.png",
+  "size": [
+   256,
+   48
+  ]
+ },
+ "ring_glow": {
+  "path": "res://assets/art/fx/hero_sub/ring_glow.png",
+  "size": [
+   256,
+   256
+  ]
+ }
+}

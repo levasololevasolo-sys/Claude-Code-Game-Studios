@@ -296,9 +296,11 @@ def door_open():
 def ember_pickup():
     rng = random.Random(1601)
     n = n_of(0.16)
-    blips = [delay(mul(osc([f] * n), env_exp(n, 0.001, 0.04)), at) for f, at in [(990, 0.0), (1320, 0.045), (1760, 0.09)]]
-    sparkle = burst(0.2, rng, 9000, 6000, 0.05, q=2.0, mode="bp")
-    return mix(*blips, scale(sparkle, 0.25))
+    # 2026-12-01: 1 ms blips and a 9 kHz hiss read as harsh (a «fart» at the money
+    # pillar); now 6 ms attacks, softer decays and a faint, lower sparkle.
+    blips = [delay(mul(osc([f] * n), env_exp(n, 0.006, 0.05)), at) for f, at in [(990, 0.0), (1320, 0.045), (1760, 0.09)]]
+    sparkle = burst(0.2, rng, 5000, 3500, 0.04, q=1.2, mode="bp", attack=0.01)
+    return mix(*blips, scale(sparkle, 0.06))
 
 
 def boss_roar():

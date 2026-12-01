@@ -25,7 +25,46 @@
 		"lunge": 26,
 		"hop": 0,
 		"flash": 0.3,
-		"need_time": 1.6
+		"need_time": 1.6,
+		"cine": {
+			"_note": "FinisherCine (src/enemies/finisher_cine.gd): pre = s of slow wind-up before each blow, slow = scene clock speed then; zoom_strike = camera zoom at the blow (zoom is the scene's), push_hold / push_back = s it holds after the burst and eases back; punch = extra zoom share on a blow; focus = share of the way from the hero to the blow the camera leans, lift_k = hero heights up; vignette = corner darkness at full push; lines = speed lines in the slow wind-up, line_col = colors index; flash_a = flash strength (× the player's flash setting), core_time = s of the white core, flash_time = s of the colour flash, flash_col = colors index; recoil_deg / recoil_time = the boss's lean back and how long it shudders; white = its white flash; dissolve = s the body takes to come apart after the burst, dir = the way the sweep goes (screen y down), dir_mix = sweep vs noise, edge = lit edge colour, edge_w = edge width share, cell = noise grain px; emit = bits leaving the body, emit_kind (ember, drop, dust, flake, chip, leaf), emit_cols = colors indices; windup_sfx, boom_sfx, dissolve_sfx = sounds of the wind-up, under the blow and of the dissolve.",
+			"pre": 0.45,
+			"slow": 0.3,
+			"zoom_strike": 2.3,
+			"push_hold": 0.5,
+			"push_back": 1.0,
+			"punch": 0.1,
+			"focus": 0.55,
+			"lift_k": 0.1,
+			"vignette": 0.7,
+			"lines": 28,
+			"line_col": 3,
+			"flash_a": 0.6,
+			"core_time": 0.05,
+			"flash_time": 0.3,
+			"flash_col": 0,
+			"recoil_deg": 8,
+			"recoil_time": 0.55,
+			"white": 0.85,
+			"dissolve": 1.3,
+			"dir": [
+				0,
+				-1
+			],
+			"dir_mix": 0.45,
+			"edge": "#ffd27a",
+			"edge_w": 0.1,
+			"cell": 7,
+			"emit": 70,
+			"emit_kind": "ember",
+			"emit_cols": [
+				0,
+				1
+			],
+			"windup_sfx": "lunge_whoosh",
+			"boom_sfx": "heavy_thud",
+			"dissolve_sfx": ""
+		}
 	},
 	"kikimora": {
 		"style": "moonstone",
@@ -34,9 +73,9 @@
 		"hint": "Куриный бог висит на камыше у воды. Сквозь его дыру кикимора видна как есть.",
 		"beats": {
 			"prop": 0.5,
-			"strike": 2.1,
-			"burst": 2.3,
-			"end": 5.2
+			"strike": 1.7,
+			"burst": 1.9,
+			"end": 3.6
 		},
 		"sfx": {
 			"prop": "bell_ring",
@@ -90,6 +129,22 @@
 				],
 				"rest_deg": 0
 			}
+		},
+		"cine": {
+			"dir": [
+				0,
+				1
+			],
+			"dir_mix": 0.55,
+			"edge": "#a8e0a0",
+			"emit_kind": "drop",
+			"emit_cols": [
+				1,
+				2
+			],
+			"dissolve": 1.5,
+			"dissolve_sfx": "bog_bubble",
+			"line_col": 3
 		}
 	},
 	"likho": {
@@ -99,9 +154,9 @@
 		"hint": "Осиновый кол калится в костре. Лихо видит одним глазом.",
 		"beats": {
 			"prop": 0.5,
-			"strike": 1.9,
-			"burst": 2.05,
-			"end": 5.0
+			"strike": 1.6,
+			"burst": 1.75,
+			"end": 3.35
 		},
 		"sfx": {
 			"prop": "fire_whoosh",
@@ -160,6 +215,23 @@
 				"rest_deg": -20,
 				"tip_u": 0.97
 			}
+		},
+		"cine": {
+			"dir": [
+				0,
+				-1
+			],
+			"dir_mix": 0.35,
+			"edge": "#ff8a3d",
+			"emit_kind": "ember",
+			"emit_cols": [
+				0,
+				1
+			],
+			"dissolve": 1.4,
+			"dissolve_sfx": "fire_whoosh",
+			"recoil_deg": 12,
+			"boom_sfx": "hit_heavy"
 		}
 	},
 	"morena": {
@@ -169,9 +241,9 @@
 		"hint": "Зиму провожают огнём. Чучело Марены и костёр ждут у края.",
 		"beats": {
 			"prop": 0.5,
-			"strike": 2.0,
-			"burst": 2.2,
-			"end": 5.6
+			"strike": 1.7,
+			"burst": 1.9,
+			"end": 3.7
 		},
 		"sfx": {
 			"prop": "frozen_rise",
@@ -239,6 +311,22 @@
 			"effigy": {
 				"h_k": 0.95
 			}
+		},
+		"cine": {
+			"dir": [
+				0,
+				1
+			],
+			"dir_mix": 0.5,
+			"edge": "#d8ecff",
+			"emit_kind": "flake",
+			"emit_cols": [
+				2,
+				1
+			],
+			"dissolve": 1.6,
+			"dissolve_sfx": "frozen_crack",
+			"line_col": 2
 		}
 	},
 	"gorynych": {
@@ -252,7 +340,7 @@
 			"strike2": 2.0,
 			"strike3": 2.7,
 			"burst": 2.9,
-			"end": 5.6
+			"end": 4.6
 		},
 		"sfx": {
 			"prop": "fire_whoosh",
@@ -323,6 +411,25 @@
 			"torch": {
 				"h_k": 0.5
 			}
+		},
+		"cine": {
+			"dir": [
+				0,
+				-1
+			],
+			"dir_mix": 0.4,
+			"edge": "#ff9a3a",
+			"emit_kind": "ember",
+			"emit_cols": [
+				0,
+				1
+			],
+			"dissolve": 1.5,
+			"dissolve_sfx": "fire_whoosh",
+			"pre": 0.2,
+			"zoom_strike": 1.6,
+			"recoil_deg": 5,
+			"focus": 0.45
 		}
 	},
 	"koschei": {
@@ -333,10 +440,10 @@
 		"dust": "res://assets/art/fx/finishers/koschei_dust.png",
 		"beats": {
 			"prop": 0.5,
-			"crack": 1.4,
-			"strike": 2.3,
-			"burst": 2.45,
-			"end": 6.0
+			"crack": 1.2,
+			"strike": 2.0,
+			"burst": 2.15,
+			"end": 4.05
 		},
 		"sfx": {
 			"prop": "spirit_appear",
@@ -414,6 +521,24 @@
 					0.5
 				]
 			}
+		},
+		"cine": {
+			"dir": [
+				0,
+				1
+			],
+			"dir_mix": 0.6,
+			"edge": "#e8dcb0",
+			"emit_kind": "dust",
+			"emit_cols": [
+				1,
+				2
+			],
+			"dissolve": 1.7,
+			"cell": 5,
+			"dissolve_sfx": "koschei_bone_rattle",
+			"boom_sfx": "amulet_crack",
+			"flash_col": 1
 		}
 	},
 	"vodyanoy": {
@@ -426,7 +551,7 @@
 			"strike": 1.15,
 			"strike2": 1.75,
 			"burst": 2.25,
-			"end": 4.9
+			"end": 3.85
 		},
 		"sfx": {
 			"prop": "vod_croak",
@@ -454,6 +579,24 @@
 			"drip_rate": 14,
 			"splash_n": 18,
 			"burst_n": 60
+		},
+		"cine": {
+			"pre": 0.3,
+			"dir": [
+				0,
+				1
+			],
+			"dir_mix": 0.5,
+			"edge": "#cfeef4",
+			"emit_kind": "drop",
+			"emit_cols": [
+				0,
+				1
+			],
+			"dissolve": 1.2,
+			"dissolve_sfx": "",
+			"boom_sfx": "water_push",
+			"line_col": 3
 		}
 	},
 	"metelitsa": {
@@ -466,7 +609,7 @@
 			"strike": 1.15,
 			"strike2": 1.75,
 			"burst": 2.25,
-			"end": 4.9
+			"end": 3.85
 		},
 		"sfx": {
 			"prop": "frost_charge",
@@ -492,6 +635,24 @@
 			"whirl_rate": 40,
 			"burst_n": 90,
 			"drift_w_k": 1.5
+		},
+		"cine": {
+			"pre": 0.3,
+			"dir": [
+				1,
+				-1
+			],
+			"dir_mix": 0.2,
+			"edge": "#f4f9ff",
+			"emit_kind": "flake",
+			"emit_cols": [
+				0,
+				3
+			],
+			"dissolve": 1.4,
+			"dissolve_sfx": "frost_breath",
+			"boom_sfx": "hit_ice",
+			"cell": 5
 		}
 	},
 	"viy": {
@@ -504,7 +665,7 @@
 			"strike": 1.15,
 			"strike2": 1.75,
 			"burst": 2.25,
-			"end": 4.9
+			"end": 3.95
 		},
 		"sfx": {
 			"prop": "god_voice",
@@ -533,6 +694,25 @@
 			"chips_n": 14,
 			"burst_n": 80,
 			"eye_w_k": 0.25
+		},
+		"cine": {
+			"pre": 0.3,
+			"dir": [
+				0,
+				1
+			],
+			"dir_mix": 0.55,
+			"edge": "#d4bc8a",
+			"emit_kind": "chip",
+			"emit_cols": [
+				1,
+				2
+			],
+			"dissolve": 1.5,
+			"dissolve_sfx": "wall_slam",
+			"boom_sfx": "hit_weight_heavy",
+			"cell": 9,
+			"line_col": 0
 		}
 	},
 	"leshy": {
@@ -545,7 +725,7 @@
 			"strike": 1.15,
 			"strike2": 1.75,
 			"burst": 2.25,
-			"end": 4.9
+			"end": 4.05
 		},
 		"sfx": {
 			"prop": "branch_creak",
@@ -570,6 +750,24 @@
 			"chips_n": 14,
 			"burst_n": 80,
 			"stump_w_k": 0.5
+		},
+		"cine": {
+			"pre": 0.3,
+			"dir": [
+				0,
+				-1
+			],
+			"dir_mix": 0.3,
+			"edge": "#e6ff8a",
+			"emit_kind": "leaf",
+			"emit_cols": [
+				0,
+				1
+			],
+			"dissolve": 1.6,
+			"dissolve_sfx": "branch_creak",
+			"boom_sfx": "hit_wood",
+			"cell": 8
 		}
 	},
 	"solovey": {
@@ -582,7 +780,7 @@
 			"strike": 1.15,
 			"strike2": 1.75,
 			"burst": 2.25,
-			"end": 4.9
+			"end": 3.85
 		},
 		"sfx": {
 			"prop": "lesavka_whistle",
@@ -606,6 +804,112 @@
 		"fx": {
 			"chips_n": 14,
 			"burst_n": 70
+		},
+		"cine": {
+			"pre": 0.3,
+			"dir": [
+				1,
+				-1
+			],
+			"dir_mix": 0.3,
+			"edge": "#fff0c0",
+			"emit_kind": "leaf",
+			"emit_cols": [
+				1,
+				2
+			],
+			"dissolve": 1.4,
+			"dissolve_sfx": "spit_wind",
+			"cell": 6
+		}
+	},
+	"yaga": {
+		"_note": "Баба Яга (alt boss of tier 2). Folklore: the hero sends Yaga into her own oven. Here the oven's fire is the cache: Ждан takes a burning brand from it, thrusts it into her; she goes up as soot and smoke and her crows scatter. The oven and the brand are PC art (art-requests/boss-intro-finishers, 2026-12-01); the cold oven after the take is still to come.",
+		"style": "oven",
+		"title": "Сама в печь",
+		"hint": "Печь Яги топится тут же. Огонь из её печи её и возьмёт.",
+		"kneel_line": "Ой, не в печь... не в печь меня...",
+		"kneel_k": 0.5,
+		"stand_k": 0.55,
+		"lunge": 30,
+		"hop": 0,
+		"target": [
+			40,
+			-120
+		],
+		"beats": {
+			"prop": 0.45,
+			"strike": 1.6,
+			"burst": 1.8,
+			"end": 3.5
+		},
+		"prop": "res://assets/art/fx/finishers/yaga_brand.png",
+		"hold": {
+			"prop": {
+				"w_k": 0.5,
+				"grip": [
+					0.25,
+					0.5
+				],
+				"rest_deg": -30,
+				"tip_u": 0.97
+			}
+		},
+		"cache": {
+			"kind": "fire",
+			"base": "res://assets/art/fx/finishers/yaga_oven.png",
+			"base_open": "res://assets/art/fx/finishers/yaga_oven_cold.png",
+			"base_h_k": 1.4,
+			"item": "res://assets/art/fx/finishers/yaga_brand.png",
+			"item_at": [
+				-0.04,
+				-0.62
+			],
+			"item_h_k": 0.085,
+			"item_rot": -70,
+			"glow": "#ff7a2a",
+			"light_a": 0.55,
+			"light_dx": -4,
+			"light_y_k": 0.55,
+			"light_k": 1.6,
+			"x_k": 0.15,
+			"reach": 120,
+			"sfx": "fire_whoosh",
+			"prompt": "[E] Взять головню",
+			"need": "Нужна головня из её печи",
+			"take_line": "Головня из её же печи. Сама топила."
+		},
+		"colors": [
+			"#ff7a2a",
+			"#ffc070",
+			"#2a2228",
+			"#4a3a52"
+		],
+		"grade": "#3a1a10",
+		"flash": 0.3,
+		"hitstop": 0.16,
+		"shake": 12,
+		"sfx": {
+			"prop": "fire_whoosh",
+			"strike": "fire_whoosh",
+			"burst": "yaga_mortar_wind",
+			"end": "boss_death"
+		},
+		"cine": {
+			"dir": [
+				0,
+				-1
+			],
+			"dir_mix": 0.4,
+			"edge": "#ff7a2a",
+			"emit_kind": "dust",
+			"emit_cols": [
+				2,
+				3
+			],
+			"dissolve": 1.5,
+			"dissolve_sfx": "bat_screech",
+			"boom_sfx": "hit_heavy"
 		}
 	}
 }
