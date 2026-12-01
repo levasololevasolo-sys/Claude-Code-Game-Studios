@@ -32,6 +32,10 @@ func _enter_tree() -> void:
 	_full = load(a) as Texture2D if ResourceLoader.exists(a) else null
 	_bare = load(b) as Texture2D if ResourceLoader.exists(b) else null
 
+## The texture for the bush's state: picked or full; null without the art.
+func art() -> Texture2D:
+	return _bare if picked else _full
+
 func _behave(_dt: float) -> void:
 	pass
 

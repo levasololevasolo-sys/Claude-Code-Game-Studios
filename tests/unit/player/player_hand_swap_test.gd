@@ -45,3 +45,13 @@ func test_finisher_swap_is_a_plain_swap() -> void:
 	assert_str(p.hands.spare.id).is_equal("blade")
 	assert_int(p.combo).is_equal(0)
 	assert_float(p.amulet.charge).is_equal(60.0)
+
+## The swap plays its trade animation (Player._draw_swap) for hand_swap.anim s.
+func test_swap_starts_the_trade_animation() -> void:
+	var p := _hero()
+	_tick(p, { &"swap": true })
+	assert_float(p.swap_t).is_greater(0.0)
+	assert_float(p.swap_dur).is_equal(float(p.hands.cfg.get("anim", 0.22)))
+	for i in 30:
+		_tick(p)
+	assert_float(p.swap_t).is_equal(0.0)

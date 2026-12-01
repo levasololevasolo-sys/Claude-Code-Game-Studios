@@ -19,6 +19,14 @@ const ROOT_HI: Color = Color("#8a74a8")
 const CHUR_WOOD: Color = Color("#6b5640")
 const CHUR_FIRE: Color = Color("#ffd27a")
 const MOON: Color = Color("#cfd8ff")
+## The painted чур-лампа (Ф3, tools/asset-pipeline/navart/meeting_lamp.py):
+## lit / dying / out, the post's foot on the bottom edge; shapes without them.
+const LAMP_ART: String = "res://assets/art/fx/meeting_lamp_%s.webp"
+## Post height in world px, the glass centre as a share from the top.
+const LAMP_H: float = 186.0
+const LAMP_GLASS_Y: float = 0.222
+## Below this share of the чур's hp the lamp shows its dying state.
+const LAMP_DYING_AT: float = 0.35
 
 var world: World
 var lr: LevelRoom
@@ -37,6 +45,8 @@ var _banner: String = ""
 var _high: Vector2i = Vector2i(-1, -1)
 var _anim: float = 0.0
 var _flare_t: float = 0.0
+## Painted lamp textures by path, kept loaded while the site lives.
+var _lamp_tex: Dictionary = {}
 ## Hunt: the quarry (first enemy of the first wave), null before it comes.
 var quarry: Enemy
 ## Guard: клад spots, carry progress (s) and carried-off flags, one per item.
@@ -424,12 +434,19 @@ func _draw_chur() -> void:
 	if _flare_t > 0.0:
 		draw_circle(p + Vector2(0, -80), 400.0 * (1.0 - _flare_t), Color(CHUR_FIRE, 0.4 * _flare_t))
 
-## The lamp: a carved post with an iron arm and a hanging forged lantern;
+## The lamp: the painted PC post (meeting_lamp.py) when shipped, else a carved
+## post with an iron arm and a hanging forged lantern;
 ## the glow (soft stacked discs) shrinks with its hp, a dark cold lantern once
 ## out. The chur_r ring is a faint dotted line on the ground side.
 func _draw_lamp() -> void:
 	var p := chur_at
 	var k := clampf(runner.chur_hp / maxf(1.0, float(runner.kind_row.get("chur_hp", 100.0))), 0.0, 1.0)
+	var art := lamp_art_path(k, runner.lamp_out)
+	if not _lamp_tex.has(art) and ResourceLoader.exists(art):
+		_lamp_tex[art] = load(art) as Texture2D  # held: a texture freed after draw renders white
+	if _lamp_tex.has(art):
+		_draw_lamp_art(_lamp_tex[art], p, k)
+		return
 	var lit := not runner.lamp_out
 	var iron := Color("#24222a")
 	var hang := Vector2(p.x + 30.0, p.y - 168.0)
@@ -483,6 +500,33 @@ func _draw_lamp() -> void:
 			draw_circle(p + Vector2(cos(an), sin(an)) * rr, 2.0, Color(CHUR_FIRE if lit else MOON, 0.22))
 	if _flare_t > 0.0:
 		draw_circle(p + Vector2(0, -80), 400.0 * (1.0 - _flare_t), Color(CHUR_FIRE, 0.4 * _flare_t))
+
+## The painted lamp's texture for hp share `k`: out once drained, dying below
+## LAMP_DYING_AT, else lit. Pure (tested).
+static func lamp_art_path(k: float, out: bool) -> String:
+	return LAMP_ART % ("out" if out else ("dying" if k < LAMP_DYING_AT else "lit"))
+
+## The painted post at `p` (its foot), its light growing with `k` as the shapes did.
+func _draw_lamp_art(tex: Texture2D, p: Vector2, k: float) -> void:
+	var w := LAMP_H * tex.get_width() / float(tex.get_height())
+	var glass := p + Vector2(0, -LAMP_H * (1.0 - LAMP_GLASS_Y))
+	if not runner.lamp_out:
+		draw_circle(glass, float(runner.kind_row.get("light_r", 260.0)) * (0.35 + 0.65 * k), Color(CHUR_FIRE, 0.06))
+		var f := 10.0 + 8.0 * k + sin(_anim * 9.0) * 2.0
+		draw_circle(glass, f * 1.8, Color(CHUR_FIRE, 0.18))
+	draw_texture_rect(tex, Rect2(p.x - w * 0.5, p.y - LAMP_H, w, LAMP_H), false)
+	if runner.state == "active":
+		_draw_ward_ring(p, not runner.lamp_out)
+	if _flare_t > 0.0:
+		draw_circle(p + Vector2(0, -80), 400.0 * (1.0 - _flare_t), Color(CHUR_FIRE, 0.4 * _flare_t))
+
+## The ward ring: faint dots, so it reads without a hard line across the art.
+func _draw_ward_ring(p: Vector2, lit: bool) -> void:
+	var rr := float(runner.kind_row.get("chur_r", 0.0))
+	var dots := int(rr / 26.0)
+	for i in dots + 1:
+		var an := PI + PI * float(i) / maxf(dots, 1)
+		draw_circle(p + Vector2(cos(an), sin(an)) * rr, 2.0, Color(CHUR_FIRE if lit else MOON, 0.22))
 
 ## Guard: the клады (small iron-bound chests) and the carry rings over them.
 func _draw_items() -> void:

@@ -27,7 +27,8 @@
 		"--watchdog": "check_watchdog.gd hook, not a check",
 		"--sky-check": "backdrop sky and parallax screenshots, no verdict",
 		"--surface-shots": "surface room screenshots, no verdict",
-		"--stub-tour": "placeholder audit screenshots of every room, no verdict"
+		"--finisher-film": "finisher scenes filmed frame by frame for the evidence video (run with --fixed-fps 60); checks the film direction but is slow (about 2 min per boss)",
+		"--stub-tour": "tour of code-drawn stand-ins for the art order, screenshots, no verdict"
 	},
 	"checks": {
 		"settings": {
@@ -297,6 +298,12 @@
 			"args": [],
 			"owner_feature": "aim",
 			"est_s": 120
+		},
+		"sub-fx": {
+			"flag": "--sub-fx-check",
+			"args": [],
+			"owner_feature": "secondary weapons look + hand swap",
+			"est_s": 150
 		},
 		"weapon": {
 			"flag": "--weapon-check",
@@ -587,6 +594,12 @@
 			"args": [],
 			"owner_feature": "painted boss projectiles and effects (assets/art/fx/bosses/boss_fx.json)",
 			"est_s": 90
+		},
+		"boss-intro": {
+			"flag": "--boss-intro-check",
+			"args": [],
+			"owner_feature": "finishers: the boss intro dialogue box",
+			"est_s": 120
 		}
 	}
 }

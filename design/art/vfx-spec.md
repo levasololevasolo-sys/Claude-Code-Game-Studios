@@ -120,3 +120,38 @@
   если под ним яма.
 - Ветер Морены влияет на траву и частицы, но не на ветки фона.
 - Кадры и ореолы огней нарисованы кодом; финальный арт огней — у художника.
+
+## Secondary weapons and the hand swap (2026-12-01)
+
+User: «анимации и снаряды доп оружия все переделать и убрать затычки». Every
+secondary weapon (subweapons.json, 12 kinds) now shows painted art, nothing is
+drawn with code primitives. Code: `src/combat/sub_fx.gd` (SubFx),
+`src/combat/hero_shot.gd`; art: `tools/asset-pipeline/navart/sub_fx.py` →
+`assets/art/fx/hero_sub/`; numbers: `vfx.json` "hero_sub".
+
+Rules (the same as the boss shots, design/art/boss-attack-style.md, in the
+hero's colour): a dark soft shade under a flying shot, a gold glow (#ffd27a,
+never a threat red), a short trail that fades along the flight, a hot core, the
+painted piece on top; bursts swell, settle and dissolve (BossFx.envelope) with
+BossFx.impact under the big ones. Solid things keep their ink outline; wind,
+light, smoke get soft edges.
+
+| Kind | Look |
+|---|---|
+| Лук, Самострел, Сулица | painted arrow / bolt / spear along the flight; stick into a wall and fade |
+| Праща, Топорики | spinning stone / axe with after-images; spark on a wall |
+| Горшок с порохом | tumbling pot with a spitting fuse; fiery burst, smoke, shards, ring of light, floor mark |
+| Медвежий капкан | open trap set with a bounce; snaps shut on a bite |
+| Колья | stakes burst out of the floor one after another, sink back |
+| Идол-стрелок | idol rises out of the floor, its eye glows and flares on each gold shot |
+| Жезл-перескок | painted lightning strips, re-drawn every 45 ms, spark on each target |
+| Свирель Стрибога | wind swirls and leaves blown out around the hero |
+| Навий колокол | the bell swings over the head, rings of sound go out |
+
+The hero holds the item in the throw pose (thrown things wound up and let go,
+the bow / crossbow / sling / wand / flute / bell held out front). The hand swap
+(Tab) swings the leaving weapon up onto the back while the other comes down into
+the fist (tuning hand_swap.anim), and the spare weapon is shown slung on the
+back. The seven sub-weapons without a HUD icon got one. Check:
+`--sub-fx-check` (tests/integration/loot/sub_fx_check_driver.gd); evidence
+production/qa/evidence/sub-weapons/.

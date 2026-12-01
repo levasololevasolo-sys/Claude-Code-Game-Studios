@@ -72,9 +72,17 @@ func _fight(cond: Callable, max_frames: int, blow: float = BLOW) -> bool:
 	p.fake = {}
 	return is_instance_valid(_boss) and cond.call()
 
+## The intro the boss's dialogue box showed after the poster (BossIntro; the
+## box closes itself for a scripted hero): "" if none came in 6 s.
+func _intro_text() -> String:
+	await _fight(func() -> bool: return BossIntro.shown.has(_boss.boss_id), 360, 0.0)
+	return String(BossIntro.shown.get(_boss.boss_id, ""))
+
 ## БС-3: the lubok poster is up, she holds still under it, then it goes.
 func _poster_check(id: String) -> void:
-	await _frames(40)
+	# she wakes as the hero walks up; the poster comes first, the box after it
+	await _fight(func() -> bool: return _boss.poster_t > 0.0, 120, 0.0)
+	await _frames(20)
 	var bp: BossPoster = null
 	for c in _boss.get_children():
 		if c is BossPoster:
@@ -137,11 +145,11 @@ func _run() -> void:
 	_ok(_boss.asleep and is_equal_approx(_boss.max_hp, float(Tune.row("bosses", "kikimora").hp) * nb), "she sleeps, hp %d (novice x%.2f)" % [_boss.max_hp, nb])
 	p.position = Vector2(_boss.position.x - 420.0, Tune.f("ground_y"))
 	_w.cam.reset_smoothing()
-	var ok := await _fight(func() -> bool: return _boss.line_t > 0.0 and _boss.line != "", 120, 0.0)
-	_ok(ok, "intro line: %s" % _boss.line)
-	await _frames(20)
-	await _shot("boss-kikimora-intro.png")
 	await _poster_check("kikimora")
+	var intro := await _intro_text()
+	var ok := intro != ""
+	_ok(ok, "intro in the dialogue box: %s" % intro)
+	await _shot("boss-kikimora-intro.png")
 	# The pendulums' warning: her wind-up glow, then glowing columns over the hero.
 	ok = await _fight(func() -> bool: return _boss.hazards.any(func(hz: Dictionary) -> bool: return hz.kind == "pend" and float(hz.t) > 0.5), 1800, 0.0)
 	await _shot("boss-kikimora-attack.png")
@@ -230,11 +238,11 @@ func _run_likho(id: String = "likho") -> void:
 	_ok(lk != null and _boss.asleep and _boss.max_hp >= float(row.hp), "Лихо sleeps, hp %d, class %s" % [_boss.max_hp, _boss.get_script().resource_path.get_file()])
 	p.position = Vector2(_boss.position.x - 420.0, Tune.f("ground_y"))
 	_w.cam.reset_smoothing()
-	var ok := await _fight(func() -> bool: return _boss.line_t > 0.0 and _boss.line != "", 120, 0.0)
-	_ok(ok and (_boss.line == String(row.lines.intro_first) or id != "likho" and _boss.line != ""), "intro line: %s" % _boss.line)
-	await _frames(20)
-	await _shot("boss-%s-intro.png" % id)
 	await _poster_check(id)
+	var intro := await _intro_text()
+	var ok := intro != ""
+	_ok(ok and (intro == String(row.lines.intro_first) or id != "likho" and intro != ""), "intro in the dialogue box: %s" % intro)
+	await _shot("boss-%s-intro.png" % id)
 	# The gaze is a phase-2 move when its phase-1 weight is 0 (bosses.json
 	# weights, boss-fights.md §3.2): then it is checked after the rage.
 	var gaze_p1 := float((row.weights as Array)[0][1]) > 0.0
@@ -370,11 +378,11 @@ func _run_morena(id: String = "morena") -> void:
 	_ok(mb != null and _boss.asleep and _boss.max_hp >= float(row.hp), "Морена sleeps, hp %d, class %s" % [_boss.max_hp, _boss.get_script().resource_path.get_file()])
 	p.position = Vector2(_boss.position.x - 420.0, Tune.f("ground_y"))
 	_w.cam.reset_smoothing()
-	var ok := await _fight(func() -> bool: return _boss.line_t > 0.0 and _boss.line != "", 120, 0.0)
-	_ok(ok and (_boss.line == String(row.lines.intro_first) and _boss.line.contains("Ждан") or id != "morena" and _boss.line != ""), "intro line: %s" % _boss.line)
-	await _frames(20)
-	await _shot("boss-%s-intro.png" % id)
 	await _poster_check(id)
+	var intro := await _intro_text()
+	var ok := intro != ""
+	_ok(ok and (intro == String(row.lines.intro_first) and intro.contains("Ждан") or id != "morena" and intro != ""), "intro in the dialogue box: %s" % intro)
+	await _shot("boss-%s-intro.png" % id)
 	ok = await _fight(func() -> bool: return _boss.st == "breath", 2400, 0.0)
 	_ok(ok, "frost breath: %s" % [_boss.attack_log])
 	ok = await _fight(func() -> bool: return _boss.hazards.any(func(hz: Dictionary) -> bool: return hz.kind == "spear"), 2400, 0.0)
@@ -497,11 +505,11 @@ func _run_phases(id: String) -> void:
 	_ok(_boss.asleep and _boss.max_hp >= float(row.hp) and _boss.arena != null, "%s sleeps, hp %d, arena %s" % [id, _boss.max_hp, _boss.arena != null])
 	p.position = Vector2(_boss.position.x - 420.0, Tune.f("ground_y"))
 	_w.cam.reset_smoothing()
-	var ok := await _fight(func() -> bool: return _boss.line_t > 0.0 and _boss.line != "", 120, 0.0)
-	_ok(ok, "intro line: %s" % _boss.line)
-	await _frames(20)
-	await _shot("boss-%s-intro.png" % id)
 	await _poster_check(id)
+	var intro := await _intro_text()
+	var ok := intro != ""
+	_ok(ok, "intro in the dialogue box: %s" % intro)
+	await _shot("boss-%s-intro.png" % id)
 	ok = await _fight(func() -> bool: return _distinct(_boss.attack_log) >= 2, 2400, 0.0)
 	_ok(ok, "attacks in phase 1: %s" % [_boss.attack_log])
 	var marks := BossArena.marks_of(row.phases)

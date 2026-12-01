@@ -11,7 +11,7 @@
 ## Started by world.gd with `-- --finisher-check=<dir>`.
 extends Node
 
-const TIERS: Dictionary = { "kikimora": 1, "likho": 2, "morena": 3, "gorynych": 4, "koschei": 5 }
+const TIERS: Dictionary = { "kikimora": 1, "likho": 2, "yaga": 2, "morena": 3, "gorynych": 4, "koschei": 5 }
 
 var out_dir: String = "user://finisher_check"
 var _w: World
@@ -93,6 +93,8 @@ func _one(id: String) -> void:
 	p.hp = 500.0
 	var boss := LairBoss.make(id)
 	boss.title = String(Tune.row("locations", str(_w.tier)).get("boss_name", id))
+	if id == "yaga":
+		boss.title = "Баба Яга"
 	_w.spawn_enemy(boss, Vector2(lw * 0.6, Tune.f("ground_y")), 0, false, 777)
 	p.position = Vector2(boss.position.x - 520.0, Tune.f("ground_y"))
 	_w.cam.reset_smoothing()
@@ -122,7 +124,14 @@ func _one(id: String) -> void:
 			filled = boss.add_break(0.35) or filled
 		_ok(filled and boss.dead, "%s: full Надлом in the last phase kneels her (hp %d)" % [id, boss.hp])
 	else:
-		boss.hurt(Hit.make(Hit.Kind.STRIKE, boss.hp + 10.0, boss.position.x, 0.0))
+		# Яга in her stupa takes a share of a blow in the air (stupa_dmg): hit
+		# until she falls, as the fight would.
+		for i in 12:
+			if boss.dead:
+				break
+			await _open(boss, id)
+			boss.hurt(Hit.make(Hit.Kind.STRIKE, boss.hp + 10.0, boss.position.x, 0.0))
+			await _frames(3)
 	await _frames(40)
 	var fin := boss.finisher
 	_ok(fin != null and is_instance_valid(boss) and boss.dead, "%s: kneels (not gone) at 0 hp" % id)

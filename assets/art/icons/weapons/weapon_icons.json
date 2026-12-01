@@ -27,5 +27,12 @@
  "thornmace": "res://assets/art/icons/weapons/icon_00.webp",
  "thunderpike": "res://assets/art/icons/weapons/icon_03.webp",
  "velesspear": "res://assets/art/icons/weapons/icon_03.webp",
- "whirlsickles": "res://assets/art/icons/weapons/icon_10.webp"
+ "whirlsickles": "res://assets/art/icons/weapons/icon_10.webp",
+ "bomb": "res://assets/art/icons/weapons/sub_bomb.webp",
+ "beartrap": "res://assets/art/icons/weapons/sub_beartrap.webp",
+ "sling": "res://assets/art/icons/weapons/sub_sling.webp",
+ "totem": "res://assets/art/icons/weapons/sub_totem.webp",
+ "boltwand": "res://assets/art/icons/weapons/sub_boltwand.webp",
+ "windflute": "res://assets/art/icons/weapons/sub_windflute.webp",
+ "navbell": "res://assets/art/icons/weapons/sub_navbell.webp"
 }
