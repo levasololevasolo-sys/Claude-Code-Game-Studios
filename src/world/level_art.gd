@@ -25,6 +25,50 @@ func _ready() -> void:
 		material = earth_material(earth)
 		if lr != null:
 			_set_void(material as ShaderMaterial)
+			_float_tex = _load_tex(String(earth.get("float_tex", "")))
+			if _float_tex != null:
+				# drawn on a child: this node's earth shader would repaint the art
+				var n := Node2D.new()
+				n.name = "FloatingRock"
+				n.draw.connect(_draw_floats.bind(n))
+				add_child(n)
+
+## Painted underside of floating rock (level_backdrop.json float_tex, the
+## island piece of the location's tile sheet; float_top = px from its top to
+## its walking line). Null: the procedural cone (underside()).
+var _float_tex: Texture2D
+
+static func _load_tex(path: String) -> Texture2D:
+	return load(path) as Texture2D if path != "" and ResourceLoader.exists(path) else null
+
+## Air cells under floating shape `r` (at most 8).
+func _air_below(r: Rect2i) -> int:
+	var air := 0
+	while air < 8 and r.end.y + air < lr.rows:
+		for x in range(r.position.x, r.end.x):
+			if lr.solid(Vector2i(x, r.end.y + air)):
+				return air
+		air += 1
+	return air
+
+## The island art under every floating shape: its body below the top cap,
+## stretched to the shape's width (a little overhang), as deep as the art's
+## aspect allows and at most the air under it.
+func _draw_floats(n: Node2D) -> void:
+	var tw := float(_float_tex.get_width())
+	var th := float(_float_tex.get_height())
+	var s0 := float(earth.get("float_top", 0)) + (th - float(earth.get("float_top", 0))) * float(earth.get("float_skip", 0.3))
+	for f: Dictionary in floating(lr):
+		var r: Rect2i = f.rect
+		var air := _air_below(r)
+		if air < 1:
+			continue
+		var over := 6.0
+		var w := r.size.x * lr.cell + over * 2.0
+		var h := minf((th - s0) * w / tw, air * lr.cell - 4.0)
+		var flip := _hh(r.position.x, r.position.y) < 0.5
+		var dst := Rect2(r.position.x * lr.cell - over + (w if flip else 0.0), r.end.y * lr.cell - 6.0, -w if flip else w, h + 6.0)
+		n.draw_texture_rect_region(_float_tex, dst, Rect2(0, s0, tw, th - s0))
 
 ## Cells counted by void_depth(); deeper rock is all void colour.
 const VOID_CAP: int = 8
@@ -77,6 +121,12 @@ func _set_void(m: ShaderMaterial) -> void:
 	m.set_shader_parameter("void_far", float(earth.get("earth_void_far", 4.0)))
 	m.set_shader_parameter("void_col", Color(String(earth.get("earth_void_col", "#06080a"))))
 
+## Rock drawn past the level grid's sides and bottom (px).
+const BORDER_PX: float = 1600.0
+
+## Widest floating slab (cells) that gets a rock underside.
+const FLOAT_MAX_W: int = 40
+
 const EARTH_SHADER: String = "res://assets/shaders/earth_fill.gdshader"
 
 ## The earth_fill material for a level_backdrop.json block.
@@ -117,6 +167,22 @@ func _draw_fill() -> void:
 	for r: Rect2 in lr.layout.get("solids", []):
 		var k := _depth_k(r.position.y) * 0.8
 		draw_rect(r, top.lerp(deep, k))
+	# Rock past the grid's sides and bottom (stub hunt 2026-12-01 Н8: the
+	# camera showed a flat colour field beyond the level): from each side's
+	# topmost rock down, and under the whole level.
+	var c := lr.cell
+	var gw := lr.cols * c
+	var gh := lr.rows * c
+	var m := BORDER_PX
+	for side: int in [0, lr.cols - 1]:
+		var y0 := lr.rows
+		for y in lr.rows:
+			if lr.solid(Vector2i(side, y)):
+				y0 = y
+				break
+		var bx := -m if side == 0 else gw
+		draw_rect(Rect2(bx, y0 * c, m, gh - y0 * c), deep)
+	draw_rect(Rect2(-m, gh, gw + m * 2.0, m), deep)
 	# Slopes on the low steps (LevelRoom.find_ramps), in the same earth.
 	for rp: Dictionary in lr.ramps:
 		var pts := PackedVector2Array()
@@ -126,6 +192,57 @@ func _draw_fill() -> void:
 	# Cliff faces broken into a natural, uneven edge instead of a cut wall.
 	for f: Dictionary in faces(lr):
 		draw_colored_polygon(face_poly(f, lr.cell), top.lerp(deep, _depth_k(float(f.y0) * lr.cell) * 0.8))
+	# Rock hanging in the air (owner 2026-12-01: floating earth columns read as
+	# cut blocks): a ragged rock cone tapers away under it, ink-edged.
+	var ink := Color(String(earth.get("float_ink", "#0e0a08")))
+	for f: Dictionary in floating(lr) if _float_tex == null else []:
+		var r: Rect2i = f.rect
+		var air := _air_below(r)
+		if air < 1:
+			continue
+		var pts := underside(r, lr.cell, r.position.x * 31 + r.position.y, air * lr.cell - 6.0)
+		var col := top.lerp(deep, _depth_k(pts[0].y) * 0.8 + 0.15)
+		var rim := pts.duplicate()
+		draw_colored_polygon(pts, col)
+		draw_polyline(rim, ink, 4.0)
+
+## Free-standing rock with open air under it (ElevationDress.find shapes whose
+## bottom is open): floating islands, columns in the air, rock hanging from a
+## ceiling. Returns those shape dictionaries.
+static func floating(l: LevelRoom) -> Array:
+	return ElevationDress.find(l.cols, l.rows, l.solid, ElevationDress.PILLAR_MAX_W, FLOAT_MAX_W).filter(func(s: Dictionary) -> bool: return bool(s.bottom_open))
+
+## The ragged, tapering rock under a floating shape `r` (cells, cell px `c`):
+## from the shape's bottom-left corner down to a tip near the middle and back
+## up to the bottom-right corner, `depth` = 0.8 x the width (50..220 px, at
+## most `max_depth`). Deterministic by `seed_i`. Pure (tested).
+static func underside(r: Rect2i, c: float, seed_i: int, max_depth: float = INF) -> PackedVector2Array:
+	var x0 := r.position.x * c
+	var x1 := r.end.x * c
+	var y := r.end.y * c
+	var w := x1 - x0
+	var depth := minf(clampf(w * 0.8, 50.0, 220.0), max_depth)
+	var tip_x := x0 + w * (0.42 + 0.16 * _hh(seed_i, 1))
+	var pts := PackedVector2Array([Vector2(x0, y - 2.0)])
+	var n := 7
+	for i in range(1, n):
+		var u := float(i) / n
+		var px := lerpf(x0, tip_x, u) + (_hh(seed_i, i + 10) - 0.5) * w * 0.08
+		var py := y + depth * pow(u, 1.3) * (0.85 + 0.3 * _hh(seed_i, i + 20))
+		pts.append(Vector2(px, py))
+	pts.append(Vector2(tip_x, y + depth))
+	for i in range(n - 1, 0, -1):
+		var u := float(i) / n
+		var px := lerpf(x1, tip_x, u) + (_hh(seed_i, i + 30) - 0.5) * w * 0.08
+		var py := y + depth * pow(u, 1.3) * (0.85 + 0.3 * _hh(seed_i, i + 40))
+		pts.append(Vector2(px, py))
+	pts.append(Vector2(x1, y - 2.0))
+	return pts
+
+static func _hh(a: int, b: int) -> float:
+	var v := (a * 73856093) ^ (b * 19349663)
+	v = (v ^ (v >> 13)) * 1274126177
+	return float(v & 0xffff) / 65535.0
 
 ## Exposed side faces of the rock: runs of `#` cells with open air on side
 ## `side` (not a ramp's air). [{x (cell column of the rock), side, y0, y1
@@ -228,7 +345,11 @@ func _draw_room() -> void:
 				var x0 := x
 				while x < rc.end.x and lr.at(Vector2i(x, y)) == ch:
 					x += 1
-				if ch == "B":
+				# owner 2026-11-30: the grey half-disc hummocks read as a stub;
+				# with painted tiles a hummock is the location's ledge (plat.webp)
+				if ch == "B" and not tiles.is_empty():
+					_plat_tex(Vector3(x0 * c, y * c, (x - x0) * c))
+				elif ch == "B":
 					_hummock(Vector2((x0 + x) * 0.5 * c, y * c), (x - x0) * c)
 				else:
 					_plat(Vector3(x0 * c, y * c, (x - x0) * c), seed_i + k)
@@ -305,13 +426,16 @@ func _lip(x0: float, x1: float, y: float, s: int) -> void:
 			var hl := 10.0 + pow(_h(s + i, 13), 1.5) * 46.0
 			draw_line(Vector2(hx, y - 2.0), Vector2(hx + (_h(s + i, 14) - 0.5) * 8.0, y + hl), Color(hang, 0.85), 2.0 + _h(s + i, 15) * 2.0)
 
+## Standing water in a hollow `r` (its top at the rim, a few px under the
+## banks): owner 2026-12-01, the old near-black fill read as an empty dip.
 func _water(r: Rect2, s: int) -> void:
-	draw_rect(Rect2(r.position + Vector2(0, 14.0), r.size - Vector2(0, 14.0)), Color("#0f2622", 0.7))
-	draw_rect(Rect2(r.position + Vector2(0, 12.0), Vector2(r.size.x, 3.0)), Color("#6f9a6a", 0.45))
+	draw_rect(r, Color("#1f5a52", 0.78))
+	draw_rect(Rect2(r.position + Vector2(0, r.size.y * 0.55), Vector2(r.size.x, r.size.y * 0.45)), Color("#0f2e2a", 0.5))
+	draw_rect(Rect2(r.position, Vector2(r.size.x, 3.0)), Color("#9fd6c0", 0.75))
 	for i in int(r.size.x / 30.0):
-		if _h(s + i, 21) < 0.4:
+		if _h(s + i, 21) < 0.5:
 			var px := r.position.x + i * 30.0 + _h(s + i, 22) * 20.0
-			draw_line(Vector2(px, r.position.y + 8.0), Vector2(px + 12.0, r.position.y + 8.0), Color("#9ac08a", 0.3), 1.5)
+			draw_line(Vector2(px, r.position.y + 8.0), Vector2(px + 14.0, r.position.y + 8.0), Color("#c8eadc", 0.45), 1.5)
 
 ## A bog hummock (Болотница's spot): a mossy mound that holds like mostki.
 func _hummock(top: Vector2, w: float) -> void:

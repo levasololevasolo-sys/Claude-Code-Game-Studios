@@ -71,3 +71,15 @@ func test_every_impact_row_names_a_known_kind_and_a_size() -> void:
 			assert_bool(String(imp.get("kind", "")) in ["fire", "ice", "dark", "water", "dust", "bone"]).is_true()
 			assert_float(float(imp.get("size", 0.0))).is_greater(0.0)
 	assert_int(n).is_greater(10)
+
+func test_shot_height_never_below_the_rule_minimum() -> void:
+	var cfg := { "min_h": 80.0 }
+	assert_float(BossFx.shot_height(56.0, cfg)).is_equal(80.0)
+	assert_float(BossFx.shot_height(120.0, cfg)).is_equal(120.0)
+
+func test_trail_points_run_back_along_the_flight_and_none_when_still() -> void:
+	var pts := BossFx.trail_points(Vector2(100, 50), Vector2(200, 0), 3, 0.05)
+	assert_int(pts.size()).is_equal(3)
+	assert_vector(pts[0]).is_equal(Vector2(90, 50))
+	assert_vector(pts[2]).is_equal(Vector2(70, 50))
+	assert_int(BossFx.trail_points(Vector2(100, 50), Vector2.ZERO, 3, 0.05).size()).is_equal(0)

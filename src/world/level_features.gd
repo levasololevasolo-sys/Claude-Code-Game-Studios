@@ -382,12 +382,22 @@ func _draw() -> void:
 					for k in 9:
 						var s := float(k) / 8.0
 						pts.append(Vector2(v.x + sin(s * 5.0 + _t * 1.3 + v.x) * 8.0 * s, v.y + s * vl))
-					draw_polyline(pts, INK, 9.0)
-					draw_polyline(pts, Color("#3f6a4c"), 5.0)
-					for k in 4:
-						var q: Vector2 = pts[1 + k * 2]
-						draw_circle(q + Vector2(5, 0), 5.0, INK)
-						draw_circle(q + Vector2(5, 0), 3.5, Color("#5a8a5e"))
+					draw_polyline(pts, INK, 8.0)
+					draw_polyline(pts, Color("#3f5a2e"), 4.5)
+					draw_polyline(pts, Color("#6f8f45", 0.6), 1.5)
+					# leaves: pointed blades on both sides, a curl at the tip
+					for k in 7:
+						var q: Vector2 = pts[1 + k]
+						var side := 1.0 if k % 2 == 0 else -1.0
+						var ln := 9.0 + 3.0 * float((k * 7 + int(v.x)) % 3)
+						var tip := q + Vector2(side * ln, -ln * 0.45)
+						var mid := (q + tip) * 0.5
+						var nrm := Vector2(-(tip - q).y, (tip - q).x).normalized() * 3.2
+						var leaf := PackedVector2Array([q, mid + nrm, tip, mid - nrm])
+						draw_colored_polygon(leaf, Color("#4d7a35") if k % 3 else Color("#6a9a42"))
+						draw_polyline(leaf + PackedVector2Array([q]), INK, 1.6)
+					var end: Vector2 = pts[pts.size() - 1]
+					draw_arc(end + Vector2(4, 0), 4.0, PI, TAU + PI * 0.5, 8, INK, 2.5)
 				for c: Vector2i in art.get("floor", []):
 					var base := lr.cell_floor(c)
 					if not _view.has_point(base):
@@ -407,14 +417,21 @@ func _draw() -> void:
 						var rh := rw * rub.get_height() / float(rub.get_width())
 						draw_texture_rect(rub, Rect2(base2 + Vector2(-rw * 0.5, -rh + 4.0), Vector2(rw, rh)), false)
 						continue
-					var pile := PackedVector2Array([base2 + Vector2(-40, 0), base2 + Vector2(-28, -20), base2 + Vector2(-6, -32), base2 + Vector2(18, -22), base2 + Vector2(40, 0)])
-					draw_colored_polygon(pile, Color("#4a4658"))
-					pile.append(pile[0])
-					draw_polyline(pile, INK, 4.0)
-					for j in 3:
-						var sc := base2 + Vector2(-20 + j * 20, -14 - (j % 2) * 10)
-						draw_circle(sc, 9.0, INK)
-						draw_circle(sc, 6.5, Color("#6a6478"))
+					# a heap of broken, angular stones with dust at its foot
+					var seed := absi(c.x * 31 + c.y * 17)
+					var stones := [Vector3(-24, -9, 12), Vector3(20, -8, 11), Vector3(-4, -12, 14), Vector3(-12, -26, 10), Vector3(10, -27, 9), Vector3(0, -38, 7)]
+					draw_colored_polygon(PackedVector2Array([base2 + Vector2(-42, 0), base2 + Vector2(-20, -6), base2 + Vector2(22, -6), base2 + Vector2(42, 0)]), Color("#2a2622"))
+					for j in stones.size():
+						var st: Vector3 = stones[j]
+						var sc := base2 + Vector2(st.x, st.y)
+						var rock := PackedVector2Array()
+						for q in 6:
+							var a := TAU * q / 6.0 + float((seed + j * 13) % 7) * 0.3
+							var rr := st.z * (0.75 + 0.25 * float((seed + j * 5 + q * 3) % 5) / 4.0)
+							rock.append(sc + Vector2(cos(a) * rr * 1.2, sin(a) * rr * 0.85))
+						draw_colored_polygon(rock, Color("#5f5b55").darkened(0.06 * float(j % 3)))
+						draw_line(sc + Vector2(-st.z * 0.5, -st.z * 0.4), sc + Vector2(st.z * 0.2, -st.z * 0.6), Color(1, 1, 1, 0.16), 2.0)
+						draw_polyline(rock + PackedVector2Array([rock[0]]), INK, 2.5)
 				for v: Vector3 in art.pts:
 					if not _view.has_point(Vector2(v.x, v.y)):
 						continue
@@ -444,8 +461,11 @@ func _draw() -> void:
 				draw_circle(Vector2(x - 8 + j * 8, float(f.top) + 6 + fmod(_t * 60.0 + j * 9, 30.0)), 2.5, Color("#b8b0a0", 0.7))
 			continue
 		if String(f.kind) == "stone":
-			draw_circle(Vector2(x, float(f.y)), 16.0, INK)
-			draw_circle(Vector2(x, float(f.y)), 12.0, Color("#6a6478"))
+			var sc2 := Vector2(x, float(f.y))
+			var rock2 := PackedVector2Array([sc2 + Vector2(-14, 4), sc2 + Vector2(-10, -11), sc2 + Vector2(4, -15), sc2 + Vector2(15, -4), sc2 + Vector2(10, 11), sc2 + Vector2(-6, 13)])
+			draw_colored_polygon(rock2, Color("#5f5b55"))
+			draw_line(sc2 + Vector2(-7, -7), sc2 + Vector2(3, -11), Color(1, 1, 1, 0.2), 2.0)
+			draw_polyline(rock2 + PackedVector2Array([rock2[0]]), INK, 3.0)
 		else:
 			draw_line(Vector2(x, float(f.y) - 26), Vector2(x, float(f.y)), Color("#ff9a3a", 0.6), 6.0)
 			draw_circle(Vector2(x, float(f.y)), 8.0, INK)
@@ -473,12 +493,21 @@ func _draw_hints() -> void:
 			"soroka":
 				var at := lr.cell_floor(h.c) + Vector2(0, -2.0 - absf(sin(_t * 3.0)) * 6.0)
 				var face := -float(h.side)
-				draw_colored_polygon(PackedVector2Array([at + Vector2(-14 * face, -10), at + Vector2(-34 * face, -16), at + Vector2(-30 * face, -6)]), INK)
-				draw_circle(at + Vector2(0, -14), 11.0, INK)
-				draw_circle(at + Vector2(0, -14), 8.0, Color("#f0f0f4"))
-				draw_circle(at + Vector2(9 * face, -24), 7.0, INK)
-				draw_circle(at + Vector2(11 * face, -25), 1.6, Color("#9fe0ff"))
-				draw_line(at + Vector2(15 * face, -24), at + Vector2(22 * face, -22), INK, 3.0)
+				# сорока: black head and back, white belly, long tail with a blue sheen
+				var f2 := Vector2(face, 1.0)
+				var tail := PackedVector2Array([at + Vector2(-8, -12) * f2, at + Vector2(-38, -22) * f2, at + Vector2(-40, -17) * f2, at + Vector2(-10, -7) * f2])
+				draw_colored_polygon(tail, Color("#16202e"))
+				draw_line(at + Vector2(-14, -13) * f2, at + Vector2(-34, -19) * f2, Color("#3c6aa0", 0.8), 2.0)
+				var body := PackedVector2Array([at + Vector2(-10, -10) * f2, at + Vector2(-2, -22) * f2, at + Vector2(10, -20) * f2, at + Vector2(12, -10) * f2, at + Vector2(2, -3) * f2])
+				draw_colored_polygon(body, Color("#121214"))
+				var belly := PackedVector2Array([at + Vector2(-4, -9) * f2, at + Vector2(4, -15) * f2, at + Vector2(10, -11) * f2, at + Vector2(3, -4) * f2])
+				draw_colored_polygon(belly, Color("#eeeef2"))
+				draw_colored_polygon(PackedVector2Array([at + Vector2(-6, -18) * f2, at + Vector2(4, -19) * f2, at + Vector2(-2, -13) * f2]), Color("#e4e8f0"))
+				draw_circle(at + Vector2(12, -24) * f2, 6.0, Color("#121214"))
+				draw_circle(at + Vector2(14, -25) * f2, 1.4, Color("#9fe0ff"))
+				draw_colored_polygon(PackedVector2Array([at + Vector2(17, -26) * f2, at + Vector2(24, -24) * f2, at + Vector2(17, -22) * f2]), INK)
+				draw_line(at + Vector2(0, -3) * f2, at + Vector2(-2, 2) * f2, INK, 1.5)
+				draw_line(at + Vector2(4, -3) * f2, at + Vector2(5, 2) * f2, INK, 1.5)
 			"gnilushka":
 				var at2 := lr.cell_floor(h.c)
 				var pulse := 0.5 + 0.5 * sin(_t * 1.6)

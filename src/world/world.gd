@@ -339,6 +339,10 @@ func _ready() -> void:
 			var uxc: Node = (load("res://tests/integration/ui/ux_check_driver.gd") as GDScript).new()
 			uxc.set("out_dir", a.trim_prefix("--ux-check="))
 			add_child(uxc)
+		elif a.begins_with("--rescue-check="):  # found NPCs (rescue.json)
+			var rsc: Node = (load("res://tests/integration/base/rescue_check_driver.gd") as GDScript).new()
+			rsc.set("out_dir", a.trim_prefix("--rescue-check="))
+			add_child(rsc)
 		elif a.begins_with("--lobby-check="):  # the Застава look and dialogue portraits
 			var lbc: Node = (load("res://tests/integration/base/lobby_check_driver.gd") as GDScript).new()
 			lbc.set("out_dir", a.trim_prefix("--lobby-check="))
@@ -391,6 +395,10 @@ func _ready() -> void:
 			var nc: Node = (load("res://tests/integration/run/navi_check_driver.gd") as GDScript).new()
 			nc.set("out_dir", a.trim_prefix("--navi-check="))
 			add_child(nc)
+		elif a.begins_with("--chase-check="):  # platform chase of ordinary walkers (enemy-platform-chase.md)
+			var chk: Node = (load("res://tests/integration/enemies/platform_chase_check_driver.gd") as GDScript).new()
+			chk.set("out_dir", a.trim_prefix("--chase-check="))
+			add_child(chk)
 		elif a.begins_with("--navi-late-check="):  # Витки laws 13/16/18/20 + mini-boss moves (with --navi=N)
 			var nl: Node = (load("res://tests/integration/run/navi_late_check_driver.gd") as GDScript).new()
 			nl.set("out_dir", a.trim_prefix("--navi-late-check="))
@@ -467,6 +475,10 @@ func _ready() -> void:
 			var prc: Node = (load("res://tests/integration/base/pryakha_check_driver.gd") as GDScript).new()
 			prc.set("out_dir", a.trim_prefix("--pryakha-check="))
 			add_child(prc)
+		elif a.begins_with("--stub-tour="):
+			var stour: Node = (load("res://tests/integration/qa/stub_tour_driver.gd") as GDScript).new()
+			stour.set("out_dir", a.trim_prefix("--stub-tour="))
+			add_child(stour)
 		elif a.begins_with("--late-shots="):
 			var lsd: Node = (load("res://tests/integration/world/late_levels_shot_driver.gd") as GDScript).new()
 			lsd.set("out_dir", a.trim_prefix("--late-shots="))
@@ -710,7 +722,9 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	cam_follow.center = at
 	# ADR-0004: the screen is 1920x1080 but the world stays in prototype units;
 	# zoom maps them, so the view shows 1280x720 units on 16:9 (more width on 21:9).
-	cam.zoom = Vector2.ONE * Tune.f("camera_zoom")
+	# camera_view_zoom (owner 2026-12-01, visual mock-up): the view comes closer
+	# on top of the art scale camera_zoom, so the world shows less but bigger.
+	cam.zoom = Vector2.ONE * Tune.f("camera_zoom") * view_zoom()
 	player.add_child(cam)
 	cam.offset = CAM_OFFSET
 	add_child(PostFx.make(VisualLook.post(vis.get("post", {}))))
@@ -864,12 +878,12 @@ func _spawn_lore(level: Dictionary, lr: LevelRoom, meta: MetaState, lseed: int) 
 	var rooms: Array = []
 	for i in (level.rooms as Array).size():
 		var rr: Dictionary = level.rooms[i]
-		if not String(rr.kind) in ["entry", "lairgate", "secret", "link"] and int(rr.get("sec", 0)) > 0:
+		if not String(rr.kind) in ["entry", "lairgate", "secret", "link", "seal"] and int(rr.get("sec", 0)) > 0:  # a seal vault stays covered until opened (stubs Н14)
 			rooms.append(i)
 	var n := mini(int(Tune.f("lore_per_level")), mini(pool.size(), rooms.size()))
 	for j in n:
 		var ri: int = rooms.pop_at(r.randi_range(0, rooms.size() - 1))
-		var c := lr.stand_near(lr.cell_of(lr.room_rect(ri).get_center()), ri)
+		var c := LoreProp.ground_spot(lr, lr.cell_of(lr.room_rect(ri).get_center()), ri)
 		var lp := LoreProp.new()
 		lp.world = self
 		lp.line = pool[j]
@@ -1422,10 +1436,52 @@ func add_flash(v: float) -> void:
 func add_ring(at: Vector2, r: float) -> void:
 	rings.append({ "p": at, "r": r, "t": 0.0 })
 
+## True while something else drives cam.zoom (a boss finisher): the boss-fight
+## ease in _process leaves the zoom alone.
+var cam_zoom_hold: bool = false
+## Seconds until the next scan for an awake boss (the scan is not per frame).
+var _boss_scan_t: float = 0.0
+## Last scan: an awake, living boss is in the room.
+var _boss_near: bool = false
+
+## Extra camera zoom over the art scale camera_zoom (tuning camera_view_zoom, 1 when absent).
+static func view_zoom() -> float:
+	return Tune.f("camera_view_zoom") if Tune.data.has("camera_view_zoom") else 1.0
+
+## View zoom the camera eases toward: camera_boss_view_zoom while a boss fight
+## is on (owner 2026-12-01: «камеру чуть дальше во время босс файтов»), else
+## camera_view_zoom. Pure.
+static func target_view_zoom(boss_fight: bool) -> float:
+	if boss_fight and Tune.data.has("camera_boss_view_zoom"):
+		return Tune.f("camera_boss_view_zoom")
+	return view_zoom()
+
+## True when `enemies` holds an awake, living boss.
+static func boss_awake(enemies: Array) -> bool:
+	for n in enemies:
+		var e := n as Enemy
+		if e and e.boss and not e.dead and not e.asleep:
+			return true
+	return false
+
+## Eases cam.zoom toward the boss-fight or the normal view (see target_view_zoom).
+func _ease_boss_zoom(dt: float) -> void:
+	if cam_zoom_hold:
+		return
+	_boss_scan_t -= dt
+	if _boss_scan_t <= 0.0:
+		_boss_scan_t = 0.25
+		_boss_near = boss_awake(get_tree().get_nodes_in_group("enemies"))
+	var want := Tune.f("camera_zoom") * target_view_zoom(_boss_near)
+	var rate := Tune.f("camera_zoom_rate") if Tune.data.has("camera_zoom_rate") else 1.6
+	var z := move_toward(cam.zoom.x, want, rate * dt * absf(want - cam.zoom.x) + 0.02 * dt)
+	cam.zoom = Vector2(z, z)
+
 ## Camera follow at the render rate, after the hero's physics step
 ## (CameraFollow: dead zone, look-ahead, fall lead, room bounds, frame guard).
 func _process(dt: float) -> void:
 	if cam and cam_follow and player and is_instance_valid(player) and cam.get_parent() == player:
+		_ease_boss_zoom(dt)
 		var view := get_viewport_rect().size / cam.zoom
 		cam.global_position = cam_follow.step(player.global_position, player.velocity, player.face, view, dt)
 

@@ -188,6 +188,8 @@ func new_run(run_seed: int = -1) -> void:
 	DoorRules.apply_pacing(run, "god", _doors_rng(), Tune.data)
 	run.reward = DoorRules.first_room_reward(_doors_rng(), _ctx(), Tune.data)
 	_set_unlocks()  # UX-2: the HUD reveal and the omen roll read it in the first room
+	if RescueRules.enforce:
+		RescueRules.settle(game.meta, RescueRules.table())  # a new save is marked before its first run ends
 	enter_room()
 	_maybe_tutorial()
 	if (FateRules.open(game.meta.runs, FateRules.table()) or run.daily > 0) and (not _check_args() or "--fates" in OS.get_cmdline_user_args() or run.daily > 0):
@@ -269,6 +271,7 @@ func _start_offer() -> void:
 ## (`--unlock-flow` turns it on for a check).
 func _set_unlocks() -> void:
 	UnlockFlow.enforce = not _check_args() or "--unlock-flow" in OS.get_cmdline_user_args()
+	RescueRules.enforce = not _check_args() or "--rescue" in OS.get_cmdline_user_args()
 	UnlockFlow.runs = game.meta.runs
 
 ## Lessons of the mechanics open now and not yet taught: the HUD lesson line
@@ -655,6 +658,7 @@ func _on_spring() -> void:
 	var p := world.player
 	var add := spring_heal(run.max_hp, p.hp, float((Tune.data.get("level", {}) as Dictionary).get("spring_heal", 0.3)))
 	p.hp = minf(run.max_hp, p.hp + add)
+	_reward_sfx(&"spring_water")
 	_say("Живой родник: +%d здоровья" % int(add))
 	_note("spring before the lair: +%d to %d" % [int(add), roundi(p.hp)])
 	_bark("spring")
@@ -706,10 +710,10 @@ func _physics_process(dt: float) -> void:
 				if n != d.near:
 					d.near = n
 					d.queue_redraw()
-			if not p.scripted and Input.is_action_just_pressed(&"interact"):
+			if not p.scripted and not DoorPassage.busy(self) and Input.is_action_just_pressed(&"interact"):
 				for i in doors.size():
 					if doors[i].near and doors[i].active:
-						enter_door(i)
+						_pass_door(i)
 						break
 		"dead":
 			_dead_t -= dt
@@ -1038,6 +1042,12 @@ func _collect() -> void:
 	if run.stage == "lair":
 		_lair_choice()
 		return
+	if _rescue():
+		return  # the found NPC's screen first; its close runs _collect_reward
+	_collect_reward()
+
+## The shrine's own reward (run.reward), after any found NPC (_rescue).
+func _collect_reward() -> void:
 	var type := String(run.reward.get("type", "loot"))
 	match type:
 		"god":
@@ -1057,6 +1067,7 @@ func _collect() -> void:
 		"surica":
 			var ids := build.raisable()
 			if ids.is_empty():
+				_reward_sfx(&"shrine_coins")
 				_give_loot()
 				_reward_done("loot")
 				return
@@ -1071,9 +1082,11 @@ func _collect() -> void:
 				_reward_done("surica"))
 			_show(scr)
 		"loot":
+			_reward_sfx(&"shrine_coins")
 			_give_loot()
 			_reward_done("loot")
 		"heal":
+			_reward_sfx(&"spring_water")
 			var p := world.player
 			var add := roundf(Difficulty.heal(run.max_hp * Tune.f("heal_frac")))
 			p.hp = minf(run.max_hp, p.hp + add)
@@ -1084,6 +1097,16 @@ func _collect() -> void:
 			var it := drop_from("door", world.player.position if flow else Vector2(float(world.room.layout.w) / 2.0, Tune.f("ground_y")))
 			_say("Оружие: %s" % (it.title() + " " + it.stars() if it else "ничего"))
 			_reward_done("arms")
+
+## Plays the soft reward cue `id` (audio.json: shrine_coins, spring_water) and
+## keeps the embers poll from ringing ember_pickup over it (player report
+## 2026-12-01: the pillars sounded like a creaking door).
+func _reward_sfx(id: StringName) -> void:
+	var au := get_node_or_null("/root/Audio")
+	if au == null:
+		return
+	au.set("fx_embers_ms", Time.get_ticks_msec())
+	au.call("play", id)
 
 func _give_loot() -> void:
 	var e := roundi(Tune.f("loot_embers") * Difficulty.embers_mult())
@@ -1401,6 +1424,16 @@ func _open_doors() -> void:
 	doors_opened.emit(doors)
 
 ## Goes through door `i` (the hero pressed E in front of it, or the run check).
+## The interact button at door `i` (owner request 2026-12-01): the hero goes
+## through it like onto a new level, the next room is built at full black
+## (DoorPassage). The base door's first press only asks for the second one.
+func _pass_door(i: int) -> void:
+	var info := doors[i].info
+	if String(info.get("type", "")) == "base" and _confirm_t <= 0.0:
+		enter_door(i)
+		return
+	DoorPassage.start(world, world.player, doors[i].position.x, func() -> void: enter_door(i))
+
 func enter_door(i: int) -> void:
 	if phase != "doors" or i < 0 or i >= doors.size():
 		return
@@ -2324,6 +2357,36 @@ func _mb_share() -> void:
 	run.add_res(String(_loc().get("res", "gears")), int(r.res))
 	_say("Хозяйская доля: +%d углей, +%d %s" % [int(r.embers), int(r.res), _loc().get("res_name", "")])
 	_note("mini-boss share: +%d embers, +%d res" % [int(r.embers), int(r.res)])
+# ---------------- Найденные NPC (rescue.json, owner 2026-12-01) ----------------
+
+## At a shrine of a real run: when an NPC of rescue.json waits at this room of
+## this land (RescueRules.due), marks them found (saved with the run) and shows
+## their MeetingScreen; taking its option goes on to the shrine's reward.
+## False (nothing shown) when no NPC is due or the rule is off.
+func _rescue() -> bool:
+	if not RescueRules.enforce or run == null or run.stage != "room" or game.meta == null:
+		return false
+	var t := RescueRules.table()
+	var id := RescueRules.due(String(_loc().get("land", "")), run.room_k, game.meta.story.flags, game.meta.runs, [], t)
+	if id == "":
+		return false
+	RescueRules.mark_found(id, game.meta.story, t)
+	var ev := RescueRules.event_of(id, t)
+	var scr := MeetingScreen.new()
+	scr.event = ev
+	scr.embers = run.embers
+	scr.chosen.connect(func(i: int) -> void:
+		screen = null
+		var opts: Array = ev.get("options", [])
+		var line := String((opts[i] as Dictionary).get("out", "")) if i >= 0 and i < opts.size() else ""
+		if line != "":
+			_say(line)
+		_note("rescue %s: sent to the Застава" % id)
+		_collect_reward.call_deferred())
+	_note("rescue %s opened at %s room %d" % [id, String(_loc().get("land", "")), run.room_k])
+	_show(scr)
+	return true
+
 # ---------------- «Встреча» (redesign-plan У-11, БС-5) and the hero's voice (Н-5) ----------------
 
 func _meet_tbl() -> Dictionary:
