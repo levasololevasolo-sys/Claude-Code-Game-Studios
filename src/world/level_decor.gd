@@ -142,7 +142,7 @@ static func budget(raw: Array, lens: Array, lo: int, hi: int) -> Array:
 	return out
 
 ## Floor runs of the room: [x0 cell, x1 cell, y cell of the floor] where the
-## two cells above are open air.
+## two cells above are open air and the floor is at least two cells thick.
 func floor_runs() -> Array:
 	var out: Array = []
 	var x0 := int(room.x) * lr.mw
@@ -159,8 +159,11 @@ func floor_runs() -> Array:
 				x += 1
 	return out
 
+## A dress spot: floor with two open cells above and rock under it too, so no
+## piece stands on a one-cell slab over the void (owner 2026-12-01: dress
+## floated over the gaps between thin floating ledges).
 func _spot(x: int, y: int) -> bool:
-	return lr.at(Vector2i(x, y)) == "#" and lr.at(Vector2i(x, y - 1)) == "." and lr.at(Vector2i(x, y - 2)) == "."
+	return lr.at(Vector2i(x, y)) == "#" and lr.at(Vector2i(x, y - 1)) == "." and lr.at(Vector2i(x, y - 2)) == "." and lr.solid(Vector2i(x, y + 1))
 
 func _draw() -> void:
 	if lr == null:

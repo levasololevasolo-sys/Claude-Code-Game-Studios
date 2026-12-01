@@ -77,6 +77,9 @@ func _set_void(m: ShaderMaterial) -> void:
 	m.set_shader_parameter("void_far", float(earth.get("earth_void_far", 4.0)))
 	m.set_shader_parameter("void_col", Color(String(earth.get("earth_void_col", "#06080a"))))
 
+## Widest floating slab (cells) that gets a rock underside.
+const FLOAT_MAX_W: int = 40
+
 const EARTH_SHADER: String = "res://assets/shaders/earth_fill.gdshader"
 
 ## The earth_fill material for a level_backdrop.json block.
@@ -126,6 +129,64 @@ func _draw_fill() -> void:
 	# Cliff faces broken into a natural, uneven edge instead of a cut wall.
 	for f: Dictionary in faces(lr):
 		draw_colored_polygon(face_poly(f, lr.cell), top.lerp(deep, _depth_k(float(f.y0) * lr.cell) * 0.8))
+	# Rock hanging in the air (owner 2026-12-01: floating earth columns read as
+	# cut blocks): a ragged rock cone tapers away under it, ink-edged.
+	var ink := Color(String(earth.get("float_ink", "#0e0a08")))
+	for f: Dictionary in floating(lr):
+		var r: Rect2i = f.rect
+		var air := 0
+		while air < 8 and r.end.y + air < lr.rows:
+			var clear := true
+			for x in range(r.position.x, r.end.x):
+				clear = clear and not lr.solid(Vector2i(x, r.end.y + air))
+			if not clear:
+				break
+			air += 1
+		if air < 1:
+			continue
+		var pts := underside(r, lr.cell, r.position.x * 31 + r.position.y, air * lr.cell - 6.0)
+		var col := top.lerp(deep, _depth_k(pts[0].y) * 0.8 + 0.15)
+		var rim := pts.duplicate()
+		draw_colored_polygon(pts, col)
+		draw_polyline(rim, ink, 4.0)
+
+## Free-standing rock with open air under it (ElevationDress.find shapes whose
+## bottom is open): floating islands, columns in the air, rock hanging from a
+## ceiling. Returns those shape dictionaries.
+static func floating(l: LevelRoom) -> Array:
+	return ElevationDress.find(l.cols, l.rows, l.solid, ElevationDress.PILLAR_MAX_W, FLOAT_MAX_W).filter(func(s: Dictionary) -> bool: return bool(s.bottom_open))
+
+## The ragged, tapering rock under a floating shape `r` (cells, cell px `c`):
+## from the shape's bottom-left corner down to a tip near the middle and back
+## up to the bottom-right corner, `depth` = 0.8 x the width (50..220 px, at
+## most `max_depth`). Deterministic by `seed_i`. Pure (tested).
+static func underside(r: Rect2i, c: float, seed_i: int, max_depth: float = INF) -> PackedVector2Array:
+	var x0 := r.position.x * c
+	var x1 := r.end.x * c
+	var y := r.end.y * c
+	var w := x1 - x0
+	var depth := minf(clampf(w * 0.8, 50.0, 220.0), max_depth)
+	var tip_x := x0 + w * (0.42 + 0.16 * _hh(seed_i, 1))
+	var pts := PackedVector2Array([Vector2(x0, y - 2.0)])
+	var n := 7
+	for i in range(1, n):
+		var u := float(i) / n
+		var px := lerpf(x0, tip_x, u) + (_hh(seed_i, i + 10) - 0.5) * w * 0.08
+		var py := y + depth * pow(u, 1.3) * (0.85 + 0.3 * _hh(seed_i, i + 20))
+		pts.append(Vector2(px, py))
+	pts.append(Vector2(tip_x, y + depth))
+	for i in range(n - 1, 0, -1):
+		var u := float(i) / n
+		var px := lerpf(x1, tip_x, u) + (_hh(seed_i, i + 30) - 0.5) * w * 0.08
+		var py := y + depth * pow(u, 1.3) * (0.85 + 0.3 * _hh(seed_i, i + 40))
+		pts.append(Vector2(px, py))
+	pts.append(Vector2(x1, y - 2.0))
+	return pts
+
+static func _hh(a: int, b: int) -> float:
+	var v := (a * 73856093) ^ (b * 19349663)
+	v = (v ^ (v >> 13)) * 1274126177
+	return float(v & 0xffff) / 65535.0
 
 ## Exposed side faces of the rock: runs of `#` cells with open air on side
 ## `side` (not a ramp's air). [{x (cell column of the rock), side, y0, y1

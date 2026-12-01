@@ -101,7 +101,7 @@
     "jitter_y": 34
   },
   "foreground": {
-    "_note": "А-5 lite: procedural foreground band at the bottom of the screen (src/world/foreground_band.gd), in front of the room and under the HUD: dark ink reeds / grass / stumps and a fog veil, parallax par x the camera. h = band height px (1080p screen), reeds per 1000 screen px, reed_h [min, max] px, fog_a = veil alpha at the bottom edge, ink = silhouette colour, fog = veil colour per level_backdrop.json dress key (missing = the style fog); <key>_day / <key>_dusk twins apply at that time of day (TimeOfDay.pick); kinds per dress key: reed, cattail, tuft, stump, snag (missing = tuft, stump). Painted pieces (owner 2026-11-30: no procedural reeds on every location): sprites = {dress: [res paths]} cut by tools/asset-pipeline/navart/fg_pieces.py, one every sprite_step screen px (sprite_gap = share of empty slots), sprite_h [min, max] px tall, sunk sprite_sink of their height below the screen edge, tinted sprite_mod; a dress with sprites draws them instead of the silhouettes, and procedural false draws no silhouettes at all (only the fog veil). Blades (review r4 ТЗ-GG-01): blade_steps segments each, edges on the centre line normal, half width × (1 − height share × tip_taper).",
+    "_note": "А-5 lite: procedural foreground band at the bottom of the screen (src/world/foreground_band.gd), in front of the room and under the HUD: dark ink reeds / grass / stumps and a fog veil, parallax par x the camera. h = band height px (1080p screen), reeds per 1000 screen px, reed_h [min, max] px, fog_a = veil alpha at the bottom edge, ink = silhouette colour, fog = veil colour per level_backdrop.json dress key (missing = the style fog); <key>_day / <key>_dusk twins apply at that time of day (TimeOfDay.pick); kinds per dress key: reed, cattail, tuft, stump, snag (missing = tuft, stump). Painted pieces (owner 2026-11-30: no procedural reeds on every location): sprites = {dress: [res paths]} cut by tools/asset-pipeline/navart/fg_pieces.py, one every sprite_step screen px (sprite_gap = share of empty slots), sprite_h [min, max] px tall, sunk sprite_sink of their height below the screen edge, tinted almost to a silhouette by sprite_mod (owner 2026-12-01: the foreground stays dark and out of the way, like Rogue Legacy), tinted sprite_mod; a dress with sprites draws them instead of the silhouettes, and procedural false draws no silhouettes at all (only the fog veil). Blades (review r4 ТЗ-GG-01): blade_steps segments each, edges on the centre line normal, half width × (1 − height share × tip_taper).",
     "kinds": {"swamp": ["reed", "reed", "cattail", "tuft"], "forest": ["tuft", "tuft", "stump", "snag"], "frost": ["tuft", "snag", "stump"], "bridge": ["reed", "tuft", "snag"], "koschei": ["snag", "tuft", "stump"]},
     "tip_taper": 0.9,
     "blade_steps": 6,
@@ -114,12 +114,12 @@
       "koschei": ["res://assets/art/backgrounds/koschei/fg_1.webp", "res://assets/art/backgrounds/koschei/fg_2.webp", "res://assets/art/backgrounds/koschei/fg_3.webp", "res://assets/art/backgrounds/koschei/fg_4.webp", "res://assets/art/backgrounds/koschei/fg_5.webp", "res://assets/art/backgrounds/koschei/fg_6.webp", "res://assets/art/backgrounds/koschei/fg_7.webp"]
     },
     "sprite_step": 300,
-    "sprite_h": [150, 260],
-    "sprite_gap": 0.35,
+    "sprite_h": [110, 190],
+    "sprite_gap": 0.5,
     "sprite_sink": 0.18,
-    "sprite_mod": "#c0c0d0",
-    "sprite_mod_day": "#c8ccc0",
-    "sprite_mod_dusk": "#c8b8b0",
+    "sprite_mod": "#1c1e2a",
+    "sprite_mod_day": "#26302a",
+    "sprite_mod_dusk": "#2a1c22",
     "h": 130,
     "par": 1.25,
     "reeds": 22,

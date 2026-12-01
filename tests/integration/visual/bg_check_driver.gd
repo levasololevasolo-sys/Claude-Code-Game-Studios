@@ -174,6 +174,24 @@ func _run() -> void:
 		_note("tier %d: %d free-standing shapes, %d rooms shown" % [tier, shapes.size(), e_rooms.size()])
 		if not e_rooms.is_empty():
 			await _strip(e_rooms, "bg-%d-elev.png" % tier, e_near)
+		# Rock hanging in the air (LevelArt.floating): the ragged underside.
+		var f_rooms: Array = []
+		var f_near: Array = []
+		var fl := LevelArt.floating(lr)
+		fl.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a.rect as Rect2i).size.x > (b.rect as Rect2i).size.x)
+		for s: Dictionary in fl:
+			var rc: Rect2i = s.rect
+			for r: Dictionary in lr.level.rooms:
+				var rr := Rect2i(int(r.x) * lr.mw, int(r.y) * lr.mh, int(r.w) * lr.mw, int(r.h) * lr.mh)
+				if rr.has_point(rc.position) and not f_rooms.has(int(r.i)):
+					f_rooms.append(int(r.i))
+					f_near.append(Vector2(rc.position.x + rc.size.x * 0.5, rc.position.y + 4))
+					break
+			if f_rooms.size() >= 4:
+				break
+		_note("tier %d: %d floating shapes, %d rooms shown" % [tier, fl.size(), f_rooms.size()])
+		if not f_rooms.is_empty():
+			await _strip(f_rooms, "bg-%d-float.png" % tier, f_near)
 		# One-way platforms and bog hummocks (`=` / `B` runs): the painted plat.webp look.
 		var p_rooms: Array = []
 		var p_near: Array = []
