@@ -442,6 +442,15 @@ class Shrine:
 	var blocked: bool = false
 	var spring: bool = false
 	var _t: float = 0.0
+	## The painted голубец (PC art, navart/props_cut.py), POST_H px tall; its
+	## niche flame sits at FLAME (fractions of the picture). null = drawn post.
+	var _art: Texture2D
+	const POST_ART: String = "res://assets/art/props/shrine.webp"
+	const POST_H: float = 184.0
+	const FLAME: Vector2 = Vector2(0.527, 0.313)
+
+	func _enter_tree() -> void:
+		_art = load(POST_ART) as Texture2D if ResourceLoader.exists(POST_ART) else null
 
 	func _process(dt: float) -> void:
 		_t += dt
@@ -469,6 +478,20 @@ class Shrine:
 	## a stone footing. Ink outline #0e0a08 like the other props.
 	func _draw_post(col: Color, a: float) -> void:
 		var ink := Color("#0e0a08")
+		if _art:
+			var sz := _art.get_size() * (POST_H / _art.get_height())
+			var r := Rect2(Vector2(-sz.x * 0.5, -sz.y), sz)
+			draw_texture_rect(_art, r, false)
+			var fc := r.position + sz * FLAME
+			# the painted lampada is gold: a spring's light and a spent shrine are
+			# drawn over it (blue / out), a reward's flickers on top
+			draw_circle(fc, 7.0, Color("#1a120c"))
+			if not taken:
+				var f := 5.5 + 1.2 * sin(_t * 7.0)
+				draw_circle(fc, 11.0, Color(col, 0.3 * a + 0.15))
+				draw_circle(fc + Vector2(0, 1), f, Color(col, 0.95))
+				draw_circle(fc + Vector2(0, 2), f * 0.45, Color(1, 1, 0.95, 0.95))
+			return
 		var wood := Color("#5a4028")
 		var wood_hi := Color("#7a5a38")
 		# stone footing

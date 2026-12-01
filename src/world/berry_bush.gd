@@ -19,10 +19,10 @@ func _load_stats() -> void:
 	w = 56.0
 	h = 44.0
 
-## Painted bush (navart/berry_bush.py): with berries and picked, ART_H px
+## Painted bush (the PC art, navart/props_cut.py): with berries and picked, ART_H px
 ## tall; loaded on entering the tree (a texture first loaded in _draw stays
 ## blank on the compatibility renderer). Null = the drawn stand-in.
-const ART_H: float = 64.0
+const ART_H: float = 76.0
 var _full: Texture2D
 var _bare: Texture2D
 

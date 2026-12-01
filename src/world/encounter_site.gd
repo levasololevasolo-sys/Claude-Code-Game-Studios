@@ -58,9 +58,16 @@ var gone: Array[bool] = []
 ## The клад art (the plain chest's closed art), loaded on entering the tree.
 var _klad: Texture2D
 
+## The painted чур idol (PC art, navart/props_cut.py), CHUR_H px tall, its
+## empty iron bowl on top; null draws the carved post.
+var _chur_art: Texture2D
+const CHUR_ART: String = "res://assets/art/props/chur_idol.webp"
+const CHUR_H: float = 164.0
+
 func _enter_tree() -> void:
 	var f := "res://assets/art/props/chest_iron_closed.webp"
 	_klad = load(f) as Texture2D if ResourceLoader.exists(f) else null
+	_chur_art = load(CHUR_ART) as Texture2D if ResourceLoader.exists(CHUR_ART) else null
 
 func setup(p_world: World, p_lr: LevelRoom, p_info: Dictionary, rseed: int) -> void:
 	world = p_world
@@ -388,9 +395,17 @@ func _draw_chur() -> void:
 	var k := clampf(runner.chur_hp / maxf(1.0, float(runner.kind_row.get("chur_hp", 100.0))), 0.0, 1.0)
 	var wood := CHUR_WOOD
 	var top := Vector2(p.x, p.y - 152)
+	if _chur_art:
+		top = Vector2(p.x, p.y - CHUR_H + 6.0)
 	if k > 0.0:
 		for i in 6:
 			draw_circle(top + Vector2(0, -10), (70.0 + 50.0 * k) * (1.0 - i * 0.15), Color(CHUR_FIRE, 0.015 + 0.015 * i))
+	if _chur_art:
+		var sz := _chur_art.get_size() * (CHUR_H / _chur_art.get_height())
+		draw_texture_rect(_chur_art, Rect2(p + Vector2(-sz.x * 0.5, -sz.y), sz), false)
+		_draw_chur_fire(top, k)
+		_draw_chur_ring(p)
+		return
 	var stone := PackedVector2Array([p + Vector2(-30, 0), p + Vector2(-25, -14), p + Vector2(25, -14), p + Vector2(30, 0)])
 	draw_colored_polygon(stone, Color("#4a4a52"))
 	draw_polyline(stone + PackedVector2Array([stone[0]]), INK, 3.0, true)
@@ -416,6 +431,11 @@ func _draw_chur() -> void:
 	var bowl := PackedVector2Array([top + Vector2(-24, 10), top + Vector2(-20, 0), top + Vector2(20, 0), top + Vector2(24, 10), top + Vector2(14, 14), top + Vector2(-14, 14)])
 	draw_colored_polygon(bowl, Color("#2a2630"))
 	draw_polyline(bowl + PackedVector2Array([bowl[0]]), INK, 3.0, true)
+	_draw_chur_fire(top, k)
+	_draw_chur_ring(p)
+
+## The fire in the чур's bowl at `top`, `k` = its hp left (0..1).
+func _draw_chur_fire(top: Vector2, k: float) -> void:
 	if k > 0.0:
 		var f := 10.0 + 22.0 * k
 		for j in 3:
@@ -425,6 +445,9 @@ func _draw_chur() -> void:
 			var fl := PackedVector2Array([top + Vector2(x - f * 0.35, 1), top + Vector2(x + sin(ph) * 3.0, -hgt * 1.6), top + Vector2(x + f * 0.35, 1)])
 			draw_colored_polygon(fl, Color("#ff8a2a") if j != 1 else CHUR_FIRE)
 		draw_colored_polygon(PackedVector2Array([top + Vector2(-f * 0.2, 1), top + Vector2(0, -f * 1.0), top + Vector2(f * 0.2, 1)]), Color(1, 0.97, 0.85))
+
+## The chur_r ring and the flare burst round the чур standing at `p`.
+func _draw_chur_ring(p: Vector2) -> void:
 	var chur_r := float(runner.kind_row.get("chur_r", 0.0))
 	if runner.state == "active":
 		var dots := int(chur_r / 26.0)

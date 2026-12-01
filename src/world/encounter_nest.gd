@@ -2,7 +2,7 @@
 ## twigs and pale eggs that broods while it stands. Any hits_max hits (strike,
 ## shot, Flare) break it. An Enemy so every hit source finds it, but a `prop`
 ## like BreakableWall: it never wakes, acts, gives embers or counts for a clear.
-## Look: a painted heap of twigs (navart/nest.py: nest_back / nest_front, the
+## Look: a painted heap of twigs (the PC art cut by navart/props_cut.py: nest_back / nest_front, the
 ## eggs drawn between them so they sit in the bowl), art_w px wide; fewer eggs
 ## as it takes hits. Drawn procedurally only when the art is missing.
 class_name EncounterNest
@@ -27,6 +27,9 @@ var _back: Texture2D
 var _front: Texture2D
 ## Width the painted nest is drawn at, px.
 const ART_W: float = 190.0
+## Egg centre height in the painted nest, a fraction from its top: the
+## egg_y navart/props_cut.py prints (just above the front rim's top edge).
+const EGG_Y: float = 0.367
 
 func _enter_tree() -> void:
 	for k in ["back", "front"]:
@@ -82,7 +85,7 @@ func _draw() -> void:
 		var mod := Color(1.6, 1.6, 1.6) if flash > 0.0 else Color.WHITE
 		draw_texture_rect(_back, r, false, mod)
 		for i in eggs:
-			_egg(Vector2(-28 + i * 28, -sz.y * 0.74 + 4.0 + sin(anim * 3.0 + i) * 1.5), 30.0)
+			_egg(Vector2(-26 + i * 26, -sz.y * (1.0 - EGG_Y) + 4.0 + sin(anim * 3.0 + i) * 1.5), 26.0)
 		draw_texture_rect(_front, r, false, mod)
 		return
 	var ink := Color("#0e0a08")

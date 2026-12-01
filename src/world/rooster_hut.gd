@@ -152,7 +152,14 @@ func _reach() -> void:
 ## Picks the facade of the run's location (izba_art.json look.loc_art by the
 ## first two letters of the location's chunk lib) and loads it now, not in
 ## _draw (a texture first loaded in _draw stays blank on the compatibility renderer).
+## The painted cut-iron weathervane (navart/props_cut.py), VANE_H px tall
+## from the ridge; null draws the procedural rooster.
+var _vane: Texture2D
+const VANE_ART: String = "res://assets/art/props/rooster_vane.webp"
+const VANE_H: float = 78.0
+
 func _load_facade() -> void:
+	_vane = load(VANE_ART) as Texture2D if ResourceLoader.exists(VANE_ART) else null
 	var tier := world.tier if world else 1
 	var lib := String((Tune.table("locations").get(str(tier), {}) as Dictionary).get("lib", "swamp"))
 	var d := IzbaHouse.load_data()
@@ -205,6 +212,18 @@ func _draw() -> void:
 func _draw_vane(base: Vector2) -> void:
 	var iron := Color("#2a2630")
 	var rod_top := base + Vector2(0, -38)
+	if _vane:
+		var vs := 1.0
+		if since_crow >= 0.0 and since_crow < 0.6:
+			vs = cos(since_crow / 0.6 * TAU)
+		var sz := _vane.get_size() * (VANE_H / _vane.get_height())
+		draw_set_transform(base + Vector2(0, 14), 0.0, Vector2(vs, 1.0))  # the rod stands in the ridge
+		draw_texture_rect(_vane, Rect2(Vector2(-sz.x * 0.5, -sz.y), sz), false)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		if since_crow >= 0.0 and since_crow < 1.0:
+			for i in 3:
+				draw_arc(base + Vector2(30, -VANE_H * 0.8), 10.0 + i * 9.0 + since_crow * 20.0, -0.6, 0.6, 8, Color(DAWN, 1.0 - since_crow), 3.0)
+		return
 	draw_line(base, rod_top, INK, 5.0, true)
 	draw_line(base, rod_top, iron.lightened(0.2), 2.5, true)
 	draw_line(base + Vector2(-12, -14), base + Vector2(12, -14), INK, 3.0, true)
