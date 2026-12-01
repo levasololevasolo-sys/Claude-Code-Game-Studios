@@ -1462,7 +1462,12 @@ static func _fill(st: St, out: Dictionary, tier: int, t: Dictionary, opts: Dicti
 	# marks of the other rooms are dropped (rooms without a fight keep none).
 	if by_rows:
 		_cap_flyers(out, packs, float(t.get("flyer_room_share", 0.35)), rng)
-	chests.append_array(ChestPlacement.place(out, cmarks, packs, Tune.table("loot").get("placement", {})))
+	# The placement rules come in `t` (RunDirector.level_params, with_tables) so a
+	# build on a worker thread reads no Tune table; a bare call still works.
+	var placement: Variant = t.get("chest_placement")
+	if not placement is Dictionary:
+		placement = Tune.table("loot").get("placement", {})
+	chests.append_array(ChestPlacement.place(out, cmarks, packs, placement))
 	# Витки law 6 (navi-turns.md §3.5): the first combat room of the location holds
 	# a guaranteed elite: the first member of its first pack (lowest k, then room).
 	if bool(opts.get("first_elite", false)):
@@ -1911,7 +1916,7 @@ static func assign_encounters(out: Dictionary, t: Dictionary, tier: int, rseed: 
 		var roll := rng.randf()
 		if String(room.path) == "trail" and roll >= chance:
 			continue
-		var id := EncounterRunner.pick_id(rng, EncounterRunner.candidates(enc, tier, stage, String(t.get("land", ""))))
+		var id := EncounterRunner.pick_id(rng, EncounterRunner.candidates(enc, tier, stage, String(t.get("land", "")), int(t.get("land_id", -1))))
 		if id == "":
 			continue
 		var marks: Array = []
@@ -1929,6 +1934,18 @@ static func assign_encounters(out: Dictionary, t: Dictionary, tier: int, rseed: 
 	return res
 
 ## `t` plus the encounters table (`enc` = encounters.json) for assign_encounters().
+## `t` with everything build() would otherwise read from Tune: the chest
+## placement rules (loot.json) and the id of land `t.land` (or of the land of
+## `tier` when t.land is ""), so a build on a WorkerThreadPool thread touches no
+## shared table (RunDirector.prebuild). Call on the main thread.
+static func with_tables(t: Dictionary, tier: int) -> Dictionary:
+	var o := t.duplicate()
+	if String(o.get("land", "")) == "":
+		o["land"] = EncounterRunner.land_of(tier)
+	o["land_id"] = EncounterRunner.land_id(String(o.land))
+	o["chest_placement"] = (Tune.table("loot").get("placement", {}) as Dictionary).duplicate(true)
+	return o
+
 static func with_encounters(t: Dictionary, enc: Dictionary) -> Dictionary:
 	var o := t.duplicate()
 	o["encounters"] = enc

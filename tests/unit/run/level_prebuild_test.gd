@@ -45,3 +45,56 @@ func test_knight_tier_survives_save_and_old_save_reads_minus_one() -> void:
 	var old := r.to_dict()
 	old.erase("knight_tier")
 	assert_int(RunState.from_dict(old).knight_tier).is_equal(-1)
+
+# Bug 2026-12-01 (the game closed at the Пряха): the next run's level was built
+# on a worker thread while the base read and first-loaded Tune tables on the
+# main thread; LevelGen.build itself called Tune.table("loot") and
+# Tune.table("locations"), so two threads changed and read one Dictionary.
+# A level request (LevelGen.with_tables) now carries what build needs: a build
+# on a worker must not call Tune at all.
+func test_worker_build_of_a_level_request_reads_no_tune_table() -> void:
+	# Arrange: a request as RunDirector.level_params makes it, tier 2 (Тёмный бор)
+	var t := LevelGen.tuning_for(Tune.data)
+	t["land"] = "forest"
+	t = LevelGen.with_tables(LevelGen.with_encounters(t, Tune.table("encounters")), 2)
+	var lib := LevelGen.library("forest")
+	var seed_value := LevelGen.level_seed(808688524, 2)
+	var before: int = Tune.off_main_calls
+	var holder: Array = [{}]
+	# Act
+	var task := WorkerThreadPool.add_task(func() -> void: holder[0] = LevelGen.build(seed_value, 2, lib, t, { "knight": true, "secret_ok": true, "elites_ok": true }))
+	WorkerThreadPool.wait_for_task_completion(task)
+	# Assert
+	assert_int(Tune.off_main_calls - before).override_failure_message("LevelGen.build read Tune on the worker thread").is_equal(0)
+	assert_int((holder[0].rooms as Array).size()).is_greater(0)
+	assert_int((holder[0].chests as Array).size()).is_greater(0)
+
+func test_with_tables_gives_the_same_level_as_reading_tune() -> void:
+	var t := LevelGen.tuning_for(Tune.data)
+	t["land"] = "forest"
+	t = LevelGen.with_encounters(t, Tune.table("encounters"))
+	var lib := LevelGen.library("forest")
+	var seed_value := LevelGen.level_seed(4242, 2)
+	var plain := LevelGen.build(seed_value, 2, lib, t, {})
+	var carried := LevelGen.build(seed_value, 2, lib, LevelGen.with_tables(t, 2), {})
+	assert_str(JSON.stringify(carried.chests)).is_equal(JSON.stringify(plain.chests))
+	assert_str(JSON.stringify(carried.get("encounters", []))).is_equal(JSON.stringify(plain.get("encounters", [])))
+
+# Tune.table may be called from two threads at once (the lock): a worker
+# hammering the cache while the main thread drops and refills it gives every
+# caller a whole table.
+func test_table_cache_survives_two_threads() -> void:
+	var names := ["loot", "locations", "enemies", "kudel", "base", "bosses"]
+	var bad: Array = [0]
+	var task := WorkerThreadPool.add_task(func() -> void:
+		for i in 400:
+			if Tune.table(names[i % names.size()]).is_empty():
+				bad[0] += 1)
+	for i in 400:
+		if i % 50 == 0:
+			Tune._lock.lock()
+			Tune._tables.clear()
+			Tune._lock.unlock()
+		Tune.table(names[(i * 7) % names.size()])
+	WorkerThreadPool.wait_for_task_completion(task)
+	assert_int(int(bad[0])).is_equal(0)

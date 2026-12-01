@@ -479,6 +479,14 @@ func _ready() -> void:
 			var izd: Node = (load("res://tests/integration/world/izba_shot_driver.gd") as GDScript).new()
 			izd.set("out_dir", a.trim_prefix("--izba-shots="))
 			add_child(izd)
+		elif a.begins_with("--preload-check="):
+			var plc: Node = (load("res://tests/integration/world/preload_check_driver.gd") as GDScript).new()
+			plc.set("out_dir", a.trim_prefix("--preload-check="))
+			add_child(plc)
+		elif a.begins_with("--pryakha-check="):
+			var prc: Node = (load("res://tests/integration/base/pryakha_check_driver.gd") as GDScript).new()
+			prc.set("out_dir", a.trim_prefix("--pryakha-check="))
+			add_child(prc)
 		elif a.begins_with("--stub-tour="):
 			var stour: Node = (load("res://tests/integration/qa/stub_tour_driver.gd") as GDScript).new()
 			stour.set("out_dir", a.trim_prefix("--stub-tour="))

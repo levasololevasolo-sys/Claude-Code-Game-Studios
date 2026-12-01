@@ -1,0 +1,21 @@
+2624 asset paths in the project
+OK   manifest lists the art of location 2
+OK   location 2: 96 files loaded in the background in 466 ms (0 failed)
+OK   location 2: start_level 347 ms, 0 cold loads []
+OK   location 2 lair: 0 cold loads []
+OK   manifest lists the art of location 3
+OK   location 3: 86 files loaded in the background in 394 ms (0 failed)
+OK   location 3: start_level 307 ms, 0 cold loads []
+OK   location 3 lair: 0 cold loads []
+OK   manifest lists the art of location 4
+OK   location 4: 78 files loaded in the background in 310 ms (0 failed)
+OK   location 4: start_level 340 ms, 0 cold loads []
+OK   location 4 lair: 0 cold loads []
+OK   manifest lists the art of location 5
+OK   location 5: 89 files loaded in the background in 415 ms (0 failed)
+OK   location 5: start_level 444 ms, 0 cold loads []
+OK   location 5 lair: 0 cold loads []
+OK   manifest lists the art of location 1
+OK   location 1: 41 files loaded in the background in 318 ms (0 failed)
+OK   location 1: start_level 258 ms, 0 cold loads []
+OK   location 1 lair: 0 cold loads []

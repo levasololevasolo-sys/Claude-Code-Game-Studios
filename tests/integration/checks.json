@@ -170,6 +170,19 @@
 			"owner_feature": "redesign A-3/A-2b/A-6",
 			"est_s": 120
 		},
+		"pryakha": {
+			"flag": "--pryakha-check",
+			"args": [],
+			"owner_feature": "base: the Пряха after a death (crash 2026-12-01)",
+			"est_s": 90
+		},
+		"preload": {
+			"flag": "--preload-check",
+			"args": [],
+			"timeout_s": 600,
+			"owner_feature": "location art preload (no freeze at a new location)",
+			"est_s": 200
+		},
 		"seal": {
 			"flag": "--seal-check",
 			"args": [],
