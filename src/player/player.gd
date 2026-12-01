@@ -157,8 +157,10 @@ var rage: float = 0.0
 var since_dash: float = 99.0
 ## Rolls of affix chances (seeded by World).
 var roll_rng: RandomNumberGenerator = RandomNumberGenerator.new()
-## Chain lightning lines to draw: {a: Vector2, b: Vector2, t: float} (world).
-var bolts: Array[Dictionary] = []
+## Seconds left of the hand swap animation (the weapons trade places between
+## the fist and the back), and its length (tuning hand_swap.anim).
+var swap_t: float = 0.0
+var swap_dur: float = 0.22
 var _quaked: bool = false
 var _blasts: int = 0
 ## The cutout rig (ADR-0005, HeroVisual); null if the scene is missing. Reads
@@ -473,12 +475,13 @@ func _step(dt: float) -> void:
 	run_ph += dt * (absf(velocity.x) / 26.0 if on_floor else 0.0)
 	land = maxf(0.0, land - dt * 5.0)
 	throw_t = maxf(0.0, throw_t - dt)
+	if swap_t > 0.0:
+		swap_t = maxf(0.0, swap_t - dt)
+		if _far_node != null:
+			_far_node.queue_redraw()
 	for gh: Dictionary in ghosts:
 		gh.t -= dt
 	ghosts.assign(ghosts.filter(func(gh: Dictionary) -> bool: return gh.t > 0.0))
-	for bl: Dictionary in bolts:
-		bl.t -= dt
-	bolts.assign(bolts.filter(func(bl: Dictionary) -> bool: return bl.t > 0.0))
 	queue_redraw()
 
 func _on_platform() -> bool:
@@ -1075,8 +1078,13 @@ func swap_hands() -> void:
 	atk_t = 0.0
 	rage = 0.0
 	charging = false
+	swap_dur = float(hands.cfg.get("anim", 0.22))
+	swap_t = swap_dur
+	SubFx.hit_spark(SubFx.layer(self), position + weapon_hand(), Vector2.UP)
 	weapon_changed.emit(Weapon.ARM)
 	queue_redraw()
+	if _far_node != null:
+		_far_node.queue_redraw()
 
 func _update_swap(dt: float) -> void:
 	if hands == null:
@@ -1199,10 +1207,6 @@ func living_enemies() -> Array[Enemy]:
 		if not e.dead and not e.navi_hidden:  # law 20: hidden ones are no target
 			out.append(e)
 	return out
-
-## A chain-lightning line from `a` to `b` (world), drawn for a moment.
-func add_bolt(a: Vector2, b: Vector2) -> void:
-	bolts.append({ "a": a, "b": b, "t": Tune.f("status_fx_time") })
 
 func _slam() -> void:
 	slammed = true
@@ -1671,6 +1675,7 @@ func _draw() -> void:
 		_draw_shield()
 		if not visual.get("bakes_weapon"):
 			_draw_blade()
+		_draw_throw_item()
 		return
 	for gh: Dictionary in ghosts:
 		var gp: Vector2 = gh.p - position
@@ -1852,8 +1857,10 @@ func _draw_held() -> void:
 ## Node drawing the far fist's weapon behind the body (created with a visual).
 var _far_node: Node2D
 
-## Draws the second sickle in the far fist on _far_node (redrawn sheets only).
+## Draws the second sickle in the far fist on _far_node (redrawn sheets only),
+## and the spare main weapon slung across the back (the second hand, Tab).
 func _draw_far_weapon() -> void:
+	_draw_spare_back()
 	if weapon == null or weapon.body_id() != "sickles" or not held_prop.is_empty() or dead:
 		return
 	if visual != null and visual.has_method("weapon_visible") and not bool(visual.call("weapon_visible")):
@@ -1871,6 +1878,81 @@ func _draw_far_weapon() -> void:
 	_far_node.draw_set_transform(far.at, d.angle(), Vector2(s, s * float(face)))
 	_far_node.draw_texture(art.tex as Texture2D, -(art.grip as Vector2), tint.darkened(0.25))
 	_far_node.draw_set_transform(Vector2.ZERO)
+
+## Grip point and angle of a weapon slung across the back (local): the grip
+## low behind the hip, the weapon up and back over the shoulder.
+func _back_pose() -> Array:
+	return [Vector2(-12.0 * face, -26.0), -2.05]
+
+## One main weapon `w` drawn on canvas `ci`: its grip at `at`, at angle `a`
+## (the _blade_angle convention), `length_k` of its length, alpha `alpha`.
+func _draw_arm(ci: CanvasItem, w: Weapon, at: Vector2, a: float, length_k: float, alpha: float) -> void:
+	if w == null:
+		return
+	var art := weapon_art("stick" if w.id == "stick" else w.body_id())
+	if art.is_empty():
+		return
+	var tint := Color.WHITE if w.id == "stick" or w.rarity() == "c" else Color.WHITE.lerp(w.colour(), 0.3)
+	var dir := Vector2(cos(a) * face, sin(a))
+	var s := w.reach() * 0.72 * length_k / maxf(float(art.tip), 1.0)
+	ci.draw_set_transform(at, dir.angle(), Vector2(s, s * float(face)))
+	ci.draw_texture(art.tex as Texture2D, -(art.grip as Vector2), Color(tint, alpha))
+	ci.draw_set_transform(Vector2.ZERO)
+
+## The spare main weapon on the back (behind the body), when not mid-swap.
+func _draw_spare_back() -> void:
+	if hands == null or hands.spare == null or swap_t > 0.0 or dead or not held_prop.is_empty():
+		return
+	var bp := _back_pose()
+	_draw_arm(_far_node, hands.spare, bp[0], float(bp[1]), 0.85, 1.0)
+
+## The hand swap: the weapon leaving the fist swings up over the shoulder onto
+## the back while the other comes off the back down into the fist.
+func _draw_swap() -> void:
+	var k := clampf(1.0 - swap_t / maxf(swap_dur, 0.001), 0.0, 1.0)
+	var e := k * k * (3.0 - 2.0 * k)
+	var bp := _back_pose()
+	var hand := weapon_hand()
+	var rest := float(IDLE_ANGLE.get(weapon.body_id(), 0.9))
+	var rest_old := float(IDLE_ANGLE.get(hands.spare.body_id(), 0.9))
+	# both pass over the head: an arc, not a straight slide
+	var lift := Vector2(0, -26.0 * sin(e * PI))
+	_draw_arm(self, hands.spare, hand.lerp(bp[0], e) + lift, lerp_angle(rest_old, float(bp[1]) - TAU * 0.5 * e, e), lerpf(1.0, 0.85, e), 1.0 - 0.3 * e)
+	_draw_arm(self, weapon, (bp[0] as Vector2).lerp(hand, e) + lift, lerpf(float(bp[1]) - PI, rest, e), lerpf(0.85, 1.0, e), 0.6 + 0.4 * e)
+
+## The secondary weapon in the throwing hand during the throw pose: thrown
+## things are wound up behind the head and let go at 45%; the bow, the
+## crossbow, the sling, the wand, the flute and the bell stay held out front.
+func _draw_throw_item() -> void:
+	if throw_t <= 0.0 or sub == null or dead:
+		return
+	var piece := String(SubFx.HELD_PIECE.get(sub.id, ""))
+	if piece == "" or not SubFx.has(piece):
+		return
+	var k := clampf(1.0 - throw_t / maxf(throw_dur, 0.001), 0.0, 1.0)
+	var ln := SubFx.held_len(piece)
+	var d := shot_dir()
+	if sub.id in SubFx.KEPT:
+		var recoil := -d * 6.0 * sin(clampf(k / 0.4, 0.0, 1.0) * PI)
+		var at := Vector2(40.0 * face, -72.0) + d * 6.0 + recoil
+		var rot := d.angle() - PI / 2.0 * float(face) if sub.id == "bow" else d.angle()
+		if sub.id == "sling":
+			rot = -PI / 2.0 + (k * TAU * 2.0) * float(face)
+		_draw_facing(piece, at, ln, rot, d.x < 0.0, 1.0 - smoothstep(0.75, 1.0, k))
+		return
+	if k > 0.45:
+		return
+	var w := k / 0.45
+	var at2 := Vector2(-36.0 * face, -90.0).lerp(Vector2(-20.0 * face, -100.0), minf(w * 1.6, 1.0)).lerp(Vector2(44.0 * face, -76.0), maxf(0.0, w * 1.6 - 0.6))
+	var spin := lerpf(-2.4, 0.2, w) * float(face)
+	_draw_facing(piece, at2, ln, spin, face < 0, 1.0)
+
+## A SubFx piece in this node's space; mirrored for a hero facing left.
+func _draw_facing(piece: String, at: Vector2, ln: float, rot: float, mirror: bool, alpha: float) -> void:
+	if mirror and face < 0:
+		SubFx.draw_piece(self, piece, at, ln, rot, true, Color(1, 1, 1, alpha))
+	else:
+		SubFx.draw_piece(self, piece, at, ln, rot, false, Color(1, 1, 1, alpha))
 
 ## The far fist of the redrawn sheets: {at: local point, a: angle} for the
 ## second weapon of a pair (the sickles); {} without per-frame data.
@@ -1910,6 +1992,9 @@ func _draw_blade() -> void:
 	if not held_prop.is_empty():
 		_draw_held()
 		return
+	if swap_t > 0.0 and hands != null and hands.spare != null:
+		_draw_swap()
+		return
 	var hand := weapon_hand()
 	var a := _blade_angle()
 	var dir := Vector2(cos(a) * face, sin(a))
@@ -1948,8 +2033,3 @@ func _draw_blade() -> void:
 			_:
 				draw_line(hand, hand + dir * 12.0, Color("#6b4a2b"), 4.0)
 				draw_line(hand + dir * 12.0, hand + dir * length, Color("#a07a4a") if weapon.id == "stick" else (BLADE if weapon.rarity() == "c" else tip), 3.5)
-	for bl: Dictionary in bolts:
-		var pa: Vector2 = bl.a - position
-		var pb: Vector2 = bl.b - position
-		var mid := (pa + pb) / 2.0 + Vector2(0, -14)
-		draw_polyline(PackedVector2Array([pa, mid, pb]), Color("#bfe6ff", clampf(bl.t * 4.0, 0.0, 1.0)), 3.0)

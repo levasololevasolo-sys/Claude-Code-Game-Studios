@@ -40,8 +40,10 @@ static func fire(hero: Player, w: Weapon) -> int:
 		"chain":
 			return _chain(hero, w, row)
 		"gust":
+			SubFx.gust(SubFx.layer(hero), hero.position, float(row.get("r", 300)))
 			return _around(hero, w, float(row.get("r", 300)), float(row.get("kb", 500)), 0.0)
 		"ring":
+			SubFx.bell(SubFx.layer(hero), hero, float(row.get("r", 220)))
 			return _around(hero, w, float(row.get("r", 220)), 0.0, float(row.get("stun", 0.8)))
 	return 0
 
@@ -76,16 +78,15 @@ static func _chain(hero: Player, w: Weapon, row: Dictionary) -> int:
 		if best == null:
 			break
 		done.append(best)
-		hero.add_bolt(from, best.center())
+		SubFx.zap(SubFx.layer(hero), from, best.center())
 		hero.sub_hit(best, w.sub_dmg(), best.position.x - hero.face, 0.0, 0.0)
 		from = best.center()
 	return done.size()
 
 ## Свирель (knockback `kb` / weight away from the hero) and Навий колокол (stun).
+## Their look (wind, the bell) is SubFx.gust / SubFx.bell, started by fire().
 static func _around(hero: Player, w: Weapon, r: float, kb: float, stun: float) -> int:
 	var c := hero.position - Vector2(0, Player.H / 2.0)
-	if hero.world:
-		hero.world.add_ring(hero.position, r)
 	var n := 0
 	for e in hero.living_enemies():
 		if e.center().distance_to(c) > r:
