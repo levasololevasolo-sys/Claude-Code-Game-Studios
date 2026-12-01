@@ -858,6 +858,7 @@
 		"cache": {
 			"kind": "fire",
 			"base": "res://assets/art/fx/finishers/yaga_oven.png",
+			"base_open": "res://assets/art/fx/finishers/yaga_oven_cold.png",
 			"base_h_k": 1.4,
 			"item": "res://assets/art/fx/finishers/yaga_brand.png",
 			"item_at": [
