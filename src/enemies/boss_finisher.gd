@@ -1462,8 +1462,9 @@ func _draw_ui() -> void:
 			var txt := String(row.get("prompt", "[E] Добить"))
 			_ui.draw_string_outline(font, top + Vector2(-260, -26), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 520, UiFont.px(28), 7, Color(0, 0, 0, 0.95))
 			_ui.draw_string(font, top + Vector2(-260, -26), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 520, UiFont.px(28), Color(1.0, 0.9, 0.6))
-		elif _need_t > 0.0:
-			var a := clampf(_need_t / 0.3, 0.0, 1.0)
+		else:
+			# Always says what is missing; brighter for a moment after a press.
+			var a := 0.75 + 0.25 * clampf(_need_t / 0.3, 0.0, 1.0)
 			var txt := String((row.get("cache", {}) as Dictionary).get("need", "Нужно оружие"))
 			_ui.draw_string_outline(font, top + Vector2(-300, -26), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 600, UiFont.px(24), 6, Color(0, 0, 0, 0.95 * a))
 			_ui.draw_string(font, top + Vector2(-300, -26), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 600, UiFont.px(24), Color(0.8, 0.85, 1.0, a))
