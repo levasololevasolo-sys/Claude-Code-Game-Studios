@@ -136,21 +136,12 @@ func _draw_event(sz: Vector2) -> void:
 			# reads by its warning line and the Навь it adds (dark_add, thins the ward).
 			pass
 		"likho_eye":
+			# The painted evil eye of Лихо (PhaseFx.draw_evil_eye), the same one
+			# as at his phase change and over his arena: it opens with the
+			# event, blinks, and its iris roams the room.
 			var c2 := Vector2(sz.x * 0.5, sz.y * 0.16)
-			var w := 260.0
-			var hgt := 70.0 * k
-			var lid := PackedVector2Array()
-			for j in 17:
-				var a := float(j) / 16.0
-				lid.append(c2 + Vector2(lerpf(-w, w, a), -sin(a * PI) * hgt))
-			for j in range(16, -1, -1):
-				var a3 := float(j) / 16.0
-				lid.append(c2 + Vector2(lerpf(-w, w, a3), sin(a3 * PI) * hgt))
-			draw_colored_polygon(lid, Color(0.75, 0.62, 0.55, 0.55 * k))
-			draw_circle(c2 + Vector2(sin(_t * 0.7) * 60.0, 0), 52.0 * k, Color(0.8, 0.2, 0.1, 0.8 * k))
-			draw_circle(c2 + Vector2(sin(_t * 0.7) * 60.0, 0), 18.0 * k, Color(INK, k))
-			lid.append(lid[0])
-			draw_polyline(lid, Color(INK, k), 8.0)
+			var open := k * PhaseFx.eye_open(1.0, _t)
+			PhaseFx.draw_evil_eye(self, c2, 200.0, open, Vector2(sin(_t * 0.7), 0.25 * sin(_t * 0.43)), k, Color("#ff5a2a"))
 		"blizzard":
 			draw_rect(Rect2(Vector2.ZERO, sz), Color(0.85, 0.9, 1.0, 0.1 * k))
 			for j in 90:
