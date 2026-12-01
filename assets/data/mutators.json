@@ -21,14 +21,14 @@
     }
   },
   "curios": {
-    "_note": "Диковина (У-13): min..max per level (+ omen curio_add), in fight or transit rooms of kinds, on a floor cell near the room centre. E by it: a line and its gift once (heal_pct of max hp, embers). Painted art: assets/art/props/curio_<id>.webp, drawn sprite_h px tall (optional per row, default 120); without it CurioProp draws its procedural stand-in.",
+    "_note": "Диковина (У-13): min..max per level (+ omen curio_add), in fight or transit rooms of kinds, on a floor cell near the room centre. E by it: a line and its gift once (heal_pct of max hp, embers). Painted art: assets/art/props/curio_<id>.webp, drawn sprite_h px tall (optional per row, default 120), a soft glow of colour glow behind it (optional), art = another painted file to use instead (optional, navart/curios.py paints the rest); without it CurioProp draws its procedural stand-in.",
     "min": 1, "max": 2, "kinds": ["arena", "hall", "corr", "bridge"],
     "list": [
-      { "id": "kamennaya_baba", "name": "Каменная баба", "line": "Баба каменная глядит на восход. Тронешь — теплее станет.", "heal_pct": 0.15, "embers": 0, "weight": 1.0 },
-      { "id": "chudo_kost", "name": "Чудо-кость", "line": "Ребро великана, вросшее в землю. Под ним — горсть углей.", "heal_pct": 0.0, "embers": 25, "weight": 1.0 },
-      { "id": "veschiy_cherep", "name": "Вещий череп", "line": "«Кто идёт вниз — тот не вернётся прежним», — щёлкает череп.", "heal_pct": 0.05, "embers": 10, "weight": 0.8 },
-      { "id": "zhar_pero", "name": "Перо Жар-птицы", "line": "Перо горит не обжигая. Свет от него долго не гаснет.", "heal_pct": 0.1, "embers": 15, "weight": 0.6 },
-      { "id": "idol_dub", "name": "Дуб-кумир", "line": "Резной лик на дубе. Кору гладили тысячи рук.", "heal_pct": 0.1, "embers": 10, "weight": 0.8 }
+      { "id": "kamennaya_baba", "name": "Каменная баба", "line": "Баба каменная глядит на восход. Тронешь — теплее станет.", "heal_pct": 0.15, "embers": 0, "weight": 1.0, "sprite_h": 130 },
+      { "id": "chudo_kost", "name": "Чудо-кость", "line": "Ребро великана, вросшее в землю. Под ним — горсть углей.", "heal_pct": 0.0, "embers": 25, "weight": 1.0, "sprite_h": 80, "glow": "#ff9a3a" },
+      { "id": "veschiy_cherep", "name": "Вещий череп", "line": "«Кто идёт вниз — тот не вернётся прежним», — щёлкает череп.", "heal_pct": 0.05, "embers": 10, "weight": 0.8, "sprite_h": 130, "glow": "#9fdcff" },
+      { "id": "zhar_pero", "name": "Перо Жар-птицы", "line": "Перо горит не обжигая. Свет от него долго не гаснет.", "heal_pct": 0.1, "embers": 15, "weight": 0.6, "sprite_h": 130, "glow": "#ff9a3a" },
+      { "id": "idol_dub", "name": "Дуб-кумир", "line": "Резной лик на дубе. Кору гладили тысячи рук.", "heal_pct": 0.1, "embers": 10, "weight": 0.8, "sprite_h": 150, "art": "res://assets/art/rooms/swamp/idol_veles_cut.webp" }
     ]
   },
   "secrets": {

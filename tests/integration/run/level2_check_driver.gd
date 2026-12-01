@@ -53,6 +53,25 @@ func _wait(cond: Callable, max_frames: int = 900) -> bool:
 		await get_tree().process_frame
 	return false
 
+## Presses and releases the E key as a player would (a key event, like the QA
+## bot); the hero takes real input for it (the check holds him scripted).
+## Returns once a door passage it started is over; the hero is scripted again.
+func _press_e(mid_shot: String = "") -> void:
+	_w.player.scripted = false
+	for down: bool in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = KEY_E
+		e.physical_keycode = KEY_E
+		e.pressed = down
+		Input.parse_input_event(e)
+		await _frames(3)
+		if down and mid_shot != "":
+			await _shot(mid_shot)  # the hero stepping into the door, the view darkening
+	var freed := await _wait(func() -> bool: return not DoorPassage.busy(_w), 180)
+	_check(freed and (not is_instance_valid(_w.player) or not _w.player.scripted), "the door passage ends and gives the hero back his input")
+	if is_instance_valid(_w.player):
+		_w.player.scripted = true
+
 func _frames(n: int) -> void:
 	for i in n:
 		await get_tree().process_frame
@@ -197,18 +216,50 @@ func _run() -> void:
 			await _frames(20)
 			await _shot("level2-room-3.png")
 		_check(not fl.map.shows_lair(), "fork %d: the lair is still off the map" % (fi + 1))
-		# Enter the first gate: the hero goes into its first trail room.
+		# Owner 2026-12-01: every gate opening is sealed; walking up to it picks nothing.
 		var tr: Dictionary = f.trails[0]
 		var first := int((tr.rooms as Array)[0])
 		_kill_in(tr.rooms)
-		_tp(_spot(first))
+		var sealed := 0
+		for g: Dictionary in fl.forks[fi].gates:
+			var sl: Variant = g.get("seal")
+			if sl != null and is_instance_valid(sl):
+				sealed += 1
+		_check(sealed == (f.trails as Array).size(), "fork %d: all %d gate openings sealed before the choice" % [fi + 1, sealed])
+		var door0 := fl.forks[fi].gates[0].door as Door
+		_tp(door0.position)
+		await _frames(10)
+		_check(int(fl.forks[fi].chosen) < 0 and door0.near, "fork %d: at gate 1 nothing is chosen yet, its door shows the E prompt" % (fi + 1))
+		if fi == 0 and not _shots.has("level2-gate-prompt.png"):
+			_shots["level2-gate-prompt.png"] = true
+			await _shot("level2-gate-prompt.png")
+		# Enter the first gate with the interact button: through the door into its first trail room.
+		await _press_e("level2-gate-enter.png" if fi == 0 else "")
+		if fi == 0:
+			await _frames(30)
+			await _shot("level2-gate-after.png")
 		ok = await _wait(func() -> bool: return int(fl.forks[fi].chosen) >= 0, 120)
+		var in_trail := await _wait(func() -> bool: return not DoorPassage.busy(_w), 180)
+		var hr := _w.level_room.room_at(_w.player.position - Vector2(0, 20))
+		_check(in_trail and hr == first and absf(_w.player.modulate.a - 1.0) < 0.01,
+			"fork %d: the hero came out of gate 1 in trail room %d (stands in %d), visible and free" % [fi + 1, first, hr])
 		var closed := 0
 		for g: Dictionary in fl.forks[fi].gates:
 			if int(g.trail) != 0 and not (g.door as Door).active:
 				closed += 1
 		_check(ok and int(fl.forks[fi].chosen) == 0 and closed == (f.trails as Array).size() - 1, "fork %d: gate 1 taken, %d other gate(s) closed by roots" % [fi + 1, closed])
 		_check(String(_d.run.reward.get("type", "")) == String(fl.forks[fi].gates[0].info.get("type", "?")), "the trail promises the gate's reward %s" % _d.run.reward)
+		if fi == 0:
+			# the roots grown over a closed gate (owner 2026-11-30: no flat box)
+			for g: Dictionary in fl.forks[fi].gates:
+				if int(g.trail) != 0 and not (g.cells as Array).is_empty():
+					var rc: Vector2i = (g.cells as Array)[0]
+					_tp(_w.level_room.cell_floor(rc + Vector2i(-3, (g.cells as Array).size())))
+					await _frames(50)
+					await _shot("level2-roots.png")
+					break
+			_tp(_spot(first))
+			await _frames(5)
 		await _walk(tr.rooms, edges)
 		await _shrine((lv.shrines as Array).find(int(tr.shrine)))
 		# Down through the links into the junction, then the descent.
@@ -242,8 +293,9 @@ func _run() -> void:
 	await _frames(3)
 	_tp(fl.lair_pos)
 	await _frames(4)
-	fl.lair_used.emit()
-	ok = await _wait(func() -> bool: return _d.run.stage == "lair" and _d.phase == "fight", 200)
+	# the interact button at the lair door: through the door, the lair built at full black
+	await _press_e()
+	ok = await _wait(func() -> bool: return _d.run.stage == "lair" and _d.phase == "fight", 300)
 	_check(ok and _d.flow == null or ok, "the lair door leads to the boss scene (stage %s)" % _d.run.stage)
 	_finish()
 

@@ -58,3 +58,18 @@ func test_poly_area_of_a_collapsed_shard_is_zero() -> void:
 func test_poly_area_of_a_grown_shard() -> void:
 	var shard := PackedVector2Array([Vector2(0, 9), Vector2(10, 0), Vector2(0, -9)])
 	assert_float(PhaseFx.poly_area(shard)).is_equal_approx(90.0, 0.001)
+
+func test_eye_uv_centre_is_half_and_edge_is_outside() -> void:
+	# Arrange
+	var centre := Vector2(100, 50)
+	# Act / Assert
+	assert_vector(PhaseFx.eye_uv(centre, centre, 20.0)).is_equal(Vector2(0.5, 0.5))
+	assert_vector(PhaseFx.eye_uv(centre + Vector2(20, 0), centre, 20.0)).is_equal(Vector2(1.0, 0.5))
+	assert_float(PhaseFx.eye_uv(centre + Vector2(0, -30), centre, 20.0).y).is_less(0.0)
+
+func test_eye_open_opens_over_the_burst_and_blinks_shut() -> void:
+	# Arrange: period 2.6 s, blink 0.18 s (the blink's middle at 0.09 s)
+	# Act / Assert
+	assert_float(PhaseFx.eye_open(0.0, 1.0)).is_equal(0.0)
+	assert_float(PhaseFx.eye_open(1.0, 1.0)).is_greater(0.8)
+	assert_float(PhaseFx.eye_open(1.0, 2.6 + 0.09)).is_less(0.01)

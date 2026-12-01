@@ -295,8 +295,12 @@ def ui_victory_swell():
 
 
 def ui_door_near():
+    # 2026-12-01: the player heard the old 1320 Hz ring (4 ms attack) as a door creak by
+    # the spring; now a low soft wooden «tuk» plus a quiet round glint, 15 ms attack.
     r = rng_of(2020)
-    return tail(modes(0.2, r, [(1320, 1.0, 0.08), (3170, 0.3, 0.04), (2210, 0.2, 0.05)], attack=0.004), r, 0.25, 0.08, 0.2)
+    body = modes(0.25, r, [(523, 1.0, 0.07), (784, 0.35, 0.05)], attack=0.015, detune=0.0)
+    glint = at(modes(0.3, r, [(1046, 0.35, 0.09), (1568, 0.12, 0.06)], attack=0.02, detune=0.0), 0.05)
+    return tail(band(mix(body, glint), 250, 3000), r, 0.25, 0.08, 0.12, 300, 3000)
 
 
 def ui_codex_new():

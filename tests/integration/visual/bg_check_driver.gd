@@ -123,6 +123,26 @@ func _run() -> void:
 				var rr: Dictionary = lr.level.rooms[i]
 				_note("  %s room %d: %s" % [tag, i, str({ "id": rr.get("id", "?"), "kind": rr.get("kind", ""), "band": rr.get("band", 0), "sky": LevelFlow.open_sky(rr), "x": rr.get("x", 0), "y": rr.get("y", 0) })])
 		await _strip(pick.call(surf), "bg-%d-surface.png" % tier)
+		# A flock of night birds over the first sky room (NightBirds art).
+		var birds: Array = []
+		for n: Node in lr.get_children():
+			if n is NightBirds:
+				birds.append(n)
+		if not birds.is_empty() and not surf.is_empty():
+			var p := _w.player
+			p.position = _spot(int((surf[0] as Dictionary).i)) - Vector2(0, 2)
+			p.velocity = Vector2.ZERO
+			_w.cam.reset_smoothing()
+			await _frames(20)
+			var nb := birds[0] as NightBirds
+			nb.launch()
+			# fly the flock in to the middle of the view for the shot
+			for b: Dictionary in nb.birds:
+				b.pos = (b.pos as Vector2) + Vector2(signf((b.vel as Vector2).x) * 700.0, 0.0)
+			await _frames(20)
+			var bimg := await _grab()
+			bimg.save_png(out_dir.path_join("bg-%d-birds.png" % tier))
+			_note("screenshot bg-%d-birds.png (%d birds)" % [tier, (birds[0] as NightBirds).birds.size()])
 		await _strip(pick.call(under), "bg-%d-under.png" % tier)
 		# LR-36 / LR-37: underground rooms right under an open-sky room (a
 		# moonlight shaft and a soft seam where the cave meets the surface).
@@ -154,6 +174,46 @@ func _run() -> void:
 		_note("tier %d: %d free-standing shapes, %d rooms shown" % [tier, shapes.size(), e_rooms.size()])
 		if not e_rooms.is_empty():
 			await _strip(e_rooms, "bg-%d-elev.png" % tier, e_near)
+		# Rock hanging in the air (LevelArt.floating): the ragged underside.
+		var f_rooms: Array = []
+		var f_near: Array = []
+		var fl := LevelArt.floating(lr)
+		fl.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a.rect as Rect2i).size.x > (b.rect as Rect2i).size.x)
+		for s: Dictionary in fl:
+			var rc: Rect2i = s.rect
+			for r: Dictionary in lr.level.rooms:
+				var rr := Rect2i(int(r.x) * lr.mw, int(r.y) * lr.mh, int(r.w) * lr.mw, int(r.h) * lr.mh)
+				if rr.has_point(rc.position) and not f_rooms.has(int(r.i)):
+					f_rooms.append(int(r.i))
+					f_near.append(Vector2(rc.position.x + rc.size.x * 0.5, rc.position.y + 4))
+					break
+			if f_rooms.size() >= 4:
+				break
+		_note("tier %d: %d floating shapes, %d rooms shown" % [tier, fl.size(), f_rooms.size()])
+		if not f_rooms.is_empty():
+			await _strip(f_rooms, "bg-%d-float.png" % tier, f_near)
+		# One-way platforms and bog hummocks (`=` / `B` runs): the painted plat.webp look.
+		var p_rooms: Array = []
+		var p_near: Array = []
+		for r: Dictionary in lr.level.rooms:
+			var rr := Rect2i(int(r.x) * lr.mw, int(r.y) * lr.mh, int(r.w) * lr.mw, int(r.h) * lr.mh)
+			var best := Vector2i(-1, -1)
+			var best_n := 0
+			for y in range(rr.position.y, rr.end.y):
+				var n := 0
+				for x in range(rr.position.x, rr.end.x):
+					n = n + 1 if lr.at(Vector2i(x, y)) in ["=", "B"] else 0
+					if n > best_n:
+						best_n = n
+						best = Vector2i(x, y)
+			if best_n >= 2:
+				p_rooms.append(int(r.i))
+				p_near.append(Vector2(best.x - best_n * 0.5, best.y))
+			if p_rooms.size() >= 4:
+				break
+		_note("tier %d: %d rooms with platforms shown" % [tier, p_rooms.size()])
+		if not p_rooms.is_empty():
+			await _strip(p_rooms, "bg-%d-plat.png" % tier, p_near)
 	var f := FileAccess.open(out_dir.path_join("bg-check-log.txt"), FileAccess.WRITE)
 	f.store_string("\n".join(_log) + "\n")
 	f.close()

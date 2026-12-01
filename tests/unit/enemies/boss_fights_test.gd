@@ -168,3 +168,14 @@ func test_gorynych_breath_rears_back_then_thrusts_forward() -> void:
 	var held := GorynychBoss.pose_offset("breath", 0.3, 1.3, 1.0, 1, 0.0)
 	assert_float(held.x).is_between(-30.0, -10.0)
 	assert_bool(GorynychBoss.pose_offset("rest", 0.0, 0.0, 1.0, 1, 0.0) == Vector2.ZERO).is_true()
+
+func test_neck_thick_flares_into_the_head_cut_only_at_the_end() -> void:
+	# Arrange: thin throat (flare 1.6 x at the head) over the last 20%
+	var mid := GorynychBoss.neck_thick(0.5, 2.0, 0.0, 0.0, 1.0, 1.6, 0.2)
+	var throat := GorynychBoss.neck_thick(0.8, 2.0, 0.0, 0.0, 1.0, 1.6, 0.2)
+	var head := GorynychBoss.neck_thick(1.0, 2.0, 0.0, 0.0, 1.0, 1.6, 0.2)
+	# Assert: thick at the body, thinnest just before the head, widening into the cut
+	assert_float(GorynychBoss.neck_thick(0.0, 2.0, 0.0, 0.0, 1.0, 1.6, 0.2)).is_equal_approx(2.0, 0.001)
+	assert_float(mid).is_equal_approx(1.5, 0.001)
+	assert_float(throat).is_equal_approx(1.2, 0.001)
+	assert_float(head).is_equal_approx(1.6, 0.001)

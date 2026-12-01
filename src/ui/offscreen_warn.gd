@@ -17,6 +17,11 @@ func _ready() -> void:
 ## Where on the screen rect `r` the arrow toward point `p` sits, inset by `inset`
 ## px, and its angle (pure, tested). Vector3(x, y, angle); p inside r gives the
 ## clamped point too.
+## Nodes in this group that are not enemies but still come from beyond the
+## frame (a floor wave, a thrown wave) and answer threat_point() -> Vector2 or
+## null, and threat_color() -> Color.
+const GROUP: StringName = &"offscreen_threats"
+
 static func edge_point(r: Rect2, p: Vector2, inset: float) -> Vector3:
 	var c := r.get_center()
 	var inner := r.grow(-inset)
@@ -41,6 +46,15 @@ func _process(dt: float) -> void:
 			continue
 		_arrows.append(edge_point(view, p, inset))
 		_cols.append(Color(String(e.stats.get("eye", "#ff6a3a"))))
+	for n in get_tree().get_nodes_in_group(GROUP):
+		var tp: Variant = n.call("threat_point") if n.has_method("threat_point") else null
+		if not (tp is Vector2) or not (n is CanvasItem):
+			continue
+		var p2 := inv * (n as CanvasItem).get_global_transform_with_canvas() * ((tp as Vector2) - (n as Node2D).position)
+		if view.has_point(p2):
+			continue
+		_arrows.append(edge_point(view, p2, inset))
+		_cols.append(n.call("threat_color") if n.has_method("threat_color") else Color("#ff6a3a"))
 	queue_redraw()
 
 func _draw() -> void:
