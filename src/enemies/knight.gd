@@ -10,6 +10,12 @@ extends Enemy
 var _hit_done: bool = false
 ## Painted figure (tools/asset-pipeline/navart/knight.py), null = shapes.
 var _tex: Texture2D
+## Animated frames (tools/asset-pipeline/navart/knight_frames.py): the sheets
+## row, its textures by state (and "<state>_bare" once the blade arm is off).
+var _sheets: Dictionary = {}
+var _frames: Dictionary = {}
+var _anim_st: String = ""
+var _anim_t: float = 0.0
 
 func _load_stats() -> void:
 	kind_id = "knight"
@@ -19,6 +25,25 @@ func _load_stats() -> void:
 	var path := String(Tune.data.get("knight_art", ""))
 	if _tex == null and path != "" and ResourceLoader.exists(path):
 		_tex = load(path) as Texture2D
+	var sp := String(Tune.data.get("knight_sheets", ""))
+	if _frames.is_empty() and sp != "" and ResourceLoader.exists(sp):
+		_sheets = JSON.parse_string(FileAccess.get_file_as_string(sp))
+		var dir := sp.get_base_dir() + "/"
+		for k: String in (_sheets.get("anims", {}) as Dictionary):
+			var row: Dictionary = _sheets.anims[k]
+			_frames[k] = load(dir + String(row.sheet)) as Texture2D
+			if row.has("bare"):
+				_frames[k + "_bare"] = load(dir + String(row.bare)) as Texture2D
+
+## Frame of an anim row ({frames, fps, loop}) `at` seconds in. Pure (tested).
+static func frame_at(row: Dictionary, at: float) -> int:
+	var n := maxi(1, int(row.get("frames", 1)))
+	var i := int(floorf(maxf(at, 0.0) * float(row.get("fps", 8.0))))
+	return i % n if bool(row.get("loop", true)) else mini(i, n - 1)
+
+## The anim the knight plays in state `s` (anims has walk/wind/lunge/guard/idle).
+static func anim_for(s: String, anims: Dictionary) -> String:
+	return s if anims.has(s) else "idle"
 
 ## Wakes on his own with the bell line «Навий витязь!» (§3.7).
 func wake() -> void:
@@ -44,6 +69,12 @@ func hit_view() -> Dictionary:
 
 func _behave(dt: float) -> void:
 	think(dt, hero_pos())
+	var a := anim_for(st, _sheets.get("anims", {}))
+	if a != _anim_st:
+		_anim_st = a
+		_anim_t = 0.0
+	else:
+		_anim_t += dt
 
 ## One tick: walk -> wind -> lunge -> guard -> rest -> walk.
 func think(dt: float, hp_pos: Vector2) -> void:
@@ -86,6 +117,9 @@ func think(dt: float, hp_pos: Vector2) -> void:
 ## The painted Nav warrior: leans into the lunge, rears back in the wind-up,
 ## the top cut away once the head is off; flashes white on a hit.
 func _draw_art() -> void:
+	if not _frames.is_empty():
+		_draw_frames()
+		return
 	var dh := h * Tune.f("knight_art_scale")
 	var dw := dh * _tex.get_width() / float(_tex.get_height())
 	var lean := 0.0
@@ -109,8 +143,33 @@ func _draw_art() -> void:
 	_draw_windup_outline(PackedVector2Array([Vector2(-w / 2, 0), Vector2(-w / 2, -h), Vector2(w / 2, -h), Vector2(w / 2, 0)]))
 	_draw_overlay()
 
+## The animated Nav ghost of the hero: the state's sheet at its frame, feet on
+## the floor, the top cut away once the head is off; flashes white on a hit.
+func _draw_frames() -> void:
+	var anims: Dictionary = _sheets.anims
+	var a := anim_for(st, anims)
+	var row: Dictionary = anims[a]
+	var tex: Texture2D = _frames.get(a + "_bare" if arm_off else a, _frames[a])
+	var cell := Vector2(float(_sheets.cell[0]), float(_sheets.cell[1]))
+	var org := Vector2(float(_sheets.origin[0]), float(_sheets.origin[1]))
+	var k := h * Tune.f("knight_art_scale") / float(_sheets.height_px)
+	var i := frame_at(row, _anim_t)
+	var cut := 0.0
+	if head_off:  # the head band of the figure, from its top down
+		cut = org.y - float(_sheets.height_px) * 0.8
+	var src := Rect2(i * cell.x, cut, cell.x, cell.y - cut)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(face, 1))
+	var mod := Color(3, 3, 3) if flash > 0.0 else (Color(1.15, 0.85, 0.85) if raging() else Color.WHITE)
+	draw_texture_rect_region(tex, Rect2((Vector2(0, cut) - org) * k, Vector2(cell.x, cell.y - cut) * k), src, mod)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_draw_windup_outline(PackedVector2Array([Vector2(-w / 2, 0), Vector2(-w / 2, -h), Vector2(w / 2, -h), Vector2(w / 2, 0)]))
+	_draw_overlay()
+
 func _draw() -> void:
 	_draw_windup_glow()
+	if not _frames.is_empty():
+		_draw_frames()
+		return
 	if _tex:
 		_draw_art()
 		return

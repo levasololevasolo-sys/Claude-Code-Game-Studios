@@ -443,9 +443,7 @@ func begin() -> void:
 	if _world:
 		if _world.cam:
 			_zoom0 = _world.cam.zoom
-		# The boss camera (visual thread) leaves the zoom to the scene.
-		if "cam_zoom_hold" in _world:
-			_world.set("cam_zoom_hold", true)
+			_world.cam_zoom_hold = true
 		# The HUD hides while a scene node is in the tree (World._physics_process).
 		_scene_prev = _world.scene_node
 		_world.scene_node = self
@@ -572,8 +570,7 @@ func _finish() -> void:
 	if _world:
 		if _world.cam:
 			_world.cam.zoom = _zoom0
-		if "cam_zoom_hold" in _world:
-			_world.set("cam_zoom_hold", false)
+			_world.cam_zoom_hold = false
 		if _world.scene_node == self:
 			_world.scene_node = _scene_prev if is_instance_valid(_scene_prev) else null
 	var p := _hero()

@@ -657,12 +657,30 @@
 			"cd": 0.5,
 			"max": 2
 		},
+		"shrine_coins": {
+			"files": [
+				"shrine_coins"
+			],
+			"bus": "SFX",
+			"db": -12.0,
+			"pitch": 0.03,
+			"cd": 0.5
+		},
+		"spring_water": {
+			"files": [
+				"spring_water"
+			],
+			"bus": "SFX",
+			"db": -11.0,
+			"pitch": 0.03,
+			"cd": 0.5
+		},
 		"ui_door_near": {
 			"files": [
 				"ui_door_near"
 			],
 			"bus": "UI",
-			"db": -15.0,
+			"db": -17.0,
 			"pitch": 0.0,
 			"cd": 0.4,
 			"max": 2

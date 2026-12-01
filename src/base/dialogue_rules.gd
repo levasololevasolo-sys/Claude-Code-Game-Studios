@@ -173,6 +173,9 @@ static func match_event(line: Dictionary, events: Array, meta: MetaState, also: 
 		var e: Dictionary = events[i]
 		if String(e.event) != String(w.get("event", "ambient")):
 			continue
+		# An NPC's own event (rescue.json: {first_visit, npc}): only that NPC's lines.
+		if e.has("npc") and String(e.npc) != String(line.get("npc", "")):
+			continue
 		var ok := true
 		for k: String in ["location", "boss", "enemy", "god"]:
 			if w.has(k) and String(e.get(k, "")) != String(w[k]):

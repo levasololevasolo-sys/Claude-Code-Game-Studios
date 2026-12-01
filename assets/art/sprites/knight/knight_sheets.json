@@ -1,0 +1,54 @@
+{
+ "_note": "Навий витязь frames (tools/asset-pipeline/navart/knight_frames.py): the redrawn hero with a blade, in the Nav cold. cell/origin in px; height_px = the figure.",
+ "cell": [
+  343,
+  343
+ ],
+ "origin": [
+  147.3,
+  314.6
+ ],
+ "height_px": 241,
+ "anims": {
+  "walk": {
+   "sheet": "knight_walk.png",
+   "bare": "knight_walk_bare.png",
+   "frames": 8,
+   "fps": 9,
+   "loop": true,
+   "from": "run"
+  },
+  "wind": {
+   "sheet": "knight_wind.png",
+   "bare": "knight_wind_bare.png",
+   "frames": 4,
+   "fps": 8,
+   "loop": true,
+   "from": "charge"
+  },
+  "lunge": {
+   "sheet": "knight_lunge.png",
+   "bare": "knight_lunge_bare.png",
+   "frames": 7,
+   "fps": 18,
+   "loop": false,
+   "from": "strike_1"
+  },
+  "guard": {
+   "sheet": "knight_guard.png",
+   "bare": "knight_guard_bare.png",
+   "frames": 5,
+   "fps": 10,
+   "loop": false,
+   "from": "parry"
+  },
+  "idle": {
+   "sheet": "knight_idle.png",
+   "bare": "knight_idle_bare.png",
+   "frames": 6,
+   "fps": 6,
+   "loop": true,
+   "from": "idle"
+  }
+ }
+}

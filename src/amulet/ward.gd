@@ -36,6 +36,9 @@ var light_r: float = 0.0
 var ring_k: float = 0.0
 var cfg: Dictionary = DEFAULTS
 var _t: float = 0.0
+## Painted ward ring (owner 2026-12-01: no code-drawn shapes over the painted world).
+const RING_TEX: String = "res://assets/art/fx/ward_ring.webp"
+var _ring_tex: Texture2D
 ## The painted ring of the Flare light wave (src/vfx/flare_wave.gd), fired on
 ## Events.flare_fired from the ward radius.
 var flare_wave: FlareWave
@@ -109,6 +112,17 @@ func _draw() -> void:
 	var c := world.player.position - Vector2(0, Player.H / 2.0)
 	var col := Color(String(cfg.ring_col))
 	var a := float(cfg.ring_a) * ring_k
+	if _ring_tex == null and ResourceLoader.exists(RING_TEX):
+		_ring_tex = load(RING_TEX) as Texture2D
+	if _ring_tex:
+		# Painted rune ring (art order combat-marks/ORDER.md): the image edge is
+		# the ward radius; it turns slowly, as the drawn runes did.
+		var ta := float(cfg.get("ring_tex_a", 0.38)) * ring_k
+		draw_set_transform(c, _t * 0.25)
+		draw_texture_rect(_ring_tex, Rect2(-Vector2.ONE * light_r, Vector2.ONE * light_r * 2.0), false, Color(1, 1, 1, ta))
+		draw_set_transform(Vector2.ZERO)
+		return
+	# Fallback while the painted ring is missing (temporary, on the stubs list Н18).
 	draw_arc(c, light_r, 0.0, TAU, 96, Color(col, a), float(cfg.ring_w), true)
 	var n := int(cfg.ring_runes)
 	for i in n:

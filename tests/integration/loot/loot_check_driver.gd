@@ -226,8 +226,174 @@ func _run() -> void:
 		await _shot("loot-kill.png")
 	else:
 		_check(false, "an enemy left for the kill shot")
+	await _location_chests(spots, mid)
+	await _props(spots)
 	await _challenges(spots, mid)
 	_finish()
+
+## Location chest art (navart/chests.py frames): a forest sturdy chest and a
+## bridge plain one open through their 5 frames (closed, the lid rattles, 45°
+## with the light, thrown back, open and empty).
+func _location_chests(spots: Array[Vector2], mid: Vector2) -> void:
+	_kill_all()
+	for wd in _w.get_children():
+		if wd is WeaponDrop:
+			wd.queue_free()
+	await _secs(0.3)
+	var keys := [["forest", ChestLoot.STURDY], ["bridge", ChestLoot.PLAIN]]
+	var lc: Array[Chest] = []
+	for i in keys.size():
+		var c := Chest.new()
+		c.world = _w
+		c.land = String(keys[i][0])
+		c.grade = String(keys[i][1])
+		c.position = spots[i + 1]
+		_w.add_child(c)
+		lc.append(c)
+	for c in lc:
+		_check(Chest.frames_of(c.frames_key()).size() == 5, "%s chest wears its 5 location frames" % c.frames_key())
+	_tp(Vector2(spots[0].x - 60.0, spots[0].y))
+	await _frames(1)
+	_w.cam.position = (spots[1] + spots[2]) * 0.5
+	await _secs(0.8)
+	await _shot("loot-land-closed.png")
+	var st := float(Tune.table("loot").chest_anim.get("shake_t", 0.5))
+	for c in lc:
+		c.open()
+	var rattled := false
+	while lc[0].open_t < st:
+		rattled = rattled or Chest.frame_at(lc[0].open_t, lc[0]._anim) == 1
+		if rattled and not FileAccess.file_exists(out_dir.path_join("loot-land-rattle.png")):
+			await _shot("loot-land-rattle.png")
+		await get_tree().process_frame
+	_check(rattled, "the lid rattles up before the pop")
+	_check(Chest.frame_at(lc[0].open_t, lc[0]._anim) == 2, "the lid pops to 45° first")
+	await _shot("loot-land-pop.png")
+	_note("frame at pop shot: %d (%.3f s after the pop)" % [Chest.frame_at(lc[0].open_t, lc[0]._anim), lc[0].open_t - st])
+	await _secs(0.25)
+	_check(Chest.frame_at(lc[0].open_t, lc[0]._anim) == 3, "the lid stands thrown back after the pop")
+	await _shot("loot-land-back.png")
+	await _secs(1.2)
+	_check(lc[0].looted and lc[1].looted and Chest.frame_at(lc[0].open_t, lc[0]._anim) == 4, "both rest open and empty")
+	await _shot("loot-land-open.png")
+	for c in lc:
+		c.queue_free()
+	await _frames(2)
+	await _chest_gallery(spots)
+
+## Every painted chest strip that has arrived (index.json), closed, in a 5-wide
+## grid above the floor, under the level light (loot-land-all.png).
+func _chest_gallery(spots: Array[Vector2]) -> void:
+	var idx: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/props/chest/index.json"))
+	var keys: Array = (idx as Dictionary).keys() if idx is Dictionary else []
+	keys.sort()
+	var base := spots[1]
+	var gal: Array[Chest] = []
+	for i in keys.size():
+		var k := String(keys[i])
+		var c := Chest.new()
+		c.world = _w
+		if k.begins_with("challenge_"):
+			c.grade = k.substr(10)
+		else:
+			var cut := k.rfind("_")
+			c.land = k.substr(0, cut)
+			c.grade = k.substr(cut + 1)
+		c.position = base + Vector2(float(i % 5 - 2) * 120.0, -float(i / 5) * 120.0)
+		_w.add_child(c)
+		gal.append(c)
+	await _frames(2)
+	for i in gal.size():
+		_check(gal[i].frames_key() == String(keys[i]) and Chest.frames_of(gal[i].frames_key()).size() == 5,
+			"%s chest finds its 5 frames" % keys[i])
+	_w.cam.position = base + Vector2(0, -float((keys.size() - 1) / 5) * 60.0 - 40.0)
+	await _secs(0.5)
+	await _shot("loot-land-all.png")
+	for c in gal:
+		c.queue_free()
+	await _frames(2)
+
+## Owner 2026-11-30 («затычки»): the reward shrine, the spring and the
+## Перо Жар-птицы curio drawn as props, not boxes (loot-props.png).
+func _props(spots: Array[Vector2]) -> void:
+	for wd in _w.get_children():
+		if wd is WeaponDrop:
+			wd.queue_free()
+	var sh := LevelFlow.Shrine.new()
+	sh.info = { "type": "embers", "god": "" }
+	sh.position = spots[0]
+	_w.add_child(sh)
+	var sp := LevelFlow.Shrine.new()
+	sp.spring = true
+	sp.position = spots[1]
+	_w.add_child(sp)
+	var cu := CurioProp.new()
+	cu.world = _w
+	cu.row = RoomMutators.curio_row(Tune.table(RoomMutators.TABLE), "zhar_pero")
+	cu.position = spots[2]
+	_w.add_child(cu)
+	_tp(Vector2(spots[3].x + 60.0, spots[3].y))
+	await _frames(1)
+	_w.cam.position = spots[1] + Vector2(60, -60)
+	await _secs(0.8)
+	_check(cu._tex != null, "the Перо Жар-птицы curio has its painted art")
+	await _shot("loot-props.png")
+	for n: Node in [sh, sp, cu]:
+		n.queue_free()
+	await _frames(2)
+	# Every other curio (navart/curios.py; the oak reuses the Велес idol).
+	var cs: Array[CurioProp] = []
+	var ids := ["kamennaya_baba", "chudo_kost", "veschiy_cherep", "idol_dub"]
+	for i in ids.size():
+		var c := CurioProp.new()
+		c.world = _w
+		c.row = RoomMutators.curio_row(Tune.table(RoomMutators.TABLE), ids[i])
+		c.position = spots[i]
+		_w.add_child(c)
+		cs.append(c)
+	await _frames(2)
+	for c in cs:
+		_check(c._tex != null, "curio %s has painted art" % String(c.row.get("id", "")))
+	_tp(Vector2(spots[3].x + 160.0, spots[3].y))
+	await _frames(1)
+	_w.cam.position = (spots[1] + spots[2]) * 0.5 + Vector2(0, -60)
+	await _secs(0.6)
+	await _shot("loot-curios.png")
+	for c in cs:
+		c.queue_free()
+	await _frames(2)
+	# The berry bush, the gnezdo of the nest encounter and a lore letter.
+	var bb := BerryBush.new()
+	bb.world = _w
+	bb.rng = RandomNumberGenerator.new()
+	bb.position = spots[0]
+	_w.add_child(bb)
+	var ns := EncounterNest.new()
+	ns.world = _w
+	ns.position = spots[1] + Vector2(30, 0)
+	_w.add_child(ns)
+	var lp := LoreProp.new()
+	lp.world = _w
+	lp.line = { "id": "check", "ru": "—" }
+	lp.position = spots[3]
+	_w.add_child(lp)
+	await _frames(2)
+	_check(bb._full != null and ns._back != null and lp._art != null, "bush, nest and lore letter have painted art")
+	_w.cam.position = (spots[1] + spots[2]) * 0.5 + Vector2(0, -60)
+	await _secs(0.5)
+	await _shot("loot-props-2.png")
+	for n: Node in [bb, ns, lp]:
+		n.queue_free()
+	await _frames(2)
+	# The rooster hut before the lair door: the location's izba, a weathervane.
+	var hut := get_tree().get_first_node_in_group(RoosterHut.GROUP) as RoosterHut
+	_check(hut != null and hut._facade != null, "the rooster hut wears the location's izba facade")
+	if hut:
+		_tp(hut.position + Vector2(-240, 0))
+		await _frames(1)
+		_w.cam.position = hut.position + Vector2(0, -110)
+		await _secs(0.8)
+		await _shot("loot-rooster-hut.png")
 
 ## Loot-and-chests §3.6: a guard chest (an elite stands up, the chest opens when
 ## it dies), a Ларец Мары (N kills give the loot; then a second one: a hit kills).

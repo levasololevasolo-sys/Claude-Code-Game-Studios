@@ -19,6 +19,14 @@ const ROOT_HI: Color = Color("#8a74a8")
 const CHUR_WOOD: Color = Color("#6b5640")
 const CHUR_FIRE: Color = Color("#ffd27a")
 const MOON: Color = Color("#cfd8ff")
+## The painted чур-лампа (Ф3, tools/asset-pipeline/navart/meeting_lamp.py):
+## lit / dying / out, the post's foot on the bottom edge; shapes without them.
+const LAMP_ART: String = "res://assets/art/fx/meeting_lamp_%s.webp"
+## Post height in world px, the glass centre as a share from the top.
+const LAMP_H: float = 186.0
+const LAMP_GLASS_Y: float = 0.222
+## Below this share of the чур's hp the lamp shows its dying state.
+const LAMP_DYING_AT: float = 0.35
 
 var world: World
 var lr: LevelRoom
@@ -37,6 +45,8 @@ var _banner: String = ""
 var _high: Vector2i = Vector2i(-1, -1)
 var _anim: float = 0.0
 var _flare_t: float = 0.0
+## Painted lamp textures by path, kept loaded while the site lives.
+var _lamp_tex: Dictionary = {}
 ## Hunt: the quarry (first enemy of the first wave), null before it comes.
 var quarry: Enemy
 ## Guard: клад spots, carry progress (s) and carried-off flags, one per item.
@@ -45,6 +55,13 @@ var carry: Array[float] = []
 var gone: Array[bool] = []
 
 ## Sets up the site of encounter `p_info` in level room `p_lr` of `p_world`.
+## The клад art (the plain chest's closed art), loaded on entering the tree.
+var _klad: Texture2D
+
+func _enter_tree() -> void:
+	var f := "res://assets/art/props/chest_iron_closed.webp"
+	_klad = load(f) as Texture2D if ResourceLoader.exists(f) else null
+
 func setup(p_world: World, p_lr: LevelRoom, p_info: Dictionary, rseed: int) -> void:
 	world = p_world
 	lr = p_lr
@@ -364,54 +381,152 @@ func _draw_roots(r: Rect2) -> void:
 		draw_polyline(pts, ROOT, 7.0)
 		draw_polyline(pts, Color(ROOT_HI, 0.6), 2.0)
 
-## The чур: a carved post with a fire on top; its fire shrinks with its hp.
+## The чур: a carved oak idol on a stone, a stern face cut into it, a fire
+## bowl on its head; the fire and its soft glow shrink with the чур's hp.
 func _draw_chur() -> void:
 	var p := chur_at
 	var k := clampf(runner.chur_hp / maxf(1.0, float(runner.kind_row.get("chur_hp", 100.0))), 0.0, 1.0)
-	var body := Rect2(p.x - 16, p.y - 130, 32, 130)
-	draw_rect(body.grow(4), INK)
-	draw_rect(body, CHUR_WOOD)
-	draw_rect(Rect2(p.x - 26, p.y - 140, 52, 16).grow(3), INK)
-	draw_rect(Rect2(p.x - 26, p.y - 140, 52, 16), CHUR_WOOD.darkened(0.2))
-	# Carved face: two eyes and a mouth line.
-	draw_circle(Vector2(p.x - 7, p.y - 100), 4, INK)
-	draw_circle(Vector2(p.x + 7, p.y - 100), 4, INK)
-	draw_line(Vector2(p.x - 8, p.y - 84), Vector2(p.x + 8, p.y - 84), INK, 4.0)
-	var fire := 10.0 + 22.0 * k + sin(_anim * 9.0) * 3.0
-	var top := Vector2(p.x, p.y - 150)
+	var wood := CHUR_WOOD
+	var top := Vector2(p.x, p.y - 152)
 	if k > 0.0:
-		draw_circle(top, fire * 2.2, Color(CHUR_FIRE, 0.12 + 0.1 * k))
-		var flame := PackedVector2Array([top + Vector2(-fire * 0.6, 0), top + Vector2(0, -fire * 1.6), top + Vector2(fire * 0.6, 0)])
-		draw_colored_polygon(flame, CHUR_FIRE)
-		draw_polyline(flame + PackedVector2Array([flame[0]]), INK, 3.0)
+		for i in 6:
+			draw_circle(top + Vector2(0, -10), (70.0 + 50.0 * k) * (1.0 - i * 0.15), Color(CHUR_FIRE, 0.015 + 0.015 * i))
+	var stone := PackedVector2Array([p + Vector2(-30, 0), p + Vector2(-25, -14), p + Vector2(25, -14), p + Vector2(30, 0)])
+	draw_colored_polygon(stone, Color("#4a4a52"))
+	draw_polyline(stone + PackedVector2Array([stone[0]]), INK, 3.0, true)
+	var post := PackedVector2Array([p + Vector2(-18, -14), p + Vector2(-15, -134), p + Vector2(-20, -140), p + Vector2(20, -140), p + Vector2(15, -134), p + Vector2(18, -14)])
+	draw_colored_polygon(post, wood)
+	draw_colored_polygon(PackedVector2Array([p + Vector2(-15, -134), p + Vector2(-18, -14), p + Vector2(-8, -14), p + Vector2(-6, -134)]), Color(wood.lightened(0.18), 0.6))
+	# the face: brows, deep eyes, a long nose, a beard of cuts
+	draw_line(p + Vector2(-13, -112), p + Vector2(-3, -106), INK, 3.5, true)
+	draw_line(p + Vector2(13, -112), p + Vector2(3, -106), INK, 3.5, true)
+	draw_circle(p + Vector2(-7, -101), 3.5, INK)
+	draw_circle(p + Vector2(7, -101), 3.5, INK)
+	if k > 0.0:
+		draw_circle(p + Vector2(-7, -101), 1.6, Color(CHUR_FIRE, 0.6 + 0.4 * k))
+		draw_circle(p + Vector2(7, -101), 1.6, Color(CHUR_FIRE, 0.6 + 0.4 * k))
+	draw_line(p + Vector2(0, -104), p + Vector2(0, -88), INK, 3.0, true)
+	draw_line(p + Vector2(-9, -80), p + Vector2(9, -80), INK, 3.5, true)
+	for i in 4:
+		draw_line(p + Vector2(-9 + i * 6, -74), p + Vector2(-8 + i * 5.5, -56), Color(INK, 0.7), 2.0, true)
+	draw_line(p + Vector2(-16, -44), p + Vector2(16, -40), Color(INK, 0.8), 2.5, true)
+	draw_line(p + Vector2(-16, -36), p + Vector2(16, -32), Color(wood.lightened(0.25), 0.7), 1.5, true)
+	draw_polyline(post + PackedVector2Array([post[0]]), INK, 3.0, true)
+	# the fire bowl on its head
+	var bowl := PackedVector2Array([top + Vector2(-24, 10), top + Vector2(-20, 0), top + Vector2(20, 0), top + Vector2(24, 10), top + Vector2(14, 14), top + Vector2(-14, 14)])
+	draw_colored_polygon(bowl, Color("#2a2630"))
+	draw_polyline(bowl + PackedVector2Array([bowl[0]]), INK, 3.0, true)
+	if k > 0.0:
+		var f := 10.0 + 22.0 * k
+		for j in 3:
+			var ph := _anim * (7.0 + j) + j * 1.7
+			var x := (j - 1) * 9.0
+			var hgt := f * (1.25 - absf(j - 1) * 0.35) * (1.0 + sin(ph) * 0.12)
+			var fl := PackedVector2Array([top + Vector2(x - f * 0.35, 1), top + Vector2(x + sin(ph) * 3.0, -hgt * 1.6), top + Vector2(x + f * 0.35, 1)])
+			draw_colored_polygon(fl, Color("#ff8a2a") if j != 1 else CHUR_FIRE)
+		draw_colored_polygon(PackedVector2Array([top + Vector2(-f * 0.2, 1), top + Vector2(0, -f * 1.0), top + Vector2(f * 0.2, 1)]), Color(1, 0.97, 0.85))
 	var chur_r := float(runner.kind_row.get("chur_r", 0.0))
 	if runner.state == "active":
-		draw_arc(p, chur_r, PI, TAU, 40, Color(CHUR_FIRE, 0.35), 3.0)
+		var dots := int(chur_r / 26.0)
+		for i in dots + 1:
+			var an := PI + PI * float(i) / maxf(dots, 1)
+			draw_circle(p + Vector2(cos(an), sin(an)) * chur_r, 2.0, Color(CHUR_FIRE, 0.22))
 	if _flare_t > 0.0:
 		draw_circle(p + Vector2(0, -80), 400.0 * (1.0 - _flare_t), Color(CHUR_FIRE, 0.4 * _flare_t))
 
-## The lamp: a carved post with a glass lantern; the glow shrinks with its hp,
-## a dark cold lantern once out.
+## The lamp: the painted PC post (meeting_lamp.py) when shipped, else a carved
+## post with an iron arm and a hanging forged lantern;
+## the glow (soft stacked discs) shrinks with its hp, a dark cold lantern once
+## out. The chur_r ring is a faint dotted line on the ground side.
 func _draw_lamp() -> void:
 	var p := chur_at
 	var k := clampf(runner.chur_hp / maxf(1.0, float(runner.kind_row.get("chur_hp", 100.0))), 0.0, 1.0)
-	draw_rect(Rect2(p.x - 9, p.y - 120, 18, 120).grow(4), INK)
-	draw_rect(Rect2(p.x - 9, p.y - 120, 18, 120), CHUR_WOOD)
-	var box := Rect2(p.x - 22, p.y - 176, 44, 56)
-	draw_rect(box.grow(4), INK)
-	var glow := CHUR_FIRE if not runner.lamp_out else Color("#2a2a36")
-	draw_rect(box, Color(glow, 0.85))
-	draw_line(Vector2(p.x, box.position.y), Vector2(p.x, box.end.y), INK, 3.0)
-	draw_rect(Rect2(p.x - 28, p.y - 186, 56, 12).grow(2), INK)
-	draw_rect(Rect2(p.x - 28, p.y - 186, 56, 12), CHUR_WOOD.darkened(0.2))
-	if not runner.lamp_out:
-		var f := 14.0 + 10.0 * k + sin(_anim * 9.0) * 2.0
-		draw_circle(box.get_center(), f, Color(1.0, 0.95, 0.75, 0.9))
-		draw_circle(box.get_center(), float(runner.kind_row.get("light_r", 260.0)) * (0.35 + 0.65 * k), Color(CHUR_FIRE, 0.06))
+	var art := lamp_art_path(k, runner.lamp_out)
+	if not _lamp_tex.has(art) and ResourceLoader.exists(art):
+		_lamp_tex[art] = load(art) as Texture2D  # held: a texture freed after draw renders white
+	if _lamp_tex.has(art):
+		_draw_lamp_art(_lamp_tex[art], p, k)
+		return
+	var lit := not runner.lamp_out
+	var iron := Color("#24222a")
+	var hang := Vector2(p.x + 30.0, p.y - 168.0)
+	var swing := sin(_anim * 1.7) * 0.05
+	var lc := hang + Vector2(sin(swing) * 34.0, 34.0)  # lantern centre
+	if lit:
+		var r := float(runner.kind_row.get("light_r", 260.0)) * (0.35 + 0.65 * k)
+		for i in 6:
+			draw_circle(lc, r * (1.0 - i * 0.15), Color(CHUR_FIRE, 0.012 + 0.012 * i))
+		for i in 4:
+			draw_circle(lc, 46.0 - i * 9.0, Color(CHUR_FIRE, 0.06 + 0.05 * i))
+	# the post: a tapered oak trunk on a stone, a carved knob on top
+	draw_colored_polygon(PackedVector2Array([p + Vector2(-26, 0), p + Vector2(-22, -12), p + Vector2(22, -12), p + Vector2(26, 0)]), Color("#4a4a52"))
+	draw_polyline(PackedVector2Array([p + Vector2(-26, 0), p + Vector2(-22, -12), p + Vector2(22, -12), p + Vector2(26, 0)]), INK, 3.0, true)
+	var post := PackedVector2Array([p + Vector2(-10, -12), p + Vector2(-8, -180), p + Vector2(8, -180), p + Vector2(10, -12)])
+	draw_colored_polygon(post, CHUR_WOOD.darkened(0.15))
+	draw_rect(Rect2(p.x - 8, p.y - 180, 5, 168), Color(CHUR_WOOD.lightened(0.15), 0.5))
+	for y in [-60.0, -110.0]:
+		draw_line(p + Vector2(-9, y), p + Vector2(9, y + 3.0), Color(INK, 0.7), 2.5)
+	draw_polyline(post + PackedVector2Array([post[0]]), INK, 3.0, true)
+	draw_circle(p + Vector2(0, -186), 8.0, INK)
+	draw_circle(p + Vector2(0, -186), 5.5, CHUR_WOOD)
+	# the iron arm with a curl and a brace
+	draw_line(p + Vector2(6, -170), hang + Vector2(4, 0), INK, 6.0, true)
+	draw_line(p + Vector2(6, -170), hang + Vector2(4, 0), iron.lightened(0.25), 2.5, true)
+	draw_line(p + Vector2(8, -140), p + Vector2(26, -168), INK, 4.0, true)
+	draw_arc(hang + Vector2(8, -6), 6.0, -PI * 0.5, PI * 0.9, 10, INK, 3.0)
+	# the chain and the lantern: a cap with a ring, 2 glowing panes, a base
+	draw_line(hang, lc + Vector2(0, -22), INK, 2.5, true)
+	draw_set_transform(lc, swing, Vector2.ONE)
+	var pane := Color(1.0, 0.86, 0.5, 0.95) if lit else Color("#2a2a36")
+	draw_colored_polygon(PackedVector2Array([Vector2(-14, -12), Vector2(14, -12), Vector2(11, 16), Vector2(-11, 16)]), pane)
+	if lit:
+		var f := 6.0 + 4.0 * k + sin(_anim * 9.0) * 1.5
+		draw_colored_polygon(PackedVector2Array([Vector2(-f * 0.5, 10), Vector2(0, 10 - f * 2.0), Vector2(f * 0.5, 10)]), Color(1, 0.98, 0.85))
+	var frame := PackedVector2Array([Vector2(-14, -12), Vector2(14, -12), Vector2(11, 16), Vector2(-11, 16), Vector2(-14, -12)])
+	draw_polyline(frame, INK, 3.5, true)
+	draw_line(Vector2(0, -12), Vector2(0, 16), INK, 2.5)
+	draw_colored_polygon(PackedVector2Array([Vector2(-18, -12), Vector2(0, -24), Vector2(18, -12)]), iron)
+	draw_polyline(PackedVector2Array([Vector2(-18, -12), Vector2(0, -24), Vector2(18, -12), Vector2(-18, -12)]), INK, 3.0, true)
+	draw_arc(Vector2(0, -27), 4.0, 0.0, TAU, 10, INK, 2.5)
+	draw_rect(Rect2(-13, 16, 26, 6), iron)
+	draw_rect(Rect2(-13, 16, 26, 6), INK, false, 2.5)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if runner.state == "active":
-		draw_arc(p, float(runner.kind_row.get("chur_r", 0.0)), PI, TAU, 40, Color(CHUR_FIRE if not runner.lamp_out else MOON, 0.35), 3.0)
+		# the ward ring: faint dots, so it reads without a hard line across the art
+		var rr := float(runner.kind_row.get("chur_r", 0.0))
+		var dots := int(rr / 26.0)
+		for i in dots + 1:
+			var an := PI + PI * float(i) / maxf(dots, 1)
+			draw_circle(p + Vector2(cos(an), sin(an)) * rr, 2.0, Color(CHUR_FIRE if lit else MOON, 0.22))
 	if _flare_t > 0.0:
 		draw_circle(p + Vector2(0, -80), 400.0 * (1.0 - _flare_t), Color(CHUR_FIRE, 0.4 * _flare_t))
+
+## The painted lamp's texture for hp share `k`: out once drained, dying below
+## LAMP_DYING_AT, else lit. Pure (tested).
+static func lamp_art_path(k: float, out: bool) -> String:
+	return LAMP_ART % ("out" if out else ("dying" if k < LAMP_DYING_AT else "lit"))
+
+## The painted post at `p` (its foot), its light growing with `k` as the shapes did.
+func _draw_lamp_art(tex: Texture2D, p: Vector2, k: float) -> void:
+	var w := LAMP_H * tex.get_width() / float(tex.get_height())
+	var glass := p + Vector2(0, -LAMP_H * (1.0 - LAMP_GLASS_Y))
+	if not runner.lamp_out:
+		draw_circle(glass, float(runner.kind_row.get("light_r", 260.0)) * (0.35 + 0.65 * k), Color(CHUR_FIRE, 0.06))
+		var f := 10.0 + 8.0 * k + sin(_anim * 9.0) * 2.0
+		draw_circle(glass, f * 1.8, Color(CHUR_FIRE, 0.18))
+	draw_texture_rect(tex, Rect2(p.x - w * 0.5, p.y - LAMP_H, w, LAMP_H), false)
+	if runner.state == "active":
+		_draw_ward_ring(p, not runner.lamp_out)
+	if _flare_t > 0.0:
+		draw_circle(p + Vector2(0, -80), 400.0 * (1.0 - _flare_t), Color(CHUR_FIRE, 0.4 * _flare_t))
+
+## The ward ring: faint dots, so it reads without a hard line across the art.
+func _draw_ward_ring(p: Vector2, lit: bool) -> void:
+	var rr := float(runner.kind_row.get("chur_r", 0.0))
+	var dots := int(rr / 26.0)
+	for i in dots + 1:
+		var an := PI + PI * float(i) / maxf(dots, 1)
+		draw_circle(p + Vector2(cos(an), sin(an)) * rr, 2.0, Color(CHUR_FIRE if lit else MOON, 0.22))
 
 ## Guard: the клады (small iron-bound chests) and the carry rings over them.
 func _draw_items() -> void:
@@ -419,11 +534,15 @@ func _draw_items() -> void:
 		if gone[j]:
 			continue
 		var c := items[j]
-		var body := Rect2(c.x - 26, c.y - 34, 52, 34)
-		draw_rect(body.grow(4), INK)
-		draw_rect(body, Color("#7a5230"))
-		draw_rect(Rect2(c.x - 26, c.y - 34, 52, 8), Color("#c9a24a"))
-		draw_rect(Rect2(c.x - 5, c.y - 24, 10, 10), Color("#c9a24a"))
+		if _klad:
+			var sz := _klad.get_size() * (46.0 / _klad.get_height())
+			draw_texture_rect(_klad, Rect2(c + Vector2(-sz.x * 0.5, -sz.y + 2.0), sz), false)
+		else:
+			var body := Rect2(c.x - 26, c.y - 34, 52, 34)
+			draw_rect(body.grow(4), INK)
+			draw_rect(body, Color("#7a5230"))
+			draw_rect(Rect2(c.x - 26, c.y - 34, 52, 8), Color("#c9a24a"))
+			draw_rect(Rect2(c.x - 5, c.y - 24, 10, 10), Color("#c9a24a"))
 		var g := carry[j] / maxf(0.1, float(runner.kind_row.get("grab_t", 2.5)))
 		if g > 0.0:
 			draw_arc(c + Vector2(0, -18), 44.0, -PI * 0.5, -PI * 0.5 + TAU * g, 32, INK, 7.0)
