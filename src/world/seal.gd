@@ -17,6 +17,8 @@ signal opened(seal: Seal)
 const LEVER_ART: String = "res://assets/art/props/lever_%s.webp"
 ## Seamless 80x80 barrier tile per seal shape; drawn one tile per cell when present.
 const BAR_ART: String = "res://assets/art/props/seal_%s.webp"
+## Shapes whose painting is one element per barrier column (80x240), not a tile.
+const ONE_PIECE: Array[String] = ["eye", "chain"]
 
 var world: World
 ## Seal kind id (artifacts.json seal, e.g. "moroc").
@@ -310,6 +312,9 @@ func _draw_barrier(r: Rect2, c: Color, pulse: float, k: float) -> void:
 	var w := r.size.x
 	var h := r.size.y
 	var cx := r.get_center().x
+	if _bar_tex and String(_look().get("shape", "")) in ONE_PIECE:
+		draw_texture_rect(_bar_tex, r, false, Color(1, 1, 1, k))  # one picture per column
+		return
 	if _bar_tex:
 		draw_set_transform(r.position, 0.0, Vector2(0.5, 0.5))  # 80 px tile per 40 px cell
 		draw_texture_rect(_bar_tex, Rect2(Vector2.ZERO, r.size * 2.0), true, Color(1, 1, 1, k))
