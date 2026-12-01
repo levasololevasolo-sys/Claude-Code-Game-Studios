@@ -824,7 +824,7 @@
 		}
 	},
 	"yaga": {
-		"_note": "Баба Яга (alt boss of tier 2). Folklore: the hero sends Yaga into her own oven. Here the oven's fire is the cache: Ждан takes a burning brand from it, thrusts it into her; she goes up as soot and smoke and her crows scatter. Until the oven and brand art arrive (art-requests/finishers/ORDER.md) the cache is the campfire and the brand is Горыныч's torch.",
+		"_note": "Баба Яга (alt boss of tier 2). Folklore: the hero sends Yaga into her own oven. Here the oven's fire is the cache: Ждан takes a burning brand from it, thrusts it into her; she goes up as soot and smoke and her crows scatter. The oven and the brand are PC art (art-requests/boss-intro-finishers, 2026-12-01); the cold oven after the take is still to come.",
 		"style": "oven",
 		"title": "Сама в печь",
 		"hint": "Печь Яги топится тут же. Огонь из её печи её и возьмёт.",
@@ -843,31 +843,33 @@
 			"burst": 1.8,
 			"end": 3.5
 		},
-		"prop": "res://assets/art/fx/finishers/gorynych_torch.png",
+		"prop": "res://assets/art/fx/finishers/yaga_brand.png",
 		"hold": {
 			"prop": {
+				"w_k": 0.5,
 				"grip": [
-					0.5,
-					0.8
+					0.25,
+					0.5
 				],
-				"h_k": 0.5,
-				"rest_deg": 20
+				"rest_deg": -30,
+				"tip_u": 0.97
 			}
 		},
 		"cache": {
 			"kind": "fire",
-			"base": "res://assets/art/props/campfire_lit.webp",
-			"base_h_k": 0.65,
-			"item": "res://assets/art/fx/finishers/gorynych_torch.png",
+			"base": "res://assets/art/fx/finishers/yaga_oven.png",
+			"base_h_k": 1.4,
+			"item": "res://assets/art/fx/finishers/yaga_brand.png",
 			"item_at": [
-				0.12,
-				-0.18
+				-0.04,
+				-0.62
 			],
-			"item_h_k": 0.5,
-			"item_rot": 20,
+			"item_h_k": 0.085,
+			"item_rot": -70,
 			"glow": "#ff7a2a",
 			"light_a": 0.55,
-			"light_dx": 0,
+			"light_dx": -4,
+			"light_y_k": 0.55,
 			"light_k": 1.6,
 			"x_k": 0.15,
 			"reach": 120,
