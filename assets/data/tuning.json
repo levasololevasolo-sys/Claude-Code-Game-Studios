@@ -297,6 +297,8 @@
   "boss_repeat_mult": 0.2,
   "first_run_offer_kills": 2,
   "knight_art": "res://assets/art/sprites/knight/knight.webp",
+  "knight_sheets": "res://assets/art/sprites/knight/knight_sheets.json",
+  "_knight_sheets": "M7 until the armour tier sheets: the redrawn hero with a blade in the Nav cold (tools/asset-pipeline/navart/knight_frames.py); empty = the painted card knight_art",
   "knight_art_scale": 1.35,
   "offscreen_arrow_inset": 34,
   "offscreen_arrow_size": 30,
