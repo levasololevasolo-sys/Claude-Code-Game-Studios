@@ -280,7 +280,7 @@
    "flip": true,
    "anims": {
     "idle": {
-     "sheet": "sova/sova_idle.png",
+     "sheet": "morena/morena_idle.png",
      "frames": 16,
      "fps": 8,
      "loop": true,
@@ -288,7 +288,7 @@
      "rows": 2
     },
     "talk": {
-     "sheet": "sova/sova_talk.png",
+     "sheet": "morena/morena_talk.png",
      "frames": 8,
      "fps": 8,
      "loop": true,
@@ -296,7 +296,7 @@
      "rows": 1
     },
     "react": {
-     "sheet": "sova/sova_react.png",
+     "sheet": "morena/morena_react.png",
      "frames": 10,
      "fps": 10,
      "loop": false,
@@ -305,8 +305,7 @@
     }
    },
    "height_world": 106.0,
-   "tint": "#a8c4ff",
-   "_note": "БС-5 Морена at the Застава: reuses the Сова sheets with an icy tint (NpcSprite modulate) until her own art exists; no portrait."
+   "_note": "Морена at the Застава: her own painted frames (PC, npc_frames.py)."
   }
  }
 }
