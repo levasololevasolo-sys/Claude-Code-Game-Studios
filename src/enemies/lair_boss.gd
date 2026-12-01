@@ -458,8 +458,11 @@ func _draw_ward() -> void:
 	if shift_end < 0.0 or anim >= shift_end or dead:
 		return
 	var left := shift_end - anim
+	var look := Vector2.ZERO
+	if world and is_instance_valid(world.player):
+		look = (world.player.position - (position + at)).normalized()
 	PhaseFx.draw(_ward, phase_fx_row(), at, h * vis_scale / 2.0, maxf(w, h) * 0.72 * vis_scale, anim,
-		shift_len - left, clampf(left / maxf(shift_len, 0.01), 0.0, 1.0), immune_ping)
+		shift_len - left, clampf(left / maxf(shift_len, 0.01), 0.0, 1.0), immune_ping, look)
 
 ## This boss's phase-change motif row (assets/data/phase_fx.json, PhaseFx).
 func phase_fx_row() -> Dictionary:
@@ -516,6 +519,11 @@ func _dead_tick(dt: float) -> void:
 		if finisher:
 			var fr := finisher.row
 			say(String(fr.get("kneel_line", "")), float(fr.get("kneel_line_time", 3.0)))
+			# Without the weapon yet: the hint again, and the cache calls.
+			if not finisher.has_item():
+				BossFinisher.show_hint(self)
+				if cache and is_instance_valid(cache):
+					cache.ping()
 		else:
 			say(story_line("defeat"), stat("death_linger"))
 	if finisher and is_instance_valid(finisher) and not finisher.is_done():

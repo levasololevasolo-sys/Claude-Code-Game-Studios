@@ -1678,6 +1678,10 @@ func _draw_status(font: Font) -> void:
 			"dry":
 				draw_rect(Rect2(-w * 0.5, top * 0.5, w, -top * 0.5), Color(0.5, 0.35, 0.2, 0.4), false, 2.0)
 	# Words sit above the damage numbers (which rise from -h - 26 for ~42 px).
+	# A beaten boss kneeling for its finisher shows no gift words: «ЗАРЯД 1/3»
+	# over a beaten boss reads as a mechanic of the fight (playtest 2026-12-01).
+	if dead:
+		return
 	var y0 := minf(-h - 78.0, label_y("words") - 4.0)
 	for wd: Dictionary in status.words:
 		var col := Color(god_colour(String(wd.god)), clampf(float(wd.t) * 3.0, 0.0, 1.0))
