@@ -61,6 +61,27 @@ func test_flood_leaves_a_floor_open_at_one_end_dry() -> void:
 		"################"])
 	assert_array(RoomMutators.flood_cells(lv, 0, 4)).is_empty()
 
+func test_flood_cells_of_an_already_flooded_hollow_stay_the_same() -> void:
+	# The features check forces mutators after the level starts: a room the
+	# level already flooded must still report its water cells.
+	var lv := _tiny([
+		"################",
+		"#..............#",
+		"#..............#",
+		"#..............#",
+		"#..............#",
+		"#..............#",
+		"#..............#",
+		"###.....########",
+		"################"])
+	var dry := RoomMutators.flood_cells(lv, 0, 4)
+	var grid: PackedStringArray = lv.grid
+	for c: Vector2i in dry:
+		grid[c.y] = grid[c.y].substr(0, c.x) + "~" + grid[c.y].substr(c.x + 1)
+	lv.grid = grid
+	assert_array(dry).is_not_empty()
+	assert_str(str(RoomMutators.flood_cells(lv, 0, 4))).is_equal(str(dry))
+
 func test_assign_never_touches_skip_kinds_and_keeps_the_cap() -> void:
 	var tbl := _json("mutators")
 	var skip: Array = tbl.skip_kinds

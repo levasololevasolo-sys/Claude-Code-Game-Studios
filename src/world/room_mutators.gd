@@ -71,9 +71,9 @@ static func assign(level: Dictionary, tbl: Dictionary, lseed: int, tier: int, om
 	return out
 
 ## Level cells of room `ri` that hold water when it is flooded: the empty "."
-## cells right above solid "#" floor on the room's lowest floor row (inside the
-## room's frame), in runs of at least `min_run` cells that are hollows (solid
-## earth at both ends of the run, in its row). [] when none.
+## cells right above solid "#" floor, in runs of at least `min_run` cells that
+## are hollows (solid earth at both ends of the run, in its row), on the lowest
+## row of the room (inside its frame) that has one. [] when none.
 static func flood_cells(level: Dictionary, ri: int, min_run: int = 4) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	var grid: PackedStringArray = level.get("grid", PackedStringArray())
@@ -86,24 +86,22 @@ static func flood_cells(level: Dictionary, ri: int, min_run: int = 4) -> Array[V
 	var x1 := (int(room.x) + int(room.w)) * mw - 2
 	var y0 := int(room.y) * mh + 1
 	var y1 := (int(room.y) + int(room.h)) * mh - 2
-	var low := -1
-	for y in range(y0, y1 + 1):
-		for x in range(x0, x1 + 1):
-			if grid[y][x] == "." and y + 1 < grid.size() and grid[y + 1][x] == "#":
-				low = maxi(low, y)
-	if low < 0:
-		return out
 	# Water stands only in a hollow (owner 2026-12-01: strips of water hung
-	# over flat floor): a run whose both ends meet solid earth in its own row.
-	var run: Array[Vector2i] = []
-	for x in range(x0, x1 + 2):
-		var wet := x <= x1 and grid[low][x] == "." and grid[low + 1][x] == "#"
-		if wet:
-			run.append(Vector2i(x, low))
-		else:
-			if run.size() >= min_run and grid[low][x] == "#" and grid[low][run[0].x - 1] == "#":
-				out.append_array(run)
-			run.clear()
+	# over flat floor): a run of floor whose both ends meet solid earth in its
+	# own row. The lowest row that has one floods. Cells already under water
+	# ("~") count, so asking again after the flood gives the same cells.
+	for low in range(y1, y0 - 1, -1):
+		var run: Array[Vector2i] = []
+		for x in range(x0, x1 + 2):
+			var wet := x <= x1 and (grid[low][x] == "." or grid[low][x] == "~") and low + 1 < grid.size() and grid[low + 1][x] == "#"
+			if wet:
+				run.append(Vector2i(x, low))
+			else:
+				if run.size() >= min_run and grid[low][x] == "#" and grid[low][run[0].x - 1] == "#":
+					out.append_array(run)
+				run.clear()
+		if not out.is_empty():
+			return out
 	return out
 
 ## Floor-standing cells of room `ri` ("." with "#" below, not in a socket
