@@ -34,6 +34,13 @@
     "closed_w": 198,
     "ground": 0
   },
+  "forest_ornate": {
+    "w": 196,
+    "h": 212,
+    "closed_h": 150,
+    "closed_w": 190,
+    "ground": 4
+  },
   "forest_plain": {
     "w": 188,
     "h": 222,
@@ -69,6 +76,20 @@
     "closed_w": 193,
     "ground": 0
   },
+  "koschei_ornate": {
+    "w": 199,
+    "h": 224,
+    "closed_h": 150,
+    "closed_w": 197,
+    "ground": 0
+  },
+  "koschei_plain": {
+    "w": 212,
+    "h": 238,
+    "closed_h": 150,
+    "closed_w": 212,
+    "ground": 0
+  },
   "koschei_sturdy": {
     "w": 203,
     "h": 225,
@@ -81,6 +102,13 @@
     "h": 228,
     "closed_h": 150,
     "closed_w": 191,
+    "ground": 0
+  },
+  "swamp_plain": {
+    "w": 228,
+    "h": 222,
+    "closed_h": 150,
+    "closed_w": 228,
     "ground": 0
   },
   "swamp_sturdy": {

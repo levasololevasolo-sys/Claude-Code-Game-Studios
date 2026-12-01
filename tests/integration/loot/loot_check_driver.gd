@@ -292,7 +292,7 @@ func _location_chests(spots: Array[Vector2], mid: Vector2) -> void:
 	await _frames(2)
 	await _chest_gallery(spots)
 
-## Every painted chest strip that has arrived (index.json), closed, in a 5-wide
+## Every painted chest strip that has arrived (index.json), closed, in a 6-wide
 ## grid above the floor, under the level light (loot-land-all.png).
 func _chest_gallery(spots: Array[Vector2]) -> void:
 	var idx: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/props/chest/index.json"))
@@ -310,14 +310,14 @@ func _chest_gallery(spots: Array[Vector2]) -> void:
 			var cut := k.rfind("_")
 			c.land = k.substr(0, cut)
 			c.grade = k.substr(cut + 1)
-		c.position = base + Vector2(float(i % 5 - 2) * 120.0, -float(i / 5) * 120.0)
+		c.position = base + Vector2((float(i % 6) - 2.5) * 118.0, -float(i / 6) * 120.0)
 		_w.add_child(c)
 		gal.append(c)
 	await _frames(2)
 	for i in gal.size():
 		_check(gal[i].frames_key() == String(keys[i]) and Chest.frames_of(gal[i].frames_key()).size() == 5,
 			"%s chest finds its 5 frames" % keys[i])
-	_w.cam.position = base + Vector2(0, -float((keys.size() - 1) / 5) * 60.0 - 40.0)
+	_w.cam.position = base + Vector2(0, -float((keys.size() - 1) / 6) * 60.0 - 40.0)
 	await _secs(0.5)
 	await _shot("loot-land-all.png")
 	for c in gal:
