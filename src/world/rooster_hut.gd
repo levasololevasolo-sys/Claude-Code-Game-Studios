@@ -5,9 +5,11 @@
 ## loot); later, a plain chest. Every crow sends a wave of morning light from
 ## the hero: the room is revealed for `stun` s (NavLight.reveal_t) and every
 ## awake Навья creature within wave_r is stunned for `stun` s.
-## Drawn in code: a log hut with a lit window and the rooster on the ridge; the
-## clock and the crows left show on the HUD; the dawn wave is drawn above the
-## room layer.
+## Look: the location's painted izba facade (izba_art.json, the same art as
+## IzbaHouse), art_h px tall, its windows lit while the cache is still to win,
+## an iron rooster weathervane on the ridge that turns at a crow; a drawn log
+## hut only when no facade art is in. The clock and the crows left show on the
+## HUD; the dawn wave is drawn above the room layer.
 class_name RoosterHut
 extends Node2D
 
@@ -17,7 +19,7 @@ const DAWN: Color = Color("#ffd9a0")
 const DEFAULTS: Dictionary = {
 	"deadline_base": 150.0, "deadline_per_tier": 15.0, "deadline_min": 150.0, "deadline_max": 210.0,
 	"hut_dx": -260.0, "reach": 90.0, "stun": 1.5, "wave_r": 2200.0, "wave_speed": 1800.0,
-	"from_run": 1,
+	"from_run": 1, "art_h": 210.0,
 }
 
 ## Emitted at each crow (1..3).
@@ -41,6 +43,9 @@ var in_time: bool = false
 var chest: Chest
 var _hud: Node2D
 var _dawn: Node2D
+## The facade art and its izba_art.json entry (windows), null without art.
+var _facade: Texture2D
+var _facade_row: Dictionary = {}
 
 # ---------------- pure rules ----------------
 
@@ -77,6 +82,7 @@ func _ready() -> void:
 	if Tune.data.get("rooster") is Dictionary:
 		cfg.merge(Tune.data.rooster, true)
 	deadline = deadline_for(world.tier if world else 1, cfg) * Ash.mult("deadline")  # Пепел «Сжатая Навь»
+	_load_facade()
 	_dawn = Node2D.new()
 	_dawn.top_level = true
 	_dawn.z_as_relative = false
@@ -143,8 +149,37 @@ func _reach() -> void:
 	get_parent().add_child(chest)
 	reached.emit(in_time)
 
+## Picks the facade of the run's location (izba_art.json look.loc_art by the
+## first two letters of the location's chunk lib) and loads it now, not in
+## _draw (a texture first loaded in _draw stays blank on the compatibility renderer).
+func _load_facade() -> void:
+	var tier := world.tier if world else 1
+	var lib := String((Tune.table("locations").get(str(tier), {}) as Dictionary).get("lib", "swamp"))
+	var d := IzbaHouse.load_data()
+	var key := String(((d.get("look", {}) as Dictionary).get("loc_art", {}) as Dictionary).get(lib.substr(0, 2), "swamp/facade"))
+	_facade_row = d.get(key, {})
+	var p := String(_facade_row.get("tex", ""))
+	_facade = load(p) as Texture2D if p != "" and ResourceLoader.exists(p) else null
+
 func _draw() -> void:
-	# Log hut: walls, roof, a warm window, the rooster on the ridge.
+	var lit := not was_reached or in_time
+	if _facade:
+		var h := float(cfg.get("art_h", 230.0))
+		var sz := _facade.get_size() * (h / _facade.get_height())
+		draw_texture_rect(_facade, Rect2(Vector2(-sz.x * 0.5, -sz.y), sz), false)
+		# the windows: a warm glow while the cache can still be won
+		for wn: Array in _facade_row.get("windows", []):
+			var c := Vector2(-sz.x * 0.5 + float(wn[0]) * sz.x, -sz.y + float(wn[1]) * sz.y)
+			var ws := Vector2(float(wn[2]) * sz.x, float(wn[3]) * sz.y)
+			var r := maxf(ws.x, ws.y) * 0.5
+			if lit:
+				for i in 5:
+					draw_circle(c, r * (2.6 - i * 0.4), Color(1.0, 0.72, 0.35, 0.04 + i * 0.03))
+			else:
+				draw_rect(Rect2(c - ws * 0.5, ws), Color(0.05, 0.05, 0.1, 0.6))
+		_draw_vane(Vector2(0, -sz.y + 4.0))
+		return
+	# No facade art: a drawn log hut with a warm window and the vane.
 	var w := 150.0
 	var hh := 96.0
 	var walls := Rect2(-w / 2.0, -hh, w, hh)
@@ -158,25 +193,40 @@ func _draw() -> void:
 	var roof := PackedVector2Array([Vector2(-w / 2.0 - 22.0, -hh), Vector2(0, -hh - 70.0), Vector2(w / 2.0 + 22.0, -hh)])
 	draw_colored_polygon(roof, Color("#2e2440"))
 	draw_polyline(roof + PackedVector2Array([roof[0]]), INK, 5.0)
-	var lit := not was_reached or in_time
 	var win := Rect2(-22.0, -hh + 22.0, 44.0, 34.0)
 	draw_rect(win.grow(4.0), INK)
 	draw_rect(win, Color("#ffc94a") if lit else Color("#3a3550"))
 	draw_line(Vector2(0, win.position.y), Vector2(0, win.end.y), INK, 3.0)
 	draw_line(Vector2(win.position.x, win.get_center().y), Vector2(win.end.x, win.get_center().y), INK, 3.0)
-	# The rooster on the ridge.
-	var r := Vector2(0, -hh - 74.0)
-	var body := PackedVector2Array([r + Vector2(-16, 0), r + Vector2(-6, -16), r + Vector2(8, -20), r + Vector2(14, -10), r + Vector2(10, 0)])
-	draw_colored_polygon(body, Color("#c9b48a"))
-	draw_polyline(body + PackedVector2Array([body[0]]), INK, 3.0)
-	var tail := PackedVector2Array([r + Vector2(-16, 0), r + Vector2(-30, -22), r + Vector2(-10, -8)])
-	draw_colored_polygon(tail, Color("#5b3f8a"))
-	draw_polyline(tail, INK, 3.0)
-	draw_circle(r + Vector2(10, -24), 4.0, Color("#d8323a"))
-	draw_line(r + Vector2(14, -14), r + Vector2(20, -12), Color("#ffc94a"), 3.0)
+	_draw_vane(Vector2(0, -hh - 70.0))
+
+## The rooster weathervane on the ridge: an iron rod, a cut-iron rooster
+## silhouette with a red comb; it swings round at a crow, crow arcs from its beak.
+func _draw_vane(base: Vector2) -> void:
+	var iron := Color("#2a2630")
+	var rod_top := base + Vector2(0, -38)
+	draw_line(base, rod_top, INK, 5.0, true)
+	draw_line(base, rod_top, iron.lightened(0.2), 2.5, true)
+	draw_line(base + Vector2(-12, -14), base + Vector2(12, -14), INK, 3.0, true)
+	draw_circle(base + Vector2(0, -14), 3.0, INK)
+	# a crow turns the vane: a quick swing (x scale through -1 and back)
+	var sx := 1.0
+	if since_crow >= 0.0 and since_crow < 0.6:
+		sx = cos(since_crow / 0.6 * TAU)
+	draw_set_transform(rod_top, 0.0, Vector2(sx, 1.0))
+	var body := PackedVector2Array([Vector2(-14, 0), Vector2(-20, -10), Vector2(-26, -30), Vector2(-16, -22),
+		Vector2(-12, -34), Vector2(-6, -20), Vector2(4, -16), Vector2(8, -28), Vector2(12, -34), Vector2(18, -30),
+		Vector2(24, -26), Vector2(18, -22), Vector2(16, -12), Vector2(10, -4), Vector2(4, 0)])
+	draw_colored_polygon(body, iron)
+	draw_polyline(body + PackedVector2Array([body[0]]), INK, 2.5, true)
+	draw_colored_polygon(PackedVector2Array([Vector2(9, -33), Vector2(12, -40), Vector2(15, -35), Vector2(18, -39), Vector2(19, -32)]), Color("#c8302a"))
+	draw_circle(Vector2(15, -29), 1.6, Color("#ffc94a"))
+	draw_line(Vector2(-4, 0), Vector2(-6, 6), INK, 2.0)
+	draw_line(Vector2(4, 0), Vector2(6, 6), INK, 2.0)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if since_crow >= 0.0 and since_crow < 1.0:
 		for i in 3:
-			draw_arc(r + Vector2(22, -14), 10.0 + i * 9.0 + since_crow * 20.0, -0.6, 0.6, 8, Color(DAWN, 1.0 - since_crow), 3.0)
+			draw_arc(rod_top + Vector2(30, -28), 10.0 + i * 9.0 + since_crow * 20.0, -0.6, 0.6, 8, Color(DAWN, 1.0 - since_crow), 3.0)
 
 func _draw_dawn() -> void:
 	if since_crow < 0.0 or world == null or world.player == null:

@@ -308,6 +308,59 @@ func _props(spots: Array[Vector2]) -> void:
 	for n: Node in [sh, sp, cu]:
 		n.queue_free()
 	await _frames(2)
+	# Every other curio (navart/curios.py; the oak reuses the Велес idol).
+	var cs: Array[CurioProp] = []
+	var ids := ["kamennaya_baba", "chudo_kost", "veschiy_cherep", "idol_dub"]
+	for i in ids.size():
+		var c := CurioProp.new()
+		c.world = _w
+		c.row = RoomMutators.curio_row(Tune.table(RoomMutators.TABLE), ids[i])
+		c.position = spots[i]
+		_w.add_child(c)
+		cs.append(c)
+	await _frames(2)
+	for c in cs:
+		_check(c._tex != null, "curio %s has painted art" % String(c.row.get("id", "")))
+	_tp(Vector2(spots[3].x + 160.0, spots[3].y))
+	await _frames(1)
+	_w.cam.position = (spots[1] + spots[2]) * 0.5 + Vector2(0, -60)
+	await _secs(0.6)
+	await _shot("loot-curios.png")
+	for c in cs:
+		c.queue_free()
+	await _frames(2)
+	# The berry bush, the gnezdo of the nest encounter and a lore letter.
+	var bb := BerryBush.new()
+	bb.world = _w
+	bb.rng = RandomNumberGenerator.new()
+	bb.position = spots[0]
+	_w.add_child(bb)
+	var ns := EncounterNest.new()
+	ns.world = _w
+	ns.position = spots[1] + Vector2(30, 0)
+	_w.add_child(ns)
+	var lp := LoreProp.new()
+	lp.world = _w
+	lp.line = { "id": "check", "ru": "—" }
+	lp.position = spots[3]
+	_w.add_child(lp)
+	await _frames(2)
+	_check(bb._full != null and ns._back != null and lp._art != null, "bush, nest and lore letter have painted art")
+	_w.cam.position = (spots[1] + spots[2]) * 0.5 + Vector2(0, -60)
+	await _secs(0.5)
+	await _shot("loot-props-2.png")
+	for n: Node in [bb, ns, lp]:
+		n.queue_free()
+	await _frames(2)
+	# The rooster hut before the lair door: the location's izba, a weathervane.
+	var hut := get_tree().get_first_node_in_group(RoosterHut.GROUP) as RoosterHut
+	_check(hut != null and hut._facade != null, "the rooster hut wears the location's izba facade")
+	if hut:
+		_tp(hut.position + Vector2(-240, 0))
+		await _frames(1)
+		_w.cam.position = hut.position + Vector2(0, -110)
+		await _secs(0.8)
+		await _shot("loot-rooster-hut.png")
 
 ## Loot-and-chests §3.6: a guard chest (an elite stands up, the chest opens when
 ## it dies), a Ларец Мары (N kills give the loot; then a second one: a hit kills).

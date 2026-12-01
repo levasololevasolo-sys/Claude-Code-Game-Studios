@@ -23,7 +23,7 @@ var _t: float = 0.0
 var _tex: Texture2D
 
 func _enter_tree() -> void:
-	var f := SPRITE_PATH % String(row.get("id", ""))
+	var f := String(row.get("art", SPRITE_PATH % String(row.get("id", ""))))
 	_tex = load(f) as Texture2D if ResourceLoader.exists(f) else null
 
 func _physics_process(dt: float) -> void:

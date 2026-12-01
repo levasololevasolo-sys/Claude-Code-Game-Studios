@@ -45,6 +45,13 @@ var carry: Array[float] = []
 var gone: Array[bool] = []
 
 ## Sets up the site of encounter `p_info` in level room `p_lr` of `p_world`.
+## The клад art (the plain chest's closed art), loaded on entering the tree.
+var _klad: Texture2D
+
+func _enter_tree() -> void:
+	var f := "res://assets/art/props/chest_iron_closed.webp"
+	_klad = load(f) as Texture2D if ResourceLoader.exists(f) else null
+
 func setup(p_world: World, p_lr: LevelRoom, p_info: Dictionary, rseed: int) -> void:
 	world = p_world
 	lr = p_lr
@@ -364,29 +371,56 @@ func _draw_roots(r: Rect2) -> void:
 		draw_polyline(pts, ROOT, 7.0)
 		draw_polyline(pts, Color(ROOT_HI, 0.6), 2.0)
 
-## The чур: a carved post with a fire on top; its fire shrinks with its hp.
+## The чур: a carved oak idol on a stone, a stern face cut into it, a fire
+## bowl on its head; the fire and its soft glow shrink with the чур's hp.
 func _draw_chur() -> void:
 	var p := chur_at
 	var k := clampf(runner.chur_hp / maxf(1.0, float(runner.kind_row.get("chur_hp", 100.0))), 0.0, 1.0)
-	var body := Rect2(p.x - 16, p.y - 130, 32, 130)
-	draw_rect(body.grow(4), INK)
-	draw_rect(body, CHUR_WOOD)
-	draw_rect(Rect2(p.x - 26, p.y - 140, 52, 16).grow(3), INK)
-	draw_rect(Rect2(p.x - 26, p.y - 140, 52, 16), CHUR_WOOD.darkened(0.2))
-	# Carved face: two eyes and a mouth line.
-	draw_circle(Vector2(p.x - 7, p.y - 100), 4, INK)
-	draw_circle(Vector2(p.x + 7, p.y - 100), 4, INK)
-	draw_line(Vector2(p.x - 8, p.y - 84), Vector2(p.x + 8, p.y - 84), INK, 4.0)
-	var fire := 10.0 + 22.0 * k + sin(_anim * 9.0) * 3.0
-	var top := Vector2(p.x, p.y - 150)
+	var wood := CHUR_WOOD
+	var top := Vector2(p.x, p.y - 152)
 	if k > 0.0:
-		draw_circle(top, fire * 2.2, Color(CHUR_FIRE, 0.12 + 0.1 * k))
-		var flame := PackedVector2Array([top + Vector2(-fire * 0.6, 0), top + Vector2(0, -fire * 1.6), top + Vector2(fire * 0.6, 0)])
-		draw_colored_polygon(flame, CHUR_FIRE)
-		draw_polyline(flame + PackedVector2Array([flame[0]]), INK, 3.0)
+		for i in 6:
+			draw_circle(top + Vector2(0, -10), (70.0 + 50.0 * k) * (1.0 - i * 0.15), Color(CHUR_FIRE, 0.015 + 0.015 * i))
+	var stone := PackedVector2Array([p + Vector2(-30, 0), p + Vector2(-25, -14), p + Vector2(25, -14), p + Vector2(30, 0)])
+	draw_colored_polygon(stone, Color("#4a4a52"))
+	draw_polyline(stone + PackedVector2Array([stone[0]]), INK, 3.0, true)
+	var post := PackedVector2Array([p + Vector2(-18, -14), p + Vector2(-15, -134), p + Vector2(-20, -140), p + Vector2(20, -140), p + Vector2(15, -134), p + Vector2(18, -14)])
+	draw_colored_polygon(post, wood)
+	draw_colored_polygon(PackedVector2Array([p + Vector2(-15, -134), p + Vector2(-18, -14), p + Vector2(-8, -14), p + Vector2(-6, -134)]), Color(wood.lightened(0.18), 0.6))
+	# the face: brows, deep eyes, a long nose, a beard of cuts
+	draw_line(p + Vector2(-13, -112), p + Vector2(-3, -106), INK, 3.5, true)
+	draw_line(p + Vector2(13, -112), p + Vector2(3, -106), INK, 3.5, true)
+	draw_circle(p + Vector2(-7, -101), 3.5, INK)
+	draw_circle(p + Vector2(7, -101), 3.5, INK)
+	if k > 0.0:
+		draw_circle(p + Vector2(-7, -101), 1.6, Color(CHUR_FIRE, 0.6 + 0.4 * k))
+		draw_circle(p + Vector2(7, -101), 1.6, Color(CHUR_FIRE, 0.6 + 0.4 * k))
+	draw_line(p + Vector2(0, -104), p + Vector2(0, -88), INK, 3.0, true)
+	draw_line(p + Vector2(-9, -80), p + Vector2(9, -80), INK, 3.5, true)
+	for i in 4:
+		draw_line(p + Vector2(-9 + i * 6, -74), p + Vector2(-8 + i * 5.5, -56), Color(INK, 0.7), 2.0, true)
+	draw_line(p + Vector2(-16, -44), p + Vector2(16, -40), Color(INK, 0.8), 2.5, true)
+	draw_line(p + Vector2(-16, -36), p + Vector2(16, -32), Color(wood.lightened(0.25), 0.7), 1.5, true)
+	draw_polyline(post + PackedVector2Array([post[0]]), INK, 3.0, true)
+	# the fire bowl on its head
+	var bowl := PackedVector2Array([top + Vector2(-24, 10), top + Vector2(-20, 0), top + Vector2(20, 0), top + Vector2(24, 10), top + Vector2(14, 14), top + Vector2(-14, 14)])
+	draw_colored_polygon(bowl, Color("#2a2630"))
+	draw_polyline(bowl + PackedVector2Array([bowl[0]]), INK, 3.0, true)
+	if k > 0.0:
+		var f := 10.0 + 22.0 * k
+		for j in 3:
+			var ph := _anim * (7.0 + j) + j * 1.7
+			var x := (j - 1) * 9.0
+			var hgt := f * (1.25 - absf(j - 1) * 0.35) * (1.0 + sin(ph) * 0.12)
+			var fl := PackedVector2Array([top + Vector2(x - f * 0.35, 1), top + Vector2(x + sin(ph) * 3.0, -hgt * 1.6), top + Vector2(x + f * 0.35, 1)])
+			draw_colored_polygon(fl, Color("#ff8a2a") if j != 1 else CHUR_FIRE)
+		draw_colored_polygon(PackedVector2Array([top + Vector2(-f * 0.2, 1), top + Vector2(0, -f * 1.0), top + Vector2(f * 0.2, 1)]), Color(1, 0.97, 0.85))
 	var chur_r := float(runner.kind_row.get("chur_r", 0.0))
 	if runner.state == "active":
-		draw_arc(p, chur_r, PI, TAU, 40, Color(CHUR_FIRE, 0.35), 3.0)
+		var dots := int(chur_r / 26.0)
+		for i in dots + 1:
+			var an := PI + PI * float(i) / maxf(dots, 1)
+			draw_circle(p + Vector2(cos(an), sin(an)) * chur_r, 2.0, Color(CHUR_FIRE, 0.22))
 	if _flare_t > 0.0:
 		draw_circle(p + Vector2(0, -80), 400.0 * (1.0 - _flare_t), Color(CHUR_FIRE, 0.4 * _flare_t))
 
@@ -456,11 +490,15 @@ func _draw_items() -> void:
 		if gone[j]:
 			continue
 		var c := items[j]
-		var body := Rect2(c.x - 26, c.y - 34, 52, 34)
-		draw_rect(body.grow(4), INK)
-		draw_rect(body, Color("#7a5230"))
-		draw_rect(Rect2(c.x - 26, c.y - 34, 52, 8), Color("#c9a24a"))
-		draw_rect(Rect2(c.x - 5, c.y - 24, 10, 10), Color("#c9a24a"))
+		if _klad:
+			var sz := _klad.get_size() * (46.0 / _klad.get_height())
+			draw_texture_rect(_klad, Rect2(c + Vector2(-sz.x * 0.5, -sz.y + 2.0), sz), false)
+		else:
+			var body := Rect2(c.x - 26, c.y - 34, 52, 34)
+			draw_rect(body.grow(4), INK)
+			draw_rect(body, Color("#7a5230"))
+			draw_rect(Rect2(c.x - 26, c.y - 34, 52, 8), Color("#c9a24a"))
+			draw_rect(Rect2(c.x - 5, c.y - 24, 10, 10), Color("#c9a24a"))
 		var g := carry[j] / maxf(0.1, float(runner.kind_row.get("grab_t", 2.5)))
 		if g > 0.0:
 			draw_arc(c + Vector2(0, -18), 44.0, -PI * 0.5, -PI * 0.5 + TAU * g, 32, INK, 7.0)
