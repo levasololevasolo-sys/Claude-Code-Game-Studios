@@ -166,8 +166,15 @@ func _draw_event(sz: Vector2) -> void:
 				var top := Vector2(sz.x * (0.1 + j * 0.2), -10)
 				var ang := sin(_t * 0.9 + j * 1.3) * 0.25
 				var dir := Vector2(sin(ang), cos(ang))
-				for n in 14:
-					var p := top + dir * (n * 26.0)
-					var r := Rect2(p - Vector2(8, 13), Vector2(16, 26))
-					draw_rect(r, Color(INK, 0.85 * k), false, 6.0)
-					draw_rect(r, Color(0.45, 0.48, 0.6, 0.6 * k), false, 2.0)
+				# forged links: an open oval, then one seen edge-on, in turn
+				for n in 16:
+					var p := top + dir * (n * 22.0)
+					if n % 2 == 0:
+						draw_set_transform(p, ang, Vector2(0.62, 1.0))
+						draw_arc(Vector2.ZERO, 13.0, 0.0, TAU, 16, Color(INK, 0.9 * k), 7.0)
+						draw_arc(Vector2.ZERO, 13.0, 0.0, TAU, 16, Color(0.42, 0.42, 0.46, 0.95 * k), 3.5)
+						draw_arc(Vector2.ZERO, 13.0, PI * 1.1, PI * 1.5, 6, Color(0.82, 0.84, 0.92, 0.7 * k), 1.5)
+						draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+					else:
+						draw_line(p - dir * 12.0, p + dir * 12.0, Color(INK, 0.9 * k), 9.0)
+						draw_line(p - dir * 11.0, p + dir * 11.0, Color(0.36, 0.36, 0.4, 0.95 * k), 4.5)
