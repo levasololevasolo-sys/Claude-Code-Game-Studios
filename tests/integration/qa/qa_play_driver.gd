@@ -895,14 +895,19 @@ func _base(p: Player) -> void:
 		_tap(KEY_E)
 
 ## Graph level: fight what is near, else go to the objective — the first
-## untaken shrine of the chosen way, else the next fork's gate (past it, so the
-## roots close the others), else the lair door. Walks and jumps; after 8 s
+## untaken shrine of the chosen way, else the next fork's gate door (E there:
+## the hero goes through, the roots close the others), else the lair door. Walks and jumps; after 8 s
 ## without getting closer it moves the hero next to the goal (NAV_ASSIST: the
 ## bot has no path finder, the count is in the summary).
 func _level(p: Player) -> void:
 	var fl := d.flow
 	var lr := world.level_room
 	if fl == null or lr == null:
+		return
+	if DoorPassage.busy(world):
+		# going through a gate door: no input, the stall timers wait
+		_release_all()
+		_goal_frame = _game_frames
 		return
 	if _finisher(p):
 		return
@@ -1157,7 +1162,9 @@ func _level_goal(fl: LevelFlow, lr: LevelRoom) -> Dictionary:
 		if not _trail_pick.has(fi):
 			_trail_pick[fi] = rng.randi_range(0, (f.gates as Array).size() - 1)
 		var g: Dictionary = f.gates[int(_trail_pick[fi])]
-		return { "name": "gate %d of fork %d" % [int(_trail_pick[fi]) + 1, fi + 1], "pos": lr.room_rect(int((g.rooms as Array)[0])).get_center() }
+		# owner 2026-12-01: the opening is sealed until the interact button at the
+		# gate door picks it, so the bot walks to the door and presses E there
+		return { "name": "gate %d of fork %d" % [int(_trail_pick[fi]) + 1, fi + 1], "pos": (g.door as Door).position, "use": true }
 	if fl.spring_node and not fl.spring_node.taken:
 		return { "name": "spring before the lair", "pos": fl.spring_node.position }
 	return { "name": "lair door", "pos": fl.lair_pos, "use": true }

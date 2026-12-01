@@ -649,10 +649,10 @@ func _physics_process(dt: float) -> void:
 				if n != d.near:
 					d.near = n
 					d.queue_redraw()
-			if not p.scripted and Input.is_action_just_pressed(&"interact"):
+			if not p.scripted and not DoorPassage.busy(self) and Input.is_action_just_pressed(&"interact"):
 				for i in doors.size():
 					if doors[i].near and doors[i].active:
-						enter_door(i)
+						_pass_door(i)
 						break
 		"dead":
 			_dead_t -= dt
@@ -1343,6 +1343,16 @@ func _open_doors() -> void:
 	doors_opened.emit(doors)
 
 ## Goes through door `i` (the hero pressed E in front of it, or the run check).
+## The interact button at door `i` (owner request 2026-12-01): the hero goes
+## through it like onto a new level, the next room is built at full black
+## (DoorPassage). The base door's first press only asks for the second one.
+func _pass_door(i: int) -> void:
+	var info := doors[i].info
+	if String(info.get("type", "")) == "base" and _confirm_t <= 0.0:
+		enter_door(i)
+		return
+	DoorPassage.start(world, world.player, doors[i].position.x, func() -> void: enter_door(i))
+
 func enter_door(i: int) -> void:
 	if phase != "doors" or i < 0 or i >= doors.size():
 		return
