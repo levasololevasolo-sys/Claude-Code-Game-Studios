@@ -54,6 +54,17 @@ func _frames(n: int) -> void:
 func _secs(s: float) -> void:
 	await get_tree().create_timer(s, true, true).timeout
 
+## A floor point in the leftmost gap between the props at spots[ids]: the hero
+## faces right there, so the follow camera (it leads the way he faces) frames
+## the rest of them too.
+func _between(spots: Array[Vector2], ids: Array) -> Vector2:
+	var xs: Array[float] = []
+	for i: int in ids:
+		xs.append(spots[i].x)
+	xs.sort()
+	_w.player.face = 1
+	return Vector2((xs[0] + xs[1]) * 0.5, spots[int(ids[0])].y)
+
 func _tp(at: Vector2) -> void:
 	var p := _w.player
 	p.position = at - Vector2(0, 2)
@@ -332,16 +343,14 @@ func _props(spots: Array[Vector2]) -> void:
 	cu.row = RoomMutators.curio_row(Tune.table(RoomMutators.TABLE), "zhar_pero")
 	cu.position = spots[2]
 	_w.add_child(cu)
-	_tp(Vector2(spots[3].x + 60.0, spots[3].y))
-	await _frames(1)
-	_w.cam.position = spots[1] + Vector2(60, -60)
+	_tp(_between(spots, [0, 1, 2]))
 	await _secs(0.8)
 	_check(cu._tex != null, "the Перо Жар-птицы curio has its painted art")
 	await _shot("loot-props.png")
 	for n: Node in [sh, sp, cu]:
 		n.queue_free()
 	await _frames(2)
-	# Every other curio (navart/curios.py; the oak reuses the Велес idol).
+	# Every other curio (PC art cut by navart/props_cut.py; the oak reuses the Велес idol).
 	var cs: Array[CurioProp] = []
 	var ids := ["kamennaya_baba", "chudo_kost", "veschiy_cherep", "idol_dub"]
 	for i in ids.size():
@@ -354,9 +363,7 @@ func _props(spots: Array[Vector2]) -> void:
 	await _frames(2)
 	for c in cs:
 		_check(c._tex != null, "curio %s has painted art" % String(c.row.get("id", "")))
-	_tp(Vector2(spots[3].x + 160.0, spots[3].y))
-	await _frames(1)
-	_w.cam.position = (spots[1] + spots[2]) * 0.5 + Vector2(0, -60)
+	_tp(_between(spots, range(cs.size())))
 	await _secs(0.6)
 	await _shot("loot-curios.png")
 	for c in cs:
@@ -379,7 +386,7 @@ func _props(spots: Array[Vector2]) -> void:
 	_w.add_child(lp)
 	await _frames(2)
 	_check(bb._full != null and ns._back != null and lp._art != null, "bush, nest and lore letter have painted art")
-	_w.cam.position = (spots[1] + spots[2]) * 0.5 + Vector2(0, -60)
+	_tp(_between(spots, [0, 1, 3]))
 	await _secs(0.5)
 	await _shot("loot-props-2.png")
 	for n: Node in [bb, ns, lp]:

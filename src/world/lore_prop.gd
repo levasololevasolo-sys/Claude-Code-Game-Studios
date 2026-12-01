@@ -14,7 +14,7 @@ var _show_t: float = 0.0
 
 const READ_SHOW: float = 7.0
 const CARD_W: float = 520.0
-## Painted letter on its post (navart/lore_sign.py), drawn SIGN_H px tall.
+## Painted letter on its post (the PC art, navart/props_cut.py), drawn SIGN_H px tall.
 const SIGN_ART: String = "res://assets/art/props/lore_sign.webp"
 const SIGN_H: float = 120.0
 var _art: Texture2D

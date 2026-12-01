@@ -1,6 +1,6 @@
 ## Коробейник at the Привал (redesign-plan С-10): the Офеня of the Застава with
 ## his box on his back. Reuses the drawn Офеня sheets (NpcSprite "ofenya") and
-## draws his painted box (navart/peddler_box.py; shapes without it); without
+## draws his painted box (the PC art, navart/props_cut.py; shapes without it); without
 ## art, a procedural figure. E near him -> `used` (RunDirector opens the shop).
 ## Visual + trigger only: the goods and prices live in PeddlerRules.
 class_name Peddler
@@ -18,7 +18,7 @@ var near: bool = false
 var left: int = 3
 var _sprite: NpcSprite
 var _t: float = 0.0
-## The painted box (navart/peddler_box.py), loaded in _ready; null = shapes.
+## The painted box (the PC art, navart/props_cut.py), loaded in _ready; null = shapes.
 var _box: Texture2D
 const BOX_ART: String = "res://assets/art/props/peddler_box.webp"
 const BOX_H: float = 74.0
