@@ -702,7 +702,9 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	cam_follow.center = at
 	# ADR-0004: the screen is 1920x1080 but the world stays in prototype units;
 	# zoom maps them, so the view shows 1280x720 units on 16:9 (more width on 21:9).
-	cam.zoom = Vector2.ONE * Tune.f("camera_zoom")
+	# camera_view_zoom (owner 2026-12-01, visual mock-up): the view comes closer
+	# on top of the art scale camera_zoom, so the world shows less but bigger.
+	cam.zoom = Vector2.ONE * Tune.f("camera_zoom") * view_zoom()
 	player.add_child(cam)
 	cam.offset = CAM_OFFSET
 	add_child(PostFx.make(VisualLook.post(vis.get("post", {}))))
@@ -1414,10 +1416,52 @@ func add_flash(v: float) -> void:
 func add_ring(at: Vector2, r: float) -> void:
 	rings.append({ "p": at, "r": r, "t": 0.0 })
 
+## True while something else drives cam.zoom (a boss finisher): the boss-fight
+## ease in _process leaves the zoom alone.
+var cam_zoom_hold: bool = false
+## Seconds until the next scan for an awake boss (the scan is not per frame).
+var _boss_scan_t: float = 0.0
+## Last scan: an awake, living boss is in the room.
+var _boss_near: bool = false
+
+## Extra camera zoom over the art scale camera_zoom (tuning camera_view_zoom, 1 when absent).
+static func view_zoom() -> float:
+	return Tune.f("camera_view_zoom") if Tune.data.has("camera_view_zoom") else 1.0
+
+## View zoom the camera eases toward: camera_boss_view_zoom while a boss fight
+## is on (owner 2026-12-01: «камеру чуть дальше во время босс файтов»), else
+## camera_view_zoom. Pure.
+static func target_view_zoom(boss_fight: bool) -> float:
+	if boss_fight and Tune.data.has("camera_boss_view_zoom"):
+		return Tune.f("camera_boss_view_zoom")
+	return view_zoom()
+
+## True when `enemies` holds an awake, living boss.
+static func boss_awake(enemies: Array) -> bool:
+	for n in enemies:
+		var e := n as Enemy
+		if e and e.boss and not e.dead and not e.asleep:
+			return true
+	return false
+
+## Eases cam.zoom toward the boss-fight or the normal view (see target_view_zoom).
+func _ease_boss_zoom(dt: float) -> void:
+	if cam_zoom_hold:
+		return
+	_boss_scan_t -= dt
+	if _boss_scan_t <= 0.0:
+		_boss_scan_t = 0.25
+		_boss_near = boss_awake(get_tree().get_nodes_in_group("enemies"))
+	var want := Tune.f("camera_zoom") * target_view_zoom(_boss_near)
+	var rate := Tune.f("camera_zoom_rate") if Tune.data.has("camera_zoom_rate") else 1.6
+	var z := move_toward(cam.zoom.x, want, rate * dt * absf(want - cam.zoom.x) + 0.02 * dt)
+	cam.zoom = Vector2(z, z)
+
 ## Camera follow at the render rate, after the hero's physics step
 ## (CameraFollow: dead zone, look-ahead, fall lead, room bounds, frame guard).
 func _process(dt: float) -> void:
 	if cam and cam_follow and player and is_instance_valid(player) and cam.get_parent() == player:
+		_ease_boss_zoom(dt)
 		var view := get_viewport_rect().size / cam.zoom
 		cam.global_position = cam_follow.step(player.global_position, player.velocity, player.face, view, dt)
 

@@ -92,6 +92,11 @@
   "hitstop_hurt": 0.07,
   "hitstop_player_death": 0.25,
   "camera_zoom": 1.5,
+  "_note_camera_view_zoom": "Owner 2026-12-01 approved the visual mock-up (production/qa/evidence/visual-uplift-2026-12-01/): the camera comes closer so the painted fighters and terrain read. camera_view_zoom multiplies the Camera2D zoom only (world.gd); camera_zoom stays the art scale that sprites are sized against (hero height_px / camera_zoom), so every sprite, tile and layer grows on screen together and the world units do not change.",
+  "camera_view_zoom": 1.4,
+  "_note_camera_boss_zoom": "Owner 2026-12-01: during boss fights the camera stands a little further back so the boss, its attacks and the arena edges show. While an awake boss lives, the view zoom eases from camera_view_zoom to camera_boss_view_zoom (both × camera_zoom) at camera_zoom_rate per s, and back after; a boss finisher holds the zoom while it plays (World.cam_zoom_hold).",
+  "camera_boss_view_zoom": 0.9,
+  "camera_zoom_rate": 1.6,
   "aggro_range_y": 360,
   "enemy_first_t": [
     0.6,
