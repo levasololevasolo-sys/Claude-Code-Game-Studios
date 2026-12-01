@@ -213,6 +213,23 @@ def flute():
     return crop_a(down(im))
 
 
+# ---------------- painted on the PC (art-requests/sub-weapons/ORDER.md) ----------------
+
+INCOMING = os.path.join(REPO, 'assets', 'art', 'incoming', 'sub-weapons')
+
+
+def ordered(name, long_side, fallback):
+    """The PC-painted piece sub_<name>.png (magenta keyed out, cropped, fitted
+    to long_side) when it has arrived; else the piece painted here."""
+    p = os.path.join(INCOMING, 'sub_%s.png' % name)
+    if not os.path.exists(p):
+        return fallback()
+    from time_of_day_art import key_magenta
+    a = np.asarray(Image.open(p).convert('RGBA')).astype(np.float32) / 255.0
+    im = Image.fromarray((key_magenta(a) * 255.0 + 0.5).astype(np.uint8), 'RGBA')
+    return fit(crop_a(im), long_side)
+
+
 # ---------------- light: lightning, streak, ring, swirl ----------------
 
 def lightning(seed):
@@ -367,8 +384,8 @@ def main():
     save('wand', fit(wand, 220))
     save('trap_open', trap(False))
     save('trap_shut', trap(True))
-    save('bell', bell())
-    save('flute', flute())
+    save('bell', ordered('bell', 234, bell))
+    save('flute', ordered('flute', 280, flute))
     # light
     for k in range(4):
         save('lightning_%d' % k, lightning(11 + k * 7))

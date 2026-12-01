@@ -203,7 +203,7 @@
  "bell": {
   "path": "res://assets/art/fx/hero_sub/bell.png",
   "size": [
-   207,
+   137,
    234
   ]
  },
@@ -211,7 +211,7 @@
   "path": "res://assets/art/fx/hero_sub/flute.png",
   "size": [
    280,
-   57
+   101
   ]
  },
  "lightning_0": {
