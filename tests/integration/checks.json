@@ -348,6 +348,12 @@
 			"owner_feature": "Vitki run laws",
 			"est_s": 120
 		},
+		"chase": {
+			"flag": "--chase-check",
+			"args": [],
+			"owner_feature": "enemy platform chase",
+			"est_s": 60
+		},
 		"navi-late": {
 			"flag": "--navi-late-check",
 			"args": [
