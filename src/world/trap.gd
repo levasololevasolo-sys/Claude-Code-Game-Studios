@@ -69,12 +69,20 @@ func step(dt: float) -> String:
 static func in_strip(x: float, y: float, half_w: float, left: float, strip_w: float, floor_y: float, reach: float) -> bool:
 	return x > left - half_w and x < left + strip_w + half_w and y > floor_y - reach and y <= floor_y + 4.0
 
-## How far above its floor a trap of `kind` reaches (px): thorns level.thorn_reach
-## (a jump over the bush clears it), spikes 50, a log 150.
+## How far above its floor a trap of `kind` reaches (px): thorns and spikes
+## level.spike_hit_h, a little under the painted tips (spike_art_h, drawn 4 px
+## into the floor), so feet over the points are safe; a log 150.
 static func reach_of(trap_kind: String) -> float:
-	if trap_kind == "thorns":
-		return float((Tune.data.get("level", {}) as Dictionary).get("thorn_reach", 60.0))
-	return 50.0 if trap_kind == "spikes" else 150.0
+	if trap_kind == "thorns" or trap_kind == "spikes":
+		return float((Tune.data.get("level", {}) as Dictionary).get("spike_hit_h", 24.0))
+	return 150.0
+
+## Half width of the hero's feet for a spike hit: the body's half width less
+## level.spike_hit_inset, so a toe over the strip's very edge is not a hit.
+static func feet_half_w(trap_kind: String) -> float:
+	if trap_kind == "log":
+		return Player.W / 2.0
+	return maxf(2.0, Player.W / 2.0 - float((Tune.data.get("level", {}) as Dictionary).get("spike_hit_inset", 6.0)))
 
 ## The x just outside the strip [left, left + strip_w] on `side` (-1 left,
 ## 1 right) for a body of half width `half_w` (thorns put the hero back out the
@@ -121,8 +129,7 @@ func _physics_process(dt: float) -> void:
 		_hero_side = signf(p.position.x - (position.x + width / 2.0))
 	if phase == "active" and not _hit and p and is_instance_valid(p) and not p.dead:
 		var reach := reach_of(kind)
-		if p.position.x > position.x - Player.W / 2.0 and p.position.x < position.x + width + Player.W / 2.0 \
-				and p.position.y > position.y - reach and p.position.y <= position.y + 4.0:
+		if in_strip(p.position.x, p.position.y, feet_half_w(kind), position.x, width, position.y, reach):
 			_hit = true
 			if kind == "thorns":
 				t = float((Tune.data.get("level", {}) as Dictionary).get("thorn_cd", 0.6))

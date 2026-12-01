@@ -443,7 +443,7 @@
     "bog_jump_cells": 2, "spring_heal": 0.4, "_spring_heal": "balance pass 3: 0.3 -> 0.4 (haven_heal 0.4 -> 0.35). the spring before the lair (lairgate H, level-structure §3.1) heals this share of max hp once per level; it was scenery until the bot review 2026-11-28 found heroes entering the lair at a median 34 of 100 hp",
     "thorn_dmg": 10,
     "thorn_cd": 0.6,
-    "thorn_reach": 60, "_thorn_reach": "px above the floor a thorn bush ^ hurts (was 150, a log's reach): a jump over the bush clears it. A thorn hit puts the hero just out of the bush on the side he came from (Trap.out_x). Balance thread 2026-11-30: honest bots died in L2 thorns 3 of 17, three hits in 3 s standing in the bush",
+    "spike_hit_h": 24, "spike_hit_inset": 6, "_spike_hit": "Hitbox of thorns ^ and spike traps, px: the hero's feet hurt only within spike_hit_h over the floor (the painted tips stand spike_art_h - 4 = 30 px; it was 150 for thorns and 50 for spikes, and the owner was hurt standing over the points, 2026-12-01), and his feet are spike_hit_inset px narrower each side. A thorn hit puts the hero just out of the bush on the side he came from (Trap.out_x); balance thread 2026-11-30: honest bots died in L2 thorns 3 of 17, three hits in 3 s standing in the bush",
     "spike_art_h": 34,
     "fall_out_time": 3.0,
     "member_gap": 80, "_member_gap": "LR-13: px between members of one pack (70 -> 80, game-designer sign-off 2026-11-30)",

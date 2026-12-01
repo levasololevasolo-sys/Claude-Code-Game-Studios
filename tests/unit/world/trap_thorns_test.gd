@@ -47,3 +47,22 @@ func test_thorn_hit_from_the_right_puts_the_hero_out_on_the_right() -> void:
 	tr._hero_side = 1.0
 	tr._push_out(p)
 	assert_float(p.position.x).is_greater(180.0 + Player.W / 2.0)
+
+func test_spike_hitbox_is_under_the_painted_tips_for_thorns_and_spikes() -> void:
+	# the art stands spike_art_h tall, sunk 4 px into the floor
+	var tips := float(Tune.data.level.get("spike_art_h", 34.0)) - 4.0
+	for k: String in ["thorns", "spikes"]:
+		assert_float(Trap.reach_of(k)).override_failure_message(k).is_less(tips)
+
+func test_feet_just_over_the_tips_are_not_hurt() -> void:
+	# Arrange: a strip x 100..180 on floor y 500; feet 2 px above the painted tips
+	var tips := float(Tune.data.level.get("spike_art_h", 34.0)) - 4.0
+	# Act / Assert
+	for k: String in ["thorns", "spikes"]:
+		assert_bool(Trap.in_strip(140.0, 500.0 - tips - 2.0, Trap.feet_half_w(k), 100.0, 80.0, 500.0, Trap.reach_of(k))).is_false()
+		assert_bool(Trap.in_strip(140.0, 500.0, Trap.feet_half_w(k), 100.0, 80.0, 500.0, Trap.reach_of(k))).is_true()
+
+func test_a_toe_over_the_strip_edge_is_not_hurt() -> void:
+	# the body's edge 2 px into the strip: the feet, narrower, stay out
+	var x := 100.0 - Player.W / 2.0 + 2.0
+	assert_bool(Trap.in_strip(x, 500.0, Trap.feet_half_w("thorns"), 100.0, 80.0, 500.0, Trap.reach_of("thorns"))).is_false()
