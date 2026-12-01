@@ -326,7 +326,9 @@ func _draw_barrier(r: Rect2, c: Color, pulse: float, k: float) -> void:
 		draw_set_transform(r.position, 0.0, Vector2(0.5, 0.5))  # 80 px tile per 40 px cell
 		draw_texture_rect(_bar_tex, Rect2(Vector2.ZERO, r.size * 2.0), true, Color(1, 1, 1, k))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		return
+		if String(_look().get("shape", "")) != "rock":
+			return
+		k *= 0.55  # морок: the drifting code mist over the painted fog softens its edges
 	match String(_look().get("shape", "door")):
 		"rock":  # морок: a column of thick, slowly churning grey-violet mist
 			var n := int(h / 18.0) + 2
