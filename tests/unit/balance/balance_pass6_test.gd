@@ -11,7 +11,9 @@ const KOSCHEI_BAND := [100.0, 120.0]
 func _boss_ttk(id: String, tier: int) -> float:
 	var cfg: Dictionary = Tune.table("mini_bosses").ttk
 	var row: Dictionary = Tune.table("bosses")[id]
-	return MiniBoss.ttk_estimate(float(row.hp), tier, Tune.f("tier_hp"), float(cfg.build_dps1) * float(row.get("uptime", cfg.uptime)) * float(row.get("live_k", 1.0)), float(cfg.dps_growth))
+	# boss x3 (2026-12-01, the player asked for all bosses x3): the GD-02 bands
+	# hold for hp / boss_x3_hp; the live fights are boss_x3_hp longer on purpose
+	return MiniBoss.ttk_estimate(float(row.hp) / Tune.f("boss_x3_hp"), tier, Tune.f("tier_hp"), float(cfg.build_dps1) * float(row.get("uptime", cfg.uptime)) * float(row.get("live_k", 1.0)), float(cfg.dps_growth))
 
 func test_rune_levels_stay_in_the_path_to_9_growth_band() -> void:
 	# pass 6 raised them to [1, 1.5, 2]; path to 9 G.3 brought them back to [1, 1.35, 1.7]

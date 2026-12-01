@@ -15,7 +15,9 @@ func _ttk(id: String, tier: int) -> float:
 	# Balance pass 4: a boss row's own uptime (Горыныч hit only lying, Кощей
 	# only in his window, Яга x0.25 in the air) over the table's default.
 	var up := float(row.get("uptime", cfg.uptime)) * float(row.get("live_k", 1.0))
-	return MiniBoss.ttk_estimate(float(row.hp), tier, Tune.f("tier_hp"), float(cfg.build_dps1) * up, float(cfg.dps_growth))
+	# boss x3 (2026-12-01, the player asked for all bosses x3): the GD-02 bands
+	# hold for hp / boss_x3_hp; the live fights are boss_x3_hp longer on purpose
+	return MiniBoss.ttk_estimate(float(row.hp) / Tune.f("boss_x3_hp"), tier, Tune.f("tier_hp"), float(cfg.build_dps1) * up, float(cfg.dps_growth))
 
 func test_every_location_boss_takes_60_to_120_s() -> void:
 	var locs: Dictionary = Tune.table("locations")

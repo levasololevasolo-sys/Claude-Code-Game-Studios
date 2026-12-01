@@ -113,6 +113,15 @@ var shift_end: float = -1.0
 var shift_len: float = 0.0
 var immune_ping: float = 0.0
 var _ward: Node2D = null
+## Close-range stomp (boss mash fix 2026-12-01; tuning boss_crowd_*): seconds
+## the hero has stood close, the stomp wind-up left (> 0: winding), the cool-down
+## after one, the x of the zone's centre, and the node that draws the zone.
+var crowd_t: float = 0.0
+var crowd_w: float = 0.0
+var crowd_cd: float = 0.0
+var crowd_x: float = 0.0
+var crowd_n: int = 0
+var _crowd_fx: Node2D = null
 var _fx_row: Dictionary = {}
 var navi_k: float = 0.0
 ## The stage look {tint, glow, k} (NaviStage.style) and the aura node behind the body.
@@ -330,6 +339,10 @@ func _ready() -> void:
 	_ui.z_index = Ward.Z + 2
 	_ui.draw.connect(_draw_ui)
 	add_child(_ui)
+	_crowd_fx = Node2D.new()
+	_crowd_fx.top_level = true
+	_crowd_fx.draw.connect(_draw_crowd)
+	add_child(_crowd_fx)
 	bar = BossBar.attach(self)
 	_place_cache.call_deferred()
 	arena = BossArena.attach(self)
@@ -364,13 +377,122 @@ func _touch_hero() -> void:
 		return
 	var c := contact_damage()
 	if passive_touch():
-		c *= Tune.f("contact_idle_mult")
+		# boss mash fix: a boss's standing body hurts too (boss_contact_idle_mult)
+		c *= Tune.f("boss_contact_idle_mult")
 	var p := hero()
 	if c <= 0.0 or p == null or p.dead:
 		return
 	var pr := Rect2(p.position.x - Player.W / 2.0, p.position.y - Player.H, Player.W, Player.H)
 	if pr.intersects(touch_rect()):
 		hurt_hero(c, Hit.Kind.CONTACT)
+
+## A boss_crowd_* tuning value, or this boss's crowd_<key> override.
+func crowd_k(key: String) -> float:
+	return float(stats.get("crowd_" + key, Tune.f("boss_crowd_" + key)))
+
+## True when a hero at `hp_pos` (feet) stands within crowd_pad px of the box
+## `r` (the boss's hurt box) at its height. A box far off the map (Горыныч with
+## no head down) is never crowded. Pure.
+static func crowded(r: Rect2, hp_pos: Vector2, pad: float) -> bool:
+	if r.position.x < -50000.0 or r.size.x <= 0.0:
+		return false
+	var gap := maxf(r.position.x - hp_pos.x, hp_pos.x - r.end.x)
+	return gap <= pad and hp_pos.y >= r.position.y - 40.0 and hp_pos.y <= r.end.y + 80.0
+
+## Counts the time the hero has stood close (gone: it falls twice as fast);
+## returns true when the stomp should start: the count reached `need` and the
+## boss is between moves (idle or staggered), or 2.5 s past `need` whatever it
+## is doing. Pure.
+static func crowd_step(t: float, dt: float, close: bool, need: float, between: bool) -> Vector2:
+	var nt := t + dt if close else maxf(0.0, t - 2.0 * dt)
+	var go := nt >= need and (between or nt >= need + 2.5)
+	return Vector2(nt, 1.0 if go else 0.0)
+
+## Mash fix (2026-12-01): the close-range stomp. While it winds the boss holds
+## still and no stagger stops it (super armour); the tick is taken. Otherwise
+## counts the hero's time up close and starts the stomp. Not while dead, in the
+## phase-change ward, in the intro or with no hero.
+func _pre_behave(dt: float) -> bool:
+	if dead or damage_immune() or poster_t > 0.0 or not introduced:
+		crowd_w = 0.0
+		return false
+	if crowd_w > 0.0:
+		stun = 0.0
+		vel.x = 0.0
+		crowd_w -= dt
+		if crowd_w <= 0.0:
+			_crowd_fire()
+		if _crowd_fx:
+			_crowd_fx.queue_redraw()
+		return true
+	if crowd_cd > 0.0:
+		crowd_cd -= dt
+		return false
+	var p := hero()
+	if p == null or p.dead:
+		crowd_t = 0.0
+		return false
+	var r := hurt_rect()
+	var step := crowd_step(crowd_t, dt, crowded(r, p.position, crowd_k("pad")), crowd_k("time"), st == "idle" or stun > 0.0)
+	crowd_t = step.x
+	if step.y > 0.0:
+		crowd_t = 0.0
+		crowd_w = crowd_k("wind")
+		crowd_x = r.get_center().x
+		stun = 0.0
+		vel.x = 0.0
+		crowd_n += 1
+		if _crowd_fx:
+			_crowd_fx.queue_redraw()
+		return true
+	return false
+
+## The stomp lands: dmg x crowd_dmg_mult and a push away (plus a lift) on a
+## hero on the ground within the zone; a dust impact either way.
+func _crowd_fire() -> void:
+	crowd_w = 0.0
+	crowd_cd = crowd_k("cd")
+	var g := position.y
+	if is_inside_tree():
+		BossFx.impact(_crowd_fx, Vector2(crowd_x, g), { "kind": "dust", "size": crowd_half() * 1.2 })
+	var p := hero()
+	if p == null or p.dead or not stomp_hits(p.position, p.is_on_floor(), crowd_x, crowd_half(), g):
+		return
+	var hit := Hit.make(Hit.Kind.STRIKE, float(stats.get("dmg", 18.0)) * crowd_k("dmg_mult") * dmg_mult(), crowd_x, 0.0)
+	hit.source = self
+	if p.hurt(hit) > 0.0:
+		var dir := signf(p.position.x - crowd_x) if p.position.x != crowd_x else float(-face)
+		p.velocity.x = dir * crowd_k("push")
+		p.velocity.y = -crowd_k("lift")
+
+## True when the stomp centred at `cx` on ground `g` with half-width `half`
+## hits a hero with feet at `hp_pos`: on the ground (a jump clears it), inside
+## the zone. Pure.
+static func stomp_hits(hp_pos: Vector2, on_floor: bool, cx: float, half: float, g: float) -> bool:
+	return on_floor and absf(hp_pos.x - cx) <= half and absf(hp_pos.y - g) <= 120.0
+
+## Half the stomp zone's width: half the hurt box plus crowd_reach.
+func crowd_half() -> float:
+	var r := hurt_rect()
+	var half := r.size.x / 2.0 if r.size.x > 2.0 and r.position.x > -50000.0 else w / 2.0
+	return half + crowd_k("reach")
+
+## The stomp's telegraph: a ground band in the threat colour that fills as the
+## wind-up runs out, white in the last windup_blink s (design/art boss attack
+## style: zone in the threat colour, white just before the blow).
+func _draw_crowd() -> void:
+	if crowd_w <= 0.0 or dead:
+		return
+	var wind := maxf(crowd_k("wind"), 0.01)
+	var k := 1.0 - clampf(crowd_w / wind, 0.0, 1.0)
+	var col := threat_col(crowd_w)
+	var half := crowd_half()
+	var g := position.y
+	var band := Rect2(crowd_x - half, g - 10.0, half * 2.0, 14.0)
+	_crowd_fx.draw_rect(band, Color(col, zone_fill(k)))
+	_crowd_fx.draw_rect(band, Color(col, 0.9), false, 2.0)
+	var inner := half * k
+	_crowd_fx.draw_rect(Rect2(crowd_x - inner, g - 10.0, inner * 2.0, 14.0), Color(col, 0.35))
 
 ## dmg ×contact_mult, in the lunge ×lunge_contact_mult (§3.8).
 func contact_damage() -> float:

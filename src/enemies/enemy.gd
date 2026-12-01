@@ -651,8 +651,11 @@ func hurt(hit: Hit) -> float:
 		merge_number(numbers, roundi(dmg), Tune.f("damage_number_time"), Tune.f("damage_number_merge"), rng.randf_range(-10.0, 10.0) if rng else 0.0)
 		if bool(hit.mods.get("crit", false)) and not numbers.is_empty():
 			numbers[-1]["crit"] = true
+	# boss mash fix (2026-12-01): an ordinary blow no longer staggers a boss
+	# (boss_hit_stun_mult 0, was boss_stun_mult 0.3), so standing at it and
+	# mashing attack does not freeze its moves; Надлом and parry still do
 	if hit.stun > 0.0:
-		stun = maxf(stun, hit.stun * (Tune.f("boss_stun_mult") if boss else 1.0))
+		stun = maxf(stun, hit.stun * (Tune.f("boss_hit_stun_mult") if boss else 1.0))
 	# GD-07: a combo finisher cancels a light enemy's wind-up (same path as the arm cut).
 	if hp > 0.0 and DamageRules.fin_interrupts(hit, weight, is_winding(), boss or mark != "", Tune.data):
 		_cancel_attack()
@@ -992,6 +995,8 @@ func _physics_process(dt: float) -> void:
 		vel.x = 0.0
 		if should_wake(hero_pos() - position, hp, max_hp, Tune.f("aggro_range"), Tune.f("aggro_range_y")) and hero():
 			_wake_my_pack()
+	elif _pre_behave(dt):
+		pass
 	elif stun > 0.0:
 		stun = maxf(0.0, stun - dt)
 		var k := pow(Tune.f("stun_damp"), dt * 60.0)
@@ -1961,6 +1966,12 @@ func navi_queue(delay: float, then: Callable) -> void:
 	vel.x = 0.0
 
 ## Habit states that replace _behave this tick (hold, roar, dodge). True = busy.
+## Hook before the stun check and _behave() each awake tick: true = this tick
+## is taken (no stun decay, no _behave). Default: nothing. LairBoss uses it for
+## the close-range stomp, which a stagger does not stop.
+func _pre_behave(_dt: float) -> bool:
+	return false
+
 func _navi_busy(dt: float) -> bool:
 	if navi_wait > 0.0:
 		navi_wait -= dt

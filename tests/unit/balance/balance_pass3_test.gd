@@ -190,7 +190,9 @@ func _ttk(id: String, tier: int, n: int) -> float:
 	var row: Dictionary = Tune.table("bosses")[id]
 	var cfg: Dictionary = Tune.table("mini_bosses").ttk
 	var k := NaviRunLaws.hp_step(true, n, Navi.table()) * LairBoss.ng_step(Tune.table("boss_ng"), n).x
-	var hp := float(row.hp) * Enemy.tier_mult(tier, Tune.f("tier_hp")) * Difficulty.cap_for(k, "boss_hp_cap", Difficulty.table()) \
+	# boss x3 (2026-12-01, the player asked for all bosses x3): the GD-02 bands
+	# hold for hp / boss_x3_hp; the live fights are boss_x3_hp longer on purpose
+	var hp := float(row.hp) / Tune.f("boss_x3_hp") * Enemy.tier_mult(tier, Tune.f("tier_hp")) * Difficulty.cap_for(k, "boss_hp_cap", Difficulty.table()) \
 		* NaviStage.hp_mult(Navi.boss_stages_at(id, n, Navi.table()))
 	var dps := float(cfg.build_dps1) * float(row.get("uptime", cfg.uptime)) * float(row.get("live_k", 1.0)) * (1.0 + float(cfg.dps_growth) * (tier - 1))
 	return hp / dps

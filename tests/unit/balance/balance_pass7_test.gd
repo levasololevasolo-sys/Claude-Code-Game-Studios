@@ -13,7 +13,8 @@ func test_live_factor_keeps_the_model_ttk_of_pass_6() -> void:
 	var b := Tune.table("bosses")
 	for id: String in PASS6_HP:
 		var row: Dictionary = b[id]
-		var model_hp := float(row.hp) / float(row.get("live_k", 1.0))
+		# boss x3 (2026-12-01): the anchors are the pre-x3 hp (hp / boss_x3_hp)
+		var model_hp := float(row.hp) / Tune.f("boss_x3_hp") / float(row.get("live_k", 1.0))
 		assert_float(model_hp).override_failure_message("%s hp/live_k %.0f" % [id, model_hp]).is_equal_approx(float(PASS6_HP[id]), float(PASS6_HP[id]) * 0.02)
 	assert_float(float((b.kikimora as Dictionary).get("live_k", 1.0))).is_equal(1.0)
 
@@ -24,9 +25,10 @@ func test_live_factor_stays_inside_the_measured_spread() -> void:
 
 func test_kikimora_contact_is_softened_to_half() -> void:
 	var row: Dictionary = Tune.table("bosses").kikimora
-	# path to 9 R5.5: dmg 18 -> 14, contact_mult 0.5 kept, so a touch is 7
+	# path to 9 R5.5: dmg 18 -> 14, contact_mult 0.5 kept, so a touch was 7;
+	# boss x3 (2026-12-01): dmg 14 -> 24, a touch 12
 	assert_float(float(row.contact_mult)).is_equal_approx(0.5, 0.001)
-	assert_float(float(row.dmg) * float(row.contact_mult)).is_equal_approx(7.0, 0.01)
+	assert_float(float(row.dmg) * float(row.contact_mult)).is_equal_approx(12.0, 0.01)
 
 func test_kikimora_touch_is_free_while_she_sinks_or_lies_open() -> void:
 	for state: String in ["dive", "open", "down"]:

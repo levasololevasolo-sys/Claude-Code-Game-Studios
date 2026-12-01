@@ -20,7 +20,9 @@ func _boss_ttk(id: String, tier: int) -> float:
 	var cfg: Dictionary = Tune.table("mini_bosses").ttk
 	var row: Dictionary = Tune.table("bosses")[id]
 	var up := float(row.get("uptime", cfg.uptime)) * float(row.get("live_k", 1.0))
-	return MiniBoss.ttk_estimate(float(row.hp), tier, Tune.f("tier_hp"), float(cfg.build_dps1) * up, float(cfg.dps_growth))
+	# boss x3 (2026-12-01, the player asked for all bosses x3): the GD-02 bands
+	# hold for hp / boss_x3_hp; the live fights are boss_x3_hp longer on purpose
+	return MiniBoss.ttk_estimate(float(row.hp) / Tune.f("boss_x3_hp"), tier, Tune.f("tier_hp"), float(cfg.build_dps1) * up, float(cfg.dps_growth))
 
 func test_probe_summary_divides_by_the_reference_acceptance() -> void:
 	# 50 of 100 due blows in reach, all landed at full size, reference takes 0.5.

@@ -59,6 +59,12 @@ var _goal_set_frame: int = 0
 var _trail_pick: Dictionary = {}
 ## --qa-mash: tap J every 9 frames even while a screen is open (a player mashing attack).
 var mash: bool = false
+## --qa-facetank: in a boss lair, walk up to the boss and spam attack, with no
+## dodge, dash, jump or flare (the "stand next to it and mash" tactic). With
+## --qa-god the hero cannot die, so a facetank_dead event marks the moment the
+## fight's damage taken reached the hero's max hp (an honest hero dies there).
+var facetank: bool = false
+var _ft_dead: bool = false
 ## --qa-god: the hero's hp is topped up every frame (finds progression bugs past
 ## balance walls; damage still lands, so hurt paths run). Logged in the summary.
 var god: bool = false
@@ -132,6 +138,8 @@ func _ready() -> void:
 			god = true
 		elif a == "--qa-mash":
 			mash = true
+		elif a == "--qa-facetank":
+			facetank = true
 		elif a == "--qa-honest":
 			honest = true
 		elif a == "--qa-dodge":
@@ -248,7 +256,8 @@ func _on_run_note(t: String) -> void:
 				"hp_out": world.player.hp if world.player else -1.0, "assist": _run_assist, "fight_assist": _assist_n > int(_boss_rec.get("a0", 0)),
 				"dmg_src": _boss_dmg.duplicate(), "boss_hp": _boss_hp, "weapon": _weapon_info(), "runes": _bal_levels(),
 				"strike": _boss_strike.duplicate(), "strike_base": Tune.f("strike_dmg"),
-				"hurt_by": (_boss_rec.get("hurt_by", {}) as Dictionary).duplicate() })
+				"hurt_by": (_boss_rec.get("hurt_by", {}) as Dictionary).duplicate(),
+				"taken": float(_room_rec.get("dmg", 0.0)), "max_hp": d.run.max_hp, "facetank": facetank })
 			_boss_dmg = {}
 			_boss_strike = {}
 			_boss_hp = 0.0
@@ -342,6 +351,7 @@ func _on_room(stage: String, k: int) -> void:
 	_room_frame = _game_frames
 	_room_name = "%s t%d k%d" % [stage, d.run.tier if d.run else 0, k]
 	_assist_done = false
+	_ft_dead = false
 	_trail_pick.clear()  # a new level has its own forks (a stale pick indexed past them)
 	_clear_seen_frame = -1
 	_door_pick = -1
@@ -639,6 +649,9 @@ func _fight(p: Player) -> void:
 	if _finisher(p):
 		return
 	var e := _nearest(p)
+	if facetank and world.room and bool(world.room.layout.get("lair", false)):
+		_facetank(p, e)
+		return
 	var fight_s := (_game_frames - _room_frame) / 60.0
 	if d.phase == "level":
 		pass
@@ -716,6 +729,42 @@ func _fight(p: Player) -> void:
 		_tap(KEY_L)
 	_dodge_step(p)
 	_unstick(p)
+
+## --qa-facetank in a lair: stand at the boss's open spot and mash attack (up
+## when it is above), never dodging, dashing or jumping. After 300 s the rest is
+## killed (an assist) so the run goes on; facetank_dead is logged once when the
+## damage taken in this fight reaches max hp.
+func _facetank(p: Player, e: Enemy) -> void:
+	var fight_s := (_game_frames - _room_frame) / 60.0
+	var boss: Enemy = null
+	for x: Enemy in get_tree().get_nodes_in_group("enemies"):
+		if x.boss and not x.dead:
+			boss = x
+	if not _ft_dead and d.run and float(_room_rec.get("dmg", 0.0)) >= d.run.max_hp:
+		_ft_dead = true
+		_jl_ev("facetank_dead", { "boss": String(_boss_rec.get("boss", "")), "t_s": snappedf(fight_s, 0.1), "phase": int(_boss_rec.get("phase", 1)),
+			"boss_hp_frac": snappedf(boss.hp / maxf(boss.max_hp, 1.0), 0.01) if boss else -1.0, "max_hp": d.run.max_hp, "loc": d.run.tier })
+		_note("FACETANK: damage taken %.0f >= max hp %.0f at %.1f s" % [float(_room_rec.dmg), d.run.max_hp, fight_s])
+	if fight_s > 300.0 and not _assist_done:
+		_assist_done = true
+		_assist_mark("facetank fight > 300 s in %s" % _room_name)
+		for x: Enemy in get_tree().get_nodes_in_group("enemies"):
+			if not x.dead:
+				x.hurt(Hit.make(Hit.Kind.STRIKE, 1.0e6, x.position.x, 0.0))
+		return
+	var t := boss if boss else e
+	if t == null:
+		_release_all()
+		return
+	var c := _aim(t)
+	var dx := c.x - p.position.x
+	var dy := c.y - (p.position.y - 40.0)
+	_hold(KEY_D, dx > 40.0 or (absf(dx) <= 40.0 and dx > 4.0 and p.face < 0))
+	_hold(KEY_A, dx < -40.0 or (absf(dx) <= 40.0 and dx < -4.0 and p.face > 0))
+	_hold(KEY_W, dy < -90.0)
+	_hold(KEY_S, false)
+	if _frame % 9 == 0:
+		_tap(KEY_J)
 
 ## Where the bot swings at `e`: a boss's open spot (goal_rect: Кощей's chest,
 ## hare, duck, egg) or hurt box (Горыныч's lying head), else the body centre
