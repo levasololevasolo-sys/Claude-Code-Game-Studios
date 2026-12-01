@@ -488,7 +488,8 @@ func _draw_fx() -> void:
 					var by := lerpf(v.position.y - 60.0, g - r, maxf(0.0, (k - 0.55) / 0.45))
 					if k > 0.55:
 						var fr := BossFx.row(fx_id(), "fireball")
-						if not BossFx.draw(_fx, fx_id(), "fireball", BossFx.frame_loop(fr, "fall", anim, 12.0), Vector2(x, by), r * 4.0, PI * 0.25, false, Vector2(0.8, 0.75)):
+						if not BossFx.draw_shot(_fx, fx_id(), "fireball", BossFx.frame_loop(fr, "fall", anim, 12.0), Vector2(x, by), r * 4.0, PI * 0.25, false,
+								Vector2(0.8, 0.75), Vector2(0.0, 900.0), BossFx.shot_hue(fx_id(), "fireball"), anim):
 							_fireball(Vector2(x, by), r * 0.8)
 				elif not BossFx.has(fx_id(), "fireball"):
 					_fx.draw_circle(Vector2(x, g - r * 0.6), r * 1.3, Color(1.0, 0.55, 0.15, 0.7))
@@ -704,17 +705,21 @@ static func neck_bones(root: Vector2, bend: Vector2, tip: Vector2, n: int, t: fl
 	return out
 
 ## Thickness of the neck at joint `s` (0 body .. 1 head): `taper` x at the body,
-## 1 at the head (the height of the head's own neck cut), breathing by `breath`
-## at `breath_speed` rad/s, still at the head so the join holds. Pure.
-static func neck_thick(s: float, taper: float, t: float, breath: float, breath_speed: float) -> float:
+## 1 along the thin of the throat, widening to `flare` x over the last
+## `flare_len` into the head's own cut, breathing by `breath` at `breath_speed`
+## rad/s, still at the head so the join holds. Pure.
+static func neck_thick(s: float, taper: float, t: float, breath: float, breath_speed: float, flare: float = 1.0,
+		flare_len: float = 0.2) -> float:
 	var k := clampf(s, 0.0, 1.0)
-	return lerpf(taper, 1.0, k) * (1.0 + breath * (1.0 - k) * sin(t * breath_speed - k * 2.0))
+	# the throat widens over the last flare_len into the head's own cut (flare x)
+	var f := lerpf(1.0, flare, smoothstep(1.0 - flare_len, 1.0, k)) if flare_len > 0.0 else 1.0
+	return lerpf(taper, 1.0, k) * f * (1.0 + breath * (1.0 - k) * sin(t * breath_speed - k * 2.0))
 
 ## The back (top) and belly (bottom) edges of a neck through `bones`: each
 ## joint pushed half its thickness (neck_thick of `h` px) to either side, the
 ## back always on the upper side whichever way the bones run. [top, bottom]. Pure.
 static func neck_edges(bones: PackedVector2Array, h: float, taper: float, t: float, breath: float,
-		breath_speed: float) -> Array[PackedVector2Array]:
+		breath_speed: float, flare: float = 1.0, flare_len: float = 0.2) -> Array[PackedVector2Array]:
 	var top := PackedVector2Array()
 	var bot := PackedVector2Array()
 	var n := bones.size()
@@ -724,7 +729,7 @@ static func neck_edges(bones: PackedVector2Array, h: float, taper: float, t: flo
 		if up.y > 0.0 or (absf(up.y) < 0.2 and up.x > 0.0):
 			up = -up
 		var s := float(i) / float(maxi(n - 1, 1))
-		var half := h * neck_thick(s, taper, t, breath, breath_speed) * 0.5
+		var half := h * neck_thick(s, taper, t, breath, breath_speed, flare, flare_len) * 0.5
 		top.append(bones[i] + up * half)
 		bot.append(bones[i] - up * half)
 	return [top, bot]
@@ -780,7 +785,8 @@ var _collar: Dictionary = {}
 ## A short piece of neck over the line where the head's art was cut, opaque on
 ## the line and fading to either side, so the head reads as growing from it.
 func _draw_collar() -> void:
-	if _collar.is_empty():
+	if _collar.is_empty() or float(_collar.w) <= 0.0:
+		_collar = {}
 		return
 	var c: Vector2 = _collar.c
 	var into: Vector2 = _collar.into
@@ -791,10 +797,13 @@ func _draw_collar() -> void:
 		up = -up
 	var tex: Texture2D = _collar.tex
 	var clear := Color(1, 1, 1, 0)
+	# the slice of the tile as wide as the collar at the tile's own proportions,
+	# so the scales across the cut are not squeezed
+	var du := w * float(tex.get_height()) / maxf(h * float(tex.get_width()), 1.0)
 	for k: float in [-1.0, 1.0]:
 		var a := c + into * w * k
 		var pts := PackedVector2Array([a + up * h * 0.5, c + up * h * 0.5, c - up * h * 0.5, a - up * h * 0.5])
-		var u := 0.5 + 0.5 * k
+		var u := 0.5 + du * k
 		_fx.draw_primitive(pts, PackedColorArray([clear, Color.WHITE, Color.WHITE, clear]),
 			PackedVector2Array([Vector2(u, 0.0), Vector2(0.5, 0.0), Vector2(0.5, 1.0), Vector2(u, 1.0)]), tex)
 	_collar = {}
@@ -823,7 +832,7 @@ func _draw_neck(hd: Dictionary, root: Vector2, p: Vector2, side: int, look: int)
 	if stub_h <= 1.0:
 		return false
 	var tip := stub_p + into * stub_h * float(nk.get("tuck", 0.3))
-	_collar = { "c": stub_p, "into": into, "h": stub_h, "tex": tex, "w": float(nk.get("collar", 0.3)) }
+	_collar = { "c": stub_p, "into": into, "h": stub_h * float(nk.get("flare", 0.9)), "tex": tex, "w": float(nk.get("collar", 0.3)) }
 	var reach := clampf(absf(root.x - tip.x) * 0.55, 160.0, 640.0) if side != 0 else clampf(absf(root.y - tip.y) * 0.5, 120.0, 500.0)
 	var bend := tip - into * reach + (Vector2(0.0, -40.0) if side != 0 else Vector2.ZERO)
 	var hurt_k := clampf(float(hd.hurt_t) / 0.2, 0.0, 1.0)
@@ -832,16 +841,21 @@ func _draw_neck(hd: Dictionary, root: Vector2, p: Vector2, side: int, look: int)
 	var tt := anim + float(look) * 0.7
 	var bones := neck_bones(root, bend, tip, n, tt, float(nk.get("wave", 26.0)), float(nk.get("wave_len", 1.15)),
 		float(nk.get("wave_speed", 0.55)), float(nk.get("recoil", 70.0)) * hurt_k, push)
-	var base_h := stub_h
+	# the neck is thinner than the head's own cut and thickens toward the body
+	# (sheets.json neck.thick at the head, x taper at the root), so the scales
+	# shrink with it and the head reads as the bigger mass
+	var base_h := stub_h * float(nk.get("thick", 1.0))
 	var mod := Color(1, 1, 1) if hurt_k <= 0.0 else Color(1.5, 1.5, 1.5)
+	var flare := float(nk.get("flare", 0.9)) / maxf(float(nk.get("thick", 1.0)), 0.05)
 	var edges := neck_edges(bones, base_h, float(nk.get("taper", 1.35)), anim, float(nk.get("breath", 0.05)),
-		float(nk.get("breath_speed", 1.7)))
+		float(nk.get("breath_speed", 1.7)), flare, float(nk.get("flare_len", 0.2)))
 	var top: PackedVector2Array = edges[0]
 	var bot: PackedVector2Array = edges[1]
-	# the tile repeats mirrored along the neck at its own proportions (one tile =
-	# its width at the cut's scale), so the scales are not stretched
-	if _fx.texture_repeat != CanvasItem.TEXTURE_REPEAT_MIRROR:
-		_fx.texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
+	# the tile repeats along the neck at its own proportions (one tile = its
+	# width at the cut's scale), so the scales are not stretched; the painted
+	# tiles are seamless (period 96 px), so they repeat straight, not mirrored
+	if _fx.texture_repeat != CanvasItem.TEXTURE_REPEAT_ENABLED:
+		_fx.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	var tile_w := maxf(float(tex.get_width()) * base_h / maxf(float(tex.get_height()), 1.0), 1.0)
 	var u := neck_u(bones, tile_w)
 	for i in n:

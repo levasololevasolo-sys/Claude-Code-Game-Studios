@@ -269,36 +269,21 @@ func _eye(l: Dictionary, v: Rect2, a: float) -> void:
 		open *= absf(sin(anim * 9.0))
 	var blind := bool(l.get("blind", false))
 	var col := Color(String(l.get("col", "#e8c04a")))
-	var lid := PackedVector2Array()
-	var lid2 := PackedVector2Array()
-	for i in 25:
-		var u := i / 24.0
-		var x := lerpf(-r, r, u)
-		var y := sin(u * PI) * r * 0.5 * maxf(open, 0.04)
-		lid.append(c + Vector2(x, -y))
-		lid2.append(c + Vector2(x, y))
-	var shape := lid.duplicate()
-	for i in range(lid2.size() - 1, -1, -1):
-		shape.append(lid2[i])
-	var ink := LubokInk.INK
-	draw_circle(c, r * 1.3, Color(col, 0.08 * a))
-	draw_colored_polygon(shape, Color(ink, a))
-	if blind:
-		draw_polyline(lid, Color(Color("#c03a22"), 0.9 * a), 6.0)
-		draw_polyline(lid2, Color(Color("#c03a22"), 0.6 * a), 3.0)
-		return
-	var inner := PackedVector2Array()
-	for p: Vector2 in shape:
-		inner.append(c + (p - c) * 0.88)
-	draw_colored_polygon(inner, Color(Color("#d8ccb0"), 0.85 * a))
-	var ir := r * 0.36 * clampf(open * 1.4, 0.0, 1.0)
 	var look := Vector2.ZERO
 	if boss and is_instance_valid(boss):
-		look = Vector2(clampf((boss.hero_pos().x - c.x) / 900.0, -1.0, 1.0) * r * 0.3, 0.0)
-	draw_circle(c + look, ir, Color(col, a))
-	draw_circle(c + look, ir * 0.42, Color(ink, a))
-	draw_polyline(lid, Color(ink, a), 10.0)
-	draw_polyline(lid2, Color(ink, a), 10.0)
+		look = (boss.hero_pos() - c) / 900.0
+	if blind:
+		open = 0.0
+	# The same painted eye as Лихо's phase change (PhaseFx.draw_evil_eye).
+	PhaseFx.draw_evil_eye(self, c, r, open, look, a, col)
+	if blind:
+		# burnt shut: a red scar along the closed lids
+		var scar := PackedVector2Array()
+		for i in 13:
+			var u := i / 12.0
+			scar.append(c + Vector2(lerpf(-r, r, u), sin(u * PI) * 6.0 + sin(u * 23.0) * 3.0))
+		draw_polyline(scar, Color(Color("#c03a22"), 0.9 * a), 6.0)
+		draw_polyline(scar, Color(Color("#ffb070"), 0.6 * a), 2.0)
 
 ## The telegraph of a change: an ink shock ring out of the boss, and the lubok
 ## banner with the phase number and name.

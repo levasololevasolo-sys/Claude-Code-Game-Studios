@@ -86,6 +86,62 @@ static func draw(c: CanvasItem, boss: String, fx_name: String, frame: int, at: V
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	return true
 
+## The shot rules (vfx.json "boss_shot"), read once.
+static func shot_cfg() -> Dictionary:
+	return Tune.table("vfx").get("boss_shot", {}) as Dictionary
+
+## The height a flying shot is drawn at: never under min_h px, so a shot
+## reads next to the hero (style rules, design/art/boss-attack-style.md). Pure.
+static func shot_height(h: float, cfg: Dictionary) -> float:
+	return maxf(h, float(cfg.get("min_h", 80.0)))
+
+## Where the trail ghosts of a shot at `at` flying with `vel` (px/s) sit:
+## `n` points back along the flight, `dt` s apart; none when it stands still. Pure.
+static func trail_points(at: Vector2, vel: Vector2, n: int, dt: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	if vel.length() < 1.0:
+		return out
+	for i in n:
+		out.append(at - vel * dt * float(i + 1))
+	return out
+
+## A flying boss shot in the one danger language of the game: a soft dark
+## backing that lifts it off any background, a glow in the boss's colour
+## (`hue`), a short fading trail along `vel`, a slight pulse, then the painted
+## frame on top, never smaller than the rules allow. False when the strip is
+## missing (the caller draws its fallback).
+static func draw_shot(c: CanvasItem, boss: String, fx_name: String, frame: int, at: Vector2, height: float,
+		rot: float, flip: bool, anchor: Vector2, vel: Vector2, hue: Color, clock: float) -> bool:
+	if not has(boss, fx_name):
+		return false
+	var cfg := shot_cfg()
+	var h := shot_height(height, cfg)
+	var pulse := 1.0 + float(cfg.get("pulse", 0.06)) * sin(clock * TAU * float(cfg.get("pulse_hz", 6.0)))
+	var dot := Atmosphere.dot()
+	var core := h * float(cfg.get("core_k", 0.32))
+	var halo := core * float(cfg.get("halo_k", 2.2)) * pulse
+	c.draw_texture_rect(dot, Rect2(at - Vector2(halo, halo), Vector2(halo, halo) * 2.0), false,
+		Color(0.02, 0.01, 0.03, float(cfg.get("halo_a", 0.45))))
+	var glow := core * float(cfg.get("glow_k", 1.6)) * pulse
+	c.draw_texture_rect(dot, Rect2(at - Vector2(glow, glow), Vector2(glow, glow) * 2.0), false,
+		Color(hue, float(cfg.get("glow_a", 0.6))))
+	var pts := trail_points(at, vel, int(cfg.get("trail", 3)), float(cfg.get("trail_dt", 0.03)))
+	for i in range(pts.size() - 1, -1, -1):
+		var k := float(i + 1) / float(pts.size() + 1)
+		draw(c, boss, fx_name, frame, pts[i], h * (1.0 - 0.18 * k), rot, flip, anchor, Color(hue.lerp(Color.WHITE, 0.3), 0.4 * (1.0 - k)))
+	draw(c, boss, fx_name, frame, at, h * pulse, rot, flip, anchor)
+	var hot := core * float(cfg.get("hot_k", 0.55))
+	c.draw_texture_rect(dot, Rect2(at - Vector2(hot, hot), Vector2(hot, hot) * 2.0), false, Color(1.0, 0.97, 0.9, float(cfg.get("hot_a", 0.35))))
+	return true
+
+## The danger colour of a boss strip: its impact colour, else the boss's own
+## (vfx.json boss_shot.hue), else warm white.
+static func shot_hue(boss: String, fx_name: String) -> Color:
+	var imp: Dictionary = row(boss, fx_name).get("impact", {})
+	if imp.has("col"):
+		return Color(String(imp.col))
+	return Color(String((shot_cfg().get("hue", {}) as Dictionary).get(boss, "#ffe8c0")))
+
 ## A strip facing right turned to fly along `dv`: true = draw it mirrored. Pure.
 static func flip_for(dv: Vector2) -> bool:
 	return dv.x < 0.0

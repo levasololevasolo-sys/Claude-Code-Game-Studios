@@ -429,7 +429,8 @@
     "trail_budget_base": 6,
     "trail_budget_tier": 1, "_trail_budget_tier": "design/balance/balance-pass-2-2026-11-29.md: was 2; kills a location 42/65/79/93/117 -> 42/59/66/74/88, pack 5.5->10 instead of 12.8",
     "chest_chance": 0.5,
-    "gate_seal_cells": 3,
+    "gate_seal_cells": 3, "_gate_seal_cells": "owner 2026-12-01: a gate is chosen only with the interact button at its door (the opening is sealed until then); the hero comes out this many cells past the opening, in the trail's first room",
+    "door_pass_walk": 0.25, "door_pass_out": 0.3, "door_pass_hold": 0.12, "door_pass_in": 0.35, "_door_pass": "owner 2026-12-01: going through a door like onto a new level (DoorPassage): seconds the hero walks into the door and fades, of the fade to black, of full black (the next room is built), of the fade back",
     "roots_time": 0.6,
     "minimap_px_per_module": 20, "_minimap_px_per_module": "review r2 D7: at 10 px a module the minimap showed 2-3 specks; 20 shows the rooms around the hero",
     "minimap_size": [

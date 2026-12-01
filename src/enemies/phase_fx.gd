@@ -49,8 +49,9 @@ static func burst_q(row: Dictionary, since: float) -> float:
 
 ## Draws the motif of `row` on `c` round `at` (body centre; the feet are at
 ## at + (0, foot)). `r` ward radius, `t` boss clock, `since` seconds into the
-## shift, `k` immunity left 1..0, `ping` a blow on the ward (0..0.25).
-static func draw(c: CanvasItem, row: Dictionary, at: Vector2, foot: float, r: float, t: float, since: float, k: float, ping: float) -> void:
+## shift, `k` immunity left 1..0, `ping` a blow on the ward (0..0.25), `look`
+## the direction to the hero (the eye follows it), zero for none.
+static func draw(c: CanvasItem, row: Dictionary, at: Vector2, foot: float, r: float, t: float, since: float, k: float, ping: float, look: Vector2 = Vector2.ZERO) -> void:
 	var c1 := ring_colour(row, Color.WHITE)
 	var c2 := Color(String(row.get("colour2", "#ffffff")))
 	var n := maxi(int(row.get("n", 8)), 1)
@@ -63,7 +64,7 @@ static func draw(c: CanvasItem, row: Dictionary, at: Vector2, foot: float, r: fl
 		"swamp":
 			_swamp(c, at, foot, rr, t, q, a, n, c1, c2)
 		"eye":
-			_eye(c, at, rr, t, q, a, n, spin, c1, c2)
+			_eye(c, at, rr, t, q, a, n, spin, c1, c2, look)
 		"frost":
 			_frost(c, at, rr, t, q, a, n, spin, c1, c2)
 		"fire":
@@ -100,32 +101,89 @@ static func _swamp(c: CanvasItem, at: Vector2, foot: float, r: float, t: float, 
 			c.draw_circle(p, 12.0 * (1.0 - q) + 3.0, Color(c2, (1.0 - q)))
 			c.draw_circle(p, 7.0 * (1.0 - q) + 2.0, Color(c1, (1.0 - q)))
 
-## Лихо: the evil eye opens above him, red rays fan out of it.
-static func _eye(c: CanvasItem, at: Vector2, r: float, t: float, q: float, a: float, n: int, spin: float, c1: Color, c2: Color) -> void:
-	var e := at + Vector2(0, -r * 1.05)
-	var ew := r * 0.75
-	var open := minf(q * 1.4, 1.0) * (0.85 + 0.15 * sin(t * 7.0))
-	var eh := ew * 0.45 * open
-	var top := PackedVector2Array()
-	var bot := PackedVector2Array()
-	for j in 17:
-		var u := float(j) / 16.0 * 2.0 - 1.0
-		top.append(e + Vector2(u * ew, -eh * (1.0 - u * u)))
-		bot.append(e + Vector2(u * ew, eh * (1.0 - u * u)))
+## Лихо's painted eye (tools/asset-pipeline/navart/likho_eye.py): the eyeball
+## and the iris, both clipped to the almond by UV.
+const EYE_BALL: Texture2D = preload("res://assets/art/fx/bosses/likho/evil_eye_ball.png")
+const EYE_IRIS: Texture2D = preload("res://assets/art/fx/bosses/likho/evil_eye_iris.png")
+
+## UV of point `p` on a texture of half-size `half` centred on `centre`:
+## (0.5, 0.5) at the centre, outside 0..1 past its edge (clear there). Pure.
+static func eye_uv(p: Vector2, centre: Vector2, half: float) -> Vector2:
+	return (p - centre) / maxf(half * 2.0, 0.001) + Vector2(0.5, 0.5)
+
+## How open the eye is (0..1) `t` s into the boss clock with burst progress
+## `q`: it opens over the burst, breathes, and blinks shut every `period` s
+## for `blink` s. Pure.
+static func eye_open(q: float, t: float, period: float = 2.6, blink: float = 0.18) -> float:
+	var o := minf(q * 1.4, 1.0) * (0.92 + 0.08 * sin(t * 5.0))
+	var b := fposmod(t, period)
+	if b < blink:
+		o *= absf(b / (blink * 0.5) - 1.0)
+	return o
+
+## Лихо: the evil eye opens above him, follows the hero, red light fans out of it.
+static func _eye(c: CanvasItem, at: Vector2, r: float, t: float, q: float, a: float, n: int, spin: float, c1: Color, c2: Color, look: Vector2 = Vector2.ZERO) -> void:
+	var e := at + Vector2(0, -r * 0.92)
+	var ew := r * 0.42
+	var open := eye_open(q, t)
 	for j in n:
 		var ang := spin * t + TAU * float(j) / float(n)
-		var d := Vector2(cos(ang), sin(ang))
-		var l := ew * (1.1 + 0.5 * q) + 18.0 * sin(t * 9.0 + float(j))
-		c.draw_line(e + d * ew * 0.55, e + d * l, Color(c1, a * 0.55), 4.0)
+		var dv := Vector2(cos(ang), sin(ang) * 0.75)
+		var l := ew * (1.05 + 0.45 * q) + 16.0 * sin(t * 9.0 + float(j))
+		c.draw_line(e + dv * ew * 0.75, e + dv * l, Color(c1, a * 0.3 * open), 6.0)
+		c.draw_line(e + dv * ew * 0.75, e + dv * (l * 0.92), Color(c2, a * 0.35 * open), 2.0)
+	draw_evil_eye(c, e, ew, open, look, a, c1)
+
+## Лихо's painted evil eye on `c`, centred at `e`, `ew` px half-wide, `open`
+## 0..1, the iris turned toward `look` (a direction, length up to 1), alpha
+## `a`, its light in `glow`. Shared by the phase motif and the arena sky eye
+## (BossArena "eye" layer), so the player learns one look for it.
+static func draw_evil_eye(c: CanvasItem, e: Vector2, ew: float, open: float, look: Vector2, a: float, glow: Color) -> void:
+	var eh := ew * 0.52 * open
+	var d := Atmosphere.dot()
+	# A dark soft backing lifts it off any background, then its own light.
+	c.draw_texture_rect(d, Rect2(e - Vector2(ew * 1.6, ew * 1.0), Vector2(ew * 3.2, ew * 2.0)), false, Color(0.06, 0.0, 0.02, 0.7 * a))
+	c.draw_texture_rect(d, Rect2(e - Vector2(ew * 1.3, ew * 0.75), Vector2(ew * 2.6, ew * 1.5)), false, Color(glow, (0.2 + 0.35 * open) * a))
+	var top := PackedVector2Array()
+	var bot := PackedVector2Array()
+	for j in 21:
+		var u := float(j) / 20.0 * 2.0 - 1.0
+		var s := pow(maxf(1.0 - u * u, 0.0), 0.85)
+		top.append(e + Vector2(u * ew, -eh * s * 1.08))
+		bot.append(e + Vector2(u * ew, eh * s * 0.92))
 	var lens := top.duplicate()
 	for j in range(bot.size() - 2, 0, -1):
 		lens.append(bot[j])
-	if eh > 6.0:
-		_fill(c, lens, Color(c2, a * 0.9))
-		c.draw_circle(e, eh * 0.75, Color(c1, a))
-		c.draw_circle(e, eh * 0.32, Color(0.05, 0.02, 0.02, a))
-	c.draw_polyline(top, Color(0.06, 0.04, 0.03, a), 5.0)
-	c.draw_polyline(bot, Color(0.06, 0.04, 0.03, a), 5.0)
+	if poly_area(lens) > 4.0:
+		var w := Color(1, 1, 1, a)
+		var uv_b := PackedVector2Array()
+		var uv_i := PackedVector2Array()
+		var lk := look.limit_length(1.0)
+		var ic := e + Vector2(lk.x * ew * 0.36, lk.y * eh * 0.3)
+		var ri := ew * 0.46
+		for p in lens:
+			uv_b.append(eye_uv(p, e, ew))
+			uv_i.append(eye_uv(p, ic, ri))
+		c.draw_colored_polygon(lens, w, uv_b, EYE_BALL)
+		c.draw_colored_polygon(lens, w, uv_i, EYE_IRIS)
+		# the upper lid's shadow on the ball
+		var sh := PackedVector2Array()
+		for p in top:
+			sh.append(p + Vector2(0, eh * 0.12))
+		c.draw_polyline(sh, Color(0.12, 0.02, 0.02, 0.45 * a), maxf(eh * 0.22, 1.0))
+	# Lids: a skin rim with a dark ink edge; lashes on the upper lid.
+	var ink := Color(0.05, 0.02, 0.02, a)
+	var skin := Color(0.36, 0.22, 0.2, a)
+	var up := PackedVector2Array()
+	for p in top:
+		up.append(p + Vector2(0, -5.0))
+	c.draw_polyline(up, skin, 9.0)
+	c.draw_polyline(top, ink, 6.0)
+	c.draw_polyline(bot, ink, 4.0)
+	for j in range(3, 18, 2):
+		var p := top[j]
+		var dv := (p - (e + Vector2(0, ew * 0.9))).normalized()
+		c.draw_line(p, p + dv * ew * (0.14 + 0.05 * float(j % 4 == 1)), ink, 3.5)
 
 ## Морена: ice shards grow out of the ring and a six-armed snowflake turns behind her.
 static func _frost(c: CanvasItem, at: Vector2, r: float, t: float, q: float, a: float, n: int, spin: float, c1: Color, c2: Color) -> void:
