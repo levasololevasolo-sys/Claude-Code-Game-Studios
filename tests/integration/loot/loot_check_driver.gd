@@ -227,6 +227,7 @@ func _run() -> void:
 	else:
 		_check(false, "an enemy left for the kill shot")
 	await _location_chests(spots, mid)
+	await _props(spots)
 	await _challenges(spots, mid)
 	_finish()
 
@@ -277,6 +278,35 @@ func _location_chests(spots: Array[Vector2], mid: Vector2) -> void:
 	await _shot("loot-land-open.png")
 	for c in lc:
 		c.queue_free()
+	await _frames(2)
+
+## Owner 2026-11-30 («затычки»): the reward shrine, the spring and the
+## Перо Жар-птицы curio drawn as props, not boxes (loot-props.png).
+func _props(spots: Array[Vector2]) -> void:
+	for wd in _w.get_children():
+		if wd is WeaponDrop:
+			wd.queue_free()
+	var sh := LevelFlow.Shrine.new()
+	sh.info = { "type": "embers", "god": "" }
+	sh.position = spots[0]
+	_w.add_child(sh)
+	var sp := LevelFlow.Shrine.new()
+	sp.spring = true
+	sp.position = spots[1]
+	_w.add_child(sp)
+	var cu := CurioProp.new()
+	cu.world = _w
+	cu.row = RoomMutators.curio_row(Tune.table(RoomMutators.TABLE), "zhar_pero")
+	cu.position = spots[2]
+	_w.add_child(cu)
+	_tp(Vector2(spots[3].x + 60.0, spots[3].y))
+	await _frames(1)
+	_w.cam.position = spots[1] + Vector2(60, -60)
+	await _secs(0.8)
+	_check(cu._tex != null, "the Перо Жар-птицы curio has its painted art")
+	await _shot("loot-props.png")
+	for n: Node in [sh, sp, cu]:
+		n.queue_free()
 	await _frames(2)
 
 ## Loot-and-chests §3.6: a guard chest (an elite stands up, the chest opens when

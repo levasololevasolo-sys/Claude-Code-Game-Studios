@@ -390,26 +390,63 @@ func _draw_chur() -> void:
 	if _flare_t > 0.0:
 		draw_circle(p + Vector2(0, -80), 400.0 * (1.0 - _flare_t), Color(CHUR_FIRE, 0.4 * _flare_t))
 
-## The lamp: a carved post with a glass lantern; the glow shrinks with its hp,
-## a dark cold lantern once out.
+## The lamp: a carved post with an iron arm and a hanging forged lantern;
+## the glow (soft stacked discs) shrinks with its hp, a dark cold lantern once
+## out. The chur_r ring is a faint dotted line on the ground side.
 func _draw_lamp() -> void:
 	var p := chur_at
 	var k := clampf(runner.chur_hp / maxf(1.0, float(runner.kind_row.get("chur_hp", 100.0))), 0.0, 1.0)
-	draw_rect(Rect2(p.x - 9, p.y - 120, 18, 120).grow(4), INK)
-	draw_rect(Rect2(p.x - 9, p.y - 120, 18, 120), CHUR_WOOD)
-	var box := Rect2(p.x - 22, p.y - 176, 44, 56)
-	draw_rect(box.grow(4), INK)
-	var glow := CHUR_FIRE if not runner.lamp_out else Color("#2a2a36")
-	draw_rect(box, Color(glow, 0.85))
-	draw_line(Vector2(p.x, box.position.y), Vector2(p.x, box.end.y), INK, 3.0)
-	draw_rect(Rect2(p.x - 28, p.y - 186, 56, 12).grow(2), INK)
-	draw_rect(Rect2(p.x - 28, p.y - 186, 56, 12), CHUR_WOOD.darkened(0.2))
-	if not runner.lamp_out:
-		var f := 14.0 + 10.0 * k + sin(_anim * 9.0) * 2.0
-		draw_circle(box.get_center(), f, Color(1.0, 0.95, 0.75, 0.9))
-		draw_circle(box.get_center(), float(runner.kind_row.get("light_r", 260.0)) * (0.35 + 0.65 * k), Color(CHUR_FIRE, 0.06))
+	var lit := not runner.lamp_out
+	var iron := Color("#24222a")
+	var hang := Vector2(p.x + 30.0, p.y - 168.0)
+	var swing := sin(_anim * 1.7) * 0.05
+	var lc := hang + Vector2(sin(swing) * 34.0, 34.0)  # lantern centre
+	if lit:
+		var r := float(runner.kind_row.get("light_r", 260.0)) * (0.35 + 0.65 * k)
+		for i in 6:
+			draw_circle(lc, r * (1.0 - i * 0.15), Color(CHUR_FIRE, 0.012 + 0.012 * i))
+		for i in 4:
+			draw_circle(lc, 46.0 - i * 9.0, Color(CHUR_FIRE, 0.06 + 0.05 * i))
+	# the post: a tapered oak trunk on a stone, a carved knob on top
+	draw_colored_polygon(PackedVector2Array([p + Vector2(-26, 0), p + Vector2(-22, -12), p + Vector2(22, -12), p + Vector2(26, 0)]), Color("#4a4a52"))
+	draw_polyline(PackedVector2Array([p + Vector2(-26, 0), p + Vector2(-22, -12), p + Vector2(22, -12), p + Vector2(26, 0)]), INK, 3.0, true)
+	var post := PackedVector2Array([p + Vector2(-10, -12), p + Vector2(-8, -180), p + Vector2(8, -180), p + Vector2(10, -12)])
+	draw_colored_polygon(post, CHUR_WOOD.darkened(0.15))
+	draw_rect(Rect2(p.x - 8, p.y - 180, 5, 168), Color(CHUR_WOOD.lightened(0.15), 0.5))
+	for y in [-60.0, -110.0]:
+		draw_line(p + Vector2(-9, y), p + Vector2(9, y + 3.0), Color(INK, 0.7), 2.5)
+	draw_polyline(post + PackedVector2Array([post[0]]), INK, 3.0, true)
+	draw_circle(p + Vector2(0, -186), 8.0, INK)
+	draw_circle(p + Vector2(0, -186), 5.5, CHUR_WOOD)
+	# the iron arm with a curl and a brace
+	draw_line(p + Vector2(6, -170), hang + Vector2(4, 0), INK, 6.0, true)
+	draw_line(p + Vector2(6, -170), hang + Vector2(4, 0), iron.lightened(0.25), 2.5, true)
+	draw_line(p + Vector2(8, -140), p + Vector2(26, -168), INK, 4.0, true)
+	draw_arc(hang + Vector2(8, -6), 6.0, -PI * 0.5, PI * 0.9, 10, INK, 3.0)
+	# the chain and the lantern: a cap with a ring, 2 glowing panes, a base
+	draw_line(hang, lc + Vector2(0, -22), INK, 2.5, true)
+	draw_set_transform(lc, swing, Vector2.ONE)
+	var pane := Color(1.0, 0.86, 0.5, 0.95) if lit else Color("#2a2a36")
+	draw_colored_polygon(PackedVector2Array([Vector2(-14, -12), Vector2(14, -12), Vector2(11, 16), Vector2(-11, 16)]), pane)
+	if lit:
+		var f := 6.0 + 4.0 * k + sin(_anim * 9.0) * 1.5
+		draw_colored_polygon(PackedVector2Array([Vector2(-f * 0.5, 10), Vector2(0, 10 - f * 2.0), Vector2(f * 0.5, 10)]), Color(1, 0.98, 0.85))
+	var frame := PackedVector2Array([Vector2(-14, -12), Vector2(14, -12), Vector2(11, 16), Vector2(-11, 16), Vector2(-14, -12)])
+	draw_polyline(frame, INK, 3.5, true)
+	draw_line(Vector2(0, -12), Vector2(0, 16), INK, 2.5)
+	draw_colored_polygon(PackedVector2Array([Vector2(-18, -12), Vector2(0, -24), Vector2(18, -12)]), iron)
+	draw_polyline(PackedVector2Array([Vector2(-18, -12), Vector2(0, -24), Vector2(18, -12), Vector2(-18, -12)]), INK, 3.0, true)
+	draw_arc(Vector2(0, -27), 4.0, 0.0, TAU, 10, INK, 2.5)
+	draw_rect(Rect2(-13, 16, 26, 6), iron)
+	draw_rect(Rect2(-13, 16, 26, 6), INK, false, 2.5)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if runner.state == "active":
-		draw_arc(p, float(runner.kind_row.get("chur_r", 0.0)), PI, TAU, 40, Color(CHUR_FIRE if not runner.lamp_out else MOON, 0.35), 3.0)
+		# the ward ring: faint dots, so it reads without a hard line across the art
+		var rr := float(runner.kind_row.get("chur_r", 0.0))
+		var dots := int(rr / 26.0)
+		for i in dots + 1:
+			var an := PI + PI * float(i) / maxf(dots, 1)
+			draw_circle(p + Vector2(cos(an), sin(an)) * rr, 2.0, Color(CHUR_FIRE if lit else MOON, 0.22))
 	if _flare_t > 0.0:
 		draw_circle(p + Vector2(0, -80), 400.0 * (1.0 - _flare_t), Color(CHUR_FIRE, 0.4 * _flare_t))
 

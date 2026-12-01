@@ -18,6 +18,14 @@ var near: bool = false
 var _show_t: float = 0.0
 var _t: float = 0.0
 
+## The painted art, loaded on entering the tree (a texture first loaded in
+## _draw stays blank on the compatibility renderer).
+var _tex: Texture2D
+
+func _enter_tree() -> void:
+	var f := SPRITE_PATH % String(row.get("id", ""))
+	_tex = load(f) as Texture2D if ResourceLoader.exists(f) else null
+
 func _physics_process(dt: float) -> void:
 	_t += dt
 	var p := world.player if world else null
@@ -52,7 +60,11 @@ func _poly(pts: PackedVector2Array, fill: Color) -> void:
 func _draw() -> void:
 	var glow := 0.5 + 0.5 * sin(_t * 2.2)
 	if not used:
-		draw_circle(Vector2(0, -50), 58.0 + glow * 6.0, Color(0.62, 0.7, 1.0, 0.07))
+		var gc := Color(String(row.get("glow", "#9eb3ff")))
+		if row.has("glow"):
+			_soft_glow(Vector2(0, -float(row.get("sprite_h", 120.0)) * 0.6), 70.0 + glow * 8.0, gc, 0.05 + glow * 0.03)
+		else:
+			draw_circle(Vector2(0, -50), 58.0 + glow * 6.0, Color(gc, 0.07))
 	if not _draw_sprite():
 		_draw_shape()
 	var font := UiFont.get_font()
@@ -70,10 +82,7 @@ func _draw() -> void:
 ## Painted curio: assets/art/props/curio_<id>.webp, standing on the floor,
 ## row sprite_h px tall (default 120). False when there is no art yet.
 func _draw_sprite() -> bool:
-	var f := SPRITE_PATH % String(row.get("id", ""))
-	if not ResourceLoader.exists(f):
-		return false
-	var tx := load(f) as Texture2D
+	var tx := _tex
 	if tx == null:
 		return false
 	var h := float(row.get("sprite_h", 120.0))
@@ -107,16 +116,7 @@ func _draw_shape() -> void:
 			draw_circle(Vector2(-7, -60), 2.0, Color("#7fd0ff", glow))
 			draw_circle(Vector2(7, -60), 2.0, Color("#7fd0ff", glow))
 		"zhar_pero":
-			var pts := PackedVector2Array()
-			for k in 9:
-				var a := float(k) / 8.0
-				pts.append(Vector2(sin(a * PI) * 14.0, -a * 80.0))
-			for k in range(8, -1, -1):
-				var a2 := float(k) / 8.0
-				pts.append(Vector2(-sin(a2 * PI) * 8.0, -a2 * 80.0))
-			draw_circle(Vector2(0, -44), 34.0, Color(1.0, 0.6, 0.2, 0.15 + glow * 0.1))
-			_poly(pts, Color("#ff8c2a"))
-			draw_line(Vector2(0, 0), Vector2(0, -78), INK, 2.0)
+			_draw_feather(glow)
 		_:
 			_poly(PackedVector2Array([Vector2(-20, 0), Vector2(-16, -110), Vector2(16, -110), Vector2(20, 0)]), Color("#5a4030"))
 			draw_circle(Vector2(-6, -80), 3.5, INK)
@@ -124,3 +124,79 @@ func _draw_shape() -> void:
 			draw_line(Vector2(-8, -62), Vector2(8, -62), INK, 3.0)
 			for k in 3:
 				draw_line(Vector2(-14, -40 + k * 12), Vector2(14, -36 + k * 12), Color(INK, 0.6), 2.0)
+
+## A soft round glow: stacked discs, faint at the rim.
+func _soft_glow(c: Vector2, r: float, col: Color, a: float) -> void:
+	for i in 6:
+		var k := 1.0 - i * 0.15
+		draw_circle(c, r * k, Color(col, a * (0.35 + i * 0.13)))
+
+## Перо Жар-птицы: a long fiery feather stuck in the ground, tilted: a thin
+## curved quill, loose barbs fanning off its lower half, a solid vane above
+## from ember red to gold, a big eye at the tip (gold, flame, dark core) and
+## sparks drifting up; a warm pulsing glow behind.
+func _draw_feather(glow: float) -> void:
+	_soft_glow(Vector2(8, -78), 80.0 + glow * 8.0, Color("#ff9a3a"), 0.05 + glow * 0.03)
+	_soft_glow(Vector2(14, -112), 34.0, Color("#ffe08a"), 0.08 + glow * 0.05)
+	draw_set_transform(Vector2.ZERO, 0.2 + sin(_t * 1.3) * 0.025, Vector2.ONE)
+	var n := 28
+	var spine := PackedVector2Array()
+	var nrm := PackedVector2Array()
+	for i in n + 1:
+		var t := float(i) / n
+		spine.append(Vector2(sin(t * PI * 0.8) * 9.0 - t * t * 6.0, -t * 136.0))
+	for i in n + 1:
+		var d := (spine[mini(i + 1, n)] - spine[maxi(i - 1, 0)]).normalized()
+		nrm.append(Vector2(-d.y, d.x))
+	# loose barbs of the lower half: soft curved wisps drooping off the quill
+	for i in range(5, 15, 2):
+		var t := float(i) / n
+		for side: float in [1.0, -1.0]:
+			var ln := 12.0 + (t - 0.18) * 50.0
+			var b0 := spine[i]
+			var wisp := PackedVector2Array()
+			for j in 6:
+				var u := float(j) / 5.0
+				wisp.append(b0 + nrm[i] * side * ln * u + Vector2(0, -6.0 * u + 12.0 * u * u + sin(_t * 2.0 + i) * u * 1.5))
+			draw_polyline(wisp, Color("#ffb347", 0.35), 4.0, true)
+			draw_polyline(wisp, Color("#ff6a22") if side > 0.0 else Color("#e0461a"), 1.8, true)
+	# the solid vane of the upper half
+	var i0 := 14
+	var vane := PackedVector2Array()
+	var core := PackedVector2Array()
+	var wmax := 17.0
+	for i in range(i0, n + 1):
+		var t := float(i - i0) / (n - i0)
+		var w := maxf(sin(pow(t, 0.75) * PI) * wmax, 4.0 * (1.0 - t))
+		vane.append(spine[i] + nrm[i] * w)
+		core.append(spine[i] + nrm[i] * w * 0.5)
+	for i in range(n - 1, i0 - 1, -1):
+		var t := float(i - i0) / (n - i0)
+		var w := maxf(sin(pow(t, 0.75) * PI) * wmax, 4.0 * (1.0 - t))
+		vane.append(spine[i] - nrm[i] * (w * 0.9 + 0.5))
+		core.append(spine[i] - nrm[i] * (w * 0.42 + 0.5))
+	draw_colored_polygon(vane, Color("#d0381a"))
+	draw_colored_polygon(core, Color("#ff8a22"))
+	for i in range(i0 + 1, n - 2):
+		var t := float(i - i0) / (n - i0)
+		var w := sin(pow(t, 0.75) * PI) * wmax
+		draw_line(spine[i], spine[i] + nrm[i] * w * 0.95 + Vector2(0, -5), Color("#ffd27a", 0.45), 1.2, true)
+		draw_line(spine[i], spine[i] - nrm[i] * w * 0.85 + Vector2(0, -5), Color("#7a1a0e", 0.4), 1.2, true)
+	var closed := vane.duplicate()
+	closed.append(vane[0])
+	draw_polyline(closed, INK, 3.0, true)
+	# the eye
+	var eye := spine[int(n * 0.8)] + nrm[int(n * 0.8)] * 1.5
+	draw_circle(eye, 11.0, INK)
+	draw_circle(eye, 9.5, Color("#ffd24a"))
+	draw_circle(eye, 6.5, Color("#ff6a1a"))
+	draw_circle(eye, 3.6, Color("#5a0c06"))
+	draw_circle(eye + Vector2(-1.8, -2.0), 1.4, Color(1, 1, 0.9, 0.95))
+	# the quill
+	draw_polyline(spine, INK, 4.0, true)
+	draw_polyline(spine, Color("#fff0c0"), 2.0, true)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	for i in 5:
+		var ph := fmod(_t * 0.45 + i * 0.21, 1.0)
+		var sp := Vector2(sin(i * 2.1 + _t) * 16.0 + 22.0, -96.0 - ph * 80.0)
+		draw_circle(sp, 2.4 * (1.0 - ph) + 0.5, Color("#ffd27a", 0.85 * (1.0 - ph)))

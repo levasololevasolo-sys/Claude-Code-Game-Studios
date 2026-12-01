@@ -364,19 +364,56 @@ class Shrine:
 			col = Color("#606060")
 		var a := 0.5 + 0.2 * sin(_t * 2.5)
 		if not taken:
-			for i in 5:
-				draw_circle(Vector2(0, -70), 90.0 - i * 16.0, Color(col, 0.05 * a * (i + 1)))
-		draw_rect(Rect2(-14, -120, 28, 120), Color("#3a2c20"))
-		draw_rect(Rect2(-22, -132, 44, 14), Color("#5a4630"))
-		draw_circle(Vector2(0, -96), 9.0, Color(col, 0.9))
-		draw_rect(Rect2(-36, -8, 72, 8), Color("#2a2018"))
+			for i in 6:
+				draw_circle(Vector2(0, -92), 96.0 - i * 15.0, Color(col, 0.035 * a * (i + 1)))
+		_draw_post(col, a)
 		if not info.is_empty() and not taken:
 			var t := String(info.get("type", ""))
 			var g := String(info.get("god", ""))
 			var ic := Enemy.god_colour(g) if t == "god" and g != "" else col
-			GodGlyph.door_icon(self, t, g, Vector2(0, -170), 24.0, ic)
+			GodGlyph.door_icon(self, t, g, Vector2(0, -214), 24.0, ic)
 		if blocked and not taken:
-			draw_string(UiFont.get_font(), Vector2(-90, -200), Loc.t("сперва очисти тропу"), HORIZONTAL_ALIGNMENT_CENTER, 180, UiFont.px(15), Color(1, 0.8, 0.7))
+			draw_string(UiFont.get_font(), Vector2(-90, -250), Loc.t("сперва очисти тропу"), HORIZONTAL_ALIGNMENT_CENTER, 180, UiFont.px(15), Color(1, 0.8, 0.7))
+
+	## The shrine itself: a голубец, a carved oak post under a little gabled
+	## roof, its niche holding the light (gold: a reward, blue: a spring), on
+	## a stone footing. Ink outline #0e0a08 like the other props.
+	func _draw_post(col: Color, a: float) -> void:
+		var ink := Color("#0e0a08")
+		var wood := Color("#5a4028")
+		var wood_hi := Color("#7a5a38")
+		# stone footing
+		var base := PackedVector2Array([Vector2(-34, 0), Vector2(-30, -14), Vector2(30, -14), Vector2(34, 0)])
+		draw_colored_polygon(base, Color("#4a4a52"))
+		draw_polyline(base + PackedVector2Array([base[0]]), ink, 3.0, true)
+		draw_line(Vector2(-8, -14), Vector2(-10, 0), Color(ink, 0.6), 2.0)
+		draw_line(Vector2(12, -14), Vector2(14, 0), Color(ink, 0.6), 2.0)
+		# the post: a slight taper, grain, notches
+		var post := PackedVector2Array([Vector2(-13, -14), Vector2(-11, -118), Vector2(11, -118), Vector2(13, -14)])
+		draw_colored_polygon(post, wood)
+		draw_rect(Rect2(-11, -118, 7, 104), Color(wood_hi, 0.5))
+		for y in [-40.0, -62.0]:
+			draw_line(Vector2(-12, y), Vector2(12, y + 4.0), Color(ink, 0.7), 2.5)
+			draw_line(Vector2(-12, y + 6.0), Vector2(12, y + 10.0), Color(wood_hi, 0.6), 1.5)
+		draw_polyline(post + PackedVector2Array([post[0]]), ink, 3.0, true)
+		# the niche box with the light
+		var box := Rect2(-20, -150, 40, 36)
+		draw_rect(box, wood)
+		var niche := Rect2(-12, -144, 24, 26)
+		draw_rect(niche, Color("#1a120c"))
+		if not taken:
+			var f := 7.0 + 1.5 * sin(_t * 7.0)
+			draw_circle(niche.get_center(), 13.0, Color(col, 0.35 * a + 0.2))
+			draw_circle(niche.get_center() + Vector2(0, 2), f, Color(col, 0.95))
+			draw_circle(niche.get_center() + Vector2(0, 3), f * 0.45, Color(1, 1, 0.95, 0.95))
+		draw_rect(niche, ink, false, 2.5)
+		draw_rect(box, ink, false, 3.0)
+		# the gabled roof with a carved ridge
+		var roof := PackedVector2Array([Vector2(-30, -146), Vector2(0, -172), Vector2(30, -146), Vector2(24, -144), Vector2(0, -164), Vector2(-24, -144)])
+		draw_colored_polygon(roof, Color("#3e2a1a"))
+		draw_polyline(roof + PackedVector2Array([roof[0]]), ink, 3.0, true)
+		draw_line(Vector2(0, -172), Vector2(0, -180), ink, 3.0)
+		draw_circle(Vector2(0, -182), 3.5, ink)
 
 ## Roots growing over a closed gate's opening: a solid body and the vines.
 class Roots:
