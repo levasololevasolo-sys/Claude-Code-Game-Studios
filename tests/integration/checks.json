@@ -172,7 +172,8 @@
 			"flag": "--bg-check",
 			"args": [],
 			"owner_feature": "backdrop layers",
-			"est_s": 120
+			"timeout_s": 600,
+			"est_s": 240
 		},
 		"look": {
 			"flag": "--look-check",

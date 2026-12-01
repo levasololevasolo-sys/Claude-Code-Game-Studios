@@ -860,12 +860,12 @@ func _spawn_lore(level: Dictionary, lr: LevelRoom, meta: MetaState, lseed: int) 
 	var rooms: Array = []
 	for i in (level.rooms as Array).size():
 		var rr: Dictionary = level.rooms[i]
-		if not String(rr.kind) in ["entry", "lairgate", "secret", "link"] and int(rr.get("sec", 0)) > 0:
+		if not String(rr.kind) in ["entry", "lairgate", "secret", "link", "seal"] and int(rr.get("sec", 0)) > 0:  # a seal vault stays covered until opened (stubs Н14)
 			rooms.append(i)
 	var n := mini(int(Tune.f("lore_per_level")), mini(pool.size(), rooms.size()))
 	for j in n:
 		var ri: int = rooms.pop_at(r.randi_range(0, rooms.size() - 1))
-		var c := lr.stand_near(lr.cell_of(lr.room_rect(ri).get_center()), ri)
+		var c := LoreProp.ground_spot(lr, lr.cell_of(lr.room_rect(ri).get_center()), ri)
 		var lp := LoreProp.new()
 		lp.world = self
 		lp.line = pool[j]
