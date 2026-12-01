@@ -22,6 +22,9 @@ var t: float = 0.0
 ## Seconds into the cycle at start (traps of one pocket are out of step).
 var offset: float = 0.0
 var _hit: bool = false
+## Side (-1 left, 1 right) of the strip the hero was last on outside it: a
+## thorn hit puts him back out on that side.
+var _hero_side: float = -1.0
 ## Enemy instance id -> seconds until this trap may hurt it again.
 var _foe_cd: Dictionary = {}
 
@@ -66,13 +69,44 @@ func step(dt: float) -> String:
 static func in_strip(x: float, y: float, half_w: float, left: float, strip_w: float, floor_y: float, reach: float) -> bool:
 	return x > left - half_w and x < left + strip_w + half_w and y > floor_y - reach and y <= floor_y + 4.0
 
+## How far above its floor a trap of `kind` reaches (px): thorns and spikes
+## level.spike_hit_h, a little under the painted tips (spike_art_h, drawn 4 px
+## into the floor), so feet over the points are safe; a log 150.
+static func reach_of(trap_kind: String) -> float:
+	if trap_kind == "thorns" or trap_kind == "spikes":
+		return float((Tune.data.get("level", {}) as Dictionary).get("spike_hit_h", 24.0))
+	return 150.0
+
+## Half width of the hero's feet for a spike hit: the body's half width less
+## level.spike_hit_inset, so a toe over the strip's very edge is not a hit.
+static func feet_half_w(trap_kind: String) -> float:
+	if trap_kind == "log":
+		return Player.W / 2.0
+	return maxf(2.0, Player.W / 2.0 - float((Tune.data.get("level", {}) as Dictionary).get("spike_hit_inset", 6.0)))
+
+## The x just outside the strip [left, left + strip_w] on `side` (-1 left,
+## 1 right) for a body of half width `half_w` (thorns put the hero back out the
+## way he came, like spikes in platformers). Pure.
+static func out_x(side: float, left: float, strip_w: float, half_w: float) -> float:
+	return left - half_w - 2.0 if side < 0.0 else left + strip_w + half_w + 2.0
+
+## Puts the hero just out of the bush on the side he came from; the other side
+## when a wall stands there.
+func _push_out(p: Player) -> void:
+	for side: float in [_hero_side, -_hero_side]:
+		var to := Vector2(out_x(side, position.x, width, Player.W / 2.0), p.position.y)
+		if not p.test_move(p.global_transform, to - p.position):
+			p.position = to
+			p.velocity.x = side * absf(p.velocity.x)
+			return
+
 ## Walking enemies in the active strip take the trap's hit (Б-5).
 func _hurt_foes(dt: float) -> void:
 	for k: int in _foe_cd.keys():
 		_foe_cd[k] = float(_foe_cd[k]) - dt
 	if phase != "active" or world == null:
 		return
-	var reach := 50.0 if kind == "spikes" else 150.0
+	var reach := reach_of(kind)
 	var base := Tune.f("trap_dmg") if kind != "log" else Tune.f("log_dmg")
 	if kind == "thorns":
 		base = float((Tune.data.get("level", {}) as Dictionary).get("thorn_dmg", 10))
@@ -91,16 +125,19 @@ func _physics_process(dt: float) -> void:
 	step(dt)
 	_hurt_foes(dt)
 	var p := world.player if world else null
+	if p and is_instance_valid(p) and not p.dead and not in_strip(p.position.x, p.position.y, Player.W / 2.0, position.x, width, position.y, INF):
+		_hero_side = signf(p.position.x - (position.x + width / 2.0))
 	if phase == "active" and not _hit and p and is_instance_valid(p) and not p.dead:
-		var reach := 50.0 if kind == "spikes" else 150.0
-		if p.position.x > position.x - Player.W / 2.0 and p.position.x < position.x + width + Player.W / 2.0 \
-				and p.position.y > position.y - reach and p.position.y <= position.y + 4.0:
+		var reach := reach_of(kind)
+		if in_strip(p.position.x, p.position.y, feet_half_w(kind), position.x, width, position.y, reach):
 			_hit = true
 			if kind == "thorns":
 				t = float((Tune.data.get("level", {}) as Dictionary).get("thorn_cd", 0.6))
-				var th := Hit.make(Hit.Kind.CONTACT, float((Tune.data.get("level", {}) as Dictionary).get("thorn_dmg", 10)), position.x + width / 2.0, 0.0)
+				# from the far side, so the hurt knock carries him back the way he came
+				var th := Hit.make(Hit.Kind.CONTACT, float((Tune.data.get("level", {}) as Dictionary).get("thorn_dmg", 10)), position.x + width / 2.0 - _hero_side * width, 0.0)
 				th.source = self
-				p.hurt(th)
+				if p.hurt(th) > 0.0:
+					_push_out(p)
 				return
 			var h := Hit.make(Hit.Kind.CONTACT, Tune.f("trap_dmg") if kind == "spikes" else Tune.f("log_dmg"), position.x + width / 2.0, 0.0)
 			h.source = self

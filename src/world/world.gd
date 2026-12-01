@@ -391,6 +391,10 @@ func _ready() -> void:
 			var nc: Node = (load("res://tests/integration/run/navi_check_driver.gd") as GDScript).new()
 			nc.set("out_dir", a.trim_prefix("--navi-check="))
 			add_child(nc)
+		elif a.begins_with("--chase-check="):  # platform chase of ordinary walkers (enemy-platform-chase.md)
+			var chk: Node = (load("res://tests/integration/enemies/platform_chase_check_driver.gd") as GDScript).new()
+			chk.set("out_dir", a.trim_prefix("--chase-check="))
+			add_child(chk)
 		elif a.begins_with("--navi-late-check="):  # Витки laws 13/16/18/20 + mini-boss moves (with --navi=N)
 			var nl: Node = (load("res://tests/integration/run/navi_late_check_driver.gd") as GDScript).new()
 			nl.set("out_dir", a.trim_prefix("--navi-late-check="))
@@ -856,12 +860,12 @@ func _spawn_lore(level: Dictionary, lr: LevelRoom, meta: MetaState, lseed: int) 
 	var rooms: Array = []
 	for i in (level.rooms as Array).size():
 		var rr: Dictionary = level.rooms[i]
-		if not String(rr.kind) in ["entry", "lairgate", "secret", "link"] and int(rr.get("sec", 0)) > 0:
+		if not String(rr.kind) in ["entry", "lairgate", "secret", "link", "seal"] and int(rr.get("sec", 0)) > 0:  # a seal vault stays covered until opened (stubs Н14)
 			rooms.append(i)
 	var n := mini(int(Tune.f("lore_per_level")), mini(pool.size(), rooms.size()))
 	for j in n:
 		var ri: int = rooms.pop_at(r.randi_range(0, rooms.size() - 1))
-		var c := lr.stand_near(lr.cell_of(lr.room_rect(ri).get_center()), ri)
+		var c := LoreProp.ground_spot(lr, lr.cell_of(lr.room_rect(ri).get_center()), ri)
 		var lp := LoreProp.new()
 		lp.world = self
 		lp.line = pool[j]

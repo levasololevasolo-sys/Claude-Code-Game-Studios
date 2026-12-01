@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cd07fehmkoun1"
-path="res://.godot/imported/berry_bush_full.webp-dc93a4a5b026bb438e66ab32868ec1e2.ctex"
+uid="uid://dsnsf3uh4ngr7"
+path="res://.godot/imported/koschei_sturdy_2.webp-aa2f348429b515db76ac2460a529fee2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/props/berry_bush_full.webp"
-dest_files=["res://.godot/imported/berry_bush_full.webp-dc93a4a5b026bb438e66ab32868ec1e2.ctex"]
+source_file="res://assets/art/props/chest/koschei_sturdy_2.webp"
+dest_files=["res://.godot/imported/koschei_sturdy_2.webp-aa2f348429b515db76ac2460a529fee2.ctex"]
 
 [params]
 

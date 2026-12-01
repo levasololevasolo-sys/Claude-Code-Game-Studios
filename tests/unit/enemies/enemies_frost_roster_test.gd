@@ -259,3 +259,21 @@ func test_frost_location_roster_and_intro_data() -> void:
 	assert_int(ros.intro.size()).is_equal(want.size())
 	for k: String in want:
 		assert_int(int(ros.intro[k])).is_equal(int(want[k]))
+
+func test_karachun_wave_names_its_sender_and_points_its_front() -> void:
+	# Arrange: a slam that sends the waves
+	var e: Karachun = auto_free(EnemyFixtures.make(Karachun.new(), karachun_row(), 1, Vector2(1000, G)))
+	e.cd = 0.0
+	var hero := Vector2(1300, G)
+	e.think(DT, hero)
+	EnemyFixtures.time_in_state(e, hero, 3.0)
+	# Assert: every wave carries who sent it (the death screen's killer), and
+	# while its front runs it answers the edge arrow, then stops answering
+	assert_int(e.last_waves.size()).is_greater(0)
+	for wv: IceWave in e.last_waves:
+		assert_str(wv.source_id).is_equal(e.kind_id)
+		assert_str(wv.source_name).is_not_empty()
+		assert_bool(wv.threat_point() is Vector2).is_true()
+		wv.hit_done = true
+		assert_bool(wv.threat_point() == null).is_true()
+		wv.free()

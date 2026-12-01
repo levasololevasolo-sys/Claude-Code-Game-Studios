@@ -78,11 +78,23 @@ func take() -> void:
 func wanted() -> bool:
 	return boss != null and is_instance_valid(boss) and (boss.dead or boss.phase >= boss.last_phase())
 
+## Edge arrow to the cache while the kneeling boss waits for its weapon and the
+## cache is off screen (OffscreenWarn.GROUP): the point, or null.
+func threat_point() -> Variant:
+	if taken or boss == null or not is_instance_valid(boss) or not boss.dead:
+		return null
+	return position + Vector2(0, -_hh() * 0.5)
+
+## Colour of that arrow: the marker's gold.
+func threat_color() -> Color:
+	return Color(1.0, 0.86, 0.55)
+
 # ---------------- node ----------------
 
 func _ready() -> void:
 	_world = get_parent() as World
 	add_to_group(GROUP)
+	add_to_group(OffscreenWarn.GROUP)
 	# The cache is part of the room, behind the hero (z -1):
 	# a hero at the fire stands in front of it, never inside the flames (user
 	# report 2026-11-28). Its fire glow stays behind him too, lit through the
@@ -195,22 +207,36 @@ func _draw_glow() -> void:
 		var c := Color(String(cfg.get("glow", "#ff9a3a")))
 		var f := Vector2(float(cfg.get("light_dx", 0.0)), -hh * 0.22)
 		var r := hh * 0.22 * fl
-		_glow.draw_texture_rect(d, Rect2(position + f - Vector2(r, r), Vector2(r, r) * 2.0), false, Color(c, 0.22))
+		_glow.draw_texture_rect(d, Rect2(f - Vector2(r, r), Vector2(r, r) * 2.0), false, Color(c, 0.22))
+	# The weapon shines while the kneeling boss waits for it.
+	if not taken and boss != null and is_instance_valid(boss) and boss.dead:
+		var off: Array = cfg.get("item_at", [0, -0.5])
+		var ic := Vector2(float(off[0]) * hh, float(off[1]) * hh)
+		var pr := hh * (0.3 + 0.06 * sin(_anim * 4.0))
+		_glow.draw_texture_rect(d, Rect2(ic - Vector2(pr, pr), Vector2(pr, pr) * 2.0), false, Color(1.0, 0.86, 0.55, 0.7))
 	if taken and String(cfg.get("kind", "")) == "chest" and _fly_t < 1.0:
 		var k := 1.0 - _fly_t
 		var r2 := hh * 0.25
-		_glow.draw_texture_rect(d, Rect2(position + Vector2(0, -hh * 0.35) - Vector2(r2, r2), Vector2(r2, r2) * 2.0), false, Color(Color(String(cfg.get("glow", "#e8c070"))), 0.35 * k))
+		_glow.draw_texture_rect(d, Rect2(Vector2(0, -hh * 0.35) - Vector2(r2, r2), Vector2(r2, r2) * 2.0), false, Color(Color(String(cfg.get("glow", "#e8c070"))), 0.35 * k))
+
+## Where the marker and the prompt sit, in this node's own space (its
+## children _ui and _glow draw there, so no `position` is added: the prompt
+## of a cache at x 330 once landed at x 660 under the floor, off screen).
+func prompt_point() -> Vector2:
+	return Vector2(0, -_hh() * float(cfg.get("base_h_k", 0.6)) - 26.0)
 
 ## The marker while the boss calls for its weapon, and the prompt.
 func _draw_ui() -> void:
 	var hh := _hh()
 	var font: Font = UiFont.get_font()
-	var top := position + Vector2(0, -hh * float(cfg.get("base_h_k", 0.6)) - 26.0)
+	var top := prompt_point()
 	var pulse := 0.5 + 0.5 * sin(_anim * (9.0 if _ping_t > 0.0 else 4.0))
 	if wanted() and not taken:
 		var a := 0.45 + 0.35 * pulse + (0.2 if _ping_t > 0.0 else 0.0)
 		var tp := top + Vector2(0, -6.0 * pulse)
-		_ui.draw_colored_polygon(PackedVector2Array([tp + Vector2(-7, -10), tp + Vector2(7, -10), tp]), Color(1.0, 0.86, 0.55, a))
+		var mk := 1.8 if boss.dead else 1.0
+		_ui.draw_colored_polygon(PackedVector2Array([tp + Vector2(-9, -13) * mk, tp + Vector2(9, -13) * mk, tp + Vector2(0, 2)]), Color(0, 0, 0, a * 0.7))
+		_ui.draw_colored_polygon(PackedVector2Array([tp + Vector2(-7, -10) * mk, tp + Vector2(7, -10) * mk, tp]), Color(1.0, 0.86, 0.55, a))
 	if near:
 		var txt := String(cfg.get("prompt", "[E] Взять"))
 		_ui.draw_string_outline(font, top + Vector2(-200, -22), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 400, UiFont.px(22), 6, Color(0, 0, 0, 0.95))

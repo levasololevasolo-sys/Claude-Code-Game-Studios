@@ -172,7 +172,8 @@
 			"flag": "--bg-check",
 			"args": [],
 			"owner_feature": "backdrop layers",
-			"est_s": 120
+			"timeout_s": 600,
+			"est_s": 240
 		},
 		"look": {
 			"flag": "--look-check",
@@ -347,6 +348,12 @@
 			],
 			"owner_feature": "Vitki run laws",
 			"est_s": 120
+		},
+		"chase": {
+			"flag": "--chase-check",
+			"args": [],
+			"owner_feature": "enemy platform chase",
+			"est_s": 60
 		},
 		"navi-late": {
 			"flag": "--navi-late-check",
