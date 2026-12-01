@@ -21,10 +21,16 @@ var _fire_t: float = 0.0
 
 func build(l: Dictionary) -> void:
 	layout = l
-	if bool(l.get("haven", false)) and ResourceLoader.exists(FIRE_ART):
-		_fire = load(FIRE_ART) as Texture2D  # here, not in _draw (would stay blank)
 	var ground := Tune.f("ground_y")
 	var w: float = l.w
+	if bool(l.get("haven", false)) and CampFire.has_art():
+		# the living fire (CampFire): swaying flame, flickering light, sparks, smoke
+		var cf := CampFire.new()
+		cf.fire_h = Tune.f("haven_fire_h")
+		cf.position = Vector2(w * 0.4, ground)
+		add_child(cf)
+	elif bool(l.get("haven", false)) and ResourceLoader.exists(FIRE_ART):
+		_fire = load(FIRE_ART) as Texture2D  # here, not in _draw (would stay blank)
 	_solid(Rect2(-200, ground, w + 400, 400))
 	_solid(Rect2(-200, -2000, 200, 3000))
 	_solid(Rect2(w, -2000, 200, 3000))
@@ -92,7 +98,7 @@ func _draw() -> void:
 		var fw := _fire.get_width() * fh / _fire.get_height()
 		var sy := 1.0 + 0.03 * fl
 		draw_texture_rect(_fire, Rect2(c.x - fw * 0.5, c.y - fh * sy + 6.0, fw, fh * sy), false)
-	elif bool(layout.get("haven", false)):
+	elif bool(layout.get("haven", false)) and not CampFire.has_art():
 		# Haven campfire (no art: shapes).
 		var c := Vector2(w * 0.4, ground)
 		draw_rect(Rect2(c.x - 40, c.y - 10, 80, 10), Color("#5b4026"))

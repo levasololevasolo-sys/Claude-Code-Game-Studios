@@ -598,6 +598,7 @@ func _on_spring() -> void:
 	var p := world.player
 	var add := spring_heal(run.max_hp, p.hp, float((Tune.data.get("level", {}) as Dictionary).get("spring_heal", 0.3)))
 	p.hp = minf(run.max_hp, p.hp + add)
+	_reward_sfx(&"spring_water")
 	_say("Живой родник: +%d здоровья" % int(add))
 	_note("spring before the lair: +%d to %d" % [int(add), roundi(p.hp)])
 	_bark("spring")
@@ -1000,6 +1001,7 @@ func _collect() -> void:
 		"surica":
 			var ids := build.raisable()
 			if ids.is_empty():
+				_reward_sfx(&"shrine_coins")
 				_give_loot()
 				_reward_done("loot")
 				return
@@ -1014,9 +1016,11 @@ func _collect() -> void:
 				_reward_done("surica"))
 			_show(scr)
 		"loot":
+			_reward_sfx(&"shrine_coins")
 			_give_loot()
 			_reward_done("loot")
 		"heal":
+			_reward_sfx(&"spring_water")
 			var p := world.player
 			var add := roundf(Difficulty.heal(run.max_hp * Tune.f("heal_frac")))
 			p.hp = minf(run.max_hp, p.hp + add)
@@ -1027,6 +1031,16 @@ func _collect() -> void:
 			var it := drop_from("door", world.player.position if flow else Vector2(float(world.room.layout.w) / 2.0, Tune.f("ground_y")))
 			_say("Оружие: %s" % (it.title() + " " + it.stars() if it else "ничего"))
 			_reward_done("arms")
+
+## Plays the soft reward cue `id` (audio.json: shrine_coins, spring_water) and
+## keeps the embers poll from ringing ember_pickup over it (player report
+## 2026-12-01: the pillars sounded like a creaking door).
+func _reward_sfx(id: StringName) -> void:
+	var au := get_node_or_null("/root/Audio")
+	if au == null:
+		return
+	au.set("fx_embers_ms", Time.get_ticks_msec())
+	au.call("play", id)
 
 func _give_loot() -> void:
 	var e := roundi(Tune.f("loot_embers") * Difficulty.embers_mult())

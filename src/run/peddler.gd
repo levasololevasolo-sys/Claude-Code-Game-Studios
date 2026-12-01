@@ -1,6 +1,6 @@
 ## Коробейник at the Привал (redesign-plan С-10): the Офеня of the Застава with
 ## his box on his back. Reuses the drawn Офеня sheets (NpcSprite "ofenya") and
-## draws a peddler's box procedurally (ink outline, moonlit palette); without
+## draws his painted box (navart/peddler_box.py; shapes without it); without
 ## art, a procedural figure. E near him -> `used` (RunDirector opens the shop).
 ## Visual + trigger only: the goods and prices live in PeddlerRules.
 class_name Peddler
@@ -18,9 +18,14 @@ var near: bool = false
 var left: int = 3
 var _sprite: NpcSprite
 var _t: float = 0.0
+## The painted box (navart/peddler_box.py), loaded in _ready; null = shapes.
+var _box: Texture2D
+const BOX_ART: String = "res://assets/art/props/peddler_box.webp"
+const BOX_H: float = 74.0
 
 func _ready() -> void:
 	z_index = -1
+	_box = load(BOX_ART) as Texture2D if ResourceLoader.exists(BOX_ART) else null
 	if NpcSprite.has_art("ofenya"):
 		_sprite = NpcSprite.new()
 		_sprite.npc = "ofenya"
@@ -47,10 +52,15 @@ func _draw() -> void:
 		h = 150.0
 	# the peddler's box on the ground beside him
 	var bx := Rect2(30, -54, 64, 54)
-	draw_rect(bx.grow(4.0), INK)
-	draw_rect(bx, Color("#5a3e2a"))
-	draw_rect(Rect2(bx.position, Vector2(bx.size.x, 12)), Color("#B3262E") if left > 0 else Color("#4a3a30"))
-	if left > 0:
+	if _box:
+		var sz := _box.get_size() * (BOX_H / _box.get_height())
+		bx = Rect2(Vector2(30, -sz.y + 2.0), sz)
+		draw_texture_rect(_box, bx, false, Color.WHITE if left > 0 else Color(0.7, 0.68, 0.72))
+	else:
+		draw_rect(bx.grow(4.0), INK)
+		draw_rect(bx, Color("#5a3e2a"))
+		draw_rect(Rect2(bx.position, Vector2(bx.size.x, 12)), Color("#B3262E") if left > 0 else Color("#4a3a30"))
+	if left > 0 and _box == null:
 		var k := 0.5 + 0.5 * sin(_t * 3.0)
 		draw_circle(bx.position + Vector2(bx.size.x / 2.0, -10), 10.0 + 3.0 * k, Color(0.55, 0.62, 1.0, 0.25 + 0.2 * k))
 	if DeathPull.showing():

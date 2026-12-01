@@ -19,6 +19,19 @@ func _load_stats() -> void:
 	w = 56.0
 	h = 44.0
 
+## Painted bush (navart/berry_bush.py): with berries and picked, ART_H px
+## tall; loaded on entering the tree (a texture first loaded in _draw stays
+## blank on the compatibility renderer). Null = the drawn stand-in.
+const ART_H: float = 64.0
+var _full: Texture2D
+var _bare: Texture2D
+
+func _enter_tree() -> void:
+	var a := "res://assets/art/props/berry_bush.webp"
+	var b := "res://assets/art/props/berry_bush_picked.webp"
+	_full = load(a) as Texture2D if ResourceLoader.exists(a) else null
+	_bare = load(b) as Texture2D if ResourceLoader.exists(b) else null
+
 func _behave(_dt: float) -> void:
 	pass
 
@@ -46,6 +59,11 @@ func hurt(_hit: Hit) -> float:
 	return 0.0
 
 func _draw() -> void:
+	var tx := _bare if picked else _full
+	if tx:
+		var sz := tx.get_size() * (ART_H / tx.get_height())
+		draw_texture_rect(tx, Rect2(Vector2(-sz.x * 0.5, -sz.y + 3.0), sz), false, Color(1.8, 1.8, 1.8) if flash > 0.0 else Color.WHITE)
+		return
 	var leaf := Color("#3c6a4a") if flash <= 0.0 else Color.WHITE
 	for k in 5:
 		var c := Vector2(-20 + k * 10, -16 - (8 if k % 2 == 0 else 18))

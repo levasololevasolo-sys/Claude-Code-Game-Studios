@@ -63,6 +63,17 @@ func build_level(l: Dictionary) -> void:
 		shape.shape = rect
 		shape.position = r.get_center()
 		body.add_child(shape)
+	# Nothing outside the rooms can be entered (owner 2026-11-30: from a ledge
+	# of the earth between surface rooms the hero ran off the map): the open
+	# cells outside every room, the sky over the surface among them, hold an
+	# invisible wall.
+	for r: Rect2 in outside_walls(l):
+		var shape := CollisionShape2D.new()
+		var rect := RectangleShape2D.new()
+		rect.size = r.size * cell
+		shape.shape = rect
+		shape.position = r.get_center() * cell
+		body.add_child(shape)
 	for rp: Dictionary in ramps:
 		var shape := CollisionShape2D.new()
 		var poly := ConvexPolygonShape2D.new()
@@ -351,6 +362,44 @@ func span_at(p: Vector2) -> Dictionary:
 ## True when `p` (feet) stands in bog water `~`.
 func in_bog(p: Vector2) -> bool:
 	return at(cell_of(p - Vector2(0, 4))) == "~"
+
+## True per cell (rows of bools as bytes 1/0) when cell (x, y) of `l` lies in
+## a room's rect. Pure.
+static func room_mask(l: Dictionary) -> Array:
+	var mw_: int = int(l.module_w)
+	var mh_: int = int(l.module_h)
+	var out: Array = []
+	for y in int(l.rows):
+		var row := PackedByteArray()
+		row.resize(int(l.cols))
+		row.fill(0)
+		out.append(row)
+	for r: Dictionary in l.rooms:
+		for y in range(int(r.y) * mh_, (int(r.y) + int(r.h)) * mh_):
+			for x in range(int(r.x) * mw_, (int(r.x) + int(r.w)) * mw_):
+				if y >= 0 and y < out.size() and x >= 0 and x < int(l.cols):
+					out[y][x] = 1
+	return out
+
+## Invisible walls, in cells: row runs of the open (not "#") cells of level `l`
+## that lie outside every room, so the hero can never leave the rooms (the sky
+## over the surface, the air over the earth between surface rooms). Pure.
+static func outside_walls(l: Dictionary) -> Array:
+	var mask := room_mask(l)
+	var g: PackedStringArray = l.grid
+	var out: Array = []
+	for y in g.size():
+		var line := g[y]
+		var x := 0
+		while x < line.length():
+			if line[x] != "#" and mask[y][x] == 0:
+				var x0 := x
+				while x < line.length() and line[x] != "#" and mask[y][x] == 0:
+					x += 1
+				out.append(Rect2(x0, y, x - x0, 1))
+			else:
+				x += 1
+	return out
 
 ## Index of the room holding world point `p`, -1 outside every room.
 func room_at(p: Vector2) -> int:
