@@ -46,6 +46,21 @@ func test_flood_fills_only_the_lowest_floor_run_of_enough_cells() -> void:
 	assert_array(cells).contains_exactly([Vector2i(1, 6), Vector2i(2, 6), Vector2i(3, 6), Vector2i(4, 6), Vector2i(5, 6), Vector2i(6, 6), Vector2i(7, 6)])
 	assert_array(RoomMutators.flood_cells(lv, 0, 8)).is_empty()
 
+func test_flood_leaves_a_floor_open_at_one_end_dry() -> void:
+	# Owner 2026-12-01: water hung over flat floor beside a dip. The lowest run
+	# here ends in a door gap on the right: not a hollow, no water.
+	var lv := _tiny([
+		"################",
+		"#..............#",
+		"#..............#",
+		"#..............#",
+		"#..............#",
+		"#..............#",
+		"#...............",
+		"################",
+		"################"])
+	assert_array(RoomMutators.flood_cells(lv, 0, 4)).is_empty()
+
 func test_assign_never_touches_skip_kinds_and_keeps_the_cap() -> void:
 	var tbl := _json("mutators")
 	var skip: Array = tbl.skip_kinds

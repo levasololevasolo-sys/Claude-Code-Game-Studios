@@ -305,13 +305,16 @@ func _lip(x0: float, x1: float, y: float, s: int) -> void:
 			var hl := 10.0 + pow(_h(s + i, 13), 1.5) * 46.0
 			draw_line(Vector2(hx, y - 2.0), Vector2(hx + (_h(s + i, 14) - 0.5) * 8.0, y + hl), Color(hang, 0.85), 2.0 + _h(s + i, 15) * 2.0)
 
+## Standing water in a hollow `r` (its top at the rim, a few px under the
+## banks): owner 2026-12-01, the old near-black fill read as an empty dip.
 func _water(r: Rect2, s: int) -> void:
-	draw_rect(Rect2(r.position + Vector2(0, 14.0), r.size - Vector2(0, 14.0)), Color("#0f2622", 0.7))
-	draw_rect(Rect2(r.position + Vector2(0, 12.0), Vector2(r.size.x, 3.0)), Color("#6f9a6a", 0.45))
+	draw_rect(r, Color("#1f5a52", 0.78))
+	draw_rect(Rect2(r.position + Vector2(0, r.size.y * 0.55), Vector2(r.size.x, r.size.y * 0.45)), Color("#0f2e2a", 0.5))
+	draw_rect(Rect2(r.position, Vector2(r.size.x, 3.0)), Color("#9fd6c0", 0.75))
 	for i in int(r.size.x / 30.0):
-		if _h(s + i, 21) < 0.4:
+		if _h(s + i, 21) < 0.5:
 			var px := r.position.x + i * 30.0 + _h(s + i, 22) * 20.0
-			draw_line(Vector2(px, r.position.y + 8.0), Vector2(px + 12.0, r.position.y + 8.0), Color("#9ac08a", 0.3), 1.5)
+			draw_line(Vector2(px, r.position.y + 8.0), Vector2(px + 14.0, r.position.y + 8.0), Color("#c8eadc", 0.45), 1.5)
 
 ## A bog hummock (Болотница's spot): a mossy mound that holds like mostki.
 func _hummock(top: Vector2, w: float) -> void:
