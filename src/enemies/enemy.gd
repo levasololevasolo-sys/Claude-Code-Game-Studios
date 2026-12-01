@@ -992,15 +992,20 @@ func _physics_process(dt: float) -> void:
 		vel.x = 0.0
 		if should_wake(hero_pos() - position, hp, max_hp, Tune.f("aggro_range"), Tune.f("aggro_range_y")) and hero():
 			_wake_my_pack()
+	elif hop != null and hop.airborne():
+		_hop_tick(dt)  # a hop in the air is committed: the arc lands it (no mid-air snap to the old floor)
 	elif stun > 0.0:
+		_hop_drop()
 		stun = maxf(0.0, stun - dt)
 		var k := pow(Tune.f("stun_damp"), dt * 60.0)
 		vel.x *= k
 		if flies:
 			vel.y *= k
 	elif _navi_busy(dt):
-		pass
+		_hop_drop()
 	elif mark != "" and _mark_tick(dt):
+		_hop_drop()
+	elif _hop_tick(dt):
 		pass
 	elif status.blinded():
 		# Blind (gods-expansion §3.5): wind-ups and steps run slower.
@@ -1020,6 +1025,8 @@ func _physics_process(dt: float) -> void:
 
 ## Gravity, movement, floor, flyer band and walls; knockback decay.
 func _move(dt: float) -> void:
+	if hop != null and hop.airborne():
+		return  # PlatformHop places the body on its arc
 	var ground := ground()
 	if not flies:
 		vel.y = minf(vel.y + Tune.f("gravity") * dt, Tune.f("max_fall"))
@@ -1169,6 +1176,8 @@ func _draw_overlay() -> void:
 		for i in 5:
 			var ph := fmod(anim * 2.5 + i * 0.2, 1.0)
 			draw_circle(Vector2((i - 2) * w * 0.22 + sin(anim * 7.0 + i) * 3.0, -ph * 18.0), 2.5 * (1.0 - ph) + 1.0, Color(hc, 1.0 - ph))
+	if hop != null and hop.phase == "tell":
+		_draw_hop_tell()
 	if alert > 0.0:
 		draw_string(font, Vector2(-6, -h - 26), Loc.t("!"), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(30), alert_colour)
 	if show_state:
@@ -2390,3 +2399,155 @@ func _notification(what: int) -> void:
 			if is_instance_valid(part) and not part.is_inside_tree():
 				part.free()
 		orphan_parts.clear()
+
+
+# ---------------- platform chase (design/gdd/enemy-platform-chase.md) ----------------
+
+## The platform chase of this walker; null until the first awake tick in a
+## level (and for enemies outside a level: arenas, tests without a world).
+var hop: PlatformHop
+
+## True for a hop mode in which this enemy may leave its floor.
+func hop_mode() -> String:
+	if hop == null:
+		return ""
+	return hop.mode
+
+## One tick of the platform chase. True = the hop runs the body this tick and
+## the kind's own _behave is skipped (walk to the edge, crouch, fly, land).
+func _hop_tick(dt: float) -> bool:
+	if world == null or world.level_room == null or span.y <= span.x or boss or flies:
+		return false
+	var c := PlatformHop.cfg()
+	if hop == null:
+		hop = PlatformHop.new()
+		hop.mode = PlatformHop.mode_of(kind_id, EnemyRoster.base_of(kind_id, Tune.table("enemies")), stats, flies, boss, weight, c)
+	if hop.mode == "none":
+		return false
+	hop.cd -= dt
+	if hop.busy():
+		_hop_run(dt, c)
+		return true
+	return _hop_start(dt, c)
+
+## Decides whether to start a hop now (the hero awake-near on another floor,
+## the body calm, cooldown over). True when one started.
+func _hop_start(dt: float, c: Dictionary) -> bool:
+	var p := hero()
+	if p == null or p.dead or status.rooted() or is_winding() or not (st in (c.get("calm_states", []) as Array)):
+		hop.away_t = 0.0
+		return false
+	var hp := p.position
+	var d := hp - position
+	if absf(d.x) > float(c.get("range_x", 640.0)) or absf(d.y) > float(c.get("range_y", 420.0)):
+		hop.away_t = 0.0
+		return false
+	var lr := world.level_room
+	if _hero_on_my_floor():
+		hop.away_t = 0.0
+		return false
+	hop.away_t += dt
+	if hop.away_t < float(c.get("hero_settle_s", 0.25)) or hop.cd > 0.0:
+		return false
+	if hop.mode == "ranged" and d.length() < float(c.get("ranged_engage", 420.0)):
+		return false
+	hop.cd = 0.4  # re-pick throttle when no floor is better
+	var sp := {"x0": span.x, "x1": span.y, "y": floor_y}
+	var r := PlatformHop.pick(lr, position, sp, w / 2.0, h, hp, hop.mode, c)
+	if r.is_empty():
+		return false
+	hop.kind = String(r.kind)
+	hop.takeoff = r.takeoff
+	hop.land = r.land
+	hop.apex = float(r.lift)
+	hop.phase = "edge"
+	hop.t = 0.0
+	return true
+
+## True when the hero stands on this walker's own floor span (or there is no hero).
+func _hero_on_my_floor() -> bool:
+	var p := hero()
+	if p == null or world == null or world.level_room == null:
+		return true
+	var hsp := world.level_room.span_at(p.position)
+	return absf(float(hsp.y) - floor_y) < 1.0 and absf(float(hsp.x0) - span.x) < 1.0
+
+## Runs the started hop: edge -> tell -> air -> land.
+func _hop_run(dt: float, c: Dictionary) -> void:
+	hop.t += dt
+	var heavy := hop.mode == "drop"
+	match hop.phase:
+		"edge":
+			var dx := hop.takeoff.x - position.x
+			if absf(dx) <= 4.0:
+				position.x = hop.takeoff.x
+				vel.x = 0.0
+				hop.phase = "tell"
+				hop.t = 0.0
+				face = 1 if hop.land.x >= position.x else -1
+			elif hop.t > float(c.get("edge_walk_max_s", 2.5)) or _hero_on_my_floor():
+				_hop_drop()
+			else:
+				face = 1 if dx > 0.0 else -1
+				var sp := stat("speed") if stats.has("speed") and float(stats.speed) > 0.0 else float(c.get("edge_walk_speed", 110.0))
+				vel.x = face * minf(sp, absf(dx) / maxf(dt, 0.001))
+		"tell":
+			vel.x = 0.0
+			if hop.t >= PlatformHop.tell_time(c, heavy):
+				hop.phase = "air"
+				hop.t = 0.0
+				hop.takeoff = position
+				hop.air_s = PlatformHop.air_time(position.distance_to(hop.land) + hop.apex, c)
+				kb = 0.0
+				vel = Vector2.ZERO
+		"air":
+			var k := clampf(hop.t / maxf(hop.air_s, 0.01), 0.0, 1.0)
+			position = PlatformHop.arc_point(hop.takeoff, hop.land, hop.apex, k)
+			if k >= 1.0:
+				_hop_landed()
+		"land":
+			vel.x = 0.0
+			if hop.t >= float(c.get("land_s", 0.16)):
+				hop.phase = ""
+				hop.cd = float(c.get("cd_s", 1.1))
+				hop.away_t = 0.0
+	scale = hop.squash(c)
+
+## Takes the floor and span under the landing point (as LevelRoom.fit_enemy does).
+func _hop_landed() -> void:
+	position = hop.land
+	vel = Vector2.ZERO
+	var sp := world.level_room.span_at(position)
+	floor_y = float(sp.y)
+	position.y = floor_y
+	span = Vector2(float(sp.x0), float(sp.x1))
+	span_wall = Vector2i(1 if bool(sp.wall_l) else 0, 1 if bool(sp.wall_r) else 0)
+	hop.phase = "land"
+	hop.t = 0.0
+
+## Drops a hop that has not left the ground yet (stun, a habit, a mark move).
+func _hop_drop() -> void:
+	if hop == null or not hop.busy() or hop.airborne():
+		return
+	hop.cancel()
+	vel.x = 0.0
+	scale = Vector2.ONE
+
+## The read of a hop: a dust ring at the feet and two chevrons pointing where
+## it goes (up for a jump, down for a drop), growing over the crouch.
+func _draw_hop_tell() -> void:
+	var c := PlatformHop.cfg()
+	var k := hop.tell_k(c, hop.mode == "drop")
+	var col := Color(alert_colour, 0.35 + 0.55 * k)
+	var rx := w * (0.45 + 0.35 * k)
+	var pts := PackedVector2Array()
+	for i in 17:
+		var a := TAU * i / 16.0
+		pts.append(Vector2(cos(a) * rx, sin(a) * rx * 0.22 - 2.0))
+	draw_polyline(pts, col, 2.0)
+	var up := hop.kind != "drop"
+	var dir := -1.0 if up else 1.0
+	var base := Vector2((hop.land.x - position.x) * 0.12, -h - 14.0 if up else 10.0)
+	for i in 2:
+		var y := base.y + dir * (i * 9.0 + 6.0 * k)
+		draw_polyline(PackedVector2Array([Vector2(base.x - 8, y - dir * 6), Vector2(base.x, y), Vector2(base.x + 8, y - dir * 6)]), col, 3.0)
