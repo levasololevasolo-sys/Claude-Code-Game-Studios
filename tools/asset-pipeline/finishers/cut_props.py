@@ -33,6 +33,7 @@ SHEETS = {
     # Яга «Сама в печь» (art-requests/boss-intro-finishers, PC 2026-12-01): the oven
     # stands 150 px in game, the brand 55 px
     "yaga_oven.png": [("yaga_oven", 380, (0.9, 0.9))],
+    "yaga_oven_cold.png": [("yaga_oven_cold", 380, (0.9, 0.9))],  # after the brand is taken
     # drawn upright; turned to lie flame forward (+x) like the other held props
     "yaga_brand.png": [("yaga_brand", 150, None, -90)],
 }
