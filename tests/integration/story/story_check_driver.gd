@@ -77,6 +77,7 @@ func _run() -> void:
 	if pr.stage == "watch":  # the first beat is out before the driver hooks in
 		mus["watch"] = music.current if music else "?"
 	var fall_shot := false
+	var serp_shots := {}
 	var shot1 := false
 	var shot_pass := false
 	var boxes := 0
@@ -89,6 +90,12 @@ func _run() -> void:
 			await _frames(40)
 			await _shot("prologue-fall.png")
 			fall_shot = true
+		# Б6: the Змей rising out of the fire, mid-rise and risen (painted frames)
+		for tag: String in ["rising", "risen"]:
+			if not serp_shots.has(tag) and (pr.serpent > 0.0 if tag == "rising" else pr.serpent >= 1.0):
+				serp_shots[tag] = true
+				_check(pr._serp != null and pr._serp.has_art(), "the prologue's Змей draws the painted rise frames (%s)" % tag)
+				await _shot("prologue-serpent-%s.png" % tag)
 		var o := _open()
 		if o != null:
 			if o is DialogueBox and not speakers.has((o as DialogueBox).speaker + ": " + (o as DialogueBox).text):

@@ -112,6 +112,15 @@ func _run() -> void:
 				shots["bridge"] = true
 			p.scripted = true
 			p.fake = { "move_left": true }
+		if fin.serpent > 0.0 and not shots.has("serpent"):  # Б6: his back over the river
+			shots["serpent"] = true
+			for w in 180:
+				if fin.serpent >= 0.99:
+					break
+				await get_tree().process_frame
+			_check(fin.serpent >= 0.99, "the finale's Змей rises all the way (%.2f)" % fin.serpent)
+			_check(fin._serp != null and fin._serp.has_art(), "the finale's Змей draws the painted rise frames")
+			await _shot("finale-serpent.png")
 		if _beats.has("mid") and not shots.has("mid"):
 			await _frames(30)
 			await _shot("finale-mid.png")

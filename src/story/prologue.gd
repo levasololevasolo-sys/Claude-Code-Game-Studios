@@ -45,8 +45,7 @@ var _row: Dictionary = {}
 ## Painted pieces (loaded in _ready: a texture first loaded in _draw stays blank).
 var _tower: Texture2D
 var _post: Texture2D
-var _serp: Texture2D
-var _serp_cell: Vector2 = Vector2.ZERO
+var _serp: SerpentRise
 var _old: NpcSprite
 
 ## True when this machine saw the prologue through once (the skip is offered).
@@ -69,10 +68,8 @@ func _ready() -> void:
 		"look_tier": int(_row.get("look_tier", 4)) })
 	_tower = _tex(String(_row.get("tower_art", "")))
 	_post = _tex(String(_row.get("post_art", "")))
-	_serp = _tex("res://assets/art/sprites/enemies_drawn/gorynych/gorynych_idle.png")
-	var gm: Dictionary = (DrawnEnemyVisual.registry().get("kinds", {}) as Dictionary).get("gorynych", {})
-	var cell: Array = gm.get("cell", [0, 0])
-	_serp_cell = Vector2(float(cell[0]), float(cell[1]))
+	_serp = SerpentRise.new()
+	add_child(_serp)
 	if NpcSprite.has_art("prorok"):
 		_old = NpcSprite.new()
 		_old.npc = "prorok"
@@ -108,7 +105,11 @@ func _play() -> void:
 	beat.emit("fall")
 	world.add_shake(Tune.f("prologue_shake"))
 	world.add_flash(0.6)
-	var tw := create_tween()
+	# The fall plays on under Потап's line (the dialogue pauses the tree): the
+	# crack, the fire and the Змей rising (Б6) tween and redraw while paused.
+	var tw := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	var redraw := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_loops()
+	redraw.tween_callback(queue_redraw).set_delay(1.0 / 30.0)
 	tw.tween_property(self, "crack", 1.0, 1.2)
 	tw.parallel().tween_property(self, "fire", 1.0, 1.5)
 	tw.tween_property(self, "serpent", 1.0, 1.0)
@@ -263,13 +264,16 @@ func _draw() -> void:
 			draw_string_outline(font, o + Vector2(-300, -150), Loc.t("«%s»" % _old_say), HORIZONTAL_ALIGNMENT_CENTER, 600, UiFont.px(24), 6, Color.BLACK)
 			draw_string(font, o + Vector2(-300, -150), Loc.t("«%s»" % _old_say), HORIZONTAL_ALIGNMENT_CENTER, 600, UiFont.px(24), Color("#E8DCC0"))
 	# the Змей: three heads rising out of the fire at the middle
-	if serpent > 0.0 and _serp and _serp_cell.x > 0.0:
-		# Змей Горыныч rises out of the fire, dark against it, eyes lit by the glow
-		var sh := float(_row.get("serpent_h", 520))
-		var sw := _serp_cell.x * sh / _serp_cell.y
-		var top := g + 40.0 - serpent * sh
-		var col := Color(0.35 + 0.25 * fire, 0.2, 0.16, 0.95)
-		draw_texture_rect_region(_serp, Rect2(mid - sw * 0.5, top, -sw, sh), Rect2(Vector2.ZERO, _serp_cell), col)
+	if _serp and _serp.has_art():
+		# Змей Горыныч rises out of the fire (Б6 frames) at serpent_x, between the
+		# hero and the broken span (old_mid_x is off screen), behind the deck,
+		# lit red from below
+		_serp.k = serpent
+		_serp.foot = Vector2(float(_row.get("serpent_x", 1700)), g + float(_row.get("serpent_water", 0)))
+		_serp.h = float(_row.get("serpent_h", 520))
+		_serp.sway_fps = float(_row.get("serpent_sway_fps", 3.0))
+		_serp.mod = Color(1.0, 0.82 + 0.1 * (1.0 - fire), 0.74 + 0.12 * (1.0 - fire))
+		_serp.queue_redraw()
 	elif serpent > 0.0:
 		for k in 3:
 			var hx := mid - 180.0 + k * 180.0

@@ -44,8 +44,7 @@ var _say_t: float = 0.0
 var _done: bool = false
 var _folk: Array[NpcSprite] = []
 var _post: Texture2D
-var _serp: Texture2D
-var _serp_cell: Vector2 = Vector2.ZERO
+var _serp: SerpentRise
 
 ## True when the hero stands at `x` past the middle mark coming from the far
 ## end (he walks left). Pure.
@@ -60,10 +59,8 @@ static func soul_x(i: int, k: float, from: float, to: float, gap: float) -> floa
 func _ready() -> void:
 	_row = Tune.table("scenes").get("bridge_whole", {})
 	_post = _tex("res://assets/art/dress/bridge/surface_08.webp")
-	_serp = _tex("res://assets/art/sprites/enemies_drawn/gorynych/gorynych_idle.png")
-	var gm: Dictionary = (DrawnEnemyVisual.registry().get("kinds", {}) as Dictionary).get("gorynych", {})
-	var cell: Array = gm.get("cell", [0, 0])
-	_serp_cell = Vector2(float(cell[0]), float(cell[1]))
+	_serp = SerpentRise.new()
+	add_child(_serp)
 	_play.call_deferred()
 
 static func _tex(path: String) -> Texture2D:
@@ -190,10 +187,14 @@ func _physics_process(dt: float) -> void:
 		if stage == "walk" and not _serp_done and meta.story.flags.has("gorynych_freed") \
 				and p.position.x <= float(_row.get("serpent_x", 1700)):
 			_serp_done = true
-			var tw := create_tween()
+			# Б6: the rise plays on under the mid-stop line (the tree pauses), so it
+			# tweens and redraws while paused, as the prologue's fall does.
+			var tw := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 			tw.tween_property(self, "serpent", 1.0, 1.0)
 			tw.tween_interval(float(_row.get("serpent_t", 3.0)))
 			tw.tween_property(self, "serpent", 0.0, 1.2)
+			var redraw := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_loops(int((2.2 + float(_row.get("serpent_t", 3.0))) * 30.0) + 1)
+			redraw.tween_callback(queue_redraw).set_delay(1.0 / 30.0)
 			_say = String(_row.get("serpent_line", ""))
 			_say_t = float(_row.get("serpent_t", 3.0)) + 1.0
 	if stage == "ask" and Input.is_action_just_pressed(&"interact"):
@@ -231,12 +232,14 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, 70.0, Color("#140C0A", 0.85))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	# gorynych_freed: his back once out of the river, three heads looking up
-	if serpent > 0.0 and _serp and _serp_cell.x > 0.0:
-		var sh := float(_row.get("serpent_h", 520))
-		var sw := _serp_cell.x * sh / _serp_cell.y
-		var top := g + 120.0 - serpent * sh * 0.7
-		draw_texture_rect_region(_serp, Rect2(float(_row.get("serpent_x", 1700)) - sw * 0.5, top, sw, sh),
-			Rect2(Vector2.ZERO, _serp_cell), Color(0.45, 0.3, 0.26, 0.9 * serpent))
+	if _serp and _serp.has_art() and meta.story.flags.has("gorynych_freed"):
+		# his back over the river (Б6 frames), behind the bridge deck
+		_serp.k = serpent
+		_serp.foot = Vector2(float(_row.get("serpent_x", 1700)), g + float(_row.get("serpent_water", 0)))
+		_serp.h = float(_row.get("serpent_h", 520))
+		_serp.sway_fps = float(_row.get("serpent_sway_fps", 3.0))
+		_serp.mod = Color(1, 1, 1, minf(1.0, serpent * 4.0))
+		_serp.queue_redraw()
 	elif not meta.story.flags.has("gorynych_freed"):
 		# no Змей: the empty chain hangs into the water
 		var cx := float(_row.get("serpent_x", 1700))
