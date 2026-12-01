@@ -80,11 +80,31 @@ func _process(dt: float) -> void:
 	birds = keep
 	queue_redraw()
 
+## Painted flight frames (owner 2026-11-30: the dark chevrons read as a stub):
+## the crow's wings-up and wings-down critter frames, alternated by the flap.
+const FRAMES: Array[String] = ["res://assets/art/critters/crow_02.webp", "res://assets/art/critters/crow_03.webp"]
+var _frames: Array[Texture2D] = []
+
 func _draw() -> void:
 	var col := Color(String(spec.get("birds_col", "#0a0d16")))
+	if _frames.is_empty():
+		for f: String in FRAMES:
+			if ResourceLoader.exists(f):
+				_frames.append(load(f) as Texture2D)
+	var h := float(spec.get("birds_h", 26.0))
+	var mod := Color(String(spec.get("birds_mod", "#8a90a8")))
 	for b: Dictionary in birds:
 		var p: Vector2 = b.pos
 		var flap := sin(_t * 9.0 + float(b.phase))
+		if _frames.size() == FRAMES.size():
+			var tx: Texture2D = _frames[0 if flap > 0.0 else 1]
+			var w := h * tx.get_width() / float(tx.get_height())
+			# art faces right; a flock flying left is mirrored
+			var dir := 1.0 if (b.vel as Vector2).x >= 0.0 else -1.0
+			draw_set_transform(p, 0.0, Vector2(dir, 1.0))
+			draw_texture_rect(tx, Rect2(-w * 0.5, -h * 0.5, w, h), false, mod)
+			draw_set_transform(Vector2.ZERO)
+			continue
 		var wing := Vector2(13.0, -8.0 * flap)
 		var pts := PackedVector2Array([p + Vector2(-wing.x, wing.y), p, p + wing])
 		draw_polyline(pts, col, 3.0, true)
