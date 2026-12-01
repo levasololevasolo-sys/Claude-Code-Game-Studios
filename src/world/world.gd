@@ -339,6 +339,10 @@ func _ready() -> void:
 			var uxc: Node = (load("res://tests/integration/ui/ux_check_driver.gd") as GDScript).new()
 			uxc.set("out_dir", a.trim_prefix("--ux-check="))
 			add_child(uxc)
+		elif a.begins_with("--rescue-check="):  # found NPCs (rescue.json)
+			var rsc: Node = (load("res://tests/integration/base/rescue_check_driver.gd") as GDScript).new()
+			rsc.set("out_dir", a.trim_prefix("--rescue-check="))
+			add_child(rsc)
 		elif a.begins_with("--lobby-check="):  # the Застава look and dialogue portraits
 			var lbc: Node = (load("res://tests/integration/base/lobby_check_driver.gd") as GDScript).new()
 			lbc.set("out_dir", a.trim_prefix("--lobby-check="))

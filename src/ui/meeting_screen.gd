@@ -107,7 +107,8 @@ func _draw() -> void:
 	draw_rect(pr.grow(-14.0), Color(MOON_HI, 0.5), false, 3.0)
 	_draw_character(pr)
 	draw_multiline_string(font, Vector2(OPT_X, 250), Loc.t(String(event.get("text", ""))), HORIZONTAL_ALIGNMENT_LEFT, OPT.x, UiFont.px(30), 6, Color(0.92, 0.9, 0.84))
-	draw_string(font, Vector2(OPT_X, 490), Loc.t("← → / крестовина или 1–%d · Enter / E / A / щелчок — выбрать" % _options().size()), HORIZONTAL_ALIGNMENT_LEFT, OPT.x, UiFont.px(22), Color(0.7, 0.7, 0.75))
+	var hint := Loc.t("Enter / E / A / щелчок — выбрать") if _options().size() == 1 else Loc.t("← → / крестовина или 1–%d · Enter / E / A / щелчок — выбрать" % _options().size())
+	draw_string(font, Vector2(OPT_X, 490), hint, HORIZONTAL_ALIGNMENT_LEFT, OPT.x, UiFont.px(22), Color(0.7, 0.7, 0.75))
 	var rects := option_rects()
 	for i in _options().size():
 		_draw_option(font, rects[i], _options()[i], i)
