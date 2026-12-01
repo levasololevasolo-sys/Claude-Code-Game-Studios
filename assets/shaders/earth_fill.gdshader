@@ -53,9 +53,11 @@ float fbm(vec2 p) {
 
 void fragment() {
 	vec3 base = COLOR.rgb;
+	float tl = 0.5;
 	if (use_tex) {
 		vec3 t = texture(earth_tex, wpos / (vec2(textureSize(earth_tex, 0)) * tex_scale)).rgb;
 		vec3 g = vec3(dot(t, vec3(0.299, 0.587, 0.114)));
+		tl = g.r;
 		t = mix(t * tint.rgb, g * tint.rgb * recolor_gain, recolor);
 		// LevelArt draws a grey depth ramp when textured: it only darkens.
 		COLOR = vec4(t * base, COLOR.a);
@@ -80,6 +82,9 @@ void fragment() {
 	}
 	if (void_on) {
 		float dep = texture(void_tex, wpos / grid_px).r * void_cap;
-		COLOR.rgb = mix(COLOR.rgb, void_col.rgb, smoothstep(void_near, void_far, dep));
+		// painted earth keeps its stones in the deep, shaded in the void colour
+		// (stub hunt 2026-12-01 Н8: rock dissolved into a flat colour field)
+		vec3 vc = use_tex ? void_col.rgb * (0.3 + 1.7 * tl) : void_col.rgb;
+		COLOR.rgb = mix(COLOR.rgb, vc, smoothstep(void_near, void_far, dep) * (use_tex ? 0.8 : 1.0));
 	}
 }
