@@ -1,22 +1,30 @@
-## M7: the Навий витязь plays animated frames (knight_frames.py) — walk,
-## wind-up, lunge, guard and idle, each with a bare-handed twin for the lost
-## blade arm — instead of one tilting card.
+## M7: the Навий витязь plays the animations painted on the PC
+## (knight_pc.py): idle, walk, wind-up, lunge, guard, hurt and death.
 extends GdUnitTestSuite
 
 func _sheets() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string(String(Tune.data.knight_sheets)))
 
-func test_every_knight_state_has_a_sheet_and_a_bare_twin() -> void:
+func test_every_knight_anim_has_a_full_sheet() -> void:
 	var m := _sheets()
 	var dir := String(Tune.data.knight_sheets).get_base_dir() + "/"
-	for s: String in ["walk", "wind", "lunge", "guard", "idle"]:
+	for s: String in ["idle", "walk", "wind", "lunge", "guard", "hurt", "death"]:
 		var row: Dictionary = m.anims.get(s, {})
 		assert_bool(row.is_empty()).override_failure_message("no anim " + s).is_false()
-		for key: String in ["sheet", "bare"]:
-			var tex: Texture2D = load(dir + String(row[key]))
-			assert_object(tex).override_failure_message(s + " " + key).is_not_null()
-			assert_int(tex.get_width()).is_equal(int(m.cell[0]) * int(row.frames))
-			assert_int(tex.get_height()).is_equal(int(m.cell[1]))
+		var tex: Texture2D = load(dir + String(row.sheet))
+		assert_object(tex).override_failure_message(s).is_not_null()
+		assert_int(tex.get_width()).is_equal(int(m.cell[0]) * int(row.frames))
+		assert_int(tex.get_height()).is_equal(int(m.cell[1]))
+
+func test_the_armless_set_covers_the_fighting_anims() -> void:
+	var m := _sheets()
+	var dir := String(Tune.data.knight_sheets).get_base_dir() + "/"
+	for s: String in ["idle", "walk", "wind", "lunge", "guard"]:
+		var row: Dictionary = m.anims[s]
+		assert_bool(row.has("bare")).override_failure_message("no armless " + s).is_true()
+		var tex: Texture2D = load(dir + String(row.bare))
+		assert_object(tex).override_failure_message(s).is_not_null()
+		assert_int(tex.get_width()).is_equal(int(m.cell[0]) * int(row.frames))
 
 func test_frame_at_loops_or_holds_the_last_frame() -> void:
 	var loop := { "frames": 4, "fps": 10.0, "loop": true }
@@ -32,7 +40,15 @@ func test_rest_and_other_states_fall_back_to_idle() -> void:
 	assert_str(Knight.anim_for("walk", anims)).is_equal("walk")
 	assert_str(Knight.anim_for("rest", anims)).is_equal("idle")
 
+func test_anim_key_plays_death_then_hurt_then_the_state() -> void:
+	var anims := { "walk": {}, "idle": {}, "hurt": {}, "death": {} }
+	assert_str(Knight.anim_key("walk", anims, true, true)).is_equal("death")
+	assert_str(Knight.anim_key("walk", anims, false, true)).is_equal("hurt")
+	assert_str(Knight.anim_key("walk", anims, false, false)).is_equal("walk")
+	assert_str(Knight.anim_key("walk", { "walk": {}, "idle": {} }, true, true)).is_equal("walk")
+
 func test_a_knight_loads_its_frames() -> void:
 	var k: Knight = auto_free(Knight.new())
 	k._load_stats()
-	assert_bool(k._frames.has("lunge") and k._frames.has("lunge_bare")).is_true()
+	assert_bool(k._frames.has("lunge") and k._frames.has("death") and k._frames.has("hurt")).is_true()
+	assert_bool(k._frames.has("walk_bare") and k._frames.has("guard_bare")).is_true()
