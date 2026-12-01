@@ -218,16 +218,35 @@ def flute():
 INCOMING = os.path.join(REPO, 'assets', 'art', 'incoming', 'sub-weapons')
 
 
+def keyed(p):
+    from time_of_day_art import key_magenta
+    a = np.asarray(Image.open(p).convert('RGBA')).astype(np.float32) / 255.0
+    return Image.fromarray((key_magenta(a) * 255.0 + 0.5).astype(np.uint8), 'RGBA')
+
+
 def ordered(name, long_side, fallback):
     """The PC-painted piece sub_<name>.png (magenta keyed out, cropped, fitted
     to long_side) when it has arrived; else the piece painted here."""
     p = os.path.join(INCOMING, 'sub_%s.png' % name)
     if not os.path.exists(p):
         return fallback()
-    from time_of_day_art import key_magenta
-    a = np.asarray(Image.open(p).convert('RGBA')).astype(np.float32) / 255.0
-    im = Image.fromarray((key_magenta(a) * 255.0 + 0.5).astype(np.uint8), 'RGBA')
-    return fit(crop_a(im), long_side)
+    return fit(crop_a(keyed(p)), long_side)
+
+
+def ordered_pair(a, b, width, fallback):
+    """Two PC-painted states of one model (the trap open and shut), cropped by
+    one shared box so the bar and the foot line up when drawn at one width.
+    Falls back to fallback(False), fallback(True) until both have arrived."""
+    pa, pb = (os.path.join(INCOMING, 'sub_%s.png' % n) for n in (a, b))
+    if not (os.path.exists(pa) and os.path.exists(pb)):
+        return fallback(False), fallback(True)
+    ia, ib = keyed(pa), keyed(pb)
+    m = lambda im: im.getchannel('A').point(lambda v: 255 if v > 12 else 0).getbbox()
+    ba, bb = m(ia), m(ib)
+    box = (min(ba[0], bb[0]), min(ba[1], bb[1]), max(ba[2], bb[2]), max(ba[3], bb[3]))
+    k = width / (box[2] - box[0])
+    size = (width, max(1, round((box[3] - box[1]) * k)))
+    return tuple(im.crop(box).resize(size, Image.LANCZOS) for im in (ia, ib))
 
 
 # ---------------- light: lightning, streak, ring, swirl ----------------
@@ -382,8 +401,9 @@ def main():
     save('sling', fit(piece('weapons', 'weapons_secondary_2', 7), 160))
     wand = recolor(piece('weapons', 'weapons_secondary_2', 2), 0.33, 0.58)
     save('wand', fit(wand, 220))
-    save('trap_open', trap(False))
-    save('trap_shut', trap(True))
+    t_open, t_shut = ordered_pair('trap_open', 'trap_shut', 309, trap)
+    save('trap_open', t_open)
+    save('trap_shut', t_shut)
     save('bell', ordered('bell', 234, bell))
     save('flute', ordered('flute', 280, flute))
     # light
@@ -398,7 +418,7 @@ def main():
     meta = json.load(open(meta_p))
     made = {
         'bomb': (Image.open(os.path.join(OUT, 'pot.png')), 0),
-        'beartrap': (Image.open(os.path.join(OUT, 'trap_open.png')), 0),
+        'beartrap': (crop_a(Image.open(os.path.join(OUT, 'trap_open.png')).convert('RGBA')), 0),
         'sling': (Image.open(os.path.join(OUT, 'sling.png')), -20),
         'totem': (Image.open(os.path.join(OUT, 'idol.png')), 0),
         'boltwand': (Image.open(os.path.join(OUT, 'wand.png')), -35),
