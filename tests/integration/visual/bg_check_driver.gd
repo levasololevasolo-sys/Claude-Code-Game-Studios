@@ -123,6 +123,26 @@ func _run() -> void:
 				var rr: Dictionary = lr.level.rooms[i]
 				_note("  %s room %d: %s" % [tag, i, str({ "id": rr.get("id", "?"), "kind": rr.get("kind", ""), "band": rr.get("band", 0), "sky": LevelFlow.open_sky(rr), "x": rr.get("x", 0), "y": rr.get("y", 0) })])
 		await _strip(pick.call(surf), "bg-%d-surface.png" % tier)
+		# A flock of night birds over the first sky room (NightBirds art).
+		var birds: Array = []
+		for n: Node in lr.get_children():
+			if n is NightBirds:
+				birds.append(n)
+		if not birds.is_empty() and not surf.is_empty():
+			var p := _w.player
+			p.position = _spot(int((surf[0] as Dictionary).i)) - Vector2(0, 2)
+			p.velocity = Vector2.ZERO
+			_w.cam.reset_smoothing()
+			await _frames(20)
+			var nb := birds[0] as NightBirds
+			nb.launch()
+			# fly the flock in to the middle of the view for the shot
+			for b: Dictionary in nb.birds:
+				b.pos = (b.pos as Vector2) + Vector2(signf((b.vel as Vector2).x) * 700.0, 0.0)
+			await _frames(20)
+			var bimg := await _grab()
+			bimg.save_png(out_dir.path_join("bg-%d-birds.png" % tier))
+			_note("screenshot bg-%d-birds.png (%d birds)" % [tier, (birds[0] as NightBirds).birds.size()])
 		await _strip(pick.call(under), "bg-%d-under.png" % tier)
 		# LR-36 / LR-37: underground rooms right under an open-sky room (a
 		# moonlight shaft and a soft seam where the cave meets the surface).
