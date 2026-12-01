@@ -121,6 +121,9 @@ func _set_void(m: ShaderMaterial) -> void:
 	m.set_shader_parameter("void_far", float(earth.get("earth_void_far", 4.0)))
 	m.set_shader_parameter("void_col", Color(String(earth.get("earth_void_col", "#06080a"))))
 
+## Rock drawn past the level grid's sides and bottom (px).
+const BORDER_PX: float = 1600.0
+
 ## Widest floating slab (cells) that gets a rock underside.
 const FLOAT_MAX_W: int = 40
 
@@ -164,6 +167,22 @@ func _draw_fill() -> void:
 	for r: Rect2 in lr.layout.get("solids", []):
 		var k := _depth_k(r.position.y) * 0.8
 		draw_rect(r, top.lerp(deep, k))
+	# Rock past the grid's sides and bottom (stub hunt 2026-12-01 Н8: the
+	# camera showed a flat colour field beyond the level): from each side's
+	# topmost rock down, and under the whole level.
+	var c := lr.cell
+	var gw := lr.cols * c
+	var gh := lr.rows * c
+	var m := BORDER_PX
+	for side: int in [0, lr.cols - 1]:
+		var y0 := lr.rows
+		for y in lr.rows:
+			if lr.solid(Vector2i(side, y)):
+				y0 = y
+				break
+		var bx := -m if side == 0 else gw
+		draw_rect(Rect2(bx, y0 * c, m, gh - y0 * c), deep)
+	draw_rect(Rect2(-m, gh, gw + m * 2.0, m), deep)
 	# Slopes on the low steps (LevelRoom.find_ramps), in the same earth.
 	for rp: Dictionary in lr.ramps:
 		var pts := PackedVector2Array()

@@ -188,6 +188,8 @@ func new_run(run_seed: int = -1) -> void:
 	DoorRules.apply_pacing(run, "god", _doors_rng(), Tune.data)
 	run.reward = DoorRules.first_room_reward(_doors_rng(), _ctx(), Tune.data)
 	_set_unlocks()  # UX-2: the HUD reveal and the omen roll read it in the first room
+	if RescueRules.enforce:
+		RescueRules.settle(game.meta, RescueRules.table())  # a new save is marked before its first run ends
 	enter_room()
 	_maybe_tutorial()
 	if (FateRules.open(game.meta.runs, FateRules.table()) or run.daily > 0) and (not _check_args() or "--fates" in OS.get_cmdline_user_args() or run.daily > 0):
@@ -269,6 +271,7 @@ func _start_offer() -> void:
 ## (`--unlock-flow` turns it on for a check).
 func _set_unlocks() -> void:
 	UnlockFlow.enforce = not _check_args() or "--unlock-flow" in OS.get_cmdline_user_args()
+	RescueRules.enforce = not _check_args() or "--rescue" in OS.get_cmdline_user_args()
 	UnlockFlow.runs = game.meta.runs
 
 ## Lessons of the mechanics open now and not yet taught: the HUD lesson line
@@ -982,6 +985,12 @@ func _collect() -> void:
 	if run.stage == "lair":
 		_lair_choice()
 		return
+	if _rescue():
+		return  # the found NPC's screen first; its close runs _collect_reward
+	_collect_reward()
+
+## The shrine's own reward (run.reward), after any found NPC (_rescue).
+func _collect_reward() -> void:
 	var type := String(run.reward.get("type", "loot"))
 	match type:
 		"god":
@@ -2290,6 +2299,36 @@ func _mb_share() -> void:
 	run.add_res(String(_loc().get("res", "gears")), int(r.res))
 	_say("Хозяйская доля: +%d углей, +%d %s" % [int(r.embers), int(r.res), _loc().get("res_name", "")])
 	_note("mini-boss share: +%d embers, +%d res" % [int(r.embers), int(r.res)])
+# ---------------- Найденные NPC (rescue.json, owner 2026-12-01) ----------------
+
+## At a shrine of a real run: when an NPC of rescue.json waits at this room of
+## this land (RescueRules.due), marks them found (saved with the run) and shows
+## their MeetingScreen; taking its option goes on to the shrine's reward.
+## False (nothing shown) when no NPC is due or the rule is off.
+func _rescue() -> bool:
+	if not RescueRules.enforce or run == null or run.stage != "room" or game.meta == null:
+		return false
+	var t := RescueRules.table()
+	var id := RescueRules.due(String(_loc().get("land", "")), run.room_k, game.meta.story.flags, game.meta.runs, [], t)
+	if id == "":
+		return false
+	RescueRules.mark_found(id, game.meta.story, t)
+	var ev := RescueRules.event_of(id, t)
+	var scr := MeetingScreen.new()
+	scr.event = ev
+	scr.embers = run.embers
+	scr.chosen.connect(func(i: int) -> void:
+		screen = null
+		var opts: Array = ev.get("options", [])
+		var line := String((opts[i] as Dictionary).get("out", "")) if i >= 0 and i < opts.size() else ""
+		if line != "":
+			_say(line)
+		_note("rescue %s: sent to the Застава" % id)
+		_collect_reward.call_deferred())
+	_note("rescue %s opened at %s room %d" % [id, String(_loc().get("land", "")), run.room_k])
+	_show(scr)
+	return true
+
 # ---------------- «Встреча» (redesign-plan У-11, БС-5) and the hero's voice (Н-5) ----------------
 
 func _meet_tbl() -> Dictionary:

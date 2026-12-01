@@ -55,6 +55,12 @@
 			"owner_feature": "LD-9 level piece art (PR #11)",
 			"est_s": 120
 		},
+		"rescue": {
+			"flag": "--rescue-check",
+			"args": ["--rescue"],
+			"owner_feature": "found NPCs (rescue.json, owner 2026-12-01)",
+			"est_s": 120
+		},
 		"lobby": {
 			"flag": "--lobby-check",
 			"args": [],

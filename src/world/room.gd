@@ -58,6 +58,7 @@ func build(l: Dictionary) -> void:
 		ta.layout = l
 		ta.t = vis.get("terrain", {})
 		ta.ground = ground
+		ta.arena_earth = LevelBackdrop.spec_for(String(look.get("props", "ruins")))
 		add_child(ta)
 	queue_redraw()
 
