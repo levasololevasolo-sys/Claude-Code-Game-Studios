@@ -140,6 +140,10 @@ func _one(id: String) -> void:
 	# Plan Б-1: without the folk weapon from the arena's cache she cannot be finished.
 	var cache := boss.cache
 	_ok(cache != null and is_instance_valid(cache) and not cache.taken, "%s: the weapon waits in its cache at x %d" % [id, cache.position.x if cache else -1])
+	if cache:
+		# playtest 2026-12-01: the cache points an edge arrow while she kneels
+		_ok(cache.threat_point() is Vector2 and cache.is_in_group(OffscreenWarn.GROUP), "%s: the cache points an edge arrow while she kneels" % id)
+		await _shot("fin-%s-arrow.png" % id)
 	p.position = Vector2(boss.position.x - 150.0, Tune.f("ground_y"))
 	p.velocity = Vector2.ZERO
 	await _frames(10)
@@ -152,9 +156,13 @@ func _one(id: String) -> void:
 		_w.cam.reset_smoothing()
 		await _frames(20)
 		_ok(cache.near, "%s: prompt «%s» at the cache" % [id, cache.cfg.get("prompt", "")])
+		# playtest 2026-12-01: the prompt was drawn at twice the cache's x, off screen
+		var pp := cache.get_global_transform_with_canvas() * cache.prompt_point()
+		_ok(get_viewport().get_visible_rect().has_point(pp), "%s: the cache's prompt is on screen at %s" % [id, pp])
 		await _shot("fin-%s-cache.png" % id)
 		await _press()
 		_ok(cache.taken and fin.has_item(), "%s: the hero takes the weapon" % id)
+		_ok(cache.threat_point() == null, "%s: no arrow once the weapon is taken" % id)
 		await _frames(12)
 		await _shot("fin-%s-take.png" % id)
 		await _frames(40)

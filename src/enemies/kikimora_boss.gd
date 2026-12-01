@@ -371,8 +371,8 @@ func _draw_fx() -> void:
 			_fx.draw_line(Vector2(position.x, top), Vector2(x, g), Color(0.9, 1.0, 0.8, 0.9), 3.0)
 			# the spindle slides down the thread (the painted one when there is art)
 			var dir := Vector2(x, g) - Vector2(position.x, top)
-			if not BossFx.draw(_fx, fx_id(), "spindle", BossFx.frame_loop(BossFx.row(fx_id(), "spindle"), "fly", anim),
-					Vector2(cx, cy), 64.0, dir.angle(), false, BossFx.MID):
+			if not BossFx.draw_shot(_fx, fx_id(), "spindle", BossFx.frame_loop(BossFx.row(fx_id(), "spindle"), "fly", anim),
+					Vector2(cx, cy), 64.0, dir.angle(), false, BossFx.MID, dir.normalized() * 600.0, BossFx.shot_hue(fx_id(), "spindle"), anim):
 				_fx.draw_circle(Vector2(cx, cy), 16.0, Color(0.8, 1.0, 0.5, 0.9))
 				_fx.draw_circle(Vector2(cx, cy), 8.0, Color.WHITE)
 	if st == "drop_w":

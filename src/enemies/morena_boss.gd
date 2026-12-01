@@ -857,7 +857,8 @@ func _draw_spear_art(x: float, tip: float, k: float, ground_y: float) -> bool:
 		return false
 	if BossFx.span(r, "fall").y > 0 and BossFx.span(r, "fall") != BossFx.span(r, ""):
 		if k < 0.4:
-			return BossFx.draw(_fx, fx_id(), n, BossFx.frame_k(r, "fall", k / 0.4), Vector2(x, tip + 10.0), 190.0)
+			return BossFx.draw_shot(_fx, fx_id(), n, BossFx.frame_k(r, "fall", k / 0.4), Vector2(x, tip + 10.0), 190.0, 0.0, false,
+				BossFx.FOOT, Vector2(0.0, 1200.0), BossFx.shot_hue(fx_id(), n), anim)
 		return BossFx.draw(_fx, fx_id(), n, BossFx.frame_k(r, "hit", (k - 0.4) / 0.6), Vector2(x, ground_y + 8.0), 190.0)
 	var fr := BossFx.frame_k(r, "", k)
 	return BossFx.draw(_fx, fx_id(), n, fr, Vector2(x, ground_y + 8.0), 200.0)

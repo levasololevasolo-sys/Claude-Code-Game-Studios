@@ -18,6 +18,10 @@ var linger: float = 0.35
 var elapsed: float = 0.0
 var hit_done: bool = false
 var world: World
+## Who sent the wave, for the death screen and the run record (like
+## EnemyShot.source_id / source_name). Not Hit.source: the wave stays unparried.
+var source_id: String = ""
+var source_name: String = ""
 ## Hero injected in tests (else world.player).
 var target: Player
 ## Drawn spike strip (DrawnEnemyVisual.fx "karachun"/"spike"), {} = code shapes.
@@ -25,6 +29,20 @@ var _spike: Dictionary = {}
 var _spike_checked: bool = false
 
 ## Current front x.
+func _ready() -> void:
+	add_to_group(OffscreenWarn.GROUP)
+
+## While the front still runs: where it is (OffscreenWarn points an edge arrow
+## at it when it comes from beyond the frame). Null when it has stopped.
+func threat_point() -> Variant:
+	if hit_done or front() == end:
+		return null
+	return Vector2(front(), position.y - spike_h * 0.5)
+
+## The colour of its edge arrow.
+func threat_color() -> Color:
+	return Color("#8fd3f5")
+
 func front() -> float:
 	return FrostRules.wave_front(x0, dir, speed, elapsed, end)
 
@@ -51,6 +69,8 @@ func step(dt: float) -> void:
 	if FrostRules.wave_hits(front(), p.position, position.y, spike_h, half, Player.W):
 		hit_done = true
 		var h := Hit.make(Hit.Kind.PROJECTILE, dmg, front() - dir, 0.0)
+		h.src_id = source_id
+		h.src_name = source_name
 		p.hurt(h)
 
 ## Draws one drawn spike sprite of height hh at sx; false without the sprite.
