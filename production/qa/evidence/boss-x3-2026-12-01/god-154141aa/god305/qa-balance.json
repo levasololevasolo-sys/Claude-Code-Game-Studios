@@ -1,0 +1,304 @@
+[
+  {
+    "boss": "kikimora",
+    "boss_s": 56.4666666666667,
+    "died": false,
+    "dmg": 283.60000038147,
+    "dmg_out": {
+      "FLARE": 656.15,
+      "PROJECTILE": 22.3125,
+      "SLAM": 70.81,
+      "STRIKE:stick": 1563.0885,
+      "WALL": 60.55
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 238.683333333333,
+    "levels": {
+      "aura": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 0,
+    "t_in": 4.78333333333333,
+    "t_out": 299.933333333333,
+    "tier": 1,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 0.85,
+      "id": "stick",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  },
+  {
+    "boss": "likho",
+    "boss_s": 67.1833333333333,
+    "died": false,
+    "dmg": 915.088007926941,
+    "dmg_out": {
+      "DASH": 642.51,
+      "FLARE": 1044.4025,
+      "SLAM": 89.69,
+      "STATUS:steam": 1012.9787,
+      "STRIKE:stick": 2489.77102500011,
+      "TICK": 350.196875
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 254.3,
+    "levels": {
+      "aura": 1,
+      "dash": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 1,
+    "t_in": 321.383333333333,
+    "t_out": 642.866666666667,
+    "tier": 2,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 0.85,
+      "id": "stick",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  },
+  {
+    "boss": "morena",
+    "boss_s": 67.7166666666667,
+    "died": false,
+    "dmg": 1085.407995224,
+    "dmg_out": {
+      "DASH": 765.54,
+      "FLARE": 1811.959375,
+      "SLAM": 25.31,
+      "STATUS:steam": 1023.7555,
+      "STRIKE:ringsword": 3592.5676,
+      "TICK": 456.575625,
+      "WALL": 50.4
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 125.95,
+    "levels": {
+      "aura": 1,
+      "dash": 1,
+      "strike": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 0,
+    "t_in": 670.15,
+    "t_out": 863.816666666667,
+    "tier": 3,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 0.95,
+      "id": "ringsword",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  },
+  {
+    "boss": "gorynych",
+    "boss_s": 124.833333333333,
+    "died": false,
+    "dmg": 1320.32801437378,
+    "dmg_out": {
+      "DASH": 595.9275,
+      "FLARE": 2125.6205,
+      "SLAM": 124.092499237061,
+      "STATUS:steam": 1735.49,
+      "STRIKE:koromyslo": 3727.42550088215,
+      "TICK": 1053.69499988079,
+      "WALL": 70.8
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 279.15,
+    "levels": {
+      "aura": 2,
+      "dash": 1,
+      "flare": 1,
+      "strike": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 1,
+    "t_in": 890.15,
+    "t_out": 1294.13333333333,
+    "tier": 4,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 0.8,
+      "id": "koromyslo",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  },
+  {
+    "boss": "koschei",
+    "boss_s": 121.4,
+    "died": true,
+    "dmg": 1827.2079744339,
+    "dmg_out": {
+      "DASH": 659.26,
+      "FLARE": 2071.7375,
+      "SLAM": 14.0,
+      "STATUS:steam": 1809.5575,
+      "STRIKE:koromyslo": 5668.53664999996,
+      "TICK": 551.769625,
+      "WALL": 37.38
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 230.85,
+    "levels": {
+      "aura": 2,
+      "dash": 1,
+      "flare": 1,
+      "strike": 2
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 1,
+    "t_in": 1315.65,
+    "t_out": 1667.9,
+    "tier": 5,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 0.8,
+      "id": "koromyslo",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  },
+  {
+    "boss": "kikimora",
+    "boss_s": 62.6,
+    "died": false,
+    "dmg": 343.175395727158,
+    "dmg_out": {
+      "FLARE": 169.47,
+      "PROJECTILE": 117.04,
+      "STRIKE:blade": 2068.98,
+      "WALL": 35.08
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 164.366666666667,
+    "levels": {
+      "aura": 1
+    },
+    "max_lair": 100.0,
+    "run": 2,
+    "surica": 0,
+    "t_in": 1694.05,
+    "t_out": 1921.01666666667,
+    "tier": 1,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 1.0,
+      "id": "blade",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  },
+  {
+    "boss": "yaga",
+    "boss_s": 70.5166666666667,
+    "died": false,
+    "dmg": 386.681904792786,
+    "dmg_out": {
+      "FLARE": 973.26545,
+      "PROJECTILE": 38.934,
+      "SLAM": 38.285,
+      "STRIKE:ringsword": 3126.32462500004
+    },
+    "forge": 1,
+    "hp_lair": 100.0,
+    "lair_s": 276.75,
+    "levels": {
+      "aura": 1
+    },
+    "max_lair": 100.0,
+    "run": 2,
+    "surica": 0,
+    "t_in": 1941.78333333333,
+    "t_out": 2289.05,
+    "tier": 2,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 1.0925,
+      "id": "ringsword",
+      "q": 2,
+      "quality_mult": 1.15
+    }
+  },
+  {
+    "boss": "morena",
+    "boss_s": 171.016666666667,
+    "died": false,
+    "dmg": 2344.85826873779,
+    "dmg_out": {
+      "FLARE": 330.88948,
+      "SHARE": 269.1614,
+      "SLAM": 14.0,
+      "STRIKE:koromyslo": 6868.84608000003,
+      "WALL": 8.4
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 237.8,
+    "levels": {
+      "aura": 1,
+      "strike": 2
+    },
+    "max_lair": 100.0,
+    "run": 2,
+    "surica": 1,
+    "t_in": 2306.65,
+    "t_out": 2715.46666666667,
+    "tier": 3,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 0.8,
+      "id": "koromyslo",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  },
+  {
+    "boss": "",
+    "boss_s": -1.0,
+    "died": false,
+    "dmg": 912.096483230591,
+    "dmg_out": {
+      "FLARE": 233.70456,
+      "SHARE": 275.157168734055,
+      "SLAM": 45.2244,
+      "STATUS:gloom": 6.05696,
+      "STRIKE:koromyslo": 1093.66694643003,
+      "WALL": 49.59328
+    },
+    "forge": 0,
+    "hp_lair": -1.0,
+    "lair_s": -1.0,
+    "levels": {},
+    "max_lair": -1.0,
+    "run": 2,
+    "surica": 0,
+    "t_in": 2737.56666666667,
+    "t_out": -1.0,
+    "tier": 4,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 0.8,
+      "id": "koromyslo",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  }
+]
