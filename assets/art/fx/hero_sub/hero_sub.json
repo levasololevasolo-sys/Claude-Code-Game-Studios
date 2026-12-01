@@ -190,14 +190,14 @@
   "path": "res://assets/art/fx/hero_sub/trap_open.png",
   "size": [
    309,
-   77
+   124
   ]
  },
  "trap_shut": {
   "path": "res://assets/art/fx/hero_sub/trap_shut.png",
   "size": [
    309,
-   149
+   124
   ]
  },
  "bell": {
