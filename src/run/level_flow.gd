@@ -23,7 +23,10 @@ var world: World
 var lr: LevelRoom
 var level: Dictionary = {}
 var map: LevelMap
-## Per fork: {room, gates: [{door, sock, trail, rooms, cells}], chosen (-1)}.
+## Per fork: {room, gates: [{door, sock, trail, rooms, cells, seal}], chosen (-1)}.
+## A gate's opening stays sealed (GateSeal) until the hero picks it with the
+## interact button at its door (owner request 2026-12-01: no wandering into a
+## trail by accident); the pick goes through the door with a fade (DoorPassage).
 var forks: Array = []
 ## Per shrine: {room, pos, node, rooms (that must be clear)}.
 var shrines: Array = []
@@ -81,7 +84,11 @@ func setup(p_world: World) -> void:
 			d.position = at
 			d.scale = Vector2.ONE * 0.8
 			add_child(d)
-			gs.append({ "door": d, "sock": String(tr.sock), "trail": ti, "rooms": tr.rooms, "cells": cells, "info": {} })
+			var seal := GateSeal.new()
+			seal.cells = cells
+			seal.cell = lr.cell
+			add_child(seal)
+			gs.append({ "door": d, "sock": String(tr.sock), "trail": ti, "rooms": tr.rooms, "cells": cells, "info": {}, "seal": seal })
 		forks.append({ "room": fr, "gates": gs, "chosen": -1 })
 	var sh: Array = level.shrines
 	for si in sh.size():
@@ -185,6 +192,11 @@ func choose(fi: int, ti: int) -> void:
 	var closed: Array = []
 	for g: Dictionary in f.gates:
 		var d := g.door as Door
+		d.near = false
+		var seal := g.get("seal") as GateSeal
+		if seal and is_instance_valid(seal):
+			seal.queue_free()  # the chosen opening opens; the others get roots below
+		g.erase("seal")
 		if int(g.trail) == ti:
 			d.note = "выбрано"
 			continue
@@ -278,24 +290,21 @@ func _physics_process(dt: float) -> void:
 		var half := get_viewport_rect().size / world.cam.zoom / 2.0
 		if Rect2(world.cam.get_screen_center_position() - half, half * 2.0).has_point(lair_pos - Vector2(0, 60)):
 			map.see_lair()
-	# Gates: gate_seal_cells past a gate's socket inside its trail closes the others.
-	var seal := float(_lv("gate_seal_cells", 3)) * lr.cell
+	if DoorPassage.busy(self):
+		return  # going through a door: no other use, no second press
+	# Gates (owner request 2026-12-01): the nearest open gate door of a fork not
+	# yet chosen shows «E — войти»; the interact button goes through it.
+	var gate := _near_gate(p.position)
 	for fi in forks.size():
-		var f: Dictionary = forks[fi]
-		if int(f.chosen) >= 0 or not gates_set(fi):
-			continue
-		for g: Dictionary in f.gates:
-			if not (cur_room in (g.rooms as Array)):
-				continue
-			var mid := Vector2.ZERO
-			for c: Vector2i in g.cells:
-				mid += (Vector2(c) + Vector2(0.5, 0.5)) * lr.cell
-			mid /= 4.0
-			var d := p.position - Vector2(0, Player.H / 2.0) - mid
-			var past := absf(d.x) if String(g.sock)[0] in ["L", "R"] else d.y
-			if past >= seal:
-				choose(fi, int(g.trail))
-				break
+		for gi in (forks[fi].gates as Array).size():
+			var d := forks[fi].gates[gi].door as Door
+			var n := gate == Vector2i(fi, gi)
+			if n != d.near:
+				d.near = n
+				d.queue_redraw()
+	if gate.x >= 0 and not p.scripted and Input.is_action_just_pressed(&"interact"):
+		enter_gate(gate.x, gate.y)
+		return
 	# Shrines give their reward when their rooms hold no living enemy.
 	for si in shrines.size():
 		var s: Dictionary = shrines[si]
@@ -317,7 +326,8 @@ func _physics_process(dt: float) -> void:
 		lair_door.near = near
 		lair_door.queue_redraw()
 	if near and not p.scripted and Input.is_action_just_pressed(&"interact"):
-		lair_used.emit()
+		# through the door like onto a new level: the lair is built at full black
+		DoorPassage.start(world, p, lair_pos.x, func() -> void: lair_used.emit())
 	# Map button: M / hold View (map_hold_time) opens the full map.
 	if InputMap.has_action(&"map_pad") and Input.is_action_pressed(&"map_pad"):
 		_map_hold += dt
@@ -325,6 +335,85 @@ func _physics_process(dt: float) -> void:
 			open_full_map()
 	else:
 		_map_hold = 0.0
+
+## [fork, gate] of the gate door the feet at `p` stand at, (-1, -1) for none:
+## an open door (signs shown) of a fork not chosen yet, within door_reach in x
+## and 120 px in y; the nearest in x wins.
+func _near_gate(p: Vector2) -> Vector2i:
+	var best := Vector2i(-1, -1)
+	var best_d := INF
+	var reach := Tune.f("door_reach")
+	for fi in forks.size():
+		var f: Dictionary = forks[fi]
+		if int(f.chosen) >= 0 or not gates_set(fi):
+			continue
+		for gi in (f.gates as Array).size():
+			var d := f.gates[gi].door as Door
+			if not d.active:
+				continue
+			var dx := absf(p.x - d.position.x)
+			if dx < reach and absf(p.y - d.position.y) < 120.0 and dx < best_d:
+				best_d = dx
+				best = Vector2i(fi, gi)
+	return best
+
+## Goes through gate `gi` of fork `fi` (the interact button at its door, or a
+## check): the hero steps into the door, the view goes black, the gate is chosen
+## (roots close the others, the trail's reward is set) and the hero stands in the
+## first room of the trail past the opening; then the view comes back.
+func enter_gate(fi: int, gi: int) -> DoorPassage:
+	if fi < 0 or fi >= forks.size() or int(forks[fi].chosen) >= 0 or DoorPassage.busy(self):
+		return null
+	var p := world.player
+	var d := forks[fi].gates[gi].door as Door
+	return DoorPassage.start(world, p, d.position.x, func() -> void: _pass_gate(fi, gi))
+
+## At full black: chooses the gate and puts the hero past its opening.
+func _pass_gate(fi: int, gi: int) -> void:
+	if is_queued_for_deletion() or fi >= forks.size() or int(forks[fi].chosen) >= 0:
+		return
+	var g: Dictionary = forks[fi].gates[gi]
+	choose(fi, int(g.trail))
+	var p := world.player
+	if p == null or not is_instance_valid(p):
+		return
+	var cells: Array[Vector2i] = []
+	cells.assign(g.cells)
+	var ri := int((g.rooms as Array)[0])
+	var past := past_socket(String(g.sock), cells, int(_lv("gate_seal_cells", 3)))
+	p.global_position = lr.cell_floor(lr.stand_near(past, ri))
+	p.velocity = Vector2.ZERO
+	match String(g.sock)[0]:
+		"L":
+			p.face = -1
+		"R":
+			p.face = 1
+	_update_room()
+	if world.cam_follow:
+		world.cam_follow.reset()  # the view snaps to the hero behind the black
+	if world.cam:
+		world.cam.reset_smoothing()
+
+## The cell `depth` cells past the middle of a socket's `cells`, on the far side
+## of the opening (L = left, R = right, T = up, B = down). Pure (tested).
+static func past_socket(sock: String, cells: Array[Vector2i], depth: int) -> Vector2i:
+	if cells.is_empty():
+		return Vector2i.ZERO
+	var mid := Vector2.ZERO
+	for c in cells:
+		mid += Vector2(c)
+	mid /= float(cells.size())
+	var m := Vector2i(roundi(mid.x), roundi(mid.y))
+	match sock.substr(0, 1):
+		"L":
+			return m + Vector2i(-depth, 0)
+		"R":
+			return m + Vector2i(depth, 0)
+		"T":
+			return m + Vector2i(0, -depth)
+		"B":
+			return m + Vector2i(0, depth)
+	return m
 
 func _unhandled_input(ev: InputEvent) -> void:
 	if ev.is_action_pressed(&"map") and _full == null and not get_tree().paused:
@@ -415,6 +504,58 @@ class Shrine:
 		draw_line(Vector2(0, -172), Vector2(0, -180), ink, 3.0)
 		draw_circle(Vector2(0, -182), 3.5, ink)
 
+## A gate's opening before the choice (owner request 2026-12-01): a solid body
+## over the socket cells under a dark Navi haze, so the trail is entered only
+## through the door with the interact button. Freed when the fork is chosen.
+class GateSeal:
+	extends Node2D
+	var cells: Array[Vector2i] = []
+	var cell: float = 40.0
+	var _t: float = 0.0
+
+	func _ready() -> void:
+		z_index = 5
+		var body := StaticBody2D.new()
+		body.collision_layer = 1
+		var shape := CollisionShape2D.new()
+		var rect := RectangleShape2D.new()
+		rect.size = _rect().size
+		shape.shape = rect
+		shape.position = _rect().get_center()
+		body.add_child(shape)
+		add_child(body)
+
+	## The opening's rect, world px.
+	func _rect() -> Rect2:
+		var r := Rect2()
+		for i in cells.size():
+			var cr := Rect2(Vector2(cells[i]) * cell, Vector2.ONE * cell)
+			r = cr if i == 0 else r.merge(cr)
+		return r
+
+	func _process(dt: float) -> void:
+		_t += dt
+		queue_redraw()
+
+	func _draw() -> void:
+		if cells.is_empty():
+			return
+		var r := _rect()
+		draw_rect(r, Color(0.03, 0.03, 0.06, 0.88))
+		var tall := r.size.y >= r.size.x
+		# drifting haze strands along the opening
+		for k in 7:
+			var f := (float(k) + 0.5) / 7.0
+			var w := 0.5 + 0.5 * sin(_t * 1.3 + k * 1.9)
+			var col := Color(0.42, 0.55, 0.72, 0.10 + 0.10 * w)
+			if tall:
+				var x := r.position.x + r.size.x * (0.2 + 0.6 * f) + sin(_t * 0.9 + k) * 4.0
+				draw_line(Vector2(x, r.position.y + 4.0), Vector2(x + sin(_t + k) * 6.0, r.end.y - 4.0), col, 3.0)
+			else:
+				var y := r.position.y + r.size.y * (0.2 + 0.6 * f) + sin(_t * 0.9 + k) * 4.0
+				draw_line(Vector2(r.position.x + 4.0, y), Vector2(r.end.x - 4.0, y + sin(_t + k) * 6.0), col, 3.0)
+		draw_rect(r, Color(0.55, 0.68, 0.85, 0.22 + 0.08 * sin(_t * 2.0)), false, 2.0)
+
 ## Roots growing over a closed gate's opening: a solid body and the vines.
 class Roots:
 	extends Node2D
@@ -444,11 +585,70 @@ class Roots:
 			_t += dt
 			queue_redraw()
 
+	## Owner 2026-11-30: the closed trail read as a flat box of brown stripes.
+	## Now a tangle of ink-outlined roots grows over the gap: thick roots from
+	## the floor and the ceiling that meet and cross, thorns, a dark gap
+	## behind them and moss at the foot. `k` = growth 0..1.
 	func _draw() -> void:
 		var k := clampf(_t / maxf(grow_time, 0.01), 0.0, 1.0)
-		for i in cells.size():
-			var c := Vector2(cells[i]) * cell
-			draw_rect(Rect2(c, Vector2.ONE * cell), Color("#2a1e14", k))
-			for j in 3:
-				var x := c.x + 6.0 + j * 12.0
-				draw_line(Vector2(x, c.y + cell), Vector2(x + 6.0 * sin(i + j), c.y + cell - cell * k), Color("#6b4a2a"), 4.0)
+		if cells.is_empty():
+			return
+		var r := Rect2(Vector2(cells[0]) * cell, Vector2.ONE * cell)
+		for c: Vector2i in cells:
+			r = r.merge(Rect2(Vector2(c) * cell, Vector2.ONE * cell))
+		var ink := Color("#0e0a08")
+		var wood := Color("#5a3b22")
+		var lit := Color("#9a7448")
+		# the dark gap behind, ragged at its sides
+		var back := PackedVector2Array()
+		var n := maxi(int(r.size.y / 20.0), 2)
+		for i in n + 1:
+			var y := r.position.y + r.size.y * i / n
+			back.append(Vector2(r.position.x + 4.0 + 6.0 * _h(i, 1), y))
+		for i in range(n, -1, -1):
+			var y := r.position.y + r.size.y * i / n
+			back.append(Vector2(r.end.x - 4.0 - 6.0 * _h(i, 2), y))
+		draw_colored_polygon(back, Color("#140d09", 0.9 * k))
+		# roots: from the floor up and from the ceiling down, each reaching `k`
+		var count := maxi(int(r.size.x / 16.0), 2) + 1
+		for j in count * 2:
+			var up := j % 2 == 0
+			var x0 := r.position.x + r.size.x * (float(j / 2) + 0.5 + (_h(j, 3) - 0.5) * 0.6) / count
+			var reach := r.size.y * (0.75 + 0.35 * _h(j, 4)) * k
+			var w := 9.0 + 6.0 * _h(j, 5)
+			var sway := (12.0 + 10.0 * _h(j, 6)) * (1.0 if _h(j, 7) < 0.5 else -1.0)
+			var pts := PackedVector2Array()
+			for s in 9:
+				var f := float(s) / 8.0
+				var y := r.end.y - reach * f if up else r.position.y + reach * f
+				pts.append(Vector2(x0 + sin(f * PI * 1.4 + j) * sway * f, y))
+			if reach < 2.0:
+				continue
+			draw_polyline(pts, ink, w + 5.0)
+			draw_polyline(pts, wood, w)
+			var hl := PackedVector2Array()
+			for p: Vector2 in pts:
+				hl.append(p + Vector2(-w * 0.22, 0))
+			draw_polyline(hl, Color(lit, 0.7), maxf(w * 0.25, 2.0))
+			# a thorn or a side shoot every few segments
+			for s in range(2, 8, 2):
+				var p := pts[s]
+				var side := 1.0 if _h(j * 9 + s, 8) < 0.5 else -1.0
+				var tip := p + Vector2(side * (w * 0.5 + 10.0), (-8.0 if up else 8.0))
+				var base_a := p + Vector2(side * w * 0.3, -4.0)
+				var base_b := p + Vector2(side * w * 0.3, 4.0)
+				draw_colored_polygon(PackedVector2Array([base_a - Vector2(side * 2.0, 1.0), tip + Vector2(side * 2.0, 0), base_b + Vector2(-side * 2.0, 1.0)]), ink)
+				draw_colored_polygon(PackedVector2Array([base_a, tip, base_b]), wood)
+		# moss at the foot
+		for i in maxi(int(r.size.x / 10.0), 3):
+			var x := r.position.x + 4.0 + (r.size.x - 8.0) * (float(i) + _h(i, 9)) / maxf(int(r.size.x / 10.0), 3)
+			var mh := (6.0 + 8.0 * _h(i, 10)) * k
+			if mh < 1.0:
+				continue
+			draw_colored_polygon(PackedVector2Array([Vector2(x - 6.0, r.end.y), Vector2(x, r.end.y - mh - 2.0), Vector2(x + 6.0, r.end.y)]), ink)
+			draw_colored_polygon(PackedVector2Array([Vector2(x - 4.0, r.end.y), Vector2(x, r.end.y - mh), Vector2(x + 4.0, r.end.y)]), Color("#4a6a2c"))
+
+	static func _h(a: int, b: int) -> float:
+		var v := (a * 73856093) ^ (b * 19349663)
+		v = (v ^ (v >> 13)) * 1274126177
+		return float(v & 0xffff) / 65535.0
