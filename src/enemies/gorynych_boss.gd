@@ -861,7 +861,41 @@ func _draw_neck(hd: Dictionary, root: Vector2, p: Vector2, side: int, look: int)
 	for i in n:
 		_fx.draw_primitive(PackedVector2Array([top[i], top[i + 1], bot[i + 1], bot[i]]), PackedColorArray([mod, mod, mod, mod]),
 			PackedVector2Array([Vector2(u[i], 0.0), Vector2(u[i + 1], 0.0), Vector2(u[i + 1], 1.0), Vector2(u[i], 1.0)]), tex)
+	_draw_crest(fm, nk, top, bot, bones, mod)
 	return true
+
+## The painted spines (sheets.json forms.head<n>.crest_tex, seamless along X)
+## along the back edge `top` of a neck whose belly edge is `bot`: neck.crest of
+## the neck's height tall there, neck.crest_sink of them sunk into it.
+func _draw_crest(fm: Dictionary, nk: Dictionary, top: PackedVector2Array, bot: PackedVector2Array, bones: PackedVector2Array, mod: Color) -> void:
+	var cp := String(fm.get("crest_tex", ""))
+	if cp == "":
+		return
+	if not _neck_tex.has(cp):
+		_neck_tex[cp] = load(ART_ROOT + cp) as Texture2D if ResourceLoader.exists(ART_ROOT + cp) else null
+	var ct: Texture2D = _neck_tex[cp]
+	if ct == null:
+		return
+	var k := float(nk.get("crest", 0.42))
+	var sink := float(nk.get("crest_sink", 0.3))
+	var n := top.size()
+	var outer := PackedVector2Array()
+	var inner := PackedVector2Array()
+	outer.resize(n)
+	inner.resize(n)
+	var h0 := 0.0
+	for i in n:
+		var across := top[i] - bot[i]
+		var h := across.length() * k
+		var up := across / maxf(across.length(), 0.001)
+		outer[i] = top[i] + up * h * (1.0 - sink)
+		inner[i] = top[i] - up * h * sink
+		h0 = maxf(h0, h)
+	var cw := maxf(float(ct.get_width()) * h0 / maxf(float(ct.get_height()), 1.0), 1.0)
+	var u := neck_u(bones, cw)
+	for i in n - 1:
+		_fx.draw_primitive(PackedVector2Array([outer[i], outer[i + 1], inner[i + 1], inner[i]]), PackedColorArray([mod, mod, mod, mod]),
+			PackedVector2Array([Vector2(u[i], 0.0), Vector2(u[i + 1], 0.0), Vector2(u[i + 1], 1.0), Vector2(u[i], 1.0)]), ct)
 
 static func _skin(look: int) -> Color:
 	match look:

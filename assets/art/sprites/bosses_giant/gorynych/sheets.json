@@ -310,6 +310,7 @@
     }
    },
    "cell_h": 283,
+   "crest_tex": "crest1.png",
    "foot": 0.55,
    "h": 180,
    "neck_tex": "neck1.png"
@@ -687,6 +688,7 @@
     }
    },
    "cell_h": 283,
+   "crest_tex": "crest2.png",
    "foot": 0.55,
    "h": 180,
    "neck_tex": "neck2.png"
@@ -1082,6 +1084,7 @@
     }
    },
    "cell_h": 300,
+   "crest_tex": "crest3.png",
    "foot": 0.55,
    "h": 180,
    "neck_tex": "neck3.png"
@@ -1092,6 +1095,8 @@
   "breath": 0.05,
   "breath_speed": 1.7,
   "collar": 0.0,
+  "crest": 0.42,
+  "crest_sink": 0.3,
   "flare": 0.9,
   "flare_len": 0.2,
   "recoil": 70.0,
