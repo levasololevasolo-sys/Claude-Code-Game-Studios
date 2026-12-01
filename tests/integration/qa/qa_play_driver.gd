@@ -655,7 +655,7 @@ func _fight(p: Player) -> void:
 	var fight_s := (_game_frames - _room_frame) / 60.0
 	if d.phase == "level":
 		pass
-	elif fight_s > 90.0 and not _assist_done:
+	elif fight_s > (Q_LAIR_ASSIST_S if _in_lair() else 90.0) and not _assist_done:
 		_assist_done = true
 		_assist_mark("room fight > 90 s in %s" % _room_name)
 		_note("ASSIST: killing the rest after 90 s in %s (%d alive)" % [_room_name, d.alive_enemies()])
@@ -664,7 +664,7 @@ func _fight(p: Player) -> void:
 				_note("  alive: %s st=%s asleep=%s pos=(%d,%d) hp=%d" % [x.kind_id, x.st, x.asleep, x.position.x, x.position.y, x.hp])
 				x.hurt(Hit.make(Hit.Kind.STRIKE, 1.0e6, x.position.x, 0.0))  # from its own x: no front shield
 		return
-	if d.phase != "level" and fight_s > 60.0 and int(_anom.get("ROOM_SLOW_" + _room_name, 0)) == 0:
+	if d.phase != "level" and fight_s > (Q_LAIR_ASSIST_S * 0.7 if _in_lair() else 60.0) and int(_anom.get("ROOM_SLOW_" + _room_name, 0)) == 0:
 		_anom["ROOM_SLOW_" + _room_name] = 1
 		_anomaly("ROOM_SLOW", "%s fight > 60 s, %d alive" % [_room_name, d.alive_enemies()])
 	if e == null:
@@ -729,6 +729,15 @@ func _fight(p: Player) -> void:
 		_tap(KEY_L)
 	_dodge_step(p)
 	_unstick(p)
+
+## Seconds of a boss fight before the bot's assist kills the rest. Boss x3
+## (2026-12-01): bosses have x1.5 hp, so the room's 90 s cut 10 of 71 god boss
+## fights short (Кощей 4 of 8) and hid their real length.
+const Q_LAIR_ASSIST_S: float = 300.0
+
+## True in a boss lair (its room layout says so).
+func _in_lair() -> bool:
+	return world != null and world.room != null and bool(world.room.layout.get("lair", false))
 
 ## --qa-facetank in a lair: stand at the boss's open spot and mash attack (up
 ## when it is above), never dodging, dashing or jumping. After 300 s the rest is
