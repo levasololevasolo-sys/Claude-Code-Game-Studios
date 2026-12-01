@@ -100,6 +100,48 @@ func build(vis: Dictionary, ground: float, top: float) -> void:
 		rays.z_index = maxi(rz - 1, 0)
 		add_child(rays)
 		move_child(rays, rz)
+	_mist(vis, ground, fog, layers.size())
+
+## Mist veil in front of every painted layer and behind the room (owner
+## 2026-12-01, approved visual mock-up): the style's fog colour rises from the
+## floor, so the backdrop recedes and the play layer reads in front of it.
+## visuals.json "mist" {h, a, lift}, a style's own "mist" over it; a = 0 is off.
+func _mist(vis: Dictionary, ground: float, fog: Color, z: int) -> void:
+	var cfg := mist_cfg(Tune.table("visuals").get("mist", {}), vis.get("mist", {}))
+	if float(cfg.get("a", 0.0)) <= 0.0:
+		return
+	var h := float(cfg.get("h", 420.0))
+	var spr := Sprite2D.new()
+	spr.texture = mist_texture(fog, float(cfg.a))
+	spr.centered = false
+	spr.z_index = z
+	spr.position = Vector2(-MIST_HALF_W, ground - h + float(cfg.get("lift", 0.0)))
+	spr.scale = Vector2(MIST_HALF_W * 2.0 / 4.0, h / 64.0)
+	add_child(spr)
+
+## Half width of the mist quad, world px (wider than any level).
+const MIST_HALF_W: float = 60000.0
+
+## The global mist config with a style's own keys over it. Pure.
+static func mist_cfg(base: Variant, own: Variant) -> Dictionary:
+	var out: Dictionary = (base as Dictionary).duplicate() if base is Dictionary else {}
+	if own is Dictionary:
+		out.merge(own as Dictionary, true)
+	return out
+
+## 4x64 vertical gradient: `fog` clear at the top, alpha `a` at the bottom.
+static func mist_texture(fog: Color, a: float) -> GradientTexture2D:
+	var g := Gradient.new()
+	g.set_color(0, Color(fog, 0.0))
+	g.set_color(1, Color(fog, a))
+	g.add_point(0.5, Color(fog, a * 0.5))
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.width = 4
+	t.height = 64
+	t.fill_from = Vector2(0, 0)
+	t.fill_to = Vector2(0, 1)
+	return t
 
 ## Grades a painted layer with `grade` (the style's resolved grade: layer_grade,
 ## the look and the time of day; А-2 quiet background) under the layer's own
