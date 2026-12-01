@@ -18,7 +18,8 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 # sheet file -> [(name or None to skip, long side px, adjust)], left to right.
-# adjust = (value mult, saturation mult) or None.
+# adjust = (value mult, saturation mult) or None; an optional 4th = degrees to
+# turn the cut piece (PIL, counter-clockwise).
 SHEETS = {
     "v2_koschei.png": [("koschei_egg_whole", 64, None), ("koschei_egg", 72, None), ("koschei_needle_whole", 128, None),
                        ("koschei_needle_broken", 128, None), ("koschei_dust", 160, None)],
@@ -29,6 +30,11 @@ SHEETS = {
     "fin_kikimora.png": [(None, 0, None), ("kikimora_slime", 220, (0.55, 0.55)), ("kikimora_reeds", 240, (0.7, 0.7))],
     "fin_gorynych.png": [(None, 0, None), ("gorynych_torch", 160, (0.8, 0.8)), (None, 0, None)],
     "fin_morena.png": [(None, 0, None), (None, 0, None), ("morena_sprouts", 120, (0.75, 0.6))],
+    # Яга «Сама в печь» (art-requests/boss-intro-finishers, PC 2026-12-01): the oven
+    # stands 150 px in game, the brand 55 px
+    "yaga_oven.png": [("yaga_oven", 380, (0.9, 0.9))],
+    # drawn upright; turned to lie flame forward (+x) like the other held props
+    "yaga_brand.png": [("yaga_brand", 150, None, -90)],
 }
 
 
@@ -119,7 +125,9 @@ def main(src: str, out: str) -> None:
         rgb, a = dehalo(np.clip(rgb, 0, 255), a)
         comps = components(a)
         print(sheet, "objects", len(comps))
-        for mask, (name, size, adj) in zip(comps, items):
+        for mask, it in zip(comps, items):
+            name, size, adj = it[:3]
+            turn = it[3] if len(it) > 3 else 0
             if name is None:
                 continue
             rgba = np.dstack([rgb, np.where(mask, a, 0.0) * 255.0]).clip(0, 255).astype(np.uint8)
@@ -129,6 +137,8 @@ def main(src: str, out: str) -> None:
             img = img.resize((max(1, round(img.width * k)), max(1, round(img.height * k))), Image.LANCZOS)
             if adj:
                 img = adjust(img, *adj)
+            if turn:
+                img = img.rotate(turn, expand=True)
             img.save(f"{out}/{name}.png")
             print("  ", name, img.size)
 
