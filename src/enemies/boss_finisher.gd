@@ -101,6 +101,19 @@ var _bus_db: Dictionary = {}
 var _freeze_t: float = 0.0
 var _duck_tw: Tween
 var _froze: bool = false
+## FinisherCine: the boss's dissolve material (on from the first blow), real
+## seconds since the last blow (99 = none yet), the scene clock speed of this
+## tick, bits still owed by the dissolve, and the wind-ups already whooshed.
+var _cine_mat: ShaderMaterial
+var _since_blow: float = 99.0
+## Real seconds since the last blow outside the freeze-frame (the recoil).
+var _since_move: float = 99.0
+var _warp: float = 1.0
+var _emit_acc: float = 0.0
+var _whooshed: Dictionary = {}
+var _dissolve_said: bool = false
+## The boss's own-material drawings (its rim light): faded out with the dissolve.
+var _own_mat: Array[CanvasItem] = []
 
 # ---------------- pure rules (tests/unit/enemies/boss_finisher_test.gd) ----------------
 
@@ -108,6 +121,9 @@ var _froze: bool = false
 ## A boss without a row gets the defaults and style "generic". Pure on `tbl`.
 static func row_for(tbl: Dictionary, id: String) -> Dictionary:
 	var out: Dictionary = (tbl.get("defaults", {}) as Dictionary).duplicate(true)
+	# FinisherCine reads the boss's "cine" over these (FinisherCine.val).
+	out["cine_defaults"] = out.get("cine", {})
+	out.erase("cine")
 	var own: Variant = tbl.get(id, null)
 	if own is Dictionary:
 		out.merge((own as Dictionary).duplicate(true), true)
@@ -373,7 +389,7 @@ func _physics_process(dt: float) -> void:
 			_tick_wait(dt)
 		"play":
 			_tick_play(dt)
-	_tick_parts(dt)
+	_tick_parts(dt * (_warp if state == "play" else 1.0))
 	queue_redraw()
 	_glow.queue_redraw()
 	_ui.queue_redraw()
@@ -418,11 +434,16 @@ func begin() -> void:
 		p.fake = {}
 		p.inv = maxf(p.inv, 999.0)
 		p.velocity = Vector2.ZERO
+		# The fight is over: frost and an ice block from her last blows thaw
+		# (Морена froze the hero into the whole scene, film 2026-12-01).
+		p.frost = 0
+		p.frozen_t = 0.0
 		_hero_from = p.position.x
 		_floor_y = p.position.y
 	if _world:
 		if _world.cam:
 			_zoom0 = _world.cam.zoom
+			_world.cam_zoom_hold = true
 		# The HUD hides while a scene node is in the tree (World._physics_process).
 		_scene_prev = _world.scene_node
 		_world.scene_node = self
@@ -435,15 +456,33 @@ func begin() -> void:
 	silence_all(float(row.get("silence_in", 0.35)))
 
 func _tick_play(dt: float) -> void:
+	_since_blow += dt
 	if _freeze_t > 0.0:
-		# БС-3: the lubok freeze-frame — the scene clock and the world wait.
+		# БС-3: the lubok freeze-frame — the scene clock and the world wait
+		# (the flash of the blow plays out over it; the recoil waits).
 		_freeze_t -= dt
+		if _cine_mat:
+			_cine_mat.set_shader_parameter("flash", FinisherCine.recoil(_since_blow, float(FinisherCine.val(row, "recoil_time", 0.55))).z * float(FinisherCine.val(row, "white", 0.85)))
 		if _world:
 			_world.request_hitstop(maxf(_freeze_t, 0.0) + 0.02)
 		return
+	_since_move += dt
+	var beats: Dictionary = row.get("beats", {})
+	var strikes := FinisherCine.strike_times(beats)
+	var pre := float(FinisherCine.val(row, "pre", 0.45))
+	# FinisherCine: the wind-up runs slow, the rest at speed.
+	_warp = FinisherCine.warp(t, strikes, pre, float(FinisherCine.val(row, "slow", 0.3)))
+	if _warp < 1.0 and _world:
+		_world.request_slow(_warp, 0.05)
+	dt *= _warp
+	for s in strikes:
+		if t >= s - pre and not _whooshed.has(s):
+			_whooshed[s] = true
+			var ws := String(FinisherCine.val(row, "windup_sfx", ""))
+			if ws != "" and t < s:
+				Audio.play(StringName(ws))
 	var before := t
 	t += dt
-	var beats: Dictionary = row.get("beats", {})
 	var end := float(beats.get("end", 4.0))
 	var bars := float(row.get("bars_in", 0.35))
 	# Skip: interact again after skip_after (real players only).
@@ -459,12 +498,15 @@ func _tick_play(dt: float) -> void:
 	var burst := float(beats.get("burst", end))
 	death_k = death_progress(t, burst, float(row.get("fade", 0.9)), float(row.get("kneel_k", 0.5)))
 	boss_alpha = body_alpha(t, burst, float(row.get("fade", 0.9)))
+	_tick_cine(dt, burst)
 	_tick_style(dt)
 	_impact_t += dt
 	if _world and _world.cam:
 		var z := zoom_at(t, float(row.get("zoom", 1.4)), float(row.get("zoom_in", 0.6)), end, bars)
-		# A small push in on each blow, eased back.
-		z *= 1.0 + 0.05 * clampf(1.0 - _impact_t / 0.6, 0.0, 1.0)
+		# FinisherCine: pushed in over the wind-up, a punch on each blow.
+		var first := strikes[0] if not strikes.is_empty() else end
+		var push := FinisherCine.push_k(t, first, pre, burst, float(FinisherCine.val(row, "push_hold", 0.5)), float(FinisherCine.val(row, "push_back", 1.0)))
+		z = FinisherCine.zoom(z, float(row.get("zoom", 1.4)), float(FinisherCine.val(row, "zoom_strike", 1.85)), push, _since_blow, float(FinisherCine.val(row, "punch", 0.1)))
 		_world.cam.zoom = _zoom0 * z
 	if t >= end + bars:
 		_finish()
@@ -528,6 +570,7 @@ func _finish() -> void:
 	if _world:
 		if _world.cam:
 			_world.cam.zoom = _zoom0
+			_world.cam_zoom_hold = false
 		if _world.scene_node == self:
 			_world.scene_node = _scene_prev if is_instance_valid(_scene_prev) else null
 	var p := _hero()
@@ -545,6 +588,105 @@ func _finish() -> void:
 	if boss and is_instance_valid(boss):
 		boss.on_finisher_done()
 	queue_free()
+
+# ---------------- film direction (FinisherCine) ----------------
+
+## Render-rate camera: after World._process placed the follow camera, lean it
+## from the hero toward the blow (`focus` of the way), eased in with the
+## scene's zoom and back out after the end.
+func _process(_dt: float) -> void:
+	if state != "play" or _world == null or _world.cam == null:
+		return
+	var p := _hero()
+	if p == null:
+		return
+	var beats: Dictionary = row.get("beats", {})
+	var end := float(beats.get("end", 4.0))
+	var bars := float(row.get("bars_in", 0.35))
+	var k := clampf(t / maxf(float(row.get("zoom_in", 0.6)), 0.01), 0.0, 1.0)
+	if t > end:
+		k = minf(k, 1.0 - clampf((t - end) / maxf(bars, 0.01), 0.0, 1.0))
+	k = k * k * (3.0 - 2.0 * k)
+	var focus := p.global_position.lerp(_world.to_global(_target()), float(FinisherCine.val(row, "focus", 0.55)))
+	focus.y -= _hh() * float(FinisherCine.val(row, "lift_k", 0.1))
+	var cam := _world.cam
+	cam.global_position = cam.global_position.lerp(focus, k)
+
+## The blow: the dissolve material goes on (the boss flashes and recoils
+## through it), the low boom under the blow's own sound.
+func _on_blow() -> void:
+	_since_blow = 0.0
+	_since_move = 0.0
+	if boss and is_instance_valid(boss) and _cine_mat == null:
+		_cine_mat = FinisherCine.dissolve_material(row, _world.to_global(_body_c()) if _world else _body_c(), _bh())
+		_own_mat = FinisherCine.wear(boss, _cine_mat)
+	var bs := String(FinisherCine.val(row, "boom_sfx", ""))
+	if bs != "":
+		Audio.play(StringName(bs))
+
+## Per tick: the boss's recoil and white flash after a blow, the dissolve
+## after the burst and the bits leaving the dissolving body.
+func _tick_cine(dt: float, burst: float) -> void:
+	if boss == null or not is_instance_valid(boss):
+		return
+	var recoil_t := float(FinisherCine.val(row, "recoil_time", 0.55))
+	var rc := FinisherCine.recoil(_since_move, recoil_t)
+	rc.z = FinisherCine.recoil(_since_blow, recoil_t).z
+	var lean := deg_to_rad(float(FinisherCine.val(row, "recoil_deg", 8.0)))
+	boss.rotation = -_side() * (lean * rc.x + lean * 0.25 * rc.y)
+	if _cine_mat == null:
+		return
+	_cine_mat.set_shader_parameter("flash", rc.z * float(FinisherCine.val(row, "white", 0.85)))
+	var dtime := float(FinisherCine.val(row, "dissolve", 1.3))
+	var dk := FinisherCine.dissolve_k(t, burst, dtime)
+	_cine_mat.set_shader_parameter("progress", dk)
+	for ci in _own_mat:
+		if is_instance_valid(ci):
+			ci.modulate.a = 1.0 - clampf(dk * 2.5, 0.0, 1.0)
+	if dk > 0.0:
+		# The body is gone when the dissolve is done (not faded under it).
+		boss_alpha = 1.0 if dk < 0.999 else 0.0
+		if not _dissolve_said:
+			_dissolve_said = true
+			var ds := String(FinisherCine.val(row, "dissolve_sfx", ""))
+			if ds != "":
+				Audio.play(StringName(ds))
+		if dk < 1.0:
+			_emit_acc += dt * float(FinisherCine.val(row, "emit", 70.0)) / maxf(dtime, 0.1)
+			_emit_bits(dk)
+
+## Bits of the boss's own matter leave the dissolving edge: spread over the
+## body box, biased to where the sweep (`dir`) is.
+func _emit_bits(dk: float) -> void:
+	var kind := String(FinisherCine.val(row, "emit_kind", "ember"))
+	var d: Array = FinisherCine.val(row, "dir", [0, -1])
+	var dv := Vector2(float(d[0]), float(d[1])).normalized()
+	var cols: Array = FinisherCine.val(row, "emit_cols", [0, 1])
+	var c := _body_c()
+	while _emit_acc >= 1.0:
+		_emit_acc -= 1.0
+		# the sweep front: -0.5 .. 0.5 of the body along dir
+		var front := (dk - 0.5) * float(FinisherCine.val(row, "dir_mix", 0.45))
+		var at := c + dv * front * _bh() + Vector2(_rng.randf_range(-0.42, 0.42) * _bw(), _rng.randf_range(-0.45, 0.45) * _bh() * (1.0 - absf(dv.y) * 0.6))
+		var col := _col(int(cols[_rng.randi() % cols.size()]))
+		match kind:
+			"ember":
+				_spawn(at, Vector2(_rng.randf_range(-40, 40), -_rng.randf_range(60, 200)), _rng.randf_range(0.6, 1.3), col, _rng.randf_range(1.5, 3.0), -40.0, "ember")
+			"drop":
+				_spawn(at, Vector2(_rng.randf_range(-60, 60), _rng.randf_range(-80, 40)), _rng.randf_range(0.6, 1.1), col, _rng.randf_range(2.0, 3.5), 900.0, "drop")
+			"dust":
+				_spawn(at, Vector2(_side() * -_rng.randf_range(10, 70), -_rng.randf_range(10, 60)), _rng.randf_range(0.9, 1.8), col, _rng.randf_range(1.5, 3.0), 60.0, "dust")
+			"flake":
+				_spawn(at, Vector2(_side() * -_rng.randf_range(60, 200), -_rng.randf_range(20, 90)), _rng.randf_range(0.8, 1.6), Color(col, 0.9), _rng.randf_range(1.5, 2.8), 20.0, "flake")
+			"chip":
+				_spawn(at, Vector2(_rng.randf_range(-90, 90), -_rng.randf_range(40, 200)), _rng.randf_range(0.7, 1.2), col, _rng.randf_range(2.0, 4.0), 900.0, "chip")
+			"leaf":
+				var pt := { "p": at, "v": Vector2(_side() * -_rng.randf_range(20, 120), -_rng.randf_range(20, 120)), "life": _rng.randf_range(1.2, 2.2), "max": 2.2, "col": col,
+					"r": _rng.randf_range(5.0, 9.0), "g": 240.0, "kind": "leaf", "rot": _rng.randf() * TAU }
+				if parts.size() < 320:
+					parts.append(pt)
+			_:
+				_spawn(at, Vector2(_rng.randf_range(-40, 40), -_rng.randf_range(40, 120)), 1.0, col, 2.0, 0.0, kind)
 
 # ---------------- holding ----------------
 
@@ -625,6 +767,7 @@ func _fire(beat: String, skipping: bool) -> void:
 		_swing = 4 if String(row.get("style", "generic")) in ["heads", "spring", "generic", "blizzard", "lids", "splinter", "feather"] else 0
 		_impact_t = 0.0
 		_impact_at = _target()
+		_on_blow()
 		if _world:
 			_world.request_hitstop(float(row.get("hitstop", 0.15)))
 			_world.add_shake(float(row.get("shake", 10.0)))
@@ -645,6 +788,8 @@ func _prop_style() -> void:
 		"heads":
 			pass
 		"needle":
+			_hold("prop")
+		"oven":
 			_hold("prop")
 
 func _crack_style() -> void:
@@ -680,6 +825,11 @@ func _strike_style(beat: String) -> void:
 				"spin": _rng.randf_range(-5, 5) * -_side(), "t": 0.0, "n": n, "rest": false })
 			_seared.append({ "n": n, "t": t })
 			_glow_ring(neck, 14, 160.0, _col(0))
+		"oven":
+			# The brand goes into her: fire takes her rags, sparks off the blow.
+			_glow_ring(tg, 22, 240.0, _col(0))
+			for i in 24:
+				_spawn(tg + Vector2(_rng.randf_range(-20, 20), _rng.randf_range(-30, 30)), Vector2(_rng.randf_range(-80, 80), -_rng.randf_range(60, 220)), _rng.randf_range(0.6, 1.2), _col(i % 2), 2.0, -40.0, "ember")
 		"needle":
 			_hold("needle_broken")
 			_glow_ring(_hand(), 16, 160.0, _col(1))
@@ -727,6 +877,16 @@ func _burst_style() -> void:
 			for i in 24:
 				_spawn(_body_c() + Vector2(_rng.randf_range(-40, 40), _rng.randf_range(-60, 40)), Vector2.from_angle(_rng.randf_range(-PI, 0)) * _rng.randf_range(30, 140),
 					1.4, _col(i % 2), 2.0, -30.0, "ember")
+		"oven":
+			_hold("")
+			# Soot and smoke go up the chimney of the sky; her crows scatter.
+			for i in 40:
+				_spawn(_body_c() + Vector2(_rng.randf_range(-40, 40), _rng.randf_range(-60, 40)), Vector2(_rng.randf_range(-40, 40), -_rng.randf_range(40, 140)),
+					_rng.randf_range(1.2, 2.2), Color(_col(2), 0.8), _rng.randf_range(3.0, 6.0), -20.0, "dust")
+			for i in 12:
+				var pt := { "p": _body_c() + Vector2(_rng.randf_range(-30, 30), _rng.randf_range(-50, 10)), "v": Vector2(_rng.randf_range(-260, 260), -_rng.randf_range(120, 300)),
+					"life": _rng.randf_range(1.4, 2.2), "max": 2.2, "col": _col(3), "r": _rng.randf_range(7.0, 11.0), "g": 200.0, "kind": "leaf", "rot": _rng.randf() * TAU }
+				parts.append(pt)
 		"blizzard", "lids", "splinter", "feather":
 			_mb_burst()
 		"spring":
@@ -755,6 +915,15 @@ func _tick_style(dt: float) -> void:
 			# Hold the stone up to the eye and look at her through the hole.
 			if t >= prop_t and t < float(beats.get("burst", strike + 0.2)):
 				_aim(lerpf(0.0, -0.25, clampf((t - prop_t) / 0.6, 0.0, 1.0)))
+		"oven":
+			if t >= prop_t and t < strike:
+				# The brand high over the shoulder, brought down onto her before the blow.
+				var k := clampf((t - (strike - 0.5)) / 0.45, 0.0, 1.0)
+				var to := _target() - _hand()
+				# The brand art stands upright (flame up), so its axis is the aim + 90°.
+				_aim(lerpf(deg_to_rad(20.0), atan2(to.y, absf(to.x)) + PI * 0.5, k * k))
+				if _rng.randf() < dt * 10.0:
+					_spawn(_held_point(Vector2(0.5, 0.1)), Vector2(_rng.randf_range(-10, 10), -_rng.randf_range(30, 60)), 0.8, _col(_rng.randi() % 2), 1.6, -20.0, "ember")
 		"stake":
 			if t >= prop_t and t < strike:
 				# Low at the hip, tip up; turns toward the eye before the blow.
@@ -1490,6 +1659,7 @@ func _draw_screen() -> void:
 			var a := TAU * i / 8.0 + 0.2
 			var r0 := 40.0 + 10.0 * float(i % 2)
 			_screen.draw_line(hit_c + Vector2.from_angle(a) * r0, hit_c + Vector2.from_angle(a) * (r0 + 70.0 * ik), Color(_col(1), 0.35 * ik), 2.0)
+	_draw_cine(vs, beats)
 	_screen.draw_rect(Rect2(0, 0, vs.x, bh), Color.BLACK)
 	_screen.draw_rect(Rect2(0, vs.y - bh, vs.x, bh), Color.BLACK)
 	if _freeze_t > 0.0:
@@ -1513,6 +1683,54 @@ func _draw_screen() -> void:
 	if not bool(_saved.get("scripted", false)) and t >= float(row.get("skip_after", 1.0)) and t < end:
 		_screen.draw_string(font, Vector2(vs.x - 260, vs.y - bh * 0.35), Loc.t("[E] пропустить"), HORIZONTAL_ALIGNMENT_RIGHT, 240, UiFont.px(16), Color(0.8, 0.8, 0.8, 0.45 * bk))
 
+
+## FinisherCine on screen: the vignette that closes in over the wind-up,
+## speed lines rushing into the point of the blow while the clock is slow,
+## and the blow's flash (a white core, then the boss's colour), scaled by the
+## player's flash setting.
+func _draw_cine(vs: Vector2, beats: Dictionary) -> void:
+	var strikes := FinisherCine.strike_times(beats)
+	if strikes.is_empty():
+		return
+	var pre := float(FinisherCine.val(row, "pre", 0.45))
+	var burst := float(beats.get("burst", strikes[-1]))
+	var push := FinisherCine.push_k(t, strikes[0], pre, burst, float(FinisherCine.val(row, "push_hold", 0.5)), float(FinisherCine.val(row, "push_back", 1.0)))
+	var hit_c := get_viewport().get_canvas_transform() * _target()
+	# Vignette: dark corners closing in with the push.
+	var va := float(FinisherCine.val(row, "vignette", 0.5)) * push
+	if va > 0.01:
+		var ring := 18
+		for i in ring:
+			var a0 := TAU * float(i) / ring
+			var a1 := TAU * float(i + 1) / ring
+			var r_in := vs.length() * 0.36
+			var r_out := vs.length() * 0.75
+			var cc := vs * 0.5
+			_screen.draw_polygon(PackedVector2Array([cc + Vector2.from_angle(a0) * r_in, cc + Vector2.from_angle(a1) * r_in, cc + Vector2.from_angle(a1) * r_out, cc + Vector2.from_angle(a0) * r_out]),
+				PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, va), Color(0, 0, 0, va)]))
+	# Speed lines into the blow while the wind-up runs slow.
+	if _warp < 1.0:
+		var n := int(FinisherCine.val(row, "lines", 22))
+		var lc := _col(int(FinisherCine.val(row, "line_col", 3)))
+		var seed_t := int(t * 30.0)
+		var lr := RandomNumberGenerator.new()
+		lr.seed = seed_t
+		for i in n:
+			var a := TAU * float(i) / n + lr.randf_range(-0.12, 0.12)
+			var r0 := vs.y * lr.randf_range(0.3, 0.42)
+			var r1 := r0 + vs.y * lr.randf_range(0.25, 0.6)
+			_screen.draw_line(hit_c + Vector2.from_angle(a) * r0, hit_c + Vector2.from_angle(a) * r1, Color(lc, 0.22), lr.randf_range(1.5, 4.0))
+	# The blow's flash.
+	var fl := FinisherCine.flash_at(_since_blow, float(FinisherCine.val(row, "core_time", 0.05)), float(FinisherCine.val(row, "flash_time", 0.28)),
+		float(FinisherCine.val(row, "flash_a", 0.6)) * GameSettings.flash_k)
+	if fl.y > 0.001:
+		_screen.draw_rect(Rect2(Vector2.ZERO, vs), Color(_col(int(FinisherCine.val(row, "flash_col", 0))), fl.y * 0.6))
+	if fl.x > 0.001:
+		_screen.draw_rect(Rect2(Vector2.ZERO, vs), Color(1, 1, 1, fl.x))
+	# A bright ring at the point of the blow.
+	var rk := clampf(_since_blow / 0.3, 0.0, 1.0)
+	if rk < 1.0:
+		_screen.draw_arc(hit_c, 30.0 + 260.0 * rk, 0.0, TAU, 48, Color(Color("#fff4d8"), 0.8 * (1.0 - rk)), 10.0 * (1.0 - rk) + 1.0)
 
 ## БС-3: the lubok freeze-frame over the frozen game image: a warm paper
 ## grade, a halftone screen and the ink-and-ochre frame, the title in a plaque.

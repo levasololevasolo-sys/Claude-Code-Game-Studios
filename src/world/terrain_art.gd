@@ -61,10 +61,28 @@ static func edge_set(spec: Dictionary) -> Dictionary:
 		return {}
 	return {"tex": texs, "surface": float(spec.get("edge_surface", 0.0)), "scale": float(spec.get("edge_scale", 0.5))}
 
+## The location's level_backdrop.json block for a single room (arena, prologue):
+## when it names an earth_tex the ground body is that painted earth (stub hunt
+## 2026-12-01 Н9: a flat dark band under the arena floor), drawn on a child
+## with the earth_fill shader; its edge_tex become the rims.
+var arena_earth: Dictionary = {}
+var _earth_node: Node2D
+
 func _ready() -> void:
 	z_index = -1
 	if tiles.is_empty():
 		tiles = tile_set(t)
+	if not arena_earth.is_empty():
+		if edge.is_empty():
+			edge = edge_set(arena_earth)
+		var tex := String(arena_earth.get("earth_tex", ""))
+		if tex != "" and ResourceLoader.exists(tex):
+			_earth_node = Node2D.new()
+			_earth_node.name = "Earth"
+			_earth_node.z_index = -1
+			_earth_node.material = LevelArt.earth_material(arena_earth)
+			_earth_node.draw.connect(_draw_earth)
+			add_child(_earth_node)
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	var m := ShaderMaterial.new()
 	m.shader = load(SHADER_PATH) as Shader
@@ -78,12 +96,24 @@ func _c(key: String, def: String) -> Color:
 func _h(i: int, salt: int) -> float:
 	return Room._h(i, salt)
 
+## Painted earth body of the ground band and the solids (on _earth_node): a
+## grey ramp that only darkens the art with depth.
+func _draw_earth() -> void:
+	var w: float = float(layout.get("w", 2000.0))
+	var dark := Color(1, 1, 1).darkened(float(arena_earth.get("earth_tex_dark", 0.25)) + 0.3)
+	_earth_node.draw_polygon(PackedVector2Array([Vector2(-200.0, ground), Vector2(w + 200.0, ground), Vector2(w + 200.0, ground + 600.0), Vector2(-200.0, ground + 600.0)]),
+		PackedColorArray([Color.WHITE, Color.WHITE, dark, dark]))
+	for r: Rect2 in layout.get("solids", []):
+		_earth_node.draw_rect(r, Color.WHITE)
+
 func _draw() -> void:
 	var w: float = float(layout.get("w", 2000.0))
-	_body(Rect2(-200.0, ground, w + 400.0, 420.0), _c("body", "#2c2530"), _c("body_bottom", "#120f18"), 260.0)
+	if _earth_node == null:
+		_body(Rect2(-200.0, ground, w + 400.0, 420.0), _c("body", "#2c2530"), _c("body_bottom", "#120f18"), 260.0)
 	_rim(-200.0, w + 200.0, ground, 1)
 	for r: Rect2 in layout.get("solids", []):
-		_body(r, _c("solid", "#3a2e30"), _c("body_bottom", "#120f18"), r.size.y)
+		if _earth_node == null:
+			_body(r, _c("solid", "#3a2e30"), _c("body_bottom", "#120f18"), r.size.y)
 		# darker sides so columns read as volume
 		draw_rect(Rect2(r.position.x, r.position.y, 5.0, r.size.y), Color(0, 0, 0, 0.25))
 		draw_rect(Rect2(r.end.x - 5.0, r.position.y, 5.0, r.size.y), Color(0, 0, 0, 0.35))

@@ -54,11 +54,14 @@ func _run() -> void:
 	var tier := 1
 	_w.tier = tier
 	var t := LevelGen.with_encounters(LevelGen.with_seals(LevelGen.tuning_for(Tune.data), Tune.table("artifacts"), tier), Tune.table(EncounterRunner.TABLE))
-	# A seed whose level has a secret pocket wall (for the hint shot).
+	# A seed whose level has a secret pocket wall (for the hint shot) and a
+	# room with a hollow to flood (water stands only in hollows, 2026-12-01).
 	var lv := {}
 	for s in 40:
 		lv = LevelGen.build(LevelGen.level_seed(4242 + s, tier), tier, LevelGen.library("swamp"), t, { "elites_ok": true })
-		if not (lv.walls as Array).is_empty():
+		var wet_kinds: Array = ((Tune.table(RoomMutators.TABLE).mutators as Dictionary).flooded as Dictionary).kinds
+		var hollow := (lv.rooms as Array).any(func(r: Dictionary) -> bool: return wet_kinds.has(String(r.kind)) and int(r.w) >= 2 and not RoomMutators.flood_cells(lv, int(r.i), 4).is_empty())
+		if not (lv.walls as Array).is_empty() and hollow:
 			break
 	lv.encounters = []
 	var rng := RandomNumberGenerator.new()
@@ -102,6 +105,17 @@ func _run() -> void:
 		await _frames(28 if forced[ri] == "collapse" else 50)
 		_check(f.hero_mut() == String(forced[ri]), "hero stands in the %s room %d" % [forced[ri], ri])
 		await _shot("mutator-" + String(forced[ri]))
+		if forced[ri] == "overgrown":  # the painted berry bush, close up
+			var bush: BerryBush = null
+			for n in get_tree().get_nodes_in_group("enemies"):
+				if n is BerryBush and lr.room_at((n as Node2D).position) == ri:
+					bush = n
+					break
+			_check(bush != null and bush.art() != null, "the overgrown room grows a painted berry bush")
+			if bush:
+				_put_hero(bush.position + Vector2(-110, 0))
+				await _frames(30)
+				await _shot("mutator-overgrown-bush")
 	# Диковина.
 	if not f.curios.is_empty():
 		var cu: Dictionary = f.curios[0]
