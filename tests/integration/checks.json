@@ -277,6 +277,12 @@
 			"owner_feature": "aim",
 			"est_s": 120
 		},
+		"sub-fx": {
+			"flag": "--sub-fx-check",
+			"args": [],
+			"owner_feature": "secondary weapons look + hand swap",
+			"est_s": 150
+		},
 		"weapon": {
 			"flag": "--weapon-check",
 			"args": [],
