@@ -518,6 +518,8 @@
   "boss_freeze_time": 0.6,
   "_note_bs": "BS-2/BS-3: boss_poster_time = s the lubok intro shows (jump/attack/interact skips it after boss_poster_skip_after s); boss_arena_shift = s the phase arena blends; boss_banner_time = s the phase banner shows, boss_banner_y = its top as a share of the screen height (a bosses.json row may set its own banner_y) (BossArena); boss_freeze_time = s of the lubok freeze-frame on the finisher blow (BossFinisher).",
   "boss_poster_in": 0.35,
+  "boss_intro_auto_close": 0.6,
+  "_note_boss_intro": "boss_intro_auto_close = real s a boss intro box stays up before a scripted hero (bots) or a check run closes it; players close it themselves (BossIntro).",
   "knight_chest_embers": 40,
   "knight_chest_res": 8,
   "knight_chest_heal": 20,

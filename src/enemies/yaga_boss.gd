@@ -822,8 +822,9 @@ func _draw_fx() -> void:
 					continue
 				var fh := 26.0 + 10.0 * sin(anim * 18.0 + float(hz.x))
 				_fx.draw_colored_polygon(PackedVector2Array([Vector2(fx - 14, g), Vector2(fx, g - fh), Vector2(fx + 14, g)]), Color(1.0, 0.55, 0.15, clampf(float(hz.t) * 2.0, 0.0, 0.9)))
-	# telegraphs of the forms
-	match st:
+	# telegraphs of the forms (none once she is down: a telegraph left from a
+	# wind-up she died in stayed on screen through her finisher, 2026-12-01)
+	match st if not dead else "":
 		"stomp_w":
 			var k := 1.0 - clampf(t / maxf(stat("stomp_wind"), 0.01), 0.0, 1.0)
 			var th2 := threat_col(t)

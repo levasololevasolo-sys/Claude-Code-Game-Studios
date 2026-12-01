@@ -73,6 +73,12 @@ func _one(id: String, strips: Dictionary) -> void:
 	p.position = Vector2(lw * 0.3, g)
 	_w.cam.reset_smoothing()
 	await _frames(20)
+	# her intro (poster, then the dialogue box that pauses the game) plays out
+	# first: the bursts below are timed in frames of a running game
+	for i in 600:
+		if not BossIntro.open_any(get_tree()) and boss.poster_t <= 0.0 and i > 60:
+			break
+		await _frames(1)
 	boss.set_physics_process(false)  # hold the boss still: the shot is about the strips
 	# every strip as a looping burst, in a row centred on the hero
 	var names: Array = strips.keys()
