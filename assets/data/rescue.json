@@ -1,0 +1,51 @@
+{
+  "_note": "Найденные NPC (owner 2026-12-01: «огромное количество NPC в самом старте, давай будем их находить во время первого прохождения»; src/run/rescue_rules.gd). A new save starts with only the Пряха, the Капище and the Родовое древо in the Застава. Each NPC below is met once in a run: at the shrine of room `room` (graph mode: 1 = the location's first shrine, 2 and 3 = the fork trails) of the location whose land is `land`, its MeetingScreen shows before that shrine's own reward, and the hero sends them to the Застава (story flag found_<id>, written with the run's save). Their station opens on the next visit and their own first-meeting line (the dialogue line of event first_visit) is said then: a fresh event {event: first_visit, npc: id} is queued (`arrive` replaces the event when the NPC's first line answers another one: the Офеня's ofenya_first and the Пророк's prorok_early answer a first boss win, boss_beaten n 1; only that NPC's lines can take it). `fallback_runs`: after this many finished runs the NPC comes on their own (a player stuck before that land still gets the shop); 0 = never. The station's base.json `needs` still holds on top (the Пророк after the first boss). Only in a real run (RescueRules.enforce, set with UnlockFlow.enforce): under a -check flag every NPC stands in the yard as before, `--rescue` turns the rule on for a check. An old save that had runs before this rule finds everyone at once (flag rescue_v1).",
+  "order": ["potap", "bayun", "prorok", "sova", "ofenya"],
+  "npcs": {
+    "potap": {
+      "land": "swamp", "room": 2, "fallback_runs": 3,
+      "name": "Медведь в трясине",
+      "art": { "npc": "potap", "tint": "#c8d0c0" },
+      "text": "Посреди трясины по грудь в жиже сидит медведь в кузнечном фартуке и держит молот над головой, чтобы не утопить. «Тяни, чего встал. Потап я. Кузнец. Был на мосту… Не спрашивай».",
+      "options": [
+        { "label": "Вытащить кузнеца", "desc": "Потап придёт на заставу: кузня, доп. оружие, доспехи.", "effects": [], "out": "Потап отряхивается, как пёс: «Застава, говоришь? Приду. Горн там есть?»" }
+      ]
+    },
+    "bayun": {
+      "land": "swamp", "room": 3, "fallback_runs": 4,
+      "name": "Кот на кочке",
+      "art": { "npc": "bayun", "tint": "#b8c0d8" },
+      "text": "На кочке спит большой серый кот, а вокруг спят болотные твари и не шевелятся. Кот приоткрывает один глаз: «Живой? Тёплый? Сыро тут сказки сказывать. Где у вас печь?»",
+      "options": [
+        { "label": "Позвать к печи на заставу", "desc": "Кот Баюн придёт на заставу: сказки о хозяевах Нави.", "effects": [], "out": "Баюн спрыгивает с кочки: «Дорогу найду по твоему теплу. Не засыпай без меня»." }
+      ]
+    },
+    "prorok": {
+      "land": "forest", "room": 1, "fallback_runs": 0, "arrive": { "event": "boss_beaten", "n": 1 },
+      "name": "Старик у камней",
+      "art": { "npc": "prorok", "tint": "#c0c8d8" },
+      "text": "На опушке у камней сидит старик с повязкой на глазах и шевелит губами: считает. «Один. Ты первый и есть. Где ты живёшь, оттуда богов слышно. Веди».",
+      "options": [
+        { "label": "Позвать на заставу", "desc": "Пророк придёт на заставу: обеты Пепла и витки Нави.", "effects": [], "out": "Пророк встаёт и уходит в туман, ни разу не споткнувшись." }
+      ]
+    },
+    "sova": {
+      "land": "forest", "room": 2, "fallback_runs": 5,
+      "name": "Глаза в дупле",
+      "art": { "npc": "sova", "tint": "#c8c0e0" },
+      "text": "В дупле старого дуба горят два жёлтых глаза. Женщина в перьевом платке пишет углём на бересте и не поднимает головы. «Свет искала. Нашла темноту. Береста кончается. Где у вас светло?»",
+      "options": [
+        { "label": "Показать дорогу на заставу", "desc": "Ведунья Сова придёт на заставу: обереги.", "effects": [], "out": "«Запомню дорогу. Пока помню слова», — и Сова уходит, шурша берестой." }
+      ]
+    },
+    "ofenya": {
+      "land": "frost", "room": 1, "fallback_runs": 10, "arrive": { "event": "boss_beaten", "n": 1 },
+      "name": "Коробейник на льду",
+      "art": { "npc": "ofenya", "tint": "#b0c0e8" },
+      "text": "На льду сидит коробейник и торгуется с пустотой. Пара от его дыхания нет. «Брат! Покупатель! Тут никто не берёт, хозяйка одна, и та не платит. Где люди живут?»",
+      "options": [
+        { "label": "Рассказать про заставу", "desc": "Офеня придёт на заставу: мена и товар.", "effects": [], "out": "«Застава! Там и торг. Хляю, брат», — Офеня взваливает короб и уходит. Хлять по-офенски — идти." }
+      ]
+    }
+  }
+}

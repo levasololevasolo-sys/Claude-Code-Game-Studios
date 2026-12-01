@@ -57,6 +57,10 @@ func setup(p_world: World, p_meta: MetaState) -> void:
 	# Кудель Пряхи (ТЗ-LO-01 edge 3): an old save counts what it already did.
 	KudelRules.evaluate(meta, KudelRules.table())
 	print("[base] ", KudelRules.log_line(meta, KudelRules.table()))
+	if RescueRules.enforce:
+		var came := RescueRules.settle(meta, RescueRules.table())
+		if not came.is_empty():
+			print("[base] came on their own: ", came)
 	_add_dressing("back")
 	for row: Dictionary in station_rows():
 		if not station_open(row, meta):
@@ -381,6 +385,10 @@ static func gone(row: Dictionary, m: MetaState) -> bool:
 ## "needs": "win" (Пророк, gods-expansion §3.13) after the first clear.
 static func station_open(row: Dictionary, m: MetaState) -> bool:
 	if gone(row, m):
+		return false
+	# Найденные NPC (rescue.json): in a real run an NPC met in the runs stands
+	# here only once found (or after its fallback_runs).
+	if not RescueRules.present(String(row.get("id", "")), m):
 		return false
 	match String(row.get("needs", "")):
 		"boss":
