@@ -235,6 +235,10 @@ func _draw() -> void:
 		var q := _local(wc)
 		if _bridge_tex and String(_look().get("shape", "")) != "wall":
 			draw_texture_rect(_bridge_tex, Rect2(q, Vector2(cell, cell * 0.3)), false)
+		elif _bar_tex and String(_look().get("shape", "")) == "wall":
+			# the forest bridge grows out of the same painted roots (seal_wall.webp)
+			draw_texture_rect_region(_bar_tex, Rect2(q, Vector2(cell, 14)), Rect2(0, 0, 80, 28))
+			draw_line(q + Vector2(0, 14), q + Vector2(cell, 14), INK, 2.0)
 		elif String(_look().get("shape", "")) == "wall":
 			draw_rect(Rect2(q + Vector2(0, 2), Vector2(cell, 10)), Color("#5a4428"))
 			draw_line(q + Vector2(4, 4), q + Vector2(cell - 6, 0), Color("#8fbf6a"), 3.0)

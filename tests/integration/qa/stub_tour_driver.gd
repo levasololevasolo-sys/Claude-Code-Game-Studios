@@ -11,6 +11,8 @@ var out_dir: String = "user://stub_tour"
 var tiers: Array = [1, 2, 3, 4, 5]
 ## Only rooms whose id contains one of these ("" = every room); --tour-only=a,b.
 var only: PackedStringArray = []
+## Crack stage shown on breakable walls (0..2); --tour-wall-hits=N.
+var wall_hits: int = 0
 var _w: World
 var _log: PackedStringArray = []
 
@@ -20,6 +22,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--tour-tiers="):
 			tiers = Array(a.trim_prefix("--tour-tiers=").split(",")).map(func(x: String) -> int: return int(x))
+		elif a.begins_with("--tour-wall-hits="):
+			wall_hits = int(a.trim_prefix("--tour-wall-hits="))
 		elif a.begins_with("--tour-only="):
 			only = a.trim_prefix("--tour-only=").split(",")
 	DirAccess.make_dir_recursive_absolute(out_dir)
@@ -60,6 +64,9 @@ func _freeze() -> void:
 	for e: Node in get_tree().get_nodes_in_group("enemies"):
 		if e is Enemy and not (e as Enemy).prop:
 			(e as Enemy).process_mode = Node.PROCESS_MODE_DISABLED
+		if e is BreakableWall and wall_hits > 0:
+			(e as BreakableWall).hits = wall_hits
+			e.queue_redraw()
 
 func _run() -> void:
 	for i in 900:
