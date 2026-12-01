@@ -43,6 +43,9 @@ var _t: float = 0.0
 var _lever: Dictionary = {}
 ## Painted barrier tile seal_<shape>.webp (PC_ORDER A7), null until delivered.
 var _bar_tex: Texture2D
+## Painted bridge plank (seal_bridge.webp) and floor sign (seal_mark.webp), PC_ORDER A7.
+var _bridge_tex: Texture2D
+var _mark_tex: Texture2D
 var _bar: StaticBody2D
 var _bridge: StaticBody2D
 var _pull_from: Vector2 = Vector2.ZERO
@@ -57,6 +60,10 @@ func _ready() -> void:
 	var bar_pth := BAR_ART % String(_look().get("shape", "door"))
 	if ResourceLoader.exists(bar_pth):
 		_bar_tex = load(bar_pth) as Texture2D
+	if ResourceLoader.exists(BAR_ART % "bridge"):
+		_bridge_tex = load(BAR_ART % "bridge") as Texture2D
+	if ResourceLoader.exists(BAR_ART % "mark"):
+		_mark_tex = load(BAR_ART % "mark") as Texture2D
 	if not x_cells.is_empty():
 		_bar = StaticBody2D.new()
 		_bar.collision_layer = 1
@@ -220,7 +227,9 @@ func _draw() -> void:
 	for i in _built:
 		var wc: Vector2i = order[i]
 		var q := _local(wc)
-		if String(_look().get("shape", "")) == "wall":
+		if _bridge_tex and String(_look().get("shape", "")) != "wall":
+			draw_texture_rect(_bridge_tex, Rect2(q, Vector2(cell, cell * 0.3)), false)
+		elif String(_look().get("shape", "")) == "wall":
 			draw_rect(Rect2(q + Vector2(0, 2), Vector2(cell, 10)), Color("#5a4428"))
 			draw_line(q + Vector2(4, 4), q + Vector2(cell - 6, 0), Color("#8fbf6a"), 3.0)
 		else:
@@ -253,7 +262,10 @@ func _draw() -> void:
 	# The seal mark on the floor (Z): a glowing sign.
 	var a := 0.35 if not Artifacts.can_open(meta, tbl, kind) else 0.75
 	var s := Vector2(0, -50 if lever == null or x_cells.is_empty() else -84)
-	draw_colored_polygon(PackedVector2Array([s + Vector2(0, -14), s + Vector2(10, 0), s + Vector2(0, 14), s + Vector2(-10, 0)]), Color(c, a * (0.6 + 0.4 * pulse)))
+	if _mark_tex:
+		draw_texture_rect(_mark_tex, Rect2(s - Vector2(16, 16), Vector2(32, 32)), false, Color(1, 1, 1, clampf(a * 1.3, 0.0, 1.0) * (0.7 + 0.3 * pulse)))
+	else:
+		draw_colored_polygon(PackedVector2Array([s + Vector2(0, -14), s + Vector2(10, 0), s + Vector2(0, 14), s + Vector2(-10, 0)]), Color(c, a * (0.6 + 0.4 * pulse)))
 	if near:
 		var txt := prompt()
 		if txt != "":
