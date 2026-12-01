@@ -249,6 +249,17 @@ func _run() -> void:
 				closed += 1
 		_check(ok and int(fl.forks[fi].chosen) == 0 and closed == (f.trails as Array).size() - 1, "fork %d: gate 1 taken, %d other gate(s) closed by roots" % [fi + 1, closed])
 		_check(String(_d.run.reward.get("type", "")) == String(fl.forks[fi].gates[0].info.get("type", "?")), "the trail promises the gate's reward %s" % _d.run.reward)
+		if fi == 0:
+			# the roots grown over a closed gate (owner 2026-11-30: no flat box)
+			for g: Dictionary in fl.forks[fi].gates:
+				if int(g.trail) != 0 and not (g.cells as Array).is_empty():
+					var rc: Vector2i = (g.cells as Array)[0]
+					_tp(_w.level_room.cell_floor(rc + Vector2i(-3, (g.cells as Array).size())))
+					await _frames(50)
+					await _shot("level2-roots.png")
+					break
+			_tp(_spot(first))
+			await _frames(5)
 		await _walk(tr.rooms, edges)
 		await _shrine((lv.shrines as Array).find(int(tr.shrine)))
 		# Down through the links into the junction, then the descent.

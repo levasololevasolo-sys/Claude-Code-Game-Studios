@@ -308,7 +308,11 @@ def build_giant(boss, preview=None):
         row['anims'] = {}
         for a, fs in figs.items():
             sheet = Image.new('RGBA', (cw * len(fs), chh), (0, 0, 0, 0))
-            for i, im in enumerate(fs):
+            # Горыныч's heads melt into their necks: the back of each head
+            # (the cut, the nape spikes) fades out over BACK_FEATHER of its
+            # width, and the neck the game lays under it shows through
+            shown = [feather_back(im, BACK_FEATHER) for im in fs] if boss == 'gorynych' else fs
+            for i, im in enumerate(shown):
                 x = int(round(i * cw + cw / 2.0 - body_cx(im)))
                 sheet.alpha_composite(im, (x, max(base - im.height, 0)))
             sheet.save(os.path.join(od, '%s_%s.png' % (form, a)), optimize=True)
@@ -332,8 +336,27 @@ def build_giant(boss, preview=None):
 # game lays bone by bone along the neck (GorynychBoss._draw_neck). The painted
 # tiles from incoming/boss-redraw/gorynych/body/neck<h>.png when they are in,
 # else the stub of the neck cut off the right edge of the head's idle frame.
-NECK = {'tuck': 0.3, 'collar': 0.3, 'bones': 16, 'taper': 1.35, 'wave': 26.0, 'wave_len': 1.15,
+NECK = {'tuck': 0.9, 'collar': 0.0, 'bones': 16, 'thick': 0.55, 'flare': 0.9, 'flare_len': 0.2, 'taper': 2.0, 'wave': 26.0, 'wave_len': 1.15,
         'wave_speed': 0.55, 'breath': 0.05, 'breath_speed': 1.7, 'recoil': 70.0}
+
+
+# Share of a Горыныч head's width over which its back fades into the neck.
+BACK_FEATHER = 0.2
+
+
+def feather_back(im, k):
+    """`im` (facing right, the neck cut on its left) with each row's back end
+    fading in over `k` of the frame's width from that row's first pixel, so the
+    nape and the cut dissolve into whatever lies under them."""
+    a = np.asarray(im.convert('RGBA')).astype(np.float32)
+    al = a[..., 3]
+    r = max(8.0, im.width * k)
+    xs = np.arange(im.width, dtype=np.float32)[None, :]
+    on = al > 60
+    first = np.where(on.any(1), on.argmax(1), im.width).astype(np.float32)[:, None]
+    t = np.clip((xs - first) / r, 0.0, 1.0)
+    a[..., 3] = al * (t * t * (3.0 - 2.0 * t))
+    return Image.fromarray(a.astype(np.uint8), 'RGBA')
 
 
 def stub(im, cw, base):
@@ -377,11 +400,39 @@ def mouth(im, cw, base):
     return [int(x0 + tip * 0.9), int(y0 + rows.mean() + im.height * 0.08)]
 
 
+# The painted necks' belly plates take this share of their own height in the
+# game tile (user 2026-11-30: the belly read too wide next to the head).
+BELLY_K = 0.6
+
+
+def belly_squash(im, k):
+    """`im` (a neck tile, back on top) with its belly band, the pale run of rows at
+    the bottom, squashed to `k` of its height."""
+    a = np.asarray(im.convert('RGBA')).astype(int)
+    med = np.median(a[..., :3], axis=1)
+    tan = [bool(r > 140 and g > 110 and r - b > 40) for r, g, b in med]
+    y = len(tan)
+    while y > 0 and not tan[y - 1]:
+        y -= 1
+    end = y
+    while y > 0 and tan[y - 1]:
+        y -= 1
+    if end - y < 8:
+        return im
+    top, belly, rest = im.crop((0, 0, im.width, y)), im.crop((0, y, im.width, end)), im.crop((0, end, im.width, im.height))
+    bh = max(1, round(belly.height * k))
+    out = Image.new('RGBA', (im.width, top.height + bh + rest.height), (0, 0, 0, 0))
+    out.paste(top, (0, 0))
+    out.paste(belly.resize((im.width, bh), Image.LANCZOS), (0, top.height))
+    out.paste(rest, (0, top.height + bh))
+    return out
+
+
 def neck_tiles(od, meta):
     for h in (1, 2, 3):
         painted = os.path.join(SRC, 'gorynych', 'body', 'neck%d.png' % h)
         if os.path.exists(painted):
-            im = blobs(painted, 1)[0].transpose(Image.FLIP_LEFT_RIGHT)
+            im = belly_squash(blobs(painted, 1)[0].transpose(Image.FLIP_LEFT_RIGHT), BELLY_K)
         else:
             head = blobs(os.path.join(SRC, 'gorynych_head%d' % h, 'idle.png'))[0].transpose(Image.FLIP_LEFT_RIGHT)
             im = head.crop((head.width - 44, 0, head.width - 4, head.height))

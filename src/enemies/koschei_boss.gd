@@ -442,8 +442,8 @@ func _draw_phase_fx() -> void:
 				var wx := wall_r if int(b.dir) < 0 else wall_l
 				_fx.draw_dashed_line(Vector2(wx, at.y), Vector2(wx - int(b.dir) * -220.0, at.y), th, 4.0, 14.0)
 				_fx.draw_circle(Vector2(wx, at.y), 14.0, th)
-			elif BossFx.draw(_fx, fx_id(), "bone_shot", BossFx.frame_loop(BossFx.row(fx_id(), "bone_shot"), "fly", anim, 12.0),
-					at, 64.0, 0.0, int(b.dir) < 0, BossFx.MID):
+			elif BossFx.draw_shot(_fx, fx_id(), "bone_shot", BossFx.frame_loop(BossFx.row(fx_id(), "bone_shot"), "fly", anim, 12.0),
+					at, 64.0, 0.0, int(b.dir) < 0, BossFx.MID, Vector2(int(b.dir) * 700.0, 0.0), BossFx.shot_hue(fx_id(), "bone_shot"), anim):
 				pass
 			else:
 				var tip := at + Vector2(int(b.dir) * 40.0, 0)

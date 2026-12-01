@@ -55,6 +55,8 @@ func slam(dirs: int = -1, dmg_k: float = 1.0) -> Array[IceWave]:
 		wv.linger = stat("wave_linger")
 		wv.world = world
 		wv.target = target
+		wv.source_id = kind_id
+		wv.source_name = String(stats.get("name", kind_id))
 		wv.position = Vector2(wv.x0, ground())
 		if world:
 			world.add_child(wv)

@@ -138,9 +138,17 @@ func _one(id: String, strips: Dictionary) -> void:
 ## 2026-11-30 «анимации атаки»): a breath, a bite. Asserts each reaches its blow.
 func _gorynych_reel(boss: LairBoss) -> void:
 	boss.set_physics_process(true)
+	# the other two heads too (phase 1 shows one): every neck tile and the
+	# middle neck that comes down from above, joined to its head in a blow
+	var heads: Array = boss.get("heads")
+	for sl: Array in [[0, 3], [-1, 2]]:
+		if (boss.call("_head", int(sl[0])) as Dictionary).is_empty():
+			heads.append(boss.call("_new_head", int(sl[0]), int(sl[1])))
 	await _frames(90)
 	for plan: Array in [[1, "breath", ["breath_w", "breath", "breath", "down"], [0.55, 0.08, 0.7, 0.05]],
-			[1, "bite", ["bite_w", "bite", "down"], [0.6, 0.3, 0.08]]]:
+			[1, "bite", ["bite_w", "bite", "down"], [0.6, 0.3, 0.08]],
+			[0, "slam", ["slam_w", "slam", "down"], [0.6, 0.02, 0.08]],
+			[-1, "bite", ["bite_w", "bite", "down"], [0.6, 0.3, 0.08]]]:
 		var hd: Dictionary = boss.call("_head", int(plan[0]))
 		if hd.is_empty():
 			_ok(false, "gorynych: head %d for the %s reel" % [int(plan[0]), String(plan[1])])
@@ -167,7 +175,7 @@ func _gorynych_reel(boss: LairBoss) -> void:
 				await _frames(1)
 			if String(hd.st) == st:
 				seen += 1
-				await _shot("bfx-gorynych-reel-%s-%d-%s.png" % [String(plan[1]), i, st])
+				await _shot("bfx-gorynych-reel-%s%s-%d-%s.png" % [String(plan[1]), "" if int(plan[0]) == 1 else "-side%d" % int(plan[0]), i, st])
 		_ok(seen == states.size(), "gorynych: the %s reel shows wind-up, blow and recoil (%d/%d)" % [String(plan[1]), seen, states.size()])
 	boss.set_physics_process(false)
 
