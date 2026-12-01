@@ -5045,3 +5045,4 @@
 "rescue.json:npcs/ofenya/options[0]/label","Рассказать про заставу","Tell him about the outpost","rescue.json:npcs/ofenya/options[0]/label"
 "rescue.json:npcs/ofenya/options[0]/desc","Офеня придёт на заставу: мена и товар.","The Ofenya will come to the outpost: barter and goods.","rescue.json:npcs/ofenya/options[0]/desc"
 "rescue.json:npcs/ofenya/options[0]/out","«Застава! Там и торг. Хляю, брат», — Офеня взваливает короб и уходит. Хлять по-офенски — идти.","""The outpost! That's where the trade is. Khlyayu, brother,"" and the Ofenya shoulders his box and leaves. In the peddlers' cant, khlyat means to go.","rescue.json:npcs/ofenya/options[0]/out"
+"gd:12ca5c9cd6","Enter / E / A / щелчок — выбрать","Enter / E / A / click — choose","src/ui/meeting_screen.gd:110"

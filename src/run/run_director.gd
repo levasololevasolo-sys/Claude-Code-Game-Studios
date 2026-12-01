@@ -188,6 +188,8 @@ func new_run(run_seed: int = -1) -> void:
 	DoorRules.apply_pacing(run, "god", _doors_rng(), Tune.data)
 	run.reward = DoorRules.first_room_reward(_doors_rng(), _ctx(), Tune.data)
 	_set_unlocks()  # UX-2: the HUD reveal and the omen roll read it in the first room
+	if RescueRules.enforce:
+		RescueRules.settle(game.meta, RescueRules.table())  # a new save is marked before its first run ends
 	enter_room()
 	_maybe_tutorial()
 	if (FateRules.open(game.meta.runs, FateRules.table()) or run.daily > 0) and (not _check_args() or "--fates" in OS.get_cmdline_user_args() or run.daily > 0):
