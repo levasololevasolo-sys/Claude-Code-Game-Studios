@@ -1211,7 +1211,7 @@
       "streak": 0.2,
       "tiles": "bridge",
       "tiles_top_scale": 0.6,
-      "tiles_plat_scale": 0.45
+      "tiles_plat_scale": 0.6
     },
     "post": {
       "tone": 0.1,
@@ -1435,7 +1435,7 @@
       "streak": 0.2,
       "tiles": "koschei",
       "tiles_top_scale": 0.6,
-      "tiles_plat_scale": 0.45
+      "tiles_plat_scale": 0.6
     },
     "post": {
       "tone": 0.1,
