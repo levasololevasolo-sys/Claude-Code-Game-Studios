@@ -336,8 +336,11 @@ def build_giant(boss, preview=None):
 # game lays bone by bone along the neck (GorynychBoss._draw_neck). The painted
 # tiles from incoming/boss-redraw/gorynych/body/neck<h>.png when they are in,
 # else the stub of the neck cut off the right edge of the head's idle frame.
+# The painted spines body/crest<h>.png (seamless along X) ride its back:
+# neck.crest = their height as a share of the neck's, crest_sink = how much of
+# it sinks into the neck.
 NECK = {'tuck': 0.9, 'collar': 0.0, 'bones': 16, 'thick': 0.55, 'flare': 0.9, 'flare_len': 0.2, 'taper': 2.0, 'wave': 26.0, 'wave_len': 1.15,
-        'wave_speed': 0.55, 'breath': 0.05, 'breath_speed': 1.7, 'recoil': 70.0}
+        'wave_speed': 0.55, 'breath': 0.05, 'breath_speed': 1.7, 'recoil': 70.0, 'crest': 0.42, 'crest_sink': 0.3}
 
 
 # Share of a Горыныч head's width over which its back fades into the neck.
@@ -440,6 +443,16 @@ def neck_tiles(od, meta):
         im.save(os.path.join(od, 'neck%d.png' % h), optimize=True)
         meta['forms']['head%d' % h]['neck_tex'] = 'neck%d.png' % h
         print('gorynych/neck%d: %dx%d%s' % (h, im.width, im.height, ' (painted)' if os.path.exists(painted) else ' (from the head)'))
+        crest = os.path.join(SRC, 'gorynych', 'body', 'crest%s.png' % ('' if h == 1 else h))
+        if os.path.exists(crest):
+            # the painted spines along the back of the neck: seamless along X, so
+            # only the empty rows are cut (keyed whole, not split into blobs)
+            c = Image.fromarray(key(Image.open(crest)).astype(np.uint8), 'RGBA').transpose(Image.FLIP_LEFT_RIGHT)
+            bb = c.getchannel('A').point(lambda v: 255 if v > 30 else 0).getbbox()
+            c = c.crop((0, bb[1], c.width, bb[3]))
+            c.save(os.path.join(od, 'crest%d.png' % h), optimize=True)
+            meta['forms']['head%d' % h]['crest_tex'] = 'crest%d.png' % h
+            print('gorynych/crest%d: %dx%d (painted)' % (h, c.width, c.height))
     meta['neck'] = dict(NECK, **meta.get('neck', {}))
 
 

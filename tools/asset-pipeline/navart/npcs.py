@@ -31,8 +31,9 @@ NPCS = {
     'prorok': ('char_npc_prorok', 0.4, 3),
 }
 # a third value: the sheet's own painted portrait piece, used instead of a bust crop
-# body sheets cut from painted frames elsewhere (prorok_frames.py): portraits only here
-FRAMED = {'prorok'}
+# NPCs with painted frames of their own (prorok_frames.py, npc_frames.py): only
+# their portraits are built here, their body sheets are left alone.
+FRAMED = {'prorok', 'dolya', 'potap', 'sova', 'bayun', 'chur', 'ofenya'}
 
 
 def body_of(sheet):
