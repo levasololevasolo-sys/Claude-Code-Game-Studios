@@ -12,6 +12,7 @@ config/features=PackedStringArray("4.7", "Forward Plus")
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Godot/app_userdata/Nav"
 run/main_scene="res://scenes/main.tscn"
+run/flush_stdout_on_print=true
 config/icon="res://assets/branding/app_icon.png"
 run/boot_splash/bg_color=Color(0.04, 0.03, 0.08, 1)
 run/boot_splash/show_image=true

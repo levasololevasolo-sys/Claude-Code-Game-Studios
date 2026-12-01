@@ -814,8 +814,12 @@ func _process(dt: float) -> void:
 		return
 	var w: Object = d.get("world")
 	var lr: Object = w.get("level_room") if w != null else null
-	var hero: Node2D = w.get("player") as Node2D if w != null else null
-	if lr == null or not is_instance_valid(lr) or hero == null or not is_instance_valid(hero):
+	var ho: Variant = w.get("player") if w != null else null
+	# a freed hero (room cleared this frame) must not be cast: check before the cast
+	if lr == null or not is_instance_valid(lr) or ho == null or not is_instance_valid(ho):
+		return
+	var hero := ho as Node2D
+	if hero == null:
 		return
 	var v := is_under(lr.get("level") as Dictionary, int(lr.call("room_at", hero.global_position)))
 	if v != under:

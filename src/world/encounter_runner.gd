@@ -202,10 +202,13 @@ static func land_id(land: String) -> int:
 ## per_tier.generic_weight entry (indexed by the land's home location id) is
 ## > 0 they come with that weight instead of their own (LD-6: local encounters
 ## show more often in Л4/Л5). Pure; rows are copied when reweighted.
-static func candidates(enc: Dictionary, tier: int, stage: String, land: String = "") -> Array:
+## `lid` = land_id(land) when the caller already knows it (the level builder on a
+## worker thread passes it, so it never reads Tune there); -1 looks it up.
+static func candidates(enc: Dictionary, tier: int, stage: String, land: String = "", lid: int = -1) -> Array:
 	var out: Array = []
 	var ld := land if land != "" else land_of(tier)
-	var lid := land_id(ld)
+	if lid < 0:
+		lid = land_id(ld)
 	var gw: Array = (enc.get("per_tier", {}) as Dictionary).get("generic_weight", [])
 	var g := float(gw[clampi(lid - 1, 0, gw.size() - 1)]) if not gw.is_empty() else 0.0
 	for row: Dictionary in enc.get("list", []):
