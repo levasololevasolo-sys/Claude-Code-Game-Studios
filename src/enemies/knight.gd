@@ -10,8 +10,9 @@ extends Enemy
 var _hit_done: bool = false
 ## Painted figure (tools/asset-pipeline/navart/knight.py), null = shapes.
 var _tex: Texture2D
-## Animated frames (tools/asset-pipeline/navart/knight_frames.py): the sheets
-## row, its textures by state (and "<state>_bare" once the blade arm is off).
+## Animated frames painted on the PC (tools/asset-pipeline/navart/knight_pc.py):
+## the sheets row and its textures by anim (idle, walk, wind, lunge, guard,
+## hurt, death; a "<anim>_bare" twin is used when a set has one).
 var _sheets: Dictionary = {}
 var _frames: Dictionary = {}
 var _anim_st: String = ""
@@ -45,6 +46,15 @@ static func frame_at(row: Dictionary, at: float) -> int:
 static func anim_for(s: String, anims: Dictionary) -> String:
 	return s if anims.has(s) else "idle"
 
+## The anim to play: "death" once dead, "hurt" while stunned (when the set has
+## them), else the state's own (anim_for). Pure (tested).
+static func anim_key(s: String, anims: Dictionary, is_dead: bool, stunned: bool) -> String:
+	if is_dead and anims.has("death"):
+		return "death"
+	if stunned and anims.has("hurt"):
+		return "hurt"
+	return anim_for(s, anims)
+
 ## Wakes on his own with the bell line «Навий витязь!» (§3.7).
 func wake() -> void:
 	var was := asleep
@@ -69,12 +79,19 @@ func hit_view() -> Dictionary:
 
 func _behave(dt: float) -> void:
 	think(dt, hero_pos())
-	var a := anim_for(st, _sheets.get("anims", {}))
+
+## Advances the anim clock every tick (also while stunned and dead, when
+## _behave does not run), restarting it when the anim changes.
+func _physics_process(dt: float) -> void:
+	super._physics_process(dt)
+	if world and world.hitstop > 0.0:
+		return
+	var a := anim_key(st, _sheets.get("anims", {}), dead, stun > 0.0)
 	if a != _anim_st:
 		_anim_st = a
 		_anim_t = 0.0
 	else:
-		_anim_t += dt
+		_anim_t += dt * (world.time_mult() if world else 1.0)
 
 ## One tick: walk -> wind -> lunge -> guard -> rest -> walk.
 func think(dt: float, hp_pos: Vector2) -> void:
@@ -147,9 +164,9 @@ func _draw_art() -> void:
 ## the floor, the top cut away once the head is off; flashes white on a hit.
 func _draw_frames() -> void:
 	var anims: Dictionary = _sheets.anims
-	var a := anim_for(st, anims)
+	var a := anim_key(st, anims, dead, stun > 0.0)
 	var row: Dictionary = anims[a]
-	var tex: Texture2D = _frames.get(a + "_bare" if arm_off else a, _frames[a])
+	var tex: Texture2D = _frames.get(a + "_bare", _frames[a]) if arm_off else _frames[a]
 	var cell := Vector2(float(_sheets.cell[0]), float(_sheets.cell[1]))
 	var org := Vector2(float(_sheets.origin[0]), float(_sheets.origin[1]))
 	var k := h * Tune.f("knight_art_scale") / float(_sheets.height_px)

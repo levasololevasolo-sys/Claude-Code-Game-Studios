@@ -15,6 +15,7 @@
 ## weapons in the legacy modes, `--weapon-check=<dir>` runs the weapon check,
 ## `--aim-check=<dir>` the secondary-weapon aim check,
 ## `--boss-check=<dir>` the scripted lair boss fight (Кикимора, enemies-and-elites §3.9),
+## `--knight-check=<dir>` the Навий витязь's painted animations check.
 ## `--limb-check=<dir>` the limb zones check (arm cut, head pop; GDD limb-zones).
 ## `--parry-check=<dir>` the parry reflect / shield-bearer / thrower check (GDD parry §3.5).
 ## `--bestiary-check=<dir>` the Топь roster check, each kind vs the hero (GDD bestiary §3.2).
@@ -107,7 +108,7 @@ var first_run: bool = false
 var hero_armor: Dictionary = {}
 
 ## Flags that start the old single-room checks instead of a run.
-const LEGACY_FLAGS: Array[String] = ["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--light-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--finisher-check=", "--boss-intro-check=", "--finisher-film=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--sub-fx-check=", "--bestiary-check=", "--frost-check=", "--vfx-check=", "--outfit-check=", "--hero-v2-check=", "--boss-fight=", "--uptime-probe=", "--crossroads-check=", "--wave2-check=", "--lore-check=", "--encounter-check=", "--feel-check=", "--miniboss-check=", "--gods3-check=", "--meet-check=", "--features-check=", "--late-chunks-check=", "--phase-fx-check=", "--boss-fx-check=", "--swap-check="]
+const LEGACY_FLAGS: Array[String] = ["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--light-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--finisher-check=", "--boss-intro-check=", "--finisher-film=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--sub-fx-check=", "--bestiary-check=", "--frost-check=", "--vfx-check=", "--outfit-check=", "--hero-v2-check=", "--boss-fight=", "--uptime-probe=", "--crossroads-check=", "--wave2-check=", "--lore-check=", "--encounter-check=", "--feel-check=", "--miniboss-check=", "--gods3-check=", "--meet-check=", "--features-check=", "--late-chunks-check=", "--phase-fx-check=", "--boss-fx-check=", "--swap-check=", "--knight-check="]
 
 ## Base camera offset (shake rides on it). The framing (the hero below centre,
 ## look-ahead, fall lead) is CameraFollow's, tuned in visuals.json "camera".
@@ -295,6 +296,10 @@ func _ready() -> void:
 			var bc: Node = (load("res://tests/integration/enemies/boss_check_driver.gd") as GDScript).new()
 			bc.set("out_dir", a.trim_prefix("--boss-check="))
 			add_child(bc)
+		elif a.begins_with("--knight-check="):
+			var knc: Node = (load("res://tests/integration/enemies/knight_check_driver.gd") as GDScript).new()
+			knc.set("out_dir", a.trim_prefix("--knight-check="))
+			add_child(knc)
 		elif a.begins_with("--limb-check="):
 			var lmc: Node = (load("res://tests/integration/enemies/limb_check_driver.gd") as GDScript).new()
 			lmc.set("out_dir", a.trim_prefix("--limb-check="))
