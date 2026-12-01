@@ -407,11 +407,70 @@ class Roots:
 			_t += dt
 			queue_redraw()
 
+	## Owner 2026-11-30: the closed trail read as a flat box of brown stripes.
+	## Now a tangle of ink-outlined roots grows over the gap: thick roots from
+	## the floor and the ceiling that meet and cross, thorns, a dark gap
+	## behind them and moss at the foot. `k` = growth 0..1.
 	func _draw() -> void:
 		var k := clampf(_t / maxf(grow_time, 0.01), 0.0, 1.0)
-		for i in cells.size():
-			var c := Vector2(cells[i]) * cell
-			draw_rect(Rect2(c, Vector2.ONE * cell), Color("#2a1e14", k))
-			for j in 3:
-				var x := c.x + 6.0 + j * 12.0
-				draw_line(Vector2(x, c.y + cell), Vector2(x + 6.0 * sin(i + j), c.y + cell - cell * k), Color("#6b4a2a"), 4.0)
+		if cells.is_empty():
+			return
+		var r := Rect2(Vector2(cells[0]) * cell, Vector2.ONE * cell)
+		for c: Vector2i in cells:
+			r = r.merge(Rect2(Vector2(c) * cell, Vector2.ONE * cell))
+		var ink := Color("#0e0a08")
+		var wood := Color("#5a3b22")
+		var lit := Color("#9a7448")
+		# the dark gap behind, ragged at its sides
+		var back := PackedVector2Array()
+		var n := maxi(int(r.size.y / 20.0), 2)
+		for i in n + 1:
+			var y := r.position.y + r.size.y * i / n
+			back.append(Vector2(r.position.x + 4.0 + 6.0 * _h(i, 1), y))
+		for i in range(n, -1, -1):
+			var y := r.position.y + r.size.y * i / n
+			back.append(Vector2(r.end.x - 4.0 - 6.0 * _h(i, 2), y))
+		draw_colored_polygon(back, Color("#140d09", 0.9 * k))
+		# roots: from the floor up and from the ceiling down, each reaching `k`
+		var count := maxi(int(r.size.x / 16.0), 2) + 1
+		for j in count * 2:
+			var up := j % 2 == 0
+			var x0 := r.position.x + r.size.x * (float(j / 2) + 0.5 + (_h(j, 3) - 0.5) * 0.6) / count
+			var reach := r.size.y * (0.75 + 0.35 * _h(j, 4)) * k
+			var w := 9.0 + 6.0 * _h(j, 5)
+			var sway := (12.0 + 10.0 * _h(j, 6)) * (1.0 if _h(j, 7) < 0.5 else -1.0)
+			var pts := PackedVector2Array()
+			for s in 9:
+				var f := float(s) / 8.0
+				var y := r.end.y - reach * f if up else r.position.y + reach * f
+				pts.append(Vector2(x0 + sin(f * PI * 1.4 + j) * sway * f, y))
+			if reach < 2.0:
+				continue
+			draw_polyline(pts, ink, w + 5.0)
+			draw_polyline(pts, wood, w)
+			var hl := PackedVector2Array()
+			for p: Vector2 in pts:
+				hl.append(p + Vector2(-w * 0.22, 0))
+			draw_polyline(hl, Color(lit, 0.7), maxf(w * 0.25, 2.0))
+			# a thorn or a side shoot every few segments
+			for s in range(2, 8, 2):
+				var p := pts[s]
+				var side := 1.0 if _h(j * 9 + s, 8) < 0.5 else -1.0
+				var tip := p + Vector2(side * (w * 0.5 + 10.0), (-8.0 if up else 8.0))
+				var base_a := p + Vector2(side * w * 0.3, -4.0)
+				var base_b := p + Vector2(side * w * 0.3, 4.0)
+				draw_colored_polygon(PackedVector2Array([base_a - Vector2(side * 2.0, 1.0), tip + Vector2(side * 2.0, 0), base_b + Vector2(-side * 2.0, 1.0)]), ink)
+				draw_colored_polygon(PackedVector2Array([base_a, tip, base_b]), wood)
+		# moss at the foot
+		for i in maxi(int(r.size.x / 10.0), 3):
+			var x := r.position.x + 4.0 + (r.size.x - 8.0) * (float(i) + _h(i, 9)) / maxf(int(r.size.x / 10.0), 3)
+			var mh := (6.0 + 8.0 * _h(i, 10)) * k
+			if mh < 1.0:
+				continue
+			draw_colored_polygon(PackedVector2Array([Vector2(x - 6.0, r.end.y), Vector2(x, r.end.y - mh - 2.0), Vector2(x + 6.0, r.end.y)]), ink)
+			draw_colored_polygon(PackedVector2Array([Vector2(x - 4.0, r.end.y), Vector2(x, r.end.y - mh), Vector2(x + 4.0, r.end.y)]), Color("#4a6a2c"))
+
+	static func _h(a: int, b: int) -> float:
+		var v := (a * 73856093) ^ (b * 19349663)
+		v = (v ^ (v >> 13)) * 1274126177
+		return float(v & 0xffff) / 65535.0

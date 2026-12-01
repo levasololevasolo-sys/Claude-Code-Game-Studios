@@ -10,11 +10,11 @@
   ],
   "top_surface": 32,
   "plat": [
-   281,
-   81
+   2348,
+   254
   ],
-  "plat_cap": 62,
-  "plat_surface": 11
+  "plat_cap": 150,
+  "plat_surface": 66
  },
  "forest": {
   "earth": [
@@ -78,11 +78,11 @@
   ],
   "top_surface": 29,
   "plat": [
-   246,
-   71
+   2348,
+   241
   ],
-  "plat_cap": 54,
-  "plat_surface": 10
+  "plat_cap": 150,
+  "plat_surface": 63
  },
  "koschei": {
   "earth": [
@@ -95,10 +95,10 @@
   ],
   "top_surface": 23,
   "plat": [
-   158,
-   38
+   2348,
+   203
   ],
-  "plat_cap": 35,
-  "plat_surface": 9
+  "plat_cap": 150,
+  "plat_surface": 34
  }
 }

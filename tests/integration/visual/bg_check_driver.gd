@@ -154,6 +154,28 @@ func _run() -> void:
 		_note("tier %d: %d free-standing shapes, %d rooms shown" % [tier, shapes.size(), e_rooms.size()])
 		if not e_rooms.is_empty():
 			await _strip(e_rooms, "bg-%d-elev.png" % tier, e_near)
+		# One-way platforms and bog hummocks (`=` / `B` runs): the painted plat.webp look.
+		var p_rooms: Array = []
+		var p_near: Array = []
+		for r: Dictionary in lr.level.rooms:
+			var rr := Rect2i(int(r.x) * lr.mw, int(r.y) * lr.mh, int(r.w) * lr.mw, int(r.h) * lr.mh)
+			var best := Vector2i(-1, -1)
+			var best_n := 0
+			for y in range(rr.position.y, rr.end.y):
+				var n := 0
+				for x in range(rr.position.x, rr.end.x):
+					n = n + 1 if lr.at(Vector2i(x, y)) in ["=", "B"] else 0
+					if n > best_n:
+						best_n = n
+						best = Vector2i(x, y)
+			if best_n >= 2:
+				p_rooms.append(int(r.i))
+				p_near.append(Vector2(best.x - best_n * 0.5, best.y))
+			if p_rooms.size() >= 4:
+				break
+		_note("tier %d: %d rooms with platforms shown" % [tier, p_rooms.size()])
+		if not p_rooms.is_empty():
+			await _strip(p_rooms, "bg-%d-plat.png" % tier, p_near)
 	var f := FileAccess.open(out_dir.path_join("bg-check-log.txt"), FileAccess.WRITE)
 	f.store_string("\n".join(_log) + "\n")
 	f.close()

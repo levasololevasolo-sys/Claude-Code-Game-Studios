@@ -228,7 +228,11 @@ func _draw_room() -> void:
 				var x0 := x
 				while x < rc.end.x and lr.at(Vector2i(x, y)) == ch:
 					x += 1
-				if ch == "B":
+				# owner 2026-11-30: the grey half-disc hummocks read as a stub;
+				# with painted tiles a hummock is the location's ledge (plat.webp)
+				if ch == "B" and not tiles.is_empty():
+					_plat_tex(Vector3(x0 * c, y * c, (x - x0) * c))
+				elif ch == "B":
 					_hummock(Vector2((x0 + x) * 0.5 * c, y * c), (x - x0) * c)
 				else:
 					_plat(Vector3(x0 * c, y * c, (x - x0) * c), seed_i + k)
