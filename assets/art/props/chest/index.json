@@ -1,4 +1,11 @@
 {
+  "bridge_ornate": {
+    "w": 229,
+    "h": 224,
+    "closed_h": 150,
+    "closed_w": 228,
+    "ground": 0
+  },
   "bridge_plain": {
     "w": 167,
     "h": 223,
@@ -6,11 +13,81 @@
     "closed_w": 166,
     "ground": 0
   },
+  "bridge_sturdy": {
+    "w": 193,
+    "h": 225,
+    "closed_h": 150,
+    "closed_w": 193,
+    "ground": 0
+  },
+  "challenge_guard": {
+    "w": 192,
+    "h": 231,
+    "closed_h": 150,
+    "closed_w": 192,
+    "ground": 0
+  },
+  "challenge_trial": {
+    "w": 199,
+    "h": 235,
+    "closed_h": 150,
+    "closed_w": 198,
+    "ground": 0
+  },
+  "forest_plain": {
+    "w": 188,
+    "h": 222,
+    "closed_h": 150,
+    "closed_w": 188,
+    "ground": 0
+  },
   "forest_sturdy": {
     "w": 168,
     "h": 221,
     "closed_h": 150,
     "closed_w": 166,
+    "ground": 0
+  },
+  "frost_ornate": {
+    "w": 197,
+    "h": 223,
+    "closed_h": 150,
+    "closed_w": 196,
+    "ground": 0
+  },
+  "frost_plain": {
+    "w": 211,
+    "h": 222,
+    "closed_h": 150,
+    "closed_w": 211,
+    "ground": 0
+  },
+  "frost_sturdy": {
+    "w": 194,
+    "h": 225,
+    "closed_h": 150,
+    "closed_w": 193,
+    "ground": 0
+  },
+  "koschei_sturdy": {
+    "w": 203,
+    "h": 225,
+    "closed_h": 150,
+    "closed_w": 203,
+    "ground": 0
+  },
+  "swamp_ornate": {
+    "w": 191,
+    "h": 228,
+    "closed_h": 150,
+    "closed_w": 191,
+    "ground": 0
+  },
+  "swamp_sturdy": {
+    "w": 192,
+    "h": 234,
+    "closed_h": 150,
+    "closed_w": 192,
     "ground": 0
   }
 }

@@ -279,6 +279,39 @@ func _location_chests(spots: Array[Vector2], mid: Vector2) -> void:
 	for c in lc:
 		c.queue_free()
 	await _frames(2)
+	await _chest_gallery(spots)
+
+## Every painted chest strip that has arrived (index.json), closed, in a 5-wide
+## grid above the floor, under the level light (loot-land-all.png).
+func _chest_gallery(spots: Array[Vector2]) -> void:
+	var idx: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/props/chest/index.json"))
+	var keys: Array = (idx as Dictionary).keys() if idx is Dictionary else []
+	keys.sort()
+	var base := spots[1]
+	var gal: Array[Chest] = []
+	for i in keys.size():
+		var k := String(keys[i])
+		var c := Chest.new()
+		c.world = _w
+		if k.begins_with("challenge_"):
+			c.grade = k.substr(10)
+		else:
+			var cut := k.rfind("_")
+			c.land = k.substr(0, cut)
+			c.grade = k.substr(cut + 1)
+		c.position = base + Vector2(float(i % 5 - 2) * 120.0, -float(i / 5) * 120.0)
+		_w.add_child(c)
+		gal.append(c)
+	await _frames(2)
+	for i in gal.size():
+		_check(gal[i].frames_key() == String(keys[i]) and Chest.frames_of(gal[i].frames_key()).size() == 5,
+			"%s chest finds its 5 frames" % keys[i])
+	_w.cam.position = base + Vector2(0, -float((keys.size() - 1) / 5) * 60.0 - 40.0)
+	await _secs(0.5)
+	await _shot("loot-land-all.png")
+	for c in gal:
+		c.queue_free()
+	await _frames(2)
 
 ## Owner 2026-11-30 («затычки»): the reward shrine, the spring and the
 ## Перо Жар-птицы curio drawn as props, not boxes (loot-props.png).
