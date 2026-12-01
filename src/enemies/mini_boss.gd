@@ -1146,12 +1146,8 @@ func _spout_fx(hz: Dictionary, g: float) -> void:
 		var th := threat_col(warn - zt)
 		# the column the spout will fill: a faint threat wash with inked edges
 		var top := g - hh
-		var clear := Color(th, 0.0)
-		_fx.draw_polygon(PackedVector2Array([Vector2(x - hw, top), Vector2(x + hw, top), Vector2(x + hw, g), Vector2(x - hw, g)]),
-			PackedColorArray([clear, clear, Color(th, 0.08 + 0.22 * kk), Color(th, 0.08 + 0.22 * kk)]))
-		for ex: float in [x - hw, x + hw]:
-			var y0 := g - hh * (0.25 + 0.75 * kk)
-			_fx.draw_line(Vector2(ex, y0), Vector2(ex, g), Color(th, 0.55), 2.0)
+		_soft_wash(x, hw, top, g, th, 0.06 + 0.16 * kk)
+		_soft_edges(x, hw, g - hh * (0.25 + 0.75 * kk), g, th, 0.6)
 		# the boiling pool
 		var pr := hw * (0.5 + 0.6 * kk)
 		_floor_ellipse(Vector2(x, g - 2.0), pr + 6.0, 0.26, Color(INK, 0.75))
@@ -1385,16 +1381,22 @@ func _zone_fx(hz: Dictionary, g: float) -> void:
 		var kk := zt / maxf(warn, 0.01)
 		var th := threat_col(warn - zt)
 		var top := g - float(hz.h)
-		var clear := Color(th, 0.0)
-		_fx.draw_polygon(PackedVector2Array([Vector2(x - hw, top), Vector2(x + hw, top), Vector2(x + hw, g), Vector2(x - hw, g)]),
-			PackedColorArray([clear, clear, Color(th, zone_fill(kk)), Color(th, zone_fill(kk))]))
-		for ex: float in [x - hw, x + hw]:
-			_fx.draw_line(Vector2(ex, top), Vector2(ex, g), Color(INK, 0.8), 6.0)
-			_fx.draw_line(Vector2(ex, top + 20.0), Vector2(ex, g), Color(th, 0.9), 2.5)
-		_fx.draw_set_transform(Vector2(x, g - 4.0), 0.0, Vector2(1.0, 0.28))
-		_fx.draw_circle(Vector2.ZERO, hw * (0.55 + 0.45 * kk) + 4.0, Color(INK, 0.7))
-		_fx.draw_circle(Vector2.ZERO, hw * (0.55 + 0.45 * kk), Color(th, 0.85))
+		_soft_wash(x, hw, top, g, th, zone_fill(kk))
+		# Soft glowing edges instead of hard ruled lines (boss-attack-style.md
+		# rules 4 and 6): the zone reads as light rising from the ground.
+		_soft_edges(x, hw, top + 30.0, g, th, 0.75)
+		var dot := Atmosphere.dot()
+		var gr := hw * (0.6 + 0.5 * kk)
+		_fx.draw_texture_rect(dot, Rect2(x - gr * 1.3, g - gr * 0.42, gr * 2.6, gr * 0.84), false, Color(0.05, 0.0, 0.0, 0.5))
+		_fx.draw_texture_rect(dot, Rect2(x - gr, g - gr * 0.3, gr * 2.0, gr * 0.6), false, Color(th, 0.9))
+		_fx.draw_set_transform(Vector2(x, g - 2.0), 0.0, Vector2(1.0, 0.28))
+		_fx.draw_arc(Vector2.ZERO, hw, 0.0, TAU, 40, Color(th, 0.8), 3.0, true)
 		_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		# motes rising through the zone
+		for i in 6:
+			var mk := fposmod(anim * 0.9 + float(i) * 0.37, 1.0)
+			var mx := x + (fposmod(float(i) * 0.618, 1.0) - 0.5) * hw * 1.6
+			_fx.draw_circle(Vector2(mx, g - mk * float(hz.h)), 3.0 * (1.0 - mk) + 1.0, Color(th.lightened(0.4), 0.8 * (1.0 - mk)))
 		if look == "tree":
 			_decoy(x, g, kk, false)
 		return
@@ -1429,8 +1431,41 @@ func _zone_fx(hz: Dictionary, g: float) -> void:
 		"tree":
 			_decoy(x, g, 1.0, true)
 
-## A tree decoy (Леший): a crooked pine with his eyes; swings its branches when it strikes.
+## A threat column's wash: brightest low in its middle, fading up and to its
+## sides, so it reads as light rising off the floor and not as a pane.
+func _soft_wash(x: float, hw: float, top: float, g: float, th: Color, a: float) -> void:
+	var clear := Color(th, 0.0)
+	var mid := Color(th, a)
+	var side := Color(th, a * 0.35)
+	_fx.draw_polygon(PackedVector2Array([Vector2(x - hw, top), Vector2(x, top), Vector2(x, g), Vector2(x - hw, g)]),
+		PackedColorArray([clear, clear, mid, side]))
+	_fx.draw_polygon(PackedVector2Array([Vector2(x, top), Vector2(x + hw, top), Vector2(x + hw, g), Vector2(x, g)]),
+		PackedColorArray([clear, clear, side, mid]))
+
+## Soft glowing side edges of a threat column from `top` to the floor `g`
+## (boss-attack-style.md rules 4 and 6: light, not ruled lines).
+func _soft_edges(x: float, hw: float, top: float, g: float, th: Color, a: float) -> void:
+	for sd: float in [-1.0, 1.0]:
+		var ex := x + sd * hw
+		var inn := ex - sd * 14.0
+		_fx.draw_polygon(PackedVector2Array([Vector2(inn, top), Vector2(ex, top), Vector2(ex, g), Vector2(inn, g)]),
+			PackedColorArray([Color(th, 0.0), Color(th, 0.0), Color(th, a), Color(th, 0.0)]))
+
+## A tree decoy (Леший): his own drawn double, dark as bark, with his eyes
+## glowing; it lunges (attack frames) when it strikes. Falls back to a drawn
+## pine while the sheet set is missing.
 func _decoy(x: float, g: float, kk: float, strike: bool) -> void:
+	var ec := Color(String((stats.get("look", {}) as Dictionary).get("eye", "#e6ff8a")))
+	var dot := Atmosphere.dot()
+	var face_to := 1 if hero_pos().x >= x else -1
+	if _sheets:
+		var a := "attack1" if strike and _sheets.has(mb_id, "attack1") else "idle"
+		var mod := Color(0.32, 0.4, 0.3, 0.55 + 0.4 * kk)
+		_fx.draw_texture_rect(dot, Rect2(x - 70.0, g - 24.0, 140.0, 40.0), false, Color(0.0, 0.0, 0.0, 0.45 * kk))
+		if _sheets.draw(_fx, mb_id, a, anim + x * 0.01, Vector2(x, g), face_to, 1.0, mod):
+			var hy := g - h * 0.86
+			_fx.draw_texture_rect(dot, Rect2(x - 30.0, hy - 20.0, 60.0, 40.0), false, Color(ec, 0.35 + 0.5 * kk))
+			return
 	var trunk := Color("#3a3f2e")
 	var hh := 150.0
 	var pts := PackedVector2Array([Vector2(x - 18, g), Vector2(x + 18, g), Vector2(x + 8, g - hh), Vector2(x - 8, g - hh)])
@@ -1444,9 +1479,8 @@ func _decoy(x: float, g: float, kk: float, strike: bool) -> void:
 		var tip := b + Vector2(s * 70.0, -40.0 + sw * 50.0)
 		_fx.draw_line(b, tip, INK, 10.0)
 		_fx.draw_line(b, tip, trunk, 5.0)
-	var ec := Color(String((stats.get("look", {}) as Dictionary).get("eye", "#e6ff8a")), 0.4 + 0.6 * kk)
-	_fx.draw_circle(Vector2(x - 6, g - hh * 0.8), 3.5, ec)
-	_fx.draw_circle(Vector2(x + 6, g - hh * 0.8), 3.5, ec)
+	_fx.draw_circle(Vector2(x - 6, g - hh * 0.8), 3.5, Color(ec, 0.4 + 0.6 * kk))
+	_fx.draw_circle(Vector2(x + 6, g - hh * 0.8), 3.5, Color(ec, 0.4 + 0.6 * kk))
 
 func _line_fx(hz: Dictionary, g: float) -> void:
 	var x := float(hz.x)

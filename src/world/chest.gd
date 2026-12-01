@@ -32,6 +32,9 @@ var grade: String = ""
 ## that must be cleared before it opens (-1 = none), from ChestPlacement.
 var grade_min: String = ""
 var clear_room: int = -1
+## Location whose chest art this chest wears (chunk lib: swamp, forest, frost,
+## bridge, koschei); "" = the run's location.
+var land: String = ""
 ## Seconds since open() (-1 = closed); the loot comes at shake_t.
 var open_t: float = -1.0
 ## True once the lid popped and the loot was given.
@@ -142,6 +145,63 @@ func art() -> Texture2D:
 
 static var _art: Dictionary = {}
 
+## Location chest frames (navart/chests.py, assets/art/props/chest/index.json):
+## the key of this chest («forest_sturdy», «challenge_trial»), "" when it has none.
+func frames_key() -> String:
+	var lk := look_key()
+	if lk == "vault":
+		return ""
+	if lk == "guard" or lk == "trial":
+		return "challenge_" + lk
+	var lib := land
+	if lib == "":
+		var tier := world.director.run.tier if world and world.director and world.director.run else 1
+		lib = String((Tune.table("locations").get(str(tier), {}) as Dictionary).get("lib", "swamp"))
+	return "%s_%s" % [lib, ChestLoot.ORNATE if lk == "cache" else lk]
+
+static var _frames: Dictionary = {}
+static var _frames_index: Dictionary = {}
+var _fk: String = ""
+
+## The 5 frames of `key` (closed, rattle, lid 45°, lid back, open), [] when not drawn yet.
+static func frames_of(key: String) -> Array:
+	if key == "":
+		return []
+	if not _frames.has(key):
+		var fr: Array = []
+		for i in range(1, 6):
+			var p := "res://assets/art/props/chest/%s_%d.webp" % [key, i]
+			if not ResourceLoader.exists(p):
+				fr.clear()
+				break
+			fr.append(load(p))
+		_frames[key] = fr
+	return _frames[key]
+
+## The frames' box {w, h, closed_w, closed_h} (px of the saved frames).
+static func frames_box(key: String) -> Dictionary:
+	if _frames_index.is_empty():
+		var p := "res://assets/art/props/chest/index.json"
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(p)) if FileAccess.file_exists(p) else null
+		_frames_index = d if d is Dictionary else { "_": {} }
+	return _frames_index.get(key, {})
+
+## Which of the 5 frames (0-based) shows at `open_t` (-1 = closed), by
+## chest_anim: the lid rattles up in the second half of the shake, pops to 45°
+## for frame3_t, stands thrown back with the light for frame4_t, then rests open.
+static func frame_at(t: float, anim: Dictionary) -> int:
+	if t < 0.0:
+		return 0
+	var st := float(anim.get("shake_t", 0.5))
+	if t < st:
+		return 1 if t >= st * float(anim.get("rattle_from", 0.4)) and sin(t * 38.0) > -0.2 else 0
+	var ft := t - st
+	if ft < float(anim.get("frame3_t", 0.13)):
+		return 2
+	if ft < float(anim.get("frame3_t", 0.13)) + float(anim.get("frame4_t", 0.6)):
+		return 3
+	return 4
+
 func _enter_tree() -> void:
 	# load every look now, not in _draw (a texture first loaded in _draw stays
 	# blank on the compatibility renderer)
@@ -152,6 +212,11 @@ func _enter_tree() -> void:
 				_art[p] = load(p) as Texture2D if ResourceLoader.exists(p) else null
 	_anim = Tune.table("loot").get("chest_anim", {})
 	z_index = Z
+	if not rich and not vault:
+		roll_grade()
+	_fk = frames_key()
+	if frames_of(_fk).is_empty():
+		_fk = ""
 	if _tag == null:
 		_tag = Node2D.new()
 		_tag.name = "Tag"
@@ -159,8 +224,6 @@ func _enter_tree() -> void:
 		_tag.z_index = TAG_Z
 		_tag.draw.connect(_draw_tag)
 		add_child(_tag)
-	if not rich and not vault:
-		roll_grade()
 
 ## Height of a world label over the floor, px: above the hero's head, so the
 ## hero standing by the chest or a weapon does not hide it (loot.json card.label_y).
@@ -186,7 +249,15 @@ func _draw() -> void:
 	# (the lid stands up) and narrower, so scaling it to chest_art_h shrinks the box.
 	var closed := _art.get("res://assets/art/props/chest_%s_closed.webp" % String(lk.get("art", "plain"))) as Texture2D
 	var sz := Vector2(52, 42)
-	if tex:
+	# Location chest frames: one box for all 5, the closed chest chest_art_h tall.
+	var fsz := Vector2.ZERO
+	if _fk != "":
+		var bx := frames_box(_fk)
+		var k := h / maxf(float(bx.get("closed_h", 150)), 1.0)
+		sz = Vector2(float(bx.get("closed_w", 166)), float(bx.get("closed_h", 150))) * k
+		fsz = Vector2(float(bx.get("w", 166)), float(bx.get("h", 150))) * k
+		tex = frames_of(_fk)[frame_at(open_t, _anim)]
+	elif tex:
 		sz = tex.get_size() * (h / tex.get_height())
 		if closed and tex != closed:
 			# the open art is drawn narrower: match the closed box's width
@@ -207,7 +278,9 @@ func _draw() -> void:
 	var sh := shake_at(open_t, _anim) if not looted else Vector3.ZERO
 	var sq := _squash()
 	draw_set_transform(Vector2(sh.x, sh.y), deg_to_rad(sh.z), sq)
-	if tex:
+	if _fk != "":
+		draw_texture_rect(tex, Rect2(Vector2(-fsz.x * 0.5, -fsz.y + 2.0), fsz), false)
+	elif tex:
 		draw_texture_rect(tex, Rect2(Vector2(-sz.x * 0.5, -sz.y + 2.0), sz), false)
 		if look_key() == ChestLoot.STURDY:
 			# Окованный: iron bands over the plain chest.
