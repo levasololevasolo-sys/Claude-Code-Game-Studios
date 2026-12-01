@@ -26,7 +26,8 @@
 		"--late-shots": "screenshots only",
 		"--watchdog": "check_watchdog.gd hook, not a check",
 		"--sky-check": "backdrop sky and parallax screenshots, no verdict",
-		"--surface-shots": "surface room screenshots, no verdict"
+		"--surface-shots": "surface room screenshots, no verdict",
+		"--finisher-film": "finisher scenes filmed frame by frame for the evidence video (run with --fixed-fps 60); checks the film direction but is slow (about 2 min per boss)"
 	},
 	"checks": {
 		"settings": {
@@ -566,6 +567,12 @@
 			"args": [],
 			"owner_feature": "painted boss projectiles and effects (assets/art/fx/bosses/boss_fx.json)",
 			"est_s": 90
+		},
+		"boss-intro": {
+			"flag": "--boss-intro-check",
+			"args": [],
+			"owner_feature": "finishers: the boss intro dialogue box",
+			"est_s": 120
 		}
 	}
 }

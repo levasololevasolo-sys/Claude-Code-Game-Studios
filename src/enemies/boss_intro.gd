@@ -25,6 +25,9 @@ const GROUP: StringName = &"boss_intro"
 const LAYER: int = 26
 ## Checks set this to false to drive the box like a player (finisher check).
 static var auto_in_checks: bool = true
+## The first text each boss's box showed (boss_id -> text): the boss check
+## reads its intro from here, the box being gone by the time it looks.
+static var shown: Dictionary = {}
 
 ## The boss that speaks.
 var boss: LairBoss
@@ -170,6 +173,8 @@ func _next() -> void:
 		_world.show_screen(box, LAYER)
 	else:
 		add_child(box)
+	if not shown.has(boss.boss_id):
+		shown[boss.boss_id] = box.text
 	print("[boss-intro] %s: «%s» (auto %s)" % [boss.boss_id, box.text, auto])
 
 func _on_closed() -> void:
