@@ -1,0 +1,200 @@
+[
+  {
+    "boss": "kikimora",
+    "boss_s": 33.8166666666667,
+    "died": false,
+    "dmg": 126.799999237061,
+    "dmg_out": {
+      "FLARE": 352.17875,
+      "SLAM": 14.0,
+      "STRIKE:stick": 1128.76625,
+      "TICK": 160.5,
+      "WALL": 61.4
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 127.583333333333,
+    "levels": {
+      "strike": 2
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 1,
+    "t_in": 3.43333333333333,
+    "t_out": 164.833333333333,
+    "tier": 1,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 0.75,
+      "id": "stick",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  },
+  {
+    "boss": "likho",
+    "boss_s": 28.6333333333333,
+    "died": false,
+    "dmg": 195.888003349304,
+    "dmg_out": {
+      "FLARE": 879.5425,
+      "SLAM": 89.4475,
+      "STATUS:steam": 270.4,
+      "STRIKE:ringsword": 3142.3242,
+      "TICK": 128.875
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 141.4,
+    "levels": {
+      "flare": 1,
+      "strike": 3
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 1,
+    "t_in": 188.916666666667,
+    "t_out": 358.95,
+    "tier": 2,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 1.0925,
+      "id": "ringsword",
+      "q": 2,
+      "quality_mult": 1.15
+    }
+  },
+  {
+    "boss": "morena",
+    "boss_s": 27.1833333333333,
+    "died": false,
+    "dmg": 142.475999832153,
+    "dmg_out": {
+      "FLARE": 795.2,
+      "STATUS:steam": 164.88,
+      "STRIKE:perunsword": 4192.75420000007,
+      "TICK": 195.8825
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 181.116666666667,
+    "levels": {
+      "flare": 3,
+      "strike": 3
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 2,
+    "t_in": 385.916666666667,
+    "t_out": 594.216666666667,
+    "tier": 3,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 1.15,
+      "id": "perunsword",
+      "q": 2,
+      "quality_mult": 1.15
+    }
+  },
+  {
+    "boss": "gorynych",
+    "boss_s": 71.05,
+    "died": false,
+    "dmg": 528.127994537354,
+    "dmg_out": {
+      "FLARE": 1344.3525,
+      "SLAM": 497.911,
+      "STATUS:steam": 605.44,
+      "STRIKE:jumphammer": 2848.12165,
+      "TICK": 640.26475,
+      "WALL": 111.573
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 156.366666666667,
+    "levels": {
+      "aura": 1,
+      "flare": 3,
+      "strike": 3
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 1,
+    "t_in": 614.983333333333,
+    "t_out": 842.4,
+    "tier": 4,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 1.15,
+      "id": "jumphammer",
+      "q": 2,
+      "quality_mult": 1.15
+    }
+  },
+  {
+    "boss": "koschei",
+    "boss_s": 157.016666666667,
+    "died": true,
+    "dmg": 911.916010856628,
+    "dmg_out": {
+      "FLARE": 1938.84,
+      "SLAM": 207.638,
+      "STATUS:steam": 305.76,
+      "STRIKE:jumphammer": 3570.4743,
+      "TICK": 772.255750000001,
+      "WALL": 121.2
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 125.883333333333,
+    "levels": {
+      "aura": 1,
+      "flare": 3,
+      "strike": 3
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 0,
+    "t_in": 857.383333333333,
+    "t_out": 1140.28333333333,
+    "tier": 5,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 1.15,
+      "id": "jumphammer",
+      "q": 2,
+      "quality_mult": 1.15
+    }
+  },
+  {
+    "boss": "kikimora",
+    "boss_s": 29.3,
+    "died": false,
+    "dmg": 323.82789516449,
+    "dmg_out": {
+      "FLARE": 585.196,
+      "SLAM": 477.144,
+      "STRIKE:hammer": 1766.64419999996,
+      "WALL": 79.4
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 277.8,
+    "levels": {
+      "strike": 1
+    },
+    "max_lair": 100.0,
+    "run": 2,
+    "surica": 0,
+    "t_in": 1166.25,
+    "t_out": 1473.35,
+    "tier": 1,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 1.0,
+      "id": "hammer",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  }
+]

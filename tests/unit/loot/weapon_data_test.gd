@@ -69,7 +69,7 @@ func test_blade_body_identical_to_the_old_port_numbers() -> void:
 
 func test_multipliers_match_table_ac1() -> void:
 	var w := _rows("weapons")
-	var exp := { "stick": [0.75, 1, 0.9], "thunderpike": [1.1, 1, 1.1], "marascythe": [1.1, 1, 1.15], "whirlsickles": [1, 1.1, 1],
+	var exp := { "stick": [0.85, 1, 0.9], "thunderpike": [1.1, 1, 1.1], "marascythe": [1.1, 1, 1.15], "whirlsickles": [1, 1.1, 1],
 		"flail": [0.9, 1.1, 1], "staff": [0.85, 1, 1.1], "koromyslo": [0.8, 1, 1], "batog": [0.9, 1, 1], "oslop": [1, 0.95, 1.1], "ringsword": [0.95, 1, 1] }
 	for id: String in exp:
 		assert_float(float(w[id].dmg)).override_failure_message(id).is_equal_approx(float(exp[id][0]), 0.0001)

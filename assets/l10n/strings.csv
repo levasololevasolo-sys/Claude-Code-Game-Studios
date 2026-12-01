@@ -4493,6 +4493,7 @@
 "gd:5620bf5269","Терновник","Blackthorn","src/world/trap.gd:17"
 "gd:b5036e6cee","Бревно","Log","src/world/trap.gd:17"
 "gd:9036026a3a","Навь — проверка основы (Godot)    Комната %d, ширина %d px    Враги: %d (не спят %d)    HP %d  Щит %d\n%s\nA/D бег · Пробел прыжок · J удар (W вверх, S в воздухе вниз) · Shift перекат/рывок · L Вспышка · U доп. оружие · E взять","Nav: core check (Godot)    Room %d, width %d px    Enemies: %d (awake %d)    HP %d  Shield %d\n%s\nA/D run · Space jump · J strike (W up, S down in the air) · Shift roll/dash · L Flare · U sub-weapon · E take","STALE src/world/world.gd:1372"
+"gd:dd4a626763","E — выйти","E — leave","src/world/izba_house.gd"
 "gd:8ae4bcd9f5","Нить порвана!","Thread cut!","src/enemies/anchutka.gd:100"
 "gd:4d62e49947","Сбит!","Downed!","src/enemies/letavets.gd:76"
 "gd:67ec1275b9","Долг!","Debt!","src/enemies/kladovik.gd:33"

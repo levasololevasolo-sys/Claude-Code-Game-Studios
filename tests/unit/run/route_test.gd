@@ -86,7 +86,8 @@ func test_boss_hp_scales_off_home_tier() -> void:
 	# route pass 2026-11-30: the factor is tuning boss_route_k (0.15 after the sim)
 	var k := Tune.f("boss_route_k")
 	assert_float(b.max_hp).is_equal_approx(morena_hp * (1.0 - k), 0.01)
-	assert_float(float(b.stats.dmg)).is_equal_approx(19.0 * 0.9, 0.001)
+	var morena_dmg := float((Tune.table("bosses")["morena"] as Dictionary).dmg)
+	assert_float(float(b.stats.dmg)).is_equal_approx(morena_dmg * 0.9, 0.001)
 	var l: LairBoss = auto_free(LairBoss.new())
 	l.stats = (Tune.table("bosses")["likho"] as Dictionary).duplicate(true)
 	l.tier = 3
