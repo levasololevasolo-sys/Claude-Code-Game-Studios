@@ -467,6 +467,10 @@ func _ready() -> void:
 			var izd: Node = (load("res://tests/integration/world/izba_shot_driver.gd") as GDScript).new()
 			izd.set("out_dir", a.trim_prefix("--izba-shots="))
 			add_child(izd)
+		elif a.begins_with("--stub-tour="):
+			var stour: Node = (load("res://tests/integration/qa/stub_tour_driver.gd") as GDScript).new()
+			stour.set("out_dir", a.trim_prefix("--stub-tour="))
+			add_child(stour)
 		elif a.begins_with("--late-shots="):
 			var lsd: Node = (load("res://tests/integration/world/late_levels_shot_driver.gd") as GDScript).new()
 			lsd.set("out_dir", a.trim_prefix("--late-shots="))
