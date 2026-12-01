@@ -78,11 +78,11 @@
   ],
   "top_surface": 29,
   "plat": [
-   2348,
-   241
+   352,
+   101
   ],
-  "plat_cap": 150,
-  "plat_surface": 63
+  "plat_cap": 56,
+  "plat_surface": 9
  },
  "koschei": {
   "earth": [
@@ -95,10 +95,10 @@
   ],
   "top_surface": 23,
   "plat": [
-   2348,
-   203
+   352,
+   101
   ],
-  "plat_cap": 150,
-  "plat_surface": 34
+  "plat_cap": 56,
+  "plat_surface": 9
  }
 }

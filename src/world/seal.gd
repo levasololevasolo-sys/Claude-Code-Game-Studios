@@ -48,6 +48,8 @@ var _bar_tex: Texture2D
 ## Painted bridge plank (seal_bridge.webp) and floor sign (seal_mark.webp), PC_ORDER A7.
 var _bridge_tex: Texture2D
 var _mark_tex: Texture2D
+## Painted wall hook for the lasso (seal_hook.webp), PC_ORDER A7.
+var _hook_tex: Texture2D
 var _bar: StaticBody2D
 var _bridge: StaticBody2D
 var _pull_from: Vector2 = Vector2.ZERO
@@ -64,6 +66,8 @@ func _ready() -> void:
 		_bar_tex = load(bar_pth) as Texture2D
 	if ResourceLoader.exists(BAR_ART % "bridge"):
 		_bridge_tex = load(BAR_ART % "bridge") as Texture2D
+	if ResourceLoader.exists(BAR_ART % "hook"):
+		_hook_tex = load(BAR_ART % "hook") as Texture2D
 	if ResourceLoader.exists(BAR_ART % "mark"):
 		_mark_tex = load(BAR_ART % "mark") as Texture2D
 	if not x_cells.is_empty():
@@ -245,14 +249,17 @@ func _draw() -> void:
 	if mode == "pull":
 		var hp := hook - position
 		draw_circle(hp, 24.0, Color(c, 0.06 + 0.08 * pulse))
-		# a forged spike driven into the rock with an iron ring on it
-		var plate := PackedVector2Array([hp + Vector2(-7, -30), hp + Vector2(7, -30), hp + Vector2(5, -18), hp + Vector2(-5, -18)])
-		draw_colored_polygon(plate, Color("#3a3632"))
-		draw_polyline(plate + PackedVector2Array([plate[0]]), INK, 2.5)
-		draw_line(hp + Vector2(0, -18), hp + Vector2(0, -6), INK, 6.0)
-		draw_line(hp + Vector2(0, -18), hp + Vector2(0, -6), Color("#6e6a64"), 3.0)
-		draw_arc(hp + Vector2(0, 4), 11.0, 0.0, TAU, 18, INK, 6.0)
-		draw_arc(hp + Vector2(0, 4), 11.0, 0.0, TAU, 18, Color("#8c8a84").lerp(c, 0.35 + 0.2 * pulse), 3.0)
+		if _hook_tex:
+			draw_texture_rect(_hook_tex, Rect2(hp - Vector2(24, 30), Vector2(48, 48)), false)
+		else:
+			# a forged spike driven into the rock with an iron ring on it
+			var plate := PackedVector2Array([hp + Vector2(-7, -30), hp + Vector2(7, -30), hp + Vector2(5, -18), hp + Vector2(-5, -18)])
+			draw_colored_polygon(plate, Color("#3a3632"))
+			draw_polyline(plate + PackedVector2Array([plate[0]]), INK, 2.5)
+			draw_line(hp + Vector2(0, -18), hp + Vector2(0, -6), INK, 6.0)
+			draw_line(hp + Vector2(0, -18), hp + Vector2(0, -6), Color("#6e6a64"), 3.0)
+			draw_arc(hp + Vector2(0, 4), 11.0, 0.0, TAU, 18, INK, 6.0)
+			draw_arc(hp + Vector2(0, 4), 11.0, 0.0, TAU, 18, Color("#8c8a84").lerp(c, 0.35 + 0.2 * pulse), 3.0)
 		if anim >= 0.0 and world and world.player:
 			draw_line(world.player.position - position + Vector2(0, -40), hp + Vector2(0, 8), Color("#b89a6a"), 3.0)
 	# A barrier seal stands as a lever: up while shut, thrown when open.

@@ -920,10 +920,11 @@ func _tick_style(dt: float) -> void:
 				# The brand high over the shoulder, brought down onto her before the blow.
 				var k := clampf((t - (strike - 0.5)) / 0.45, 0.0, 1.0)
 				var to := _target() - _hand()
-				# The brand art stands upright (flame up), so its axis is the aim + 90°.
-				_aim(lerpf(deg_to_rad(20.0), atan2(to.y, absf(to.x)) + PI * 0.5, k * k))
+				# The brand lies flame forward (+x) like the stake: up over the
+				# shoulder, then the flame turns onto her.
+				_aim(lerpf(deg_to_rad(-30.0), atan2(to.y, absf(to.x)), k * k))
 				if _rng.randf() < dt * 10.0:
-					_spawn(_held_point(Vector2(0.5, 0.1)), Vector2(_rng.randf_range(-10, 10), -_rng.randf_range(30, 60)), 0.8, _col(_rng.randi() % 2), 1.6, -20.0, "ember")
+					_spawn(_held_point(Vector2(0.95, 0.5)), Vector2(_rng.randf_range(-10, 10), -_rng.randf_range(30, 60)), 0.8, _col(_rng.randi() % 2), 1.6, -20.0, "ember")
 		"stake":
 			if t >= prop_t and t < strike:
 				# Low at the hip, tip up; turns toward the eye before the blow.

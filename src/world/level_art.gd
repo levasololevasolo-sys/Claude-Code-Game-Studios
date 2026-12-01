@@ -52,8 +52,9 @@ func _air_below(r: Rect2i) -> int:
 	return air
 
 ## The island art under every floating shape: its body below the top cap,
-## stretched to the shape's width (a little overhang), as deep as the art's
-## aspect allows and at most the air under it.
+## copies side by side across the shape's width (a little overhang) at about
+## the earth's scale, as deep as the art's aspect allows and at most the air
+## under it.
 func _draw_floats(n: Node2D) -> void:
 	var tw := float(_float_tex.get_width())
 	var th := float(_float_tex.get_height())
@@ -65,10 +66,16 @@ func _draw_floats(n: Node2D) -> void:
 			continue
 		var over := 6.0
 		var w := r.size.x * lr.cell + over * 2.0
-		var h := minf((th - s0) * w / tw, air * lr.cell - 4.0)
-		var flip := _hh(r.position.x, r.position.y) < 0.5
-		var dst := Rect2(r.position.x * lr.cell - over + (w if flip else 0.0), r.end.y * lr.cell - 6.0, -w if flip else w, h + 6.0)
-		n.draw_texture_rect_region(_float_tex, dst, Rect2(0, s0, tw, th - s0))
+		# side by side at about the ground's scale: one stretched island
+		# blew its stones up on a wide slab
+		var k := maxi(1, int(round(w / (tw * float(earth.get("earth_tex_scale", 0.6))))))
+		var cw := w / k
+		var h := minf((th - s0) * cw / tw, air * lr.cell - 4.0)
+		for j in k:
+			var flip := _hh(r.position.x + j, r.position.y) < 0.5
+			var x := r.position.x * lr.cell - over + cw * j
+			var dst := Rect2(x + (cw if flip else 0.0), r.end.y * lr.cell - 6.0, -cw if flip else cw, h + 6.0)
+			n.draw_texture_rect_region(_float_tex, dst, Rect2(0, s0, tw, th - s0))
 
 ## Cells counted by void_depth(); deeper rock is all void colour.
 const VOID_CAP: int = 8

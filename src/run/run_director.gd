@@ -411,6 +411,9 @@ func enter_room() -> void:
 		# the boss sleeps through the scene's settle delay: its intro comes after
 		if _navi_scene("lair", func() -> void: boss.process_mode = Node.PROCESS_MODE_INHERIT, boss.boss_id):
 			boss.process_mode = Node.PROCESS_MODE_DISABLED
+	if run.stage == "lair":
+		preload_art.release()  # the boss holds its own art now
+		_prepare_next()  # the next location loads while the boss is fought
 	phase = "fight"
 	_clear_t = Tune.f("clear_delay")
 	_note("enter %s tier %d room %d (w %d, packs %d), reward %s, hp %d" % [run.stage, run.tier, run.room_k, int(layout.w), (layout.packs as Array).size(), run.reward, roundi(run.hp)])
@@ -423,15 +426,21 @@ func enter_room() -> void:
 ## reward, each fork's gates show DoorRules rewards, the chosen trail's shrine
 ## gives it, the lair door at the bottom leads to the lair.
 func _enter_level(rng: RandomNumberGenerator) -> void:
+	var t_load := Time.get_ticks_msec()
 	var prm := level_params(run.run_seed, run.tier, String(_loc().get("lib", "swamp")), _unl)
 	level = _take_prebuilt(prm)
 	if level.is_empty():
 		level = LevelGen.build(prm.seed, run.tier, prm.lib, prm.lt, prm.opts)
+	var t_built := Time.get_ticks_msec()
 	if not (level.get("knight", {}) as Dictionary).is_empty():
 		knight_tier = run.tier
 	_plan_mb_door()
 	world.nav_mult = CrossroadsRules.mod(_fate(), "nav_mult")
+	preload_art.finish(RunRoute.key(run.tier))
 	world.start_level(level, rng)
+	var t_world := Time.get_ticks_msec()
+	preload_art.release()
+	preload_art.request(RunRoute.key(run.tier) + LevelPreload.LAIR)  # the boss loads while the level is played
 	_apply_fate()
 	# Родовое древо «Тлеющий уголь»: the amulet enters each location with more charge.
 	if world.player and world.player.amulet:
@@ -460,12 +469,16 @@ func _enter_level(rng: RandomNumberGenerator) -> void:
 		",".join(PackedStringArray((level.forks as Array).map(func(f: Dictionary) -> String: return str((f.trails as Array).size())))),
 		(level.packs as Array).size(), (level.chests as Array).size(), int(level.attempts), " FALLBACK" if bool(level.fallback) else "", run.reward])
 	room_started.emit("level", run.room_k)
+	_note("level load tier %d: params+build %d ms, world %d ms, rest %d ms" % [run.tier, t_built - t_load, t_world - t_built, Time.get_ticks_msec() - t_world])
 
 ## Everything LevelGen.build needs for the level of `tier` in a run on `run_seed`
 ## (graph mode): {seed, lib, lib_id, lt, opts}. `unl` is DoorRules.unlocks.
 ## `fresh` = the request is for a run not started yet (the prebuild on the
 ## summary / base): no knight has stood in it, whatever the ending run had (EP-02).
-func level_params(run_seed: int, tier: int, lib_id: String, unl: Dictionary, fresh: bool = false) -> Dictionary:
+## `loc_key` = the location key (locations.json) the level is for when it is not
+## yet the active route's (a haven door being prebuilt); `path` = that door's
+## path (null: the run's path when `tier` is the run's tier).
+func level_params(run_seed: int, tier: int, lib_id: String, unl: Dictionary, fresh: bool = false, loc_key: String = "", path: Variant = null) -> Dictionary:
 	var types: Array = unl.get("types", [])
 	var nt := Navi.table()
 	var kt := -1 if fresh else knight_tier
@@ -473,18 +486,20 @@ func level_params(run_seed: int, tier: int, lib_id: String, unl: Dictionary, fre
 		"elites_ok": NaviRunLaws.elites_ok(tier, int(Tune.f("elite_from_tier")), game.meta.bosses_beaten(), Navi.level, nt) }
 	var lt := LevelGen.tuning_for(Tune.data)
 	lt["elite_chance"] = float(lt.get("elite_chance", 0.18)) * Ash.mult("elite")  # Пепел «Отборная стая»
-	lt["land"] = String(RunRoute.row(tier).get("land", ""))  # LD-4: encounters filter by land, not tier
+	var loc_row: Dictionary = RunRoute.row(tier) if loc_key == "" else (Tune.table("locations").get(loc_key, {}) as Dictionary)
+	lt["land"] = String(loc_row.get("land", ""))  # LD-4: encounters filter by land, not tier
 	if Navi.level > 0:
 		# Витки laws 6 / F3 (navi-turns.md §3.5): more elites, one more per pack, the first room.
 		lt["elite_chance"] = NaviRunLaws.elite_chance(float(lt.elite_chance), Navi.level, nt)
 		lt["elite_max"] = NaviRunLaws.elite_max(int(lt.get("elite_max", 2)), Navi.level, nt)
 		if NaviRunLaws.first_room_elite(Navi.level, nt):
 			opts["first_elite"] = true
-	if run and tier == run.tier and run.path != "":  # GD-05: the dark path's elites
-		lt["elite_chance"] = RoutePaths.elite_chance(float(lt.elite_chance), run.path, Tune.data)
+	var pth := String(path) if path != null else (run.path if run and tier == run.tier else "")
+	if pth != "":  # GD-05: the dark path's elites
+		lt["elite_chance"] = RoutePaths.elite_chance(float(lt.elite_chance), pth, Tune.data)
 	return { "seed": level_seed_override if level_seed_override >= 0 else LevelGen.level_seed(run_seed, tier),
 		"lib_id": lib_id, "lib": LevelGen.library(lib_id), "tier": tier,
-		"lt": LevelGen.with_encounters(LevelGen.with_seals(lt, Tune.table("artifacts"), int(RunRoute.key(tier))), EncounterRunner.for_runs(Tune.table(EncounterRunner.TABLE), game.meta.runs)), "opts": opts }
+		"lt": LevelGen.with_tables(LevelGen.with_encounters(LevelGen.with_seals(lt, Tune.table("artifacts"), int(RunRoute.key(tier) if loc_key == "" else loc_key)), EncounterRunner.for_runs(Tune.table(EncounterRunner.TABLE), game.meta.runs)), tier), "opts": opts }
 
 ## Identity of a level request: equal keys build the same level (pure, tested).
 static func level_key(prm: Dictionary) -> int:
@@ -492,46 +507,87 @@ static func level_key(prm: Dictionary) -> int:
 
 ## Redesign Т-6: starts building the tier-`tier` level of a run on `run_seed` on a
 ## WorkerThreadPool thread (LevelGen.build is pure: it reads only its arguments),
-## so the run summary and the base hide the cost. A new request waits for the old one.
+## so the run summary and the base hide the cost. A new request waits for the old ones.
 func prebuild(run_seed: int, tier: int) -> void:
 	var lib_id := String(RunRoute.row(tier).get("lib", "swamp"))
 	if not LevelMode.graph_for(lib_id):
 		return
 	_drop_prebuilt()
-	var prm := level_params(run_seed, tier, lib_id, DoorRules.unlocks(game.meta.runs, game.meta.bosses_beaten(), _all_gods(), Tune.data), true)
+	prebuild_params(level_params(run_seed, tier, lib_id, DoorRules.unlocks(game.meta.runs, game.meta.bosses_beaten(), _all_gods(), Tune.data), true))
+
+## Starts building the level of request `prm` (level_params) on a worker thread,
+## next to the ones already building (one per haven door, bug 2026-12-01: the
+## next location's level was built in place behind the door). Same request
+## twice = one build. Returns false when it was already building.
+func prebuild_params(prm: Dictionary) -> bool:
+	var key := level_key(prm)
+	if _pres.has(key):
+		return false
 	var holder: Array = [{}]
 	var t0 := Time.get_ticks_msec()
 	var task := WorkerThreadPool.add_task(func() -> void:
 		holder[0] = LevelGen.build(prm.seed, prm.tier, prm.lib, prm.lt, prm.opts))
-	_pre = { "key": level_key(prm), "task": task, "out": holder, "t0": t0 }
-	_note("prebuild level tier %d seed %d on a worker thread" % [tier, int(prm.seed)])
+	_pres[key] = { "key": key, "task": task, "out": holder, "t0": t0 }
+	_note("prebuild level tier %d seed %d (%s) on a worker thread" % [int(prm.tier), int(prm.seed), String(prm.lib_id)])
+	return true
 
-## The prebuilt level when it answers exactly `prm`, else {} (built in place).
-## Waits for the worker when it is still running (counted in the note).
+## The prebuilt level when one answers exactly `prm`, else {} (built in place).
+## Waits for that worker when it is still running (counted in the note); the
+## other prebuilt levels are dropped.
 func _take_prebuilt(prm: Dictionary) -> Dictionary:
-	if _pre.is_empty():
+	if _pres.is_empty():
 		return {}
-	var pre := _pre
-	_pre = {}
-	var w0 := Time.get_ticks_msec()
-	WorkerThreadPool.wait_for_task_completion(int(pre.task))
-	if int(pre.key) != level_key(prm):
+	var key := level_key(prm)
+	var pre: Dictionary = _pres.get(key, {})
+	_pres.erase(key)
+	_drop_prebuilt()
+	if pre.is_empty():
 		_note("prebuilt level discarded: the request changed")
 		return {}
+	var w0 := Time.get_ticks_msec()
+	WorkerThreadPool.wait_for_task_completion(int(pre.task))
 	_note("prebuilt level used (waited %d ms, built in the background)" % (Time.get_ticks_msec() - w0))
 	return (pre.out as Array)[0]
 
 func _exit_tree() -> void:
 	_drop_prebuilt()  # never free the director under a running worker
+	preload_art.finish()  # no loader thread left behind on quit
+	preload_art.release()
 
 func _drop_prebuilt() -> void:
-	if not _pre.is_empty():
-		WorkerThreadPool.wait_for_task_completion(int(_pre.task))
-		_pre = {}
+	for pre: Dictionary in _pres.values():
+		WorkerThreadPool.wait_for_task_completion(int(pre.task))
+	_pres.clear()
 
-## Pending background level: {key, task, out, t0}; the seed the next run will use.
-var _pre: Dictionary = {}
+## Pending background levels by request key: {key, task, out, t0}; the seed the next run will use.
+var _pres: Dictionary = {}
 var _next_seed: int = -1
+## The next location's art loading in the background (LevelPreload).
+var preload_art: LevelPreload = LevelPreload.new()
+
+func _process(_dt: float) -> void:
+	if not preload_art.done():
+		preload_art.poll()
+
+## Bug 2026-12-01 (a ~15 s freeze behind the haven door): while the hero fights
+## the lair boss and rests at the haven, the art of every location the haven
+## will offer loads in the background, and each one's level is built on a
+## worker thread with the exact request the door will make.
+func _prepare_next() -> void:
+	if run == null or run.tier >= 5 or game == null:
+		return
+	var unl := _run_unlocks()
+	var dark := RoutePaths.offered(RoutePaths.DARK, run.tier, Tune.data)
+	for k: String in _route_options():
+		var n := preload_art.request(k)
+		if n > 0:
+			_note("preload art of location %s: %d files in the background" % [k, n])
+		var lib_id := String((Tune.table("locations").get(k, {}) as Dictionary).get("lib", "swamp"))
+		if not LevelMode.graph_for(lib_id):
+			continue
+		prebuild_params(level_params(run.run_seed, run.tier + 1, lib_id, unl, false, k, ""))
+		if dark:
+			prebuild_params(level_params(run.run_seed, run.tier + 1, lib_id, unl, false, k, RoutePaths.DARK))
 
 ## Decides the next run's seed and starts building its first level (summary / base).
 func _prebuild_next_run() -> void:
@@ -539,6 +595,7 @@ func _prebuild_next_run() -> void:
 		return
 	_next_seed = randi() % 2147483647
 	prebuild(_next_seed, 1)
+	preload_art.request(RunRoute.key_in([], 1))
 
 ## True when a --seed= argument fixes the seed (scripted checks): no pre-pick.
 static func run_seed_args() -> bool:
@@ -1348,6 +1405,7 @@ func _open_doors() -> void:
 			infos = [{ "type": "haven", "god": "" }]
 		"haven":
 			if run.tier < 5:
+				_prepare_next()  # a resume at the haven skipped the lair
 				for k: String in _route_options():
 					infos.append(route_door(k, Tune.table("locations"), game.meta.bosses if game and game.meta else {}, Tune.table("enemies")))
 				if RoutePaths.offered(RoutePaths.DARK, run.tier, Tune.data):  # GD-05 «Тёмная тропа»: the same location, darker
