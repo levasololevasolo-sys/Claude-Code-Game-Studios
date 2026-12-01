@@ -10,11 +10,11 @@
   ],
   "top_surface": 32,
   "plat": [
-   2348,
-   254
+   344,
+   96
   ],
-  "plat_cap": 150,
-  "plat_surface": 66
+  "plat_cap": 55,
+  "plat_surface": 10
  },
  "forest": {
   "earth": [
@@ -27,11 +27,11 @@
   ],
   "top_surface": 16,
   "plat": [
-   374,
-   139
+   398,
+   65
   ],
-  "plat_cap": 83,
-  "plat_surface": 10
+  "plat_cap": 61,
+  "plat_surface": 7
  },
  "frost": {
   "earth": [
@@ -44,11 +44,11 @@
   ],
   "top_surface": 10,
   "plat": [
-   348,
-   129
+   582,
+   121
   ],
-  "plat_cap": 77,
-  "plat_surface": 15
+  "plat_cap": 84,
+  "plat_surface": 7
  },
  "hub": {
   "earth": [

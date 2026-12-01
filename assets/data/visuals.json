@@ -107,7 +107,7 @@
     "blade_steps": 6,
     "procedural": false,
     "sprites": {
-      "swamp": ["res://assets/art/backgrounds/swamp/fg_1.webp", "res://assets/art/backgrounds/swamp/fg_2.webp", "res://assets/art/backgrounds/swamp/fg_3.webp", "res://assets/art/backgrounds/swamp/fg_5.webp", "res://assets/art/backgrounds/swamp/fg_6.webp"],
+      "swamp": ["res://assets/art/backgrounds/swamp/fg_3.webp", "res://assets/art/backgrounds/swamp/fg_5.webp", "res://assets/art/backgrounds/swamp/fg_6.webp"],
       "forest": ["res://assets/art/backgrounds/forest/fg_1.webp", "res://assets/art/backgrounds/forest/fg_2.webp", "res://assets/art/backgrounds/forest/fg_3.webp", "res://assets/art/backgrounds/forest/fg_4.webp", "res://assets/art/backgrounds/forest/fg_5.webp"],
       "frost": ["res://assets/art/backgrounds/frost/fg_1.webp", "res://assets/art/backgrounds/frost/fg_2.webp", "res://assets/art/backgrounds/frost/fg_4.webp", "res://assets/art/backgrounds/frost/fg_5.webp", "res://assets/art/backgrounds/frost/fg_6.webp", "res://assets/art/backgrounds/frost/fg_7.webp", "res://assets/art/backgrounds/frost/fg_8.webp"],
       "bridge": ["res://assets/art/backgrounds/bridge/fg_1.webp", "res://assets/art/backgrounds/bridge/fg_2.webp", "res://assets/art/backgrounds/bridge/fg_3.webp", "res://assets/art/backgrounds/bridge/fg_4.webp", "res://assets/art/backgrounds/bridge/fg_5.webp"],
@@ -373,7 +373,7 @@
       "streak": 0.6,
       "tiles": "forest",
       "tiles_top_scale": 0.6,
-      "tiles_plat_scale": 0.5
+      "tiles_plat_scale": 0.6
     },
     "post": {
       "tone": 0.1,
@@ -598,7 +598,7 @@
       "streak": 0.2,
       "tiles": "swamp",
       "tiles_top_scale": 0.6,
-      "tiles_plat_scale": 0.45
+      "tiles_plat_scale": 0.6
     },
     "post": {
       "tone": 0.1,
@@ -834,7 +834,7 @@
       "icicles": true,
       "tiles": "frost",
       "tiles_top_scale": 0.6,
-      "tiles_plat_scale": 0.5
+      "tiles_plat_scale": 0.6
     },
     "post": {
       "tone": 0.1,

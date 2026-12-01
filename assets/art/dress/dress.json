@@ -12,11 +12,6 @@
     "h": 238
    },
    {
-    "file": "res://assets/art/dress/swamp/surface_02.webp",
-    "w": 360,
-    "h": 185
-   },
-   {
     "file": "res://assets/art/dress/swamp/surface_03.webp",
     "w": 219,
     "h": 357
@@ -60,21 +55,6 @@
     "file": "res://assets/art/dress/swamp/surface_11.webp",
     "w": 163,
     "h": 360
-   },
-   {
-    "file": "res://assets/art/dress/swamp/surface_12.webp",
-    "w": 327,
-    "h": 257
-   },
-   {
-    "file": "res://assets/art/dress/swamp/surface_13.webp",
-    "w": 360,
-    "h": 226
-   },
-   {
-    "file": "res://assets/art/dress/swamp/surface_14.webp",
-    "w": 310,
-    "h": 250
    },
    {
     "file": "res://assets/art/dress/swamp/surface_15.webp",
@@ -142,11 +122,6 @@
     "h": 144
    },
    {
-    "file": "res://assets/art/dress/swamp/surface_28.webp",
-    "w": 301,
-    "h": 330
-   },
-   {
     "file": "res://assets/art/dress/swamp/surface_29.webp",
     "w": 179,
     "h": 233
@@ -167,11 +142,6 @@
     "h": 198
    },
    {
-    "file": "res://assets/art/dress/swamp/surface_33.webp",
-    "w": 267,
-    "h": 143
-   },
-   {
     "file": "res://assets/art/dress/swamp/surface_34.webp",
     "w": 232,
     "h": 209
@@ -187,11 +157,6 @@
     "h": 213
    },
    {
-    "file": "res://assets/art/dress/swamp/surface_37.webp",
-    "w": 302,
-    "h": 355
-   },
-   {
     "file": "res://assets/art/dress/swamp/surface_38.webp",
     "w": 326,
     "h": 230
@@ -205,11 +170,6 @@
     "file": "res://assets/art/dress/swamp/surface_40.webp",
     "w": 360,
     "h": 175
-   },
-   {
-    "file": "res://assets/art/dress/swamp/surface_41.webp",
-    "w": 186,
-    "h": 93
    }
   ],
   "cave": [
@@ -1018,7 +978,7 @@
    }
   ]
  },
- "_note": "Set dressing (tools/asset-pipeline/navart/dress.py): per location, pieces for surface and cave rooms; w/h in px.",
+ "_note": "Set dressing (tools/asset-pipeline/navart/dress.py): per location, pieces for surface and cave rooms; w/h in px. Owner 2026-12-01 (no reeds, nothing over-busy, every piece where it makes sense): swamp surface drops the cattails (surface_28, 37) and the pieces that belong on water (boat 02, candle raft 12, candle boat 13, lily pads 33, 41) or read as loot (pot of gold 14); the files stay.",
  "bridge": {
   "surface": [
    {

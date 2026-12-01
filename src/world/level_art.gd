@@ -25,6 +25,50 @@ func _ready() -> void:
 		material = earth_material(earth)
 		if lr != null:
 			_set_void(material as ShaderMaterial)
+			_float_tex = _load_tex(String(earth.get("float_tex", "")))
+			if _float_tex != null:
+				# drawn on a child: this node's earth shader would repaint the art
+				var n := Node2D.new()
+				n.name = "FloatingRock"
+				n.draw.connect(_draw_floats.bind(n))
+				add_child(n)
+
+## Painted underside of floating rock (level_backdrop.json float_tex, the
+## island piece of the location's tile sheet; float_top = px from its top to
+## its walking line). Null: the procedural cone (underside()).
+var _float_tex: Texture2D
+
+static func _load_tex(path: String) -> Texture2D:
+	return load(path) as Texture2D if path != "" and ResourceLoader.exists(path) else null
+
+## Air cells under floating shape `r` (at most 8).
+func _air_below(r: Rect2i) -> int:
+	var air := 0
+	while air < 8 and r.end.y + air < lr.rows:
+		for x in range(r.position.x, r.end.x):
+			if lr.solid(Vector2i(x, r.end.y + air)):
+				return air
+		air += 1
+	return air
+
+## The island art under every floating shape: its body below the top cap,
+## stretched to the shape's width (a little overhang), as deep as the art's
+## aspect allows and at most the air under it.
+func _draw_floats(n: Node2D) -> void:
+	var tw := float(_float_tex.get_width())
+	var th := float(_float_tex.get_height())
+	var s0 := float(earth.get("float_top", 0)) + (th - float(earth.get("float_top", 0))) * float(earth.get("float_skip", 0.3))
+	for f: Dictionary in floating(lr):
+		var r: Rect2i = f.rect
+		var air := _air_below(r)
+		if air < 1:
+			continue
+		var over := 6.0
+		var w := r.size.x * lr.cell + over * 2.0
+		var h := minf((th - s0) * w / tw, air * lr.cell - 4.0)
+		var flip := _hh(r.position.x, r.position.y) < 0.5
+		var dst := Rect2(r.position.x * lr.cell - over + (w if flip else 0.0), r.end.y * lr.cell - 6.0, -w if flip else w, h + 6.0)
+		n.draw_texture_rect_region(_float_tex, dst, Rect2(0, s0, tw, th - s0))
 
 ## Cells counted by void_depth(); deeper rock is all void colour.
 const VOID_CAP: int = 8
@@ -132,16 +176,9 @@ func _draw_fill() -> void:
 	# Rock hanging in the air (owner 2026-12-01: floating earth columns read as
 	# cut blocks): a ragged rock cone tapers away under it, ink-edged.
 	var ink := Color(String(earth.get("float_ink", "#0e0a08")))
-	for f: Dictionary in floating(lr):
+	for f: Dictionary in floating(lr) if _float_tex == null else []:
 		var r: Rect2i = f.rect
-		var air := 0
-		while air < 8 and r.end.y + air < lr.rows:
-			var clear := true
-			for x in range(r.position.x, r.end.x):
-				clear = clear and not lr.solid(Vector2i(x, r.end.y + air))
-			if not clear:
-				break
-			air += 1
+		var air := _air_below(r)
 		if air < 1:
 			continue
 		var pts := underside(r, lr.cell, r.position.x * 31 + r.position.y, air * lr.cell - 6.0)
