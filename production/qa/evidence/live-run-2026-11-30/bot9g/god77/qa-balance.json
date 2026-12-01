@@ -1,0 +1,245 @@
+[
+  {
+    "boss": "kikimora",
+    "boss_s": 25.35,
+    "died": false,
+    "dmg": 62.0,
+    "dmg_out": {
+      "DASH": 51.6,
+      "FLARE": 283.0,
+      "PROJECTILE": 68.0,
+      "SLAM": 29.6,
+      "STATUS:steam": 138.4,
+      "STRIKE:stick": 1062.531,
+      "TICK": 77.125,
+      "WALL": 68.7
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 212.983333333333,
+    "levels": {
+      "dash": 1,
+      "flare": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 0,
+    "t_in": 3.13333333333333,
+    "t_out": 241.466666666667,
+    "tier": 1,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 0.85,
+      "id": "stick",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  },
+  {
+    "boss": "likho",
+    "boss_s": 39.0,
+    "died": false,
+    "dmg": 324.808000564575,
+    "dmg_out": {
+      "DASH": 481.68,
+      "FLARE": 977.7285,
+      "SLAM": 161.9,
+      "STATUS:steam": 440.68,
+      "STRIKE:stick": 1486.15335,
+      "TICK": 198.49375,
+      "WALL": 9.9
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 182.95,
+    "levels": {
+      "dash": 1,
+      "flare": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 0,
+    "t_in": 263.4,
+    "t_out": 485.35,
+    "tier": 2,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 0.85,
+      "id": "stick",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  },
+  {
+    "boss": "morena",
+    "boss_s": 35.55,
+    "died": false,
+    "dmg": 127.595999240875,
+    "dmg_out": {
+      "DASH": 375.87,
+      "FLARE": 1472.83,
+      "SLAM": 14.0,
+      "STATUS:steam": 908.21,
+      "STRIKE:stick": 1668.31082,
+      "TICK": 189.5375,
+      "WALL": 28.51
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 115.05,
+    "levels": {
+      "aura": 1,
+      "dash": 1,
+      "flare": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 0,
+    "t_in": 504.716666666667,
+    "t_out": 655.316666666667,
+    "tier": 3,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 0.85,
+      "id": "stick",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  },
+  {
+    "boss": "gorynych",
+    "boss_s": 66.9,
+    "died": false,
+    "dmg": 464.479996681213,
+    "dmg_out": {
+      "DASH": 314.256,
+      "FLARE": 1654.33,
+      "SLAM": 38.2,
+      "STATUS:steam": 2114.43100048828,
+      "STRIKE:stick": 1834.87334951172,
+      "TICK": 411.90525,
+      "WALL": 58.8
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 144.483333333333,
+    "levels": {
+      "aura": 1,
+      "dash": 2,
+      "flare": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 1,
+    "t_in": 678.4,
+    "t_out": 889.783333333333,
+    "tier": 4,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 0.85,
+      "id": "stick",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  },
+  {
+    "boss": "koschei",
+    "boss_s": 45.8333333333333,
+    "died": true,
+    "dmg": 364.538003921509,
+    "dmg_out": {
+      "DASH": 451.494,
+      "FLARE": 1399.805,
+      "SLAM": 84.78,
+      "STATUS:steam": 1803.74,
+      "STRIKE:stick": 2585.69771999998,
+      "TICK": 192.36875,
+      "WALL": 32.4025
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 204.666666666667,
+    "levels": {
+      "aura": 2,
+      "dash": 2,
+      "flare": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 1,
+    "t_in": 912.133333333333,
+    "t_out": 1162.63333333333,
+    "tier": 5,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 0.85,
+      "id": "stick",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  },
+  {
+    "boss": "kikimora",
+    "boss_s": 27.0,
+    "died": false,
+    "dmg": 172.53409576416,
+    "dmg_out": {
+      "DASH": 365.185,
+      "FLARE": 390.28,
+      "PROJECTILE": 67.53,
+      "SLAM": 0.0300000000000047,
+      "STRIKE:staff": 782.055000000001,
+      "WALL": 47.11
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 95.0666666666666,
+    "levels": {
+      "dash": 2
+    },
+    "max_lair": 100.0,
+    "run": 2,
+    "surica": 1,
+    "t_in": 1189.23333333333,
+    "t_out": 1311.3,
+    "tier": 1,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 0.85,
+      "id": "staff",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  },
+  {
+    "boss": "",
+    "boss_s": -1.0,
+    "died": false,
+    "dmg": 108.384344100952,
+    "dmg_out": {
+      "DASH": 254.778001105499,
+      "FLARE": 581.1906,
+      "SLAM": 21.0,
+      "STATUS:gloom": 67.621199824524,
+      "STRIKE:staff": 1121.72159906998,
+      "WALL": 10.7646
+    },
+    "forge": 0,
+    "hp_lair": -1.0,
+    "lair_s": -1.0,
+    "levels": {},
+    "max_lair": -1.0,
+    "run": 2,
+    "surica": 0,
+    "t_in": 1332.86666666667,
+    "t_out": -1.0,
+    "tier": 2,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 0.85,
+      "id": "staff",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  }
+]

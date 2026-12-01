@@ -1,0 +1,47 @@
+builds: {'242c3cf5': 24}
+god runs 16 (seeds [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115]), honest runs 8
+
+== God run 1, boss fight seconds (one value per seed)
+kikimora  n=16 median  49.7  90% CI  43.9- 51.1 (± 7%)  CV 0.20  min/median 0.68
+likho     n=16 median  63.0  90% CI  53.7- 76.7 (±18%)  CV 0.36  min/median 0.58
+morena    n=16 median  70.7  90% CI  63.4- 83.7 (±14%)  CV 0.28  min/median 0.67
+gorynych  n=16 median  83.9  90% CI  80.3- 92.9 (± 8%)  CV 0.29  min/median 0.53
+koschei   n=11 median 102.4  90% CI  85.5-179.5 (±46%)  CV 0.53  min/median 0.68
+targets from Кикимора at full 1220 hp (66.3 s; fought at 915): threshold each within ±10 %
+  kikimora   49.7 at 915 hp (novice); full-hp equivalent 66.3
+  likho      63.0 vs target  75.7 (-17%) step +27% (threshold ≥ +8 %)
+  morena     70.7 vs target  83.3 (-15%) step +12% (threshold ≥ +8 %)
+  gorynych   83.9 vs target  89.9 (-7%) step +19% (threshold ≥ +8 %)
+  koschei   102.4 vs target  95.6 (+7%) step +22% (threshold ≥ +8 %)
+longest fight per seed: {'koschei': 9, 'likho': 1, 'gorynych': 1} (threshold: koschei on ≥ 75 % of seeds)
+seeds with Кощей shorter than Лихо: 1 (threshold 0)
+Кощей min 69.5 s, median 102.4 (threshold min ≥ 40, median 55-65)
+gorynych by weapon (n≥2): {'ringsword': [69, 89, 76, 44, 81, 62, 84, 84], 'ragesword': [97], 'koromyslo': [80, 113], 'batog': [86], 'velesspear': [80], 'stick': [110], 'arrowspear': [121], 'jumphammer': [149]}; lowest min/median 0.53 (ringsword) (threshold ≥ 0.65)
+koschei by weapon (n≥2): {'ringsword': [81, 85, 70, 87, 92], 'ragesword': [139], 'batog': [102], 'koromyslo': [115], 'velesspear': [180], 'arrowspear': [187], 'jumphammer': [250]}; lowest min/median 0.68 (ringsword) (threshold ≥ 0.65)
+STRIKE share vs Кощей: [0.22, 0.44, 0.47, 0.48, 0.51, 0.53, 0.54, 0.55, 0.55, 0.62, 0.65] (threshold each 0.30-0.55)
+phase_reached values: {3: 75}
+effective dmg/s L5/L1: 4.23 (threshold 2.0-3.0)
+STATUS share of boss damage: max 0.31 (threshold ≤ 0.50)
+ward share of fight: median 0.028 max 0.062 (threshold ≤ 0.08)
+god fights with fight_assist: 2
+god assist marks: 26
+
+== Honest
+deaths 56, aborts 12, run ends 63
+deaths not telegraphed: 0 (0%; threshold ≤ 10 %), by a boss: 0 (threshold 0)
+deaths off screen: 1 (threshold 0)
+deaths with no killer_id: 0 (threshold 0)
+deaths during a boss ward: 2 (threshold 0)
+deaths to the first boss: 55% (threshold ≤ 25 %)
+killers: [('kikimora', 31), ('trap', 8), ('morena', 4), ('likho', 3), ('vodyanoy', 2), ('bat', 2), ('crawler', 2), ('metelitsa', 1)]
+largest killer share: kikimora 55% (threshold ≤ 30 %)
+deaths with windup_ms < 0 (enemies): 0 (0%; threshold ≤ 10 %)
+deaths to one hit ≥ 40 hp: 0 (threshold 0)
+deaths by location: {1: 39, 2: 14, 3: 3} L1:L2 2.79 (threshold ≤ 2.0); share at L4-L5 0% (threshold ≥ 20 %)
+deaths: 56 (threshold ≥ 40)
+run minutes median 5.3 (threshold ≥ 8), reach L3 6% (threshold ≥ 25 %)
+summary_matches_stats: Counter({'True': 63})
+  honest kikimora  fights 25, hp lost median 56
+  honest likho     fights 5, hp lost median 61
+honest fights: Горыныч 0 (threshold ≥ 6), Кощей 0 (threshold ≥ 4)
+honest hp at lair entry (%% of max) by location: {1: (59, 100), 2: (11, 100), 3: (1, 100)} (threshold ≥ 55 at L2-L3, ≥ 45 at L4-L5)

@@ -547,12 +547,27 @@ static func shift_hp(hp_now: float, hp_max: float, marks: Array, p: int) -> floa
 		return hp_now
 	return maxf(hp_now, float(marks[p - 2]) * hp_max - 1.0)  # one point under: the phase is entered
 
+## Frees this boss's shots among the children of `parent` (the world): at
+## its death and at a phase change. Returns how many went.
+func clear_shots_in(parent: Node) -> int:
+	var n := 0
+	for c in parent.get_children():
+		if c is EnemyShot and (c as EnemyShot).source == self and not c.is_queued_for_deletion():
+			c.queue_free()
+			n += 1
+	return n
+
 ## Starts the phase-change immunity: roar_time (+ phase_immune_extra, 0 by default)
 ## seconds, the length of the roar it covers.
 func _begin_shift() -> void:
 	shift_len = float(stats.get("roar_time", 1.2)) + float(stats.get("phase_immune_extra", 0.0))
 	shift_end = anim + shift_len
 	immune_ping = 0.0
+	# path to 9 F.7: a boss that cannot be hurt does not hurt either; its shots
+	# still in the air fizzle (bot10h/bot11h: 2 deaths each to a Кикимора
+	# throw that landed during her phase-change roar)
+	if world:
+		clear_shots_in(world)
 	if not is_inside_tree():
 		return
 	if _ward == null:
@@ -637,9 +652,7 @@ func _dead_tick(dt: float) -> void:
 				m.queue_free()
 		minions.clear()
 		if world:
-			for c in world.get_children():
-				if c is EnemyShot and (c as EnemyShot).source == self:
-					c.queue_free()
+			clear_shots_in(world)
 			world.request_hitstop(stat("death_hitstop"))
 			world.add_shake(stat("death_shake"))
 		if finisher_on:

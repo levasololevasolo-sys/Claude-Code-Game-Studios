@@ -103,3 +103,24 @@ func test_jump_clears_the_stomp() -> void:
 
 func test_stomp_misses_a_hero_outside_the_zone() -> void:
 	assert_bool(LairBoss.stomp_hits(Vector2(721, 500), true, 500.0, 220.0, 500.0)).is_false()
+
+func test_phase_change_clears_the_boss_shots_in_the_air() -> void:
+	# path to 9 F.7: 2 honest deaths a series to a Кикимора throw landing in her roar
+	# Arrange: a world node with one of her shots and one of another enemy's
+	var parent: Node = auto_free(Node.new())
+	var lb := LairBoss.new()
+	var other := LairBoss.new()
+	var mine := EnemyShot.new()
+	mine.source = lb
+	var theirs := EnemyShot.new()
+	theirs.source = other
+	parent.add_child(mine)
+	parent.add_child(theirs)
+	# Act
+	var n := lb.clear_shots_in(parent)
+	# Assert: only hers go
+	assert_int(n).is_equal(1)
+	assert_bool(mine.is_queued_for_deletion()).is_true()
+	assert_bool(theirs.is_queued_for_deletion()).is_false()
+	lb.free()
+	other.free()
