@@ -392,6 +392,22 @@ func _props(spots: Array[Vector2]) -> void:
 	for n: Node in [bb, ns, lp]:
 		n.queue_free()
 	await _frames(2)
+	# The haven campfire plays the painted 8-frame flame behind its logs
+	# (loot-campfire-a/b.png: two moments of the loop).
+	var cf := CampFire.new()
+	cf.fire_h = 110.0
+	cf.position = spots[1]
+	_w.add_child(cf)
+	_tp(_between(spots, [0, 1, 2]))
+	await _secs(0.5)
+	_check(cf._frames.size() == CampFire.FRAMES, "the campfire has its %d painted flame frames" % CampFire.FRAMES)
+	await _shot("loot-campfire-a.png")
+	var fa := cf._flame.texture
+	await _secs(0.18)
+	_check(cf._flame.texture != fa, "the campfire flame moves on to another frame")
+	await _shot("loot-campfire-b.png")
+	cf.queue_free()
+	await _frames(2)
 	# The rooster hut before the lair door: the location's izba, a weathervane.
 	var hut := get_tree().get_first_node_in_group(RoosterHut.GROUP) as RoosterHut
 	_check(hut != null and hut._facade != null, "the rooster hut wears the location's izba facade")

@@ -5,6 +5,8 @@
 ## on the ground and on every normal-mapped sprite near it (the hero, the
 ## peddler); sparks and smoke rise as CPUParticles2D. Feet at the node's
 ## origin, fire_h px tall (tuning haven_fire_h). Visual only.
+## With the painted 8-frame flame from the PC (navart/campfire_flames.py) the
+## flame plays those frames behind the logs instead of the swayed split flame.
 class_name CampFire
 extends Node2D
 
@@ -13,6 +15,15 @@ const FLAME_ART: String = "res://assets/art/props/campfire_flame.webp"
 const SHADER: String = "res://assets/shaders/flame_sway.gdshader"
 ## Padding of the flame art, px of the art (campfire_split.py PAD).
 const PAD: float = 16.0
+## The painted flame loop: FRAMES frames at FPS, FRAME_W of the base's width
+## wide, its base line at FRAME_FOOT of the base's height (inside the logs,
+## which hide it).
+const FRAME_ART: String = "res://assets/art/props/campfire_flame_%d.webp"
+const FRAMES: int = 8
+const FPS: float = 11.0
+const FRAME_W: float = 0.5
+const FRAME_FOOT: float = 0.74
+var _frames: Array[Texture2D] = []
 
 ## Height of the fire art (the lit art's height), px.
 var fire_h: float = 110.0
@@ -30,15 +41,29 @@ func _ready() -> void:
 	_base = load(BASE_ART) as Texture2D
 	var ft := load(FLAME_ART) as Texture2D
 	_k = fire_h / float(_base.get_height())
+	for i in FRAMES:
+		var fp := FRAME_ART % (i + 1)
+		if not ResourceLoader.exists(fp):
+			_frames.clear()
+			break
+		_frames.append(load(fp) as Texture2D)
 	# glow first, behind everything of the fire
 	_flame = Sprite2D.new()
-	_flame.texture = ft
 	_flame.centered = false
-	var m := ShaderMaterial.new()
-	m.shader = load(SHADER) as Shader
-	_flame.material = m
-	_flame.scale = Vector2(_k, _k)
-	_flame.position = Vector2(-ft.get_width() * 0.5 * _k, 6.0 - (_base.get_height() + PAD) * _k)
+	if _frames.is_empty():
+		_flame.texture = ft
+		var m := ShaderMaterial.new()
+		m.shader = load(SHADER) as Shader
+		_flame.material = m
+		_flame.scale = Vector2(_k, _k)
+		_flame.position = Vector2(-ft.get_width() * 0.5 * _k, 6.0 - (_base.get_height() + PAD) * _k)
+	else:
+		# behind the base, so the logs stand in front of the flame's foot
+		_flame.show_behind_parent = true
+		_flame.texture = _frames[0]
+		var fk := _base.get_width() * _k * FRAME_W / float(_frames[0].get_width())
+		_flame.scale = Vector2(fk, fk)
+		_flame.position = Vector2(-_frames[0].get_width() * 0.5 * fk, 6.0 - fire_h + _base.get_height() * _k * FRAME_FOOT - _frames[0].get_height() * fk)
 	add_child(_flame)
 	_light = PointLight2D.new()
 	var g := Gradient.new()
@@ -126,6 +151,10 @@ func _process(dt: float) -> void:
 	var fl := 0.5 + 0.3 * sin(_t * 7.0) + 0.2 * sin(_t * 13.0 + 1.0)
 	_light.energy = 0.45 + 0.2 * fl + 0.05 * sin(_t * 31.0)
 	_light.texture_scale = 6.6 + 0.6 * fl
+	if not _frames.is_empty():
+		_flame.texture = _frames[int(_t * FPS) % FRAMES]
+		queue_redraw()
+		return
 	# the flame breathes: a little taller and narrower, then back
 	var sy := 1.0 + 0.05 * fl
 	_flame.scale = Vector2(_k * (1.0 - 0.02 * fl), _k * sy)
