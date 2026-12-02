@@ -121,7 +121,8 @@
 				"--boss=morena"
 			],
 			"owner_feature": "QL-03 boss morena",
-			"est_s": 120
+			"timeout_s": 600,
+			"est_s": 180
 		},
 		"boss-gorynych": {
 			"flag": "--boss-check",
@@ -145,7 +146,8 @@
 				"--boss=yaga"
 			],
 			"owner_feature": "QT-01 boss yaga",
-			"est_s": 120
+			"timeout_s": 600,
+			"est_s": 180
 		},
 		"boss-navi": {
 			"flag": "--boss-check",
