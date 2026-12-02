@@ -299,6 +299,9 @@ func test_ice_forest_pillars_shield_the_hero_who_stands_between_spears() -> void
 	while e.st == "nv_breath":
 		e.think(DT, p.position)
 	assert_float(p.hp).override_failure_message("spears or breath hit him between the pillars").is_equal(500.0)
+	# hold her in her pause so the melt is not covered by a new cast's pillars
+	# (boss pace 2026-12-02: the longer pause made the rng pick Ледяной лес again)
+	e.t = 99.0
 	_ticks(e, float(e.nvv("pillar_time", 6.0)) + 0.5, p.position)
 	assert_int(e.nv_pillars.size()).is_equal(0)
 	for x in e.nv_xs:
