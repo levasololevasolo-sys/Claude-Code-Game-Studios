@@ -1,0 +1,51 @@
+  rune taken: kupala_f (offer ["kupala_f", "kupala_d", "kupala_s"])
+  run ended (dead): Где: Топь Кикиморы, комната 1 | Сложность: Былина | Комнат зачищено: 0   Убито врагов: 0   Хозяев логова повержено: 0 | Дары богов в этом забеге: |   Вспышка — Костёр на воде (ур. 1) | Добыча забега: угли 0    | Банк углей: 0 → 0   (забегов всего: 1) | Цель у Потапа: Голова, ярус 1. Не хватает: угли: есть 0 из 150, болотное железо: есть 0 из 12
+OK   summary after the run
+  enter base: visit 1, lines ["dolya", "potap", "sova", "bayun", "chur", "prorok"], save true
+OK   the base opens after the summary
+OK   stations: 6
+OK   Доля: first death (80) beats the swamp line (45): dolya_first_death
+OK   Потап greets the first visit: potap_first
+OK   Баюн speaks of the crawler: bayun_crawler
+screenshot base-overview.png
+screenshot base-play.png
+OK   hero stands at Доля
+OK   Доля's dialogue box opens
+screenshot base-dialogue.png
+Доля: Встал. Голый, как из бани, зато живой. Это нить тебя дёрнула назад.
+OK   Капище menu opens after Чур's line
+OK   Второй взгляд bought: reroll 1, embers 19940
+OK   Крепкая сума level 1
+OK   offering to Род: 500 embers, count 1
+screenshot base-kapishe-offering.png
+OK   Луч bought and worn at Сова
+OK   Сова opens «Летопись Нави»
+screenshot base-codex-foes.png
+screenshot base-codex-threads.png
+OK   Потап's armor menu opens
+OK   torso tier 1 for 150 embers
+OK   even growth blocks torso 3: «Сначала нужен ярус 1 для части «Голова»»
+screenshot base-potap-shop.png
+OK   every slot at tier 4: { "head": 4, "torso": 4, "arms": 4, "legs": 4, "cloak": 4 }
+OK   Потап's weapon rack opens from the armor list
+OK   Рогатина bought and taken to the start
+screenshot base-potap-weapons.png
+screenshot base-potap-weapons-scrolled.png
+OK   Офеня's barter takes 3 gears
+screenshot base-ofenya-trade.png
+OK   the Пророк opens the Пепел list
+OK   vows taken: Пепел 4, hp ×1.40
+OK   cap 6 after 2 wins: Пепел 6
+OK   the cap refuses a 7th point: «Пепел исчерпан: победите ещё раз»
+screenshot base-prophet-ash.png
+OK   hero look: tier 5
+screenshot base-hero-armored.png
+OK   save v4 holds armor { "arms": 4.0, "cloak": 4.0, "head": 4.0, "legs": 4.0, "torso": 4.0 } and said lines
+  gate: new run
+  new run seed 1977021418, finished runs 1, gods open ["kupala", "perun", "stribog", "veles", "zhiva"], door types ["god", "loot", "heal", "rod", "arms"]
+  enter level tier 1 seed 876927258: 84 rooms, 3 forks (2,3,2 trails), 16 packs, 9 chests, attempts 1, reward 1 { "type": "heal", "god": "" }
+  start offer: perun
+  god voice perun: Бей, пока гремит. Потом поздно.
+OK   the gate starts a new run
+OK   new run: armored hero (tier 5), amulet beam
+DONE: 0 failed checks

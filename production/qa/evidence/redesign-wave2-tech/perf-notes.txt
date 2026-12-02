@@ -1,0 +1,4 @@
+Perf gate (headless, cloud 4 cores, no GPU), probe: --perf-check --perf-short.
+LOD off (near=900000): frame 6.9 ms, p95 7.8.  LOD on: frame 6.9 ms, p95 8.7 (noise).
+The probe scene has few particles, so the LOD effect is not measurable here; the pure rules are unit-tested.
+Export: not tested, /root/.local/share/godot/export_templates is empty in this cloud workspace.

@@ -1,0 +1,17 @@
+{
+  "_note": "С-10 Коробейник — Офеня в забеге (redesign-plan С-10, НД-4; src/run/peddler_rules.gd, src/run/peddler.gd). Once per location he stands at the Привал (x = at_x × room width) and lays out `count` goods drawn from `goods` (deterministic per run and tier); each sells once, for run embers. price = round(price × (1 + per_tier × (tier − 1))). Target: the hero spends 30–50% of run embers on the way. Effects (applied by RunDirector._peddler_buy): heal_frac (× max hp, Difficulty.heal), charge_hits (× charge_per_hit of Вспышка charge), raise (levels up a random held rune by 1), weapon (drop_from source: 'door' = a main or secondary weapon of quality bonus 1), offer ('patron' = a rune offer of a random patron god). Catches («с подвохом», the clue to his secret): hp_frac (× max hp lost on buying, never below 1 hp), embers_frac (× embers left after paying, lost). A good whose effect cannot apply (no rune to raise) is shown disabled.",
+  "count": 3,
+  "per_tier": 0.4,
+  "_note_per_tier": "balance pass 2026-11-29 (design/balance/balance-pass-2026-11-29.md): 0.25 -> 0.4. Embers carried to the Привал grow from ~320 (location 1) to ~2500 (location 5) while prices grew only x2; two goods a location now take about a third of the run embers (target 30-50%).",
+  "at_x": 0.3,
+  "reach": 110.0,
+  "goods": {
+    "live_water": { "name": "Живая вода", "desc": "+40% здоровья", "catch": "", "price": 30, "effect": { "heal_frac": 0.4 } },
+    "dead_water": { "name": "Мёртвая вода", "desc": "раны затягиваются целиком", "catch": "но заберёт ещё 5% углей", "price": 40, "effect": { "heal_frac": 1.0, "embers_frac": 0.05 } },
+    "whetstone": { "name": "Точило", "desc": "одна твоя руна на уровень выше", "catch": "", "price": 60, "effect": { "raise": 1 } },
+    "candle": { "name": "Свечной огарок", "desc": "Вспышка заряжается сразу", "catch": "", "price": 20, "effect": { "charge_hits": 6 } },
+    "bundle": { "name": "Узелок с оружием", "desc": "оружие наугад", "catch": "что внутри — не скажет", "price": 45, "effect": { "weapon": "door" } },
+    "fortune": { "name": "Ворожба", "desc": "выбор из рун бога-покровителя", "catch": "но возьмёт 10% здоровья", "price": 70, "effect": { "offer": "patron", "hp_frac": 0.1 } },
+    "cheap_charm": { "name": "Дешёвый оберег", "desc": "+25% здоровья и полная Вспышка", "catch": "сдача пропадает: ещё 7% углей", "price": 35, "effect": { "heal_frac": 0.25, "charge_hits": 10, "embers_frac": 0.07 } }
+  }
+}

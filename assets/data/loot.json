@@ -1,0 +1,306 @@
+{
+  "_note": "Loot readability and chest grades (design/gdd/loot-and-chests.md). Visual only except `grades` (ordinary chest grade, EV-neutral by ChestLoot.norm_mult: the mean embers and resource of an ordinary chest at every tier stay tuning chest_embers / chest_res, so BalanceModel.location_income holds) and `extras` (in-run gifts: light = amulet charge, heal = hp, heart = cores +1). Economy thread owns heart_chance.",
+  "grades": {
+    "order": [
+      "plain",
+      "sturdy",
+      "ornate"
+    ],
+    "mult": {
+      "plain": 0.8,
+      "sturdy": 1.4,
+      "ornate": 2.2
+    },
+    "w_by_tier": {
+      "1": {
+        "plain": 70,
+        "sturdy": 24,
+        "ornate": 6
+      },
+      "2": {
+        "plain": 64,
+        "sturdy": 28,
+        "ornate": 8
+      },
+      "3": {
+        "plain": 58,
+        "sturdy": 32,
+        "ornate": 10
+      },
+      "4": {
+        "plain": 52,
+        "sturdy": 35,
+        "ornate": 13
+      },
+      "5": {
+        "plain": 46,
+        "sturdy": 38,
+        "ornate": 16
+      }
+    },
+    "_navi": "Виток Нави N moves navi_shift × N weight from plain to ornate (capped at navi_cap).",
+    "navi_shift": 2,
+    "navi_cap": 12,
+    "name": {
+      "plain": "Сундук",
+      "sturdy": "Окованный сундук",
+      "ornate": "Узорчатый сундук",
+      "cache": "Тайник",
+      "vault": "Закрома",
+      "cursed": "Заклятый клад",
+      "guard": "Сторожевой ларь",
+      "trial": "Ларец Мары"
+    },
+    "arms_source": {
+      "plain": "chest",
+      "sturdy": "chest",
+      "ornate": "cache"
+    }
+  },
+  "extras": {
+    "light": {
+      "chance": {
+        "plain": 0.15,
+        "sturdy": 0.3,
+        "ornate": 0.5,
+        "cache": 0.4,
+        "vault": 0.4
+      },
+      "amount": 25
+    },
+    "heal": {
+      "chance": {
+        "plain": 0.1,
+        "sturdy": 0.25,
+        "ornate": 0.4
+      },
+      "amount": 15
+    },
+    "heart": {
+      "chance": {
+        "ornate": 0.2
+      },
+      "amount": 1
+    }
+  },
+  "look": {
+    "_note": "Colours of a chest grade: glow (halo, rays) and trim (the metal of the code-drawn bands).",
+    "plain": {
+      "glow": "#ffcf7a",
+      "trim": "#b08a4a",
+      "rays": 6,
+      "art": "plain"
+    },
+    "sturdy": {
+      "glow": "#9fd8ff",
+      "trim": "#c9d6e0",
+      "rays": 10,
+      "art": "plain"
+    },
+    "ornate": {
+      "glow": "#ffd84a",
+      "trim": "#ffd84a",
+      "rays": 14,
+      "art": "gold"
+    },
+    "cache": {
+      "glow": "#ffd84a",
+      "trim": "#e8c060",
+      "rays": 12,
+      "art": "gold"
+    },
+    "vault": {
+      "glow": "#9fe0ff",
+      "trim": "#9fe0ff",
+      "rays": 12,
+      "art": "iron"
+    },
+    "guard": {
+      "glow": "#ff6a4a",
+      "trim": "#8a5a3a",
+      "rays": 12,
+      "art": "iron"
+    },
+    "trial": {
+      "glow": "#e8f0ff",
+      "trim": "#d8dce0",
+      "rays": 14,
+      "art": "gold"
+    }
+  },
+  "chest_anim": {
+    "shake_t": 0.5,
+    "shake_px": 3.5,
+    "shake_deg": 5.0,
+    "pop_t": 0.16,
+    "flash_t": 0.9,
+    "glow_open_t": 2.5,
+    "_frames": "Location chest frames (navart/chests.py): the lid rattles up from rattle_from × shake_t, then frame 3 (lid 45°) for frame3_t s, frame 4 (lid back, light) for frame4_t s, then frame 5 (open).",
+    "rattle_from": 0.4,
+    "frame3_t": 0.13,
+    "frame4_t": 0.6
+  },
+  "motes": {
+    "_note": "Glowing bits that burst from a kill or a chest and fly to the hero (LootFx). per_mote = embers one mote stands for; the amount is credited at once (RunDirector), the motes only show it.",
+    "per_mote": {
+      "embers": 3,
+      "res": 1,
+      "cores": 1
+    },
+    "max_motes": {
+      "embers": 14,
+      "res": 6,
+      "cores": 3
+    },
+    "speed": [
+      180,
+      360
+    ],
+    "spread_deg": 70,
+    "gravity": 1100,
+    "bounce": 0.35,
+    "floor_drop": 8,
+    "magnet_delay": 0.45,
+    "magnet_accel": 3200,
+    "max_speed": 1500,
+    "collect_r": 28,
+    "life": 4.0,
+    "colour": {
+      "embers": "#ffb347",
+      "cores": "#ff4a5a",
+      "gears": "#a9b6c2",
+      "bronze": "#e2a84a",
+      "pearls": "#c8ecff",
+      "cinder": "#ff6a3a",
+      "gold": "#ffd84a"
+    },
+    "size": {
+      "embers": 4.0,
+      "res": 5.5,
+      "cores": 7.0
+    }
+  },
+  "popup": {
+    "merge_t": 0.8,
+    "life": 1.4,
+    "rise": 46,
+    "px": 18
+  },
+  "card": {
+    "_note": "Weapon comparison (LootCard, HUD, 1080p px) and world labels. pos = top-left of the card under the run line; w = width; expand_t = s by a drop before the tip and lore show, only with no enemy within calm_r px; hide_r = an enemy this near hides the card (the world line stays); label_y = height of the chest / weapon label over the floor (above the hero's head).",
+    "pos": [
+      30,
+      360
+    ],
+    "w": 420,
+    "expand_t": 0.6,
+    "calm_r": 420,
+    "hide_r": 250,
+    "label_y": -172
+  },
+  "beam": {
+    "_note": "The light column over a weapon on the floor, by rarity (Weapon.colour). h = px, w = px, sparks = motes rising in it.",
+    "c": {
+      "h": 0,
+      "w": 0,
+      "sparks": 0
+    },
+    "r": {
+      "h": 90,
+      "w": 18,
+      "sparks": 3
+    },
+    "e": {
+      "h": 150,
+      "w": 24,
+      "sparks": 5
+    },
+    "l": {
+      "h": 230,
+      "w": 30,
+      "sparks": 8
+    },
+    "pop_t": 0.55,
+    "pop_h": 70,
+    "pop_dx": 46
+  },
+  "challenge": {
+    "_note": "Challenge chests (design/gdd/loot-and-chests.md §3.6). At most one a level, rolled from the level seed: chance_by_tier (+navi_chance_step per виток, ≤ navi_chance_cap), kind by kind_w; the first run only guard. Opened by holding E hold_open_t s. guard: an elite of the location stands up guard_dx px away, the chest opens when it dies. trial (Ларец Мары): kill N = trial_n_by_tier (+trial_n_navi_per2 per 2 витка, ≤ +trial_n_cap) with no hp lost; any hp lost = death (a revive token still saves), on Сказка it costs trial_fail_easy_hp of max hp instead. Rewards: cache embers / res × mult, the weapon of arms source `arms` (trial: rarity by rarity_w), a heart by heart_chance.",
+    "chance_by_tier": {
+      "1": 0.35,
+      "2": 0.45,
+      "3": 0.5,
+      "4": 0.55,
+      "5": 0.6
+    },
+    "navi_chance_step": 0.05,
+    "navi_chance_cap": 0.15,
+    "kind_w": {
+      "guard": 60,
+      "trial": 40
+    },
+    "trial_n_by_tier": {
+      "1": 10,
+      "2": 12,
+      "3": 15,
+      "4": 18,
+      "5": 20
+    },
+    "trial_n_navi_per2": 1,
+    "trial_n_cap": 5,
+    "trial_fail_easy_hp": 0.5,
+    "hold_open_t": 0.8,
+    "guard_dx": 150,
+    "reward": {
+      "guard": {
+        "embers_mult": 1.0,
+        "res_mult": 1.0,
+        "arms": "cache",
+        "heart_chance": 0.0
+      },
+      "trial": {
+        "embers_mult": 1.5,
+        "res_mult": 1.5,
+        "arms": "knight",
+        "rarity_w": {
+          "r": 75,
+          "e": 20,
+          "l": 5
+        },
+        "heart_chance": 0.35
+      }
+    }
+  },
+  "placement": {
+    "_note": "Where chests stand (design/gdd/loot-and-chests.md §3.7, ChestPlacement): the worth follows the room's risk. keep = room kinds whose template C marks stay, with the chance (hall only with a pack in the room when hall_needs_fight); add = kinds that get a chest by their far exit, biggest fights first (min_pack = enemies in the room, max a level); grade_min = the lowest grade there; clear_first = kinds whose chest opens only once the room is cleared; door_gap = cells kept clear of a door. Challenge chests come from the add chests. Budget: hall 0.25 and one arena chest keep the ordinary chest income of a level about as before (≈5 chest-means a level: hall 1.1, nook 2.0, arena 1 × sturdy+, gauntlet ≈0.5 × ornate; was hall C × 0.5 ≈ 2.4 + nook 2.0).",
+    "keep": {
+      "secret": 1.0,
+      "nook": 1.0,
+      "yard": 1.0,
+      "hall": 0.25
+    },
+    "hall_needs_fight": true,
+    "add": {
+      "arena": {
+        "max": 1,
+        "min_pack": 3
+      },
+      "gauntlet": {
+        "max": 1,
+        "min_pack": 0,
+        "door_gap": 1
+      }
+    },
+    "grade_min": {
+      "nook": "plain",
+      "yard": "plain",
+      "hall": "plain",
+      "arena": "sturdy",
+      "gauntlet": "ornate"
+    },
+    "clear_first": [
+      "arena"
+    ],
+    "door_gap": 3
+  }
+}

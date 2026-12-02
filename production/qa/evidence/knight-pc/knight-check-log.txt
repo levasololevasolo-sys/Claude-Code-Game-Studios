@@ -1,0 +1,21 @@
+OK   the knight loads 7 painted anims (12)
+OK   plays «idle» (idle, clock 0.20)
+screenshot knight-idle.png
+OK   plays «walk» (walk, clock 0.23)
+screenshot knight-walk.png
+OK   plays «wind» (wind, clock 0.20)
+screenshot knight-wind.png
+OK   plays «lunge» (lunge, clock 0.20)
+screenshot knight-lunge.png
+OK   plays «guard» (guard, clock 0.20)
+screenshot knight-guard.png
+OK   plays «walk» without the arm
+screenshot knight-walk-armless.png
+OK   plays «lunge» without the arm
+screenshot knight-lunge-armless.png
+OK   plays «hurt» while stunned (hurt)
+screenshot knight-hurt.png
+OK   the knight dies
+OK   plays «death» while the body burns away
+screenshot knight-death.png
+DONE: 0 failed checks

@@ -1,0 +1,23 @@
+0:00 swamp: тема 12 с, затем + слой fight 24 с
+0:36 forest: тема 12 с, затем + слой fight 24 с
+1:13 frost: тема 12 с, затем + слой fight 24 с
+1:50 bridge: тема 12 с, затем + слой fight 24 с
+2:27 koschei: тема 12 с, затем + слой fight 24 с
+3:04 boss_kikimora: тема 12 с, затем + слой p2 24 с
+3:40 boss_likho: тема 12 с, затем + слой p2 24 с
+4:17 boss_morena: тема 12 с, затем + слой p2 24 с
+4:54 boss_gorynych: тема 12 с, затем + слой p2 24 с
+5:31 boss_koschei: тема 12 с, затем + слой p2 24 с
+6:08 boss_yaga: тема 12 с, затем + слой p2 24 с
+6:44 Яга: шов петли (8 с до конца + 8 с начала)
+7:01 привал: колыбельная напевом
+7:32 stg_room_clear
+7:34 stg_boss_phase
+7:37 stg_boss_down
+7:43 stg_hero_death
+7:47 stg_rune_legend
+7:50 stg_miniboss_in
+7:53 stg_miniboss_down
+7:55 stg_run_win
+8:18 amb_bridge 15 с
+8:34 amb_koschei 15 с

@@ -1,0 +1,1282 @@
+[
+ {
+  "name": "zhdan_idle",
+  "queue_index": 429,
+  "tries": 2,
+  "status": "ok",
+  "file": "hero/zhdan_idle.png",
+  "note": "source out/nav_frames_zhdan_idle_v4_r2.png: one rod per frame, upright, all boots on one line (spread 3 px), 90 px gaps, matches run_v4 look"
+ },
+ {
+  "name": "zhdan_run",
+  "queue_index": 430,
+  "tries": 3,
+  "status": "ok",
+  "file": "hero/zhdan_run.png",
+  "note": "source out/nav_frames_zhdan_run_v4.png: one rod per frame, upright, boots on one line (max 5 px lift in frames 3-4); other runs float frames 4/8 (v3, v4_r2) or have two rods (v3_r3). Weak point: gaps only ~12 px, frames 1/2 nearly touch, left margin 8 px"
+ },
+ {
+  "name": "enf_balvan_idle",
+  "queue_index": 290,
+  "tries": 1,
+  "status": "ok",
+  "file": "enemies/enf_balvan_idle.png",
+  "note": "source out/enf_balvan_idle.png; "
+ },
+ {
+  "name": "enf_balvan_windup",
+  "queue_index": 292,
+  "tries": 1,
+  "status": "ok",
+  "file": "enemies/enf_balvan_windup.png",
+  "note": "source out/enf_balvan_windup.png; "
+ },
+ {
+  "name": "enf_balvan_death",
+  "queue_index": 295,
+  "tries": 1,
+  "status": "ok",
+  "file": "enemies/enf_balvan_death.png",
+  "note": "source out/enf_balvan_death.png; "
+ },
+ {
+  "name": "enf_thrower_idle",
+  "queue_index": 296,
+  "tries": 1,
+  "status": "ok",
+  "file": "enemies/enf_thrower_idle.png",
+  "note": "source out/enf_thrower_idle.png; "
+ },
+ {
+  "name": "enf_thrower_move",
+  "queue_index": 297,
+  "tries": 1,
+  "status": "ok",
+  "file": "enemies/enf_thrower_move.png",
+  "note": "source out/enf_thrower_move.png; "
+ },
+ {
+  "name": "enf_thrower_windup",
+  "queue_index": 298,
+  "tries": 1,
+  "status": "ok",
+  "file": "enemies/enf_thrower_windup.png",
+  "note": "source out/enf_thrower_windup.png; "
+ },
+ {
+  "name": "enf_balvan_hurt",
+  "queue_index": 294,
+  "tries": 2,
+  "status": "ok",
+  "file": "enemies/enf_balvan_hurt.png",
+  "note": "source out/enf_balvan_hurt.png; redo 1: first try drawn twice the idle size"
+ },
+ {
+  "name": "enf_thrower_throw",
+  "queue_index": 300,
+  "tries": 1,
+  "status": "ok",
+  "file": "enemies/enf_thrower_throw.png",
+  "note": "source out/enf_thrower_throw.png; "
+ },
+ {
+  "name": "enf_thrower_hurt",
+  "queue_index": 301,
+  "tries": 1,
+  "status": "ok",
+  "file": "enemies/enf_thrower_hurt.png",
+  "note": "source out/enf_thrower_hurt.png; "
+ },
+ {
+  "name": "enf_thrower_death",
+  "queue_index": 302,
+  "tries": 1,
+  "status": "ok",
+  "file": "enemies/enf_thrower_death.png",
+  "note": "source out/enf_thrower_death.png; "
+ },
+ {
+  "name": "enf_vodyanitsa_idle",
+  "queue_index": 303,
+  "tries": 1,
+  "status": "ok",
+  "file": "enemies/enf_vodyanitsa_idle.png",
+  "note": "source out/enf_vodyanitsa_idle.png; "
+ },
+ {
+  "name": "enf_vodyanitsa_move",
+  "queue_index": 304,
+  "tries": 1,
+  "status": "ok",
+  "file": "enemies/enf_vodyanitsa_move.png",
+  "note": "source out/enf_vodyanitsa_move.png; "
+ },
+ {
+  "name": "enf_vodyanitsa_attack",
+  "queue_index": 306,
+  "tries": 1,
+  "status": "ok",
+  "file": "enemies/enf_vodyanitsa_attack.png",
+  "note": "source out/enf_vodyanitsa_attack.png; "
+ },
+ {
+  "name": "enf_vodyanitsa_death",
+  "queue_index": 309,
+  "tries": 1,
+  "status": "ok",
+  "file": "enemies/enf_vodyanitsa_death.png",
+  "note": "source out/enf_vodyanitsa_death.png; "
+ },
+ {
+  "name": "enf_bognitsa_idle",
+  "queue_index": 310,
+  "tries": 1,
+  "status": "ok",
+  "file": "enemies/enf_bognitsa_idle.png",
+  "note": "source out/enf_bognitsa_idle.png; "
+ },
+ {
+  "name": "enf_bognitsa_windup",
+  "queue_index": 312,
+  "tries": 1,
+  "status": "ok",
+  "file": "enemies/enf_bognitsa_windup.png",
+  "note": "source out/enf_bognitsa_windup.png; "
+ },
+ {
+  "name": "enf_bognitsa_attack",
+  "queue_index": 313,
+  "tries": 1,
+  "status": "ok",
+  "file": "enemies/enf_bognitsa_attack.png",
+  "note": "source out/enf_bognitsa_attack.png; "
+ },
+ {
+  "name": "enf_bognitsa_dive",
+  "queue_index": 316,
+  "tries": 1,
+  "status": "ok",
+  "file": "enemies/enf_bognitsa_dive.png",
+  "note": "source out/enf_bognitsa_dive.png; "
+ },
+ {
+  "name": "enf_bognitsa_surface",
+  "queue_index": 317,
+  "tries": 1,
+  "status": "ok",
+  "file": "enemies/enf_bognitsa_surface.png",
+  "note": "source out/enf_bognitsa_surface.png; "
+ },
+ {
+  "name": "enf_bognitsa_hummock",
+  "queue_index": 314,
+  "tries": 2,
+  "status": "ok",
+  "file": "enemies/enf_bognitsa_hummock.png",
+  "note": "source out/enf_bognitsa_hummock.png; bognitsa: redo 1 drew the hag standing instead of a hidden mound"
+ },
+ {
+  "name": "enf_bognitsa_bubble",
+  "queue_index": 315,
+  "tries": 2,
+  "status": "ok",
+  "file": "enemies/enf_bognitsa_bubble.png",
+  "note": "source out/enf_bognitsa_bubble.png; bognitsa: redo 1 drew the hag standing instead of a hidden mound"
+ },
+ {
+  "name": "enf_vodyanitsa_hurt",
+  "queue_index": 308,
+  "tries": 4,
+  "status": "ok",
+  "file": "enemies/enf_vodyanitsa_hurt.png",
+  "note": "source out/enf_vodyanitsa_hurt.png; drawn ~1.3x the idle size even after 3 redos with a scale note; scale by ~0.77 in engine"
+ },
+ {
+  "name": "enf_bognitsa_hurt",
+  "queue_index": 318,
+  "tries": 1,
+  "status": "ok",
+  "file": "enemies/enf_bognitsa_hurt.png",
+  "note": "source out/enf_bognitsa_hurt.png; drawn ~1.25x the idle size; scale by ~0.8 in engine"
+ },
+ {
+  "name": "enf_crawler_idle",
+  "queue_index": 320,
+  "tries": 1,
+  "status": "ok",
+  "file": "enemies/enf_crawler_idle.png",
+  "note": "source out/enf_crawler_idle.png; "
+ },
+ {
+  "name": "enf_crawler_windup",
+  "queue_index": 322,
+  "tries": 1,
+  "status": "ok",
+  "file": "enemies/enf_crawler_windup.png",
+  "note": "source out/enf_crawler_windup.png; drawn ~1.3x the idle size; scale by ~0.77 in engine"
+ },
+ {
+  "name": "enf_bognitsa_death",
+  "queue_index": 319,
+  "tries": 1,
+  "status": "ok",
+  "file": "enemies/enf_bognitsa_death.png",
+  "note": "source out/enf_bognitsa_death.png; "
+ },
+ {
+  "name": "enf_crawler_attack",
+  "queue_index": 323,
+  "tries": 1,
+  "status": "ok",
+  "file": "enemies/enf_crawler_attack.png",
+  "note": "source out/enf_crawler_attack.png; "
+ },
+ {
+  "name": "enf_shishiga_idle",
+  "queue_index": 327,
+  "tries": 1,
+  "status": "ok",
+  "file": "enemies/enf_shishiga_idle.png",
+  "note": "source out/enf_shishiga_idle.png; "
+ },
+ {
+  "name": "enf_shishiga_move",
+  "queue_index": 328,
+  "tries": 1,
+  "status": "ok",
+  "file": "enemies/enf_shishiga_move.png",
+  "note": "source out/enf_shishiga_move.png; "
+ },
+ {
+  "name": "enf_crawler_hurt",
+  "queue_index": 325,
+  "tries": 2,
+  "status": "ok",
+  "file": "enemies/enf_crawler_hurt.png",
+  "note": "source out/enf_crawler_hurt.png; drawn ~1.3x the idle size even after a redo; scale ~0.77 in engine"
+ },
+ {
+  "name": "enf_shishiga_attack",
+  "queue_index": 330,
+  "tries": 1,
+  "status": "ok",
+  "file": "enemies/enf_shishiga_attack.png",
+  "note": "source out/enf_shishiga_attack.png; "
+ },
+ {
+  "name": "enf_shishiga_hurt",
+  "queue_index": 332,
+  "tries": 1,
+  "status": "ok",
+  "file": "enemies/enf_shishiga_hurt.png",
+  "note": "source out/enf_shishiga_hurt.png; "
+ },
+ {
+  "name": "enf_bloat_idle",
+  "queue_index": 334,
+  "tries": 1,
+  "status": "ok",
+  "file": "enemies/enf_bloat_idle.png",
+  "note": "source out/enf_bloat_idle.png; "
+ },
+ {
+  "name": "enf_bloat_move",
+  "queue_index": 335,
+  "tries": 1,
+  "status": "ok",
+  "file": "enemies/enf_bloat_move.png",
+  "note": "source out/enf_bloat_move.png; "
+ },
+ {
+  "name": "enf_bloat_windup",
+  "queue_index": 336,
+  "tries": 1,
+  "status": "ok",
+  "file": "enemies/enf_bloat_windup.png",
+  "note": "source out/enf_bloat_windup.png; "
+ },
+ {
+  "name": "enf_bloat_inflate",
+  "queue_index": 337,
+  "tries": 1,
+  "status": "ok",
+  "file": "enemies/enf_bloat_inflate.png",
+  "note": "source out/enf_bloat_inflate.png; "
+ },
+ {
+  "name": "enf_bloat_hurt",
+  "queue_index": 339,
+  "tries": 1,
+  "status": "ok",
+  "file": "enemies/enf_bloat_hurt.png",
+  "note": "source out/enf_bloat_hurt.png; "
+ },
+ {
+  "name": "enf_bloat_death",
+  "queue_index": 340,
+  "tries": 1,
+  "status": "ok",
+  "file": "enemies/enf_bloat_death.png",
+  "note": "source out/enf_bloat_death.png; "
+ },
+ {
+  "name": "enf_kikimora_idle",
+  "queue_index": 341,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/enf_kikimora_idle.png",
+  "note": "source out/enf_kikimora_idle.png; "
+ },
+ {
+  "name": "enf_kikimora_move",
+  "queue_index": 342,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/enf_kikimora_move.png",
+  "note": "source out/enf_kikimora_move.png; "
+ },
+ {
+  "name": "enf_kikimora_throw_w",
+  "queue_index": 343,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/enf_kikimora_throw_w.png",
+  "note": "source out/enf_kikimora_throw_w.png; "
+ },
+ {
+  "name": "enf_kikimora_throw",
+  "queue_index": 344,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/enf_kikimora_throw.png",
+  "note": "source out/enf_kikimora_throw.png; "
+ },
+ {
+  "name": "enf_kikimora_pend",
+  "queue_index": 346,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/enf_kikimora_pend.png",
+  "note": "source out/enf_kikimora_pend.png; "
+ },
+ {
+  "name": "enf_kikimora_lunge",
+  "queue_index": 348,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/enf_kikimora_lunge.png",
+  "note": "source out/enf_kikimora_lunge.png; "
+ },
+ {
+  "name": "enf_kikimora_summon",
+  "queue_index": 352,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/enf_kikimora_summon.png",
+  "note": "source out/enf_kikimora_summon.png; "
+ },
+ {
+  "name": "enf_kikimora_roar",
+  "queue_index": 353,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/enf_kikimora_roar.png",
+  "note": "source out/enf_kikimora_roar.png; "
+ },
+ {
+  "name": "enf_kikimora_intro",
+  "queue_index": 355,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/enf_kikimora_intro.png",
+  "note": "source out/enf_kikimora_intro.png; "
+ },
+ {
+  "name": "bf_yaga_idle",
+  "queue_index": 357,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_yaga_idle.png",
+  "note": "source out/bf_yaga_idle.png; "
+ },
+ {
+  "name": "bf_yaga_pestle",
+  "queue_index": 360,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_yaga_pestle.png",
+  "note": "source out/bf_yaga_pestle.png; "
+ },
+ {
+  "name": "bf_yaga_pestle_w",
+  "queue_index": 359,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_yaga_pestle_w.png",
+  "note": "source out/bf_yaga_pestle_w.png; drawn ~1.3x the idle size; scale ~0.77 in engine"
+ },
+ {
+  "name": "enf_kikimora_hurt",
+  "queue_index": 354,
+  "tries": 2,
+  "status": "ok",
+  "file": "bosses/enf_kikimora_hurt.png",
+  "note": "source out/enf_kikimora_hurt.png; drawn ~1.35x the idle size even after a redo; scale ~0.75 in engine"
+ },
+ {
+  "name": "enf_kikimora_death",
+  "queue_index": 356,
+  "tries": 2,
+  "status": "ok",
+  "file": "bosses/enf_kikimora_death.png",
+  "note": "source out/enf_kikimora_death.png; redo 1: the final heap touched the right edge"
+ },
+ {
+  "name": "bf_yaga_brew",
+  "queue_index": 362,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_yaga_brew.png",
+  "note": "source out/bf_yaga_brew.png; "
+ },
+ {
+  "name": "bf_yaga_crows_w",
+  "queue_index": 363,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_yaga_crows_w.png",
+  "note": "source out/bf_yaga_crows_w.png; "
+ },
+ {
+  "name": "bf_yaga_jump_in",
+  "queue_index": 364,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_yaga_jump_in.png",
+  "note": "source out/bf_yaga_jump_in.png; "
+ },
+ {
+  "name": "bf_yaga_intro",
+  "queue_index": 366,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_yaga_intro.png",
+  "note": "source out/bf_yaga_intro.png; "
+ },
+ {
+  "name": "bf_yaga_death",
+  "queue_index": 367,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_yaga_death.png",
+  "note": "source out/bf_yaga_death.png; "
+ },
+ {
+  "name": "enf_balvan_move",
+  "queue_index": 291,
+  "tries": 2,
+  "status": "ok",
+  "file": "enemies/enf_balvan_move.png",
+  "note": "source out/enf_balvan_move.png; redo after art review"
+ },
+ {
+  "name": "enf_thrower_attack",
+  "queue_index": 299,
+  "tries": 2,
+  "status": "ok",
+  "file": "enemies/enf_thrower_attack.png",
+  "note": "source out/enf_thrower_attack.png; redo after art review"
+ },
+ {
+  "name": "enf_vodyanitsa_windup",
+  "queue_index": 305,
+  "tries": 2,
+  "status": "ok",
+  "file": "enemies/enf_vodyanitsa_windup.png",
+  "note": "source out/enf_vodyanitsa_windup.png; redo after art review"
+ },
+ {
+  "name": "enf_vodyanitsa_song",
+  "queue_index": 307,
+  "tries": 2,
+  "status": "ok",
+  "file": "enemies/enf_vodyanitsa_song.png",
+  "note": "source out/enf_vodyanitsa_song.png; redo after art review"
+ },
+ {
+  "name": "enf_crawler_move",
+  "queue_index": 321,
+  "tries": 2,
+  "status": "ok",
+  "file": "enemies/enf_crawler_move.png",
+  "note": "source out/enf_crawler_move.png; redo after art review"
+ },
+ {
+  "name": "enf_crawler_charge",
+  "queue_index": 324,
+  "tries": 2,
+  "status": "ok",
+  "file": "enemies/enf_crawler_charge.png",
+  "note": "source out/enf_crawler_charge.png; redo after art review"
+ },
+ {
+  "name": "enf_crawler_death",
+  "queue_index": 326,
+  "tries": 2,
+  "status": "ok",
+  "file": "enemies/enf_crawler_death.png",
+  "note": "source out/enf_crawler_death.png; redo after art review"
+ },
+ {
+  "name": "enf_bognitsa_move",
+  "queue_index": 311,
+  "tries": 2,
+  "status": "ok",
+  "file": "enemies/enf_bognitsa_move.png",
+  "note": "source out/enf_bognitsa_move.png; redo after art review"
+ },
+ {
+  "name": "enf_shishiga_windup",
+  "queue_index": 329,
+  "tries": 2,
+  "status": "ok",
+  "file": "enemies/enf_shishiga_windup.png",
+  "note": "source out/enf_shishiga_windup.png; redo after art review"
+ },
+ {
+  "name": "enf_kikimora_pend_w",
+  "queue_index": 345,
+  "tries": 2,
+  "status": "ok",
+  "file": "bosses/enf_kikimora_pend_w.png",
+  "note": "source out/enf_kikimora_pend_w.png; redo after art review"
+ },
+ {
+  "name": "enf_kikimora_lunge_w",
+  "queue_index": 347,
+  "tries": 2,
+  "status": "ok",
+  "file": "bosses/enf_kikimora_lunge_w.png",
+  "note": "source out/enf_kikimora_lunge_w.png; redo after art review"
+ },
+ {
+  "name": "enf_kikimora_wave_w",
+  "queue_index": 349,
+  "tries": 2,
+  "status": "ok",
+  "file": "bosses/enf_kikimora_wave_w.png",
+  "note": "source out/enf_kikimora_wave_w.png; redo after art review"
+ },
+ {
+  "name": "enf_kikimora_wave",
+  "queue_index": 350,
+  "tries": 2,
+  "status": "ok",
+  "file": "bosses/enf_kikimora_wave.png",
+  "note": "source out/enf_kikimora_wave.png; redo after art review"
+ },
+ {
+  "name": "enf_kikimora_summon_w",
+  "queue_index": 351,
+  "tries": 2,
+  "status": "ok",
+  "file": "bosses/enf_kikimora_summon_w.png",
+  "note": "source out/enf_kikimora_summon_w.png; redo after art review"
+ },
+ {
+  "name": "bf_yaga_brew_w",
+  "queue_index": 361,
+  "tries": 2,
+  "status": "ok",
+  "file": "bosses/bf_yaga_brew_w.png",
+  "note": "source out/bf_yaga_brew_w.png; redo after art review"
+ },
+ {
+  "name": "bf_yaga_hurt",
+  "queue_index": 365,
+  "tries": 2,
+  "status": "ok",
+  "file": "bosses/bf_yaga_hurt.png",
+  "note": "source out/bf_yaga_hurt.png; redo after art review; drawn larger than other Yaga sheets, scale in engine"
+ },
+ {
+  "name": "enf_balvan_attack",
+  "queue_index": 293,
+  "tries": 3,
+  "status": "ok",
+  "file": "enemies/enf_balvan_attack.png",
+  "note": "source out/enf_balvan_attack.png; redo after art review"
+ },
+ {
+  "name": "bf_yaga_hut_stomp_w",
+  "queue_index": 370,
+  "tries": 2,
+  "status": "ok",
+  "file": "bosses/bf_yaga_hut_stomp_w.png",
+  "note": "source out/bf_yaga_hut_stomp_w.png; redo after art review"
+ },
+ {
+  "name": "bf_yaga_hut_kick_w",
+  "queue_index": 372,
+  "tries": 2,
+  "status": "ok",
+  "file": "bosses/bf_yaga_hut_kick_w.png",
+  "note": "source out/bf_yaga_hut_kick_w.png; redo after art review"
+ },
+ {
+  "name": "bf_yaga_hut_walk",
+  "queue_index": 369,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_yaga_hut_walk.png",
+  "note": "source out/bf_yaga_hut_walk.png; "
+ },
+ {
+  "name": "bf_yaga_hut_run",
+  "queue_index": 374,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_yaga_hut_run.png",
+  "note": "source out/bf_yaga_hut_run.png; "
+ },
+ {
+  "name": "enf_shishiga_death",
+  "queue_index": 333,
+  "tries": 3,
+  "status": "ok",
+  "file": "enemies/enf_shishiga_death.png",
+  "note": "source out/enf_shishiga_death.png; redo after art review"
+ },
+ {
+  "name": "enf_bloat_explode",
+  "queue_index": 338,
+  "tries": 3,
+  "status": "ok",
+  "file": "enemies/enf_bloat_explode.png",
+  "note": "source out/enf_bloat_explode.png; redo after art review"
+ },
+ {
+  "name": "bf_yaga_move",
+  "queue_index": 358,
+  "tries": 3,
+  "status": "ok",
+  "file": "bosses/bf_yaga_move.png",
+  "note": "source out/bf_yaga_move.png; redo after art review"
+ },
+ {
+  "name": "bf_yaga_hut_stomp",
+  "queue_index": 371,
+  "tries": 2,
+  "status": "ok",
+  "file": "bosses/bf_yaga_hut_stomp.png",
+  "note": "source out/bf_yaga_hut_stomp.png; redo after art review"
+ },
+ {
+  "name": "bf_yaga_hut_kneel",
+  "queue_index": 376,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_yaga_hut_kneel.png",
+  "note": "source out/bf_yaga_hut_kneel.png; "
+ },
+ {
+  "name": "bf_yaga_hut_collapse",
+  "queue_index": 377,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_yaga_hut_collapse.png",
+  "note": "source out/bf_yaga_hut_collapse.png; "
+ },
+ {
+  "name": "bf_yaga_stupa_fly",
+  "queue_index": 378,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_yaga_stupa_fly.png",
+  "note": "source out/bf_yaga_stupa_fly.png; "
+ },
+ {
+  "name": "bf_yaga_stupa_dive",
+  "queue_index": 380,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_yaga_stupa_dive.png",
+  "note": "source out/bf_yaga_stupa_dive.png; "
+ },
+ {
+  "name": "enf_shishiga_cling",
+  "queue_index": 331,
+  "tries": 4,
+  "status": "failed",
+  "file": null,
+  "note": "art review REDO after 3 redos: off-model or not clearly clinging to a victim; the last try is in out/enf_shishiga_cling.png"
+ },
+ {
+  "name": "bf_yaga_stupa_sweep",
+  "queue_index": 381,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_yaga_stupa_sweep.png",
+  "note": "source out/bf_yaga_stupa_sweep.png; "
+ },
+ {
+  "name": "bf_yaga_stupa_land",
+  "queue_index": 382,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_yaga_stupa_land.png",
+  "note": "source out/bf_yaga_stupa_land.png; "
+ },
+ {
+  "name": "bf_yaga_stupa_grounded",
+  "queue_index": 383,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_yaga_stupa_grounded.png",
+  "note": "source out/bf_yaga_stupa_grounded.png; "
+ },
+ {
+  "name": "bf_yaga_stupa_hurt",
+  "queue_index": 384,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_yaga_stupa_hurt.png",
+  "note": "source out/bf_yaga_stupa_hurt.png; drawn larger than other stupa sheets; scale in engine"
+ },
+ {
+  "name": "bf_yaga_hut_idle",
+  "queue_index": 368,
+  "tries": 2,
+  "status": "ok",
+  "file": "bosses/bf_yaga_hut_idle.png",
+  "note": "source out/bf_yaga_hut_idle.png; redo to the walk/run hut model"
+ },
+ {
+  "name": "bf_yaga_stupa_dive_w",
+  "queue_index": 379,
+  "tries": 3,
+  "status": "ok",
+  "file": "bosses/bf_yaga_stupa_dive_w.png",
+  "note": "source out/bf_yaga_stupa_dive_w.png; redo after art review"
+ },
+ {
+  "name": "bf_gorynych_head1_bite",
+  "queue_index": 388,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_gorynych_head1_bite.png",
+  "note": "source out/bf_gorynych_head1_bite.png; neck cut flat above the image bottom: crop to the cut in engine"
+ },
+ {
+  "name": "bf_gorynych_head1_breath",
+  "queue_index": 390,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_gorynych_head1_breath.png",
+  "note": "source out/bf_gorynych_head1_breath.png; head ~20% smaller than other head1 sheets; neck cut flat: crop"
+ },
+ {
+  "name": "bf_yaga_hut_kick",
+  "queue_index": 373,
+  "tries": 4,
+  "status": "ok",
+  "file": "bosses/bf_yaga_hut_kick.png",
+  "note": "source out/bf_yaga_hut_kick.png; redo after art review"
+ },
+ {
+  "name": "bf_gorynych_head1_idle",
+  "queue_index": 386,
+  "tries": 2,
+  "status": "ok",
+  "file": "bosses/bf_gorynych_head1_idle.png",
+  "note": "source out/bf_gorynych_head1_idle.png; redo after art review; neck cut flat: crop"
+ },
+ {
+  "name": "bf_gorynych_head2_bite_w",
+  "queue_index": 394,
+  "tries": 2,
+  "status": "ok",
+  "file": "bosses/bf_gorynych_head2_bite_w.png",
+  "note": "source out/bf_gorynych_head2_bite_w.png; neck cut flat: crop"
+ },
+ {
+  "name": "bf_gorynych_head2_bite",
+  "queue_index": 395,
+  "tries": 2,
+  "status": "ok",
+  "file": "bosses/bf_gorynych_head2_bite.png",
+  "note": "source out/bf_gorynych_head2_bite.png; neck cut flat: crop"
+ },
+ {
+  "name": "bf_gorynych_head2_breath",
+  "queue_index": 397,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_gorynych_head2_breath.png",
+  "note": "source out/bf_gorynych_head2_breath.png; neck cut flat: crop"
+ },
+ {
+  "name": "bf_gorynych_head3_idle",
+  "queue_index": 400,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_gorynych_head3_idle.png",
+  "note": "source out/bf_gorynych_head3_idle.png; neck cut flat: crop"
+ },
+ {
+  "name": "bf_gorynych_head3_bite",
+  "queue_index": 402,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_gorynych_head3_bite.png",
+  "note": "source out/bf_gorynych_head3_bite.png; neck cut flat: crop"
+ },
+ {
+  "name": "bf_gorynych_head3_breath_w",
+  "queue_index": 403,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_gorynych_head3_breath_w.png",
+  "note": "source out/bf_gorynych_head3_breath_w.png; neck cut flat: crop"
+ },
+ {
+  "name": "bf_gorynych_head1_breath_w",
+  "queue_index": 389,
+  "tries": 3,
+  "status": "ok",
+  "file": "bosses/bf_gorynych_head1_breath_w.png",
+  "note": "source out/bf_gorynych_head1_breath_w.png; redo after art review; neck cut flat: crop"
+ },
+ {
+  "name": "bf_gorynych_head2_idle",
+  "queue_index": 393,
+  "tries": 3,
+  "status": "ok",
+  "file": "bosses/bf_gorynych_head2_idle.png",
+  "note": "source out/bf_gorynych_head2_idle.png; redo after art review; neck cut flat: crop"
+ },
+ {
+  "name": "bf_gorynych_head2_breath_w",
+  "queue_index": 396,
+  "tries": 3,
+  "status": "ok",
+  "file": "bosses/bf_gorynych_head2_breath_w.png",
+  "note": "source out/bf_gorynych_head2_breath_w.png; redo after art review; neck cut flat: crop"
+ },
+ {
+  "name": "bf_gorynych_head2_down",
+  "queue_index": 398,
+  "tries": 3,
+  "status": "ok",
+  "file": "bosses/bf_gorynych_head2_down.png",
+  "note": "source out/bf_gorynych_head2_down.png; redo after art review; neck cut flat: crop"
+ },
+ {
+  "name": "bf_gorynych_head3_breath",
+  "queue_index": 404,
+  "tries": 2,
+  "status": "ok",
+  "file": "bosses/bf_gorynych_head3_breath.png",
+  "note": "source out/bf_gorynych_head3_breath.png; retry after 503; neck cut flat: crop"
+ },
+ {
+  "name": "bf_gorynych_head3_down",
+  "queue_index": 405,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_gorynych_head3_down.png",
+  "note": "source out/bf_gorynych_head3_down.png; neck cut flat: crop; smoke violet, check keying"
+ },
+ {
+  "name": "bf_gorynych_head3_bite_w",
+  "queue_index": 401,
+  "tries": 3,
+  "status": "ok",
+  "file": "bosses/bf_gorynych_head3_bite_w.png",
+  "note": "source out/bf_gorynych_head3_bite_w.png; redo after art review"
+ },
+ {
+  "name": "bf_likho_blind_smash",
+  "queue_index": 410,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_likho_blind_smash.png",
+  "note": "source out/bf_likho_blind_smash.png; "
+ },
+ {
+  "name": "bf_likho_blind_stun",
+  "queue_index": 411,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_likho_blind_stun.png",
+  "note": "source out/bf_likho_blind_stun.png; "
+ },
+ {
+  "name": "bf_gorynych_head1_bite_w",
+  "queue_index": 387,
+  "tries": 4,
+  "status": "ok",
+  "file": "bosses/bf_gorynych_head1_bite_w.png",
+  "note": "source out/bf_gorynych_head1_bite_w.png; redo after art review"
+ },
+ {
+  "name": "bf_gorynych_head1_hurt",
+  "queue_index": 392,
+  "tries": 4,
+  "status": "ok",
+  "file": "bosses/bf_gorynych_head1_hurt.png",
+  "note": "source out/bf_gorynych_head1_hurt.png; redo after art review; mouth interior keys out as a hole"
+ },
+ {
+  "name": "bf_kikimora_surface",
+  "queue_index": 418,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_kikimora_surface.png",
+  "note": "source out/bf_kikimora_surface.png; "
+ },
+ {
+  "name": "bf_kikimora_hang",
+  "queue_index": 419,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_kikimora_hang.png",
+  "note": "source out/bf_kikimora_hang.png; "
+ },
+ {
+  "name": "bf_kikimora_drop",
+  "queue_index": 420,
+  "tries": 1,
+  "status": "ok",
+  "file": "bosses/bf_kikimora_drop.png",
+  "note": "source out/bf_kikimora_drop.png; "
+ },
+ {
+  "name": "bf_koschei_quest_chest_open",
+  "queue_index": 422,
+  "tries": 1,
+  "status": "ok",
+  "file": "props-fx/bf_koschei_quest_chest_open.png",
+  "note": "source out/bf_koschei_quest_chest_open.png; "
+ },
+ {
+  "name": "bf_koschei_quest_hare_run",
+  "queue_index": 423,
+  "tries": 1,
+  "status": "ok",
+  "file": "props-fx/bf_koschei_quest_hare_run.png",
+  "note": "source out/bf_koschei_quest_hare_run.png; "
+ },
+ {
+  "name": "bf_koschei_dash_w",
+  "queue_index": 413,
+  "tries": 3,
+  "status": "ok",
+  "file": "bosses/bf_koschei_dash_w.png",
+  "note": "source out/bf_koschei_dash_w.png; redo after art review"
+ },
+ {
+  "name": "bf_likho_blind_idle",
+  "queue_index": 408,
+  "tries": 3,
+  "status": "ok",
+  "file": "bosses/bf_likho_blind_idle.png",
+  "note": "source out/bf_likho_blind_idle.png; redo after art review"
+ },
+ {
+  "name": "bf_likho_blind_charge",
+  "queue_index": 409,
+  "tries": 3,
+  "status": "ok",
+  "file": "bosses/bf_likho_blind_charge.png",
+  "note": "source out/bf_likho_blind_charge.png; redo after art review"
+ },
+ {
+  "name": "bf_kikimora_dive",
+  "queue_index": 416,
+  "tries": 3,
+  "status": "ok",
+  "file": "bosses/bf_kikimora_dive.png",
+  "note": "source out/bf_kikimora_dive.png; redo after art review"
+ },
+ {
+  "name": "bf_gorynych_head1_down",
+  "queue_index": 391,
+  "tries": 3,
+  "status": "ok",
+  "file": "bosses/bf_gorynych_head1_down.png",
+  "note": "source out/bf_gorynych_head1_down.png; redo after art review; neck cut flat: crop"
+ },
+ {
+  "name": "bf_koschei_quest_duck_fly",
+  "queue_index": 424,
+  "tries": 1,
+  "status": "ok",
+  "file": "props-fx/bf_koschei_quest_duck_fly.png",
+  "note": "source out/bf_koschei_quest_duck_fly.png; "
+ },
+ {
+  "name": "bf_koschei_quest_egg",
+  "queue_index": 425,
+  "tries": 1,
+  "status": "ok",
+  "file": "props-fx/bf_koschei_quest_egg.png",
+  "note": "source out/bf_koschei_quest_egg.png; "
+ },
+ {
+  "name": "bf_koschei_quest_needle",
+  "queue_index": 426,
+  "tries": 1,
+  "status": "ok",
+  "file": "props-fx/bf_koschei_quest_needle.png",
+  "note": "source out/bf_koschei_quest_needle.png; "
+ },
+ {
+  "name": "bf_morena_brazier_lit",
+  "queue_index": 427,
+  "tries": 1,
+  "status": "ok",
+  "file": "props-fx/bf_morena_brazier_lit.png",
+  "note": "source out/bf_morena_brazier_lit.png; "
+ },
+ {
+  "name": "bf_gorynych_head2_hurt",
+  "queue_index": 399,
+  "tries": 4,
+  "status": "ok",
+  "file": "bosses/bf_gorynych_head2_hurt.png",
+  "note": "source out/bf_gorynych_head2_hurt.png; redo after art review"
+ },
+ {
+  "name": "bf_yaga_stupa_death",
+  "queue_index": 385,
+  "tries": 3,
+  "status": "ok",
+  "file": "bosses/bf_yaga_stupa_death.png",
+  "note": "source out/bf_yaga_stupa_death.png; redo after art review"
+ },
+ {
+  "name": "mb_vodyanoy_idle",
+  "queue_index": 431,
+  "tries": 2,
+  "status": "ok",
+  "file": "minibosses/char_mb_vodyanoy_idle.png",
+  "note": "source out/mb_vodyanoy_idle_n.png; scale-normalised x0.711 to 256px standing height"
+ },
+ {
+  "name": "mb_vodyanoy_hurt",
+  "queue_index": 435,
+  "tries": 1,
+  "status": "ok",
+  "file": "minibosses/char_mb_vodyanoy_hurt.png",
+  "note": "source out/mb_vodyanoy_hurt_n.png; scale-normalised x0.390 to 256px"
+ },
+ {
+  "name": "mb_vodyanoy_kneel",
+  "queue_index": 436,
+  "tries": 1,
+  "status": "ok",
+  "file": "minibosses/char_mb_vodyanoy_kneel.png",
+  "note": "source out/mb_vodyanoy_kneel_n.png; scale-normalised x0.512 to 256px"
+ },
+ {
+  "name": "mb_vodyanoy_attack3",
+  "queue_index": 434,
+  "tries": 1,
+  "status": "ok",
+  "file": "minibosses/char_mb_vodyanoy_attack3.png",
+  "note": "source out/mb_vodyanoy_attack3.png; no rescale (267px, within 10% of 256px)"
+ },
+ {
+  "name": "mb_vodyanoy_move",
+  "queue_index": 558,
+  "tries": 1,
+  "status": "ok",
+  "file": "minibosses/char_mb_vodyanoy_move.png",
+  "note": "source out/mb_vodyanoy_move_r_n.png; frames re-laid with 80px gaps (lossless), then scale-normalised x0.800 to 256px"
+ },
+ {
+  "name": "mb_vodyanoy_death",
+  "queue_index": 559,
+  "tries": 1,
+  "status": "ok",
+  "file": "minibosses/char_mb_vodyanoy_death.png",
+  "note": "source out/mb_vodyanoy_death_r_n.png; frames re-laid with 80px gaps (lossless), then scale-normalised x0.810 to 256px"
+ },
+ {
+  "name": "mb_vodyanoy_attack2",
+  "queue_index": 433,
+  "tries": 1,
+  "status": "ok",
+  "file": "minibosses/char_mb_vodyanoy_attack2.png",
+  "note": "source out/mb_vodyanoy_attack2_r.png; frames re-laid with 80px gaps (lossless); 277px, within 10% of 256px"
+ },
+ {
+  "name": "mb_viy_attack3",
+  "queue_index": 458,
+  "tries": 1,
+  "status": "ok",
+  "file": "minibosses/char_mb_viy_attack3.png",
+  "note": "source out/mb_viy_attack3_r.png; frames re-laid with 80px gaps (lossless); 301px standing = Viy reference height"
+ },
+ {
+  "name": "mb_viy_death",
+  "queue_index": 561,
+  "tries": 1,
+  "status": "ok",
+  "file": "minibosses/char_mb_viy_death.png",
+  "note": "source out/mb_viy_death_r_n.png; frames re-laid with 80px gaps, then scale-normalised to 301px"
+ },
+ {
+  "name": "bf_koschei_teleport",
+  "queue_index": 412,
+  "tries": 4,
+  "status": "failed",
+  "file": null,
+  "note": "4 tries; the crumbling effect always comes out bright magenta/pink, which keys out; last try in out/bf_koschei_teleport.png"
+ },
+ {
+  "name": "mb_vodyanoy_attack1",
+  "queue_index": 432,
+  "tries": 2,
+  "status": "ok",
+  "file": "minibosses/char_mb_vodyanoy_attack1.png",
+  "note": "source out/mb_vodyanoy_attack1.png; redo after art review; 234px standing (within 10% of 256px)"
+ },
+ {
+  "name": "bf_koschei_dash",
+  "queue_index": 414,
+  "tries": 4,
+  "status": "ok",
+  "file": "bosses/bf_koschei_dash.png",
+  "note": "source out/bf_koschei_dash.png; redo after art review; interior-purple metric reads his approved dark purple robe, not chroma bleed"
+ },
+ {
+  "name": "bf_gorynych_head3_hurt",
+  "queue_index": 406,
+  "tries": 4,
+  "status": "ok",
+  "file": "bosses/bf_gorynych_head3_hurt.png",
+  "note": "source out/bf_gorynych_head3_hurt.png; redo after art review"
+ },
+ {
+  "name": "bf_kikimora_surface_w",
+  "queue_index": 417,
+  "tries": 3,
+  "status": "ok",
+  "file": "bosses/bf_kikimora_surface_w.png",
+  "note": "source out/bf_kikimora_surface_w.png; redo after art review"
+ },
+ {
+  "name": "bf_gorynych_death",
+  "queue_index": 407,
+  "tries": 4,
+  "status": "failed",
+  "file": null,
+  "note": "4 tries: head comes out off-model/small and never lies on the bridge; last try in out/bf_gorynych_death.png"
+ },
+ {
+  "name": "mb_viy_idle",
+  "queue_index": 455,
+  "tries": 2,
+  "status": "ok",
+  "file": "minibosses/char_mb_viy_idle.png",
+  "note": "source out/mb_viy_idle.png; fixed Viy model; 324px standing (within 10% of 301)"
+ },
+ {
+  "name": "mb_viy_attack1",
+  "queue_index": 456,
+  "tries": 2,
+  "status": "ok",
+  "file": "minibosses/char_mb_viy_attack1.png",
+  "note": "source out/mb_viy_attack1.png; fixed Viy model; 275px standing (within 10% of 301); beam tips close to previous frame, slice by figure"
+ },
+ {
+  "name": "mb_viy_attack2",
+  "queue_index": 457,
+  "tries": 2,
+  "status": "ok",
+  "file": "minibosses/char_mb_viy_attack2.png",
+  "note": "source out/mb_viy_attack2_r.png; frames re-laid with 80px gaps; 272-283px (within 10% of 301)"
+ },
+ {
+  "name": "mb_viy_hurt",
+  "queue_index": 459,
+  "tries": 2,
+  "status": "ok",
+  "file": "minibosses/char_mb_viy_hurt.png",
+  "note": "source out/mb_viy_hurt_n.png; scale-normalised x0.513 to 301px"
+ },
+ {
+  "name": "mb_viy_kneel",
+  "queue_index": 460,
+  "tries": 2,
+  "status": "ok",
+  "file": "minibosses/char_mb_viy_kneel.png",
+  "note": "source out/mb_viy_kneel_n.png; scale-normalised x0.573 to 301px"
+ },
+ {
+  "name": "mb_viy_move",
+  "queue_index": 560,
+  "tries": 1,
+  "status": "ok",
+  "file": "minibosses/char_mb_viy_move.png",
+  "note": "source out/mb_viy_move_r_n.png; frames re-laid with 80px gaps, scale-normalised x0.891 to 301px"
+ },
+ {
+  "name": "mb_leshy_idle",
+  "queue_index": 437,
+  "tries": 1,
+  "status": "ok",
+  "file": "minibosses/char_mb_leshy_idle.png",
+  "note": "source out/mb_leshy_idle_n.png; scale-normalised x0.779 to 406px"
+ },
+ {
+  "name": "mb_leshy_attack1",
+  "queue_index": 438,
+  "tries": 1,
+  "status": "ok",
+  "file": "minibosses/char_mb_leshy_attack1.png",
+  "note": "source out/mb_leshy_attack1_n.png; scale-normalised x0.842 to 406px"
+ },
+ {
+  "name": "mb_leshy_hurt",
+  "queue_index": 441,
+  "tries": 1,
+  "status": "ok",
+  "file": "minibosses/char_mb_leshy_hurt.png",
+  "note": "source out/mb_leshy_hurt_n.png; scale-normalised x0.538 to 406px; erase impact wedges"
+ },
+ {
+  "name": "mb_leshy_kneel",
+  "queue_index": 442,
+  "tries": 1,
+  "status": "ok",
+  "file": "minibosses/char_mb_leshy_kneel.png",
+  "note": "source out/mb_leshy_kneel_n.png; scale-normalised x0.635 to 406px"
+ },
+ {
+  "name": "mb_metelitsa_idle",
+  "queue_index": 443,
+  "tries": 1,
+  "status": "ok",
+  "file": "minibosses/char_mb_metelitsa_idle.png",
+  "note": "source out/mb_metelitsa_idle_n.png; scale-normalised x0.720 to 329px"
+ },
+ {
+  "name": "mb_metelitsa_kneel",
+  "queue_index": 448,
+  "tries": 1,
+  "status": "ok",
+  "file": "minibosses/char_mb_metelitsa_kneel.png",
+  "note": "source out/mb_metelitsa_kneel_n.png; scale-normalised x0.528 to 329px"
+ },
+ {
+  "name": "mb_solovey_idle",
+  "queue_index": 449,
+  "tries": 1,
+  "status": "ok",
+  "file": "minibosses/char_mb_solovey_idle.png",
+  "note": "source out/mb_solovey_idle.png; 398px standing = Solovey reference height"
+ }
+]

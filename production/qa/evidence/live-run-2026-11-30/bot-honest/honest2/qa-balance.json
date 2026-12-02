@@ -1,0 +1,112 @@
+[
+  {
+    "boss": "",
+    "boss_s": -1.0,
+    "died": true,
+    "dmg": 100.0,
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 0.0,
+    "levels": {
+      "aura": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 0,
+    "t_in": 137.616666666667,
+    "t_out": -1.0,
+    "tier": 1
+  },
+  {
+    "boss": "",
+    "boss_s": -1.0,
+    "died": true,
+    "dmg": 145.0,
+    "forge": 0,
+    "hp_lair": 55.2399997711182,
+    "lair_s": 129.416666666667,
+    "levels": {
+      "dash": 1
+    },
+    "max_lair": 100.0,
+    "run": 2,
+    "surica": 0,
+    "t_in": 199.883333333333,
+    "t_out": -1.0,
+    "tier": 1
+  },
+  {
+    "boss": "kikimora",
+    "boss_s": 18.8666666666667,
+    "died": false,
+    "dmg": 124.560002803802,
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 104.3,
+    "levels": {
+      "dash": 1,
+      "flare": 1
+    },
+    "max_lair": 100.0,
+    "run": 3,
+    "surica": 0,
+    "t_in": 402.416666666667,
+    "t_out": 525.583333333333,
+    "tier": 1
+  },
+  {
+    "boss": "",
+    "boss_s": -1.0,
+    "died": true,
+    "dmg": 40.6399974822998,
+    "forge": 0,
+    "hp_lair": -1.0,
+    "lair_s": -1.0,
+    "levels": {},
+    "max_lair": -1.0,
+    "run": 3,
+    "surica": 0,
+    "t_in": 564.583333333333,
+    "t_out": -1.0,
+    "tier": 2
+  },
+  {
+    "boss": "kikimora",
+    "boss_s": 20.2666666666667,
+    "died": false,
+    "dmg": 128.800001144409,
+    "forge": 0,
+    "hp_lair": 97.0,
+    "lair_s": 145.583333333333,
+    "levels": {
+      "aura": 1,
+      "flare": 1
+    },
+    "max_lair": 100.0,
+    "run": 4,
+    "surica": 0,
+    "t_in": 593.883333333333,
+    "t_out": 759.733333333333,
+    "tier": 1
+  },
+  {
+    "boss": "morena",
+    "boss_s": 22.7666666666667,
+    "died": false,
+    "dmg": 52.5232000350952,
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 43.65,
+    "levels": {
+      "aura": 1,
+      "flare": 2,
+      "strike": 1
+    },
+    "max_lair": 100.0,
+    "run": 4,
+    "surica": 1,
+    "t_in": 807.216666666667,
+    "t_out": 873.633333333333,
+    "tier": 2
+  }
+]

@@ -1,0 +1,256 @@
+{
+ "model": "seedream-5.5-uncensored",
+ "sheets": [
+  {
+   "name": "enf_ringer_idle",
+   "queue_index": 581,
+   "file": null,
+   "model": "seedream-5.5-uncensored",
+   "tries": 2,
+   "status": "rejected",
+   "note": "bg flattened to #FF00FF, badge erased; ringer idle redo (try 1 had two rows); 2026-11-30 deleted: art director rejected, design differs from the game sprites, sets will be redone from them",
+   "time": "2026-11-30T05:14"
+  },
+  {
+   "name": "enf_rootling_idle",
+   "queue_index": 590,
+   "file": null,
+   "model": "seedream-5.5-uncensored",
+   "tries": 1,
+   "status": "rejected",
+   "note": "bg flattened, badge erased; anchor design for rootling; 2026-11-30 deleted: art director rejected, design differs from the game sprites, sets will be redone from them",
+   "time": "2026-11-30T05:14"
+  },
+  {
+   "name": "enf_bat_idle",
+   "queue_index": 598,
+   "file": null,
+   "model": "seedream-5.5-uncensored",
+   "tries": 1,
+   "status": "rejected",
+   "note": "bg flattened, badge erased; no antlers vs old sprite; 2026-11-30 deleted: art director rejected, design differs from the game sprites, sets will be redone from them",
+   "time": "2026-11-30T05:14"
+  },
+  {
+   "name": "enf_lesavka_idle",
+   "queue_index": 619,
+   "file": null,
+   "model": "seedream-5.5-uncensored",
+   "tries": 1,
+   "status": "rejected",
+   "note": "bg flattened, badge erased; 2026-11-30 deleted: art director rejected, design differs from the game sprites, sets will be redone from them",
+   "time": "2026-11-30T05:14"
+  },
+  {
+   "name": "enf_sentry_idle",
+   "queue_index": 606,
+   "file": null,
+   "model": "seedream-5.5-uncensored",
+   "tries": 1,
+   "status": "rejected",
+   "note": "bg flattened, badge erased, frames re-laid with 80px gaps; 2026-11-30 deleted: art director rejected, design differs from the game sprites, sets will be redone from them",
+   "time": "2026-11-30T05:14"
+  },
+  {
+   "name": "enf_suchkovik_idle",
+   "queue_index": 613,
+   "file": null,
+   "model": "seedream-5.5-uncensored",
+   "tries": 1,
+   "status": "rejected",
+   "note": "bg flattened, badge erased, frames re-laid with 80px gaps; 2026-11-30 deleted: art director rejected, design differs from the game sprites, sets will be redone from them",
+   "time": "2026-11-30T05:14"
+  },
+  {
+   "name": "enf_bat_move",
+   "queue_index": 599,
+   "file": null,
+   "model": "seedream-5.5-uncensored",
+   "tries": 1,
+   "status": "rejected",
+   "note": "bg flattened, badge erased; 2026-11-30 deleted: art director rejected, design differs from the game sprites, sets will be redone from them",
+   "time": "2026-11-30T05:20"
+  },
+  {
+   "name": "enf_bat_attack",
+   "queue_index": 601,
+   "file": null,
+   "model": "seedream-5.5-uncensored",
+   "tries": 1,
+   "status": "rejected",
+   "note": "bg flattened, badge erased; 2026-11-30 deleted: art director rejected, design differs from the game sprites, sets will be redone from them",
+   "time": "2026-11-30T05:20"
+  },
+  {
+   "name": "enf_bat_hurt",
+   "queue_index": 604,
+   "file": null,
+   "model": "seedream-5.5-uncensored",
+   "tries": 1,
+   "status": "rejected",
+   "note": "bg flattened, badge erased; 2026-11-30 deleted: art director rejected, design differs from the game sprites, sets will be redone from them",
+   "time": "2026-11-30T05:20"
+  },
+  {
+   "name": "enf_bat_windup",
+   "queue_index": 600,
+   "file": null,
+   "model": "seedream-5.5-uncensored",
+   "tries": 2,
+   "status": "rejected",
+   "note": "bg flattened, badge erased; 2026-11-30 deleted: art director rejected, design differs from the game sprites, sets will be redone from them",
+   "time": "2026-11-30T05:33"
+  },
+  {
+   "name": "enf_bat_dive",
+   "queue_index": 602,
+   "file": null,
+   "model": "seedream-5.5-uncensored",
+   "tries": 2,
+   "status": "rejected",
+   "note": "bg flattened, badge erased; 2026-11-30 deleted: art director rejected, design differs from the game sprites, sets will be redone from them",
+   "time": "2026-11-30T05:33"
+  }
+ ],
+ "spent_images": 42,
+ "spent_usd": 3.09,
+ "rejected_attempts": [
+  {
+   "name": "enf_ringer_idle (try 1: two rows)",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_rootling_move",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_rootling_burrow",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_rootling_under",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_rootling_windup",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_rootling_attack",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_rootling_hurt",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_rootling_death",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_rootling_move",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_rootling_burrow",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_rootling_under",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_rootling_windup",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_rootling_attack",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_rootling_hurt",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_rootling_death",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_bat_windup",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_bat_dive",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_bat_spit",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_bat_death",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_sentry_move",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_sentry_windup",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_bat_spit",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_bat_death",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_sentry_move",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_sentry_attack",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_sentry_block",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  },
+  {
+   "name": "enf_sentry_hurt",
+   "status": "rejected",
+   "note": "art review REDO (off-model / wrong action); not used"
+  }
+ ],
+ "trial_images": 4,
+ "accounting": "42 images = 4 trial + 27 rejected + 11 accepted"
+}

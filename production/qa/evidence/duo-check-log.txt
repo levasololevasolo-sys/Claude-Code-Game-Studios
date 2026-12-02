@@ -1,0 +1,21 @@
+[duo-check] storm: shock 0 after the slam, wall crawler hp 359, neighbour hp 386
+[duo-check] screenshot duo-storm.png
+[duo-check] black: cursed b dead true, corpse bolt hit c: hp 392 of 400
+[duo-check] screenshot duo-black.png
+[duo-check] dawn: blind after one disk 3 of 4
+[duo-check] screenshot duo-dawn.png
+[duo-check] kupala_night: bonfires 1, hero hp 30 -> 32, neighbour burning true
+[duo-check] screenshot duo-kupala-night.png
+[duo-check] white_black: blind died true, neighbours blinded 2 of 2
+[duo-check] screenshot duo-white-black.png
+[duo-check] dark_navi: left 790 -> 802, right 1010 -> 973, cursed left gloom 4.9 s
+[duo-check] screenshot duo-dark-navi.png
+[duo-check] khors_leg: shots 4, orbit 2
+[duo-check] screenshot legend-khors.png
+[duo-check] semargl_leg: dogs 2, flying 2
+[duo-check] screenshot legend-semargl.png
+[duo-check] svyatovit_leg: front hp 389, back hp 389, back exposed true
+[duo-check] screenshot legend-svyatovit.png
+[duo-check] chernobog_leg: hero hp 40 -> 42, hurt_mult 1.25
+[duo-check] screenshot legend-chernobog.png
+[duo-check] done

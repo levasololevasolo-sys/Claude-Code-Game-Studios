@@ -1,0 +1,170 @@
+name: Automated Tests
+
+# ТЗ-DO-01 / DO-03: runs on every pull request and on pushes to main and the
+# integration branch. A feature branch is tested through its pull request only:
+# a push to it used to start a second, identical run (push + pull_request), and
+# with a dozen open PRs the doubled queue kept every check «pending» for hours.
+# Required checks of the protected branches (GitHub settings, a person):
+#   Validate room templates, Run GdUnit4 Tests, Scenario checks (shard 1..5).
+# The Godot version and checksums live in tools/ci/toolchain.env only.
+on:
+  push:
+    branches: ['main', 'claude/project-thread-4dhwzb']
+    tags: ['v*']   # the export (build.yml) starts from a green run on a tag
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Redesign У-13: room templates keep their frame, sockets and mutator ids.
+  # Python only, no Godot. Also the unit tests of the CI scripts themselves.
+  validate-templates:
+    name: Validate room templates
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          lfs: true
+      - name: Validate room templates
+        run: python3 tools/level/validate_templates.py
+      # Two-way rooms (owner 2026-11-30): every door of a room reaches every
+      # other door, and no pit in a room is left without a way back up.
+      - name: Check rooms are two-way
+        run: python3 tools/level-proto/two_way.py .
+      - name: CI script tests (shard split, manifest reader)
+        run: python3 -m unittest tools/ci/test_shard_checks.py
+      # Two-way rooms (owner 2026-11-30): every door of a room reaches every
+      # other door, and no pit in a room is left without a way back up.
+      - name: Check rooms are two-way
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 tools/level-proto/two_way.py .
+
+  unit:
+    name: Run GdUnit4 Tests
+    needs: validate-templates
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          lfs: true
+
+      - name: Install Godot (checksum verified)
+        run: tools/ci/install_godot.sh
+
+      - name: Import assets
+        run: tools/ci/check_import.sh import.log
+
+      # gdUnit4 from addons/ (GDUNIT_VERSION in toolchain.env), no retries: a test
+      # that fails only in CI is fixed in the test, not hidden by a rerun.
+      - name: Run GdUnit4 Tests
+        run: |
+          set -o pipefail
+          godot --headless --path . -s -d --remote-debug tcp://127.0.0.1:0 \
+            res://addons/gdUnit4/bin/GdUnitCmdTool.gd \
+            -a res://tests/unit -a res://tests/integration --ignoreHeadlessMode -c \
+            2>&1 | tee unit-tests.txt
+
+      - name: Overall Summary
+        if: always()
+        run: |
+          {
+            echo "### gdUnit4"
+            sed 's/\x1b\[[0-9;]*m//g' unit-tests.txt | grep -a "Overall Summary" || echo "no Overall Summary line: the run did not finish"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Test Results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: |
+            reports/
+            unit-tests.txt
+            import.log
+          retention-days: 30
+
+  # QA-06 + TD-01 + DO-03: every scripted check of tests/integration listed in
+  # tests/integration/checks.json, split over 5 runners by tools/ci/shard_checks.py.
+  # The headless perf gate is the `perf` entry of the manifest (it runs once).
+  scenario-checks:
+    name: Scenario checks (shard ${{ matrix.shard }})
+    needs: validate-templates
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          lfs: true
+
+      - name: Install xvfb and Godot (checksum verified)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1 libglu1-mesa mesa-utils
+          tools/ci/install_godot.sh
+
+      - name: Import assets
+        run: tools/ci/check_import.sh import.log
+
+      - name: Localisation table
+        run: python3 tools/l10n/validate.py --strict
+
+      - name: Manifest and world.gd agree
+        run: tools/ci/run_checks.sh --list-missing
+
+      - name: Scenario checks (leaks, script errors and engine errors are red)
+        run: |
+          names=$(python3 tools/ci/shard_checks.py --shards 5 --index ${{ matrix.shard }})
+          echo "shard ${{ matrix.shard }}: ${names:-empty}"
+          CI=1 LEAK_DIAG=1 OUT="$PWD/checks" tools/ci/run_checks.sh --names-required $names
+
+      - name: Upload check logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: scenario-checks-${{ matrix.shard }}
+          path: |
+            checks/**/*.txt
+            checks/**/*.png
+            import.log
+          retention-days: 14
+
+  scenario-summary:
+    name: Scenario summary
+    needs: scenario-checks
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Download shard logs
+        uses: actions/download-artifact@v7
+        with:
+          pattern: scenario-checks-*
+          path: shards
+          merge-multiple: true
+      - name: Table and times
+        run: |
+          mkdir -p out
+          python3 tools/ci/scenario_summary.py shards --times-out out/check_times.json | tee -a "$GITHUB_STEP_SUMMARY"
+      # CI never commits: check_times.json in the repo is refreshed by a person, weekly.
+      - name: Upload check times
+        uses: actions/upload-artifact@v7
+        with:
+          name: check-times
+          path: out/check_times.json
+          retention-days: 30

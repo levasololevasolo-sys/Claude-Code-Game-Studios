@@ -1,0 +1,31 @@
+--- leshy
+OK   leshy: about 2x the drawn hero (220 px vs 106)
+OK   leshy: name «Леший», nick «хозяин тёмного бора, водитель по кругу»
+OK   leshy p1 swap (swap): telegraph showing (state swap_w, hazards 0)
+screenshot mb-leshy-p1-swap.png
+OK   leshy: swap ends back in idle
+OK   leshy p1 roots (line): telegraph showing (state idle, hazards 1)
+screenshot mb-leshy-p1-roots.png
+OK   leshy: roots ends back in idle
+OK   leshy p1 decoys (zone): telegraph showing (state zone_w, hazards 2)
+screenshot mb-leshy-p1-decoys.png
+OK   leshy: decoys ends back in idle
+OK   leshy: phase 2 below 0.50 (line «Весь лес на тебя встанет!»)
+OK   leshy p2 swap (swap): telegraph showing (state swap_w, hazards 0)
+screenshot mb-leshy-p2-swap.png
+OK   leshy: swap ends back in idle
+OK   leshy p2 roots2 (line): telegraph showing (state idle, hazards 2)
+screenshot mb-leshy-p2-roots2.png
+OK   leshy: roots2 ends back in idle
+OK   leshy p2 decoys3 (zone): telegraph showing (state charge_w, hazards 3)
+screenshot mb-leshy-p2-decoys3.png
+OK   leshy: decoys3 ends back in idle
+OK   leshy p2 rush (charge): telegraph showing (state charge_w, hazards 0)
+screenshot mb-leshy-p2-rush.png
+OK   leshy: rush ends back in idle
+OK   leshy: kneels at 0 hp (finisher waits)
+screenshot mb-leshy-kneel.png
+OK   leshy: the finisher scene ends
+OK   leshy: body gone
+OK   leshy: no finisher left busy
+DONE: 0 failed checks

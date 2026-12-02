@@ -1,0 +1,666 @@
+{
+  "_note": "Story scenes as step lists (design/narrative/prologue-and-endings.md §1 prologue, §2 first win; lines copied from there, hero steps read dialogue.json hero_lines by `after` key). Step kinds: {who, ru} a line in the dialogue box (who = key of names), {hero: key} the hero's line, {card, sub, t} a centred card on black for t s (confirm skips), {wait: s}. Prologue parts are played by src/story/prologue.gd between its staging beats; first_win by StoryScene after the last built lair boss (stand-in until Кощей exists). `sets`: flags set when the scene ends. Redesign Н-1: koschei_first + first_win on the first win (end of act I), koschei_truth (§3), bridge_whole (§4.1-4.3, staged by src/story/finale.gd on the prologue's bridge look) then ending (§4.3.11-4.5, the choice step) and epilogue_base (§5.1); `triggers` pick them (StoryRules.win_scenes). Step `if`: {flags_all, flags_none, needle} skips a step; {choice, who, ru, options:[{id, ru}]} is a two-button box (StoryRules.choose).",
+  "names": {
+    "potap": "Потап, с башни",
+    "old_man": "Старик",
+    "guard": "Страж",
+    "voice": "",
+    "koschei": "Кощей",
+    "morena": "Морена",
+    "dolya": "Пряха",
+    "sova": "Ведунья Сова",
+    "ofenya": "Офеня",
+    "chur": "Чур",
+    "bayun": "Кот Баюн",
+    "hero": "Ждан",
+    "miron": "Мирон",
+    "serpent": "Змей"
+  },
+  "colours": {
+    "potap": "#E0A060",
+    "old_man": "#C9B48A",
+    "guard": "#9FC6E0",
+    "voice": "#D8E4F0",
+    "koschei": "#C9B48A",
+    "morena": "#E8F0FF",
+    "miron": "#E8E2D4",
+    "dolya": "#E6D8BA",
+    "bayun": "#C8B0E8"
+  },
+  "prologue": {
+    "music": { "watch": "story_bridge", "meet": "story_bridge", "ask": "keep", "pass": "", "fall": "boss_gorynych", "after": "title" },
+    "music_fade": { "pass": 1.0, "fall": 0.3 },
+    "layout_w": 2600,
+    "guard_x": 1250,
+    "tower_x": 260,
+    "post_x": 1400,
+    "look_tier": 4,
+    "tower_art": "res://assets/art/dress/bridge/surface_00.webp",
+    "tower_h": 420,
+    "post_art": "res://assets/art/dress/bridge/surface_08.webp",
+    "post_h": 170,
+    "serpent_h": 520,
+    "serpent_x": 1700,
+    "serpent_water": 0,
+    "serpent_sway_fps": 3.0,
+    "old_start_x": 120,
+    "old_mid_x": 2150,
+    "hero_min_x": 520,
+    "hero_max_x": 1700,
+    "prompt": "Пропустить",
+    "prompt_lift": 150,
+    "watch": [
+      {
+        "wait": 0.8
+      },
+      {
+        "who": "potap",
+        "ru": "Младший! Не спишь? Змей сопит — значит, тихо."
+      },
+      {
+        "hero": "prologue:potap"
+      }
+    ],
+    "meet": [
+      {
+        "who": "old_man",
+        "ru": "Сынок... Помирать иду. Пусти на ту сторону, до середины дойду."
+      },
+      {
+        "who": "potap",
+        "ru": "Твой пост, младший. Тебе решать."
+      }
+    ],
+    "nudge_1": "Холодно, сынок.",
+    "nudge_2": "Я недолго. Мне только до середины.",
+    "pass": [
+      {
+        "who": "old_man",
+        "ru": "Спасибо. Я доброту помню."
+      }
+    ],
+    "fall": [
+      {
+        "who": "potap",
+        "ru": "Цепь ушла! Держись, младший!"
+      }
+    ],
+    "after": [
+      {
+        "wait": 0.6
+      },
+      {
+        "card": "Chur: Last Light of Nav",
+        "sub": "«Держу, не дёргайся.» Мост сломан. Кто-то его сломал.",
+        "t": 4.0
+      }
+    ],
+    "sets": [
+      "prologue_seen"
+    ]
+  },
+  "first_win": {
+    "music": { "*": "base" },
+    "steps": [
+      {
+        "card": "Калинов мост",
+        "sub": "С ближнего берега летит серебряная нить и натягивается через пролом. Мост скрипит.",
+        "t": 3.5
+      },
+      {
+        "card": "",
+        "sub": "Из тумана выходит маленький утопленник с деревянной ложкой. Идёт по нити мимо тебя, в Навь.",
+        "t": 4.0
+      },
+      {
+        "who": "morena",
+        "ru": "Пришёл всё-таки. Поздно. Но пришёл."
+      },
+      {
+        "who": "morena",
+        "ru": "По нитке пойдут. Без меня. Медленно. Но пойдут."
+      },
+      {
+        "card": "Застава",
+        "sub": "Серебряная вспышка. На крыше ласточки.",
+        "t": 2.5
+      },
+      {
+        "who": "potap",
+        "ru": "Живой? Живой. Каша есть. Не спорь."
+      },
+      {
+        "who": "sova",
+        "ru": "Расскажешь, как он падал. Нет, сначала сядь."
+      },
+      {
+        "who": "ofenya",
+        "ru": "С тем берегом больше не торгую. Повешу вывеску. Красивую."
+      },
+      {
+        "who": "chur",
+        "ru": "Нить в мосту. Чую, как занозу. Хорошая заноза."
+      },
+      {
+        "who": "bayun",
+        "ru": "Сегодня сказки не будет. Сегодня сам спи."
+      },
+      {
+        "who": "dolya",
+        "ru": "Слышишь? Мост скрипит. Первый раз за всё время он скрипит, а не молчит."
+      },
+      {
+        "who": "dolya",
+        "ru": "Ждан. Так тебя звали. Мать ждала, застава ждала. Я тоже.",
+        "sets": ["hero_named"]
+      },
+      {
+        "hero": "scene:first_win:2.12"
+      },
+      {
+        "who": "dolya",
+        "ru": "Держит. Пока держит."
+      },
+      {
+        "card": "Конец первой сказки",
+        "sub": "Дальше — Калинов мост. Он ещё не починен.",
+        "t": 4.0
+      }
+    ],
+    "sets": [
+      "first_win_seen",
+      "hero_named"
+    ]
+  },
+  "triggers": {
+    "_note": "StoryRules.win_scenes: wins BEFORE this win. §3 truth on the 2nd needle win (>= 1 before), §4 the true end on a needle win after 5 wins (>= 4 before).",
+    "truth_wins_min": 1,
+    "ending_wins_min": 4
+  },
+  "koschei_first": {
+    "music": { "*": "story_chamber" },
+    "steps": [
+      {
+        "card": "Кощеево царство",
+        "sub": "Кощей падает. Из рукава катится глиняный фонарь. Свеча в нём целая и горит.",
+        "t": 3.5
+      },
+      {
+        "who": "old_man",
+        "ru": "Помирать иду, сынок. Пусти."
+      },
+      {
+        "who": "koschei",
+        "ru": "Видишь, не соврал. Помираю. Каждый раз немножко."
+      },
+      {
+        "hero": "scene:first_win:2.4"
+      },
+      {
+        "who": "koschei",
+        "ru": "Тулуп был чужой. Лицо тоже. А доброта твоя. Я её помню."
+      }
+    ],
+    "sets": [
+      "koschei_first_seen"
+    ]
+  },
+  "koschei_truth": {
+    "music": { "*": "story_chamber" },
+    "steps": [
+      {
+        "card": "",
+        "sub": "Игла сломана. Кощей стоит на коленях и пока не сыплется пеплом.",
+        "t": 2.5
+      },
+      {
+        "who": "koschei",
+        "ru": "Опять ты с иглой. Ладно. Скажу, пока не встал."
+      },
+      {
+        "who": "koschei",
+        "ru": "Я тоже стоял на мосту. Давно. Шёл, как положено."
+      },
+      {
+        "who": "koschei",
+        "ru": "На середине посмотрел вниз. С тех пор не отдаю ничего, даже себя."
+      },
+      {
+        "hero": "scene:koschei_truth:4"
+      },
+      {
+        "who": "koschei",
+        "ru": "Тебя держали. Меня никто."
+      },
+      {
+        "card": "",
+        "sub": "Кощей рассыпается пеплом.",
+        "t": 2.0
+      }
+    ],
+    "sets": [
+      "koschei_truth_seen"
+    ]
+  },
+  "bridge_whole": {
+    "music": { "chamber": "story_chamber", "walk": "story_bridge", "souls": "finale", "ending": "keep", "epilogue": "base" },
+    "_note": "§4.1-4.3 staged by Finale (src/story/finale.gd): chamber on black, then the whole bridge on the look of location 4 — the hero walks left from far_x to near_x (walk only), stops by himself for mid_stop s at mid_x, the Змей's back rises once if gorynych_freed; at the near end the folk and the souls, Мирон, [E] Пропустить, Мирон walks right to Морена, the souls follow (souls_t s), then `near_after`; the ending scene follows on the same stage.",
+    "layout_w": 2600,
+    "look_tier": 4,
+    "far_x": 2380,
+    "near_x": 560,
+    "mid_x": 1400,
+    "mid_stop": 2.0,
+    "serpent_x": 1700,
+    "serpent_h": 520,
+    "serpent_water": 0,
+    "serpent_sway_fps": 3.0,
+    "serpent_t": 3.0,
+    "serpent_line": "Мост наш.",
+    "folk_x": 120,
+    "folk_gap": 70,
+    "folk": [
+      "dolya",
+      "potap",
+      "sova",
+      "bayun",
+      "chur",
+      "ofenya"
+    ],
+    "souls": 9,
+    "souls_t": 8.0,
+    "miron_speed": 120.0,
+    "morena_x": 2480,
+    "prompt": "Пропустить",
+    "prompt_lift": 150,
+    "hint": "Иди к нашему берегу",
+    "chamber": [
+      {
+        "card": "Палата Кощея",
+        "sub": "Игла сломана, Кощей на коленях. Со стороны моста шаги. По золотому полу ползёт иней.",
+        "t": 3.5
+      },
+      {
+        "who": "koschei",
+        "ru": "Не тронь. Не тронь, я сказал. Я ещё не всё сосчитал."
+      },
+      {
+        "who": "morena",
+        "ru": "Я сосчитаю. Я умею."
+      },
+      {
+        "who": "koschei",
+        "ru": "Пса отпустил? Добрый. Опять добрый.",
+        "if": {
+          "flags_all": [
+            "gorynych_freed"
+          ]
+        }
+      },
+      {
+        "who": "koschei",
+        "ru": "Пса добил. Хоть что-то ты не отдал.",
+        "if": {
+          "flags_all": [
+            "gorynych_killed"
+          ]
+        }
+      },
+      {
+        "who": "koschei",
+        "ru": "Пса не тронул. Ни добром, ни злом. Как я.",
+        "if": {
+          "flags_none": [
+            "gorynych_freed",
+            "gorynych_killed"
+          ]
+        }
+      },
+      {
+        "card": "",
+        "sub": "Морена берёт его за руку. Золото осыпается. Под ним маленький худой старик.",
+        "t": 3.0
+      },
+      {
+        "who": "koschei",
+        "ru": "Веди. Только не смотри вниз. Я смотрел."
+      },
+      {
+        "who": "morena",
+        "ru": "Я не смотрю. Я знаю, что там."
+      },
+      {
+        "card": "Мост цел",
+        "sub": "Они уходят в туман Нави. Перила светятся серебром.",
+        "t": 3.0
+      }
+    ],
+    "near": [
+      {
+        "who": "bayun",
+        "ru": "Спите, не бойтесь. Мост держит."
+      },
+      {
+        "who": "miron",
+        "ru": "Сынок... Помирать иду. Пусти на ту сторону."
+      }
+    ],
+    "pass": [
+      {
+        "hero": "scene:finale:4.3.4"
+      },
+      {
+        "who": "miron",
+        "ru": "Тулуп мой не видал? Ладно. Там, говорят, тепло."
+      }
+    ],
+    "near_after": [
+      {
+        "who": "potap",
+        "ru": "Офеня! Каши на дорогу?",
+        "if": {
+          "flags_all": [
+            "ofenya_told"
+          ]
+        }
+      },
+      {
+        "who": "ofenya",
+        "ru": "Мёртвым не положено. Ну давай ложку. Только я не иду. Одно не продал.",
+        "if": {
+          "flags_all": [
+            "ofenya_told"
+          ]
+        }
+      },
+      {
+        "who": "ofenya",
+        "ru": "Почти всё распродал, хозяйка. Одно осталось. Потом.",
+        "if": {
+          "flags_none": [
+            "ofenya_told"
+          ]
+        }
+      },
+      {
+        "who": "sova",
+        "ru": "С кем это он говорит?",
+        "if": {
+          "flags_none": [
+            "ofenya_told"
+          ]
+        }
+      },
+      {
+        "card": "",
+        "sub": "По дороге мимо заставы идёт женщина с белой куделью. Над ней ласточки. Она не заходит.",
+        "t": 3.0
+      },
+      {
+        "who": "dolya",
+        "ru": "Сестра. Мимо прошла. Удача на месте не сидит. А я своё отпряла."
+      },
+      {
+        "who": "dolya",
+        "ru": "Удачи я тебе не дала. Дала время. Хватило?"
+      }
+    ],
+    "sets": [
+      "finale_seen"
+    ]
+  },
+  "ending": {
+    "steps": [
+      {
+        "choice": "ending",
+        "who": "dolya",
+        "ru": "Мост цел. Твою нить можно отпустить. Или держи пост. Скажи сам.",
+        "options": [
+          {
+            "id": "cross",
+            "ru": "Перейти мост"
+          },
+          {
+            "id": "stay",
+            "ru": "Остаться стражем"
+          }
+        ]
+      },
+      {
+        "hero": "scene:finale:4.4",
+        "if": {
+          "flags_all": [
+            "ending_crossed"
+          ]
+        }
+      },
+      {
+        "who": "potap",
+        "ru": "Иди. Щит я сберегу.",
+        "if": {
+          "flags_all": [
+            "ending_crossed",
+            "potap_forgiven"
+          ]
+        }
+      },
+      {
+        "who": "potap",
+        "ru": "Щит не забудь. Твой ведь.",
+        "if": {
+          "flags_all": [
+            "ending_crossed"
+          ],
+          "flags_none": [
+            "potap_forgiven"
+          ]
+        }
+      },
+      {
+        "card": "",
+        "sub": "Ждан идёт по мосту. На середине не останавливается.",
+        "t": 3.0,
+        "if": {
+          "flags_all": [
+            "ending_crossed"
+          ]
+        }
+      },
+      {
+        "who": "morena",
+        "ru": "Пришёл всё-таки. Вовремя, на этот раз.",
+        "if": {
+          "flags_all": [
+            "ending_crossed"
+          ]
+        }
+      },
+      {
+        "card": "",
+        "sub": "Пряха перекусывает нить зубами, как пряхи рвут пряжу. Серая нить гаснет.",
+        "t": 3.5,
+        "if": {
+          "flags_all": [
+            "ending_crossed"
+          ]
+        }
+      },
+      {
+        "hero": "scene:finale:4.5",
+        "if": {
+          "flags_all": [
+            "ending_stayed"
+          ]
+        }
+      },
+      {
+        "who": "dolya",
+        "ru": "Тогда я больше не пряду. Завяжу узел. Держись сам, ты умеешь.",
+        "if": {
+          "flags_all": [
+            "ending_stayed"
+          ]
+        }
+      },
+      {
+        "card": "",
+        "sub": "Узел на нити. Веретено останавливается, кудель полная.",
+        "t": 3.0,
+        "if": {
+          "flags_all": [
+            "ending_stayed"
+          ]
+        }
+      },
+      {
+        "card": "",
+        "sub": "Ждан встаёт к столбу поста. У него загорается фонарь.",
+        "t": 3.0,
+        "if": {
+          "flags_all": [
+            "ending_stayed"
+          ]
+        }
+      },
+      {
+        "card": "Мост цел",
+        "sub": "Сказка кончилась. Сказывал Кот Баюн, слушала застава.",
+        "t": 5.0
+      }
+    ],
+    "sets": []
+  },
+  "epilogue_base": {
+    "steps": [
+      {
+        "card": "Пряха",
+        "sub": "«Веретено пустое. Сестра мимо прошла, прясть не села. Удача не сидит.»",
+        "t": 3.5,
+        "if": {
+          "flags_all": [
+            "ending_crossed"
+          ]
+        }
+      },
+      {
+        "card": "Пряха",
+        "sub": "«Не пряду. Руки скучают. Пусть скучают.»",
+        "t": 3.5,
+        "if": {
+          "flags_none": [
+            "ending_crossed"
+          ]
+        }
+      },
+      {
+        "card": "Потап",
+        "sub": "«Щит на стене. Иногда протираю. Никому не говори.»",
+        "t": 3.5,
+        "if": {
+          "flags_all": [
+            "potap_forgiven"
+          ]
+        }
+      },
+      {
+        "card": "Потап",
+        "sub": "«Щит у него. Правильно. Я новый не кую. Хватит.»",
+        "t": 3.5,
+        "if": {
+          "flags_none": [
+            "potap_forgiven"
+          ]
+        }
+      },
+      {
+        "card": "Сова",
+        "sub": "«Слова оставила. Тетрадь ему показала. Пусть читает. Я пишу дальше.»",
+        "t": 3.5
+      },
+      {
+        "card": "Офеня",
+        "sub": "На столбе у ворот вырезано: «Только для живых и для Нитки».",
+        "t": 3.5,
+        "if": {
+          "flags_all": [
+            "ofenya_told"
+          ]
+        }
+      },
+      {
+        "card": "Офеня",
+        "sub": "Лоток Офени открыт. Одна вещь на нём не продаётся.",
+        "t": 3.5,
+        "if": {
+          "flags_none": [
+            "ofenya_told"
+          ]
+        }
+      },
+      {
+        "card": "Чур",
+        "sub": "«Своё к своим. Чужое к чужим. Мост между. Цел.»",
+        "t": 3.5
+      },
+      {
+        "card": "Кот Баюн",
+        "sub": "«Сложил сказку. Про богатыря, который пустил. Два раза. Второй раз правильно.»",
+        "t": 3.5
+      },
+      {
+        "card": "Змей",
+        "sub": "В Смородине иногда видна спина Змея. Он стережёт мост. Без цепи.",
+        "t": 3.5,
+        "if": {
+          "flags_all": [
+            "gorynych_freed"
+          ]
+        }
+      },
+      {
+        "card": "Змей",
+        "sub": "Под мостом тихо. Пустая цепь висит в воду и ржавеет.",
+        "t": 3.5,
+        "if": {
+          "flags_all": [
+            "gorynych_killed"
+          ]
+        }
+      },
+      {
+        "card": "Змей",
+        "sub": "Змей спит под мостом. Цепь на нём старая.",
+        "t": 3.5,
+        "if": {
+          "flags_none": [
+            "gorynych_freed",
+            "gorynych_killed"
+          ]
+        }
+      },
+      {
+        "card": "",
+        "sub": "Ждан перешёл мост. Его ждали и там.",
+        "t": 3.5,
+        "if": {
+          "flags_all": [
+            "ending_crossed"
+          ]
+        }
+      },
+      {
+        "card": "",
+        "sub": "На мосту стоит страж. Мёртвых пускает. Живых нет.",
+        "t": 3.5,
+        "if": {
+          "flags_none": [
+            "ending_crossed"
+          ]
+        }
+      }
+    ],
+    "sets": [
+      "epilogue_seen"
+    ]
+  }
+}

@@ -1,0 +1,135 @@
+{
+ "_note": "А-2b (redesign-plan А-2): ordinary enemies read at lo..hi x the hero's drawn height (hero_h = hero_visual height_px 160 / camera_zoom 1.5). vis_h / vis_w = world px of each kind's drawn idle frame (alpha box of frame 0 / px_per_world, measured 2026-11-29). EnemyFeel.kind_scale turns them into one scale, clamped to [min_scale, max_scale], that multiplies BOTH the drawn sprite and the hit box w/h (Enemy.setup), so the body and the box stay one size. Long low bodies count w_k of their width as height. An explicit \"scale\" on a row overrides. Elites add elite_size (tuning.json) on top: the 1.3-1.5 band. Bosses are not listed.",
+ "hero_h": 107,
+ "lo": 0.8,
+ "hi": 1.2,
+ "w_k": 0.75,
+ "min_scale": 0.75,
+ "max_scale": 1.5,
+ "kinds": {
+  "anchutka": {
+   "vis_h": 49,
+   "vis_w": 43
+  },
+  "balvan": {
+   "vis_h": 95,
+   "vis_w": 67
+  },
+  "bat": {
+   "vis_h": 45,
+   "vis_w": 37
+  },
+  "bloat": {
+   "vis_h": 56,
+   "vis_w": 36
+  },
+  "bognitsa": {
+   "vis_h": 69,
+   "vis_w": 63
+  },
+  "bone_archer": {
+   "vis_h": 67,
+   "vis_w": 45
+  },
+  "bone_warrior": {
+   "vis_h": 109,
+   "vis_w": 55
+  },
+  "crawler": {
+   "vis_h": 37,
+   "vis_w": 61
+  },
+  "jelly": {
+   "vis_h": 60,
+   "vis_w": 35
+  },
+  "karachun": {
+   "vis_h": 145,
+   "vis_w": 111
+  },
+  "kladovik": {
+   "vis_h": 98,
+   "vis_w": 77
+  },
+  "kostnik": {
+   "vis_h": 63,
+   "vis_w": 45
+  },
+  "lesavka": {
+   "vis_h": 55,
+   "vis_w": 43
+  },
+  "letavets": {
+   "vis_h": 45,
+   "vis_w": 38
+  },
+  "mara": {
+   "vis_h": 124,
+   "vis_w": 71
+  },
+  "ognevitsa": {
+   "vis_h": 83,
+   "vis_w": 42
+  },
+  "polkan": {
+   "vis_h": 37,
+   "vis_w": 27
+  },
+  "ringer": {
+   "vis_h": 103,
+   "vis_w": 57
+  },
+  "rootling": {
+   "vis_h": 67,
+   "vis_w": 29
+  },
+  "sentry": {
+   "vis_h": 115,
+   "vis_w": 72
+  },
+  "shishiga": {
+   "vis_h": 52,
+   "vis_w": 30
+  },
+  "shulikun": {
+   "vis_h": 88,
+   "vis_w": 59
+  },
+  "snezhnitsa": {
+   "vis_h": 109,
+   "vis_w": 59
+  },
+  "sosulnik": {
+   "vis_h": 75,
+   "vis_w": 49
+  },
+  "statue": {
+   "vis_h": 145,
+   "vis_w": 89
+  },
+  "suchkovik": {
+   "vis_h": 127,
+   "vis_w": 67
+  },
+  "thrower": {
+   "vis_h": 71,
+   "vis_w": 37
+  },
+  "vodyanitsa": {
+   "vis_h": 84,
+   "vis_w": 39
+  },
+  "vran": {
+   "vis_h": 45,
+   "vis_w": 38
+  },
+  "wolf": {
+   "vis_h": 47,
+   "vis_w": 65
+  },
+  "zmeyonysh": {
+   "vis_h": 67,
+   "vis_w": 51
+  }
+ }
+}

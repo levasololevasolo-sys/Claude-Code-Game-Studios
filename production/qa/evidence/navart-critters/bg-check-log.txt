@@ -1,0 +1,9 @@
+tier 1: 18 surface rooms, 41 underground, level 22400 x 13680 px
+screenshot bg-1-surface.png
+screenshot bg-1-under.png
+tier 2: 17 surface rooms, 57 underground, level 19200 x 13680 px
+screenshot bg-2-surface.png
+screenshot bg-2-under.png
+tier 3: 18 surface rooms, 50 underground, level 19840 x 14040 px
+screenshot bg-3-surface.png
+screenshot bg-3-under.png

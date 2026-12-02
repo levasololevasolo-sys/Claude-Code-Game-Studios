@@ -1,0 +1,31 @@
+--- viy
+OK   viy: about 2x the drawn hero (210 px vs 106)
+OK   viy: name «Вий», nick «железный старик, начальник гномов»
+OK   viy p1 gaze (beam): telegraph showing (state beam_w, hazards 0)
+screenshot mb-viy-p1-gaze.png
+OK   viy: gaze ends back in idle
+OK   viy p1 slam (zone): telegraph showing (state idle, hazards 2)
+screenshot mb-viy-p1-slam.png
+OK   viy: slam ends back in idle
+OK   viy p1 servants (summon): telegraph showing (state summon_w, hazards 0)
+screenshot mb-viy-p1-servants.png
+OK   viy: servants ends back in idle
+OK   viy: phase 2 below 0.50 (line «Выше веки! Выше!»)
+OK   viy p2 gaze2 (beam): telegraph showing (state beam_w, hazards 0)
+screenshot mb-viy-p2-gaze2.png
+OK   viy: gaze2 ends back in idle
+OK   viy p2 slam (zone): telegraph showing (state idle, hazards 2)
+screenshot mb-viy-p2-slam.png
+OK   viy: slam ends back in idle
+OK   viy p2 servants (summon): telegraph showing (state summon_w, hazards 0)
+screenshot mb-viy-p2-servants.png
+OK   viy: servants ends back in idle
+OK   viy p2 quake (line): telegraph showing (state idle, hazards 2)
+screenshot mb-viy-p2-quake.png
+OK   viy: quake ends back in idle
+OK   viy: kneels at 0 hp (finisher waits)
+screenshot mb-viy-kneel.png
+OK   viy: the finisher scene ends
+OK   viy: body gone
+OK   viy: no finisher left busy
+DONE: 0 failed checks

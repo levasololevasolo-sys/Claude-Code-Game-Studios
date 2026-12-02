@@ -1,0 +1,141 @@
+{
+ "anim": "fin_thrust",
+ "frames": 8,
+ "cell": 512,
+ "hero_px": 360,
+ "ground_y": 470,
+ "root_x": 220,
+ "fps": 14,
+ "loop": false,
+ "durations": null,
+ "rows": [
+  {
+   "near": [
+    227.2,
+    268.4
+   ],
+   "far": [
+    190.0,
+    282.0
+   ],
+   "angle": -0.35,
+   "far_angle": -0.35,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "aim: point back at the chest"
+  },
+  {
+   "near": [
+    204.1,
+    256.9
+   ],
+   "far": [
+    168.1,
+    273.4
+   ],
+   "angle": -0.4302,
+   "far_angle": -0.4302,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "anticipation: draw back"
+  },
+  {
+   "near": [
+    263.6,
+    239.8
+   ],
+   "far": [
+    227.9,
+    257.1
+   ],
+   "angle": -0.45,
+   "far_angle": -0.45,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "anticipation: draw back"
+  },
+  {
+   "near": [
+    364.0,
+    218.0
+   ],
+   "far": [
+    328.3,
+    235.2
+   ],
+   "angle": -0.4482,
+   "far_angle": -0.4482,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "thrust: arms full length, lunge"
+  },
+  {
+   "near": [
+    364.0,
+    218.0
+   ],
+   "far": [
+    327.7,
+    233.8
+   ],
+   "angle": -0.4117,
+   "far_angle": -0.4117,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "hold, twist"
+  },
+  {
+   "near": [
+    356.3,
+    223.8
+   ],
+   "far": [
+    319.7,
+    238.9
+   ],
+   "angle": -0.3911,
+   "far_angle": -0.3911,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "hold, twist"
+  },
+  {
+   "near": [
+    309.0,
+    259.2
+   ],
+   "far": [
+    271.7,
+    272.3
+   ],
+   "angle": -0.3364,
+   "far_angle": -0.3364,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "pull back"
+  },
+  {
+   "near": [
+    277.6,
+    282.8
+   ],
+   "far": [
+    239.8,
+    294.5
+   ],
+   "angle": -0.3,
+   "far_angle": -0.3,
+   "layer": "front",
+   "weapon": true,
+   "two_hand": true,
+   "note": "pull back"
+  }
+ ]
+}

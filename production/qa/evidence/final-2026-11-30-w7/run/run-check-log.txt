@@ -1,0 +1,93 @@
+OK   run starts with a rune offer
+  rune taken: kupala_f (offer ["kupala_f", "kupala_s", "kupala_a"])
+OK   room 1: 2 enemies, no doors while they live
+OK   all 2 enemies sleep on entry (0 awake 5 frames after entry, hero at x 160)
+  cleared room 1 -> reward { "type": "arms", "god": "" } at x 1270 (room w 1920)
+OK   reward appears at the right edge (x 1270 of 1920)
+  arms drop (door): sub javelin ★★☆ [], pity { "e": 1, "l": 1 }
+  doors (since_god 1, gap_need 2): Оружие, Добыча: угли и ресурс, Встреча на тропе
+OK   doors open after the reward: 3
+screenshot run-door-fork.png
+  enter door 0: Оружие
+  enter room tier 1 room 2 (w 3840, packs 2), reward { "type": "arms", "god": "" }, hp 100
+OK   room 2: 6 enemies, no doors while they live
+OK   all 6 enemies sleep on entry (0 awake 5 frames after entry, hero at x 160)
+  cleared room 2 -> reward { "type": "arms", "god": "" } at x 3190 (room w 3840)
+OK   reward appears at the right edge (x 3190 of 3840)
+  arms drop (door): arm ringsword ★★★ [a_svarog], pity { "e": 2, "l": 2 }
+  doors (since_god 2, gap_need 2): Руна: Жива, Руна: Перун
+OK   doors open after the reward: 2
+OK   god door shows its god: Руна: Жива
+OK   god door shows its god: Руна: Перун
+  enter door 0: Руна: Жива
+  enter room tier 1 room 3 (w 3840, packs 2), reward { "type": "god", "god": "zhiva" }, hp 100
+OK   room 3: 4 enemies, no doors while they live
+OK   all 4 enemies sleep on entry (0 awake 5 frames after entry, hero at x 160)
+  cleared room 3 -> reward { "type": "god", "god": "zhiva" } at x 3190 (room w 3840)
+OK   reward appears at the right edge (x 3190 of 3840)
+  god voice zhiva: Дыши. Это не просьба.
+  rune taken: zhiva_s (offer ["zhiva_s", "zhiva_f", "zhiva_d"])
+  bark rune: Сила чужая, а руки мои.
+  doors (since_god 0, gap_need 2): Добыча: угли и ресурс, Оружие
+OK   doors open after the reward: 2
+  enter door 0: Добыча: угли и ресурс
+  enter room tier 1 room 4 (w 5120, packs 3), reward { "type": "loot", "god": "" }, hp 100
+OK   room 4: 7 enemies, no doors while they live
+OK   all 7 enemies sleep on entry (0 awake 5 frames after entry, hero at x 160)
+  knight killed at x 1600: reward stones laid
+  cleared room 4 -> reward { "type": "loot", "god": "" } at x 4470 (room w 5120)
+OK   reward appears at the right edge (x 4470 of 5120)
+  doors (since_god 1, gap_need 2): Логово: Кикимора Болотная
+OK   doors open after the reward: 1
+  enter door 0: Логово: Кикимора Болотная
+  boss kikimora light window 3.0 s (n_weak 0)
+  enter lair tier 1 room 4 (w 2200, packs 0), reward {  }, hp 100
+OK   lair 4: 1 enemies, no doors while they live
+OK   all 1 enemies sleep on entry (0 awake 5 frames after entry, hero at x 160)
+  arms drop (boss): arm thunderpike ★☆☆ [], pity { "e": 0, "l": 0 }
+  boss kikimora killed: +40 embers
+  cleared lair 4 -> reward { "type": "lair", "god": "" } at x 1550 (room w 2200)
+OK   reward appears at the right edge (x 1550 of 2200)
+  lair gods offered: ["perun", "kupala", "stribog"]
+OK   lair reward = 3 different gods ["perun", "kupala", "stribog"]
+screenshot run-god-choice.png
+  lair god chosen: perun (of ["perun", "kupala", "stribog"])
+  god voice perun: Бей, пока гремит. Потом поздно.
+  rune taken: perun_s (offer ["perun_s", "perun_p", "perun_f"])
+  doors (since_god 0, gap_need 1): Привал
+OK   doors open after the reward: 1
+  enter door 0: Привал
+  enter haven tier 1 room 4 (w 1700, packs 0), reward {  }, hp 100
+  haven weakness: Говорят про Лихо Одноглазое: У Лиха один глаз: его слепит свет и зеркальце, а соль не пускает за порог.
+Лихо раскрывают в свете: Дажбог, зеркальце, соль, Вспышка.
+  haven: healed +0 to 100, save written true to user://w7_run.json
+  doors (since_god 0, gap_need 1): Дальше: Тёмный бор, На заставу с добычей (E дважды)
+OK   reached the haven after 5 rooms
+screenshot run-haven.png
+OK   save holds the run at the haven (seed 794568230, version 4)
+OK   saved run matches: embers 130, runes { "aura": "", "dash": "", "flare": "kupala_f", "strike": "perun_s" }
+  enter door 0: Дальше: Тёмный бор
+  enter room tier 2 room 1 (w 3200, packs 1), reward { "type": "arms", "god": "" }, hp 100
+OK   went on to tier 2 room 1
+  unseen hit from rootling (CONTACT)
+  hero died in room 1, killed by Лешачонок
+OK   the red thread pulls the hero: «Ветки цепляются. Это не за тебя, это за нить.»
+death pull: hero (754.1125, 639.9976) vis (0.0, -114.6555) a 0.90 cam (893.7507, 380.0)
+screenshot death-pull.png
+  run ended (dead): Где: Тёмный бор, комната 1 | Сложность: Былина | Кто убил: Лешачонок (касание, 100000 урона) | Совет: уходит под землю: жди, где вылезет | Комнат зачищено: 5   Убито врагов: 20   Хозяев логова повержено: 1 | Дары богов в этом забеге: |   Удар — Удар Перуна (ур. 1) |   Вспышка — Костёр на воде (ур. 1) | Добыча забега: угли 130   болотное железо 19, сердца 1 | Угли забега: 39 потеряно в Нави, 91 донесено в банк | Банк углей: 0 → 91   (забегов всего: 2) | Цель у Потапа: Голова, ярус 1. Не хватает: угли: есть 91 из 300, болотное железо: есть 19 из 24 | На месте гибели остался узел: 20 углей, его сторожит Лешачонок
+  bylina: Дошёл Нитка до Тёмного бора. Там деревья слушают, а Лихо считает шаги. / Повстречал он хозяина земли и сказал ему: подвинься. Тот подвинулся. Лёг. / Тут его и сломали. Кто сломал? Лешачонок. Запомнил? Он тоже.
+OK   summary after death
+screenshot run-summary.png
+OK   summary names the killer: Лешачонок
+OK   death banks death_keep of the embers: 0 + 91 of 130 = 91
+OK   save after death: run null, meta embers 91.0, runs 2.0
+  enter base: visit 1, lines ["dolya", "potap", "sova", "bayun", "chur", "ofenya", "prorok"], save true
+OK   after the summary the hero is at the base
+  gate: new run
+  patrons: ["kupala", "mokosh", "perun", "yarilo"] (duo pairs 3)
+  new run seed 639365359, finished runs 2, gods open ["kupala", "mokosh", "perun", "yarilo"], door types ["god", "loot", "heal", "rod", "arms", "surica"]
+  enter room tier 1 room 1 (w 2560, packs 1), reward { "type": "loot", "god": "" }, hp 100
+  start offer: yarilo
+  god voice yarilo: Больно? Хорошо. Теперь бей.
+OK   new run started (seed 639365359), its start offer is open
+DONE: 0 failed checks

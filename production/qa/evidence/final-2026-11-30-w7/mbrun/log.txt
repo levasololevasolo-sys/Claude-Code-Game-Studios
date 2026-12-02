@@ -1,0 +1,58 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_server.cpp:258)
+
+[run] patrons: ["kupala", "perun", "stribog", "zhiva"] (duo pairs 6)
+[run] new run seed 1290170056, finished runs 1, gods open ["kupala", "perun", "stribog", "zhiva"], door types ["god", "loot", "heal", "rod", "arms", "surica"]
+[run] enter level tier 1 seed 7007: 47 rooms, 2 forks (3,2 trails), 18 packs, 7 chests, attempts 1, reward 1 { "type": "heal", "god": "" }
+[run] start offer: perun
+[run] god voice perun: Бей, пока гремит. Потом поздно.
+[run] rune taken: perun_d (offer ["perun_d", "perun_a", "perun_s"])
+[mbrun-check] OK   the Swamp is one graph level
+[mbrun-check] OK   a dangerous door is planned: fork 2 gate 1
+[run] dangerous door: fork 2 gate 1 -> vodyanoy
+[run] fork 2 gates: miniboss , arms 
+[mbrun-check] OK   fork 2 shows one dangerous door «Опасно: Водяной»
+[mbrun-check] OK   no Перекрёсток door in the same fork
+[mbrun-check] OK   the door is spent for this location
+[mbrun-check] screenshot mbrun-door.png
+[run] mini-boss vodyanoy waits in room 27
+[run] gate 1 of fork 2 entered: { "type": "miniboss", "god": "", "id": "vodyanoy" }, others closed by roots
+[mbrun-check] OK   Водяной waits behind the door
+[mbrun-check] OK   he wakes with his intro (poster true)
+[mbrun-check] screenshot mbrun-boss.png
+[run] mini-boss vodyanoy killed (first: sealed): trophy laid
+[mbrun-check] OK   he kneels at 0 hp
+[mbrun-check] OK   the Печать is on the save at the kill
+[mbrun-check] OK   the trophy lies where he fell (no choice before all five)
+[mbrun-check] screenshot mbrun-trophy.png
+[run] trophy taken: vodyanoy
+[mbrun-check] OK   Ждан holds «Ключ-родник» ([{ "id": "vodyanoy", "zavet": false }])
+[run] shrine 5 reached: reward { "type": "miniboss", "god": "", "id": "vodyanoy", "first": true }
+[run] mini-boss share: +60 embers, +6 res
+[mbrun-check] OK   Хозяйская доля: +60 embers (want 60, first kill)
+[run] lair door entered
+[run] boss kikimora light window 4.0 s (n_weak 2)
+[run] trophy vodyanoy arms the lair boss kikimora
+[run] enter lair tier 1 room 3 (w 2200, packs 0), reward {  }, hp 100
+[mbrun-check] OK   the lair boss shows the trophy «Ключ-родник» on her bar
+[mbrun-check] OK   weakness label from phase 1
+[mbrun-check] OK   Надлом starts at 0.35
+[mbrun-check] OK   Ключ-родник: her water slows 0.85, no dps
+[mbrun-check] OK   the grab warning is longer (1.10)
+[run] bark lair: Чую его. Большой.
+[mbrun-check] screenshot mbrun-lair.png
+[mbrun-check] DONE: 0 failed checks

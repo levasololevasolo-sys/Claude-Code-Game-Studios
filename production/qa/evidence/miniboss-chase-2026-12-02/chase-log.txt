@@ -1,0 +1,53 @@
+WARN godot 4.7.2.stable.official.ed1daf0bf != toolchain 4.7.1
+OK   the Swamp is one graph level
+OK   the chase table is on
+OK   the level has a drop spot for a 40x72 walker
+balvan at (1060.0, 560.0), hero at (740.0, 680.0), pick { "kind": "drop", "takeoff": (1020.0, 560.0), "land": (860.0, 680.0), "lift": 23.0 }
+OK   balvan crouches before the hop (the tell)
+screenshot chase-drop-tell.png
+OK   balvan takes off after the tell
+screenshot chase-drop-air.png
+OK   balvan now stands on the hero's floor (560 -> 680, hero 680)
+OK   balvan stands on its new floor, not in the air (y 680, floor 680)
+screenshot chase-drop-landed.png
+OK   the level has a jump spot for a 40x72 walker
+balvan at (740.0, 680.0), hero at (1060.0, 560.0), pick { "kind": "jump", "takeoff": (1060.0, 680.0), "land": (1060.0, 560.0), "lift": 46.0 }
+OK   balvan crouches before the hop (the tell)
+OK   balvan takes off after the tell
+screenshot chase-jump-air.png
+OK   balvan now stands on the hero's floor (680 -> 560, hero 560)
+OK   balvan stands on its new floor, not in the air (y 560, floor 560)
+screenshot chase-jump-landed.png
+OK   the level has a jump-up spot for the heavy walker
+OK   the shield-bearer is heavy: mode drop
+OK   the heavy walker never jumps up (floor 680 -> 680)
+OK   the level has a jump spot for vodyanoy (150x200)
+vodyanoy at (3060.0, 680.0), hero at (3300.0, 560.0), pick { "kind": "jump", "takeoff": (3275.0, 680.0), "land": (3275.0, 560.0), "lift": 60.0 }
+OK   vodyanoy crouches before the hop (mode full)
+screenshot mb-vodyanoy-jump-tell.png
+OK   vodyanoy takes off after the tell
+screenshot mb-vodyanoy-jump-air.png
+OK   vodyanoy now stands on the hero's floor (680 -> 560, hero 560)
+OK   vodyanoy stands on its new floor, not in the air (y 560, floor 560)
+OK   vodyanoy's new floor holds its whole body (200 px for 150)
+screenshot mb-vodyanoy-jump-landed.png
+OK   the level has a drop spot for vodyanoy (150x200)
+vodyanoy at (4980.0, 600.0), hero at (4660.0, 880.0), pick { "kind": "drop", "takeoff": (5035.0, 600.0), "land": (4955.0, 880.0), "lift": 30.0 }
+OK   vodyanoy crouches before the hop (mode full)
+OK   vodyanoy takes off after the tell
+screenshot mb-vodyanoy-drop-air.png
+OK   vodyanoy now stands on the hero's floor (600 -> 880, hero 880)
+OK   vodyanoy stands on its new floor, not in the air (y 880, floor 880)
+OK   vodyanoy's new floor holds its whole body (520 px for 150)
+screenshot mb-vodyanoy-drop-landed.png
+OK   the level has a jump spot for viy (170x210)
+viy at (3060.0, 680.0), hero at (3300.0, 560.0), pick { "kind": "jump", "takeoff": (3285.0, 680.0), "land": (3285.0, 560.0), "lift": 60.0 }
+OK   viy crouches before the hop (mode full)
+OK   viy takes off after the tell
+screenshot mb-viy-jump-air.png
+OK   viy now stands on the hero's floor (680 -> 560, hero 560)
+OK   viy stands on its new floor, not in the air (y 560, floor 560)
+OK   viy's new floor holds its whole body (200 px for 170)
+OK   Вий's grave slabs rose again on his new floor (2 slabs)
+screenshot mb-viy-jump-landed.png
+DONE: 0 failed checks

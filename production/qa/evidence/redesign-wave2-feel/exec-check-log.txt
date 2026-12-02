@@ -1,0 +1,25 @@
+thorns: knight at (940.0, 1400.0), near ["thorns 2684", "thorns 3598", "thorns 11365", "thorns 13025", "thorns 13766", "thorns 13020", "thorns 13722", "thorns 14298", "thorns 17393", "thorns 0", "fire 6777", "fire 8084", "fire 8004", "fire 9659", "fire 10209", "fire 9555", "fire 10200", "fire 7162", "fire 9750", "fire 11599", "fire 16373", "fire 12034", "fire 14780", "fire 17924"]
+thorns: executed as 'thorns', knight dead true, hitstop 0.12, ember_mult 1.0
+fx thorns t 0.21 screen (417.9594, 938.5991) visible true paused false
+hero screen (177.9594, 938.5962)
+screenshot exec-thorns-0.png
+fx thorns t 0.81 screen (419.9999, 929.9999) visible true paused false
+hero screen (179.9999, 929.9969)
+screenshot exec-thorns-1.png
+fire: knight at (940.0, 1400.0), near ["thorns 2684", "thorns 3598", "thorns 11365", "thorns 13025", "thorns 13766", "thorns 13020", "thorns 13722", "thorns 14298", "thorns 17393", "fire 6777", "fire 8084", "fire 8004", "fire 9659", "fire 10209", "fire 9555", "fire 10200", "fire 7162", "fire 9750", "fire 11599", "fire 16373", "fire 12034", "fire 14780", "fire 17924", "fire 90"]
+fire: executed as 'fire', knight dead true, hitstop 0.12, ember_mult 1.0
+fx fire t 0.20 screen (429.8341, 935.0903) visible true paused false
+hero screen (189.8341, 935.0874)
+screenshot exec-fire-0.png
+fx fire t 0.81 screen (419.9999, 929.9999) visible true paused false
+hero screen (179.9999, 929.9969)
+screenshot exec-fire-1.png
+bog water in the level: true
+bog: knight at (9880.0, 1040.0), near ["thorns 6162", "thorns 5250", "thorns 4367", "thorns 8398", "thorns 8599", "thorns 9035", "thorns 9163", "thorns 10509", "thorns 12332", "fire 2336", "fire 1500", "fire 948", "fire 740", "fire 3785", "fire 4450", "fire 5160", "fire 4960", "fire 8077", "fire 8420", "fire 11742", "fire 4626", "fire 10508", "fire 12522", "bog 60"]
+bog: executed as 'bog', knight dead true, hitstop 0.12, ember_mult 2.0
+fx bog t 0.20 screen (386.0586, 1194.364) visible true paused false
+hero screen (146.0586, 1194.35)
+screenshot exec-bog-0.png
+fx bog t 0.81 screen (390.0, 1200.0) visible true paused false
+hero screen (150.0, 1199.986)
+screenshot exec-bog-1.png

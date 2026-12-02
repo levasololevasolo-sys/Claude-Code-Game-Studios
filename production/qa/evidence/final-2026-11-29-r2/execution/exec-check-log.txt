@@ -1,0 +1,25 @@
+thorns: knight at (945.0, 1040.0), near ["thorns 4800", "thorns 6680", "thorns 8432", "thorns 13228", "thorns 0", "fire 3244", "fire 4859", "fire 3614", "fire 6409", "fire 6081", "fire 5907", "fire 6871", "fire 8034", "fire 9199", "fire 10367", "fire 11585", "fire 12046", "fire 10367", "fire 13837", "fire 8703", "fire 13434"]
+thorns: executed as 'thorns', knight dead true, hitstop 0.12, ember_mult 1.0
+fx thorns t 0.21 screen (432.4955, 938.8147) visible true paused false
+hero screen (184.9955, 938.8115)
+screenshot exec-thorns-0.png
+fx thorns t 0.81 screen (427.4999, 929.9999) visible true paused false
+hero screen (179.9999, 929.9968)
+screenshot exec-thorns-1.png
+fire: knight at (952.5, 1040.0), near ["thorns 4795", "thorns 6674", "thorns 8429", "thorns 13225", "fire 3236", "fire 4851", "fire 3607", "fire 6402", "fire 6076", "fire 5903", "fire 6867", "fire 8029", "fire 9194", "fire 10362", "fire 11581", "fire 12042", "fire 10364", "fire 13835", "fire 8699", "fire 13431", "fire 90"]
+fire: executed as 'fire', knight dead true, hitstop 0.12, ember_mult 1.0
+fx fire t 0.21 screen (444.4949, 927.0474) visible true paused false
+hero screen (185.7449, 927.0443)
+screenshot exec-fire-0.png
+fx fire t 0.80 screen (438.7499, 929.9999) visible true paused false
+hero screen (179.9999, 929.9968)
+screenshot exec-fire-1.png
+bog water in the level: true
+bog: knight at (2852.5, 1040.0), near ["thorns 3817", "thorns 5369", "thorns 7778", "thorns 12628", "fire 1349", "fire 2967", "fire 1814", "fire 4625", "fire 4976", "fire 5250", "fire 6106", "fire 6878", "fire 7828", "fire 9377", "fire 10702", "fire 11253", "fire 9752", "fire 13337", "fire 7884", "fire 12728", "bog 60"]
+bog: executed as 'bog', knight dead true, hitstop 0.12, ember_mult 2.0
+fx bog t 0.20 screen (1009.792, 930.0108) visible true paused false
+hero screen (751.0422, 870.0499)
+screenshot exec-bog-0.png
+fx bog t 0.80 screen (1008.75, 930.0) visible true paused false
+hero screen (750.0, 869.9025)
+screenshot exec-bog-1.png

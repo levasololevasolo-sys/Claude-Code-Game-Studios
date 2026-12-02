@@ -1,0 +1,217 @@
+{
+  "_note": "Locations by tier, land = location id of navi.json kinds (Витки Нави, Navi.kinds_at), GDD room-generation-and-doors §3.1, enemies-and-elites §3.3, art-bible §4.1. lib = chunk library chunks_<lib>.json; roster/late = pack kinds; look = room colours (sky = clear colour, far/mid = parallax layers with their scroll factor par_far/par_mid, near = ground, plat, accent = eyes/glow, props = background props kind) res_short = the resource's short name for a crowded bank line (Base._bank) and time = the location's time of day, day / dusk / night (src/world/time_of_day.gd, visuals.json time_of_day; owner 2026-11-30: no darkness, day and night locations). Tiers 4-5 have their own graph libraries (bridge, koschei: LD-1, LD-2) and their own resources (story bible §2.6, LD-5): cinder (калёный камень) and gold (Кощеево злато), spent on armor tier 4 (armor.json late) and traded at Офеня (base.json late_trade); SaveFile 4 -> 5 moves the bridge / Koschei share of an old bank over. intro (bestiary §3.6) = room number k from which a kind joins packs; a location with intro builds packs by EnemyRoster.pack_kinds_intro (role caps §3.7) and ignores late.",
+  "1": {
+    "land": "swamp",
+    "name": "Топь Кикиморы",
+    "boss": "kikimora",
+    "boss_name": "Кикимора Болотная",
+    "res": "gears",
+    "res_name": "болотное железо", "res_short": "железо",
+    "lib": "swamp",
+    "roster": [
+      "balvan",
+      "crawler",
+      "shishiga",
+      "thrower",
+      "bloat",
+      "bognitsa",
+      "vodyanitsa"
+    ],
+    "late": [],
+    "time": "night",
+    "look": {
+      "sky": "#0c1418",
+      "far": "#16232a",
+      "mid": "#16232a",
+      "near": "#1f2b2a",
+      "edge": "#8fa0d8",
+      "plat": "#3a4a45",
+      "plat_edge": "#7d9a7f",
+      "solid": "#24302c",
+      "accent": "#b6e36b",
+      "par_far": 0.0,
+      "par_mid": 0.0,
+      "props": "ruins"
+    },
+    "beaten": "повержена",
+    "intro": {
+      "balvan": 1,
+      "crawler": 1,
+      "shishiga": 1,
+      "thrower": 3,
+      "bloat": 2,
+      "bognitsa": 3,
+      "vodyanitsa": 3
+    }
+  },
+  "2": {
+    "land": "forest",
+    "name": "Тёмный бор",
+    "boss": "likho",
+    "alt_boss": {"boss": "yaga", "boss_name": "Баба Яга", "beaten": "повержена", "after": 1}, "boss_name": "Лихо Одноглазое",
+    "res": "bronze",
+    "res_name": "живица", "res_short": "живица",
+    "lib": "forest",
+    "roster": [
+      "ringer",
+      "rootling",
+      "sentry",
+      "bat",
+      "suchkovik",
+      "lesavka"
+    ],
+    "late": [],
+    "time": "day",
+    "look": {
+      "sky": "#2e4466",
+      "far": "#1b2a44",
+      "mid": "#14203a",
+      "near": "#0f1626",
+      "edge": "#a8b4d8",
+      "plat": "#5a4a3a",
+      "plat_edge": "#8a7254",
+      "solid": "#2a2230",
+      "accent": "#ff8a3d",
+      "par_far": 0.75,
+      "par_mid": 0.45,
+      "props": "forest"
+    },
+    "beaten": "повержено",
+    "intro": {
+      "ringer": 1,
+      "rootling": 1,
+      "sentry": 3,
+      "bat": 2,
+      "suchkovik": 3,
+      "lesavka": 3
+    }
+  },
+  "3": {
+    "land": "frost",
+    "name": "Царство Морены",
+    "boss": "morena",
+    "boss_name": "Морена",
+    "res": "pearls",
+    "res_name": "иней-камень", "res_short": "иней",
+    "lib": "frost",
+    "roster": [
+      "wolf",
+      "karachun",
+      "jelly",
+      "snezhnitsa",
+      "sosulnik",
+      "mara"
+    ],
+    "late": [],
+    "time": "day",
+    "look": {
+      "sky": "#c9d8e6",
+      "far": "#a8bccf",
+      "mid": "#7c93ad",
+      "near": "#2c3b52",
+      "edge": "#dde8f0",
+      "plat": "#dde8f0",
+      "plat_edge": "#ffffff",
+      "solid": "#5f7f9f",
+      "accent": "#8fd3f5",
+      "par_far": 0.8,
+      "par_mid": 0.5,
+      "props": "frost"
+    },
+    "beaten": "повержена",
+    "intro": {
+      "wolf": 1,
+      "karachun": 1,
+      "jelly": 2,
+      "snezhnitsa": 2,
+      "sosulnik": 3,
+      "mara": 3
+    }
+  },
+  "4": {
+    "land": "bridge",
+    "name": "Калинов мост",
+    "music": "bridge",
+    "boss": "gorynych",
+    "boss_name": "Змей Горыныч",
+    "res": "cinder",
+    "res_name": "калёный камень", "res_short": "камень",
+    "lib": "bridge",
+    "roster": [
+      "polkan",
+      "anchutka",
+      "shulikun",
+      "zmeyonysh",
+      "letavets",
+      "ognevitsa"
+    ],
+    "late": [],
+    "time": "dusk",
+    "look": {
+      "sky": "#1a0e0c",
+      "far": "#3a1a12",
+      "mid": "#2a120e",
+      "near": "#1c0f0c",
+      "edge": "#e0662e",
+      "plat": "#4a3026",
+      "plat_edge": "#ff9a5a",
+      "solid": "#2a1a16",
+      "accent": "#e0662e",
+      "par_far": 0.75,
+      "par_mid": 0.45,
+      "props": "bridge"
+    },
+    "intro": {
+      "polkan": 1,
+      "anchutka": 1,
+      "shulikun": 1,
+      "zmeyonysh": 2,
+      "letavets": 2,
+      "ognevitsa": 3
+    },
+    "beaten": "повержен"
+  },
+  "5": {
+    "land": "koschei",
+    "name": "Кощеево царство",
+    "music": "koschei",
+    "boss": "koschei",
+    "boss_name": "Кощей Бессмертный",
+    "res": "gold",
+    "res_name": "Кощеево злато", "res_short": "злато",
+    "lib": "koschei",
+    "roster": [
+      "bone_warrior",
+      "kostnik",
+      "bone_archer",
+      "vran",
+      "kladovik",
+      "statue"
+    ],
+    "late": [],
+    "time": "night",
+    "look": {
+      "sky": "#120c1c",
+      "far": "#1e2a2a",
+      "mid": "#162020",
+      "near": "#0f1414",
+      "edge": "#9fe0c8",
+      "plat": "#3a4440",
+      "plat_edge": "#c8e8dc",
+      "solid": "#1a2220",
+      "accent": "#9fe0c8",
+      "par_far": 0.8,
+      "par_mid": 0.5,
+      "props": "koschei"
+    },
+    "intro": {
+      "bone_warrior": 1,
+      "kostnik": 1,
+      "bone_archer": 1,
+      "vran": 2,
+      "kladovik": 2,
+      "statue": 3
+    },
+    "beaten": "повержен"
+  }
+}

@@ -1,0 +1,127 @@
+[finisher-film] OK   kikimora: kneels
+[finisher-film] OK   kikimora: the scene starts
+[finisher-film] kikimora: 337 frames (5.62 s at 60 fps)
+[finisher-film] OK   kikimora: the wind-up runs slow
+[finisher-film] OK   kikimora: the camera pushes in past the scene zoom (×2.53, scene ×1.45)
+[finisher-film] OK   kikimora: the camera leans from the hero toward the blow
+[finisher-film] OK   kikimora: the boss flashes and recoils on the blow (lean 0.12 rad)
+[finisher-film] OK   kikimora: the boss dissolves to the end (1.00)
+[finisher-film] OK   kikimora: scene length 5.6 s
+[finisher-film] OK   kikimora: control back
+[finisher-film] OK   kikimora: the body is gone
+[finisher-film] OK   likho: kneels
+[finisher-film] OK   likho: the scene starts
+[finisher-film] likho: 322 frames (5.37 s at 60 fps)
+[finisher-film] OK   likho: the wind-up runs slow
+[finisher-film] OK   likho: the camera pushes in past the scene zoom (×2.53, scene ×1.45)
+[finisher-film] OK   likho: the camera leans from the hero toward the blow
+[finisher-film] OK   likho: the boss flashes and recoils on the blow (lean 0.18 rad)
+[finisher-film] OK   likho: the boss dissolves to the end (1.00)
+[finisher-film] OK   likho: scene length 5.4 s
+[finisher-film] OK   likho: control back
+[finisher-film] OK   likho: the body is gone
+[finisher-film] OK   yaga: kneels
+[finisher-film] OK   yaga: the scene starts
+[finisher-film] yaga: 331 frames (5.52 s at 60 fps)
+[finisher-film] OK   yaga: the wind-up runs slow
+[finisher-film] OK   yaga: the camera pushes in past the scene zoom (×2.53, scene ×1.45)
+[finisher-film] OK   yaga: the camera leans from the hero toward the blow
+[finisher-film] OK   yaga: the boss flashes and recoils on the blow (lean 0.12 rad)
+[finisher-film] OK   yaga: the boss dissolves to the end (1.00)
+[finisher-film] OK   yaga: scene length 5.5 s
+[finisher-film] OK   yaga: control back
+[finisher-film] OK   yaga: the body is gone
+[finisher-film] OK   morena: kneels
+[finisher-film] OK   morena: the scene starts
+[finisher-film] OK   vodyanoy: kneels
+[finisher-film] OK   vodyanoy: the scene starts
+[finisher-film] vodyanoy: 373 frames (6.22 s at 60 fps)
+[finisher-film] OK   vodyanoy: the wind-up runs slow
+[finisher-film] OK   vodyanoy: the camera pushes in past the scene zoom (×2.53, scene ×1.45)
+[finisher-film] OK   vodyanoy: the camera leans from the hero toward the blow
+[finisher-film] OK   vodyanoy: the boss flashes and recoils on the blow (lean 0.12 rad)
+[finisher-film] OK   vodyanoy: the boss dissolves to the end (1.00)
+[finisher-film] OK   vodyanoy: scene length 6.2 s
+[finisher-film] OK   vodyanoy: control back
+[finisher-film] OK   vodyanoy: the body is gone
+[finisher-film] OK   leshy: kneels
+[finisher-film] OK   leshy: the scene starts
+[finisher-film] leshy: 385 frames (6.42 s at 60 fps)
+[finisher-film] OK   leshy: the wind-up runs slow
+[finisher-film] OK   leshy: the camera pushes in past the scene zoom (×2.53, scene ×1.45)
+[finisher-film] OK   leshy: the camera leans from the hero toward the blow
+[finisher-film] OK   leshy: the boss flashes and recoils on the blow (lean 0.12 rad)
+[finisher-film] OK   leshy: the boss dissolves to the end (1.00)
+[finisher-film] OK   leshy: scene length 6.4 s
+[finisher-film] OK   leshy: control back
+[finisher-film] OK   leshy: the body is gone
+[finisher-film] OK   metelitsa: kneels
+[finisher-film] OK   metelitsa: the scene starts
+[finisher-film] metelitsa: 373 frames (6.22 s at 60 fps)
+[finisher-film] OK   metelitsa: the wind-up runs slow
+[finisher-film] OK   metelitsa: the camera pushes in past the scene zoom (×2.53, scene ×1.45)
+[finisher-film] OK   metelitsa: the camera leans from the hero toward the blow
+[finisher-film] OK   metelitsa: the boss flashes and recoils on the blow (lean 0.12 rad)
+[finisher-film] OK   metelitsa: the boss dissolves to the end (1.00)
+[finisher-film] OK   metelitsa: scene length 6.2 s
+[finisher-film] OK   metelitsa: control back
+[finisher-film] OK   metelitsa: the body is gone
+[finisher-film] OK   solovey: kneels
+[finisher-film] OK   solovey: the scene starts
+[finisher-film] solovey: 373 frames (6.22 s at 60 fps)
+[finisher-film] OK   solovey: the wind-up runs slow
+[finisher-film] OK   solovey: the camera pushes in past the scene zoom (×2.53, scene ×1.45)
+[finisher-film] OK   solovey: the camera leans from the hero toward the blow
+[finisher-film] OK   solovey: the boss flashes and recoils on the blow (lean 0.12 rad)
+[finisher-film] OK   solovey: the boss dissolves to the end (1.00)
+[finisher-film] OK   solovey: scene length 6.2 s
+[finisher-film] OK   solovey: control back
+[finisher-film] OK   solovey: the body is gone
+[finisher-film] OK   viy: kneels
+[finisher-film] OK   viy: the scene starts
+[finisher-film] OK   morena: kneels
+[finisher-film] OK   morena: the scene starts
+[finisher-film] morena: 343 frames (5.72 s at 60 fps)
+[finisher-film] OK   morena: the wind-up runs slow
+[finisher-film] OK   morena: the camera pushes in past the scene zoom (×2.53, scene ×1.45)
+[finisher-film] OK   morena: the camera leans from the hero toward the blow
+[finisher-film] OK   morena: the boss flashes and recoils on the blow (lean 0.12 rad)
+[finisher-film] OK   morena: the boss dissolves to the end (1.00)
+[finisher-film] OK   morena: scene length 5.7 s
+[finisher-film] OK   morena: control back
+[finisher-film] OK   morena: the body is gone
+[finisher-film] OK   gorynych: kneels
+[finisher-film] OK   gorynych: the scene starts
+[finisher-film] gorynych: 418 frames (6.97 s at 60 fps)
+[finisher-film] OK   gorynych: the wind-up runs slow
+[finisher-film] OK   gorynych: the camera pushes in past the scene zoom (×1.76, scene ×1.45)
+[finisher-film] OK   gorynych: the camera leans from the hero toward the blow
+[finisher-film] OK   gorynych: the boss flashes and recoils on the blow (lean 0.07 rad)
+[finisher-film] OK   gorynych: the boss dissolves to the end (1.00)
+[finisher-film] OK   gorynych: scene length 7.0 s
+[finisher-film] OK   gorynych: control back
+[finisher-film] OK   gorynych: the body is gone
+[finisher-film] DONE: 0 failed checks
+[finisher-film] OK   koschei: kneels
+[finisher-film] OK   koschei: the scene starts
+[finisher-film] koschei: 361 frames (6.02 s at 60 fps)
+[finisher-film] OK   koschei: the wind-up runs slow
+[finisher-film] OK   koschei: the camera pushes in past the scene zoom (×2.53, scene ×1.45)
+[finisher-film] OK   koschei: the camera leans from the hero toward the blow
+[finisher-film] OK   koschei: the boss flashes and recoils on the blow (lean 0.12 rad)
+[finisher-film] OK   koschei: the boss dissolves to the end (1.00)
+[finisher-film] OK   koschei: scene length 6.0 s
+[finisher-film] OK   koschei: control back
+[finisher-film] OK   koschei: the body is gone
+[finisher-film] OK   viy: kneels
+[finisher-film] OK   viy: the scene starts
+[finisher-film] viy: 379 frames (6.32 s at 60 fps)
+[finisher-film] OK   viy: the wind-up runs slow
+[finisher-film] OK   viy: the camera pushes in past the scene zoom (×2.53, scene ×1.45)
+[finisher-film] OK   viy: the camera leans from the hero toward the blow
+[finisher-film] OK   viy: the boss flashes and recoils on the blow (lean 0.12 rad)
+[finisher-film] OK   viy: the boss dissolves to the end (1.00)
+[finisher-film] OK   viy: scene length 6.3 s
+[finisher-film] OK   viy: control back
+[finisher-film] OK   viy: the body is gone
+[finisher-film] DONE: 0 failed checks

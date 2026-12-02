@@ -1,0 +1,51 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_server.cpp:258)
+
+[run] patrons: ["kupala", "stribog", "veles", "zhiva"] (duo pairs 6)
+[run] new run seed 1126629707, finished runs 1, gods open ["kupala", "stribog", "veles", "zhiva"], door types ["god", "loot", "heal", "rod", "arms"]
+[run] enter level tier 1 seed 1133684841: 55 rooms, 3 forks (2,2,2 trails), 18 packs, 8 chests, attempts 1, reward 1 { "type": "loot", "god": "" }
+[run] start offer: kupala
+[run] god voice kupala: Огонь и вода не враги. Они просто встретились.
+[run] rune taken: kupala_a (offer ["kupala_a", "kupala_s", "kupala_p"])
+[execution-check] thorns: knight at (940.0, 1040.0), near ["thorns 2684", "thorns 3598", "thorns 7588", "thorns 15559", "thorns 16332", "thorns 15425", "thorns 16165", "thorns 0", "fire 7448", "fire 6099", "fire 6237", "fire 8570", "fire 10324", "fire 10374", "fire 11840", "fire 13168", "fire 14962", "fire 13999", "fire 19304"]
+[run] knight killed at x 940: reward stones laid
+[execution-check] thorns: executed as 'thorns', knight dead true, hitstop 0.12, ember_mult 1.0
+[execution-check] fx thorns t 0.21 screen (415.9304, 938.9495) visible true paused false
+[execution-check] hero screen (175.9304, 938.9463)
+[execution-check] screenshot exec-thorns-0.png
+[execution-check] fx thorns t 0.81 screen (419.9999, 929.9999) visible true paused false
+[execution-check] hero screen (179.9999, 929.9968)
+[execution-check] screenshot exec-thorns-1.png
+[execution-check] fire: knight at (940.0, 1040.0), near ["thorns 2684", "thorns 3598", "thorns 7588", "thorns 15559", "thorns 16332", "thorns 15425", "thorns 16165", "fire 7448", "fire 6099", "fire 6237", "fire 8570", "fire 10324", "fire 10374", "fire 11840", "fire 13168", "fire 14962", "fire 13999", "fire 19304", "fire 90"]
+[run] knight killed at x 940: reward stones laid
+[execution-check] fire: executed as 'fire', knight dead true, hitstop 0.12, ember_mult 1.0
+[execution-check] fx fire t 0.21 screen (418.9644, 930.7028) visible true paused false
+[execution-check] hero screen (178.9644, 930.6996)
+[execution-check] screenshot exec-fire-0.png
+[execution-check] fx fire t 0.81 screen (419.9999, 929.9999) visible true paused false
+[execution-check] hero screen (179.9999, 929.9968)
+[execution-check] screenshot exec-fire-1.png
+[execution-check] bog water in the level: true
+[execution-check] bog: knight at (2080.0, 1040.0), near ["thorns 1562", "thorns 2466", "thorns 6547", "thorns 14625", "thorns 15377", "thorns 14535", "thorns 15250", "fire 6316", "fire 4963", "fire 5123", "fire 7559", "fire 9307", "fire 9402", "fire 10763", "fire 12089", "fire 13995", "fire 13130", "fire 18408", "bog 60"]
+[run] knight killed at x 2080: reward stones laid
+[execution-check] bog: executed as 'bog', knight dead true, hitstop 0.12, ember_mult 2.0
+[execution-check] fx bog t 0.20 screen (204.7466, 937.589) visible true paused false
+[execution-check] hero screen (-35.25342, 937.5752)
+[execution-check] screenshot exec-bog-0.png
+[execution-check] fx bog t 0.81 screen (210.0, 929.9999) visible true paused false
+[execution-check] hero screen (-30.0, 929.9861)
+[execution-check] screenshot exec-bog-1.png

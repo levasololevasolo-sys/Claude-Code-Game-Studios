@@ -1,0 +1,76 @@
+closing start screen RuneOfferScreen
+OK   check runs at the save's level «bylina» (no choice screen under a check flag)
+OK   no difficulty choice under a check flag
+before Esc: phase level, paused false, can_pause true, focus <Object#null>
+OK   Esc opens the pause menu and pauses
+screenshot pause-menu.png
+OK   «Сборка» opens over the buttons
+screenshot pause-build.png
+OK   «Назад» returns to the buttons
+FAIL loot line shows the embers
+OK   both rises pop «+N» ([{ "key": "embers", "n": 7, "t": 0.27373066666667 }, { "key": "gears", "n": 2, "t": 0.27373066666667 }])
+screenshot hud-loot-pop.png
+OK   «На заставу» asks first
+screenshot pause-quit-confirm.png
+OK   «Остаться» keeps the run
+OK   jump slot 1 is K
+OK   conflict swapped: dash got Space
+OK   InputMap: K is jump, not dash
+OK   InputMap: Space is dash, not jump
+OK   settings file holds jump = K
+screenshot settings-controls.png
+OK   Звук tab has the «Фильтр тьмы» toggle
+screenshot settings-sound.png
+OK   Звук has the «Общая громкость» slider
+OK   Звук has the «Музыка» slider
+OK   Звук has the «Звуки и эффекты» slider
+OK   Звук has the «Окружение» slider
+OK   Звук has the «Интерфейс» slider
+OK   «Окружение» 50 % sets Amb to -6.0 dB
+screenshot settings-graphics.png
+OK   Графика has «window_mode»
+OK   Графика has «resolution»
+OK   Графика has «vsync»
+OK   Графика has «fps_cap»
+OK   Графика has «show_fps»
+OK   Графика has «brightness»
+OK   Графика has «particles»
+OK   Графика has «low_vfx»
+OK   Графика has «post_bloom»
+OK   Графика has «post_grade»
+OK   Графика has «post_vignette»
+OK   Графика has «post_grain»
+OK   FPS cap goes up to 240
+OK   the run has its post-processing layer
+OK   every pass off: the post layer is hidden
+screenshot settings-post-off.png
+OK   vignette back on alone: layer shown, bloom still 0
+OK   «Счётчик кадров» shows the FPS label
+OK   FPS cap 240 reaches the engine
+OK   a new window size asks «Оставить?»
+screenshot settings-display-revert.png
+OK   «Вернуть» brings the old size back
+screenshot settings-effects.png
+OK   shake 0 %: add_shake does nothing
+OK   shake 50 %: 20 px becomes 10 (got 10.0)
+OK   hit stop 50 %: 0.2 s becomes 0.1
+OK   key prompts off: «E — взять» is not drawn
+OK   a rebound «Взять» shows its key (F — взять)
+OK   dead zone 45 % reaches move_left
+screenshot settings-controls-pad.png
+OK   «По умолчанию» on Эффекты leaves the sound alone
+OK   the file holds the reset value
+OK   damage numbers are off by default (И-14)
+OK   deutan threat colour and 80 % speed in force
+screenshot settings-access.png
+OK   difficulty is «Навь» in the helper and the meta
+OK   «Навь» numbers in force
+OK   save v5 holds difficulty nav
+screenshot settings-difficulty.png
+OK   closing the pause menu unpauses
+OK   choice screen preselects «Былина»
+screenshot difficulty-choice.png
+OK   choice screen: → then Enter takes «Навь»
+OK   quit ends the run and banks death_keep of its 7 embers
+OK   reset gives jump back Space
+DONE: 1 failed checks

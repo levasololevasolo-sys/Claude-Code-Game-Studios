@@ -1,0 +1,30 @@
+{
+  "_note": "Limb zones (GDD limb-zones). Owner decision 30.11 (r4 plan, decision 2): ordinary enemies no longer lose limbs; only the knight's arm stays (cut on the limb_elite_hits_needed-th parry while in attack_states, 'tough'), boss heads live in the boss finishers. Rect per zone: [x0, x1, y0, y1], x in fractions of the hit box width w measured FORWARD from the feet (mirrored by face), y in fractions of the height h measured UP from the feet. one_arm: stat multipliers after the arm is cut. arm_colour: a stat key or a colour. arm_len px and arm_root [x, y] fractions: the flying arm and the stump. Kinds missing here have no zones.",
+  "knight": {
+    "arm": [
+      0.2,
+      1.4,
+      0.35,
+      0.7
+    ],
+    "attack_states": [
+      "wind",
+      "lunge"
+    ],
+    "one_arm": {
+      "dmg": 0.6,
+      "lunge_hit_x": 0.6,
+      "wind": 1.35,
+      "rage_wind": 1.35,
+      "lunge": 0.8,
+      "rage_lunge": 0.8
+    },
+    "arm_colour": "#c9c3b0",
+    "arm_len": 44,
+    "arm_root": [
+      0.4,
+      0.6
+    ],
+    "tough": true
+  }
+}

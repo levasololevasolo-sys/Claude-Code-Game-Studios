@@ -1,0 +1,81 @@
+OK   seed 7007 builds the same level twice
+OK   seed 9001 builds another main path (46 vs 46 rooms)
+OK   run starts with a rune offer
+  rune taken: veles_s (offer ["veles_s", "veles_p", "veles_a"])
+OK   the Swamp is one graph level (phase level)
+OK   2 forks: trails [3, 2]
+OK   39 enemies sleep in the level on entry
+OK   every walker stands on its own floor (39 of 39)
+screenshot level2-room-1.png
+OK   the lair is not on the map at the start
+OK   the level holds 2 lore letter(s)
+OK   the letter stands on a floor
+OK   read letter lore_swamp_wheel is said
+screenshot lore-letter.png
+OK   stands in room 0 sw_entry_01 (entry) at (1300.0, 920.0)
+OK   room 0 -> 1 is a level edge
+OK   stands in room 1 sw_corr_01 (corr) at (2500.0, 920.0)
+OK   room 1 -> 2 is a level edge
+OK   stands in room 2 sw_arena_01~m (arena) at (4180.0, 800.0)
+OK   room 2 -> 3 is a level edge
+OK   stands in room 3 sw_altar_01 (altar) at (5780.0, 1000.0)
+  shrine 1 reached: reward { "type": "arms", "god": "" }
+  arms drop (door): arm oslop ★★☆ [], pity { "e": 0, "l": 1 }
+  fork 1 gates: god veles, surica , heal 
+OK   shrine 1 gives its reward { "type": "arms", "god": "" }
+OK   stands in room 4 sw_fork_01~m (fork) at (7380.0, 680.0)
+OK   fork 1 shows its gate signs: ["god veles", "surica ", "heal "]
+screenshot level2-room-3.png
+OK   fork 1: the lair is still off the map
+  gate 1 of fork 1 entered: { "type": "god", "god": "veles" }, others closed by roots
+OK   fork 1: gate 1 taken, 2 other gate(s) closed by roots
+OK   the trail promises the gate's reward { "type": "god", "god": "veles" }
+OK   stands in room 5 sw_hall_01~m (hall) at (7700.0, 1520.0)
+OK   room 5 -> 6 is a level edge
+  shrine 2 reached: reward { "type": "god", "god": "veles" }
+  god voice veles: Пасу и тех, кто ушёл, и тех, кто бродит.
+OK   stands in room 6 sw_altar_01 (altar) at (8980.0, 1720.0)
+OK   shrine 2 gives its reward { "type": "god", "god": "veles" }
+  rune taken: veles_d (offer ["veles_d", "veles_p", "veles_a"])
+  dangerous door: fork 2 gate 1 -> vodyanoy
+  fork 2 gates: miniboss , loot 
+OK   stands in room 12 link (link) at (9380.0, 2120.0)
+OK   stands in room 11 sw_junction_01 (junction) at (9820.0, 2480.0)
+OK   room 11 -> 24 is a level edge
+OK   stands in room 24 sw_shaft_01~m (shaft) at (9820.0, 3080.0)
+screenshot level2-room-2.png
+OK   room 24 -> 25 is a level edge
+OK   stands in room 25 sw_arena_01~m (arena) at (9940.0, 4040.0)
+screenshot level2-minimap.png
+OK   stands in room 26 sw_fork_01 (fork) at (11860.0, 3920.0)
+OK   fork 2 shows its gate signs: ["miniboss ", "loot "]
+OK   fork 2: the lair is still off the map
+  mini-boss vodyanoy waits in room 27
+  gate 1 of fork 2 entered: { "type": "miniboss", "god": "", "id": "vodyanoy" }, others closed by roots
+OK   fork 2: gate 1 taken, 1 other gate(s) closed by roots
+OK   the trail promises the gate's reward { "type": "miniboss", "god": "", "id": "vodyanoy" }
+  mini-boss vodyanoy killed (first: sealed): trophy laid
+OK   stands in room 27 sw_hall_01 (hall) at (11540.0, 4760.0)
+OK   room 27 -> 28 is a level edge
+  shrine 5 reached: reward { "type": "miniboss", "god": "", "id": "vodyanoy", "first": true }
+  mini-boss share: +60 embers, +6 res
+OK   stands in room 28 sw_altar_01~m (altar) at (12820.0, 4600.0)
+OK   shrine 5 gives its reward { "type": "miniboss", "god": "", "id": "vodyanoy", "first": true }
+OK   stands in room 32 link (link) at (12580.0, 5000.0)
+OK   room 32 -> 33 is a level edge
+OK   stands in room 33 link (link) at (12580.0, 5360.0)
+OK   stands in room 31 sw_junction_01 (junction) at (13660.0, 5720.0)
+OK   room 31 -> 38 is a level edge
+OK   stands in room 38 sw_shaft_01~m (shaft) at (13660.0, 6320.0)
+OK   room 38 -> 39 is a level edge
+OK   stands in room 39 sw_hall_02~m (hall) at (14060.0, 7280.0)
+OK   room 39 -> 40 is a level edge
+OK   stands in room 40 sw_lairgate_01~m (lairgate) at (14140.0, 8000.0)
+OK   the lair shows on the map once the lair gate room is seen
+OK   the full map pauses the game
+screenshot level2-overview.png
+  lair door entered
+  boss kikimora light window 3.0 s (n_weak 0)
+  enter lair tier 1 room 3 (w 2200, packs 0), reward {  }, hp 100
+OK   the lair door leads to the boss scene (stage lair)
+DONE: 0 failed checks

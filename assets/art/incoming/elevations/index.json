@@ -1,0 +1,26 @@
+{
+ "model": "local ComfyUI: SDXL + style LoRA navistyle_v1 + IP-Adapter, circular padding (wraps on both axes)",
+ "sheets": [
+  {
+   "name": "bridge earth_tile 1024 seamless",
+   "file": "bridge/earth_tile.webp",
+   "tries": 3,
+   "status": "ok",
+   "note": "replaces earth.webp strip"
+  },
+  {
+   "name": "koschei earth_tile 1024 seamless",
+   "file": "koschei/earth_tile.webp",
+   "tries": 3,
+   "status": "ok",
+   "note": "replaces earth.webp strip"
+  },
+  {
+   "name": "swamp, forest, frost earth_tile",
+   "file": "",
+   "tries": 3,
+   "status": "rejected",
+   "note": "in progress"
+  }
+ ]
+}

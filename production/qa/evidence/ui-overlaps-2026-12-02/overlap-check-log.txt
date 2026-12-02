@@ -1,0 +1,24 @@
+OK   the run starts
+text-100: meter text [P: (168.0, 69.0), S: (202.0, 70.0)], loot line [P: (58.0, 217.0), S: (400.0, 30.0)]
+OK   text-100: «Вспышка» clears the loot line
+screenshot hud-text-100.png
+text-150: meter text [P: (168.0, 55.0), S: (307.0, 88.0)], loot line [P: (58.0, 205.0), S: (400.0, 45.0)]
+OK   text-150: «Вспышка» clears the loot line
+screenshot hud-text-150.png
+menu: «Продолжить» [P: (160.0, 437.0), S: (760.0, 77.0)]
+menu: «Нить дня» [P: (160.0, 569.0), S: (760.0, 77.0)]
+menu: «Новая игра» [P: (160.0, 660.0), S: (760.0, 77.0)]
+menu: «Загрузить» [P: (160.0, 751.0), S: (760.0, 77.0)]
+menu: «Настройки» [P: (160.0, 842.0), S: (760.0, 77.0)]
+menu: «Выйти» [P: (160.0, 933.0), S: (760.0, 77.0)]
+menu: hint [P: (160.0, 1026.0), S: (513.0, 30.0)]
+OK   main menu: the hint clears every button
+OK   main menu: the hint stays on screen
+screenshot menu-main.png
+OK   the summary opens
+OK   the base after the death
+OK   the base: no rune of the dead run (0 left)
+OK   the base: the hero holds the base build
+OK   the base: no «Сияние» light ring
+screenshot base-after-death.png
+done, 0 FAIL

@@ -1,0 +1,117 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_server.cpp:258)
+
+[run] patrons: ["kupala", "perun", "veles", "zhiva"] (duo pairs 6)
+[run] new run seed 1195327763, finished runs 1, gods open ["kupala", "perun", "veles", "zhiva"], door types ["god", "loot", "heal", "rod", "arms"]
+[run] enter room tier 1 room 1 (w 1920, packs 1), reward { "type": "loot", "god": "" }, hp 100
+[run] start offer: perun
+[run] god voice perun: Бей, пока гремит. Потом поздно.
+[run-check] OK   run starts with a rune offer
+[run] rune taken: perun_a (offer ["perun_a", "perun_f", "perun_s"])
+[run-check] OK   room 1: 2 enemies, no doors while they live
+[run-check] OK   all 2 enemies sleep on entry (0 awake 5 frames after entry, hero at x 160)
+[run] cleared room 1 -> reward { "type": "loot", "god": "" } at x 1270 (room w 1920)
+[run-check] OK   reward appears at the right edge (x 1270 of 1920)
+[run] doors (since_god 1, gap_need 1): Руна: Купала, Встреча на тропе
+[run-check] OK   doors open after the reward: 2
+[run-check] OK   god door shows its god: Руна: Купала
+[run-check] screenshot run-door-fork.png
+[run] enter door 0: Руна: Купала
+[run] enter room tier 1 room 2 (w 3840, packs 2), reward { "type": "god", "god": "kupala" }, hp 100
+[run-check] OK   room 2: 7 enemies, no doors while they live
+[run-check] OK   all 7 enemies sleep on entry (0 awake 5 frames after entry, hero at x 160)
+[run] udal step 5 reached: +5 embers
+[run] cleared room 2 -> reward { "type": "god", "god": "kupala" } at x 3190 (room w 3840)
+[run-check] OK   reward appears at the right edge (x 3190 of 3840)
+[run] god voice kupala: Огонь и вода не враги. Они просто встретились.
+[run] rune taken: kupala_d (offer ["kupala_d", "kupala_p", "kupala_a"])
+[run] bark rune: Сила чужая, а руки мои.
+[run] doors (since_god 0, gap_need 2): Добыча: угли и ресурс, Оружие
+[run-check] OK   doors open after the reward: 2
+[run] enter door 0: Добыча: угли и ресурс
+[run] enter room tier 1 room 3 (w 4480, packs 2), reward { "type": "loot", "god": "" }, hp 100
+[run-check] OK   room 3: 9 enemies, no doors while they live
+[run-check] OK   all 9 enemies sleep on entry (0 awake 5 frames after entry, hero at x 160)
+[run] udal step 5 reached: +5 embers
+[run] cleared room 3 -> reward { "type": "loot", "god": "" } at x 3830 (room w 4480)
+[run-check] OK   reward appears at the right edge (x 3830 of 4480)
+[run] doors (since_god 1, gap_need 2): Добыча: угли и ресурс, Оружие
+[run-check] OK   doors open after the reward: 2
+[run] enter door 0: Добыча: угли и ресурс
+[run] enter room tier 1 room 4 (w 5120, packs 3), reward { "type": "loot", "god": "" }, hp 100
+[run-check] OK   room 4: 7 enemies, no doors while they live
+[run-check] OK   all 7 enemies sleep on entry (0 awake 5 frames after entry, hero at x 160)
+[run] udal step 5 reached: +5 embers
+[run] knight killed at x 1600: reward stones laid
+[run] cleared room 4 -> reward { "type": "loot", "god": "" } at x 4470 (room w 5120)
+[run-check] OK   reward appears at the right edge (x 4470 of 5120)
+[run] doors (since_god 2, gap_need 2): Логово: Кикимора Болотная
+[run-check] OK   doors open after the reward: 1
+[run] enter door 0: Логово: Кикимора Болотная
+[run] boss kikimora weakness mult 1.00
+[run] enter lair tier 1 room 4 (w 2200, packs 0), reward {  }, hp 100
+[run-check] OK   lair 4: 1 enemies, no doors while they live
+[run-check] OK   all 1 enemies sleep on entry (0 awake 5 frames after entry, hero at x 160)
+[run] arms drop (boss): arm arrowspear ★★☆ [], pity { "e": 1, "l": 1 }
+[run] boss kikimora killed: +40 embers
+[run] cleared lair 4 -> reward { "type": "lair", "god": "" } at x 1550 (room w 2200)
+[run-check] OK   reward appears at the right edge (x 1550 of 2200)
+[run] lair gods offered: ["perun", "veles", "kupala"]
+[run-check] OK   lair reward = 3 different gods ["perun", "veles", "kupala"]
+[run-check] screenshot run-god-choice.png
+[run] lair god chosen: perun (of ["perun", "veles", "kupala"])
+[run] god voice kupala: Гроза да купальский костёр. Горит и в дождь, если Перун разрешит.
+[run] rune taken: duo_firestorm (offer ["duo_firestorm", "perun_d", "perun_s"])
+[run] doors (since_god 0, gap_need 1): Привал
+[run-check] OK   doors open after the reward: 1
+[run] enter door 0: Привал
+[run] enter haven tier 1 room 4 (w 1700, packs 0), reward {  }, hp 100
+[run] haven weakness: Говорят про Лихо Одноглазое: У Лиха один глаз: его слепит свет и зеркальце, а соль не пускает за порог.
+[run] haven: healed +40 to 100, save written true to user://w3_run.json
+[run] doors (since_god 0, gap_need 1): Дальше: Тёмный бор, На заставу с добычей (E дважды)
+[run-check] OK   reached the haven after 5 rooms
+[run-check] screenshot run-haven.png
+[run-check] OK   save holds the run at the haven (seed 1195327763, version 4)
+[run-check] OK   saved run matches: embers 184, runes { "aura": "perun_a", "dash": "kupala_d", "flare": "", "strike": "" }
+[run] enter door 0: Дальше: Тёмный бор
+[run] enter room tier 2 room 1 (w 3200, packs 1), reward { "type": "heal", "god": "" }, hp 100
+[run-check] OK   went on to tier 2 room 1
+[run] hero died in room 1, killed by Лешачонок
+[run-check] OK   the red thread pulls the hero: «Ветки цепляются. Это не за тебя, это за нить.»
+[run-check] death pull: hero (774.071, 639.9987) vis (0.0, -113.1277) a 0.91 cam (913.6935, 380.0)
+[run-check] screenshot death-pull.png
+[run] run ended (dead): Где: Тёмный бор, комната 1 | Сложность: Былина | Кто убил: Лешачонок (касание, 100000 урона) | Совет: уходит под землю: жди, где вылезет | Комнат зачищено: 5   Убито врагов: 26   Хозяев логова повержено: 1 | Дары богов в этом забеге: |   Рывок — Купальская роса (ур. 1) |   Сияние — Грозовое сияние (ур. 1) |   Союз — Огненная гроза | Добыча забега: угли 184   болотное железо 29, сердца 1 | Угли забега: 55 потеряно в Нави, 129 донесено в банк | Банк углей: 0 → 129   (забегов всего: 2) | Цель у Потапа: Голова, ярус 1. Не хватает: угли: есть 129 из 300 | На месте гибели остался узел: 28 углей, его сторожит Лешачонок
+[run] bylina: Дошёл Нитка до Тёмного бора. Там деревья слушают, а Лихо считает шаги. / Повстречал он хозяина земли и сказал ему: подвинься. Тот подвинулся. Лёг. / Тут его и сломали. Кто сломал? Лешачонок. Запомнил? Он тоже.
+[run-check] OK   summary after death
+[run-check] screenshot run-summary.png
+[run-check] OK   summary names the killer: Лешачонок
+[run-check] OK   death banks death_keep of the embers: 0 + 129 of 184 = 129
+[run-check] OK   save after death: run null, meta embers 129.0, runs 2.0
+[run] enter base: visit 1, lines ["dolya", "potap", "sova", "bayun", "chur", "ofenya", "prorok"], save true
+[run-check] OK   after the summary the hero is at the base
+[run] gate: new run
+[run] patrons: ["mokosh", "perun", "stribog", "zhiva"] (duo pairs 3)
+[run] new run seed 2000252231, finished runs 2, gods open ["mokosh", "perun", "stribog", "zhiva"], door types ["god", "loot", "heal", "rod", "arms", "surica"]
+[run] enter room tier 1 room 1 (w 1920, packs 1), reward { "type": "loot", "god": "" }, hp 100
+[run] start offer: mokosh
+[run] god voice mokosh: Все нити у меня в руке. Твоя тоже.
+[run-check] OK   new run started (seed 2000252231), its start offer is open
+[run-check] DONE: 0 failed checks
+WARNING: 26 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 12 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

@@ -1,0 +1,1238 @@
+{
+ "_note": "Reskins of location koschei (tools/asset-pipeline/navart/enemies.py SKINS): each row is its base kind's registry with the approved art pass 2.",
+ "kinds": {
+  "bone_warrior": {
+   "cell": [
+    212,
+    183
+   ],
+   "origin": [
+    82.8,
+    169.2
+   ],
+   "anims": {
+    "idle": {
+     "frames": 6,
+     "fps": 7,
+     "loop": true,
+     "cols": 6,
+     "rows": 1,
+     "variants": [
+      "nohead"
+     ]
+    },
+    "move": {
+     "frames": 8,
+     "fps": 9,
+     "loop": true,
+     "cols": 8,
+     "rows": 1,
+     "variants": [
+      "nohead"
+     ]
+    },
+    "windup": {
+     "frames": 5,
+     "fps": 8,
+     "loop": false,
+     "cols": 5,
+     "rows": 1,
+     "variants": [
+      "nohead"
+     ]
+    },
+    "attack": {
+     "frames": 5,
+     "fps": 14,
+     "loop": false,
+     "cols": 5,
+     "rows": 1,
+     "variants": [
+      "nohead"
+     ]
+    },
+    "block": {
+     "frames": 4,
+     "fps": 16,
+     "loop": false,
+     "cols": 4,
+     "rows": 1,
+     "variants": [
+      "nohead"
+     ]
+    },
+    "hurt": {
+     "frames": 3,
+     "fps": 12,
+     "loop": false,
+     "cols": 3,
+     "rows": 1,
+     "variants": [
+      "nohead"
+     ]
+    },
+    "death": {
+     "frames": 8,
+     "fps": 10,
+     "loop": false,
+     "cols": 8,
+     "rows": 1,
+     "variants": []
+    },
+    "death_sever_head": {
+     "frames": 8,
+     "fps": 10,
+     "loop": false,
+     "cols": 8,
+     "rows": 1,
+     "variants": []
+    }
+   },
+   "parts": {
+    "head": {
+     "file": "bone_warrior_part_head.png",
+     "pivot": [
+      17.0,
+      39.6
+     ],
+     "size": [
+      34,
+      44
+     ]
+    }
+   },
+   "states": {
+    "walk": {
+     "anim": "idle",
+     "moving": "move"
+    },
+    "bash": {
+     "anim": "windup",
+     "k": "bash_wind"
+    },
+    "recover": {
+     "anim": "attack",
+     "k": "bash_recover"
+    }
+   },
+   "block": "block",
+   "base": "sentry"
+  },
+  "bone_archer": {
+   "cell": [
+    183,
+    180
+   ],
+   "origin": [
+    79.2,
+    165.6
+   ],
+   "anims": {
+    "idle": {
+     "frames": 8,
+     "fps": 8,
+     "loop": true,
+     "cols": 8,
+     "rows": 1,
+     "variants": [
+      "noarm",
+      "nohead"
+     ]
+    },
+    "move": {
+     "frames": 8,
+     "fps": 10,
+     "loop": true,
+     "cols": 8,
+     "rows": 1,
+     "variants": [
+      "noarm",
+      "nohead"
+     ]
+    },
+    "windup": {
+     "frames": 5,
+     "fps": 7,
+     "loop": false,
+     "cols": 5,
+     "rows": 1,
+     "variants": [
+      "noarm",
+      "nohead"
+     ]
+    },
+    "throw": {
+     "frames": 5,
+     "fps": 14,
+     "loop": false,
+     "cols": 5,
+     "rows": 1,
+     "variants": [
+      "noarm",
+      "nohead"
+     ]
+    },
+    "attack": {
+     "frames": 5,
+     "fps": 12,
+     "loop": false,
+     "cols": 5,
+     "rows": 1,
+     "variants": [
+      "noarm",
+      "nohead"
+     ]
+    },
+    "hurt": {
+     "frames": 3,
+     "fps": 12,
+     "loop": false,
+     "cols": 3,
+     "rows": 1,
+     "variants": [
+      "noarm",
+      "nohead"
+     ]
+    },
+    "death": {
+     "frames": 8,
+     "fps": 10,
+     "loop": false,
+     "cols": 8,
+     "rows": 1,
+     "variants": []
+    },
+    "death_sever_arm": {
+     "frames": 8,
+     "fps": 10,
+     "loop": false,
+     "cols": 8,
+     "rows": 1,
+     "variants": []
+    },
+    "death_sever_head": {
+     "frames": 8,
+     "fps": 10,
+     "loop": false,
+     "cols": 8,
+     "rows": 1,
+     "variants": []
+    }
+   },
+   "parts": {
+    "arm": {
+     "file": "bone_archer_part_arm.png",
+     "pivot": [
+      8.0,
+      3.1
+     ],
+     "size": [
+      16,
+      39
+     ]
+    },
+    "head": {
+     "file": "bone_archer_part_head.png",
+     "pivot": [
+      10.5,
+      19.8
+     ],
+     "size": [
+      21,
+      22
+     ]
+    }
+   },
+   "states": {
+    "walk": {
+     "anim": "idle",
+     "moving": "move"
+    },
+    "aim": {
+     "anim": "windup",
+     "k": "aim",
+     "after": "throw"
+    },
+    "shove": {
+     "anim": "attack",
+     "k": "shove_wind"
+    }
+   },
+   "base": "thrower"
+  },
+  "vran": {
+   "cell": [
+    208,
+    151
+   ],
+   "origin": [
+    104.4,
+    104.4
+   ],
+   "anims": {
+    "idle": {
+     "frames": 6,
+     "fps": 12,
+     "loop": true,
+     "cols": 6,
+     "rows": 1,
+     "variants": []
+    },
+    "move": {
+     "frames": 6,
+     "fps": 14,
+     "loop": true,
+     "cols": 6,
+     "rows": 1,
+     "variants": []
+    },
+    "windup": {
+     "frames": 5,
+     "fps": 9,
+     "loop": false,
+     "cols": 5,
+     "rows": 1,
+     "variants": []
+    },
+    "attack": {
+     "frames": 4,
+     "fps": 18,
+     "loop": true,
+     "cols": 4,
+     "rows": 1,
+     "variants": []
+    },
+    "dive": {
+     "frames": 4,
+     "fps": 18,
+     "loop": true,
+     "cols": 4,
+     "rows": 1,
+     "variants": []
+    },
+    "spit": {
+     "frames": 5,
+     "fps": 9,
+     "loop": false,
+     "cols": 5,
+     "rows": 1,
+     "variants": []
+    },
+    "hurt": {
+     "frames": 3,
+     "fps": 12,
+     "loop": false,
+     "cols": 3,
+     "rows": 1,
+     "variants": []
+    },
+    "death": {
+     "frames": 8,
+     "fps": 11,
+     "loop": false,
+     "cols": 8,
+     "rows": 1,
+     "variants": []
+    }
+   },
+   "parts": {},
+   "states": {
+    "hover": {
+     "anim": "idle"
+    },
+    "wind": {
+     "anim": "windup",
+     "k": "wind"
+    },
+    "swoop": {
+     "anim": "dive"
+    },
+    "spitwind": {
+     "anim": "spit",
+     "k": "wind"
+    },
+    "flee": {
+     "anim": "move"
+    }
+   },
+   "base": "bat"
+  },
+  "kladovik": {
+   "cell": [
+    216,
+    165
+   ],
+   "origin": [
+    93.6,
+    151.2
+   ],
+   "anims": {
+    "idle": {
+     "frames": 8,
+     "fps": 7,
+     "loop": true,
+     "cols": 8,
+     "rows": 1,
+     "variants": [
+      "noarm",
+      "nohead"
+     ]
+    },
+    "move": {
+     "frames": 8,
+     "fps": 10,
+     "loop": true,
+     "cols": 8,
+     "rows": 1,
+     "variants": [
+      "noarm",
+      "nohead"
+     ]
+    },
+    "call": {
+     "frames": 6,
+     "fps": 9,
+     "loop": false,
+     "cols": 6,
+     "rows": 1,
+     "variants": [
+      "noarm",
+      "nohead"
+     ]
+    },
+    "vanish": {
+     "frames": 6,
+     "fps": 14,
+     "loop": false,
+     "cols": 6,
+     "rows": 1,
+     "variants": []
+    },
+    "appear": {
+     "frames": 6,
+     "fps": 12,
+     "loop": false,
+     "cols": 6,
+     "rows": 1,
+     "variants": [
+      "noarm",
+      "nohead"
+     ]
+    },
+    "windup": {
+     "frames": 4,
+     "fps": 9,
+     "loop": false,
+     "cols": 4,
+     "rows": 1,
+     "variants": [
+      "noarm",
+      "nohead"
+     ]
+    },
+    "attack": {
+     "frames": 5,
+     "fps": 18,
+     "loop": false,
+     "cols": 5,
+     "rows": 1,
+     "variants": [
+      "noarm",
+      "nohead"
+     ]
+    },
+    "hurt": {
+     "frames": 3,
+     "fps": 12,
+     "loop": false,
+     "cols": 3,
+     "rows": 1,
+     "variants": [
+      "noarm",
+      "nohead"
+     ]
+    },
+    "death": {
+     "frames": 8,
+     "fps": 10,
+     "loop": false,
+     "cols": 8,
+     "rows": 1,
+     "variants": []
+    },
+    "death_sever_arm": {
+     "frames": 8,
+     "fps": 10,
+     "loop": false,
+     "cols": 8,
+     "rows": 1,
+     "variants": []
+    },
+    "death_sever_head": {
+     "frames": 8,
+     "fps": 10,
+     "loop": false,
+     "cols": 8,
+     "rows": 1,
+     "variants": []
+    }
+   },
+   "parts": {
+    "arm": {
+     "file": "kladovik_part_arm.png",
+     "pivot": [
+      10.5,
+      2.2
+     ],
+     "size": [
+      21,
+      28
+     ]
+    },
+    "head": {
+     "file": "kladovik_part_head.png",
+     "pivot": [
+      27.0,
+      38.7
+     ],
+     "size": [
+      54,
+      43
+     ]
+    }
+   },
+   "states": {
+    "walk": {
+     "anim": "idle",
+     "moving": "move"
+    },
+    "call": {
+     "anim": "call",
+     "k": "call"
+    },
+    "gone": {
+     "anim": "vanish",
+     "k": "gone"
+    },
+    "appear": {
+     "anim": "appear",
+     "k": "appear"
+    },
+    "swipe": {
+     "anim": "attack",
+     "k": "swipe_time"
+    },
+    "recover": {
+     "anim": "idle"
+    },
+    "debt_w": {
+     "anim": "call",
+     "k": "debt_w"
+    },
+    "keys_w": {
+     "anim": "windup",
+     "k": "keys_w"
+    }
+   },
+   "base": "ringer"
+  },
+  "statue": {
+   "cell": [
+    252,
+    288
+   ],
+   "origin": [
+    108.0,
+    273.6
+   ],
+   "anims": {
+    "idle": {
+     "frames": 8,
+     "fps": 6,
+     "loop": true,
+     "cols": 8,
+     "rows": 1,
+     "variants": [
+      "noarm",
+      "nohead"
+     ]
+    },
+    "move": {
+     "frames": 8,
+     "fps": 8,
+     "loop": true,
+     "cols": 8,
+     "rows": 1,
+     "variants": [
+      "noarm",
+      "nohead"
+     ]
+    },
+    "windup": {
+     "frames": 5,
+     "fps": 8,
+     "loop": false,
+     "cols": 5,
+     "rows": 1,
+     "variants": [
+      "noarm",
+      "nohead"
+     ]
+    },
+    "attack": {
+     "frames": 5,
+     "fps": 16,
+     "loop": false,
+     "cols": 5,
+     "rows": 1,
+     "variants": [
+      "noarm",
+      "nohead"
+     ]
+    },
+    "slam_end": {
+     "frames": 6,
+     "fps": 8,
+     "loop": false,
+     "cols": 6,
+     "rows": 1,
+     "variants": [
+      "noarm",
+      "nohead"
+     ]
+    },
+    "poke_wind": {
+     "frames": 4,
+     "fps": 8,
+     "loop": false,
+     "cols": 4,
+     "rows": 1,
+     "variants": [
+      "noarm",
+      "nohead"
+     ]
+    },
+    "poke": {
+     "frames": 4,
+     "fps": 16,
+     "loop": false,
+     "cols": 4,
+     "rows": 1,
+     "variants": [
+      "noarm",
+      "nohead"
+     ]
+    },
+    "hurt": {
+     "frames": 3,
+     "fps": 12,
+     "loop": false,
+     "cols": 3,
+     "rows": 1,
+     "variants": [
+      "noarm",
+      "nohead"
+     ]
+    },
+    "death": {
+     "frames": 8,
+     "fps": 9,
+     "loop": false,
+     "cols": 8,
+     "rows": 1,
+     "variants": []
+    },
+    "death_sever_arm": {
+     "frames": 8,
+     "fps": 9,
+     "loop": false,
+     "cols": 8,
+     "rows": 1,
+     "variants": []
+    },
+    "death_sever_head": {
+     "frames": 8,
+     "fps": 9,
+     "loop": false,
+     "cols": 8,
+     "rows": 1,
+     "variants": []
+    }
+   },
+   "parts": {
+    "arm": {
+     "file": "statue_part_arm.png",
+     "pivot": [
+      9.5,
+      3.2
+     ],
+     "size": [
+      19,
+      40
+     ]
+    },
+    "head": {
+     "file": "statue_part_head.png",
+     "pivot": [
+      16.5,
+      45.9
+     ],
+     "size": [
+      33,
+      51
+     ]
+    }
+   },
+   "states": {
+    "walk": {
+     "anim": "idle",
+     "moving": "move"
+    },
+    "slam_wind": {
+     "anim": "windup",
+     "k": "slam_wind"
+    },
+    "slam": {
+     "anim": "attack",
+     "k": "slam_time",
+     "after": "slam_end"
+    },
+    "poke_wind": {
+     "anim": "poke_wind",
+     "k": "poke_wind"
+    },
+    "poke": {
+     "anim": "poke",
+     "k": "poke_time"
+    },
+    "recover": {
+     "anim": "idle"
+    },
+    "frozen": {
+     "anim": "idle"
+    }
+   },
+   "fx": {
+    "spike": {
+     "cell": [
+      43,
+      75
+     ],
+     "frames": 3,
+     "origin": [
+      21.5,
+      72.0
+     ],
+     "file": "karachun_spike.png",
+     "size": [
+      129,
+      75
+     ]
+    }
+   },
+   "base": "karachun"
+  },
+  "kostnik": {
+   "cell": [
+    147,
+    126
+   ],
+   "origin": [
+    72.0,
+    108.0
+   ],
+   "anims": {
+    "idle": {
+     "frames": 6,
+     "fps": 7,
+     "loop": true,
+     "cols": 6,
+     "rows": 1,
+     "variants": [
+      "nohead"
+     ]
+    },
+    "move": {
+     "frames": 8,
+     "fps": 12,
+     "loop": true,
+     "cols": 8,
+     "rows": 1,
+     "variants": [
+      "nohead"
+     ]
+    },
+    "burrow": {
+     "frames": 6,
+     "fps": 12,
+     "loop": false,
+     "cols": 6,
+     "rows": 1,
+     "variants": [
+      "nohead"
+     ]
+    },
+    "under": {
+     "frames": 4,
+     "fps": 10,
+     "loop": true,
+     "cols": 4,
+     "rows": 1,
+     "variants": []
+    },
+    "windup": {
+     "frames": 5,
+     "fps": 9,
+     "loop": false,
+     "cols": 5,
+     "rows": 1,
+     "variants": []
+    },
+    "attack": {
+     "frames": 5,
+     "fps": 16,
+     "loop": false,
+     "cols": 5,
+     "rows": 1,
+     "variants": [
+      "nohead"
+     ]
+    },
+    "hurt": {
+     "frames": 3,
+     "fps": 12,
+     "loop": false,
+     "cols": 3,
+     "rows": 1,
+     "variants": [
+      "nohead"
+     ]
+    },
+    "death": {
+     "frames": 8,
+     "fps": 10,
+     "loop": false,
+     "cols": 8,
+     "rows": 1,
+     "variants": []
+    },
+    "death_sever_head": {
+     "frames": 8,
+     "fps": 10,
+     "loop": false,
+     "cols": 8,
+     "rows": 1,
+     "variants": []
+    }
+   },
+   "parts": {
+    "head": {
+     "file": "kostnik_part_head.png",
+     "pivot": [
+      10.5,
+      21.6
+     ],
+     "size": [
+      21,
+      24
+     ]
+    }
+   },
+   "states": {
+    "walk": {
+     "anim": "idle",
+     "moving": "move"
+    },
+    "dig": {
+     "anim": "burrow",
+     "k": "dig"
+    },
+    "under": {
+     "anim": "under"
+    },
+    "rise_w": {
+     "anim": "windup",
+     "k": "rise_w"
+    },
+    "burst": {
+     "anim": "attack",
+     "k": "burst_time"
+    },
+    "recover": {
+     "anim": "idle"
+    },
+    "pile": {
+     "anim": "death"
+    },
+    "rise": {
+     "anim": "burrow",
+     "k": "rise_time"
+    },
+    "swing_w": {
+     "anim": "windup",
+     "k": "swing_w"
+    },
+    "swing": {
+     "anim": "attack",
+     "k": "swing_time"
+    }
+   },
+   "base": "rootling"
+  },
+  "koschei": {
+   "cell": [
+    502,
+    540
+   ],
+   "origin": [
+    251.0,
+    490.0
+   ],
+   "anims": {
+    "idle": {
+     "frames": 6,
+     "fps": 6,
+     "loop": true,
+     "cols": 6,
+     "rows": 1,
+     "variants": [
+      "rage"
+     ]
+    },
+    "move": {
+     "frames": 6,
+     "fps": 8,
+     "loop": true,
+     "cols": 6,
+     "rows": 1,
+     "variants": [
+      "rage"
+     ]
+    },
+    "breath_w": {
+     "frames": 6,
+     "fps": 8,
+     "loop": false,
+     "cols": 6,
+     "rows": 1,
+     "variants": [
+      "rage"
+     ]
+    },
+    "breath": {
+     "frames": 6,
+     "fps": 10,
+     "loop": false,
+     "cols": 6,
+     "rows": 1,
+     "variants": [
+      "rage"
+     ]
+    },
+    "spears_w": {
+     "frames": 6,
+     "fps": 8,
+     "loop": false,
+     "cols": 6,
+     "rows": 1,
+     "variants": [
+      "rage"
+     ]
+    },
+    "spears": {
+     "frames": 4,
+     "fps": 12,
+     "loop": false,
+     "cols": 4,
+     "rows": 1,
+     "variants": [
+      "rage"
+     ]
+    },
+    "scythe_w": {
+     "frames": 6,
+     "fps": 8,
+     "loop": false,
+     "cols": 6,
+     "rows": 1,
+     "variants": [
+      "rage"
+     ]
+    },
+    "scythe": {
+     "frames": 4,
+     "fps": 16,
+     "loop": false,
+     "cols": 4,
+     "rows": 1,
+     "variants": [
+      "rage"
+     ]
+    },
+    "dive_w": {
+     "frames": 6,
+     "fps": 8,
+     "loop": false,
+     "cols": 6,
+     "rows": 1,
+     "variants": [
+      "rage"
+     ]
+    },
+    "dive": {
+     "frames": 4,
+     "fps": 10,
+     "loop": true,
+     "cols": 4,
+     "rows": 1,
+     "variants": [
+      "rage"
+     ]
+    },
+    "stuck": {
+     "frames": 4,
+     "fps": 6,
+     "loop": true,
+     "cols": 4,
+     "rows": 1,
+     "variants": [
+      "rage"
+     ]
+    },
+    "unstick": {
+     "frames": 4,
+     "fps": 10,
+     "loop": false,
+     "cols": 4,
+     "rows": 1,
+     "variants": [
+      "rage"
+     ]
+    },
+    "mirror_w": {
+     "frames": 6,
+     "fps": 8,
+     "loop": false,
+     "cols": 6,
+     "rows": 1,
+     "variants": [
+      "rage"
+     ]
+    },
+    "summon_w": {
+     "frames": 6,
+     "fps": 8,
+     "loop": false,
+     "cols": 6,
+     "rows": 1,
+     "variants": [
+      "rage"
+     ]
+    },
+    "summon": {
+     "frames": 4,
+     "fps": 10,
+     "loop": false,
+     "cols": 4,
+     "rows": 1,
+     "variants": [
+      "rage"
+     ]
+    },
+    "roar": {
+     "frames": 6,
+     "fps": 8,
+     "loop": false,
+     "cols": 6,
+     "rows": 1,
+     "variants": []
+    },
+    "hurt": {
+     "frames": 3,
+     "fps": 12,
+     "loop": false,
+     "cols": 3,
+     "rows": 1,
+     "variants": [
+      "rage"
+     ]
+    },
+    "intro": {
+     "frames": 6,
+     "fps": 6,
+     "loop": false,
+     "cols": 6,
+     "rows": 1,
+     "variants": []
+    },
+    "death": {
+     "frames": 8,
+     "fps": 4,
+     "loop": false,
+     "cols": 8,
+     "rows": 1,
+     "variants": []
+    },
+    "dash_w": {
+     "frames": 6,
+     "fps": 8,
+     "loop": false,
+     "cols": 6,
+     "rows": 1,
+     "variants": []
+    },
+    "dash": {
+     "frames": 4,
+     "fps": 12,
+     "loop": true,
+     "cols": 4,
+     "rows": 1,
+     "variants": []
+    },
+    "teleport": {
+     "fps": 8,
+     "loop": false,
+     "variants": [
+      "rage"
+     ],
+     "frames": 6,
+     "cols": 6,
+     "rows": 1
+    }
+   },
+   "parts": {},
+   "states": {
+    "idle": {
+     "anim": "idle",
+     "moving": "move"
+    },
+    "breath_w": {
+     "anim": "breath_w",
+     "k": "breath_wind"
+    },
+    "breath": {
+     "anim": "breath"
+    },
+    "spears_w": {
+     "anim": "spears_w",
+     "k": "spears_wind",
+     "after": "spears"
+    },
+    "scythe_w": {
+     "anim": "scythe_w",
+     "k": "scythe_wind"
+    },
+    "scythe": {
+     "anim": "scythe",
+     "k": "scythe_time"
+    },
+    "dive_w": {
+     "anim": "dive_w",
+     "k": "dive_wind"
+    },
+    "dive": {
+     "anim": "dive"
+    },
+    "stuck": {
+     "anim": "stuck",
+     "after": "unstick"
+    },
+    "mirror_w": {
+     "anim": "mirror_w",
+     "k": "mirror_wind"
+    },
+    "summon_w": {
+     "anim": "summon_w",
+     "k": "summon_wind",
+     "after": "summon"
+    },
+    "roar": {
+     "anim": "roar",
+     "k": "roar_time"
+    },
+    "dash_w": {
+     "anim": "dash_w",
+     "k": "p3_dash_warn"
+    },
+    "dash": {
+     "anim": "dash"
+    },
+    "nv_w": {
+     "anim": "summon_w"
+    },
+    "nv_dash_w": {
+     "anim": "dash_w"
+    },
+    "nv_dash": {
+     "anim": "dash"
+    },
+    "nv_dash_gap": {
+     "anim": "idle"
+    },
+    "nv_tele": {
+     "anim": "teleport"
+    },
+    "nv_volley": {
+     "anim": "spears"
+    },
+    "nv_walls": {
+     "anim": "summon"
+    },
+    "nv_egg": {
+     "anim": "roar"
+    },
+    "nv_needle": {
+     "anim": "roar"
+    },
+    "nv_mirror": {
+     "anim": "mirror_w"
+    },
+    "nv_spent": {
+     "anim": "stuck"
+    },
+    "nv_stagger": {
+     "anim": "stuck"
+    },
+    "ng_w": {
+     "anim": "summon_w"
+    },
+    "ng_tide": {
+     "anim": "roar"
+    },
+    "nv_breath": {
+     "anim": "breath"
+    },
+    "nv_inhale": {
+     "anim": "breath_w"
+    },
+    "nv_dive": {
+     "anim": "dive"
+    },
+    "nv_rise": {
+     "anim": "dive_w"
+    },
+    "nv_stuck": {
+     "anim": "stuck",
+     "after": "unstick"
+    },
+    "nv_glide": {
+     "anim": "move"
+    },
+    "nv_glide_w": {
+     "anim": "scythe_w"
+    },
+    "nv_forest": {
+     "anim": "summon"
+    },
+    "lunge": {
+     "anim": "scythe"
+    },
+    "teleport": {
+     "anim": "teleport"
+    }
+   },
+   "intro": "intro",
+   "base": "morena"
+  }
+ }
+}

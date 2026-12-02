@@ -1,0 +1,67 @@
+{
+  "_note": "Lessons (review P0-10; И-2: assets/data/unlock_flow.json picks which steps a run teaches, by the mechanics open): one at a time on the HUD, each done by doing it. {key} = the current binding (Settings). Read by TutorialRules / TutorialHint.",
+  "step_timeout": 25.0,
+  "done_show": 0.9,
+  "hint_y": 210,
+  "steps": [
+    {
+      "id": "jump",
+      "action": "jump",
+      "text": "{key} — прыжок",
+      "done": [
+        "jump"
+      ]
+    },
+    {
+      "id": "strike",
+      "action": "strike",
+      "text": "{key} — удар",
+      "done": [
+        "swing"
+      ]
+    },
+    {
+      "id": "dash",
+      "action": "dash",
+      "text": "{key} — перекат: сквозь удар и снаряд",
+      "done": [
+        "dash",
+        "roll"
+      ]
+    },
+    {
+      "id": "parry",
+      "action": "parry",
+      "text": "{key} в миг удара врага — парирование",
+      "done": [
+        "parry"
+      ]
+    },
+    {
+      "id": "sub",
+      "action": "sub",
+      "text": "{key} — доп. оружие (подбери его или купи у Потапа)",
+      "done": [
+        "sub"
+      ]
+    },
+    {
+      "id": "flare",
+      "action": "flare",
+      "text": "Круг Вспышки полон — {key}: Вспышка",
+      "done": [
+        "flare"
+      ],
+      "needs_full": true
+    }
+  ],
+  "_note_context": "UX-6: a lesson undone after its second timeout waits in pending_context and comes back on its trigger: windup_near = an enemy starts a wind-up closer than context_range px, shot_incoming = a hostile shot flies at the hero. Once a room, context_max_shows times, each show context_show s. It stays in the pause «Приёмы».",
+  "context": {
+    "parry": "windup_near",
+    "sever": "windup_near",
+    "dash": "shot_incoming"
+  },
+  "context_range": 200,
+  "context_max_shows": 3,
+  "context_show": 5.0
+}

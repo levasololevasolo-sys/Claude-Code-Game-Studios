@@ -1,0 +1,56 @@
+; Engine configuration file.
+; Pinned by /setup-engine: Godot 4.7 (docs/engine-reference/godot/VERSION.md).
+
+config_version=5
+
+[application]
+
+config/name="Chur: Last Light of Nav"
+config/features=PackedStringArray("4.7", "Forward Plus")
+; The game was called «Nav» until 2026-11-30. user:// stays in the old folder
+; (%APPDATA%/Godot/app_userdata/Nav) so the rename keeps every save and setting.
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Godot/app_userdata/Nav"
+run/main_scene="res://scenes/main.tscn"
+run/flush_stdout_on_print=true
+config/icon="res://assets/branding/app_icon.png"
+run/boot_splash/bg_color=Color(0.04, 0.03, 0.08, 1)
+run/boot_splash/show_image=true
+run/boot_splash/image="res://assets/branding/boot_splash.png"
+run/boot_splash/fullsize=true
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[navi]
+
+art/hero_art="drawn"
+art/enemy_art="drawn"
+art/look="moon"
+levels/mode="graph"
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+
+[autoload]
+
+Tune="*res://src/core/tune.gd"
+Events="*res://src/core/events.gd"
+Game="*res://src/core/game.gd"
+Audio="*res://src/core/audio.gd"
+Settings="*res://src/core/settings.gd"
+
+[gui]
+
+theme/custom_font="res://assets/fonts/ptserif/PTSerif-Bold.ttf"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg")

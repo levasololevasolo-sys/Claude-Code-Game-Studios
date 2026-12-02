@@ -1,0 +1,1466 @@
+{
+ "_note": "ТЗ-LO-01 «Кудель Пряхи» (src/meta/kudel_rules.gd). Task: {id, group, kind, args, reward, name, desc, name_en, desc_en}. kind: boss_beaten {boss, n} = meta.bosses[boss] >= n; host_beaten {host} = host in meta.hosts; navi_win {n} = Navi.wins_on(meta, k) > 0 for some k >= n (story.navi_wins keys); ash_win_body {body, ash} = extra.kudel.ash_body[body] >= ash (new store, written on a win: max(ash_body[body], story.ash), body = weapons.json[meta weapon at the win].body); lore_full {n} = count of meta.lore_level values == 3 >= n; duo_seen {n} = story.duos_seen.size() >= n; armor_tier {tier} = every one of the 5 meta.armor slots >= tier; daily_days {n} = extra.daily.size() >= n. reward: {type: embers|fern|res|line|rushnik, n, id}: res id = MetaState.res key, line id = dialogue key (see lines), rushnik id = rushnik[].id. fern after the tree is bought = n × navi_legacy.json embers.overflow_embers. Group open: from_runs <= meta.runs, plus open.wins <= meta.wins, plus open.ash_cap (Ash.cap(...) > 0). List order = show order inside a group; at most visible_ahead undone tasks per group are shown. grudge_settled is not used: its counter does not exist (kudel-notes.md). rushnik[].colors: ground then motif colours, read by the run towel (RunTowel.draw pattern); look is the artist brief.",
+ "version": 1,
+ "visible_ahead": 3,
+ "ash_steps": [
+  4,
+  8,
+  12,
+  16,
+  20,
+  24
+ ],
+ "bodies": {
+  "blade": {
+   "name": "меч",
+   "with": "мечом",
+   "name_en": "sword"
+  },
+  "spear": {
+   "name": "копьё",
+   "with": "копьём",
+   "name_en": "spear"
+  },
+  "sickles": {
+   "name": "серпы",
+   "with": "серпами",
+   "name_en": "sickles"
+  },
+  "hammer": {
+   "name": "молот",
+   "with": "молотом",
+   "name_en": "hammer"
+  },
+  "staff": {
+   "name": "шест",
+   "with": "шестом",
+   "name_en": "staff"
+  }
+ },
+ "groups": {
+  "hosts": {
+   "name": "Хозяева",
+   "name_en": "Masters",
+   "from_runs": 0
+  },
+  "turns": {
+   "name": "Витки",
+   "name_en": "Turns",
+   "from_runs": 0,
+   "open": {
+    "wins": 1
+   }
+  },
+  "ash": {
+   "name": "Пепел",
+   "name_en": "Ash",
+   "from_runs": 0,
+   "open": {
+    "ash_cap": true
+   }
+  },
+  "chronicle": {
+   "name": "Летопись",
+   "name_en": "Chronicle",
+   "from_runs": 3
+  },
+  "outpost": {
+   "name": "Застава",
+   "name_en": "Outpost",
+   "from_runs": 4
+  }
+ },
+ "list": [
+  {
+   "id": "boss_kikimora_1",
+   "group": "hosts",
+   "kind": "boss_beaten",
+   "args": {
+    "boss": "kikimora",
+    "n": 1
+   },
+   "reward": {
+    "type": "embers",
+    "n": 80
+   },
+   "name": "Тина светлеет",
+   "desc": "Одолей Кикимору Болотную.",
+   "name_en": "The Weed Clears",
+   "desc_en": "Defeat Kikimora of the Bog."
+  },
+  {
+   "id": "boss_likho_1",
+   "group": "hosts",
+   "kind": "boss_beaten",
+   "args": {
+    "boss": "likho",
+    "n": 1
+   },
+   "reward": {
+    "type": "embers",
+    "n": 120
+   },
+   "name": "Разбудил Лихо",
+   "desc": "Одолей Лихо Одноглазое.",
+   "name_en": "Woke Likho",
+   "desc_en": "Defeat One-Eyed Likho."
+  },
+  {
+   "id": "boss_yaga_1",
+   "group": "hosts",
+   "kind": "boss_beaten",
+   "args": {
+    "boss": "yaga",
+    "n": 1
+   },
+   "reward": {
+    "type": "rushnik",
+    "id": "r01"
+   },
+   "name": "Не съела",
+   "desc": "Одолей Бабу Ягу в Тёмном бору.",
+   "name_en": "Not Eaten",
+   "desc_en": "Defeat Baba Yaga in the Dark Pinewood."
+  },
+  {
+   "id": "boss_morena_1",
+   "group": "hosts",
+   "kind": "boss_beaten",
+   "args": {
+    "boss": "morena",
+    "n": 1
+   },
+   "reward": {
+    "type": "embers",
+    "n": 160
+   },
+   "name": "Кто-то помнит весну",
+   "desc": "Одолей Морену.",
+   "name_en": "Someone Remembers Spring",
+   "desc_en": "Defeat Morena."
+  },
+  {
+   "id": "boss_gorynych_1",
+   "group": "hosts",
+   "kind": "boss_beaten",
+   "args": {
+    "boss": "gorynych",
+    "n": 1
+   },
+   "reward": {
+    "type": "res",
+    "id": "cinder",
+    "n": 20
+   },
+   "name": "Мост отпущен",
+   "desc": "Одолей Змея Горыныча на Калиновом мосту.",
+   "name_en": "The Bridge Let Go",
+   "desc_en": "Defeat Zmey Gorynych on the Kalinov Bridge."
+  },
+  {
+   "id": "boss_koschei_1",
+   "group": "hosts",
+   "kind": "boss_beaten",
+   "args": {
+    "boss": "koschei",
+    "n": 1
+   },
+   "reward": {
+    "type": "line",
+    "id": "dolya_kudel_l01"
+   },
+   "name": "Смерть на конце иглы",
+   "desc": "Одолей Кощея Бессмертного.",
+   "name_en": "Death on the Needle's Point",
+   "desc_en": "Defeat Koschei the Deathless."
+  },
+  {
+   "id": "boss_kikimora_3",
+   "group": "hosts",
+   "kind": "boss_beaten",
+   "args": {
+    "boss": "kikimora",
+    "n": 3
+   },
+   "reward": {
+    "type": "res",
+    "id": "gears",
+    "n": 20
+   },
+   "name": "Опять натоптал",
+   "desc": "Одолей Кикимору 3 раза.",
+   "name_en": "Muddy Boots Again",
+   "desc_en": "Defeat Kikimora 3 times."
+  },
+  {
+   "id": "boss_likho_3",
+   "group": "hosts",
+   "kind": "boss_beaten",
+   "args": {
+    "boss": "likho",
+    "n": 3
+   },
+   "reward": {
+    "type": "res",
+    "id": "bronze",
+    "n": 20
+   },
+   "name": "Не буди",
+   "desc": "Одолей Лихо 3 раза.",
+   "name_en": "Let It Sleep",
+   "desc_en": "Defeat Likho 3 times."
+  },
+  {
+   "id": "boss_morena_3",
+   "group": "hosts",
+   "kind": "boss_beaten",
+   "args": {
+    "boss": "morena",
+    "n": 3
+   },
+   "reward": {
+    "type": "res",
+    "id": "pearls",
+    "n": 20
+   },
+   "name": "Опять живой",
+   "desc": "Одолей Морену 3 раза.",
+   "name_en": "Alive Again",
+   "desc_en": "Defeat Morena 3 times."
+  },
+  {
+   "id": "boss_gorynych_3",
+   "group": "hosts",
+   "kind": "boss_beaten",
+   "args": {
+    "boss": "gorynych",
+    "n": 3
+   },
+   "reward": {
+    "type": "rushnik",
+    "id": "r02"
+   },
+   "name": "Считать умею",
+   "desc": "Одолей Змея Горыныча 3 раза.",
+   "name_en": "I Can Count",
+   "desc_en": "Defeat Zmey Gorynych 3 times."
+  },
+  {
+   "id": "boss_koschei_3",
+   "group": "hosts",
+   "kind": "boss_beaten",
+   "args": {
+    "boss": "koschei",
+    "n": 3
+   },
+   "reward": {
+    "type": "res",
+    "id": "gold",
+    "n": 20
+   },
+   "name": "Ненадолго бессмертный",
+   "desc": "Одолей Кощея 3 раза.",
+   "name_en": "Deathless, Briefly",
+   "desc_en": "Defeat Koschei 3 times."
+  },
+  {
+   "id": "boss_kikimora_10",
+   "group": "hosts",
+   "kind": "boss_beaten",
+   "args": {
+    "boss": "kikimora",
+    "n": 10
+   },
+   "reward": {
+    "type": "rushnik",
+    "id": "r03"
+   },
+   "name": "Вешки не тронет",
+   "desc": "Одолей Кикимору 10 раз.",
+   "name_en": "She Leaves the Markers",
+   "desc_en": "Defeat Kikimora 10 times."
+  },
+  {
+   "id": "boss_likho_10",
+   "group": "hosts",
+   "kind": "boss_beaten",
+   "args": {
+    "boss": "likho",
+    "n": 10
+   },
+   "reward": {
+    "type": "line",
+    "id": "dolya_kudel_l02"
+   },
+   "name": "Слышно с края леса",
+   "desc": "Одолей Лихо 10 раз.",
+   "name_en": "Heard From the Forest's Edge",
+   "desc_en": "Defeat Likho 10 times."
+  },
+  {
+   "id": "boss_morena_10",
+   "group": "hosts",
+   "kind": "boss_beaten",
+   "args": {
+    "boss": "morena",
+    "n": 10
+   },
+   "reward": {
+    "type": "embers",
+    "n": 300
+   },
+   "name": "Зима кончается",
+   "desc": "Одолей Морену 10 раз.",
+   "name_en": "Winter Ends",
+   "desc_en": "Defeat Morena 10 times."
+  },
+  {
+   "id": "boss_gorynych_10",
+   "group": "hosts",
+   "kind": "boss_beaten",
+   "args": {
+    "boss": "gorynych",
+    "n": 10
+   },
+   "reward": {
+    "type": "res",
+    "id": "cinder",
+    "n": 40
+   },
+   "name": "Голов не меньше",
+   "desc": "Одолей Змея Горыныча 10 раз.",
+   "name_en": "No Fewer Heads",
+   "desc_en": "Defeat Zmey Gorynych 10 times."
+  },
+  {
+   "id": "boss_koschei_10",
+   "group": "hosts",
+   "kind": "boss_beaten",
+   "args": {
+    "boss": "koschei",
+    "n": 10
+   },
+   "reward": {
+    "type": "rushnik",
+    "id": "r04"
+   },
+   "name": "Казна без костей",
+   "desc": "Одолей Кощея 10 раз.",
+   "name_en": "A Treasury Short of Bones",
+   "desc_en": "Defeat Koschei 10 times."
+  },
+  {
+   "id": "host_vodyanoy",
+   "group": "hosts",
+   "kind": "host_beaten",
+   "args": {
+    "host": "vodyanoy"
+   },
+   "reward": {
+    "type": "embers",
+    "n": 100
+   },
+   "name": "Печать Водяного",
+   "desc": "Одолей Водяного за опасной дверью Топи.",
+   "name_en": "Vodyanoy's Seal",
+   "desc_en": "Defeat Vodyanoy behind the dangerous door of the Bog."
+  },
+  {
+   "id": "host_leshy",
+   "group": "hosts",
+   "kind": "host_beaten",
+   "args": {
+    "host": "leshy"
+   },
+   "reward": {
+    "type": "res",
+    "id": "bronze",
+    "n": 15
+   },
+   "name": "Печать Лешего",
+   "desc": "Одолей Лешего за опасной дверью Тёмного бора.",
+   "name_en": "Leshy's Seal",
+   "desc_en": "Defeat Leshy behind the dangerous door of the Dark Pinewood."
+  },
+  {
+   "id": "host_metelitsa",
+   "group": "hosts",
+   "kind": "host_beaten",
+   "args": {
+    "host": "metelitsa"
+   },
+   "reward": {
+    "type": "res",
+    "id": "pearls",
+    "n": 15
+   },
+   "name": "Печать Метелицы",
+   "desc": "Одолей Метелицу за опасной дверью Царства Морены.",
+   "name_en": "Metelitsa's Seal",
+   "desc_en": "Defeat Metelitsa behind the dangerous door of Morena's Realm."
+  },
+  {
+   "id": "host_solovey",
+   "group": "hosts",
+   "kind": "host_beaten",
+   "args": {
+    "host": "solovey"
+   },
+   "reward": {
+    "type": "line",
+    "id": "dolya_kudel_l03"
+   },
+   "name": "Печать Соловья",
+   "desc": "Одолей Соловья-разбойника за опасной дверью Калинова моста.",
+   "name_en": "Solovey's Seal",
+   "desc_en": "Defeat Solovey the Robber behind the dangerous door of the Kalinov Bridge."
+  },
+  {
+   "id": "host_viy",
+   "group": "hosts",
+   "kind": "host_beaten",
+   "args": {
+    "host": "viy"
+   },
+   "reward": {
+    "type": "res",
+    "id": "cores",
+    "n": 2
+   },
+   "name": "Печать Вия",
+   "desc": "Одолей Вия за опасной дверью Кощеева царства.",
+   "name_en": "Viy's Seal",
+   "desc_en": "Defeat Viy behind the dangerous door of Koschei's Realm."
+  },
+  {
+   "id": "navi_1",
+   "group": "turns",
+   "kind": "navi_win",
+   "args": {
+    "n": 1
+   },
+   "reward": {
+    "type": "embers",
+    "n": 150
+   },
+   "name": "Первый виток",
+   "desc": "Победи на витке Нави 1 или выше.",
+   "name_en": "First Turn",
+   "desc_en": "Win on Navi Turn 1 or higher."
+  },
+  {
+   "id": "navi_2",
+   "group": "turns",
+   "kind": "navi_win",
+   "args": {
+    "n": 2
+   },
+   "reward": {
+    "type": "rushnik",
+    "id": "r05"
+   },
+   "name": "Второй виток",
+   "desc": "Победи на витке Нави 2 или выше.",
+   "name_en": "Second Turn",
+   "desc_en": "Win on Navi Turn 2 or higher."
+  },
+  {
+   "id": "navi_3",
+   "group": "turns",
+   "kind": "navi_win",
+   "args": {
+    "n": 3
+   },
+   "reward": {
+    "type": "line",
+    "id": "dolya_kudel_l04"
+   },
+   "name": "Третий виток",
+   "desc": "Победи на витке Нави 3 или выше.",
+   "name_en": "Third Turn",
+   "desc_en": "Win on Navi Turn 3 or higher."
+  },
+  {
+   "id": "navi_5",
+   "group": "turns",
+   "kind": "navi_win",
+   "args": {
+    "n": 5
+   },
+   "reward": {
+    "type": "embers",
+    "n": 200
+   },
+   "name": "Пятый виток",
+   "desc": "Победи на витке Нави 5 или выше.",
+   "name_en": "Fifth Turn",
+   "desc_en": "Win on Navi Turn 5 or higher."
+  },
+  {
+   "id": "navi_7",
+   "group": "turns",
+   "kind": "navi_win",
+   "args": {
+    "n": 7
+   },
+   "reward": {
+    "type": "res",
+    "id": "gold",
+    "n": 30
+   },
+   "name": "Седьмой виток",
+   "desc": "Победи на витке Нави 7 или выше.",
+   "name_en": "Seventh Turn",
+   "desc_en": "Win on Navi Turn 7 or higher."
+  },
+  {
+   "id": "navi_10",
+   "group": "turns",
+   "kind": "navi_win",
+   "args": {
+    "n": 10
+   },
+   "reward": {
+    "type": "rushnik",
+    "id": "r06"
+   },
+   "name": "Десятый виток",
+   "desc": "Победи на витке Нави 10 или выше.",
+   "name_en": "Tenth Turn",
+   "desc_en": "Win on Navi Turn 10 or higher."
+  },
+  {
+   "id": "ash_blade_4",
+   "group": "ash",
+   "kind": "ash_win_body",
+   "args": {
+    "body": "blade",
+    "ash": 4
+   },
+   "reward": {
+    "type": "fern",
+    "n": 1
+   },
+   "name": "Пепел 4: меч",
+   "desc": "Победи с мечом основным оружием под обетами Пепла на 4 очка или больше.",
+   "name_en": "Ash 4: sword",
+   "desc_en": "Win with a sword as your main weapon under Ash vows worth 4 points or more."
+  },
+  {
+   "id": "ash_spear_4",
+   "group": "ash",
+   "kind": "ash_win_body",
+   "args": {
+    "body": "spear",
+    "ash": 4
+   },
+   "reward": {
+    "type": "fern",
+    "n": 1
+   },
+   "name": "Пепел 4: копьё",
+   "desc": "Победи с копьём основным оружием под обетами Пепла на 4 очка или больше.",
+   "name_en": "Ash 4: spear",
+   "desc_en": "Win with a spear as your main weapon under Ash vows worth 4 points or more."
+  },
+  {
+   "id": "ash_sickles_4",
+   "group": "ash",
+   "kind": "ash_win_body",
+   "args": {
+    "body": "sickles",
+    "ash": 4
+   },
+   "reward": {
+    "type": "fern",
+    "n": 1
+   },
+   "name": "Пепел 4: серпы",
+   "desc": "Победи с серпами основным оружием под обетами Пепла на 4 очка или больше.",
+   "name_en": "Ash 4: sickles",
+   "desc_en": "Win with sickles as your main weapon under Ash vows worth 4 points or more."
+  },
+  {
+   "id": "ash_hammer_4",
+   "group": "ash",
+   "kind": "ash_win_body",
+   "args": {
+    "body": "hammer",
+    "ash": 4
+   },
+   "reward": {
+    "type": "fern",
+    "n": 1
+   },
+   "name": "Пепел 4: молот",
+   "desc": "Победи с молотом основным оружием под обетами Пепла на 4 очка или больше.",
+   "name_en": "Ash 4: hammer",
+   "desc_en": "Win with a hammer as your main weapon under Ash vows worth 4 points or more."
+  },
+  {
+   "id": "ash_staff_4",
+   "group": "ash",
+   "kind": "ash_win_body",
+   "args": {
+    "body": "staff",
+    "ash": 4
+   },
+   "reward": {
+    "type": "fern",
+    "n": 1
+   },
+   "name": "Пепел 4: шест",
+   "desc": "Победи с шестом основным оружием под обетами Пепла на 4 очка или больше.",
+   "name_en": "Ash 4: staff",
+   "desc_en": "Win with a staff as your main weapon under Ash vows worth 4 points or more."
+  },
+  {
+   "id": "ash_blade_8",
+   "group": "ash",
+   "kind": "ash_win_body",
+   "args": {
+    "body": "blade",
+    "ash": 8
+   },
+   "reward": {
+    "type": "fern",
+    "n": 1
+   },
+   "name": "Пепел 8: меч",
+   "desc": "Победи с мечом основным оружием под обетами Пепла на 8 очков или больше.",
+   "name_en": "Ash 8: sword",
+   "desc_en": "Win with a sword as your main weapon under Ash vows worth 8 points or more."
+  },
+  {
+   "id": "ash_spear_8",
+   "group": "ash",
+   "kind": "ash_win_body",
+   "args": {
+    "body": "spear",
+    "ash": 8
+   },
+   "reward": {
+    "type": "fern",
+    "n": 1
+   },
+   "name": "Пепел 8: копьё",
+   "desc": "Победи с копьём основным оружием под обетами Пепла на 8 очков или больше.",
+   "name_en": "Ash 8: spear",
+   "desc_en": "Win with a spear as your main weapon under Ash vows worth 8 points or more."
+  },
+  {
+   "id": "ash_sickles_8",
+   "group": "ash",
+   "kind": "ash_win_body",
+   "args": {
+    "body": "sickles",
+    "ash": 8
+   },
+   "reward": {
+    "type": "fern",
+    "n": 1
+   },
+   "name": "Пепел 8: серпы",
+   "desc": "Победи с серпами основным оружием под обетами Пепла на 8 очков или больше.",
+   "name_en": "Ash 8: sickles",
+   "desc_en": "Win with sickles as your main weapon under Ash vows worth 8 points or more."
+  },
+  {
+   "id": "ash_hammer_8",
+   "group": "ash",
+   "kind": "ash_win_body",
+   "args": {
+    "body": "hammer",
+    "ash": 8
+   },
+   "reward": {
+    "type": "fern",
+    "n": 1
+   },
+   "name": "Пепел 8: молот",
+   "desc": "Победи с молотом основным оружием под обетами Пепла на 8 очков или больше.",
+   "name_en": "Ash 8: hammer",
+   "desc_en": "Win with a hammer as your main weapon under Ash vows worth 8 points or more."
+  },
+  {
+   "id": "ash_staff_8",
+   "group": "ash",
+   "kind": "ash_win_body",
+   "args": {
+    "body": "staff",
+    "ash": 8
+   },
+   "reward": {
+    "type": "fern",
+    "n": 1
+   },
+   "name": "Пепел 8: шест",
+   "desc": "Победи с шестом основным оружием под обетами Пепла на 8 очков или больше.",
+   "name_en": "Ash 8: staff",
+   "desc_en": "Win with a staff as your main weapon under Ash vows worth 8 points or more."
+  },
+  {
+   "id": "ash_blade_12",
+   "group": "ash",
+   "kind": "ash_win_body",
+   "args": {
+    "body": "blade",
+    "ash": 12
+   },
+   "reward": {
+    "type": "fern",
+    "n": 1
+   },
+   "name": "Пепел 12: меч",
+   "desc": "Победи с мечом основным оружием под обетами Пепла на 12 очков или больше.",
+   "name_en": "Ash 12: sword",
+   "desc_en": "Win with a sword as your main weapon under Ash vows worth 12 points or more."
+  },
+  {
+   "id": "ash_spear_12",
+   "group": "ash",
+   "kind": "ash_win_body",
+   "args": {
+    "body": "spear",
+    "ash": 12
+   },
+   "reward": {
+    "type": "fern",
+    "n": 1
+   },
+   "name": "Пепел 12: копьё",
+   "desc": "Победи с копьём основным оружием под обетами Пепла на 12 очков или больше.",
+   "name_en": "Ash 12: spear",
+   "desc_en": "Win with a spear as your main weapon under Ash vows worth 12 points or more."
+  },
+  {
+   "id": "ash_sickles_12",
+   "group": "ash",
+   "kind": "ash_win_body",
+   "args": {
+    "body": "sickles",
+    "ash": 12
+   },
+   "reward": {
+    "type": "fern",
+    "n": 1
+   },
+   "name": "Пепел 12: серпы",
+   "desc": "Победи с серпами основным оружием под обетами Пепла на 12 очков или больше.",
+   "name_en": "Ash 12: sickles",
+   "desc_en": "Win with sickles as your main weapon under Ash vows worth 12 points or more."
+  },
+  {
+   "id": "ash_hammer_12",
+   "group": "ash",
+   "kind": "ash_win_body",
+   "args": {
+    "body": "hammer",
+    "ash": 12
+   },
+   "reward": {
+    "type": "fern",
+    "n": 1
+   },
+   "name": "Пепел 12: молот",
+   "desc": "Победи с молотом основным оружием под обетами Пепла на 12 очков или больше.",
+   "name_en": "Ash 12: hammer",
+   "desc_en": "Win with a hammer as your main weapon under Ash vows worth 12 points or more."
+  },
+  {
+   "id": "ash_staff_12",
+   "group": "ash",
+   "kind": "ash_win_body",
+   "args": {
+    "body": "staff",
+    "ash": 12
+   },
+   "reward": {
+    "type": "fern",
+    "n": 1
+   },
+   "name": "Пепел 12: шест",
+   "desc": "Победи с шестом основным оружием под обетами Пепла на 12 очков или больше.",
+   "name_en": "Ash 12: staff",
+   "desc_en": "Win with a staff as your main weapon under Ash vows worth 12 points or more."
+  },
+  {
+   "id": "ash_blade_16",
+   "group": "ash",
+   "kind": "ash_win_body",
+   "args": {
+    "body": "blade",
+    "ash": 16
+   },
+   "reward": {
+    "type": "fern",
+    "n": 2
+   },
+   "name": "Пепел 16: меч",
+   "desc": "Победи с мечом основным оружием под обетами Пепла на 16 очков или больше.",
+   "name_en": "Ash 16: sword",
+   "desc_en": "Win with a sword as your main weapon under Ash vows worth 16 points or more."
+  },
+  {
+   "id": "ash_spear_16",
+   "group": "ash",
+   "kind": "ash_win_body",
+   "args": {
+    "body": "spear",
+    "ash": 16
+   },
+   "reward": {
+    "type": "fern",
+    "n": 2
+   },
+   "name": "Пепел 16: копьё",
+   "desc": "Победи с копьём основным оружием под обетами Пепла на 16 очков или больше.",
+   "name_en": "Ash 16: spear",
+   "desc_en": "Win with a spear as your main weapon under Ash vows worth 16 points or more."
+  },
+  {
+   "id": "ash_sickles_16",
+   "group": "ash",
+   "kind": "ash_win_body",
+   "args": {
+    "body": "sickles",
+    "ash": 16
+   },
+   "reward": {
+    "type": "fern",
+    "n": 2
+   },
+   "name": "Пепел 16: серпы",
+   "desc": "Победи с серпами основным оружием под обетами Пепла на 16 очков или больше.",
+   "name_en": "Ash 16: sickles",
+   "desc_en": "Win with sickles as your main weapon under Ash vows worth 16 points or more."
+  },
+  {
+   "id": "ash_hammer_16",
+   "group": "ash",
+   "kind": "ash_win_body",
+   "args": {
+    "body": "hammer",
+    "ash": 16
+   },
+   "reward": {
+    "type": "fern",
+    "n": 2
+   },
+   "name": "Пепел 16: молот",
+   "desc": "Победи с молотом основным оружием под обетами Пепла на 16 очков или больше.",
+   "name_en": "Ash 16: hammer",
+   "desc_en": "Win with a hammer as your main weapon under Ash vows worth 16 points or more."
+  },
+  {
+   "id": "ash_staff_16",
+   "group": "ash",
+   "kind": "ash_win_body",
+   "args": {
+    "body": "staff",
+    "ash": 16
+   },
+   "reward": {
+    "type": "fern",
+    "n": 2
+   },
+   "name": "Пепел 16: шест",
+   "desc": "Победи с шестом основным оружием под обетами Пепла на 16 очков или больше.",
+   "name_en": "Ash 16: staff",
+   "desc_en": "Win with a staff as your main weapon under Ash vows worth 16 points or more."
+  },
+  {
+   "id": "ash_blade_20",
+   "group": "ash",
+   "kind": "ash_win_body",
+   "args": {
+    "body": "blade",
+    "ash": 20
+   },
+   "reward": {
+    "type": "fern",
+    "n": 2
+   },
+   "name": "Пепел 20: меч",
+   "desc": "Победи с мечом основным оружием под обетами Пепла на 20 очков или больше.",
+   "name_en": "Ash 20: sword",
+   "desc_en": "Win with a sword as your main weapon under Ash vows worth 20 points or more."
+  },
+  {
+   "id": "ash_spear_20",
+   "group": "ash",
+   "kind": "ash_win_body",
+   "args": {
+    "body": "spear",
+    "ash": 20
+   },
+   "reward": {
+    "type": "fern",
+    "n": 2
+   },
+   "name": "Пепел 20: копьё",
+   "desc": "Победи с копьём основным оружием под обетами Пепла на 20 очков или больше.",
+   "name_en": "Ash 20: spear",
+   "desc_en": "Win with a spear as your main weapon under Ash vows worth 20 points or more."
+  },
+  {
+   "id": "ash_sickles_20",
+   "group": "ash",
+   "kind": "ash_win_body",
+   "args": {
+    "body": "sickles",
+    "ash": 20
+   },
+   "reward": {
+    "type": "fern",
+    "n": 2
+   },
+   "name": "Пепел 20: серпы",
+   "desc": "Победи с серпами основным оружием под обетами Пепла на 20 очков или больше.",
+   "name_en": "Ash 20: sickles",
+   "desc_en": "Win with sickles as your main weapon under Ash vows worth 20 points or more."
+  },
+  {
+   "id": "ash_hammer_20",
+   "group": "ash",
+   "kind": "ash_win_body",
+   "args": {
+    "body": "hammer",
+    "ash": 20
+   },
+   "reward": {
+    "type": "fern",
+    "n": 2
+   },
+   "name": "Пепел 20: молот",
+   "desc": "Победи с молотом основным оружием под обетами Пепла на 20 очков или больше.",
+   "name_en": "Ash 20: hammer",
+   "desc_en": "Win with a hammer as your main weapon under Ash vows worth 20 points or more."
+  },
+  {
+   "id": "ash_staff_20",
+   "group": "ash",
+   "kind": "ash_win_body",
+   "args": {
+    "body": "staff",
+    "ash": 20
+   },
+   "reward": {
+    "type": "fern",
+    "n": 2
+   },
+   "name": "Пепел 20: шест",
+   "desc": "Победи с шестом основным оружием под обетами Пепла на 20 очков или больше.",
+   "name_en": "Ash 20: staff",
+   "desc_en": "Win with a staff as your main weapon under Ash vows worth 20 points or more."
+  },
+  {
+   "id": "ash_blade_24",
+   "group": "ash",
+   "kind": "ash_win_body",
+   "args": {
+    "body": "blade",
+    "ash": 24
+   },
+   "reward": {
+    "type": "fern",
+    "n": 2
+   },
+   "name": "Пепел 24: меч",
+   "desc": "Победи с мечом основным оружием под полным Пеплом — 24 очка.",
+   "name_en": "Ash 24: sword",
+   "desc_en": "Win with a sword as your main weapon under full Ash: 24 points."
+  },
+  {
+   "id": "ash_spear_24",
+   "group": "ash",
+   "kind": "ash_win_body",
+   "args": {
+    "body": "spear",
+    "ash": 24
+   },
+   "reward": {
+    "type": "fern",
+    "n": 2
+   },
+   "name": "Пепел 24: копьё",
+   "desc": "Победи с копьём основным оружием под полным Пеплом — 24 очка.",
+   "name_en": "Ash 24: spear",
+   "desc_en": "Win with a spear as your main weapon under full Ash: 24 points."
+  },
+  {
+   "id": "ash_sickles_24",
+   "group": "ash",
+   "kind": "ash_win_body",
+   "args": {
+    "body": "sickles",
+    "ash": 24
+   },
+   "reward": {
+    "type": "fern",
+    "n": 2
+   },
+   "name": "Пепел 24: серпы",
+   "desc": "Победи с серпами основным оружием под полным Пеплом — 24 очка.",
+   "name_en": "Ash 24: sickles",
+   "desc_en": "Win with sickles as your main weapon under full Ash: 24 points."
+  },
+  {
+   "id": "ash_hammer_24",
+   "group": "ash",
+   "kind": "ash_win_body",
+   "args": {
+    "body": "hammer",
+    "ash": 24
+   },
+   "reward": {
+    "type": "fern",
+    "n": 2
+   },
+   "name": "Пепел 24: молот",
+   "desc": "Победи с молотом основным оружием под полным Пеплом — 24 очка.",
+   "name_en": "Ash 24: hammer",
+   "desc_en": "Win with a hammer as your main weapon under full Ash: 24 points."
+  },
+  {
+   "id": "ash_staff_24",
+   "group": "ash",
+   "kind": "ash_win_body",
+   "args": {
+    "body": "staff",
+    "ash": 24
+   },
+   "reward": {
+    "type": "fern",
+    "n": 2
+   },
+   "name": "Пепел 24: шест",
+   "desc": "Победи с шестом основным оружием под полным Пеплом — 24 очка.",
+   "name_en": "Ash 24: staff",
+   "desc_en": "Win with a staff as your main weapon under full Ash: 24 points."
+  },
+  {
+   "id": "lore_1",
+   "group": "chronicle",
+   "kind": "lore_full",
+   "args": {
+    "n": 1
+   },
+   "reward": {
+    "type": "embers",
+    "n": 80
+   },
+   "name": "Первый сказ",
+   "desc": "Узнай до конца 1 закон нечисти в Летописи.",
+   "name_en": "First Tale",
+   "desc_en": "Learn 1 Law of the Unclean in full in the Chronicle."
+  },
+  {
+   "id": "lore_3",
+   "group": "chronicle",
+   "kind": "lore_full",
+   "args": {
+    "n": 3
+   },
+   "reward": {
+    "type": "line",
+    "id": "dolya_kudel_l05"
+   },
+   "name": "Три сказа",
+   "desc": "Узнай до конца 3 закона нечисти.",
+   "name_en": "Three Tales",
+   "desc_en": "Learn 3 Laws of the Unclean in full."
+  },
+  {
+   "id": "lore_6",
+   "group": "chronicle",
+   "kind": "lore_full",
+   "args": {
+    "n": 6
+   },
+   "reward": {
+    "type": "rushnik",
+    "id": "r07"
+   },
+   "name": "Полкниги",
+   "desc": "Узнай до конца 6 законов нечисти.",
+   "name_en": "Half the Book",
+   "desc_en": "Learn 6 Laws of the Unclean in full."
+  },
+  {
+   "id": "lore_9",
+   "group": "chronicle",
+   "kind": "lore_full",
+   "args": {
+    "n": 9
+   },
+   "reward": {
+    "type": "res",
+    "id": "cores",
+    "n": 1
+   },
+   "name": "Девять сказов",
+   "desc": "Узнай до конца 9 законов нечисти.",
+   "name_en": "Nine Tales",
+   "desc_en": "Learn 9 Laws of the Unclean in full."
+  },
+  {
+   "id": "lore_13",
+   "group": "chronicle",
+   "kind": "lore_full",
+   "args": {
+    "n": 13
+   },
+   "reward": {
+    "type": "rushnik",
+    "id": "r08"
+   },
+   "name": "Вся Летопись",
+   "desc": "Узнай до конца все 13 законов: 8 родов нечисти и 5 знаков элиты.",
+   "name_en": "The Whole Chronicle",
+   "desc_en": "Learn all 13 Laws in full: 8 families of the Unclean and 5 elite marks."
+  },
+  {
+   "id": "duo_1",
+   "group": "chronicle",
+   "kind": "duo_seen",
+   "args": {
+    "n": 1
+   },
+   "reward": {
+    "type": "embers",
+    "n": 100
+   },
+   "name": "Два бога — одна руна",
+   "desc": "Возьми первую руну союза двух богов.",
+   "name_en": "Two Gods, One Rune",
+   "desc_en": "Take your first union rune of two gods."
+  },
+  {
+   "id": "duo_4",
+   "group": "chronicle",
+   "kind": "duo_seen",
+   "args": {
+    "n": 4
+   },
+   "reward": {
+    "type": "line",
+    "id": "dolya_kudel_l06"
+   },
+   "name": "Четыре союза",
+   "desc": "Возьми 4 разные руны союза.",
+   "name_en": "Four Unions",
+   "desc_en": "Take 4 different union runes."
+  },
+  {
+   "id": "duo_8",
+   "group": "chronicle",
+   "kind": "duo_seen",
+   "args": {
+    "n": 8
+   },
+   "reward": {
+    "type": "rushnik",
+    "id": "r09"
+   },
+   "name": "Восемь союзов",
+   "desc": "Возьми 8 разных рун союза.",
+   "name_en": "Eight Unions",
+   "desc_en": "Take 8 different union runes."
+  },
+  {
+   "id": "duo_14",
+   "group": "chronicle",
+   "kind": "duo_seen",
+   "args": {
+    "n": 14
+   },
+   "reward": {
+    "type": "embers",
+    "n": 250
+   },
+   "name": "Четырнадцать союзов",
+   "desc": "Возьми 14 разных рун союза.",
+   "name_en": "Fourteen Unions",
+   "desc_en": "Take 14 different union runes."
+  },
+  {
+   "id": "armor_1",
+   "group": "outpost",
+   "kind": "armor_tier",
+   "args": {
+    "tier": 1
+   },
+   "reward": {
+    "type": "embers",
+    "n": 120
+   },
+   "name": "Странник",
+   "desc": "Купи броню 1-й ступени на все 5 мест: голова, торс, руки, ноги, плащ.",
+   "name_en": "Wanderer",
+   "desc_en": "Buy tier 1 armor for all 5 slots: head, torso, arms, legs, cloak."
+  },
+  {
+   "id": "armor_2",
+   "group": "outpost",
+   "kind": "armor_tier",
+   "args": {
+    "tier": 2
+   },
+   "reward": {
+    "type": "rushnik",
+    "id": "r10"
+   },
+   "name": "Ополченец",
+   "desc": "Купи броню 2-й ступени на все 5 мест.",
+   "name_en": "Militiaman",
+   "desc_en": "Buy tier 2 armor for all 5 slots."
+  },
+  {
+   "id": "armor_3",
+   "group": "outpost",
+   "kind": "armor_tier",
+   "args": {
+    "tier": 3
+   },
+   "reward": {
+    "type": "line",
+    "id": "dolya_kudel_l07"
+   },
+   "name": "Витязь",
+   "desc": "Купи броню 3-й ступени на все 5 мест.",
+   "name_en": "Knight",
+   "desc_en": "Buy tier 3 armor for all 5 slots."
+  },
+  {
+   "id": "armor_4",
+   "group": "outpost",
+   "kind": "armor_tier",
+   "args": {
+    "tier": 4
+   },
+   "reward": {
+    "type": "rushnik",
+    "id": "r11"
+   },
+   "name": "Богатырь",
+   "desc": "Купи броню 4-й ступени на все 5 мест.",
+   "name_en": "Bogatyr",
+   "desc_en": "Buy tier 4 armor for all 5 slots."
+  },
+  {
+   "id": "daily_1",
+   "group": "outpost",
+   "kind": "daily_days",
+   "args": {
+    "n": 1
+   },
+   "reward": {
+    "type": "line",
+    "id": "dolya_kudel_l08"
+   },
+   "name": "Нить дня",
+   "desc": "Пройди «Нить дня» хотя бы раз.",
+   "name_en": "Thread of the Day",
+   "desc_en": "Play the Thread of the Day at least once."
+  },
+  {
+   "id": "daily_7",
+   "group": "outpost",
+   "kind": "daily_days",
+   "args": {
+    "n": 7
+   },
+   "reward": {
+    "type": "rushnik",
+    "id": "r12"
+   },
+   "name": "Семь нитей",
+   "desc": "Пройди «Нить дня» в 7 разных дней (в счёт идут последние 30 дней).",
+   "name_en": "Seven Threads",
+   "desc_en": "Play the Thread of the Day on 7 different days (the last 30 days count)."
+  }
+ ],
+ "rushnik": [
+  {
+   "id": "r01",
+   "name": "Ягина изба",
+   "name_en": "Yaga's Hut",
+   "look": "Льняной фон #e8dcc0; ряд тёмно-синих (#2b3566) треугольных избушек на двух тонких ножках, в каждой одно зелёное окно (#b6e36b). Шаг 48 px.",
+   "look_en": "Linen ground #e8dcc0; a row of dark blue (#2b3566) triangle huts on two thin legs, one green window (#b6e36b) each. 48 px step.",
+   "colors": [
+    "#e8dcc0",
+    "#2b3566",
+    "#b6e36b"
+   ]
+  },
+  {
+   "id": "r02",
+   "name": "Три огня",
+   "name_en": "Three Fires",
+   "look": "Лён; тройки красных (#c8321e) ромбов-языков пламени с охристой обводкой (#e8a23a), между тройками чёрная точка.",
+   "look_en": "Linen; triplets of red (#c8321e) flame lozenges outlined in ochre (#e8a23a), a black dot between triplets.",
+   "colors": [
+    "#e6d8ba",
+    "#c8321e",
+    "#e8a23a"
+   ]
+  },
+  {
+   "id": "r03",
+   "name": "Тина и кудель",
+   "name_en": "Weed and Tow",
+   "look": "Лён; тёмно-зелёная волна (#3f5a45) по всей полосе, в каждой впадине бледно-зелёный завиток (#c8e8b0).",
+   "look_en": "Linen; a dark green wave (#3f5a45) along the strip, a pale green curl (#c8e8b0) in each trough.",
+   "colors": [
+    "#e6d8ba",
+    "#3f5a45",
+    "#c8e8b0"
+   ]
+  },
+  {
+   "id": "r04",
+   "name": "Игла в яйце",
+   "name_en": "Needle in the Egg",
+   "look": "Лён; чёрные овалы, сквозь каждый тонкая ярко-зелёная игла (#7dff6a) наискось; кайма сверху и снизу золотая (#c8a850).",
+   "look_en": "Linen; black ovals, each pierced on a slant by a thin bright green needle (#7dff6a); gold (#c8a850) border lines top and bottom.",
+   "colors": [
+    "#e6d8ba",
+    "#7dff6a",
+    "#c8a850",
+    "#0e0a08"
+   ]
+  },
+  {
+   "id": "r05",
+   "name": "Первый виток",
+   "name_en": "First Turn",
+   "look": "Лён; повторяющаяся красная спираль в один оборот (#b8261c) над чёрной прямой линией-основой.",
+   "look_en": "Linen; a repeated one-turn red spiral (#b8261c) above a black base line.",
+   "colors": [
+    "#e6d8ba",
+    "#b8261c",
+    "#0e0a08"
+   ]
+  },
+  {
+   "id": "r06",
+   "name": "Десятый виток",
+   "name_en": "Tenth Turn",
+   "look": "Лён; красно-чёрная ёлочка в два ряда, каждые 10 зубцов — красный ромб-ступень.",
+   "look_en": "Linen; a red and black herringbone in two rows, a red step-lozenge every 10 teeth.",
+   "colors": [
+    "#e6d8ba",
+    "#b8261c",
+    "#0e0a08"
+   ]
+  },
+  {
+   "id": "r07",
+   "name": "Ёлочка Летописи",
+   "name_en": "Chronicle Herringbone",
+   "look": "Лён; коричневая ёлочка (#6a4a2a), в каждом углу красная точка (#c8321e).",
+   "look_en": "Linen; a brown herringbone (#6a4a2a) with a red dot (#c8321e) in each angle.",
+   "colors": [
+    "#e6d8ba",
+    "#6a4a2a",
+    "#c8321e"
+   ]
+  },
+  {
+   "id": "r08",
+   "name": "Сказ Баюна",
+   "name_en": "Bayun's Tale",
+   "look": "Лён; серо-синие ромбы-глаза (#5a6a8a) с золотым вертикальным зрачком (#e8c04a), между ними короткая чёрная черта.",
+   "look_en": "Linen; grey-blue eye lozenges (#5a6a8a) with a gold vertical pupil (#e8c04a), a short black dash between them.",
+   "colors": [
+    "#e6d8ba",
+    "#5a6a8a",
+    "#e8c04a",
+    "#0e0a08"
+   ]
+  },
+  {
+   "id": "r09",
+   "name": "Союз богов",
+   "name_en": "Union of Gods",
+   "look": "Лён; пары сцепленных ромбов, левый красный (#c8321e), правый синий (#2f5a9a), пары чередуются местами.",
+   "look_en": "Linen; pairs of interlocked lozenges, left red (#c8321e), right blue (#2f5a9a), the pairs alternate sides.",
+   "colors": [
+    "#e6d8ba",
+    "#c8321e",
+    "#2f5a9a"
+   ]
+  },
+  {
+   "id": "r10",
+   "name": "Кольчужный",
+   "name_en": "Mail",
+   "look": "Лён; два ряда мелких серых колец (#8a8a90) внахлёст, по краям тонкая красная линия.",
+   "look_en": "Linen; two rows of small overlapping grey rings (#8a8a90), a thin red line at each edge.",
+   "colors": [
+    "#e6d8ba",
+    "#8a8a90",
+    "#b8261c"
+   ]
+  },
+  {
+   "id": "r11",
+   "name": "Богатырский",
+   "name_en": "Bogatyr",
+   "look": "Лён; крупные красные ромбы «засеянное поле» (#b8261c): ромб, внутри прямой крест и 4 точки; кайма из чёрных зубцов.",
+   "look_en": "Linen; large red 'sown field' lozenges (#b8261c): a lozenge with a straight cross and 4 dots inside; a border of black teeth.",
+   "colors": [
+    "#e6d8ba",
+    "#b8261c",
+    "#0e0a08"
+   ]
+  },
+  {
+   "id": "r12",
+   "name": "Солнце дня",
+   "name_en": "Sun of the Day",
+   "look": "Лён; красный круг с 8 прямыми лучами (без загнутых концов), между кругами две тонкие красные линии.",
+   "look_en": "Linen; a red circle with 8 straight rays (no bent ends), two thin red lines between circles.",
+   "colors": [
+    "#e6d8ba",
+    "#b8261c",
+    "#c8321e"
+   ]
+  }
+ ],
+ "lines": {
+  "dolya_kudel_l01": {
+   "ru": "Кощееву нить я триста лет оборвать не могла. А ты оборвал. Ну, прядём дальше.",
+   "en": "Three hundred years I couldn't break Koschei's thread. You did. Well, we spin on."
+  },
+  "dolya_kudel_l02": {
+   "ru": "Десять раз Лихо будил — и всё живой. Это не доля, это упрямство. Мне нравится.",
+   "en": "Ten times you woke Likho, and still alive. That's not fate, that's stubbornness. I like it."
+  },
+  "dolya_kudel_l03": {
+   "ru": "Соловей свистнул — веретено у меня дрогнуло. Теперь на мосту тихо.",
+   "en": "When Solovey whistled, my spindle shook. The bridge is quiet now."
+  },
+  "dolya_kudel_l04": {
+   "ru": "Третий виток. Нить толще, а ты всё тянешь. Смотри не порвись.",
+   "en": "The third turn. The thread grows thick, and still you pull. Mind you don't snap."
+  },
+  "dolya_kudel_l05": {
+   "ru": "Три сказа знаешь до конца. Нечисть по сказам живёт, по сказам и уходит.",
+   "en": "Three tales known to the end. Their kind lives by tales, and leaves by them."
+  },
+  "dolya_kudel_l06": {
+   "ru": "Боги тебе уже вдвоём дают. Не перепутай, чья нить чья.",
+   "en": "The gods give to you in pairs now. Don't mix up whose thread is whose."
+  },
+  "dolya_kudel_l07": {
+   "ru": "Кольчуга звенит — Лихо услышит. Зато нить под ней цела.",
+   "en": "Mail rings, and Likho will hear. But the thread beneath it stays whole."
+  },
+  "dolya_kudel_l08": {
+   "ru": "Нить дня у всех одна. А узлы на ней каждый вяжет свои.",
+   "en": "The day's thread is the same for everyone. The knots on it, each ties their own."
+  }
+ }
+}

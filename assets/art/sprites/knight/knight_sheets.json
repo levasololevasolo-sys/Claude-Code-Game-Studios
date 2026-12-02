@@ -1,0 +1,61 @@
+{
+ "_note": "Навий витязь, painted on the PC (claude/local-art 4c41f8c0, armless set 936edb26), tools/asset-pipeline/navart/knight_pc.py. cell/origin in px; height_px = the standing figure.",
+ "cell": [
+  256,
+  256
+ ],
+ "origin": [
+  130.2,
+  246.0
+ ],
+ "height_px": 234,
+ "anims": {
+  "idle": {
+   "sheet": "knight_idle.png",
+   "frames": 6,
+   "fps": 6,
+   "loop": true,
+   "bare": "knight_idle_bare.png"
+  },
+  "walk": {
+   "sheet": "knight_walk.png",
+   "frames": 8,
+   "fps": 10,
+   "loop": true,
+   "bare": "knight_walk_bare.png"
+  },
+  "wind": {
+   "sheet": "knight_wind.png",
+   "frames": 4,
+   "fps": 8,
+   "loop": true,
+   "bare": "knight_wind_bare.png"
+  },
+  "lunge": {
+   "sheet": "knight_lunge.png",
+   "frames": 4,
+   "fps": 14,
+   "loop": false,
+   "bare": "knight_lunge_bare.png"
+  },
+  "guard": {
+   "sheet": "knight_guard.png",
+   "frames": 4,
+   "fps": 10,
+   "loop": false,
+   "bare": "knight_guard_bare.png"
+  },
+  "hurt": {
+   "sheet": "knight_hurt.png",
+   "frames": 2,
+   "fps": 10,
+   "loop": false
+  },
+  "death": {
+   "sheet": "knight_death.png",
+   "frames": 8,
+   "fps": 12,
+   "loop": false
+  }
+ }
+}

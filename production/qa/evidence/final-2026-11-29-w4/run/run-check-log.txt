@@ -1,0 +1,95 @@
+OK   run starts with a rune offer
+  rune taken: zhiva_a (offer ["zhiva_a", "zhiva_p", "zhiva_s"])
+OK   room 1: 2 enemies, no doors while they live
+OK   all 2 enemies sleep on entry (0 awake 5 frames after entry, hero at x 160)
+  cleared room 1 -> reward { "type": "arms", "god": "" } at x 1910 (room w 2560)
+OK   reward appears at the right edge (x 1910 of 2560)
+  arms drop (door): arm ringsword ★★★ [a_boss], pity { "e": 1, "l": 1 }
+  doors (since_god 1, gap_need 1): Руна: Перун, Руна: Жива, Руна Рода
+OK   doors open after the reward: 3
+OK   god door shows its god: Руна: Перун
+OK   god door shows its god: Руна: Жива
+screenshot run-door-fork.png
+  enter door 0: Руна: Перун
+  enter room tier 1 room 2 (w 3840, packs 2), reward { "type": "god", "god": "perun" }, hp 100
+OK   room 2: 6 enemies, no doors while they live
+OK   all 6 enemies sleep on entry (0 awake 5 frames after entry, hero at x 160)
+  udal step 5 reached: +5 embers
+  cleared room 2 -> reward { "type": "god", "god": "perun" } at x 3190 (room w 3840)
+OK   reward appears at the right edge (x 3190 of 3840)
+  god voice perun: Бей, пока гремит. Потом поздно.
+  rune taken: perun_f (offer ["perun_f", "perun_d", "perun_a"])
+  bark rune: Беру. Спасибо, боги.
+  doors (since_god 0, gap_need 1): Добыча: угли и ресурс, Встреча на тропе
+OK   doors open after the reward: 2
+  enter door 0: Добыча: угли и ресурс
+  enter room tier 1 room 3 (w 4480, packs 2), reward { "type": "loot", "god": "" }, hp 100
+OK   room 3: 4 enemies, no doors while they live
+OK   all 4 enemies sleep on entry (0 awake 5 frames after entry, hero at x 160)
+  cleared room 3 -> reward { "type": "loot", "god": "" } at x 3830 (room w 4480)
+OK   reward appears at the right edge (x 3830 of 4480)
+  doors (since_god 1, gap_need 1): Руна: Купала, Добыча: угли и ресурс
+OK   doors open after the reward: 2
+OK   god door shows its god: Руна: Купала
+  enter door 0: Руна: Купала
+  enter room tier 1 room 4 (w 5120, packs 3), reward { "type": "god", "god": "kupala" }, hp 100
+OK   room 4: 9 enemies, no doors while they live
+OK   all 9 enemies sleep on entry (0 awake 5 frames after entry, hero at x 160)
+  udal step 5 reached: +5 embers
+  knight killed at x 960: reward stones laid
+  cleared room 4 -> reward { "type": "god", "god": "kupala" } at x 4470 (room w 5120)
+OK   reward appears at the right edge (x 4470 of 5120)
+  god voice kupala: Огонь и вода не враги. Они просто встретились.
+  rune taken: kupala_a (offer ["kupala_a", "kupala_p", "kupala_s"])
+  doors (since_god 0, gap_need 2): Логово: Кикимора Болотная
+OK   doors open after the reward: 1
+  enter door 0: Логово: Кикимора Болотная
+  boss kikimora weakness mult 1.00
+  enter lair tier 1 room 4 (w 2200, packs 0), reward {  }, hp 100
+OK   lair 4: 1 enemies, no doors while they live
+OK   all 1 enemies sleep on entry (0 awake 5 frames after entry, hero at x 160)
+  arms drop (boss): sub javelin ★☆☆ [], pity { "e": 2, "l": 2 }
+  boss kikimora killed: +40 embers
+  cleared lair 4 -> reward { "type": "lair", "god": "" } at x 1550 (room w 2200)
+OK   reward appears at the right edge (x 1550 of 2200)
+  lair gods offered: ["stribog", "kupala", "zhiva"]
+OK   lair reward = 3 different gods ["stribog", "kupala", "zhiva"]
+screenshot run-god-choice.png
+  lair god chosen: stribog (of ["stribog", "kupala", "zhiva"])
+  god voice stribog: Не держись за землю.
+  rune taken: stribog_f (offer ["stribog_f", "stribog_a", "stribog_p"])
+  doors (since_god 0, gap_need 2): Привал
+OK   doors open after the reward: 1
+  enter door 0: Привал
+  enter haven tier 1 room 4 (w 1700, packs 0), reward {  }, hp 100
+  haven weakness: Говорят про Лихо Одноглазое: У Лиха один глаз: его слепит свет и зеркальце, а соль не пускает за порог.
+  haven: healed +0 to 100, save written true to user://w4_run.json
+  doors (since_god 0, gap_need 2): Дальше: Тёмный бор, На заставу с добычей (E дважды)
+OK   reached the haven after 5 rooms
+screenshot run-haven.png
+OK   save holds the run at the haven (seed 1370967669, version 4)
+OK   saved run matches: embers 138, runes { "aura": "kupala_a", "dash": "", "flare": "stribog_f", "strike": "" }
+  enter door 0: Дальше: Тёмный бор
+  enter room tier 2 room 1 (w 3200, packs 1), reward { "type": "arms", "god": "" }, hp 100
+OK   went on to tier 2 room 1
+  hero died in room 1, killed by Лешачонок
+OK   the red thread pulls the hero: «Ветки цепляются. Это не за тебя, это за нить.»
+death pull: hero (756.4913, 639.9976) vis (0.0, -118.8246) a 0.86 cam (896.1295, 380.0)
+screenshot death-pull.png
+  run ended (dead): Где: Тёмный бор, комната 1 | Сложность: Былина | Кто убил: Лешачонок (касание, 100000 урона) | Совет: уходит под землю: жди, где вылезет | Комнат зачищено: 5   Убито врагов: 22   Хозяев логова повержено: 1 | Дары богов в этом забеге: |   Вспышка — Буйный ветер (ур. 1) |   Сияние — Купальское сияние (ур. 1) | Добыча забега: угли 138   болотное железо 21, сердца 1 | Угли забега: 41 потеряно в Нави, 97 донесено в банк | Банк углей: 0 → 97   (забегов всего: 2) | Цель у Потапа: Голова, ярус 1. Не хватает: угли: есть 97 из 300, болотное железо: есть 21 из 24 | На месте гибели остался узел: 21 углей, его сторожит Лешачонок
+  bylina: Дошёл Нитка до Тёмного бора. Там деревья слушают, а Лихо считает шаги. / Повстречал он хозяина земли и сказал ему: подвинься. Тот подвинулся. Лёг. / Тут его и сломали. Кто сломал? Лешачонок. Запомнил? Он тоже.
+OK   summary after death
+screenshot run-summary.png
+OK   summary names the killer: Лешачонок
+OK   death banks death_keep of the embers: 0 + 97 of 138 = 97
+OK   save after death: run null, meta embers 97.0, runs 2.0
+  enter base: visit 1, lines ["dolya", "potap", "sova", "bayun", "chur", "ofenya", "prorok"], save true
+OK   after the summary the hero is at the base
+  gate: new run
+  patrons: ["kupala", "stribog", "veles", "yarilo"] (duo pairs 4)
+  new run seed 513608514, finished runs 2, gods open ["kupala", "stribog", "veles", "yarilo"], door types ["god", "loot", "heal", "rod", "arms", "surica"]
+  enter room tier 1 room 1 (w 2560, packs 1), reward { "type": "arms", "god": "" }, hp 100
+  start offer: kupala
+  god voice kupala: Шипит? Значит, правильно.
+OK   new run started (seed 513608514), its start offer is open
+DONE: 0 failed checks

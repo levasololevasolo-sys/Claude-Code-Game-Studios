@@ -1,0 +1,309 @@
+[
+  {
+    "boss": "kikimora",
+    "boss_s": 14.1666666666667,
+    "died": false,
+    "dmg": 57.3500003814697,
+    "dmg_out": {
+      "DASH": 69.24,
+      "FLARE": 415.45,
+      "PROJECTILE": 40.25,
+      "SLAM": 42.0,
+      "STATUS:steam": 92.65,
+      "STRIKE:stick": 1223.181,
+      "TICK": 35.0,
+      "WALL": 44.2
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 170.033333333333,
+    "levels": {
+      "aura": 1,
+      "dash": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 0,
+    "t_in": 3.73333333333333,
+    "t_out": 187.933333333333,
+    "tier": 1,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 0.85,
+      "id": "stick",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  },
+  {
+    "boss": "likho",
+    "boss_s": 30.1166666666667,
+    "died": false,
+    "dmg": 228.424000740051,
+    "dmg_out": {
+      "DASH": 261.48,
+      "FLARE": 549.8,
+      "SLAM": 28.0,
+      "STATUS:steam": 811.316,
+      "STRIKE:marascythe": 4053.80340000005,
+      "TICK": 145.802
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 167.116666666667,
+    "levels": {
+      "aura": 1,
+      "dash": 2
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 1,
+    "t_in": 211.016666666667,
+    "t_out": 408.25,
+    "tier": 2,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 1.265,
+      "id": "marascythe",
+      "q": 2,
+      "quality_mult": 1.15
+    }
+  },
+  {
+    "boss": "morena",
+    "boss_s": 64.6333333333333,
+    "died": false,
+    "dmg": 1326.38080263138,
+    "dmg_out": {
+      "DASH": 728.008,
+      "FLARE": 610.523999786377,
+      "STATUS:steam": 1890.619,
+      "STRIKE:marascythe": 4287.27700059509,
+      "TICK": 315.3935,
+      "WALL": 21.5019996185303
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 178.666666666667,
+    "levels": {
+      "aura": 1,
+      "dash": 3,
+      "strike": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 1,
+    "t_in": 436.1,
+    "t_out": 679.4,
+    "tier": 3,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 1.265,
+      "id": "marascythe",
+      "q": 2,
+      "quality_mult": 1.15
+    }
+  },
+  {
+    "boss": "gorynych",
+    "boss_s": 98.3666666666667,
+    "died": false,
+    "dmg": 882.63200378418,
+    "dmg_out": {
+      "DASH": 483.33,
+      "FLARE": 1634.84,
+      "SLAM": 6.0,
+      "STATUS:steam": 3257.8755,
+      "STRIKE:perunsword": 4758.39175000019,
+      "TICK": 426.895
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 364.4,
+    "levels": {
+      "aura": 1,
+      "dash": 3,
+      "flare": 2,
+      "strike": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 1,
+    "t_in": 705.266666666667,
+    "t_out": 1168.03333333333,
+    "tier": 4,
+    "weapon": {
+      "affix": "a_speed",
+      "dmg_mult": 1.3,
+      "id": "perunsword",
+      "q": 3,
+      "quality_mult": 1.3
+    }
+  },
+  {
+    "boss": "koschei",
+    "boss_s": 68.8666666666667,
+    "died": true,
+    "dmg": 1059.68001174927,
+    "dmg_out": {
+      "DASH": 722.568,
+      "FLARE": 1407.594,
+      "SLAM": 0.420000000000002,
+      "STATUS:steam": 2625.433,
+      "STRIKE:perunsword": 5587.02469999999,
+      "TICK": 359.65125,
+      "WALL": 0.00999999999999979
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 208.65,
+    "levels": {
+      "aura": 1,
+      "dash": 3,
+      "flare": 2,
+      "strike": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 0,
+    "t_in": 1188.51666666667,
+    "t_out": 1466.03333333333,
+    "tier": 5,
+    "weapon": {
+      "affix": "a_speed",
+      "dmg_mult": 1.3,
+      "id": "perunsword",
+      "q": 3,
+      "quality_mult": 1.3
+    }
+  },
+  {
+    "boss": "kikimora",
+    "boss_s": 38.4166666666667,
+    "died": false,
+    "dmg": 191.392004013062,
+    "dmg_out": {
+      "DASH": 181.14,
+      "FLARE": 290.9225,
+      "STRIKE:sickles": 1749.44999999999,
+      "WALL": 39.52
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 199.733333333333,
+    "levels": {
+      "dash": 2
+    },
+    "max_lair": 100.0,
+    "run": 2,
+    "surica": 1,
+    "t_in": 1489.13333333333,
+    "t_out": 1727.28333333333,
+    "tier": 1,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 1.0,
+      "id": "sickles",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  },
+  {
+    "boss": "yaga",
+    "boss_s": 43.3166666666667,
+    "died": false,
+    "dmg": 688.120162010193,
+    "dmg_out": {
+      "DASH": 241.09,
+      "FLARE": 297.4,
+      "SLAM": 124.76,
+      "STRIKE:marascythe": 3211.5815,
+      "WALL": 150.76
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 249.1,
+    "levels": {
+      "dash": 2,
+      "strike": 1
+    },
+    "max_lair": 100.0,
+    "run": 2,
+    "surica": 0,
+    "t_in": 1752.2,
+    "t_out": 2044.61666666667,
+    "tier": 2,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 1.1,
+      "id": "marascythe",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  },
+  {
+    "boss": "morena",
+    "boss_s": 113.0,
+    "died": false,
+    "dmg": 2574.49255943298,
+    "dmg_out": {
+      "DASH": 1220.475,
+      "FLARE": 106.7508,
+      "SLAM": 14.0,
+      "STATUS:cuts": 18.0,
+      "STRIKE:marascythe": 7037.13960000003,
+      "WALL": 100.8
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 220.25,
+    "levels": {
+      "dash": 3,
+      "strike": 1
+    },
+    "max_lair": 100.0,
+    "run": 2,
+    "surica": 1,
+    "t_in": 2082.1,
+    "t_out": 2415.35,
+    "tier": 3,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 1.1,
+      "id": "marascythe",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  },
+  {
+    "boss": "",
+    "boss_s": -1.0,
+    "died": false,
+    "dmg": 846.214365959167,
+    "dmg_out": {
+      "DASH": 663.743,
+      "FLARE": 904.778,
+      "PROJECTILE": 415.071,
+      "SLAM": 49.754,
+      "STRIKE:marascythe": 4359.82963999997,
+      "WALL": 145.136
+    },
+    "forge": 0,
+    "hp_lair": -1.0,
+    "lair_s": -1.0,
+    "levels": {},
+    "max_lair": -1.0,
+    "run": 2,
+    "surica": 0,
+    "t_in": 2436.36666666667,
+    "t_out": -1.0,
+    "tier": 4,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 1.1,
+      "id": "marascythe",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  }
+]
