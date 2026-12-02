@@ -28,6 +28,16 @@ const KEYART: String = "res://assets/art/ui/keyart_menu.webp"
 ## Logo box on the 1920x1080 menu (the art is 1321x486, kept in aspect).
 const LOGO_POS: Vector2 = Vector2(130, 92)
 const LOGO_SIZE: Vector2 = Vector2(742, 273)
+## The button list's usual top, the highest it may move to when the page has no
+## title (under the subtitle) and with a title (under the title), px.
+const BOX_TOP: float = 500.0
+const BOX_TOP_MIN: float = 420.0
+const BOX_TOP_TITLED: float = 500.0
+## The control hint stays under the buttons by HINT_GAP and above HINT_BOTTOM
+## (build check 2026-12-02: with «Продолжить», «Нить дня» and «Загрузить» the
+## list ran past y 1000 and the hint lay over «Выйти»), px.
+const HINT_GAP: float = 16.0
+const HINT_BOTTOM: float = 1056.0
 
 ## Last used slot (0 = none), injectable for tests.
 var last: int = -1
@@ -112,7 +122,7 @@ func _ready() -> void:
 	add_child(_title)
 	_box = VBoxContainer.new()
 	_box.add_theme_constant_override("separation", 14)
-	_box.position = Vector2(160, 500)
+	_box.position = Vector2(160, BOX_TOP)
 	_box.custom_minimum_size = Vector2(760, 0)
 	add_child(_box)
 	_hint = Label.new()
@@ -120,6 +130,8 @@ func _ready() -> void:
 	_hint.add_theme_color_override("font_color", Color(0.6, 0.6, 0.55))
 	_hint.position = Vector2(160, 1000)
 	add_child(_hint)
+	_box.minimum_size_changed.connect(_relayout)
+	_hint.minimum_size_changed.connect(_relayout)
 	BuildInfo.add_label(self)  # DO-02: the build stamp, bottom-right
 	show_main()
 
@@ -161,6 +173,25 @@ static func slot_line(i: int, s: Dictionary) -> String:
 	if dname != "":
 		parts.append(Loc.t(dname))
 	return " · ".join(parts)
+
+## Tops of the button list and of the hint for a list `box_h` px and a hint
+## `hint_h` px tall: the hint always sits HINT_GAP under the last button; a
+## list too long for the screen moves up, no higher than `top_min`. Returns
+## Vector2(box_y, hint_y). Pure (tests/unit/ui/main_menu_layout_test.gd).
+static func layout_y(box_h: float, hint_h: float, top_min: float = BOX_TOP_MIN) -> Vector2:
+	var box_y := clampf(HINT_BOTTOM - hint_h - HINT_GAP - box_h, top_min, BOX_TOP)
+	return Vector2(box_y, box_y + box_h + HINT_GAP)
+
+## Places the list and the hint for the current page (layout_y).
+func _relayout() -> void:
+	if _box == null or _hint == null:
+		return
+	var bh := _box.get_combined_minimum_size().y
+	_box.size.y = bh  # a page with fewer rows shrinks the box back
+	var top_min := BOX_TOP_MIN if _title == null or _title.text == "" else BOX_TOP_TITLED
+	var ys := layout_y(bh, _hint.get_combined_minimum_size().y, top_min)
+	_box.position.y = ys.x
+	_hint.position.y = ys.y
 
 func _clear() -> void:
 	for c in _box.get_children():
@@ -209,6 +240,7 @@ func show_main() -> void:
 	_add("Настройки", open_settings)
 	_add("Выйти", func() -> void: get_tree().quit())
 	_hint.text = Loc.t("↑ ↓ / мышь / крестовина · Enter / A — выбрать")
+	_relayout.call_deferred()
 	_focus.call_deferred(first if first else ng)
 
 ## The slot list: `mode` "new" (any slot; a full one asks to overwrite) or "load" (full slots).
@@ -227,6 +259,7 @@ func show_slots(mode: String) -> void:
 		elif first == null:
 			first = b
 	_hint.text = Loc.t("Enter / A — выбрать · Delete / Y — удалить слот · Esc / B — назад")
+	_relayout.call_deferred()
 	if first:
 		_focus.call_deferred(first)
 
@@ -246,6 +279,7 @@ func _ask(question: String, yes: String, cb: Callable) -> void:
 	var no := _add("Отмена", func() -> void: show_slots(_mode))
 	_focus.call_deferred(no)
 	_hint.text = Loc.t("Esc / B — отмена")
+	_relayout.call_deferred()
 
 func _focus(b: Button) -> void:
 	if is_instance_valid(b) and b.is_inside_tree():

@@ -1740,6 +1740,12 @@ func enter_base() -> void:
 	doors.clear()
 	world.hero_armor = game.meta.armor
 	world.first_run = false
+	# Runes live one run (economy-and-meta §3.6): the base starts the hero with
+	# an empty build, as on a first launch. Kept, the dead run's «Сияние» drew
+	# its light ring around the hero and its runes stayed on the build bar
+	# (build check 2026-12-02, b77e462b).
+	build = RunBuild.make()
+	world.build = build
 	var w := float(Tune.table("base").get("width", 2700))
 	world.start_room({ "w": w, "plats": [], "packs": [], "portal": false, "base": true })
 	base = (load(BASE_SCENE) as PackedScene).instantiate() as Base

@@ -97,6 +97,13 @@ static func add_pop(pops: Array[Dictionary], key: String, n: int) -> void:
 			return
 	pops.append({ "key": key, "n": n, "t": 0.0 })
 
+## Box of the line's text from its origin at the current text scale (first
+## entry, its «+N» pops below not counted). Pure but for the font.
+static func text_box() -> Rect2:
+	var font := UiFont.get_font()
+	var top := 26.0 - font.get_ascent(UiFont.px(FONT))
+	return Rect2(22.0, top, 400.0, font.get_ascent(UiFont.px(FONT)) + font.get_descent(UiFont.px(FONT)))
+
 func _process(dt: float) -> void:
 	if get_lift.is_valid():
 		position = base_pos - Vector2(0.0, float(get_lift.call()))

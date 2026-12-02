@@ -348,6 +348,10 @@ func _ready() -> void:
 			var ftc: Node = (load("res://tests/integration/world/features_check_driver.gd") as GDScript).new()
 			ftc.set("out_dir", a.trim_prefix("--features-check="))
 			add_child(ftc)
+		elif a.begins_with("--overlap-check="):  # build check 2026-12-02: HUD, menu, base after death
+			var olc: Node = (load("res://tests/integration/ui/overlap_check_driver.gd") as GDScript).new()
+			olc.set("out_dir", a.trim_prefix("--overlap-check="))
+			add_child(olc)
 		elif a.begins_with("--ux-check="):  # ux-designer ТЗ UX-2/3/7/8 screenshots
 			var uxc: Node = (load("res://tests/integration/ui/ux_check_driver.gd") as GDScript).new()
 			uxc.set("out_dir", a.trim_prefix("--ux-check="))

@@ -107,6 +107,17 @@ func _flare_key() -> String:
 static func meter_right() -> float:
 	return 2.0 * (RADIUS + WIDTH) + 12.0 + UiFont.get_font().get_string_size(Loc.t(meter_text(100.0)), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(27)).x
 
+## Box of the meter's two text lines («Вспышка 100%» and «L — Вспышка») from
+## the HUD origin at the current text scale; the overlap check holds the loot
+## line under it (tests/integration/ui/overlap_check_driver.gd). Pure but for the font.
+static func text_box() -> Rect2:
+	var font := UiFont.get_font()
+	var x := 2.0 * (RADIUS + WIDTH) + 12.0
+	var top := RADIUS + WIDTH + 10.0 - font.get_ascent(UiFont.px(27))
+	var bottom := RADIUS + WIDTH + 44.0 + font.get_descent(UiFont.px(24))
+	var w := maxf(meter_right() - x, font.get_string_size(Loc.t("L — Вспышка"), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(24)).x)
+	return Rect2(x, top, w, bottom - top)
+
 static func meter_text(charge: float) -> String:
 	return "%s %d%%" % [Loc.t(METER_NAME), roundi(charge)]
 
