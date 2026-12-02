@@ -1378,7 +1378,13 @@ func _slab(c: Vector3, g: float) -> void:
 	var fr := 0
 	if beam_on and absf(c.x - eye_at().x) > 1.0:
 		fr = 1 + posmod(int(anim * 6.0), 2)
-	if BossFx.draw(_fx, fx_id(), "grave_slab", fr, Vector2(c.x, g + 10.0), c.z * 1.3):
+	# Visual audit 2026-12-02 (RM-44): the hero hiding behind a slab shows
+	# through it instead of vanishing (only the sword stuck out).
+	var mod := Color.WHITE
+	var p := hero()
+	if p and absf(p.position.x - c.x) < c.y * 0.5 + Player.W * 0.5 and p.position.y > g - c.z:
+		mod.a = 0.55
+	if BossFx.draw(_fx, fx_id(), "grave_slab", fr, Vector2(c.x, g + 10.0), c.z * 1.3, 0.0, false, BossFx.FOOT, mod):
 		return
 	var hw := c.y * 0.5
 	var pts := PackedVector2Array([Vector2(c.x - hw, g), Vector2(c.x - hw, g - c.z + 12.0), Vector2(c.x - hw * 0.6, g - c.z),

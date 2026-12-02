@@ -133,8 +133,16 @@ func per_phase(key: String) -> float:
 	return float(v)
 
 ## Eye position in world space.
+## Phase 3 «Слепое Лихо»: the eye is bound, no rage glow over the rag.
+func _rage_eyes_shown() -> bool:
+	return not blind
+
+## The painted eye of the sprite (gaze_eye_x/_y of bosses.json, measured on
+## the painted body in the visual audit 2026-12-02: the beam and the phase-3
+## blindfold start from the eye, not from the shoulder).
 func eye_pos() -> Vector2:
-	return position + Vector2(face * w * 0.12, -h * maxf(vis_scale, 1.0) * stat("gaze_eye_y"))
+	var vs := maxf(vis_scale, 1.0)
+	return position + Vector2(face * w * vs * stat("gaze_eye_x"), -h * vs * stat("gaze_eye_y"))
 
 func _enter_rage() -> void:
 	super()
@@ -523,7 +531,7 @@ func _draw() -> void:
 	_draw_windup_outline(body)
 	# the one eye
 	var ec := Color(String(stats.rage_eye)) if phase >= 2 else Color(String(stats.eye))
-	var e := Vector2(w * 0.12 + lean * 0.8, -h * stat("gaze_eye_y") + crouch)
+	var e := Vector2(w * 0.12 + lean * 0.8, -h * 0.8 + crouch)
 	var open := 1.0
 	if asleep:
 		open = 0.1
@@ -551,6 +559,8 @@ static func _ellipse(c: Vector2, rx: float, ry: float) -> PackedVector2Array:
 	return pts
 
 func _draw_fx() -> void:
+	if _band != null:
+		_band.queue_redraw()
 	if blind:
 		_draw_blind_fx()
 	var ground := ground()
@@ -638,6 +648,33 @@ func _draw_gaze_art(o: Vector2, end: Vector2, dir: Vector2) -> bool:
 const BLINDFOLD_TEX: String = "res://assets/art/fx/bosses/likho/blindfold.png"
 var _blindfold: Texture2D
 
+var _band: Node2D
+
+## The canvas of the blindfold: over the enemy rim (Ward.Z + 2), whose
+## emissive copy of the painted eye would otherwise shine through the rag.
+func _band_canvas() -> Node2D:
+	if _band == null:
+		_band = Node2D.new()
+		_band.name = "Blindfold"
+		_band.top_level = true
+		_band.z_as_relative = false
+		_band.z_index = Ward.Z + 3
+		_band.draw.connect(_draw_band)
+		add_child(_band)
+	return _band
+
+func _draw_band() -> void:
+	if not blind or dead or not ResourceLoader.exists(BLINDFOLD_TEX):
+		return
+	if _blindfold == null:
+		_blindfold = load(BLINDFOLD_TEX) as Texture2D
+	var e := eye_pos()
+	var bw := 160.0
+	var bh := bw * float(_blindfold.get_height()) / float(_blindfold.get_width()) * 1.25
+	_band.draw_set_transform(e + Vector2(-4.0 * face, -2.0), atan2(30.0, 92.0) * face, Vector2(face, 1.0))
+	_band.draw_texture_rect(_blindfold, Rect2(-bw * 0.5, -bh * 0.5, bw, bh), false)
+	_band.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
 func _draw_blind_fx() -> void:
 	var g := ground()
 	for r in sound_rings:
@@ -650,19 +687,14 @@ func _draw_blind_fx() -> void:
 	var bc := Color("#d8cfc0")
 	if ResourceLoader.exists(BLINDFOLD_TEX):
 		# Visual audit 2026-12-02: the painted rag over the eye (it was a
-		# vector bar with a red dot).
-		if _blindfold == null:
-			_blindfold = load(BLINDFOLD_TEX) as Texture2D
-		var bw := 132.0
-		var bh := bw * float(_blindfold.get_height()) / float(_blindfold.get_width())
-		_fx.draw_set_transform(e + Vector2(0, -2), atan2(38.0, 92.0) * face, Vector2(face, 1.0))
-		_fx.draw_texture_rect(_blindfold, Rect2(-bw * 0.5, -bh * 0.5, bw, bh), false)
-		_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		# vector bar with a red dot), on its own canvas over the rim pass,
+		# whose emissive eye would shine through it.
+		_band_canvas().queue_redraw()
 	else:
 		PaintFx.line(_fx, e + Vector2(-46, -20), e + Vector2(46, 18), Color(0.03, 0.02, 0.03), 26.0)
 		PaintFx.line(_fx, e + Vector2(-46, -20), e + Vector2(46, 18), bc, 18.0)
 		PaintFx.circle(_fx, e + Vector2(4, 2), 9.0, Color("#8a1c1c"))
-	var top := position + Vector2(-60, -h - 30.0)
+	var top := position + Vector2(-60, -h * maxf(vis_scale, 1.0) - 30.0)
 	var k2 := clampf(ring / maxf(stat("p3_hear"), 0.01), 0.0, 1.0)
 	PaintFx.rect(_fx, Rect2(top, Vector2(120, 10)), Color(0, 0, 0, 0.7))
 	PaintFx.rect(_fx, Rect2(top, Vector2(120 * k2, 10)), Color(1.0, 0.85, 0.4).lerp(Color(1.0, 0.25, 0.15), k2))

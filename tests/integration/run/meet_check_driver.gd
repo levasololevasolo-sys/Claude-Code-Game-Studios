@@ -81,7 +81,7 @@ func _run() -> void:
 	await _ticks(20)
 	await _shot("bark.png")
 	var tbl := Tune.table("meetings")
-	for id in ["ofenya", "yaga_hut", "likho_deal"]:
+	for id in ["ofenya", "yaga_hut", "likho_deal", "old_man", "leshy", "rusalka_pool", "sack", "bannik", "kurgan", "kikimora_healer"]:
 		var ev: Dictionary = tbl.events[id]
 		var scr := MeetingScreen.new()
 		scr.event = ev

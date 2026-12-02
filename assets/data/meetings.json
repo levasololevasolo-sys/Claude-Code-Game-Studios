@@ -14,7 +14,7 @@
     },
     "old_man": {
       "name": "Безымянный дед", "weight": 7, "tiers": [],
-      "art": { "draw": "figure", "body": "#8a8a96", "trim": "#d8d0c0" },
+      "art": { "pic": "res://assets/art/ui/meetings/old_man.jpg", "draw": "figure", "body": "#8a8a96", "trim": "#d8d0c0" },
       "text": "Седой дед греет руки над пустым местом, где костра нет. «Огоньку не найдётся, сынок?»",
       "options": [
         { "label": "Поделиться углями", "desc": "25 углей — дед благословит.", "cost": { "embers": 25 }, "effects": [{ "t": "hp", "frac": 0.35 }, { "t": "charge", "n": 30 }], "out": "Дед кланяется и уходит в туман. Раны затягиваются." },
@@ -24,7 +24,7 @@
     },
     "yaga_hut": {
       "name": "Избушка на курьих ножках", "weight": 8, "tiers": [1, 2, 3],
-      "art": { "draw": "hut", "body": "#5a4630", "trim": "#e0b060" },
+      "art": { "pic": "res://assets/art/ui/meetings/yaga_hut.jpg", "draw": "hut", "body": "#5a4630", "trim": "#e0b060" },
       "text": "Избушка стоит к тропе задом, переминается на курьих ногах. В окошке — свет.",
       "options": [
         { "label": "«Стань ко мне передом!»", "desc": "Хозяйка может накормить. Или нет.", "effects": [{ "t": "gamble", "chance": 0.6, "win": [{ "t": "hp", "frac": 0.4 }], "win_text": "Из окна — горшок горячих щей. Сыт и цел.", "lose": [{ "t": "hp", "frac": -0.15 }], "lose_text": "Избушка лягнула курьей ногой. Больно." }], "out": "" },
@@ -33,7 +33,7 @@
     },
     "leshy": {
       "name": "Леший водит", "weight": 8, "tiers": [1, 2],
-      "art": { "draw": "figure", "body": "#3a5a32", "trim": "#a8d870" },
+      "art": { "pic": "res://assets/art/ui/meetings/leshy.jpg", "draw": "figure", "body": "#3a5a32", "trim": "#a8d870" },
       "text": "Тропа третий раз выводит к тому же пню. На пне сидит кто-то мохнатый и хихикает.",
       "options": [
         { "label": "Вывернуть рубаху наизнанку", "desc": "Старый способ. Леший отстанет.", "effects": [{ "t": "res", "n": 3 }], "out": "Леший фыркает и отпускает. На пне осталась его плата." },
@@ -51,7 +51,7 @@
     },
     "rusalka_pool": {
       "name": "Русалочий омут", "weight": 8, "tiers": [1, 3, 4],
-      "art": { "draw": "pool", "body": "#24405a", "trim": "#9fe0e8" },
+      "art": { "pic": "res://assets/art/ui/meetings/rusalka_pool.jpg", "draw": "pool", "body": "#24405a", "trim": "#9fe0e8" },
       "text": "Тихий омут. Над водой — бледное лицо, волосы стелются по воде. «Испей, путник».",
       "options": [
         { "label": "Испить", "desc": "Вода лечит, но русалка привяжет недолей.", "effects": [{ "t": "hp", "frac": 0.5 }, { "t": "curse" }], "out": "Вода сладкая. На запястье остаётся мокрая нить." },
@@ -61,7 +61,7 @@
     },
     "sack": {
       "name": "Пленник в мешке", "weight": 8, "tiers": [],
-      "art": { "draw": "sack", "body": "#7a6040", "trim": "#c8a070" },
+      "art": { "pic": "res://assets/art/ui/meetings/sack.jpg", "draw": "sack", "body": "#7a6040", "trim": "#c8a070" },
       "text": "У дороги шевелится завязанный мешок. Изнутри: «Развяжи, добрый человек, отблагодарю!»",
       "options": [
         { "label": "Развязать", "desc": "Благодарность — или кто похуже.", "effects": [{ "t": "gamble", "chance": 0.6, "win": [{ "t": "embers", "n": 50 }, { "t": "res", "n": 2 }], "win_text": "Из мешка выбирается купец и отсыпает углей.", "lose": [{ "t": "hp", "frac": -0.2 }], "lose_text": "Из мешка выскакивает анчутка, кусает и удирает." }], "out": "" },
@@ -70,7 +70,7 @@
     },
     "bannik": {
       "name": "Банник", "weight": 7, "tiers": [],
-      "art": { "draw": "bath", "body": "#4a3828", "trim": "#ff9a50" },
+      "art": { "pic": "res://assets/art/ui/meetings/bannik.jpg", "draw": "bath", "body": "#4a3828", "trim": "#ff9a50" },
       "text": "Покосившаяся баня, из трубы валит пар. Внутри кто-то хлещет веником пустую полку.",
       "options": [
         { "label": "Попариться и оставить веник", "desc": "Банник смоет раны и недолю.", "effects": [{ "t": "hp", "frac": 0.3 }, { "t": "cleanse" }], "out": "Пар выгоняет из костей холод Нави." },
@@ -79,7 +79,7 @@
     },
     "kurgan": {
       "name": "Курган", "weight": 7, "tiers": [2, 3, 4, 5],
-      "art": { "draw": "mound", "body": "#3a3448", "trim": "#c8c0e0" },
+      "art": { "pic": "res://assets/art/ui/meetings/kurgan.jpg", "draw": "mound", "body": "#3a3448", "trim": "#c8c0e0" },
       "text": "Старый курган, на вершине — камень с выбитым мечом. Земля по краю осыпалась.",
       "options": [
         { "label": "Раскопать", "desc": "Оружие мёртвого воина. Мёртвый не обрадуется.", "effects": [{ "t": "arms" }, { "t": "curse" }], "out": "Из земли — клинок. Над курганом поднимается холод." },
@@ -88,7 +88,7 @@
     },
     "kikimora_healer": {
       "name": "Кикимора-лекарка", "weight": 10, "tiers": [1], "needs_freed": "kikimora",
-      "art": { "draw": "figure", "body": "#3a6a5a", "trim": "#b8f0a0" },
+      "art": { "pic": "res://assets/art/ui/meetings/kikimora_healer.jpg", "draw": "figure", "body": "#3a6a5a", "trim": "#b8f0a0" },
       "text": "Кикимора сидит у кочки и толчёт травы. Ни тины, ни кудели — только руки в зелени. «Опять ты. Садись, перевяжу».",
       "options": [
         { "label": "Принять зелье", "desc": "Сильное лечение.", "effects": [{ "t": "hp", "frac": 0.6 }], "out": "Горько. Зато раны закрылись." },
@@ -97,7 +97,7 @@
     },
     "likho_deal": {
       "name": "Лихая сделка", "weight": 10, "tiers": [2], "needs_freed": "likho",
-      "art": { "draw": "figure", "body": "#4a3a5a", "trim": "#ffd040", "eyes": 1 },
+      "art": { "pic": "res://assets/art/ui/meetings/likho_deal.jpg", "draw": "figure", "body": "#4a3a5a", "trim": "#ffd040", "eyes": 1 },
       "text": "Одноглазое Лихо сидит на тропе и щурится. «Не съем. Сторгуемся? Беды на три заслона — а потом удача, лихая».",
       "options": [
         { "label": "Ударить по рукам", "desc": "−15% здоровья и недоля сейчас, 60 углей и дар после трёх заслонов.", "effects": [{ "t": "hp", "frac": -0.15 }, { "t": "embers", "n": 60 }, { "t": "curse" }], "out": "Лихо хлопает по ладони. Глаз довольно гаснет." },

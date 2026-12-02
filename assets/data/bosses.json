@@ -52,7 +52,7 @@
     "weights": [[45, 0, 30, 25], [20, 45, 10, 25], [0, 0, 0, 0]],
     "leap_wind": 0.75, "leap_up": 1150, "leap_land": 0.15, "leap_shake": 12,
     "wave_speed": [440, 560], "wave_h": 50, "wave_w": 30, "wave_life": 2.4, "wave_dmg_mult": 0.7,
-    "gaze_wind": 0.9, "gaze_time": [1.6, 2.2], "gaze_turn": [0.9, 1.4], "gaze_w": 34, "gaze_len": 1500, "gaze_dmg_mult": 0.45, "gaze_hit_cd": 0.5, "gaze_eye_y": 0.8, "gaze_rest_add": 0.4,
+    "gaze_wind": 0.9, "gaze_time": [1.6, 2.2], "gaze_turn": [0.9, 1.4], "gaze_w": 34, "gaze_len": 1500, "gaze_dmg_mult": 0.45, "gaze_hit_cd": 0.5, "gaze_eye_x": 0.48, "gaze_eye_y": 0.9, "_gaze_eye": "visual audit 2026-12-02: the painted eye measured on the boss-likho shots (was x 0.12 of w unscaled, y 0.8: the beam started at the shoulder)", "gaze_rest_add": 0.4,
     "lunge_wind": 0.65, "lunge_speed": 560, "lunge_time": 0.9, "lunge_wall": 100, "lunge_shake": 8,
     "woe_wind": 0.7, "woe_n": [2, 4], "woe_gap": 230, "woe_w": 110, "woe_warn": 1.15, "woe_act": 0.45, "woe_dmg_mult": 1.0, "woe_top": -300, "woe_edge": 60, "woe_rest_add": 0.5,
     "summon_marks": [0.82, 0.5], "summons": [["ringer", "bat"], ["rootling", "ringer"]], "summon_wind": 0.8, "summon_dx": 240, "summon_fly_y": 420,

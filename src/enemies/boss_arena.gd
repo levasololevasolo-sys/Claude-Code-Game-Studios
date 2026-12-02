@@ -251,6 +251,7 @@ func _layer(l: Dictionary, v: Rect2, a: float, ph: int) -> void:
 				var ay := v.position.y + fposmod(i * 97.0 + anim * float(l.get("speed", 40.0)), v.size.y)
 				PaintFx.rect(self, Rect2(ax, ay, 4.0, 3.0), Color(col, float(l.get("a", 0.6)) * a))
 		"chains":
+			var chain := _lair_tex(CHAIN_TEX)
 			for i in n:
 				var x0 := v.position.x + (float(i) + 0.3) / n * v.size.x
 				var x1 := x0 + v.size.x / n * 0.7
@@ -259,6 +260,11 @@ func _layer(l: Dictionary, v: Rect2, a: float, ph: int) -> void:
 				for j in 13:
 					var u := j / 12.0
 					pts2.append(Vector2(lerpf(x0, x1, u), v.position.y + 40.0 + sag * 4.0 * u * (1.0 - u)))
+				if chain:
+					# Visual audit 2026-12-02 (LD-03): the painted chain (PC
+					# art), its low point on the same sag.
+					draw_texture_rect(chain, Rect2(x0, v.position.y + 22.0, x1 - x0, sag + 44.0), false, Color(1, 1, 1, a))
+					continue
 				PaintFx.polyline(self, pts2, Color(ink, 0.9 * a), 9.0)
 				for j in range(0, pts2.size(), 2):
 					PaintFx.arc(self, pts2[j], 6.0, 0.0, TAU, 10, Color(col, 0.9 * a), 3.0)
@@ -266,6 +272,14 @@ func _layer(l: Dictionary, v: Rect2, a: float, ph: int) -> void:
 			# a giant ribcage over the vault (Кощей's own bones)
 			var cx2 := v.get_center().x
 			var top2 := v.position.y + 60.0
+			var ribs := _lair_tex(RIBS_TEX)
+			if ribs:
+				# Visual audit 2026-12-02 (LD-03): the painted ribcage (PC art)
+				# over the same span as the drawn one.
+				var rw2 := float(l.get("w", 700.0)) * 2.0 + 60.0
+				var rh2 := rw2 * float(ribs.get_height()) / float(ribs.get_width())
+				draw_texture_rect(ribs, Rect2(cx2 - rw2 * 0.5, top2 - 20.0, rw2, rh2), false, Color(1, 1, 1, a * 0.9))
+				return
 			for i in n:
 				var ry := top2 + 40.0 + i * 70.0
 				var rw := float(l.get("w", 700.0)) * (1.0 - absf(i - n * 0.4) / n)
@@ -278,6 +292,17 @@ func _layer(l: Dictionary, v: Rect2, a: float, ph: int) -> void:
 					PaintFx.polyline(self, arc, Color(col, 0.85 * a), 9.0)
 			PaintFx.line(self, Vector2(cx2, top2), Vector2(cx2, top2 + 70.0 * n + 60.0), Color(ink, 0.9 * a), 22.0)
 			PaintFx.line(self, Vector2(cx2, top2), Vector2(cx2, top2 + 70.0 * n + 60.0), Color(col, 0.85 * a), 12.0)
+
+## Painted lair pieces of Кощей (visual audit 2026-12-02, LD-03).
+const RIBS_TEX: String = "res://assets/art/fx/bosses/koschei/ribs.png"
+const CHAIN_TEX: String = "res://assets/art/fx/bosses/koschei/chain.png"
+static var _lair_cache: Dictionary = {}
+
+## The painted lair texture at `path`, null when it is missing.
+static func _lair_tex(path: String) -> Texture2D:
+	if not _lair_cache.has(path):
+		_lair_cache[path] = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	return _lair_cache[path]
 
 ## The big eye of Лихо in the sky: open (0..1), blind (a burnt slit); it
 ## blinks with the boss's own Навь cycle (dark_state).

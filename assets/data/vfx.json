@@ -3,7 +3,7 @@
   "style_alias": {"_note": "visuals style without its own world / steps / emerge block -> the block it uses", "bridge": "ruins", "koschei": "ruins"},
   "painted": {"_note": "Painted splashes / floor marks (VfxSprites): hit_px long side of a hit splash (x1.5 heavy), pool_k x body width (min pool_min), times in s, cap live effects per layer, floor_z z of the floor marks.", "hit_px": 44, "hit_time": 0.32, "pool_k": 0.8, "pool_min": 48, "pool_time": 3.0, "puff_time": 0.5, "parry_px": 64, "parry_time": 0.22, "cap": 40, "floor_z": -1},
   "default_material": "flesh",
-  "kind_material": { "dummy": "wood", "kikimora": "undead", "likho": "flesh", "morena": "ice", "boss": "undead" },
+  "kind_material": {"metelitsa": "ice", "leshy": "wood", "koschei": "bone", "yaga": "flesh", "gorynych": "flesh", "solovey": "flesh", "_audit": "visual audit 2026-12-02: these bosses fell back to \"boss\" = undead and bled green ichor (Метелица left a green pool)",  "dummy": "wood", "kikimora": "undead", "likho": "flesh", "morena": "ice", "boss": "undead" },
   "levels": { "2": 1.0, "1": 0.4, "0": 0.0 },
   "ambient_levels": { "2": 1.0, "1": 0.5, "0": 0.0 },
   "cap_norm": 700,

@@ -1136,6 +1136,10 @@ func in_light() -> bool:
 ## Two glowing eyes of the kind's colour; closed slits while asleep. `flip` is the
 ## x scale of the current draw transform (kinds that mirror with face pass it),
 ## so the recorded eye points are in plain local space.
+## False hides the glowing rage eyes (a blinded boss has none to show).
+func _rage_eyes_shown() -> bool:
+	return true
+
 func _draw_eyes(a: Vector2, b: Vector2, size: float, flip: float = 1.0) -> void:
 	if head_off:
 		eye_pts.clear()
@@ -2245,6 +2249,8 @@ func _draw_navi(ci: CanvasItem) -> void:
 		var eyes: Array[Vector2] = eye_pts.duplicate()
 		if eyes.is_empty():
 			eyes = [Vector2(face * w * 0.1, -h * 0.85), Vector2(face * w * 0.28, -h * 0.85)]
+		if not _rage_eyes_shown():
+			eyes.clear()
 		for e: Vector2 in eyes:
 			PaintFx.circle(ci, e, maxf(eye_size, 2.5) * 2.6, Color(rc, 0.35))
 			PaintFx.circle(ci, e, maxf(eye_size, 2.5) * 1.3, rc)

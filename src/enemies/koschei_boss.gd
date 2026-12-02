@@ -618,8 +618,17 @@ func _draw_walls(g: float, ink: Color, bone: Color) -> void:
 			# (it was a flat polygon with vector skull circles and spikes).
 			if _bone_wall == null:
 				_bone_wall = load(BONE_WALL_TEX) as Texture2D
-			_fx.draw_set_transform(Vector2(ex, top), 0.0, Vector2(-float(side), 1.0))
-			_fx.draw_texture_rect(_bone_wall, Rect2(0.0, 0.0, 260.0, g - top + 20.0), false)
+			_fx.draw_set_transform(Vector2(ex, top), 0.0, Vector2(float(side), 1.0))  # grows outward from the face
+			# The painting tiles vertically: stack it at its own aspect.
+			var tw := float(_bone_wall.get_width())
+			var th := float(_bone_wall.get_height())
+			var seg := th * 260.0 / tw
+			var full := g - top + 20.0
+			var y := 0.0
+			while y < full:
+				var h := minf(seg, full - y)
+				_fx.draw_texture_rect_region(_bone_wall, Rect2(0.0, y, 260.0, h), Rect2(0.0, 0.0, tw, th * h / seg))
+				y += seg
 			_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			PaintFx.line(_fx, Vector2(ex, top), Vector2(ex, g), Color("#7dff6a", 0.45), 5.0)
 			continue
