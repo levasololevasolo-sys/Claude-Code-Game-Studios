@@ -77,6 +77,13 @@
    "tries": 11,
    "status": "ok",
    "note": "sdxl-local + navistyle LoRA: repaint of accepted card, weapon and hands kept; broken chain added"
+  },
+  {
+   "name": "kalika",
+   "file": "kalika.png",
+   "tries": 20,
+   "status": "ok",
+   "note": "sdxl-local + navistyle LoRA: repaint of the Vedun card, staff and hands kept; bag barely visible"
   }
  ]
 }
