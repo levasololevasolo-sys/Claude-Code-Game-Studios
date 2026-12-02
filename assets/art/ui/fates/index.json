@@ -84,6 +84,181 @@
    "tries": 20,
    "status": "ok",
    "note": "sdxl-local + navistyle LoRA: repaint of the Vedun card, staff and hands kept; bag barely visible"
+  },
+  {
+   "name": "soroka",
+   "file": "../../critters/soroka_sheet.png",
+   "tries": 2,
+   "status": "ok",
+   "note": "shape drawn in code, texture by local SDXL + navistyle LoRA; 6 frames 256x256, transparent"
+  },
+  {
+   "name": "door_danger_0",
+   "file": "../../gods/door_danger_0.webp",
+   "tries": 3,
+   "status": "ok",
+   "note": "shape drawn in code, texture by local SDXL + navistyle LoRA; same silhouette in all states"
+  },
+  {
+   "name": "door_danger_1",
+   "file": "../../gods/door_danger_1.webp",
+   "tries": 3,
+   "status": "ok",
+   "note": "shape drawn in code, texture by local SDXL + navistyle LoRA; same silhouette in all states"
+  },
+  {
+   "name": "door_danger_2",
+   "file": "../../gods/door_danger_2.webp",
+   "tries": 3,
+   "status": "ok",
+   "note": "shape drawn in code, texture by local SDXL + navistyle LoRA; same silhouette in all states"
+  },
+  {
+   "name": "sign_danger",
+   "file": "../../gods/sign_danger.webp",
+   "tries": 2,
+   "status": "ok",
+   "note": "shape drawn in code, texture by local SDXL + navistyle LoRA"
+  },
+  {
+   "name": "lamp_rotlight",
+   "file": "../../props/lamp_rotlight.webp",
+   "tries": 2,
+   "status": "ok",
+   "note": "shape drawn in code, texture by local SDXL + navistyle LoRA"
+  },
+  {
+   "name": "lamp_candle",
+   "file": "../../props/lamp_candle.webp",
+   "tries": 2,
+   "status": "ok",
+   "note": "shape drawn in code, texture by local SDXL + navistyle LoRA"
+  },
+  {
+   "name": "lamp_torch",
+   "file": "../../props/lamp_torch.webp",
+   "tries": 2,
+   "status": "ok",
+   "note": "shape drawn in code, texture by local SDXL + navistyle LoRA"
+  },
+  {
+   "name": "gnilushka",
+   "file": "../../props/gnilushka.webp",
+   "tries": 2,
+   "status": "ok",
+   "note": "shape drawn in code, texture by local SDXL + navistyle LoRA"
+  },
+  {
+   "name": "vine_0",
+   "file": "../../props/vine_0.webp",
+   "tries": 2,
+   "status": "ok",
+   "note": "shape drawn in code, texture by local SDXL + navistyle LoRA"
+  },
+  {
+   "name": "vine_1",
+   "file": "../../props/vine_1.webp",
+   "tries": 2,
+   "status": "ok",
+   "note": "shape drawn in code, texture by local SDXL + navistyle LoRA"
+  },
+  {
+   "name": "vine_2",
+   "file": "../../props/vine_2.webp",
+   "tries": 2,
+   "status": "ok",
+   "note": "shape drawn in code, texture by local SDXL + navistyle LoRA"
+  },
+  {
+   "name": "grass_tuft_0",
+   "file": "../../props/grass_tuft_0.webp",
+   "tries": 2,
+   "status": "ok",
+   "note": "shape drawn in code, texture by local SDXL + navistyle LoRA"
+  },
+  {
+   "name": "grass_tuft_1",
+   "file": "../../props/grass_tuft_1.webp",
+   "tries": 2,
+   "status": "ok",
+   "note": "shape drawn in code, texture by local SDXL + navistyle LoRA"
+  },
+  {
+   "name": "grass_tuft_2",
+   "file": "../../props/grass_tuft_2.webp",
+   "tries": 2,
+   "status": "ok",
+   "note": "shape drawn in code, texture by local SDXL + navistyle LoRA"
+  },
+  {
+   "name": "grass_tuft_3",
+   "file": "../../props/grass_tuft_3.webp",
+   "tries": 2,
+   "status": "ok",
+   "note": "shape drawn in code, texture by local SDXL + navistyle LoRA"
+  },
+  {
+   "name": "brazier_unlit",
+   "file": "../../props/brazier_unlit.webp",
+   "tries": 2,
+   "status": "ok",
+   "note": "shape drawn in code, texture by local SDXL + navistyle LoRA"
+  },
+  {
+   "name": "brazier_lit_1",
+   "file": "../../props/brazier_lit_1.webp",
+   "tries": 2,
+   "status": "ok",
+   "note": "shape drawn in code, texture by local SDXL + navistyle LoRA"
+  },
+  {
+   "name": "brazier_lit_2",
+   "file": "../../props/brazier_lit_2.webp",
+   "tries": 2,
+   "status": "ok",
+   "note": "shape drawn in code, texture by local SDXL + navistyle LoRA"
+  },
+  {
+   "name": "brazier_lit_3",
+   "file": "../../props/brazier_lit_3.webp",
+   "tries": 2,
+   "status": "ok",
+   "note": "shape drawn in code, texture by local SDXL + navistyle LoRA"
+  },
+  {
+   "name": "lamp_candle_flame",
+   "file": "../../props/lamp_candle_flame.webp",
+   "tries": 1,
+   "status": "ok",
+   "note": "drawn in code; 3 frames in a row"
+  },
+  {
+   "name": "lamp_torch_flame",
+   "file": "../../props/lamp_torch_flame.webp",
+   "tries": 1,
+   "status": "ok",
+   "note": "drawn in code; 3 frames in a row"
+  },
+  {
+   "name": "lamp_rotlight_glow",
+   "file": "../../props/lamp_rotlight_glow.webp",
+   "tries": 1,
+   "status": "ok",
+   "note": "glow spots cut from lamp_rotlight, same size"
+  },
+  {
+   "name": "water_surface",
+   "file": "../../props/water_surface.webp",
+   "tries": 1,
+   "status": "ok",
+   "note": "drawn in code; seamless horizontally"
+  },
+  {
+   "name": "cobweb_corner",
+   "file": "../../props/cobweb_corner.webp",
+   "tries": 1,
+   "status": "ok",
+   "note": "drawn in code"
   }
  ]
 }
