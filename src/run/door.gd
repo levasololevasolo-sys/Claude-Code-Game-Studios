@@ -158,7 +158,7 @@ func _draw() -> void:
 	_glyph_s = 0.0
 	if type == MiniBossRules.TYPE:
 		_draw_danger(col, a)
-		_sign_y = -H - 100.0
+		_sign_y = (-ART_H - 90.0) if GodGlyph.art("door_danger_1") else -H - 100.0
 		_redraw_sign()
 		return
 	var art := GodGlyph.door_art(type, String(info.get("god", "")), (2 if near else 1) if active else 0)
@@ -406,12 +406,27 @@ static func icon_frame(id: String) -> Dictionary:
 
 ## Опасная дверь (redesign-plan БС-1): a dark gate with claw-torn planks and a
 ## red ink-outlined warning sign above it, pulsing; the Хозяин's eyes in the gap.
+## Painted (assets/art/gods door_danger_<0 shut | 1 idle | 2 hero near> and
+## sign_danger) when the art is there, else drawn.
 func _draw_danger(col: Color, a: float) -> void:
 	var t := float(Time.get_ticks_msec()) / 1000.0
 	var ink := Color("#0e0a08")
 	var pulse := 0.75 + 0.25 * sin(t * 4.0)
 	for i in 5:
 		draw_circle(Vector2(0, -H * 0.5), 120.0 - i * 18.0, Color(col, 0.04 * (i + 1) * a * pulse))
+	var art := GodGlyph.art("door_danger_%d" % ((2 if near else 1) if active else 0))
+	if art:
+		var sz := art.get_size() * (ART_H / art.get_height())
+		draw_texture_rect(art, Rect2(Vector2(-sz.x * 0.5, -sz.y), sz), false, Color(1, 1, 1, 1) if active else Color(0.6, 0.6, 0.65, 1.0))
+		var sg := GodGlyph.art("sign_danger")
+		var sc0 := Vector2(0, -sz.y - 38.0 - 4.0 * pulse)
+		if sg:
+			var ss := Vector2(64, 64) * (1.0 + 0.04 * pulse)
+			draw_texture_rect(sg, Rect2(sc0 - ss * 0.5, ss), false, Color(1, 1, 1, a))
+		else:
+			_draw_danger_sign(sc0, col, a)
+		queue_redraw()
+		return
 	var arch := PackedVector2Array([Vector2(-W / 2.0, 0), Vector2(-W / 2.0, -H + 24.0), Vector2(-W / 4.0, -H), Vector2(W / 4.0, -H), Vector2(W / 2.0, -H + 24.0), Vector2(W / 2.0, 0)])
 	draw_colored_polygon(arch, Color(0.07, 0.04, 0.05, 0.96 * a))
 	var closed := arch.duplicate()
@@ -425,7 +440,12 @@ func _draw_danger(col: Color, a: float) -> void:
 	var ey := -H * 0.55
 	draw_circle(Vector2(-10, ey), 4.0, Color(1.0, 0.85, 0.4, a * pulse))
 	draw_circle(Vector2(10, ey), 4.0, Color(1.0, 0.85, 0.4, a * pulse))
-	var c := Vector2(0, -H - 52.0)
+	_draw_danger_sign(Vector2(0, -H - 52.0), col, a)
+	queue_redraw()
+
+## The drawn red diamond warning sign centred at `c`.
+func _draw_danger_sign(c: Vector2, col: Color, a: float) -> void:
+	var ink := Color("#0e0a08")
 	var plate := PackedVector2Array([c + Vector2(0, -30), c + Vector2(30, 0), c + Vector2(0, 30), c + Vector2(-30, 0)])
 	draw_colored_polygon(plate, Color(col, a))
 	var sc := plate.duplicate()
@@ -433,4 +453,3 @@ func _draw_danger(col: Color, a: float) -> void:
 	draw_polyline(sc, ink, 6.0)
 	draw_line(c + Vector2(0, -14), c + Vector2(0, 6), Color(ink, a), 6.0)
 	draw_circle(c + Vector2(0, 15), 3.5, Color(ink, a))
-	queue_redraw()
