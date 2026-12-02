@@ -38,6 +38,12 @@
 			"owner_feature": "settings screen",
 			"est_s": 494
 		},
+		"hpbar": {
+			"flag": "--hpbar-shots",
+			"args": [],
+			"owner_feature": "painted hp bars of enemies, mini bosses and bosses (2026-12-02)",
+			"est_s": 60
+		},
 		"menu": {
 			"flag": "--menu-check",
 			"args": [],

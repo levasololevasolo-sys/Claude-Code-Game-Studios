@@ -113,3 +113,10 @@
   author: technical-artist agent (Claude), for the developer
   date: 2026-11-27
   ai_made: yes (shapes authored as code by an AI agent; no image model)
+- path: assets/art/ui/hpbar/{mob,mini,boss}_{back,fill,front}.webp
+  source: cut by tools/asset-pipeline/navart/hp_bars.py from the approved «Навь» HUD sheets (assets/art/navart/ui/ui_panels/05 the hero's log bar, ui_hud/05 the stone skull bar, ui_hud_v3/09 the mossy skull bar); the fill turned grey for in-game tint, the trough painted dark from the same strokes
+  licence: project-owned (same as the navart sheets)
+  author: ui-programmer agent (Claude), for the developer
+  date: 2026-12-02
+  ai_made: yes (the source sheets are the approved AI-painted HUD art; the cut and recolour are code)
+  note: painted health bars of the enemies (mob), mini bosses (mini) and bosses (boss), read by src/ui/hp_bar_art.gd; hpbar.json gives the fill rect and the centre ornament. Rebuild is deterministic.

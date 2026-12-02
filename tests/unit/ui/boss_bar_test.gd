@@ -14,6 +14,29 @@ func test_layout_zones_do_not_intersect_pairwise() -> void:
 				var rb: Rect2 = lay[zones[b]]
 				assert_bool(ra.intersects(rb)).override_failure_message("%s × %s at %s" % [zones[a], zones[b], vs]).is_false()
 
+func test_painted_frame_stays_clear_of_the_text_zones() -> void:
+	for vs in SIZES:
+		var lay := BossBar.layout(vs)
+		for z: String in ["hud", "banner", "name", "hint"]:
+			assert_bool((lay.frame as Rect2).intersects(lay[z])).override_failure_message("frame × %s at %s" % [z, vs]).is_false()
+		assert_bool(Rect2(Vector2.ZERO, vs).encloses(lay.frame)).is_true()
+
+func test_both_painted_frames_fit_the_frame_zone() -> void:
+	for vs in SIZES:
+		var lay := BossBar.layout(vs)
+		for art: String in ["boss", "mini"]:
+			var r := HpBarArt.row(art)
+			assert_bool(r.is_empty()).override_failure_message("no %s bar art" % art).is_false()
+			var fr := HpBarArt.frame_rect(r, BossBar.fill_rect(lay, art))
+			assert_bool((lay.frame as Rect2).grow(0.5).encloses(fr)).override_failure_message("%s frame %s outside %s at %s" % [art, fr, lay.frame, vs]).is_true()
+
+func test_mini_boss_bar_is_shorter_and_centred() -> void:
+	var lay := BossBar.layout(Vector2(1920, 1080))
+	var m := BossBar.fill_rect(lay, "mini")
+	assert_float(m.size.x).is_equal_approx(960.0 * BossBar.MINI_K, 0.01)
+	assert_float(m.get_center().x).is_equal_approx(960.0, 0.01)
+	assert_bool(BossBar.fill_rect(lay, "boss") == lay.bar).is_true()
+
 func test_layout_matches_the_spec_at_1080p() -> void:
 	var lay := BossBar.layout(Vector2(1920, 1080))
 	assert_float((lay.banner as Rect2).position.y).is_equal(200.0)
@@ -25,7 +48,7 @@ func test_layout_matches_the_spec_at_1080p() -> void:
 func test_layout_stays_inside_the_screen() -> void:
 	for vs in SIZES:
 		var screen := Rect2(Vector2.ZERO, vs)
-		for z: String in ["hud", "banner", "bar", "name", "hint"]:
+		for z: String in ["hud", "banner", "bar", "frame", "name", "hint"]:
 			assert_bool(screen.encloses(BossBar.layout(vs)[z])).is_true()
 
 func test_bubble_text_drops_prefix_and_quotes() -> void:

@@ -1,7 +1,10 @@
 ## One boss bar for every boss (UX-5, status/tz/ux-designer.md): the text
 ## zones of a boss fight in screen space, so they never lie on each other.
-##   * the bar at the bottom centre: 960 px wide, its top at 1080 - 48 - 40;
-##     over it the name (36 px) and, to its right, «Слабость: …» (26 px, #FFC94A);
+##   * the bar at the bottom centre: its fill 960 px wide (a mini boss's 768),
+##     its top at 1080 - 48 - 40, in the painted frame (HpBarArt "boss" /
+##     "mini": skulls, crest, knot clasps; the lost part a pale ghost that
+##     drains, user 2026-12-02); over the frame the name (36 px) and, to its
+##     right, «Слабость: …» (26 px, #FFC94A);
 ##   * the phase / stage banner centred at y = 200, under the HUD zone (0-190);
 ##   * the boss's line as a bubble at its head, at most boss_bubble_time s,
 ##     without the «Кикимора:» prefix and without quote marks.
@@ -19,7 +22,13 @@ const HUD_H: float = 190.0
 ## Safe margin of the screen edges.
 const SAFE: float = 48.0
 const BAR_W: float = 960.0
-const BAR_H: float = 18.0
+const BAR_H: float = 28.0
+## Fill width of a mini boss's bar, as a fraction of BAR_W.
+const MINI_K: float = 0.8
+## Room the painted frame takes round the fill: over / under it and at its
+## sides (both arts' worst case at BAR_H, HpBarArt.frame_rect), px.
+const FRAME_UP: float = 40.0
+const FRAME_SIDE: float = 116.0
 ## Gap from the bar's top to the bottom safe line.
 const BAR_UP: float = 40.0
 const BANNER_Y: float = 200.0
@@ -47,11 +56,15 @@ var _line_t_seen: float = 0.0
 ## Seconds since the last stage entry (its banner), the name it shows.
 var _stage_t: float = 99.0
 var _stage_seen: int = 0
+## The pale ghost of the part just lost (HpBarArt.lag_step).
+var _ghost: float = 1.0
+var _hold: float = 0.0
+var _last_k: float = 1.0
 
 # ---------------- pure helpers ----------------
 
-## Screen rects of the boss fight for a viewport `vs` (px): hud, banner, bar,
-## name (the name and weakness line over the bar), hint (the band between the
+## Screen rects of the boss fight for a viewport `vs` (px): hud, banner, bar
+## (the fill of the boss's bar), frame (room of its painted frame), name (the name and weakness line over the bar), hint (the band between the
 ## banner and the name where world hints and the bubble may sit). Scaled from
 ## the 1920x1080 layout by the smaller axis, centred. Pure.
 static func layout(vs: Vector2) -> Dictionary:
@@ -59,10 +72,11 @@ static func layout(vs: Vector2) -> Dictionary:
 	var hud := Rect2(0, 0, vs.x, HUD_H * k)
 	var banner := Rect2((vs.x - BANNER_W * k) * 0.5, BANNER_Y * k, BANNER_W * k, BANNER_H * k)
 	var bar := Rect2((vs.x - BAR_W * k) * 0.5, vs.y - (SAFE + BAR_UP) * k, BAR_W * k, BAR_H * k)
-	var name_r := Rect2(bar.position.x, bar.position.y - (NAME_H + 6.0) * k, bar.size.x, NAME_H * k)
+	var frame := Rect2(bar.position - Vector2(FRAME_SIDE, FRAME_UP) * k, bar.size + Vector2(FRAME_SIDE, FRAME_UP) * 2.0 * k)
+	var name_r := Rect2(bar.position.x, frame.position.y - (NAME_H + 2.0) * k, bar.size.x, NAME_H * k)
 	var hint_top := banner.end.y + 16.0 * k
 	var hint := Rect2(SAFE * k, hint_top, vs.x - 2.0 * SAFE * k, name_r.position.y - 16.0 * k - hint_top)
-	return { "k": k, "hud": hud, "banner": banner, "bar": bar, "name": name_r, "hint": hint }
+	return { "k": k, "hud": hud, "banner": banner, "bar": bar, "frame": frame, "name": name_r, "hint": hint }
 
 ## The line as the bubble says it: no «Имя:» prefix, no quote marks. Pure.
 static func bubble_text(s: String) -> String:
@@ -108,7 +122,17 @@ static func attach(b: LairBoss) -> BossBar:
 	bb.boss = b
 	layer.add_child(bb)
 	b.add_child(layer)
+	HpBarArt.warm(["boss", "mini"])
 	return bb
+
+## The fill rect of the bar in layout `lay` for art `art` ("mini" is
+## shorter, MINI_K of the boss's), centred like the boss's. Pure.
+static func fill_rect(lay: Dictionary, art: String) -> Rect2:
+	var bar: Rect2 = lay.bar
+	if art != "mini":
+		return bar
+	var w := bar.size.x * MINI_K
+	return Rect2(bar.get_center().x - w * 0.5, bar.position.y, w, bar.size.y)
 
 func _process(dt: float) -> void:
 	if boss == null or not is_instance_valid(boss):
@@ -123,6 +147,10 @@ func _process(dt: float) -> void:
 		if boss.stage_i > 0:
 			_stage_t = 0.0
 	_stage_t += dt
+	var lag := HpBarArt.lag_step(_ghost, _hold, _last_k, clampf(maxf(boss.hp, 0.0) / maxf(boss.max_hp, 1.0), 0.0, 1.0), dt, Tune.f("hp_ghost_hold"), Tune.f("hp_ghost_rate"))
+	_ghost = lag.x
+	_hold = lag.y
+	_last_k = lag.z
 	queue_redraw()
 
 func _draw() -> void:
@@ -141,12 +169,19 @@ func _draw() -> void:
 
 func _draw_bar(lay: Dictionary, k: float, font: Font) -> void:
 	var info := boss.bar_info()
-	var bar: Rect2 = lay.bar
-	draw_rect(bar.grow(3.0 * k), Color(0.02, 0.02, 0.03, 0.85))
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(float(info.hp_k), 0.0, 1.0), bar.size.y)), info.colour)
-	for m: Variant in info.marks:
-		var mx := bar.position.x + bar.size.x * float(m)
-		draw_line(Vector2(mx, bar.position.y - 3.0 * k), Vector2(mx, bar.end.y + 3.0 * k), Color.WHITE, 2.0)
+	var art := String(info.get("art", "boss"))
+	var bar := fill_rect(lay, art)
+	var hk := clampf(float(info.hp_k), 0.0, 1.0)
+	var frame := bar.grow(3.0 * k)
+	if HpBarArt.draw(self, art, bar, hk, _ghost, info.colour, info.marks):
+		frame = HpBarArt.frame_rect(HpBarArt.row(art), bar)
+	else:
+		draw_rect(bar.grow(3.0 * k), Color(0.02, 0.02, 0.03, 0.85))
+		draw_rect(Rect2(bar.position, Vector2(bar.size.x * _ghost, bar.size.y)), Color(HpBarArt.GHOST, 0.8))
+		draw_rect(Rect2(bar.position, Vector2(bar.size.x * hk, bar.size.y)), info.colour)
+		for m: Variant in info.marks:
+			var mx := bar.position.x + bar.size.x * float(m)
+			draw_line(Vector2(mx, bar.position.y - 3.0 * k), Vector2(mx, bar.end.y + 3.0 * k), Color.WHITE, 2.0)
 	var nr: Rect2 = lay.name
 	var base_y := nr.end.y - 10.0 * k
 	var nfs := int(round(NAME_FS * k))
@@ -166,7 +201,7 @@ func _draw_bar(lay: Dictionary, k: float, font: Font) -> void:
 		draw_string_outline(font, Vector2(wx, base_y), weak, HORIZONTAL_ALIGNMENT_LEFT, nr.end.x - wx, UiFont.px(wfs), int(5 * k), Color.BLACK)
 		draw_string(font, Vector2(wx, base_y), weak, HORIZONTAL_ALIGNMENT_LEFT, nr.end.x - wx, UiFont.px(wfs), wcol)
 	if String(info.trophy) != "":
-		TrophyRules.draw_badge(self, Vector2(bar.position.x - 30.0 * k, bar.get_center().y), String(info.trophy), info.trophy_colour)
+		TrophyRules.draw_badge(self, Vector2(frame.position.x - 22.0 * k, bar.get_center().y), String(info.trophy), info.trophy_colour)
 
 func _draw_bubble(lay: Dictionary, k: float, font: Font) -> void:
 	if boss.line == "" or boss.line_t <= 0.0:
