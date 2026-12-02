@@ -1550,6 +1550,7 @@ func bar_info() -> Dictionary:
 	var d := super()
 	d.name = Loc.t(title)
 	d.colour = Color("#c8503e") if phase >= 2 else Color("#d8a34a")
+	d.art = "mini"
 	if String(d.weak) == "":
 		d.weak = Loc.t(String(stats.get("nick", "")))
 		d.weak_colour = Color("#e8dcb8")

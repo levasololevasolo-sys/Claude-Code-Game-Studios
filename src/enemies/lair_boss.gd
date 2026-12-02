@@ -1146,6 +1146,10 @@ static func zone_fill(k: float) -> float:
 static func threat_col(left: float) -> Color:
 	return Color(1.0, 0.97, 0.92) if left <= Tune.f("windup_blink") else GameSettings.threat()
 
+## A boss's health is the screen BossBar only: no bar over its head.
+func shows_world_bar() -> bool:
+	return false
+
 ## What the screen boss bar shows (UX-5, BossBar): {name, weak, colour,
 ## marks, hp_k, trophy, trophy_colour}. Display data only.
 func bar_info() -> Dictionary:
@@ -1156,7 +1160,7 @@ func bar_info() -> Dictionary:
 	# CD-5 / SD-02: the «Слабость:» line is gone (glyphs in light instead).
 	var weak := ""
 	return { "name": ttl, "weak": weak, "colour": bar_c, "marks": stats.get("phase_marks", []),
-		"hp_k": maxf(hp, 0.0) / maxf(max_hp, 1.0), "trophy": trophy_name, "trophy_colour": trophy_colour }
+		"hp_k": maxf(hp, 0.0) / maxf(max_hp, 1.0), "trophy": trophy_name, "trophy_colour": trophy_colour, "art": "boss" }
 
 ## World point the line bubble points at: just over the head.
 func bubble_anchor() -> Vector2:

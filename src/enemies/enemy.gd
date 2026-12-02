@@ -88,6 +88,11 @@ var t: float = 0.0
 var cd: float = 0.0
 ## Seconds alive, drives bobbing and flapping.
 var anim: float = 0.0
+## Painted hp bar over the head (HpBarArt): the pale ghost of the part just
+## lost, seconds it still holds, and the health fraction of the last step.
+var bar_ghost: float = 1.0
+var bar_hold: float = 0.0
+var bar_last_k: float = 1.0
 ## Seconds left of the "!" shown on waking.
 var alert: float = 0.0
 ## Draws the state name above the enemy (AI debugging).
@@ -185,6 +190,7 @@ func label_y(key: String) -> float:
 
 func _ready() -> void:
 	add_to_group("enemies")
+	HpBarArt.warm(["mob"])  # the bar is drawn in _draw: load it before
 	setup()
 	lore = LoreRule.attach(self)
 	_navi_hook()
@@ -955,6 +961,10 @@ func _physics_process(dt: float) -> void:
 		_first_nav_tick()
 	anim += dt
 	flash -= dt
+	var lag := HpBarArt.lag_step(bar_ghost, bar_hold, bar_last_k, hp_frac(), dt, Tune.f("hp_ghost_hold"), Tune.f("hp_ghost_rate"))
+	bar_ghost = lag.x
+	bar_hold = lag.y
+	bar_last_k = lag.z
 	# CD-3: the wind-up glow counts as «seen» for unseen_grace s after it ends.
 	glow_t = Tune.f("unseen_grace") if is_winding() else maxf(0.0, glow_t - dt)
 	alert = maxf(0.0, alert - dt)
@@ -1144,6 +1154,26 @@ func _draw_windup_outline(points: PackedVector2Array) -> void:
 	draw_polyline(closed, Color(0.05, 0.0, 0.0, 0.9), float(hc.get("edge", 7.0)))  # dark edge first: reads on any ground
 	draw_polyline(closed, Color(1.0, 0.95, 0.9) if t <= Tune.f("windup_blink") else GameSettings.threat(), float(hc.get("line", 5.0)))
 
+## Health 0..1 (the bar's lit part).
+func hp_frac() -> float:
+	return clampf(maxf(hp, 0.0) / maxf(max_hp, 1.0), 0.0, 1.0)
+
+## False for the kinds whose health is the screen BossBar (bosses, mini
+## bosses): no bar over their head.
+func shows_world_bar() -> bool:
+	return true
+
+## The painted hp bar (HpBarArt "mob"), fill `fill_w` wide centred over the
+## head at y `cy`; the plain bar when the art is missing. Call with the
+## transform reset.
+func draw_hp_bar(fill_w: float, cy: float, colour: Color = Color("#d8402e")) -> Rect2:
+	var fill := HpBarArt.natural_fill(HpBarArt.row("mob"), fill_w, Vector2(0, cy))
+	if not HpBarArt.draw(self, "mob", fill, hp_frac(), bar_ghost, colour):
+		draw_rect(fill.grow(1.5), Color(0, 0, 0, 0.6))
+		draw_rect(Rect2(fill.position, Vector2(fill.size.x * bar_ghost, fill.size.y)), Color(HpBarArt.GHOST, 0.8))
+		draw_rect(Rect2(fill.position, Vector2(fill.size.x * hp_frac(), fill.size.y)), colour)
+	return fill
+
 ## Draws the hp bar, the "!" sign, the state name and the damage numbers.
 ## Call from _draw() with the transform reset.
 func _draw_overlay() -> void:
@@ -1151,9 +1181,8 @@ func _draw_overlay() -> void:
 	var font: Font = UiFont.get_font()
 	if _navi_sign:
 		_navi_sign.queue_redraw()
-	if hp < max_hp:
-		draw_rect(Rect2(-22, -h - 18, 44, 5), Color(0, 0, 0, 0.6))
-		draw_rect(Rect2(-22, -h - 18, 44 * maxf(hp, 0.0) / maxf(max_hp, 1.0), 5), Color("#e05a4a"))
+	if (hp < max_hp or bar_ghost < 0.999) and mark == "" and shows_world_bar():
+		draw_hp_bar(Tune.f("hp_bar_w"), -h - 20.0)
 	if _brk and not dead and (_brk.fill > 0.0 or _brk.broken()):
 		_draw_break_bar()
 	if mark != "":
@@ -1194,15 +1223,22 @@ func _draw_overlay() -> void:
 ## The Надлом bar under the hp bar: gold fill, white and pulsing while broken.
 func _draw_break_bar() -> void:
 	var r := Rect2(-30, -h - 11, 60, 5)
-	draw_rect(r.grow(1.5), Color(0, 0, 0, 0.8))
 	if _brk.broken():
 		var k := _brk.broken_t / maxf(float(_brk.cfg.broken_time), 0.01)
-		draw_rect(Rect2(r.position, Vector2(r.size.x * k, r.size.y)), Color(1, 1, 1, 0.75 + 0.25 * sin(anim * 18.0)))
+		# the same painted log bar as the health, the fill white and blinking
+		var fb := HpBarArt.natural_fill(HpBarArt.row("mob"), 48.0, r.get_center())
+		if not HpBarArt.draw(self, "mob", fb, k, k, Color(0.78, 0.78, 0.78), [], 0.75 + 0.25 * sin(anim * 18.0)):
+			draw_rect(r.grow(1.5), Color(0, 0, 0, 0.8))
+			draw_rect(Rect2(r.position, Vector2(r.size.x * k, r.size.y)), Color(1, 1, 1, 0.75 + 0.25 * sin(anim * 18.0)))
 		var font: Font = UiFont.get_font()
 		draw_string_outline(font, Vector2(-40, -h + 8), Loc.t("НАДЛОМ"), HORIZONTAL_ALIGNMENT_CENTER, 80, UiFont.px(16), 4, Color(0, 0, 0, 0.9))
 		draw_string(font, Vector2(-40, -h + 8), Loc.t("НАДЛОМ"), HORIZONTAL_ALIGNMENT_CENTER, 80, UiFont.px(16), Color("#fff3c4"))
 	else:
-		draw_rect(Rect2(r.position, Vector2(r.size.x * _brk.fill, r.size.y)), Color("#f0c24a"))
+		# the stagger meter: the painted log bar, shorter, filling in gold
+		var fg := HpBarArt.natural_fill(HpBarArt.row("mob"), 48.0, r.get_center())
+		if not HpBarArt.draw(self, "mob", fg, _brk.fill, _brk.fill, Color("#f0c24a")):
+			draw_rect(r.grow(1.5), Color(0, 0, 0, 0.8))
+			draw_rect(Rect2(r.position, Vector2(r.size.x * _brk.fill, r.size.y)), Color("#f0c24a"))
 
 ## Draws the floating damage numbers on `ci` (this enemy, or the number layer
 ## that outlives the death dissolve, so the killing blow's number stays whole).
@@ -1882,11 +1918,17 @@ func _draw_mark(font: Font) -> void:
 	var wy := label_y("mark") - 4.0
 	draw_string_outline(font, Vector2(-80, wy), Loc.t(word), HORIZONTAL_ALIGNMENT_CENTER, 160, UiFont.px(24), 6, Color(0, 0, 0, 0.85))
 	draw_string(font, Vector2(-80, wy), Loc.t(word), HORIZONTAL_ALIGNMENT_CENTER, 160, UiFont.px(24), c)
-	# Bar pattern: striped in the mark colour, always shown for elites.
-	draw_rect(Rect2(-26, -h - 20, 52, 7), Color(0, 0, 0, 0.7))
-	draw_rect(Rect2(-26, -h - 20, 52 * maxf(hp, 0.0) / maxf(max_hp, 1.0), 7), Color("#e05a4a"))
-	for i in 6:
-		draw_line(Vector2(-24 + i * 9, -h - 13), Vector2(-20 + i * 9, -h - 20), Color(c, 0.9), 2.0)
+	# The painted bar, longer, always shown for elites, with slanted strokes
+	# in the mark colour over the lit part.
+	if not shows_world_bar():
+		return
+	var fill := draw_hp_bar(Tune.f("hp_bar_w_elite"), -h - 21.0)
+	var lit := fill.size.x * hp_frac()
+	var step := 9.0
+	var x := fill.position.x + 4.0
+	while x + 4.0 < fill.position.x + lit:
+		draw_line(Vector2(x, fill.end.y), Vector2(x + 4.0, fill.position.y), Color(c, 0.75), 1.6)
+		x += step
 
 # ---------------- Витки Нави habits (design/gdd/navi-turns.md §3.3) ----------------
 # Generic part of the виток habits of the existing kinds: feint flashes, dodge,

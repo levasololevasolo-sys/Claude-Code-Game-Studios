@@ -1,0 +1,17 @@
+OK   crawler: the ghost holds after the hit (ghost 1.00, hp 0.65)
+screenshot hpbar-mobs-hit.png
+OK   crawler: the ghost drained to the health (ghost 0.65, hp 0.65)
+screenshot hpbar-mobs-drained.png
+OK   vodyanoy: the screen bar's ghost holds (ghost 1.00, hp 0.70)
+OK   vodyanoy: no bar over the head
+OK   vodyanoy: its painted bar is «mini»
+screenshot hpbar-vodyanoy-hit.png
+OK   vodyanoy: the ghost drained
+screenshot hpbar-vodyanoy-drained.png
+OK   kikimora: the screen bar's ghost holds (ghost 1.00, hp 0.70)
+OK   kikimora: no bar over the head
+OK   kikimora: its painted bar is «boss»
+screenshot hpbar-kikimora-hit.png
+OK   kikimora: the ghost drained
+screenshot hpbar-kikimora-drained.png
+DONE: 0 failed checks
