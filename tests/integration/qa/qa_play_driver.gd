@@ -101,6 +101,9 @@ var _sig_player: Player = null
 var _hits3: Array = []  # [game frame, amount]
 var _wind_start: Dictionary = {}  # enemy instance id -> game frame its wind-up began
 var _boss_rec: Dictionary = {}
+## Boss pace 2026-12-02: mini-boss fights by instance id {kind, f0, winds, st,
+## taken, node}; a mini_end event is written when the mini-boss dies.
+var _mini_rec: Dictionary = {}
 var _death_frame: int = -1
 var _death_ms: int = -1
 ## Pass 6: --qa-dodge rolls away from a wind-up DODGE_REACT frames after it
@@ -257,7 +260,8 @@ func _on_run_note(t: String) -> void:
 				"dmg_src": _boss_dmg.duplicate(), "boss_hp": _boss_hp, "weapon": _weapon_info(), "runes": _bal_levels(),
 				"strike": _boss_strike.duplicate(), "strike_base": Tune.f("strike_dmg"),
 				"hurt_by": (_boss_rec.get("hurt_by", {}) as Dictionary).duplicate(),
-				"taken": float(_room_rec.get("dmg", 0.0)), "max_hp": d.run.max_hp, "facetank": facetank })
+				"taken": float(_room_rec.get("dmg", 0.0)), "max_hp": d.run.max_hp, "facetank": facetank,
+				"winds": int(_boss_rec.get("winds", 0)), "moves": int(_boss_rec.get("moves", 0)) })
 			_boss_dmg = {}
 			_boss_strike = {}
 			_boss_hp = 0.0
@@ -1311,8 +1315,16 @@ func _jl_tick(p: Player) -> void:
 				_wind_start[id] = _game_frames
 		elif _wind_start.has(id) and _game_frames - int(_wind_start[id]) > 120:
 			_wind_start.erase(id)
+		if e is MiniBoss and not (e as MiniBoss).asleep and (e as MiniBoss).introduced:
+			_mini_tick(e as MiniBoss)
 		if e.boss and not (e is MiniBoss) and not _boss_rec.is_empty():
 			_boss_rec.frames = int(_boss_rec.frames) + 1
+			# boss pace 2026-12-02: attacks started (a new wind-up state)
+			var bst := String(e.get("st"))
+			if bst != String(_boss_rec.get("st", "")) and e.is_winding():
+				_boss_rec["winds"] = int(_boss_rec.get("winds", 0)) + 1
+			_boss_rec["st"] = bst
+			_boss_rec["moves"] = maxi(int(_boss_rec.get("moves", 0)), (e as LairBoss).attack_log.size())
 			var ph: Variant = e.get("phase")
 			var ph_now := int(ph) if ph != null else 1
 			if ph_now > int(_boss_rec.phase):
@@ -1323,11 +1335,38 @@ func _jl_tick(p: Player) -> void:
 			var r: Rect2 = e.call("goal_rect") if e.has_method("goal_rect") else e.hurt_rect()
 			if Rect2(p.position.x - 140.0, p.position.y - 160.0, 280.0, 200.0).intersects(r):
 				_boss_rec.reach_f = int(_boss_rec.reach_f) + 1
+	_mini_flush()
 	while not _hits3.is_empty() and _game_frames - int(_hits3[0][0]) > 180:
 		_hits3.pop_front()
 
+## Boss pace 2026-12-02: one frame of an awake mini-boss's fight (wind-ups started).
+func _mini_tick(e: MiniBoss) -> void:
+	var id := e.get_instance_id()
+	if not _mini_rec.has(id):
+		_mini_rec[id] = { "kind": e.kind_id, "f0": _game_frames, "winds": 0, "st": "", "taken": 0.0, "node": e, "hp": e.max_hp }
+	var r: Dictionary = _mini_rec[id]
+	if e.st != String(r.st) and e.is_winding():
+		r.winds = int(r.winds) + 1
+	r.st = e.st
+	r["moves"] = maxi(int(r.get("moves", 0)), e.attack_log.size())
+
+## Writes mini_end for every recorded mini-boss that died or left the tree.
+func _mini_flush() -> void:
+	for id: int in _mini_rec.keys():
+		var r: Dictionary = _mini_rec[id]
+		var n: Variant = r.node
+		var gone := not is_instance_valid(n)
+		if gone or (n as Enemy).dead:
+			_jl_ev("mini_end", { "kind": r.kind, "fight_ms": roundi((_game_frames - int(r.f0)) * 1000.0 / 60.0),
+				"winds": int(r.winds), "moves": int(r.get("moves", 0)), "taken": float(r.taken), "hp": float(r.hp), "killed": not gone,
+				"loc": d.run.tier if d and d.run else 0 })
+			_mini_rec.erase(id)
+
 func _on_hero_hurt(amount: float, hit: Hit) -> void:
 	_hits3.append([_game_frames, amount])
+	if hit and is_instance_valid(hit.source) and hit.source is MiniBoss and _mini_rec.has((hit.source as Node).get_instance_id()):
+		var mr: Dictionary = _mini_rec[(hit.source as Node).get_instance_id()]
+		mr.taken = float(mr.taken) + amount
 	if not _boss_rec.is_empty():
 		# path to 9 R5.3: lair damage by who dealt it (the boss by its state, else the kind)
 		var bsrc: Variant = hit.source if hit and is_instance_valid(hit.source) else null

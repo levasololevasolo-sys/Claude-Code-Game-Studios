@@ -514,7 +514,8 @@ func _run_phases(id: String) -> void:
 	_ok(ok, "attacks in phase 1: %s" % [_boss.attack_log])
 	var marks := BossArena.marks_of(row.phases)
 	for ph: int in [2, 3]:
-		ok = await _fight(func() -> bool: return _boss.phase >= ph, 3000)
+		# boss pace 2026-12-02: Кощей's hp x1.4 (design/balance/boss-pace-2026-12-02.md)
+		ok = await _fight(func() -> bool: return _boss.phase >= ph, 4500)
 		var hp_k := _boss.hp / maxf(_boss.max_hp, 1.0)
 		_ok(ok and _boss.st == "roar" and _boss.arena.phase == ph and hp_k < float(marks[ph - 2]), "phase %d below %.2f (hp %.2f), roar, arena %d" % [ph, float(marks[ph - 2]), hp_k, _boss.arena.phase])
 		await _frames(70)

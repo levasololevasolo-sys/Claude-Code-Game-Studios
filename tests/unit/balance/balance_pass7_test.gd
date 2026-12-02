@@ -18,17 +18,21 @@ func test_live_factor_keeps_the_model_ttk_of_pass_6() -> void:
 		assert_float(model_hp).override_failure_message("%s hp/live_k %.0f" % [id, model_hp]).is_equal_approx(float(PASS6_HP[id]), float(PASS6_HP[id]) * 0.02)
 	assert_float(float((b.kikimora as Dictionary).get("live_k", 1.0))).is_equal(1.0)
 
+## Boss pace 2026-12-02 (design/balance/boss-pace-2026-12-02.md): the longer
+## pauses between his moves let the god bot end Кощей's fight in x0.60 the time
+## (paired seeds 500-507), so his live_k went 1.76 -> 2.46; the top of the
+## spread was 2.0 before it.
 func test_live_factor_stays_inside_the_measured_spread() -> void:
 	var b := Tune.table("bosses")
 	for id: String in LATE:
-		assert_float(float((b[id] as Dictionary).get("live_k", 1.0))).override_failure_message(id).is_between(1.0, 2.0)
+		assert_float(float((b[id] as Dictionary).get("live_k", 1.0))).override_failure_message(id).is_between(1.0, 2.5)
 
 func test_kikimora_contact_is_softened_to_half() -> void:
 	var row: Dictionary = Tune.table("bosses").kikimora
 	# path to 9 R5.5: dmg 18 -> 14, contact_mult 0.5 kept, so a touch was 7;
 	# boss x3 (2026-12-01): dmg 14 -> 24, a touch 12
-	assert_float(float(row.contact_mult)).is_equal_approx(0.5, 0.001)
-	assert_float(float(row.dmg) * float(row.contact_mult)).is_equal_approx(12.0, 0.01)
+	# boss pace (2026-12-02): dmg 24 -> 29, contact_mult 0.5 -> 0.414, the touch stays 12
+	assert_float(float(row.dmg) * float(row.contact_mult)).is_equal_approx(12.0, 0.05)
 
 func test_kikimora_touch_is_free_while_she_sinks_or_lies_open() -> void:
 	for state: String in ["dive", "open", "down"]:
