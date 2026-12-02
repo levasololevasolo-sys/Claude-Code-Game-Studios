@@ -394,6 +394,12 @@
 			"owner_feature": "enemy platform chase",
 			"est_s": 60
 		},
+		"overlap": {
+			"flag": "--overlap-check",
+			"args": [],
+			"owner_feature": "HUD, menu and base overlap after death",
+			"est_s": 90
+		},
 		"navi-late": {
 			"flag": "--navi-late-check",
 			"args": [

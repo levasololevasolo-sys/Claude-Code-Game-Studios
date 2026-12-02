@@ -164,3 +164,112 @@ func test_shipped_table_is_on_and_tells_before_every_hop() -> void:
 	assert_bool(bool(c.get("enabled", false))).is_true()
 	assert_float(PlatformHop.tell_time(c, false)).is_greater_equal(0.3)
 	assert_float(PlatformHop.tell_time(c, true)).is_greater(PlatformHop.tell_time(c, false))
+
+# ---------------- mini-bosses (Хозяева мест, §3.7) ----------------
+
+## Ground (top 520) and two one-way ledges 120 px up: a narrow one on cols 3..5
+## (x 120..240) and a wide one on cols 11..18 (x 440..760).
+func _boss_ledges() -> LevelRoom:
+	return _lr([
+		"######################",
+		"#....................#",
+		"#....................#",
+		"#....................#",
+		"#....................#",
+		"#....................#",
+		"#....................#",
+		"#....................#",
+		"#....................#",
+		"#....................#",
+		"#..===.....========..#",
+		"#....................#",
+		"#....................#",
+		"######################",
+	])
+
+func _boss_cfg() -> Dictionary:
+	var c := _cfg()
+	c["boss"] = {"boss_enabled": true, "mode": "full", "max_rise": 170, "max_gap": 240, "drop_gap": 200,
+		"search_cols": 14, "improve_min": 90, "min_floor_k": 1.15, "land_keep": 140, "boss_kinds": {"viy": "drop"}}
+	return PlatformHop.boss_cfg_of(c)
+
+func _boss_pick(lr: LevelRoom, from: Vector2, hero: Vector2) -> Dictionary:
+	# Водяной's body: 150 x 200.
+	return PlatformHop.pick(lr, from, lr.span_at(from), 75.0, 200.0, hero, "full", _boss_cfg())
+
+func test_boss_block_overrides_the_table_and_keeps_the_rest() -> void:
+	var c := _boss_cfg()
+	assert_float(float(c.max_rise)).is_equal(170.0)
+	assert_float(float(c.y_weight)).is_equal(1.5)
+
+func test_mini_boss_mode_comes_from_the_boss_block() -> void:
+	var c := _boss_cfg()
+	assert_str(PlatformHop.boss_mode_of("vodyanoy", c)).is_equal("full")
+	assert_str(PlatformHop.boss_mode_of("viy", c)).is_equal("drop")
+	c.boss_enabled = false
+	assert_str(PlatformHop.boss_mode_of("vodyanoy", c)).is_equal("none")
+
+func test_ordinary_mode_still_keeps_bosses_put() -> void:
+	# A lair boss goes through mode_of, not the boss block: it never hops.
+	assert_str(PlatformHop.mode_of("kikimora", "kikimora", {}, false, true, 4.0, _boss_cfg())).is_equal("none")
+
+func test_big_body_jumps_onto_the_wide_ledge_by_the_hero() -> void:
+	var lr := _boss_ledges()
+	var r := _boss_pick(lr, Vector2(560, 520), Vector2(520, 400))
+	assert_str(String(r.get("kind", ""))).is_equal("jump")
+	assert_float((r.land as Vector2).y).is_equal(400.0)
+	# The whole 150 px body stands on the 440..760 ledge.
+	assert_float((r.land as Vector2).x).is_between(440.0 + 75.0, 760.0 - 75.0)
+
+func test_big_body_lands_beside_the_hero_not_on_him() -> void:
+	var lr := _boss_ledges()
+	# From the left, under the ledge: it lands land_keep px left of the hero.
+	var r := _boss_pick(lr, Vector2(560, 520), Vector2(700, 400))
+	assert_float((r.land as Vector2).x).is_equal(560.0)
+	# The ledge ends 75 px past the hero's left: the keep is clamped into it,
+	# still off his head.
+	var r2 := _boss_pick(lr, Vector2(400, 520), Vector2(540, 400))
+	assert_float((r2.land as Vector2).x).is_equal(515.0)
+
+func test_big_body_does_not_land_on_a_ledge_narrower_than_itself() -> void:
+	var lr := _boss_ledges()
+	# The hero stands on the 120 px ledge: the 150 px body does not fit there.
+	var r := _boss_pick(lr, Vector2(260, 520), Vector2(160, 400))
+	assert_float(float((r.land as Vector2).y) if not r.is_empty() else 520.0).is_equal(520.0)
+	# An ordinary 30 px walker does jump onto it.
+	var small := PlatformHop.pick(lr, Vector2(260, 520), lr.span_at(Vector2(260, 520)), 15.0, 40.0, Vector2(160, 400), "full", _cfg())
+	assert_float((small.land as Vector2).y).is_equal(400.0)
+
+func test_big_body_needs_headroom_over_its_whole_width() -> void:
+	# A solid lintel 3 rows over the right part of the ledge (cols 13..17):
+	# the body's centre column is free, but its right half has no room for 200 px.
+	var lr := _lr([
+		"######################",
+		"#....................#",
+		"#....................#",
+		"#....................#",
+		"#....................#",
+		"#....................#",
+		"#....................#",
+		"#............#####...#",
+		"#....................#",
+		"#....................#",
+		"#.........=======....#",
+		"#....................#",
+		"#....................#",
+		"######################",
+	])
+	var r := _boss_pick(lr, Vector2(200, 520), Vector2(480, 400))
+	assert_float(float((r.land as Vector2).y) if not r.is_empty() else 520.0).is_equal(520.0)
+	# Without the lintel the same hop lands on the ledge.
+	var open := _boss_ledges()
+	assert_float((_boss_pick(open, Vector2(200, 520), Vector2(480, 400)).land as Vector2).y).is_equal(400.0)
+
+func test_shipped_boss_block_reads_slower_than_a_walker() -> void:
+	var c := PlatformHop.cfg()
+	var b := PlatformHop.boss_cfg()
+	assert_bool(bool(b.get("boss_enabled", false))).is_true()
+	assert_float(PlatformHop.tell_time(b, false)).is_greater(PlatformHop.tell_time(c, false))
+	assert_float(float(b.cd_s)).is_greater(float(c.cd_s))
+	for id in ["vodyanoy", "leshy", "metelitsa", "solovey", "viy"]:
+		assert_str(PlatformHop.boss_mode_of(id, b)).is_not_equal("none")
