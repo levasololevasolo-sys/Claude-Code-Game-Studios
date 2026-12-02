@@ -117,6 +117,18 @@ func tex_rect(r: Rect2, c0: Color) -> void:
 		uvs[n] = u[k]
 		n += 1
 
+## Textured quad over rect `r` showing the `uv` part of the texture (UV
+## 0..1; a negative uv.size mirrors). Textured batches only.
+func tex_region(r: Rect2, uv: Rect2, c0: Color) -> void:
+	_grow(6)
+	var q := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
+	var u := [uv.position, Vector2(uv.end.x, uv.position.y), uv.end, Vector2(uv.position.x, uv.end.y)]
+	for k: int in [0, 1, 2, 0, 2, 3]:
+		pts[n] = q[k]
+		cols[n] = c0
+		uvs[n] = u[k]
+		n += 1
+
 ## Triangles held now.
 func triangles() -> int:
 	return n / 3

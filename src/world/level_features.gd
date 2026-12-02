@@ -328,6 +328,18 @@ const VIEW_PAD: float = 400.0
 ## drawn RUBBLE_W px wide; the procedural pile stays while there is none.
 const RUBBLE_PATH: String = "res://assets/art/props/rubble_%d.webp"
 const RUBBLE_W: float = 96.0
+## The painted сорока of the secret-wall hint: one row of SOROKA_N frames of
+## SOROKA_PX px, facing right, feet on the frame's bottom edge; drawn
+## SOROKA_W px wide. The drawn bird stays while the sheet is missing.
+const SOROKA_PATH: String = "res://assets/art/critters/soroka_sheet.png"
+const SOROKA_N: int = 6
+const SOROKA_W: float = 84.0
+## Frame order of her loop at SOROKA_FPS: stand and flick the tail, peck,
+## look up and chatter, a little hop.
+const SOROKA_LOOP: Array[int] = [0, 1, 0, 1, 0, 2, 2, 0, 3, 3, 3, 0, 1, 0, 4, 5, 5, 4, 0]
+const SOROKA_FPS: float = 6.0
+static var _soroka: Texture2D
+static var _soroka_tried: bool = false
 static var _rubbles: Array = []
 static var _rubbles_read: bool = false
 
@@ -360,6 +372,22 @@ func _draw() -> void:
 					var rect := Rect2(a.x * cell, y - hh, (b.x - a.x + 1) * cell, hh)
 					if not _view.intersects(rect):
 						continue
+					var wt := PieceArt.tex("water_surface", PROPS_DIR)
+					if wt != null:
+						# the painted water strip, tiled and drifting slowly
+						var wsz := PieceArt.size_of(wt)
+						var sc := rect.size.y / wsz.y
+						var tw := wsz.x * sc
+						var off := fmod(_t * 10.0, tw)
+						var wx := rect.position.x - off
+						while wx < rect.end.x:
+							var x0 := maxf(wx, rect.position.x)
+							var x1 := minf(wx + tw, rect.end.x)
+							var u0 := (x0 - wx) / tw * wt.get_width()
+							var u1 := (x1 - wx) / tw * wt.get_width()
+							draw_texture_rect_region(wt, Rect2(x0, rect.position.y - 4.0, x1 - x0, rect.size.y + 4.0), Rect2(u0, 0, u1 - u0, wt.get_height()))
+							wx += tw
+						continue
 					draw_rect(rect, Color(0.16, 0.24, 0.42, 0.62))
 					var wave := PackedVector2Array()
 					var x := rect.position.x
@@ -383,6 +411,18 @@ func _draw() -> void:
 					if not _view.intersects(Rect2(v.x - 40.0, v.y, 80.0, maxf(fy - v.y, cell * 2.0))):
 						continue
 					var vl := maxf(cell * 2.0, (fy - v.y) * (0.35 + v.z * 0.4))
+					var vt := _prop_pick("vine", int(v.x))
+					if vt != null:
+						# the painted liana hangs from the ceiling and sways
+						var vw := vt.get_width() * PieceArt.PX
+						draw_set_transform(Vector2(v.x, v.y), sin(_t * 1.3 + v.x) * 0.06, Vector2.ONE)
+						var vr := Rect2(-vw * 0.5, 0.0, vw, vl)
+						if int(v.x) % 2 == 1:
+							vr = Rect2(vw * 0.5, 0.0, -vw, vl)
+						var src_h := minf(vt.get_height(), vl / PieceArt.PX)
+						draw_texture_rect_region(vt, vr, Rect2(0, vt.get_height() - src_h, vt.get_width(), src_h))
+						draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+						continue
 					var pts := PackedVector2Array()
 					for k in 9:
 						var s := float(k) / 8.0
@@ -406,6 +446,10 @@ func _draw() -> void:
 				for c: Vector2i in art.get("floor", []):
 					var base := lr.cell_floor(c)
 					if not _view.has_point(base):
+						continue
+					var gt := _prop_pick("grass_tuft", c.x * 7 + c.y * 3)
+					if gt != null:
+						PieceArt.draw_foot(self, gt, base + Vector2(0, 3), (c.x + c.y) % 2 == 1)
 						continue
 					for k in 4:
 						var tip := base + Vector2(-12 + k * 8, -18 - (k % 2) * 10)
@@ -446,6 +490,13 @@ func _draw() -> void:
 				var rc: Rect2 = art.rc
 				if not _view.intersects(rc):
 					continue
+				var web := PieceArt.tex("cobweb_corner", PROPS_DIR)
+				if web != null:
+					var ws := PieceArt.size_of(web)
+					var tl := rc.position + Vector2(cell, cell)
+					draw_texture_rect(web, Rect2(tl, ws), false)
+					draw_texture_rect(web, Rect2(Vector2(rc.end.x - cell, tl.y), Vector2(-ws.x, ws.y)), false)
+					continue
 				for corner: Vector2 in [rc.position + Vector2(cell, cell), Vector2(rc.end.x - cell, rc.position.y + cell)]:
 					var dir := 1.0 if corner.x < rc.get_center().x else -1.0
 					for k in 4:
@@ -478,6 +529,36 @@ func _draw() -> void:
 
 var _view: Rect2 = Rect2(-1.0e9, -1.0e9, 2.0e9, 2.0e9)
 
+## Folder of the painted level props (vines, tufts, water, cobweb, gnilushka).
+const PROPS_DIR: String = "res://assets/art/props/"
+static var _picks: Dictionary = {}
+
+## One of the painted variants `<name>_0`, `<name>_1`, ... picked by `k`, or
+## null when there is none (the drawn look stays).
+static func _prop_pick(name: String, k: int) -> Texture2D:
+	if not _picks.has(name):
+		var list: Array = []
+		var n := 0
+		while PieceArt.tex("%s_%d" % [name, n], PROPS_DIR) != null:
+			list.append(PieceArt.tex("%s_%d" % [name, n], PROPS_DIR))
+			n += 1
+		_picks[name] = list
+	var l: Array = _picks[name]
+	return null if l.is_empty() else l[absi(k) % l.size()]
+
+## The сорока sheet, null while it is not drawn yet (loaded once).
+static func soroka_tex() -> Texture2D:
+	if not _soroka_tried:
+		_soroka_tried = true
+		if ResourceLoader.exists(SOROKA_PATH):
+			_soroka = load(SOROKA_PATH) as Texture2D
+	return _soroka
+
+## Sheet frame of the сорока at time `t` s (SOROKA_LOOP at SOROKA_FPS). Pure.
+static func soroka_frame(t: float) -> int:
+	var i := int(floor(maxf(t, 0.0) * SOROKA_FPS)) % SOROKA_LOOP.size()
+	return SOROKA_LOOP[i]
+
 func _draw_hints() -> void:
 	var cell := lr.cell
 	for h: Dictionary in hints:
@@ -496,8 +577,19 @@ func _draw_hints() -> void:
 					draw_line(Vector2(fx - 9, y - 6), Vector2(fx + 9, y + 6), INK, 5.0)
 					draw_line(Vector2(fx - 9, y - 6), Vector2(fx + 9, y + 6), Color("#e8d8b0"), 2.0)
 			"soroka":
-				var at := lr.cell_floor(h.c) + Vector2(0, -2.0 - absf(sin(_t * 3.0)) * 6.0)
 				var face := -float(h.side)
+				var sheet := soroka_tex()
+				if sheet != null:
+					var fw := sheet.get_width() / float(SOROKA_N)
+					var fr := soroka_frame(_t + float(h.c.x) * 0.37)
+					var sz := Vector2(SOROKA_W, SOROKA_W * sheet.get_height() / fw)
+					var foot := lr.cell_floor(h.c) + Vector2(0, 2.0)
+					var dst := Rect2(foot - Vector2(sz.x * 0.5, sz.y), sz)
+					if face < 0.0:
+						dst = Rect2(Vector2(dst.end.x, dst.position.y), Vector2(-sz.x, sz.y))
+					draw_texture_rect_region(sheet, dst, Rect2(fr * fw, 0, fw, sheet.get_height()))
+					continue
+				var at := lr.cell_floor(h.c) + Vector2(0, -2.0 - absf(sin(_t * 3.0)) * 6.0)
 				# сорока: black head and back, white belly, long tail with a blue sheen
 				var f2 := Vector2(face, 1.0)
 				var tail := PackedVector2Array([at + Vector2(-8, -12) * f2, at + Vector2(-38, -22) * f2, at + Vector2(-40, -17) * f2, at + Vector2(-10, -7) * f2])
@@ -517,6 +609,10 @@ func _draw_hints() -> void:
 				var at2 := lr.cell_floor(h.c)
 				var pulse := 0.5 + 0.5 * sin(_t * 1.6)
 				draw_circle(at2 + Vector2(0, -14), 42.0, Color(0.5, 1.0, 0.6, 0.06 + pulse * 0.06))
+				var gn := PieceArt.tex("gnilushka", PROPS_DIR)
+				if gn != null:
+					PieceArt.draw_foot(self, gn, at2 + Vector2(0, 2), h.side > 0, Color(1, 1, 1).lerp(Color(1.15, 1.25, 1.15), pulse))
+					continue
 				var stump := PackedVector2Array([at2 + Vector2(-16, 0), at2 + Vector2(-12, -26), at2 + Vector2(10, -28), at2 + Vector2(16, 0)])
 				draw_colored_polygon(stump, Color("#3a2c22"))
 				stump.append(stump[0])

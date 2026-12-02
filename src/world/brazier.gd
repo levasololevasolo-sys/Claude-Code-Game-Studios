@@ -19,10 +19,23 @@ var _t: float = 0.0
 ## found; the bowl and the fire stay BEHIND the hero (developer report
 ## 2026-11-28: the fire was drawn in front of him).
 var _glint: Node2D
+## Painted fire bowl (assets/art/props, 2x art, all frames one size with the
+## bowl's foot on the bottom edge): brazier_unlit and the lit flicker frames
+## brazier_lit_1..3. The drawn bowl stays while any file is missing.
+const ART_ROOT: String = "res://assets/art/props/"
+const FIRE_FPS: float = 8.0
+var _art_unlit: Texture2D
+var _art_lit: Array[Texture2D] = []
 
 func _ready() -> void:
 	add_to_group(GROUP)
 	z_index = -1
+	if get_script() == Brazier:
+		_art_unlit = PieceArt.tex("brazier_unlit", ART_ROOT)
+		_art_lit = PieceArt.frames("brazier_lit", 3, ART_ROOT)
+		if _art_unlit == null or _art_lit.is_empty():
+			_art_unlit = null
+			_art_lit = []
 	_glint = Node2D.new()
 	_glint.z_as_relative = false
 	_glint.z_index = Ward.Z + 1
@@ -63,12 +76,21 @@ func _process(dt: float) -> void:
 		_glint.queue_redraw()
 
 func _draw_glint() -> void:
-	if lit:
+	if lit or _art_unlit != null:
 		return
 	for i in 3:
 		_glint.draw_circle(Vector2(-8 + i * 8, -31), 2.0, Color(1.0, 0.45, 0.15, 0.25 + 0.2 * sin(_t * 3.0 + i)))
 
 func _draw() -> void:
+	if _art_unlit != null:
+		if lit:
+			var g := 46.0 * (1.0 + 0.06 * sin(_t * 9.0))
+			draw_texture_rect(Atmosphere.dot(), Rect2(Vector2(-g, -46.0 - g), Vector2(g, g) * 2.0), false, Color(1.0, 0.6, 0.2, 0.35))
+			PieceArt.draw_foot(self, _art_lit[PieceArt.frame_at(_t, _art_lit.size(), FIRE_FPS)], Vector2(0, 2))
+		else:
+			PieceArt.draw_foot(self, _art_unlit, Vector2(0, 2), false, Color(1, 1, 1).lerp(Color(1.2, 1.05, 0.95), 0.5 + 0.5 * sin(_t * 3.0)))
+			queue_redraw()
+		return
 	# bowl on three legs
 	var wood := Color("#3a2a1c")
 	draw_line(Vector2(-14, 0), Vector2(-6, -22), wood, 4.0)
