@@ -142,7 +142,7 @@ func _run() -> void:
 	_check(_w.player.build == _w.build, "the base: the hero holds the base build")
 	_check(LightAura.active_ids(_w.build).is_empty(), "the base: no «Сияние» light ring")
 	await _shot("base-after-death.png")
-	_note("done, %d FAIL" % _fail)
+	_note("DONE: %d failed checks" % _fail)
 	var f := FileAccess.open(out_dir.path_join("overlap-check-log.txt"), FileAccess.WRITE)
 	if f:
 		f.store_string("\n".join(_log) + "\n")

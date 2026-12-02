@@ -182,14 +182,19 @@ func _spawn_cursed() -> void:
 	if cursed < 0:
 		return
 	var at := lr.cell_floor((level.chests[cursed] as Dictionary).c)
+	at.y = Chest.floor_y(at, lr)  # where World set the chest of that row (IzbaHouse.clear_spot may have moved it ≤ chest_clear in x)
+	var house: IzbaHouse = null
 	for ch in world.get_children():
-		if ch is Chest and not ch is CursedChest and (ch as Chest).position.distance_to(at) < 1.0:
+		if ch is Chest and not ch is CursedChest and absf((ch as Chest).position.x - at.x) <= lr.cell * 5.0 and absf((ch as Chest).position.y - at.y) < 1.0:
+			at = (ch as Chest).position
+			house = (ch as Chest).house
 			ch.queue_free()
 	var cc := CursedChest.new()
 	cc.world = world
 	cc.cfg = mtbl.get("secrets", {})
 	cc.vow = RoomMutators.vow(mtbl, lseed)
 	cc.position = at
+	cc.house = house
 	world.add_child(cc)
 	cc.opened.connect(func(_c: Chest) -> void: _found())
 

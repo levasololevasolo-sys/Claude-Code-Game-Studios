@@ -49,7 +49,7 @@ func setup(p_world: World) -> void:
 	world = p_world
 	lr = world.level_room
 	level = lr.level
-	map = LevelMap.new(level)
+	map = LevelMap.new(level, _lv("passage_kinds", LevelMap.PASSAGE_KINDS))
 	var rooms: Array = level.rooms
 	var marks_by_room := {}
 	for m: Dictionary in level.marks:
@@ -245,6 +245,7 @@ func _update_room() -> void:
 	var ri := lr.room_at(p.position - Vector2(0, 20))
 	if ri == cur_room or ri < 0:
 		return
+	var first := cur_room < 0
 	cur_room = ri
 	map.visit(ri)
 	var r: Dictionary = level.rooms[ri]
@@ -252,15 +253,29 @@ func _update_room() -> void:
 	if world.cam_follow:
 		# Shafts read better with half the dead zone (§3.5). The view keeps to
 		# the room (review r2 D2), but CameraFollow's frame guard beats it.
-		world.cam_follow.dead_k = 0.5 if String(r.kind) == "shaft" else 1.0
+		# A passage (link / corridor rooms glued into one strip) keeps one frame
+		# all the way through (owner 2026-12-02: no jump between its rooms).
+		var mem := map.members(ri)
+		var shaft := false
+		var up := 0.0
+		for mi: int in mem:
+			var mr: Dictionary = level.rooms[mi]
+			shaft = shaft or String(mr.kind) == "shaft"
+			# LR-5: over a room under the open sky the camera may rise
+			# sky_margin_modules above its frame, so the moon sky is not cut off.
+			up = maxf(up, sky_margin(mr, float(_lv("sky_margin_modules", 1)), int(level.get("module_h", 9)), lr.cell))
+		world.cam_follow.dead_k = 0.5 if shaft else 1.0
 		var edge := float(_lv("cam_room_margin", 120))
-		# LR-5: over a room under the open sky the camera may rise
-		# sky_margin_modules above its frame, so the moon sky is not cut off.
-		var up := sky_margin(r, float(_lv("sky_margin_modules", 1)), int(level.get("module_h", 9)), lr.cell)
-		world.cam_follow.bounds = lr.room_rect(ri).grow_individual(edge, up, edge, 0.0)
+		world.cam_follow.bounds = passage_rect(map.group_rect(ri), lr.cell * lr.mw, lr.cell * lr.mh).grow_individual(edge, up, edge, 0.0)
+		if first:  # the level's first room: its frame at once, no ease from the whole level
+			world.cam_follow.live = world.cam_follow.bounds
 	for fi in forks.size():
 		if int(forks[fi].room) == ri:
 			fork_entered.emit(fi)
+
+## World rect of a module rect `m` (modules of `mod_w` x `mod_h` px). Pure.
+static func passage_rect(m: Rect2, mod_w: float, mod_h: float) -> Rect2:
+	return Rect2(m.position * Vector2(mod_w, mod_h), m.size * Vector2(mod_w, mod_h))
 
 ## LR-5: px the camera may rise above room `r` (a level room dictionary):
 ## `modules` module rows for a room under the open sky, else 0. Pure.
@@ -383,6 +398,7 @@ func _pass_gate(fi: int, gi: int) -> void:
 	var past := past_socket(String(g.sock), cells, int(_lv("gate_seal_cells", 3)))
 	p.global_position = lr.cell_floor(lr.stand_near(past, ri))
 	p.velocity = Vector2.ZERO
+	world.clear_arrival(p.global_position)  # the Хозяин of a dangerous door waits away from the opening
 	match String(g.sock)[0]:
 		"L":
 			p.face = -1

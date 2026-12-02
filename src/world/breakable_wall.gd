@@ -62,6 +62,21 @@ const ART: String = "res://assets/art/props/wall_crack_%d.webp"
 const INK: Color = Color("#0e0a08")
 var _skin: Node2D
 var _art: Array[Texture2D] = []
+## The wall is the side wall of an izba (owner bug 2026-12-02: a grey stone
+## column stood over the house's log edge): drawn as stacked logs, not stone.
+var log_wall: bool = false
+const LOG_WOOD: Color = Color("#6b4c36")
+const LOG_DARK: Color = Color("#4a3426")
+const LOG_END: Color = Color("#8e6c66")
+
+## Log rows of a log wall `h` px tall, `w` wide: heights summing to h, each
+## about 1.0 w (a log as thick as the facade's corner logs). Pure.
+static func log_rows(h_px: float, w_px: float) -> Array[float]:
+	var n := maxi(1, roundi(h_px / maxf(w_px, 1.0)))
+	var out: Array[float] = []
+	for i in n:
+		out.append(h_px / n)
+	return out
 
 func _make_skin() -> void:
 	for i in 3:
@@ -124,9 +139,12 @@ func _draw_blocks() -> void:
 		i += 1
 
 func _draw() -> void:
+	var stage := mini(hits, 2)
+	if log_wall:
+		_draw_logs(stage)
+		return
 	if _skin == null and _art.is_empty():
 		_make_skin()
-	var stage := mini(hits, 2)
 	if not _art.is_empty():
 		var tex := _art[stage]
 		var aw := w * 1.3
@@ -178,6 +196,42 @@ func _draw() -> void:
 		var st := PackedVector2Array([Vector2(px - r, 0), Vector2(px - r * 0.6, -r * 1.1), Vector2(px + r * 0.5, -r * 1.2), Vector2(px + r, -r * 0.2), Vector2(px + r * 0.8, 0)])
 		draw_colored_polygon(st, Color("#4a4740").lightened(0.15 * _hash(k + 40)))
 		draw_polyline(st + PackedVector2Array([st[0]]), INK, 2.0)
+
+## The log wall: stacked logs with round ends, ink seams, the same crack as
+## the stone wall growing with every hit.
+func _draw_logs(stage: int) -> void:
+	var x0 := -w / 2.0
+	var x1 := w / 2.0
+	var tint := Color(1.8, 1.8, 1.8) if flash > 0.0 else Color.WHITE
+	# the gaps between the logs, in shadow
+	draw_rect(Rect2(x0, -h, w, h), LOG_DARK.darkened(0.35) * tint)
+	var y := -h
+	var i := 0
+	for lh: float in log_rows(h, w):
+		# a log end like the facade's corner: a sawn disc with growth rings
+		var c := Vector2(0.0, y + lh * 0.5)
+		var r := minf(lh * 0.62, w * 0.62)
+		var face := LOG_END.darkened(0.15 * _hash(i + 5)) * tint
+		draw_circle(c, r, face)
+		draw_arc(c, r * 0.68, 0.0, TAU, 18, LOG_DARK * tint, 1.6)
+		draw_arc(c, r * 0.36, 0.0, TAU, 14, LOG_DARK * tint, 1.4)
+		draw_arc(c + Vector2(r * 0.15, r * 0.15), r * 0.92, PI * 0.1, PI * 0.9, 10, Color(0, 0, 0, 0.25), 3.0)
+		draw_arc(c, r, 0.0, TAU, 22, INK, 2.5)
+		y += lh
+		i += 1
+	var crack := PackedVector2Array([Vector2(-3, -h + 6), Vector2(5, -h * 0.78), Vector2(-4, -h * 0.55), Vector2(4, -h * 0.32), Vector2(-1, -4)])
+	if stage >= 1:
+		draw_polyline(crack, Color(INK, 0.95), 2.5 + stage)
+	if stage >= 2:
+		draw_polyline(PackedVector2Array([crack[2], Vector2(x0 + 3, -h * 0.5)]), INK, 2.5)
+		draw_polyline(PackedVector2Array([crack[1], Vector2(x1 - 2, -h * 0.7)]), INK, 2.5)
+
+## True when the wall column `c0`..`c1` (grid cells) stands right beside the
+## house box `house` (grid cells) and shares its rows: the izba's side wall. Pure.
+static func beside_house(c0: Vector2i, c1: Vector2i, house: Rect2i) -> bool:
+	if c0.x != house.position.x - 1 and c0.x != house.end.x:
+		return false
+	return c1.y >= house.position.y and c0.y < house.end.y
 
 ## A knocked-off corner on the edge at `p`, pointing inward by `dir`.
 func _chip(p: Vector2, dir: float) -> void:

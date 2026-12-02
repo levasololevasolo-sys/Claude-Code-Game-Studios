@@ -1,0 +1,41 @@
+level 12160 x 8640 px, view (914.2858, 514.2858); tallest room 15 [P: (8320.0, 2520.0), S: (640.0, 1080.0)], widest room 2 [P: (4480.0, 360.0), S: (2560.0, 720.0)]
+fall column x 152 cells 99..134
+fall step 0 hero (6100.0, 4041.0) vel (0.0, 38.0) frame 4.70, 7.24
+fall step 20 hero (6100.0, 4188.0) vel (0.0, 805.0) frame 0.35, 0.73
+screenshot cam-fall-20.png
+fall step 40 hero (6100.0, 4280.0) vel (0.0, 0.0) frame 0.35, 0.71
+screenshot cam-fall-45.png
+fall step 60 hero (6100.0, 4280.0) vel (0.0, 0.0) frame 0.35, 0.71
+screenshot cam-fall-70.png
+fall step 80 hero (6100.0, 4280.0) vel (0.0, 0.0) frame 0.35, 0.71
+fall step 100 hero (6100.0, 4280.0) vel (0.0, 0.0) frame 0.35, 0.71
+screenshot cam-fall-100.png
+OK   fall frame x 0.35..0.35 y 0.71..0.74
+run step 0 hero (4702.0, 1040.0) vel (96.0, 0.0) frame 0.29, 0.43
+run step 20 hero (4746.0, 1040.0) vel (0.0, 0.0) frame 0.28, 0.43
+screenshot cam-run-30.png
+run step 40 hero (4746.0, 1040.0) vel (0.0, 0.0) frame 0.28, 0.43
+run step 60 hero (4746.0, 1040.0) vel (0.0, 0.0) frame 0.28, 0.43
+run step 80 hero (4746.0, 1040.0) vel (0.0, 0.0) frame 0.28, 0.43
+screenshot cam-run-90.png
+run step 100 hero (4746.0, 1040.0) vel (0.0, 0.0) frame 0.28, 0.43
+run step 120 hero (4746.0, 1040.0) vel (0.0, 0.0) frame 0.29, 0.43
+run step 140 hero (4746.0, 1040.0) vel (0.0, 0.0) frame 0.30, 0.43
+run step 160 hero (4746.0, 1040.0) vel (0.0, 0.0) frame 0.30, 0.43
+screenshot cam-run-160.png
+run step 180 hero (4746.0, 1040.0) vel (0.0, 0.0) frame 0.30, 0.43
+OK   run frame x 0.28..0.30 y 0.43..0.43
+rise step 0 hero (6100.0, 5308.0) frame 0.35, 0.71
+rise step 20 hero (6100.0, 5075.0) frame 0.35, 0.71
+rise step 40 hero (6100.0, 4842.0) frame 0.35, 0.71
+screenshot cam-rise-54.png
+rise step 60 hero (6100.0, 4608.0) frame 0.41, 0.71
+rise step 80 hero (6100.0, 4375.0) frame 0.50, 0.71
+rise step 100 hero (6100.0, 4142.0) frame 0.45, 0.71
+screenshot cam-rise-108.png
+OK   rise frame y 0.69..0.76
+corridor: rooms [10, 11, 12], modules [P: (14.0, 5.0), S: (3.0, 1.0)], px [P: (8960.0, 1800.0), S: (1920.0, 360.0)]
+screenshot corridor-end.png
+corridor minimap: 8 rooms visited, 6 drawn as rooms
+OK   corridor worst frame move beyond the hero 16.6 px (gate 30)
+screenshot fog-wave.png

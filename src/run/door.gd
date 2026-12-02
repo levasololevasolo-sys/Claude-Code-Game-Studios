@@ -54,6 +54,8 @@ const PLATE_MIN_W: float = 220.0
 const SAFE: float = 64.0
 ## Vertical step when two plates overlap, px.
 const STACK_STEP: float = 36.0
+## Gap a plate keeps from the corner minimap, px.
+const PLATE_GAP: float = 12.0
 ## Line sizes: «за следующей комнатой:», the reward, «E — войти» / the note.
 const FS_HEAD: int = 18
 const FS_REWARD: int = 26
@@ -283,7 +285,20 @@ func _screen_plate(font: Font, text_y: float, lines: Array[Dictionary], hs: Arra
 	var ws: Array[float] = _measure_ws.duplicate()
 	hs.append_array(_measure_hs)
 	var at := get_global_transform_with_canvas() * Vector2(0, text_y)
-	return plate_rect(at.x, at.y, plate_size(ws, hs), get_viewport_rect().size)
+	var r := plate_rect(at.x, at.y, plate_size(ws, hs), get_viewport_rect().size)
+	return clear_of(r, Minimap.covered(get_tree()), get_viewport_rect().size)  # owner bug 2026-12-02: the lair sign under the minimap
+
+## Plate `r` moved off the screen area `block` (the corner minimap; Rect2() =
+## none): straight under it (the door stays under its sign, and the top band
+## holds the HUD banners), or to its left when under it would leave the
+## screen. Unchanged when they do not touch. Pure.
+static func clear_of(r: Rect2, block: Rect2, screen: Vector2) -> Rect2:
+	if block.size == Vector2.ZERO or not r.intersects(block.grow(PLATE_GAP)):
+		return r
+	var below := block.end.y + PLATE_GAP
+	if below + r.size.y <= screen.y - SAFE:
+		return Rect2(Vector2(r.position.x, below), r.size)
+	return Rect2(Vector2(maxf(block.position.x - PLATE_GAP - r.size.x, SAFE), r.position.y), r.size)
 
 var _measure_key: String = ""
 var _measure_ws: Array[float] = []

@@ -61,15 +61,32 @@ static func _spawn(hero: Player, w: Weapon, mode: String, at: Vector2, v: Vector
 	parent.add_child(s)
 	return s
 
-## Жезл-перескок: nearest enemy in jump_r ahead-or-around, then the nearest
-## unhit one within jump_r of the last, `jumps` enemies in all.
+## Жезл-перескок: nearest enemy in jump_r of the wand tip, then the nearest
+## unhit one within jump_r of the last, `jumps` enemies in all. The targets are
+## picked at the press; each takes its hit when the bolt reaches it (SubFx.chain
+## plays the hops one after another from the wand thrust forward). With no
+## enemy in reach the bolt still leaves the wand and crackles out into the air.
 static func _chain(hero: Player, w: Weapon, row: Dictionary) -> int:
 	var jr := float(row.get("jump_r", 260))
-	var from := hero.position - Vector2(0, Player.H / 2.0)
+	var dir := hero.shot_dir()
+	var from: Vector2 = hero.position + (SubFx.wand_pose(SubFx.f("wand_thrust"), dir, hero.face, SubFx.held_len("wand")).tip as Vector2)
+	var done: Array[Enemy] = pick_chain(from, hero.living_enemies(), int(row.get("jumps", 3)), jr)
+	var dmg := w.sub_dmg()
+	var hit := func(e: Enemy) -> void:
+		if is_instance_valid(hero) and is_instance_valid(e) and not e.dead:
+			hero.sub_hit(e, dmg, e.position.x - hero.face, 0.0, 0.0)
+	if SubFx.chain(SubFx.layer(hero), hero, dir, done, hit, jr * SubFx.f("fizzle_k")) == null:
+		for e in done:  # no layer to play it in: hit at once
+			hit.call(e)
+	return done.size()
+
+## The chain's targets: from `from`, the nearest of `foes` within `jr`, then
+## the nearest not yet taken within `jr` of that one, up to `jumps`. Pure.
+static func pick_chain(from: Vector2, foes: Array[Enemy], jumps: int, jr: float) -> Array[Enemy]:
 	var done: Array[Enemy] = []
-	for i in int(row.get("jumps", 3)):
+	for i in jumps:
 		var best: Enemy = null
-		for e in hero.living_enemies():
+		for e in foes:
 			if e in done:
 				continue
 			var d := e.center().distance_to(from)
@@ -78,10 +95,8 @@ static func _chain(hero: Player, w: Weapon, row: Dictionary) -> int:
 		if best == null:
 			break
 		done.append(best)
-		SubFx.zap(SubFx.layer(hero), from, best.center())
-		hero.sub_hit(best, w.sub_dmg(), best.position.x - hero.face, 0.0, 0.0)
 		from = best.center()
-	return done.size()
+	return done
 
 ## Свирель (knockback `kb` / weight away from the hero) and Навий колокол (stun).
 ## Their look (wind, the bell) is SubFx.gust / SubFx.bell, started by fire().

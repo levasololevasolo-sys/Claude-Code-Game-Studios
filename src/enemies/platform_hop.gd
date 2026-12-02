@@ -39,6 +39,46 @@ var mode: String = ""
 static func cfg() -> Dictionary:
 	return Tune.table(TABLE)
 
+## The chase numbers of a mini-boss: the table with its "boss" block laid over
+## (bigger reach, longer tell, slower re-pick, room-wide range). Pure on `c`.
+static func boss_cfg_of(c: Dictionary) -> Dictionary:
+	var out := c.duplicate()
+	var b: Dictionary = c.get("boss", {})
+	for k: Variant in b:
+		out[k] = b[k]
+	return out
+
+## The chase numbers of a mini-boss from the shipped table.
+static func boss_cfg() -> Dictionary:
+	return boss_cfg_of(cfg())
+
+## Mode of a mini-boss (Хозяин места) `id`: none when the table or its "boss"
+## block is off, else the block's per-id entry in "kinds", else its "mode". Pure.
+static func boss_mode_of(id: String, bc: Dictionary) -> String:
+	if not bool(bc.get("enabled", false)) or not bool(bc.get("boss_enabled", false)):
+		return "none"
+	var per: Dictionary = bc.get("boss_kinds", {})
+	if per.has(id):
+		return String(per[id])
+	return String(bc.get("mode", "full"))
+
+## True when a body `bw` wide and `bh` tall fits standing with its feet at
+## `to` on floor `sp` (LevelRoom.span_at): the floor is at least
+## min_floor_k x bw long and every column under the body has room above it.
+## Without min_floor_k (ordinary walkers) only the centre column counts. Pure over `lr`.
+static func fits(lr: LevelRoom, to: Vector2, sp: Dictionary, bw: float, bh: float, c: Dictionary) -> bool:
+	var fy := roundi(to.y / lr.cell)
+	if not c.has("min_floor_k"):
+		return standable(lr, lr.cell_of(to - Vector2(0, 4)).x, fy, bh)
+	if float(sp.x1) - float(sp.x0) < bw * float(c.min_floor_k):
+		return false
+	var c0 := lr.cell_of(Vector2(to.x - bw * 0.5 + 2.0, to.y - 4.0)).x
+	var c1 := lr.cell_of(Vector2(to.x + bw * 0.5 - 2.0, to.y - 4.0)).x
+	for cx in range(c0, c1 + 1):
+		if not standable(lr, cx, fy, bh):
+			return false
+	return true
+
 ## Mode of an enemy kind: the kinds map first (kind, then its base), else
 ## none for flyers and bosses, drop at weight >= heavy_weight, ranged for a
 ## shooter or support kind (role / pack_role in ranged_roles, or fire_range /
@@ -59,9 +99,11 @@ static func mode_of(kind_id: String, base_id: String, row: Dictionary, is_flyer:
 		return "ranged"
 	return "full"
 
-## Goal distance of a standing point to the hero: |dx| + |dy| × y_weight. Pure.
+## Goal distance of a standing point to the hero: |dx| + |dy| × y_weight; with
+## land_keep (mini-bosses) the first land_keep px of |dx| are free. Pure.
 static func goal(p: Vector2, hero: Vector2, c: Dictionary) -> float:
-	return absf(p.x - hero.x) + absf(p.y - hero.y) * float(c.get("y_weight", 1.5))
+	var dx := maxf(0.0, absf(p.x - hero.x) - float(c.get("land_keep", 0.0)))
+	return dx + absf(p.y - hero.y) * float(c.get("y_weight", 1.5))
 
 ## Ranged goal: how far a standing point is from ranged_engage px of the hero. Pure.
 static func ranged_goal(p: Vector2, hero: Vector2, c: Dictionary) -> float:
@@ -158,6 +200,13 @@ static func pick(lr: LevelRoom, from: Vector2, sp: Dictionary, hw: float, bh: fl
 				continue  # the same floor seen through a gap in the scan
 			# The landing spot is clamped into the other floor by the body's half-width.
 			to.x = clampf(to.x, float(other.x0) + hw, maxf(float(other.x0) + hw, float(other.x1) - hw))
+			var keep := float(c.get("land_keep", 0.0))
+			if keep > 0.0 and absf(to.x - hero.x) < keep:
+				# A big body lands beside the hero on its own side, not on his head.
+				var side := signf(from.x - hero.x) if absf(from.x - hero.x) > 1.0 else 1.0
+				to.x = clampf(hero.x + side * keep, float(other.x0) + hw, maxf(float(other.x0) + hw, float(other.x1) - hw))
+			if c.has("min_floor_k") and not fits(lr, to, other, hw * 2.0, bh, c):
+				continue  # a big body needs the whole floor under it and headroom over all of it
 			var off := Vector2(clampf(to.x, x0, x1), my_y)
 			var gap := absf(to.x - off.x)
 			if gap > (drop_gap if mode == "drop" else max_gap):

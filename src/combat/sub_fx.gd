@@ -31,9 +31,11 @@ const DEFAULTS: Dictionary = {
 	"gold": "#ffd27a", "shade_a": 0.42, "halo_k": 1.6, "trail_s": 0.07, "pulse": 0.08,
 	"len": { "arrow": 72, "bolt": 58, "javelin": 110, "stone": 26, "ember": 30, "axe": 46, "pot": 32 },
 	"held_len": { "bow": 46, "crossbow": 46, "javelin": 70, "sling": 34, "axe": 30, "pot": 22, "trap_shut": 30,
-		"spikes_low": 34, "idol": 28, "wand": 46, "flute": 34, "bell": 26 },
+		"spikes_low": 34, "idol": 28, "wand": 84, "flute": 34, "bell": 26 },
 	"trap_w": 70, "spike_h": 48, "idol_h": 112, "rise": 0.14, "sink": 0.25,
-	"hit_px": 46, "stuck_time": 0.7, "blast_px": 1.9, "shards": 5, "zap_time": 0.22, "zap_flick": 0.045,
+	"hit_px": 46, "stuck_time": 0.7, "blast_px": 1.9, "shards": 5, "zap_time": 0.32, "zap_flick": 0.045,
+	"wand_time": 0.65, "wand_thrust": 0.22, "wand_grip": 0.62, "hop_delay": 0.075, "fizzle_k": 0.75,
+	"zap_thick": 0.75, "orb_px": 46, "zap_tint": "#bfe2ff",
 	"gust_swirls": 6, "gust_leaves": 8, "gust_time": 0.45, "bell_time": 0.6, "bell_px": 58, "ring_time": 0.45,
 }
 
@@ -230,6 +232,57 @@ static func zap(parent: Node, a: Vector2, b: Vector2) -> Node2D:
 	parent.add_child(z)
 	pop(parent, "spark_1", b, f("hit_px") * 1.2, 0.28, (b - a).angle(), true, Color(0.75, 0.88, 1.0))
 	return z
+
+## Жезл-перескок in the hand at `k` (0..1 of wand_time) of the cast, in the
+## hero's local space: {at: grip point, rot: draw_piece angle of the upright
+## wand art, tip: the glowing orb, dir: where the orb points}. The wand starts
+## raised over the shoulder, whips forward until the orb points along `d` at
+## wand_thrust (the bolt leaves then), holds there trembling while the bolt
+## hops, and droops at the end. `ln` = wand length px. Pure.
+static func wand_pose(k: float, d: Vector2, face: int, ln: float) -> Dictionary:
+	var th := maxf(f("wand_thrust"), 0.01)
+	var fwd := d.normalized() if d.length_squared() > 0.0001 else Vector2(face, 0)
+	var raised := Vector2(-0.4 * face, -1.0).normalized()
+	var a_up := raised.angle()
+	var a_fwd := fwd.angle()
+	var at_up := Vector2(2.0 * face, -84.0)
+	var at_fwd := Vector2(24.0 * face, -58.0) + fwd * 8.0
+	var a: float
+	var at: Vector2
+	if k < th:
+		var e := pow(clampf(k / th, 0.0, 1.0), 1.6)  # a whip: slow start, fast end
+		a = lerp_angle(a_up, a_fwd, e)
+		at = at_up.lerp(at_fwd, e)
+	else:
+		var after := k - th
+		# a kick back from the release, then a small tremble while it holds
+		var kick := exp(-after * 30.0) * 7.0
+		at = at_fwd - fwd * kick + Vector2(0, sin(k * 70.0) * 1.2)
+		a = a_fwd + sin(k * 55.0) * 0.03 * face
+		if k > 0.8:
+			a = lerp_angle(a, Vector2(fwd.x, 1.2).angle(), smoothstep(0.8, 1.0, k) * 0.5)
+	var dir := Vector2.from_angle(a)
+	var g := f("wand_grip")
+	# the orb sits ~8% down from the top of the art
+	return { "at": at, "rot": a + PI / 2.0, "tip": at + dir * ln * (g - 0.08), "dir": dir }
+
+## Жезл-перескок's cast: the orb's glow, then a bolt hopping from the wand tip
+## to each of `targets` in turn (hop_delay apart), calling `on_hit(enemy)` as
+## it reaches one; with no target, a bolt out along `dir` to `fizzle_len` px
+## that crackles off into the air. Follows the hero. Null without a layer.
+static func chain(parent: Node, hero: Node2D, dir: Vector2, targets: Array[Enemy], on_hit: Callable, fizzle_len: float) -> Node2D:
+	if parent == null or hero == null or not has("lightning_0"):
+		return null
+	var c := ChainFx.new()
+	c.hero = hero
+	c.dir = dir.normalized() if dir.length_squared() > 0.0001 else Vector2(1, 0)
+	c.face = int(hero.get("face")) if hero.get("face") != null else 1
+	c.targets = targets
+	c.on_hit = on_hit
+	c.fizzle_len = fizzle_len
+	c.material = add_mat()
+	parent.add_child(c)
+	return c
 
 ## Свирель Стрибога: painted wind swirls and leaves blown out from `at` to `r`.
 static func gust(parent: Node, at: Vector2, r: float) -> Node2D:
@@ -467,3 +520,139 @@ class BellFx extends Node2D:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		# hung from its crown: turn around the top
 		SubFx.draw_piece(self, "bell", Vector2.ZERO, px, swing, false, Color(1, 1, 1, env.y), Vector2(0.5, 0.0))
+
+## Жезл-перескок's cast (SubFx.chain). World space, additive.
+class ChainFx extends Node2D:
+	var hero: Node2D
+	var dir: Vector2 = Vector2(1, 0)
+	var face: int = 1
+	var targets: Array[Enemy] = []
+	var on_hit: Callable
+	var fizzle_len: float = 200.0
+	var t: float = 0.0
+	## Points the bolt has reached (the first is the tip at the release); the
+	## enemies' are followed while they live.
+	var _pts: Array[Vector2] = []
+	var _who: Array = []
+	var _born: Array[float] = []
+	var _released: bool = false
+	var _end: float = 1.0
+	var _ln: float = 84.0
+	var _wt: float = 0.6
+	var _lead: float = 0.1
+	var _hop: float = 0.075
+	var _zt: float = 0.32
+	var _tint: Color = Color(0.75, 0.88, 1.0)
+
+	func _ready() -> void:
+		z_index = 3
+		_ln = SubFx.held_len("wand")
+		_wt = SubFx.f("wand_time")
+		_lead = _wt * SubFx.f("wand_thrust")
+		_hop = SubFx.f("hop_delay")
+		_zt = SubFx.f("zap_time")
+		_tint = Color(String(SubFx.cfg().get("zap_tint", "#bfe2ff")))
+		_end = maxf(_wt, _lead + _hop * maxf(targets.size() - 1, 0) + _zt + 0.12)
+
+	func _tip() -> Vector2:
+		if hero and is_instance_valid(hero):
+			return hero.position + SubFx.wand_pose(minf(t / maxf(_wt, 0.01), 1.0), dir, face, _ln).tip
+		return _pts[0] if not _pts.is_empty() else Vector2.ZERO
+
+	func _process(dt: float) -> void:
+		t += dt
+		if t >= _lead and not _released:
+			_released = true
+			_pts.append(_tip())
+			_who.append(null)
+			_born.append(t)
+			var lay := get_parent()
+			SubFx.pop(lay, "spark_1", _pts[0], SubFx.f("hit_px") * 1.1, 0.22, dir.angle(), true, _tint)
+			if targets.is_empty():
+				var end := _pts[0] + dir * fizzle_len
+				_pts.append(end)
+				_who.append(null)
+				_born.append(t)
+				SubFx.pop(lay, "spark_2", end, SubFx.f("hit_px") * 1.3, 0.3, dir.angle(), true, _tint)
+		while _released and _who.size() - 1 < targets.size() and t >= _lead + _hop * (_who.size() - 1):
+			var e: Enemy = targets[_who.size() - 1]
+			if not is_instance_valid(e) or e.dead:
+				targets.resize(_who.size() - 1)  # the chain breaks on a gone enemy
+				break
+			_pts.append(e.center())
+			_who.append(e)
+			_born.append(t)
+			SubFx.pop(get_parent(), "spark_%d" % (_who.size() % 3), e.center(), SubFx.f("hit_px") * 1.4, 0.3, (_pts[-1] - _pts[-2]).angle(), true, _tint)
+			if on_hit.is_valid():
+				on_hit.call(e)
+		if t >= _end:
+			queue_free()
+			return
+		queue_redraw()
+
+	func _draw() -> void:
+		var dot := Atmosphere.dot()
+		# the orb: gathers while the wand swings up, flares at the release, glows on
+		var tip := _tip()
+		var g: float
+		if t < _lead:
+			g = 0.35 + 0.45 * t / maxf(_lead, 0.01)
+		else:
+			g = 0.55 + 0.9 * exp(-(t - _lead) * 14.0)
+		g *= 1.0 - smoothstep(_wt * 0.8, _wt, t) if t < _wt else 0.0
+		if g > 0.0:
+			var px := SubFx.f("orb_px") * g * (1.0 + 0.12 * sin(t * 70.0))
+			draw_set_transform(tip, 0.0, Vector2.ONE * px / 64.0)
+			draw_texture(dot, -Vector2(32, 32), Color(_tint, minf(g, 1.0)))
+			draw_set_transform(tip, 0.0, Vector2.ONE * px * 0.4 / 64.0)
+			draw_texture(dot, -Vector2(32, 32), Color(1, 1, 1, minf(g, 1.0)))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		# the bolt's hops: the first from the tip that follows the wand
+		for i in range(1, _pts.size()):
+			var a: Vector2 = tip if i == 1 and t < _wt else _pts[i - 1]
+			if i > 1 and _who[i - 1] != null and is_instance_valid(_who[i - 1]):
+				a = (_who[i - 1] as Enemy).center()
+			var b: Vector2 = _pts[i]
+			if _who[i] != null and is_instance_valid(_who[i]):
+				b = (_who[i] as Enemy).center()
+			var age := t - _born[i]
+			var k := clampf(age / maxf(_zt, 0.01), 0.0, 1.0)
+			# bright at birth, then a fading afterglow until the cast is over
+			var al := (1.0 - k) * (1.0 - k) * 0.9 + 0.25 * (1.0 - smoothstep(_end - 0.15, _end, t))
+			if al <= 0.0:
+				continue
+			_bolt(a, b, age, 1.0 - 0.45 * k, al)
+			# the struck one crackles for a moment
+			if _who[i] != null and age < _zt:
+				for j in 2:
+					var ang := age * 9.0 + j * PI / 2.0 + float(i)
+					var r := Vector2.from_angle(ang) * 34.0
+					_bolt(b - r, b + r, age + 0.1 * j, 0.45, (1.0 - k))
+			if _who[i] != null or (targets.is_empty() and i == 1):
+				var gp := 70.0 * (1.0 - 0.5 * k)
+				draw_set_transform(b, 0.0, Vector2.ONE * gp / 64.0)
+				draw_texture(dot, -Vector2(32, 32), Color(_tint, 0.7 * (1.0 - k)))
+				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		# no one in reach: a few short forks crackle off the bolt's end
+		if targets.is_empty() and _pts.size() > 1:
+			var age2 := t - _born[1]
+			var k2 := clampf(age2 / maxf(_zt, 0.01), 0.0, 1.0)
+			if k2 < 1.0:
+				for j in 3:
+					var ang2 := dir.angle() + (float(j) - 1.0) * 0.9 + sin(t * 40.0 + j) * 0.25
+					_bolt(_pts[1], _pts[1] + Vector2.from_angle(ang2) * (40.0 + 25.0 * j) * (0.6 + 0.4 * k2), age2 + j * 0.05, 0.5, 1.0 - k2)
+
+	## One flickering painted strip from `a` to `b`.
+	func _bolt(a: Vector2, b: Vector2, age: float, thick_k: float, al: float) -> void:
+		var i := int(age / maxf(SubFx.f("zap_flick"), 0.01)) % 4
+		var tx := SubFx.tex("lightning_%d" % i)
+		if tx == null:
+			return
+		var d := b - a
+		if d.length() < 2.0:
+			return
+		var sx := d.length() / maxf(tx.get_width(), 1)
+		var thick := SubFx.f("zap_thick") * thick_k * (0.85 + 0.15 * sin(age * 90.0))
+		draw_set_transform(a, d.angle(), Vector2(sx, thick * (1.0 if i % 2 == 0 else -1.0)))
+		draw_texture(tx, Vector2(0, -tx.get_height() / 2.0), Color(1, 1, 1, clampf(al, 0.0, 1.0)))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

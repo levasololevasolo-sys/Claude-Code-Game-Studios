@@ -12,6 +12,8 @@ extends Node
 
 const Y_BAND: Vector2 = Vector2(0.12, 0.9)
 const X_BAND: Vector2 = Vector2(0.1, 0.9)
+## Largest one-frame move of the view beyond the hero's own (px).
+const SEAM_JUMP: float = 30.0
 
 var out_dir: String = "user://cam_check"
 var _w: World
@@ -162,7 +164,13 @@ func _run() -> void:
 	if not rok:
 		_fails += 1
 	_note("%s rise frame y %.2f..%.2f" % ["OK  " if rok else "FAIL", lo, hi])
-	# 4. The fog wave biome event at full strength (the owner's grey discs).
+	# 4. Owner 2026-12-02 («впереди по факту не новая комната, а сплошной
+	# коридор, но камера там прыгает»): run right through the longest passage
+	# of side-by-side rooms (LevelMap.passage_groups) and on into the next
+	# room; the view may not move more than the hero's own step + SEAM_JUMP px
+	# in any frame, and the minimap shows the passage as one room.
+	await _corridor(lr, p)
+	# 5. The fog wave biome event at full strength (the owner's grey discs).
 	var feats: LevelFeatures = null
 	for n in _w.get_children():
 		if n is LevelFeatures:
@@ -185,3 +193,97 @@ func _run() -> void:
 	f.close()
 	_note("DONE fails %d" % _fails)
 	CheckExit.quit(self, 1 if _fails > 0 else 0)
+
+## Phase 4: the longest side-by-side passage, run through left to right.
+func _corridor(lr: LevelRoom, p: Player) -> void:
+	var flow: LevelFlow = null
+	for n in _w.get_children():
+		if n is LevelFlow:
+			flow = n
+	if flow == null:
+		_note("FAIL corridor: no LevelFlow")
+		_fails += 1
+		return
+	var best := -1
+	for r: Dictionary in lr.level.rooms:
+		var i := int(r.i)
+		var mem := flow.map.members(i)
+		if flow.map.group_of(i) != i or mem.size() < 2 or flow.map.group_rect(i).size.y > 1.0:
+			continue
+		if best < 0 or flow.map.group_rect(i).size.x > flow.map.group_rect(best).size.x:
+			best = i
+	var gr: Rect2
+	if best >= 0:
+		gr = flow.map.group_rect(best)
+	else:
+		# No passage in this level: the widest run across one side seam
+		# (two rooms joined by a right socket), at the socket's module row.
+		for e: Array in lr.level.edges:
+			if not String(e[3]).begins_with("R"):
+				continue
+			var ra: Dictionary = lr.level.rooms[int(e[0])]
+			var rb: Dictionary = lr.level.rooms[int(e[1])]
+			var row := int(ra.y) + int(String(e[3]).substr(1))
+			var cand := Rect2(float(ra.x), float(row), float(int(rb.x) + int(rb.w) - int(ra.x)), 1.0)
+			if best < 0 or (int(ra.w) == 1 and cand.size.x >= gr.size.x) or cand.size.x > gr.size.x:
+				gr = cand
+				best = int(e[0])
+		if best < 0:
+			_note("corridor: no side seam in this level")
+			return
+		_note("corridor: no passage in this level, a side seam instead")
+	var px := LevelFlow.passage_rect(gr, lr.cell * lr.mw, lr.cell * lr.mh)
+	_note("corridor: rooms %s, modules %s, px %s" % [str(flow.map.members(best)), str(gr), str(px)])
+	# Floor near the passage's left end.
+	var start := Vector2(px.position.x + 120, px.end.y - 60)
+	var cx := int((px.position.x + 120) / lr.cell)
+	for y in range(int(px.position.y / lr.cell), int(px.end.y / lr.cell)):
+		var c := Vector2i(cx, y)
+		if lr.at(c) == "." and lr.at(c + Vector2i(0, -1)) == "." and (lr.solid(c + Vector2i(0, 1)) or lr.at(c + Vector2i(0, 1)) == "="):
+			start = lr.cell_floor(c)
+	p.position = start - Vector2(0, 2)
+	p.velocity = Vector2.ZERO
+	p.face = 1
+	for i in 40:
+		await _step({})
+	var hud_map: Minimap = null
+	for n in _w.find_children("*", "Minimap", true, false):
+		if not (n as Minimap).full:
+			hud_map = n
+	var prev_c := _w.cam.get_screen_center_position()
+	var prev_h := p.global_position
+	var worst := 0.0
+	var stuck := 0
+	var seams_shot := {}
+	var steps := int((px.end.x + 300.0 - start.x) / (360.0 / 60.0)) + 120
+	for i in steps:
+		var keys := { &"move_right": true }
+		if stuck > 6:
+			keys[&"jump"] = true
+		await _step(keys)
+		var c := _w.cam.get_screen_center_position()
+		var h := p.global_position
+		stuck = stuck + 1 if absf(h.x - prev_h.x) < 1.0 else 0
+		var extra := maxf(0.0, (c - prev_c).length() - (h - prev_h).length())
+		worst = maxf(worst, extra)
+		if extra > SEAM_JUMP:
+			_note("corridor jump %.0f px at hero %s (room %d)" % [extra, str(h.round()), lr.room_at(h - Vector2(0, 20))])
+		prev_c = c
+		prev_h = h
+		# A shot just past every seam inside the passage.
+		var mx := floori(h.x / (lr.cell * lr.mw))
+		if mx > int(gr.position.x) and float(mx) < gr.end.x and not seams_shot.has(mx) and h.x - mx * lr.cell * lr.mw > 40.0:
+			seams_shot[mx] = true
+			await _shot("corridor-seam-%d.png" % mx)
+		if h.x > px.end.x + 300.0:
+			break
+	await _shot("corridor-end.png")
+	if hud_map:
+		var groups := {}
+		for ri: int in flow.map.visited:
+			groups[flow.map.group_of(ri)] = true
+		_note("corridor minimap: %d rooms visited, %d drawn as rooms" % [flow.map.visited.size(), groups.size()])
+	var ok := worst <= SEAM_JUMP
+	if not ok:
+		_fails += 1
+	_note("%s corridor worst frame move beyond the hero %.1f px (gate %.0f)" % ["OK  " if ok else "FAIL", worst, SEAM_JUMP])

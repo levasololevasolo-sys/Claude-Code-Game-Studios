@@ -273,6 +273,10 @@ func _tex(k: String) -> Texture2D:
 		return null
 	return load(p) as Texture2D
 
+## True when the house has its painted facade (a walk-in izba, not a lean-to).
+func has_facade() -> bool:
+	return _facade != null
+
 ## True when feet point `p` (world px) is inside the house box: the feet
 ## stand on the floor under it, so the point is taken half a cell up.
 func is_inside(p: Vector2) -> bool:

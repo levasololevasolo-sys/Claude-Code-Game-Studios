@@ -38,6 +38,12 @@
 			"owner_feature": "settings screen",
 			"est_s": 494
 		},
+		"hpbar": {
+			"flag": "--hpbar-shots",
+			"args": [],
+			"owner_feature": "painted hp bars of enemies, mini bosses and bosses (2026-12-02)",
+			"est_s": 60
+		},
 		"menu": {
 			"flag": "--menu-check",
 			"args": [],
@@ -177,6 +183,13 @@
 			"args": [],
 			"owner_feature": "base: the Пряха after a death (crash 2026-12-01)",
 			"est_s": 90
+		},
+		"gate": {
+			"flag": "--gate-check",
+			"args": ["--fates"],
+			"timeout_s": 600,
+			"owner_feature": "base: the gate into Навь (hang 2026-12-02)",
+			"est_s": 240
 		},
 		"preload": {
 			"flag": "--preload-check",
@@ -370,6 +383,12 @@
 			"owner_feature": "redesign U-11/BS-5/N-5",
 			"est_s": 120
 		},
+		"arrival": {
+			"flag": "--arrival-check",
+			"args": [],
+			"owner_feature": "owner bugs 2026-12-02: arrival clear of the Хозяин, chests on the floor and in the izba",
+			"est_s": 120
+		},
 		"mbrun": {
 			"flag": "--mbrun-check",
 			"args": [],
@@ -389,6 +408,12 @@
 			"args": [],
 			"owner_feature": "enemy platform chase",
 			"est_s": 60
+		},
+		"overlap": {
+			"flag": "--overlap-check",
+			"args": [],
+			"owner_feature": "HUD, menu and base overlap after death",
+			"est_s": 90
 		},
 		"navi-late": {
 			"flag": "--navi-late-check",

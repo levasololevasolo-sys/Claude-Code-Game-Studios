@@ -20,6 +20,26 @@ const BAND_NAME: Array = ["поверхность", "под корнями", "г
 const FRAME: Color = Color("#b08a4a")
 const BG: Color = Color("#0d1210")
 
+## The corner minimap (not the full map), for world plates that must not lie under it.
+const CORNER_GROUP: StringName = &"minimap_corner"
+## Height of the «M — вся карта» line under the corner map, px.
+const HINT_H: float = 34.0
+
+## Screen rect (1920x1080 HUD px) of the corner map by `lv` (tuning level:
+## minimap_size), without the hint line under it. Pure.
+static func corner_rect(lv: Dictionary) -> Rect2:
+	var sz: Array = lv.get("minimap_size", [320, 180])
+	var s := Vector2(float(sz[0]), float(sz[1]))
+	return Rect2(Vector2(1856.0 - s.x, 156.0), s)
+
+## The screen area the corner map covers with its hint line, Rect2() when no
+## corner map is up in `tree` (a room without a level map, or the HUD hidden).
+static func covered(tree: SceneTree) -> Rect2:
+	var m := tree.get_first_node_in_group(CORNER_GROUP) as Minimap if tree else null
+	if m == null or not m.is_visible_in_tree():
+		return Rect2()
+	return Rect2(m.position, m.size + Vector2(0.0, HINT_H))
+
 func _lv(key: String, def: Variant) -> Variant:
 	return (Tune.data.get("level", {}) as Dictionary).get(key, def)
 
@@ -33,9 +53,10 @@ func _ready() -> void:
 		if au:
 			au.call("play", &"map_open")
 	else:
-		var sz: Array = _lv("minimap_size", [320, 180])
-		size = Vector2(float(sz[0]), float(sz[1]))
-		position = Vector2(1856.0 - size.x, 156.0)
+		var r := corner_rect(Tune.data.get("level", {}))
+		size = r.size
+		position = r.position
+		add_to_group(CORNER_GROUP)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE if not full else Control.MOUSE_FILTER_STOP
 
 func _process(_dt: float) -> void:
@@ -106,10 +127,15 @@ func _draw() -> void:
 				draw_line(Vector2(60, y), Vector2(1860, y), Color(1, 1, 1, 0.12), 1.0)
 				draw_string(font, Vector2(70, y + 26), Loc.t(BAND_NAME[b]), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(22), Color(String(BAND_FILL[b])).lightened(0.4))
 	for r: Dictionary in rooms:
+		# A passage (rooms glued into one corridor, LevelMap.passage_groups) is
+		# drawn once, as one room, by its first room (owner 2026-12-02).
+		if map.group_of(int(r.i)) != int(r.i):
+			continue
 		var st := map.state(int(r.i))
 		if st == "hidden":
 			continue
-		var rect := Rect2(origin + Vector2(float(r.x), float(r.y)) * px, Vector2(float(r.w), float(r.h)) * px).grow(-1.0)
+		var gr := map.group_rect(int(r.i))
+		var rect := Rect2(origin + gr.position * px, gr.size * px).grow(-1.0)
 		if not full:
 			if not clip.intersects(rect):
 				continue
@@ -121,9 +147,15 @@ func _draw() -> void:
 		else:
 			draw_rect(rect, Color(0.8, 0.8, 0.75, 0.7), false, 1.5)
 			draw_string(UiFont.get_font(), rect.get_center() + Vector2(-px * 0.25, px * 0.3), Loc.t("?"), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(int(maxf(10.0, px * 0.9))), Color(0.9, 0.9, 0.85, 0.85))
-		if map.closed.has(int(r.i)):
-			draw_line(rect.position, rect.end, Color(0.55, 0.55, 0.55, 0.9), 2.0)
-			draw_line(Vector2(rect.position.x, rect.end.y), Vector2(rect.end.x, rect.position.y), Color(0.55, 0.55, 0.55, 0.9), 2.0)
+		for mi: int in map.members(int(r.i)):
+			if not map.closed.has(mi):
+				continue
+			var m: Dictionary = rooms[mi]
+			var cr := Rect2(origin + Vector2(float(m.x), float(m.y)) * px, Vector2(float(m.w), float(m.h)) * px).grow(-1.0)
+			if not full:
+				cr = cr.intersection(clip)
+			draw_line(cr.position, cr.end, Color(0.55, 0.55, 0.55, 0.9), 2.0)
+			draw_line(Vector2(cr.position.x, cr.end.y), Vector2(cr.end.x, cr.position.y), Color(0.55, 0.55, 0.55, 0.9), 2.0)
 	var isz := 12.0 if not full else clampf(px * 0.5, 12.0, 26.0)
 	for ic: Dictionary in map.icons():
 		var p: Vector2 = origin + (ic.at as Vector2) * px
@@ -215,7 +247,10 @@ func _legend() -> void:
 	for ic: Dictionary in map.icons():
 		if String(ic.kind) == "chest":
 			chests += 1
-	passes = map.seen.size()
+	var groups := {}
+	for si: int in map.seen:
+		groups[map.group_of(si)] = true
+	passes = groups.size()  # one passage counts once
 	var lines := PackedStringArray(["Не открыто:", "сундуков: %d" % chests, "замеченных проходов: %d" % passes,
 		"", "M / удержание View, Esc или B — закрыть", "колесо или курки — масштаб, мышь — сдвиг"])
 	for i in lines.size():

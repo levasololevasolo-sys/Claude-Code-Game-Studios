@@ -108,7 +108,7 @@ var first_run: bool = false
 var hero_armor: Dictionary = {}
 
 ## Flags that start the old single-room checks instead of a run.
-const LEGACY_FLAGS: Array[String] = ["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--light-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--finisher-check=", "--boss-intro-check=", "--finisher-film=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--sub-fx-check=", "--bestiary-check=", "--frost-check=", "--vfx-check=", "--outfit-check=", "--hero-v2-check=", "--boss-fight=", "--uptime-probe=", "--crossroads-check=", "--wave2-check=", "--lore-check=", "--encounter-check=", "--feel-check=", "--miniboss-check=", "--gods3-check=", "--meet-check=", "--features-check=", "--late-chunks-check=", "--phase-fx-check=", "--boss-fx-check=", "--swap-check=", "--knight-check="]
+const LEGACY_FLAGS: Array[String] = ["--level-check=", "--demo=", "--enemy-check=", "--flare-check=", "--light-check=", "--god-check=", "--rune-offer=", "--room=", "--weapon-check=", "--hero-shots=", "--boss-check=", "--finisher-check=", "--boss-intro-check=", "--finisher-film=", "--limb-check=", "--parry-check=", "--vis-shots=", "--base-view", "--aim-check=", "--sub-fx-check=", "--bestiary-check=", "--frost-check=", "--vfx-check=", "--outfit-check=", "--hero-v2-check=", "--boss-fight=", "--uptime-probe=", "--crossroads-check=", "--wave2-check=", "--lore-check=", "--encounter-check=", "--feel-check=", "--miniboss-check=", "--gods3-check=", "--meet-check=", "--features-check=", "--late-chunks-check=", "--phase-fx-check=", "--boss-fx-check=", "--swap-check=", "--knight-check=", "--hpbar-shots="]
 
 ## Base camera offset (shake rides on it). The framing (the hero below centre,
 ## look-ahead, fall lead) is CameraFollow's, tuned in visuals.json "camera".
@@ -288,6 +288,10 @@ func _ready() -> void:
 			var bfx: Node = (load("res://tests/integration/enemies/boss_fx_check_driver.gd") as GDScript).new()
 			bfx.set("out_dir", a.trim_prefix("--boss-fx-check="))
 			add_child(bfx)
+		elif a.begins_with("--hpbar-shots="):  # painted hp bars, user 2026-12-02
+			var hbs: Node = (load("res://tests/integration/ui/hp_bar_shots_driver.gd") as GDScript).new()
+			hbs.set("out_dir", a.trim_prefix("--hpbar-shots="))
+			add_child(hbs)
 		elif a.begins_with("--miniboss-check="):  # redesign БС-1
 			var mbc: Node = (load("res://tests/integration/enemies/miniboss_check_driver.gd") as GDScript).new()
 			mbc.set("out_dir", a.trim_prefix("--miniboss-check="))
@@ -432,6 +436,10 @@ func _ready() -> void:
 			var rfc: Node = (load("res://tests/integration/run/room_frame_check_driver.gd") as GDScript).new()
 			rfc.set("out_dir", a.trim_prefix("--room-frame-check="))
 			add_child(rfc)
+		elif a.begins_with("--arrival-check="):  # owner bugs 2026-12-02: hero out of a gate inside the Хозяин, chests in the air / over houses
+			var arr: Node = (load("res://tests/integration/run/arrival_check_driver.gd") as GDScript).new()
+			arr.set("out_dir", a.trim_prefix("--arrival-check="))
+			add_child(arr)
 		elif a.begins_with("--mbrun-check="):  # redesign БС-1: door, trophy, share
 			var mbr: Node = (load("res://tests/integration/run/miniboss_run_check_driver.gd") as GDScript).new()
 			mbr.set("out_dir", a.trim_prefix("--mbrun-check="))
@@ -492,6 +500,10 @@ func _ready() -> void:
 			var plc: Node = (load("res://tests/integration/world/preload_check_driver.gd") as GDScript).new()
 			plc.set("out_dir", a.trim_prefix("--preload-check="))
 			add_child(plc)
+		elif a.begins_with("--gate-check="):
+			var gtc: Node = (load("res://tests/integration/base/gate_check_driver.gd") as GDScript).new()
+			gtc.set("out_dir", a.trim_prefix("--gate-check="))
+			add_child(gtc)
 		elif a.begins_with("--pryakha-check="):
 			var prc: Node = (load("res://tests/integration/base/pryakha_check_driver.gd") as GDScript).new()
 			prc.set("out_dir", a.trim_prefix("--pryakha-check="))
@@ -731,6 +743,7 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	# The charge stays between rooms of one location (amulet-and-flare §3.1).
 	player.amulet.charge = minf(keep_charge, player.amulet.cap)
 	player.position = at
+	clear_arrival(at)  # no enemy, boss or Хозяин on top of the hero's start
 	add_child(player)
 	if not hero_armor.is_empty():
 		ShopRules.dress(player.visual, hero_armor, Tune.table("armor"))
@@ -1133,6 +1146,9 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 		for h: Node in lr.get_children():
 			if h is IzbaHouse:
 				ch.position = (h as IzbaHouse).clear_spot(ch.position, lr)
+				if (h as IzbaHouse).is_inside(ch.position):
+					ch.house = h as IzbaHouse  # inside the izba, not painted over its facade
+		ch.position.y = Chest.floor_y(ch.position, lr)
 		add_child(ch)
 	for wl: Dictionary in level.walls:
 		var bw := BreakableWall.new()
@@ -1142,6 +1158,9 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 		bw.h = (c1.y - c0.y + 1) * lr.cell
 		bw.world = self
 		bw.position = Vector2((c0.x + 0.5) * lr.cell, (c1.y + 1) * lr.cell)
+		for hn: Node in lr.get_children():
+			if hn is IzbaHouse and (hn as IzbaHouse).has_facade() and BreakableWall.beside_house(c0, c1, (hn as IzbaHouse).house):
+				bw.log_wall = true  # the izba's own side wall: logs, not a stone column over its edge
 		bw.rng = RandomNumberGenerator.new()
 		add_child(bw)
 	var atbl := Tune.table("artifacts")
@@ -1354,6 +1373,56 @@ func spawn_enemy(e: Enemy, at: Vector2, pack_id: int, sleeping: bool, rng_seed: 
 	add_child(e)
 	_nav_twins(e, at, pack_id, sleeping, rng_seed)
 	return e
+
+## Keeps the spot `at` where the hero arrives (a door, a gate, a level start)
+## clear of enemies (owner bug 2026-12-02: through a gate the hero stood inside
+## the Водяной waiting on the trail's K mark): every living enemy closer than
+## level.arrive_clear px, a boss or a Хозяин closer than arrive_clear_boss,
+## steps away within its own room to the nearest spot that far, and is fitted
+## to its new floor. Returns how many enemies moved.
+func clear_arrival(at: Vector2) -> int:
+	if not is_inside_tree():
+		return 0  # a world built off the tree (checks) has no enemy group yet
+	var lv: Dictionary = Tune.data.get("level", {})
+	var moved := 0
+	for n in get_tree().get_nodes_in_group("enemies"):
+		var e := n as Enemy
+		if e == null or e.dead or e.prop or e.is_queued_for_deletion():
+			continue
+		var need := arrival_gap(e.boss, lv)
+		if e.position.distance_to(at) >= need:
+			continue
+		if level_room:
+			var ri := level_room.room_at(e.position)
+			if ri < 0:
+				continue
+			var lift := maxf(level_room.floor_below(e.position) - e.position.y, 0.0) if e.flies else 0.0
+			e.position = level_room.cell_floor(level_room.stand_away(at, ri, need, e.position)) - Vector2(0.0, lift)
+			level_room.fit_enemy(e)
+		else:
+			var w := float(room.layout.w) if room else e.position.x + need
+			e.position.x = arrival_x(e.position.x, at.x, need, 40.0, w - 40.0)
+		e.vel = Vector2.ZERO
+		moved += 1
+	return moved
+
+## The clear distance, px, the hero's arrival keeps from an enemy (`boss` for a
+## boss or a Хозяин) by `lv` (tuning level.arrive_clear / arrive_clear_boss). Pure.
+static func arrival_gap(boss: bool, lv: Dictionary) -> float:
+	return float(lv.get("arrive_clear_boss", 520.0)) if boss else float(lv.get("arrive_clear", 240.0))
+
+## The x an enemy at `x` steps to in a flat room [lo, hi] to stand `need` px
+## from the hero's arrival `hx`: on its own side, the other side when its own
+## has no room, the farther wall when neither has. Pure (tested).
+static func arrival_x(x: float, hx: float, need: float, lo: float, hi: float) -> float:
+	var side := 1.0 if x >= hx else -1.0
+	var mine := hx + side * need
+	if mine >= lo and mine <= hi:
+		return mine
+	var other := hx - side * need
+	if other >= lo and other <= hi:
+		return other
+	return hi if hi - hx >= hx - lo else lo
 
 ## LR-10: the kind of a lone mark among the kinds open at room `k` (`intro`:
 ## kind -> first k): an archer nest N takes a ranged walker, an ambush A an
