@@ -67,7 +67,7 @@ var _art: Array[Texture2D] = []
 var log_wall: bool = false
 const LOG_WOOD: Color = Color("#6b4c36")
 const LOG_DARK: Color = Color("#4a3426")
-const LOG_END: Color = Color("#8e6c66")
+const LOG_END: Color = Color("#866660")
 
 ## Log rows of a log wall `h` px tall, `w` wide: heights summing to h, each
 ## about 1.0 w (a log as thick as the facade's corner logs). Pure.
@@ -210,7 +210,7 @@ func _draw_logs(stage: int) -> void:
 	for lh: float in log_rows(h, w):
 		# a log end like the facade's corner: a sawn disc with growth rings
 		var c := Vector2(0.0, y + lh * 0.5)
-		var r := minf(lh * 0.62, w * 0.62)
+		var r := minf(lh * 0.52, w * 0.52)
 		var face := LOG_END.darkened(0.15 * _hash(i + 5)) * tint
 		draw_circle(c, r, face)
 		draw_arc(c, r * 0.68, 0.0, TAU, 18, LOG_DARK * tint, 1.6)
