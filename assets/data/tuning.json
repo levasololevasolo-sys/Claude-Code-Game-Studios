@@ -460,6 +460,7 @@
       180
     ],
     "minimap_alpha": 0.85,
+    "passage_kinds": ["link", "corr", "junction", "shaft"], "_passage_kinds": "owner 2026-12-02: rooms of these kinds glued side by side (same top and height) or stacked (same left and width) are one passage: one camera frame through it and one room on the minimap (LevelMap.passage_groups)",
     "cam_room_margin": 120, "_cam_room_margin": "review r2 D2: the camera holds the current room, plus this many px left and right so a hero at a door is never at the screen edge",
     "map_hold_time": 0.4,
     "bog_speed_mult": 0.6,

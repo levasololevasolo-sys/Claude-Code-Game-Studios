@@ -2,7 +2,10 @@
 ## level-structure §3.6). Pure state over a LevelGen level: no nodes, so the
 ## reveal rules are unit-tested (tests/unit/level_gen/).
 ## Rules: a room opens whole when the hero enters it; the rooms its open sockets
-## lead to become "seen" (outline with "?"); the trails a fork closed are
+## lead to become "seen" (outline with "?"); rooms of one passage (a run of
+## link / corridor rooms glued into one straight strip, see passage_groups)
+## open, are seen and are drawn together as one room (owner 2026-12-02: «впереди
+## по факту не новая комната, а сплошной коридор»); the trails a fork closed are
 ## crossed out; chests show in opened rooms until opened; a breakable wall shows
 ## only after its first hit; the lair shows ONLY after the hero has seen its
 ## door (entered the lair gate room or had the door on screen) — no arrow before
@@ -28,9 +31,22 @@ var hit_walls: Dictionary = {}
 ## meeting and forge doors show on their trails' shrines).
 var doors: Dictionary = {}
 var _nbrs: Dictionary = {}
+## Room index -> passage group id (the smallest room index of its group); see
+## passage_groups. A room outside any passage is its own group.
+var group: Array = []
+var _members: Dictionary = {}
 
-func _init(p_level: Dictionary = {}) -> void:
+## Room kinds that may be glued into one passage (tuning level.passage_kinds).
+const PASSAGE_KINDS: Array = ["link", "corr", "junction", "shaft"]
+
+func _init(p_level: Dictionary = {}, kinds: Array = PASSAGE_KINDS) -> void:
 	level = p_level
+	group = passage_groups(level, kinds)
+	for i in group.size():
+		var g := int(group[i])
+		if not _members.has(g):
+			_members[g] = []
+		(_members[g] as Array).append(i)
 	for e: Array in level.get("edges", []):
 		var a := int(e[0])
 		var b := int(e[1])
@@ -41,17 +57,96 @@ func _init(p_level: Dictionary = {}) -> void:
 		(_nbrs[a] as Array).append(b)
 		(_nbrs[b] as Array).append(a)
 
-## The hero entered room `i`: it opens, its neighbours become seen.
+## The hero entered room `i`: it opens with its whole passage, the rooms next
+## to the passage become seen (with their whole passages).
 func visit(i: int) -> void:
 	if i < 0 or i >= (level.get("rooms", []) as Array).size():
 		return
-	visited[i] = true
-	seen.erase(i)
-	for n: int in _nbrs.get(i, []):
-		if not visited.has(n):
-			seen[n] = true
-	if i == int(level.get("lairgate", -1)):
-		lair_seen = true
+	for m: int in members(i):
+		visited[m] = true
+		seen.erase(m)
+	for m: int in members(i):
+		for n: int in _nbrs.get(m, []):
+			for nm: int in members(n):
+				if not visited.has(nm):
+					seen[nm] = true
+		if m == int(level.get("lairgate", -1)):
+			lair_seen = true
+
+## Group id of room `i` (itself when it is in no passage).
+func group_of(i: int) -> int:
+	return int(group[i]) if i >= 0 and i < group.size() else i
+
+## Rooms of the passage room `i` belongs to (just [i] outside a passage).
+func members(i: int) -> Array:
+	return _members.get(group_of(i), [i])
+
+## Module rect (x, y, w, h in modules) of the passage room `i` belongs to.
+func group_rect(i: int) -> Rect2:
+	return group_rect_of(level, members(i))
+
+## Module rect covering rooms `idx` of `level`. Pure.
+static func group_rect_of(p_level: Dictionary, idx: Array) -> Rect2:
+	var rooms: Array = p_level.get("rooms", [])
+	var out := Rect2()
+	for k in idx.size():
+		var r: Dictionary = rooms[int(idx[k])]
+		var rr := Rect2(float(r.x), float(r.y), float(r.w), float(r.h))
+		out = rr if k == 0 else out.merge(rr)
+	return out
+
+## Passage groups of `level`: rooms joined by an open socket are glued into one
+## group when both are of a kind in `kinds` (links, corridors...) and together
+## they still make one straight rectangle (side by side with the same top and
+## height, or stacked with the same left and width), so a corridor built of
+## several templates reads as one room on the map and the camera keeps one frame
+## through it. Returns the group id (smallest room index) per room. Pure.
+static func passage_groups(p_level: Dictionary, kinds: Array) -> Array:
+	var rooms: Array = p_level.get("rooms", [])
+	var par: Array = []
+	var box: Array = []
+	var area: Array = []
+	for r: Dictionary in rooms:
+		par.append(par.size())
+		box.append(Rect2(float(r.x), float(r.y), float(r.w), float(r.h)))
+		area.append(float(r.w) * float(r.h))
+	var find := func(x: int) -> int:
+		while int(par[x]) != x:
+			x = int(par[x])
+		return x
+	for e: Array in p_level.get("edges", []):
+		var a := int(e[0])
+		var b := int(e[1])
+		if a < 0 or b < 0 or a >= rooms.size() or b >= rooms.size():
+			continue
+		var ra: Dictionary = rooms[a]
+		var rb: Dictionary = rooms[b]
+		if not (String(ra.kind) in kinds and String(rb.kind) in kinds):
+			continue
+		var s := String(e[3]) if e.size() > 3 else ""
+		if s == "":
+			continue
+		var side := s[0] == "L" or s[0] == "R"
+		if side and not (int(ra.y) == int(rb.y) and int(ra.h) == int(rb.h)):
+			continue
+		if not side and not (int(ra.x) == int(rb.x) and int(ra.w) == int(rb.w)):
+			continue
+		var ga: int = find.call(a)
+		var gb: int = find.call(b)
+		if ga == gb:
+			continue
+		var u: Rect2 = (box[ga] as Rect2).merge(box[gb])
+		if not is_equal_approx(u.get_area(), float(area[ga]) + float(area[gb])):
+			continue  # would not be one straight strip
+		var lo := mini(ga, gb)
+		var hi := maxi(ga, gb)
+		par[hi] = lo
+		box[lo] = u
+		area[lo] = float(area[ga]) + float(area[gb])
+	var out: Array = []
+	for i in rooms.size():
+		out.append(find.call(i))
+	return out
 
 ## The lair door was on screen.
 func see_lair() -> void:

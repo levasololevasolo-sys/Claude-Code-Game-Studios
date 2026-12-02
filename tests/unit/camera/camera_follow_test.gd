@@ -135,3 +135,31 @@ func test_look_ahead_is_clamped_at_a_room_wall() -> void:
 	var room := Rect2(0, 0, 3000, 1000)
 	var f := _settle_in(room, Vector2(2950, 900))
 	assert_float(f.center.x + VIEW.x / 2.0).is_less_equal(3000.0 + 120.0)
+
+## Owner 2026-12-02 («камера там прыгает страшно»): walking from a narrow room
+## (smaller than the view, so the view is centred on it) into the next one, the
+## new room's bounds ease in: the view never moves more than a few px a frame
+## beyond the hero's own 6 px. Before, rule 6 snapped it onto the next room.
+func test_room_change_eases_the_view_without_a_jump() -> void:
+	var a := Rect2(0, 0, 640, 360).grow_individual(120, 0, 120, 0)
+	var b := Rect2(640, 0, 640, 360).grow_individual(120, 0, 120, 0)
+	var hero := Vector2(400, 320)
+	var cam := _settle_in(a, hero)
+	var prev := cam.center
+	var worst := 0.0
+	for f in 120:
+		hero.x += 6.0
+		if hero.x >= 640.0:
+			cam.bounds = b
+		var c := cam.step(hero, Vector2(360, 0), 1, VIEW, DT)
+		worst = maxf(worst, (c - prev).length() - 6.0)
+		prev = c
+	assert_float(worst).is_less(30.0)
+
+func test_ease_rect_moves_part_way_and_lands_on_the_target() -> void:
+	var a := Rect2(0, 0, 100, 100)
+	var b := Rect2(100, 0, 100, 100)
+	assert_that(CameraFollow.ease_rect(a, b, 0.5)).is_equal(Rect2(50, 0, 100, 100))
+	assert_that(CameraFollow.ease_rect(a, b, 1.0)).is_equal(b)
+	assert_that(CameraFollow.ease_rect(Rect2(), b, 0.1)).is_equal(b)
+	assert_that(CameraFollow.ease_rect(a, Rect2(), 0.1)).is_equal(Rect2())

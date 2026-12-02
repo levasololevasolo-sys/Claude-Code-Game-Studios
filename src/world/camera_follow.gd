@@ -17,7 +17,12 @@
 ##    least pad_x / pad_top / pad_bottom px inside the view, so neither room
 ##    limits nor smoothing lag can push the hero to the frame edge.
 ## 6. but while the hero is inside the room the view never shows more than
-##    bound_slack px past the room (the room's own floor is always framed).
+##    bound_slack px past the room (the room's own floor is always framed);
+## 7. rules 5-6 move the view no faster than the smoothing, the hero or
+##    bounds_speed px/s (a snap is exempt).
+## Rules 3 and 6 use `live`, the bounds eased toward `bounds` at bounds_rate
+## per s, so a change of room never snaps the view to the new room's frame
+## (owner 2026-12-02: «камера там прыгает страшно»).
 ## A jump of the hero by more than snap_dist px (teleport, room load) snaps.
 ## Tuning: assets/data/visuals.json "camera".
 class_name CameraFollow
@@ -29,6 +34,8 @@ var center: Vector2 = Vector2.ZERO
 var lead: Vector2 = Vector2.ZERO
 ## Room bounds the view keeps to (world px); empty size = no bounds.
 var bounds: Rect2 = Rect2()
+## The bounds in use this frame: eased from the last room's toward `bounds`.
+var live: Rect2 = Rect2()
 ## Dead zone scale (LevelFlow: 0.5 in shafts, level-structure §3.5).
 var dead_k: float = 1.0
 ## Tuning (visuals.json "camera"); missing keys take the defaults below.
@@ -50,6 +57,8 @@ func reset() -> void:
 ## `view` = visible world size, `dt` s. Returns the new centre.
 func step(hero: Vector2, vel: Vector2, face: int, view: Vector2, dt: float) -> Vector2:
 	var snap := not _started or hero.distance_to(_hero_prev) > _f("snap_dist", 400.0)
+	var c0 := center
+	var hero_move := (hero - _hero_prev).abs()
 	_hero_prev = hero
 	var falling := vel.y > _f("fall_speed", 600.0)
 	var want := Vector2(float(signi(face)) * _f("look_ahead", 140.0), _f("fall_lead", 120.0) if falling else 0.0)
@@ -66,7 +75,8 @@ func step(hero: Vector2, vel: Vector2, face: int, view: Vector2, dt: float) -> V
 		target.x += vel.x / maxf(_f("rate_x", 6.0), 0.01) * _f("lag_comp", 1.0)
 		if falling:  # the same for a fast fall: the view goes down with the hero
 			target.y += vel.y / maxf(_f("rate_fall", 14.0), 0.01) * _f("lag_comp", 1.0)
-	target = clamp_to_bounds(target, bounds, view)
+	live = bounds if snap else ease_rect(live, bounds, ease_k(dt, _f("bounds_rate", 5.0)), _f("bounds_speed", 600.0) * dt)
+	target = clamp_to_bounds(target, live, view)
 	if snap:
 		center = target
 		_started = true
@@ -74,13 +84,34 @@ func step(hero: Vector2, vel: Vector2, face: int, view: Vector2, dt: float) -> V
 		var ry := _f("rate_fall", 14.0) if falling else _f("rate_y", 6.0)
 		center.x += (target.x - center.x) * ease_k(dt, _f("rate_x", 6.0))
 		center.y += (target.y - center.y) * ease_k(dt, ry)
+	var smooth := center
 	center = keep_in_frame(center, hero, view, Vector2(_f("pad_x", 260.0), _f("pad_top", 220.0)), _f("pad_bottom", 150.0))
 	# 6. While the hero is inside the room the view stays in the room (plus
 	# bound_slack px of its floor / walls), even if that brings the hero
 	# closer to the edge than the pads; outside the room the guard rules.
-	if bounds.size.x > 0.0 and bounds.size.y > 0.0 and bounds.grow(1.0).has_point(hero):
-		center = clamp_to_bounds(center, bounds.grow(_f("bound_slack", 120.0)), view)
+	# "Inside" counts the easing bounds too (on the frame the room changes the
+	# feet may still be just past the new room's edge): the old room's frame
+	# lets go gradually.
+	if bounds.size.x > 0.0 and bounds.size.y > 0.0 and live.merge(bounds).grow(1.0).has_point(hero):
+		center = clamp_to_bounds(center, live.merge(bounds).grow(_f("bound_slack", 120.0)), view)
+	# 7. Rules 5-6 never move the view further this frame than the smoothing
+	# did, the hero did, or bounds_speed px/s (at once on a snap), so a room
+	# change can not throw the view across in one frame (owner 2026-12-02).
+	if not snap and _f("bounds_speed", 600.0) > 0.0:
+		center = pull(c0, smooth, center, hero_move + Vector2.ONE * _f("bounds_speed", 600.0) * dt)
 	return center
+
+## Rect `from` moved share `k` (0..1) of the way to `to`, edge by edge, each
+## edge at most `step` px (no cap when step <= 0); an empty rect on either side
+## gives `to` at once (no bounds, or the first bounds). Pure.
+static func ease_rect(from: Rect2, to: Rect2, k: float, step: float = 0.0) -> Rect2:
+	if from.size.x <= 0.0 or from.size.y <= 0.0 or to.size.x <= 0.0 or to.size.y <= 0.0:
+		return to
+	var p := _ease_v(from.position, to.position, k, step)
+	var e := _ease_v(from.end, to.end, k, step)
+	if p.distance_to(to.position) < 0.5 and e.distance_to(to.end) < 0.5:
+		return to
+	return Rect2(p, e - p)
 
 ## Share of the way an exponential ease covers in `dt` s at `rate` per s
 ## (frame-rate independent). Pure.
@@ -124,4 +155,24 @@ static func keep_in_frame(c: Vector2, hero: Vector2, view: Vector2, pad: Vector2
 	var out := c
 	out.x = clampf(out.x, hero.x - h.x + px, hero.x + h.x - px)
 	out.y = clampf(out.y, hero.y + pb - h.y, hero.y + h.y - pt)
+	return out
+
+## `a` moved share `k` of the way to `b` per axis, at most `step` px an axis
+## (no cap when step <= 0). Pure.
+static func _ease_v(a: Vector2, b: Vector2, k: float, step: float) -> Vector2:
+	var d := (b - a) * k
+	if step > 0.0:
+		d = Vector2(clampf(d.x, -step, step), clampf(d.y, -step, step))
+	return a + d
+
+## The centre after rules 5-6: `held`, but per axis the view moves from last
+## frame's `c0` no further than the smoothing's own move (c - c0) or `step`
+## px, whichever is more (no limit on an axis whose step <= 0). Pure.
+static func pull(c0: Vector2, c: Vector2, held: Vector2, step: Vector2) -> Vector2:
+	var out := held
+	for ax in 2:
+		if step[ax] <= 0.0:
+			continue
+		var lim := maxf(absf(c[ax] - c0[ax]), step[ax])
+		out[ax] = clampf(held[ax], c0[ax] - lim, c0[ax] + lim)
 	return out
