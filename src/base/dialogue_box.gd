@@ -227,7 +227,7 @@ func confirm() -> void:
 
 ## Closes the box and unpauses.
 func close() -> void:
-	if pause:
+	if pause and is_inside_tree():  # at quit the tree is already gone
 		get_tree().paused = false
 	closed.emit()
 	queue_free()

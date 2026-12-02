@@ -44,6 +44,21 @@ var _locked: bool = false
 var _anim: Dictionary = {}
 ## The name tag node (TAG_Z, over the hero); it draws via _draw_tag.
 var _tag: Node2D
+## The izba this chest stands in (owner bug 2026-12-02: chests stood in front of
+## the houses): it shows and opens only while the hero is inside; null = outdoors.
+var house: IzbaHouse
+
+## True while the chest is shut away in its izba (the hero is outside).
+func in_closed_house() -> bool:
+	return house != null and is_instance_valid(house) and house.has_facade() and not house.inside
+
+## Feet y of a chest at `p` set on the floor under it (owner bug 2026-12-02: a
+## chest hung in the air over a platform): the first floor of `lr` at or below
+## half a cell over `p`. Unchanged without a level room.
+static func floor_y(p: Vector2, lr: LevelRoom) -> float:
+	if lr == null:
+		return p.y
+	return lr.floor_below(p - Vector2(0.0, lr.cell * 0.5))
 
 ## The look key of this chest: "vault", "cache" (a rich chest) or its grade.
 func look_key() -> String:
@@ -89,7 +104,9 @@ func locked() -> bool:
 func _physics_process(dt: float) -> void:
 	_gt += dt
 	var p := world.player if world else null
-	near = p != null and is_instance_valid(p) and not p.dead and absf(p.position.x - position.x) < Tune.f("chest_reach") \
+	var shut := in_closed_house()
+	visible = not shut
+	near = not shut and p != null and is_instance_valid(p) and not p.dead and absf(p.position.x - position.x) < Tune.f("chest_reach") \
 		and absf(p.position.y - position.y) < 60.0
 	_locked = near and not is_open and locked()
 	if near and not is_open and not _locked and not p.scripted and _wants_open(dt):
