@@ -51,6 +51,7 @@ func _ready() -> void:
 	var m := CanvasItemMaterial.new()
 	m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	_tag.material = m
+	_tag.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS  # the 2x gate board
 	_tag.draw.connect(_draw_tag)
 	# redrawn when a modal opens or closes (World._sync_hud): the tree is paused
 	# under a dialogue box, so _process would not clear the plate
@@ -92,13 +93,19 @@ func _draw_tag() -> void:
 	# dialogue box; plates, marks and E stand down under any modal screen.
 	if UiState.modal_open or _base_busy():
 		return
-	var font := UiFont.get_font()
+	var font := WorldText.font()
 	var h := top_h()
-	var label := String(row.get("name", ""))
-	var w := font.get_string_size(Loc.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(28)).x
-	_tag.draw_rect(Rect2(-w / 2.0 - 14, -h - 100, w + 28, 40), Color(0.06, 0.04, 0.03, 0.72))
-	_tag.draw_string_outline(font, Vector2(-200, -h - 70), Loc.t(label), HORIZONTAL_ALIGNMENT_CENTER, 400, UiFont.px(28), 6, Color(0.06, 0.04, 0.03))
-	_tag.draw_string(font, Vector2(-200, -h - 70), Loc.t(label), HORIZONTAL_ALIGNMENT_CENTER, 400, UiFont.px(28), C_LINEN)
+	var label := Loc.t(String(row.get("name", "")))
+	# owner 2026-12-02: no dark plate. The gate wears a nailed wooden board with
+	# burnt-in letters; an NPC's name is light text with a warm halo.
+	if row.get("kind", "") == "gate":
+		var fs := UiFont.px(28)
+		var r := WorldText.board_rect(0.0, -h - 40, Vector2(WorldText.size_of(label, fs).x, font.get_height(fs)))
+		WorldText.board(_tag, r)
+		var by := r.position.y + (r.size.y - font.get_height(fs)) * 0.5 + font.get_ascent(fs)
+		WorldText.carved(_tag, Vector2(r.position.x, by), label, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, fs)
+	else:
+		WorldText.glow(_tag, Vector2(-200, -h - 70), label, HORIZONTAL_ALIGNMENT_CENTER, 400, UiFont.px(28), C_LINEN)
 	# И-8: «!» new line, «⟡» something affordable, above the plate.
 	var mk := StationMarks.marks(spark and news_mark != "dot", afford)
 	var bm: Dictionary = UnlockFlow.table().get("base_marks", {})

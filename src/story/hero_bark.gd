@@ -57,8 +57,6 @@ func _process(dt: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	var font: Font = UiFont.get_font()
 	var a := clampf(t * 2.0, 0.0, 1.0)
 	var s := "«%s»" % text
-	draw_string_outline(font, Vector2(-360, 0), Loc.t(s), HORIZONTAL_ALIGNMENT_CENTER, 720, UiFont.px(26), 6, Color(0, 0, 0, a))
-	draw_string(font, Vector2(-360, 0), Loc.t(s), HORIZONTAL_ALIGNMENT_CENTER, 720, UiFont.px(26), Color(0.93, 0.9, 0.82, a))
+	WorldText.glow(self, Vector2(-360, 0), Loc.t(s), HORIZONTAL_ALIGNMENT_CENTER, 720, UiFont.px(26), Color(0.93, 0.9, 0.82, a))

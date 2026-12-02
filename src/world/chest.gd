@@ -305,18 +305,14 @@ func _draw_tag() -> void:
 	if not near or is_open or UiState.modal_open:
 		return
 	var glow := Color(String(look().get("glow", "#ffcf7a")))
-	var font := UiFont.get_font()
 	var y := label_y()
-	_tag.draw_string_outline(font, Vector2(-140, y - 20.0), Loc.t(title()), HORIZONTAL_ALIGNMENT_CENTER, 280, UiFont.px(17), 5, Color(0.02, 0.02, 0.03, 0.85))
-	_tag.draw_string(font, Vector2(-140, y - 20.0), Loc.t(title()), HORIZONTAL_ALIGNMENT_CENTER, 280, UiFont.px(17), glow.lightened(0.2))
+	WorldText.glow(_tag, Vector2(-140, y - 20.0), Loc.t(title()), HORIZONTAL_ALIGNMENT_CENTER, 280, UiFont.px(17), glow.lightened(0.2))
 	if _locked:
-		_tag.draw_string_outline(font, Vector2(-140, y), Loc.t("Сначала очисти комнату"), HORIZONTAL_ALIGNMENT_CENTER, 280, UiFont.px(16), 4, Color(0.02, 0.02, 0.03, 0.8))
-		_tag.draw_string(font, Vector2(-140, y), Loc.t("Сначала очисти комнату"), HORIZONTAL_ALIGNMENT_CENTER, 280, UiFont.px(16), Color("#ff9a7a"))
+		WorldText.glow(_tag, Vector2(-140, y), Loc.t("Сначала очисти комнату"), HORIZONTAL_ALIGNMENT_CENTER, 280, UiFont.px(16), Color("#ff9a7a"))
 		return
 	var pt := GameSettings.prompt(prompt_text())  # the bound key, "" with key prompts off
 	if pt != "":
-		_tag.draw_string_outline(font, Vector2(-120, y), pt, HORIZONTAL_ALIGNMENT_CENTER, 240, UiFont.px(16), 4, Color(0.02, 0.02, 0.03, 0.8))
-		_tag.draw_string(font, Vector2(-120, y), pt, HORIZONTAL_ALIGNMENT_CENTER, 240, UiFont.px(16), Color(1, 1, 1, 0.92))
+		WorldText.glow(_tag, Vector2(-120, y), pt, HORIZONTAL_ALIGNMENT_CENTER, 240, UiFont.px(16), Color(1, 1, 1, 0.92))
 
 ## Lid pop squash and stretch (scale) right after the pop.
 func _squash() -> Vector2:

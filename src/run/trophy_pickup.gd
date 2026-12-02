@@ -56,7 +56,6 @@ func _physics_process(dt: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	var font := UiFont.get_font()
 	var r := _row()
 	var col := Color(String(r.get("colour", "#ffffff")))
 	var p := world.player if world else null
@@ -73,8 +72,6 @@ func _draw() -> void:
 		if UiState.modal_open:
 			continue  # UX-8: no world hint under a modal screen
 		var label := String(r.get("name", "Трофей")) + ("" if i == 0 else " — заветный")
-		draw_string_outline(font, c + Vector2(-110, -36), Loc.t(label), HORIZONTAL_ALIGNMENT_CENTER, 220, UiFont.px(16), 4, INK)
-		draw_string(font, c + Vector2(-110, -36), Loc.t(label), HORIZONTAL_ALIGNMENT_CENTER, 220, UiFont.px(16), col.lightened(0.35))
+		WorldText.glow(self, c + Vector2(-110, -36), Loc.t(label), HORIZONTAL_ALIGNMENT_CENTER, 220, UiFont.px(16), col.lightened(0.35))
 		if p and is_instance_valid(p) and absf(p.position.x - slot_x(i)) < Tune.f("door_reach"):
-			draw_string_outline(font, c + Vector2(-80, 46), GameSettings.prompt("E — взять"), HORIZONTAL_ALIGNMENT_CENTER, 160, UiFont.px(15), 4, INK)
-			draw_string(font, c + Vector2(-80, 46), GameSettings.prompt("E — взять"), HORIZONTAL_ALIGNMENT_CENTER, 160, UiFont.px(15), Color.WHITE)
+			WorldText.glow(self, c + Vector2(-80, 46), GameSettings.prompt("E — взять"), HORIZONTAL_ALIGNMENT_CENTER, 160, UiFont.px(15), Color.WHITE)

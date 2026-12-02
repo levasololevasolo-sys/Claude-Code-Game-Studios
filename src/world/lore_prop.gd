@@ -88,12 +88,11 @@ func _draw() -> void:
 	if DeathPull.showing():
 		return  # ТЗ N-3: no tags over the death line
 	if near and not read:
-		draw_string(font, Vector2(-80, top - 18.0), GameSettings.prompt("E — прочесть"), HORIZONTAL_ALIGNMENT_CENTER, 160, UiFont.px(16), Color(1, 1, 1, 0.85))
+		WorldText.glow(self, Vector2(-80, top - 18.0), GameSettings.prompt("E — прочесть"), HORIZONTAL_ALIGNMENT_CENTER, 160, UiFont.px(16), Color(1, 1, 1, 0.85))
 	if read and (near or _show_t > 0.0):
 		var txt := String(line.get("ru", ""))
 		var h := font.get_multiline_string_size(Loc.t(txt), HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 28, UiFont.px(16)).y + 44
 		var r := Rect2(-CARD_W / 2.0, top - 24.0 - h, CARD_W, h)
-		draw_rect(r, Color(0.06, 0.05, 0.04, 0.92))
-		draw_rect(r, Color("#c8a878"), false, 2.0)
-		draw_string(font, r.position + Vector2(14, 22), Loc.t("Находка"), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(13), Color("#c8a878"))
-		draw_multiline_string(font, r.position + Vector2(14, 44), Loc.t(txt), HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 28, UiFont.px(16), -1, Color("#f0e6d0"))
+		# owner 2026-12-02: no dark card, the lines glow over the room (WorldText)
+		WorldText.glow(self, r.position + Vector2(14, 22), Loc.t("Находка"), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(13), Color("#e0c08a"))
+		WorldText.glow_multiline(self, r.position + Vector2(14, 44), Loc.t(txt), HORIZONTAL_ALIGNMENT_LEFT, CARD_W - 28, UiFont.px(16), Color("#f6ecd6"), 1.0, 0.6)

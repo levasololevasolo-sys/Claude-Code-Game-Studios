@@ -41,7 +41,6 @@ func _physics_process(dt: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	var font: Font = UiFont.get_font()
 	var h := NpcSprite.height_of("ofenya") if _sprite else 0.0
 	if _sprite == null:  # placeholder figure: coat, hat, beard
 		draw_rect(Rect2(-22, -110, 44, 110), INK)
@@ -67,5 +66,4 @@ func _draw() -> void:
 		return  # ТЗ N-3: no name tag over the death line
 	var tag := "Коробейник" + ("  [E] товар" if near and left > 0 else "")
 	var y := -h - 20.0
-	draw_string_outline(font, Vector2(-160, y), Loc.t(tag), HORIZONTAL_ALIGNMENT_CENTER, 320, UiFont.px(24), 6, INK)
-	draw_string(font, Vector2(-160, y), Loc.t(tag), HORIZONTAL_ALIGNMENT_CENTER, 320, UiFont.px(24), Color("#e8d8b8"))
+	WorldText.glow(self, Vector2(-160, y), Loc.t(tag), HORIZONTAL_ALIGNMENT_CENTER, 320, UiFont.px(24), Color("#e8d8b8"))

@@ -1184,7 +1184,7 @@ func _draw_overlay() -> void:
 	if hop != null and hop.phase == "tell":
 		_draw_hop_tell()
 	if alert > 0.0:
-		draw_string(font, Vector2(-6, -h - 26), Loc.t("!"), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(30), alert_colour)
+		WorldText.glow(self, Vector2(-6, -h - 26), Loc.t("!"), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(30), alert_colour)
 	if show_state:
 		draw_string(font, Vector2(-30, -h - 52), Loc.t("%s %.2f" % ["zz" if asleep else st, t]), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(16), Color(0.8, 1, 0.9))
 	_draw_status(font)

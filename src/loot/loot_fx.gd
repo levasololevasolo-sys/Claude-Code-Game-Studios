@@ -210,7 +210,6 @@ func _draw() -> void:
 	var hero := _hero_at()
 	if is_nan(hero.x):
 		return
-	var font := UiFont.get_font()
 	var px := UiFont.px(int(_pop.get("px", 18)))
 	var life := float(_pop.get("life", 1.4))
 	var rise := float(_pop.get("rise", 46))
@@ -221,8 +220,7 @@ func _draw() -> void:
 		var y := hero.y - 70.0 - rise * k - i * (px + 4.0)
 		var txt := popup_text(int(pp.n), Loc.t(String(pp.word)))
 		var pos := Vector2(hero.x - 120.0, y)
-		draw_string_outline(font, pos, txt, HORIZONTAL_ALIGNMENT_CENTER, 240, px, 5, Color(0.02, 0.02, 0.03, 0.85 * a))
-		draw_string(font, pos, txt, HORIZONTAL_ALIGNMENT_CENTER, 240, px, Color(pp.col, a))
+		WorldText.glow(self, pos, txt, HORIZONTAL_ALIGNMENT_CENTER, 240, px, Color(pp.col, a))
 
 func _heart(p: Vector2, s: float, c: Color) -> void:
 	draw_circle(p + Vector2(-s * 0.45, -s * 0.2), s * 0.55, c)

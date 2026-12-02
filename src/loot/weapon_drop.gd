@@ -135,7 +135,6 @@ func _draw_tag() -> void:
 		return  # UX-8: no world hint under a modal screen
 	if pop_offset(pop_t, pop_from, float(_beam.get("pop_h", 70)), float(_beam.get("pop_t", 0.55))) != Vector2.ZERO:
 		return
-	var font := UiFont.get_font()
 	var col := weapon.colour()
 	var label := Loc.f("взять: %s", [weapon.title()])
 	if weapon.kind == Weapon.SUB:  # С-14: the remedy against this location's boss
@@ -146,8 +145,7 @@ func _draw_tag() -> void:
 	var y := Chest.label_y() if near else -64.0
 	if near:
 		var fs := UiFont.px(17)
-		_tag.draw_string_outline(font, Vector2(-200, y), Loc.t(label), HORIZONTAL_ALIGNMENT_CENTER, 400, fs, 5, Color(0.02, 0.02, 0.03, 0.85))
-		_tag.draw_string(font, Vector2(-200, y), Loc.t(label), HORIZONTAL_ALIGNMENT_CENTER, 400, fs, col)
+		WorldText.glow(_tag, Vector2(-200, y), Loc.t(label), HORIZONTAL_ALIGNMENT_CENTER, 400, fs, col)
 	var cur := held()
 	var arrows: Array = []
 	if cur:

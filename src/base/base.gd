@@ -137,11 +137,9 @@ func _draw_focus_arrow(c: Control) -> void:
 	c.draw_colored_polygon(pts, Color("#0e0a08"))
 	var inner := PackedVector2Array([tip - dir * 5.0, pts[1] * 0.82 + at * 0.18, pts[2] * 0.82 + at * 0.18])
 	c.draw_colored_polygon(inner, Station.C_GOLD)
-	var font := UiFont.get_font()
 	var nm := Loc.t(String(st.row.get("name", "")))
 	var tp := at - dir * sz * 1.4 + Vector2(0, 8)
-	c.draw_string_outline(font, tp - Vector2(120, 0), nm, HORIZONTAL_ALIGNMENT_CENTER, 240, UiFont.px(22), 6, Color("#0e0a08"))
-	c.draw_string(font, tp - Vector2(120, 0), nm, HORIZONTAL_ALIGNMENT_CENTER, 240, UiFont.px(22), Station.C_LINEN)
+	WorldText.glow(c, tp - Vector2(120, 0), nm, HORIZONTAL_ALIGNMENT_CENTER, 240, UiFont.px(22), Station.C_LINEN)
 
 ## Сюжет слоями (design/narrative/story-layers.md §1): at most one scene of
 ## navi_scenes.json per visit, the first ready one in file order, before the

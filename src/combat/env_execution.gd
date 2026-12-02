@@ -261,10 +261,8 @@ func _draw_title(fade: float) -> void:
 	var txt := String(row.get("title", ""))
 	if txt == "" or t > float(cfg.title_time):
 		return
-	var font: Font = UiFont.get_font()
 	var a := clampf((float(cfg.title_time) - t) / 0.3, 0.0, 1.0) * fade
 	var pop := 1.0 + 0.35 * maxf(0.0, 1.0 - t / 0.15)
 	var size := int(34.0 * pop)
 	var y := to_local(from).y - (enemy.h if enemy and is_instance_valid(enemy) else 60.0) - 120.0 - t * 14.0
-	draw_string_outline(font, Vector2(-260, y), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 520, UiFont.px(size), 9, Color(INK, a))
-	draw_string(font, Vector2(-260, y), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 520, UiFont.px(size), Color(_col().lightened(0.35), a))
+	WorldText.glow(self, Vector2(-260, y), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 520, UiFont.px(size), Color(_col().lightened(0.35), a))
