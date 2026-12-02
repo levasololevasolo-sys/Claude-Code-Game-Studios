@@ -42,6 +42,48 @@
    "tries": 1,
    "status": "ok",
    "note": "seedream-5.5-uncensored; sword tip cropped at the bottom"
+  },
+  {
+   "name": "znakharka",
+   "file": "znakharka.png",
+   "tries": 10,
+   "status": "ok",
+   "note": "sdxl-local + navistyle LoRA: repaint of accepted card, weapon and hands kept"
+  },
+  {
+   "name": "sirota",
+   "file": "sirota.png",
+   "tries": 13,
+   "status": "ok",
+   "note": "sdxl-local + navistyle LoRA: repaint of accepted card, weapon and hands kept; waist-up, barefoot not visible, no patches"
+  },
+  {
+   "name": "durak",
+   "file": "durak.png",
+   "tries": 9,
+   "status": "ok",
+   "note": "sdxl-local + navistyle LoRA: repaint of accepted card, weapon and hands kept; bast shoes not in frame"
+  },
+  {
+   "name": "bobyl",
+   "file": "bobyl.png",
+   "tries": 11,
+   "status": "ok",
+   "note": "sdxl-local + navistyle LoRA: repaint of accepted card, weapon and hands kept; splinter lamp and sack omitted"
+  },
+  {
+   "name": "begly",
+   "file": "begly.png",
+   "tries": 11,
+   "status": "ok",
+   "note": "sdxl-local + navistyle LoRA: repaint of accepted card, weapon and hands kept; broken chain added"
+  },
+  {
+   "name": "kalika",
+   "file": "kalika.png",
+   "tries": 20,
+   "status": "ok",
+   "note": "sdxl-local + navistyle LoRA: repaint of the Vedun card, staff and hands kept; bag barely visible"
   }
  ]
 }
