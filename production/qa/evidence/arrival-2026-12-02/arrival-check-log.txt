@@ -1,5 +1,6 @@
 OK   the Swamp is one graph level
 OK   all 5 chests stand on a floor (in the air: )
+OK   a breakable wall beside the izba is drawn as its log wall (1 of 1)
 OK   outside, the chest in the izba is not drawn over its facade nor opened
 screenshot arrival-izba-out.png
 OK   inside, the chest shows and can be opened
@@ -14,4 +15,6 @@ OK   the hut draws behind the chests and the hero (z -2)
 OK   the hut lays its chest
 OK   the chest stands on the hut's doorstep (dx 0, door 0)
 screenshot arrival-hut.png
+OK   the lair sign [P: (1423.0, 382.0), S: (433.0, 58.66667)] clears the minimap [P: (1536.0, 156.0), S: (320.0, 214.0)]
+screenshot arrival-lair-sign.png
 DONE: 0 failed checks

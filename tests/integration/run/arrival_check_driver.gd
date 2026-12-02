@@ -6,9 +6,11 @@
 ## - every chest of the level stands on a floor (no chest in the air);
 ## - a chest inside an izba shows and opens only while the hero is inside;
 ## - the «До третьих петухов» hut draws behind the hero, its chest stands on
-##   its doorstep in front of it.
+##   its doorstep in front of it;
+## - a breakable wall beside an izba is drawn as its log wall, not stone;
+## - the lair door's sign is not under the corner minimap.
 ## Saves <out_dir>/arrival-gate.png, arrival-izba-out.png, arrival-izba-in.png,
-## arrival-hut.png and arrival-check-log.txt. Started by world.gd with
+## arrival-hut.png, arrival-lair-sign.png and arrival-check-log.txt. Started by world.gd with
 ## `-- --arrival-check=<dir>`; run it with `--fresh --save=user://arr_save.json`.
 extends Node
 
@@ -87,7 +89,27 @@ func _run() -> void:
 	await _check_izba_chest()
 	await _check_gate()
 	await _check_hut()
+	await _check_lair_sign()
 	_finish()
+
+## Breakable walls of the level standing right beside the izba `h`.
+func _beside_walls(h: IzbaHouse) -> int:
+	var n := 0
+	for wl: Dictionary in _d.level.walls:
+		if BreakableWall.beside_house(wl.c0, wl.c1, h.house):
+			n += 1
+	return n
+
+## The lair door's sign is never under the corner minimap.
+func _check_lair_sign() -> void:
+	var d := _d.flow.lair_door
+	_tp(d.position + Vector2(-380, 0))
+	await _frames(30)
+	var hs: Array[float] = []
+	var r := d._screen_plate(WorldText.font(), d._plate_y, d.plate_lines(1.0), hs)
+	var mm := Minimap.covered(get_tree())
+	_check(mm.size != Vector2.ZERO and not r.intersects(mm), "the lair sign %s clears the minimap %s" % [r, mm])
+	await _shot("arrival-lair-sign.png")
 
 ## Every chest of the level stands on a floor cell.
 func _check_chests_on_floor() -> void:
@@ -114,6 +136,11 @@ func _check_izba_chest() -> void:
 		_note("no chest stands in an izba on this level (nothing to check)")
 		return
 	var h := ch.house
+	var logs := 0
+	for c in _w.get_children():
+		if c is BreakableWall and (c as BreakableWall).log_wall:
+			logs += 1
+	_check(_beside_walls(h) == logs, "a breakable wall beside the izba is drawn as its log wall (%d of %d)" % [logs, _beside_walls(h)])
 	_tp(Vector2(h.door_x(), ch.position.y))
 	await _frames(10)
 	_check(not ch.visible and not ch.near, "outside, the chest in the izba is not drawn over its facade nor opened")

@@ -1150,6 +1150,9 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 		bw.h = (c1.y - c0.y + 1) * lr.cell
 		bw.world = self
 		bw.position = Vector2((c0.x + 0.5) * lr.cell, (c1.y + 1) * lr.cell)
+		for hn: Node in lr.get_children():
+			if hn is IzbaHouse and (hn as IzbaHouse).has_facade() and BreakableWall.beside_house(c0, c1, (hn as IzbaHouse).house):
+				bw.log_wall = true  # the izba's own side wall: logs, not a stone column over its edge
 		bw.rng = RandomNumberGenerator.new()
 		add_child(bw)
 	var atbl := Tune.table("artifacts")

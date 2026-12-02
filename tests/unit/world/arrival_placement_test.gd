@@ -127,3 +127,39 @@ func test_every_chest_of_a_level_lands_on_a_floor() -> void:
 func test_rooster_door_dx_is_measured_from_the_middle() -> void:
 	assert_float(RoosterHut.door_dx_of(300.0, 0.5)).is_equal(0.0)
 	assert_float(RoosterHut.door_dx_of(300.0, 0.4)).is_equal_approx(-30.0, 0.001)
+
+func test_door_sign_moves_under_the_minimap() -> void:
+	# Arrange: a plate over the corner map's left half
+	var mm := Rect2(1536, 156, 320, 214)
+	var r := Rect2(1400, 135, 433, 59)
+	# Act
+	var got := Door.clear_of(r, mm, Vector2(1920, 1080))
+	# Assert: straight under it, same x, clear of it
+	assert_float(got.position.x).is_equal(1400.0)
+	assert_bool(got.intersects(mm)).is_false()
+	assert_float(got.position.y).is_greater_equal(mm.end.y)
+
+func test_door_sign_away_from_the_minimap_stays_put() -> void:
+	var r := Rect2(600, 135, 433, 59)
+	assert_that(Door.clear_of(r, Rect2(1536, 156, 320, 214), Vector2(1920, 1080))).is_equal(r)
+	assert_that(Door.clear_of(r, Rect2(), Vector2(1920, 1080))).is_equal(r)
+
+func test_minimap_corner_rect_follows_tuning() -> void:
+	var r := Minimap.corner_rect({ "minimap_size": [320, 180] })
+	assert_that(r).is_equal(Rect2(1536, 156, 320, 180))
+
+func test_wall_beside_an_izba_is_its_side_wall() -> void:
+	# the village yard: house box x 122..134, rows 18..21; S column at x 121
+	var house := Rect2i(122, 18, 13, 4)
+	assert_bool(BreakableWall.beside_house(Vector2i(121, 18), Vector2i(121, 21), house)).is_true()
+	assert_bool(BreakableWall.beside_house(Vector2i(135, 18), Vector2i(135, 21), house)).is_true()
+	assert_bool(BreakableWall.beside_house(Vector2i(119, 18), Vector2i(119, 21), house)).is_false()
+	assert_bool(BreakableWall.beside_house(Vector2i(121, 23), Vector2i(121, 25), house)).is_false()
+
+func test_log_rows_fill_the_wall_height() -> void:
+	var rows := BreakableWall.log_rows(160.0, 40.0)
+	var sum := 0.0
+	for r in rows:
+		sum += r
+	assert_int(rows.size()).is_equal(4)
+	assert_float(sum).is_equal_approx(160.0, 0.001)
