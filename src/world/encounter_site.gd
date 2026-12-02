@@ -572,7 +572,6 @@ func _draw_items() -> void:
 			draw_arc(c + Vector2(0, -18), 44.0, -PI * 0.5, -PI * 0.5 + TAU * g, 32, Color("#ff6a4a"), 3.0)
 
 func _draw_banner() -> void:
-	var base := world.player.position + Vector2(-400, -260) if world and world.player else chur_at
 	var line := _banner if _banner_t > 0.0 else ""
 	match runner.win_rule():
 		"survive":
@@ -589,4 +588,12 @@ func _draw_banner() -> void:
 				line = "%s  Клад: %d из %d" % [line, gone.count(false), items.size()]
 	if line.strip_edges() == "":
 		return
-	WorldText.glow(self, base, Loc.t(line.strip_edges()), HORIZONTAL_ALIGNMENT_CENTER, 800, UiFont.px(30), MOON)
+	# Build check 2026-12-02: in world space the camera zoom blew this line up
+	# past the screen edges and over the hero bars. It is a room-wide timer, so
+	# it sits in screen space: centred, just under the HUD band, 1080p px.
+	var view := get_viewport_rect().size
+	var fs := UiFont.px(28)
+	var y := WorldText.HUD_TOP_1080 * view.y / 1080.0 + fs
+	draw_set_transform_matrix(get_global_transform_with_canvas().affine_inverse())
+	WorldText.glow(self, Vector2(view.x * 0.1, y), Loc.t(line.strip_edges()), HORIZONTAL_ALIGNMENT_CENTER, view.x * 0.8, fs, MOON)
+	draw_set_transform_matrix(Transform2D.IDENTITY)

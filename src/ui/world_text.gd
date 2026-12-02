@@ -38,6 +38,11 @@ const BOARD_PAD: Vector2 = Vector2(30, 12)
 const MSDF_SIZE: int = 48
 const MSDF_RANGE: int = 56
 
+## Screen band at the top kept clear of world labels: the hero bars, the
+## night timer and the omen line, px at 1080p (build check 2026-12-02: room
+## timers and the grudge name slid over the health bar).
+const HUD_TOP_1080: float = 250.0
+
 static var _font: Font
 static var _board: StyleBoxTexture
 
@@ -165,3 +170,22 @@ static func on_wood(c: Color) -> Color:
 	var out := CARVED.lerp(Color.from_hsv(c.h, 0.9, 0.42), 0.4)
 	out.a = c.a
 	return out
+
+## Local y offset (>= 0) that moves a label whose top edge is at `top_local` on
+## `ci` down until it clears the HUD band (HUD_TOP_1080, scaled to the view).
+## 0 when it is already below it or `ci` is not in a tree.
+static func below_hud(ci: CanvasItem, top_local: Vector2) -> float:
+	if not ci.is_inside_tree():
+		return 0.0
+	var xf := ci.get_global_transform_with_canvas()
+	var band := HUD_TOP_1080 * ci.get_viewport_rect().size.y / 1080.0
+	return push_below(xf, top_local, band)
+
+## below_hud's sum: local dy that puts `top_local` (under canvas transform `xf`)
+## at screen y >= `band`. Pure.
+static func push_below(xf: Transform2D, top_local: Vector2, band: float) -> float:
+	var sy := (xf * top_local).y
+	var k := absf(xf.get_scale().y)
+	if sy >= band or k <= 0.0:
+		return 0.0
+	return (band - sy) / k
