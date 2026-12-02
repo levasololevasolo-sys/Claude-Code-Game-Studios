@@ -368,6 +368,12 @@
 			"owner_feature": "redesign U-11/BS-5/N-5",
 			"est_s": 120
 		},
+		"overlap": {
+			"flag": "--overlap-check",
+			"args": [],
+			"owner_feature": "build check 2026-12-02: HUD, menu, base after death overlaps",
+			"est_s": 120
+		},
 		"arrival": {
 			"flag": "--arrival-check",
 			"args": [],
