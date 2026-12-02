@@ -146,6 +146,8 @@ class Tag:
 		var ink := Color("#0e0a08")
 		# Bottom up in the guard's label stack (Enemy.label_y): knot, way, name.
 		var y := e.label_y("grudge") - 4.0
+		# the name line's top must clear the HUD band (build check 2026-12-02)
+		y += WorldText.below_hud(self, Vector2(0, y - stack_height() - 6.0))
 		var kl := _knot_line()
 		if kl != "":
 			WorldText.glow(self, Vector2(-200, y), Loc.t(kl), HORIZONTAL_ALIGNMENT_CENTER, 400, UiFont.px(16), Color("#f0d8a8"))

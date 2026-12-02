@@ -31,3 +31,12 @@ func test_coloured_line_stays_dark_on_wood() -> void:
 	var c := WorldText.on_wood(Color("#4f8fe0"))
 	assert_float(c.v).is_less(0.35)
 	assert_float(c.a).is_equal(1.0)
+
+func test_label_below_the_hud_band_stays_put() -> void:
+	var xf := Transform2D(0.0, Vector2(2, 2), 0.0, Vector2(0, 100))
+	assert_float(WorldText.push_below(xf, Vector2(0, 200), 250.0)).is_equal(0.0)
+
+func test_label_in_the_hud_band_moves_down_by_local_units() -> void:
+	# screen y = 100 + 2 * 20 = 140; 110 px short of the band = 55 local px at zoom 2
+	var xf := Transform2D(0.0, Vector2(2, 2), 0.0, Vector2(0, 100))
+	assert_float(WorldText.push_below(xf, Vector2(0, 20), 250.0)).is_equal(55.0)
