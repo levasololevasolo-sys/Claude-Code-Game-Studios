@@ -1,0 +1,47 @@
+{
+ "model": "mixed: see note of each sheet. All images are AI-generated; provider badge cropped out of frame",
+ "sheets": [
+  {
+   "name": "bogatyr",
+   "file": "bogatyr.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "seedream-5.5-uncensored"
+  },
+  {
+   "name": "vedun",
+   "file": "vedun.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "seedream-5.5-uncensored; rune glow added in post"
+  },
+  {
+   "name": "skomorokh",
+   "file": "skomorokh.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "seedream-5.5-uncensored"
+  },
+  {
+   "name": "krivoy",
+   "file": "krivoy.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "seedream-5.5-uncensored"
+  },
+  {
+   "name": "okhotnik",
+   "file": "okhotnik.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "seedream-5.5-uncensored"
+  },
+  {
+   "name": "kuznetsov_syn",
+   "file": "kuznetsov_syn.png",
+   "tries": 1,
+   "status": "ok",
+   "note": "seedream-5.5-uncensored; sword tip cropped at the bottom"
+  }
+ ]
+}
