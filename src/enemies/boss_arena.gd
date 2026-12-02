@@ -262,8 +262,11 @@ func _layer(l: Dictionary, v: Rect2, a: float, ph: int) -> void:
 					pts2.append(Vector2(lerpf(x0, x1, u), v.position.y + 40.0 + sag * 4.0 * u * (1.0 - u)))
 				if chain:
 					# Visual audit 2026-12-02 (LD-03): the painted chain (PC
-					# art), its low point on the same sag.
-					draw_texture_rect(chain, Rect2(x0, v.position.y + 22.0, x1 - x0, sag + 44.0), false, Color(1, 1, 1, a))
+					# art), hung between the same ends; its own sag, stretched
+					# at most x1.6 so the links keep their shape.
+					var cw := x1 - x0
+					var chh := minf(sag + 44.0, cw * float(chain.get_height()) / float(chain.get_width()) * 1.6)
+					draw_texture_rect(chain, Rect2(x0, v.position.y + 22.0, cw, chh), false, Color(1, 1, 1, a))
 					continue
 				PaintFx.polyline(self, pts2, Color(ink, 0.9 * a), 9.0)
 				for j in range(0, pts2.size(), 2):
@@ -278,7 +281,7 @@ func _layer(l: Dictionary, v: Rect2, a: float, ph: int) -> void:
 				# over the same span as the drawn one.
 				var rw2 := float(l.get("w", 700.0)) * 2.0 + 60.0
 				var rh2 := rw2 * float(ribs.get_height()) / float(ribs.get_width())
-				draw_texture_rect(ribs, Rect2(cx2 - rw2 * 0.5, top2 - 20.0, rw2, rh2), false, Color(1, 1, 1, a * 0.9))
+				draw_texture_rect(ribs, Rect2(cx2 - rw2 * 0.5, top2 - 20.0, rw2, rh2), false, Color(0.55, 0.56, 0.52, a * 0.6))  # a backdrop, dimmer than the fight
 				return
 			for i in n:
 				var ry := top2 + 40.0 + i * 70.0
