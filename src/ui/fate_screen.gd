@@ -3,6 +3,9 @@
 ## multiplier of the flaw. Drawn procedurally in the comic look (thick ink
 ## outline #0e0a08, moonlit blue-violet card). ChoiceInput: arrows / d-pad /
 ## 1-3 / mouse choose, Enter / E / A / click take. Pauses the tree while open.
+## Each card opens with its painted illustration (assets/art/ui/fates/<id>.png,
+## 784x536, drawn into an ART window at the card's top); a card without one
+## falls back to the drawn spindle of the Пряха.
 ## Display only: emits `chosen`, the RunDirector applies the card.
 class_name FateScreen
 extends Control
@@ -10,9 +13,16 @@ extends Control
 ## The hero kept card `id`.
 signal chosen(id: String)
 
-const CARD: Vector2 = Vector2(440, 600)
+const CARD: Vector2 = Vector2(440, 712)
 const GAP: float = 40.0
-const TOP: float = 250.0
+const TOP: float = 228.0
+## Folder of the painted card illustrations, <card id>.png.
+const ART_DIR: String = "res://assets/art/ui/fates/"
+## The illustration window inside a card, card-local px.
+const ART: Rect2 = Rect2(24, 24, 392, 268)
+## How far the card's text sits below where it sat before the illustration
+## window (the old card was 600 px tall with a 200 px emblem zone).
+const SHIFT: float = 112.0
 const INK: Color = Color("#0e0a08")
 const MOON: Color = Color("#2a2850")
 const MOON_HI: Color = Color("#5a5aa8")
@@ -22,6 +32,7 @@ var ids: Array[String] = []
 var tbl: Dictionary = {}
 var selected: int = 0
 var input: ChoiceInput
+var _art: Dictionary = {}
 
 func _ready() -> void:
 	UiArt.warm()  # the painted skin, loaded before the first _draw
@@ -100,14 +111,38 @@ func _draw_card(font: Font, r0: Rect2, id: String, sel: bool) -> void:
 	draw_rect(r.grow(-14.0), Color(MOON_HI, 0.8 if sel else 0.45), false, 3.0)
 	# the painted frame (assets/art/ui panel_card) over the moon paper
 	UiArt.draw_nine(self, r.grow(8.0), "panel_card", 0.6, Color.WHITE if sel else Color(0.78, 0.78, 0.78), false)
+	_draw_art(r, id, sel)
+	var name_s := String(c.get("name", id))
+	_draw_text(font, Rect2(r.position + Vector2(0, SHIFT), r.size - Vector2(0, SHIFT)), c, id, name_s)
+
+## The painted illustration of card `id` in its window, or the spindle.
+func _draw_art(r: Rect2, id: String, sel: bool) -> void:
+	var win := Rect2(r.position + ART.position, ART.size)
+	var tex := art_tex(id)
+	draw_rect(win.grow(5.0), INK)
+	if tex:
+		draw_texture_rect(tex, win, false, Color.WHITE if sel else Color(0.86, 0.86, 0.9))
+		draw_rect(win.grow(1.0), Color(MOON_HI, 0.9 if sel else 0.6), false, 2.0)
+		return
+	draw_rect(win, MOON.darkened(0.25))
 	# a spindle and thread — the Пряха's sign
-	var top := r.position + Vector2(r.size.x / 2.0, 120)
+	var top := win.get_center() + Vector2(0, -10)
 	draw_line(top + Vector2(0, -60), top + Vector2(0, 60), INK, 12.0)
 	draw_line(top + Vector2(0, -60), top + Vector2(0, 60), Color("#c8b48a"), 6.0)
 	draw_circle(top + Vector2(0, 10), 34.0, INK)
 	draw_circle(top + Vector2(0, 10), 28.0, Color("#B3262E"))
 	draw_arc(top + Vector2(0, 10), 18.0, 0.0, TAU, 24, Color("#f0d0c0", 0.6), 3.0)
-	var name_s := String(c.get("name", id))
+
+## The painted illustration of card `id`, null when it has none (cached).
+func art_tex(id: String) -> Texture2D:
+	if not _art.has(id):
+		var path := ART_DIR + id + ".png"
+		_art[id] = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	return _art[id]
+
+## Name, weapon, gift, flaw and the embers line of card `c` laid out in `r`
+## (the card below its illustration window, in the old 600 px card's offsets).
+func _draw_text(font: Font, r: Rect2, c: Dictionary, id: String, name_s: String) -> void:
 	draw_string_outline(font, r.position + Vector2(0, 236), Loc.t(name_s), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.fit(font, Loc.t(name_s), r.size.x - 24.0, 40, 24), 8, INK)
 	draw_string(font, r.position + Vector2(0, 236), Loc.t(name_s), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.fit(font, Loc.t(name_s), r.size.x - 24.0, 40, 24), Color("#f4ecd8"))
 	var w := String((Tune.table("weapons").get(String(c.get("weapon", "")), {}) as Dictionary).get("name", c.get("weapon", "")))

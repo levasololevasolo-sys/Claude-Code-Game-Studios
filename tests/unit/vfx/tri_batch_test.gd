@@ -36,3 +36,10 @@ func test_ring_of_sixteen_segments_is_thirty_two_triangles() -> void:
 	var b := TriBatch.new()
 	b.arc(Vector2.ZERO, 10.0, 2.0, Color.WHITE, 16, 0.25)
 	assert_int(b.triangles()).is_equal(32)
+
+func test_tex_region_maps_the_uv_rect_and_mirrors() -> void:
+	var b := TriBatch.new(true)
+	b.tex_region(Rect2(0, 0, 8, 8), Rect2(1, 0, -1, 1), Color.WHITE)
+	assert_int(b.triangles()).is_equal(2)
+	assert_vector(b.uvs[0]).is_equal(Vector2(1, 0))
+	assert_vector(b.uvs[2]).is_equal(Vector2(0, 1))
