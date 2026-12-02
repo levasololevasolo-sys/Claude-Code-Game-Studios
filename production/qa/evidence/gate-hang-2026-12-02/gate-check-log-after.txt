@@ -1,0 +1,89 @@
+OK   the owner's save is loaded: runs 4
+  4698 fate taken: kuznetsov_syn, weapon blade
+  4699 start offer: veles
+  4701 god voice veles: Мёртвые мои. Ты пока нет.
+  5090 rune taken: veles_f (offer ["veles_f", "veles_a", "veles_d"])
+  17067 prebuild level tier 1 seed 714710225 (swamp) on a worker thread
+  17069 run ended (dead): Где: Топь Кикиморы, комната 1 | Сложность: Былина | Комнат зачищено: 0   Убито врагов: 0   Хозяев логова повержено: 0 | Дары богов в этом забеге: |   Вспышка — Тень Велеса (ур. 1) | Добыча забега: угли 0    | Банк углей: 1420 → 1420   (забегов всего: 5) | Можно купить у Потапа: Голова, ярус 1 | Кудель: Полкниги — 4 / 6 | Старый узел пропал: новая смерть завязала новый | На месте гибели остался узел: 0 углей, его сторожит Трясинник
+  17070 bylina: Был луг, стала топь. По той топи и шёл Нитка, кочку за кочкой. / Бился он мало. Больше прятался. Умные тоже в сказки попадают. / Да налетело на него с разбегу — . Кто с разбегу, того обходить надо.
+  17455 enter base: visit 8, lines ["dolya", "potap", "sova", "bayun", "chur", "prorok"], save true
+OK   round 0: the base opens after a death
+  17961 gate: new run
+  17963 patrons: ["dazhbog", "kupala", "perun", "veles"] (duo pairs 4)
+  17963 new run seed 639806608, finished runs 5, gods open ["dazhbog", "kupala", "perun", "veles"], door types ["god", "loot", "heal", "rod", "arms", "surica"]
+  17964 prebuilt level used (waited 0 ms, built in the background)
+  18517 grudge: knot laid in section 1 (pack 5), 0 embers, guard crawler
+  18517 enter level tier 1 seed 714710225: 46 rooms, 2 forks (2,3 trails), 32 packs, 7 chests, attempts 1, reward 1 { "type": "loot", "god": "" }
+  18519 level load tier 1: params+build 1 ms, world 549 ms, rest 6 ms
+  18519 fates dealt: ["begly", "kuznetsov_syn", "skomorokh"]
+OK   round 0: the gate leads into Навь in 1111 ms (phase level, screen @Control@1728:<Control#513936461302>)
+OK   round 0: no frame from the gate to the first screen took over 3000 ms (longest 1111 ms)
+  19634 fate taken: begly, weapon sickles
+  19635 start offer: kupala
+  19637 god voice kupala: Роса упала — значит, сейчас зашипит.
+  20353 rune taken: kupala_p (offer ["kupala_p", "kupala_d", "kupala_f"])
+round 0: screens ["FateScreen", "RuneOfferScreen"]
+OK   round 0: the first room plays after the picks (screen <null>, paused false)
+  56197 prebuild level tier 1 seed 1425833337 (swamp) on a worker thread
+  56200 run ended (dead): Где: Топь Кикиморы, комната 1 | Сложность: Сказка | Комнат зачищено: 0   Убито врагов: 0   Хозяев логова повержено: 0 | Дары богов в этом забеге: |   Свойство — Купальский жар (ур. 1) | Добыча забега: угли 0    | Банк углей: 1420 → 1420   (забегов всего: 6) | Можно купить у Потапа: Голова, ярус 1 | Кудель: Полкниги — 4 / 6 | Старый узел пропал: новая смерть завязала новый | На месте гибели остался узел: 0 углей, его сторожит Трясинник
+  56200 bylina: Был луг, стала топь. По той топи и шёл Нитка, кочку за кочкой. / Купала ему воду да огонь смешал. Горячо и мокро, как в бане. / Да налетело на него с разбегу — . Кто с разбегу, того обходить надо.
+  56544 enter base: visit 8, lines [], save true
+OK   round 1: the base opens after a death
+  69541 gate: new run
+  69543 patrons: ["perun", "semargl", "stribog", "veles"] (duo pairs 4)
+  69543 new run seed 962330813, finished runs 6, gods open ["perun", "semargl", "stribog", "veles"], door types ["god", "loot", "heal", "rod", "arms", "surica"]
+  69544 prebuilt level used (waited 0 ms, built in the background)
+  70113 grudge: knot laid in section 1 (pack 5), 0 embers, guard crawler
+  70113 enter level tier 1 seed 1425833337: 48 rooms, 2 forks (2,3 trails), 32 packs, 7 chests, attempts 1, reward 1 { "type": "loot", "god": "" }
+  70114 level load tier 1: params+build 1 ms, world 564 ms, rest 5 ms
+  70115 fates dealt: ["okhotnik", "bobyl", "vedun"]
+OK   round 1: the gate leads into Навь in 1028 ms (phase level, screen @Control@2764:<Control#620203347063>)
+OK   round 1: no frame from the gate to the first screen took over 3000 ms (longest 1028 ms)
+  70911 fate taken: okhotnik, weapon spear
+  70912 start offer: stribog
+  70914 god voice stribog: Не держись за землю.
+  71614 rune taken: stribog_f (offer ["stribog_f", "stribog_a", "stribog_p"])
+round 1: screens ["FateScreen", "RuneOfferScreen"]
+OK   round 1: the first room plays after the picks (screen <null>, paused false)
+  111978 prebuild level tier 1 seed 828675176 (swamp) on a worker thread
+  111980 run ended (dead): Где: Топь Кикиморы, комната 1 | Сложность: Сказка | Комнат зачищено: 0   Убито врагов: 0   Хозяев логова повержено: 0 | Дары богов в этом забеге: |   Вспышка — Буйный ветер (ур. 1) | Добыча забега: угли 0    | Банк углей: 1420 → 1420   (забегов всего: 7) | Можно купить у Потапа: Голова, ярус 1 | Кудель: Полкниги — 4 / 6 | Старый узел пропал: новая смерть завязала новый | На месте гибели остался узел: 0 углей, его сторожит Трясинник
+  111981 bylina: Был луг, стала топь. По той топи и шёл Нитка, кочку за кочкой. / Бился он мало. Больше прятался. Умные тоже в сказки попадают. / Да налетело на него с разбегу — . Кто с разбегу, того обходить надо.
+  112366 enter base: visit 10, lines ["dolya", "potap", "sova", "bayun", "chur", "prorok"], save true
+OK   round 2: the base opens after a death
+  116773 gate: new run
+  116775 patrons: ["mokosh", "perun", "veles", "zhiva"] (duo pairs 4)
+  116775 new run seed 1062863617, finished runs 7, gods open ["mokosh", "perun", "veles", "zhiva"], door types ["god", "loot", "heal", "rod", "arms", "surica"]
+  116776 prebuilt level used (waited 0 ms, built in the background)
+  117403 grudge: knot laid in section 1 (pack 4), 0 embers, guard crawler
+  117404 enter level tier 1 seed 828675176: 50 rooms, 2 forks (2,3 trails), 32 packs, 7 chests, attempts 3, reward 1 { "type": "arms", "god": "" }
+  117406 level load tier 1: params+build 1 ms, world 621 ms, rest 8 ms
+  117406 fates dealt: ["znakharka", "bogatyr", "krivoy"]
+OK   round 2: the gate leads into Навь in 1139 ms (phase level, screen @Control@3805:<Control#722829576858>)
+OK   round 2: no frame from the gate to the first screen took over 3000 ms (longest 1139 ms)
+  118263 fate taken: znakharka, weapon staff
+  118265 start offer: zhiva
+  118266 god voice zhiva: Дыши. Это не просьба.
+  118940 rune taken: zhiva_p (offer ["zhiva_p", "zhiva_d", "zhiva_s"])
+round 2: screens ["FateScreen", "RuneOfferScreen"]
+OK   round 2: the first room plays after the picks (screen <null>, paused false)
+  158240 prebuild level tier 1 seed 1798344943 (swamp) on a worker thread
+  158241 run ended (dead): Где: Топь Кикиморы, комната 1 | Сложность: Сказка | Комнат зачищено: 0   Убито врагов: 0   Хозяев логова повержено: 0 | Дары богов в этом забеге: |   Свойство — Глубокие корни (ур. 1) | Добыча забега: угли 0    | Банк углей: 1420 → 1420   (забегов всего: 8) | Можно купить у Потапа: Голова, ярус 1 | Кудель: Полкниги — 4 / 6 | Старый узел пропал: новая смерть завязала новый | На месте гибели остался узел: 0 углей, его сторожит Трясинник
+  158242 bylina: Был луг, стала топь. По той топи и шёл Нитка, кочку за кочкой. / Ранили его, а Жива раны зашептала. Ей не впервой. / Да налетело на него с разбегу — . Кто с разбегу, того обходить надо.
+  158549 enter base: visit 11, lines ["dolya", "potap", "sova", "bayun", "chur", "prorok"], save true
+OK   round 3: the base opens after a death
+  164354 gate: new run
+  164356 patrons: ["dazhbog", "khors", "perun", "stribog"] (duo pairs 4)
+  164356 new run seed 1004682115, finished runs 8, gods open ["dazhbog", "khors", "perun", "stribog"], door types ["god", "loot", "heal", "rod", "arms", "surica"]
+  164357 prebuilt level used (waited 0 ms, built in the background)
+  164938 grudge: knot laid in section 1 (pack 4), 0 embers, guard crawler
+  164939 enter level tier 1 seed 1798344943: 53 rooms, 2 forks (2,3 trails), 32 packs, 7 chests, attempts 1, reward 1 { "type": "arms", "god": "" }
+  164940 level load tier 1: params+build 1 ms, world 577 ms, rest 5 ms
+  164940 fates dealt: ["znakharka", "vedun", "krivoy"]
+OK   round 3: the gate leads into Навь in 1052 ms (phase level, screen @Control@4865:<Control#827116751557>)
+OK   round 3: no frame from the gate to the first screen took over 3000 ms (longest 1052 ms)
+  165739 fate taken: znakharka, weapon staff
+  165739 start offer: dazhbog
+  165742 god voice dazhbog: Посмотри на меня. Нет, лучше не смотри.
+  166442 rune taken: dazhbog_s (offer ["dazhbog_s", "dazhbog_p", "dazhbog_f"])
+round 3: screens ["FateScreen", "RuneOfferScreen"]
+OK   round 3: the first room plays after the picks (screen <null>, paused false)

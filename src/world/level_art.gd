@@ -197,7 +197,7 @@ func _draw_fill() -> void:
 			pts.append(q * lr.cell)
 		draw_colored_polygon(pts, top.lerp(deep, _depth_k(pts[0].y) * 0.8))
 	# Cliff faces broken into a natural, uneven edge instead of a cut wall.
-	for f: Dictionary in faces(lr):
+	for f: Dictionary in faces_of(lr):
 		draw_colored_polygon(face_poly(f, lr.cell), top.lerp(deep, _depth_k(float(f.y0) * lr.cell) * 0.8))
 	# Rock hanging in the air (owner 2026-12-01: floating earth columns read as
 	# cut blocks): a ragged rock cone tapers away under it, ink-edged.
@@ -269,6 +269,15 @@ static func faces(l: LevelRoom) -> Array:
 					y += 1
 	return out
 
+## faces(`l`) computed once per level and kept on it: every room's LevelArt
+## draws only its own faces, and each _draw scanning the whole grid again made
+## the first frame after the gate hang for seconds on a 40-50 room level (hang
+## of 2026-12-02 «зайти в Навь»). The grid does not change after the build.
+static func faces_of(l: LevelRoom) -> Array:
+	if not l.has_meta(&"art_faces"):
+		l.set_meta(&"art_faces", faces(l))
+	return l.get_meta(&"art_faces")
+
 static func _face_cell(l: LevelRoom, x: int, y: int, side: int) -> bool:
 	var n := Vector2i(x + side, y)
 	return l.at(Vector2i(x, y)) == "#" and not l.solid(n) and not l.ramp_cells.has(n) and n.x >= 0 and n.x < l.cols
@@ -338,7 +347,7 @@ func _draw_room() -> void:
 		if rc.has_point(Vector2i((rp.cells[0] as Vector2i))):
 			_rim_slope(a, b, seed_i + int(a.x))
 	# Cliffs: grass and roots hanging over the top, scree at the foot.
-	for f: Dictionary in LevelArt.faces(lr):
+	for f: Dictionary in LevelArt.faces_of(lr):
 		if not rc.has_point(Vector2i(int(f.x), int(f.y0))):
 			continue
 		_cliff_dress(f, c, seed_i + int(f.x) * 7 + int(f.y0))
