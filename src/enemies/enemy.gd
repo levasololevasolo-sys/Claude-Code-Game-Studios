@@ -2431,12 +2431,12 @@ func hop_mode() -> String:
 ## One tick of the platform chase. True = the hop runs the body this tick and
 ## the kind's own _behave is skipped (walk to the edge, crouch, fly, land).
 func _hop_tick(dt: float) -> bool:
-	if world == null or world.level_room == null or span.y <= span.x or boss or flies:
+	if world == null or world.level_room == null or span.y <= span.x or flies:
 		return false
-	var c := PlatformHop.cfg()
+	var c := hop_cfg()
 	if hop == null:
 		hop = PlatformHop.new()
-		hop.mode = PlatformHop.mode_of(kind_id, EnemyRoster.base_of(kind_id, Tune.table("enemies")), stats, flies, boss, weight, c)
+		hop.mode = _hop_mode_of(c)
 	if hop.mode == "none":
 		return false
 	hop.cd -= dt
@@ -2445,11 +2445,24 @@ func _hop_tick(dt: float) -> bool:
 		return true
 	return _hop_start(dt, c)
 
+## The chase numbers of this enemy: enemy_chase.json (MiniBoss: merged with its "boss" block).
+func hop_cfg() -> Dictionary:
+	return PlatformHop.cfg()
+
+## The hop mode of this enemy (PlatformHop.mode_of: bosses and flyers stay put;
+## MiniBoss overrides it with the "boss" block).
+func _hop_mode_of(c: Dictionary) -> String:
+	return PlatformHop.mode_of(kind_id, EnemyRoster.base_of(kind_id, Tune.table("enemies")), stats, flies, boss, weight, c)
+
+## Extra gate of a kind before a hop may start (MiniBoss: no hazards out, intro over).
+func _hop_ok() -> bool:
+	return true
+
 ## Decides whether to start a hop now (the hero awake-near on another floor,
 ## the body calm, cooldown over). True when one started.
 func _hop_start(dt: float, c: Dictionary) -> bool:
 	var p := hero()
-	if p == null or p.dead or status.rooted() or is_winding() or not (st in (c.get("calm_states", []) as Array)):
+	if p == null or p.dead or status.rooted() or is_winding() or not (st in (c.get("calm_states", []) as Array)) or not _hop_ok():
 		hop.away_t = 0.0
 		return false
 	var hp := p.position
@@ -2539,6 +2552,9 @@ func _hop_landed() -> void:
 	span_wall = Vector2i(1 if bool(sp.wall_l) else 0, 1 if bool(sp.wall_r) else 0)
 	hop.phase = "land"
 	hop.t = 0.0
+	var shake := float(hop_cfg().get("land_shake", 0.0))
+	if shake > 0.0:
+		world.add_shake(shake)
 
 ## Drops a hop that has not left the ground yet (stun, a habit, a mark move).
 func _hop_drop() -> void:
@@ -2551,7 +2567,7 @@ func _hop_drop() -> void:
 ## The read of a hop: a dust ring at the feet and two chevrons pointing where
 ## it goes (up for a jump, down for a drop), growing over the crouch.
 func _draw_hop_tell() -> void:
-	var c := PlatformHop.cfg()
+	var c := hop_cfg()
 	var k := hop.tell_k(c, hop.mode == "drop")
 	var col := Color(alert_colour, 0.35 + 0.55 * k)
 	var rx := w * (0.45 + 0.35 * k)

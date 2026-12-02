@@ -225,9 +225,9 @@ func confirm() -> void:
 		picked.emit(selected)
 	close()
 
-## Closes the box and unpauses.
+## Closes the box and unpauses (outside the tree, at quit, there is no pause to lift).
 func close() -> void:
-	if pause:
+	if pause and is_inside_tree():
 		get_tree().paused = false
 	closed.emit()
 	queue_free()

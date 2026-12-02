@@ -217,3 +217,24 @@ func test_full_sheet_sets_have_every_fight_anim() -> void:
 		var s := BossSheets.open(String(MiniBossRules.row(_tbl(), id).sheet))
 		for a in ["idle", "move", "attack1", "attack2", "attack3", "death"]:
 			assert_bool(s.has(id, a)).override_failure_message("%s lacks %s" % [id, a]).is_true()
+
+# ---------------- platform chase gate (enemy-platform-chase.md §3.7) ----------------
+
+func test_mini_boss_hops_only_between_moves_with_nothing_on_the_floor() -> void:
+	var e := _boss("vodyanoy")
+	e.introduced = true
+	e.poster_t = 0.0
+	e.st = "idle"
+	assert_bool(e._hop_ok()).is_true()
+	assert_str(e._hop_mode_of(e.hop_cfg())).is_equal("full")
+	# A wave still running on its floor keeps it there.
+	e.hazards.append({"kind": "mline", "x": 1100.0, "t": 1.0})
+	assert_bool(e._hop_ok()).is_false()
+	e.hazards.clear()
+	# Mid-move (a wind-up) and before the intro it stays too.
+	e.st = "spout_w"
+	assert_bool(e._hop_ok()).is_false()
+	e.st = "idle"
+	e.introduced = false
+	assert_bool(e._hop_ok()).is_false()
+	_clean(e)

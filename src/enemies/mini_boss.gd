@@ -254,6 +254,30 @@ func _move(dt: float) -> void:
 		return
 	super(dt)
 
+# ---------------- platform chase (design/gdd/enemy-platform-chase.md §3.7) ----------------
+
+## A Хозяин chases over the platforms of its arena with the "boss" block of
+## enemy_chase.json: bigger reach, a longer crouch, a slower re-pick.
+func hop_cfg() -> Dictionary:
+	return PlatformHop.boss_cfg()
+
+func _hop_mode_of(c: Dictionary) -> String:
+	return PlatformHop.boss_mode_of(mb_id, c)
+
+## Hops only between moves: the intro is over, no phase ward, nothing of its
+## own on the floor (zones, waves and the gaze are laid on its floor and would
+## follow it), not in the air of a dive.
+func _hop_ok() -> bool:
+	return introduced and poster_t <= 0.0 and not damage_immune() and hazards.is_empty() \
+			and not beam_on and st == "idle" and not (st in AIR_STATES)
+
+## After a landing the grave slabs (Вий) rise again around it on the new floor.
+func _hop_landed() -> void:
+	super()
+	_covers_set = false
+	if world and world.director:
+		world.director._note("mini-boss %s %s to floor %.0f (hero %.0f)" % [mb_id, hop.kind, floor_y, hero_pos().y])
+
 func _rest(extra: float) -> void:
 	st = "idle"
 	beam_on = false
