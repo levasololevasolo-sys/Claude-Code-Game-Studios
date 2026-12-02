@@ -1,0 +1,132 @@
+[
+  {
+    "boss": "kikimora",
+    "boss_s": 66.9333333333333,
+    "died": false,
+    "dmg": 208.10000038147,
+    "dmg_out": {
+      "FLARE": 437.561,
+      "PROJECTILE": 29.35,
+      "SLAM": 25.4,
+      "STRIKE:stick": 960.4031,
+      "TICK": 206.4,
+      "WALL": 43.1
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 114.033333333333,
+    "levels": {
+      "strike": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 0,
+    "t_in": 4.03333333333333,
+    "t_out": 185.0,
+    "tier": 1,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 0.85,
+      "id": "stick",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  },
+  {
+    "boss": "likho",
+    "boss_s": 71.7166666666667,
+    "died": false,
+    "dmg": 602.000001907349,
+    "dmg_out": {
+      "FLARE": 1023.12500007629,
+      "SLAM": 64.4,
+      "STRIKE:koromyslo": 3790.7246999237,
+      "TICK": 607.3605,
+      "WALL": 100.8
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 156.583333333333,
+    "levels": {
+      "strike": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 1,
+    "t_in": 207.833333333333,
+    "t_out": 436.133333333333,
+    "tier": 2,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 0.92,
+      "id": "koromyslo",
+      "q": 2,
+      "quality_mult": 1.15
+    }
+  },
+  {
+    "boss": "morena",
+    "boss_s": 90.6666666666667,
+    "died": false,
+    "dmg": 1545.69600486755,
+    "dmg_out": {
+      "FLARE": 1649.744,
+      "STATUS:steam": 608.486,
+      "STRIKE:koromyslo": 4783.30455,
+      "TICK": 701.981250000001,
+      "WALL": 48.6
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 143.35,
+    "levels": {
+      "flare": 1,
+      "strike": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 0,
+    "t_in": 456.933333333333,
+    "t_out": 690.95,
+    "tier": 3,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 0.92,
+      "id": "koromyslo",
+      "q": 2,
+      "quality_mult": 1.15
+    }
+  },
+  {
+    "boss": "",
+    "boss_s": -1.0,
+    "died": false,
+    "dmg": 136.999999046326,
+    "dmg_out": {
+      "DASH": 41.4,
+      "FLARE": 73.5,
+      "SLAM": 133.2,
+      "STATUS:steam": 22.92625,
+      "STRIKE:whirlsickles": 605.226250000098,
+      "TICK": 50.1825,
+      "WALL": 16.8
+    },
+    "forge": 0,
+    "hp_lair": -1.0,
+    "lair_s": -1.0,
+    "levels": {},
+    "max_lair": -1.0,
+    "run": 1,
+    "surica": 1,
+    "t_in": 711.5,
+    "t_out": -1.0,
+    "tier": 4,
+    "weapon": {
+      "affix": "a_svarog",
+      "dmg_mult": 1.3,
+      "id": "whirlsickles",
+      "q": 3,
+      "quality_mult": 1.3
+    }
+  }
+]

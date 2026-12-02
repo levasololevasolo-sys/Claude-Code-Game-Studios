@@ -1,0 +1,208 @@
+[
+  {
+    "boss": "kikimora",
+    "boss_s": 51.2333333333333,
+    "died": false,
+    "dmg": 192.60000038147,
+    "dmg_out": {
+      "DASH": 296.97,
+      "FLARE": 427.315,
+      "PROJECTILE": 40.25,
+      "SLAM": 9.0,
+      "STRIKE:stick": 1139.961,
+      "WALL": 41.1
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 164.4,
+    "levels": {
+      "dash": 2
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 1,
+    "t_in": 4.18333333333333,
+    "t_out": 219.816666666667,
+    "tier": 1,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 0.85,
+      "id": "stick",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  },
+  {
+    "boss": "likho",
+    "boss_s": 69.2666666666667,
+    "died": false,
+    "dmg": 666.792001724243,
+    "dmg_out": {
+      "DASH": 858.13,
+      "FLARE": 1292.51999862671,
+      "SLAM": 70.335001373291,
+      "STATUS:steam": 1019.7,
+      "STRIKE:stick": 2417.46650000004,
+      "TICK": 288.6875,
+      "WALL": 26.46
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 190.966666666667,
+    "levels": {
+      "dash": 3,
+      "flare": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 1,
+    "t_in": 242.9,
+    "t_out": 503.133333333333,
+    "tier": 2,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 0.85,
+      "id": "stick",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  },
+  {
+    "boss": "morena",
+    "boss_s": 77.6,
+    "died": false,
+    "dmg": 1493.232006073,
+    "dmg_out": {
+      "DASH": 882.54,
+      "FLARE": 1069.705,
+      "SLAM": 18.36,
+      "STATUS:steam": 1535.205,
+      "STRIKE:stick": 3557.5158,
+      "TICK": 411.9375
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 170.466666666667,
+    "levels": {
+      "dash": 3,
+      "flare": 1,
+      "strike": 2
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 1,
+    "t_in": 522.9,
+    "t_out": 770.966666666667,
+    "tier": 3,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 0.85,
+      "id": "stick",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  },
+  {
+    "boss": "gorynych",
+    "boss_s": 120.783333333333,
+    "died": false,
+    "dmg": 961.936007499695,
+    "dmg_out": {
+      "DASH": 259.08,
+      "FLARE": 1141.0957,
+      "SLAM": 14.0,
+      "STATUS:steam": 1077.94475,
+      "STRIKE:ringsword": 4119.358315,
+      "TICK": 458.3042,
+      "WALL": 35.0005
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 135.1,
+    "levels": {
+      "dash": 3,
+      "flare": 1,
+      "strike": 3
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 2,
+    "t_in": 791.45,
+    "t_out": 1047.33333333333,
+    "tier": 4,
+    "weapon": {
+      "affix": "a_speed",
+      "dmg_mult": 1.235,
+      "id": "ringsword",
+      "q": 3,
+      "quality_mult": 1.3
+    }
+  },
+  {
+    "boss": "koschei",
+    "boss_s": 63.5,
+    "died": true,
+    "dmg": 1093.36001396179,
+    "dmg_out": {
+      "DASH": 620.16,
+      "FLARE": 1283.1165,
+      "SLAM": 14.0,
+      "STATUS:steam": 1269.0665,
+      "STRIKE:ringsword": 5657.40150000002,
+      "TICK": 226.528
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 198.1,
+    "levels": {
+      "aura": 1,
+      "dash": 3,
+      "flare": 1,
+      "strike": 3
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 0,
+    "t_in": 1071.88333333333,
+    "t_out": 1333.48333333333,
+    "tier": 5,
+    "weapon": {
+      "affix": "a_speed",
+      "dmg_mult": 1.235,
+      "id": "ringsword",
+      "q": 3,
+      "quality_mult": 1.3
+    }
+  },
+  {
+    "boss": "kikimora",
+    "boss_s": 300.016666666667,
+    "died": false,
+    "dmg": 104.208000183105,
+    "dmg_out": {
+      "FLARE": 156.06,
+      "SLAM": 38.92,
+      "STRIKE:blade": 2077.825,
+      "WALL": 12.84
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 237.5,
+    "levels": {
+      "flare": 1
+    },
+    "max_lair": 100.0,
+    "run": 2,
+    "surica": 0,
+    "t_in": 1361.3,
+    "t_out": 1898.81666666667,
+    "tier": 1,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 1.0,
+      "id": "blade",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  }
+]
