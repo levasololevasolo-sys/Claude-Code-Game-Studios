@@ -1163,7 +1163,8 @@ func fire_sub() -> bool:
 		return false
 	SubWeapons.fire(self, sub)
 	sub_cd = sub.cooldown()
-	throw_dur = Tune.f("throw_anim_time")
+	# Жезл-перескок is a cast, longer than a throw (SubFx.wand_pose)
+	throw_dur = SubFx.f("wand_time") if sub.id == "boltwand" else Tune.f("throw_anim_time")
 	throw_t = throw_dur
 	var twice := float(sub.affix_row().get("twice", 0.0))
 	if twice > 0.0:
@@ -1922,7 +1923,8 @@ func _draw_swap() -> void:
 
 ## The secondary weapon in the throwing hand during the throw pose: thrown
 ## things are wound up behind the head and let go at 45%; the bow, the
-## crossbow, the sling, the wand, the flute and the bell stay held out front.
+## crossbow, the sling, the flute and the bell stay held out front; the wand
+## is swung up and thrust forward (SubFx.wand_pose).
 func _draw_throw_item() -> void:
 	if throw_t <= 0.0 or sub == null or dead:
 		return
@@ -1932,6 +1934,10 @@ func _draw_throw_item() -> void:
 	var k := clampf(1.0 - throw_t / maxf(throw_dur, 0.001), 0.0, 1.0)
 	var ln := SubFx.held_len(piece)
 	var d := shot_dir()
+	if sub.id == "boltwand":
+		var wp := SubFx.wand_pose(k, d, face, ln)
+		SubFx.draw_piece(self, piece, wp.at, ln, float(wp.rot), false, Color(1, 1, 1, 1.0 - smoothstep(0.85, 1.0, k)), Vector2(0.5, SubFx.f("wand_grip")))
+		return
 	if sub.id in SubFx.KEPT:
 		var recoil := -d * 6.0 * sin(clampf(k / 0.4, 0.0, 1.0) * PI)
 		var at := Vector2(40.0 * face, -72.0) + d * 6.0 + recoil

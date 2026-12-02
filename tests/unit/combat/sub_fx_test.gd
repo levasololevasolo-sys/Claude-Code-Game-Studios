@@ -49,3 +49,31 @@ func test_cfg_reads_the_vfx_block_over_the_defaults() -> void:
 func test_shot_glow_is_gold_not_a_threat_red() -> void:
 	var g := SubFx.gold()
 	assert_bool(g.g > 0.6 and g.r > g.b).is_true()
+
+# Жезл-перескок (user 2026-12-02 «он просто появляется на секунду перед
+# персонажем... что он делает непонятно»): a cast with a visible swing.
+
+func test_wand_starts_raised_over_the_shoulder() -> void:
+	var p := SubFx.wand_pose(0.0, Vector2(1, 0), 1, 84.0)
+	assert_float((p.dir as Vector2).y).is_less(-0.8)  # the orb points up
+	assert_float((p.tip as Vector2).y).is_less((p.at as Vector2).y)
+
+func test_wand_points_the_orb_along_the_shot_at_the_thrust() -> void:
+	var th := SubFx.f("wand_thrust")
+	for d: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(1, -1).normalized(), Vector2(0.6, 0.8)]:
+		var face := 1 if d.x >= 0.0 else -1
+		var p := SubFx.wand_pose(th, d, face, 84.0)
+		assert_float((p.dir as Vector2).dot(d)).override_failure_message("orb off the aim %s" % d).is_greater(0.99)
+		assert_float(((p.tip as Vector2) - (p.at as Vector2)).normalized().dot(d)).is_greater(0.99)
+
+func test_wand_pose_mirrors_for_a_hero_facing_left() -> void:
+	for k: float in [0.0, 0.08, 0.3, 0.9]:
+		var r := SubFx.wand_pose(k, Vector2(1, 0), 1, 84.0)
+		var l := SubFx.wand_pose(k, Vector2(-1, 0), -1, 84.0)
+		assert_float((l.tip as Vector2).x).is_equal_approx(-(r.tip as Vector2).x, 0.01)
+		assert_float((l.tip as Vector2).y).is_equal_approx((r.tip as Vector2).y, 0.01)
+
+func test_wand_draw_angle_turns_the_upright_art_onto_the_orb_direction() -> void:
+	var p := SubFx.wand_pose(0.5, Vector2(1, 0), 1, 84.0)
+	# the art stands upright (orb at the top, -y); turned by rot it must point along dir
+	assert_float(Vector2(0, -1).rotated(float(p.rot)).dot(p.dir)).is_greater(0.999)

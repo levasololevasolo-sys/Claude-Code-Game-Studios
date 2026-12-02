@@ -9,7 +9,8 @@
 extends Node
 
 const HERO_X: float = 1200.0
-## [id, enemy distances ahead px, frames to the shots after the press]
+## [id, enemy distances ahead px, frames to the shots after the press,
+## optional { tag: shot name suffix, face: -1 to face left }]
 const PLAN: Array = [
 	["bow", [420], [5, 14]],
 	["crossbow", [420], [4, 12]],
@@ -20,7 +21,9 @@ const PLAN: Array = [
 	["beartrap", [200], [6, 40, 48]],
 	["spikes", [160], [4, 20]],
 	["totem", [380], [20, 50]],
-	["boltwand", [180, 300], [2, 10]],
+	["boltwand", [180, 320, 460], [2, 5, 9, 13, 18, 28]],
+	["boltwand", [], [3, 8, 14, 24], { "tag": "-air" }],
+	["boltwand", [-200, -340], [3, 8, 14, 24], { "tag": "-left", "face": -1 }],
 	["windflute", [160], [3, 12]],
 	["navbell", [140], [3, 12]],
 ]
@@ -92,8 +95,11 @@ func _run() -> void:
 	var p: Player = _w.player
 	for row: Array in PLAN:
 		var id := String(row[0])
+		var opt: Dictionary = row[3] if row.size() > 3 else {}
+		var name := id + String(opt.get("tag", ""))
 		_clear()
 		_place()
+		p.face = int(opt.get("face", 1))
 		p.equip(Weapon.make(id, Weapon.SUB))
 		var foes: Array[Enemy] = []
 		for d: Variant in row[1]:
@@ -109,11 +115,14 @@ func _run() -> void:
 			await _frames(maxi(int(when) - at, 0))
 			at = int(when)
 			k += 1
-			await _shot("sub-%s-%d" % [id, k])
+			await _shot("sub-%s-%d" % [name, k])
 			if k == 1:
-				_ok(_code_drawn() == 0, "%s: no shot drawn by code" % id)
+				_ok(_code_drawn() == 0, "%s: no shot drawn by code" % name)
 		await _frames(50)
-		_ok(hits[0] > 0, "%s: hit the crawlers (%d hits)" % [id, hits[0]])
+		if foes.is_empty():
+			_ok(hits[0] == 0, "%s: nothing to hit, nothing hit" % name)
+		else:
+			_ok(hits[0] >= foes.size() if id == "boltwand" else hits[0] > 0, "%s: hit the crawlers (%d hits)" % [name, hits[0]])
 	# The hand swap: a spare in the second hand, Tab, the trade on screen.
 	_clear()
 	_place()

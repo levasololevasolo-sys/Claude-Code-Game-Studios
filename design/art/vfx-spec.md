@@ -144,7 +144,7 @@ light, smoke get soft edges.
 | Медвежий капкан | open trap set with a bounce; snaps shut on a bite |
 | Колья | stakes burst out of the floor one after another, sink back |
 | Идол-стрелок | idol rises out of the floor, its eye glows and flares on each gold shot |
-| Жезл-перескок | painted lightning strips, re-drawn every 45 ms, spark on each target |
+| Жезл-перескок | a cast (2026-12-02): the wand raised over the shoulder with its orb gathering light, whipped forward (the bolt leaves at the thrust), held while the bolt hops from the orb to each target in turn (hop_delay apart, each hit lands as the bolt reaches it, a crackle on the struck one), then lowered; painted lightning strips re-drawn every 45 ms with a fading afterglow of the whole chain; with no enemy in reach the bolt still flies out along the aim and crackles off into the air. Times: vfx.json hero_sub wand_* / hop_delay / zap_* |
 | Свирель Стрибога | wind swirls and leaves blown out around the hero |
 | Навий колокол | the bell swings over the head, rings of sound go out |
 
