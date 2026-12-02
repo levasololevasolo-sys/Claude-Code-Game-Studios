@@ -585,7 +585,7 @@ func _draw() -> void:
 	# Yarilo: a green-gold glow, brighter at low health.
 	if b.has_god("yarilo"):
 		var lost := clampf(1.0 - hero.hp / Legacy.max_hp(), 0.0, 1.0)
-		draw_circle(hero.position - Vector2(0, Player.H * 0.5), 46.0, Color(Enemy.god_colour("yarilo"), 0.06 + 0.22 * lost))
+		PaintFx.circle(self, hero.position - Vector2(0, Player.H * 0.5), 46.0, Color(Enemy.god_colour("yarilo"), 0.06 + 0.22 * lost))
 	# Mokosh: thin threads between linked enemies.
 	var linked: Array[Enemy] = []
 	for e in _enemies():
@@ -596,17 +596,17 @@ func _draw() -> void:
 		var a := linked[i - 1].center()
 		var z := linked[i].center()
 		var mid := (a + z) / 2.0 + Vector2(0, 18.0 + 6.0 * sin(_t * 2.0 + i))
-		draw_polyline(PackedVector2Array([a, a.lerp(mid, 0.5) + Vector2(0, 6), mid, mid.lerp(z, 0.5) + Vector2(0, 6), z]), Color(mc, 0.75), 2.0)
+		PaintFx.polyline(self, PackedVector2Array([a, a.lerp(mid, 0.5) + Vector2(0, 6), mid, mid.lerp(z, 0.5) + Vector2(0, 6), z]), Color(mc, 0.75), 2.0)
 	# Suns.
 	var dc := Enemy.god_colour("dazhbog")
 	for s in suns:
 		var p: Vector2 = s.pos
-		draw_circle(p, float(s.r), Color(dc, 0.07 + 0.03 * sin(_t * 4.0)))
-		draw_arc(p, float(s.r), 0.0, TAU, 48, Color(dc, 0.45), 3.0)
+		PaintFx.circle(self, p, float(s.r), Color(dc, 0.07 + 0.03 * sin(_t * 4.0)))
+		PaintFx.arc(self, p, float(s.r), 0.0, TAU, 48, Color(dc, 0.45), 3.0)
 		for k in 12:
 			var a2 := _t * 0.6 + k * TAU / 12.0
-			draw_line(p + Vector2(cos(a2), sin(a2)) * 30.0, p + Vector2(cos(a2), sin(a2)) * 52.0, Color(dc, 0.8), 3.0)
-		draw_circle(p, 24.0, Color(1, 0.97, 0.75, 0.85))
+			PaintFx.line(self, p + Vector2(cos(a2), sin(a2)) * 30.0, p + Vector2(cos(a2), sin(a2)) * 52.0, Color(dc, 0.8), 3.0)
+		PaintFx.circle(self, p, 24.0, Color(1, 0.97, 0.75, 0.85))
 	# Orbit disks.
 	var kc := Enemy.god_colour("khors")
 	var n := _orbit_count()
@@ -620,48 +620,48 @@ func _draw() -> void:
 				_draw_disk(p2, s.col)
 			"sickle":
 				var a3 := float(s.age) * 18.0
-				draw_arc(p2, 14.0, a3, a3 + PI * 1.3, 12, Color("#e8e0d0"), 4.0)
-				draw_line(p2, p2 + Vector2(cos(a3), sin(a3)) * 10.0, Color("#6b4425"), 4.0)
+				PaintFx.arc(self, p2, 14.0, a3, a3 + PI * 1.3, 12, Color("#e8e0d0"), 4.0)
+				PaintFx.line(self, p2, p2 + Vector2(cos(a3), sin(a3)) * 10.0, Color("#6b4425"), 4.0)
 			"wave":
 				var dir := signf((s.vel as Vector2).x)
-				draw_arc(p2, 26.0, -PI / 2.0 if dir > 0 else PI / 2.0, PI / 2.0 if dir > 0 else PI * 1.5, 14, Color(s.col, 0.9), 6.0)
-				draw_arc(p2 - Vector2(dir * 8.0, 0), 22.0, -PI / 2.0 if dir > 0 else PI / 2.0, PI / 2.0 if dir > 0 else PI * 1.5, 14, Color(1, 0.9, 0.6, 0.7), 2.0)
+				PaintFx.arc(self, p2, 26.0, -PI / 2.0 if dir > 0 else PI / 2.0, PI / 2.0 if dir > 0 else PI * 1.5, 14, Color(s.col, 0.9), 6.0)
+				PaintFx.arc(self, p2 - Vector2(dir * 8.0, 0), 22.0, -PI / 2.0 if dir > 0 else PI / 2.0, PI / 2.0 if dir > 0 else PI * 1.5, 14, Color(1, 0.9, 0.6, 0.7), 2.0)
 			"spear":
 				var v := (s.vel as Vector2).normalized()
-				draw_line(p2 - v * 40.0, p2 + v * 14.0, Color(s.col, 0.85), 5.0)
-				draw_colored_polygon(PackedVector2Array([p2 + v * 24.0, p2 + v * 8.0 + v.orthogonal() * 7.0, p2 + v * 8.0 - v.orthogonal() * 7.0]), Color(1, 0.9, 0.6))
+				PaintFx.line(self, p2 - v * 40.0, p2 + v * 14.0, Color(s.col, 0.85), 5.0)
+				PaintFx.colored_polygon(self, PackedVector2Array([p2 + v * 24.0, p2 + v * 8.0 + v.orthogonal() * 7.0, p2 + v * 8.0 - v.orthogonal() * 7.0]), Color(1, 0.9, 0.6))
 			_:
-				draw_circle(p2, float(s.r) * 1.8, Color(s.col, 0.25))
-				draw_circle(p2, float(s.r) * 0.7, Color(1, 0.92, 0.6))
+				PaintFx.circle(self, p2, float(s.r) * 1.8, Color(s.col, 0.25))
+				PaintFx.circle(self, p2, float(s.r) * 0.7, Color(1, 0.92, 0.6))
 	# Красное солнышко ricochets.
 	for ry in rays:
-		draw_line(ry.a, ry.b, Color(kc, float(ry.t) / 0.2), 4.0)
+		PaintFx.line(self, ry.a, ry.b, Color(kc, float(ry.t) / 0.2), 4.0)
 	# Cross flashes.
 	var vc := Enemy.god_colour("svyatovit")
 	for c in crosses:
 		var cp: Vector2 = c.pos
 		var al := float(c.t) / 0.25
 		var cw := float(c.get("w", Tune.f("cross_w")))
-		draw_line(cp - Vector2(cw, 0), cp + Vector2(cw, 0), Color(vc, al), 10.0 * al + 2.0)
-		draw_line(cp - Vector2(0, cw), cp + Vector2(0, cw), Color(vc, al), 10.0 * al + 2.0)
+		PaintFx.line(self, cp - Vector2(cw, 0), cp + Vector2(cw, 0), Color(vc, al), 10.0 * al + 2.0)
+		PaintFx.line(self, cp - Vector2(0, cw), cp + Vector2(0, cw), Color(vc, al), 10.0 * al + 2.0)
 	# Горн Сварога: the charge ring.
 	if hero.charging:
 		var cg := hero.charged_row()
 		var k5 := clampf(hero.charge_t / maxf(float(cg.get("hold", 0.5)), 0.01), 0.0, 1.0)
 		var sc := Enemy.god_colour("svarog")
 		var hc := hero.position - Vector2(0, Player.H * 0.5)
-		draw_arc(hc, 52.0, -PI / 2.0, -PI / 2.0 + TAU * k5, 32, sc, 5.0)
+		PaintFx.arc(self, hc, 52.0, -PI / 2.0, -PI / 2.0 + TAU * k5, 32, sc, 5.0)
 		if k5 >= 1.0:
-			draw_circle(hc, 58.0, Color(sc, 0.15 + 0.1 * sin(_t * 20.0)))
+			PaintFx.circle(self, hc, 58.0, Color(sc, 0.15 + 0.1 * sin(_t * 20.0)))
 	# The dog.
 	if _dog_on():
 		for d in dogs:
 			_draw_dog(d)
 
 func _draw_disk(p: Vector2, c: Color) -> void:
-	draw_circle(p, 16.0, Color(c, 0.22))
-	draw_circle(p, Tune.f("disk_r"), c)
-	draw_arc(p, Tune.f("disk_r") - 3.0, _t * 9.0, _t * 9.0 + PI, 8, Color(1, 1, 1, 0.8), 2.0)
+	PaintFx.circle(self, p, 16.0, Color(c, 0.22))
+	PaintFx.circle(self, p, Tune.f("disk_r"), c)
+	PaintFx.arc(self, p, Tune.f("disk_r") - 3.0, _t * 9.0, _t * 9.0 + PI, 8, Color(1, 1, 1, 0.8), 2.0)
 
 func _draw_dog(d: Dictionary) -> void:
 	var c := Enemy.god_colour("semargl")
@@ -669,11 +669,11 @@ func _draw_dog(d: Dictionary) -> void:
 	var p: Vector2 = d.pos
 	var tg: Enemy = d.target if is_instance_valid(d.target) else null
 	var f := float(hero.face) if String(d.state) == "idle" else signf((tg.center().x if tg else hero.position.x) - p.x + 0.001)
-	draw_circle(p, 26.0, Color(fire, 0.12))
+	PaintFx.circle(self, p, 26.0, Color(fire, 0.12))
 	for i in 3:
-		draw_circle(p - Vector2(f * (14.0 + i * 10.0), -2.0 + i * 2.0), 6.0 - i * 1.5, Color(fire, 0.5 - i * 0.12))
+		PaintFx.circle(self, p - Vector2(f * (14.0 + i * 10.0), -2.0 + i * 2.0), 6.0 - i * 1.5, Color(fire, 0.5 - i * 0.12))
 	var flap := sin(_t * 14.0) * 8.0
-	draw_colored_polygon(PackedVector2Array([p + Vector2(-4 * f, -4), p + Vector2(-18 * f, -22 - flap), p + Vector2(6 * f, -8)]), Color(c, 0.85))
-	draw_colored_polygon(PackedVector2Array([p + Vector2(-14 * f, 6), p + Vector2(10 * f, 4), p + Vector2(16 * f, -6), p + Vector2(-8 * f, -6)]), c)
-	draw_colored_polygon(PackedVector2Array([p + Vector2(12 * f, -6), p + Vector2(24 * f, -2), p + Vector2(14 * f, 4)]), c)
-	draw_circle(p + Vector2(16 * f, -5), 2.0, Color("#ff6a2a"))
+	PaintFx.colored_polygon(self, PackedVector2Array([p + Vector2(-4 * f, -4), p + Vector2(-18 * f, -22 - flap), p + Vector2(6 * f, -8)]), Color(c, 0.85))
+	PaintFx.colored_polygon(self, PackedVector2Array([p + Vector2(-14 * f, 6), p + Vector2(10 * f, 4), p + Vector2(16 * f, -6), p + Vector2(-8 * f, -6)]), c)
+	PaintFx.colored_polygon(self, PackedVector2Array([p + Vector2(12 * f, -6), p + Vector2(24 * f, -2), p + Vector2(14 * f, 4)]), c)
+	PaintFx.circle(self, p + Vector2(16 * f, -5), 2.0, Color("#ff6a2a"))

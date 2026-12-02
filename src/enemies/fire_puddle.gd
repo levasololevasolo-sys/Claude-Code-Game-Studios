@@ -59,11 +59,11 @@ func light_spots() -> Array[Vector4]:
 
 func _draw() -> void:
 	var k := clampf(life / maxf(total, 0.01), 0.0, 1.0)
-	draw_rect(Rect2(-half, -7, half * 2.0, 7), Color(0.05, 0.03, 0.02, 0.9))
-	draw_rect(Rect2(-half + 3, -6, half * 2.0 - 6, 5), Color(1.0, 0.42, 0.1, 0.55 * k + 0.25))
+	PaintFx.rect(self, Rect2(-half, -7, half * 2.0, 7), Color(0.05, 0.03, 0.02, 0.9))
+	PaintFx.rect(self, Rect2(-half + 3, -6, half * 2.0 - 6, 5), Color(1.0, 0.42, 0.1, 0.55 * k + 0.25))
 	var n := maxi(3, int(half / 18.0))
 	for i in n:
 		var fx := -half + 10 + i * (half * 2.0 - 20) / float(n - 1)
 		var top := -26 * k - 6 - sin(life * 9.0 + i * 1.7) * 5
-		draw_colored_polygon(PackedVector2Array([Vector2(fx - 8, -4), Vector2(fx, top - 2), Vector2(fx + 8, -4)]), Color(0.05, 0.03, 0.02, 0.8 * k))
-		draw_colored_polygon(PackedVector2Array([Vector2(fx - 6, -4), Vector2(fx, top), Vector2(fx + 6, -4)]), Color(1.0, 0.62, 0.16, 0.85 * k))
+		PaintFx.colored_polygon(self, PackedVector2Array([Vector2(fx - 8, -4), Vector2(fx, top - 2), Vector2(fx + 8, -4)]), Color(0.05, 0.03, 0.02, 0.8 * k))
+		PaintFx.colored_polygon(self, PackedVector2Array([Vector2(fx - 6, -4), Vector2(fx, top), Vector2(fx + 6, -4)]), Color(1.0, 0.62, 0.16, 0.85 * k))

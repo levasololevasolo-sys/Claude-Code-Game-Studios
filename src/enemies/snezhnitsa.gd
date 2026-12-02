@@ -116,37 +116,37 @@ func _draw() -> void:
 	var outline := Color("#2c3b52")
 	# Tall thin figure, triangle skirt, symmetric.
 	var skirt := PackedVector2Array([Vector2(-w * 0.75, 0), Vector2(0, -h * 0.62), Vector2(w * 0.75, 0)])
-	draw_colored_polygon(skirt, outline)
+	PaintFx.colored_polygon(self, skirt, outline)
 	var inner := PackedVector2Array([Vector2(-w * 0.66, -2), Vector2(0, -h * 0.58), Vector2(w * 0.66, -2)])
-	draw_colored_polygon(inner, dress)
-	draw_rect(Rect2(-w * 0.18, -h * 0.82, w * 0.36, h * 0.26), outline)
-	draw_rect(Rect2(-w * 0.14, -h * 0.8, w * 0.28, h * 0.24), c)
+	PaintFx.colored_polygon(self, inner, dress)
+	PaintFx.rect(self, Rect2(-w * 0.18, -h * 0.82, w * 0.36, h * 0.26), outline)
+	PaintFx.rect(self, Rect2(-w * 0.14, -h * 0.8, w * 0.28, h * 0.24), c)
 	if not head_off:
-		draw_circle(Vector2(0, -h * 0.87), 9.0, outline)
-		draw_circle(Vector2(0, -h * 0.87), 7.5, c)
+		PaintFx.circle(self, Vector2(0, -h * 0.87), 9.0, outline)
+		PaintFx.circle(self, Vector2(0, -h * 0.87), 7.5, c)
 		# Snowflake kokoshnik: a fan of six ice rays.
 		var crown := Color(String(stats.crown))
 		for i in 7:
 			var a := PI + PI * (i + 0.5) / 7.0
 			var tip := Vector2(0, -h * 0.9) + Vector2(cos(a), sin(a)) * 18.0
-			draw_line(Vector2(0, -h * 0.9), tip, crown, 2.5)
-			draw_circle(tip, 2.5, Color("#8fd3f5"))
+			PaintFx.line(self, Vector2(0, -h * 0.9), tip, crown, 2.5)
+			PaintFx.circle(self, tip, 2.5, Color("#8fd3f5"))
 	# Arms: by her side; in the cast the front arm is out and three needles fan.
 	var sh := Vector2(w * 0.1, -h * 0.78)
 	var hand := Vector2(w * 0.3, -h * 0.5)
 	if st == "cast" or st == "volley":
 		hand = Vector2(w * 0.9, -stat("muzzle_y") + 2.0)
-	draw_line(sh, hand, outline, 5.0)
-	draw_line(sh, hand, c, 3.0)
-	draw_line(Vector2(-w * 0.1, -h * 0.78), Vector2(-w * 0.3, -h * 0.5), c, 3.0)
+	PaintFx.line(self, sh, hand, outline, 5.0)
+	PaintFx.line(self, sh, hand, c, 3.0)
+	PaintFx.line(self, Vector2(-w * 0.1, -h * 0.78), Vector2(-w * 0.3, -h * 0.5), c, 3.0)
 	if st == "cast":
 		var k := clampf(1.0 - t / maxf(stat("cast"), 0.01), 0.0, 1.0)
 		var nc := Color(String(stats.needle))
 		for i in 3:
 			var a := (i - 1) * 0.35 * (1.0 - 0.6 * k)
 			var d := Vector2(cos(a), sin(a))
-			draw_line(hand + d * 6.0, hand + d * (16.0 + 14.0 * k), nc, 3.0)
-			draw_circle(hand + d * (16.0 + 14.0 * k), 2.5, Color.WHITE)
+			PaintFx.line(self, hand + d * 6.0, hand + d * (16.0 + 14.0 * k), nc, 3.0)
+			PaintFx.circle(self, hand + d * (16.0 + 14.0 * k), 2.5, Color.WHITE)
 		_draw_glow(hand, 18.0 + 14.0 * k, Color(String(stats.eye)), 0.9)
 	_draw_windup_outline(skirt)
 	_draw_eyes(Vector2(-3, -h * 0.88), Vector2(3, -h * 0.88), 2.2 if st != "cast" else 3.0, face)

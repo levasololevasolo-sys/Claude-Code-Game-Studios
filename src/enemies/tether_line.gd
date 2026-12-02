@@ -61,8 +61,8 @@ func _draw() -> void:
 		return
 	var a := _pts[0]
 	var b := _pts[1]
-	draw_line(a, b, Color(0.05, 0.03, 0.02, 0.7), width + 3.5)
-	draw_polyline(wavy(a, b, 10, wave, _t), colour, width)
+	PaintFx.line(self, a, b, Color(0.05, 0.03, 0.02, 0.7), width + 3.5)
+	PaintFx.polyline(self, wavy(a, b, 10, wave, _t), colour, width)
 	if end_glow > 0.0:
 		for i in 5:
-			draw_circle(b, end_glow * (1.0 - float(i) / 5.0), Color(colour, 0.12 + 0.06 * sin(_t * 10.0)))
+			PaintFx.circle(self, b, end_glow * (1.0 - float(i) / 5.0), Color(colour, 0.12 + 0.06 * sin(_t * 10.0)))

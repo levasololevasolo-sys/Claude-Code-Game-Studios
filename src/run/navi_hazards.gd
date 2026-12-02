@@ -95,7 +95,7 @@ func _draw() -> void:
 		var c: Vector2 = pt.at
 		if burn > warn:
 			draw_set_transform(c + Vector2(0, -2), 0.0, Vector2(1.0, 0.16))
-			draw_arc(Vector2.ZERO, hw * 0.9, 0.0, TAU, 28, Color(0.15, 0.12, 0.1, 0.6), 6.0)
+			PaintFx.arc(self, Vector2.ZERO, hw * 0.9, 0.0, TAU, 28, Color(0.15, 0.12, 0.1, 0.6), 6.0)
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			continue
 		var pts := PackedVector2Array()
@@ -103,20 +103,20 @@ func _draw() -> void:
 			var ang := TAU * i / 28.0
 			var wob := 1.0 + 0.06 * sin(ang * 5.0 + c.x)
 			pts.append(c + Vector2(cos(ang) * hw * wob, sin(ang) * 13.0 - 3.0))
-		draw_colored_polygon(pts, Color(ink, ink.a * a))
+		PaintFx.colored_polygon(self, pts, Color(ink, ink.a * a))
 		var inner := PackedVector2Array()
 		for q in pts:
 			inner.append(c + (q - c) * Vector2(0.93, 0.62))
-		draw_colored_polygon(inner, Color(mud, 0.92 * a))
+		PaintFx.colored_polygon(self, inner, Color(mud, 0.92 * a))
 		# rings breathing outward and grasping wisps: the curse is alive
 		for i in 2:
 			var k := fmod(_age * 0.7 + i * 0.5, 1.0)
 			draw_set_transform(c + Vector2(0, -3), 0.0, Vector2(1.0, 0.16))
-			draw_arc(Vector2.ZERO, hw * (0.25 + 0.7 * k), 0.0, TAU, 28, Color(ring, 0.85 * (1.0 - k) * a), 14.0)
+			PaintFx.arc(self, Vector2.ZERO, hw * (0.25 + 0.7 * k), 0.0, TAU, 28, Color(ring, 0.85 * (1.0 - k) * a), 14.0)
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		for i in 4:
 			var bx := c.x + (float(i) - 1.5) * hw * 0.45
 			var ph := fmod(_age * 0.9 + i * 0.27, 1.0)
 			var top := Vector2(bx + sin(_age * 3.0 + i) * 6.0, c.y - 8.0 - 26.0 * ph)
-			draw_line(Vector2(bx, c.y - 4.0), top, Color(ink, 0.8 * a * (1.0 - ph)), 5.0)
-			draw_line(Vector2(bx, c.y - 4.0), top, Color(ring, 0.75 * a * (1.0 - ph)), 2.5)
+			PaintFx.line(self, Vector2(bx, c.y - 4.0), top, Color(ink, 0.8 * a * (1.0 - ph)), 5.0)
+			PaintFx.line(self, Vector2(bx, c.y - 4.0), top, Color(ring, 0.75 * a * (1.0 - ph)), 2.5)

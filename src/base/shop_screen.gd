@@ -213,7 +213,16 @@ func _draw() -> void:
 		draw_rect(panel.grow(-8), Color("#E9DFC9", 0.5), false, 1.5)
 	draw_string(UiFont.title(), Vector2(LEFT, 170), Loc.t(title), HORIZONTAL_ALIGNMENT_LEFT, WIDTH, UiFont.px(44), C_GOLD)
 	if bank_fn.is_valid():
-		draw_string(font, Vector2(LEFT, 218), Loc.t(String(bank_fn.call())), HORIZONTAL_ALIGNMENT_LEFT, WIDTH, UiFont.px(26), C_DIM)
+		# RX-01 / RX-06 (visual-audit 2026-12-02): the bank line sits on a dark
+		# ink plate over the frame's top ornament and moss, and steps its size
+		# down so it never runs past the panel's right edge.
+		var bank := Loc.t(String(bank_fn.call()))
+		var bfs := 26
+		while bfs > 18 and font.get_string_size(bank, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(bfs)).x > WIDTH - 20.0:
+			bfs -= 1
+		var bw := font.get_string_size(bank, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(bfs)).x
+		_ink_plate(Rect2(LEFT - 14, 218 - font.get_ascent(UiFont.px(bfs)) - 8, bw + 28, font.get_height(UiFont.px(bfs)) + 14))
+		draw_string(font, Vector2(LEFT, 218), bank, HORIZONTAL_ALIGNMENT_LEFT, WIDTH, UiFont.px(bfs), C_LINEN.lerp(C_DIM, 0.4))
 	var rects := _rects()
 	if top_i > 0:
 		draw_string(font, Vector2(LEFT, TOP - 14), Loc.t("▲"), HORIZONTAL_ALIGNMENT_RIGHT, WIDTH, UiFont.px(24), C_GOLD)
@@ -237,5 +246,16 @@ func _draw() -> void:
 			sub += "   — " + String(row.note)
 		draw_string(font, r.position + Vector2(20, 70), Loc.t(sub), HORIZONTAL_ALIGNMENT_LEFT, WIDTH - 40, UiFont.px(22), (C_GOLD if bool(row.get("taken", false)) else C_DIM) if en or String(row.get("note", "")) == "" else Color("#C2502A"))
 	if status != "":
-		draw_string(font, Vector2(LEFT, h + 20), Loc.t(status), HORIZONTAL_ALIGNMENT_LEFT, WIDTH, UiFont.px(26), Color("#C2502A"))
+		# RX-14: inside the frame on an ink plate (on the border it was unreadable)
+		var stw := minf(font.get_string_size(Loc.t(status), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(26)).x, WIDTH - 260.0)
+		_ink_plate(Rect2(LEFT - 14, h + 4 - font.get_ascent(UiFont.px(26)) - 8, stw + 28, font.get_height(UiFont.px(26)) + 14))
+		draw_string(font, Vector2(LEFT, h + 4), Loc.t(status), HORIZONTAL_ALIGNMENT_LEFT, WIDTH - 260.0, UiFont.px(26), Color("#ff8a5c"))
 	draw_string(font, Vector2(0, 1040), Loc.t("↑↓ / ←→ выбрать · Enter / E / A — взять · Esc — уйти") + ((" · " + Loc.t(alt_hint)) if alt_hint != "" else ""), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(24), C_DIM)
+
+## A dark painted ink plate under a line of text drawn over the frame art.
+func _ink_plate(r: Rect2) -> void:
+	var t := PaintFx.tex("fx_stroke")
+	if t:
+		draw_texture_rect(t, r.grow_individual(10, 2, 10, 2), false, Color(0.05, 0.03, 0.02, 0.85))
+	else:
+		draw_rect(r, Color(0.05, 0.03, 0.02, 0.8))

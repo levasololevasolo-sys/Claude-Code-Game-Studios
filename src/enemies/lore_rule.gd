@@ -382,11 +382,11 @@ func _draw() -> void:
 		var col := Color(String((rem.get(trig, {}) as Dictionary).get("colour", "#ffffff")))
 		if finished:
 			var k := clampf(_anim / 0.8, 0.0, 1.0)
-			draw_circle(at, s * (1.2 + 3.0 * k), Color(col, 0.5 * (1.0 - k)))
+			PaintFx.circle(self, at, s * (1.2 + 3.0 * k), Color(col, 0.5 * (1.0 - k)))
 			at.y -= 30.0 * k
 		elif window_t > 0.0 and r == window_rule:
-			draw_circle(at, s * (1.35 + 0.12 * sin(_anim * 10.0)), Color(col, 0.35 * sign_a))
-			draw_arc(at, s * 1.5, -PI / 2.0, -PI / 2.0 + TAU * window_t / maxf(float(_effect(r).get("time", 1.0)), 0.01), 32, Color(col, sign_a), 3.0)
+			PaintFx.circle(self, at, s * (1.35 + 0.12 * sin(_anim * 10.0)), Color(col, 0.35 * sign_a))
+			PaintFx.arc(self, at, s * 1.5, -PI / 2.0, -PI / 2.0 + TAU * window_t / maxf(float(_effect(r).get("time", 1.0)), 0.01), 32, Color(col, sign_a), 3.0)
 		draw_glyph(self, trig, at, s, sign_a)
 		var nm := String((rem.get(trig, {}) as Dictionary).get("name", trig))
 		draw_string_outline(font, at + Vector2(-ws[i] / 2.0, -s - 10), Loc.t(nm), HORIZONTAL_ALIGNMENT_CENTER, ws[i], UiFont.px(16), 5, Color(INK, sign_a))
@@ -396,54 +396,54 @@ func _draw() -> void:
 ## flare) at `at`, size `s`, alpha `a`: thick ink outline, moonlit colours.
 static func draw_glyph(ci: CanvasItem, kind: String, at: Vector2, s: float, a: float) -> void:
 	var ink := Color(INK, a)
-	ci.draw_circle(at, s * 1.15, Color(Color("#1c1830"), 0.75 * a))
-	ci.draw_arc(at, s * 1.15, 0.0, TAU, 32, ink, 3.0)
+	PaintFx.circle(ci, at, s * 1.15, Color(Color("#1c1830"), 0.75 * a))
+	PaintFx.arc(ci, at, s * 1.15, 0.0, TAU, 32, ink, 3.0)
 	match kind:
 		"poppy":
 			for i in 5:
 				var p := at + Vector2.from_angle(TAU * i / 5.0 - PI / 2.0) * s * 0.45
-				ci.draw_circle(p, s * 0.42, ink)
+				PaintFx.circle(ci, p, s * 0.42, ink)
 			for i in 5:
 				var p := at + Vector2.from_angle(TAU * i / 5.0 - PI / 2.0) * s * 0.45
-				ci.draw_circle(p, s * 0.33, Color(Color("#d8323a"), a))
-			ci.draw_circle(at, s * 0.24, ink)
+				PaintFx.circle(ci, p, s * 0.33, Color(Color("#d8323a"), a))
+			PaintFx.circle(ci, at, s * 0.24, ink)
 			for i in 6:
-				ci.draw_circle(at + Vector2.from_angle(TAU * i / 6.0) * s * 0.14, 1.5, Color(Color("#e9d27a"), a))
+				PaintFx.circle(ci, at + Vector2.from_angle(TAU * i / 6.0) * s * 0.14, 1.5, Color(Color("#e9d27a"), a))
 		"salt":
 			for i in 12:
 				var p := at + Vector2.from_angle(TAU * i / 12.0) * s * 0.72
-				ci.draw_circle(p, 3.4, ink)
-				ci.draw_circle(p, 2.2, Color(Color("#f2eee4"), a))
+				PaintFx.circle(ci, p, 3.4, ink)
+				PaintFx.circle(ci, p, 2.2, Color(Color("#f2eee4"), a))
 			var cube := PackedVector2Array([at + Vector2(0, -s * 0.38), at + Vector2(s * 0.34, -s * 0.1), at + Vector2(0, s * 0.3), at + Vector2(-s * 0.34, -s * 0.1)])
-			ci.draw_colored_polygon(cube, Color(Color("#f2eee4"), a))
-			ci.draw_polyline(cube + PackedVector2Array([cube[0]]), ink, 2.5)
+			PaintFx.colored_polygon(ci, cube, Color(Color("#f2eee4"), a))
+			PaintFx.polyline(ci, cube + PackedVector2Array([cube[0]]), ink, 2.5)
 		"aspen":
 			var st := PackedVector2Array([at + Vector2(-s * 0.22, -s * 0.8), at + Vector2(s * 0.22, -s * 0.8), at + Vector2(s * 0.22, s * 0.25), at + Vector2(0, s * 0.85), at + Vector2(-s * 0.22, s * 0.25)])
-			ci.draw_colored_polygon(st, Color(Color("#b9c98a"), a))
-			ci.draw_polyline(st + PackedVector2Array([st[0]]), ink, 3.0)
-			ci.draw_line(at + Vector2(-s * 0.08, -s * 0.6), at + Vector2(-s * 0.08, s * 0.2), Color(Color("#6f7d4e"), a), 1.5)
-			ci.draw_line(at + Vector2(s * 0.08, -s * 0.5), at + Vector2(s * 0.08, s * 0.1), Color(Color("#6f7d4e"), a), 1.5)
+			PaintFx.colored_polygon(ci, st, Color(Color("#b9c98a"), a))
+			PaintFx.polyline(ci, st + PackedVector2Array([st[0]]), ink, 3.0)
+			PaintFx.line(ci, at + Vector2(-s * 0.08, -s * 0.6), at + Vector2(-s * 0.08, s * 0.2), Color(Color("#6f7d4e"), a), 1.5)
+			PaintFx.line(ci, at + Vector2(s * 0.08, -s * 0.5), at + Vector2(s * 0.08, s * 0.1), Color(Color("#6f7d4e"), a), 1.5)
 		"wormwood":
-			ci.draw_line(at + Vector2(0, s * 0.8), at + Vector2(0, -s * 0.7), ink, 4.0)
-			ci.draw_line(at + Vector2(0, s * 0.8), at + Vector2(0, -s * 0.7), Color(Color("#9fb8a0"), a), 2.0)
+			PaintFx.line(ci, at + Vector2(0, s * 0.8), at + Vector2(0, -s * 0.7), ink, 4.0)
+			PaintFx.line(ci, at + Vector2(0, s * 0.8), at + Vector2(0, -s * 0.7), Color(Color("#9fb8a0"), a), 2.0)
 			for i in 4:
 				var y := s * (0.45 - i * 0.35)
 				for sd in [-1.0, 1.0]:
 					var leaf := PackedVector2Array([at + Vector2(0, y), at + Vector2(sd * s * 0.3, y - s * 0.2), at + Vector2(sd * s * 0.55, y - s * 0.12), at + Vector2(sd * s * 0.25, y + s * 0.02)])
-					ci.draw_colored_polygon(leaf, Color(Color("#9fb8a0"), a))
-					ci.draw_polyline(leaf + PackedVector2Array([leaf[0]]), ink, 2.0)
-			ci.draw_arc(at + Vector2(s * 0.35, -s * 0.85), s * 0.18, PI, TAU * 0.9, 10, Color(Color("#c8c4d8"), 0.8 * a), 2.0)
+					PaintFx.colored_polygon(ci, leaf, Color(Color("#9fb8a0"), a))
+					PaintFx.polyline(ci, leaf + PackedVector2Array([leaf[0]]), ink, 2.0)
+			PaintFx.arc(ci, at + Vector2(s * 0.35, -s * 0.85), s * 0.18, PI, TAU * 0.9, 10, Color(Color("#c8c4d8"), 0.8 * a), 2.0)
 		"mirror":
-			ci.draw_line(at + Vector2(0, s * 0.35), at + Vector2(0, s * 0.9), ink, 7.0)
-			ci.draw_line(at + Vector2(0, s * 0.35), at + Vector2(0, s * 0.9), Color(Color("#c9a24a"), a), 4.0)
-			ci.draw_circle(at + Vector2(0, -s * 0.12), s * 0.55, ink)
-			ci.draw_circle(at + Vector2(0, -s * 0.12), s * 0.46, Color(Color("#c9a24a"), a))
-			ci.draw_circle(at + Vector2(0, -s * 0.12), s * 0.36, Color(Color("#bfd8ff"), a))
-			ci.draw_line(at + Vector2(-s * 0.18, -s * 0.3), at + Vector2(s * 0.05, -s * 0.05), Color(Color.WHITE, a), 2.0)
+			PaintFx.line(ci, at + Vector2(0, s * 0.35), at + Vector2(0, s * 0.9), ink, 7.0)
+			PaintFx.line(ci, at + Vector2(0, s * 0.35), at + Vector2(0, s * 0.9), Color(Color("#c9a24a"), a), 4.0)
+			PaintFx.circle(ci, at + Vector2(0, -s * 0.12), s * 0.55, ink)
+			PaintFx.circle(ci, at + Vector2(0, -s * 0.12), s * 0.46, Color(Color("#c9a24a"), a))
+			PaintFx.circle(ci, at + Vector2(0, -s * 0.12), s * 0.36, Color(Color("#bfd8ff"), a))
+			PaintFx.line(ci, at + Vector2(-s * 0.18, -s * 0.3), at + Vector2(s * 0.05, -s * 0.05), Color(Color.WHITE, a), 2.0)
 		_:
 			for i in 8:
 				var d := Vector2.from_angle(TAU * i / 8.0)
-				ci.draw_line(at + d * s * 0.45, at + d * s * 0.9, ink, 5.0)
-				ci.draw_line(at + d * s * 0.45, at + d * s * 0.85, Color(Color("#ffc94a"), a), 2.5)
-			ci.draw_circle(at, s * 0.42, ink)
-			ci.draw_circle(at, s * 0.33, Color(Color("#ffc94a"), a))
+				PaintFx.line(ci, at + d * s * 0.45, at + d * s * 0.9, ink, 5.0)
+				PaintFx.line(ci, at + d * s * 0.45, at + d * s * 0.85, Color(Color("#ffc94a"), a), 2.5)
+			PaintFx.circle(ci, at, s * 0.42, ink)
+			PaintFx.circle(ci, at, s * 0.33, Color(Color("#ffc94a"), a))

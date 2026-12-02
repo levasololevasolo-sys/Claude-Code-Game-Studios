@@ -520,6 +520,11 @@ func _run_phases(id: String) -> void:
 		_ok(ok and _boss.st == "roar" and _boss.arena.phase == ph and hp_k < float(marks[ph - 2]), "phase %d below %.2f (hp %.2f), roar, arena %d" % [ph, float(marks[ph - 2]), hp_k, _boss.arena.phase])
 		await _frames(70)
 		await _shot("boss-%s-p%d.png" % [id, ph])
+	if id == "koschei":
+		# Visual audit 2026-12-02: the painted bone walls closed in (phase 3).
+		ok = await _fight(func() -> bool: return _boss.wall_st == "hold", 3000)
+		_ok(ok and _boss.wall_l > 0.0, "the bone walls close in (l %.0f r %.0f)" % [_boss.wall_l, _boss.wall_r])
+		await _shot("boss-koschei-walls.png")
 	ok = await _fight(func() -> bool: return _boss.dead, 3000, BLOW * 2.0)
 	_ok(ok, "%s dies" % id)
 	await _frames(30)

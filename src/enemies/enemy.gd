@@ -410,6 +410,10 @@ func _start_dissolve() -> void:
 	# The damage numbers move to a layer of their own the dissolve leaves alone.
 	var nl := Node2D.new()
 	nl.name = "Numbers"
+	# Over the fog, the hit splashes and the foreground reeds (visual audit
+	# LY-05: numbers low in the frame vanished behind them).
+	nl.z_as_relative = false
+	nl.z_index = ForegroundBand.Z + 1
 	nl.material = CanvasItemMaterial.new()
 	nl.draw.connect(func() -> void: draw_numbers(nl))
 	add_child(nl)
@@ -837,7 +841,10 @@ func parried(from_x: float) -> String:
 ## or the arm flying (harmless) when the killing blow met that zone or by
 ## death_sever_chance. Bosses and kinds without a row always die plainly.
 func _death_variant(hit: Hit) -> void:
-	if not limbs_on() or ice_copy:
+	# TD-04 (visual-audit 2026-12-02): limb severing is removed (owner); the
+	# only cut left is the knight's arm on the Nth parry, so a death never
+	# throws a part, whatever zone the killing blow lands in.
+	if not Tune.data.get("death_severs", false) or not limbs_on() or ice_copy:
 		return
 	var roll := rng.randf() if rng else 1.0
 	var part := LimbRules.death_part(hit.zone, roll, limb_row(), arm_off, head_off, Tune.data)
@@ -1110,7 +1117,7 @@ func _touch_hero() -> void:
 func _draw_glow(at: Vector2, radius: float, c: Color, alpha: float) -> void:
 	for i in 6:
 		var k := 1.0 - float(i) / 6.0
-		draw_circle(at, radius * k, Color(c, alpha * 0.18))
+		PaintFx.circle(self, at, radius * k, Color(c, alpha * 0.18))
 
 ## Cap of the hero's light radius this enemy imposes, px (0 = none; Лихо's
 ## «уходит в Навь», enemies-and-elites §3.10). The Ward takes the smallest cap;
@@ -1129,6 +1136,10 @@ func in_light() -> bool:
 ## Two glowing eyes of the kind's colour; closed slits while asleep. `flip` is the
 ## x scale of the current draw transform (kinds that mirror with face pass it),
 ## so the recorded eye points are in plain local space.
+## False hides the glowing rage eyes (a blinded boss has none to show).
+func _rage_eyes_shown() -> bool:
+	return true
+
 func _draw_eyes(a: Vector2, b: Vector2, size: float, flip: float = 1.0) -> void:
 	if head_off:
 		eye_pts.clear()
@@ -1138,10 +1149,10 @@ func _draw_eyes(a: Vector2, b: Vector2, size: float, flip: float = 1.0) -> void:
 	var c := Color(String(stats.get("eye", "#ffffff")))
 	for p: Vector2 in [a, b]:
 		if asleep:
-			draw_line(p - Vector2(size, 0), p + Vector2(size, 0), c, 2.0)
+			PaintFx.line(self, p - Vector2(size, 0), p + Vector2(size, 0), c, 2.0)
 		else:
-			draw_circle(p, size * 2.2, Color(c, 0.25))
-			draw_circle(p, size, c)
+			PaintFx.circle(self, p, size * 2.2, Color(c, 0.25))
+			PaintFx.circle(self, p, size, c)
 
 ## Light outline of the body while winding up.
 func _draw_windup_outline(points: PackedVector2Array) -> void:
@@ -1151,8 +1162,8 @@ func _draw_windup_outline(points: PackedVector2Array) -> void:
 	closed.append(points[0])
 	# «Контрастные замахи» (И-10, accessibility.json hc_windup) thicken both lines.
 	var hc: Dictionary = (GameSettings.access_table().get("hc_windup", {}) as Dictionary) if GameSettings.hc_windups_on else {}
-	draw_polyline(closed, Color(0.05, 0.0, 0.0, 0.9), float(hc.get("edge", 7.0)))  # dark edge first: reads on any ground
-	draw_polyline(closed, Color(1.0, 0.95, 0.9) if t <= Tune.f("windup_blink") else GameSettings.threat(), float(hc.get("line", 5.0)))
+	PaintFx.polyline(self, closed, Color(0.05, 0.0, 0.0, 0.9), float(hc.get("edge", 7.0)))  # dark edge first: reads on any ground
+	PaintFx.polyline(self, closed, Color(1.0, 0.95, 0.9) if t <= Tune.f("windup_blink") else GameSettings.threat(), float(hc.get("line", 5.0)))
 
 ## Health 0..1 (the bar's lit part).
 func hp_frac() -> float:
@@ -1169,9 +1180,9 @@ func shows_world_bar() -> bool:
 func draw_hp_bar(fill_w: float, cy: float, colour: Color = Color("#d8402e")) -> Rect2:
 	var fill := HpBarArt.natural_fill(HpBarArt.row("mob"), fill_w, Vector2(0, cy))
 	if not HpBarArt.draw(self, "mob", fill, hp_frac(), bar_ghost, colour):
-		draw_rect(fill.grow(1.5), Color(0, 0, 0, 0.6))
-		draw_rect(Rect2(fill.position, Vector2(fill.size.x * bar_ghost, fill.size.y)), Color(HpBarArt.GHOST, 0.8))
-		draw_rect(Rect2(fill.position, Vector2(fill.size.x * hp_frac(), fill.size.y)), colour)
+		PaintFx.rect(self, fill.grow(1.5), Color(0, 0, 0, 0.6))
+		PaintFx.rect(self, Rect2(fill.position, Vector2(fill.size.x * bar_ghost, fill.size.y)), Color(HpBarArt.GHOST, 0.8))
+		PaintFx.rect(self, Rect2(fill.position, Vector2(fill.size.x * hp_frac(), fill.size.y)), colour)
 	return fill
 
 ## Draws the hp bar, the "!" sign, the state name and the damage numbers.
@@ -1191,25 +1202,25 @@ func _draw_overlay() -> void:
 		# Tina shield: a green contour round the body (bestiary §3.2 Водяница).
 		var tc := Color(String(Tune.get_value("tina_colour")))
 		var r := Rect2(-w / 2.0 - 5.0, -h - 5.0, w + 10.0, h + 8.0)
-		draw_rect(r, Color(tc, 0.18), true)
-		draw_rect(r, Color(tc, 0.75 + 0.25 * sin(anim * 6.0)), false, 3.0)
+		PaintFx.rect(self, r, Color(tc, 0.18), true)
+		PaintFx.rect(self, r, Color(tc, 0.75 + 0.25 * sin(anim * 6.0)), false, 3.0)
 	if ice_copy and not art_skin:
 		# Ice copy (bestiary §3.4 Мара): a pale ice contour with glints (a drawn
 		# skin shows the copy through ice_copy.gdshader instead).
 		var ic := Color(String(Tune.get_value("ice_tint")))
 		var ir := Rect2(-w / 2.0 - 4.0, -h - 4.0, w + 8.0, h + 6.0)
-		draw_rect(ir, Color(ic, 0.5), true)
-		draw_rect(ir, Color(Color.WHITE, 0.7 + 0.3 * sin(anim * 5.0)), false, 3.0)
+		PaintFx.rect(self, ir, Color(ic, 0.5), true)
+		PaintFx.rect(self, ir, Color(Color.WHITE, 0.7 + 0.3 * sin(anim * 5.0)), false, 3.0)
 		for gi in 3:
 			var gp := Vector2(-w * 0.3 + gi * w * 0.3, -h * (0.3 + 0.25 * gi))
-			draw_line(gp + Vector2(-5, 0), gp + Vector2(5, 0), Color.WHITE, 2.0)
-			draw_line(gp + Vector2(0, -5), gp + Vector2(0, 5), Color.WHITE, 2.0)
+			PaintFx.line(self, gp + Vector2(-5, 0), gp + Vector2(5, 0), Color.WHITE, 2.0)
+			PaintFx.line(self, gp + Vector2(0, -5), gp + Vector2(0, 5), Color.WHITE, 2.0)
 	if haste_t > 0.0:
 		# Haste: rust sparks at the feet (bestiary §3.3 Лесавка).
 		var hc := Color(String(Tune.get_value("haste_colour")))
 		for i in 5:
 			var ph := fmod(anim * 2.5 + i * 0.2, 1.0)
-			draw_circle(Vector2((i - 2) * w * 0.22 + sin(anim * 7.0 + i) * 3.0, -ph * 18.0), 2.5 * (1.0 - ph) + 1.0, Color(hc, 1.0 - ph))
+			PaintFx.circle(self, Vector2((i - 2) * w * 0.22 + sin(anim * 7.0 + i) * 3.0, -ph * 18.0), 2.5 * (1.0 - ph) + 1.0, Color(hc, 1.0 - ph))
 	if hop != null and hop.phase == "tell":
 		_draw_hop_tell()
 	if alert > 0.0:
@@ -1228,8 +1239,8 @@ func _draw_break_bar() -> void:
 		# the same painted log bar as the health, the fill white and blinking
 		var fb := HpBarArt.natural_fill(HpBarArt.row("mob"), 48.0, r.get_center())
 		if not HpBarArt.draw(self, "mob", fb, k, k, Color(0.78, 0.78, 0.78), [], 0.75 + 0.25 * sin(anim * 18.0)):
-			draw_rect(r.grow(1.5), Color(0, 0, 0, 0.8))
-			draw_rect(Rect2(r.position, Vector2(r.size.x * k, r.size.y)), Color(1, 1, 1, 0.75 + 0.25 * sin(anim * 18.0)))
+			PaintFx.rect(self, r.grow(1.5), Color(0, 0, 0, 0.8))
+			PaintFx.rect(self, Rect2(r.position, Vector2(r.size.x * k, r.size.y)), Color(1, 1, 1, 0.75 + 0.25 * sin(anim * 18.0)))
 		var font: Font = UiFont.get_font()
 		draw_string_outline(font, Vector2(-40, -h + 8), Loc.t("НАДЛОМ"), HORIZONTAL_ALIGNMENT_CENTER, 80, UiFont.px(16), 4, Color(0, 0, 0, 0.9))
 		draw_string(font, Vector2(-40, -h + 8), Loc.t("НАДЛОМ"), HORIZONTAL_ALIGNMENT_CENTER, 80, UiFont.px(16), Color("#fff3c4"))
@@ -1237,8 +1248,8 @@ func _draw_break_bar() -> void:
 		# the stagger meter: the painted log bar, shorter, filling in gold
 		var fg := HpBarArt.natural_fill(HpBarArt.row("mob"), 48.0, r.get_center())
 		if not HpBarArt.draw(self, "mob", fg, _brk.fill, _brk.fill, Color("#f0c24a")):
-			draw_rect(r.grow(1.5), Color(0, 0, 0, 0.8))
-			draw_rect(Rect2(r.position, Vector2(r.size.x * _brk.fill, r.size.y)), Color("#f0c24a"))
+			PaintFx.rect(self, r.grow(1.5), Color(0, 0, 0, 0.8))
+			PaintFx.rect(self, Rect2(r.position, Vector2(r.size.x * _brk.fill, r.size.y)), Color("#f0c24a"))
 
 ## Draws the floating damage numbers on `ci` (this enemy, or the number layer
 ## that outlives the death dissolve, so the killing blow's number stays whole).
@@ -1667,15 +1678,15 @@ func _draw_status(font: Font) -> void:
 	var top := -h
 	if status.cursed():
 		var vc := god_colour("veles")
-		draw_circle(c, maxf(w, h) * 0.7, Color(vc, 0.18))
+		PaintFx.circle(self, c, maxf(w, h) * 0.7, Color(vc, 0.18))
 		for i in 3:
-			draw_arc(c, maxf(w, h) * 0.55 + i * 6.0, -PI * 0.9 + anim * 1.5 + i, -PI * 0.3 + anim * 1.5 + i, 10, Color(vc, 0.8), 2.0)
+			PaintFx.arc(self, c, maxf(w, h) * 0.55 + i * 6.0, -PI * 0.9 + anim * 1.5 + i, -PI * 0.3 + anim * 1.5 + i, 10, Color(vc, 0.8), 2.0)
 	if status.burning():
 		var fc := god_colour("kupala")
 		for i in 4:
 			var x := -w * 0.4 + w * 0.8 * float(i) / 3.0
 			var fh := 14.0 + 6.0 * sin(anim * 14.0 + i * 1.7)
-			draw_colored_polygon(PackedVector2Array([Vector2(x - 6, top * 0.35), Vector2(x, top * 0.35 - fh - 10), Vector2(x + 6, top * 0.35)]), Color(fc, 0.85))
+			PaintFx.colored_polygon(self, PackedVector2Array([Vector2(x - 6, top * 0.35), Vector2(x, top * 0.35 - fh - 10), Vector2(x + 6, top * 0.35)]), Color(fc, 0.85))
 	if status.shock > 0:
 		var pc := god_colour("perun")
 		for i in 2 + status.shock:
@@ -1683,18 +1694,18 @@ func _draw_status(font: Font) -> void:
 			var p0 := c + Vector2(cos(a), sin(a)) * maxf(w, h) * 0.45
 			var p1 := p0 + Vector2(cos(a + 1.2), sin(a + 1.2)) * 9.0
 			var p2 := p1 + Vector2(cos(a - 0.6), sin(a - 0.6)) * 9.0
-			draw_polyline(PackedVector2Array([p0, p1, p2]), pc, 2.0)
+			PaintFx.polyline(self, PackedVector2Array([p0, p1, p2]), pc, 2.0)
 	for i in status.cuts:
 		var y := top * 0.8 + i * (h * 0.6 / 5.0)
-		draw_line(Vector2(-w * 0.35, y), Vector2(w * 0.35, y + 10), Color("#e0303a"), 3.0)
+		PaintFx.line(self, Vector2(-w * 0.35, y), Vector2(w * 0.35, y + 10), Color("#e0303a"), 3.0)
 	if status.cuts > 0:
-		draw_circle(Vector2(w * 0.25, top * 0.2 + fmod(anim * 40.0, 20.0)), 2.5, Color("#c01a24"))
+		PaintFx.circle(self, Vector2(w * 0.25, top * 0.2 + fmod(anim * 40.0, 20.0)), 2.5, Color("#c01a24"))
 	var stems := status.rooted() or status.immune > 0.0
 	if stems:
 		var gc := god_colour("zhiva") if status.rooted() else Color("#7a5a30")
 		for i in 5:
 			var x := -w * 0.45 + w * 0.9 * float(i) / 4.0
-			draw_polyline(PackedVector2Array([Vector2(x, 0), Vector2(x + 5 * sin(i + anim), top * 0.25), Vector2(x - 3, top * 0.5)]), gc, 3.0)
+			PaintFx.polyline(self, PackedVector2Array([Vector2(x, 0), Vector2(x + 5 * sin(i + anim), top * 0.25), Vector2(x - 3, top * 0.5)]), gc, 3.0)
 	_draw_new_status(c, top)
 	for f: Dictionary in status.fx:
 		match String(f.kind):
@@ -1702,14 +1713,14 @@ func _draw_status(font: Font) -> void:
 				var k3 := 1.0 - float(f.t) / (Tune.f("status_fx_time") * 1.4)
 				for j in 7:
 					var a3 := j * TAU / 7.0 + k3 * 1.5
-					draw_circle(c + Vector2(cos(a3), sin(a3) * 0.6) * (16.0 + 60.0 * k3) + Vector2(0, -30.0 * k3), 12.0 + 14.0 * k3, Color(0.95, 0.97, 1.0, 0.55 * (1.0 - k3)))
+					PaintFx.circle(self, c + Vector2(cos(a3), sin(a3) * 0.6) * (16.0 + 60.0 * k3) + Vector2(0, -30.0 * k3), 12.0 + 14.0 * k3, Color(0.95, 0.97, 1.0, 0.55 * (1.0 - k3)))
 			"thread":
 				var from2: Vector2 = (f.to as Vector2) - position
-				draw_line(from2, c, Color(god_colour("mokosh"), clampf(float(f.t) * 5.0, 0.0, 1.0)), 3.0)
+				PaintFx.line(self, from2, c, Color(god_colour("mokosh"), clampf(float(f.t) * 5.0, 0.0, 1.0)), 3.0)
 			"gloom":
 				var k4 := 1.0 - float(f.t) / (Tune.f("status_fx_time") * 1.6)
-				draw_circle(c, 14.0 + 110.0 * k4, Color(0.05, 0.04, 0.08, 0.7 * (1.0 - k4)))
-				draw_arc(c, 14.0 + 110.0 * k4, 0.0, TAU, 32, Color(god_colour("chernobog"), 1.0 - k4), 3.0)
+				PaintFx.circle(self, c, 14.0 + 110.0 * k4, Color(0.05, 0.04, 0.08, 0.7 * (1.0 - k4)))
+				PaintFx.arc(self, c, 14.0 + 110.0 * k4, 0.0, TAU, 32, Color(god_colour("chernobog"), 1.0 - k4), 3.0)
 			"bolt":
 				var from: Vector2 = (f.to as Vector2) - position
 				var pts := PackedVector2Array([from])
@@ -1717,16 +1728,16 @@ func _draw_status(font: Font) -> void:
 					var q := from.lerp(c, float(k) / 6.0)
 					pts.append(q + Vector2(sin(k * 7.3 + anim * 30.0) * 10.0, cos(k * 5.1) * 8.0))
 				pts.append(c)
-				draw_polyline(pts, Color(god_colour("perun"), clampf(f.t * 5.0, 0.0, 1.0)), 4.0)
-				draw_polyline(pts, Color(1, 1, 1, clampf(f.t * 5.0, 0.0, 1.0)), 1.5)
+				PaintFx.polyline(self, pts, Color(god_colour("perun"), clampf(f.t * 5.0, 0.0, 1.0)), 4.0)
+				PaintFx.polyline(self, pts, Color(1, 1, 1, clampf(f.t * 5.0, 0.0, 1.0)), 1.5)
 			"burst":
 				var k2 := 1.0 - float(f.t) / (Tune.f("status_fx_time") * 1.5)
-				draw_circle(c, 10.0 + 40.0 * k2, Color(0.9, 0.1, 0.15, 0.6 * (1.0 - k2)))
+				PaintFx.circle(self, c, 10.0 + 40.0 * k2, Color(0.9, 0.1, 0.15, 0.6 * (1.0 - k2)))
 				for j in 8:
 					var a2 := j * TAU / 8.0
-					draw_circle(c + Vector2(cos(a2), sin(a2)) * (20.0 + 50.0 * k2), 3.0, Color(0.8, 0.05, 0.1, 1.0 - k2))
+					PaintFx.circle(self, c + Vector2(cos(a2), sin(a2)) * (20.0 + 50.0 * k2), 3.0, Color(0.8, 0.05, 0.1, 1.0 - k2))
 			"dry":
-				draw_rect(Rect2(-w * 0.5, top * 0.5, w, -top * 0.5), Color(0.5, 0.35, 0.2, 0.4), false, 2.0)
+				PaintFx.rect(self, Rect2(-w * 0.5, top * 0.5, w, -top * 0.5), Color(0.5, 0.35, 0.2, 0.4), false, 2.0)
 	# Words sit above the damage numbers (which rise from -h - 26 for ~42 px).
 	# A beaten boss kneeling for its finisher shows no gift words: «ЗАРЯД 1/3»
 	# over a beaten boss reads as a mechanic of the fight (playtest 2026-12-01).
@@ -1749,43 +1760,43 @@ func _draw_new_status(c: Vector2, top: float) -> void:
 		for i in 3:
 			var x := -w * 0.3 + w * 0.3 * i
 			var y := top * 0.6 + fmod(anim * 50.0 + i * 13.0, 26.0)
-			draw_circle(Vector2(x, y), 3.5, Color("#6fc8ff"))
+			PaintFx.circle(self, Vector2(x, y), 3.5, Color("#6fc8ff"))
 	if st.thread > StatusSet.EPS:
 		var mc := god_colour("mokosh")
 		var p := Vector2(0, top - 18)
-		draw_circle(p, 7.0, Color(mc, 0.35))
-		draw_line(p + Vector2(0, -8), p + Vector2(0, 8), mc, 2.0)
-		draw_arc(p, 5.0, anim * 3.0, anim * 3.0 + PI * 1.3, 8, mc, 2.0)
+		PaintFx.circle(self, p, 7.0, Color(mc, 0.35))
+		PaintFx.line(self, p + Vector2(0, -8), p + Vector2(0, 8), mc, 2.0)
+		PaintFx.arc(self, p, 5.0, anim * 3.0, anim * 3.0 + PI * 1.3, 8, mc, 2.0)
 	if st.blinded():
 		var dc := god_colour("dazhbog")
-		draw_arc(Vector2(0, top * 0.82), w * 0.45, PI * 1.1, PI * 1.9, 14, Color(dc, 0.9), 4.0)
+		PaintFx.arc(self, Vector2(0, top * 0.82), w * 0.45, PI * 1.1, PI * 1.9, 14, Color(dc, 0.9), 4.0)
 		for i in 5:
 			var a := PI * 1.1 + i * PI * 0.2
-			draw_line(Vector2(0, top * 0.82) + Vector2(cos(a), sin(a)) * w * 0.5, Vector2(0, top * 0.82) + Vector2(cos(a), sin(a)) * (w * 0.5 + 8.0), Color(dc, 0.8), 2.0)
+			PaintFx.line(self, Vector2(0, top * 0.82) + Vector2(cos(a), sin(a)) * w * 0.5, Vector2(0, top * 0.82) + Vector2(cos(a), sin(a)) * (w * 0.5 + 8.0), Color(dc, 0.8), 2.0)
 	elif st.blind_immune > StatusSet.EPS:
-		draw_arc(Vector2(0, top * 0.82), w * 0.45, PI * 1.1, PI * 1.9, 14, Color(0.6, 0.6, 0.6, 0.5), 2.0)
+		PaintFx.arc(self, Vector2(0, top * 0.82), w * 0.45, PI * 1.1, PI * 1.9, 14, Color(0.6, 0.6, 0.6, 0.5), 2.0)
 	if st.halo > StatusSet.EPS:
 		var hc := god_colour("khors")
-		draw_arc(Vector2(0, top - 8), w * 0.38, 0.0, TAU, 20, hc, 3.0)
-		draw_arc(Vector2(0, top - 8), w * 0.38 + 5.0, anim * 4.0, anim * 4.0 + 1.0, 6, Color(1, 1, 1, 0.8), 2.0)
+		PaintFx.arc(self, Vector2(0, top - 8), w * 0.38, 0.0, TAU, 20, hc, 3.0)
+		PaintFx.arc(self, Vector2(0, top - 8), w * 0.38 + 5.0, anim * 4.0, anim * 4.0 + 1.0, 6, Color(1, 1, 1, 0.8), 2.0)
 	if st.yar > StatusSet.EPS:
 		var yc := god_colour("yarilo")
 		for i in 4:
 			var a := anim * 5.0 + i * TAU / 4.0
-			draw_circle(c + Vector2(cos(a), sin(a)) * rr * 0.5, 3.0, yc)
+			PaintFx.circle(self, c + Vector2(cos(a), sin(a)) * rr * 0.5, 3.0, yc)
 	if st.gloom > StatusSet.EPS:
 		for i in 5:
 			var a := anim * 1.3 + i * TAU / 5.0
-			draw_circle(c + Vector2(cos(a) * w * 0.4, sin(a) * h * 0.3 - h * 0.1), 9.0, Color(0.06, 0.05, 0.1, 0.45))
+			PaintFx.circle(self, c + Vector2(cos(a) * w * 0.4, sin(a) * h * 0.3 - h * 0.1), 9.0, Color(0.06, 0.05, 0.1, 0.45))
 	if st.prey > StatusSet.EPS:
 		var pc := god_colour("semargl")
 		var q := Vector2(w * 0.35, top - 6)
-		draw_colored_polygon(PackedVector2Array([q + Vector2(-6, 6), q + Vector2(0, -12 - 3.0 * sin(anim * 12.0)), q + Vector2(6, 6)]), Color(pc, 0.9))
+		PaintFx.colored_polygon(self, PackedVector2Array([q + Vector2(-6, 6), q + Vector2(0, -12 - 3.0 * sin(anim * 12.0)), q + Vector2(6, 6)]), Color(pc, 0.9))
 	if st.expose > StatusSet.EPS:
 		var ec := god_colour("svyatovit")
 		for i in 4:
 			var a := i * TAU / 4.0 + anim
-			draw_circle(c + Vector2(cos(a), sin(a)) * rr * 0.62, 3.5, ec)
+			PaintFx.circle(self, c + Vector2(cos(a), sin(a)) * rr * 0.62, 3.5, ec)
 
 # ---------------- elite marks (enemies-and-elites §3.6) ----------------
 
@@ -1896,22 +1907,22 @@ func _draw_mark(font: Font) -> void:
 	var a := 0.25 + 0.1 * sin(anim * 4.0)
 	if blink_fade > 0.0:
 		a *= 2.0
-	draw_circle(Vector2(0, -h / 2.0), maxf(w, h) * 0.85, Color(c, a * 0.6))
-	draw_arc(Vector2(0, -h / 2.0), maxf(w, h) * 0.85, 0.0, TAU, 40, Color(c, 0.8), 3.0)
+	PaintFx.circle(self, Vector2(0, -h / 2.0), maxf(w, h) * 0.85, Color(c, a * 0.6))
+	PaintFx.arc(self, Vector2(0, -h / 2.0), maxf(w, h) * 0.85, 0.0, TAU, 40, Color(c, 0.8), 3.0)
 	if mark2 != "":
 		# Second mark (law 14): an outer ring in its colour.
 		var c2 := Color(String(EliteMarks.info(mark2, Tune.data).colour))
-		draw_arc(Vector2(0, -h / 2.0), maxf(w, h) * 0.85 + 7.0, 0.0, TAU, 40, Color(c2, 0.9), 3.0)
+		PaintFx.arc(self, Vector2(0, -h / 2.0), maxf(w, h) * 0.85 + 7.0, 0.0, TAU, 40, Color(c2, 0.9), 3.0)
 	var au := NaviRunLaws.aura(Navi.level, Navi.table()) if Navi.level > 0 else {}
 	if not au.is_empty() and not dead:
 		# Haste aura (law 14): a thin dashed ring of aura_r in the mark colour.
 		for i in 24:
 			var a0 := i * TAU / 24.0 + anim * 0.4
-			draw_arc(Vector2(0, -h / 2.0), float(au.r), a0, a0 + TAU / 48.0, 4, Color(c, 0.6), 3.0)
+			PaintFx.arc(self, Vector2(0, -h / 2.0), float(au.r), a0, a0 + TAU / 48.0, 4, Color(c, 0.6), 3.0)
 	if has_mark("ward") and ward > 0.0:
-		draw_arc(Vector2(0, -h / 2.0), maxf(w, h) * 0.7, 0.0, TAU * ward / maxf(ward_max, 1.0), 40, Color(c, 0.95), 5.0)
+		PaintFx.arc(self, Vector2(0, -h / 2.0), maxf(w, h) * 0.7, 0.0, TAU * ward / maxf(ward_max, 1.0), 40, Color(c, 0.95), 5.0)
 	if has_mark("blast") and dead:
-		draw_circle(Vector2(0, -h / 2.0), Tune.f("death_blast_r") * mark_blast_t / maxf(Tune.f("death_blast_delay"), 0.01), Color(c, 0.25 if int(mark_blast_t * 12.0) % 2 == 0 else 0.45))
+		PaintFx.circle(self, Vector2(0, -h / 2.0), Tune.f("death_blast_r") * mark_blast_t / maxf(Tune.f("death_blast_delay"), 0.01), Color(c, 0.25 if int(mark_blast_t * 12.0) % 2 == 0 else 0.45))
 	var word := String(inf.name)
 	if mark2 != "":
 		word += " · " + String(EliteMarks.info(mark2, Tune.data).name)
@@ -1927,7 +1938,7 @@ func _draw_mark(font: Font) -> void:
 	var step := 9.0
 	var x := fill.position.x + 4.0
 	while x + 4.0 < fill.position.x + lit:
-		draw_line(Vector2(x, fill.end.y), Vector2(x + 4.0, fill.position.y), Color(c, 0.75), 1.6)
+		PaintFx.line(self, Vector2(x, fill.end.y), Vector2(x + 4.0, fill.position.y), Color(c, 0.75), 1.6)
 		x += step
 
 # ---------------- Витки Нави habits (design/gdd/navi-turns.md §3.3) ----------------
@@ -2214,38 +2225,40 @@ func _draw_navi(ci: CanvasItem) -> void:
 		_navi_glow(ci, at, 46.0 * k + 14.0, fc, 1.0)
 		for i in 4:
 			var d := Vector2.from_angle(PI / 4.0 + i * PI / 2.0) * (30.0 * k + 10.0)
-			ci.draw_line(at - d, at + d, ink, 6.0)
-			ci.draw_line(at - d, at + d, fc, 3.0)
+			PaintFx.line(ci, at - d, at + d, ink, 6.0)
+			PaintFx.line(ci, at - d, at + d, fc, 3.0)
 	if dodge_react >= 0.0 or dodge_hop > 0.0:
 		# Dodge: the head goes up — two chevrons over it.
 		var sc := Color(String(Navi.behaviour("dodge").sign))
 		for i in 2:
 			var y := -h - 12.0 - i * 10.0
 			var pts := PackedVector2Array([Vector2(-9, y + 7), Vector2(0, y), Vector2(9, y + 7)])
-			ci.draw_polyline(pts, ink, 6.0)
-			ci.draw_polyline(pts, sc, 3.0)
+			PaintFx.polyline(ci, pts, ink, 6.0)
+			PaintFx.polyline(ci, pts, sc, 3.0)
 	if navi_open > 0.0:
 		# Dodge reward: open after the hop — a white ring at its feet.
 		var oc := Color(String(Navi.behaviour("dodge").sign))
-		ci.draw_arc(Vector2(0, -2), w * 0.8, PI, TAU, 20, ink, 6.0)
-		ci.draw_arc(Vector2(0, -2), w * 0.8, PI, TAU, 20, oc, 3.0)
+		PaintFx.arc(ci, Vector2(0, -2), w * 0.8, PI, TAU, 20, ink, 6.0)
+		PaintFx.arc(ci, Vector2(0, -2), w * 0.8, PI, TAU, 20, oc, 3.0)
 	if navi_wait > 0.0:
 		# A queued chain / pair member: a gold ring at its feet.
-		ci.draw_arc(Vector2(0, -2), w * 0.7, PI, TAU, 20, ink, 5.0)
-		ci.draw_arc(Vector2(0, -2), w * 0.7, PI, TAU, 20, Color(String(Navi.behaviour("chain_leap").sign)), 2.5)
+		PaintFx.arc(ci, Vector2(0, -2), w * 0.7, PI, TAU, 20, ink, 5.0)
+		PaintFx.arc(ci, Vector2(0, -2), w * 0.7, PI, TAU, 20, Color(String(Navi.behaviour("chain_leap").sign)), 2.5)
 	if raging_last:
 		var rc := Color(String(_rage_p.eye))
 		var eyes: Array[Vector2] = eye_pts.duplicate()
 		if eyes.is_empty():
 			eyes = [Vector2(face * w * 0.1, -h * 0.85), Vector2(face * w * 0.28, -h * 0.85)]
+		if not _rage_eyes_shown():
+			eyes.clear()
 		for e: Vector2 in eyes:
-			ci.draw_circle(e, maxf(eye_size, 2.5) * 2.6, Color(rc, 0.35))
-			ci.draw_circle(e, maxf(eye_size, 2.5) * 1.3, rc)
+			PaintFx.circle(ci, e, maxf(eye_size, 2.5) * 2.6, Color(rc, 0.35))
+			PaintFx.circle(ci, e, maxf(eye_size, 2.5) * 1.3, rc)
 		if rage_roar > 0.0:
 			var k := 1.0 - rage_roar / maxf(float(_rage_p.roar), 0.01)
 			for i in 2:
 				var kk := fmod(k + i * 0.5, 1.0)
-				ci.draw_arc(Vector2(0, -h * 0.6), maxf(w, h) * (0.5 + kk), 0.0, TAU, 32, Color(rc, 0.9 * (1.0 - kk)), 4.0)
+				PaintFx.arc(ci, Vector2(0, -h * 0.6), maxf(w, h) * (0.5 + kk), 0.0, TAU, 32, Color(rc, 0.9 * (1.0 - kk)), 4.0)
 	_draw_navi_late(ci, ink)
 	if echo_t >= 0.0:
 		# Death echo: the body glows before the revenge.
@@ -2253,12 +2266,12 @@ func _draw_navi(ci: CanvasItem) -> void:
 		var pulse := 0.6 + 0.4 * sin(anim * 24.0)
 		_navi_glow(ci, Vector2(0, -h / 2.0), maxf(w, h) * 0.9, gc, pulse)
 		var r := Rect2(-w / 2.0 - 4.0, -h - 4.0, w + 8.0, h + 6.0)
-		ci.draw_rect(r, ink, false, 5.0)
-		ci.draw_rect(r, Color(gc, pulse), false, 3.0)
+		PaintFx.rect(ci, r, ink, false, 5.0)
+		PaintFx.rect(ci, r, Color(gc, pulse), false, 3.0)
 
 func _navi_glow(ci: CanvasItem, at: Vector2, radius: float, c: Color, alpha: float) -> void:
 	for i in 6:
-		ci.draw_circle(at, radius * (1.0 - float(i) / 6.0), Color(c, alpha * 0.18))
+		PaintFx.circle(ci, at, radius * (1.0 - float(i) / 6.0), Color(c, alpha * 0.18))
 
 ## The node the habit signs are drawn on (above the body and a drawn skin).
 var _navi_sign: Node2D
@@ -2418,24 +2431,24 @@ func _draw_navi_late(ci: CanvasItem, ink: Color) -> void:
 		for i in 5:
 			var x := (float(i) - 2.0) * w * 0.22 + sin(anim * 31.0 + i * 1.9) * tr
 			var y := -4.0 - absf(sin(anim * 23.0 + i)) * tr
-			ci.draw_circle(Vector2(x, y), 7.0, ink)
-			ci.draw_circle(Vector2(x, y), 4.5, Color(0.36, 0.28, 0.2))
-		ci.draw_line(Vector2(-w * 0.55, -1.0), Vector2(w * 0.55, -1.0), ink, 5.0)
+			PaintFx.circle(ci, Vector2(x, y), 7.0, ink)
+			PaintFx.circle(ci, Vector2(x, y), 4.5, Color(0.36, 0.28, 0.2))
+		PaintFx.line(ci, Vector2(-w * 0.55, -1.0), Vector2(w * 0.55, -1.0), ink, 5.0)
 		# two eye glints, always visible
 		var blink := 1.0 if fmod(anim, 2.6) > 0.15 else 0.2
 		for s in [-1.0, 1.0]:
 			var e := Vector2(s * w * 0.14, -12.0)
 			_navi_glow(ci, e, 16.0, gc, 0.9 * blink)
-			ci.draw_circle(e, 5.0, ink)
-			ci.draw_circle(e, 3.2 * blink, gc)
+			PaintFx.circle(ci, e, 5.0, ink)
+			PaintFx.circle(ci, e, 3.2 * blink, gc)
 	if navi_down >= 0.0:
 		var rc := Color(String(Navi.behaviour("rise_again").get("glow", "#7dff6a")))
 		var pulse := 0.55 + 0.45 * sin(anim * 14.0)
 		_navi_glow(ci, Vector2(0, -h / 2.0), maxf(w, h) * 0.85, rc, pulse)
 		var r := Rect2(-w / 2.0 - 4.0, -h - 4.0, w + 8.0, h + 6.0)
-		ci.draw_rect(r, Color(rc, 0.18 * pulse), true)
-		ci.draw_rect(r, ink, false, 5.0)
-		ci.draw_rect(r, Color(rc, pulse), false, 3.0)
+		PaintFx.rect(ci, r, Color(rc, 0.18 * pulse), true)
+		PaintFx.rect(ci, r, ink, false, 5.0)
+		PaintFx.rect(ci, r, Color(rc, pulse), false, 3.0)
 		# souls rising off the body, straight up in the world (the node lies rotated)
 		var c := Vector2(0, -h / 2.0)
 		ci.draw_set_transform(c, -rotation, Vector2.ONE)
@@ -2443,11 +2456,11 @@ func _draw_navi_late(ci: CanvasItem, ink: Color) -> void:
 		for i in 5:
 			var ph := fmod(anim * 0.9 + i * 0.2, 1.0)
 			var at := Vector2((float(i) - 2.0) * h * 0.18 + sin(anim * 4.0 + i) * 5.0, -ph * h * 1.1)
-			ci.draw_circle(at, 7.0 * (1.0 - ph) + 2.0, Color(ink, 0.7 * (1.0 - ph)))
-			ci.draw_circle(at, 5.0 * (1.0 - ph) + 1.0, Color(rc, 0.9 * (1.0 - ph)))
+			PaintFx.circle(ci, at, 7.0 * (1.0 - ph) + 2.0, Color(ink, 0.7 * (1.0 - ph)))
+			PaintFx.circle(ci, at, 5.0 * (1.0 - ph) + 1.0, Color(rc, 0.9 * (1.0 - ph)))
 		# the window to finish it: a shrinking ring over the body
-		ci.draw_arc(Vector2(0, -h * 0.45), 18.0, -PI / 2.0, -PI / 2.0 + TAU * left, 24, ink, 7.0)
-		ci.draw_arc(Vector2(0, -h * 0.45), 18.0, -PI / 2.0, -PI / 2.0 + TAU * left, 24, rc, 3.5)
+		PaintFx.arc(ci, Vector2(0, -h * 0.45), 18.0, -PI / 2.0, -PI / 2.0 + TAU * left, 24, ink, 7.0)
+		PaintFx.arc(ci, Vector2(0, -h * 0.45), 18.0, -PI / 2.0, -PI / 2.0 + TAU * left, 24, rc, 3.5)
 		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 func _notification(what: int) -> void:
@@ -2617,10 +2630,10 @@ func _draw_hop_tell() -> void:
 	for i in 17:
 		var a := TAU * i / 16.0
 		pts.append(Vector2(cos(a) * rx, sin(a) * rx * 0.22 - 2.0))
-	draw_polyline(pts, col, 2.0)
+	PaintFx.polyline(self, pts, col, 2.0)
 	var up := hop.kind != "drop"
 	var dir := -1.0 if up else 1.0
 	var base := Vector2((hop.land.x - position.x) * 0.12, -h - 14.0 if up else 10.0)
 	for i in 2:
 		var y := base.y + dir * (i * 9.0 + 6.0 * k)
-		draw_polyline(PackedVector2Array([Vector2(base.x - 8, y - dir * 6), Vector2(base.x, y), Vector2(base.x + 8, y - dir * 6)]), col, 3.0)
+		PaintFx.polyline(self, PackedVector2Array([Vector2(base.x - 8, y - dir * 6), Vector2(base.x, y), Vector2(base.x + 8, y - dir * 6)]), col, 3.0)

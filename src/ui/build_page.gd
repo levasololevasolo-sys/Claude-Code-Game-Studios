@@ -113,6 +113,9 @@ func close() -> void:
 
 func _paint(ci: CanvasItem) -> void:
 	var font := UiFont.get_font()
+	# UX-11 (visual-audit 2026-12-02): the page sits on the menu skin's big
+	# panel like the codex, not on a bare flat fill.
+	UiArt.draw_nine(ci, Rect2(60, 40, 1800, 1010), "panel_big", 0.5, Color(1, 1, 1, 0.95))
 	ci.draw_string(UiFont.title(), Vector2(0, 130), Loc.t("Сборка"), HORIZONTAL_ALIGNMENT_CENTER, 1920, UiFont.px(56), Color("#f0e2c0"))
 	var y := Y0
 	var k := GameSettings.text_mult  # UX-1: rows spread with the text size

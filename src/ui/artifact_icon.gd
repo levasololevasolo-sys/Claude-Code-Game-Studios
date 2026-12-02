@@ -6,11 +6,29 @@ extends RefCounted
 ## Icon words this helper draws.
 const KNOWN: Array[String] = ["spindle", "rope", "hammer", "horn", "key", "feather", "mirror", "bell", "comb", "needle", "egg", "ring", "bowl", "flame", "eye", "branch", "rhombus", "thread", "lantern", "drum", "fang", "scroll", "candle", "sickle", "shield", "boot", "wing", "water", "stone", "tooth", "skull", "seed", "chain", "flute", "gusli", "pipe", "axe", "staff", "towel", "belt", "bread", "salt", "loop", "flower", "bolt", "flint", "bud", "ball"]
 
+## Painted icons by icon word: assets/art/icons/artifacts/<word>.png.
+const PAINTED_DIR: String = "res://assets/art/icons/artifacts/"
+static var _painted: Dictionary = {}
+
+## The painted icon of `kind`, null when there is none.
+static func painted(kind: String) -> Texture2D:
+	if not _painted.has(kind):
+		var path := PAINTED_DIR + kind + ".png"
+		_painted[kind] = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	return _painted[kind]
+
 static func _poly(ci: CanvasItem, pts: Array, c: Color) -> void:
 	ci.draw_colored_polygon(PackedVector2Array(pts), c)
 
 ## Draws icon `kind` centred at `p`, about `s` px in radius, colour `c`.
 static func draw_icon(ci: CanvasItem, kind: String, p: Vector2, s: float, c: Color, t: float = 0.0) -> void:
+	var tex := painted(kind)
+	if tex:
+		# Visual audit 2026-12-02: the painted icon (PC art), the shapes below
+		# only stand in for a word without one.
+		var half := s * 1.25
+		ci.draw_texture_rect(tex, Rect2(p - Vector2(half, half), Vector2(half, half) * 2.0), false, Color(1, 1, 1, c.a))
+		return
 	ci.draw_circle(p, s * 1.15, Color(c, c.a * 0.10))
 	var d := c.darkened(0.35)
 	match kind:

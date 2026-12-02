@@ -148,15 +148,27 @@ class Tag:
 		var y := e.label_y("grudge") - 4.0
 		# the name line's top must clear the HUD band (build check 2026-12-02)
 		y += WorldText.below_hud(self, Vector2(0, y - stack_height() - 6.0))
+		# Visual audit 2026-12-02: kept inside the screen left and right too
+		# (by a wall the name ran off the left edge).
+		var ct := get_global_transform_with_canvas()
+		var sx := maxf(absf(ct.get_scale().x), 0.01)
+		var vw := get_viewport_rect().size.x
+		var lx := (ct * Vector2(-220, 0)).x
+		var rx := (ct * Vector2(220, 0)).x
+		var dx := 0.0
+		if lx < 8.0:
+			dx = (8.0 - lx) / sx
+		elif rx > vw - 8.0:
+			dx = (vw - 8.0 - rx) / sx
 		var kl := _knot_line()
 		if kl != "":
-			WorldText.glow(self, Vector2(-200, y), Loc.t(kl), HORIZONTAL_ALIGNMENT_CENTER, 400, UiFont.px(16), Color("#f0d8a8"))
+			WorldText.glow(self, Vector2(-200 + dx, y), Loc.t(kl), HORIZONTAL_ALIGNMENT_CENTER, 400, UiFont.px(16), Color("#f0d8a8"))
 			y -= 20.0
 		if rule != "":
-			WorldText.glow(self, Vector2(-220, y), Loc.t(rule), HORIZONTAL_ALIGNMENT_CENTER, 440, UiFont.px(16), Color("#ffe2a0"))
+			WorldText.glow(self, Vector2(-220 + dx, y), Loc.t(rule), HORIZONTAL_ALIGNMENT_CENTER, 440, UiFont.px(16), Color("#ffe2a0"))
 			y -= 20.0
-		WorldText.glow(self, Vector2(-200, y), Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, 400, UiFont.px(22), Color("#ff5a40"))
+		WorldText.glow(self, Vector2(-200 + dx, y), Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, 400, UiFont.px(22), Color("#ff5a40"))
 		# A red thread round the feet: the grudge ties it to the hero.
 		var r := maxf(e.w, 40.0) * 0.75
-		draw_arc(Vector2(0, -4), r, PI * 0.05, PI * 0.95, 20, ink, 7.0)
-		draw_arc(Vector2(0, -4), r, PI * 0.05, PI * 0.95, 20, Color("#c8322a"), 3.5)
+		PaintFx.arc(self, Vector2(0, -4), r, PI * 0.05, PI * 0.95, 20, ink, 7.0)
+		PaintFx.arc(self, Vector2(0, -4), r, PI * 0.05, PI * 0.95, 20, Color("#c8322a"), 3.5)

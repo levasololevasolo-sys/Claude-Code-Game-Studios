@@ -96,8 +96,8 @@ func _draw() -> void:
 			_banner(w, h, acc, a)
 
 func _ink_poly(pts: PackedVector2Array, fill: Color, ink_w: float = INK_W) -> void:
-	draw_colored_polygon(pts, fill)
-	draw_polyline(pts + PackedVector2Array([pts[0]]), INK, ink_w)
+	PaintFx.colored_polygon(self, pts, fill)
+	PaintFx.polyline(self, pts + PackedVector2Array([pts[0]]), INK, ink_w)
 
 ## Багник: a high mud hump on the back, two reed tufts out of it, a mud drip.
 func _mud_hump(w: float, h: float, body: Color, acc: Color, a: float) -> void:
@@ -106,24 +106,24 @@ func _mud_hump(w: float, h: float, body: Color, acc: Color, a: float) -> void:
 		Vector2(w * 0.08, -h * 1.38 - rear), Vector2(w * 0.2, -h * 0.85), Vector2(w * 0.05, -h * 0.6)])
 	_ink_poly(hump, acc.darkened(0.25).lerp(body, 0.3))
 	# mud lumps
-	draw_circle(Vector2(-w * 0.2, -h * 1.05), 4.0, body.darkened(0.3))
-	draw_circle(Vector2(-w * 0.02, -h * 1.15), 3.0, body.darkened(0.3))
+	PaintFx.circle(self, Vector2(-w * 0.2, -h * 1.05), 4.0, body.darkened(0.3))
+	PaintFx.circle(self, Vector2(-w * 0.02, -h * 1.15), 3.0, body.darkened(0.3))
 	var reed := Color(String(look.get("reed", "#8a9a4a")))
 	for i in 2:
 		var root := Vector2(-w * 0.2 + i * w * 0.18, -h * 1.35 - rear)
 		for j in 3:
 			var sway := sin(a * 2.0 + i + j * 0.7) * 3.0
 			var tip := root + Vector2((j - 1) * 6.0 + sway, -h * (0.55 + 0.12 * j))
-			draw_line(root, tip, INK, INK_W + 2.0)
-			draw_line(root, tip, reed, 2.0)
+			PaintFx.line(self, root, tip, INK, INK_W + 2.0)
+			PaintFx.line(self, root, tip, reed, 2.0)
 		var head := root + Vector2(sin(a * 2.0 + i) * 3.0, -h * 0.7)
 		draw_set_transform(head, 0.0, Vector2(0.55, 1.0))
-		draw_circle(Vector2.ZERO, 5.5, INK)
-		draw_circle(Vector2.ZERO, 4.0, Color("#5a3a22"))
+		PaintFx.circle(self, Vector2.ZERO, 5.5, INK)
+		PaintFx.circle(self, Vector2.ZERO, 4.0, Color("#5a3a22"))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	# a drip running down the side
 	var d := fmod(a * 0.8, 1.0)
-	draw_circle(Vector2(w * 0.15, -h * (0.9 - 0.5 * d)), 2.5, Color(body.darkened(0.2), 1.0 - d))
+	PaintFx.circle(self, Vector2(w * 0.15, -h * (0.9 - 0.5 * d)), 2.5, Color(body.darkened(0.2), 1.0 - d))
 
 ## Ырка: long thin legs under a body lifted look.lift px (the sprite is lifted).
 func _long_legs(w: float, h: float, body: Color, acc: Color, a: float) -> void:
@@ -137,12 +137,12 @@ func _long_legs(w: float, h: float, body: Color, acc: Color, a: float) -> void:
 		var top := Vector2(x, -lift - 4.0)
 		var knee := Vector2(x + 4.0 + sw * 0.5, -lift * 0.5)
 		var foot := Vector2(x + sw, 0.0)
-		draw_polyline(PackedVector2Array([top, knee, foot]), INK, 6.0)
-		draw_polyline(PackedVector2Array([top, knee, foot]), body.lightened(0.1), 3.0)
+		PaintFx.polyline(self, PackedVector2Array([top, knee, foot]), INK, 6.0)
+		PaintFx.polyline(self, PackedVector2Array([top, knee, foot]), body.lightened(0.1), 3.0)
 	# gaunt ribs over the lifted chest
 	for r in 3:
 		var x := -w * 0.05 + r * 5.0
-		draw_line(Vector2(x, -h * 0.55), Vector2(x - 3.0, -h * 0.4), Color(acc, 0.8), 1.5)
+		PaintFx.line(self, Vector2(x, -h * 0.55), Vector2(x - 3.0, -h * 0.4), Color(acc, 0.8), 1.5)
 
 ## Вьюжница: a wide torn skirt like a fan of snow; it opens in the cast (the telegraph).
 func _fan_skirt(w: float, h: float, acc: Color, a: float) -> void:
@@ -159,9 +159,9 @@ func _fan_skirt(w: float, h: float, acc: Color, a: float) -> void:
 		var side := Vector2(-sin(ang), cos(ang)) * (w * 0.38)
 		var tooth := PackedVector2Array([top + side * 0.3, tip + side * 0.5, tip + Vector2(cos(ang), sin(ang)) * 6.0, tip - side * 0.5, top - side * 0.3])
 		_ink_poly(tooth, acc.lerp(Color.WHITE, 0.25 + 0.25 * (i % 2)), INK_W * 0.6)
-		draw_circle(tip, 2.5, Color(1, 1, 1, 0.85))
+		PaintFx.circle(self, tip, 2.5, Color(1, 1, 1, 0.85))
 	if k > 0.0:
-		draw_arc(top, h * 0.7, PI / 2.0 - spread, PI / 2.0 + spread, 24, Color(1, 1, 1, 0.35 + 0.5 * k), 3.0)
+		PaintFx.arc(self, top, h * 0.7, PI / 2.0 - spread, PI / 2.0 + spread, 24, Color(1, 1, 1, 0.35 + 0.5 * k), 3.0)
 
 ## Блуд: a second pale face on the back of the head (and the taller body of the sheet).
 func _two_faces(w: float, h: float, acc: Color) -> void:
@@ -171,13 +171,13 @@ func _two_faces(w: float, h: float, acc: Color) -> void:
 	for f: float in [-1.0]:
 		var c := Vector2(f * w * float(look.get("face_dx", 0.3)), -h * float(look.get("face_y", 1.0)))
 		draw_set_transform(c, 0.0, Vector2(0.8, 1.0))
-		draw_circle(Vector2.ZERO, 8.5, INK)
-		draw_circle(Vector2.ZERO, 7.0, acc)
+		PaintFx.circle(self, Vector2.ZERO, 8.5, INK)
+		PaintFx.circle(self, Vector2.ZERO, 7.0, acc)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		var fx := f * 2.5
-		draw_circle(c + Vector2(-2.5 + fx * 0.4, -1.5), 1.8, eye)
-		draw_circle(c + Vector2(2.5 + fx * 0.4, -1.5), 1.8, eye)
-		draw_line(c + Vector2(-3.0, 3.5), c + Vector2(3.0, 3.5), INK, 1.5)
+		PaintFx.circle(self, c + Vector2(-2.5 + fx * 0.4, -1.5), 1.8, eye)
+		PaintFx.circle(self, c + Vector2(2.5 + fx * 0.4, -1.5), 1.8, eye)
+		PaintFx.line(self, c + Vector2(-3.0, 3.5), c + Vector2(3.0, 3.5), INK, 1.5)
 
 ## Вештица: long hair trailing behind the body, waving.
 func _hair(w: float, h: float, a: float) -> void:
@@ -189,17 +189,17 @@ func _hair(w: float, h: float, a: float) -> void:
 		for i in 7:
 			var u := float(i) / 6.0
 			pts.append(root + Vector2(-u * w * 1.1 * trail, (s - 2) * 3.0 + u * h * 0.5 + sin(a * 5.0 + u * 5.0 + s) * 5.0 * u))
-		draw_polyline(pts, INK, 5.0)
-		draw_polyline(pts, col.lightened(0.08 * s), 2.5)
+		PaintFx.polyline(self, pts, INK, 5.0)
+		PaintFx.polyline(self, pts, col.lightened(0.08 * s), 2.5)
 
 ## Знаменосец: a tall ragged banner on a pole over the shield.
 func _banner(w: float, h: float, acc: Color, a: float) -> void:
 	var cloth := Color(String(look.get("cloth", "#1c1622")))
 	var px := w * 0.55
 	var top := Vector2(px, -h * 1.75)
-	draw_line(Vector2(px, -h * 0.2), top, INK, 6.0)
-	draw_line(Vector2(px, -h * 0.2), top, Color("#6a5a3a"), 3.0)
-	draw_circle(top, 4.0, Color(String(enemy.stats.get("shield_rim", "#c9b88a"))))
+	PaintFx.line(self, Vector2(px, -h * 0.2), top, INK, 6.0)
+	PaintFx.line(self, Vector2(px, -h * 0.2), top, Color("#6a5a3a"), 3.0)
+	PaintFx.circle(self, top, 4.0, Color(String(enemy.stats.get("shield_rim", "#c9b88a"))))
 	# The cloth hangs from the pole at x 0: no extra point beside it (a point on
 	# the top edge's first segment leaves a polygon that cannot be triangulated).
 	var flag := PackedVector2Array()
@@ -212,8 +212,8 @@ func _banner(w: float, h: float, acc: Color, a: float) -> void:
 		var rag := (8.0 if i % 2 == 0 else 0.0)
 		flag.append(top + Vector2(-u * w * 0.9, h * 0.5 + rag + sin(a * 3.0 + u * 4.0) * 3.0 * u))
 	_ink_poly(flag, cloth)
-	draw_polyline(flag, Color(String(enemy.stats.get("shield_rim", "#c9b88a")), 0.7), 1.5)
+	PaintFx.polyline(self, flag, Color(String(enemy.stats.get("shield_rim", "#c9b88a")), 0.7), 1.5)
 	# the host's sign: a pale ring with a bar on the cloth
 	var mid := top + Vector2(-w * 0.45, h * 0.28)
-	draw_arc(mid, 7.0, 0.0, TAU, 16, acc.lightened(0.5), 2.5)
-	draw_line(mid + Vector2(0, -9), mid + Vector2(0, 9), acc.lightened(0.5), 2.0)
+	PaintFx.arc(self, mid, 7.0, 0.0, TAU, 16, acc.lightened(0.5), 2.5)
+	PaintFx.line(self, mid + Vector2(0, -9), mid + Vector2(0, 9), acc.lightened(0.5), 2.0)

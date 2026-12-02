@@ -72,6 +72,7 @@ var _grow: float = 0.0
 var _opt: Vector2 = OPT
 
 func _ready() -> void:
+	add_to_group(&"dialogue_box")  # the boss bar steps aside (RB-19 / RM-56)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	size = Vector2(1920, 1080)
 	input = ChoiceInput.make(Tune.f("screen_input_lock"))

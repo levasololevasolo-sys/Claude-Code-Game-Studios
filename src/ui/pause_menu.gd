@@ -141,6 +141,8 @@ func ask_quit() -> void:
 	var l := Label.new()
 	l.text = Loc.t(CONFIRM_TEXT)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # UX-18: long translations wrap
+	l.custom_minimum_size = Vector2(600, 0)
 	l.add_theme_color_override("font_color", Color("#e0c27a"))
 	confirm_box.add_child(l)
 	var yes := Button.new()

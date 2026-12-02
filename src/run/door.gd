@@ -52,6 +52,8 @@ const PAD: Vector2 = WorldText.BOARD_PAD
 const PLATE_MIN_W: float = 220.0
 ## Safe zone kept from the screen edges, px.
 const SAFE: float = 64.0
+## The top-left HUD block (Flare wheel, hp bar, coals, weapon card) in screen px.
+const HUD_CORNER: Rect2 = Rect2(0.0, 0.0, 470.0, 172.0)
 ## Vertical step when two plates overlap, px.
 const STACK_STEP: float = 36.0
 ## Gap a plate keeps from the corner minimap, px.
@@ -286,7 +288,10 @@ func _screen_plate(font: Font, text_y: float, lines: Array[Dictionary], hs: Arra
 	hs.append_array(_measure_hs)
 	var at := get_global_transform_with_canvas() * Vector2(0, text_y)
 	var r := plate_rect(at.x, at.y, plate_size(ws, hs), get_viewport_rect().size)
-	return clear_of(r, Minimap.covered(get_tree()), get_viewport_rect().size)  # owner bug 2026-12-02: the lair sign under the minimap
+	r = clear_of(r, Minimap.covered(get_tree()), get_viewport_rect().size)  # owner bug 2026-12-02: the lair sign under the minimap
+	# Visual audit 2026-12-02: nor over the hero's corner of the HUD (Flare
+	# wheel, hp bar, weapon card): signs of left doors sat on the hp bar.
+	return clear_of(r, HUD_CORNER, get_viewport_rect().size)
 
 ## Plate `r` moved off the screen area `block` (the corner minimap; Rect2() =
 ## none): straight under it (the door stays under its sign, and the top band

@@ -75,20 +75,20 @@ func _draw() -> void:
 	# Squat clay block with a round head; straw tufts at the shoulders.
 	var body := PackedVector2Array([Vector2(-w / 2 - 2, 0), Vector2(-w / 2, -h * 0.7), Vector2(-w * 0.3, -h * 0.8),
 		Vector2(w * 0.3, -h * 0.8), Vector2(w / 2, -h * 0.7), Vector2(w / 2 + 2, 0)])
-	draw_colored_polygon(body, outline)
+	PaintFx.colored_polygon(self, body, outline)
 	var inner := PackedVector2Array()
 	for p in body:
 		inner.append(p * 0.92 + Vector2(0, -1))
-	draw_colored_polygon(inner, c)
+	PaintFx.colored_polygon(self, inner, c)
 	if not head_off:
-		draw_circle(Vector2(0, -h * 0.88), w * 0.33 + 2, outline)
-		draw_circle(Vector2(0, -h * 0.88), w * 0.33, c)
+		PaintFx.circle(self, Vector2(0, -h * 0.88), w * 0.33 + 2, outline)
+		PaintFx.circle(self, Vector2(0, -h * 0.88), w * 0.33, c)
 	# Cracks and straw.
-	draw_line(Vector2(-6, -h * 0.6), Vector2(2, -h * 0.4), c.darkened(0.45), 2.0)
-	draw_line(Vector2(2, -h * 0.4), Vector2(-2, -h * 0.22), c.darkened(0.45), 2.0)
+	PaintFx.line(self, Vector2(-6, -h * 0.6), Vector2(2, -h * 0.4), c.darkened(0.45), 2.0)
+	PaintFx.line(self, Vector2(2, -h * 0.4), Vector2(-2, -h * 0.22), c.darkened(0.45), 2.0)
 	var straw := Color(String(stats.straw))
 	for i in 3:
-		draw_line(Vector2(-w * 0.35, -h * 0.78), Vector2(-w * 0.55 - i * 3, -h * 0.9 + i * 5), straw, 2.0)
+		PaintFx.line(self, Vector2(-w * 0.35, -h * 0.78), Vector2(-w * 0.55 - i * 3, -h * 0.9 + i * 5), straw, 2.0)
 	# Club arm: down and forward when walking, over the head in the wind-up, out in the swing.
 	var root := Vector2(w * 0.25, -h * 0.72)
 	var club := Color(String(stats.club))
@@ -102,14 +102,14 @@ func _draw() -> void:
 		elif st == "swing":
 			hand = Vector2(w * 0.5 + stat("reach") * 0.4, -h * 0.55)
 			tip = Vector2(w * 0.5 + stat("reach"), -h * 0.45)
-		draw_line(root, hand, outline, 9.0)
-		draw_line(root, hand, c.darkened(0.15), 6.0)
-		draw_line(hand, tip, outline, 13.0)
-		draw_line(hand, tip, club, 9.0)
+		PaintFx.line(self, root, hand, outline, 9.0)
+		PaintFx.line(self, root, hand, c.darkened(0.15), 6.0)
+		PaintFx.line(self, hand, tip, outline, 13.0)
+		PaintFx.line(self, hand, tip, club, 9.0)
 		if st == "wind":
 			_draw_glow(tip, 26.0, Color("#c2502a"), 0.9)
 	else:
-		draw_line(root, root + Vector2(5, 9), c.darkened(0.25), 7.0)
+		PaintFx.line(self, root, root + Vector2(5, 9), c.darkened(0.25), 7.0)
 	_draw_windup_outline(body)
 	var eye_k := 3.5 if st == "wind" else 2.5
 	_draw_eyes(Vector2(-4, -h * 0.9), Vector2(5, -h * 0.9), eye_k, face)

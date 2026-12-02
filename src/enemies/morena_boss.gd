@@ -463,7 +463,7 @@ func _draw_phase_fx() -> void:
 	if phase == 2 and not dead:
 		# her shadow (only the real one has it)
 		_fx.draw_set_transform(Vector2(position.x, g - 2.0), 0.0, Vector2(1.0, 0.22))
-		_fx.draw_circle(Vector2.ZERO, w * 0.7, Color(0, 0, 0, 0.55))
+		PaintFx.circle(_fx, Vector2.ZERO, w * 0.7, Color(0, 0, 0, 0.55))
 		_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		for d in decoys:
 			var at := Vector2(float(d.x), position.y)
@@ -476,19 +476,19 @@ func _draw_phase_fx() -> void:
 					var ang := float(d.get("ang", 0.0))
 					var len := stat("breath_len")
 					var half := stat("breath_half")
-					_fx.draw_colored_polygon(PackedVector2Array([m, m + Vector2.from_angle(ang - half) * len, m + Vector2.from_angle(ang + half) * len]), Color(0.8, 0.95, 1.0, 0.35))
+					PaintFx.colored_polygon(_fx, PackedVector2Array([m, m + Vector2.from_angle(ang - half) * len, m + Vector2.from_angle(ang + half) * len]), Color(0.8, 0.95, 1.0, 0.35))
 			if float(d.flash) > 0.0:
 				var k := float(d.flash) / 0.6
 				for i in 8:
 					var a := TAU * i / 8.0
-					_fx.draw_line(at + Vector2(0, -h * 0.5), at + Vector2(0, -h * 0.5) + Vector2.from_angle(a) * (40.0 + 80.0 * (1.0 - k)), Color(0.85, 0.95, 1.0, k), 4.0)
+					PaintFx.line(_fx, at + Vector2(0, -h * 0.5), at + Vector2(0, -h * 0.5) + Vector2.from_angle(a) * (40.0 + 80.0 * (1.0 - k)), Color(0.85, 0.95, 1.0, k), 4.0)
 	if phase >= 3:
 		var v := get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect() if is_inside_tree() and get_viewport() else Rect2(0, g - 640.0, 1280, 720)
 		# blowing snow, toward the wind
 		for i in 40:
 			var sx := fposmod(i * 97.0 + anim * 520.0 * wind_dir, v.size.x) + v.position.x
 			var sy := v.position.y + fposmod(i * 53.0 + anim * 60.0, v.size.y)
-			_fx.draw_line(Vector2(sx, sy), Vector2(sx - wind_dir * 26.0, sy - 3.0), Color(1, 1, 1, 0.55), 2.0)
+			PaintFx.line(_fx, Vector2(sx, sy), Vector2(sx - wind_dir * 26.0, sy - 3.0), Color(1, 1, 1, 0.55), 2.0)
 		for i in braziers.size():
 			var b := braziers[i]
 			var bx := float(b.x)
@@ -500,44 +500,44 @@ func _draw_phase_fx() -> void:
 				else:
 					_braz.draw_lower(_fx, "brazier", "lit", 0, Vector2(bx, g), rim, Color(0.72, 0.8, 0.95))
 			else:
-				_fx.draw_colored_polygon(PackedVector2Array([Vector2(bx - 26, g - 50), Vector2(bx + 26, g - 50), Vector2(bx + 14, g), Vector2(bx - 14, g)]), Color("#3a3036"))
-				_fx.draw_polyline(PackedVector2Array([Vector2(bx - 26, g - 50), Vector2(bx + 26, g - 50), Vector2(bx + 14, g), Vector2(bx - 14, g), Vector2(bx - 26, g - 50)]), Color(0.02, 0.02, 0.04), 4.0)
+				PaintFx.colored_polygon(_fx, PackedVector2Array([Vector2(bx - 26, g - 50), Vector2(bx + 26, g - 50), Vector2(bx + 14, g), Vector2(bx - 14, g)]), Color("#3a3036"))
+				PaintFx.polyline(_fx, PackedVector2Array([Vector2(bx - 26, g - 50), Vector2(bx + 26, g - 50), Vector2(bx + 14, g), Vector2(bx - 14, g), Vector2(bx - 26, g - 50)]), Color(0.02, 0.02, 0.04), 4.0)
 				if bool(b.lit):
 					for f in 3:
 						var fh := 40.0 + 14.0 * sin(anim * 11.0 + f * 2.0)
-						_fx.draw_colored_polygon(PackedVector2Array([Vector2(bx - 18 + f * 12, g - 50), Vector2(bx - 12 + f * 12, g - 50 - fh), Vector2(bx - 6 + f * 12, g - 50)]), Color(1.0, 0.6 + f * 0.12, 0.15, 0.9))
+						PaintFx.colored_polygon(_fx, PackedVector2Array([Vector2(bx - 18 + f * 12, g - 50), Vector2(bx - 12 + f * 12, g - 50 - fh), Vector2(bx - 6 + f * 12, g - 50)]), Color(1.0, 0.6 + f * 0.12, 0.15, 0.9))
 			if bool(b.lit):
-				_fx.draw_arc(Vector2(bx, g - rim * 0.6), stat("p3_brazier_r"), PI, TAU, 32, Color(1.0, 0.7, 0.3, 0.35), 3.0)
+				PaintFx.arc(_fx, Vector2(bx, g - rim * 0.6), stat("p3_brazier_r"), PI, TAU, 32, Color(1.0, 0.7, 0.3, 0.35), 3.0)
 			else:
 				if _braz:
 					_draw_ice_cap(bx, g - rim)
 				else:
-					_fx.draw_rect(Rect2(bx - 22, g - 56, 44, 8), Color(0.85, 0.95, 1.0))
+					PaintFx.rect(_fx, Rect2(bx - 22, g - 56, 44, 8), Color(0.85, 0.95, 1.0))
 				var need := int(stat("p3_relight_hits")) - int(b.hits)
 				_fx.draw_string(UiFont.get_font(), Vector2(bx - 30, g - rim - 20), Loc.t("удар ×%d") % need, HORIZONTAL_ALIGNMENT_CENTER, 60, UiFont.px(14), Color(1.0, 0.85, 0.5))
 			if i == douse_i:
 				var th := threat_col(douse_t)
-				_fx.draw_dashed_line(mouth(), Vector2(bx, g - rim), th, 4.0, 12.0)
-				_fx.draw_arc(Vector2(bx, g - rim + 10.0), 34.0, 0.0, TAU, 24, th, 4.0)
+				PaintFx.dashed_line(_fx, mouth(), Vector2(bx, g - rim), th, 4.0, 12.0)
+				PaintFx.arc(_fx, Vector2(bx, g - rim + 10.0), 34.0, 0.0, TAU, 24, th, 4.0)
 		# the hero's cold meter
 		var p := hero()
 		if p and not p.dead and not in_stage():
 			var at2 := p.position + Vector2(-30, -Player.H - 26.0)
-			_fx.draw_rect(Rect2(at2, Vector2(60, 7)), Color(0, 0, 0, 0.7))
-			_fx.draw_rect(Rect2(at2, Vector2(60 * cold, 7)), Color(0.6, 0.85, 1.0).lerp(Color.WHITE, cold))
-			_fx.draw_rect(Rect2(at2, Vector2(60, 7)), Color(0.02, 0.02, 0.04), false, 2.0)
+			PaintFx.rect(_fx, Rect2(at2, Vector2(60, 7)), Color(0, 0, 0, 0.7))
+			PaintFx.rect(_fx, Rect2(at2, Vector2(60 * cold, 7)), Color(0.6, 0.85, 1.0).lerp(Color.WHITE, cold))
+			PaintFx.rect(_fx, Rect2(at2, Vector2(60, 7)), Color(0.02, 0.02, 0.04), false, 2.0)
 
 ## Ice over a doused brazier's bowl (rim line at `rim_y`): a lumpy dome with
 ## icicles hanging over the lip, pale ice with the ink outline, like the snow on
 ## the drawn rim. Points from ice_cap_points().
 func _draw_ice_cap(bx: float, rim_y: float) -> void:
 	var pts := ice_cap_points(bx, rim_y)
-	_fx.draw_colored_polygon(pts, Color(0.84, 0.93, 1.0))
+	PaintFx.colored_polygon(_fx, pts, Color(0.84, 0.93, 1.0))
 	var ring := pts.duplicate()
 	ring.append(pts[0])
-	_fx.draw_polyline(ring, Color(0.055, 0.04, 0.03), 2.5)
+	PaintFx.polyline(_fx, ring, Color(0.055, 0.04, 0.03), 2.5)
 	# a glint along the dome
-	_fx.draw_line(Vector2(bx - 12, rim_y - 5), Vector2(bx - 3, rim_y - 7), Color(1, 1, 1, 0.9), 2.0)
+	PaintFx.line(_fx, Vector2(bx - 12, rim_y - 5), Vector2(bx - 3, rim_y - 7), Color(1, 1, 1, 0.9), 2.0)
 
 ## Outline of the ice cap, clockwise from its left end. Pure (deterministic):
 ## a dome 28 px wide each side and up to 9 px high with three lumps, the lip
@@ -702,26 +702,26 @@ func _draw_figure(cv: CanvasItem, c: Color, alpha: float, state: String, tm: flo
 	var robe := _robe()
 	for i in robe.size():
 		robe[i] += at
-	cv.draw_colored_polygon(robe, Color(c, alpha))
-	cv.draw_polyline(robe + PackedVector2Array([robe[0]]), Color(Color(String(stats.robe_edge)), 0.9 * alpha), 2.0)
+	PaintFx.colored_polygon(cv, robe, Color(c, alpha))
+	PaintFx.polyline(cv, robe + PackedVector2Array([robe[0]]), Color(Color(String(stats.robe_edge)), 0.9 * alpha), 2.0)
 	# frost hem trailing under her: she floats
 	for i in 5:
 		var hx := -w * 0.4 + i * w * 0.2
-		cv.draw_line(at + Vector2(hx, 0), at + Vector2(hx + sin(tm * 2.0 + i) * 6.0, 18.0 + (i % 2) * 10.0), Color(Color(String(stats.crown)), 0.4 * alpha), 3.0)
+		PaintFx.line(cv, at + Vector2(hx, 0), at + Vector2(hx + sin(tm * 2.0 + i) * 6.0, 18.0 + (i % 2) * 10.0), Color(Color(String(stats.crown)), 0.4 * alpha), 3.0)
 	var head := at + Vector2(0, -h * 0.86)
-	cv.draw_circle(head, 15.0, Color(Color(String(stats.face)), alpha))
+	PaintFx.circle(cv, head, 15.0, Color(Color(String(stats.face)), alpha))
 	# icicle crown, symmetric
 	var crown := Color(String(stats.crown))
 	for i in 7:
 		var cx := -18.0 + i * 6.0
 		var tall := 14.0 + (12.0 if i == 3 else (6.0 if i == 2 or i == 4 else 0.0))
-		cv.draw_colored_polygon(PackedVector2Array([head + Vector2(cx - 3.0, -10.0), head + Vector2(cx, -10.0 - tall), head + Vector2(cx + 3.0, -10.0)]), Color(crown, alpha))
+		PaintFx.colored_polygon(cv, PackedVector2Array([head + Vector2(cx - 3.0, -10.0), head + Vector2(cx, -10.0 - tall), head + Vector2(cx + 3.0, -10.0)]), Color(crown, alpha))
 	var eye := Color(String(stats.rage_eye)) if ph >= 2 else Color(String(stats.eye))
 	if not dead:
-		cv.draw_circle(head + Vector2(-6, 0), 3.5, Color(eye, alpha))
-		cv.draw_circle(head + Vector2(6, 0), 3.5, Color(eye, alpha))
+		PaintFx.circle(cv, head + Vector2(-6, 0), 3.5, Color(eye, alpha))
+		PaintFx.circle(cv, head + Vector2(6, 0), 3.5, Color(eye, alpha))
 	if state == "breath_w" or state == "breath":
-		cv.draw_circle(head + Vector2(w * 0.2, 8.0), 5.0, Color(crown, 0.8 * alpha))
+		PaintFx.circle(cv, head + Vector2(w * 0.2, 8.0), 5.0, Color(crown, 0.8 * alpha))
 	# the sickle: raised in the wind-ups, swung low in the sweep
 	var sh := at + Vector2(w * 0.22, -h * 0.62)
 	var hand: Vector2
@@ -731,9 +731,9 @@ func _draw_figure(cv: CanvasItem, c: Color, alpha: float, state: String, tm: flo
 		hand = sh + Vector2(110.0, 50.0)
 	else:
 		hand = sh + Vector2(30.0, 60.0 + sin(tm * 1.4) * 6.0)
-	cv.draw_line(sh, hand, Color(c.lightened(0.25), alpha), 6.0)
+	PaintFx.line(cv, sh, hand, Color(c.lightened(0.25), alpha), 6.0)
 	var blade := Color(String(stats.sickle))
-	cv.draw_arc(hand + Vector2(18.0, 0), 22.0, PI * 0.9, PI * 2.1, 14, Color(blade, alpha), 5.0)
+	PaintFx.arc(cv, hand + Vector2(18.0, 0), 22.0, PI * 0.9, PI * 2.1, 14, Color(blade, alpha), 5.0)
 
 ## Hazards, pillars, cones and shadows, world space, above the room.
 func _draw_fx() -> void:
@@ -751,9 +751,9 @@ func _draw_fx() -> void:
 			continue
 		var poly := PackedVector2Array([Vector2(x - pw, ground), Vector2(x - pw * 0.8, ground - ph * 0.8), Vector2(x - pw * 0.2, ground - ph),
 			Vector2(x + pw * 0.5, ground - ph * 0.85), Vector2(x + pw, ground)])
-		_fx.draw_colored_polygon(poly, Color(Color("#5f86b0"), 0.92))
-		_fx.draw_polyline(poly + PackedVector2Array([poly[0]]), Color("#e8f6ff"), 2.0)
-		_fx.draw_line(Vector2(x - pw * 0.3, ground - 10.0), Vector2(x - pw * 0.1, ground - ph * 0.9), Color(1, 1, 1, 0.6), 3.0)
+		PaintFx.colored_polygon(_fx, poly, Color(Color("#5f86b0"), 0.92))
+		PaintFx.polyline(_fx, poly + PackedVector2Array([poly[0]]), Color("#e8f6ff"), 2.0)
+		PaintFx.line(_fx, Vector2(x - pw * 0.3, ground - 10.0), Vector2(x - pw * 0.1, ground - ph * 0.9), Color(1, 1, 1, 0.6), 3.0)
 	if not dead and (st == "breath_w" or st == "breath"):
 		var o := mouth()
 		var len := stat("breath_len")
@@ -765,37 +765,37 @@ func _draw_fx() -> void:
 		if st == "breath_w":
 			var k := 1.0 - clampf(t / maxf(stat("breath_wind"), 0.01), 0.0, 1.0)
 			var th := LairBoss.threat_col(t)
-			_fx.draw_colored_polygon(pts, Color(th, LairBoss.zone_fill(k)))
-			_fx.draw_polyline(pts + PackedVector2Array([o]), Color(0.03, 0.0, 0.0, 0.9), 7.0)
-			_fx.draw_polyline(pts + PackedVector2Array([o]), th, 4.0)
+			PaintFx.colored_polygon(_fx, pts, Color(th, LairBoss.zone_fill(k)))
+			PaintFx.polyline(_fx, pts + PackedVector2Array([o]), Color(0.03, 0.0, 0.0, 0.9), 7.0)
+			PaintFx.polyline(_fx, pts + PackedVector2Array([o]), th, 4.0)
 		elif _draw_breath_art(o, len, half):
 			pass
 		else:
-			_fx.draw_colored_polygon(pts, Color(Color("#e8f6ff"), 0.55))
+			PaintFx.colored_polygon(_fx, pts, Color(Color("#e8f6ff"), 0.55))
 			for i in 7:
 				var dir2 := Vector2.from_angle(breath_ang - half + 2.0 * half * fmod(anim * 3.0 + i * 0.37, 1.0))
 				var r0 := fmod(anim * 900.0 + i * 140.0, len)
-				_fx.draw_line(o + dir2 * r0, o + dir2 * minf(r0 + 60.0, len), ice, 3.0)
-			_fx.draw_polyline(pts + PackedVector2Array([o]), Color(ice, 0.9), 2.0)
+				PaintFx.line(_fx, o + dir2 * r0, o + dir2 * minf(r0 + 60.0, len), ice, 3.0)
+			PaintFx.polyline(_fx, pts + PackedVector2Array([o]), Color(ice, 0.9), 2.0)
 	if not dead and (st == "dive_w" or st == "dive"):
 		var k2 := 1.0 if st == "dive" else 1.0 - clampf(t / maxf(stat("dive_wind"), 0.01), 0.0, 1.0)
-		_fx.draw_colored_polygon(Room._oval(Vector2(dive_x, ground - 2.0), 40.0 + 30.0 * k2, 9.0), Color(threat, LairBoss.zone_fill(k2)))
-		_fx.draw_arc(Vector2(dive_x, ground - 2.0), 46.0 + 30.0 * k2, PI, TAU, 16, Color(0.03, 0.0, 0.0, 0.9), 7.0)
-		_fx.draw_arc(Vector2(dive_x, ground - 2.0), 46.0 + 30.0 * k2, PI, TAU, 16, LairBoss.threat_col(t if st == "dive_w" else 0.0), 4.0)
+		PaintFx.colored_polygon(_fx, Room._oval(Vector2(dive_x, ground - 2.0), 40.0 + 30.0 * k2, 9.0), Color(threat, LairBoss.zone_fill(k2)))
+		PaintFx.arc(_fx, Vector2(dive_x, ground - 2.0), 46.0 + 30.0 * k2, PI, TAU, 16, Color(0.03, 0.0, 0.0, 0.9), 7.0)
+		PaintFx.arc(_fx, Vector2(dive_x, ground - 2.0), 46.0 + 30.0 * k2, PI, TAU, 16, LairBoss.threat_col(t if st == "dive_w" else 0.0), 4.0)
 	if not dead and (st == "scythe_w" or st == "scythe"):
 		var cc := position + Vector2(0, -h * 0.5)
 		var r := stat("scythe_r")
 		var a0 := -PI / 2.0 if face > 0 else PI / 2.0
 		if st == "scythe_w":
-			_fx.draw_arc(cc, r, a0, a0 + PI * face, 24, Color(0.03, 0.0, 0.0, 0.9), 7.0)
-			_fx.draw_arc(cc, r, a0, a0 + PI * face, 24, LairBoss.threat_col(t), 4.0)
+			PaintFx.arc(_fx, cc, r, a0, a0 + PI * face, 24, Color(0.03, 0.0, 0.0, 0.9), 7.0)
+			PaintFx.arc(_fx, cc, r, a0, a0 + PI * face, 24, LairBoss.threat_col(t), 4.0)
 		else:
 			var ar := BossFx.row(fx_id(), fxn("arc"))
 			var ak := 1.0 - clampf(t / maxf(stat("scythe_time"), 0.01), 0.0, 1.0)
 			if not BossFx.draw(_fx, fx_id(), fxn("arc"), BossFx.frame_k(ar, "", ak), cc + Vector2(face * r * 0.25, 0.0),
 					r * 1.7, 0.0, face < 0, BossFx.MID):
-				_fx.draw_arc(cc, r, a0, a0 + PI * face, 24, Color("#f3f8ff"), 14.0)
-				_fx.draw_arc(cc, r - 10.0, a0, a0 + PI * face, 24, Color(ice, 0.8), 6.0)
+				PaintFx.arc(_fx, cc, r, a0, a0 + PI * face, 24, Color("#f3f8ff"), 14.0)
+				PaintFx.arc(_fx, cc, r - 10.0, a0, a0 + PI * face, 24, Color(ice, 0.8), 6.0)
 	var warn := stat("spear_warn")
 	for hz: Dictionary in hazards:
 		var hx := float(hz.x)
@@ -809,16 +809,16 @@ func _draw_fx() -> void:
 					continue
 				if tt < warn:
 					var k3 := tt / warn
-					_fx.draw_colored_polygon(Room._oval(Vector2(hx, ground - 2.0), sw * (0.5 + 0.6 * k3), 7.0), Color(LairBoss.threat_col(warn - tt), LairBoss.zone_fill(k3) + 0.3))
-					_fx.draw_colored_polygon(PackedVector2Array([Vector2(hx - 10.0, top), Vector2(hx, top + 46.0), Vector2(hx + 10.0, top)]), Color(ice, 0.5 + 0.5 * k3))
-					_fx.draw_line(Vector2(hx, top + 50.0), Vector2(hx, ground), Color(threat, 0.3 + 0.4 * k3), 3.0)
+					PaintFx.colored_polygon(_fx, Room._oval(Vector2(hx, ground - 2.0), sw * (0.5 + 0.6 * k3), 7.0), Color(LairBoss.threat_col(warn - tt), LairBoss.zone_fill(k3) + 0.3))
+					PaintFx.colored_polygon(_fx, PackedVector2Array([Vector2(hx - 10.0, top), Vector2(hx, top + 46.0), Vector2(hx + 10.0, top)]), Color(ice, 0.5 + 0.5 * k3))
+					PaintFx.line(_fx, Vector2(hx, top + 50.0), Vector2(hx, ground), Color(threat, 0.3 + 0.4 * k3), 3.0)
 				else:
 					var k4 := clampf((tt - warn) / float(hz.get("act", stat("spear_act"))), 0.0, 1.0)
 					var tip := lerpf(top + 46.0, ground, minf(k4 * 2.5, 1.0))
 					if _draw_spear_art(hx, tip, k4, ground):
 						continue
-					_fx.draw_colored_polygon(PackedVector2Array([Vector2(hx - sw * 0.4, tip - 90.0), Vector2(hx, tip), Vector2(hx + sw * 0.4, tip - 90.0)]), Color("#e8f6ff"))
-					_fx.draw_polyline(PackedVector2Array([Vector2(hx - sw * 0.4, tip - 90.0), Vector2(hx, tip), Vector2(hx + sw * 0.4, tip - 90.0)]), ice, 2.0)
+					PaintFx.colored_polygon(_fx, PackedVector2Array([Vector2(hx - sw * 0.4, tip - 90.0), Vector2(hx, tip), Vector2(hx + sw * 0.4, tip - 90.0)]), Color("#e8f6ff"))
+					PaintFx.polyline(_fx, PackedVector2Array([Vector2(hx - sw * 0.4, tip - 90.0), Vector2(hx, tip), Vector2(hx + sw * 0.4, tip - 90.0)]), ice, 2.0)
 			"clone":
 				var k5 := clampf(float(hz.t) / maxf(float(hz.warn), 0.01), 0.0, 1.0)
 				var skin := get_node_or_null("ArtSkin") as DrawnEnemyVisual
@@ -830,9 +830,9 @@ func _draw_fx() -> void:
 				var cc2 := Vector2(hx, float(hz.y) - h * 0.5)
 				var r2 := stat("scythe_r") * stat("mirror_r_k")
 				if not hz.hit:
-					_fx.draw_circle(cc2, r2, Color(threat, LairBoss.zone_fill(k5) * 0.5))
-					_fx.draw_arc(cc2, r2, 0.0, TAU, 32, Color(0.03, 0.0, 0.0, 0.9), 7.0)
-				_fx.draw_arc(cc2, r2, 0.0, TAU, 32, LairBoss.threat_col(float(hz.warn) - float(hz.t)) if not hz.hit else Color("#f3f8ff"), 4.0 if not hz.hit else 12.0)
+					PaintFx.circle(_fx, cc2, r2, Color(threat, LairBoss.zone_fill(k5) * 0.5))
+					PaintFx.arc(_fx, cc2, r2, 0.0, TAU, 32, Color(0.03, 0.0, 0.0, 0.9), 7.0)
+				PaintFx.arc(_fx, cc2, r2, 0.0, TAU, 32, LairBoss.threat_col(float(hz.warn) - float(hz.t)) if not hz.hit else Color("#f3f8ff"), 4.0 if not hz.hit else 12.0)
 
 ## The painted breath stretched along the cone from the mouth (its strip runs
 ## from the cell's left edge to the right). False when there is no art.
@@ -1160,7 +1160,7 @@ func _draw_stage_fx(c: CanvasItem) -> void:
 		var th := threat_col(t)
 		for x in forest_xs(hx, int(nvv("spears", 6)), nvv("spacing", 200.0), room_w, stat("spear_edge")):
 			var top := stat("spear_top")
-			c.draw_colored_polygon(PackedVector2Array([Vector2(x - 12.0, top), Vector2(x, top + 52.0), Vector2(x + 12.0, top)]), Color(th, 0.85))
+			PaintFx.colored_polygon(c, PackedVector2Array([Vector2(x - 12.0, top), Vector2(x, top + 52.0), Vector2(x + 12.0, top)]), Color(th, 0.85))
 	# the inhale (dashed cone, it tracks him) and the breath (filled cone)
 	if st == "nv_inhale" or st == "nv_breath" or (st == "nv_w" and id == "kos_n2_morena"):
 		var o := mouth()
@@ -1174,22 +1174,22 @@ func _draw_stage_fx(c: CanvasItem) -> void:
 			pts.append(o + Vector2.from_angle(breath_ang - half + 2.0 * half * i / 8.0) * len)
 		pts.append(o)
 		if st == "nv_breath":
-			c.draw_colored_polygon(pts, Color(Color("#e8f6ff"), 0.5))
+			PaintFx.colored_polygon(c, pts, Color(Color("#e8f6ff"), 0.5))
 			for i in 7:
 				var d2 := Vector2.from_angle(breath_ang - half + 2.0 * half * fmod(anim * 3.0 + i * 0.37, 1.0))
 				var r0 := fmod(anim * 900.0 + i * 140.0, len)
-				c.draw_line(o + d2 * r0, o + d2 * minf(r0 + 60.0, len), ice, 3.0)
-			c.draw_polyline(pts, Color(ice, 0.9), 2.0)
+				PaintFx.line(c, o + d2 * r0, o + d2 * minf(r0 + 60.0, len), ice, 3.0)
+			PaintFx.polyline(c, pts, Color(ice, 0.9), 2.0)
 		else:
 			var th2 := threat_col(t)
 			for i in pts.size() - 1:
-				c.draw_dashed_line(pts[i], pts[i + 1], ink, 8.0, 16.0)
-				c.draw_dashed_line(pts[i], pts[i + 1], th2, 4.0, 16.0)
+				PaintFx.dashed_line(c, pts[i], pts[i + 1], ink, 8.0, 16.0)
+				PaintFx.dashed_line(c, pts[i], pts[i + 1], th2, 4.0, 16.0)
 	# pillars of Ледяной лес: a thaw ring on each shows how long it stands
 	for pl in nv_pillars:
 		var k := clampf(float(pl.t) / maxf(nvv("pillar_time", 6.0), 0.1), 0.0, 1.0)
 		var top2 := Vector2(float(pl.x), g - stat("pillar_h") - 18.0)
-		c.draw_arc(top2, 14.0, -PI * 0.5, -PI * 0.5 + TAU * k, 20, Color(glow, 0.9), 4.0)
+		PaintFx.arc(c, top2, 14.0, -PI * 0.5, -PI * 0.5 + TAU * k, 20, Color(glow, 0.9), 4.0)
 	# ice doubles: her figure in ice and the low band each will sweep
 	for hz in nv_hz:
 		var x := float(hz.x)
@@ -1206,12 +1206,12 @@ func _draw_stage_fx(c: CanvasItem) -> void:
 				var band := Rect2(x - float(hz.r), g - float(hz.bh), float(hz.r) * 2.0, float(hz.bh))
 				if not bool(hz.hit):
 					var th3 := threat_col(float(hz.warn) - float(hz.t))
-					c.draw_rect(band, Color(th3, zone_fill(k5) * 0.8))
-					c.draw_rect(band, ink, false, 7.0)
-					c.draw_rect(band, th3, false, 4.0)
+					PaintFx.rect(c, band, Color(th3, zone_fill(k5) * 0.8))
+					PaintFx.rect(c, band, ink, false, 7.0)
+					PaintFx.rect(c, band, th3, false, 4.0)
 				else:
-					c.draw_rect(band, Color(Color("#f3f8ff"), 0.55))
-					c.draw_line(Vector2(band.position.x, g - float(hz.bh) * 0.5), Vector2(band.end.x, g - float(hz.bh) * 0.5), Color.WHITE, 10.0)
+					PaintFx.rect(c, band, Color(Color("#f3f8ff"), 0.55))
+					PaintFx.line(c, Vector2(band.position.x, g - float(hz.bh) * 0.5), Vector2(band.end.x, g - float(hz.bh) * 0.5), Color.WHITE, 10.0)
 			"nv_ice":
 				var tt := float(hz.t)
 				var warn := float(hz.warn)
@@ -1219,49 +1219,49 @@ func _draw_stage_fx(c: CanvasItem) -> void:
 				if tt < warn:
 					var k6 := tt / warn
 					var th4 := threat_col(warn - tt)
-					c.draw_colored_polygon(Room._oval(Vector2(x, g - 2.0), hw * (0.6 + 0.6 * k6), 7.0), Color(th4, zone_fill(k6) + 0.3))
-					c.draw_line(Vector2(x - hw, g - 3.0), Vector2(x + hw, g - 3.0), th4, 4.0)
+					PaintFx.colored_polygon(c, Room._oval(Vector2(x, g - 2.0), hw * (0.6 + 0.6 * k6), 7.0), Color(th4, zone_fill(k6) + 0.3))
+					PaintFx.line(c, Vector2(x - hw, g - 3.0), Vector2(x + hw, g - 3.0), th4, 4.0)
 				else:
 					var up := clampf((tt - warn) / 0.08, 0.0, 1.0) * float(hz.bh)
 					var sp := PackedVector2Array([Vector2(x - hw, g), Vector2(x - hw * 0.3, g - up * 0.7), Vector2(x, g - up), Vector2(x + hw * 0.35, g - up * 0.6), Vector2(x + hw, g)])
-					c.draw_colored_polygon(sp, Color("#e8f6ff"))
+					PaintFx.colored_polygon(c, sp, Color("#e8f6ff"))
 					sp.append(sp[0])
-					c.draw_polyline(sp, Color(0.05, 0.1, 0.2), 3.0)
+					PaintFx.polyline(c, sp, Color(0.05, 0.1, 0.2), 3.0)
 			"nv_bone":
 				var at2 := Vector2(x, float(hz.y))
 				var bone := Color("#e8dcc0")
 				if float(hz.t) < float(hz.warn):
 					var th5 := threat_col(float(hz.warn) - float(hz.t))
-					c.draw_dashed_line(at2, at2 + Vector2(int(hz.dir) * 260.0, 0), th5, 4.0, 14.0)
-					c.draw_circle(at2, 12.0, th5)
+					PaintFx.dashed_line(c, at2, at2 + Vector2(int(hz.dir) * 260.0, 0), th5, 4.0, 14.0)
+					PaintFx.circle(c, at2, 12.0, th5)
 				elif float(hz.t) >= 0.0:
 					var tip := at2 + Vector2(int(hz.dir) * 40.0, 0)
 					var tail := at2 - Vector2(int(hz.dir) * 40.0, 0)
-					c.draw_line(tail, tip, ink, 12.0)
-					c.draw_line(tail, tip, bone, 7.0)
-					c.draw_colored_polygon(PackedVector2Array([tip + Vector2(int(hz.dir) * 16.0, 0), tip + Vector2(0, -9), tip + Vector2(0, 9)]), bone)
+					PaintFx.line(c, tail, tip, ink, 12.0)
+					PaintFx.line(c, tail, tip, bone, 7.0)
+					PaintFx.colored_polygon(c, PackedVector2Array([tip + Vector2(int(hz.dir) * 16.0, 0), tip + Vector2(0, -9), tip + Vector2(0, 9)]), bone)
 	# the dive shadow: tracks him, then locks (threat colour)
 	if st == "nv_rise" or st == "nv_dive":
 		var rr := nvv("dive_r", 110.0)
 		var k7 := 1.0 if st == "nv_dive" else 1.0 - clampf(t / maxf(nv_wind(nvv("rise", stat("dive_wind"))), 0.01), 0.0, 1.0)
 		var th6 := threat_col(t if st == "nv_rise" else 0.0)
-		c.draw_colored_polygon(Room._oval(Vector2(nv_x, g - 2.0), rr * (0.5 + 0.5 * k7), 12.0), Color(th6, zone_fill(k7)))
-		c.draw_arc(Vector2(nv_x, g - 2.0), rr, PI, TAU, 20, ink, 7.0)
-		c.draw_arc(Vector2(nv_x, g - 2.0), rr, PI, TAU, 20, th6, 4.0)
+		PaintFx.colored_polygon(c, Room._oval(Vector2(nv_x, g - 2.0), rr * (0.5 + 0.5 * k7), 12.0), Color(th6, zone_fill(k7)))
+		PaintFx.arc(c, Vector2(nv_x, g - 2.0), rr, PI, TAU, 20, ink, 7.0)
+		PaintFx.arc(c, Vector2(nv_x, g - 2.0), rr, PI, TAU, 20, th6, 4.0)
 	# Обруч стужи: the scythe ring glows and the lane of the next glide shows
 	if (st == "nv_w" and id == "morena_n_frost_ring") or st == "nv_glide_w":
 		var th7 := threat_col(t)
 		var cc := position + Vector2(0, -h * 0.5)
-		c.draw_arc(cc, nvv("r", 250.0) * 0.6, 0.0, TAU, 40, ink, 9.0)
-		c.draw_arc(cc, nvv("r", 250.0) * 0.6, anim * 3.0, anim * 3.0 + TAU * 0.8, 40, th7, 5.0)
+		PaintFx.arc(c, cc, nvv("r", 250.0) * 0.6, 0.0, TAU, 40, ink, 9.0)
+		PaintFx.arc(c, cc, nvv("r", 250.0) * 0.6, anim * 3.0, anim * 3.0 + TAU * 0.8, 40, th7, 5.0)
 		var goal := glide_goal(position.x, hero_pos().x, nvv("r", 250.0), room_w, stat("spear_edge") + w * 0.5)
 		var lane := Rect2(minf(position.x, goal), g - nvv("band", 110.0), absf(goal - position.x), nvv("band", 110.0))
-		c.draw_rect(lane, Color(th7, 0.16))
-		c.draw_rect(lane, th7, false, 3.0)
+		PaintFx.rect(c, lane, Color(th7, 0.16))
+		PaintFx.rect(c, lane, th7, false, 3.0)
 	if st == "nv_glide":
 		for i in 6:
 			var sx := position.x - nv_dir * (30.0 + i * 34.0)
-			c.draw_line(Vector2(sx, g - 30.0 - i * 10.0), Vector2(sx - nv_dir * 50.0, g - 30.0 - i * 10.0), Color(ice, 0.7 - i * 0.1), 4.0)
+			PaintFx.line(c, Vector2(sx, g - 30.0 - i * 10.0), Vector2(sx - nv_dir * 50.0, g - 30.0 - i * 10.0), Color(ice, 0.7 - i * 0.1), 4.0)
 	if st == "nv_stuck" or st == "nv_spent" or st == "nv_stagger":
 		var pk := 0.6 + 0.4 * sin(anim * 8.0)
-		c.draw_arc(center(), w * 0.9, 0.0, TAU, 32, Color(1.0, 0.95, 0.5, 0.6 * pk), 5.0)
+		PaintFx.arc(c, center(), w * 0.9, 0.0, TAU, 32, Color(1.0, 0.95, 0.5, 0.6 * pk), 5.0)

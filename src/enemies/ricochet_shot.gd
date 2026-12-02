@@ -27,7 +27,7 @@ func step(dt: float) -> void:
 
 func _draw() -> void:
 	var d := vel.normalized() if vel.length_squared() > 1.0 else Vector2.RIGHT
-	draw_line(-d * 26.0, d * 6.0, Color(0.05, 0.03, 0.02), 6.0)
-	draw_line(-d * 24.0, d * 4.0, Color(color, 0.95), 3.0)
-	draw_circle(d * 6.0, 4.0, Color(1, 1, 1))
-	draw_circle(Vector2.ZERO, Tune.f("shot_glow_r") * 0.6, Color(color, 0.15))
+	PaintFx.line(self, -d * 26.0, d * 6.0, Color(0.05, 0.03, 0.02), 6.0)
+	PaintFx.line(self, -d * 24.0, d * 4.0, Color(color, 0.95), 3.0)
+	PaintFx.circle(self, d * 6.0, 4.0, Color(1, 1, 1))
+	PaintFx.circle(self, Vector2.ZERO, Tune.f("shot_glow_r") * 0.6, Color(color, 0.15))

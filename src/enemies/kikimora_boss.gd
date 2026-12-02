@@ -336,23 +336,23 @@ func _draw_fx() -> void:
 			for i in 3:
 				var k := fmod(anim * 1.5 + i / 3.0, 1.0)
 				_fx.draw_set_transform(Vector2(rip_x, wy), 0.0, Vector2(1.0, 0.3))
-				_fx.draw_arc(Vector2.ZERO, 20.0 + 50.0 * k, 0.0, TAU, 24, Color(0.75, 1.0, 0.6, 0.8 * (1.0 - k)), 4.0)
+				PaintFx.arc(_fx, Vector2.ZERO, 20.0 + 50.0 * k, 0.0, TAU, 24, Color(0.75, 1.0, 0.6, 0.8 * (1.0 - k)), 4.0)
 				_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		_fx.draw_circle(Vector2(rip_x + 8.0, wy - 6.0), 6.0, eye)
+		PaintFx.circle(_fx, Vector2(rip_x + 8.0, wy - 6.0), 6.0, eye)
 		if st == "surface_w":
 			var th := threat_col(t)
 			var r := stat("p2_grab_r")
 			var kk := 1.0 - clampf(t / maxf(stat("p2_mark_t"), 0.01), 0.0, 1.0)
 			_fx.draw_set_transform(Vector2(rip_x, wy), 0.0, Vector2(1.0, 0.3))
-			_fx.draw_circle(Vector2.ZERO, r * (0.4 + 0.6 * kk), Color(th, zone_fill(kk)))
-			_fx.draw_arc(Vector2.ZERO, r, 0.0, TAU, 32, th, 10.0)
+			PaintFx.circle(_fx, Vector2.ZERO, r * (0.4 + 0.6 * kk), Color(th, zone_fill(kk)))
+			PaintFx.arc(_fx, Vector2.ZERO, r, 0.0, TAU, 32, th, 10.0)
 			_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-			_fx.draw_rect(Rect2(rip_x - r, g - stat("p2_reach"), r * 2.0, stat("p2_reach") - water), Color(th, 0.12))
+			PaintFx.rect(_fx, Rect2(rip_x - r, g - stat("p2_reach"), r * 2.0, stat("p2_reach") - water), Color(th, 0.12))
 	# phase 3: her threads to the vault, the strands and the drop shadow
 	if phase >= 3 and not dead and st in ["hang", "climb", "strand_w", "drop_w"]:
 		var vt := position.y - 400.0
 		for i in 3:
-			_fx.draw_line(Vector2(position.x - 20.0 + i * 20.0, vt), Vector2(position.x - 10.0 + i * 10.0, position.y + 10.0), Color(0.85, 0.95, 0.8, 0.7), 2.0)
+			PaintFx.line(_fx, Vector2(position.x - 20.0 + i * 20.0, vt), Vector2(position.x - 10.0 + i * 10.0, position.y + 10.0), Color(0.85, 0.95, 0.8, 0.7), 2.0)
 	for hz: Dictionary in hazards:
 		if hz.kind != "strand":
 			continue
@@ -362,29 +362,29 @@ func _draw_fx() -> void:
 		if float(hz.t) < warn:
 			var th2 := threat_col(warn - float(hz.t))
 			var k2 := float(hz.t) / warn
-			_fx.draw_line(Vector2(position.x, top), Vector2(x, g), Color(th2, 0.35 + 0.5 * k2), 2.0 + 3.0 * k2)
-			_fx.draw_circle(Vector2(x, g - 4.0), 8.0 + 8.0 * k2, Color(th2, 0.7))
+			PaintFx.line(_fx, Vector2(position.x, top), Vector2(x, g), Color(th2, 0.35 + 0.5 * k2), 2.0 + 3.0 * k2)
+			PaintFx.circle(_fx, Vector2(x, g - 4.0), 8.0 + 8.0 * k2, Color(th2, 0.7))
 		else:
 			var k3 := clampf((float(hz.t) - warn) / stat("p3_cut_t"), 0.0, 1.0)
 			var cy := lerpf(top, g, k3)
 			var cx := lerpf(position.x, x, k3)
-			_fx.draw_line(Vector2(position.x, top), Vector2(x, g), Color(0.9, 1.0, 0.8, 0.9), 3.0)
+			PaintFx.line(_fx, Vector2(position.x, top), Vector2(x, g), Color(0.9, 1.0, 0.8, 0.9), 3.0)
 			# the spindle slides down the thread (the painted one when there is art)
 			var dir := Vector2(x, g) - Vector2(position.x, top)
 			if not BossFx.draw_shot(_fx, fx_id(), "spindle", BossFx.frame_loop(BossFx.row(fx_id(), "spindle"), "fly", anim),
 					Vector2(cx, cy), 64.0, dir.angle(), false, BossFx.MID, dir.normalized() * 600.0, BossFx.shot_hue(fx_id(), "spindle"), anim):
-				_fx.draw_circle(Vector2(cx, cy), 16.0, Color(0.8, 1.0, 0.5, 0.9))
-				_fx.draw_circle(Vector2(cx, cy), 8.0, Color.WHITE)
+				PaintFx.circle(_fx, Vector2(cx, cy), 16.0, Color(0.8, 1.0, 0.5, 0.9))
+				PaintFx.circle(_fx, Vector2(cx, cy), 8.0, Color.WHITE)
 	if st == "drop_w":
 		var th3 := threat_col(t)
 		var kk2 := 1.0 - clampf(t / maxf(stat("p3_drop_warn"), 0.01), 0.0, 1.0)
 		_fx.draw_set_transform(Vector2(position.x, g - 4.0), 0.0, Vector2(1.0, 0.25))
-		_fx.draw_circle(Vector2.ZERO, stat("p3_drop_r") * (0.5 + 0.5 * kk2), Color(th3, zone_fill(kk2)))
-		_fx.draw_arc(Vector2.ZERO, stat("p3_drop_r"), 0.0, TAU, 28, th3, 12.0)
+		PaintFx.circle(_fx, Vector2.ZERO, stat("p3_drop_r") * (0.5 + 0.5 * kk2), Color(th3, zone_fill(kk2)))
+		PaintFx.arc(_fx, Vector2.ZERO, stat("p3_drop_r"), 0.0, TAU, 28, th3, 12.0)
 		_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if st in ["open", "down"]:
 		var pk := 0.6 + 0.4 * sin(anim * 8.0)
-		_fx.draw_arc(center(), w * 0.9, 0.0, TAU, 32, Color(1.0, 0.95, 0.5, 0.5 * pk), 4.0)
+		PaintFx.arc(_fx, center(), w * 0.9, 0.0, TAU, 32, Color(1.0, 0.95, 0.5, 0.5 * pk), 4.0)
 
 # ---------------- Навья стадия «Омутница» ----------------
 
@@ -505,8 +505,8 @@ func _draw_stage_fx(c: CanvasItem) -> void:
 		for i in 60:
 			var a := i * 0.32 + anim * 4.0
 			pts.append(Vector2(cos(a), sin(a)) * (12.0 + i * 4.2))
-		c.draw_polyline(pts, Color(0.02, 0.04, 0.03, 0.85), 10.0)
-		c.draw_polyline(pts, th, 5.0)
+		PaintFx.polyline(c, pts, Color(0.02, 0.04, 0.03, 0.85), 10.0)
+		PaintFx.polyline(c, pts, th, 5.0)
 		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	# Частокол: kudel threads glow at both edges in the wind-up
 	if st == "nv_w" and id == "kik_n_reeds":
@@ -516,8 +516,8 @@ func _draw_stage_fx(c: CanvasItem) -> void:
 		for x: float in [edge + 10.0, rx - edge - 10.0]:
 			for j in 3:
 				var ox := (j - 1) * 14.0 + sin(anim * 5.0 + j) * 4.0
-				c.draw_line(Vector2(x + ox, stat("pend_top")), Vector2(x + ox, g), Color(0.02, 0.02, 0.02, 0.8), 6.0)
-				c.draw_line(Vector2(x + ox, stat("pend_top")), Vector2(x + ox, g), th2, 3.0)
+				PaintFx.line(c, Vector2(x + ox, stat("pend_top")), Vector2(x + ox, g), Color(0.02, 0.02, 0.02, 0.8), 6.0)
+				PaintFx.line(c, Vector2(x + ox, stat("pend_top")), Vector2(x + ox, g), th2, 3.0)
 	# Утянуть: the ripple hunting the hero, white once it locks, the burst column
 	if st == "nv_w" and id == "kik_n_drown":
 		var locked := t <= maxf(nvv("lock"), stat("min_windup"))
@@ -525,14 +525,14 @@ func _draw_stage_fx(c: CanvasItem) -> void:
 		for i in 3:
 			var k := fmod(anim * 1.5 + i / 3.0, 1.0)
 			c.draw_set_transform(Vector2(rip_x, g - 4.0), 0.0, Vector2(1.0, 0.3))
-			c.draw_arc(Vector2.ZERO, 20.0 + 50.0 * k, 0.0, TAU, 24, Color(th3, 0.85 * (1.0 - k)), 5.0)
+			PaintFx.arc(c, Vector2.ZERO, 20.0 + 50.0 * k, 0.0, TAU, 24, Color(th3, 0.85 * (1.0 - k)), 5.0)
 			c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		if locked:
 			var bw := nvv("burst_w")
 			var r := Rect2(rip_x - bw / 2.0, g - nvv("burst_h"), bw, nvv("burst_h"))
-			c.draw_rect(r, Color(th3, 0.3))
-			c.draw_rect(r, Color(0.02, 0.02, 0.02, 0.9), false, 7.0)
-			c.draw_rect(r, th3, false, 4.0)
+			PaintFx.rect(c, r, Color(th3, 0.3))
+			PaintFx.rect(c, r, Color(0.02, 0.02, 0.02, 0.9), false, 7.0)
+			PaintFx.rect(c, r, th3, false, 4.0)
 	if st == "nv_stuck":
 		var pk := 0.6 + 0.4 * sin(anim * 8.0)
-		c.draw_arc(center(), w * 0.9, 0.0, TAU, 32, Color(1.0, 0.95, 0.5, 0.6 * pk), 5.0)
+		PaintFx.arc(c, center(), w * 0.9, 0.0, TAU, 32, Color(1.0, 0.95, 0.5, 0.6 * pk), 5.0)

@@ -37,11 +37,22 @@ func _physics_process(dt: float) -> void:
 		queue_free()
 	queue_redraw()
 
+## The painted knot (PC art, visual audit 2026-12-02).
+const KNOT_TEX: String = "res://assets/art/props/soul_knot.png"
+var _knot_tex: Texture2D
+
 func _draw() -> void:
 	var c := Vector2(0, -34 + sin(_t * 2.2) * 4.0)
-	draw_circle(c, 40.0, Color(EMBER, 0.10 + 0.05 * sin(_t * 3.0)))
+	PaintFx.circle(self, c, 40.0, Color(EMBER, 0.10 + 0.05 * sin(_t * 3.0)))
 	# The knot: three thread loops round a centre (a «вузол» of the towel ornament).
-	for pass_i in 2:
+	# Visual audit 2026-12-02: the painted knot when the art is there.
+	if ResourceLoader.exists(KNOT_TEX):
+		if _knot_tex == null:
+			_knot_tex = load(KNOT_TEX) as Texture2D
+		draw_set_transform(c, sin(_t * 0.8) * 0.15, Vector2.ONE * (1.0 + 0.04 * sin(_t * 3.0)))
+		draw_texture_rect(_knot_tex, Rect2(-34, -34, 68, 68), false)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	for pass_i in (0 if _knot_tex else 2):
 		var col := INK if pass_i == 0 else THREAD
 		var wdt := 9.0 if pass_i == 0 else 4.5
 		for k in 3:
@@ -51,17 +62,17 @@ func _draw() -> void:
 				var u := float(s) / 16.0 * TAU
 				var r := 15.0 * sin(u * 0.5)
 				pts.append(c + Vector2(cos(a + u * 0.5), sin(a + u * 0.5)) * r * 1.6)
-			draw_polyline(pts, col, wdt, true)
-		draw_circle(c, 6.0 if pass_i == 0 else 4.0, col)
+			PaintFx.polyline(self, pts, col, wdt, true)
+		PaintFx.circle(self, c, 6.0 if pass_i == 0 else 4.0, col)
 	# Loose tail of the thread down to the ground.
-	draw_polyline(PackedVector2Array([c + Vector2(0, 6), c + Vector2(6, 18), Vector2(-4, 0)]), INK, 7.0, true)
-	draw_polyline(PackedVector2Array([c + Vector2(0, 6), c + Vector2(6, 18), Vector2(-4, 0)]), THREAD, 3.0, true)
+	PaintFx.polyline(self, PackedVector2Array([c + Vector2(0, 6), c + Vector2(6, 18), Vector2(-4, 0)]), INK, 7.0, true)
+	PaintFx.polyline(self, PackedVector2Array([c + Vector2(0, 6), c + Vector2(6, 18), Vector2(-4, 0)]), THREAD, 3.0, true)
 	# Ember sparks caught in the thread.
 	for i in mini(6, maxi(1, embers / 5 + 1)):
 		var a := _t * 1.3 + i * 1.05
 		var sp := c + Vector2(cos(a), sin(a * 1.3)) * 22.0
-		draw_circle(sp, 3.5, INK)
-		draw_circle(sp, 2.2, EMBER)
+		PaintFx.circle(self, sp, 3.5, INK)
+		PaintFx.circle(self, sp, 2.2, EMBER)
 	# While the guard stands its tag carries the knot line (one label stack per
 	# enemy, QA 2026-11-29 r2 grudge-guard); here only the refusal shows, low.
 	if guarded():

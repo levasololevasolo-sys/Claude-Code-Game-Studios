@@ -26,6 +26,11 @@ var selected: int = 0
 var input: ChoiceInput
 var _t: float = 0.0
 var _tex: Texture2D
+var _pic: Texture2D
+var _boxes: Dictionary = {}
+
+const PANEL_BIG: String = "res://assets/art/ui/panel_big.webp"
+const PANEL_CARD: String = "res://assets/art/ui/panel_card.webp"
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -102,10 +107,18 @@ func _draw() -> void:
 	draw_string(UiFont.title(), Vector2(0, 120), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, size.x, UiFont.px(50), Color("#e8dcc0"))
 	# the character panel
 	var pr := Rect2(150, 200, 520, 760)
-	draw_rect(pr.grow(8.0), INK)
-	draw_rect(pr, MOON)
-	draw_rect(pr.grow(-14.0), Color(MOON_HI, 0.5), false, 3.0)
-	_draw_character(pr)
+	# Visual audit 2026-12-02: the painted carved frame (ui panel_big), the
+	# flat navy box only when the skin is missing.
+	var frame := _box(PANEL_BIG, 40.0)
+	if frame:
+		draw_rect(pr, MOON)
+		_draw_character(pr)
+		draw_style_box(frame, pr.grow(22.0))
+	else:
+		draw_rect(pr.grow(8.0), INK)
+		draw_rect(pr, MOON)
+		draw_rect(pr.grow(-14.0), Color(MOON_HI, 0.5), false, 3.0)
+		_draw_character(pr)
 	draw_multiline_string(font, Vector2(OPT_X, 250), Loc.t(String(event.get("text", ""))), HORIZONTAL_ALIGNMENT_LEFT, OPT.x, UiFont.px(30), 6, Color(0.92, 0.9, 0.84))
 	var hint := Loc.t("Enter / E / A / щелчок — выбрать") if _options().size() == 1 else Loc.t("← → / крестовина или 1–%d · Enter / E / A / щелчок — выбрать" % _options().size())
 	draw_string(font, Vector2(OPT_X, 490), hint, HORIZONTAL_ALIGNMENT_LEFT, OPT.x, UiFont.px(22), Color(0.7, 0.7, 0.75))
@@ -116,10 +129,17 @@ func _draw() -> void:
 func _draw_option(font: Font, r: Rect2, o: Dictionary, i: int) -> void:
 	var sel := i == selected
 	var ok := open(i)
-	draw_rect(r.grow(6.0), INK)
-	draw_rect(r, MOON.lerp(MOON_HI, 0.3) if sel and ok else MOON)
-	if sel:
-		draw_rect(r.grow(-8.0), Color("#ffd27a", 0.9 if ok else 0.4), false, 3.0)
+	var card := _box(PANEL_CARD, 30.0)
+	if card:
+		card.modulate_color = Color(1.25, 1.15, 1.0) if sel and ok else (Color(0.8, 0.8, 0.85) if not ok else Color.WHITE)
+		draw_style_box(card, r.grow(6.0))
+		if sel:
+			PaintFx.rect(self, r.grow(-10.0), Color("#ffd27a", 0.85 if ok else 0.4), false, 4.0)
+	else:
+		draw_rect(r.grow(6.0), INK)
+		draw_rect(r, MOON.lerp(MOON_HI, 0.3) if sel and ok else MOON)
+		if sel:
+			draw_rect(r.grow(-8.0), Color("#ffd27a", 0.9 if ok else 0.4), false, 3.0)
 	var a := 1.0 if ok else 0.45
 	var cost := int((o.get("cost", {}) as Dictionary).get("embers", 0))
 	var label := "%d. %s" % [i + 1, Loc.t(String(o.get("label", "")))]
@@ -133,6 +153,8 @@ func _draw_option(font: Font, r: Rect2, o: Dictionary, i: int) -> void:
 ## The character: a tinted drawn NPC frame, else a procedural ink figure.
 func _draw_character(pr: Rect2) -> void:
 	var art: Dictionary = event.get("art", {})
+	if _draw_pic(pr, String(art.get("pic", ""))):
+		return
 	var npc := String(art.get("npc", ""))
 	if npc != "" and _draw_npc(pr, npc, Color(String(art.get("tint", "#ffffff")))):
 		return
@@ -156,6 +178,32 @@ func _draw_character(pr: Rect2) -> void:
 			_bath(c, body, trim)
 		_:
 			_figure(c, body, trim, bob)
+
+## The painted scene of the meeting (meetings.json art.pic), cropped to fill
+## `pr`. False when it has none: the NPC frame or the ink figure stand in.
+func _draw_pic(pr: Rect2, path: String) -> bool:
+	if path == "" or not ResourceLoader.exists(path):
+		return false
+	if _pic == null:
+		_pic = load(path) as Texture2D
+	var tw := float(_pic.get_width())
+	var th := float(_pic.get_height())
+	var k := maxf(pr.size.x / tw, pr.size.y / th)
+	var src := Rect2(Vector2((tw - pr.size.x / k) * 0.5, (th - pr.size.y / k) * 0.5), pr.size / k)
+	draw_texture_rect_region(_pic, pr, src)
+	return true
+
+## A 9-slice of a painted ui panel, null when the file is missing.
+func _box(path: String, margin: float) -> StyleBoxTexture:
+	if not _boxes.has(path):
+		var sb: StyleBoxTexture = null
+		if ResourceLoader.exists(path):
+			sb = StyleBoxTexture.new()
+			sb.texture = load(path)
+			sb.set_texture_margin_all(margin)
+			sb.draw_center = path != PANEL_BIG
+		_boxes[path] = sb
+	return _boxes[path]
 
 ## First idle frame of a Застава NPC sheet, tinted. False when it has no art.
 func _draw_npc(pr: Rect2, id: String, tint: Color) -> bool:

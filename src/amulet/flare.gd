@@ -269,13 +269,17 @@ func _draw() -> void:
 		"ring":
 			var k := clampf(t / maxf(_r_raw("fx_time"), 0.01), 0.0, 1.0)
 			var r := _r("radius")
-			draw_circle(Vector2.ZERO, r * (0.3 + 0.7 * k), Color(LIGHT, 0.35 * (1.0 - k)))
+			PaintFx.circle(self, Vector2.ZERO, r * (0.3 + 0.7 * k), Color(LIGHT, 0.35 * (1.0 - k)))
 			InkStroke.ring(self, Vector2.ZERO, r * (0.3 + 0.7 * k), Color(LIGHT, 1.0 - k), 10.0 * (1.0 - k) + 2.0, get_instance_id() % 100000)
 		"beam":
 			var k := clampf(t / maxf(_r_raw("fx_time"), 0.01), 0.0, 1.0)
 			var b := Rect2(beam.position - position, beam.size)
-			draw_rect(b, Color(LIGHT, 0.45 * (1.0 - k)))
-			draw_rect(b.grow_individual(0, -b.size.y * 0.35, 0, -b.size.y * 0.35), Color(1, 1, 1, 0.9 * (1.0 - k)))
+			# RX-41 (visual-audit 2026-12-02): a painted brush stroke of light
+			# (ragged edges, soft ends), not two flat rectangles.
+			if not PaintFx.band(self, b.grow_individual(0, b.size.y * 0.25, 0, b.size.y * 0.25), Color(LIGHT, 0.5 * (1.0 - k))):
+				PaintFx.rect(self, b, Color(LIGHT, 0.45 * (1.0 - k)))
+			if not PaintFx.band(self, b.grow_individual(0, -b.size.y * 0.3, 0, -b.size.y * 0.3), Color(1, 1, 1, 0.75 * (1.0 - k))):
+				PaintFx.rect(self, b.grow_individual(0, -b.size.y * 0.35, 0, -b.size.y * 0.35), Color(1, 1, 1, 0.9 * (1.0 - k)))
 		"wave":
 			var fade := clampf(1.0 - t / maxf(_r_raw("time") * size, 0.01), 0.0, 1.0)
 			var h := _r("h")
@@ -283,23 +287,25 @@ func _draw() -> void:
 				var x: float = fronts[i] - position.x
 				var dir := -1.0 if i == 0 else 1.0
 				var y := surf.y - position.y
-				draw_colored_polygon(PackedVector2Array([Vector2(x - dir * 70.0, y), Vector2(x, y - h), Vector2(x + dir * 12.0, y)]),
-					Color(LIGHT, 0.85 * fade))
-				draw_line(Vector2(_wave_origin() - position.x, y - 2), Vector2(x, y - 2), Color(LIGHT, 0.3 * fade), 4.0)
+				# RX-46: the crest is a painted column of light leaning on its front
+				if not PaintFx.band(self, Rect2(minf(x - dir * 70.0, x + dir * 12.0), y - h, 82.0, h), Color(LIGHT, 0.85 * fade), "fx_column", dir < 0.0):
+					PaintFx.colored_polygon(self, PackedVector2Array([Vector2(x - dir * 70.0, y), Vector2(x, y - h), Vector2(x + dir * 12.0, y)]),
+						Color(LIGHT, 0.85 * fade))
+				PaintFx.line(self, Vector2(_wave_origin() - position.x, y - 2), Vector2(x, y - 2), Color(LIGHT, 0.3 * fade), 4.0)
 		"knot":
 			var pulse := 0.5 + 0.5 * sin(t * 12.0)
 			match knot_state:
 				"lie", "armed":
 					var a := 0.5 if knot_state == "lie" else 0.8 + 0.2 * pulse
-					draw_arc(Vector2(0, -6), 26.0, 0.0, TAU, 24, Color(LIGHT, a), 4.0)
-					draw_line(Vector2(-20, -26), Vector2(20, 14), Color(LIGHT, a), 3.0)
-					draw_line(Vector2(20, -26), Vector2(-20, 14), Color(LIGHT, a), 3.0)
-					draw_arc(Vector2(0, -6), _r_raw("trigger"), 0.0, TAU, 40, Color(LIGHT, 0.15), 2.0)
+					PaintFx.arc(self, Vector2(0, -6), 26.0, 0.0, TAU, 24, Color(LIGHT, a), 4.0)
+					PaintFx.line(self, Vector2(-20, -26), Vector2(20, 14), Color(LIGHT, a), 3.0)
+					PaintFx.line(self, Vector2(20, -26), Vector2(-20, 14), Color(LIGHT, a), 3.0)
+					PaintFx.arc(self, Vector2(0, -6), _r_raw("trigger"), 0.0, TAU, 40, Color(LIGHT, 0.15), 2.0)
 				"pull":
 					var k := pull_t / maxf(_r_raw("pull_time"), 0.01)
-					draw_arc(Vector2(0, -20), _r("pull_r") * (1.0 - k), 0.0, TAU, 48, Color(LIGHT, 0.7), 4.0)
-					draw_circle(Vector2(0, -20), 30.0 + 20.0 * k, Color(LIGHT, 0.6))
+					PaintFx.arc(self, Vector2(0, -20), _r("pull_r") * (1.0 - k), 0.0, TAU, 48, Color(LIGHT, 0.7), 4.0)
+					PaintFx.circle(self, Vector2(0, -20), 30.0 + 20.0 * k, Color(LIGHT, 0.6))
 				"boom":
 					var k := clampf(boom_t / maxf(_r_raw("fx_time"), 0.01), 0.0, 1.0)
-					draw_circle(Vector2(0, -20), _r("r") * (0.4 + 0.6 * k), Color(LIGHT, 0.4 * (1.0 - k)))
+					PaintFx.circle(self, Vector2(0, -20), _r("r") * (0.4 + 0.6 * k), Color(LIGHT, 0.4 * (1.0 - k)))
 					InkStroke.ring(self, Vector2(0, -20), _r("r") * k, Color(LIGHT, 1.0 - k), 8.0, get_instance_id() % 100000)

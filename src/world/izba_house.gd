@@ -53,6 +53,16 @@ var inside: bool = false
 ## full black.
 var _phase: int = 0
 var _fade_k: float = 0.0
+
+## True while an izba fade is dark anywhere under the tree of `n` (the pause
+## menu waits: the fade layer 90 draws over it, visual audit LY-02).
+static func fading(n: Node) -> bool:
+	if not n.is_inside_tree():
+		return false
+	for h: Node in n.get_tree().get_nodes_in_group(&"izba_house"):
+		if h is IzbaHouse and (h as IzbaHouse)._fade_k > 0.0:
+			return true
+	return false
 var _fade_in: bool = false
 ## Prompt over the door the hero stands at ("" = none).
 var prompt: String = ""
@@ -214,6 +224,7 @@ func _look() -> Dictionary:
 	return data.get("look", {})
 
 func _ready() -> void:
+	add_to_group(&"izba_house")
 	z_index = -1
 	var look := _look()
 	var prefix := room_id.get_slice("_", 0)

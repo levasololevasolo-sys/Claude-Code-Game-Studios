@@ -54,7 +54,7 @@ func _ready() -> void:
 	if hero and hero.visual:
 		_vis_y = hero.visual.position.y
 	var layer := CanvasLayer.new()
-	layer.layer = 60
+	layer.layer = 30  # under the pause menu (50): visual audit LY-03
 	add_child(layer)
 	_label = Label.new()
 	_label.text = Loc.t(line)

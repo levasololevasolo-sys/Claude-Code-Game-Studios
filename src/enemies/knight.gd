@@ -165,6 +165,11 @@ func _draw_art() -> void:
 func _draw_frames() -> void:
 	var anims: Dictionary = _sheets.anims
 	var a := anim_key(st, anims, dead, stun > 0.0)
+	# TD-03 (visual-audit 2026-12-02): hurt and death have no armless sheet;
+	# without the arm the knight keeps its armless idle pose for them, so the
+	# cut arm never comes back.
+	if arm_off and not _frames.has(a + "_bare") and _frames.has("idle_bare") and a in ["hurt", "death"]:
+		a = "idle"
 	var row: Dictionary = anims[a]
 	var tex: Texture2D = _frames.get(a + "_bare", _frames[a]) if arm_off else _frames[a]
 	var cell := Vector2(float(_sheets.cell[0]), float(_sheets.cell[1]))

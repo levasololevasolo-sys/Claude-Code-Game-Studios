@@ -306,6 +306,10 @@ static func show_hint(b: LairBoss) -> void:
 	var text := String(r.get("hint", ""))
 	if text == "":
 		return
+	# One hint at a time (visual audit 2026-12-02: Горыныч's heads each asked
+	# for it, two copies were printed over each other).
+	for old: Node in b.world.get_tree().get_nodes_in_group(FinisherHint.GROUP):
+		old.queue_free()
 	var h := FinisherHint.new()
 	h.text = Loc.t(text)
 	h.life = float(r.get("hint_time", 4.0))
@@ -610,7 +614,13 @@ func _process(_dt: float) -> void:
 	var focus := p.global_position.lerp(_world.to_global(_target()), float(FinisherCine.val(row, "focus", 0.55)))
 	focus.y -= _hh() * float(FinisherCine.val(row, "lift_k", 0.1))
 	var cam := _world.cam
-	cam.global_position = cam.global_position.lerp(focus, k)
+	var at := cam.global_position.lerp(focus, k)
+	# RB-05 / RB-18 / RB-21 (visual-audit 2026-12-02): the lean stays inside
+	# the room's camera bounds like the follow camera, so the zoomed view never
+	# shows the black past the room's top.
+	if _world.cam_follow:
+		at = CameraFollow.clamp_to_bounds(at, _world.cam_follow.live, get_viewport().get_visible_rect().size / cam.zoom)
+	cam.global_position = at
 
 ## The blow: the dissolve material goes on (the boss flashes and recoils
 ## through it), the low boom under the blow's own sound.
@@ -1233,7 +1243,7 @@ func _mb_draw(gy: float, end: float) -> void:
 				var sh := _hh() * 0.32 * k3
 				var bark := Color(_col(2), fade)
 				if sh >= 1.0:  # a flat stump has no area to fill
-					draw_colored_polygon(PackedVector2Array([Vector2(_boss_pos.x - sw * 0.62, gy), Vector2(_boss_pos.x - sw * 0.5, gy - sh),
+					PaintFx.colored_polygon(self, PackedVector2Array([Vector2(_boss_pos.x - sw * 0.62, gy), Vector2(_boss_pos.x - sw * 0.5, gy - sh),
 					Vector2(_boss_pos.x + sw * 0.5, gy - sh), Vector2(_boss_pos.x + sw * 0.62, gy)]), bark)
 				_ellipse(Vector2(_boss_pos.x, gy - sh), sw * 0.5, sw * 0.14, Color(_col(1).lightened(0.25), fade))
 				_ellipse_ring(Vector2(_boss_pos.x, gy - sh), sw * 0.3, sw * 0.08, Color(_col(2), 0.8 * fade), 1.5)
@@ -1241,14 +1251,14 @@ func _mb_draw(gy: float, end: float) -> void:
 				if k4 > 0.0:
 					var base := Vector2(_boss_pos.x + sw * 0.15, gy - sh)
 					var tip := base + Vector2(sin(_anim * 2.0) * 3.0, -_hh() * 0.22 * k4)
-					draw_line(base, tip, Color(_col(0).darkened(0.3), fade), 3.0, true)
+					PaintFx.line(self, base, tip, Color(_col(0).darkened(0.3), fade), 3.0, true)
 					for sgn in [-1.0, 1.0]:
 						var lb := base.lerp(tip, 0.7)
 						var lt := lb + Vector2(sgn * _hh() * 0.09 * k4, -_hh() * 0.04 * k4)
 						var nn := (lt - lb).orthogonal() * 0.35
 						if lb.distance_to(lt) < 4.0:
 							continue  # a leaf of a pixel or two is not drawn: it cannot be triangulated
-						draw_colored_polygon(PackedVector2Array([lb, lb.lerp(lt, 0.5) + nn, lt, lb.lerp(lt, 0.5) - nn]), Color(_col(0), fade))
+						PaintFx.colored_polygon(self, PackedVector2Array([lb, lb.lerp(lt, 0.5) + nn, lt, lb.lerp(lt, 0.5) - nn]), Color(_col(0), fade))
 		"feather":
 			pass
 
@@ -1283,11 +1293,11 @@ func _mb_glow(burst: float, end: float) -> void:
 				var a0 := -PI * 0.4 if _side() > 0.0 else PI * 0.6
 				for i in 3:
 					var rk := fmod(_anim * 1.4 + i / 3.0, 1.0)
-					_glow.draw_arc(beak, hh * (0.1 + 0.6 * rk), a0, a0 + PI * 0.8, 16, Color(_col(3), 0.35 * (1.0 - rk)), 2.0, true)
+					PaintFx.arc(_glow, beak, hh * (0.1 + 0.6 * rk), a0, a0 + PI * 0.8, 16, Color(_col(3), 0.35 * (1.0 - rk)), 2.0, true)
 			elif since >= 0.0 and since < 1.2:
 				for i in 3:
 					var rk2 := clampf(since / 1.2 + i * 0.12, 0.0, 1.0)
-					_glow.draw_arc(beak, hh * (0.3 + 2.2 * rk2), 0.0, TAU, 40, Color(_col(3), 0.4 * (1.0 - rk2)), 3.0 - i, true)
+					PaintFx.arc(_glow, beak, hh * (0.3 + 2.2 * rk2), 0.0, TAU, 40, Color(_col(3), 0.4 * (1.0 - rk2)), 3.0 - i, true)
 
 func _mb_light(out: Array[Vector4], end: float) -> void:
 	var hh := _hh()
@@ -1345,9 +1355,9 @@ func _draw_spring(gy: float, end: float) -> void:
 			pts.append(Vector2(x + w * (1.0 - 0.45 * v) * 0.5 + wob, gy - h * v))
 			cols.append(Color(_col(0), 0.55))
 		draw_polygon(pts, cols)
-		draw_circle(Vector2(x, gy - h), w * 0.32, Color(_col(0), 0.6))
+		PaintFx.circle(self, Vector2(x, gy - h), w * 0.32, Color(_col(0), 0.6))
 		# Light running down the middle of the water.
-		draw_line(Vector2(x - w * 0.08, gy - h * 0.95), Vector2(x - w * 0.12, gy - 4.0), Color(_col(3), 0.45), maxf(2.0, w * 0.06))
+		PaintFx.line(self, Vector2(x - w * 0.08, gy - h * 0.95), Vector2(x - w * 0.12, gy - 4.0), Color(_col(3), 0.45), maxf(2.0, w * 0.06))
 	var pk := _puddle_k()
 	var pa := _puddle_a(end)
 	if pk > 0.0 and pa > 0.0:
@@ -1367,7 +1377,7 @@ func _ellipse(c: Vector2, rx: float, ry: float, col: Color) -> void:
 	for i in 28:
 		var a := TAU * i / 28.0
 		pts.append(c + Vector2(cos(a) * rx, sin(a) * ry))
-	draw_colored_polygon(pts, col)
+	PaintFx.colored_polygon(self, pts, col)
 
 func _ellipse_ring(c: Vector2, rx: float, ry: float, col: Color, wdt: float) -> void:
 	if rx < 2.0:
@@ -1376,7 +1386,7 @@ func _ellipse_ring(c: Vector2, rx: float, ry: float, col: Color, wdt: float) -> 
 	for i in 29:
 		var a := TAU * i / 28.0
 		pts.append(c + Vector2(cos(a) * rx, sin(a) * ry))
-	draw_polyline(pts, col, wdt, true)
+	PaintFx.polyline(self, pts, col, wdt, true)
 
 # ---------------- drawing ----------------
 
@@ -1504,7 +1514,7 @@ func _draw_glow() -> void:
 					var n := (tg - hole).orthogonal().normalized()
 					var w0 := 1.5
 					var w1 := hh * 0.05 * wide
-					_glow.draw_colored_polygon(PackedVector2Array([hole + n * w0, hole - n * w0, tg - n * w1, tg + n * w1]), Color(_col(3), 0.16 * k))
+					PaintFx.colored_polygon(_glow, PackedVector2Array([hole + n * w0, hole - n * w0, tg - n * w1, tg + n * w1]), Color(_col(3), 0.16 * k))
 					_dot(tg, hh * 0.18 * wide, Color(_col(3), 0.18 * k))
 		"stake":
 			if _held == "prop":
@@ -1534,7 +1544,7 @@ func _draw_glow() -> void:
 					var tall := _effigy_h() * (0.22 + 0.1 * sin(ph)) * bk
 					var tip := Vector2(bx + sin(ph * 0.7) * hh * 0.03, base_y - tall)
 					var wv := hh * 0.035 * (1.0 - 0.25 * absf(float(i) - 2.0))
-					_glow.draw_colored_polygon(PackedVector2Array([Vector2(bx - wv, base_y), Vector2(bx, base_y - tall * 0.45) + Vector2(-wv * 0.6, 0), tip,
+					PaintFx.colored_polygon(_glow, PackedVector2Array([Vector2(bx - wv, base_y), Vector2(bx, base_y - tall * 0.45) + Vector2(-wv * 0.6, 0), tip,
 						Vector2(bx, base_y - tall * 0.45) + Vector2(wv * 0.6, 0), Vector2(bx + wv, base_y)]), Color(_col(i % 2), 0.38 * a))
 		"heads":
 			var tf := _torch_flame()
@@ -1585,23 +1595,23 @@ func _draw_parts(glow: bool) -> void:
 		match kind:
 			"spark":
 				var v: Vector2 = pt.v
-				ci.draw_line(p, p - v.normalized() * r * 3.0, Color(c, 0.8 * k), r * 0.7)
+				PaintFx.line(ci, p, p - v.normalized() * r * 3.0, Color(c, 0.8 * k), r * 0.7)
 			"ember":
 				ci.draw_texture_rect(d, Rect2(p - Vector2(r, r) * 1.5, Vector2(r, r) * 3.0), false, Color(c, 0.8 * k))
 			"rain":
-				ci.draw_line(p, p - (pt.v as Vector2).normalized() * 10.0, Color(c, c.a * k), 1.0)
+				PaintFx.line(ci, p, p - (pt.v as Vector2).normalized() * 10.0, Color(c, c.a * k), 1.0)
 			"drop", "chip":
-				ci.draw_circle(p, r * (0.6 + 0.4 * k), Color(c, minf(1.0, k * 2.0)))
+				PaintFx.circle(ci, p, r * (0.6 + 0.4 * k), Color(c, minf(1.0, k * 2.0)))
 			"flake":
-				ci.draw_circle(p, r, Color(c, c.a * minf(1.0, k * 2.0)))
+				PaintFx.circle(ci, p, r, Color(c, c.a * minf(1.0, k * 2.0)))
 			"leaf":
 				# A leaf or a feather: a thin ellipse r long, turning as it falls.
 				var a := float(pt.get("rot", 0.0))
 				var ax := Vector2.from_angle(a) * r
 				var ay := Vector2.from_angle(a + PI * 0.5) * r * 0.32
-				ci.draw_colored_polygon(PackedVector2Array([p - ax, p - ay * 0.8, p + ax, p + ay]), Color(c, c.a * minf(1.0, k * 3.0)))
+				PaintFx.colored_polygon(ci, PackedVector2Array([p - ax, p - ay * 0.8, p + ax, p + ay]), Color(c, c.a * minf(1.0, k * 3.0)))
 			_:
-				ci.draw_circle(p, r * (0.6 + 0.4 * k), Color(c, 0.85 * minf(1.0, k * 2.0)))
+				PaintFx.circle(ci, p, r * (0.6 + 0.4 * k), Color(c, 0.85 * minf(1.0, k * 2.0)))
 
 ## Back layer (behind the hero): Горыныч's torch in the far hand.
 func _draw_back() -> void:
@@ -1625,7 +1635,9 @@ func _draw_ui() -> void:
 	if state != "wait":
 		return
 	var font: Font = UiFont.get_font()
-	var top := _boss_pos + Vector2(0, -_bh() * 0.75 - 30.0)
+	# Visual audit 2026-12-02: under the kneeling boss, on the floor; over its
+	# head the prompt ran into the boss's speech bubble.
+	var top := _boss_pos + Vector2(0, 64.0)
 	if near:
 		var ok := has_item()
 		if ok:
@@ -1650,19 +1662,19 @@ func _draw_screen() -> void:
 	var bh := vs.y * float(row.get("bar_h", 0.11)) * bk
 	# A light colour grade of the scene.
 	var grade := Color(String(row.get("grade", "#000000")))
-	_screen.draw_rect(Rect2(Vector2.ZERO, vs), Color(grade, float(row.get("grade_a", 0.1)) * bk))
+	PaintFx.rect(_screen, Rect2(Vector2.ZERO, vs), Color(grade, float(row.get("grade_a", 0.1)) * bk))
 	# Impact frame: a short warm flash and a few thin lines around the contact only.
 	var ik := 1.0 - clampf(_impact_t / float(row.get("impact_time", 0.12)), 0.0, 1.0)
 	if ik > 0.0:
 		var hit_c := get_viewport().get_canvas_transform() * _impact_at
-		_screen.draw_rect(Rect2(Vector2.ZERO, vs), Color(_col(1), 0.12 * ik))
+		PaintFx.rect(_screen, Rect2(Vector2.ZERO, vs), Color(_col(1), 0.12 * ik))
 		for i in 8:
 			var a := TAU * i / 8.0 + 0.2
 			var r0 := 40.0 + 10.0 * float(i % 2)
-			_screen.draw_line(hit_c + Vector2.from_angle(a) * r0, hit_c + Vector2.from_angle(a) * (r0 + 70.0 * ik), Color(_col(1), 0.35 * ik), 2.0)
+			PaintFx.line(_screen, hit_c + Vector2.from_angle(a) * r0, hit_c + Vector2.from_angle(a) * (r0 + 70.0 * ik), Color(_col(1), 0.35 * ik), 2.0)
 	_draw_cine(vs, beats)
-	_screen.draw_rect(Rect2(0, 0, vs.x, bh), Color.BLACK)
-	_screen.draw_rect(Rect2(0, vs.y - bh, vs.x, bh), Color.BLACK)
+	PaintFx.rect(_screen, Rect2(0, 0, vs.x, bh), Color.BLACK)
+	PaintFx.rect(_screen, Rect2(0, vs.y - bh, vs.x, bh), Color.BLACK)
 	if _freeze_t > 0.0:
 		_draw_freeze(vs)
 	var font: Font = UiFont.get_font()
@@ -1720,24 +1732,24 @@ func _draw_cine(vs: Vector2, beats: Dictionary) -> void:
 			var a := TAU * float(i) / n + lr.randf_range(-0.12, 0.12)
 			var r0 := vs.y * lr.randf_range(0.3, 0.42)
 			var r1 := r0 + vs.y * lr.randf_range(0.25, 0.6)
-			_screen.draw_line(hit_c + Vector2.from_angle(a) * r0, hit_c + Vector2.from_angle(a) * r1, Color(lc, 0.22), lr.randf_range(1.5, 4.0))
+			PaintFx.line(_screen, hit_c + Vector2.from_angle(a) * r0, hit_c + Vector2.from_angle(a) * r1, Color(lc, 0.22), lr.randf_range(1.5, 4.0))
 	# The blow's flash.
 	var fl := FinisherCine.flash_at(_since_blow, float(FinisherCine.val(row, "core_time", 0.05)), float(FinisherCine.val(row, "flash_time", 0.28)),
 		float(FinisherCine.val(row, "flash_a", 0.6)) * GameSettings.flash_k)
 	if fl.y > 0.001:
-		_screen.draw_rect(Rect2(Vector2.ZERO, vs), Color(_col(int(FinisherCine.val(row, "flash_col", 0))), fl.y * 0.6))
+		PaintFx.rect(_screen, Rect2(Vector2.ZERO, vs), Color(_col(int(FinisherCine.val(row, "flash_col", 0))), fl.y * 0.6))
 	if fl.x > 0.001:
-		_screen.draw_rect(Rect2(Vector2.ZERO, vs), Color(1, 1, 1, fl.x))
+		PaintFx.rect(_screen, Rect2(Vector2.ZERO, vs), Color(1, 1, 1, fl.x))
 	# A bright ring at the point of the blow.
 	var rk := clampf(_since_blow / 0.3, 0.0, 1.0)
 	if rk < 1.0:
-		_screen.draw_arc(hit_c, 30.0 + 260.0 * rk, 0.0, TAU, 48, Color(Color("#fff4d8"), 0.8 * (1.0 - rk)), 10.0 * (1.0 - rk) + 1.0)
+		PaintFx.arc(_screen, hit_c, 30.0 + 260.0 * rk, 0.0, TAU, 48, Color(Color("#fff4d8"), 0.8 * (1.0 - rk)), 10.0 * (1.0 - rk) + 1.0)
 
 ## БС-3: the lubok freeze-frame over the frozen game image: a warm paper
 ## grade, a halftone screen and the ink-and-ochre frame, the title in a plaque.
 func _draw_freeze(vs: Vector2) -> void:
 	var r := Rect2(Vector2.ZERO, vs)
-	_screen.draw_rect(r, Color(LubokInk.PAPER, 0.16))
+	PaintFx.rect(_screen, r, Color(LubokInk.PAPER, 0.16))
 	LubokInk.halftone(_screen, r, 22.0, 0.6)
 	LubokInk.border(_screen, r.grow(-10.0), 22.0, 1.0)
 	var title := String(row.get("title", ""))
@@ -1782,5 +1794,14 @@ class FinisherHint extends Node2D:
 		var lo := band.position.y
 		var hi := maxf(band.end.y - tall, lo)
 		at.y += (clampf(top, lo, hi) - top) / maxf(ct.get_scale().y, 0.01)
+		# Visual audit 2026-12-02: kept inside the view left and right (it was
+		# cut by the screen edge next to a wall), on a painted ink stroke so it
+		# reads over the boss and the rings.
+		var view := ct.affine_inverse() * get_viewport_rect()
+		at.x = clampf(at.x, view.position.x + 12.0, maxf(view.end.x - 572.0, view.position.x + 12.0))
+		var plate := Rect2(at + Vector2(-24.0, -UiFont.px(22) - 10.0), Vector2(608.0, tall + 30.0))
+		var brush := PaintFx.tex("fx_stroke")
+		if brush:
+			draw_texture_rect(brush, plate, false, Color(0.02, 0.01, 0.0, 0.6 * a))
 		draw_multiline_string_outline(font, at, s, HORIZONTAL_ALIGNMENT_CENTER, 560, UiFont.px(22), 3, 6, Color(0, 0, 0, a))
 		draw_multiline_string(font, at, s, HORIZONTAL_ALIGNMENT_CENTER, 560, UiFont.px(22), 3, Color(1.0, 0.92, 0.7, a))

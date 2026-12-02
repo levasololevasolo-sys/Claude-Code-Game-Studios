@@ -79,9 +79,9 @@ func _draw() -> void:
 	var dome := PackedVector2Array()
 	for i in 21:
 		dome.append(Vector2(cos(PI + PI * i / 20.0), sin(PI + PI * i / 20.0)) * r)
-	draw_colored_polygon(dome, Color(fc, 0.12 * a))
-	draw_arc(Vector2.ZERO, r, PI, TAU, 24, Color(fc, 0.6 * a), 3.0)
+	PaintFx.colored_polygon(self, dome, Color(fc, 0.12 * a))
+	PaintFx.arc(self, Vector2.ZERO, r, PI, TAU, 24, Color(fc, 0.6 * a), 3.0)
 	for i in 5:
 		var x := -r * 0.6 + r * 1.2 * float(i) / 4.0
 		var fh := 22.0 + 8.0 * sin(_age * 12.0 + i * 1.9)
-		draw_colored_polygon(PackedVector2Array([Vector2(x - 8, 0), Vector2(x, -fh - 12), Vector2(x + 8, 0)]), Color(fc, 0.8 * a))
+		PaintFx.colored_polygon(self, PackedVector2Array([Vector2(x - 8, 0), Vector2(x, -fh - 12), Vector2(x + 8, 0)]), Color(fc, 0.8 * a))

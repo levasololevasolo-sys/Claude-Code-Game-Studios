@@ -107,7 +107,9 @@ func _draw_poster() -> void:
 	var vp := Vector2(1920, 1080)
 	# A dark band across the screen so the card reads over any room, inked
 	# and framed like a lubok sheet, halftone fading in from its edges.
-	var band := Rect2(0, 180, vp.x, 720)
+	# RB-11 (visual-audit 2026-12-02): the band starts under the HUD's HP bar
+	# and loot line (it used to darken them half-way) and the card sits in it.
+	var band := Rect2(0, 236, vp.x, 680)
 	_canvas.draw_rect(band, Color(0.02, 0.02, 0.03, 0.62 * a))
 	LubokInk.halftone(_canvas, band, 26.0, 0.55 * a, Color("#2a2440"))
 	LubokInk.border(_canvas, band.grow_individual(-24.0, 0.0, -24.0, 0.0), 14.0, a)
@@ -116,7 +118,7 @@ func _draw_poster() -> void:
 	if meta.has("size"):
 		size = Vector2(float(meta.size[0]), float(meta.size[1]))
 	var slide := (1.0 - clampf(t / maxf(fade_in, 0.001), 0.0, 1.0)) * SLIDE_PX
-	var at := Vector2((vp.x - size.x) / 2.0 - slide, (vp.y - size.y) / 2.0)
+	var at := Vector2((vp.x - size.x) / 2.0 - slide, band.position.y + (band.size.y - size.y) / 2.0)
 	var mod := Color(1, 1, 1, a)
 	var plaque := Rect2(at + Vector2(484, 302), Vector2(712, 206))
 	if tex:
@@ -128,9 +130,21 @@ func _draw_poster() -> void:
 		LubokInk.plaque(_canvas, plaque.grow(20), a)
 	var font: Font = UiFont.get_font()
 	var w := plaque.size.x
-	_canvas.draw_string(UiFont.title(), plaque.position + Vector2(0, 46), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, w, UiFont.px(48), Color(NAME_COL, a))
+	# UX-15 (visual-audit 2026-12-02): a long (localized) name steps its size
+	# down until it fits the plaque instead of spilling past its edge.
+	var nfs := 48
+	while nfs > 28 and UiFont.title().get_string_size(Loc.t(title), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(nfs)).x > w - 24.0:
+		nfs -= 2
+	_canvas.draw_string(UiFont.title(), plaque.position + Vector2(0, 46), Loc.t(title), HORIZONTAL_ALIGNMENT_CENTER, w, UiFont.px(nfs), Color(NAME_COL, a))
 	_canvas.draw_string(font, plaque.position + Vector2(0, 84), Loc.t(String(row.get("nick", ""))), HORIZONTAL_ALIGNMENT_CENTER, w, UiFont.px(24), Color(NICK_COL, a))
 	_canvas.draw_line(plaque.position + Vector2(w * 0.25, 100), plaque.position + Vector2(w * 0.75, 100), Color(NAME_COL, 0.6 * a), 2.0)
 	_canvas.draw_multiline_string(font, plaque.position + Vector2(10, 134), Loc.t("«%s»" % String(row.get("line", ""))), HORIZONTAL_ALIGNMENT_CENTER, w - 20, UiFont.px(22), 3, Color(LINE_COL, a))
 	if t >= Tune.f("boss_poster_skip_after"):
-		_canvas.draw_string(font, Vector2(vp.x - 440, 870), Loc.t("прыжок / удар — дальше"), HORIZONTAL_ALIGNMENT_RIGHT, 340, UiFont.px(18), Color(0.85, 0.8, 0.7, 0.55 * a))
+		# UX-14: readable over the dark band, with the bound keys.
+		var hint := Loc.t("прыжок / удар — дальше")
+		var kj := GameSettings.key_label("jump")
+		var ks := GameSettings.key_label("strike")
+		if kj != "" and ks != "":
+			hint = "%s / %s — %s" % [kj, ks, Loc.t("дальше")]
+		_canvas.draw_string_outline(font, Vector2(vp.x - 540, 870), hint, HORIZONTAL_ALIGNMENT_RIGHT, 440, UiFont.px(24), 5, Color(0, 0, 0, 0.8 * a))
+		_canvas.draw_string(font, Vector2(vp.x - 540, 870), hint, HORIZONTAL_ALIGNMENT_RIGHT, 440, UiFont.px(24), Color(0.95, 0.9, 0.8, 0.88 * a))

@@ -238,34 +238,34 @@ func _draw() -> void:
 		elif _bar_tex and String(_look().get("shape", "")) == "wall":
 			# the forest bridge grows out of the same painted roots (seal_wall.webp)
 			draw_texture_rect_region(_bar_tex, Rect2(q, Vector2(cell, 14)), Rect2(0, 0, 80, 28))
-			draw_line(q + Vector2(0, 14), q + Vector2(cell, 14), INK, 2.0)
+			PaintFx.line(self, q + Vector2(0, 14), q + Vector2(cell, 14), INK, 2.0)
 		elif String(_look().get("shape", "")) == "wall":
-			draw_rect(Rect2(q + Vector2(0, 2), Vector2(cell, 10)), Color("#5a4428"))
-			draw_line(q + Vector2(4, 4), q + Vector2(cell - 6, 0), Color("#8fbf6a"), 3.0)
+			PaintFx.rect(self, Rect2(q + Vector2(0, 2), Vector2(cell, 10)), Color("#5a4428"))
+			PaintFx.line(self, q + Vector2(4, 4), q + Vector2(cell - 6, 0), Color("#8fbf6a"), 3.0)
 		else:
-			draw_line(q + Vector2(0, 4), q + Vector2(cell, 4), c, 4.0)
-			draw_line(q + Vector2(0, 8), q + Vector2(cell, 8), c.darkened(0.3), 2.0)
+			PaintFx.line(self, q + Vector2(0, 4), q + Vector2(cell, 4), c, 4.0)
+			PaintFx.line(self, q + Vector2(0, 8), q + Vector2(cell, 8), c.darkened(0.3), 2.0)
 	# Faint outline of the bridge to come while locked.
 	if _built == 0 and not w_cells.is_empty():
 		for wc: Vector2i in w_cells:
-			draw_line(_local(wc) + Vector2(4, 6), _local(wc) + Vector2(cell - 4, 6), Color(c, 0.12 + 0.1 * pulse), 2.0)
+			PaintFx.line(self, _local(wc) + Vector2(4, 6), _local(wc) + Vector2(cell - 4, 6), Color(c, 0.12 + 0.1 * pulse), 2.0)
 	# Hook.
 	if mode == "pull":
 		var hp := hook - position
-		draw_circle(hp, 24.0, Color(c, 0.06 + 0.08 * pulse))
+		PaintFx.circle(self, hp, 24.0, Color(c, 0.06 + 0.08 * pulse))
 		if _hook_tex:
 			draw_texture_rect(_hook_tex, Rect2(hp - Vector2(24, 30), Vector2(48, 48)), false)
 		else:
 			# a forged spike driven into the rock with an iron ring on it
 			var plate := PackedVector2Array([hp + Vector2(-7, -30), hp + Vector2(7, -30), hp + Vector2(5, -18), hp + Vector2(-5, -18)])
-			draw_colored_polygon(plate, Color("#3a3632"))
-			draw_polyline(plate + PackedVector2Array([plate[0]]), INK, 2.5)
-			draw_line(hp + Vector2(0, -18), hp + Vector2(0, -6), INK, 6.0)
-			draw_line(hp + Vector2(0, -18), hp + Vector2(0, -6), Color("#6e6a64"), 3.0)
-			draw_arc(hp + Vector2(0, 4), 11.0, 0.0, TAU, 18, INK, 6.0)
-			draw_arc(hp + Vector2(0, 4), 11.0, 0.0, TAU, 18, Color("#8c8a84").lerp(c, 0.35 + 0.2 * pulse), 3.0)
+			PaintFx.colored_polygon(self, plate, Color("#3a3632"))
+			PaintFx.polyline(self, plate + PackedVector2Array([plate[0]]), INK, 2.5)
+			PaintFx.line(self, hp + Vector2(0, -18), hp + Vector2(0, -6), INK, 6.0)
+			PaintFx.line(self, hp + Vector2(0, -18), hp + Vector2(0, -6), Color("#6e6a64"), 3.0)
+			PaintFx.arc(self, hp + Vector2(0, 4), 11.0, 0.0, TAU, 18, INK, 6.0)
+			PaintFx.arc(self, hp + Vector2(0, 4), 11.0, 0.0, TAU, 18, Color("#8c8a84").lerp(c, 0.35 + 0.2 * pulse), 3.0)
 		if anim >= 0.0 and world and world.player:
-			draw_line(world.player.position - position + Vector2(0, -40), hp + Vector2(0, 8), Color("#b89a6a"), 3.0)
+			PaintFx.line(self, world.player.position - position + Vector2(0, -40), hp + Vector2(0, 8), Color("#b89a6a"), 3.0)
 	# A barrier seal stands as a lever: up while shut, thrown when open.
 	var lever: Texture2D = _lever.get("down" if is_open else "up") as Texture2D
 	if lever and not x_cells.is_empty() and mode != "pull":
@@ -278,7 +278,7 @@ func _draw() -> void:
 	if _mark_tex:
 		draw_texture_rect(_mark_tex, Rect2(s - Vector2(16, 16), Vector2(32, 32)), false, Color(1, 1, 1, clampf(a * 1.3, 0.0, 1.0) * (0.7 + 0.3 * pulse)))
 	else:
-		draw_colored_polygon(PackedVector2Array([s + Vector2(0, -14), s + Vector2(10, 0), s + Vector2(0, 14), s + Vector2(-10, 0)]), Color(c, a * (0.6 + 0.4 * pulse)))
+		PaintFx.colored_polygon(self, PackedVector2Array([s + Vector2(0, -14), s + Vector2(10, 0), s + Vector2(0, 14), s + Vector2(-10, 0)]), Color(c, a * (0.6 + 0.4 * pulse)))
 	if near:
 		var txt := prompt()
 		if txt != "":
@@ -340,30 +340,30 @@ func _draw_barrier(r: Rect2, c: Color, pulse: float, k: float) -> void:
 				var yy := y1 - j * 18.0
 				var sway := sin(_t * 0.9 + j * 1.3) * 6.0
 				var rr := w * (0.55 + 0.25 * _hs(j))
-				draw_circle(Vector2(cx + sway, yy), rr + 6.0, Color(Color("#2a2140"), 0.30 * k))
-				draw_circle(Vector2(cx + sway * 0.6, yy - 4.0), rr, Color(Color("#5d5478"), 0.32 * k))
-				draw_circle(Vector2(cx - sway * 0.5 - rr * 0.3, yy - 8.0), rr * 0.55, Color(Color("#a59bc4"), 0.16 * k))
+				PaintFx.circle(self, Vector2(cx + sway, yy), rr + 6.0, Color(Color("#2a2140"), 0.30 * k))
+				PaintFx.circle(self, Vector2(cx + sway * 0.6, yy - 4.0), rr, Color(Color("#5d5478"), 0.32 * k))
+				PaintFx.circle(self, Vector2(cx - sway * 0.5 - rr * 0.3, yy - 8.0), rr * 0.55, Color(Color("#a59bc4"), 0.16 * k))
 			for j in int(h / 60.0) + 1:
 				var yy := y0 + 30.0 + j * 60.0
 				var pts := PackedVector2Array()
 				for q in 7:
 					var aa := _t * 0.8 + j + q * 0.8
 					pts.append(Vector2(cx + cos(aa) * (12.0 - q * 1.4), yy + sin(aa) * 7.0))
-				draw_polyline(pts, Color(c, (0.25 + 0.25 * pulse) * k), 2.0, true)
+				PaintFx.polyline(self, pts, Color(c, (0.25 + 0.25 * pulse) * k), 2.0, true)
 		"water":  # стоячая вода: a hanging sheet of black-green water
-			draw_rect(r, Color(Color("#0b2f33"), 0.78 * k))
+			PaintFx.rect(self, r, Color(Color("#0b2f33"), 0.78 * k))
 			for j in 5:
 				var xx := x0 + 5.0 + j * (w - 10.0) / 4.0
 				var off := fmod(_t * 60.0 + j * 37.0, 40.0)
 				var yy := y0 - 40.0 + off
 				while yy < y1:
-					draw_line(Vector2(xx, maxf(yy, y0)), Vector2(xx, minf(yy + 22.0, y1)), Color(Color("#7fd6dc"), 0.35 * k), 2.0)
+					PaintFx.line(self, Vector2(xx, maxf(yy, y0)), Vector2(xx, minf(yy + 22.0, y1)), Color(Color("#7fd6dc"), 0.35 * k), 2.0)
 					yy += 40.0
-			draw_line(Vector2(x0, y0), Vector2(x0, y1), Color(INK, k), 3.0)
-			draw_line(Vector2(x1, y0), Vector2(x1, y1), Color(INK, k), 3.0)
+			PaintFx.line(self, Vector2(x0, y0), Vector2(x0, y1), Color(INK, k), 3.0)
+			PaintFx.line(self, Vector2(x1, y0), Vector2(x1, y1), Color(INK, k), 3.0)
 			for j in 4:
 				var fx := x0 + 4.0 + j * (w - 8.0) / 3.0
-				draw_circle(Vector2(fx, y1 - 3.0), 5.0 + 2.0 * sin(_t * 3.0 + j), Color(Color("#d8f4f4"), 0.55 * k))
+				PaintFx.circle(self, Vector2(fx, y1 - 3.0), 5.0 + 2.0 * sin(_t * 3.0 + j), Color(Color("#d8f4f4"), 0.55 * k))
 		"stone":  # заклятый камень: stacked boulders with a green rune crack
 			var yy := y1
 			var j := 0
@@ -376,16 +376,16 @@ func _draw_barrier(r: Rect2, c: Color, pulse: float, k: float) -> void:
 					var a := TAU * q / 8.0 + 0.2
 					var rr := 0.5 + 0.08 * _hs(j * 8 + q)
 					poly.append(bc + Vector2(cos(a) * bw * rr, sin(a) * bh * rr))
-				draw_colored_polygon(poly, Color(Color("#5b5d55").darkened(0.15 * _hs(j + 3)), k))
-				draw_line(bc + Vector2(-bw * 0.3, -bh * 0.28), bc + Vector2(bw * 0.15, -bh * 0.36), Color(1, 1, 1, 0.18 * k), 3.0)
-				draw_polyline(poly + PackedVector2Array([poly[0]]), Color(INK, k), 3.0)
+				PaintFx.colored_polygon(self, poly, Color(Color("#5b5d55").darkened(0.15 * _hs(j + 3)), k))
+				PaintFx.line(self, bc + Vector2(-bw * 0.3, -bh * 0.28), bc + Vector2(bw * 0.15, -bh * 0.36), Color(1, 1, 1, 0.18 * k), 3.0)
+				PaintFx.polyline(self, poly + PackedVector2Array([poly[0]]), Color(INK, k), 3.0)
 				yy -= bh * 0.92
 				j += 1
 			var crack := PackedVector2Array([Vector2(cx - 4, y0 + 8), Vector2(cx + 5, y0 + h * 0.35), Vector2(cx - 3, y0 + h * 0.62), Vector2(cx + 4, y1 - 8)])
-			draw_polyline(crack, Color(INK, k), 4.0)
-			draw_polyline(crack, Color(Color("#7de36b"), (0.35 + 0.45 * pulse) * k), 2.0)
+			PaintFx.polyline(self, crack, Color(INK, k), 4.0)
+			PaintFx.polyline(self, crack, Color(Color("#7de36b"), (0.35 + 0.45 * pulse) * k), 2.0)
 		"thorn":  # терн: a dense bramble
-			draw_rect(Rect2(x0 + 4, y0, w - 8, h), Color(Color("#1a1209"), 0.55 * k))
+			PaintFx.rect(self, Rect2(x0 + 4, y0, w - 8, h), Color(Color("#1a1209"), 0.55 * k))
 			for j in 7:
 				var sx := x0 + w * (0.1 + 0.8 * _hs(j))
 				var pts := PackedVector2Array()
@@ -393,38 +393,38 @@ func _draw_barrier(r: Rect2, c: Color, pulse: float, k: float) -> void:
 				for q in n:
 					var yy := y1 - q * 14.0
 					pts.append(Vector2(sx + sin(q * 0.9 + j * 1.7) * w * 0.35, yy))
-				draw_polyline(pts, Color(INK, k), 6.0)
-				draw_polyline(pts, Color(Color("#5a3e22"), k), 3.0)
+				PaintFx.polyline(self, pts, Color(INK, k), 6.0)
+				PaintFx.polyline(self, pts, Color(Color("#5a3e22"), k), 3.0)
 				for q in range(1, pts.size() - 1, 2):
 					var dir := -1.0 if (q + j) % 2 == 0 else 1.0
 					var tp := pts[q]
-					draw_colored_polygon(PackedVector2Array([tp + Vector2(0, -3), tp + Vector2(dir * 9, -6), tp + Vector2(0, 2)]), Color(Color("#2a1c10"), k))
+					PaintFx.colored_polygon(self, PackedVector2Array([tp + Vector2(0, -3), tp + Vector2(dir * 9, -6), tp + Vector2(0, 2)]), Color(Color("#2a1c10"), k))
 			for j in 3:
 				var lp := Vector2(x0 + w * _hs(j + 30), y0 + h * _hs(j + 40))
-				draw_circle(lp, 4.0, Color(Color("#2f4a24"), k))
+				PaintFx.circle(self, lp, 4.0, Color(Color("#2f4a24"), k))
 		"eye":  # око: a carved plank gate with one sleeping eye
 			var planks := 3
 			for j in planks:
 				var pr := Rect2(x0 + j * w / planks, y0, w / planks, h)
-				draw_rect(pr, Color(Color("#4a3322").darkened(0.12 * _hs(j)), k))
-				draw_line(Vector2(pr.position.x, y0), Vector2(pr.position.x, y1), Color(INK, 0.8 * k), 2.0)
+				PaintFx.rect(self, pr, Color(Color("#4a3322").darkened(0.12 * _hs(j)), k))
+				PaintFx.line(self, Vector2(pr.position.x, y0), Vector2(pr.position.x, y1), Color(INK, 0.8 * k), 2.0)
 			for yy: float in [y0 + 10.0, y1 - 14.0]:
-				draw_rect(Rect2(x0, yy, w, 6.0), Color(Color("#3c3a38"), k))
-				draw_circle(Vector2(x0 + 6, yy + 3), 2.0, Color(Color("#8a8680"), k))
-				draw_circle(Vector2(x1 - 6, yy + 3), 2.0, Color(Color("#8a8680"), k))
+				PaintFx.rect(self, Rect2(x0, yy, w, 6.0), Color(Color("#3c3a38"), k))
+				PaintFx.circle(self, Vector2(x0 + 6, yy + 3), 2.0, Color(Color("#8a8680"), k))
+				PaintFx.circle(self, Vector2(x1 - 6, yy + 3), 2.0, Color(Color("#8a8680"), k))
 			var ec := Vector2(cx, y0 + h * 0.5)
 			var open := clampf(0.55 + 0.45 * sin(_t * 0.8), 0.05, 1.0)
 			var eye := PackedVector2Array()
 			for q in 12:
 				var a := TAU * q / 12.0
 				eye.append(ec + Vector2(cos(a) * w * 0.4, sin(a) * 9.0 * open))
-			draw_colored_polygon(eye, Color(Color("#e8dcc0"), k))
-			draw_circle(ec, 6.0 * minf(1.0, open * 1.4), Color(c, k))
-			draw_circle(ec, 2.5 * minf(1.0, open * 1.4), Color(INK, k))
-			draw_polyline(eye + PackedVector2Array([eye[0]]), Color(INK, k), 3.0)
-			draw_rect(r, Color(INK, k), false, 3.0)
+			PaintFx.colored_polygon(self, eye, Color(Color("#e8dcc0"), k))
+			PaintFx.circle(self, ec, 6.0 * minf(1.0, open * 1.4), Color(c, k))
+			PaintFx.circle(self, ec, 2.5 * minf(1.0, open * 1.4), Color(INK, k))
+			PaintFx.polyline(self, eye + PackedVector2Array([eye[0]]), Color(INK, k), 3.0)
+			PaintFx.rect(self, r, Color(INK, k), false, 3.0)
 		"chain":  # цепь: iron chains across the gap and Потап's lock
-			draw_rect(r, Color(Color("#120f0c"), 0.35 * k))
+			PaintFx.rect(self, r, Color(Color("#120f0c"), 0.35 * k))
 			for j in int(h / 30.0) + 1:
 				var ya := y0 + 8.0 + j * 30.0
 				var a := Vector2(x0 - 2, ya)
@@ -433,43 +433,43 @@ func _draw_barrier(r: Rect2, c: Color, pulse: float, k: float) -> void:
 				for q in n:
 					var p := a.lerp(b, (q + 0.5) / n)
 					draw_set_transform(p, (b - a).angle() + (PI * 0.5 if q % 2 == 1 else 0.0), Vector2(1.0, 0.55))
-					draw_arc(Vector2.ZERO, 5.5, 0.0, TAU, 12, Color(INK, k), 4.0)
-					draw_arc(Vector2.ZERO, 5.5, 0.0, TAU, 12, Color(Color("#8c8a84"), k), 2.0)
+					PaintFx.arc(self, Vector2.ZERO, 5.5, 0.0, TAU, 12, Color(INK, k), 4.0)
+					PaintFx.arc(self, Vector2.ZERO, 5.5, 0.0, TAU, 12, Color(Color("#8c8a84"), k), 2.0)
 					draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			var lk := Vector2(cx, y0 + h * 0.5)
-			draw_arc(lk + Vector2(0, -8), 6.0, PI, TAU, 10, Color(INK, k), 4.0)
-			draw_rect(Rect2(lk + Vector2(-9, -7), Vector2(18, 16)), Color(Color("#6b5a3a"), k))
-			draw_rect(Rect2(lk + Vector2(-9, -7), Vector2(18, 16)), Color(INK, k), false, 2.5)
-			draw_circle(lk + Vector2(0, 0), 2.5, Color(INK, k))
+			PaintFx.arc(self, lk + Vector2(0, -8), 6.0, PI, TAU, 10, Color(INK, k), 4.0)
+			PaintFx.rect(self, Rect2(lk + Vector2(-9, -7), Vector2(18, 16)), Color(Color("#6b5a3a"), k))
+			PaintFx.rect(self, Rect2(lk + Vector2(-9, -7), Vector2(18, 16)), Color(INK, k), false, 2.5)
+			PaintFx.circle(self, lk + Vector2(0, 0), 2.5, Color(INK, k))
 		"ice":  # наледь: a faceted crust of ice
 			var poly := PackedVector2Array([Vector2(x0 + 2, y1), Vector2(x0 - 2, y0 + h * 0.55), Vector2(x0 + 4, y0 + 6), Vector2(cx - 2, y0 - 4), Vector2(x1 - 3, y0 + 8), Vector2(x1 + 3, y0 + h * 0.45), Vector2(x1 - 1, y1)])
-			draw_colored_polygon(poly, Color(Color("#a8dcf2"), 0.72 * k))
+			PaintFx.colored_polygon(self, poly, Color(Color("#a8dcf2"), 0.72 * k))
 			for j in int(h / 24.0):
 				var yy := y0 + 12.0 + j * 24.0
-				draw_colored_polygon(PackedVector2Array([Vector2(x0 + 6, yy), Vector2(cx, yy - 8), Vector2(x1 - 6, yy + 4), Vector2(cx + 2, yy + 10)]), Color(Color("#e6f7ff"), 0.22 * k))
-			draw_line(Vector2(x0 + 8, y0 + 10), Vector2(x0 + 12, y1 - 16), Color(1, 1, 1, 0.55 * k), 2.0)
-			draw_polyline(poly + PackedVector2Array([poly[0]]), Color(Color("#1c3a52"), k), 3.0)
+				PaintFx.colored_polygon(self, PackedVector2Array([Vector2(x0 + 6, yy), Vector2(cx, yy - 8), Vector2(x1 - 6, yy + 4), Vector2(cx + 2, yy + 10)]), Color(Color("#e6f7ff"), 0.22 * k))
+			PaintFx.line(self, Vector2(x0 + 8, y0 + 10), Vector2(x0 + 12, y1 - 16), Color(1, 1, 1, 0.55 * k), 2.0)
+			PaintFx.polyline(self, poly + PackedVector2Array([poly[0]]), Color(Color("#1c3a52"), k), 3.0)
 		"wall":  # голая стена: old trunks grown shut
-			draw_rect(r, Color(Color("#2c2016"), 0.85 * k))
+			PaintFx.rect(self, r, Color(Color("#2c2016"), 0.85 * k))
 			for j in 3:
 				var tx := x0 + w * (0.2 + 0.3 * j)
 				var pts := PackedVector2Array()
 				for q in int(h / 12.0) + 1:
 					pts.append(Vector2(tx + sin(q * 0.5 + j) * 4.0, y1 - q * 12.0))
-				draw_polyline(pts, Color(INK, k), 15.0)
-				draw_polyline(pts, Color(Color("#5b4630").lightened(0.08 * j), k), 10.0)
-				draw_polyline(pts, Color(Color("#7a6044"), 0.5 * k), 2.0)
-			draw_colored_polygon(PackedVector2Array([Vector2(x0 - 2, y0 + 4), Vector2(cx, y0 - 5), Vector2(x1 + 2, y0 + 3), Vector2(cx, y0 + 9)]), Color(Color("#4f6b2e"), k))
+				PaintFx.polyline(self, pts, Color(INK, k), 15.0)
+				PaintFx.polyline(self, pts, Color(Color("#5b4630").lightened(0.08 * j), k), 10.0)
+				PaintFx.polyline(self, pts, Color(Color("#7a6044"), 0.5 * k), 2.0)
+			PaintFx.colored_polygon(self, PackedVector2Array([Vector2(x0 - 2, y0 + 4), Vector2(cx, y0 - 5), Vector2(x1 + 2, y0 + 3), Vector2(cx, y0 + 9)]), Color(Color("#4f6b2e"), k))
 		_:  # door: an iron-bound oak door
 			for j in 3:
 				var pr := Rect2(x0 + j * w / 3.0, y0, w / 3.0, h)
-				draw_rect(pr, Color(Color("#5a3a22").darkened(0.1 * _hs(j + 11)), k))
-				draw_line(Vector2(pr.position.x, y0), Vector2(pr.position.x, y1), Color(INK, 0.8 * k), 2.0)
+				PaintFx.rect(self, pr, Color(Color("#5a3a22").darkened(0.1 * _hs(j + 11)), k))
+				PaintFx.line(self, Vector2(pr.position.x, y0), Vector2(pr.position.x, y1), Color(INK, 0.8 * k), 2.0)
 			for j in int(h / 48.0) + 1:
 				var yy := minf(y0 + 12.0 + j * 48.0, y1 - 12.0)
-				draw_rect(Rect2(x0, yy, w, 7.0), Color(Color("#2e2c2a"), k))
+				PaintFx.rect(self, Rect2(x0, yy, w, 7.0), Color(Color("#2e2c2a"), k))
 				for q in 3:
-					draw_circle(Vector2(x0 + 7 + q * (w - 14) / 2.0, yy + 3.5), 2.0, Color(Color("#9a948a"), k))
-			draw_arc(Vector2(cx, y0 + h * 0.5), 7.0, 0.0, TAU, 14, Color(INK, k), 4.0)
-			draw_arc(Vector2(cx, y0 + h * 0.5), 7.0, 0.0, TAU, 14, Color(Color("#8c8a84"), k), 2.0)
-			draw_rect(r, Color(INK, k), false, 3.0)
+					PaintFx.circle(self, Vector2(x0 + 7 + q * (w - 14) / 2.0, yy + 3.5), 2.0, Color(Color("#9a948a"), k))
+			PaintFx.arc(self, Vector2(cx, y0 + h * 0.5), 7.0, 0.0, TAU, 14, Color(INK, k), 4.0)
+			PaintFx.arc(self, Vector2(cx, y0 + h * 0.5), 7.0, 0.0, TAU, 14, Color(Color("#8c8a84"), k), 2.0)
+			PaintFx.rect(self, r, Color(INK, k), false, 3.0)

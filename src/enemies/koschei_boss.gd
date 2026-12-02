@@ -425,9 +425,9 @@ func _draw_phase_fx() -> void:
 			BossFx.draw(_fx, fx_id(), "bone_scatter", BossFx.frame_k(sr, "", 1.0 - k), Vector2(tele_x, g + 10.0), 170.0)
 		for i in (0 if not sr.is_empty() else 7):
 			var bx := tele_x - 60.0 + i * 20.0 + sin(i * 2.3) * 6.0
-			_fx.draw_line(Vector2(bx - 10, g - 4 - (i % 2) * 6), Vector2(bx + 10, g - 8 + (i % 3) * 3), ink, 8.0)
-			_fx.draw_line(Vector2(bx - 10, g - 4 - (i % 2) * 6), Vector2(bx + 10, g - 8 + (i % 3) * 3), bone.lerp(th, k), 4.0)
-		_fx.draw_arc(Vector2(tele_x, g - 6.0), 50.0 + 30.0 * (1.0 - k), PI, TAU, 24, th, 4.0)
+			PaintFx.line(_fx, Vector2(bx - 10, g - 4 - (i % 2) * 6), Vector2(bx + 10, g - 8 + (i % 3) * 3), ink, 8.0)
+			PaintFx.line(_fx, Vector2(bx - 10, g - 4 - (i % 2) * 6), Vector2(bx + 10, g - 8 + (i % 3) * 3), bone.lerp(th, k), 4.0)
+		PaintFx.arc(_fx, Vector2(tele_x, g - 6.0), 50.0 + 30.0 * (1.0 - k), PI, TAU, 24, th, 4.0)
 	if phase == 2 and not quest.is_empty():
 		_draw_oak(g)
 		_draw_quest(g)
@@ -440,27 +440,27 @@ func _draw_phase_fx() -> void:
 			if float(b.t) < float(b.warn):
 				var th := threat_col(float(b.warn) - float(b.t))
 				var wx := wall_r if int(b.dir) < 0 else wall_l
-				_fx.draw_dashed_line(Vector2(wx, at.y), Vector2(wx - int(b.dir) * -220.0, at.y), th, 4.0, 14.0)
-				_fx.draw_circle(Vector2(wx, at.y), 14.0, th)
+				PaintFx.dashed_line(_fx, Vector2(wx, at.y), Vector2(wx - int(b.dir) * -220.0, at.y), th, 4.0, 14.0)
+				PaintFx.circle(_fx, Vector2(wx, at.y), 14.0, th)
 			elif BossFx.draw_shot(_fx, fx_id(), "bone_shot", BossFx.frame_loop(BossFx.row(fx_id(), "bone_shot"), "fly", anim, 12.0),
 					at, 64.0, 0.0, int(b.dir) < 0, BossFx.MID, Vector2(int(b.dir) * 700.0, 0.0), BossFx.shot_hue(fx_id(), "bone_shot"), anim):
 				pass
 			else:
 				var tip := at + Vector2(int(b.dir) * 40.0, 0)
 				var tail := at - Vector2(int(b.dir) * 40.0, 0)
-				_fx.draw_line(tail, tip, ink, 12.0)
-				_fx.draw_line(tail, tip, bone, 7.0)
-				_fx.draw_colored_polygon(PackedVector2Array([tip + Vector2(int(b.dir) * 16.0, 0), tip + Vector2(0, -9), tip + Vector2(0, 9)]), bone)
+				PaintFx.line(_fx, tail, tip, ink, 12.0)
+				PaintFx.line(_fx, tail, tip, bone, 7.0)
+				PaintFx.colored_polygon(_fx, PackedVector2Array([tip + Vector2(int(b.dir) * 16.0, 0), tip + Vector2(0, -9), tip + Vector2(0, 9)]), bone)
 		if st == "dash_w" and not dead:
 			var k2 := 1.0 - clampf(t / maxf(stat("p3_dash_warn"), 0.01), 0.0, 1.0)
 			var th2 := threat_col(t)
 			var r := Rect2(minf(position.x, dash_to), g - stat("p3_dash_band"), absf(dash_to - position.x), stat("p3_dash_band"))
-			_fx.draw_rect(r, Color(th2, LairBoss.zone_fill(k2)))
-			_fx.draw_rect(r, ink, false, 6.0)
-			_fx.draw_rect(r, th2, false, 3.0)
+			PaintFx.rect(_fx, r, Color(th2, LairBoss.zone_fill(k2)))
+			PaintFx.rect(_fx, r, ink, false, 6.0)
+			PaintFx.rect(_fx, r, th2, false, 3.0)
 			for i in 4:
 				var ax := position.x + face * (60.0 + i * 70.0 + fposmod(anim * 200.0, 70.0))
-				_fx.draw_colored_polygon(PackedVector2Array([Vector2(ax, g - stat("p3_dash_band") * 0.5 - 12), Vector2(ax + face * 22.0, g - stat("p3_dash_band") * 0.5), Vector2(ax, g - stat("p3_dash_band") * 0.5 + 12)]), th2)
+				PaintFx.colored_polygon(_fx, PackedVector2Array([Vector2(ax, g - stat("p3_dash_band") * 0.5 - 12), Vector2(ax + face * 22.0, g - stat("p3_dash_band") * 0.5), Vector2(ax, g - stat("p3_dash_band") * 0.5 + 12)]), th2)
 		elif st == "dash" and not dead and BossFx.draw(_fx, fx_id(), "dash_trail",
 				BossFx.frame_loop(BossFx.row(fx_id(), "dash_trail"), "", anim, 12.0), Vector2(position.x - face * 150.0, g + 8.0),
 				120.0, 0.0, face < 0):
@@ -468,7 +468,7 @@ func _draw_phase_fx() -> void:
 		elif st == "dash" and not dead:
 			for i in 6:
 				var sx := position.x - face * (40.0 + i * 36.0)
-				_fx.draw_line(Vector2(sx, g - 20.0 - i * 9.0), Vector2(sx - face * 60.0, g - 20.0 - i * 9.0), Color(0.7, 1.0, 0.5, 0.6 - i * 0.08), 4.0)
+				PaintFx.line(_fx, Vector2(sx, g - 20.0 - i * 9.0), Vector2(sx - face * 60.0, g - 20.0 - i * 9.0), Color(0.7, 1.0, 0.5, 0.6 - i * 0.08), 4.0)
 
 ## LD-9 B8 art of the chained oak (shut chest / broken open), shared with the
 ## oak trail's OakPiece; its chest hangs over oak_x.
@@ -507,21 +507,21 @@ func _draw_oak(g: float, shake: float = 0.0) -> void:
 	var ink := Color(0.03, 0.02, 0.05)
 	var trunk := PackedVector2Array([Vector2(cx - 34, g), Vector2(cx - 22, g - 200), Vector2(cx - 60, g - 290), Vector2(cx - 10, g - 250),
 		Vector2(cx + 4, g - 320), Vector2(cx + 18, g - 250), Vector2(cx + 70, g - 300), Vector2(cx + 24, g - 196), Vector2(cx + 38, g)])
-	_fx.draw_colored_polygon(trunk, Color("#4a3a44"))
+	PaintFx.colored_polygon(_fx, trunk, Color("#4a3a44"))
 	# moonlit rim and bark lines
-	_fx.draw_line(Vector2(cx - 26, g - 10), Vector2(cx - 16, g - 196), Color("#8a7a9a"), 3.0)
+	PaintFx.line(_fx, Vector2(cx - 26, g - 10), Vector2(cx - 16, g - 196), Color("#8a7a9a"), 3.0)
 	for i in 4:
 		var by := g - 40.0 - i * 42.0
-		_fx.draw_line(Vector2(cx - 8, by), Vector2(cx + 14, by - 18), Color("#2a2030"), 3.0)
-	_fx.draw_polyline(trunk + PackedVector2Array([trunk[0]]), ink, 5.0)
+		PaintFx.line(_fx, Vector2(cx - 8, by), Vector2(cx + 14, by - 18), Color("#2a2030"), 3.0)
+	PaintFx.polyline(_fx, trunk + PackedVector2Array([trunk[0]]), ink, 5.0)
 	# a crown of dark leaves with an acid-green glint
 	for i in 6:
 		var lc := Vector2(cx + 4 + (i - 2.5) * 34.0, g - 300.0 - absf(i - 2.5) * -10.0)
-		_fx.draw_circle(lc, 34.0, ink)
-		_fx.draw_circle(lc, 30.0, Color("#2c3a2e").lerp(Color("#7dff6a"), 0.08 * (i % 3)))
+		PaintFx.circle(_fx, lc, 34.0, ink)
+		PaintFx.circle(_fx, lc, 30.0, Color("#2c3a2e").lerp(Color("#7dff6a"), 0.08 * (i % 3)))
 	# the chain the chest hangs on
 	if String(quest.get("stage", "")) == "chest":
-		_fx.draw_line(Vector2(oak_x, g - 290), Vector2(oak_x, g - stat("p2_chest_y") - 22.0), Color("#8a8f99"), 3.0)
+		PaintFx.line(_fx, Vector2(oak_x, g - 290), Vector2(oak_x, g - stat("p2_chest_y") - 22.0), Color("#8a8f99"), 3.0)
 
 func _draw_quest(g: float) -> void:
 	var q := quest
@@ -542,46 +542,46 @@ func _draw_quest(g: float) -> void:
 				return
 			var cx := at.x
 			var r := Rect2(cx - 34, at.y - 22, 68, 44)
-			_fx.draw_rect(r, Color("#6b4423").lerp(lit, 0.2 if float(q.flash) > 0.0 else 0.0))
-			_fx.draw_rect(Rect2(cx - 34, at.y - 22, 68, 12), Color("#8a5a2e"))
-			_fx.draw_rect(Rect2(cx - 6, at.y - 10, 12, 14), Color("#e0b040"))
-			_fx.draw_rect(r, ink, false, 4.0)
+			PaintFx.rect(_fx, r, Color("#6b4423").lerp(lit, 0.2 if float(q.flash) > 0.0 else 0.0))
+			PaintFx.rect(_fx, Rect2(cx - 34, at.y - 22, 68, 12), Color("#8a5a2e"))
+			PaintFx.rect(_fx, Rect2(cx - 6, at.y - 10, 12, 14), Color("#e0b040"))
+			PaintFx.rect(_fx, r, ink, false, 4.0)
 		"hare":
 			_fx.draw_set_transform(at, 0.0, Vector2(dir, 1))
-			_fx.draw_circle(Vector2(0, 0), 20.0, ink)
-			_fx.draw_circle(Vector2(0, 0), 17.0, Color("#c8bfae"))
-			_fx.draw_circle(Vector2(18, -10), 12.0, ink)
-			_fx.draw_circle(Vector2(18, -10), 10.0, Color("#c8bfae"))
+			PaintFx.circle(_fx, Vector2(0, 0), 20.0, ink)
+			PaintFx.circle(_fx, Vector2(0, 0), 17.0, Color("#c8bfae"))
+			PaintFx.circle(_fx, Vector2(18, -10), 12.0, ink)
+			PaintFx.circle(_fx, Vector2(18, -10), 10.0, Color("#c8bfae"))
 			for e in 2:
 				var ep := PackedVector2Array([Vector2(14 + e * 6, -18), Vector2(10 + e * 8, -46), Vector2(20 + e * 6, -20)])
-				_fx.draw_colored_polygon(ep, Color("#c8bfae"))
-				_fx.draw_polyline(ep, ink, 3.0)
-			_fx.draw_circle(Vector2(22, -12), 2.5, ink)
+				PaintFx.colored_polygon(_fx, ep, Color("#c8bfae"))
+				PaintFx.polyline(_fx, ep, ink, 3.0)
+			PaintFx.circle(_fx, Vector2(22, -12), 2.5, ink)
 			_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		"duck":
 			_fx.draw_set_transform(at, 0.0, Vector2(dir, 1))
-			_fx.draw_circle(Vector2(0, 0), 20.0, ink)
-			_fx.draw_circle(Vector2(0, 0), 17.0, Color("#5f6f4a"))
-			_fx.draw_circle(Vector2(20, -12), 11.0, ink)
-			_fx.draw_circle(Vector2(20, -12), 9.0, Color("#2f5a3a"))
-			_fx.draw_colored_polygon(PackedVector2Array([Vector2(28, -12), Vector2(42, -9), Vector2(28, -6)]), Color("#e0a030"))
+			PaintFx.circle(_fx, Vector2(0, 0), 20.0, ink)
+			PaintFx.circle(_fx, Vector2(0, 0), 17.0, Color("#5f6f4a"))
+			PaintFx.circle(_fx, Vector2(20, -12), 11.0, ink)
+			PaintFx.circle(_fx, Vector2(20, -12), 9.0, Color("#2f5a3a"))
+			PaintFx.colored_polygon(_fx, PackedVector2Array([Vector2(28, -12), Vector2(42, -9), Vector2(28, -6)]), Color("#e0a030"))
 			var flap := sin(anim * 14.0) * 18.0
 			var wing := PackedVector2Array([Vector2(-8, -4), Vector2(-30, -20 - flap), Vector2(6, -8)])
-			_fx.draw_colored_polygon(wing, Color("#7d8a62"))
-			_fx.draw_polyline(wing, ink, 3.0)
+			PaintFx.colored_polygon(_fx, wing, Color("#7d8a62"))
+			PaintFx.polyline(_fx, wing, ink, 3.0)
 			_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		"egg":
 			_fx.draw_set_transform(at, 0.0, Vector2(1, 1.3))
-			_fx.draw_circle(Vector2.ZERO, 14.0, ink)
-			_fx.draw_circle(Vector2.ZERO, 11.0, Color("#f2ead8"))
+			PaintFx.circle(_fx, Vector2.ZERO, 14.0, ink)
+			PaintFx.circle(_fx, Vector2.ZERO, 11.0, Color("#f2ead8"))
 			_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		"needle":
 			var a := at + Vector2(-30, 6)
 			var b := at + Vector2(30, -6)
-			_fx.draw_line(a, b, ink, 7.0)
-			_fx.draw_line(a, b, Color("#e8f0ff"), 3.0)
+			PaintFx.line(_fx, a, b, ink, 7.0)
+			PaintFx.line(_fx, a, b, Color("#e8f0ff"), 3.0)
 			var k := mortal_t / maxf(stat("p2_mortal_t"), 0.01)
-			_fx.draw_arc(at, 36.0, -PI * 0.5, -PI * 0.5 + TAU * k, 32, Color("#b4ff3a"), 4.0)
+			PaintFx.arc(_fx, at, 36.0, -PI * 0.5, -PI * 0.5 + TAU * k, 32, Color("#b4ff3a"), 4.0)
 	_draw_quest_hint(at, stage)
 
 func _draw_quest_hint(at: Vector2, stage: String) -> void:
@@ -602,6 +602,10 @@ func _draw_quest_hint(at: Vector2, stage: String) -> void:
 	_fx.draw_string_outline(font, pos, Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, 120, UiFont.px(16), 5, Color(0.03, 0.02, 0.05))
 	_fx.draw_string(font, pos, Loc.t(text), HORIZONTAL_ALIGNMENT_CENTER, 120, UiFont.px(16), Color("#d8ff9a"))
 
+## The painted bone wall (PC art, visual audit 2026-12-02).
+const BONE_WALL_TEX: String = "res://assets/art/fx/bosses/koschei/bone_wall.png"
+var _bone_wall: Texture2D
+
 func _draw_walls(g: float, ink: Color, bone: Color) -> void:
 	var top := g - 720.0
 	for side: int in [-1, 1]:
@@ -609,21 +613,40 @@ func _draw_walls(g: float, ink: Color, bone: Color) -> void:
 		var outer := ex - 260.0 if side < 0 else ex + 260.0
 		if (side < 0 and wall_l <= 0.5) or (side > 0 and room_w > 0.0 and wall_r >= room_w - 0.5):
 			continue
+		if ResourceLoader.exists(BONE_WALL_TEX):
+			# Visual audit 2026-12-02: the painted wall of skulls and bones
+			# (it was a flat polygon with vector skull circles and spikes).
+			if _bone_wall == null:
+				_bone_wall = load(BONE_WALL_TEX) as Texture2D
+			_fx.draw_set_transform(Vector2(ex, top), 0.0, Vector2(float(side), 1.0))  # grows outward from the face
+			# The painting tiles vertically: stack it at its own aspect.
+			var tw := float(_bone_wall.get_width())
+			var th := float(_bone_wall.get_height())
+			var seg := th * 260.0 / tw
+			var full := g - top + 20.0
+			var y := 0.0
+			while y < full:
+				var h := minf(seg, full - y)
+				_fx.draw_texture_rect_region(_bone_wall, Rect2(0.0, y, 260.0, h), Rect2(0.0, 0.0, tw, th * h / seg))
+				y += seg
+			_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			PaintFx.line(_fx, Vector2(ex, top), Vector2(ex, g), Color("#7dff6a", 0.45), 5.0)
+			continue
 		var poly := PackedVector2Array([Vector2(outer, top), Vector2(ex, top), Vector2(ex, g), Vector2(outer, g)])
-		_fx.draw_colored_polygon(poly, Color("#2a1e30"))
+		PaintFx.colored_polygon(_fx, poly, Color("#2a1e30"))
 		# skulls and ribs stacked up the wall face
 		for i in 12:
 			var y := g - 30.0 - i * 58.0
 			var sx := ex + side * (22.0 + (i % 2) * 18.0)
-			_fx.draw_circle(Vector2(sx, y), 20.0, ink)
-			_fx.draw_circle(Vector2(sx, y), 17.0, bone)
-			_fx.draw_circle(Vector2(sx - 6, y - 2), 4.0, ink)
-			_fx.draw_circle(Vector2(sx + 6, y - 2), 4.0, ink)
+			PaintFx.circle(_fx, Vector2(sx, y), 20.0, ink)
+			PaintFx.circle(_fx, Vector2(sx, y), 17.0, bone)
+			PaintFx.circle(_fx, Vector2(sx - 6, y - 2), 4.0, ink)
+			PaintFx.circle(_fx, Vector2(sx + 6, y - 2), 4.0, ink)
 			var spike := PackedVector2Array([Vector2(ex, y + 18), Vector2(ex - side * 34.0, y + 26), Vector2(ex, y + 34)])
-			_fx.draw_colored_polygon(spike, bone)
-			_fx.draw_polyline(spike, ink, 3.0)
-		_fx.draw_line(Vector2(ex, top), Vector2(ex, g), ink, 6.0)
-		_fx.draw_line(Vector2(ex, top), Vector2(ex, g), Color("#7dff6a", 0.55), 2.0)
+			PaintFx.colored_polygon(_fx, spike, bone)
+			PaintFx.polyline(_fx, spike, ink, 3.0)
+		PaintFx.line(_fx, Vector2(ex, top), Vector2(ex, g), ink, 6.0)
+		PaintFx.line(_fx, Vector2(ex, top), Vector2(ex, g), Color("#7dff6a", 0.55), 2.0)
 
 # ---------------- Навьи стадии (navi-turns.md §3.6) ----------------
 # «Кощеево царство» (виток 11):
@@ -1020,48 +1043,48 @@ func _draw_stage_fx(c: CanvasItem) -> void:
 		var th := threat_col(t)
 		var band := stat("p3_dash_band")
 		var r := Rect2(minf(position.x, nv_x), g - band, absf(nv_x - position.x), band)
-		c.draw_rect(r, Color(th, zone_fill(k)))
-		c.draw_rect(r, ink, false, 6.0)
-		c.draw_rect(r, th, false, 3.0)
+		PaintFx.rect(c, r, Color(th, zone_fill(k)))
+		PaintFx.rect(c, r, ink, false, 6.0)
+		PaintFx.rect(c, r, th, false, 3.0)
 		for i in 4:
 			var ax := position.x + face * (60.0 + i * 70.0 + fposmod(anim * 200.0, 70.0))
-			c.draw_colored_polygon(PackedVector2Array([Vector2(ax, g - band * 0.5 - 12), Vector2(ax + face * 22.0, g - band * 0.5), Vector2(ax, g - band * 0.5 + 12)]), th)
+			PaintFx.colored_polygon(c, PackedVector2Array([Vector2(ax, g - band * 0.5 - 12), Vector2(ax + face * 22.0, g - band * 0.5), Vector2(ax, g - band * 0.5 + 12)]), th)
 	elif st == "nv_dash":
 		for i in 6:
 			var sx := position.x - face * (40.0 + i * 36.0)
-			c.draw_line(Vector2(sx, g - 20.0 - i * 9.0), Vector2(sx - face * 60.0, g - 20.0 - i * 9.0), Color(0.7, 1.0, 0.5, 0.6 - i * 0.08), 4.0)
+			PaintFx.line(c, Vector2(sx, g - 20.0 - i * 9.0), Vector2(sx - face * 60.0, g - 20.0 - i * 9.0), Color(0.7, 1.0, 0.5, 0.6 - i * 0.08), 4.0)
 	# immortal: a deathless green ward round him while the egg / needle is out
 	if nv_immortal:
 		var pk := 0.5 + 0.5 * sin(anim * 5.0)
-		c.draw_arc(center(), w * 1.05, 0.0, TAU, 40, Color(acid, 0.35 + 0.3 * pk), 4.0)
+		PaintFx.arc(c, center(), w * 1.05, 0.0, TAU, 40, Color(acid, 0.35 + 0.3 * pk), 4.0)
 	if mortal_t > 0.0:
 		var km := mortal_t / maxf(nvv("mortal_t", 4.0), 0.01)
-		c.draw_arc(center(), w * 1.1, -PI * 0.5, -PI * 0.5 + TAU * km, 40, Color(1.0, 0.4, 0.3, 0.9), 5.0)
+		PaintFx.arc(c, center(), w * 1.1, -PI * 0.5, -PI * 0.5 + TAU * km, 40, Color(1.0, 0.4, 0.3, 0.9), 5.0)
 	# the egg: a pale egg with the swings it still allows
 	if not egg.is_empty():
 		var at := Vector2(float(egg.x), float(egg.y))
-		c.draw_circle(at, float(egg.hit_r) * 0.45, Color(acid, 0.18 + 0.1 * sin(anim * 9.0)))
+		PaintFx.circle(c, at, float(egg.hit_r) * 0.45, Color(acid, 0.18 + 0.1 * sin(anim * 9.0)))
 		c.draw_set_transform(at, 0.0, Vector2(1, 1.3))
-		c.draw_circle(Vector2.ZERO, 15.0, ink)
-		c.draw_circle(Vector2.ZERO, 12.0, Color("#f2ead8").lerp(acid, 0.4 if float(egg.flash) > 0.0 else 0.0))
+		PaintFx.circle(c, Vector2.ZERO, 15.0, ink)
+		PaintFx.circle(c, Vector2.ZERO, 12.0, Color("#f2ead8").lerp(acid, 0.4 if float(egg.flash) > 0.0 else 0.0))
 		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		var left := int(egg.bounces) - int(egg.b)
 		var txt := "яйцо! бей ×%d" % left
 		c.draw_string_outline(font, at + Vector2(-70, -40), txt, HORIZONTAL_ALIGNMENT_CENTER, 140, UiFont.px(16), 5, ink)
 		c.draw_string(font, at + Vector2(-70, -40), txt, HORIZONTAL_ALIGNMENT_CENTER, 140, UiFont.px(16), Color("#d8ff9a"))
-		c.draw_colored_polygon(Room._oval(Vector2(at.x, g - 2.0), 26.0, 6.0), Color(0, 0, 0, 0.4))
+		PaintFx.colored_polygon(c, Room._oval(Vector2(at.x, g - 2.0), 26.0, 6.0), Color(0, 0, 0, 0.4))
 	# the needle: a glowing needle on the duck's path, swings it still needs
 	if not needle.is_empty():
 		var at2 := Vector2(float(needle.x), float(needle.y))
 		var dir := float(int(needle.dir))
 		var a := at2 + Vector2(-34.0 * dir, 6)
 		var b := at2 + Vector2(34.0 * dir, -6)
-		c.draw_circle(at2, 34.0, Color(acid, 0.18))
-		c.draw_line(a, b, ink, 8.0)
-		c.draw_line(a, b, Color("#e8f0ff").lerp(acid, 0.6 if float(needle.flash) > 0.0 else 0.0), 4.0)
-		c.draw_circle(b, 5.0, acid)
+		PaintFx.circle(c, at2, 34.0, Color(acid, 0.18))
+		PaintFx.line(c, a, b, ink, 8.0)
+		PaintFx.line(c, a, b, Color("#e8f0ff").lerp(acid, 0.6 if float(needle.flash) > 0.0 else 0.0), 4.0)
+		PaintFx.circle(c, b, 5.0, acid)
 		var kt := t / maxf(nvv("needle_time", 6.0), 0.01) if st == "nv_needle" else 0.0
-		c.draw_arc(at2, 42.0, -PI * 0.5, -PI * 0.5 + TAU * kt, 32, Color(acid, 0.9), 3.0)
+		PaintFx.arc(c, at2, 42.0, -PI * 0.5, -PI * 0.5 + TAU * kt, 32, Color(acid, 0.9), 3.0)
 		var txt2 := "игла ×%d" % (int(needle.need) - int(needle.hits))
 		c.draw_string_outline(font, at2 + Vector2(-60, -52), txt2, HORIZONTAL_ALIGNMENT_CENTER, 120, UiFont.px(16), 5, ink)
 		c.draw_string(font, at2 + Vector2(-60, -52), txt2, HORIZONTAL_ALIGNMENT_CENTER, 120, UiFont.px(16), Color("#d8ff9a"))

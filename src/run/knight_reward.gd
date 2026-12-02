@@ -7,6 +7,16 @@ extends Node2D
 
 const LABELS: Array[String] = ["Руна Рода", "Оружие", "Богатый сундук"]
 const COLOURS: Array[String] = ["#e0c080", "#9fd0ff", "#ffd27a"]
+## The icons of the three stones (visual audit 2026-12-02: they were bare
+## code rhombi): Род's sign, the weapon door, the loot door.
+const ICONS: Array[String] = ["res://assets/art/icons/ui_icon_god_rod.svg", "res://assets/art/icons/ui_icon_door_arms.svg", "res://assets/art/icons/ui_icon_door_loot.svg"]
+static var _icons: Dictionary = {}
+
+## The icon of stone `i`, null when its file is missing.
+static func icon(i: int) -> Texture2D:
+	if not _icons.has(i):
+		_icons[i] = load(ICONS[i]) as Texture2D if ResourceLoader.exists(ICONS[i]) else null
+	return _icons[i]
 
 var world: World
 var director: RunDirector
@@ -56,6 +66,11 @@ func _draw() -> void:
 	for i in 3:
 		var c := Color(COLOURS[i])
 		var p := Vector2((i - 1) * Tune.f("knight_stone_gap"), -40 + sin(_t * 3.0 + i) * 5.0)
-		draw_circle(p, 34, Color(c, 0.18))
-		draw_colored_polygon(PackedVector2Array([p + Vector2(0, -24), p + Vector2(18, 0), p + Vector2(0, 24), p + Vector2(-18, 0)]), c)
+		var tex := icon(i)
+		if tex:
+			PaintFx.circle(self, p, 40.0, Color(c, 0.22))
+			draw_texture_rect(tex, Rect2(p - Vector2(30, 30), Vector2(60, 60)), false, c.lightened(0.25))
+		else:
+			draw_circle(p, 34, Color(c, 0.18))
+			draw_colored_polygon(PackedVector2Array([p + Vector2(0, -24), p + Vector2(18, 0), p + Vector2(0, 24), p + Vector2(-18, 0)]), c)
 		WorldText.glow(self, p + Vector2(-70, -40), Loc.t(LABELS[i]), HORIZONTAL_ALIGNMENT_CENTER, 140, UiFont.px(15), Color(1, 1, 1, 0.9))

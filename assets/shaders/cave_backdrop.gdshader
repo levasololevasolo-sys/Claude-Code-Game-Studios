@@ -101,6 +101,40 @@ float fbm(vec2 p) {
 	return s;
 }
 
+
+// Painted far wall (+ mid layer) of the room `inf` at this pixel, with the
+// room's own depth shading, for tex_fit_room. Used for the pixel's room and,
+// near a room edge, for the neighbouring room (RW-01..03 visual-audit
+// 2026-12-02: two fitted rooms meet in a soft band instead of a hard seam).
+vec3 fit_col(vec4 inf, vec2 qf) {
+	float fh = max(module_px.y * fit_rows, module_px.y * inf.a);
+	float fy = clamp((wpos.y - inf.g) / fh, 0.0, 1.0);
+	vec2 ts = vec2(textureSize(cave_tex, 0));
+	float ux = qf.x / (ts.x * (fh / ts.y));
+	vec3 c = textureGrad(cave_tex, vec2(vary_u(ux, 0.0), fy), vec2(dFdx(ux), dFdx(fy)), vec2(dFdy(ux), dFdy(fy))).rgb;
+	if (use_mid) {
+		vec2 ms = vec2(textureSize(cave_mid_tex, 0));
+		float mx = (wpos.x - cam.x * 0.4) / (ms.x * (fh / ms.y));
+		vec4 mc = textureGrad(cave_mid_tex, vec2(vary_u(mx, 7.3), fy), vec2(dFdx(mx), dFdx(fy)), vec2(dFdy(mx), dFdy(fy)));
+		c = mix(c, mc.rgb, mc.a);
+	}
+	float vy = clamp((wpos.y - inf.g) / (module_px.y * 1.2), 0.0, 1.0);
+	return c * mix(0.9, 1.0, smoothstep(0.0, 0.8, vy));
+}
+
+// 1 when module `m` shows no cave of its own: an open-sky room, or no room
+// at all (the backdrop behind shows there; RW-01 visual-audit 2026-12-02).
+float open_at(vec2 m) {
+	vec4 i = room_at(m);
+	return (i.a < 0.5 || i.r < 0.5) ? 1.0 : 0.0;
+}
+
+// 1 when module `m` is an underground room other than room id `rid`.
+float other_cave(vec2 m, float rid) {
+	vec4 i = room_at(m);
+	return (i.a > 0.5 && i.r > 0.5 && abs(i.b - rid) > 0.01) ? 1.0 : 0.0;
+}
+
 void fragment() {
 	vec2 m = floor(wpos / module_px);
 	vec4 info = vec4(0.0);
@@ -212,15 +246,30 @@ void fragment() {
 			col += shaft_col.rgb * shaft_a * across * down * dust;
 		}
 	}
+	// RW-01..03: a fitted painted cave blends half-way into a neighbouring
+	// underground room's painting over edge_feather px on each side, so the
+	// two meet at the same colour (each side mixes 50/50 at the line).
+	if (use_tex && tex_fit_room && edge_feather > 0.0) {
+		vec2 lo = wpos - m * module_px;
+		vec2 hi = module_px - lo;
+		vec2 nb[4] = vec2[4](vec2(-1.0, 0.0), vec2(1.0, 0.0), vec2(0.0, -1.0), vec2(0.0, 1.0));
+		float dist[4] = float[4](lo.x, hi.x, lo.y, hi.y);
+		for (int k = 0; k < 4; k++) {
+			if (dist[k] < edge_feather && other_cave(m + nb[k], rid) > 0.5) {
+				float t = 0.5 * (1.0 - smoothstep(0.0, edge_feather, dist[k]));
+				col = mix(col, fit_col(room_at(m + nb[k]), qf), t);
+			}
+		}
+	}
 	// LR-36: fade out toward a neighbouring open-sky room.
 	float a = 1.0;
 	if (edge_feather > 0.0) {
 		vec2 lo = wpos - m * module_px;
 		vec2 hi = module_px - lo;
-		a = min(a, mix(1.0, smoothstep(0.0, edge_feather, lo.x), sky_at(m + vec2(-1.0, 0.0))));
-		a = min(a, mix(1.0, smoothstep(0.0, edge_feather, hi.x), sky_at(m + vec2(1.0, 0.0))));
-		a = min(a, mix(1.0, smoothstep(0.0, edge_feather, lo.y), sky_at(m + vec2(0.0, -1.0))));
-		a = min(a, mix(1.0, smoothstep(0.0, edge_feather, hi.y), sky_at(m + vec2(0.0, 1.0))));
+		a = min(a, mix(1.0, smoothstep(0.0, edge_feather, lo.x), open_at(m + vec2(-1.0, 0.0))));
+		a = min(a, mix(1.0, smoothstep(0.0, edge_feather, hi.x), open_at(m + vec2(1.0, 0.0))));
+		a = min(a, mix(1.0, smoothstep(0.0, edge_feather, lo.y), open_at(m + vec2(0.0, -1.0))));
+		a = min(a, mix(1.0, smoothstep(0.0, edge_feather, hi.y), open_at(m + vec2(0.0, 1.0))));
 	}
 	COLOR = vec4(col, a);
 }

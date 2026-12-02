@@ -166,7 +166,10 @@ func _draw() -> void:
 	var hp := origin + hero * px
 	var face := float(flow.world.player.face) if flow and flow.world and flow.world.player and is_instance_valid(flow.world.player) else 1.0
 	draw_colored_polygon(PackedVector2Array([hp + Vector2(7 * face, 0), hp + Vector2(-5 * face, -6), hp + Vector2(-5 * face, 6)]), Color.WHITE)
-	draw_rect(Rect2(Vector2.ZERO, size), FRAME, false, 3.0 if not full else 0.0)
+	# UX-07 (visual-audit 2026-12-02): the painted card frame around the
+	# corner map (no fill: the map shows through), the old code frame as fallback.
+	if not full and not UiArt.draw_nine(self, Rect2(Vector2.ZERO, size).grow(10.0), "panel_card", 0.22, Color.WHITE, false):
+		draw_rect(Rect2(Vector2.ZERO, size), FRAME, false, 3.0)
 	if full:
 		_legend()
 	else:  # the way to the whole map, under the frame (review r2 D7)

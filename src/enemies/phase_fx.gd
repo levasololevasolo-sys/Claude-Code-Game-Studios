@@ -32,7 +32,7 @@ static func ring_colour(row: Dictionary, fallback: Color) -> Color:
 static func _fill(c: CanvasItem, pts: PackedVector2Array, col: Color) -> void:
 	if poly_area(pts) < 1.0:
 		return
-	c.draw_colored_polygon(pts, col)
+	PaintFx.colored_polygon(c, pts, col)
 
 ## Area (px²) of polygon `pts` by the shoelace formula, 0 for fewer than 3 points. Pure.
 static func poly_area(pts: PackedVector2Array) -> float:
@@ -91,15 +91,15 @@ static func _swamp(c: CanvasItem, at: Vector2, foot: float, r: float, t: float, 
 		var x := (float(i) / float(n - 1 if n > 1 else 1) - 0.5) * r * 2.0
 		var p := at + Vector2(x, foot - ph * (foot + r * 0.9))
 		var br := 6.0 + 10.0 * ph + float(i % 3) * 3.0
-		c.draw_arc(p, br, 0.0, TAU, 16, Color(c1, a * (1.0 - ph * 0.7)), 3.0)
-		c.draw_circle(p + Vector2(-br * 0.35, -br * 0.35), br * 0.22, Color(c2.lightened(0.6), a * 0.8))
+		PaintFx.arc(c, p, br, 0.0, TAU, 16, Color(c1, a * (1.0 - ph * 0.7)), 3.0)
+		PaintFx.circle(c, p + Vector2(-br * 0.35, -br * 0.35), br * 0.22, Color(c2.lightened(0.6), a * 0.8))
 	if q < 1.0:
 		for i in n:
 			var ang := TAU * float(i) / float(n) - PI * 0.5
 			var d := Vector2(cos(ang), sin(ang) * 0.7)
 			var p := at + d * r * (0.4 + 1.3 * q) + Vector2(0, 120.0 * q * q)
-			c.draw_circle(p, 12.0 * (1.0 - q) + 3.0, Color(c2, (1.0 - q)))
-			c.draw_circle(p, 7.0 * (1.0 - q) + 2.0, Color(c1, (1.0 - q)))
+			PaintFx.circle(c, p, 12.0 * (1.0 - q) + 3.0, Color(c2, (1.0 - q)))
+			PaintFx.circle(c, p, 7.0 * (1.0 - q) + 2.0, Color(c1, (1.0 - q)))
 
 ## Лихо's painted eye (tools/asset-pipeline/navart/likho_eye.py): the eyeball
 ## and the iris, both clipped to the almond by UV.
@@ -130,8 +130,8 @@ static func _eye(c: CanvasItem, at: Vector2, r: float, t: float, q: float, a: fl
 		var ang := spin * t + TAU * float(j) / float(n)
 		var dv := Vector2(cos(ang), sin(ang) * 0.75)
 		var l := ew * (1.05 + 0.45 * q) + 16.0 * sin(t * 9.0 + float(j))
-		c.draw_line(e + dv * ew * 0.75, e + dv * l, Color(c1, a * 0.3 * open), 6.0)
-		c.draw_line(e + dv * ew * 0.75, e + dv * (l * 0.92), Color(c2, a * 0.35 * open), 2.0)
+		PaintFx.line(c, e + dv * ew * 0.75, e + dv * l, Color(c1, a * 0.3 * open), 6.0)
+		PaintFx.line(c, e + dv * ew * 0.75, e + dv * (l * 0.92), Color(c2, a * 0.35 * open), 2.0)
 	draw_evil_eye(c, e, ew, open, look, a, c1)
 
 ## Лихо's painted evil eye on `c`, centred at `e`, `ew` px half-wide, `open`
@@ -164,26 +164,26 @@ static func draw_evil_eye(c: CanvasItem, e: Vector2, ew: float, open: float, loo
 		for p in lens:
 			uv_b.append(eye_uv(p, e, ew))
 			uv_i.append(eye_uv(p, ic, ri))
-		c.draw_colored_polygon(lens, w, uv_b, EYE_BALL)
-		c.draw_colored_polygon(lens, w, uv_i, EYE_IRIS)
+		PaintFx.colored_polygon(c, lens, w, uv_b, EYE_BALL)
+		PaintFx.colored_polygon(c, lens, w, uv_i, EYE_IRIS)
 		# the upper lid's shadow on the ball
 		var sh := PackedVector2Array()
 		for p in top:
 			sh.append(p + Vector2(0, eh * 0.12))
-		c.draw_polyline(sh, Color(0.12, 0.02, 0.02, 0.45 * a), maxf(eh * 0.22, 1.0))
+		PaintFx.polyline(c, sh, Color(0.12, 0.02, 0.02, 0.45 * a), maxf(eh * 0.22, 1.0))
 	# Lids: a skin rim with a dark ink edge; lashes on the upper lid.
 	var ink := Color(0.05, 0.02, 0.02, a)
 	var skin := Color(0.36, 0.22, 0.2, a)
 	var up := PackedVector2Array()
 	for p in top:
 		up.append(p + Vector2(0, -5.0))
-	c.draw_polyline(up, skin, 9.0)
-	c.draw_polyline(top, ink, 6.0)
-	c.draw_polyline(bot, ink, 4.0)
+	PaintFx.polyline(c, up, skin, 9.0)
+	PaintFx.polyline(c, top, ink, 6.0)
+	PaintFx.polyline(c, bot, ink, 4.0)
 	for j in range(3, 18, 2):
 		var p := top[j]
 		var dv := (p - (e + Vector2(0, ew * 0.9))).normalized()
-		c.draw_line(p, p + dv * ew * (0.14 + 0.05 * float(j % 4 == 1)), ink, 3.5)
+		PaintFx.line(c, p, p + dv * ew * (0.14 + 0.05 * float(j % 4 == 1)), ink, 3.5)
 
 ## Морена: ice shards grow out of the ring and a six-armed snowflake turns behind her.
 static func _frost(c: CanvasItem, at: Vector2, r: float, t: float, q: float, a: float, n: int, spin: float, c1: Color, c2: Color) -> void:
@@ -191,12 +191,12 @@ static func _frost(c: CanvasItem, at: Vector2, r: float, t: float, q: float, a: 
 		var ang := spin * t + TAU * float(arm) / 6.0
 		var d := Vector2(cos(ang), sin(ang))
 		var tip := at + d * r * 1.15 * q
-		c.draw_line(at, tip, Color(c2, a * 0.6), 4.0)
+		PaintFx.line(c, at, tip, Color(c2, a * 0.6), 4.0)
 		for b in [0.45, 0.72]:
 			var base: Vector2 = at + d * r * 1.15 * q * float(b)
 			var side := d.rotated(PI / 3.0) * r * 0.18 * q
-			c.draw_line(base, base + side, Color(c2, a * 0.6), 3.0)
-			c.draw_line(base, base + side.reflect(d), Color(c2, a * 0.6), 3.0)
+			PaintFx.line(c, base, base + side, Color(c2, a * 0.6), 3.0)
+			PaintFx.line(c, base, base + side.reflect(d), Color(c2, a * 0.6), 3.0)
 	for i in n:
 		var ang := -spin * t * 0.5 + TAU * float(i) / float(n)
 		var d := Vector2(cos(ang), sin(ang))
@@ -205,7 +205,7 @@ static func _frost(c: CanvasItem, at: Vector2, r: float, t: float, q: float, a: 
 		var b0 := at + d * r * 0.95
 		var poly := PackedVector2Array([b0 + nrm * 9.0, b0 + d * l, b0 - nrm * 9.0])
 		_fill(c, poly, Color(c1, a * 0.85))
-		c.draw_polyline(PackedVector2Array([poly[0], poly[1], poly[2]]), Color(c2, a), 2.0)
+		PaintFx.polyline(c, PackedVector2Array([poly[0], poly[1], poly[2]]), Color(c2, a), 2.0)
 
 ## Горыныч: a crown of flame tongues licks up round the ring, embers rise.
 static func _fire(c: CanvasItem, at: Vector2, r: float, t: float, q: float, a: float, n: int, c1: Color, c2: Color) -> void:
@@ -221,22 +221,22 @@ static func _fire(c: CanvasItem, at: Vector2, r: float, t: float, q: float, a: f
 	for i in n:
 		var ph := fmod(t * 0.8 + float(i) * 0.29, 1.0)
 		var x := sin(float(i) * 2.3) * r
-		c.draw_circle(at + Vector2(x + sin(t * 3.0 + float(i)) * 10.0, r * 0.6 - ph * r * 2.0), 3.5 * (1.0 - ph) + 1.0, Color(c2, a * (1.0 - ph)))
+		PaintFx.circle(c, at + Vector2(x + sin(t * 3.0 + float(i)) * 10.0, r * 0.6 - ph * r * 2.0), 3.5 * (1.0 - ph) + 1.0, Color(c2, a * (1.0 - ph)))
 
 ## Кощей: bones circle him in green grave-fire, flung out at the start.
 static func _bones(c: CanvasItem, at: Vector2, r: float, t: float, q: float, a: float, n: int, spin: float, c1: Color, c2: Color) -> void:
-	c.draw_arc(at, r * 1.02, 0.0, TAU, 64, Color(c1, a * 0.35), 18.0)
+	PaintFx.arc(c, at, r * 1.02, 0.0, TAU, 64, Color(c1, a * 0.35), 18.0)
 	for i in n:
 		var ang := spin * t + TAU * float(i) / float(n)
 		var rad := r * (1.0 + 0.6 * (1.0 - q))
 		var p := at + Vector2(cos(ang), sin(ang)) * rad
 		var bd := Vector2(cos(ang * 2.0 + t * 3.0), sin(ang * 2.0 + t * 3.0)) * 20.0
-		c.draw_line(p - bd, p + bd, Color(c2, a), 6.0)
+		PaintFx.line(c, p - bd, p + bd, Color(c2, a), 6.0)
 		for e in [p - bd, p + bd]:
 			var nn := bd.normalized().orthogonal() * 4.5
-			c.draw_circle(e + nn, 5.0, Color(c2, a))
-			c.draw_circle(e - nn, 5.0, Color(c2, a))
-		c.draw_circle(p, 13.0, Color(c1, a * 0.25))
+			PaintFx.circle(c, e + nn, 5.0, Color(c2, a))
+			PaintFx.circle(c, e - nn, 5.0, Color(c2, a))
+		PaintFx.circle(c, p, 13.0, Color(c1, a * 0.25))
 
 ## Яга: crows wheel round her, sparks fall from their wings.
 static func _crows(c: CanvasItem, at: Vector2, r: float, t: float, q: float, a: float, n: int, spin: float, c1: Color, c2: Color) -> void:
@@ -250,10 +250,10 @@ static func _crows(c: CanvasItem, at: Vector2, r: float, t: float, q: float, a: 
 		var wr := p + Vector2(s, -s * flap)
 		_fill(c, PackedVector2Array([wl, p + Vector2(0, -s * 0.12), p + Vector2(0, s * 0.3)]), Color(c2, a))
 		_fill(c, PackedVector2Array([wr, p + Vector2(0, s * 0.3), p + Vector2(0, -s * 0.12)]), Color(c2, a))
-		c.draw_circle(p + Vector2(0, s * 0.05), s * 0.22, Color(c2, a))
-		c.draw_polyline(PackedVector2Array([wl, p + Vector2(0, -s * 0.12), wr]), Color(c1, a), 3.0)
-		c.draw_circle(p + Vector2(-s * 0.08, -s * 0.02), 2.5, Color(c1, a))
-		c.draw_circle(p + Vector2(0, s * 0.5 + fmod(t * 60.0 + float(i) * 13.0, 30.0)), 2.5, Color(c1, a * 0.8))
+		PaintFx.circle(c, p + Vector2(0, s * 0.05), s * 0.22, Color(c2, a))
+		PaintFx.polyline(c, PackedVector2Array([wl, p + Vector2(0, -s * 0.12), wr]), Color(c1, a), 3.0)
+		PaintFx.circle(c, p + Vector2(-s * 0.08, -s * 0.02), 2.5, Color(c1, a))
+		PaintFx.circle(c, p + Vector2(0, s * 0.5 + fmod(t * 60.0 + float(i) * 13.0, 30.0)), 2.5, Color(c1, a * 0.8))
 
 ## Водяной: ripples run out from his feet and a spray ring rises.
 static func _water(c: CanvasItem, at: Vector2, foot: float, r: float, t: float, q: float, a: float, n: int, c1: Color, c2: Color) -> void:
@@ -265,13 +265,13 @@ static func _water(c: CanvasItem, at: Vector2, foot: float, r: float, t: float, 
 		for j in 33:
 			var u := TAU * float(j) / 32.0
 			pts.append(g + Vector2(cos(u) * rx, sin(u) * rx * 0.18))
-		c.draw_polyline(pts, Color(c1, a * (1.0 - ph)), 4.0)
+		PaintFx.polyline(c, pts, Color(c1, a * (1.0 - ph)), 4.0)
 	for j in 12:
 		var u := float(j) / 11.0 * 2.0 - 1.0
 		var hgt := r * (0.9 + 0.4 * sin(t * 6.0 + float(j))) * (1.0 - absf(u) * 0.5) * (0.3 + 0.7 * q)
 		var b0 := g + Vector2(u * r * 0.8, 0)
-		c.draw_line(b0, b0 + Vector2(u * 18.0, -hgt), Color(c2, a * 0.55), 5.0)
-		c.draw_circle(b0 + Vector2(u * 18.0, -hgt), 5.0, Color(c2, a * 0.8))
+		PaintFx.line(c, b0, b0 + Vector2(u * 18.0, -hgt), Color(c2, a * 0.55), 5.0)
+		PaintFx.circle(c, b0 + Vector2(u * 18.0, -hgt), 5.0, Color(c2, a * 0.8))
 
 ## Леший: a whirl of leaves spins round him.
 static func _leaves(c: CanvasItem, at: Vector2, r: float, t: float, q: float, a: float, n: int, spin: float, c1: Color, c2: Color) -> void:
@@ -284,7 +284,7 @@ static func _leaves(c: CanvasItem, at: Vector2, r: float, t: float, q: float, a:
 		var col := c1 if i % 3 != 0 else c2
 		var leaf := PackedVector2Array([p - dir * 14.0, p + nrm * 7.0, p + dir * 14.0, p - nrm * 7.0])
 		_fill(c, leaf, Color(col, a))
-		c.draw_line(p - dir * 14.0, p + dir * 14.0, Color(0.1, 0.08, 0.04, a * 0.8), 1.5)
+		PaintFx.line(c, p - dir * 14.0, p + dir * 14.0, Color(0.1, 0.08, 0.04, a * 0.8), 1.5)
 
 ## Метелица: snow streaks spiral in round her.
 static func _blizzard(c: CanvasItem, at: Vector2, r: float, t: float, q: float, a: float, n: int, spin: float, c1: Color, c2: Color) -> void:
@@ -294,8 +294,8 @@ static func _blizzard(c: CanvasItem, at: Vector2, r: float, t: float, q: float, 
 		var rad := r * (1.5 - 0.9 * ph) * (0.5 + 0.5 * q)
 		var p := at + Vector2(cos(ang), sin(ang)) * rad
 		var tang := Vector2(-sin(ang), cos(ang))
-		c.draw_line(p, p - tang * (26.0 + 14.0 * float(i % 3)), Color(c1 if i % 2 == 0 else c2, a * (0.4 + 0.6 * ph)), 3.0)
-		c.draw_circle(p, 3.0, Color(c1, a))
+		PaintFx.line(c, p, p - tang * (26.0 + 14.0 * float(i % 3)), Color(c1 if i % 2 == 0 else c2, a * (0.4 + 0.6 * ph)), 3.0)
+		PaintFx.circle(c, p, 3.0, Color(c1, a))
 
 ## Соловей: sound arcs pulse out to both sides, feathers fall.
 static func _whistle(c: CanvasItem, at: Vector2, r: float, t: float, q: float, a: float, n: int, c1: Color, c2: Color) -> void:
@@ -304,16 +304,16 @@ static func _whistle(c: CanvasItem, at: Vector2, r: float, t: float, q: float, a
 		var ph := fmod(t * 1.6 + float(i) / float(n), 1.0)
 		var rad := r * (0.4 + 1.2 * ph)
 		for side in [0.0, PI]:
-			c.draw_arc(m, rad, side - 0.6, side + 0.6, 16, Color(c1, a * (1.0 - ph)), 6.0 * (1.0 - ph) + 2.0)
+			PaintFx.arc(c, m, rad, side - 0.6, side + 0.6, 16, Color(c1, a * (1.0 - ph)), 6.0 * (1.0 - ph) + 2.0)
 	for i in 5:
 		var ph := fmod(t * 0.5 + float(i) * 0.2, 1.0)
 		var p := at + Vector2(sin(float(i) * 2.1) * r * 0.9 + sin(t * 4.0 + float(i)) * 16.0, -r + ph * r * 2.0)
 		var d := Vector2(cos(t * 3.0 + float(i)), 1.0).normalized()
 		var nrm := d.orthogonal()
 		_fill(c, PackedVector2Array([p - d * 16.0, p + nrm * 5.0, p + d * 16.0, p - nrm * 5.0]), Color(c2, a * (1.0 - ph * 0.6)))
-		c.draw_line(p - d * 16.0, p + d * 16.0, Color(c1, a * (1.0 - ph * 0.6)), 1.5)
+		PaintFx.line(c, p - d * 16.0, p + d * 16.0, Color(c1, a * (1.0 - ph * 0.6)), 1.5)
 	if q < 1.0:
-		c.draw_arc(m, r * (0.3 + 2.0 * q), 0.0, TAU, 48, Color(c1, 0.8 * (1.0 - q)), 8.0 * (1.0 - q) + 2.0)
+		PaintFx.arc(c, m, r * (0.3 + 2.0 * q), 0.0, TAU, 48, Color(c1, 0.8 * (1.0 - q)), 8.0 * (1.0 - q) + 2.0)
 
 ## Вий: iron lids drag open over a burning eye, grave dust falls round him.
 static func _lids(c: CanvasItem, at: Vector2, foot: float, r: float, t: float, q: float, a: float, n: int, c1: Color, c2: Color) -> void:
@@ -321,7 +321,7 @@ static func _lids(c: CanvasItem, at: Vector2, foot: float, r: float, t: float, q
 	var ew := r * 1.2
 	var open := (1.0 - q) * 0.2 + q * 0.6
 	var glow := 0.5 + 0.5 * sin(t * 6.0)
-	c.draw_circle(e, ew * open * 0.55, Color(c1, a * (0.25 + 0.25 * glow)))
+	PaintFx.circle(c, e, ew * open * 0.55, Color(c1, a * (0.25 + 0.25 * glow)))
 	for s in [-1.0, 1.0]:
 		var lid := PackedVector2Array()
 		for j in 17:
@@ -332,8 +332,8 @@ static func _lids(c: CanvasItem, at: Vector2, foot: float, r: float, t: float, q
 			lid.append(e + Vector2(u * ew, s * (ew * open * 0.5 * (1.0 - u * u) + 26.0 * (1.0 - u * u))))
 		_fill(c, lid, Color(c2, a * 0.9))
 		lid.append(lid[0])
-		c.draw_polyline(lid, Color(0.06, 0.05, 0.06, a), 3.0)
+		PaintFx.polyline(c, lid, Color(0.06, 0.05, 0.06, a), 3.0)
 	for i in n:
 		var ph := fmod(t * 0.6 + float(i) * 0.31, 1.0)
 		var x := (fmod(float(i) * 0.618, 1.0) - 0.5) * r * 2.4
-		c.draw_circle(at + Vector2(x, -r * 1.2 + ph * (r * 1.2 + foot)), 3.0, Color(c2.lightened(0.3), a * (1.0 - ph)))
+		PaintFx.circle(c, at + Vector2(x, -r * 1.2 + ph * (r * 1.2 + foot)), 3.0, Color(c2.lightened(0.3), a * (1.0 - ph)))

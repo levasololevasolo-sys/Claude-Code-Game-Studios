@@ -156,7 +156,7 @@ func _draw() -> void:
 	if st == "dive":
 		# Under water: only rings and bubbles where it went down.
 		var k := 1.0 - clampf(t / maxf(stat("dive_time"), 0.01), 0.0, 1.0)
-		draw_arc(Vector2.ZERO, 20.0 + 40.0 * k, PI, TAU, 18, Color(Color("#b6e36b"), 0.6 * (1.0 - k)), 2.0)
+		PaintFx.arc(self, Vector2.ZERO, 20.0 + 40.0 * k, PI, TAU, 18, Color(Color("#b6e36b"), 0.6 * (1.0 - k)), 2.0)
 		_draw_overlay()
 		return
 	if is_hidden():
@@ -175,16 +175,16 @@ func _draw() -> void:
 	# Wide blob, tina hair down to the water.
 	var body := PackedVector2Array([Vector2(-w / 2 - 4, 0), Vector2(-w / 2, -hh * 0.55), Vector2(-w * 0.25, -hh * top),
 		Vector2(w * 0.2, -hh * top), Vector2(w / 2, -hh * 0.55), Vector2(w / 2 + 4, 0)])
-	draw_colored_polygon(body, outline)
+	PaintFx.colored_polygon(self, body, outline)
 	var inner := PackedVector2Array()
 	for p in body:
 		inner.append(p * 0.9 + Vector2(0, -1))
-	draw_colored_polygon(inner, c)
+	PaintFx.colored_polygon(self, inner, c)
 	var hair := Color(String(stats.hair))
 	for i in 6:
 		var x := -w * 0.4 + i * w * 0.14
-		draw_line(Vector2(x, -hh * top * 0.95), Vector2(x - 4 + sin(anim * 3 + i) * 3, -2), hair, 4.0)
-	draw_circle(Vector2(-w * 0.25, -hh * 0.95), 2.0, Color("#b6e36b"))
+		PaintFx.line(self, Vector2(x, -hh * top * 0.95), Vector2(x - 4 + sin(anim * 3 + i) * 3, -2), hair, 4.0)
+	PaintFx.circle(self, Vector2(-w * 0.25, -hh * 0.95), 2.0, Color("#b6e36b"))
 	# One long tina arm.
 	var root := Vector2(w * 0.3, -hh * 0.65)
 	if not arm_off:
@@ -193,8 +193,8 @@ func _draw() -> void:
 			hand = Vector2(w * 0.2, -hh * 1.3)
 		elif st == "swipe":
 			hand = Vector2(w / 2 + stat("reach"), -hh * 0.45)
-		draw_line(root, hand, outline, 8.0)
-		draw_line(root, hand, hair.lightened(0.25), 5.0)
+		PaintFx.line(self, root, hand, outline, 8.0)
+		PaintFx.line(self, root, hand, hair.lightened(0.25), 5.0)
 		if st == "wind":
 			_draw_glow(hand, 24.0, Color("#c2502a"), 0.9)
 	_draw_windup_outline(body)
@@ -216,23 +216,23 @@ func _draw_hummock() -> void:
 	for i in 13:
 		var a := PI * float(i) / 12.0
 		mound.append(o + Vector2(cos(a) * hw / 2.0 * 0.8, sin(a) * hh))
-	draw_colored_polygon(mound, outline)
+	PaintFx.colored_polygon(self, mound, outline)
 	var inner := PackedVector2Array()
 	for p in mound:
 		inner.append(o + (p - o) * 0.92)
-	draw_colored_polygon(inner, moss)
+	PaintFx.colored_polygon(self, inner, moss)
 	var sedge := Color(String(stats.sedge))
 	for i in 7:
 		var x := -hw * 0.35 + i * hw * 0.115
 		var a := -PI / 2.0 + sin(anim * 1.5 + i) * 0.25 + (x / hw) * 0.8
-		draw_line(o + Vector2(x, -6), o + Vector2(x + cos(a) * 16, -6 + sin(a) * 16), sedge, 2.0)
-	draw_circle(o + Vector2(-hw * 0.2, -20), 2.0, Color("#b6e36b"))
-	draw_circle(o + Vector2(hw * 0.25, -19), 2.0, Color("#b6e36b"))
+		PaintFx.line(self, o + Vector2(x, -6), o + Vector2(x + cos(a) * 16, -6 + sin(a) * 16), sedge, 2.0)
+	PaintFx.circle(self, o + Vector2(-hw * 0.2, -20), 2.0, Color("#b6e36b"))
+	PaintFx.circle(self, o + Vector2(hw * 0.25, -19), 2.0, Color("#b6e36b"))
 	if st == "bubble":
 		_draw_glow(o + Vector2(0, -4), hw * 0.6, Color("#c2502a"), 0.8)
 		for i in 4:
 			var ph := fmod(anim * 1.8 + i * 0.27, 1.0)
-			draw_arc(o + Vector2(-hw * 0.3 + i * hw * 0.2, -6 - ph * 26.0), 3.0 + ph * 3.0, 0, TAU, 10, Color(Color("#b6e36b"), 1.0 - ph), 1.5)
+			PaintFx.arc(self, o + Vector2(-hw * 0.3 + i * hw * 0.2, -6 - ph * 26.0), 3.0 + ph * 3.0, 0, TAU, 10, Color(Color("#b6e36b"), 1.0 - ph), 1.5)
 	# Two dim eyes in the side of the mound.
 	_draw_eyes(o + Vector2(-9, hh * 0.35), o + Vector2(9, hh * 0.35), 2.0)
 

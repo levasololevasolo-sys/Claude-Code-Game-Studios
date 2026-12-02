@@ -122,10 +122,10 @@ func _draw() -> void:
 	if st == "song":
 		# Song aura: rings spread to the reach of the song.
 		var k := 1.0 - clampf(t / maxf(stat("song"), 0.01), 0.0, 1.0)
-		draw_arc(center() - position, stat("song_r"), 0, TAU, 48, Color(ring, 0.25), 2.0)
+		PaintFx.arc(self, center() - position, stat("song_r"), 0, TAU, 48, Color(ring, 0.25), 2.0)
 		for i in 3:
 			var ph := fmod(k + i / 3.0, 1.0)
-			draw_arc(center() - position, 20.0 + ph * (stat("song_r") - 20.0), 0, TAU, 40, Color(ring, 0.8 * (1.0 - ph)), 3.0)
+			PaintFx.arc(self, center() - position, 20.0 + ph * (stat("song_r") - 20.0), 0, TAU, 40, Color(ring, 0.8 * (1.0 - ph)), 3.0)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(face, 1))
 	var c := Color.WHITE if flash > 0.0 else Color(String(stats.color))
 	var outline := Color("#120d12")
@@ -140,17 +140,17 @@ func _draw() -> void:
 		var x := w * 0.6 - i * w * 1.2 / 6.0
 		body.append(Vector2(x, -2.0 - (6.0 if i % 2 == 1 else 0.0) + sin(anim * 4.0 + i) * 2.0))
 	body.append(Vector2(-w * 0.5, -h * 0.3))
-	draw_colored_polygon(body, outline)
+	PaintFx.colored_polygon(self, body, outline)
 	var inner := PackedVector2Array()
 	for p in body:
 		inner.append(Vector2(p.x * 0.88, p.y * 0.97 - 1.0))
-	draw_colored_polygon(inner, c)
+	PaintFx.colored_polygon(self, inner, c)
 	if not head_off:
-		draw_circle(Vector2(0, -h * 0.9 * top), 9.0, outline)
-		draw_circle(Vector2(0, -h * 0.9 * top), 7.5, c.lightened(0.25))
+		PaintFx.circle(self, Vector2(0, -h * 0.9 * top), 9.0, outline)
+		PaintFx.circle(self, Vector2(0, -h * 0.9 * top), 7.5, c.lightened(0.25))
 	# Wet hair to the heels, behind.
 	for i in 3:
-		draw_line(Vector2(-4 - i * 3, -h * 0.95 * top), Vector2(-w * 0.45 - i * 3 + sin(anim * 2 + i) * 2, -4), hair, 3.0)
+		PaintFx.line(self, Vector2(-4 - i * 3, -h * 0.95 * top), Vector2(-w * 0.45 - i * 3 + sin(anim * 2 + i) * 2, -4), hair, 3.0)
 	# Arms: up in the song, palms forward in the shove.
 	var sh := Vector2(w * 0.2, -h * 0.72)
 	var hand := Vector2(w * 0.35, -h * 0.4)
@@ -161,16 +161,16 @@ func _draw() -> void:
 	elif st == "push":
 		hand = Vector2(w * 0.5 + stat("push_hit_x") * 0.5, -h * 0.6)
 	if not arm_off:
-		draw_line(sh, hand, outline, 6.0)
-		draw_line(sh, hand, c.lightened(0.15), 4.0)
+		PaintFx.line(self, sh, hand, outline, 6.0)
+		PaintFx.line(self, sh, hand, c.lightened(0.15), 4.0)
 		if st == "push_wind":
 			_draw_glow(hand, 22.0, Color("#c2502a"), 0.9)
 	var sh2 := Vector2(-w * 0.2, -h * 0.72)
 	var hand2 := Vector2(-w * 0.3, -h * 1.12) if st == "song" else Vector2(-w * 0.3, -h * 0.4)
-	draw_line(sh2, hand2, outline, 6.0)
-	draw_line(sh2, hand2, c.darkened(0.1), 4.0)
+	PaintFx.line(self, sh2, hand2, outline, 6.0)
+	PaintFx.line(self, sh2, hand2, c.darkened(0.1), 4.0)
 	if st == "push":
-		draw_arc(Vector2(w * 0.5 + stat("push_hit_x") * 0.6, -h * 0.6), 18.0, -1.2, 1.2, 10, Color(ring, 0.8), 3.0)
+		PaintFx.arc(self, Vector2(w * 0.5 + stat("push_hit_x") * 0.6, -h * 0.6), 18.0, -1.2, 1.2, 10, Color(ring, 0.8), 3.0)
 	_draw_windup_outline(body)
 	_draw_eyes(Vector2(1, -h * 0.91 * top), Vector2(5, -h * 0.91 * top), 2.2, face)
 	_draw_overlay()

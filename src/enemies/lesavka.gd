@@ -108,11 +108,11 @@ func _draw() -> void:
 	if st == "whistle":
 		k = clampf(1.0 - t / maxf(stat("whistle"), 0.01), 0.0, 1.0)
 		# Rust sparks swirl up round her, the reach of the whistle shown faintly.
-		draw_arc(center() - position, stat("aura_r"), 0, TAU, 48, Color(spark, 0.15 + 0.25 * k), 2.0)
+		PaintFx.arc(self, center() - position, stat("aura_r"), 0, TAU, 48, Color(spark, 0.15 + 0.25 * k), 2.0)
 		for i in 8:
 			var a := anim * 5.0 + i * TAU / 8.0
 			var rr := 18.0 + 22.0 * k + 6.0 * sin(anim * 9.0 + i)
-			draw_circle(Vector2(cos(a) * rr, -h * 0.6 + sin(a) * rr * 0.6 - 10.0 * k), 2.5, Color(spark, 0.9))
+			PaintFx.circle(self, Vector2(cos(a) * rr, -h * 0.6 + sin(a) * rr * 0.6 - 10.0 * k), 2.5, Color(spark, 0.9))
 	if _skin_draw():
 		return
 	_draw_windup_glow()
@@ -123,37 +123,37 @@ func _draw() -> void:
 	var hi := Color(String(stats.leaves_hi))
 	var run := sin(anim * 14.0) if st == "run" and vel.x != 0.0 else 0.0
 	# Thin legs.
-	draw_line(Vector2(-4, -h * 0.35), Vector2(-6 + run * 4.0, 0), outline, 4.0)
-	draw_line(Vector2(-4, -h * 0.35), Vector2(-6 + run * 4.0, 0), c, 2.0)
-	draw_line(Vector2(4, -h * 0.35), Vector2(6 - run * 4.0, 0), outline, 4.0)
-	draw_line(Vector2(4, -h * 0.35), Vector2(6 - run * 4.0, 0), c, 2.0)
+	PaintFx.line(self, Vector2(-4, -h * 0.35), Vector2(-6 + run * 4.0, 0), outline, 4.0)
+	PaintFx.line(self, Vector2(-4, -h * 0.35), Vector2(-6 + run * 4.0, 0), c, 2.0)
+	PaintFx.line(self, Vector2(4, -h * 0.35), Vector2(6 - run * 4.0, 0), outline, 4.0)
+	PaintFx.line(self, Vector2(4, -h * 0.35), Vector2(6 - run * 4.0, 0), c, 2.0)
 	# Small root body.
 	var body := PackedVector2Array([Vector2(-8, -h * 0.3), Vector2(-9, -h * 0.55), Vector2(9, -h * 0.55), Vector2(8, -h * 0.3)])
-	draw_colored_polygon(body, c)
+	PaintFx.colored_polygon(self, body, c)
 	# A huge mop of leaves, wider than the body, over the head.
 	if not head_off:
 		var mop := Vector2(-2, -h * 0.78)
-		draw_circle(mop, w * 0.62 + 2.0, outline)
+		PaintFx.circle(self, mop, w * 0.62 + 2.0, outline)
 		for i in 7:
 			var a := -PI + i * PI / 6.0
-			draw_circle(mop + Vector2(cos(a) * w * 0.38, sin(a) * h * 0.18 - 2.0), w * 0.3, leaves)
-		draw_circle(mop, w * 0.45, leaves)
+			PaintFx.circle(self, mop + Vector2(cos(a) * w * 0.38, sin(a) * h * 0.18 - 2.0), w * 0.3, leaves)
+		PaintFx.circle(self, mop, w * 0.45, leaves)
 		for i in 5:
 			var a := -2.6 + i * 0.6
-			draw_circle(mop + Vector2(cos(a), sin(a)) * w * 0.4, 3.5, hi)
+			PaintFx.circle(self, mop + Vector2(cos(a), sin(a)) * w * 0.4, 3.5, hi)
 		# Long root nose; cheeks puff in the whistle, the mouth in the bite.
 		var nose_y := -h * 0.66
-		draw_line(Vector2(6, nose_y), Vector2(22 + 4.0 * k, nose_y + 6.0), outline, 5.0)
-		draw_line(Vector2(6, nose_y), Vector2(22 + 4.0 * k, nose_y + 6.0), c.lightened(0.15), 3.0)
+		PaintFx.line(self, Vector2(6, nose_y), Vector2(22 + 4.0 * k, nose_y + 6.0), outline, 5.0)
+		PaintFx.line(self, Vector2(6, nose_y), Vector2(22 + 4.0 * k, nose_y + 6.0), c.lightened(0.15), 3.0)
 		if st == "whistle":
-			draw_circle(Vector2(10, -h * 0.56), 4.0 + 3.0 * k, c.lightened(0.25))
+			PaintFx.circle(self, Vector2(10, -h * 0.56), 4.0 + 3.0 * k, c.lightened(0.25))
 			_draw_glow(Vector2(20, -h * 0.6), 16.0, spark, 0.9)
 		if st == "bite_wind" or st == "bite":
-			draw_circle(Vector2(12, -h * 0.5), 4.0, Color("#120d12"))
+			PaintFx.circle(self, Vector2(12, -h * 0.5), 4.0, Color("#120d12"))
 			if st == "bite_wind":
 				_draw_glow(Vector2(14, -h * 0.5), 18.0, Color("#c2502a"), 0.9)
 	if is_winding():
 		# Wind-up outline round the leaf mop (the body is mostly leaves).
-		draw_arc(Vector2(-2, -h * 0.78), w * 0.62 + 4.0, 0.0, TAU, 32, Color(1.0, 0.95, 0.8, 0.9), 3.0)
+		PaintFx.arc(self, Vector2(-2, -h * 0.78), w * 0.62 + 4.0, 0.0, TAU, 32, Color(1.0, 0.95, 0.8, 0.9), 3.0)
 	_draw_eyes(Vector2(2, -h * 0.72), Vector2(9, -h * 0.72), 2.2, face)
 	_draw_overlay()

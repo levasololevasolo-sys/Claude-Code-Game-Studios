@@ -507,10 +507,10 @@ func _draw_crowd() -> void:
 	var half := crowd_half()
 	var g := position.y
 	var band := Rect2(crowd_x - half, g - 10.0, half * 2.0, 14.0)
-	_crowd_fx.draw_rect(band, Color(col, zone_fill(k)))
-	_crowd_fx.draw_rect(band, Color(col, 0.9), false, 2.0)
+	PaintFx.rect(_crowd_fx, band, Color(col, zone_fill(k)))
+	PaintFx.rect(_crowd_fx, band, Color(col, 0.9), false, 2.0)
 	var inner := half * k
-	_crowd_fx.draw_rect(Rect2(crowd_x - inner, g - 10.0, inner * 2.0, 14.0), Color(col, 0.35))
+	PaintFx.rect(_crowd_fx, Rect2(crowd_x - inner, g - 10.0, inner * 2.0, 14.0), Color(col, 0.35))
 
 ## dmg ×contact_mult, in the lunge ×lunge_contact_mult (§3.8).
 func contact_damage() -> float:
@@ -657,13 +657,13 @@ func _draw_shift(c: CanvasItem, at: Vector2) -> void:
 	var r := maxf(w, h) * 0.72 * vis_scale
 	if since < 0.5:
 		var q := since / 0.5
-		c.draw_arc(at, r * (0.6 + 2.2 * q), 0.0, TAU, 64, Color(eye, 0.85 * (1.0 - q)), 14.0 * (1.0 - q) + 2.0)
-	c.draw_circle(at, r, Color(eye, 0.10 * k + 0.25 * immune_ping))
+		PaintFx.arc(c, at, r * (0.6 + 2.2 * q), 0.0, TAU, 64, Color(eye, 0.85 * (1.0 - q)), 14.0 * (1.0 - q) + 2.0)
+	PaintFx.circle(c, at, r, Color(eye, 0.10 * k + 0.25 * immune_ping))
 	var segs := 8
 	for i in segs:
 		var a0 := anim * 1.8 + TAU * float(i) / segs
-		c.draw_arc(at, r, a0, a0 + TAU / segs * 0.6, 12, Color(eye, 0.35 + 0.5 * k + immune_ping), 6.0)
-	c.draw_arc(at, r * 0.82, -anim * 1.2, -anim * 1.2 + TAU * 0.75, 32, Color(1.0, 0.95, 0.8, 0.25 + 0.4 * k), 3.0)
+		PaintFx.arc(c, at, r, a0, a0 + TAU / segs * 0.6, 12, Color(eye, 0.35 + 0.5 * k + immune_ping), 6.0)
+	PaintFx.arc(c, at, r * 0.82, -anim * 1.2, -anim * 1.2 + TAU * 0.75, 32, Color(1.0, 0.95, 0.8, 0.25 + 0.4 * k), 3.0)
 
 func _dead_tick(dt: float) -> void:
 	if not _death_done:
@@ -1026,17 +1026,17 @@ func _draw() -> void:
 	var c := Color.WHITE if flash > 0.0 else Color(String(stats.color))
 	var body := PackedVector2Array([Vector2(-w * 0.45, 0), Vector2(-w * 0.5, -h * 0.45), Vector2(-w * 0.3 + hunch, -h * 0.85),
 		Vector2(hunch, -h), Vector2(w * 0.3 + hunch, -h * 0.88), Vector2(w * 0.42, -h * 0.4), Vector2(w * 0.38, 0)])
-	draw_colored_polygon(body, c)
+	PaintFx.colored_polygon(self, body, c)
 	var hair := Color(String(stats.hair))
 	for i in 7:
 		var hx := -w * 0.3 + hunch + i * w * 0.1
 		var sway := sin(anim * 2.0 + i) * 6.0
-		draw_line(Vector2(hx, -h * 0.95), Vector2(hx - 10 + sway, -h * 0.35 + i * 6.0), hair, 5.0)
+		PaintFx.line(self, Vector2(hx, -h * 0.95), Vector2(hx - 10 + sway, -h * 0.35 + i * 6.0), hair, 5.0)
 	# spindle staff: raised high in wind-ups, forward in the lunge
 	var arm := Vector2(w * 0.3 + hunch, -h * 0.7)
 	var tip := arm + (Vector2(10, -h * 0.6) if wind else (Vector2(w * 0.9, -10) if st == "lunge" else Vector2(20, h * 0.65)))
-	draw_line(arm, tip, Color(String(stats.staff)), 6.0)
-	draw_circle(tip, 9.0, Color(String(stats.eye), 0.9 if wind else 0.4))
+	PaintFx.line(self, arm, tip, Color(String(stats.staff)), 6.0)
+	PaintFx.circle(self, tip, 9.0, Color(String(stats.eye), 0.9 if wind else 0.4))
 	_draw_windup_outline(body)
 	var eye := Color(String(stats.rage_eye)) if phase >= 2 else Color(String(stats.eye))
 	stats["eye"] = eye.to_html(false)
@@ -1050,13 +1050,13 @@ func _draw_fx() -> void:
 	var room_x := room_w if room_w > 0.0 else 4000.0
 	if water > 0.5:
 		var top := ground - water
-		_fx.draw_rect(Rect2(0, top, room_x, water), Color(0.16, 0.3, 0.22, 0.55))
+		PaintFx.rect(_fx, Rect2(0, top, room_x, water), Color(0.16, 0.3, 0.22, 0.55))
 		var pts := PackedVector2Array()
 		var x := 0.0
 		while x <= room_x:
 			pts.append(Vector2(x, top + sin(x * 0.03 + anim * 3.0) * 3.0))
 			x += 24.0
-		_fx.draw_polyline(pts, Color(0.55, 0.8, 0.5, 0.8), 3.0)
+		PaintFx.polyline(_fx, pts, Color(0.55, 0.8, 0.5, 0.8), 3.0)
 	var eye := Color(String(stats.get("eye", "#c8f07a")))
 	var warn := stat("pend_warn")
 	for hz: Dictionary in hazards:
@@ -1064,14 +1064,14 @@ func _draw_fx() -> void:
 			"clod":
 				var p: Vector2 = hz.p
 				var r := stat("throw_r")
-				_fx.draw_circle(p, r * 2.2, Color(GameSettings.threat(), 0.3))
-				_fx.draw_arc(p, r * 2.2, 0.0, TAU, 24, GameSettings.threat(), 3.0)
+				PaintFx.circle(_fx, p, r * 2.2, Color(GameSettings.threat(), 0.3))
+				PaintFx.arc(_fx, p, r * 2.2, 0.0, TAU, 24, GameSettings.threat(), 3.0)
 				var v: Vector2 = hz.v
 				if not BossFx.draw_shot(_fx, fx_id(), "glob", BossFx.frame_loop(BossFx.row(fx_id(), "glob"), "fly", anim), p,
 						r * 5.0, v.angle(), false, Vector2(0.62, 0.5), v, BossFx.shot_hue(fx_id(), "glob"), anim):
-					_fx.draw_circle(p, r, Color("#4a3b26"))
+					PaintFx.circle(_fx, p, r, Color("#4a3b26"))
 					var s := float(hz.spin)
-					_fx.draw_line(p + Vector2(cos(s), sin(s)) * r, p - Vector2(cos(s), sin(s)) * r, Color("#7d9a5f"), 3.0)
+					PaintFx.line(_fx, p + Vector2(cos(s), sin(s)) * r, p - Vector2(cos(s), sin(s)) * r, Color("#7d9a5f"), 3.0)
 			"pend":
 				var px := float(hz.x)
 				var top := stat("pend_top")
@@ -1087,49 +1087,44 @@ func _draw_fx() -> void:
 					# final review: no flat debug box — a light shaft that fades
 					# upward, inked side edges and a mark on the ground
 					var fa := zone_fill(k)
-					var clear := Color(th, 0.0)
-					_fx.draw_polygon(PackedVector2Array([Vector2(px - hw, top), Vector2(px + hw, top), Vector2(px + hw, ground), Vector2(px - hw, ground)]),
-						PackedColorArray([clear, clear, Color(th, fa), Color(th, fa)]))
+					PaintFx.pillar(_fx, px, hw, top, ground, Color(th, fa))
 					for ex: float in [px - hw, px + hw]:
-						_fx.draw_polygon(PackedVector2Array([Vector2(ex - 3.5, top), Vector2(ex + 3.5, top), Vector2(ex + 3.5, ground), Vector2(ex - 3.5, ground)]),
-							PackedColorArray([Color(0.03, 0, 0, 0), Color(0.03, 0, 0, 0), Color(0.03, 0, 0, 0.9), Color(0.03, 0, 0, 0.9)]))
-						_fx.draw_polygon(PackedVector2Array([Vector2(ex - 2.0, top), Vector2(ex + 2.0, top), Vector2(ex + 2.0, ground), Vector2(ex - 2.0, ground)]),
-							PackedColorArray([clear, clear, th, th]))
+						PaintFx.pillar(_fx, ex, 6.0, top + (ground - top) * 0.3, ground, Color(th, 0.9))
 					var mr := hw * (0.55 + 0.45 * k)
 					_fx.draw_set_transform(Vector2(px, ground - 4.0), 0.0, Vector2(1.0, 0.28))
-					_fx.draw_circle(Vector2.ZERO, mr + 4.0, Color(0.03, 0.0, 0.0, 0.7))
-					_fx.draw_circle(Vector2.ZERO, mr, Color(th, 0.85))
+					PaintFx.circle(_fx, Vector2.ZERO, mr + 4.0, Color(0.03, 0.0, 0.0, 0.7))
+					PaintFx.circle(_fx, Vector2.ZERO, mr, Color(th, 0.85))
 					_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 				else:
 					var k2 := clampf((float(hz.t) - warn) / float(hz.get("act", stat("pend_act"))), 0.0, 1.0)
 					var by := lerpf(top, ground - 30.0, minf(k2 * 2.0, 1.0))
-					_fx.draw_line(Vector2(px, top), Vector2(px, by), Color("#0e0a08"), 6.0)
-					_fx.draw_line(Vector2(px, top), Vector2(px, by), Color("#8a7448"), 3.0)
+					PaintFx.line(_fx, Vector2(px, top), Vector2(px, by), Color("#0e0a08"), 6.0)
+					PaintFx.line(_fx, Vector2(px, top), Vector2(px, by), Color("#8a7448"), 3.0)
 					# the painted kudel ball on its thread (the thread part overlaps the rope)
 					if BossFx.draw(_fx, fx_id(), "tow_pendulum", 1, Vector2(px, by + 40.0), hw * 2.0 / 0.3 * 0.7):
 						continue
 					# a sharpened bog stake, inked like the master image
 					var stake := PackedVector2Array([Vector2(px - hw, by), Vector2(px + hw, by), Vector2(px, by + 34.0)])
 					var ink := PackedVector2Array([Vector2(px - hw - 4.0, by - 3.0), Vector2(px + hw + 4.0, by - 3.0), Vector2(px, by + 40.0)])
-					_fx.draw_colored_polygon(ink, Color("#0e0a08"))
-					_fx.draw_colored_polygon(stake, Color("#6b4a2a"))
-					_fx.draw_colored_polygon(PackedVector2Array([Vector2(px - hw, by), Vector2(px - hw * 0.2, by), Vector2(px, by + 34.0)]), Color("#9a7448"))
+					PaintFx.colored_polygon(_fx, ink, Color("#0e0a08"))
+					PaintFx.colored_polygon(_fx, stake, Color("#6b4a2a"))
+					PaintFx.colored_polygon(_fx, PackedVector2Array([Vector2(px - hw, by), Vector2(px - hw * 0.2, by), Vector2(px, by + 34.0)]), Color("#9a7448"))
 			"wave":
 				var wx := float(hz.x)
 				var wh := float(hz.get("h", stat("wave_h")))
 				if float(hz.get("wait", 0.0)) > 0.0:
 					var th2 := threat_col(float(hz.wait))
-					_fx.draw_circle(Vector2(wx, ground - 8.0), 12.0, Color(0.03, 0.0, 0.0, 0.9))
-					_fx.draw_circle(Vector2(wx, ground - 8.0), 9.0, th2)
+					PaintFx.circle(_fx, Vector2(wx, ground - 8.0), 12.0, Color(0.03, 0.0, 0.0, 0.9))
+					PaintFx.circle(_fx, Vector2(wx, ground - 8.0), 9.0, th2)
 					continue
 				var life := maxf(stat("wave_life"), 0.01)
 				var wr := BossFx.row(fx_id(), "bog_wave")
 				if BossFx.draw(_fx, fx_id(), "bog_wave", BossFx.frame_k(wr, "", 1.0 - float(hz.t) / life), Vector2(wx, ground + 6.0),
 						wh * 2.0, 0.0, int(hz.dir) < 0):
 					continue
-				_fx.draw_colored_polygon(PackedVector2Array([Vector2(wx - stat("wave_w") * int(hz.dir), ground), Vector2(wx, ground - wh),
+				PaintFx.colored_polygon(_fx, PackedVector2Array([Vector2(wx - stat("wave_w") * int(hz.dir), ground), Vector2(wx, ground - wh),
 					Vector2(wx + stat("wave_w") * 0.6 * int(hz.dir), ground)]), Color(0.3, 0.5, 0.3, 0.9))
-				_fx.draw_circle(Vector2(wx, ground - wh), 6.0, Color(eye, 0.8))
+				PaintFx.circle(_fx, Vector2(wx, ground - wh), 6.0, Color(eye, 0.8))
 
 ## The boss whose painted effects this one draws (assets/art/fx/bosses/boss_fx.json).
 func fx_id() -> String:
@@ -1649,8 +1644,8 @@ func _draw_navi_fx() -> void:
 			var x := c.x + (float(i) / maxf(n - 1, 1) - 0.5) * w * 1.1 + sin(anim * 3.0 + i) * 6.0
 			var y := position.y - ph * h * 1.1
 			var r := (1.0 - ph) * 11.0 + 3.0
-			_nfx.draw_circle(Vector2(x, y), r + 3.0, Color(0.02, 0.02, 0.05, 0.6 * (1.0 - ph)))
-			_nfx.draw_circle(Vector2(x, y), r, Color(glow, 0.75 * (1.0 - ph) * navi_k))
+			PaintFx.circle(_nfx, Vector2(x, y), r + 3.0, Color(0.02, 0.02, 0.05, 0.6 * (1.0 - ph)))
+			PaintFx.circle(_nfx, Vector2(x, y), r, Color(glow, 0.75 * (1.0 - ph) * navi_k))
 	_draw_stage_fx(_nfx)
 
 ## The Навь ring of the stage entry: an inked ring that grows from the body.
@@ -1660,7 +1655,7 @@ func _draw_stage_ring(c: CanvasItem) -> void:
 	var k := 1.0 - clampf(stage_ring_t / maxf(stat("roar_time"), 0.1), 0.0, 1.0)
 	var r := float((Navi.table().get("boss_stages", {}) as Dictionary).get("_style", {}).get("entry_ring_r", 520.0)) * k
 	var glow: Color = stage_look.glow
-	c.draw_arc(center(), r, 0.0, TAU, 64, Color(0.02, 0.02, 0.05, 0.8 * (1.0 - k)), 16.0)
-	c.draw_arc(center(), r, 0.0, TAU, 64, Color(glow, 0.9 * (1.0 - k)), 9.0)
-	c.draw_arc(center(), r * 0.6, 0.0, TAU, 48, Color(stage_look.tint, 0.6 * (1.0 - k)), 5.0)
+	PaintFx.arc(c, center(), r, 0.0, TAU, 64, Color(0.02, 0.02, 0.05, 0.8 * (1.0 - k)), 16.0)
+	PaintFx.arc(c, center(), r, 0.0, TAU, 64, Color(glow, 0.9 * (1.0 - k)), 9.0)
+	PaintFx.arc(c, center(), r * 0.6, 0.0, TAU, 48, Color(stage_look.tint, 0.6 * (1.0 - k)), 5.0)
 	# the stage name shows on the BossBar banner (UX-5: nothing over the head)

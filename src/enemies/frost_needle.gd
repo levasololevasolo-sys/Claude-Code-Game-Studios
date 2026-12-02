@@ -35,15 +35,15 @@ func _draw() -> void:
 		_sprite_checked = true
 		_sprite = DrawnEnemyVisual.fx("snezhnitsa", "needle")
 	if not _sprite.is_empty():
-		draw_circle(Vector2.ZERO, r * 2.5, Color(color, 0.2))
+		PaintFx.circle(self, Vector2.ZERO, r * 2.5, Color(color, 0.2))
 		draw_set_transform(Vector2.ZERO, d.angle(), Vector2.ONE * float(_sprite.scale))
 		draw_texture(_sprite.tex, -(_sprite.origin as Vector2))
 		draw_set_transform(Vector2.ZERO)
 		return
-	draw_circle(Vector2.ZERO, r * 3.0, Color(color, 0.25))
-	draw_line(-d * 26.0, d * 10.0, Color("#2c3b52"), 7.0)
-	draw_line(-d * 24.0, d * 9.0, color, 4.0)
-	draw_line(-d * 6.0, d * 11.0, Color.WHITE, 2.5)
+	PaintFx.circle(self, Vector2.ZERO, r * 3.0, Color(color, 0.25))
+	PaintFx.line(self, -d * 26.0, d * 10.0, Color("#2c3b52"), 7.0)
+	PaintFx.line(self, -d * 24.0, d * 9.0, color, 4.0)
+	PaintFx.line(self, -d * 6.0, d * 11.0, Color.WHITE, 2.5)
 
 ## The stop-needle's halt: counts down stop_in, then hangs stop_hold s in place.
 func _stop_tick(dt: float) -> void:

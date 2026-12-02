@@ -467,14 +467,18 @@ func _on_damaged(_e: Enemy, _amount: float, hit: Hit) -> void:
 	_oneshot = String(_meta.block)
 	_cur = ""
 
-## Colour of the body (review P1-2, telegraphs): white on a hit flash; red-hot
-## through a wind-up and a white blink in its last `blink` s, so the moment to
-## dodge reads on the painted body itself. Pure.
+## Colour of the body (review P1-2, telegraphs): white on a hit flash; a light
+## warm cast through a wind-up (the threat rim carries the warning, a full red
+## body hid the painting: visual audit 2026-12-02) and a white blink in its
+## last `blink` s, so the moment to dodge reads on the body itself. Pure.
+## The wind-up cast of the body before the last blink.
+const WINDUP_TINT: Color = Color(1.18, 0.96, 0.9)
+
 static func windup_tint(flash: bool, winding: bool, left: float, blink: float) -> Color:
 	if flash:
 		return Color(2.2, 2.2, 2.2)
 	if winding:
-		return Color(2.4, 2.3, 2.2) if left <= blink else Color(1.55, 0.78, 0.7)
+		return Color(2.4, 2.3, 2.2) if left <= blink else WINDUP_TINT
 	return Color.WHITE
 
 

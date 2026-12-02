@@ -70,4 +70,12 @@ func _draw() -> void:
 		var a1 := fade(i + 1, q, float(spec.alpha), float(spec.lead))
 		# the outer edge carries the light, the inner edge fades out
 		var cols := PackedColorArray([Color(col, a0 * 0.25), Color(col, a0), Color(col, a1), Color(col, a1 * 0.25)])
-		draw_primitive(pts.slice(i * 4, i * 4 + 4), cols, PackedVector2Array())
+		# TA-02 (visual-audit 2026-12-02): the ribbon carries the painted
+		# dry-brush stroke (u along the swing, v across), flat when it is missing.
+		var st := PaintFx.tex("fx_stroke") if PaintFx.enabled else null
+		if st:
+			var u0 := float(i) / float(q)
+			var u1 := float(i + 1) / float(q)
+			draw_primitive(pts.slice(i * 4, i * 4 + 4), cols, PackedVector2Array([Vector2(u0, 0.95), Vector2(u0, 0.05), Vector2(u1, 0.05), Vector2(u1, 0.95)]), st)
+		else:
+			draw_primitive(pts.slice(i * 4, i * 4 + 4), cols, PackedVector2Array())
