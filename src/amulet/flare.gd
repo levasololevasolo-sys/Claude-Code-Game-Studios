@@ -274,8 +274,12 @@ func _draw() -> void:
 		"beam":
 			var k := clampf(t / maxf(_r_raw("fx_time"), 0.01), 0.0, 1.0)
 			var b := Rect2(beam.position - position, beam.size)
-			PaintFx.rect(self, b, Color(LIGHT, 0.45 * (1.0 - k)))
-			PaintFx.rect(self, b.grow_individual(0, -b.size.y * 0.35, 0, -b.size.y * 0.35), Color(1, 1, 1, 0.9 * (1.0 - k)))
+			# RX-41 (visual-audit 2026-12-02): a painted brush stroke of light
+			# (ragged edges, soft ends), not two flat rectangles.
+			if not PaintFx.band(self, b.grow_individual(0, b.size.y * 0.25, 0, b.size.y * 0.25), Color(LIGHT, 0.5 * (1.0 - k))):
+				PaintFx.rect(self, b, Color(LIGHT, 0.45 * (1.0 - k)))
+			if not PaintFx.band(self, b.grow_individual(0, -b.size.y * 0.3, 0, -b.size.y * 0.3), Color(1, 1, 1, 0.75 * (1.0 - k))):
+				PaintFx.rect(self, b.grow_individual(0, -b.size.y * 0.35, 0, -b.size.y * 0.35), Color(1, 1, 1, 0.9 * (1.0 - k)))
 		"wave":
 			var fade := clampf(1.0 - t / maxf(_r_raw("time") * size, 0.01), 0.0, 1.0)
 			var h := _r("h")
@@ -283,8 +287,10 @@ func _draw() -> void:
 				var x: float = fronts[i] - position.x
 				var dir := -1.0 if i == 0 else 1.0
 				var y := surf.y - position.y
-				PaintFx.colored_polygon(self, PackedVector2Array([Vector2(x - dir * 70.0, y), Vector2(x, y - h), Vector2(x + dir * 12.0, y)]),
-					Color(LIGHT, 0.85 * fade))
+				# RX-46: the crest is a painted column of light leaning on its front
+				if not PaintFx.band(self, Rect2(minf(x - dir * 70.0, x + dir * 12.0), y - h, 82.0, h), Color(LIGHT, 0.85 * fade), "fx_column", dir < 0.0):
+					PaintFx.colored_polygon(self, PackedVector2Array([Vector2(x - dir * 70.0, y), Vector2(x, y - h), Vector2(x + dir * 12.0, y)]),
+						Color(LIGHT, 0.85 * fade))
 				PaintFx.line(self, Vector2(_wave_origin() - position.x, y - 2), Vector2(x, y - 2), Color(LIGHT, 0.3 * fade), 4.0)
 		"knot":
 			var pulse := 0.5 + 0.5 * sin(t * 12.0)

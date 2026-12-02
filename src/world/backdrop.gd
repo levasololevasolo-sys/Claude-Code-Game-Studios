@@ -118,6 +118,25 @@ func _mist(vis: Dictionary, ground: float, fog: Color, z: int) -> void:
 	spr.position = Vector2(-MIST_HALF_W, ground - h + float(cfg.get("lift", 0.0)))
 	spr.scale = Vector2(MIST_HALF_W * 2.0 / 4.0, h / 64.0)
 	add_child(spr)
+	# RW-27 / RX-58 (visual-audit 2026-12-02): under the floor the veil fades
+	# out over MIST_TAIL px instead of stopping in a straight line (seen
+	# across the screen in a room lower than the one the veil was built for),
+	# and the veil follows the floor of the room the camera is in (set_ground).
+	var tail := Sprite2D.new()
+	tail.texture = mist_texture(fog, float(cfg.a))
+	tail.centered = false
+	tail.flip_v = true
+	tail.z_index = z
+	tail.position = Vector2(-MIST_HALF_W, ground + float(cfg.get("lift", 0.0)))
+	tail.scale = Vector2(MIST_HALF_W * 2.0 / 4.0, MIST_TAIL / 64.0)
+	add_child(tail)
+	_mist_nodes = [spr, tail]
+	_mist_y = [spr.position.y, tail.position.y]
+
+## Px under the floor over which the mist veil fades out.
+const MIST_TAIL: float = 260.0
+var _mist_nodes: Array = []
+var _mist_y: Array = []
 
 ## Half width of the mist quad, world px (wider than any level).
 const MIST_HALF_W: float = 60000.0
@@ -206,6 +225,8 @@ const GRADE_SHADER: String = "res://assets/shaders/layer_grade.gdshader"
 func set_ground(g: float) -> void:
 	for li: Dictionary in layer_info:
 		(li.holder as Node2D).position.y = float(li.base_y) + (g - built_ground) * float(li.sy)
+	for i in _mist_nodes.size():
+		(_mist_nodes[i] as Node2D).position.y = float(_mist_y[i]) + (g - built_ground)
 
 ## Adds `node` as an extra layer at scroll `s` drawn at depth `z` (layers at or
 ## above z move one step forward). Returns its holder's Parallax2D.

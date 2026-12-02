@@ -229,3 +229,16 @@ static func _strip(c: CanvasItem, pts: PackedVector2Array, col: Color, w: float,
 			PackedColorArray([col, col, col, col]),
 			PackedVector2Array([Vector2(u, 0.0), Vector2(u + du_c, 0.0), Vector2(u + du_c, 1.0), Vector2(u, 1.0)]), t)
 		u += du_c
+
+## A painted band: the FX kit texture `name` (a horizontal brush stroke by
+## default) stretched over `r`, tinted `col`, mirrored with `flip_h`. False
+## when the kit is off or missing (the caller draws its fallback).
+static func band(c: CanvasItem, r: Rect2, col: Color, name: String = "fx_stroke", flip_h: bool = false) -> bool:
+	if not _on(name) or r.size.x <= 0.0 or r.size.y <= 0.0:
+		return false
+	var t := tex(name)
+	if flip_h:
+		c.draw_texture_rect(t, Rect2(r.end.x, r.position.y, -r.size.x, r.size.y), false, col)  # negative width flips
+	else:
+		c.draw_texture_rect(t, r, false, col)
+	return true
