@@ -928,21 +928,13 @@
         "tex_y": -760,
         "tex_mod": "#ffffff",
         "tex_up": 1600,
-        "tex_list": [
-          "res://assets/art/backgrounds/hub/far_1.webp",
-          "res://assets/art/backgrounds/hub/far_2.webp"
-        ],
-        "tex_list_day": [
-          "res://assets/art/backgrounds/hub/far_day_1.webp",
-          "res://assets/art/backgrounds/hub/far_day_2.webp"
-        ],
+        "tex_list": ["res://assets/art/backgrounds/hub/far_1.webp"],
+        "tex_list_day": ["res://assets/art/backgrounds/hub/far_day_1.webp"],
         "grade_day": { "bright": 1.05, "tint": "#ffffff", "hue_shift": 0.0 },
-        "tex_list_dusk": [
-          "res://assets/art/backgrounds/hub/far_day_1.webp",
-          "res://assets/art/backgrounds/hub/far_day_2.webp"
-        ],
+        "tex_list_dusk": ["res://assets/art/backgrounds/hub/far_day_1.webp"],
         "grade_dusk": { "bright": 1.05, "tint": "#ffffff", "hue_shift": 0.0 },
-        "tex_overlap": 160
+        "tex_overlap": 160,
+        "jitter_y": 0
       },
       {
         "kind": "fog",
@@ -966,24 +958,13 @@
         "tex_y": -705,
         "tex_mod": "#ffffff",
         "tex_up": 1600,
-        "tex_list": [
-          "res://assets/art/backgrounds/hub/mid_1.webp",
-          "res://assets/art/backgrounds/hub/mid_2.webp",
-          "res://assets/art/backgrounds/hub/mid_3.webp"
-        ],
-        "tex_list_day": [
-          "res://assets/art/backgrounds/hub/mid_day_1.webp",
-          "res://assets/art/backgrounds/hub/mid_day_2.webp",
-          "res://assets/art/backgrounds/hub/mid_day_3.webp"
-        ],
+        "tex_list": ["res://assets/art/backgrounds/hub/mid_1.webp"],
+        "tex_list_day": ["res://assets/art/backgrounds/hub/mid_day_1.webp"],
         "grade_day": { "bright": 1.05, "tint": "#ffffff", "hue_shift": 0.0 },
-        "tex_list_dusk": [
-          "res://assets/art/backgrounds/hub/mid_day_1.webp",
-          "res://assets/art/backgrounds/hub/mid_day_2.webp",
-          "res://assets/art/backgrounds/hub/mid_day_3.webp"
-        ],
+        "tex_list_dusk": ["res://assets/art/backgrounds/hub/mid_day_1.webp"],
         "grade_dusk": { "bright": 1.05, "tint": "#ffffff", "hue_shift": 0.0 },
-        "tex_overlap": 160
+        "tex_overlap": 160,
+        "jitter_y": 0
       },
       {
         "kind": "trunks",
@@ -996,11 +977,9 @@
         "tex_y": -722,
         "tex_mod": "#ffffff",
         "tex_up": 1600,
-        "tex_list": [
-          "res://assets/art/backgrounds/hub/near_1.webp",
-          "res://assets/art/backgrounds/hub/near_2.webp"
-        ],
-        "tex_overlap": 160
+        "tex_list": ["res://assets/art/backgrounds/hub/near_1.webp"],
+        "tex_overlap": 160,
+        "jitter_y": 0
       }
     ],
     "terrain": {},

@@ -96,16 +96,20 @@ func _draw_tag() -> void:
 	var font := WorldText.font()
 	var h := top_h()
 	var label := Loc.t(String(row.get("name", "")))
+	var board := Rect2()
 	# owner 2026-12-02: no dark plate. The gate wears a nailed wooden board with
 	# burnt-in letters; an NPC's name is light text with a warm halo.
 	if row.get("kind", "") == "gate":
 		var fs := UiFont.px(28)
 		var r := WorldText.board_rect(0.0, -h - 40, Vector2(WorldText.size_of(label, fs).x, font.get_height(fs)))
 		WorldText.board(_tag, r)
+		board = r
 		var by := r.position.y + (r.size.y - font.get_height(fs)) * 0.5 + font.get_ascent(fs)
 		WorldText.carved(_tag, Vector2(r.position.x, by), label, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, fs)
 	else:
-		WorldText.glow(_tag, Vector2(-200, -h - 70), label, HORIZONTAL_ALIGNMENT_CENTER, 400, UiFont.px(28), C_LINEN)
+		# RX-25 (visual-audit 2026-12-02): yard names grow at most to 125 % with
+		# large text, or neighbouring names and prompts collide.
+		WorldText.glow(_tag, Vector2(-200, -h - 70), label, HORIZONTAL_ALIGNMENT_CENTER, 400, mini(UiFont.px(28), 35), C_LINEN)
 	# И-8: «!» new line, «⟡» something affordable, above the plate.
 	var mk := StationMarks.marks(spark and news_mark != "dot", afford)
 	var bm: Dictionary = UnlockFlow.table().get("base_marks", {})
@@ -121,10 +125,16 @@ func _draw_tag() -> void:
 	if spark and news_mark == "dot":
 		var dr := float(bm.get("dot_d", 10)) * 0.5
 		var dc := Vector2(0, -h - 116)
+		# RX-10 / RX-28 (visual-audit 2026-12-02): a warm ember, not a grey
+		# debug-looking dot.
+		PaintFx.circle(_tag, dc, dr * 2.2, Color(1.0, 0.75, 0.35, 0.25))
 		_tag.draw_circle(dc, dr + 2.0, Color("#0e0a08"))
-		_tag.draw_circle(dc, dr, Color(0.62, 0.6, 0.58))
+		_tag.draw_circle(dc, dr, Color("#e0a84a"))
 	if near:
 		var b := Rect2(-22, -h - 196 if not mk.is_empty() else -h - 146, 44, 40)
+		if board.size.x > 0.0:
+			# RX-27: the gate's E sits beside its board (above it ran off the screen top)
+			b.position = Vector2(board.end.x + 10.0, board.get_center().y - 20.0)
 		_tag.draw_rect(b, Color("#21170F", 0.95))
 		_tag.draw_rect(b, C_GOLD, false, 2.5)
 		_tag.draw_string(font, b.position + Vector2(0, 30), Loc.t("E"), HORIZONTAL_ALIGNMENT_CENTER, b.size.x, UiFont.px(28), C_GOLD)

@@ -334,7 +334,12 @@ func _variants(par: Parallax2D, holder: Node2D, spec: Dictionary, paths: Array, 
 	par.repeat_size = Vector2(0.0, 0.0)
 	var vary: Dictionary = Tune.table("visuals").get("backdrop_vary", {})
 	var mirror := bool(vary.get("mirror", false))
-	var jit := float(vary.get("jitter_y", 0.0))
+	# RX-09 / RX-21 (visual-audit 2026-12-02): a layer may pin its own jitter
+	# (0 for a single mirrored image: twin edges must meet at the same height,
+	# and a sky gradient shifted up or down shows a step at the seam).
+	var jit := float(spec.get("jitter_y", vary.get("jitter_y", 0.0)))
+	if String(spec.get("kind", "")) == "sky":
+		jit = 0.0
 	var looks := tile_looks(texs.size(), count, layer_i + 3, mirror)
 	var feather := float(spec.get("tex_overlap", 0.0)) / maxf(float((texs[0] as Texture2D).get_width()), 1.0)
 	var mats: Array = [null, null]
