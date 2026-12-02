@@ -496,6 +496,10 @@ func _ready() -> void:
 			var plc: Node = (load("res://tests/integration/world/preload_check_driver.gd") as GDScript).new()
 			plc.set("out_dir", a.trim_prefix("--preload-check="))
 			add_child(plc)
+		elif a.begins_with("--gate-check="):
+			var gtc: Node = (load("res://tests/integration/base/gate_check_driver.gd") as GDScript).new()
+			gtc.set("out_dir", a.trim_prefix("--gate-check="))
+			add_child(gtc)
 		elif a.begins_with("--pryakha-check="):
 			var prc: Node = (load("res://tests/integration/base/pryakha_check_driver.gd") as GDScript).new()
 			prc.set("out_dir", a.trim_prefix("--pryakha-check="))

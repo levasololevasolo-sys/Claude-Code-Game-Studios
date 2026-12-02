@@ -176,6 +176,13 @@
 			"owner_feature": "base: the Пряха after a death (crash 2026-12-01)",
 			"est_s": 90
 		},
+		"gate": {
+			"flag": "--gate-check",
+			"args": ["--fates"],
+			"timeout_s": 600,
+			"owner_feature": "base: the gate into Навь (hang 2026-12-02)",
+			"est_s": 240
+		},
 		"preload": {
 			"flag": "--preload-check",
 			"args": [],
