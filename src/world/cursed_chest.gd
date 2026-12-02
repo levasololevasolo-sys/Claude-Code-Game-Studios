@@ -54,18 +54,32 @@ func open() -> void:
 	var p := world.player if world else null
 	_hp0 = p.hp if p else 0.0
 
+## The painted blue fire (PC art, visual audit 2026-12-02).
+const FIRE_TEX: String = "res://assets/art/props/blue_fire.png"
+var _fire_tex: Texture2D
+
 func _draw() -> void:
 	super._draw()
 	# Blue fire (синий огонь) around the chest while the vow is not settled.
 	if vow_state == "" or vow_state == "running":
-		draw_circle(Vector2(0, -36), 80.0, Color(0.3, 0.45, 1.0, 0.1))
-		for k in 7:
+		PaintFx.circle(self, Vector2(0, -36), 80.0, Color(0.3, 0.45, 1.0, 0.1))
+		if ResourceLoader.exists(FIRE_TEX):
+			# Visual audit 2026-12-02: the painted ring of blue flames, two
+			# copies breathing out of step (it was seven vector triangles).
+			if _fire_tex == null:
+				_fire_tex = load(FIRE_TEX) as Texture2D
+			for j in 2:
+				var sy := 1.0 + 0.12 * sin(_t * (5.0 + j) + j * 2.0)
+				var fw := 150.0 * (1.0 - 0.06 * j)
+				var fh := fw * float(_fire_tex.get_height()) / float(_fire_tex.get_width()) * sy
+				draw_texture_rect(_fire_tex, Rect2(-fw * 0.5, 8.0 - fh, fw, fh), false, Color(1, 1, 1, 0.9 - 0.35 * j))
+		for k in (0 if ResourceLoader.exists(FIRE_TEX) else 7):
 			var x := -45.0 + k * 15.0
 			var hgt := 54.0 + 22.0 * sin(_t * 5.0 + k * 1.7) - absf(x) * 0.3
 			var pts := PackedVector2Array([Vector2(x - 11, 0), Vector2(x + sin(_t * 3.0 + k) * 5.0, -hgt), Vector2(x + 11, 0)])
-			draw_colored_polygon(pts, Color("#3a6cff", 0.5))
-			draw_polyline(pts, INK, 3.0)
-			draw_colored_polygon(PackedVector2Array([Vector2(x - 5, 0), Vector2(x, -hgt * 0.55), Vector2(x + 5, 0)]), Color("#bfe0ff", 0.75))
+			PaintFx.colored_polygon(self, pts, Color("#3a6cff", 0.5))
+			PaintFx.polyline(self, pts, INK, 3.0)
+			PaintFx.colored_polygon(self, PackedVector2Array([Vector2(x - 5, 0), Vector2(x, -hgt * 0.55), Vector2(x + 5, 0)]), Color("#bfe0ff", 0.75))
 	var txt := ""
 	if vow_state == "" and near:
 		txt = "Заклятый клад. " + String(vow.get("line", ""))

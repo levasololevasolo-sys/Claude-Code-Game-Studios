@@ -236,8 +236,8 @@ func _draw_ui() -> void:
 		var a := 0.45 + 0.35 * pulse + (0.2 if _ping_t > 0.0 else 0.0)
 		var tp := top + Vector2(0, -6.0 * pulse)
 		var mk := 1.8 if boss.dead else 1.0
-		_ui.draw_colored_polygon(PackedVector2Array([tp + Vector2(-9, -13) * mk, tp + Vector2(9, -13) * mk, tp + Vector2(0, 2)]), Color(0, 0, 0, a * 0.7))
-		_ui.draw_colored_polygon(PackedVector2Array([tp + Vector2(-7, -10) * mk, tp + Vector2(7, -10) * mk, tp]), Color(1.0, 0.86, 0.55, a))
+		PaintFx.colored_polygon(_ui, PackedVector2Array([tp + Vector2(-9, -13) * mk, tp + Vector2(9, -13) * mk, tp + Vector2(0, 2)]), Color(0, 0, 0, a * 0.7))
+		PaintFx.colored_polygon(_ui, PackedVector2Array([tp + Vector2(-7, -10) * mk, tp + Vector2(7, -10) * mk, tp]), Color(1.0, 0.86, 0.55, a))
 	if near:
 		var txt := String(cfg.get("prompt", "[E] Взять"))
 		_ui.draw_string_outline(font, top + Vector2(-200, -22), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 400, UiFont.px(22), 6, Color(0, 0, 0, 0.95))

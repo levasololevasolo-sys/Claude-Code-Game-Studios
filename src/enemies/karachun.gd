@@ -129,13 +129,13 @@ func _draw() -> void:
 		for d: int in FrostRules.wave_dirs(face, int(roundf(stat("wave_dirs")))):
 			var len := stat("wave_dist") * (0.3 + 0.7 * k)
 			var x1 := d * w * 0.4
-			draw_rect(Rect2(minf(x1, x1 + d * len), g - 18.0, len, 18.0), Color(lane, 0.12 + 0.25 * k), true)
-			draw_rect(Rect2(minf(x1, x1 + d * len), g - 7.0, len, 7.0), Color(lane, 0.45 + 0.4 * k), true)
-			draw_rect(Rect2(minf(x1, x1 + d * len), g - 3.0, len, 3.0), Color("#8fd3f5"), true)
+			PaintFx.rect(self, Rect2(minf(x1, x1 + d * len), g - 18.0, len, 18.0), Color(lane, 0.12 + 0.25 * k), true)
+			PaintFx.rect(self, Rect2(minf(x1, x1 + d * len), g - 7.0, len, 7.0), Color(lane, 0.45 + 0.4 * k), true)
+			PaintFx.rect(self, Rect2(minf(x1, x1 + d * len), g - 3.0, len, 3.0), Color("#8fd3f5"), true)
 			for i in 10:
 				var sx := x1 + d * len * (i + 1) / 10.0
-				draw_colored_polygon(PackedVector2Array([Vector2(sx - 7, g), Vector2(sx, g - 8.0 - 18.0 * k), Vector2(sx + 7, g)]), Color(lane, 0.9))
-				draw_line(Vector2(sx, g - 4.0), Vector2(sx, g - 6.0 - 14.0 * k), Color("#8fd3f5"), 2.0)
+				PaintFx.colored_polygon(self, PackedVector2Array([Vector2(sx - 7, g), Vector2(sx, g - 8.0 - 18.0 * k), Vector2(sx + 7, g)]), Color(lane, 0.9))
+				PaintFx.line(self, Vector2(sx, g - 4.0), Vector2(sx, g - 6.0 - 14.0 * k), Color("#8fd3f5"), 2.0)
 	if art_skin:
 		_draw_overlay()
 		return
@@ -145,23 +145,23 @@ func _draw() -> void:
 	var outline := Color("#2c3b52")
 	# Wide snowdrift triangle.
 	var body := PackedVector2Array([Vector2(-w * 0.6, 0), Vector2(-w * 0.05, -h * 0.82), Vector2(w * 0.1, -h * 0.82), Vector2(w * 0.6, 0)])
-	draw_colored_polygon(body, outline)
+	PaintFx.colored_polygon(self, body, outline)
 	var inner := PackedVector2Array()
 	for p in body:
 		inner.append(p * 0.93 + Vector2(0, -2))
-	draw_colored_polygon(inner, c)
-	draw_colored_polygon(PackedVector2Array([Vector2(-w * 0.52, -3), Vector2(-w * 0.05, -h * 0.74), Vector2(-w * 0.15, -3)]), shade)
+	PaintFx.colored_polygon(self, inner, c)
+	PaintFx.colored_polygon(self, PackedVector2Array([Vector2(-w * 0.52, -3), Vector2(-w * 0.05, -h * 0.74), Vector2(-w * 0.15, -3)]), shade)
 	var closed := body.duplicate()
 	closed.append(body[0])
-	draw_polyline(closed, outline, 3.0)
+	PaintFx.polyline(self, closed, outline, 3.0)
 	# Small head with an icicle beard.
 	if not head_off:
-		draw_circle(Vector2(w * 0.05, -h * 0.88), 13.0, outline)
-		draw_circle(Vector2(w * 0.05, -h * 0.88), 11.0, c)
-		draw_colored_polygon(PackedVector2Array([Vector2(-8, -h * 0.84), Vector2(w * 0.05, -h * 0.84), Vector2(-2, -h * 0.84 + 26)]), Color(String(stats.beard)))
-		draw_colored_polygon(PackedVector2Array([Vector2(w * 0.05, -h * 0.84), Vector2(18, -h * 0.84), Vector2(10, -h * 0.84 + 20)]), Color(String(stats.beard)))
+		PaintFx.circle(self, Vector2(w * 0.05, -h * 0.88), 13.0, outline)
+		PaintFx.circle(self, Vector2(w * 0.05, -h * 0.88), 11.0, c)
+		PaintFx.colored_polygon(self, PackedVector2Array([Vector2(-8, -h * 0.84), Vector2(w * 0.05, -h * 0.84), Vector2(-2, -h * 0.84 + 26)]), Color(String(stats.beard)))
+		PaintFx.colored_polygon(self, PackedVector2Array([Vector2(w * 0.05, -h * 0.84), Vector2(18, -h * 0.84), Vector2(10, -h * 0.84 + 20)]), Color(String(stats.beard)))
 		# Snow cap: a sharp cone.
-		draw_colored_polygon(PackedVector2Array([Vector2(-12, -h * 0.92), Vector2(w * 0.05, -h * 1.1), Vector2(16, -h * 0.92)]), shade)
+		PaintFx.colored_polygon(self, PackedVector2Array([Vector2(-12, -h * 0.92), Vector2(w * 0.05, -h * 1.1), Vector2(16, -h * 0.92)]), shade)
 	# The staff, taller than the hero.
 	var staff := Color(String(stats.staff))
 	var hand := Vector2(w * 0.4, -h * 0.55)
@@ -185,18 +185,18 @@ func _draw() -> void:
 		bot = hand + Vector2(stat("poke_reach") + 10, 4)
 		top = hand + Vector2(-h * 0.5, -8)
 	if not arm_off:
-		draw_line(Vector2(w * 0.15, -h * 0.6), hand, outline, 10.0)
-		draw_line(Vector2(w * 0.15, -h * 0.6), hand, shade, 7.0)
-		draw_line(top, bot, outline, 9.0)
-		draw_line(top, bot, staff, 6.0)
+		PaintFx.line(self, Vector2(w * 0.15, -h * 0.6), hand, outline, 10.0)
+		PaintFx.line(self, Vector2(w * 0.15, -h * 0.6), hand, shade, 7.0)
+		PaintFx.line(self, top, bot, outline, 9.0)
+		PaintFx.line(self, top, bot, staff, 6.0)
 		var knob := top if st != "poke_wind" and st != "poke" else bot
-		draw_circle(knob, 9.0, Color("#8fd3f5"))
+		PaintFx.circle(self, knob, 9.0, Color("#8fd3f5"))
 		if st == "slam_wind" or st == "poke_wind":
 			var k3 := clampf(1.0 - t / maxf(stat(st), 0.01), 0.0, 1.0)
 			_draw_glow(knob, 22.0 + 18.0 * k3, Color(String(stats.rime)), 0.95)
-			draw_circle(knob, 5.0 + 6.0 * k3, Color(String(stats.rime)))
+			PaintFx.circle(self, knob, 5.0 + 6.0 * k3, Color(String(stats.rime)))
 	else:
-		draw_line(Vector2(w * 0.15, -h * 0.6), Vector2(w * 0.25, -h * 0.5), shade.darkened(0.3), 8.0)
+		PaintFx.line(self, Vector2(w * 0.15, -h * 0.6), Vector2(w * 0.25, -h * 0.5), shade.darkened(0.3), 8.0)
 	_draw_windup_outline(body)
 	_draw_eyes(Vector2(w * 0.0, -h * 0.9), Vector2(w * 0.12, -h * 0.9), 3.0 if is_winding() else 2.2, face)
 	_draw_overlay()

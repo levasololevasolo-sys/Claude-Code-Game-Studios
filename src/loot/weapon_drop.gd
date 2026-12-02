@@ -95,10 +95,10 @@ static func _star(ci: CanvasItem, c: Vector2, r: float, col: Color, filled: bool
 		var a := -PI / 2.0 + i * PI / 5.0
 		pts.append(c + Vector2(cos(a), sin(a)) * (r if i % 2 == 0 else r * 0.45))
 	if filled:
-		ci.draw_colored_polygon(pts, col)
+		PaintFx.colored_polygon(ci, pts, col)
 	else:
 		pts.append(pts[0])
-		ci.draw_polyline(pts, col, 1.5)
+		PaintFx.polyline(ci, pts, col, 1.5)
 
 ## Draws q of 3 stars from `at` (left), gold at ★★★, silver at ★★.
 static func draw_stars(ci: CanvasItem, at: Vector2, q: int, r: float = 7.0) -> void:
@@ -110,7 +110,7 @@ static func draw_stars(ci: CanvasItem, at: Vector2, q: int, r: float = 7.0) -> v
 static func arrow(ci: CanvasItem, at: Vector2, up: bool) -> void:
 	var col := Color("#8fe39a") if up else Color("#ff7a6a")
 	var d := -1.0 if up else 1.0
-	ci.draw_colored_polygon(PackedVector2Array([at + Vector2(-6, -d * 5), at + Vector2(6, -d * 5), at + Vector2(0, d * 6)]), col)
+	PaintFx.colored_polygon(ci, PackedVector2Array([at + Vector2(-6, -d * 5), at + Vector2(6, -d * 5), at + Vector2(0, d * 6)]), col)
 
 func _draw() -> void:
 	if weapon == null:
@@ -121,11 +121,22 @@ func _draw() -> void:
 	_draw_beam(col, landed)
 	var y := -18.0 + (sin(_t * 3.0) * 4.0 if landed else 0.0)
 	draw_set_transform(off, 0.0 if landed else pop_t * 14.0, Vector2.ONE)
-	draw_circle(Vector2(0, y), 30.0, Color(col, 0.16))
-	draw_circle(Vector2(0, y), 18.0, Color(col, 0.18))
-	draw_line(Vector2(-22, y + 10), Vector2(22, y - 12), Color(0.02, 0.02, 0.03, 0.9), 8.0)
-	draw_line(Vector2(-22, y + 10), Vector2(22, y - 12), col.darkened(0.2), 5.0)
-	draw_line(Vector2(-22, y + 10), Vector2(-12, y + 5), Color("#6b4a2b"), 6.0)
+	PaintFx.circle(self, Vector2(0, y), 30.0, Color(col, 0.16))
+	PaintFx.circle(self, Vector2(0, y), 18.0, Color(col, 0.18))
+	# TA-07 (visual-audit 2026-12-02): the weapon's own painted sprite (the
+	# one the hero holds), laid at a slant; the old ink stick as fallback.
+	var art := Player.weapon_art("stick" if weapon.id == "stick" else weapon.body_id())
+	if not art.is_empty():
+		var tex := art.tex as Texture2D
+		var k := 56.0 / maxf(float(art.tip), 1.0)
+		var dir := Vector2(1, -0.5).normalized()
+		var grip := Vector2(-24, y + 12)
+		draw_set_transform(off + grip, (0.0 if landed else pop_t * 14.0) + dir.angle(), Vector2(k, k))
+		draw_texture(tex, -(art.grip as Vector2))
+	else:
+		PaintFx.line(self, Vector2(-22, y + 10), Vector2(22, y - 12), Color(0.02, 0.02, 0.03, 0.9), 8.0)
+		PaintFx.line(self, Vector2(-22, y + 10), Vector2(22, y - 12), col.darkened(0.2), 5.0)
+		PaintFx.line(self, Vector2(-22, y + 10), Vector2(-12, y + 5), Color("#6b4a2b"), 6.0)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 ## The label over the drop: stars and ▲▼ (damage, speed against the weapon in
@@ -168,8 +179,8 @@ func _draw_beam(col: Color, landed: bool) -> void:
 	var grow := clampf(pop_t / maxf(float(_beam.get("pop_t", 0.55)) + 0.25, 0.01), 0.0, 1.0)
 	var pulse := 0.85 + 0.15 * sin(_t * 3.4)
 	draw_set_transform(Vector2(0, 2), 0.0, Vector2(1.0, 0.32))
-	draw_circle(Vector2.ZERO, 34.0 + w, Color(col, 0.22 * pulse))
-	draw_arc(Vector2.ZERO, 30.0 + w * 0.8, 0.0, TAU, 32, Color(col.lightened(0.3), 0.55 * pulse), 2.0)
+	PaintFx.circle(self, Vector2.ZERO, 34.0 + w, Color(col, 0.22 * pulse))
+	PaintFx.arc(self, Vector2.ZERO, 30.0 + w * 0.8, 0.0, TAU, 32, Color(col.lightened(0.3), 0.55 * pulse), 2.0)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if h <= 0.0 or not landed:
 		return
@@ -181,7 +192,7 @@ func _draw_beam(col: Color, landed: bool) -> void:
 	for i in int(b.get("sparks", 0)):
 		var ph := fmod(_t * 0.6 + i * 0.41, 1.0)
 		var x := sin(i * 1.9 + _t * 1.3) * w * 0.7
-		draw_circle(Vector2(x, -ph * h), 2.4 * (1.0 - ph) + 0.8, Color(col.lightened(0.4), 0.9 * (1.0 - ph)))
+		PaintFx.circle(self, Vector2(x, -ph * h), 2.4 * (1.0 - ph) + 0.8, Color(col.lightened(0.4), 0.9 * (1.0 - ph)))
 
 static var _item_lines: Dictionary = {}
 
@@ -192,8 +203,8 @@ const OWN_MOVES: String = "Своя связка"
 static func _own_moves_badge(ci: CanvasItem, font: Font, pos: Vector2) -> void:
 	var t := Loc.t(OWN_MOVES)
 	var w := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(12)).x + 10.0
-	ci.draw_rect(Rect2(pos.x, pos.y - 11, w, 15), Color(0.35, 0.24, 0.06, 0.9))
-	ci.draw_rect(Rect2(pos.x, pos.y - 11, w, 15), Color("#ffd27a"), false, 1.0)
+	PaintFx.rect(ci, Rect2(pos.x, pos.y - 11, w, 15), Color(0.35, 0.24, 0.06, 0.9))
+	PaintFx.rect(ci, Rect2(pos.x, pos.y - 11, w, 15), Color("#ffd27a"), false, 1.0)
 	ci.draw_string(font, Vector2(pos.x + 5, pos.y), t, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(12), Color("#ffd27a"))
 
 ## The lore line of weapon kind `id` (dialogue.json item_lines), "" when none.

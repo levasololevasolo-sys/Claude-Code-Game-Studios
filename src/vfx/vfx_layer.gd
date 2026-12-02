@@ -36,12 +36,21 @@ func _draw() -> void:
 ## triangle array: two draw calls per layer however many particles live.
 var _plain := TriBatch.new()
 var _soft := TriBatch.new(true)
+## TA-04 (visual-audit 2026-12-02): drops, splats and rings in the painted
+## FX kit (PaintFx fx_disc / fx_ring), each one more draw call; plain shapes
+## when the kit is missing.
+var _pdisc := TriBatch.new(true)
+var _pring := TriBatch.new(true)
 
 func _draw_pool() -> void:
 	if pool == null or pool.alive() <= 0:
 		return
 	_plain.clear()
 	_soft.clear()
+	_pdisc.clear()
+	_pring.clear()
+	var dt := PaintFx.tex("fx_disc") if PaintFx.enabled else null
+	var rt := PaintFx.tex("fx_ring") if PaintFx.enabled else null
 	var P := VfxPool.Shape
 	for i in pool.live:
 		var p := pool.pos[i]
@@ -56,7 +65,10 @@ func _draw_pool() -> void:
 				var tail := v * 0.018
 				if tail.length() > s * 0.6:
 					_plain.line(p - tail, p, c, s)
-				_plain.disc(p, s * 0.55, c, 8)
+				if dt:
+					_pdisc.tex_rect(Rect2(p - Vector2(s, s) * 0.7, Vector2(s, s) * 1.4), c)
+				else:
+					_plain.disc(p, s * 0.55, c, 8)
 			P.STREAK:
 				var tl := pool.vel[i] * pool.lenk[i]
 				_plain.line(p - tl, p, Color(c, c.a * 0.55), s * 1.6)
@@ -74,13 +86,27 @@ func _draw_pool() -> void:
 				if pool.shape[i] == P.EMBER:
 					_plain.disc(p, maxf(s * 0.35, 0.8), Color(c, c.a * fade), 6)
 			P.RING:
-				_plain.arc(p, s, maxf(1.0, 5.0 * (1.0 - k)), Color(c, c.a * (1.0 - k)), 16)
+				if rt:
+					_pring.tex_rect(Rect2(p - Vector2(s, s) * 1.08, Vector2(s, s) * 2.16), Color(c, c.a * (1.0 - k)))
+				else:
+					_plain.arc(p, s, maxf(1.0, 5.0 * (1.0 - k)), Color(c, c.a * (1.0 - k)), 16)
 			P.SPLAT:
 				var al := c.a * (1.0 - k * k)
-				_plain.disc(p, s, Color(c, al), 10, 0.28)
-				_plain.disc(p + Vector2(s * 0.9, 0.0), s * 0.35, Color(c, al), 6, 0.28)
+				if dt:
+					_pdisc.tex_rect(Rect2(p - Vector2(s * 1.2, s * 0.34), Vector2(s * 2.4, s * 0.68)), Color(c, al))
+					_pdisc.tex_rect(Rect2(p + Vector2(s * 0.9, 0.0) - Vector2(s * 0.45, s * 0.13), Vector2(s * 0.9, s * 0.26)), Color(c, al))
+				else:
+					_plain.disc(p, s, Color(c, al), 10, 0.28)
+					_plain.disc(p + Vector2(s * 0.9, 0.0), s * 0.35, Color(c, al), 6, 0.28)
 			P.RIPPLE:
-				_plain.arc(p, s, 3.0, Color(c, c.a * (1.0 - k)), 14, 0.25)
+				if rt:
+					_pring.tex_rect(Rect2(p - Vector2(s, s * 0.25) * 1.08, Vector2(s * 2.16, s * 0.54)), Color(c, c.a * (1.0 - k)))
+				else:
+					_plain.arc(p, s, 3.0, Color(c, c.a * (1.0 - k)), 14, 0.25)
 	var ci := get_canvas_item()
 	_plain.flush(ci)
+	if dt:
+		_pdisc.flush(ci, dt)
+	if rt:
+		_pring.flush(ci, rt)
 	_soft.flush(ci, soft)

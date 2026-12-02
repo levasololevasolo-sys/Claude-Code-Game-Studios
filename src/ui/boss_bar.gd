@@ -118,6 +118,7 @@ static func attach(b: LairBoss) -> BossBar:
 	var layer := CanvasLayer.new()
 	layer.layer = PostFx.LAYER + 2
 	layer.name = "BossBarLayer"
+	layer.add_to_group("hud_extra")  # hides and dims with the HUD (visual audit LY-11)
 	var bb := BossBar.new()
 	bb.boss = b
 	layer.add_child(bb)
@@ -151,6 +152,10 @@ func _process(dt: float) -> void:
 	_ghost = lag.x
 	_hold = lag.y
 	_last_k = lag.z
+	# RB-19 / RM-56 (visual-audit 2026-12-02): an open dialogue box sits where
+	# the bar is, so the bar fades out under it and back after.
+	var talk := not get_tree().get_nodes_in_group(&"dialogue_box").filter(func(n: Node) -> bool: return (n as CanvasItem).is_visible_in_tree()).is_empty()
+	self_modulate.a = move_toward(self_modulate.a, 0.0 if talk else 1.0, dt * 4.0)  # modulate is the HUD's
 	queue_redraw()
 
 func _draw() -> void:
@@ -220,19 +225,39 @@ func _draw_bubble(lay: Dictionary, k: float, font: Font) -> void:
 	var tail := PackedVector2Array([Vector2(tail_x - 12.0 * k, r.end.y - 1.0), Vector2(tail_x + 12.0 * k, r.end.y - 1.0), Vector2(tail_x, r.end.y + 16.0 * k)])
 	var paper := Color(0.95, 0.9, 0.78, 0.95 * a)
 	var ink := Color(LubokInk.INK, 0.9 * a)
-	draw_rect(r.grow(3.0), ink)
-	draw_colored_polygon(PackedVector2Array([tail[0] + Vector2(-3, 0), tail[1] + Vector2(3, 0), tail[2] + Vector2(0, 4)]), ink)
-	draw_rect(r, paper)
-	draw_colored_polygon(tail, paper)
+	# Painted paper and a brush ink edge (visual audit 2026-12-02).
+	PaintFx.rect(self, r.grow(3.0), ink)
+	PaintFx.colored_polygon(self, PackedVector2Array([tail[0] + Vector2(-3, 0), tail[1] + Vector2(3, 0), tail[2] + Vector2(0, 4)]), ink)
+	PaintFx.rect(self, r, paper)
+	PaintFx.colored_polygon(self, tail, paper)
 	draw_multiline_string(font, r.position + Vector2(18.0 * k, 11.0 * k + font.get_ascent(UiFont.px(fs))), s, HORIZONTAL_ALIGNMENT_CENTER, sz.x - 36.0 * k, UiFont.px(fs), 2, Color(0.16, 0.09, 0.05, a))
 
 ## The lubok plaque banner with `text` in `r` at opacity `a` (phase and stage).
+static var _banner_sb: StyleBoxTexture = null
+
+## The painted board of the phase banner (world_text's sign board), null
+## when the art is missing.
+static func _banner_box() -> StyleBoxTexture:
+	if _banner_sb == null and ResourceLoader.exists(WorldText.BOARD_TEX):
+		_banner_sb = StyleBoxTexture.new()
+		_banner_sb.texture = load(WorldText.BOARD_TEX)
+		_banner_sb.set_texture_margin_all(28.0)
+		_banner_sb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_STRETCH
+	return _banner_sb
+
 static func draw_banner(ci: CanvasItem, r: Rect2, text: String, a: float) -> void:
 	if a <= 0.0 or text == "":
 		return
 	_banner_ms = Time.get_ticks_msec()
 	var font: Font = UiFont.get_font()
-	LubokInk.plaque(ci, r, a)
+	var sb := _banner_box()
+	if sb:
+		# Visual audit 2026-12-02: the painted nailed board, not the flat
+		# code plaque with dot corners.
+		sb.modulate_color = Color(1, 1, 1, a)
+		ci.draw_style_box(sb, r.grow(14.0))
+	else:
+		LubokInk.plaque(ci, r, a)
 	var fs := int(round(40.0 * r.size.y / BANNER_H))
 	ci.draw_string(font, r.position + Vector2(0, r.size.y * 0.69), text, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(fs), Color(C_BANNER_INK, a))
 

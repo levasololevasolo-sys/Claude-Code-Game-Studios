@@ -217,7 +217,7 @@ func _draw_fire(k: float, fade: float) -> void:
 				continue
 			var p := from.lerp(to, q)
 			p.y -= sin(q * PI) * 90.0
-			draw_circle(to_local(p), 7.0 - i, Color(col, 0.7 - i * 0.1))
+			PaintFx.circle(self, to_local(p), 7.0 - i, Color(col, 0.7 - i * 0.1))
 		return
 	# Flame ring, opening out from the bowl.
 	var after := t - float(cfg.anim_time)
@@ -240,21 +240,21 @@ func _draw_bog(k: float, fade: float) -> void:
 	for i in 6:
 		var bx := (float((i * 37 + _seed) % 60) - 30.0)
 		var by := -fmod(t * 60.0 + float(i) * 13.0, 40.0)
-		draw_circle(c + Vector2(bx, by), 4.0, Color(INK, 0.7 * fade))
-		draw_circle(c + Vector2(bx, by), 2.5, Color(col.lightened(0.3), 0.8 * fade))
+		PaintFx.circle(self, c + Vector2(bx, by), 4.0, Color(INK, 0.7 * fade))
+		PaintFx.circle(self, c + Vector2(bx, by), 2.5, Color(col.lightened(0.3), 0.8 * fade))
 	# The doubled embers: «×2» sparks rising.
 	for i in 2:
 		var ey := -40.0 - 70.0 * k - float(i) * 18.0
-		draw_circle(c + Vector2(-14.0 + 28.0 * i, ey), 6.0, Color(INK, fade))
-		draw_circle(c + Vector2(-14.0 + 28.0 * i, ey), 4.0, Color(1.0, 0.55, 0.2, fade))
+		PaintFx.circle(self, c + Vector2(-14.0 + 28.0 * i, ey), 6.0, Color(INK, fade))
+		PaintFx.circle(self, c + Vector2(-14.0 + 28.0 * i, ey), 4.0, Color(1.0, 0.55, 0.2, fade))
 
 func _ellipse(c: Vector2, rx: float, ry: float, col: Color) -> void:
 	var pts := PackedVector2Array()
 	for i in 33:
 		var a := TAU * float(i) / 32.0
 		pts.append(c + Vector2(cos(a) * rx, sin(a) * ry))
-	draw_polyline(pts, Color(INK, col.a), 6.0)
-	draw_polyline(pts, col, 3.0)
+	PaintFx.polyline(self, pts, Color(INK, col.a), 6.0)
+	PaintFx.polyline(self, pts, col, 3.0)
 
 ## The execution's name over the spot, popping in.
 func _draw_title(fade: float) -> void:

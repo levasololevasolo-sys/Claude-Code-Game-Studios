@@ -110,11 +110,11 @@ func _draw() -> void:
 		var hh := spike_h * k * (0.8 + 0.2 * sin(i * 2.3))
 		if _draw_spike(sx, hh, i):
 			continue
-		draw_colored_polygon(PackedVector2Array([Vector2(sx - 9, 0), Vector2(sx, -hh - 4), Vector2(sx + 9, 0)]), Color("#2c3b52"))
-		draw_colored_polygon(PackedVector2Array([Vector2(sx - 7, 0), Vector2(sx, -hh), Vector2(sx + 7, 0)]), ice)
-		draw_line(Vector2(sx, -hh * 0.9), Vector2(sx - 2, -2), Color(1, 1, 1, 0.8), 2.0)
+		PaintFx.colored_polygon(self, PackedVector2Array([Vector2(sx - 9, 0), Vector2(sx, -hh - 4), Vector2(sx + 9, 0)]), Color("#2c3b52"))
+		PaintFx.colored_polygon(self, PackedVector2Array([Vector2(sx - 7, 0), Vector2(sx, -hh), Vector2(sx + 7, 0)]), ice)
+		PaintFx.line(self, Vector2(sx, -hh * 0.9), Vector2(sx - 2, -2), Color(1, 1, 1, 0.8), 2.0)
 	if front() != end:
 		# The leading tip: a bright frost burst.
 		for r in [24.0, 14.0]:
-			draw_circle(Vector2(fx, -10), r, Color(ice, 0.25))
-		draw_colored_polygon(PackedVector2Array([Vector2(fx - 11, 0), Vector2(fx, -spike_h - 6), Vector2(fx + 11, 0)]), Color.WHITE)
+			PaintFx.circle(self, Vector2(fx, -10), r, Color(ice, 0.25))
+		PaintFx.colored_polygon(self, PackedVector2Array([Vector2(fx - 11, 0), Vector2(fx, -spike_h - 6), Vector2(fx + 11, 0)]), Color.WHITE)

@@ -501,10 +501,10 @@ func _draw() -> void:
 	var body := PackedVector2Array([Vector2(-w * 0.3, 0), Vector2(-w * 0.34, top * 0.5), Vector2(-w * 0.2 + lean * 0.5, top * 0.78),
 		Vector2(-w * 0.42 + lean, top * 0.92), Vector2(-w * 0.2 + lean, top), Vector2(w * 0.3 + lean, top), Vector2(w * 0.46 + lean, top * 0.9),
 		Vector2(w * 0.24 + lean * 0.5, top * 0.74), Vector2(w * 0.3, top * 0.45), Vector2(w * 0.26, 0)])
-	draw_colored_polygon(body, c)
+	PaintFx.colored_polygon(self, body, c)
 	for i in 4:
 		var bx := -w * 0.2 + i * w * 0.13
-		draw_line(Vector2(bx, -8), Vector2(bx + lean * 0.4, top * 0.7), Color(bark, 0.7), 2.0)
+		PaintFx.line(self, Vector2(bx, -8), Vector2(bx + lean * 0.4, top * 0.7), Color(bark, 0.7), 2.0)
 	# long branch arms: raised in wind-ups, forward in the lunge
 	for side: int in [-1, 1]:
 		var sh := Vector2(side * w * 0.3 + lean * 0.6, top * 0.72)
@@ -516,10 +516,10 @@ func _draw() -> void:
 		else:
 			hand = sh + Vector2(side * 40.0, h * 0.55 + sin(anim * 1.5 + side) * 8.0)
 		var mid := (sh + hand) / 2.0 + Vector2(side * 18.0, 0)
-		draw_polyline(PackedVector2Array([sh, mid, hand]), bark, 7.0)
+		PaintFx.polyline(self, PackedVector2Array([sh, mid, hand]), bark, 7.0)
 		for f in 3:
-			draw_line(hand, hand + Vector2(side * (10.0 + f * 4.0), -14.0 + f * 12.0), bark, 3.0)
-	draw_polyline(body + PackedVector2Array([body[0]]), Color(bark, 0.9), 2.0)
+			PaintFx.line(self, hand, hand + Vector2(side * (10.0 + f * 4.0), -14.0 + f * 12.0), bark, 3.0)
+	PaintFx.polyline(self, body + PackedVector2Array([body[0]]), Color(bark, 0.9), 2.0)
 	_draw_windup_outline(body)
 	# the one eye
 	var ec := Color(String(stats.rage_eye)) if phase >= 2 else Color(String(stats.eye))
@@ -533,12 +533,12 @@ func _draw() -> void:
 		open = 1.35
 	if not dead:
 		var r := 16.0 * open
-		draw_circle(e, 30.0 * maxf(open, 0.4), Color(ec, 0.22))
+		PaintFx.circle(self, e, 30.0 * maxf(open, 0.4), Color(ec, 0.22))
 		draw_set_transform(Vector2.ZERO if not dead else Vector2(0, h * 0.5), 0.0, Vector2(face, 1))
-		draw_colored_polygon(_ellipse(e, 20.0, maxf(r, 2.0)), Color("#f3e6c8"))
-		draw_circle(e + Vector2(4.0, 0), maxf(r * 0.55, 1.5), ec)
-		draw_circle(e + Vector2(5.0, 0), maxf(r * 0.2, 1.0), Color.BLACK)
-		draw_polyline(_ellipse(e, 22.0, maxf(r, 2.0) + 2.0), Color(String(stats.lid)), 3.0)
+		PaintFx.colored_polygon(self, _ellipse(e, 20.0, maxf(r, 2.0)), Color("#f3e6c8"))
+		PaintFx.circle(self, e + Vector2(4.0, 0), maxf(r * 0.55, 1.5), ec)
+		PaintFx.circle(self, e + Vector2(5.0, 0), maxf(r * 0.2, 1.0), Color.BLACK)
+		PaintFx.polyline(self, _ellipse(e, 22.0, maxf(r, 2.0) + 2.0), Color(String(stats.lid)), 3.0)
 	eye_pts.assign([Vector2(e.x * face, e.y)])
 	eye_size = 16.0
 	_draw_overlay()
@@ -564,11 +564,11 @@ func _draw_fx() -> void:
 		var end := o + dir * len
 		if st == "gaze_w":
 			var k := 1.0 - clampf(t / maxf(stat("gaze_wind"), 0.01), 0.0, 1.0)
-			_fx.draw_dashed_line(o, end, Color(eye, 0.35 + 0.5 * k), 2.0, 14.0)
+			PaintFx.dashed_line(_fx, o, end, Color(eye, 0.35 + 0.5 * k), 2.0, 14.0)
 		elif not _draw_gaze_art(o, end, dir):
-			_fx.draw_line(o, end, Color(eye, 0.25), stat("gaze_w") * 1.8)
-			_fx.draw_line(o, end, Color(eye, 0.85), stat("gaze_w") * 0.7)
-			_fx.draw_line(o, end, Color("#fff0d0"), 4.0)
+			PaintFx.line(_fx, o, end, Color(eye, 0.25), stat("gaze_w") * 1.8)
+			PaintFx.line(_fx, o, end, Color(eye, 0.85), stat("gaze_w") * 0.7)
+			PaintFx.line(_fx, o, end, Color("#fff0d0"), 4.0)
 	for hz: Dictionary in hazards:
 		match String(hz.kind):
 			"wave":
@@ -582,9 +582,9 @@ func _draw_fx() -> void:
 						sf = BossFx.frame_k(sr, "out", 1.0 - float(hz.t) / 0.3)
 					BossFx.draw(_fx, fx_id(), "shock_wave", sf, Vector2(wx, ground + 8.0), wh * 2.6, 0.0, d < 0)
 					continue
-				_fx.draw_colored_polygon(PackedVector2Array([Vector2(wx - stat("wave_w") * d, ground), Vector2(wx, ground - wh),
+				PaintFx.colored_polygon(_fx, PackedVector2Array([Vector2(wx - stat("wave_w") * d, ground), Vector2(wx, ground - wh),
 					Vector2(wx + stat("wave_w") * 0.6 * d, ground)]), Color("#5a4a3a"))
-				_fx.draw_polyline(PackedVector2Array([Vector2(wx - stat("wave_w") * d, ground), Vector2(wx, ground - wh),
+				PaintFx.polyline(_fx, PackedVector2Array([Vector2(wx - stat("wave_w") * d, ground), Vector2(wx, ground - wh),
 					Vector2(wx + stat("wave_w") * 0.6 * d, ground)]), Color(eye, 0.9), 3.0)
 			"woe":
 				var px := float(hz.x)
@@ -601,17 +601,17 @@ func _draw_fx() -> void:
 				var painted := BossFx.draw(_fx, fx_id(), "woe", wf, Vector2(px, ground + 6.0), maxf(hw * 2.0, 90.0) * 1.9)
 				if tt < warn:
 					var k := tt / warn
-					_fx.draw_rect(Rect2(px - hw, ground - 8.0, hw * 2.0, 8.0), Color(eye, 0.2 + 0.4 * k))
-					_fx.draw_colored_polygon(_ellipse(Vector2(px, ground - 14.0), 22.0 + 10.0 * k, 9.0 + 4.0 * k), Color(eye, 0.35 + 0.5 * k))
-					_fx.draw_circle(Vector2(px, ground - 14.0), 5.0 + 3.0 * k, Color(0.05, 0.03, 0.02, 0.9))
-					_fx.draw_line(Vector2(px, stat("woe_top")), Vector2(px, ground - 30.0), Color(eye, 0.1 + 0.25 * k), 2.0)
+					PaintFx.rect(_fx, Rect2(px - hw, ground - 8.0, hw * 2.0, 8.0), Color(eye, 0.2 + 0.4 * k))
+					PaintFx.colored_polygon(_fx, _ellipse(Vector2(px, ground - 14.0), 22.0 + 10.0 * k, 9.0 + 4.0 * k), Color(eye, 0.35 + 0.5 * k))
+					PaintFx.circle(_fx, Vector2(px, ground - 14.0), 5.0 + 3.0 * k, Color(0.05, 0.03, 0.02, 0.9))
+					PaintFx.line(_fx, Vector2(px, stat("woe_top")), Vector2(px, ground - 30.0), Color(eye, 0.1 + 0.25 * k), 2.0)
 				elif not painted:
 					var k2 := clampf((tt - warn) / float(hz.get("act", stat("woe_act"))), 0.0, 1.0)
 					var by := lerpf(stat("woe_top"), ground - 26.0, minf(k2 * 2.0, 1.0))
 					var bark := Color(String(stats.bark))
-					_fx.draw_line(Vector2(px - hw, by - 10.0), Vector2(px + hw, by + 6.0), bark, 12.0)
-					_fx.draw_line(Vector2(px - hw * 0.3, by - 6.0), Vector2(px - hw * 0.6, by - 30.0), bark, 5.0)
-					_fx.draw_line(Vector2(px + hw * 0.4, by + 2.0), Vector2(px + hw * 0.7, by - 22.0), bark, 5.0)
+					PaintFx.line(_fx, Vector2(px - hw, by - 10.0), Vector2(px + hw, by + 6.0), bark, 12.0)
+					PaintFx.line(_fx, Vector2(px - hw * 0.3, by - 6.0), Vector2(px - hw * 0.6, by - 30.0), bark, 5.0)
+					PaintFx.line(_fx, Vector2(px + hw * 0.4, by + 2.0), Vector2(px + hw * 0.7, by - 22.0), bark, 5.0)
 
 ## The painted gaze: one beam frame stretched from the eye to where it ends,
 ## the flash where it strikes. False when there is no art.
@@ -634,34 +634,49 @@ func _draw_gaze_art(o: Vector2, end: Vector2, dir: Vector2) -> bool:
 
 ## Phase 3 marks: the bandage over the eye, the hero's sound rings, the «звон»
 ## meter over the head, and the charge's line on the floor.
+## The painted blindfold of phase 3 (tools: PC art, visual audit 2026-12-02).
+const BLINDFOLD_TEX: String = "res://assets/art/fx/bosses/likho/blindfold.png"
+var _blindfold: Texture2D
+
 func _draw_blind_fx() -> void:
 	var g := ground()
 	for r in sound_rings:
 		var k := float(r.t) / 0.9
 		var rad := 20.0 + 90.0 * k * (0.6 + float(r.n))
-		_fx.draw_arc(r.p, rad, 0.0, TAU, 32, Color(1.0, 0.95, 0.75, 0.8 * (1.0 - k)), 4.0)
+		PaintFx.arc(_fx, r.p, rad, 0.0, TAU, 32, Color(1.0, 0.95, 0.75, 0.8 * (1.0 - k)), 4.0)
 	if dead:
 		return
 	var e := eye_pos()
 	var bc := Color("#d8cfc0")
-	_fx.draw_line(e + Vector2(-46, -20), e + Vector2(46, 18), Color(0.03, 0.02, 0.03), 26.0)
-	_fx.draw_line(e + Vector2(-46, -20), e + Vector2(46, 18), bc, 18.0)
-	_fx.draw_circle(e + Vector2(4, 2), 9.0, Color("#8a1c1c"))
+	if ResourceLoader.exists(BLINDFOLD_TEX):
+		# Visual audit 2026-12-02: the painted rag over the eye (it was a
+		# vector bar with a red dot).
+		if _blindfold == null:
+			_blindfold = load(BLINDFOLD_TEX) as Texture2D
+		var bw := 132.0
+		var bh := bw * float(_blindfold.get_height()) / float(_blindfold.get_width())
+		_fx.draw_set_transform(e + Vector2(0, -2), atan2(38.0, 92.0) * face, Vector2(face, 1.0))
+		_fx.draw_texture_rect(_blindfold, Rect2(-bw * 0.5, -bh * 0.5, bw, bh), false)
+		_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	else:
+		PaintFx.line(_fx, e + Vector2(-46, -20), e + Vector2(46, 18), Color(0.03, 0.02, 0.03), 26.0)
+		PaintFx.line(_fx, e + Vector2(-46, -20), e + Vector2(46, 18), bc, 18.0)
+		PaintFx.circle(_fx, e + Vector2(4, 2), 9.0, Color("#8a1c1c"))
 	var top := position + Vector2(-60, -h - 30.0)
 	var k2 := clampf(ring / maxf(stat("p3_hear"), 0.01), 0.0, 1.0)
-	_fx.draw_rect(Rect2(top, Vector2(120, 10)), Color(0, 0, 0, 0.7))
-	_fx.draw_rect(Rect2(top, Vector2(120 * k2, 10)), Color(1.0, 0.85, 0.4).lerp(Color(1.0, 0.25, 0.15), k2))
-	_fx.draw_rect(Rect2(top, Vector2(120, 10)), Color(0.03, 0.02, 0.03), false, 2.0)
+	PaintFx.rect(_fx, Rect2(top, Vector2(120, 10)), Color(0, 0, 0, 0.7))
+	PaintFx.rect(_fx, Rect2(top, Vector2(120 * k2, 10)), Color(1.0, 0.85, 0.4).lerp(Color(1.0, 0.25, 0.15), k2))
+	PaintFx.rect(_fx, Rect2(top, Vector2(120, 10)), Color(0.03, 0.02, 0.03), false, 2.0)
 	if st == "charge_w":
 		var th := threat_col(t)
 		var x0 := position.x
 		var x1 := leap_x + face * stat("p3_overrun")
-		_fx.draw_rect(Rect2(minf(x0, x1), g - 90.0, absf(x1 - x0), 90.0), Color(th, 0.22))
-		_fx.draw_rect(Rect2(minf(x0, x1), g - 90.0, absf(x1 - x0), 90.0), th, false, 4.0)
+		PaintFx.rect(_fx, Rect2(minf(x0, x1), g - 90.0, absf(x1 - x0), 90.0), Color(th, 0.22))
+		PaintFx.rect(_fx, Rect2(minf(x0, x1), g - 90.0, absf(x1 - x0), 90.0), th, false, 4.0)
 	if st == "stun":
 		for i in 3:
 			var a := anim * 4.0 + i * TAU / 3.0
-			_fx.draw_circle(position + Vector2(cos(a) * 34.0, -h - 10.0 + sin(a) * 8.0), 7.0, Color(1.0, 0.95, 0.5))
+			PaintFx.circle(_fx, position + Vector2(cos(a) * 34.0, -h - 10.0 + sin(a) * 8.0), 7.0, Color(1.0, 0.95, 0.5))
 
 # ---------------- Навья стадия «Лихо Навье» ----------------
 
@@ -811,29 +826,29 @@ func _draw_stage_fx(c: CanvasItem) -> void:
 			var end := o + dir * length
 			if st == "nv_w":
 				var th := threat_col(t)
-				c.draw_line(o, end, Color(0.02, 0.01, 0.03, 0.6), 6.0)
-				c.draw_dashed_line(o, end, th, 3.0, 14.0)
+				PaintFx.line(c, o, end, Color(0.02, 0.01, 0.03, 0.6), 6.0)
+				PaintFx.dashed_line(c, o, end, th, 3.0, 14.0)
 			else:
-				c.draw_line(o, end, Color(glow, 0.3), nvv("w") * 1.8)
-				c.draw_line(o, end, Color(glow, 0.9), nvv("w") * 0.7)
-				c.draw_line(o, end, Color("#fff4ff"), 4.0)
-			c.draw_colored_polygon(_ellipse(o, 30.0, 18.0), Color(0.02, 0.01, 0.03))
-			c.draw_colored_polygon(_ellipse(o, 25.0, 14.0), Color("#f3e6c8"))
-			c.draw_circle(o + dir * 6.0, 9.0, glow)
-			c.draw_circle(o + dir * 7.0, 4.0, Color.BLACK)
+				PaintFx.line(c, o, end, Color(glow, 0.3), nvv("w") * 1.8)
+				PaintFx.line(c, o, end, Color(glow, 0.9), nvv("w") * 0.7)
+				PaintFx.line(c, o, end, Color("#fff4ff"), 4.0)
+			PaintFx.colored_polygon(c, _ellipse(o, 30.0, 18.0), Color(0.02, 0.01, 0.03))
+			PaintFx.colored_polygon(c, _ellipse(o, 25.0, 14.0), Color("#f3e6c8"))
+			PaintFx.circle(c, o + dir * 6.0, 9.0, glow)
+			PaintFx.circle(c, o + dir * 7.0, 4.0, Color.BLACK)
 	# Затмение: the closed eye in the wind-up, the landing sigil
 	if st == "nv_w" and id == "likho_n_eclipse":
 		var e := eye_pos()
-		c.draw_line(e + Vector2(-24, 0), e + Vector2(24, 0), Color(0.02, 0.01, 0.03), 9.0)
-		c.draw_line(e + Vector2(-22, 0), e + Vector2(22, 0), threat_col(t), 4.0)
+		PaintFx.line(c, e + Vector2(-24, 0), e + Vector2(24, 0), Color(0.02, 0.01, 0.03), 9.0)
+		PaintFx.line(c, e + Vector2(-22, 0), e + Vector2(22, 0), threat_col(t), 4.0)
 	if st == "nv_sig" or st == "nv_leap":
 		var k := 1.0 - clampf(t / maxf(nvv("warn"), 0.01), 0.0, 1.0) if st == "nv_sig" else 1.0
 		var th2 := threat_col(t) if st == "nv_sig" else Color(1.0, 0.97, 0.92)
 		var r := w * 0.7
 		c.draw_set_transform(Vector2(leap_x, g - 4.0), 0.0, Vector2(1.0, 0.3))
-		c.draw_circle(Vector2.ZERO, r * (0.5 + 0.5 * k), Color(th2, zone_fill(k)))
-		c.draw_arc(Vector2.ZERO, r, 0.0, TAU, 32, Color(0.02, 0.01, 0.03, 0.9), 16.0)
-		c.draw_arc(Vector2.ZERO, r, 0.0, TAU, 32, th2, 10.0)
+		PaintFx.circle(c, Vector2.ZERO, r * (0.5 + 0.5 * k), Color(th2, zone_fill(k)))
+		PaintFx.arc(c, Vector2.ZERO, r, 0.0, TAU, 32, Color(0.02, 0.01, 0.03, 0.9), 16.0)
+		PaintFx.arc(c, Vector2.ZERO, r, 0.0, TAU, 32, th2, 10.0)
 		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		c.draw_colored_polygon(_ellipse(Vector2(leap_x, g - 16.0), 20.0, 9.0), Color(glow, 0.9))
-		c.draw_circle(Vector2(leap_x, g - 16.0), 5.0, Color.BLACK)
+		PaintFx.colored_polygon(c, _ellipse(Vector2(leap_x, g - 16.0), 20.0, 9.0), Color(glow, 0.9))
+		PaintFx.circle(c, Vector2(leap_x, g - 16.0), 5.0, Color.BLACK)

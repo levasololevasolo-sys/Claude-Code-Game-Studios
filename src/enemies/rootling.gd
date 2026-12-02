@@ -85,14 +85,14 @@ func _draw() -> void:
 		# The ripple of dirt moving under the floor, a glowing mound before the burst.
 		var bump := 6.0 + sin(anim * 18.0) * 3.0
 		if not art_skin:
-			draw_colored_polygon(PackedVector2Array([Vector2(-28, 0), Vector2(-10, -bump), Vector2(10, -bump - 2), Vector2(28, 0)]), dirt)
+			PaintFx.colored_polygon(self, PackedVector2Array([Vector2(-28, 0), Vector2(-10, -bump), Vector2(10, -bump - 2), Vector2(28, 0)]), dirt)
 		if st == "rise_w":
 			var k := 1.0 - clampf(t / maxf(stat("rise_w"), 0.01), 0.0, 1.0)
 			var r := stat("burst_r")
-			draw_rect(Rect2(-r, -6.0, r * 2.0, 6.0), Color(eye, 0.35 + 0.45 * k))
-			draw_arc(Vector2(0, -4), 18.0 + 14.0 * k, PI, TAU, 16, Color(eye, 0.6 + 0.4 * k), 3.0)
+			PaintFx.rect(self, Rect2(-r, -6.0, r * 2.0, 6.0), Color(eye, 0.35 + 0.45 * k))
+			PaintFx.arc(self, Vector2(0, -4), 18.0 + 14.0 * k, PI, TAU, 16, Color(eye, 0.6 + 0.4 * k), 3.0)
 			for i in 3:
-				draw_line(Vector2(-12 + i * 12, -4), Vector2(-14 + i * 14, -18.0 - 14.0 * k), Color(eye, 0.7), 2.0)
+				PaintFx.line(self, Vector2(-12 + i * 12, -4), Vector2(-14 + i * 14, -18.0 - 14.0 * k), Color(eye, 0.7), 2.0)
 		_draw_overlay()
 		return
 	if _skin_draw():
@@ -106,19 +106,19 @@ func _draw() -> void:
 	var top := 0.58 if head_off else 1.0
 	var body := PackedVector2Array([Vector2(-w * 0.5, 0), Vector2(-w * 0.5, -h * minf(0.6, top)), Vector2(-w * 0.2, -h * top), Vector2(w * 0.25, -h * top),
 		Vector2(w * 0.5, -h * minf(0.6, top)), Vector2(w * 0.5, 0)])
-	draw_colored_polygon(body, c)
+	PaintFx.colored_polygon(self, body, c)
 	var twig := Color(String(stats.get("twig", "#7a6248")))
 	if not head_off:
-		draw_line(Vector2(-w * 0.15, -h), Vector2(-w * 0.35, -h - 14), twig, 3.0)
-		draw_line(Vector2(w * 0.15, -h), Vector2(w * 0.3, -h - 16), twig, 3.0)
-		draw_line(Vector2(w * 0.3, -h - 16), Vector2(w * 0.45, -h - 20), twig, 2.0)
+		PaintFx.line(self, Vector2(-w * 0.15, -h), Vector2(-w * 0.35, -h - 14), twig, 3.0)
+		PaintFx.line(self, Vector2(w * 0.15, -h), Vector2(w * 0.3, -h - 16), twig, 3.0)
+		PaintFx.line(self, Vector2(w * 0.3, -h - 16), Vector2(w * 0.45, -h - 20), twig, 2.0)
 	for i in 3:
 		var lx := -w * 0.35 + i * w * 0.35
-		draw_line(Vector2(lx, -2), Vector2(lx - 5 + sin(anim * 10 + i) * 3, 0), twig, 3.0)
+		PaintFx.line(self, Vector2(lx, -2), Vector2(lx - 5 + sin(anim * 10 + i) * 3, 0), twig, 3.0)
 	if st == "dig":
 		for i in 4:
 			var a := anim * 9.0 + i * 1.6
-			draw_circle(Vector2(cos(a) * 26.0, -6.0 - absf(sin(a)) * 18.0), 3.0, dirt)
+			PaintFx.circle(self, Vector2(cos(a) * 26.0, -6.0 - absf(sin(a)) * 18.0), 3.0, dirt)
 	_draw_windup_outline(body)
 	_draw_eyes(Vector2(w * 0.05, -h * 0.7), Vector2(w * 0.28, -h * 0.68), 3.0, face)
 	_draw_overlay()

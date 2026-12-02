@@ -106,9 +106,14 @@ func _draw() -> void:
 			tip += Loc.t(" · состояние: бог слота Удар (%s)") % gname
 		lore = WeaponDrop.item_line(wpn.id)
 		h += lh * (extra.size() + (2.2 if tip != "" else 0.0) + (2.2 if lore != "" else 0.0))
-	draw_rect(Rect2(0, 0, w, h), Color(0.03, 0.05, 0.06, 0.82))
-	draw_rect(Rect2(0, 0, 5, h), col)
-	draw_rect(Rect2(0, 0, w, h), Color(col, 0.55), false, 1.5)
+	# UX-08 (visual-audit 2026-12-02): the painted card like the shop and rune
+	# offer, the rarity strip and a rarity-tinted rim kept over it.
+	if UiArt.draw_nine(self, Rect2(0, 0, w, h), "panel_card", 0.3):
+		draw_rect(Rect2(10, 10, 5, h - 20), col)
+	else:
+		draw_rect(Rect2(0, 0, w, h), Color(0.03, 0.05, 0.06, 0.82))
+		draw_rect(Rect2(0, 0, 5, h), col)
+		draw_rect(Rect2(0, 0, w, h), Color(col, 0.55), false, 1.5)
 	var x := 16.0
 	var y := lh
 	draw_string(font, Vector2(x, y), Loc.t(String(wpn.row().get("name", wpn.id))), HORIZONTAL_ALIGNMENT_LEFT, w - 110, UiFont.px(22), col)

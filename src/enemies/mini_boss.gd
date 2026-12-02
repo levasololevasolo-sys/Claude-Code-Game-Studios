@@ -725,7 +725,7 @@ func _c(hex: String) -> Color:
 ## Filled polygon with the thick ink outline and a moonlit rim along its
 ## upper edge (the art bible's cold top light), so the silhouette reads in the dark.
 func _ink(pts: PackedVector2Array, fill: Color, width: float = 5.0) -> void:
-	draw_colored_polygon(pts, fill)
+	PaintFx.colored_polygon(self, pts, fill)
 	var cy := 0.0
 	for p: Vector2 in pts:
 		cy += p.y
@@ -737,15 +737,15 @@ func _ink(pts: PackedVector2Array, fill: Color, width: float = 5.0) -> void:
 		if p2.y < cy:
 			run.append(p2 + Vector2(0, 3.0))
 		elif run.size() > 1:
-			draw_polyline(run, moon, 3.0)
+			PaintFx.polyline(self, run, moon, 3.0)
 			run.clear()
 		else:
 			run.clear()
 	if run.size() > 1:
-		draw_polyline(run, moon, 3.0)
+		PaintFx.polyline(self, run, moon, 3.0)
 	var closed := pts.duplicate()
 	closed.append(pts[0])
-	draw_polyline(closed, INK, width)
+	PaintFx.polyline(self, closed, INK, width)
 
 ## Ellipse points round `c` with radii `r`.
 static func oval(c: Vector2, r: Vector2, n: int = 20) -> PackedVector2Array:
@@ -757,12 +757,12 @@ static func oval(c: Vector2, r: Vector2, n: int = 20) -> PackedVector2Array:
 
 ## Ink-edged thick line (limbs, branches).
 func _limb(a: Vector2, b: Vector2, wdt: float, col: Color) -> void:
-	draw_line(a, b, INK, wdt + 6.0)
-	draw_line(a, b, col, wdt)
-	draw_circle(a, wdt * 0.5 + 3.0, INK)
-	draw_circle(a, wdt * 0.5, col)
-	draw_circle(b, wdt * 0.5 + 3.0, INK)
-	draw_circle(b, wdt * 0.5, col)
+	PaintFx.line(self, a, b, INK, wdt + 6.0)
+	PaintFx.line(self, a, b, col, wdt)
+	PaintFx.circle(self, a, wdt * 0.5 + 3.0, INK)
+	PaintFx.circle(self, a, wdt * 0.5, col)
+	PaintFx.circle(self, b, wdt * 0.5 + 3.0, INK)
+	PaintFx.circle(self, b, wdt * 0.5, col)
 
 func _draw() -> void:
 	if _skin_draw():
@@ -872,11 +872,11 @@ func _draw_vodyanoy(k: float) -> void:
 	_ink(PackedVector2Array([Vector2(w * 0.08, 0), Vector2(w * 0.4, 0), Vector2(w * 0.2, -14)]), body)
 	# the fat body and the belly
 	_ink(oval(Vector2(0, -h * 0.36), Vector2(w * 0.55, h * 0.33)), body, 6.0)
-	draw_colored_polygon(oval(Vector2(w * 0.08, -h * 0.3), Vector2(w * 0.32, h * 0.22)), belly)
+	PaintFx.colored_polygon(self, oval(Vector2(w * 0.08, -h * 0.3), Vector2(w * 0.32, h * 0.22)), belly)
 	# head hunched into the shoulders
 	_ink(oval(Vector2(w * 0.12, -h * 0.72), Vector2(w * 0.36, h * 0.2)), body, 6.0)
 	# wide frog mouth
-	draw_arc(Vector2(w * 0.2, -h * 0.66), w * 0.2, 0.2, 2.6, 10, INK, 4.0)
+	PaintFx.arc(self, Vector2(w * 0.2, -h * 0.66), w * 0.2, 0.2, 2.6, 10, INK, 4.0)
 	# weed beard and hair, swaying
 	for i in 6:
 		var x := -w * 0.1 + i * w * 0.08
@@ -893,7 +893,7 @@ func _draw_vodyanoy(k: float) -> void:
 	# drips
 	for i in 3:
 		var ph := fmod(anim * 1.3 + i * 0.33, 1.0)
-		draw_circle(Vector2(-w * 0.3 + i * w * 0.3, -h * 0.2 + ph * h * 0.2), 3.0, Color(acc, 1.0 - ph))
+		PaintFx.circle(self, Vector2(-w * 0.3 + i * w * 0.3, -h * 0.2 + ph * h * 0.2), 3.0, Color(acc, 1.0 - ph))
 	_eyes(Vector2(w * 0.04, -h * 0.84), Vector2(w * 0.28, -h * 0.84), 5.0)
 
 func _draw_leshy(k: float) -> void:
@@ -910,7 +910,7 @@ func _draw_leshy(k: float) -> void:
 		Vector2(lean, -h * 0.9), Vector2(-w * 0.22 + lean, -h * 0.82)]), bark, 6.0)
 	# bark cracks
 	for i in 3:
-		draw_line(Vector2(-w * 0.1 + i * w * 0.1, -h * 0.3), Vector2(-w * 0.08 + i * w * 0.1 + lean * 0.5, -h * 0.6), INK, 2.5)
+		PaintFx.line(self, Vector2(-w * 0.1 + i * w * 0.1, -h * 0.3), Vector2(-w * 0.08 + i * w * 0.1 + lean * 0.5, -h * 0.6), INK, 2.5)
 	# moss beard
 	_ink(PackedVector2Array([Vector2(-w * 0.05 + lean, -h * 0.68), Vector2(w * 0.25 + lean, -h * 0.68), Vector2(w * 0.12 + lean, -h * 0.42)]), moss, 4.0)
 	# antler branches with leaves
@@ -944,13 +944,13 @@ func _draw_metelitsa(k: float) -> void:
 		var f := float(i) / 6.0
 		gw.append(Vector2(lerpf(w * 0.55, -w * 0.55, f), -(i % 2) * 12.0 + sin(anim * 3.0 + i) * 3.0))
 	_ink(gw, gown, 5.0)
-	draw_colored_polygon(PackedVector2Array([Vector2(-w * 0.08, -h * 0.66), Vector2(w * 0.08, -h * 0.66), Vector2(w * 0.25, -h * 0.05), Vector2(-w * 0.25, -h * 0.05)]), pale)
+	PaintFx.colored_polygon(self, PackedVector2Array([Vector2(-w * 0.08, -h * 0.66), Vector2(w * 0.08, -h * 0.66), Vector2(w * 0.25, -h * 0.05), Vector2(-w * 0.25, -h * 0.05)]), pale)
 	# the wide sleeves: spread in the wind-up
 	for s: float in [-1.0, 1.0]:
 		var sh := Vector2(s * w * 0.14, -h * 0.64)
 		var hand := sh + Vector2(s * w * (0.35 + 0.4 * k), -h * (0.05 + 0.3 * k))
 		_ink(PackedVector2Array([sh, hand + Vector2(0, -10), hand + Vector2(0, 18)]), pale, 4.0)
-		draw_circle(hand, 5.0 + k * 4.0, Color(snow, 0.9))
+		PaintFx.circle(self, hand, 5.0 + k * 4.0, Color(snow, 0.9))
 	# head with an ice crown
 	_ink(oval(Vector2(0, -h * 0.8), Vector2(w * 0.16, h * 0.11), 16), pale, 4.0)
 	for i in 5:
@@ -959,7 +959,7 @@ func _draw_metelitsa(k: float) -> void:
 	# snowflakes round her
 	for i in 6:
 		var a := anim * 0.8 + i * TAU / 6.0
-		draw_circle(Vector2(cos(a) * w * 0.8, -h * 0.5 + sin(a) * h * 0.4), 2.5, Color(snow, 0.8))
+		PaintFx.circle(self, Vector2(cos(a) * w * 0.8, -h * 0.5 + sin(a) * h * 0.4), 2.5, Color(snow, 0.8))
 	_eyes(Vector2(-w * 0.04, -h * 0.8), Vector2(w * 0.08, -h * 0.8), 3.5)
 
 func _draw_solovey(k: float) -> void:
@@ -978,10 +978,10 @@ func _draw_solovey(k: float) -> void:
 		Vector2(-w * (spread - 0.16), -h * 0.26), Vector2(-w * (spread - 0.12), -h * 0.08), Vector2(-w * 0.32, -h * 0.2), Vector2(-w * 0.2, -h * 0.3)])
 	_ink(cape, dark, 5.0)
 	for i in 3:
-		draw_line(Vector2(-w * 0.2, -h * (0.7 - i * 0.12)), Vector2(-w * (0.65 + 0.2 * k), -h * (0.55 - i * 0.1)), Color(gold, 0.6), 2.0)
+		PaintFx.line(self, Vector2(-w * 0.2, -h * (0.7 - i * 0.12)), Vector2(-w * (0.65 + 0.2 * k), -h * (0.55 - i * 0.1)), Color(gold, 0.6), 2.0)
 	# barrel chest, hunched
 	_ink(PackedVector2Array([Vector2(-w * 0.3, -h * 0.3), Vector2(w * 0.32, -h * 0.3), Vector2(w * 0.38, -h * 0.62), Vector2(w * 0.1, -h * 0.8), Vector2(-w * 0.26, -h * 0.72)]), coat, 6.0)
-	draw_line(Vector2(-w * 0.28, -h * 0.4), Vector2(w * 0.34, -h * 0.4), gold, 4.0)
+	PaintFx.line(self, Vector2(-w * 0.28, -h * 0.4), Vector2(w * 0.34, -h * 0.4), gold, 4.0)
 	# head with the bird-beak nose and a cap with a feather
 	var hc := Vector2(w * 0.2, -h * 0.84)
 	_ink(oval(hc, Vector2(w * 0.2, h * 0.1), 16), skin, 4.0)
@@ -994,12 +994,12 @@ func _draw_solovey(k: float) -> void:
 	var hand := sh + (Vector2(-w * 0.1, -h * 0.35) if k > 0.0 else Vector2(w * 0.3, h * 0.1))
 	_limb(sh, hand, 9.0, coat)
 	var ball := hand + Vector2(cos(anim * 3.0) * 26.0, 30.0 + sin(anim * 3.0) * 8.0) if k <= 0.0 else hand + Vector2(-30, -26)
-	draw_line(hand, ball, INK, 3.0)
+	PaintFx.line(self, hand, ball, INK, 3.0)
 	_ink(oval(ball, Vector2(11, 11), 12), Color("#5a5560"), 3.0)
 	# whistle rings in the wind-up of the whistle
 	if st == "cone_w" or st == "cone":
 		for i in 3:
-			draw_arc(hc + Vector2(w * 0.4, 0), 14.0 + i * 12.0 + k * 10.0, -0.6, 0.6, 8, Color(gold, 0.8 - i * 0.2), 3.0)
+			PaintFx.arc(self, hc + Vector2(w * 0.4, 0), 14.0 + i * 12.0 + k * 10.0, -0.6, 0.6, 8, Color(gold, 0.8 - i * 0.2), 3.0)
 	_eyes(hc + Vector2(-2, -4), hc + Vector2(w * 0.1, -4), 3.5)
 
 func _draw_viy(k: float) -> void:
@@ -1014,7 +1014,7 @@ func _draw_viy(k: float) -> void:
 	# roots clinging to him
 	for i in 4:
 		var x := -w * 0.35 + i * w * 0.23
-		draw_line(Vector2(x, -h * 0.5), Vector2(x + sin(i * 2.0) * 8.0, -h * 0.05), dark, 4.0)
+		PaintFx.line(self, Vector2(x, -h * 0.5), Vector2(x + sin(i * 2.0) * 8.0, -h * 0.05), dark, 4.0)
 	# long iron arms to the ground; the fist raised in a slam wind-up
 	for s: float in [-1.0, 1.0]:
 		var sh := Vector2(s * w * 0.38, -h * 0.72)
@@ -1038,19 +1038,19 @@ func _draw_viy(k: float) -> void:
 		_ink(PackedVector2Array([top + Vector2(-16, 0), top + Vector2(16, 0), Vector2(top.x + 12.0, bottom_y), Vector2(top.x - 12.0, bottom_y)]), dark, 4.0)
 		for j in 4:
 			var yy := lerpf(top.y, bottom_y, float(j + 1) / 5.0)
-			draw_line(Vector2(top.x - 12, yy), Vector2(top.x + 12, yy), Color(rust, 0.5), 2.0)
+			PaintFx.line(self, Vector2(top.x - 12, yy), Vector2(top.x + 12, yy), Color(rust, 0.5), 2.0)
 	# the servants lifting the lids: two small imps on his shoulders
 	if lift > 0.0:
 		for s: float in [-1.0, 1.0]:
 			var sp := hc + Vector2(s * w * 0.42, -h * 0.05 - lift * 20.0)
 			_ink(oval(sp, Vector2(10, 13), 12), Color("#2a2228"), 3.0)
-			draw_circle(sp + Vector2(s * 3.0, -4.0), 2.0, Color("#ffb04a"))
+			PaintFx.circle(self, sp + Vector2(s * 3.0, -4.0), 2.0, Color("#ffb04a"))
 			_limb(sp, hc + Vector2(s * w * 0.13, -6.0 - lift * 6.0), 3.0, Color("#2a2228"))
 	if eye_open:
 		var ec := Color(String(stats.rage_eye) if phase >= 2 else String(lk.eye))
 		for s: float in [-1.0, 1.0]:
-			draw_circle(hc + Vector2(s * w * 0.13, 4.0), 10.0, INK)
-			draw_circle(hc + Vector2(s * w * 0.13, 4.0), 7.0, ec)
+			PaintFx.circle(self, hc + Vector2(s * w * 0.13, 4.0), 10.0, INK)
+			PaintFx.circle(self, hc + Vector2(s * w * 0.13, 4.0), 7.0, ec)
 		eye_pts.assign([Vector2(-w * 0.13 * face, hc.y + 4.0), Vector2(w * 0.13 * face, hc.y + 4.0)])
 		eye_size = 7.0
 	else:
@@ -1081,40 +1081,40 @@ func _draw_fx() -> void:
 				var a := -half + 2.0 * half * float(i) / 8.0
 				pts.append(m + Vector2(cos(a) * cone_dir, sin(a)) * ln)
 			var col := threat_col(t) if st == "cone_w" else Color(1.0, 0.95, 0.8)
-			_fx.draw_colored_polygon(pts, Color(col, zone_fill(k) if st == "cone_w" else 0.45))
+			PaintFx.colored_polygon(_fx, pts, Color(col, zone_fill(k) if st == "cone_w" else 0.45))
 			var edge := pts.duplicate()
 			edge.append(m)
-			_fx.draw_polyline(edge, INK, 6.0)
-			_fx.draw_polyline(edge, col, 3.0)
+			PaintFx.polyline(_fx, edge, INK, 6.0)
+			PaintFx.polyline(_fx, edge, col, 3.0)
 			if st == "cone":
 				for i in 4:
 					var ph := fmod(anim * 3.0 + i * 0.25, 1.0)
 					var a0 := -half if cone_dir > 0 else PI - half
-					_fx.draw_arc(m, ln * ph, a0, a0 + 2.0 * half, 12, Color(1, 1, 1, 0.7 * (1.0 - ph)), 4.0)
+					PaintFx.arc(_fx, m, ln * ph, a0, a0 + 2.0 * half, 12, Color(1, 1, 1, 0.7 * (1.0 - ph)), 4.0)
 		"dive_hang", "dive_up":
 			var left := t if st == "dive_hang" else 1.0
 			var sx := dive_x if st == "dive_hang" else position.x
 			var r2 := float(mv.get("r", 120.0))
 			_fx.draw_set_transform(Vector2(sx, g - 3.0), 0.0, Vector2(1.0, 0.25))
-			_fx.draw_circle(Vector2.ZERO, r2 + 5.0, Color(INK, 0.8))
-			_fx.draw_circle(Vector2.ZERO, r2, Color(threat_col(left), 0.6))
+			PaintFx.circle(_fx, Vector2.ZERO, r2 + 5.0, Color(INK, 0.8))
+			PaintFx.circle(_fx, Vector2.ZERO, r2, Color(threat_col(left), 0.6))
 			_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		"swap_w":
 			for x: float in [swap_a, swap_b]:
 				_fx.draw_set_transform(Vector2(x, g - 4.0), 0.0, Vector2(1.0, 0.3))
-				_fx.draw_arc(Vector2.ZERO, 60.0 + 10.0 * k, 0.0, TAU, 24, INK, 8.0)
-				_fx.draw_arc(Vector2.ZERO, 60.0 + 10.0 * k, 0.0, TAU, 24, threat_col(t), 4.0)
+				PaintFx.arc(_fx, Vector2.ZERO, 60.0 + 10.0 * k, 0.0, TAU, 24, INK, 8.0)
+				PaintFx.arc(_fx, Vector2.ZERO, 60.0 + 10.0 * k, 0.0, TAU, 24, threat_col(t), 4.0)
 				_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			var mid := (swap_a + swap_b) * 0.5
-			_fx.draw_line(Vector2(swap_a, g - 30.0), Vector2(mid, g - 70.0), Color(th, 0.8), 3.0)
-			_fx.draw_line(Vector2(mid, g - 70.0), Vector2(swap_b, g - 30.0), Color(th, 0.8), 3.0)
+			PaintFx.line(_fx, Vector2(swap_a, g - 30.0), Vector2(mid, g - 70.0), Color(th, 0.8), 3.0)
+			PaintFx.line(_fx, Vector2(mid, g - 70.0), Vector2(swap_b, g - 30.0), Color(th, 0.8), 3.0)
 		"beam_w":
 			# the lids creep up: a growing glow line toward the hero
 			var o := eye_at()
 			var p := hero()
 			if p:
 				var to := _hero_mid(p.position)
-				_fx.draw_line(o, o + (to - o).normalized() * 1800.0, Color(th, 0.12 + 0.3 * k), 2.0 + 6.0 * k)
+				PaintFx.line(_fx, o, o + (to - o).normalized() * 1800.0, Color(th, 0.12 + 0.3 * k), 2.0 + 6.0 * k)
 	if beam_on:
 		var o2 := eye_at()
 		var end := o2 + Vector2(cos(beam_ang), sin(beam_ang)) * 2400.0
@@ -1122,9 +1122,9 @@ func _draw_fx() -> void:
 		if sin(beam_ang) > 0.05:
 			end = o2 + Vector2(cos(beam_ang), sin(beam_ang)) * minf(2400.0, (g - o2.y) / sin(beam_ang))
 		if not _draw_beam_art(o2, end, hw):
-			_fx.draw_line(o2, end, Color(INK, 0.85), hw * 2.0 + 8.0)
-			_fx.draw_line(o2, end, Color(1.0, 0.35, 0.15, 0.85), hw * 2.0)
-			_fx.draw_line(o2, end, Color(1.0, 0.95, 0.8), hw * 0.6)
+			PaintFx.line(_fx, o2, end, Color(INK, 0.85), hw * 2.0 + 8.0)
+			PaintFx.line(_fx, o2, end, Color(1.0, 0.35, 0.15, 0.85), hw * 2.0)
+			PaintFx.line(_fx, o2, end, Color(1.0, 0.95, 0.8), hw * 0.6)
 	for hz: Dictionary in hazards:
 		match String(hz.kind):
 			"mzone":
@@ -1145,13 +1145,13 @@ const WATER_FOAM: Color = Color("#eefaff")
 ## A flat ellipse on the floor (squash `sy`), filled.
 func _floor_ellipse(c: Vector2, rx: float, sy: float, col: Color) -> void:
 	_fx.draw_set_transform(c, 0.0, Vector2(1.0, sy))
-	_fx.draw_circle(Vector2.ZERO, rx, col)
+	PaintFx.circle(_fx, Vector2.ZERO, rx, col)
 	_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 ## A flat ring on the floor.
 func _floor_ring(c: Vector2, rx: float, sy: float, col: Color, wdt: float, a0: float = 0.0, a1: float = TAU) -> void:
 	_fx.draw_set_transform(c, 0.0, Vector2(1.0, sy))
-	_fx.draw_arc(Vector2.ZERO, rx, a0, a1, 32, col, wdt / maxf(sy, 0.2) * 0.5)
+	PaintFx.arc(_fx, Vector2.ZERO, rx, a0, a1, 32, col, wdt / maxf(sy, 0.2) * 0.5)
 	_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 ## Spout (zone look "spout"): the water boils in a spreading pool with rings and
@@ -1187,8 +1187,8 @@ func _spout_fx(hz: Dictionary, g: float) -> void:
 			var bx := x + sin(i * 2.3 + seed_k * 6.0) * pr * 0.6
 			var by := g - 4.0 - ph2 * (14.0 + 50.0 * kk)
 			var br := 2.0 + 3.5 * kk * (1.0 - ph2)
-			_fx.draw_circle(Vector2(bx, by), br + 1.5, Color(INK, 0.6 * (1.0 - ph2)))
-			_fx.draw_circle(Vector2(bx, by), br, Color(WATER_FOAM, 0.85 * (1.0 - ph2)))
+			PaintFx.circle(_fx, Vector2(bx, by), br + 1.5, Color(INK, 0.6 * (1.0 - ph2)))
+			PaintFx.circle(_fx, Vector2(bx, by), br, Color(WATER_FOAM, 0.85 * (1.0 - ph2)))
 		return
 	# The geyser: up fast, holds while it hits, sinks back after.
 	var k2 := (zt - warn) / maxf(act, 0.01)
@@ -1221,26 +1221,26 @@ func _spout_fx(hz: Dictionary, g: float) -> void:
 	col.append_array(rr)
 	var ink := col.duplicate()
 	ink.append(col[0])
-	_fx.draw_colored_polygon(col, Color(WATER_BODY, 0.92 * (1.0 - sink * 0.6)))
-	_fx.draw_polyline(ink, Color(INK, 0.9 * (1.0 - sink)), 5.0)
+	PaintFx.colored_polygon(_fx, col, Color(WATER_BODY, 0.92 * (1.0 - sink * 0.6)))
+	PaintFx.polyline(_fx, ink, Color(INK, 0.9 * (1.0 - sink)), 5.0)
 	# light core and streaks
 	var core := PackedVector2Array()
 	for i in n + 1:
 		var f2 := float(i) / n
 		core.append(Vector2(x - cw * 0.25 + sin(anim * 22.0 + f2 * 8.0) * 4.0 * f2, lerpf(g, top2, f2)))
-	_fx.draw_polyline(core, Color(WATER_LIGHT, 0.9 * (1.0 - sink)), 7.0)
+	PaintFx.polyline(_fx, core, Color(WATER_LIGHT, 0.9 * (1.0 - sink)), 7.0)
 	for i in 3:
 		var sx := x + (float(i) - 1.0) * cw * 0.55
 		var ph3 := fmod(anim * 3.0 + i * 0.33, 1.0)
-		_fx.draw_line(Vector2(sx, lerpf(g, top2, ph3)), Vector2(sx, lerpf(g, top2, minf(ph3 + 0.25, 1.0))), Color(WATER_FOAM, 0.7 * (1.0 - sink)), 2.5)
+		PaintFx.line(_fx, Vector2(sx, lerpf(g, top2, ph3)), Vector2(sx, lerpf(g, top2, minf(ph3 + 0.25, 1.0))), Color(WATER_FOAM, 0.7 * (1.0 - sink)), 2.5)
 	# foam crown
 	if up > 0.2 and sink < 1.0:
 		for i in 7:
 			var a := -PI + PI * float(i) / 6.0
 			var cr := (9.0 + 5.0 * sin(anim * 20.0 + i)) * (1.0 - sink)
 			var cp := Vector2(x, top2) + Vector2(cos(a) * cw * 0.9, sin(a) * 16.0)
-			_fx.draw_circle(cp, cr + 2.5, Color(INK, 0.8))
-			_fx.draw_circle(cp, cr, WATER_FOAM)
+			PaintFx.circle(_fx, cp, cr + 2.5, Color(INK, 0.8))
+			PaintFx.circle(_fx, cp, cr, WATER_FOAM)
 	# the splash ring at the base
 	_floor_ellipse(Vector2(x, g - 2.0), hw * (0.9 + 0.3 * up), 0.24, Color(WATER_DEEP, 0.9 * (1.0 - sink)))
 	_floor_ring(Vector2(x, g - 2.0), hw * (1.0 + 0.5 * k2), 0.24, Color(WATER_FOAM, 0.9 * (1.0 - sink)), 4.0)
@@ -1258,15 +1258,15 @@ func _wave_fx(hz: Dictionary, g: float) -> void:
 		var kk := 1.0 - float(hz.wait) / maxf(float(hz.get("pre", 0.4)), 0.01)
 		var sw := hh * 0.45 * kk
 		var hump := PackedVector2Array([Vector2(x - ww * 1.2, g), Vector2(x - ww * 0.4, g - sw), Vector2(x + ww * 0.4, g - sw * 0.9), Vector2(x + ww * 1.2, g)])
-		_fx.draw_colored_polygon(hump, Color(WATER_BODY, 0.9))
-		_fx.draw_polyline(hump, INK, 4.0)
+		PaintFx.colored_polygon(_fx, hump, Color(WATER_BODY, 0.9))
+		PaintFx.polyline(_fx, hump, INK, 4.0)
 		var tip := x + d * (70.0 + 110.0 * kk)
-		_fx.draw_line(Vector2(x, g - 6.0), Vector2(tip, g - 6.0), Color(INK, 0.9), 8.0)
-		_fx.draw_line(Vector2(x, g - 6.0), Vector2(tip, g - 6.0), th, 4.0)
-		_fx.draw_colored_polygon(PackedVector2Array([Vector2(tip + d * 16.0, g - 6.0), Vector2(tip, g - 16.0), Vector2(tip, g + 4.0)]), th)
+		PaintFx.line(_fx, Vector2(x, g - 6.0), Vector2(tip, g - 6.0), Color(INK, 0.9), 8.0)
+		PaintFx.line(_fx, Vector2(x, g - 6.0), Vector2(tip, g - 6.0), th, 4.0)
+		PaintFx.colored_polygon(_fx, PackedVector2Array([Vector2(tip + d * 16.0, g - 6.0), Vector2(tip, g - 16.0), Vector2(tip, g + 4.0)]), th)
 		return
 	# wet trail
-	_fx.draw_line(Vector2(x - d * ww, g - 1.0), Vector2(x - d * (ww + 220.0), g - 1.0), Color(WATER_DEEP, 0.55), 5.0)
+	PaintFx.line(_fx, Vector2(x - d * ww, g - 1.0), Vector2(x - d * (ww + 220.0), g - 1.0), Color(WATER_DEEP, 0.55), 5.0)
 	var wob := sin(anim * 14.0) * 3.0
 	var back := x - d * ww * 1.6
 	var crest := Vector2(x + d * ww * 0.1, g - hh - wob)
@@ -1275,20 +1275,20 @@ func _wave_fx(hz: Dictionary, g: float) -> void:
 		Vector2(x + d * ww * 0.55, g - hh * 0.95), lip, Vector2(x + d * ww * 0.5, g - hh * 0.4), Vector2(x + d * ww * 0.85, g)])
 	if d < 0:
 		body.reverse()
-	_fx.draw_colored_polygon(body, Color(WATER_BODY, 0.95))
+	PaintFx.colored_polygon(_fx, body, Color(WATER_BODY, 0.95))
 	var ol := body.duplicate()
 	ol.append(body[0])
-	_fx.draw_polyline(ol, INK, 5.0)
+	PaintFx.polyline(_fx, ol, INK, 5.0)
 	# inner light band under the crest
-	_fx.draw_polyline(PackedVector2Array([Vector2(x - d * ww * 0.9, g - hh * 0.35), Vector2(x - d * ww * 0.2, g - hh * 0.7), Vector2(x + d * ww * 0.35, g - hh * 0.72)]),
+	PaintFx.polyline(_fx, PackedVector2Array([Vector2(x - d * ww * 0.9, g - hh * 0.35), Vector2(x - d * ww * 0.2, g - hh * 0.7), Vector2(x + d * ww * 0.35, g - hh * 0.72)]),
 		Color(WATER_LIGHT, 0.85), 5.0)
 	# foam on the crest and the curl
 	for i in 5:
 		var f := float(i) / 4.0
 		var fp := crest.lerp(lip, f) + Vector2(0, sin(anim * 16.0 + i) * 2.0)
 		var fr := 6.0 - f * 2.0
-		_fx.draw_circle(fp, fr + 2.0, Color(INK, 0.85))
-		_fx.draw_circle(fp, fr, WATER_FOAM)
+		PaintFx.circle(_fx, fp, fr + 2.0, Color(INK, 0.85))
+		PaintFx.circle(_fx, fp, fr, WATER_FOAM)
 
 ## Whirlpool (pull): an ink-edged pool on the floor with spiral arms turning
 ## in; the reach ring in the threat colour (white in the last blink).
@@ -1315,8 +1315,8 @@ func _whirl_fx(g: float, kk: float) -> void:
 			var a := spin + arm * TAU / 4.0 + f * 3.2
 			var rad := rr * 1.4 * (1.0 - f * 0.85)
 			pts.append(c + Vector2(cos(a) * rad, sin(a) * rad * sy))
-		_fx.draw_polyline(pts, Color(INK, 0.8 * kk), 5.0)
-		_fx.draw_polyline(pts, Color(WATER_FOAM if arm % 2 == 0 else WATER_LIGHT, 0.9 * kk), 2.5)
+		PaintFx.polyline(_fx, pts, Color(INK, 0.8 * kk), 5.0)
+		PaintFx.polyline(_fx, pts, Color(WATER_FOAM if arm % 2 == 0 else WATER_LIGHT, 0.9 * kk), 2.5)
 	# white in the last blink before the wind-up ends and before the grab lands
 	_floor_ring(c, r, sy, threat_col(t), 5.0)
 
@@ -1340,8 +1340,8 @@ func _puddles_fx(g: float, kk: float) -> void:
 			for f in 3:
 				var fx := px + (f - 1) * 7.0
 				var fh := (kk - 0.5) * 2.0 * (10.0 + f % 2 * 5.0)
-				_fx.draw_line(Vector2(fx, g - 3.0), Vector2(fx + sd * 2.0, g - 3.0 - fh), INK, 5.0)
-				_fx.draw_line(Vector2(fx, g - 3.0), Vector2(fx + sd * 2.0, g - 3.0 - fh), Color("#7d9a86"), 2.5)
+				PaintFx.line(_fx, Vector2(fx, g - 3.0), Vector2(fx + sd * 2.0, g - 3.0 - fh), INK, 5.0)
+				PaintFx.line(_fx, Vector2(fx, g - 3.0), Vector2(fx + sd * 2.0, g - 3.0 - fh), Color("#7d9a86"), 2.5)
 
 ## Water drops and floor streaks.
 func _drops_fx() -> void:
@@ -1351,10 +1351,10 @@ func _drops_fx() -> void:
 		var rr := float(d.r)
 		if bool(d.get("streak", false)):
 			var v := d.v as Vector2
-			_fx.draw_line(p, p - v.normalized() * 22.0, Color(WATER_FOAM, 0.8 * a), rr)
+			PaintFx.line(_fx, p, p - v.normalized() * 22.0, Color(WATER_FOAM, 0.8 * a), rr)
 			continue
-		_fx.draw_circle(p, rr + 1.5, Color(INK, 0.7 * a))
-		_fx.draw_circle(p, rr, Color(WATER_LIGHT, 0.95 * a))
+		PaintFx.circle(_fx, p, rr + 1.5, Color(INK, 0.7 * a))
+		PaintFx.circle(_fx, p, rr, Color(WATER_LIGHT, 0.95 * a))
 
 ## A grave slab Вий's servants raised: cover from the gaze.
 ## The painted gaze (Вий's fx sheet): one beam frame stretched from the eye to
@@ -1383,12 +1383,12 @@ func _slab(c: Vector3, g: float) -> void:
 	var hw := c.y * 0.5
 	var pts := PackedVector2Array([Vector2(c.x - hw, g), Vector2(c.x - hw, g - c.z + 12.0), Vector2(c.x - hw * 0.6, g - c.z),
 		Vector2(c.x + hw * 0.6, g - c.z), Vector2(c.x + hw, g - c.z + 12.0), Vector2(c.x + hw, g)])
-	_fx.draw_colored_polygon(pts, Color("#4b4a55"))
+	PaintFx.colored_polygon(_fx, pts, Color("#4b4a55"))
 	var closed := pts.duplicate()
 	closed.append(pts[0])
-	_fx.draw_polyline(closed, INK, 5.0)
-	_fx.draw_line(Vector2(c.x, g - c.z + 16.0), Vector2(c.x, g - c.z + 50.0), INK, 4.0)
-	_fx.draw_line(Vector2(c.x - 12.0, g - c.z + 28.0), Vector2(c.x + 12.0, g - c.z + 28.0), INK, 4.0)
+	PaintFx.polyline(_fx, closed, INK, 5.0)
+	PaintFx.line(_fx, Vector2(c.x, g - c.z + 16.0), Vector2(c.x, g - c.z + 50.0), INK, 4.0)
+	PaintFx.line(_fx, Vector2(c.x - 12.0, g - c.z + 28.0), Vector2(c.x + 12.0, g - c.z + 28.0), INK, 4.0)
 
 func _zone_fx(hz: Dictionary, g: float) -> void:
 	var x := float(hz.x)
@@ -1414,13 +1414,13 @@ func _zone_fx(hz: Dictionary, g: float) -> void:
 		_fx.draw_texture_rect(dot, Rect2(x - gr * 1.3, g - gr * 0.42, gr * 2.6, gr * 0.84), false, Color(0.05, 0.0, 0.0, 0.5))
 		_fx.draw_texture_rect(dot, Rect2(x - gr, g - gr * 0.3, gr * 2.0, gr * 0.6), false, Color(th, 0.9))
 		_fx.draw_set_transform(Vector2(x, g - 2.0), 0.0, Vector2(1.0, 0.28))
-		_fx.draw_arc(Vector2.ZERO, hw, 0.0, TAU, 40, Color(th, 0.8), 3.0, true)
+		PaintFx.arc(_fx, Vector2.ZERO, hw, 0.0, TAU, 40, Color(th, 0.8), 3.0, true)
 		_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		# motes rising through the zone
 		for i in 6:
 			var mk := fposmod(anim * 0.9 + float(i) * 0.37, 1.0)
 			var mx := x + (fposmod(float(i) * 0.618, 1.0) - 0.5) * hw * 1.6
-			_fx.draw_circle(Vector2(mx, g - mk * float(hz.h)), 3.0 * (1.0 - mk) + 1.0, Color(th.lightened(0.4), 0.8 * (1.0 - mk)))
+			PaintFx.circle(_fx, Vector2(mx, g - mk * float(hz.h)), 3.0 * (1.0 - mk) + 1.0, Color(th.lightened(0.4), 0.8 * (1.0 - mk)))
 		if look == "tree":
 			_decoy(x, g, kk, false)
 		return
@@ -1430,11 +1430,11 @@ func _zone_fx(hz: Dictionary, g: float) -> void:
 		"spout":
 			var pts := PackedVector2Array([Vector2(x - hw * 0.7, g), Vector2(x - hw * 0.45, g - rise), Vector2(x, g - rise - 20.0),
 				Vector2(x + hw * 0.45, g - rise), Vector2(x + hw * 0.7, g)])
-			_fx.draw_colored_polygon(pts, Color(0.45, 0.72, 0.78, 0.9))
+			PaintFx.colored_polygon(_fx, pts, Color(0.45, 0.72, 0.78, 0.9))
 			var cl := pts.duplicate()
 			cl.append(pts[0])
-			_fx.draw_polyline(cl, INK, 5.0)
-			_fx.draw_line(Vector2(x - hw * 0.15, g), Vector2(x - hw * 0.1, g - rise * 0.9), Color(0.85, 0.97, 1.0), 4.0)
+			PaintFx.polyline(_fx, cl, INK, 5.0)
+			PaintFx.line(_fx, Vector2(x - hw * 0.15, g), Vector2(x - hw * 0.1, g - rise * 0.9), Color(0.85, 0.97, 1.0), 4.0)
 		"slam" when BossFx.has(fx_id(), "fist_quake"):
 			BossFx.draw(_fx, fx_id(), "fist_quake", BossFx.frame_k(BossFx.row(fx_id(), "fist_quake"), "", k2),
 				Vector2(x, g + 10.0), hw * 2.0 * 255.0 / 339.0 * 1.2)
@@ -1448,32 +1448,23 @@ func _zone_fx(hz: Dictionary, g: float) -> void:
 				var pts2 := PackedVector2Array([Vector2(sx - sw, g), Vector2(sx, g - sh), Vector2(sx + sw, g)])
 				if look == "slam":
 					pts2 = PackedVector2Array([Vector2(sx - sw, g), Vector2(sx - sw * 0.6, g - sh * 0.5), Vector2(sx + sw * 0.6, g - sh * 0.5), Vector2(sx + sw, g)])
-				_fx.draw_colored_polygon(pts2, col)
+				PaintFx.colored_polygon(_fx, pts2, col)
 				var cl2 := pts2.duplicate()
 				cl2.append(pts2[0])
-				_fx.draw_polyline(cl2, INK, 5.0)
+				PaintFx.polyline(_fx, cl2, INK, 5.0)
 		"tree":
 			_decoy(x, g, 1.0, true)
 
 ## A threat column's wash: brightest low in its middle, fading up and to its
 ## sides, so it reads as light rising off the floor and not as a pane.
 func _soft_wash(x: float, hw: float, top: float, g: float, th: Color, a: float) -> void:
-	var clear := Color(th, 0.0)
-	var mid := Color(th, a)
-	var side := Color(th, a * 0.35)
-	_fx.draw_polygon(PackedVector2Array([Vector2(x - hw, top), Vector2(x, top), Vector2(x, g), Vector2(x - hw, g)]),
-		PackedColorArray([clear, clear, mid, side]))
-	_fx.draw_polygon(PackedVector2Array([Vector2(x, top), Vector2(x + hw, top), Vector2(x + hw, g), Vector2(x, g)]),
-		PackedColorArray([clear, clear, side, mid]))
+	PaintFx.pillar(_fx, x, hw, top, g, Color(th, a))
 
 ## Soft glowing side edges of a threat column from `top` to the floor `g`
 ## (boss-attack-style.md rules 4 and 6: light, not ruled lines).
 func _soft_edges(x: float, hw: float, top: float, g: float, th: Color, a: float) -> void:
 	for sd: float in [-1.0, 1.0]:
-		var ex := x + sd * hw
-		var inn := ex - sd * 14.0
-		_fx.draw_polygon(PackedVector2Array([Vector2(inn, top), Vector2(ex, top), Vector2(ex, g), Vector2(inn, g)]),
-			PackedColorArray([Color(th, 0.0), Color(th, 0.0), Color(th, a), Color(th, 0.0)]))
+		PaintFx.pillar(_fx, x + sd * hw, 7.0, top + (g - top) * 0.35, g, Color(th, a * 0.8))
 
 ## A tree decoy (Леший): his own drawn double, dark as bark, with his eyes
 ## glowing; it lunges (attack frames) when it strikes. Falls back to a drawn
@@ -1493,18 +1484,18 @@ func _decoy(x: float, g: float, kk: float, strike: bool) -> void:
 	var trunk := Color("#3a3f2e")
 	var hh := 150.0
 	var pts := PackedVector2Array([Vector2(x - 18, g), Vector2(x + 18, g), Vector2(x + 8, g - hh), Vector2(x - 8, g - hh)])
-	_fx.draw_colored_polygon(pts, trunk)
+	PaintFx.colored_polygon(_fx, pts, trunk)
 	var cl := pts.duplicate()
 	cl.append(pts[0])
-	_fx.draw_polyline(cl, INK, 5.0)
+	PaintFx.polyline(_fx, cl, INK, 5.0)
 	var sw := (1.0 if strike else 0.15 * sin(anim * 4.0)) * 0.9
 	for s: float in [-1.0, 1.0]:
 		var b := Vector2(x, g - hh * 0.7)
 		var tip := b + Vector2(s * 70.0, -40.0 + sw * 50.0)
-		_fx.draw_line(b, tip, INK, 10.0)
-		_fx.draw_line(b, tip, trunk, 5.0)
-	_fx.draw_circle(Vector2(x - 6, g - hh * 0.8), 3.5, Color(ec, 0.4 + 0.6 * kk))
-	_fx.draw_circle(Vector2(x + 6, g - hh * 0.8), 3.5, Color(ec, 0.4 + 0.6 * kk))
+		PaintFx.line(_fx, b, tip, INK, 10.0)
+		PaintFx.line(_fx, b, tip, trunk, 5.0)
+	PaintFx.circle(_fx, Vector2(x - 6, g - hh * 0.8), 3.5, Color(ec, 0.4 + 0.6 * kk))
+	PaintFx.circle(_fx, Vector2(x + 6, g - hh * 0.8), 3.5, Color(ec, 0.4 + 0.6 * kk))
 
 func _line_fx(hz: Dictionary, g: float) -> void:
 	var x := float(hz.x)
@@ -1517,10 +1508,10 @@ func _line_fx(hz: Dictionary, g: float) -> void:
 	if float(hz.wait) > 0.0:
 		var th := threat_col(float(hz.wait))
 		var kk := 1.0 - float(hz.wait) / maxf(float(hz.get("pre", 0.4)), 0.01)
-		_fx.draw_circle(Vector2(x, g - 8.0), 13.0, Color(INK, 0.9))
-		_fx.draw_circle(Vector2(x, g - 8.0), 10.0, th)
-		_fx.draw_line(Vector2(x, g - 8.0), Vector2(x + d * (60.0 + 80.0 * kk), g - 8.0), Color(INK, 0.9), 7.0)
-		_fx.draw_line(Vector2(x, g - 8.0), Vector2(x + d * (60.0 + 80.0 * kk), g - 8.0), th, 3.0)
+		PaintFx.circle(_fx, Vector2(x, g - 8.0), 13.0, Color(INK, 0.9))
+		PaintFx.circle(_fx, Vector2(x, g - 8.0), 10.0, th)
+		PaintFx.line(_fx, Vector2(x, g - 8.0), Vector2(x + d * (60.0 + 80.0 * kk), g - 8.0), Color(INK, 0.9), 7.0)
+		PaintFx.line(_fx, Vector2(x, g - 8.0), Vector2(x + d * (60.0 + 80.0 * kk), g - 8.0), th, 3.0)
 		return
 	var col := Color(0.35, 0.6, 0.55, 0.95)
 	if look == "ring":
@@ -1537,12 +1528,12 @@ func _line_fx(hz: Dictionary, g: float) -> void:
 	var pts := PackedVector2Array([Vector2(x - ww * d, g), Vector2(x - ww * 0.2 * d, g - hh), Vector2(x + ww * 0.3 * d, g - hh * 0.7), Vector2(x + ww * 0.7 * d, g)])
 	if d < 0:
 		pts.reverse()
-	_fx.draw_colored_polygon(pts, col)
+	PaintFx.colored_polygon(_fx, pts, col)
 	var cl := pts.duplicate()
 	cl.append(pts[0])
-	_fx.draw_polyline(cl, INK, 5.0)
+	PaintFx.polyline(_fx, cl, INK, 5.0)
 	# the furrow it leaves
-	_fx.draw_line(Vector2(x - ww * d, g - 2.0), Vector2(x - (ww + 90.0) * d, g - 2.0), Color(col, 0.5), 4.0)
+	PaintFx.line(_fx, Vector2(x - ww * d, g - 2.0), Vector2(x - (ww + 90.0) * d, g - 2.0), Color(col, 0.5), 4.0)
 
 ## The screen BossBar (UX-5): the name, the nickname to its right (a mini
 ## boss has no folk weakness), its own bar colours.
@@ -1708,7 +1699,7 @@ func _draw_late_fx(g: float, k: float) -> void:
 			var c := p.position - Vector2(0, Player.H * 0.5)
 			var a := clampf(navi_haze_t, 0.0, 1.0)
 			for i in 7:
-				_fx.draw_arc(c, 300.0 + i * 110.0, 0.0, TAU, 64, Color(0.93, 0.96, 1.0, (0.12 + 0.07 * i) * a), 130.0)
+				PaintFx.arc(_fx, c, 300.0 + i * 110.0, 0.0, TAU, 64, Color(0.93, 0.96, 1.0, (0.12 + 0.07 * i) * a), 130.0)
 	var id := String(mv.get("id", ""))
 	if st == "navi_w" or st == "navi_act":
 		match id:
@@ -1719,24 +1710,24 @@ func _draw_late_fx(g: float, k: float) -> void:
 				var kk := k if st == "navi_w" else 1.0
 				for i in 3:
 					var rr := r * (1.0 - i * 0.28) * (1.0 + 0.05 * sin(anim * 7.0 + i))
-					_fx.draw_arc(Vector2.ZERO, rr, -anim * 2.5 + i, -anim * 2.5 + i + 5.0, 32, INK, 9.0)
-					_fx.draw_arc(Vector2.ZERO, rr, -anim * 2.5 + i, -anim * 2.5 + i + 5.0, 32, Color(0.55, 0.9, 0.85, 0.9 * kk + 0.1), 4.0)
-				_fx.draw_circle(Vector2.ZERO, r, Color(threat_col(t if st == "navi_w" else 1.0), zone_fill(kk) * 0.8))
+					PaintFx.arc(_fx, Vector2.ZERO, rr, -anim * 2.5 + i, -anim * 2.5 + i + 5.0, 32, INK, 9.0)
+					PaintFx.arc(_fx, Vector2.ZERO, rr, -anim * 2.5 + i, -anim * 2.5 + i + 5.0, 32, Color(0.55, 0.9, 0.85, 0.9 * kk + 0.1), 4.0)
+				PaintFx.circle(_fx, Vector2.ZERO, r, Color(threat_col(t if st == "navi_w" else 1.0), zone_fill(kk) * 0.8))
 				_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 				# bubbles rising round the edge
 				for i in 10:
 					var ang := TAU * float(i) / 10.0 + anim
 					var ph := fmod(anim * 1.3 + i * 0.31, 1.0)
 					var bp := Vector2(cx + cos(ang) * r, g - 8.0 - ph * 60.0)
-					_fx.draw_circle(bp, 7.0 - 4.0 * ph, INK)
-					_fx.draw_circle(bp, 4.5 - 3.0 * ph, Color(0.75, 0.97, 1.0, 1.0 - ph))
+					PaintFx.circle(_fx, bp, 7.0 - 4.0 * ph, INK)
+					PaintFx.circle(_fx, bp, 4.5 - 3.0 * ph, Color(0.75, 0.97, 1.0, 1.0 - ph))
 			"sol_n_peresvist":
 				if st == "navi_w":
 					var m := position + Vector2(face * w * 0.45, -h * 0.68)
 					for i in int(mv.get("rings", 2)):
 						var rr2 := 16.0 + 10.0 * i + 8.0 * k
-						_fx.draw_arc(m + Vector2(face * 22.0 * i, 0), rr2, 0.0, TAU, 20, INK, 7.0)
-						_fx.draw_arc(m + Vector2(face * 22.0 * i, 0), rr2, 0.0, TAU, 20, Color(threat_col(t), 0.95), 3.5)
+						PaintFx.arc(_fx, m + Vector2(face * 22.0 * i, 0), rr2, 0.0, TAU, 20, INK, 7.0)
+						PaintFx.arc(_fx, m + Vector2(face * 22.0 * i, 0), rr2, 0.0, TAU, 20, Color(threat_col(t), 0.95), 3.5)
 			"viy_n_veki":
 				var e := eye_at()
 				if st == "navi_w":
@@ -1745,29 +1736,29 @@ func _draw_late_fx(g: float, k: float) -> void:
 					for s2 in [-1.0, 1.0]:
 						var ep := e + Vector2(s2 * 26.0, 0)
 						_fx.draw_set_transform(ep, 0.0, Vector2(1.0, maxf(open, 0.08)))
-						_fx.draw_circle(Vector2.ZERO, 18.0, INK)
-						_fx.draw_circle(Vector2.ZERO, 13.0, Color(1.0, 0.4, 0.15, 0.4 + 0.6 * open))
+						PaintFx.circle(_fx, Vector2.ZERO, 18.0, INK)
+						PaintFx.circle(_fx, Vector2.ZERO, 13.0, Color(1.0, 0.4, 0.15, 0.4 + 0.6 * open))
 						_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-						_fx.draw_line(ep + Vector2(0, -18), ep + Vector2(s2 * 60.0, -h * 0.5), INK, 4.0)
+						PaintFx.line(_fx, ep + Vector2(0, -18), ep + Vector2(s2 * 60.0, -h * 0.5), INK, 4.0)
 				else:
 					# the eyes are open: the gaze floods the floor
 					for s2 in [-1.0, 1.0]:
 						var ep2 := e + Vector2(s2 * 26.0, 0)
-						_fx.draw_circle(ep2, 24.0, INK)
-						_fx.draw_circle(ep2, 19.0, Color(1.0, 0.55, 0.2))
-						_fx.draw_circle(ep2, 8.0, Color(1.0, 0.95, 0.8))
+						PaintFx.circle(_fx, ep2, 24.0, INK)
+						PaintFx.circle(_fx, ep2, 19.0, Color(1.0, 0.55, 0.2))
+						PaintFx.circle(_fx, ep2, 8.0, Color(1.0, 0.95, 0.8))
 					for i in 9:
 						var ang2 := PI * 0.08 + PI * 0.84 * float(i) / 8.0
 						var to := e + Vector2(cos(ang2), sin(ang2)) * 2200.0
-						_fx.draw_line(e, to, Color(1.0, 0.45, 0.15, 0.22), 26.0)
+						PaintFx.line(_fx, e, to, Color(1.0, 0.45, 0.15, 0.22), 26.0)
 
 ## A whistle ring of «Пересвист» rolling along the floor (low: jump it).
 func _ring_fx(x: float, g: float, hh: float, d: int) -> void:
 	var c := Vector2(x, g - hh * 0.5)
 	_fx.draw_set_transform(c, 0.0, Vector2(0.45, 1.0))
-	_fx.draw_arc(Vector2.ZERO, hh * 0.55, 0.0, TAU, 24, INK, 9.0)
-	_fx.draw_arc(Vector2.ZERO, hh * 0.55, 0.0, TAU, 24, Color(0.95, 0.9, 0.6), 4.5)
+	PaintFx.arc(_fx, Vector2.ZERO, hh * 0.55, 0.0, TAU, 24, INK, 9.0)
+	PaintFx.arc(_fx, Vector2.ZERO, hh * 0.55, 0.0, TAU, 24, Color(0.95, 0.9, 0.6), 4.5)
 	_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	for i in 3:
 		var tx := x - d * (20.0 + i * 18.0)
-		_fx.draw_line(Vector2(tx, g - hh * 0.8), Vector2(tx, g - hh * 0.2), Color(0.95, 0.9, 0.6, 0.6 - i * 0.18), 3.0)
+		PaintFx.line(_fx, Vector2(tx, g - hh * 0.8), Vector2(tx, g - hh * 0.2), Color(0.95, 0.9, 0.6, 0.6 - i * 0.18), 3.0)

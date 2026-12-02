@@ -29,7 +29,7 @@ func _physics_process(dt: float) -> void:
 func _draw() -> void:
 	var k := clampf(life / Tune.f("fire_trail_time"), 0.0, 1.0)
 	var half := Tune.f("fire_trail_w") / 2.0
-	draw_rect(Rect2(-half, -6, half * 2.0, 6), Color(1.0, 0.45, 0.1, 0.5 * k + 0.2))
+	PaintFx.rect(self, Rect2(-half, -6, half * 2.0, 6), Color(1.0, 0.45, 0.1, 0.5 * k + 0.2))
 	for i in 3:
 		var fx := -half + 8 + i * (half - 8)
-		draw_colored_polygon(PackedVector2Array([Vector2(fx - 7, -4), Vector2(fx, -22 * k - 6 - sin(life * 9.0 + i) * 4), Vector2(fx + 7, -4)]), Color(1.0, 0.6, 0.15, 0.8 * k))
+		PaintFx.colored_polygon(self, PackedVector2Array([Vector2(fx - 7, -4), Vector2(fx, -22 * k - 6 - sin(life * 9.0 + i) * 4), Vector2(fx + 7, -4)]), Color(1.0, 0.6, 0.15, 0.8 * k))

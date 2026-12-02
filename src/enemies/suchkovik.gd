@@ -114,8 +114,8 @@ func _draw() -> void:
 		k = clampf(1.0 - t / maxf(stat("wind"), 0.01), 0.0, 1.0)
 		# The line of fire to the wall: a thin rust stripe, brighter as the throw nears.
 		var m := muzzle() - position
-		draw_line(m, Vector2(aim_x - position.x, m.y), Color(line_c, 0.35 + 0.55 * k), 2.0 + k)
-		draw_circle(Vector2(aim_x - position.x, m.y), 4.0 + 3.0 * k, Color(line_c, 0.6 * k))
+		PaintFx.line(self, m, Vector2(aim_x - position.x, m.y), Color(line_c, 0.35 + 0.55 * k), 2.0 + k)
+		PaintFx.circle(self, Vector2(aim_x - position.x, m.y), 4.0 + 3.0 * k, Color(line_c, 0.6 * k))
 	if _skin_draw():
 		return
 	_draw_windup_glow()
@@ -128,19 +128,19 @@ func _draw() -> void:
 	var body := PackedVector2Array([Vector2(-w * 0.5, 0), Vector2(-w * 0.2, -h * 0.08), Vector2(-w * 0.3, -h * 0.45),
 		Vector2(-w * 0.12, -h * 0.62), Vector2(-w * 0.22, -h * top), Vector2(w * 0.2, -h * (top - 0.03)),
 		Vector2(w * 0.1, -h * 0.6), Vector2(w * 0.25, -h * 0.4), Vector2(w * 0.15, -h * 0.08), Vector2(w * 0.5, 0)])
-	draw_colored_polygon(body, outline)
+	PaintFx.colored_polygon(self, body, outline)
 	var inner := PackedVector2Array()
 	for p in body:
 		inner.append(Vector2(p.x * 0.8, p.y * 0.97 - 1.0))
-	draw_colored_polygon(inner, c)
+	PaintFx.colored_polygon(self, inner, c)
 	for i in 3:
-		draw_line(Vector2(-3 + i * 3, -h * (0.15 + 0.2 * i)), Vector2(-1 + i * 2, -h * (0.28 + 0.2 * i)), bark, 2.0)
+		PaintFx.line(self, Vector2(-3 + i * 3, -h * (0.15 + 0.2 * i)), Vector2(-1 + i * 2, -h * (0.28 + 0.2 * i)), bark, 2.0)
 	# Back arm: a long bare branch hanging to the ground.
 	var sh2 := Vector2(-w * 0.15, -h * 0.72)
-	draw_line(sh2, Vector2(-w * 0.9, -h * 0.35), outline, 6.0)
-	draw_line(sh2, Vector2(-w * 0.9, -h * 0.35), bark, 3.5)
-	draw_line(Vector2(-w * 0.9, -h * 0.35), Vector2(-w * 1.1, -h * 0.05), bark, 3.0)
-	draw_line(Vector2(-w * 0.9, -h * 0.35), Vector2(-w * 1.25, -h * 0.4), bark, 2.0)
+	PaintFx.line(self, sh2, Vector2(-w * 0.9, -h * 0.35), outline, 6.0)
+	PaintFx.line(self, sh2, Vector2(-w * 0.9, -h * 0.35), bark, 3.5)
+	PaintFx.line(self, Vector2(-w * 0.9, -h * 0.35), Vector2(-w * 1.1, -h * 0.05), bark, 3.0)
+	PaintFx.line(self, Vector2(-w * 0.9, -h * 0.35), Vector2(-w * 1.25, -h * 0.4), bark, 2.0)
 	# Front arm with the loaded spear: pulled back along the line in the wind-up.
 	var sh := Vector2(w * 0.1, -h * 0.74)
 	var my := -stat("muzzle_y")
@@ -148,15 +148,15 @@ func _draw() -> void:
 	var pull := 30.0 * k
 	if st == "recover":
 		hand = Vector2(w * 1.4, my)
-	draw_line(sh, hand - Vector2(pull, 0), outline, 6.0)
-	draw_line(sh, hand - Vector2(pull, 0), bark, 3.5)
+	PaintFx.line(self, sh, hand - Vector2(pull, 0), outline, 6.0)
+	PaintFx.line(self, sh, hand - Vector2(pull, 0), bark, 3.5)
 	if st != "recover" and live_spears() < int(stat("spear_max")):
 		var sp := Color(String(stats.spear))
 		var a := Vector2(stat("muzzle_x") - pull - 46.0, my)
 		var b := Vector2(stat("muzzle_x") - pull + 22.0, my)
-		draw_line(a, b, outline, 7.0)
-		draw_line(a, b, sp, 4.5)
-		draw_colored_polygon(PackedVector2Array([b + Vector2(9, 0), b + Vector2(0, -4), b + Vector2(0, 4)]), sp.lightened(0.3))
+		PaintFx.line(self, a, b, outline, 7.0)
+		PaintFx.line(self, a, b, sp, 4.5)
+		PaintFx.colored_polygon(self, PackedVector2Array([b + Vector2(9, 0), b + Vector2(0, -4), b + Vector2(0, 4)]), sp.lightened(0.3))
 		if st == "wind":
 			_draw_glow(b, 18.0, line_c, 0.9)
 	# Twig crown.
@@ -164,7 +164,7 @@ func _draw() -> void:
 		var hy := -h * 0.98
 		for i in 4:
 			var ang := -2.4 + i * 0.5
-			draw_line(Vector2(0, hy), Vector2(0, hy) + Vector2(cos(ang), sin(ang)) * (12.0 + i * 2.0), bark, 2.5)
+			PaintFx.line(self, Vector2(0, hy), Vector2(0, hy) + Vector2(cos(ang), sin(ang)) * (12.0 + i * 2.0), bark, 2.5)
 	_draw_windup_outline(body)
 	# One glowing eye in the bark (§3.3: like the background trees, but the eye burns).
 	var ek := 3.2 + 1.5 * k

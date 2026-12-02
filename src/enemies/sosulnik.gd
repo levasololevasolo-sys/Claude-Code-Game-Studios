@@ -142,20 +142,20 @@ func _draw() -> void:
 			var a := -PI / 2.0 + (i - 1) * 0.9
 			var off := Vector2(cos(a), sin(a)) * 60.0 * k + Vector2(0, 120.0 * k * k)
 			var base := Vector2(0, -h * 0.4) + off
-			draw_colored_polygon(PackedVector2Array([base + Vector2(-7, -10), base + Vector2(7, -10), base + Vector2(0, 16)]), Color(c, 1.0 - k))
+			PaintFx.colored_polygon(self, PackedVector2Array([base + Vector2(-7, -10), base + Vector2(7, -10), base + Vector2(0, 16)]), Color(c, 1.0 - k))
 		return
 	if st == "shake":
 		# Shadow on the floor under it grows during the shake.
 		var gy := ground() - position.y
 		var r := FrostRules.shadow_r(t, stat("shake"), stat("shadow_r0"), stat("shadow_r1"))
 		draw_set_transform(Vector2(0, gy), 0.0, Vector2(1.0, 0.25))
-		draw_circle(Vector2.ZERO, r, Color(0.05, 0.08, 0.15, 0.55))
-		draw_circle(Vector2.ZERO, r * 0.6, Color(0.05, 0.08, 0.15, 0.5))
+		PaintFx.circle(self, Vector2.ZERO, r, Color(0.05, 0.08, 0.15, 0.55))
+		PaintFx.circle(self, Vector2.ZERO, r * 0.6, Color(0.05, 0.08, 0.15, 0.5))
 		draw_set_transform(Vector2.ZERO)
 	elif hanging:
 		var gy2 := ground() - position.y
 		draw_set_transform(Vector2(0, gy2), 0.0, Vector2(1.0, 0.25))
-		draw_circle(Vector2.ZERO, stat("shadow_r0"), Color(0.05, 0.08, 0.15, 0.3))
+		PaintFx.circle(self, Vector2.ZERO, stat("shadow_r0"), Color(0.05, 0.08, 0.15, 0.3))
 		draw_set_transform(Vector2.ZERO)
 	if art_skin:
 		_draw_overlay()
@@ -164,15 +164,15 @@ func _draw() -> void:
 	if hanging or st == "fall":
 		# Upside-down icicle triangle with the core.
 		var tri := PackedVector2Array([Vector2(-w * 0.6, -h) + jit, Vector2(w * 0.6, -h) + jit, Vector2(0, 0) + jit])
-		draw_colored_polygon(tri, outline)
-		draw_colored_polygon(PackedVector2Array([Vector2(-w * 0.5, -h + 3) + jit, Vector2(w * 0.5, -h + 3) + jit, Vector2(0, -5) + jit]), c)
-		draw_colored_polygon(PackedVector2Array([Vector2(-w * 0.5, -h + 3) + jit, Vector2(-w * 0.1, -h + 3) + jit, Vector2(0, -5) + jit]), shade)
-		draw_circle(Vector2(0, -h * 0.68) + jit, 7.0, core)
+		PaintFx.colored_polygon(self, tri, outline)
+		PaintFx.colored_polygon(self, PackedVector2Array([Vector2(-w * 0.5, -h + 3) + jit, Vector2(w * 0.5, -h + 3) + jit, Vector2(0, -5) + jit]), c)
+		PaintFx.colored_polygon(self, PackedVector2Array([Vector2(-w * 0.5, -h + 3) + jit, Vector2(-w * 0.1, -h + 3) + jit, Vector2(0, -5) + jit]), shade)
+		PaintFx.circle(self, Vector2(0, -h * 0.68) + jit, 7.0, core)
 		_draw_glow(Vector2(0, -h * 0.68) + jit, 16.0 if st != "shake" else 26.0, core, 0.8)
 		if st == "shake":
 			for i in 3:
 				var sx := (i - 1) * 9.0
-				draw_line(Vector2(sx, -h - 6), Vector2(sx + 3, -h - 14), Color.WHITE, 2.0)
+				PaintFx.line(self, Vector2(sx, -h - 6), Vector2(sx + 3, -h - 14), Color.WHITE, 2.0)
 		_draw_windup_outline(tri)
 		_draw_eyes(Vector2(-5, -h * 0.8) + jit, Vector2(5, -h * 0.8) + jit, 2.2, 1.0)
 		_draw_overlay()
@@ -183,17 +183,17 @@ func _draw() -> void:
 	for i in 3:
 		var lx := (i - 1) * w * 0.35
 		var sw := sin(anim * 12.0 + i * 2.0) * 3.0 if absf(vel.x) > 1.0 else 0.0
-		draw_line(Vector2(lx * 0.5, -legs), Vector2(lx + sw, 0), outline, 4.0)
-		draw_line(Vector2(lx * 0.5, -legs), Vector2(lx + sw, 0), shade, 2.0)
+		PaintFx.line(self, Vector2(lx * 0.5, -legs), Vector2(lx + sw, 0), outline, 4.0)
+		PaintFx.line(self, Vector2(lx * 0.5, -legs), Vector2(lx + sw, 0), shade, 2.0)
 	var lean := 10.0 if st == "poke" else (-6.0 if st == "poke_wind" else 0.0)
 	var body := PackedVector2Array([Vector2(-w * 0.5, -legs), Vector2(w * 0.5, -legs), Vector2(lean, -h)])
-	draw_colored_polygon(body, outline)
-	draw_colored_polygon(PackedVector2Array([Vector2(-w * 0.4, -legs - 2), Vector2(w * 0.4, -legs - 2), Vector2(lean, -h + 6)]), c)
-	draw_circle(Vector2(lean * 0.4, -h * 0.55), 6.0, core)
+	PaintFx.colored_polygon(self, body, outline)
+	PaintFx.colored_polygon(self, PackedVector2Array([Vector2(-w * 0.4, -legs - 2), Vector2(w * 0.4, -legs - 2), Vector2(lean, -h + 6)]), c)
+	PaintFx.circle(self, Vector2(lean * 0.4, -h * 0.55), 6.0, core)
 	if st == "poke_wind" or st == "poke":
 		var tip := Vector2(w * 0.5 + (stat("reach") if st == "poke" else 10.0), -h * 0.45)
-		draw_line(Vector2(w * 0.2, -h * 0.5), tip, outline, 5.0)
-		draw_line(Vector2(w * 0.2, -h * 0.5), tip, Color.WHITE, 3.0)
+		PaintFx.line(self, Vector2(w * 0.2, -h * 0.5), tip, outline, 5.0)
+		PaintFx.line(self, Vector2(w * 0.2, -h * 0.5), tip, Color.WHITE, 3.0)
 		if st == "poke_wind":
 			_draw_glow(tip, 18.0, core, 0.9)
 	_draw_windup_outline(body)

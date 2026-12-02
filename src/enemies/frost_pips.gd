@@ -34,12 +34,12 @@ func _draw() -> void:
 	var dark := Color("#2c3b52")
 	if hero.frozen_t > 0.0:
 		var r := Rect2(-Player.W / 2.0 - 10, -Player.H - 12, Player.W + 20, Player.H + 14)
-		draw_rect(r, Color(ice, 0.45), true)
-		draw_rect(r, Color.WHITE, false, 3.0)
-		draw_line(r.position + Vector2(6, 10), r.position + Vector2(r.size.x * 0.5, r.size.y * 0.4), Color(1, 1, 1, 0.8), 2.0)
-		draw_line(r.position + Vector2(r.size.x - 6, 18), r.position + Vector2(r.size.x * 0.4, r.size.y * 0.7), Color(1, 1, 1, 0.6), 2.0)
+		PaintFx.rect(self, r, Color(ice, 0.45), true)
+		PaintFx.rect(self, r, Color.WHITE, false, 3.0)
+		PaintFx.line(self, r.position + Vector2(6, 10), r.position + Vector2(r.size.x * 0.5, r.size.y * 0.4), Color(1, 1, 1, 0.8), 2.0)
+		PaintFx.line(self, r.position + Vector2(r.size.x - 6, 18), r.position + Vector2(r.size.x * 0.4, r.size.y * 0.7), Color(1, 1, 1, 0.6), 2.0)
 		var k := clampf(hero.frozen_t / maxf(Tune.f("freeze_time"), 0.01), 0.0, 1.0)
-		draw_arc(Vector2(0, -Player.H - 30), 10.0, -PI / 2.0, -PI / 2.0 + TAU * k, 24, Color.WHITE, 3.0)
+		PaintFx.arc(self, Vector2(0, -Player.H - 30), 10.0, -PI / 2.0, -PI / 2.0 + TAU * k, 24, Color.WHITE, 3.0)
 		return
 	var n := int(Tune.f("frost_marks"))
 	if hero.frost <= 0:
@@ -47,10 +47,10 @@ func _draw() -> void:
 	for i in n:
 		var p := Vector2((i - (n - 1) / 2.0) * 26.0, -Player.H - 34)
 		var pts := PackedVector2Array([p + Vector2(0, -13), p + Vector2(10, 0), p + Vector2(0, 13), p + Vector2(-10, 0)])
-		draw_colored_polygon(pts, dark)
+		PaintFx.colored_polygon(self, pts, dark)
 		if i < hero.frost:
 			var inner := PackedVector2Array()
 			for q in pts:
 				inner.append(p + (q - p) * 0.72)
-			draw_colored_polygon(inner, ice if i < n - 1 or hero.frost < n else Color.WHITE)
-			draw_circle(p, 2.0, Color.WHITE)
+			PaintFx.colored_polygon(self, inner, ice if i < n - 1 or hero.frost < n else Color.WHITE)
+			PaintFx.circle(self, p, 2.0, Color.WHITE)

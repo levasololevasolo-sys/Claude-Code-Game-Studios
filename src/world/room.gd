@@ -107,7 +107,12 @@ func _draw() -> void:
 			draw_colored_polygon(PackedVector2Array([Vector2(fx - 14, c.y - 8), Vector2(fx, c.y - 70 + absf(k - 1) * 22.0), Vector2(fx + 14, c.y - 8)]), Color("#ff9a3c", 0.85))
 		draw_circle(c + Vector2(0, -30), 120, Color("#ffb35c", 0.08))
 	if bool(layout.get("lair", false)):
-		draw_rect(Rect2(-200, ground - 600, w + 400, 600), Color("#2a0e12", 0.25))
+		# Lair wash: wide past the walls and fading upward, so a zoomed or
+		# tall view never shows its hard edge (visual audit 2026-12-02).
+		var lc := Color("#2a0e12", 0.25)
+		var lz := Color(lc, 0.0)
+		draw_polygon(PackedVector2Array([Vector2(-2000, ground - 1400), Vector2(w + 2000, ground - 1400), Vector2(w + 2000, ground), Vector2(-2000, ground)]),
+			PackedColorArray([lz, lz, lc, lc]))
 
 # ---------------- helpers (also used by BackdropPainter, TerrainArt) ----------------
 

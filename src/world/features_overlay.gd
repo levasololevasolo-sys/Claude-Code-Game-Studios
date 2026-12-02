@@ -62,9 +62,9 @@ func _draw() -> void:
 			lines = maxi(1, roundi(font.get_multiline_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, bw - 96.0, UiFont.px(BANNER_FONT)).y / font.get_height(UiFont.px(BANNER_FONT))))
 		var lh := font.get_height(UiFont.px(BANNER_FONT))
 		var r := Rect2(sz.x * 0.5 - bw * 0.5, 104.0 if k <= 1.0 else BANNER_LOW_Y, bw, 72.0 + lh * (lines - 1))
-		draw_rect(r, Color(0.05, 0.05, 0.1, 0.9 * a))
-		draw_rect(r, Color(INK, a), false, 6.0)
-		draw_rect(r.grow(-5), Color(MOON, 0.8 * a), false, 2.0)
+		PaintFx.rect(self, r, Color(0.05, 0.05, 0.1, 0.9 * a))
+		PaintFx.rect(self, r, Color(INK, a), false, 6.0)
+		PaintFx.rect(self, r.grow(-5), Color(MOON, 0.8 * a), false, 2.0)
 		_moon(r.position + Vector2(40, 36), 1.0, a, String(om.get("id", "")))
 		if lines <= 1:
 			draw_string(font, r.position + Vector2(80, 46), title, HORIZONTAL_ALIGNMENT_LEFT, bw - 96.0, UiFont.px(BANNER_FONT), Color(1.0, 0.93, 0.78, a))
@@ -78,9 +78,9 @@ func _draw() -> void:
 	if _counter_t > 0.0:
 		var a2 := clampf(_counter_t, 0.0, 1.0)
 		var r2 := Rect2(sz.x - 250, 210, 220, 44)
-		draw_rect(r2, Color(0.05, 0.05, 0.1, 0.88 * a2))
-		draw_rect(r2, Color(INK, a2), false, 5.0)
-		draw_rect(r2.grow(-4), Color("#bfe0ff", 0.8 * a2), false, 1.5)
+		PaintFx.rect(self, r2, Color(0.05, 0.05, 0.1, 0.88 * a2))
+		PaintFx.rect(self, r2, Color(INK, a2), false, 5.0)
+		PaintFx.rect(self, r2.grow(-4), Color("#bfe0ff", 0.8 * a2), false, 1.5)
 		draw_string(font, r2.position + Vector2(16, 30), Loc.t(RoomMutators.counter_text(features.secrets_found, features.secrets_total)), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(20), Color(1, 1, 1, a2))
 
 ## The banner's single line: «Примета: Имя — строка», or the quiet day. Pure.
@@ -110,15 +110,15 @@ func _moon(c: Vector2, k: float, a: float, id: String) -> void:
 	if kind == "sun":
 		for i in 8:
 			var d := Vector2.from_angle(TAU * float(i) / 8.0)
-			draw_line(c + d * 17.0 * k, c + d * 27.0 * k, Color(INK, a), 6.0 * k, true)
-			draw_line(c + d * 18.0 * k, c + d * 25.0 * k, Color("#ffd36a", a), 3.0 * k, true)
-		draw_circle(c, 16.0 * k, Color(INK, a))
-		draw_circle(c, 13.0 * k, Color("#ffe08a", a))
+			PaintFx.line(self, c + d * 17.0 * k, c + d * 27.0 * k, Color(INK, a), 6.0 * k, true)
+			PaintFx.line(self, c + d * 18.0 * k, c + d * 25.0 * k, Color("#ffd36a", a), 3.0 * k, true)
+		PaintFx.circle(self, c, 16.0 * k, Color(INK, a))
+		PaintFx.circle(self, c, 13.0 * k, Color("#ffe08a", a))
 		return
-	draw_circle(c, 22.0 * k, Color(INK, a))
-	draw_circle(c, 18.0 * k, Color("#e8e4ff", a))
+	PaintFx.circle(self, c, 22.0 * k, Color(INK, a))
+	PaintFx.circle(self, c, 18.0 * k, Color("#e8e4ff", a))
 	if kind != "full":
-		draw_circle(c + Vector2(9, -4) * k, 16.0 * k, Color(0.05, 0.05, 0.1, a))
+		PaintFx.circle(self, c + Vector2(9, -4) * k, 16.0 * k, Color(0.05, 0.05, 0.1, a))
 
 func _draw_event(sz: Vector2) -> void:
 	var ev := features.event
@@ -143,15 +143,15 @@ func _draw_event(sz: Vector2) -> void:
 			var open := k * PhaseFx.eye_open(1.0, _t)
 			PhaseFx.draw_evil_eye(self, c2, 200.0, open, Vector2(sin(_t * 0.7), 0.25 * sin(_t * 0.43)), k, Color("#ff5a2a"))
 		"blizzard":
-			draw_rect(Rect2(Vector2.ZERO, sz), Color(0.85, 0.9, 1.0, 0.1 * k))
+			PaintFx.rect(self, Rect2(Vector2.ZERO, sz), Color(0.85, 0.9, 1.0, 0.1 * k))
 			for j in 90:
 				var x := fmod(j * 137.0 - _t * 900.0, sz.x + 200.0)
 				if x < -200.0:
 					x += sz.x + 200.0
 				var y2 := fmod(j * 71.0 + _t * 260.0, sz.y)
-				draw_line(Vector2(x, y2), Vector2(x + 46, y2 - 10), Color(1, 1, 1, 0.55 * k), 2.0)
+				PaintFx.line(self, Vector2(x, y2), Vector2(x + 46, y2 - 10), Color(1, 1, 1, 0.55 * k), 2.0)
 		"fire_rain":
-			draw_rect(Rect2(Vector2.ZERO, sz), Color(1.0, 0.45, 0.15, 0.1 * k))
+			PaintFx.rect(self, Rect2(Vector2.ZERO, sz), Color(1.0, 0.45, 0.15, 0.1 * k))
 		"chains":
 			for j in 5:
 				var top := Vector2(sz.x * (0.1 + j * 0.2), -10)
@@ -162,10 +162,10 @@ func _draw_event(sz: Vector2) -> void:
 					var p := top + dir * (n * 22.0)
 					if n % 2 == 0:
 						draw_set_transform(p, ang, Vector2(0.62, 1.0))
-						draw_arc(Vector2.ZERO, 13.0, 0.0, TAU, 16, Color(INK, 0.9 * k), 7.0)
-						draw_arc(Vector2.ZERO, 13.0, 0.0, TAU, 16, Color(0.42, 0.42, 0.46, 0.95 * k), 3.5)
-						draw_arc(Vector2.ZERO, 13.0, PI * 1.1, PI * 1.5, 6, Color(0.82, 0.84, 0.92, 0.7 * k), 1.5)
+						PaintFx.arc(self, Vector2.ZERO, 13.0, 0.0, TAU, 16, Color(INK, 0.9 * k), 7.0)
+						PaintFx.arc(self, Vector2.ZERO, 13.0, 0.0, TAU, 16, Color(0.42, 0.42, 0.46, 0.95 * k), 3.5)
+						PaintFx.arc(self, Vector2.ZERO, 13.0, PI * 1.1, PI * 1.5, 6, Color(0.82, 0.84, 0.92, 0.7 * k), 1.5)
 						draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 					else:
-						draw_line(p - dir * 12.0, p + dir * 12.0, Color(INK, 0.9 * k), 9.0)
-						draw_line(p - dir * 11.0, p + dir * 11.0, Color(0.36, 0.36, 0.4, 0.95 * k), 4.5)
+						PaintFx.line(self, p - dir * 12.0, p + dir * 12.0, Color(INK, 0.9 * k), 9.0)
+						PaintFx.line(self, p - dir * 11.0, p + dir * 11.0, Color(0.36, 0.36, 0.4, 0.95 * k), 4.5)

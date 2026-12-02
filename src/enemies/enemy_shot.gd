@@ -5,6 +5,10 @@
 ## reflected (GDD parry §3.5): it becomes the hero's and hurts enemies instead.
 class_name EnemyShot
 extends Node2D
+## LY-06 (visual-audit 2026-12-02): incoming shots draw over the room's
+## fog (Atmosphere.Z_AIR 45 / front 48) so a mist room never hides one.
+const Z: int = 52
+
 
 var vel: Vector2 = Vector2.ZERO
 ## Radius, px.
@@ -133,13 +137,17 @@ func _hit_enemies() -> void:
 			return
 
 func _draw() -> void:
-	draw_circle(Vector2.ZERO, Tune.f("shot_glow_r"), Color(color, Tune.f("shot_glow_a") * 0.25))
+	PaintFx.circle(self, Vector2.ZERO, Tune.f("shot_glow_r"), Color(color, Tune.f("shot_glow_a") * 0.25))
 	if art:
 		var sz := art.get_size() * (r * Tune.f("shot_art_k") / maxf(art.get_height(), 1.0))
 		draw_set_transform(Vector2.ZERO, vel.angle() if vel.length_squared() > 1.0 else 0.0)
 		draw_texture_rect(art, Rect2(-sz * 0.5 - Vector2(sz.x * 0.25, 0), sz), false)
 		draw_set_transform(Vector2.ZERO)
 		return
-	draw_circle(Vector2.ZERO, r * 1.6, Color(color, 0.35))
-	draw_circle(Vector2.ZERO, r, color)
-	draw_circle(Vector2.ZERO, r * 0.45, Color.WHITE)
+	PaintFx.circle(self, Vector2.ZERO, r * 1.6, Color(color, 0.35))
+	PaintFx.circle(self, Vector2.ZERO, r, color)
+	PaintFx.circle(self, Vector2.ZERO, r * 0.45, Color.WHITE)
+
+func _enter_tree() -> void:
+	z_as_relative = false
+	z_index = Z

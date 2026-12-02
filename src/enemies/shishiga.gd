@@ -153,28 +153,28 @@ func _draw() -> void:
 	# Frog-legged imp: wide haunches, a hummock head with a sedge tuft, long fingers.
 	var body := PackedVector2Array([Vector2(-w / 2 - 4, 0), Vector2(-w / 2, -h * 0.45 + squat), Vector2(-w * 0.2, -h * 0.8 + squat),
 		Vector2(w * 0.35, -h * 0.75 + squat), Vector2(w / 2 + 2, -h * 0.35 + squat), Vector2(w / 2 + 4, 0)])
-	draw_colored_polygon(body, outline)
+	PaintFx.colored_polygon(self, body, outline)
 	var inner := PackedVector2Array()
 	for p in body:
 		inner.append(p * 0.86 + Vector2(0, -1))
-	draw_colored_polygon(inner, c)
+	PaintFx.colored_polygon(self, inner, c)
 	var head := Vector2(w * 0.1, -h * 0.85 + squat)
 	if not head_off:
-		draw_circle(head, 10.0, outline)
-		draw_circle(head, 8.5, c.lightened(0.08))
+		PaintFx.circle(self, head, 10.0, outline)
+		PaintFx.circle(self, head, 8.5, c.lightened(0.08))
 		var sedge := Color(String(stats.sedge))
 		for i in 4:
 			var a := -1.9 + i * 0.35
-			draw_line(head + Vector2(0, -6), head + Vector2(cos(a) * 14, -6 + sin(a) * 14), sedge, 2.0)
-		draw_circle(head + Vector2(cos(-1.2) * 14, -6 + sin(-1.2) * 14), 2.0, Color("#b6e36b"))
+			PaintFx.line(self, head + Vector2(0, -6), head + Vector2(cos(a) * 14, -6 + sin(a) * 14), sedge, 2.0)
+		PaintFx.circle(self, head + Vector2(cos(-1.2) * 14, -6 + sin(-1.2) * 14), 2.0, Color("#b6e36b"))
 	# Haunch legs folded (walk/crouch) or stretched (leap).
 	var leg := Vector2(-w * 0.55, -2) if st != "leap" else Vector2(-w * 0.9, 6)
-	draw_line(Vector2(-w * 0.2, -h * 0.3 + squat), leg, outline, 6.0)
-	draw_line(Vector2(-w * 0.2, -h * 0.3 + squat), leg, c.darkened(0.2), 4.0)
+	PaintFx.line(self, Vector2(-w * 0.2, -h * 0.3 + squat), leg, outline, 6.0)
+	PaintFx.line(self, Vector2(-w * 0.2, -h * 0.3 + squat), leg, c.darkened(0.2), 4.0)
 	# Long fingers reaching forward.
 	var hand := Vector2(w * 0.6, -h * 0.4 + squat) if st != "cling" else Vector2(w * 0.3, -h * 0.05)
 	for i in 3:
-		draw_line(hand, hand + Vector2(8, -4 + i * 4), outline, 2.0)
+		PaintFx.line(self, hand, hand + Vector2(8, -4 + i * 4), outline, 2.0)
 	_draw_windup_outline(body)
 	_draw_eyes(head + Vector2(1, 0), head + Vector2(6, 0), 2.2, face)
 	_draw_overlay()

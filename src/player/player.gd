@@ -1656,7 +1656,7 @@ func _draw_parry() -> void:
 		at = visual.call("hand_point") + Vector2(cos(a) * face, sin(a)) * reach
 	if parry_t > 0.0:
 		var k := parry_t / maxf(Tune.f("parry_window"), 0.01)
-		draw_arc(at, 26.0, -PI * 0.5 * face - 1.0, -PI * 0.5 * face + 1.0, 14, Color(0.85, 0.95, 1.0, 0.5 + 0.5 * k), 4.0)
+		PaintFx.arc(self, at, 26.0, -PI * 0.5 * face - 1.0, -PI * 0.5 * face + 1.0, 14, Color(0.85, 0.95, 1.0, 0.5 + 0.5 * k), 4.0)
 	# The catch burst itself is drawn by the VFX layer (Vfx.parry_burst).
 
 # ---------------- drawing (placeholder art until the asset pass) ----------------
@@ -1680,7 +1680,7 @@ func _draw() -> void:
 		return
 	for gh: Dictionary in ghosts:
 		var gp: Vector2 = gh.p - position
-		draw_rect(Rect2(gp.x - W / 2.0, gp.y - H, W, H), Color(0.6, 0.85, 0.9, gh.t * 1.4))
+		PaintFx.rect(self, Rect2(gp.x - W / 2.0, gp.y - H, W, H), Color(0.6, 0.85, 0.9, gh.t * 1.4))
 	var spin := 0.0
 	if dash_t > 0.0 and rolling:
 		spin = (1.0 - dash_t / dash_dur) * TAU * face
@@ -1691,23 +1691,23 @@ func _draw() -> void:
 	var cl := CLOAK.lerp(Color.WHITE, 0.5) if flash else CLOAK
 	# legs
 	var stride := sin(run_ph) * 9.0 if is_on_floor() else 4.0
-	draw_line(Vector2(-4, 14), Vector2(-4 + stride, 29), CLOAK_DARK, 6.0)
-	draw_line(Vector2(4, 14), Vector2(4 - stride, 29), CLOAK_DARK, 6.0)
+	PaintFx.line(self, Vector2(-4, 14), Vector2(-4 + stride, 29), CLOAK_DARK, 6.0)
+	PaintFx.line(self, Vector2(4, 14), Vector2(4 - stride, 29), CLOAK_DARK, 6.0)
 	# cloak body
-	draw_colored_polygon(PackedVector2Array([Vector2(-13, 16), Vector2(-9, -14 + bob), Vector2(9, -14 + bob),
+	PaintFx.colored_polygon(self, PackedVector2Array([Vector2(-13, 16), Vector2(-9, -14 + bob), Vector2(9, -14 + bob),
 		Vector2(15, 16), Vector2(4, 12), Vector2(-4, 18)]), cl)
 	# hood and face
-	draw_circle(Vector2(1, -20 + bob), 11.0, cl)
-	draw_circle(Vector2(5, -19 + bob), 6.0, SKIN.darkened(0.55))
-	draw_circle(Vector2(7, -20 + bob), 1.8, GLOW)
+	PaintFx.circle(self, Vector2(1, -20 + bob), 11.0, cl)
+	PaintFx.circle(self, Vector2(5, -19 + bob), 6.0, SKIN.darkened(0.55))
+	PaintFx.circle(self, Vector2(7, -20 + bob), 1.8, GLOW)
 	# lantern at the hip
-	draw_line(Vector2(-8, 2), Vector2(-11, 10), CLOAK_DARK, 2.0)
-	draw_circle(Vector2(-11, 13), 4.5, GLOW)
+	PaintFx.line(self, Vector2(-8, 2), Vector2(-11, 10), CLOAK_DARK, 2.0)
+	PaintFx.circle(self, Vector2(-11, 13), 4.5, GLOW)
 	var fill := clampf(amulet.charge / amulet.ready_at(), 0.0, 1.5) if amulet else 0.0
-	draw_circle(Vector2(-11, 13), 9.0 + 6.0 * fill, Color(GLOW, 0.18 + 0.2 * fill))
+	PaintFx.circle(self, Vector2(-11, 13), 9.0 + 6.0 * fill, Color(GLOW, 0.18 + 0.2 * fill))
 	if flare_t > 0.0:
 		var k := flare_t / maxf(Tune.f("flare_windup"), 0.01)
-		draw_arc(Vector2(-11, 13), 12.0 + 80.0 * k, 0.0, TAU, 32, Color(GLOW, 0.9), 3.0)
+		PaintFx.arc(self, Vector2(-11, 13), 12.0 + 80.0 * k, 0.0, TAU, 32, Color(GLOW, 0.9), 3.0)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	_draw_shield()
 	_draw_blade()
@@ -1715,7 +1715,7 @@ func _draw() -> void:
 func _draw_shield() -> void:
 	if shield > 0.0:
 		# Zhiva shield (§3.14): green ring around the hero.
-		draw_arc(Vector2(0, -H / 2.0), H * 0.75, 0.0, TAU, 40, Color("#9ff0b0", 0.4 + 0.5 * shield / maxf(Tune.f("shield_max"), 1.0)), 3.0)
+		PaintFx.arc(self, Vector2(0, -H / 2.0), H * 0.75, 0.0, TAU, 40, Color("#9ff0b0", 0.4 + 0.5 * shield / maxf(Tune.f("shield_max"), 1.0)), 3.0)
 
 ## Weapon angle in the parry poses per strike body: [guard, caught, whiffed].
 ## Same angles as PARRY in tools/asset-pipeline/hero2d/poses.py (drawn hero).
@@ -2019,23 +2019,23 @@ func _draw_blade() -> void:
 	else:
 		match body:
 			"spear":
-				draw_line(hand - dir * 18.0, hand + dir * (length - 14.0), Color("#6b4a2b"), 4.0)
-				draw_colored_polygon(PackedVector2Array([hand + dir * length, hand + dir * (length - 18.0) + dir.orthogonal() * 6.0,
+				PaintFx.line(self, hand - dir * 18.0, hand + dir * (length - 14.0), Color("#6b4a2b"), 4.0)
+				PaintFx.colored_polygon(self, PackedVector2Array([hand + dir * length, hand + dir * (length - 18.0) + dir.orthogonal() * 6.0,
 					hand + dir * (length - 18.0) - dir.orthogonal() * 6.0]), tip)
 			"staff":
-				draw_line(hand - dir * length * 0.5, hand + dir * length, Color("#8a6a3e"), 5.0)
-				draw_circle(hand + dir * length, 4.0, tip)
-				draw_circle(hand - dir * length * 0.5, 4.0, tip)
+				PaintFx.line(self, hand - dir * length * 0.5, hand + dir * length, Color("#8a6a3e"), 5.0)
+				PaintFx.circle(self, hand + dir * length, 4.0, tip)
+				PaintFx.circle(self, hand - dir * length * 0.5, 4.0, tip)
 			"hammer":
-				draw_line(hand, hand + dir * length, Color("#6b4a2b"), 4.0)
+				PaintFx.line(self, hand, hand + dir * length, Color("#6b4a2b"), 4.0)
 				var hd := hand + dir * length
 				var o := dir.orthogonal() * 12.0
-				draw_colored_polygon(PackedVector2Array([hd - o - dir * 9.0, hd + o - dir * 9.0, hd + o + dir * 9.0, hd - o + dir * 9.0]), tip)
+				PaintFx.colored_polygon(self, PackedVector2Array([hd - o - dir * 9.0, hd + o - dir * 9.0, hd + o + dir * 9.0, hd - o + dir * 9.0]), tip)
 			"sickles":
-				draw_line(hand, hand + dir * 10.0, Color("#6b4a2b"), 4.0)
+				PaintFx.line(self, hand, hand + dir * 10.0, Color("#6b4a2b"), 4.0)
 				var c := hand + dir * length * 0.55
-				draw_arc(c, length * 0.45, dir.angle() - 1.2, dir.angle() + 0.9, 10, tip, 3.0)
-				draw_arc(Vector2(-6.0 * face, -30.0) + dir * length * 0.3, length * 0.32, dir.angle() + 2.0, dir.angle() + 3.6, 8, tip.darkened(0.3), 2.5)
+				PaintFx.arc(self, c, length * 0.45, dir.angle() - 1.2, dir.angle() + 0.9, 10, tip, 3.0)
+				PaintFx.arc(self, Vector2(-6.0 * face, -30.0) + dir * length * 0.3, length * 0.32, dir.angle() + 2.0, dir.angle() + 3.6, 8, tip.darkened(0.3), 2.5)
 			_:
-				draw_line(hand, hand + dir * 12.0, Color("#6b4a2b"), 4.0)
-				draw_line(hand + dir * 12.0, hand + dir * length, Color("#a07a4a") if weapon.id == "stick" else (BLADE if weapon.rarity() == "c" else tip), 3.5)
+				PaintFx.line(self, hand, hand + dir * 12.0, Color("#6b4a2b"), 4.0)
+				PaintFx.line(self, hand + dir * 12.0, hand + dir * length, Color("#a07a4a") if weapon.id == "stick" else (BLADE if weapon.rarity() == "c" else tip), 3.5)

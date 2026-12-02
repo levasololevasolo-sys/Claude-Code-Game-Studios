@@ -589,7 +589,9 @@ static func wants_main_menu(args: PackedStringArray, save_from_args: bool) -> bo
 ## makes «Вспышка 0%» wider than the gap.
 func _place_text_hud() -> void:
 	if weapon_hud:
-		weapon_hud.position.x = maxf(HUD_WEAPON_POS.x, HUD_RING_POS.x + AmuletHud.meter_right() + 16.0)
+		# RW-13 (visual-audit 2026-12-02): clear both meter lines, the wider
+		# «L — Вспышка» one included.
+		weapon_hud.position.x = maxf(HUD_WEAPON_POS.x, HUD_RING_POS.x + maxf(AmuletHud.meter_right(), AmuletHud.text_box().end.x) + 16.0)
 
 ## `--base-view`: the base yard «Застава» alone (stations, no run, no save
 ## written), for art screenshots (production/qa/evidence/art3d-pipeline.md).
@@ -887,6 +889,10 @@ func can_pause() -> bool:
 		if c is Prologue:
 			return false
 	if director and director.base and director.base.get("screen") != null:
+		return false
+	# Visual audit 2026-12-02 (layers LY-01/02): not under a door passage's
+	# black or an izba fade, both drawn over the pause menu.
+	if DoorPassage.busy(self) or IzbaHouse.fading(self):
 		return false
 	return director == null or director.phase in ["fight", "doors", "base", "reward", "clear", "level"]
 
@@ -1605,4 +1611,4 @@ func _physics_process(dt: float) -> void:
 func _draw() -> void:
 	for r: Dictionary in rings:
 		var k: float = r.t / Tune.f("ring_time")
-		draw_arc(r.p, r.r * k, PI, TAU, 32, Color(0.85, 0.75, 0.5, 1.0 - k), 6.0)
+		PaintFx.arc(self, r.p, r.r * k, PI, TAU, 32, Color(0.85, 0.75, 0.5, 1.0 - k), 6.0)

@@ -167,15 +167,15 @@ func _draw() -> void:
 			hgt *= 0.6
 		_tile(art, hgt)
 		if kind == "spikes" and phase == "warn":
-			draw_rect(Rect2(0, -4, width, 4), Color(1.0, 0.85, 0.3, 0.5 + 0.4 * sin(t * 30.0)))
+			PaintFx.rect(self, Rect2(0, -4, width, 4), Color(1.0, 0.85, 0.3, 0.5 + 0.4 * sin(t * 30.0)))
 		return
 	if kind == "thorns":
 		var n := int(width / 14.0)
 		for i in n:
 			var x := i * 14.0 + 1.0
 			var hgt := 22.0 + Room._h(i, int(position.x)) * 14.0
-			draw_colored_polygon(PackedVector2Array([Vector2(x, 0), Vector2(x + 6, -hgt), Vector2(x + 13, 0)]), Color("#3b2a22"))
-			draw_line(Vector2(x + 6, -hgt), Vector2(x + 6, -hgt * 0.5), Color("#c9b38a", 0.7), 1.5)
+			PaintFx.colored_polygon(self, PackedVector2Array([Vector2(x, 0), Vector2(x + 6, -hgt), Vector2(x + 13, 0)]), Color("#3b2a22"))
+			PaintFx.line(self, Vector2(x + 6, -hgt), Vector2(x + 6, -hgt * 0.5), Color("#c9b38a", 0.7), 1.5)
 		return
 	var warn := Color(1.0, 0.85, 0.3, 0.5 + 0.4 * sin(t * 30.0))
 	if kind == "spikes":
@@ -183,44 +183,55 @@ func _draw() -> void:
 		var n := int(width / 16.0)
 		for i in n:
 			var x := i * 16.0
-			draw_colored_polygon(PackedVector2Array([Vector2(x, 0), Vector2(x + 8, -up), Vector2(x + 16, 0)]), Color("#b9c2c9"))
+			PaintFx.colored_polygon(self, PackedVector2Array([Vector2(x, 0), Vector2(x + 8, -up), Vector2(x + 16, 0)]), Color("#b9c2c9"))
 		if phase == "warn":
-			draw_rect(Rect2(0, -4, width, 4), warn)
+			PaintFx.rect(self, Rect2(0, -4, width, 4), warn)
 	else:
 		var y := -150.0 if phase != "active" else -150.0 + minf(1.0, (Tune.f("trap_active") - t) / 0.15) * 110.0
 		_draw_log(y)
 		if phase == "warn":
-			draw_rect(Rect2(0, y, width, 36), warn, false, 3.0)
-			draw_rect(Rect2(0, -6, width, 6), Color(warn, 0.4))
+			PaintFx.rect(self, Rect2(0, y, width, 36), warn, false, 3.0)
+			PaintFx.rect(self, Rect2(0, -6, width, 6), Color(warn, 0.4))
 
 
 ## The hanging log in the comic style of the master image (final review: it
 ## was a flat brown box): two ropes, a round-ended trunk with a thick dark
 ## ink line, bark stripes, a lit top edge and sawn end rings.
+## The painted hanging log (PC art, visual audit 2026-12-02).
+const LOG_TEX: String = "res://assets/art/props/trap_log.png"
+var _log_tex: Texture2D
+
 func _draw_log(y: float) -> void:
 	var ink := Color("#0e0a08")
 	var rope := Color("#8a7448")
 	for rx: float in [width * 0.25, width * 0.75]:
-		draw_line(Vector2(rx, -200), Vector2(rx, y + 4), ink, 4.0)
-		draw_line(Vector2(rx, -200), Vector2(rx, y + 4), rope, 2.0)
+		PaintFx.line(self, Vector2(rx, -200), Vector2(rx, y + 4), ink, 4.0)
+		PaintFx.line(self, Vector2(rx, -200), Vector2(rx, y + 4), rope, 2.0)
 	var h := 36.0
+	if ResourceLoader.exists(LOG_TEX):
+		# Visual audit 2026-12-02: the painted log (PC art) over the ropes.
+		if _log_tex == null:
+			_log_tex = load(LOG_TEX) as Texture2D
+		var lh := h * 1.5
+		draw_texture_rect(_log_tex, Rect2(-6.0, y + h * 0.5 - lh * 0.5, width + 12.0, lh), false)
+		return
 	var r := h / 2.0
 	var body := Rect2(r, y, maxf(0.0, width - h), h)
 	# ink outline first, one pass wider than the trunk
-	draw_rect(body.grow_individual(0, 3, 0, 3), ink)
-	draw_circle(Vector2(r, y + r), r + 3.0, ink)
-	draw_circle(Vector2(width - r, y + r), r + 3.0, ink)
-	draw_rect(body, Color("#5a3a20"))
-	draw_circle(Vector2(width - r, y + r), r, Color("#5a3a20"))
-	draw_rect(Rect2(body.position.x, y + 4, body.size.x, 7), Color("#8a5e34"))  # moonlit top
+	PaintFx.rect(self, body.grow_individual(0, 3, 0, 3), ink)
+	PaintFx.circle(self, Vector2(r, y + r), r + 3.0, ink)
+	PaintFx.circle(self, Vector2(width - r, y + r), r + 3.0, ink)
+	PaintFx.rect(self, body, Color("#5a3a20"))
+	PaintFx.circle(self, Vector2(width - r, y + r), r, Color("#5a3a20"))
+	PaintFx.rect(self, Rect2(body.position.x, y + 4, body.size.x, 7), Color("#8a5e34"))  # moonlit top
 	var n := int(body.size.x / 14.0)
 	for i in n:
 		var x := r + 7.0 + i * 14.0
 		var j := Room._h(i, int(position.x)) * 6.0
-		draw_line(Vector2(x, y + 14 + j * 0.3), Vector2(x + 9, y + 15 + j * 0.3), Color("#2e1d10"), 2.0)
-		draw_line(Vector2(x - 4, y + 24 + j * 0.5), Vector2(x + 5, y + 26 + j * 0.5), Color("#2e1d10"), 2.0)
+		PaintFx.line(self, Vector2(x, y + 14 + j * 0.3), Vector2(x + 9, y + 15 + j * 0.3), Color("#2e1d10"), 2.0)
+		PaintFx.line(self, Vector2(x - 4, y + 24 + j * 0.5), Vector2(x + 5, y + 26 + j * 0.5), Color("#2e1d10"), 2.0)
 	# the sawn end: light wood with rings
-	draw_circle(Vector2(r, y + r), r, Color("#c8a06a"))
-	draw_arc(Vector2(r, y + r), r * 0.62, 0.0, TAU, 20, Color("#8a6238"), 2.0)
-	draw_arc(Vector2(r, y + r), r * 0.3, 0.0, TAU, 14, Color("#8a6238"), 2.0)
-	draw_arc(Vector2(r, y + r), r, 0.0, TAU, 24, ink, 3.0)
+	PaintFx.circle(self, Vector2(r, y + r), r, Color("#c8a06a"))
+	PaintFx.arc(self, Vector2(r, y + r), r * 0.62, 0.0, TAU, 20, Color("#8a6238"), 2.0)
+	PaintFx.arc(self, Vector2(r, y + r), r * 0.3, 0.0, TAU, 14, Color("#8a6238"), 2.0)
+	PaintFx.arc(self, Vector2(r, y + r), r, 0.0, TAU, 24, ink, 3.0)

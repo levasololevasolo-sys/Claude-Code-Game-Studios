@@ -465,10 +465,10 @@ func _draw_fx() -> void:
 			"tail":
 				var tw := stat("tail_w")
 				if float(hz.t) < warn:
-					_fx.draw_rect(Rect2(x - tw / 2.0, g - 10.0, tw, 14.0), Color(c, zone_fill(k)))
+					PaintFx.rect(_fx, Rect2(x - tw / 2.0, g - 10.0, tw, 14.0), Color(c, zone_fill(k)))
 					for i in 4:
 						var cx := x - tw / 2.0 + tw * (float(i) + 0.5) / 4.0
-						_fx.draw_line(Vector2(cx, g), Vector2(cx + sin(i * 2.1) * 14.0, g - 18.0 * k), c, 4.0)
+						PaintFx.line(_fx, Vector2(cx, g), Vector2(cx + sin(i * 2.1) * 14.0, g - 18.0 * k), c, 4.0)
 				else:
 					var tr := BossFx.row(fx_id(), "tail_sweep")
 					var tk := (float(hz.t) - warn) / maxf(stat("tail_act"), 0.01)
@@ -482,8 +482,8 @@ func _draw_fx() -> void:
 					continue
 				var r := stat("rain_r")
 				if float(hz.t) < warn:
-					_fx.draw_circle(Vector2(x, g - 4.0), r * (0.4 + 0.6 * k), Color(c, zone_fill(k)))
-					_fx.draw_arc(Vector2(x, g - 4.0), r, 0.0, TAU, 28, c, 4.0)
+					PaintFx.circle(_fx, Vector2(x, g - 4.0), r * (0.4 + 0.6 * k), Color(c, zone_fill(k)))
+					PaintFx.arc(_fx, Vector2(x, g - 4.0), r, 0.0, TAU, 28, c, 4.0)
 					# the falling ball, already in view for the last part of the warning
 					var by := lerpf(v.position.y - 60.0, g - r, maxf(0.0, (k - 0.55) / 0.45))
 					if k > 0.55:
@@ -492,21 +492,21 @@ func _draw_fx() -> void:
 								Vector2(0.8, 0.75), Vector2(0.0, 900.0), BossFx.shot_hue(fx_id(), "fireball"), anim):
 							_fireball(Vector2(x, by), r * 0.8)
 				elif not BossFx.has(fx_id(), "fireball"):
-					_fx.draw_circle(Vector2(x, g - r * 0.6), r * 1.3, Color(1.0, 0.55, 0.15, 0.7))
+					PaintFx.circle(_fx, Vector2(x, g - r * 0.6), r * 1.3, Color(1.0, 0.55, 0.15, 0.7))
 	for hd in heads:
 		_draw_head(hd, v, g, th)
 
 func _spike(base: Vector2, hw: float, up: float) -> void:
 	var pts := PackedVector2Array([base + Vector2(-hw, 0), base + Vector2(-hw * 0.3, -up * 0.6), base + Vector2(0, -up), base + Vector2(hw * 0.35, -up * 0.55), base + Vector2(hw, 0)])
-	_fx.draw_colored_polygon(pts, Color("#2e3a22"))
+	PaintFx.colored_polygon(_fx, pts, Color("#2e3a22"))
 	pts.append(pts[0])
-	_fx.draw_polyline(pts, Color(0.02, 0.02, 0.03), 5.0)
+	PaintFx.polyline(_fx, pts, Color(0.02, 0.02, 0.03), 5.0)
 
 func _fireball(p: Vector2, r: float) -> void:
-	_fx.draw_circle(p, r * 1.6, Color(1.0, 0.45, 0.1, 0.35))
-	_fx.draw_circle(p, r, Color(1.0, 0.6, 0.15))
-	_fx.draw_circle(p, r * 0.55, Color(1.0, 0.92, 0.6))
-	_fx.draw_arc(p, r, 0.0, TAU, 20, Color(0.1, 0.02, 0.0), 3.0)
+	PaintFx.circle(_fx, p, r * 1.6, Color(1.0, 0.45, 0.1, 0.35))
+	PaintFx.circle(_fx, p, r, Color(1.0, 0.6, 0.15))
+	PaintFx.circle(_fx, p, r * 0.55, Color(1.0, 0.92, 0.6))
+	PaintFx.arc(_fx, p, r, 0.0, TAU, 20, Color(0.1, 0.02, 0.0), 3.0)
 
 ## Neck anchor beyond the edge the head comes out of.
 func _anchor(hd: Dictionary, v: Rect2, g: float) -> Vector2:
@@ -536,20 +536,20 @@ func _draw_head(hd: Dictionary, v: Rect2, g: float, th: Color) -> void:
 		var k := 1.0 - clampf(left / maxf(stat("bite_warn"), 0.01), 0.0, 1.0)
 		var bh := stat("bite_box_h")
 		var band := Rect2(minf(ex, ex - side * 220.0), ey - bh / 2.0, 220.0, bh)
-		_fx.draw_rect(band, Color(c, zone_fill(k)))
-		_fx.draw_rect(band, c, false, 4.0)
+		PaintFx.rect(_fx, band, Color(c, zone_fill(k)))
+		PaintFx.rect(_fx, band, c, false, 4.0)
 		for i in 3:
 			var ax := ex - side * (40.0 + i * 56.0 + 20.0 * sin(anim * 8.0))
-			_fx.draw_colored_polygon(PackedVector2Array([Vector2(ax, ey - 22), Vector2(ax - side * 34.0, ey), Vector2(ax, ey + 22)]), Color(c, 0.9))
+			PaintFx.colored_polygon(_fx, PackedVector2Array([Vector2(ax, ey - 22), Vector2(ax - side * 34.0, ey), Vector2(ax, ey + 22)]), Color(c, 0.9))
 	elif hd.st == "slam_w":
 		var c2 := threat_col(float(hd.t))
 		var k2 := 1.0 - clampf(float(hd.t) / maxf(stat("slam_warn"), 0.01), 0.0, 1.0)
 		var tx := float(hd.tx)
 		_fx.draw_set_transform(Vector2(tx, g - 6.0), 0.0, Vector2(1.0, 0.25))
-		_fx.draw_circle(Vector2.ZERO, hw * 0.45 * (0.5 + 0.5 * k2), Color(c2, zone_fill(k2)))
-		_fx.draw_arc(Vector2.ZERO, hw * 0.45, 0.0, TAU, 32, c2, 12.0)
+		PaintFx.circle(_fx, Vector2.ZERO, hw * 0.45 * (0.5 + 0.5 * k2), Color(c2, zone_fill(k2)))
+		PaintFx.arc(_fx, Vector2.ZERO, hw * 0.45, 0.0, TAU, 32, c2, 12.0)
 		_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		_fx.draw_line(Vector2(tx, v.position.y + 8.0), Vector2(tx, v.position.y + 60.0), c2, 6.0)
+		PaintFx.line(_fx, Vector2(tx, v.position.y + 8.0), Vector2(tx, v.position.y + 60.0), c2, 6.0)
 	elif hd.st == "breath_w" or hd.st == "breath":
 		var ex2 := edge_of(v, side)
 		var c3 := threat_col(float(hd.t)) if hd.st == "breath_w" else Color(1.0, 0.5, 0.12)
@@ -557,8 +557,8 @@ func _draw_head(hd: Dictionary, v: Rect2, g: float, th: Color) -> void:
 		var span := breath_span(ex2, -side, stat("breath_sweep"), kk)
 		if hd.st == "breath_w":
 			var zone := Rect2(span.x, g - stat("fire_h"), span.y - span.x, stat("fire_h"))
-			_fx.draw_rect(zone, Color(c3, 0.18))
-			_fx.draw_rect(zone, c3, false, 3.0)
+			PaintFx.rect(_fx, zone, Color(c3, 0.18))
+			PaintFx.rect(_fx, zone, c3, false, 3.0)
 	# 2) the neck: a chain of bones from beyond the edge to the head, scaled
 	# tiles laid bone by bone (else the old outlined curve)
 	var a := _anchor(hd, v, g)
@@ -571,12 +571,12 @@ func _draw_head(hd: Dictionary, v: Rect2, g: float, th: Color) -> void:
 			var s := float(i) / 12.0
 			neck.append(a.lerp(mid, s).lerp(mid.lerp(p - dirv * hw * 0.2, s), s))
 		var nw := stat("neck_w")
-		_fx.draw_polyline(neck, Color(0.02, 0.02, 0.04), nw + 12.0, true)
-		_fx.draw_polyline(neck, col, nw, true)
-		_fx.draw_polyline(neck, Color(col.lightened(0.25), 0.9), nw * 0.35, true)
+		PaintFx.polyline(_fx, neck, Color(0.02, 0.02, 0.04), nw + 12.0, true)
+		PaintFx.polyline(_fx, neck, col, nw, true)
+		PaintFx.polyline(_fx, neck, Color(col.lightened(0.25), 0.9), nw * 0.35, true)
 		for i in range(1, 12):
 			var q := neck[i]
-			_fx.draw_arc(q, nw * 0.36, 0.0, PI, 6, Color(0.02, 0.02, 0.04, 0.6), 3.0)
+			PaintFx.arc(_fx, q, nw * 0.36, 0.0, PI, 6, Color(0.02, 0.02, 0.04, 0.6), 3.0)
 	# 3) the head: sheet frame when the art is in, else outlined code shapes
 	var mod := Color(1, 1, 1) if float(hd.hurt_t) <= 0.0 else Color(1.8, 1.8, 1.8)
 	if not _sheets.draw(_fx, "head%d" % look, _sheets.fallback("head%d" % look, anim_for(String(hd.st))), float(hd.get("at", 0.0)), p, -side if side != 0 else 1, 1.0, mod, PI * 0.5 if side == 0 else 0.0):
@@ -595,12 +595,12 @@ func _draw_head(hd: Dictionary, v: Rect2, g: float, th: Color) -> void:
 			return
 		for i in 5:
 			var wob := Vector2(0, sin(anim * 20.0 + i) * 10.0)
-			_fx.draw_line(mouth, tip + wob, Color(1.0, 0.4 + 0.1 * i, 0.1, 0.5), 46.0 - i * 7.0)
-		_fx.draw_rect(fz, Color(1.0, 0.45, 0.1, 0.55))
+			PaintFx.line(_fx, mouth, tip + wob, Color(1.0, 0.4 + 0.1 * i, 0.1, 0.5), 46.0 - i * 7.0)
+		PaintFx.rect(_fx, fz, Color(1.0, 0.45, 0.1, 0.55))
 		var fx := fz.position.x
 		while fx < fz.end.x:
 			var fh := stat("fire_h") * (0.6 + 0.4 * sin(anim * 14.0 + fx * 0.05))
-			_fx.draw_colored_polygon(PackedVector2Array([Vector2(fx, g), Vector2(fx + 18.0, g - fh), Vector2(fx + 36.0, g)]), Color(1.0, 0.75, 0.25, 0.85))
+			PaintFx.colored_polygon(_fx, PackedVector2Array([Vector2(fx, g), Vector2(fx + 18.0, g - fh), Vector2(fx + 36.0, g)]), Color(1.0, 0.75, 0.25, 0.85))
 			fx += 30.0
 
 ## The fire tint of head `look` over the orange painted fire: 1 green-yellow,
@@ -635,7 +635,7 @@ func _draw_breath_art(mouth: Vector2, tip: Vector2, fz: Rect2, g: float, look: i
 	# the glow it throws on the deck: flat, so it lights the planks, not the dark under them
 	_fx.draw_set_transform(Vector2(tip.x, g - fh * 0.15), 0.0, Vector2(1.0, 0.42))
 	for r: float in [fh * 2.6, fh * 1.7, fh * 1.0]:
-		_fx.draw_circle(Vector2.ZERO, r, Color(1.0, 0.55, 0.15, 0.12) * tint)
+		PaintFx.circle(_fx, Vector2.ZERO, r, Color(1.0, 0.55, 0.15, 0.12) * tint)
 	_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	var n := maxi(int(br.get("frames", 1)), 1)
 	var w0 := fh * 0.45
@@ -650,7 +650,7 @@ func _draw_breath_art(mouth: Vector2, tip: Vector2, fz: Rect2, g: float, look: i
 			PackedVector2Array([Vector2(u0, 0.0), Vector2(u1, 0.0), Vector2(u1, 1.0), Vector2(u0, 1.0)]), tex)
 	var hr := BossFx.row(fx_id(), "fireball")
 	BossFx.draw(_fx, fx_id(), "fireball", BossFx.frame_loop(hr, "hit", anim, 12.0), Vector2(tip.x, g + 8.0), fh * 2.4, 0.0, false, BossFx.FOOT, tint)
-	_fx.draw_circle(mouth, fh * 0.35, Color(1.0, 0.85, 0.5, 0.35) * tint)
+	PaintFx.circle(_fx, mouth, fh * 0.35, Color(1.0, 0.85, 0.5, 0.35) * tint)
 	return true
 
 ## The four corners of a jet from `a` to `b`: `w0` wide at `a`, `w1` at `b`, in
@@ -936,45 +936,45 @@ func _draw_code_head(hd: Dictionary, p: Vector2, side: int, look: int, col: Colo
 	# mouth inside
 	if open > 0.2:
 		var inside := PackedVector2Array([Vector2(-hw * 0.3, hh * 0.06), Vector2(hw * 0.5, hh * 0.02), jaw2[1], jaw2[0]])
-		_fx.draw_colored_polygon(inside, Color(1.0, 0.45, 0.12) if hd.st in ["breath_w", "breath"] else Color(0.45, 0.06, 0.06))
+		PaintFx.colored_polygon(_fx, inside, Color(1.0, 0.45, 0.12) if hd.st in ["breath_w", "breath"] else Color(0.45, 0.06, 0.06))
 	for poly: PackedVector2Array in [jaw2, top]:
-		_fx.draw_colored_polygon(poly, hurt_c.darkened(0.15) if poly == jaw2 else hurt_c)
+		PaintFx.colored_polygon(_fx, poly, hurt_c.darkened(0.15) if poly == jaw2 else hurt_c)
 		var outl := poly.duplicate()
 		outl.append(poly[0])
-		_fx.draw_polyline(outl, line, 7.0, true)
+		PaintFx.polyline(_fx, outl, line, 7.0, true)
 	# teeth
 	for i in 5:
 		var tx := hw * (0.48 - i * 0.12)
-		_fx.draw_colored_polygon(PackedVector2Array([Vector2(tx, hh * 0.02), Vector2(tx - 10, hh * 0.02), Vector2(tx - 5, hh * 0.14)]), Color("#efe6cf"))
+		PaintFx.colored_polygon(_fx, PackedVector2Array([Vector2(tx, hh * 0.02), Vector2(tx - 10, hh * 0.02), Vector2(tx - 5, hh * 0.14)]), Color("#efe6cf"))
 	# brow crest, horns (look 2+), cracks (look 3)
-	_fx.draw_polyline(PackedVector2Array([Vector2(-hw * 0.3, -hh * 0.46), Vector2(-hw * 0.5, -hh * 0.75), Vector2(-hw * 0.12, -hh * 0.5)]), line, 6.0)
+	PaintFx.polyline(_fx, PackedVector2Array([Vector2(-hw * 0.3, -hh * 0.46), Vector2(-hw * 0.5, -hh * 0.75), Vector2(-hw * 0.12, -hh * 0.5)]), line, 6.0)
 	if look >= 2:
 		for hx in [-0.32, -0.12]:
 			var b := Vector2(hw * hx, -hh * 0.45)
 			var horn := PackedVector2Array([b, b + Vector2(-hw * 0.28, -hh * 0.55), b + Vector2(hw * 0.08, -hh * 0.05)])
-			_fx.draw_colored_polygon(horn, Color("#d9cfb0"))
+			PaintFx.colored_polygon(_fx, horn, Color("#d9cfb0"))
 			horn.append(b)
-			_fx.draw_polyline(horn, line, 5.0)
-		_fx.draw_rect(Rect2(-hw * 0.2, -hh * 0.42, hw * 0.3, hh * 0.18), Color("#c9bf9f"))
+			PaintFx.polyline(_fx, horn, line, 5.0)
+		PaintFx.rect(_fx, Rect2(-hw * 0.2, -hh * 0.42, hw * 0.3, hh * 0.18), Color("#c9bf9f"))
 	if look >= 3:
 		for i in 4:
 			var cx := -hw * 0.35 + i * hw * 0.2
-			_fx.draw_polyline(PackedVector2Array([Vector2(cx, -hh * 0.4), Vector2(cx + 14, -hh * 0.2), Vector2(cx - 4, 0)]), Color(1.0, 0.55 + 0.2 * sin(anim * 6.0 + i), 0.1), 5.0)
+			PaintFx.polyline(_fx, PackedVector2Array([Vector2(cx, -hh * 0.4), Vector2(cx + 14, -hh * 0.2), Vector2(cx - 4, 0)]), Color(1.0, 0.55 + 0.2 * sin(anim * 6.0 + i), 0.1), 5.0)
 	# eye and nostril
 	var eye := Color(String(stats.get("rage_eye" if look >= 2 else "eye", "#ffb03a")))
 	var ep := Vector2(hw * 0.05, -hh * 0.26)
 	if hd.st in ["down", "dead"]:
-		_fx.draw_line(ep - Vector2(18, 0), ep + Vector2(18, 0), line, 6.0)
+		PaintFx.line(_fx, ep - Vector2(18, 0), ep + Vector2(18, 0), line, 6.0)
 	else:
-		_fx.draw_circle(ep, 20.0, line)
-		_fx.draw_circle(ep, 15.0, eye)
-		_fx.draw_rect(Rect2(ep.x - 3, ep.y - 12, 6, 24), line)
-	_fx.draw_circle(Vector2(hw * 0.46, -hh * 0.13), 6.0, line)
+		PaintFx.circle(_fx, ep, 20.0, line)
+		PaintFx.circle(_fx, ep, 15.0, eye)
+		PaintFx.rect(_fx, Rect2(ep.x - 3, ep.y - 12, 6, 24), line)
+	PaintFx.circle(_fx, Vector2(hw * 0.46, -hh * 0.13), 6.0, line)
 	_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if hd.st == "down":
 		# open-to-blows sign: pulsing ring on the lying head
 		var pk := 0.6 + 0.4 * sin(anim * 8.0)
-		_fx.draw_arc(p, hw * 0.55, 0.0, TAU, 40, Color(1.0, 0.95, 0.5, 0.5 * pk), 5.0)
+		PaintFx.arc(_fx, p, hw * 0.55, 0.0, TAU, 40, Color(1.0, 0.95, 0.5, 0.5 * pk), 5.0)
 
 ## The bubble points at the living head nearest the middle of the view (the
 ## body is beyond the frame; a head off screen would push it to the edge).
@@ -1203,8 +1203,8 @@ func _draw_navi_fx() -> void:
 				var ph := fmod(anim * 0.8 + float(i) / 5.0 + float(hd.side) * 0.3, 1.0)
 				var at := p + Vector2((float(i) / 4.0 - 0.5) * stat("head_w") * 0.8, -ph * stat("head_h") * 0.9)
 				var r := (1.0 - ph) * 10.0 + 3.0
-				_nfx.draw_circle(at, r + 3.0, Color(0.02, 0.02, 0.05, 0.5 * (1.0 - ph)))
-				_nfx.draw_circle(at, r, Color(glow, 0.75 * (1.0 - ph) * navi_k))
+				PaintFx.circle(_nfx, at, r + 3.0, Color(0.02, 0.02, 0.05, 0.5 * (1.0 - ph)))
+				PaintFx.circle(_nfx, at, r, Color(glow, 0.75 * (1.0 - ph) * navi_k))
 	_draw_stage_fx(_nfx)
 
 func _draw_stage_fx(c: CanvasItem) -> void:
@@ -1221,10 +1221,10 @@ func _draw_stage_fx(c: CanvasItem) -> void:
 		if hd.st == "down" and not bool(hd.get("struck", true)):
 			var down_t := float((stage_row.get("regrow", {}) as Dictionary).get("down_time", 3.0))
 			var k := clampf(float(hd.t) / maxf(down_t, 0.1), 0.0, 1.0)
-			c.draw_arc(p + Vector2(0, -stat("head_h") * 0.6), 22.0, -PI * 0.5, -PI * 0.5 + TAU * k, 24, Color("#7dff6a"), 5.0)
+			PaintFx.arc(c, p + Vector2(0, -stat("head_h") * 0.6), 22.0, -PI * 0.5, -PI * 0.5 + TAU * k, 24, Color("#7dff6a"), 5.0)
 		if float(hd.get("regrow_t", 0.0)) > 0.0:
 			var kr := float(hd.regrow_t) / 0.9
-			c.draw_arc(p, stat("head_w") * (0.4 + 0.5 * (1.0 - kr)), 0.0, TAU, 40, Color(0.5, 1.0, 0.4, kr), 8.0)
+			PaintFx.arc(c, p, stat("head_w") * (0.4 + 0.5 * (1.0 - kr)), 0.0, TAU, 40, Color(0.5, 1.0, 0.4, kr), 8.0)
 		var heal_k := float((stage_row.get("regrow", {}) as Dictionary).get("hp_heal", 0.02))
 		if float(hd.get("regrow_t", 0.0)) > 0.0 and heal_k > 0.0:
 			c.draw_string_outline(font, p + Vector2(-60, -stat("head_h") * 0.7), "+%d%%" % roundi(100.0 * float((stage_row.get("regrow", {}) as Dictionary).get("hp_heal", 0.02))), HORIZONTAL_ALIGNMENT_CENTER, 120, UiFont.px(20), 5, ink)
@@ -1235,7 +1235,7 @@ func _draw_stage_fx(c: CanvasItem) -> void:
 			var hp2 := hero_pos()
 			for i in 3:
 				var ax := hp2.x + nv_push_dir * (30.0 + i * 40.0 + fposmod(anim * 300.0, 40.0))
-				c.draw_colored_polygon(PackedVector2Array([Vector2(ax, g - 50), Vector2(ax + nv_push_dir * 26.0, g - 34), Vector2(ax, g - 18)]), th)
+				PaintFx.colored_polygon(c, PackedVector2Array([Vector2(ax, g - 50), Vector2(ax + nv_push_dir * 26.0, g - 34), Vector2(ax, g - 18)]), th)
 		return
 	var th2 := threat_col(t)
 	match id:
@@ -1246,22 +1246,22 @@ func _draw_stage_fx(c: CanvasItem) -> void:
 				[Vector2(clampf(hero_pos().x, v.position.x + 120.0, v.end.x - 120.0), v.position.y + 60.0), "3"]]
 			for m: Array in marks:
 				var at: Vector2 = m[0]
-				c.draw_circle(at, 24.0, ink)
-				c.draw_circle(at, 20.0, Color(th2, 0.85))
+				PaintFx.circle(c, at, 24.0, ink)
+				PaintFx.circle(c, at, 20.0, Color(th2, 0.85))
 				c.draw_string(font, at + Vector2(-20, 8), String(m[1]), HORIZONTAL_ALIGNMENT_CENTER, 40, UiFont.px(24), Color(0.05, 0.02, 0.0))
 		"gor_n_fire_river":
 			# glow under the bridge, sparks above
-			c.draw_rect(Rect2(v.position.x, g - 18.0, v.size.x, 22.0), Color(1.0, 0.45, 0.1, 0.35 + 0.25 * sin(anim * 9.0)))
+			PaintFx.rect(c, Rect2(v.position.x, g - 18.0, v.size.x, 22.0), Color(1.0, 0.45, 0.1, 0.35 + 0.25 * sin(anim * 9.0)))
 			for i in 18:
 				var sx := v.position.x + fposmod(i * 97.0 + anim * 40.0, v.size.x)
 				var sy := v.position.y + 30.0 + fposmod(i * 37.0 + anim * 80.0, 160.0)
-				c.draw_circle(Vector2(sx, sy), 4.0, Color(1.0, 0.7, 0.2, 0.8))
+				PaintFx.circle(c, Vector2(sx, sy), 4.0, Color(1.0, 0.7, 0.2, 0.8))
 			var hx := clampf(hero_pos().x, v.position.x + 80.0, v.end.x - 80.0)
-			c.draw_rect(Rect2(hx - stat("tail_w") / 2.0, g - 8.0, stat("tail_w"), 10.0), Color(th2, 0.6))
+			PaintFx.rect(c, Rect2(hx - stat("tail_w") / 2.0, g - 8.0, stat("tail_w"), 10.0), Color(th2, 0.6))
 		"gor_n_bridge_slam":
 			# two heads rise at both edges: glowing columns where they will come down
 			for s: int in [-1, 1]:
 				var x := v.position.x + nvv("edge_in", 200.0) if s < 0 else v.end.x - nvv("edge_in", 200.0)
 				var r := Rect2(x - stat("head_w") * 0.3, v.position.y, stat("head_w") * 0.6, g - v.position.y)
-				c.draw_rect(r, Color(th2, 0.12))
-				c.draw_rect(r, th2, false, 3.0)
+				PaintFx.rect(c, r, Color(th2, 0.12))
+				PaintFx.rect(c, r, th2, false, 3.0)

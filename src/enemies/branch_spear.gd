@@ -125,7 +125,7 @@ func _draw_art() -> bool:
 	elif stuck and stuck_t < 1.0 and fmod(stuck_t * 8.0, 1.0) < 0.5:
 		tint = Color(1.5, 1.4, 1.2)
 	if not stuck:
-		draw_line(Vector2(-s * plat_w, 0), Vector2(-s * plat_w * 1.6, 0), Color(Color("#ff8a3d"), 0.35), 2.0)
+		PaintFx.line(self, Vector2(-s * plat_w, 0), Vector2(-s * plat_w * 1.6, 0), Color(Color("#ff8a3d"), 0.35), 2.0)
 	var k := float(art.scale)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(s * k, k))
 	draw_texture(art.stuck if stuck else art.fly, -(art.tip as Vector2), tint)
@@ -145,18 +145,18 @@ func _draw() -> void:
 	var tail_p := Vector2(back, 0)
 	if stuck and stuck_t < 1.0 and fmod(stuck_t * 8.0, 1.0) < 0.5:
 		c = c.lightened(0.35)
-	draw_line(tip, tail_p, outline, 9.0)
-	draw_line(tip, tail_p, c, 6.0)
-	draw_line(tip + Vector2(signf(back) * 4.0, -1), tail_p, c.lightened(0.2), 2.0)
+	PaintFx.line(self, tip, tail_p, outline, 9.0)
+	PaintFx.line(self, tip, tail_p, c, 6.0)
+	PaintFx.line(self, tip + Vector2(signf(back) * 4.0, -1), tail_p, c.lightened(0.2), 2.0)
 	# Twigs and a leaf on the shaft; a sharp tip.
 	for i in 2:
 		var at := Vector2(back * (0.45 + 0.3 * i), 0)
-		draw_line(at, at + Vector2(signf(back) * 8.0, -9.0 + 16.0 * i), c, 2.5)
-	draw_colored_polygon(PackedVector2Array([Vector2(back * 0.8, -2), Vector2(back * 0.85 + signf(back) * 8.0, -9), Vector2(back * 0.9, -1)]), Color("#3e5a2e"))
+		PaintFx.line(self, at, at + Vector2(signf(back) * 8.0, -9.0 + 16.0 * i), c, 2.5)
+	PaintFx.colored_polygon(self, PackedVector2Array([Vector2(back * 0.8, -2), Vector2(back * 0.85 + signf(back) * 8.0, -9), Vector2(back * 0.9, -1)]), Color("#3e5a2e"))
 	if not stuck:
-		draw_colored_polygon(PackedVector2Array([Vector2(-signf(back) * 10.0, 0), Vector2(0, -4), Vector2(0, 4)]), c.lightened(0.3))
-		draw_line(tail_p, tail_p + Vector2(back * 0.6, 0), Color(Color("#ff8a3d"), 0.35), 2.0)
+		PaintFx.colored_polygon(self, PackedVector2Array([Vector2(-signf(back) * 10.0, 0), Vector2(0, -4), Vector2(0, 4)]), c.lightened(0.3))
+		PaintFx.line(self, tail_p, tail_p + Vector2(back * 0.6, 0), Color(Color("#ff8a3d"), 0.35), 2.0)
 	else:
 		# Splinters where it went into the wall.
 		for i in 3:
-			draw_line(Vector2.ZERO, Vector2(signf(back) * 3.0, -8.0 + i * 8.0), c.darkened(0.3), 2.0)
+			PaintFx.line(self, Vector2.ZERO, Vector2(signf(back) * 3.0, -8.0 + i * 8.0), c.darkened(0.3), 2.0)

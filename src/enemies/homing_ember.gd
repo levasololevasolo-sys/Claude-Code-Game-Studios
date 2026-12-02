@@ -43,9 +43,9 @@ func reflect(v: Vector2, dmg_now: float, by: Node) -> void:
 
 func _draw() -> void:
 	var f := 0.75 + 0.25 * sin(life * 22.0)
-	draw_circle(Vector2.ZERO, r * 2.6, Color(color, 0.18 * f))
-	draw_circle(Vector2.ZERO, r * 1.35, Color(0.05, 0.03, 0.02, 0.9))
-	draw_circle(Vector2.ZERO, r * f, color)
-	draw_circle(Vector2.ZERO, r * 0.45, Color(1.0, 0.95, 0.8))
+	PaintFx.circle(self, Vector2.ZERO, r * 2.6, Color(color, 0.18 * f))
+	PaintFx.circle(self, Vector2.ZERO, r * 1.35, Color(0.05, 0.03, 0.02, 0.9))
+	PaintFx.circle(self, Vector2.ZERO, r * f, color)
+	PaintFx.circle(self, Vector2.ZERO, r * 0.45, Color(1.0, 0.95, 0.8))
 	var tail := -vel.normalized() * r * 2.2 if vel.length_squared() > 1.0 else Vector2.ZERO
-	draw_line(Vector2.ZERO, tail, Color(color, 0.6), r * 0.8)
+	PaintFx.line(self, Vector2.ZERO, tail, Color(color, 0.6), r * 0.8)

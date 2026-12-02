@@ -106,8 +106,8 @@ func _draw() -> void:
 	if (st == "call" or st == "gone") and not second:
 		var k := 1.0 - clampf(t / maxf(stat("call") if st == "call" else stat("gone"), 0.01), 0.0, 1.0)
 		var at := Vector2(dest_x - position.x, 0)
-		draw_arc(at + Vector2(0, -6), 26.0 + 10.0 * k, 0.0, TAU, 24, Color(eye, 0.5 + 0.4 * k), 3.0)
-		draw_line(at + Vector2(0, -6), at + Vector2(0, -h * 0.9), Color(eye, 0.25 + 0.3 * k), 2.0)
+		PaintFx.arc(self, at + Vector2(0, -6), 26.0 + 10.0 * k, 0.0, TAU, 24, Color(eye, 0.5 + 0.4 * k), 3.0)
+		PaintFx.line(self, at + Vector2(0, -6), at + Vector2(0, -h * 0.9), Color(eye, 0.25 + 0.3 * k), 2.0)
 	if _skin_draw():
 		return
 	if st == "gone":
@@ -128,19 +128,19 @@ func _draw() -> void:
 	var top := 0.74 if head_off else 1.0
 	var body := PackedVector2Array([Vector2(-w * 0.4, 0), Vector2(-w * 0.45, -h * 0.55), Vector2(-w * 0.2 + lean * 0.5, -h * top),
 		Vector2(w * 0.3 + lean, -h * minf(0.92, top)), Vector2(w * 0.45 + lean * 0.5, -h * 0.5), Vector2(w * 0.35, 0)])
-	draw_colored_polygon(body, c)
+	PaintFx.colored_polygon(self, body, c)
 	var arm := Color(String(stats.get("arm", "#3a4a3a")), fade)
 	var reach := Vector2(w * 0.9 + 18.0, -h * 0.45) if st == "swipe" else Vector2(w * 0.5, -h * 0.15 + sin(anim * 2.0) * 4.0)
 	if not arm_off:
-		draw_line(Vector2(w * 0.2 + lean, -h * 0.75), reach, arm, 4.0)
+		PaintFx.line(self, Vector2(w * 0.2 + lean, -h * 0.75), reach, arm, 4.0)
 		for f in 3:
-			draw_line(reach, reach + Vector2(8.0, -6.0 + f * 6.0), arm, 2.0)
+			PaintFx.line(self, reach, reach + Vector2(8.0, -6.0 + f * 6.0), arm, 2.0)
 	if st == "call" and not head_off:
 		# the «ау!» mouth: a glowing O
-		draw_circle(Vector2(w * 0.3 + lean, -h * 0.7), 5.0 + 2.0 * sin(anim * 20.0), Color(eye, 0.9))
+		PaintFx.circle(self, Vector2(w * 0.3 + lean, -h * 0.7), 5.0 + 2.0 * sin(anim * 20.0), Color(eye, 0.9))
 	if st == "swipe":
 		# One-armed: the swipe is a short shoulder shove (shorter arc, one_arm stats).
-		draw_arc(Vector2(w * 0.4, -h * 0.5), stat("swipe_x") * 0.6, -1.2, 1.0, 12, Color(eye, 0.7), 3.0)
+		PaintFx.arc(self, Vector2(w * 0.4, -h * 0.5), stat("swipe_x") * 0.6, -1.2, 1.0, 12, Color(eye, 0.7), 3.0)
 	_draw_windup_outline(body)
 	_draw_eyes(Vector2(w * 0.05 + lean, -h * 0.84), Vector2(w * 0.22 + lean, -h * 0.82), 2.5, face)
 	_draw_overlay()
@@ -176,5 +176,5 @@ func _draw_echo() -> void:
 	var eye := Color(String(stats.eye))
 	var at := Vector2(dest_x - position.x, 0)
 	for i in 2:
-		draw_arc(at + Vector2(0, -6), 18.0 + 14.0 * i + 8.0 * k, 0.0, TAU, 24, Color(eye, (0.7 - 0.25 * i) * (0.4 + 0.6 * k)), 2.5)
-	draw_line(at + Vector2(0, -6), at + Vector2(0, -h * 0.9), Color(eye, 0.3 + 0.4 * k), 2.0)
+		PaintFx.arc(self, at + Vector2(0, -6), 18.0 + 14.0 * i + 8.0 * k, 0.0, TAU, 24, Color(eye, (0.7 - 0.25 * i) * (0.4 + 0.6 * k)), 2.5)
+	PaintFx.line(self, at + Vector2(0, -6), at + Vector2(0, -h * 0.9), Color(eye, 0.3 + 0.4 * k), 2.0)

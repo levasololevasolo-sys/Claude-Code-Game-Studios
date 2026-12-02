@@ -163,14 +163,14 @@ func _draw() -> void:
 		for i in 13:
 			var u := i / 12.0
 			pts.append(from.lerp(to + Vector2(0, -12), u) + Vector2(0, sin(u * 9.0 + anim * 10.0) * 7.0 * (1.0 - u)))
-		draw_polyline(pts, Color(thread, 0.35), 12.0)
-		draw_polyline(pts, thread, 5.0)
-		draw_polyline(pts, Color(1, 1, 1, 0.7), 1.5)
+		PaintFx.polyline(self, pts, Color(thread, 0.35), 12.0)
+		PaintFx.polyline(self, pts, thread, 5.0)
+		PaintFx.polyline(self, pts, Color(1, 1, 1, 0.7), 1.5)
 		_draw_glow(to + Vector2(0, -16), 30.0 + 30.0 * k, thread, 1.0)
 		_draw_glow(to + Vector2(0, -16), 20.0 + 20.0 * k, Color("#8fd3f5"), 1.0)
 		for i in 5:
 			var a := TAU * i / 5.0 + anim
-			draw_line(to + Vector2(0, -16), to + Vector2(0, -16) + Vector2(cos(a), sin(a)) * (10.0 + 20.0 * k), Color.WHITE, 2.0)
+			PaintFx.line(self, to + Vector2(0, -16), to + Vector2(0, -16) + Vector2(cos(a), sin(a)) * (10.0 + 20.0 * k), Color.WHITE, 2.0)
 	if art_skin:
 		_draw_overlay()
 		return
@@ -181,11 +181,11 @@ func _draw() -> void:
 	var body := PackedVector2Array([Vector2(-w * 0.55, 0), Vector2(-w * 0.35, -6), Vector2(-w * 0.45, -14), Vector2(-w * 0.2, -8),
 		Vector2(0, -16), Vector2(w * 0.2, -6), Vector2(w * 0.5, -12), Vector2(w * 0.45, 0), Vector2(w * 0.3, -h * 0.8),
 		Vector2(0, -h * 0.98), Vector2(-w * 0.3, -h * 0.8)])
-	draw_colored_polygon(PackedVector2Array([Vector2(-w * 0.55, 0), Vector2(w * 0.5, 0), Vector2(w * 0.3, -h * 0.8), Vector2(0, -h * 0.98), Vector2(-w * 0.3, -h * 0.8)]), veil)
-	draw_colored_polygon(PackedVector2Array([Vector2(-w * 0.4, -4), Vector2(w * 0.38, -4), Vector2(w * 0.22, -h * 0.78), Vector2(0, -h * 0.93), Vector2(-w * 0.22, -h * 0.78)]), c)
+	PaintFx.colored_polygon(self, PackedVector2Array([Vector2(-w * 0.55, 0), Vector2(w * 0.5, 0), Vector2(w * 0.3, -h * 0.8), Vector2(0, -h * 0.98), Vector2(-w * 0.3, -h * 0.8)]), veil)
+	PaintFx.colored_polygon(self, PackedVector2Array([Vector2(-w * 0.4, -4), Vector2(w * 0.38, -4), Vector2(w * 0.22, -h * 0.78), Vector2(0, -h * 0.93), Vector2(-w * 0.22, -h * 0.78)]), c)
 	for i in 4:
 		var rx := -w * 0.4 + i * w * 0.26
-		draw_colored_polygon(PackedVector2Array([Vector2(rx, -4), Vector2(rx + 8, -4), Vector2(rx + 3, 10)]), veil)
+		PaintFx.colored_polygon(self, PackedVector2Array([Vector2(rx, -4), Vector2(rx + 8, -4), Vector2(rx + 3, 10)]), veil)
 	# Long arms: down at rest, raised to the body in the raise, clawing forward in the scratch.
 	var sh := Vector2(w * 0.15, -h * 0.75)
 	var hand := Vector2(w * 0.35, -h * 0.3)
@@ -196,13 +196,13 @@ func _draw() -> void:
 	elif st == "scratch":
 		hand = Vector2(w * 0.5 + stat("scratch_hit_x") * 0.8, -h * 0.55)
 	if not arm_off:
-		draw_line(sh, hand, veil, 6.0)
-		draw_line(sh, hand, c.lightened(0.15), 3.0)
+		PaintFx.line(self, sh, hand, veil, 6.0)
+		PaintFx.line(self, sh, hand, c.lightened(0.15), 3.0)
 		for i in 3:
-			draw_line(hand, hand + Vector2(8, -4 + i * 4), Color("#dde8f0"), 2.0)
+			PaintFx.line(self, hand, hand + Vector2(8, -4 + i * 4), Color("#dde8f0"), 2.0)
 		if st == "scratch_wind" or st == "raise_w":
 			_draw_glow(hand, 20.0, Color(String(stats.eye)), 0.9)
-	draw_line(Vector2(-w * 0.15, -h * 0.75), Vector2(-w * 0.35, -h * 0.3), c.lightened(0.15), 3.0)
+	PaintFx.line(self, Vector2(-w * 0.15, -h * 0.75), Vector2(-w * 0.35, -h * 0.3), c.lightened(0.15), 3.0)
 	_draw_windup_outline(body)
 	_draw_eyes(Vector2(-3, -h * 0.86), Vector2(4, -h * 0.86), 2.6 if is_winding() else 2.0, face)
 	_draw_overlay()

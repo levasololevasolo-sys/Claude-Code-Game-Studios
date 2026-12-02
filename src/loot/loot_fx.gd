@@ -196,15 +196,15 @@ func _draw() -> void:
 		var tw := 0.75 + 0.25 * sin(float(m.t) * 18.0 + p.x)
 		var v: Vector2 = m.v
 		if v.length() > 200.0:
-			draw_line(p, p - v.normalized() * minf(26.0, v.length() * 0.025), Color(c, 0.45), s * 0.9)
-		draw_circle(p, s * 3.2, Color(c, 0.14 * tw))
-		draw_circle(p, s * 1.7, Color(c, 0.35 * tw))
+			PaintFx.line(self, p, p - v.normalized() * minf(26.0, v.length() * 0.025), Color(c, 0.45), s * 0.9)
+		PaintFx.circle(self, p, s * 3.2, Color(c, 0.14 * tw))
+		PaintFx.circle(self, p, s * 1.7, Color(c, 0.35 * tw))
 		if String(m.kind) == "cores":
 			_heart(p, s, c)
 		elif String(m.kind) == "res":
-			draw_colored_polygon(PackedVector2Array([p + Vector2(0, -s), p + Vector2(s, 0), p + Vector2(0, s), p + Vector2(-s, 0)]), c.lightened(0.25))
+			PaintFx.colored_polygon(self, PackedVector2Array([p + Vector2(0, -s), p + Vector2(s, 0), p + Vector2(0, s), p + Vector2(-s, 0)]), c.lightened(0.25))
 		else:
-			draw_circle(p, s, c.lightened(0.35))
+			PaintFx.circle(self, p, s, c.lightened(0.35))
 	if popups.is_empty():
 		return
 	var hero := _hero_at()
@@ -223,6 +223,6 @@ func _draw() -> void:
 		WorldText.glow(self, pos, txt, HORIZONTAL_ALIGNMENT_CENTER, 240, px, Color(pp.col, a))
 
 func _heart(p: Vector2, s: float, c: Color) -> void:
-	draw_circle(p + Vector2(-s * 0.45, -s * 0.2), s * 0.55, c)
-	draw_circle(p + Vector2(s * 0.45, -s * 0.2), s * 0.55, c)
-	draw_colored_polygon(PackedVector2Array([p + Vector2(-s * 0.98, 0), p + Vector2(s * 0.98, 0), p + Vector2(0, s * 1.0)]), c)
+	PaintFx.circle(self, p + Vector2(-s * 0.45, -s * 0.2), s * 0.55, c)
+	PaintFx.circle(self, p + Vector2(s * 0.45, -s * 0.2), s * 0.55, c)
+	PaintFx.colored_polygon(self, PackedVector2Array([p + Vector2(-s * 0.98, 0), p + Vector2(s * 0.98, 0), p + Vector2(0, s * 1.0)]), c)

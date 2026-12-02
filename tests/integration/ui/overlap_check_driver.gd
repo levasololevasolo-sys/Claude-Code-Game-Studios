@@ -117,8 +117,12 @@ func _run() -> void:
 	_w.build.slots["strike"] = "perun_s"
 	await _hud("text-100")
 	GameSettings.text_mult = GameSettings.TEXT_SCALES[GameSettings.TEXT_SCALES.size() - 1]
+	_w._place_text_hud()  # what the Settings «changed» signal does in the game
 	await _hud("text-150")
+	var wr := Rect2(_w.weapon_hud.position, Vector2(10, 10))
+	_check(wr.position.x >= _meter_rect().end.x, "text-150: the weapon panel clears the «Вспышка» lines")
 	GameSettings.text_mult = 1.0
+	_w._place_text_hud()
 	await _menu()
 	# --- death -> the base
 	_d.run.killer_id = "crawler"

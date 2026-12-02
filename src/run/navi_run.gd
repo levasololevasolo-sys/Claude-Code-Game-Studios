@@ -235,16 +235,16 @@ func _draw_dust(p: Dictionary, dw: float) -> void:
 		# a dust band fading upward (no hard box)
 		for b in 6:
 			var bw := dw * (1.0 - b * 0.1)
-			draw_rect(Rect2(x - bw / 2.0, yy - (b + 1) * 26.0, bw, 26.0), Color(0.55, 0.47, 0.36, (0.1 + 0.22 * k) * (1.0 - b / 6.0)))
+			PaintFx.rect(self, Rect2(x - bw / 2.0, yy - (b + 1) * 26.0, bw, 26.0), Color(0.55, 0.47, 0.36, (0.1 + 0.22 * k) * (1.0 - b / 6.0)))
 		for i in 9:
 			var ph := fmod(k * 2.0 + i * 0.137, 1.0)
 			var px := x + dir * (i % 3 - 1) * dw * 0.3 + sin(i * 1.7 + k * 9.0) * 8.0
 			var py := yy - ph * 140.0
 			var r := 10.0 + 14.0 * (1.0 - ph)
-			draw_circle(Vector2(px, py), r + 3.0, Color(0.08, 0.06, 0.05, 0.6 * (1.0 - ph)))
-			draw_circle(Vector2(px, py), r, Color(0.72, 0.62, 0.48, 0.55 * (1.0 - ph) + 0.15))
+			PaintFx.circle(self, Vector2(px, py), r + 3.0, Color(0.08, 0.06, 0.05, 0.6 * (1.0 - ph)))
+			PaintFx.circle(self, Vector2(px, py), r, Color(0.72, 0.62, 0.48, 0.55 * (1.0 - ph) + 0.15))
 		# hoof marks on the floor: the edge they come from
-		draw_line(Vector2(x - dw / 2.0, yy - 2.0), Vector2(x + dw / 2.0, yy - 2.0), Color(0.08, 0.06, 0.05, 0.9), 5.0)
+		PaintFx.line(self, Vector2(x - dw / 2.0, yy - 2.0), Vector2(x + dw / 2.0, yy - 2.0), Color(0.08, 0.06, 0.05, 0.9), 5.0)
 
 ## The Навья вешка: a carved post with the boss's glyph, its line above.
 func _draw_omen() -> void:
@@ -259,20 +259,20 @@ func _draw_omen() -> void:
 	var ink := Color(0.05, 0.03, 0.04, a)
 	var wood := Color(0.36, 0.27, 0.2, a)
 	# glow at the foot
-	draw_circle(at - Vector2(0, ph * 0.5), r * 1.9, Color(col.lightened(0.3), 0.18 * a))
+	PaintFx.circle(self, at - Vector2(0, ph * 0.5), r * 1.9, Color(col.lightened(0.3), 0.18 * a))
 	# the post: inked outline, flat wood, a pointed top, carved notches
 	var post := PackedVector2Array([at + Vector2(-16, 0), at + Vector2(-16, -ph), at + Vector2(0, -ph - 24), at + Vector2(16, -ph), at + Vector2(16, 0)])
-	draw_colored_polygon(post, wood)
+	PaintFx.colored_polygon(self, post, wood)
 	var outline := post.duplicate()
 	outline.append(post[0])
-	draw_polyline(outline, ink, 5.0)
+	PaintFx.polyline(self, outline, ink, 5.0)
 	for i in 3:
 		var ny := at.y - 18.0 - i * 14.0
-		draw_line(Vector2(at.x - 16, ny), Vector2(at.x - 6, ny - 6), ink, 3.0)
+		PaintFx.line(self, Vector2(at.x - 16, ny), Vector2(at.x - 6, ny - 6), ink, 3.0)
 	# the plate with the glyph
 	var gc := at - Vector2(0, ph - 46.0)
-	draw_circle(gc, r * 0.62, ink)
-	draw_circle(gc, r * 0.55, Color(col, a))
+	PaintFx.circle(self, gc, r * 0.62, ink)
+	PaintFx.circle(self, gc, r * 0.55, Color(col, a))
 	_draw_glyph(String(omen.glyph), gc, r * 0.4, Color(col.lightened(0.75), a), ink)
 	# the line floats up over the post
 	var line := String(omen.line)
@@ -291,7 +291,7 @@ func _draw_glyph(g: String, c: Vector2, s: float, fg: Color, ink: Color) -> void
 				var pts := PackedVector2Array()
 				for j in 9:
 					pts.append(Vector2(c.x - s + j * s / 4.0, y + sin(j * 1.6) * s * 0.18))
-				draw_polyline(pts, fg, 3.5)
+				PaintFx.polyline(self, pts, fg, 3.5)
 		"eye":
 			var pts := PackedVector2Array()
 			for j in 17:
@@ -300,26 +300,26 @@ func _draw_glyph(g: String, c: Vector2, s: float, fg: Color, ink: Color) -> void
 			for j in 17:
 				var ang := PI * j / 16.0
 				pts.append(c + Vector2(cos(ang) * s, sin(ang) * s * 0.55))
-			draw_colored_polygon(pts, fg)
-			draw_circle(c, s * 0.32, ink)
+			PaintFx.colored_polygon(self, pts, fg)
+			PaintFx.circle(self, c, s * 0.32, ink)
 		"hut":
-			draw_colored_polygon(PackedVector2Array([c + Vector2(-s, 0), c + Vector2(0, -s), c + Vector2(s, 0), c + Vector2(s * 0.7, 0), c + Vector2(s * 0.7, s * 0.6), c + Vector2(-s * 0.7, s * 0.6), c + Vector2(-s * 0.7, 0)]), fg)
-			draw_line(c + Vector2(-s * 0.4, s * 0.6), c + Vector2(-s * 0.55, s), fg, 3.0)
-			draw_line(c + Vector2(s * 0.4, s * 0.6), c + Vector2(s * 0.55, s), fg, 3.0)
+			PaintFx.colored_polygon(self, PackedVector2Array([c + Vector2(-s, 0), c + Vector2(0, -s), c + Vector2(s, 0), c + Vector2(s * 0.7, 0), c + Vector2(s * 0.7, s * 0.6), c + Vector2(-s * 0.7, s * 0.6), c + Vector2(-s * 0.7, 0)]), fg)
+			PaintFx.line(self, c + Vector2(-s * 0.4, s * 0.6), c + Vector2(-s * 0.55, s), fg, 3.0)
+			PaintFx.line(self, c + Vector2(s * 0.4, s * 0.6), c + Vector2(s * 0.55, s), fg, 3.0)
 		"snow":
 			for i in 3:
 				var d := Vector2.from_angle(i * PI / 3.0) * s
-				draw_line(c - d, c + d, fg, 3.5)
+				PaintFx.line(self, c - d, c + d, fg, 3.5)
 		"heads":
 			for i in 3:
 				var hx := c.x + (i - 1) * s * 0.7
-				draw_line(Vector2(c.x, c.y + s), Vector2(hx, c.y - s * 0.3), fg, 4.0)
-				draw_circle(Vector2(hx, c.y - s * 0.45), s * 0.26, fg)
+				PaintFx.line(self, Vector2(c.x, c.y + s), Vector2(hx, c.y - s * 0.3), fg, 4.0)
+				PaintFx.circle(self, Vector2(hx, c.y - s * 0.45), s * 0.26, fg)
 		"needle":
-			draw_line(c + Vector2(-s, s * 0.8), c + Vector2(s, -s * 0.8), fg, 4.0)
-			draw_arc(c + Vector2(s * 0.8, -s * 0.65), s * 0.2, 0.0, TAU, 12, fg, 2.5)
+			PaintFx.line(self, c + Vector2(-s, s * 0.8), c + Vector2(s, -s * 0.8), fg, 4.0)
+			PaintFx.arc(self, c + Vector2(s * 0.8, -s * 0.65), s * 0.2, 0.0, TAU, 12, fg, 2.5)
 		_:
-			draw_circle(c, s * 0.5, fg)
+			PaintFx.circle(self, c, s * 0.5, fg)
 
 # ---------------- laws 16 and 20 (NaviLateLaws) ----------------
 
