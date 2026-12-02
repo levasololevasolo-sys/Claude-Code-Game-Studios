@@ -218,28 +218,28 @@
   "path": "res://assets/art/fx/hero_sub/lightning_0.png",
   "size": [
    512,
-   112
+   100
   ]
  },
  "lightning_1": {
   "path": "res://assets/art/fx/hero_sub/lightning_1.png",
   "size": [
    512,
-   112
+   100
   ]
  },
  "lightning_2": {
   "path": "res://assets/art/fx/hero_sub/lightning_2.png",
   "size": [
    512,
-   112
+   100
   ]
  },
  "lightning_3": {
   "path": "res://assets/art/fx/hero_sub/lightning_3.png",
   "size": [
    512,
-   112
+   100
   ]
  },
  "streak": {

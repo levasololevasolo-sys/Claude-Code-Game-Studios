@@ -301,6 +301,27 @@ def lightning(seed):
     return Image.fromarray((out * 255).astype(np.uint8), 'RGBA')
 
 
+def lightning_ordered(k, seed):
+    """The PC-painted strip sub_lightning_<k+1>.png (1536x300, left to right,
+    magenta keyed) brought to the 512x100 strip with a soft blue halo and ends
+    that fade into the source and the target; else the strip painted here."""
+    p = os.path.join(INCOMING, 'sub_lightning_%d.png' % (k + 1))
+    if not os.path.exists(p):
+        return lightning(seed)
+    im = keyed(p).resize((512, 100), Image.LANCZOS)
+    a = np.asarray(im).astype(np.float32) / 255
+    halo = np.asarray(im.getchannel('A').filter(ImageFilter.GaussianBlur(6))).astype(np.float32) / 255
+    col_g = np.array([90, 160, 255], np.float32) / 255
+    h = np.clip(halo * 0.7, 0, 1)
+    al = a[..., 3]
+    out_a = al + h * (1 - al)
+    rgb = (a[..., :3] * al[..., None] + col_g * (h * (1 - al))[..., None]) / np.maximum(out_a[..., None], 1e-3)
+    W = a.shape[1]
+    ramp = np.clip(np.minimum(np.arange(W) / 24.0, (W - 1 - np.arange(W)) / 24.0), 0, 1)
+    out_a = out_a * ramp[None, :]
+    return Image.fromarray((np.dstack([np.clip(rgb, 0, 1), out_a]) * 255 + 0.5).astype(np.uint8), 'RGBA')
+
+
 def streak():
     W, H = 256, 48
     x = np.linspace(0, 1, W)[None, :]
@@ -408,7 +429,7 @@ def main():
     save('flute', ordered('flute', 280, flute))
     # light
     for k in range(4):
-        save('lightning_%d' % k, lightning(11 + k * 7))
+        save('lightning_%d' % k, lightning_ordered(k, 11 + k * 7))
     save('streak', streak())
     save('ring_glow', ring_glow())
     with open(os.path.join(OUT, 'hero_sub.json'), 'w') as f:
