@@ -428,13 +428,46 @@ func stand_near(o: Vector2i, ri: int) -> Vector2i:
 	for y in range(int(rc.position.y / cell), int(rc.end.y / cell)):
 		for x in range(int(rc.position.x / cell), int(rc.end.x / cell)):
 			var c := Vector2i(x, y)
-			if solid(c) or solid(c + Vector2i(0, -1)) or not floor_cell(c + Vector2i(0, 1)) or floor_cell(c):
+			if not standable(c):
 				continue
 			var d := Vector2(c).distance_to(Vector2(o))
 			if d < best_d:
 				best_d = d
 				best = c
 	return best
+
+## True when a hero or a walker can stand in cell `c`: two free cells of
+## height over a floor, and `c` itself is no platform.
+func standable(c: Vector2i) -> bool:
+	return not (solid(c) or solid(c + Vector2i(0, -1)) or not floor_cell(c + Vector2i(0, 1)) or floor_cell(c))
+
+## A stand cell of room `ri` whose floor point lies at least `min_d` px from
+## `from`, the nearest to `near` among them; the farthest from `from` when no
+## cell of the room is that far; `near`'s own cell when the room has no stand
+## cell at all. Keeps a door's arrival spot clear of enemies (World.clear_arrival).
+func stand_away(from: Vector2, ri: int, min_d: float, near: Vector2) -> Vector2i:
+	var rc := room_rect(ri)
+	var best := cell_of(near)
+	var best_d := INF
+	var far := best
+	var far_d := -1.0
+	for y in range(int(rc.position.y / cell), int(rc.end.y / cell)):
+		for x in range(int(rc.position.x / cell), int(rc.end.x / cell)):
+			var c := Vector2i(x, y)
+			if not standable(c):
+				continue
+			var fp := cell_floor(c)
+			var dh := fp.distance_to(from)
+			if dh > far_d:
+				far_d = dh
+				far = c
+			if dh < min_d:
+				continue
+			var dn := fp.distance_to(near)
+			if dn < best_d:
+				best_d = dn
+				best = c
+	return best if best_d < INF else far
 
 ## Fits an enemy to the level before it enters the tree: a walker gets its own
 ## floor height and the floor span it may walk (never off a ledge), a flyer the

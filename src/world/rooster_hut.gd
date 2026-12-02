@@ -78,6 +78,9 @@ static func clock(s: float) -> String:
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	# A background house like IzbaHouse (owner bug 2026-12-02: the hut was drawn
+	# over the hero and its chest): behind the actors and the chests (Chest.Z).
+	z_index = Chest.Z - 1
 	cfg = DEFAULTS.duplicate(true)
 	if Tune.data.get("rooster") is Dictionary:
 		cfg.merge(Tune.data.rooster, true)
@@ -145,7 +148,7 @@ func _reach() -> void:
 	chest = Chest.new()
 	chest.world = world
 	chest.rich = in_time
-	chest.position = position + Vector2(70, 0)
+	chest.position = position + Vector2(door_dx(), 0)
 	get_parent().add_child(chest)
 	reached.emit(in_time)
 
@@ -157,6 +160,19 @@ func _reach() -> void:
 var _vane: Texture2D
 const VANE_ART: String = "res://assets/art/props/rooster_vane.webp"
 const VANE_H: float = 78.0
+
+## X of the hut's door from its middle, px: the facade's drawn door (izba_art
+## `door`, a fraction of the art width) at art_h tall; 0 without art. The
+## chest stands there, on the doorstep in front of the hut, not hidden by it.
+func door_dx() -> float:
+	if _facade == null:
+		return 0.0
+	var w := _facade.get_width() * float(cfg.get("art_h", 230.0)) / _facade.get_height()
+	return door_dx_of(w, float(_facade_row.get("door", 0.5)))
+
+## X of a door at fraction `door` of a facade `w` px wide, from its middle. Pure.
+static func door_dx_of(w: float, door: float) -> float:
+	return (door - 0.5) * w
 
 func _load_facade() -> void:
 	_vane = load(VANE_ART) as Texture2D if ResourceLoader.exists(VANE_ART) else null

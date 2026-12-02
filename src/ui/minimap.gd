@@ -20,6 +20,26 @@ const BAND_NAME: Array = ["поверхность", "под корнями", "г
 const FRAME: Color = Color("#b08a4a")
 const BG: Color = Color("#0d1210")
 
+## The corner minimap (not the full map), for world plates that must not lie under it.
+const CORNER_GROUP: StringName = &"minimap_corner"
+## Height of the «M — вся карта» line under the corner map, px.
+const HINT_H: float = 34.0
+
+## Screen rect (1920x1080 HUD px) of the corner map by `lv` (tuning level:
+## minimap_size), without the hint line under it. Pure.
+static func corner_rect(lv: Dictionary) -> Rect2:
+	var sz: Array = lv.get("minimap_size", [320, 180])
+	var s := Vector2(float(sz[0]), float(sz[1]))
+	return Rect2(Vector2(1856.0 - s.x, 156.0), s)
+
+## The screen area the corner map covers with its hint line, Rect2() when no
+## corner map is up in `tree` (a room without a level map, or the HUD hidden).
+static func covered(tree: SceneTree) -> Rect2:
+	var m := tree.get_first_node_in_group(CORNER_GROUP) as Minimap if tree else null
+	if m == null or not m.is_visible_in_tree():
+		return Rect2()
+	return Rect2(m.position, m.size + Vector2(0.0, HINT_H))
+
 func _lv(key: String, def: Variant) -> Variant:
 	return (Tune.data.get("level", {}) as Dictionary).get(key, def)
 
@@ -33,9 +53,10 @@ func _ready() -> void:
 		if au:
 			au.call("play", &"map_open")
 	else:
-		var sz: Array = _lv("minimap_size", [320, 180])
-		size = Vector2(float(sz[0]), float(sz[1]))
-		position = Vector2(1856.0 - size.x, 156.0)
+		var r := corner_rect(Tune.data.get("level", {}))
+		size = r.size
+		position = r.position
+		add_to_group(CORNER_GROUP)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE if not full else Control.MOUSE_FILTER_STOP
 
 func _process(_dt: float) -> void:

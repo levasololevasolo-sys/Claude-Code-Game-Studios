@@ -383,6 +383,7 @@ func _pass_gate(fi: int, gi: int) -> void:
 	var past := past_socket(String(g.sock), cells, int(_lv("gate_seal_cells", 3)))
 	p.global_position = lr.cell_floor(lr.stand_near(past, ri))
 	p.velocity = Vector2.ZERO
+	world.clear_arrival(p.global_position)  # the Хозяин of a dangerous door waits away from the opening
 	match String(g.sock)[0]:
 		"L":
 			p.face = -1
