@@ -471,7 +471,7 @@ class Shrine:
 			var ic := Enemy.god_colour(g) if t == "god" and g != "" else col
 			GodGlyph.door_icon(self, t, g, Vector2(0, -214), 24.0, ic)
 		if blocked and not taken:
-			draw_string(UiFont.get_font(), Vector2(-90, -250), Loc.t("сперва очисти тропу"), HORIZONTAL_ALIGNMENT_CENTER, 180, UiFont.px(15), Color(1, 0.8, 0.7))
+			WorldText.glow(self, Vector2(-90, -250), Loc.t("сперва очисти тропу"), HORIZONTAL_ALIGNMENT_CENTER, 180, UiFont.px(15), Color(1, 0.8, 0.7))
 
 	## The shrine itself: a голубец, a carved oak post under a little gabled
 	## roof, its niche holding the light (gold: a reward, blue: a spring), on

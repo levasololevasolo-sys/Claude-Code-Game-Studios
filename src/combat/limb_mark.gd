@@ -44,8 +44,6 @@ func _draw() -> void:
 			var k := fmod(enemy.anim * 0.9 + float(i) * 0.25, 1.0)
 			draw_circle(neck + Vector2(sin(enemy.anim * 3.0 + i) * 6.0, -6.0 - 34.0 * k), 4.0 + 6.0 * k, Color(0.55, 0.85, 0.78, 0.45 * (1.0 - k)))
 	if word_t > 0.0:
-		var font: Font = UiFont.get_font()
 		var a := clampf(word_t * 3.0, 0.0, 1.0)
 		var y := -h - 104.0 - (1.0 - a) * 10.0
-		draw_string_outline(font, Vector2(-120, y), Loc.t(word), HORIZONTAL_ALIGNMENT_CENTER, 240, UiFont.px(26), 6, Color(0, 0, 0, a))
-		draw_string(font, Vector2(-120, y), Loc.t(word), HORIZONTAL_ALIGNMENT_CENTER, 240, UiFont.px(26), Color(1.0, 0.35, 0.3, a))
+		WorldText.glow(self, Vector2(-120, y), Loc.t(word), HORIZONTAL_ALIGNMENT_CENTER, 240, UiFont.px(26), Color(1.0, 0.35, 0.3, a))

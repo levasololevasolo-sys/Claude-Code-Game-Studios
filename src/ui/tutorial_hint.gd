@@ -113,7 +113,6 @@ static func context_shot_incoming(p: Vector2, v: Vector2, hero_p: Vector2) -> bo
 	return v.length() > 1.0 and to.length() > 1.0 and v.normalized().dot(to.normalized()) > 0.5
 
 func _draw() -> void:
-	var font := UiFont.get_font()
 	var txt := ""
 	var col := Color("#f4e6c8")
 	if _done_t > 0.0:
@@ -127,9 +126,8 @@ func _draw() -> void:
 	var w := 900.0
 	# UX-6: a lesson may be two lines («Враг замахнулся → бей (J)» / «голова полетит во врагов»).
 	var lines := Loc.t(txt).split("\n")
-	draw_rect(Rect2(-w / 2.0, -30, w, 56 + 38 * (lines.size() - 1)), Color(0.05, 0.04, 0.03, 0.62))
+	# owner 2026-12-02: no dark plate behind the lesson; WorldText's outline and halo carry it
 	for k in lines.size():
 		var y := 10.0 + 38.0 * k
 		var sz := 30 if k == 0 else 26
-		draw_string_outline(font, Vector2(-w / 2.0, y), lines[k], HORIZONTAL_ALIGNMENT_CENTER, w, UiFont.px(sz), 6, Color(0.08, 0.04, 0.02))
-		draw_string(font, Vector2(-w / 2.0, y), lines[k], HORIZONTAL_ALIGNMENT_CENTER, w, UiFont.px(sz), col)
+		WorldText.glow(self, Vector2(-w / 2.0, y), lines[k], HORIZONTAL_ALIGNMENT_CENTER, w, UiFont.px(sz), col)

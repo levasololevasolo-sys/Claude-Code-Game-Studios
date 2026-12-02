@@ -67,17 +67,14 @@ func _draw() -> void:
 			draw_circle(Vector2(0, -50), 58.0 + glow * 6.0, Color(gc, 0.07))
 	if not _draw_sprite():
 		_draw_shape()
-	var font := UiFont.get_font()
 	if near and not used:
-		draw_string(font, Vector2(-120, -130), GameSettings.prompt("E — %s" % String(row.get("name", "диковина"))), HORIZONTAL_ALIGNMENT_CENTER, 240, UiFont.px(16), Color(1, 1, 1, 0.9))
+		WorldText.glow(self, Vector2(-120, -130), GameSettings.prompt("E — %s" % String(row.get("name", "диковина"))), HORIZONTAL_ALIGNMENT_CENTER, 240, UiFont.px(16), Color(1, 1, 1, 0.9))
 	if used and (near or _show_t > 0.0):
 		var txt := String(row.get("line", ""))
 		var r := Rect2(-220, -210, 440, 70)
-		draw_rect(r, Color(0.05, 0.05, 0.09, 0.92))
-		draw_rect(r, INK, false, 4.0)
-		draw_rect(r.grow(-3), Color("#8a90c8"), false, 1.5)
-		draw_string(font, r.position + Vector2(12, 20), Loc.t(String(row.get("name", ""))), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(13), Color("#a8b0ff"))
-		draw_multiline_string(font, r.position + Vector2(12, 40), Loc.t(txt), HORIZONTAL_ALIGNMENT_LEFT, 416, UiFont.px(15), -1, Color("#eee8dc"))
+		# owner 2026-12-02: no dark card, the lines glow over the room (WorldText)
+		WorldText.glow(self, r.position + Vector2(12, 20), Loc.t(String(row.get("name", ""))), HORIZONTAL_ALIGNMENT_LEFT, -1, UiFont.px(13), Color("#c8ceff"))
+		WorldText.glow_multiline(self, r.position + Vector2(12, 40), Loc.t(txt), HORIZONTAL_ALIGNMENT_LEFT, 416, UiFont.px(15), Color("#f6ecd6"), 1.0, 0.6)
 
 ## Painted curio: assets/art/props/curio_<id>.webp, standing on the floor,
 ## row sprite_h px tall (default 120). False when there is no art yet.

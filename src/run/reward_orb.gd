@@ -18,4 +18,4 @@ func _draw() -> void:
 	var c := Vector2(0, -60 + sin(_t * 3.0) * 6.0)
 	draw_circle(c, 46, Color(col, 0.15))
 	GodGlyph.door_icon(self, String(info.get("type", "")), g, c, 28.0, col)
-	draw_string(UiFont.get_font(), Vector2(-80, -122), Loc.t("награда"), HORIZONTAL_ALIGNMENT_CENTER, 160, UiFont.px(14), Color(1, 1, 1, 0.8))
+	WorldText.glow(self, Vector2(-80, -122), Loc.t("награда"), HORIZONTAL_ALIGNMENT_CENTER, 160, UiFont.px(14), Color(1, 1, 1, 0.8))

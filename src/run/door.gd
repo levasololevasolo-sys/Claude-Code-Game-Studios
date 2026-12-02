@@ -37,16 +37,17 @@ func _ready() -> void:
 	_sign = Node2D.new()
 	_sign.name = "Sign"
 	_sign.z_index = SIGN_Z
+	_sign.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS  # the 2x board
 	_sign.draw.connect(_draw_sign)
 	add_child(_sign)
 	add_to_group(UiState.HINT_GROUP)
 	add_to_group(GROUP)
 
-# The sign plate (ux-designer ТЗ UX-7), laid out in 1080p screen px.
-## Plate fill: #120D12 at 0.75.
-const PLATE_COL: Color = Color(0.0706, 0.051, 0.0706, 0.75)
-## Plate padding x / y, px.
-const PAD: Vector2 = Vector2(10, 6)
+# The sign plate (ux-designer ТЗ UX-7), laid out in 1080p screen px. Since
+# owner 2026-12-02 it is a nailed wooden board (WorldText.board) with the lines
+# burnt in, not a dark plate.
+## Plate padding x / y, px: the text clears the board's nails and rim.
+const PAD: Vector2 = WorldText.BOARD_PAD
 ## Narrowest plate, px.
 const PLATE_MIN_W: float = 220.0
 ## Safe zone kept from the screen edges, px.
@@ -295,7 +296,7 @@ func _draw_lines(ci: CanvasItem, font: Font, text_y: float, a: float) -> void:
 		return  # UX-8: no world hint under a modal screen
 	if not on_screen():
 		return
-	font = UiFont.get_font()
+	font = WorldText.font()
 	var lines := plate_lines(a)
 	var hs: Array[float] = []
 	var mine := _screen_plate(font, text_y, lines, hs)
@@ -318,15 +319,16 @@ func _draw_lines(ci: CanvasItem, font: Font, text_y: float, a: float) -> void:
 			rects.append(d._screen_plate(font, d._plate_y, d.plate_lines(1.0), dh))
 	var dy := separate(rects)[me] if me >= 0 else 0.0
 	var r := Rect2(mine.position + Vector2(0, dy), mine.size)
-	ci.draw_set_transform_matrix(ci.get_global_transform_with_canvas().affine_inverse())
-	ci.draw_rect(r, Color(PLATE_COL, PLATE_COL.a * a))
+	var screen := ci.get_global_transform_with_canvas().affine_inverse()
+	ci.draw_set_transform_matrix(screen)
+	WorldText.board(ci, r, a, screen)
 	var y := r.position.y + PAD.y
 	for i in lines.size():
 		var l: Dictionary = lines[i]
 		var fs := int(l.size)
 		var base := y + font.get_ascent(UiFont.px(fs))
-		ci.draw_string_outline(font, Vector2(r.position.x, base), String(l.text), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(fs), 4, Color(0.05, 0.03, 0.04, 0.9 * a))
-		ci.draw_string(font, Vector2(r.position.x, base), String(l.text), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(fs), l.colour)
+		var col: Color = l.colour
+		WorldText.carved(ci, Vector2(r.position.x, base), String(l.text), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UiFont.px(fs), WorldText.on_wood(Color(col, 1.0)), col.a)
 		y += hs[i]
 	var icons: Array = info.get("icons", [])
 	if not icons.is_empty():  # route door (LD-4): roster icons over the plate

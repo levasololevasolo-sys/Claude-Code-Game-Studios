@@ -572,7 +572,6 @@ func _draw_items() -> void:
 			draw_arc(c + Vector2(0, -18), 44.0, -PI * 0.5, -PI * 0.5 + TAU * g, 32, Color("#ff6a4a"), 3.0)
 
 func _draw_banner() -> void:
-	var font := UiFont.get_font()
 	var base := world.player.position + Vector2(-400, -260) if world and world.player else chur_at
 	var line := _banner if _banner_t > 0.0 else ""
 	match runner.win_rule():
@@ -590,5 +589,4 @@ func _draw_banner() -> void:
 				line = "%s  Клад: %d из %d" % [line, gone.count(false), items.size()]
 	if line.strip_edges() == "":
 		return
-	draw_string_outline(font, base, Loc.t(line.strip_edges()), HORIZONTAL_ALIGNMENT_CENTER, 800, UiFont.px(30), 10, INK)
-	draw_string(font, base, Loc.t(line.strip_edges()), HORIZONTAL_ALIGNMENT_CENTER, 800, UiFont.px(30), MOON)
+	WorldText.glow(self, base, Loc.t(line.strip_edges()), HORIZONTAL_ALIGNMENT_CENTER, 800, UiFont.px(30), MOON)

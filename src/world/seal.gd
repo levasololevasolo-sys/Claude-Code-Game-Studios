@@ -282,7 +282,7 @@ func _draw() -> void:
 	if near:
 		var txt := prompt()
 		if txt != "":
-			draw_string(UiFont.get_font(), Vector2(-220, -90), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 440, UiFont.px(18), Color(1, 0.95, 0.82, 0.95))
+			WorldText.glow(self, Vector2(-220, -90), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 440, UiFont.px(18), Color(1, 0.95, 0.82, 0.95))
 
 ## The barrier as vertical runs of X cells (local px rects), one per column run.
 func bar_columns() -> Array[Rect2]:

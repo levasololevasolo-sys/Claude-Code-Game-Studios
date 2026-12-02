@@ -382,7 +382,7 @@ func _draw_dim() -> void:
 
 func _draw_prompt() -> void:
 	if prompt != "":
-		_dim.draw_string(UiFont.get_font(), _prompt_at + Vector2(-80, 0), Loc.t(prompt), HORIZONTAL_ALIGNMENT_CENTER, 160, UiFont.px(18), Color(1, 1, 1, 0.9))
+		WorldText.glow(_dim, _prompt_at + Vector2(-80, 0), Loc.t(prompt), HORIZONTAL_ALIGNMENT_CENTER, 160, UiFont.px(18), Color(1, 1, 1, 0.9))
 
 func _draw() -> void:
 	var hb := _house_px()
