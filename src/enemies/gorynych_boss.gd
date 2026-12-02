@@ -22,6 +22,8 @@ const ART_ROOT: String = "res://assets/art/sprites/bosses_giant/gorynych/"
 
 ## The heads: {side (-1 left, 1 right, 0 top), st, t, p (centre), from, look,
 ## y (bite height), hit (blow already landed), tx (slam/bite target x), hurt_t}.
+## Seconds every head has been back at rest (boss pace 2026-12-02, free_rest()).
+var free_t: float = 0.0
 var heads: Array[Dictionary] = []
 ## Pending combo steps (triple): {t, head, attack, low}.
 var combo: Array[Dictionary] = []
@@ -311,9 +313,10 @@ func think(dt: float, hp_pos: Vector2) -> void:
 	vel = Vector2.ZERO
 	_tick_heads(dt, hp_pos)
 	_tick_combo(dt)
+	free_t = free_t + dt if heads_free() else 0.0
 	match st:
 		"idle":
-			if t <= 0.0 and heads_free():
+			if t <= 0.0 and heads_free() and free_t >= free_rest():
 				if not summon_queue.is_empty():
 					_summon(summon_queue.pop_front())
 					_rest(0.0)
@@ -323,6 +326,13 @@ func think(dt: float, hp_pos: Vector2) -> void:
 			if t <= 0.0:
 				_rest(0.0)
 	_tick_hazards(dt, hp_pos)
+
+## Boss pace 2026-12-02: the pause once every head is back at rest before the
+## next attack. His rest timer runs while a head still strikes and lies, so it
+## never held him back; the bot counted the same ~16 attacks a minute before
+## and after boss_rest_mult. Same formula as the others' (LairBoss.rest_time).
+func free_rest() -> float:
+	return rest_time(stat("rest"), 0.0, fast(), -1.0, Tune.data)
 
 ## Next attack by the phase's weight row (vary_weights memory).
 func _pick(hp_pos: Vector2) -> void:

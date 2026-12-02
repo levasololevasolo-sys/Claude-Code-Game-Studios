@@ -10,8 +10,8 @@ const TUNE := { "boss_rest_mult": 1.7, "boss_rest_floor": 1.25, "boss_stage_rest
 
 ## Shortest gap between two moves the shipped data allows: the pause at the
 ## fastest phase plus the shortest wind-up (never under min_windup).
-const BOSS_MIN_CYCLE := 1.7
-const MINI_MIN_CYCLE := 1.3
+const BOSS_MIN_CYCLE := 1.9
+const MINI_MIN_CYCLE := 1.6
 
 func test_boss_rest_scales_with_the_pace() -> void:
 	assert_float(LairBoss.rest_time(0.8, 0.0, 1.0, -1.0, TUNE)).is_equal_approx(1.36, 0.0001)
@@ -34,11 +34,11 @@ func test_mini_rest_scales_and_has_a_floor() -> void:
 	assert_float(MiniBoss.rest_after(0.5, 0.0, 1.2, TUNE)).is_equal_approx(0.9, 0.0001)
 
 func test_shipped_pace_keys() -> void:
-	assert_float(Tune.f("boss_rest_mult")).is_greater_equal(1.5)
-	assert_float(Tune.f("boss_rest_floor")).is_greater_equal(1.2)
-	assert_float(Tune.f("boss_stage_rest_floor")).is_greater_equal(1.0)
-	assert_float(Tune.f("mini_rest_mult")).is_greater_equal(1.5)
-	assert_float(Tune.f("mini_rest_floor")).is_greater_equal(0.9)
+	assert_float(Tune.f("boss_rest_mult")).is_greater_equal(2.0)
+	assert_float(Tune.f("boss_rest_floor")).is_greater_equal(1.4)
+	assert_float(Tune.f("boss_stage_rest_floor")).is_greater_equal(1.2)
+	assert_float(Tune.f("mini_rest_mult")).is_greater_equal(1.8)
+	assert_float(Tune.f("mini_rest_floor")).is_greater_equal(1.0)
 
 ## Every lair boss row with its own rest: pause at its fastest phase plus its
 ## shortest *_wind is at least BOSS_MIN_CYCLE s (was 1.3 s before the pace pass).
@@ -79,3 +79,12 @@ func test_shipped_mini_moves_leave_a_gap() -> void:
 			var rest := float(mv.get("rest", (row as Dictionary).get("rest", defs.get("rest", 0.9))))
 			var gap := MiniBoss.rest_after(rest, 0.0, fast, Tune.data) + LairBoss.windup(float(mv.get("wind", 0.8)), fast, mw)
 			assert_float(gap).override_failure_message("%s/%s: %.2f s" % [id, mv_id, gap]).is_greater_equal(MINI_MIN_CYCLE)
+
+## Горыныч: his rest timer ran while a head struck and lay, so it never held
+## him back. Now he waits free_rest() s once every head is back at rest.
+func test_gorynych_waits_once_the_heads_are_back() -> void:
+	var g: GorynychBoss = auto_free(GorynychBoss.new())
+	g.stats = { "rest": 0.7 }
+	g.phase = 1
+	assert_float(g.free_rest()).is_greater_equal(Tune.f("boss_rest_floor"))
+	assert_float(g.free_rest()).is_equal_approx(LairBoss.rest_time(0.7, 0.0, g.fast(), -1.0, Tune.data), 0.0001)
