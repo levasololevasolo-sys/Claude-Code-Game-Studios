@@ -84,7 +84,8 @@ func _draw_glint() -> void:
 func _draw() -> void:
 	if _art_unlit != null:
 		if lit:
-			draw_circle(Vector2(0, -40), 34.0, Color(1.0, 0.6, 0.2, 0.10))
+			var g := 46.0 * (1.0 + 0.06 * sin(_t * 9.0))
+			draw_texture_rect(Atmosphere.dot(), Rect2(Vector2(-g, -46.0 - g), Vector2(g, g) * 2.0), false, Color(1.0, 0.6, 0.2, 0.35))
 			PieceArt.draw_foot(self, _art_lit[PieceArt.frame_at(_t, _art_lit.size(), FIRE_FPS)], Vector2(0, 2))
 		else:
 			PieceArt.draw_foot(self, _art_unlit, Vector2(0, 2), false, Color(1, 1, 1).lerp(Color(1.2, 1.05, 0.95), 0.5 + 0.5 * sin(_t * 3.0)))

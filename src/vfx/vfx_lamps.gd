@@ -17,9 +17,10 @@ const LAMP_ART: String = "res://assets/art/props/lamp_%s%s.webp"
 const LAMP_FLAME_N: int = 3
 ## Flame frames per second.
 const LAMP_FPS: float = 8.0
-## Where the painted flame sits on the painted lamp, share of its height from
-## the bottom (the cup of the candles / the torch head).
-const LAMP_FLAME_AT: Dictionary = { "candle": 0.86, "torch": 0.9 }
+## How far the top of the painted flame frame sits above the top of the
+## painted lamp, art px (2x): the frame's lower part overlaps the wicks / the
+## torch head (art notes 2026-12-02).
+const LAMP_FLAME_UP: Dictionary = { "candle": 24.0, "torch": 46.0 }
 
 ## The "lamps" block of a vfx.json world style.
 var spec: Dictionary = {}
@@ -102,7 +103,10 @@ func flick(i: int) -> float:
 func _flame(i: int) -> Vector2:
 	if body_tex:
 		var kind := String(spec.get("kind", "candle"))
-		return at[i] - Vector2(0, body_tex.get_height() * PieceArt.PX * float(LAMP_FLAME_AT.get(kind, 0.6)))
+		var top := body_tex.get_height() * PieceArt.PX
+		if kind == "rotlight":
+			return at[i] - Vector2(0, top * 0.6)
+		return at[i] - Vector2(0, top + float(LAMP_FLAME_UP.get(kind, 0.0)) * PieceArt.PX * 0.4)
 	return at[i] - Vector2(0, float(spec.get("post_h", 60.0)) + 8.0)
 
 func _process(dt: float) -> void:
@@ -195,12 +199,12 @@ func _draw_painted(kind: String) -> void:
 			_fb.tex_region(Rect2(p - Vector2(bs.x * 0.5, bs.y), bs), uv, Color(1, 1, 1, clampf(0.55 + (f - 1.0) * 2.5 + 0.25 * sin(_t * 2.2 + i), 0.2, 1.0)))
 			continue
 		var fw := fx_tex.get_width() / float(LAMP_FLAME_N)
-		var fs := Vector2(fw, fx_tex.get_height()) * PieceArt.PX * (0.9 + 0.2 * (f - 1.0))
+		var fs := Vector2(fw, fx_tex.get_height()) * PieceArt.PX
 		var fr := posmod(int(floor(_t * LAMP_FPS + i * 1.7)), LAMP_FLAME_N)
 		var u0 := float(fr) / LAMP_FLAME_N
 		var fuv := Rect2(u0 + 1.0 / LAMP_FLAME_N, 0, -1.0 / LAMP_FLAME_N, 1) if flip else Rect2(u0, 0, 1.0 / LAMP_FLAME_N, 1)
-		var base := at[i] - Vector2(0, bs.y * float(LAMP_FLAME_AT.get(kind, 0.6)))
-		_fb.tex_region(Rect2(base - Vector2(fs.x * 0.5, fs.y), fs), fuv, Color.WHITE)
+		var ftop := p.y - bs.y - float(LAMP_FLAME_UP.get(kind, 0.0)) * PieceArt.PX
+		_fb.tex_region(Rect2(Vector2(p.x - fs.x * 0.5, ftop), fs), fuv, Color(1, 1, 1, clampf(0.85 + (f - 1.0), 0.6, 1.0)))
 	_bb.flush(get_canvas_item(), body_tex)
 	_fb.flush(get_canvas_item(), fx_tex)
 
