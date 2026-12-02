@@ -807,14 +807,16 @@ func _rest(extra: float) -> void:
 	st = "idle"
 	t = rest_time(stat("rest"), extra, fast(), stage_rest_s if stage_i > 0 else -1.0, Tune.data)
 
-## The punish window after an attack (balance pass 3): (rest + extra) / fast,
-## or stage_rest + extra in a Навья стадия (stage_rest >= 0), never under the
-## tuning boss_rest_floor / boss_stage_rest_floor. Pure.
-## E.g. rest 0.9 x Ярость 0.55, fast 1.45 x NG 1/0.8 -> 0.27 s raw, 0.8 s held.
+## The punish window after an attack (balance pass 3): (rest + extra) × pace / fast,
+## or (stage_rest + extra) × pace in a Навья стадия (stage_rest >= 0), never
+## under the tuning boss_rest_floor / boss_stage_rest_floor. pace is tuning
+## boss_rest_mult (boss pace 2026-12-02, the player: bosses spam attacks). Pure.
+## E.g. rest 0.9 x Ярость 0.55, fast 1.45 x NG 1/0.8 -> 0.27 s raw, held at the floor.
 static func rest_time(rest: float, extra: float, fast_k: float, stage_rest: float, tune: Dictionary) -> float:
+	var pace := float(tune.get("boss_rest_mult", 1.0))
 	if stage_rest >= 0.0:
-		return maxf(stage_rest + extra, float(tune.get("boss_stage_rest_floor", 0.0)))
-	return maxf((rest + extra) / maxf(fast_k, 0.01), float(tune.get("boss_rest_floor", 0.0)))
+		return maxf((stage_rest + extra) * pace, float(tune.get("boss_stage_rest_floor", 0.0)))
+	return maxf((rest + extra) * pace / maxf(fast_k, 0.01), float(tune.get("boss_rest_floor", 0.0)))
 
 ## Death sheet progress the skin shows (DrawnEnemyVisual): the finisher's
 ## while she kneels, -1 = the sheet plays on its own.

@@ -257,7 +257,15 @@ func _move(dt: float) -> void:
 func _rest(extra: float) -> void:
 	st = "idle"
 	beam_on = false
-	t = (float(mv.get("rest", stat("rest"))) + extra) / fast()
+	t = rest_after(float(mv.get("rest", stat("rest"))), extra, fast(), Tune.data)
+
+## The pause after a mini-boss move: (rest + extra) × tuning mini_rest_mult /
+## fast, never under mini_rest_floor (boss pace 2026-12-02: the player found
+## bosses spam attacks; before it the pause was (rest + extra) / fast, as low
+## as 0.4 s). Pure.
+static func rest_after(rest: float, extra: float, fast_k: float, tune: Dictionary) -> float:
+	var pace := float(tune.get("mini_rest_mult", 1.0))
+	return maxf((rest + extra) * pace / maxf(fast_k, 0.01), float(tune.get("mini_rest_floor", 0.0)))
 
 func _enter_rage() -> void:
 	super()
