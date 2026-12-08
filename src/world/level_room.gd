@@ -37,13 +37,17 @@ func build_level(l: Dictionary) -> void:
 	grid = l.grid
 	var solids := merged_rects("#")
 	var plats: Array = []
+	# A walk-in izba's roof is its painted roof line (IzbaHouse), not a flat
+	# plank over the slopes (owner 2026-12-08: the hero ran on air there).
+	var izba_look: Dictionary = IzbaHouse.load_data().get("look", {})
+	var roofed := IzbaHouse.walk_in_roof_cells(grid, int(izba_look.get("min_rows", 3)))
 	for y in rows:
 		var line := grid[y]
 		var x := 0
 		while x < cols:
-			if _oneway(line[x]):
+			if _oneway(line[x]) and not roofed.has(Vector2i(x, y)):
 				var x0 := x
-				while x < cols and _oneway(line[x]):
+				while x < cols and _oneway(line[x]) and not roofed.has(Vector2i(x, y)):
 					x += 1
 				plats.append(Vector3(x0 * cell, y * cell, (x - x0) * cell))
 			else:

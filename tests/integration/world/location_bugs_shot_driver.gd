@@ -58,6 +58,8 @@ func _enter(tier: int, sd: int = SEED) -> Dictionary:
 	var t := LevelGen.with_seals(LevelGen.tuning_for(Tune.data), Tune.table("artifacts"), tier)
 	var lv := LevelGen.build(LevelGen.level_seed(sd, tier), tier, lib, t, {})
 	_w.tier = tier
+	if _w.director and _w.director.run:
+		_w.director.run.tier = tier  # the chests wear the run location's art (Chest.frames_key)
 	for n: Node in _w.get_children():
 		if n is Prologue:
 			n.queue_free()
@@ -207,6 +209,7 @@ func _run() -> void:
 			k2 += 1
 	await _discharge_check()
 	await _redraw_shots()
+	await _roof_checks()
 	_note("DONE: %d failed checks" % _fail)
 	var f := FileAccess.open(out_dir.path_join("location-bugs-log.txt"), FileAccess.WRITE)
 	f.store_string("\n".join(_log) + "\n")
@@ -222,36 +225,81 @@ func _shaft_room(lv: Dictionary) -> int:
 			return int(r.i)
 	return -1
 
-## The art redrawn in Midjourney (owner 2026-12-08): per location three chests
-## (plain and sturdy closed, ornate open) on a floor, with the «Чудо-кость»
-## curio and a bomb drop in the swamp (redraw-<lib>.png); the cave rooms of
-## the bridge and Koschei with their own set dressing (cave-<lib>.png).
+## The art redrawn in Midjourney (owner 2026-12-08), shown where the game puts
+## it (owner bug 2026-12-08: the first shots stood chests on an izba's porch
+## and over a ledge end): per location every chest the level spawned must pass
+## Chest.stand_problem; a real outdoor chest of the level (redraw-<lib>.png),
+## a real house chest with the hero inside its izba (izba-<lib>.png, from the
+## first seed that has one); in the forest the «Чудо-кость» curio and a bomb
+## on floor spots that pass the same rule; the cave rooms of the bridge and
+## Koschei with their own set dressing (cave-<lib>.png).
 func _redraw_shots() -> void:
 	for tier in [1, 2, 3, 4, 5]:
 		var lib := String((Tune.table("locations").get(str(tier), {}) as Dictionary).get("lib", "?"))
-		await _enter(tier)
-		var at := _room_floor(_most_dressed(true))
-		await _put(at)
-		var made: Array[Node] = []
-		var grades := [ChestLoot.PLAIN, ChestLoot.STURDY, ChestLoot.ORNATE]
-		for k in 3:
-			var ch := Chest.new()
-			ch.world = _w
-			ch.land = lib
-			ch.grade = grades[k]
-			ch.position = Vector2(at.x - 300.0 + k * 150.0, Chest.floor_y(at + Vector2(-300.0 + k * 150.0, 0), _w.level_room))
-			_w.add_child(ch)
-			made.append(ch)
-			_check(not Chest.frames_of(ch.frames_key()).is_empty(), "chest %s has its frames" % ch.frames_key())
-		var opened := made[2] as Chest
-		opened.is_open = true
-		opened.looted = true
-		opened.open_t = 30.0
-		if tier == 1:
+		var housed: Chest = null
+		var outdoor: Chest = null
+		for sd in range(SEED, SEED + 12):
+			await _enter(tier, sd)
+			var lr := _w.level_room
+			var hs := lr.get_children().filter(func(h: Node) -> bool: return h is IzbaHouse)
+			housed = null
+			var chests: Array[Chest] = []
+			for n: Node in _w.get_children():
+				if n is Chest:
+					chests.append(n as Chest)
+			for ch in chests:
+				# this driver runs without a run (director.run): the chest wears the
+				# location's art as in a run of this tier (Chest.frames_key)
+				ch.land = lib
+				ch._fk = ch.frames_key()
+				var why := Chest.stand_problem(ch.position, ch.half_w(), lr, hs, ch.house)
+				_check(why == "", "%s seed %d: chest at %s stands clear (%s)" % [lib, sd, str(ch.position), why])
+				if ch.house != null and ch.house.has_facade() and housed == null:
+					housed = ch
+				elif ch.house == null and not ch is ChallengeChest and ch.frames_key() != "" and outdoor == null:
+					outdoor = ch
+			if outdoor != null and sd == SEED:
+				await _outdoor_shot(tier, lib, outdoor, hs)
+			if housed != null:
+				break
+		if housed == null:
+			_note("%s: no house chest in seeds %d..%d" % [lib, SEED, SEED + 11])
+		else:
+			var h := housed.house
+			await _put(Vector2(h.door_x(), housed.position.y))
+			get_tree().paused = false
+			_w.player.scripted = false
+			h.enter(true)
+			await _frames(40)
+			_w.player.scripted = true
+			_check(h.inside and not housed.in_closed_house(), "%s: the house chest shows with the hero inside" % lib)
+			await _shot("izba-%s.png" % lib)
+		if tier >= 4:
+			await _enter(tier)
+			var ci := _most_dressed(false)
+			if ci >= 0:
+				await _put(_room_floor(ci))
+				await _shot("cave-%s.png" % lib)
+			else:
+				_note("no dressed cave room in %s" % lib)
+
+## A real outdoor chest of the level, the hero beside it; in the forest also
+## the curio and a bomb on spots that pass Chest.stand_problem.
+func _outdoor_shot(tier: int, lib: String, ch: Chest, hs: Array) -> void:
+	var lr := _w.level_room
+	_check(not Chest.frames_of(ch.frames_key()).is_empty(), "chest %s has its frames" % ch.frames_key())
+	var made: Array[Node] = []
+	if tier == 1:
+		var row := RoomMutators.curio_row(Tune.table(RoomMutators.TABLE), "chudo_kost")
+		for want: float in [260.0, -260.0, 380.0, -380.0]:
+			var p := Vector2(ch.position.x + want, ch.position.y)
+			p.y = Chest.floor_y(p - Vector2(0, lr.cell), lr)
+			if Chest.stand_problem(p, 90.0, lr, hs) != "":
+				continue
 			var cp := CurioProp.new()
 			cp.world = _w
-			cp.row = RoomMutators.curio_row(Tune.table(RoomMutators.TABLE), "chudo_kost")
-			cp.position = Vector2(at.x + 200.0, Chest.floor_y(at + Vector2(200.0, 0), _w.level_room))
+			cp.row = row
+			cp.position = p
 			_w.add_child(cp)
 			made.append(cp)
 			var d := WeaponDrop.new()
@@ -259,21 +307,112 @@ func _redraw_shots() -> void:
 			d.world = _w
 			d.pop_from = Vector2.ZERO
 			d.pop_t = 9.0
-			d.position = at + Vector2(380.0, -10.0)
+			d.position = ch.position + Vector2(-90.0 if want > 0.0 else 90.0, -10.0)
 			_w.add_child(d)
 			made.append(d)
-		_w.player.position = at + Vector2(-480.0, 0)
+			break
+		_check(made.size() == 2, "forest: a clear floor spot for the curio and the bomb")
+	# the hero on real floor beside the chest, never in the rock
+	var stand := ch.position
+	for dx: float in [-170.0, 170.0, -120.0, 120.0, -230.0, 230.0]:
+		var q := Vector2(ch.position.x + dx, ch.position.y)
+		q.y = Chest.floor_y(q - Vector2(0, lr.cell), lr)
+		if absf(q.y - ch.position.y) <= lr.cell and Chest.stand_problem(q, 20.0, lr, hs) == "":
+			stand = q
+			break
+	_check(stand != ch.position, "%s: floor for the hero beside the chest" % lib)
+	await _put(stand)
+	await _frames(30)
+	await _shot("redraw-%s.png" % lib)
+	for n in made:
+		n.queue_free()
+
+## Owner bug 2026-12-08: the hero ran on a flat line over an izba's sloped
+## roof (on air). Per location with a walk-in izba: dropped over the roof he
+## lands on its painted line; walking toward the ridge he climbs it; set on a
+## window ledge he stands on it (the way up). Shots: roof-<lib>.png (on the
+## slope), ledge-<lib>.png (on the sill).
+func _roof_checks() -> void:
+	for tier in [1, 2, 3, 4, 5]:
+		var lib := String((Tune.table("locations").get(str(tier), {}) as Dictionary).get("lib", "?"))
+		var h: IzbaHouse = null
+		for sd in range(SEED, SEED + 12):
+			await _enter(tier, sd)
+			for n: Node in _w.level_room.get_children():
+				if n is IzbaHouse and (n as IzbaHouse).has_facade() and (n as IzbaHouse).roof_line.size() >= 3:
+					h = n
+					break
+			if h != null:
+				break
+		if h == null:
+			_note("%s: no walk-in izba in seeds %d..%d" % [lib, SEED, SEED + 11])
+			continue
+		var line := h.roof_line
+		var p := _w.player
+		# 1. dropped over the left slope, a third of the way up
+		var a := line[0]
+		var b := line[1]
+		var x := lerpf(a.x, b.x, 0.35)
+		await _put(Vector2(x, lerpf(a.y, b.y, 0.35) - 60.0))
+		p.scripted = true
+		p.fake = {}
+		await _frames(45)
+		var want := _line_y(line, p.position.x)
+		_check(p.is_on_floor() and absf(p.position.y - want) < 14.0,
+			"%s: the hero stands on the roof line (feet %.0f, roof %.0f, flat top was %.0f)" % [lib, p.position.y, want, h.roof.position.y * h.cell])
+		# 2. walking toward the ridge he goes up the slope
+		var y0 := p.position.y
+		p.fake = { "move_right": true }
+		await _frames(25)
+		p.fake = {}
+		await _frames(3)
+		_check(p.position.y < y0 - 8.0 and absf(p.position.y - _line_y(line, p.position.x)) < 12.0,
+			"%s: walking up the roof he follows its slope (%.0f -> %.0f)" % [lib, y0, p.position.y])
+		await _shot("roof-%s.png" % lib)
+		# 3. a window ledge holds him (the way up)
+		var fr := h.facade_rect()
+		var rects := IzbaHouse.climb_rects((h.data.get(h._facade_key, {}) as Dictionary).get("windows", []), fr, h.data.get("look", {}))
+		if rects.is_empty():
+			_check(false, "%s: the izba has window ledges" % lib)
+			continue
+		var sill: Rect2 = rects[0]
+		await _put(Vector2(sill.get_center().x, sill.position.y - 30.0))
+		p.fake = {}
 		await _frames(30)
-		await _shot("redraw-%s.png" % lib)
-		for n in made:
-			n.queue_free()
-		if tier >= 4:
-			var ci := _most_dressed(false)
-			if ci >= 0:
-				await _put(_room_floor(ci))
-				await _shot("cave-%s.png" % lib)
-			else:
-				_note("no dressed cave room in %s" % lib)
+		_check(p.is_on_floor() and absf(p.position.y - sill.position.y) < 8.0,
+			"%s: the hero stands on a window sill (feet %.0f, sill %.0f)" % [lib, p.position.y, sill.position.y])
+		await _shot("ledge-%s.png" % lib)
+		# 4. from the ledge nearest under the roof a jump straight up lands on it
+		var from := Vector2.ZERO
+		var best := INF
+		var spots: Array = rects.map(func(r: Rect2) -> Vector2: return Vector2(r.get_center().x, r.position.y))
+		for ln: Variant in (h.data.get(h._facade_key, {}) as Dictionary).get("ledges", []):
+			var pts := IzbaHouse.roof_points(ln as Array, fr)
+			spots.append(pts[1] if pts.size() > 2 else pts[0])
+		for sp: Vector2 in spots:
+			var gap := sp.y - _line_y(line, sp.x)
+			if gap > 20.0 and gap < best:
+				best = gap
+				from = sp
+		await _put(from - Vector2(0, 20.0))
+		p.fake = {}
+		await _frames(20)
+		p.fake = { "jump": true }  # straight up: the roof over the ledge
+		await _frames(18)
+		p.fake = {}
+		await _frames(40)
+		_check(p.is_on_floor() and absf(p.position.y - _line_y(line, p.position.x)) < 14.0,
+			"%s: a jump from the ledge (%.0f px under the roof) lands on the roof (feet %.0f, roof %.0f)" % [lib, best, p.position.y, _line_y(line, p.position.x)])
+		await _shot("climb-%s.png" % lib)
+
+## Roof y of polyline `line` at world x (the nearest end outside it).
+func _line_y(line: PackedVector2Array, x: float) -> float:
+	for i in line.size() - 1:
+		var a := line[i]
+		var b := line[i + 1]
+		if x >= a.x and x <= b.x and b.x > a.x:
+			return lerpf(a.y, b.y, (x - a.x) / (b.x - a.x))
+	return line[0].y if x < line[0].x else line[line.size() - 1].y
 
 ## Bug 14: enemies killed by a Perun discharge leave no bar and no bolt line.
 func _discharge_check() -> void:

@@ -7,9 +7,14 @@ key) for the game. Per art file:
   * scales to at most MAX_W px wide and saves <name>_cut.webp beside it;
   * finds the lit windows (warm orange blobs) and stores their centres and
     sizes as fractions of the cut image in assets/data/izba_art.json, so
-    IzbaHouse can put a warm glow on each window.
+    IzbaHouse can put a warm glow on each window;
+  * traces the roof's top line on a facade (`roof`, [[x, y]] fractions of
+    the cut image, left eave to right eave): IzbaHouse lays the walkable roof
+    on it (owner 2026-12-08: the hero ran on a flat line over the slopes).
 
 Usage: python3 tools/level-proto/izba_art.py [repo_root]   (deterministic)
+       python3 tools/level-proto/izba_art.py --roofs [repo_root]
+           only the roof lines, from the cut facades already on disk
 """
 import json
 import os
@@ -43,6 +48,14 @@ FACADE_PATCH = {"morena": [(0.58, 0.0, 0.69, 0.21)]}
 # Where the door is drawn on a facade, as a fraction of the cut width (set by
 # eye): IzbaHouse puts the "E — войти" spot there.
 DOOR = {"swamp/facade": 0.5, "forest/facade": 0.495, "morena/facade": 0.40}
+# How the roof line of a facade is read: "gable" fits one straight board line
+# each side of the ridge (branches, tufts and ridge horns stand over it);
+# "trace" follows the top of the art (Morena's snow roof with its dormer).
+ROOF = {"swamp/facade": "gable", "forest/facade": "gable", "morena/facade": "trace"}
+# More ledges a hero climbs a facade by, besides its window sills and frames
+# (IzbaHouse.climb_rects): [[x, y], ...] lines in fractions of the cut, set by
+# eye. Morena's windows sit under the high snow roof; its porch roof is the step.
+LEDGES = {"morena/facade": [[[0.28, 0.50], [0.355, 0.405], [0.47, 0.50]]]}
 # Art whose windows are drawn dark (frozen glass): glow spots set by eye on the cut image.
 MANUAL_WINDOWS = {
     "morena/facade": [[0.233, 0.67, 0.07, 0.16], [0.79, 0.67, 0.07, 0.16]],
@@ -69,6 +82,90 @@ def windows(rgba):
     return out
 
 
+def _top(rgba):
+    """Per column y of the art's top (alpha > 0.5), H where a column is empty."""
+    al = rgba[..., 3] > 0.5
+    H = al.shape[0]
+    top = np.argmax(al, axis=0).astype(np.float64)
+    top[~al.any(axis=0)] = H
+    return top, al
+
+
+def gable(rgba, mid=(0.4, 0.6), edge=0.05):
+    """[[x, y]] fractions: left eave, ridge, right eave. One line is fitted to
+    each slope's top between the eave (`edge` in) and the ridge zone (`mid`),
+    dropping what stands over it (tufts, branches) until it settles."""
+    top, al = _top(rgba)
+    H, W = al.shape
+    cols = np.nonzero(al.any(axis=0))[0]
+    x0, x1 = int(cols[0]), int(cols[-1])
+
+    def fit(xs):
+        xs = np.asarray(list(xs), dtype=np.float64)
+        ys = top[xs.astype(int)]
+        keep = np.ones(len(xs), bool)
+        for _ in range(6):
+            k, b = np.polyfit(xs[keep], ys[keep], 1)
+            keep = ys - (k * xs + b) > -0.01 * H
+        return k, b
+
+    lk, lb = fit(range(int(x0 + edge * W), int(mid[0] * W)))
+    rk, rb = fit(range(int(mid[1] * W), int(x1 - edge * W)))
+    px = (rb - lb) / (lk - rk)
+    pts = [(x0, lk * x0 + lb), (px, lk * px + lb), (x1, rk * x1 + rb)]
+    return [[round(float(x) / W, 4), round(float(y) / H, 4)] for x, y in pts]
+
+
+def trace(rgba, horn=0.07, tol=0.03, steep=2.5):
+    """[[x, y]] fractions along the art's top: thin spikes (icicle tips, a
+    chimney cap) dropped by a grey opening of the height profile, simplified
+    (Douglas-Peucker, `tol` of the height), the walls' drop at each end cut."""
+    top, al = _top(rgba)
+    H, W = al.shape
+    cols = np.nonzero(al.any(axis=0))[0]
+    hgt = ndimage.grey_opening(H - top, size=max(3, int(W * horn)))
+    top = H - hgt
+    pts = [(float(x), float(top[x])) for x in range(int(cols[0]), int(cols[-1]) + 1)]
+
+    def dp(p):
+        if len(p) < 3:
+            return p
+        (ax, ay), (bx, by) = p[0], p[-1]
+        n = max(np.hypot(by - ay, bx - ax), 1e-6)
+        d = [abs((by - ay) * x - (bx - ax) * y + bx * ay - by * ax) / n for x, y in p]
+        i = int(np.argmax(d))
+        if d[i] > tol * H:
+            return dp(p[:i + 1])[:-1] + dp(p[i:])
+        return [p[0], p[-1]]
+
+    s = dp(pts)
+    while len(s) > 2 and abs(s[1][1] - s[0][1]) > steep * abs(s[1][0] - s[0][0]):
+        s = s[1:]
+    while len(s) > 2 and abs(s[-1][1] - s[-2][1]) > steep * abs(s[-1][0] - s[-2][0]):
+        s = s[:-1]
+    return [[round(x / W, 4), round(y / H, 4)] for x, y in s]
+
+
+def roof_line(name, rgba):
+    """The roof line of facade `name` from its cut art (float RGBA 0..1)."""
+    return gable(rgba) if ROOF.get(name) == "gable" else trace(rgba)
+
+
+def roofs(repo, meta):
+    """Sets meta[<facade>]["roof"] from the cut facades on disk."""
+    for name in ROOF:
+        if name not in meta:
+            continue
+        p = os.path.join(repo, meta[name]["tex"].replace("res://", ""))
+        rgba = np.asarray(Image.open(p).convert('RGBA')).astype(np.float32) / 255.0
+        meta[name]["roof"] = roof_line(name, rgba)
+        if name in LEDGES:
+            meta[name]["ledges"] = LEDGES[name]
+        else:
+            meta[name].pop("ledges", None)
+        print(name, 'roof', meta[name]["roof"])
+
+
 def cut(src, keep, box=None, canvas=None):
     """Keyed, trimmed and scaled art of `src`, and the trim box used.
     `box` (y0, y1, x0, x1) trims to another image's box (a cutaway takes its
@@ -93,11 +190,15 @@ def cut(src, keep, box=None, canvas=None):
     return im, box
 
 
-def main(repo):
+def main(repo, only_roofs=False):
     rooms = os.path.join(repo, 'assets', 'art', 'rooms')
     path = os.path.join(repo, 'assets', 'data', 'izba_art.json')
     # hand-set keys (look, _note) survive a re-run; only the art entries are rewritten
     meta = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else {}
+    if only_roofs:
+        roofs(repo, meta)
+        _save(path, meta)
+        return
     boxes = {}
     for name, (src, keep) in ARTS.items():
         im, boxes[name] = cut(os.path.join(rooms, src), keep)
@@ -133,13 +234,21 @@ def main(repo):
         im.save(out, 'WEBP', quality=92, method=6)
         meta[loc + "/cutaway"] = {"tex": "res://assets/art/rooms/%s/izba_cutaway_cut.webp" % loc, "w": im.width, "h": im.height}
         print(loc + "/cutaway", im.size)
+    roofs(repo, meta)
     meta["_note"] = ("LR-9 izba art, made by tools/level-proto/izba_art.py: tex, cut size px, "
-                     "windows [cx, cy, w, h] as fractions of the cut image (warm glow spots), door the drawn door x as a fraction of the width. "
+                     "windows [cx, cy, w, h] as fractions of the cut image (warm glow spots), door the drawn door x as a fraction of the width, "
+                     "roof the roof's top line [[x, y]] (fractions, left eave to right eave) the hero walks on, "
+                     "ledges more lines [[x, y], ...] he climbs the facade by (a porch roof). "
                      "<loc>/cutaway: the same house in a cutaway (front wall off), on the facade's spot. look: hand-set, read by IzbaHouse (see its doc).")
+    _save(path, meta)
+
+
+def _save(path, meta):
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(meta, f, ensure_ascii=False, indent=1, sort_keys=True)
         f.write('\n')
 
 
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else '.')
+    args = [a for a in sys.argv[1:] if a != '--roofs']
+    main(args[0] if args else '.', only_roofs='--roofs' in sys.argv[1:])

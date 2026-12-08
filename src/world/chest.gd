@@ -60,6 +60,60 @@ static func floor_y(p: Vector2, lr: LevelRoom) -> float:
 		return p.y
 	return lr.floor_below(p - Vector2(0.0, lr.cell * 0.5))
 
+## Why a chest (or another standing prop) `half_w` px wide each side cannot
+## stand with its feet at `p`, "" when it can (owner bug 2026-12-08: chests
+## hung over a ledge end and stood on an izba's porch in front of its door).
+## "air": no floor under the feet; "overhang": no floor under one edge at the
+## feet's height; "porch": over a walk-in izba's painted facade, in front of
+## the house; "not_in_house": in the house box but not bound to the house
+## (`home`), so it is painted over the facade while the hero is outside. A
+## chest of a house stands inside it, bound to it (spawn_spot).
+## `houses`: the level's IzbaHouse nodes. Pure over `lr` (tested).
+static func stand_problem(p: Vector2, half_w: float, lr: LevelRoom, houses: Array, home: IzbaHouse = null) -> String:
+	if lr == null:
+		return ""
+	var feet := lr.cell_of(p + Vector2(0.0, 4.0))
+	if not lr.floor_cell(feet) or lr.floor_cell(feet + Vector2i(0, -1)):
+		return "air"
+	for dx: float in [-half_w, half_w]:
+		var c := lr.cell_of(Vector2(p.x + dx, p.y + 4.0))
+		if not lr.floor_cell(c) or lr.floor_cell(c + Vector2i(0, -1)):
+			return "overhang"
+	for h: Variant in houses:
+		var ih := h as IzbaHouse
+		if ih == null or not ih.has_facade():
+			continue
+		if ih.is_inside(p):
+			if ih != home:
+				return "not_in_house"
+		elif ih.facade_rect().grow(-4.0).has_point(p - Vector2(0.0, 8.0)):
+			return "porch"
+	return ""
+
+## Where a chest of level chest cell `c` stands: {pos, house}. In an izba's
+## house box it moves clear of the door and stays in the house (house = that
+## IzbaHouse: it shows only while the hero is inside); then onto the floor.
+static func spawn_spot(c: Vector2i, lr: LevelRoom, houses: Array) -> Dictionary:
+	var pos := lr.cell_floor(c)
+	var home: IzbaHouse = null
+	for h: Variant in houses:
+		var ih := h as IzbaHouse
+		if ih == null:
+			continue
+		pos = ih.clear_spot(pos, lr)
+		if ih.is_inside(pos):
+			home = ih  # inside the izba, not painted over its facade
+	pos.y = floor_y(pos, lr)
+	return { "pos": pos, "house": home }
+
+## Half the drawn width of the closed chest (px), for stand_problem.
+func half_w() -> float:
+	var h := Tune.f("chest_art_h")
+	var bx := frames_box(frames_key()) if frames_key() != "" else {}
+	if bx.is_empty():
+		return h * 0.6
+	return h * float(bx.get("closed_w", 166)) / maxf(float(bx.get("closed_h", 150)), 1.0) * 0.5
+
 ## The look key of this chest: "vault", "cache" (a rich chest) or its grade.
 func look_key() -> String:
 	if vault:

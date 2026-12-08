@@ -1163,13 +1163,9 @@ func start_level(level: Dictionary, rng: RandomNumberGenerator) -> void:
 		ch.vault = bool(c.get("vault", false))
 		if ch.vault:
 			ch.seal = String((level.rooms[int(c.room)] as Dictionary).get("seal", ""))
-		ch.position = lr.cell_floor(c.c)
-		for h: Node in lr.get_children():
-			if h is IzbaHouse:
-				ch.position = (h as IzbaHouse).clear_spot(ch.position, lr)
-				if (h as IzbaHouse).is_inside(ch.position):
-					ch.house = h as IzbaHouse  # inside the izba, not painted over its facade
-		ch.position.y = Chest.floor_y(ch.position, lr)
+		var spot := Chest.spawn_spot(c.c, lr, lr.get_children().filter(func(h: Node) -> bool: return h is IzbaHouse))
+		ch.position = spot.pos
+		ch.house = spot.house
 		add_child(ch)
 	for wl: Dictionary in level.walls:
 		var bw := BreakableWall.new()
