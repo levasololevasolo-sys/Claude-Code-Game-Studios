@@ -995,7 +995,7 @@
    }
   ]
  },
- "_note": "Set dressing (tools/asset-pipeline/navart/dress.py): per location, pieces for surface and cave rooms; w/h in px. Owner 2026-12-01 (no reeds, nothing over-busy, every piece where it makes sense): swamp surface drops the cattails (surface_28, 37) and the pieces that belong on water (boat 02, candle raft 12, candle boat 13, lily pads 33, 41) or read as loot (pot of gold 14); the files stay. Location bugs 2026-12-08: a row may carry \"place\": \"floor\" (default, stands on a floor run), \"ceiling\" (hangs under rock, cave rooms) or \"none\" (never laid: painted in water, floating, a door or house that reads as enterable, loot or a trap). LevelDecor.place_of.",
+ "_note": "Set dressing (tools/asset-pipeline/navart/dress.py): per location, pieces for surface and cave rooms; w/h in px. Owner 2026-12-01 (no reeds, nothing over-busy, every piece where it makes sense): swamp surface drops the cattails (surface_28, 37) and the pieces that belong on water (boat 02, candle raft 12, candle boat 13, lily pads 33, 41) or read as loot (pot of gold 14); the files stay. Location bugs 2026-12-08: a row may carry \"place\": \"floor\" (default, stands on a floor run), \"ceiling\" (hangs under rock, cave rooms) or \"none\" (never laid: painted in water, floating, a door or house that reads as enterable, loot or a trap). LevelDecor.place_of. Cave sets of bridge and koschei (owner 2026-12-08, more variety): their own underground pieces drawn in Midjourney (tools/asset-pipeline/mj/dress_caves.py), no longer copies of the surface sets.",
  "bridge": {
   "surface": [
    {
@@ -1077,78 +1077,94 @@
   "cave": [
    {
     "file": "res://assets/art/dress/bridge/cave_00.webp",
-    "w": 360,
-    "h": 247
+    "w": 190,
+    "h": 79
    },
    {
     "file": "res://assets/art/dress/bridge/cave_01.webp",
-    "w": 205,
-    "h": 360
+    "w": 159,
+    "h": 237
    },
    {
     "file": "res://assets/art/dress/bridge/cave_02.webp",
-    "w": 154,
-    "h": 360
+    "w": 196,
+    "h": 118
    },
    {
     "file": "res://assets/art/dress/bridge/cave_03.webp",
-    "w": 295,
-    "h": 348
+    "w": 177,
+    "h": 268
    },
    {
     "file": "res://assets/art/dress/bridge/cave_04.webp",
-    "w": 200,
-    "h": 360
+    "w": 129,
+    "h": 203
    },
    {
     "file": "res://assets/art/dress/bridge/cave_05.webp",
-    "w": 360,
-    "h": 212
+    "w": 138,
+    "h": 159
    },
    {
     "file": "res://assets/art/dress/bridge/cave_06.webp",
-    "w": 360,
-    "h": 219
+    "w": 130,
+    "h": 255
    },
    {
     "file": "res://assets/art/dress/bridge/cave_07.webp",
-    "w": 199,
-    "h": 273
+    "w": 161,
+    "h": 118
    },
    {
     "file": "res://assets/art/dress/bridge/cave_08.webp",
-    "w": 302,
-    "h": 272
+    "w": 149,
+    "h": 148
    },
    {
     "file": "res://assets/art/dress/bridge/cave_09.webp",
-    "w": 221,
-    "h": 260
+    "w": 129,
+    "h": 251
    },
    {
     "file": "res://assets/art/dress/bridge/cave_10.webp",
-    "w": 321,
-    "h": 186
-   },
-   {
-    "file": "res://assets/art/dress/bridge/cave_11.webp",
-    "w": 228,
-    "h": 156
-   },
-   {
-    "file": "res://assets/art/dress/bridge/cave_12.webp",
-    "w": 340,
+    "w": 211,
     "h": 116
    },
    {
+    "file": "res://assets/art/dress/bridge/cave_11.webp",
+    "w": 52,
+    "h": 238,
+    "place": "ceiling"
+   },
+   {
+    "file": "res://assets/art/dress/bridge/cave_12.webp",
+    "w": 61,
+    "h": 310,
+    "place": "ceiling"
+   },
+   {
     "file": "res://assets/art/dress/bridge/cave_13.webp",
-    "w": 258,
-    "h": 154
+    "w": 127,
+    "h": 299,
+    "place": "ceiling"
    },
    {
     "file": "res://assets/art/dress/bridge/cave_14.webp",
-    "w": 277,
-    "h": 182
+    "w": 222,
+    "h": 310,
+    "place": "ceiling"
+   },
+   {
+    "file": "res://assets/art/dress/bridge/cave_15.webp",
+    "w": 112,
+    "h": 310,
+    "place": "ceiling"
+   },
+   {
+    "file": "res://assets/art/dress/bridge/cave_16.webp",
+    "w": 143,
+    "h": 310,
+    "place": "ceiling"
    }
   ]
  },
@@ -1239,84 +1255,112 @@
   "cave": [
    {
     "file": "res://assets/art/dress/koschei/cave_00.webp",
-    "w": 360,
-    "h": 336
+    "w": 151,
+    "h": 244
    },
    {
     "file": "res://assets/art/dress/koschei/cave_01.webp",
-    "w": 139,
-    "h": 360
+    "w": 111,
+    "h": 252
    },
    {
     "file": "res://assets/art/dress/koschei/cave_02.webp",
-    "w": 213,
-    "h": 360
+    "w": 214,
+    "h": 245
    },
    {
     "file": "res://assets/art/dress/koschei/cave_03.webp",
-    "w": 212,
-    "h": 360
+    "w": 160,
+    "h": 259
    },
    {
     "file": "res://assets/art/dress/koschei/cave_04.webp",
-    "w": 360,
-    "h": 329
+    "w": 110,
+    "h": 277
    },
    {
     "file": "res://assets/art/dress/koschei/cave_05.webp",
-    "w": 145,
-    "h": 327
+    "w": 153,
+    "h": 254
    },
    {
     "file": "res://assets/art/dress/koschei/cave_06.webp",
-    "w": 360,
-    "h": 156
+    "w": 215,
+    "h": 273
    },
    {
     "file": "res://assets/art/dress/koschei/cave_07.webp",
-    "w": 325,
-    "h": 187
+    "w": 150,
+    "h": 267
    },
    {
     "file": "res://assets/art/dress/koschei/cave_08.webp",
-    "w": 158,
-    "h": 269
+    "w": 129,
+    "h": 206
    },
    {
     "file": "res://assets/art/dress/koschei/cave_09.webp",
-    "w": 360,
-    "h": 175
+    "w": 212,
+    "h": 140
    },
    {
     "file": "res://assets/art/dress/koschei/cave_10.webp",
-    "w": 207,
-    "h": 231
+    "w": 81,
+    "h": 227
    },
    {
     "file": "res://assets/art/dress/koschei/cave_11.webp",
-    "w": 334,
-    "h": 258
+    "w": 220,
+    "h": 280
    },
    {
     "file": "res://assets/art/dress/koschei/cave_12.webp",
-    "w": 360,
-    "h": 187
+    "w": 133,
+    "h": 199
    },
    {
     "file": "res://assets/art/dress/koschei/cave_13.webp",
-    "w": 280,
-    "h": 161,
-    "place": "none"
+    "w": 148,
+    "h": 288
    },
    {
     "file": "res://assets/art/dress/koschei/cave_14.webp",
-    "w": 334,
-    "h": 173
+    "w": 125,
+    "h": 281
    },
    {
     "file": "res://assets/art/dress/koschei/cave_15.webp",
-    "w": 200,
-    "h": 208
+    "w": 237,
+    "h": 92
+   },
+   {
+    "file": "res://assets/art/dress/koschei/cave_16.webp",
+    "w": 189,
+    "h": 265
+   },
+   {
+    "file": "res://assets/art/dress/koschei/cave_17.webp",
+    "w": 188,
+    "h": 318,
+    "place": "ceiling"
+   },
+   {
+    "file": "res://assets/art/dress/koschei/cave_18.webp",
+    "w": 181,
+    "h": 312,
+    "place": "ceiling"
+   },
+   {
+    "file": "res://assets/art/dress/koschei/cave_19.webp",
+    "w": 184,
+    "h": 303,
+    "place": "ceiling"
+   },
+   {
+    "file": "res://assets/art/dress/koschei/cave_20.webp",
+    "w": 191,
+    "h": 318,
+    "place": "ceiling"
    }
   ]
  }

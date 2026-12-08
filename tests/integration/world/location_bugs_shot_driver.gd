@@ -206,6 +206,7 @@ func _run() -> void:
 			await _shot("seam-%d.png" % k2)
 			k2 += 1
 	await _discharge_check()
+	await _redraw_shots()
 	_note("DONE: %d failed checks" % _fail)
 	var f := FileAccess.open(out_dir.path_join("location-bugs-log.txt"), FileAccess.WRITE)
 	f.store_string("\n".join(_log) + "\n")
@@ -220,6 +221,59 @@ func _shaft_room(lv: Dictionary) -> int:
 		if sp is Vector2i and (sp as Vector2i).y > int(r.h):
 			return int(r.i)
 	return -1
+
+## The art redrawn in Midjourney (owner 2026-12-08): per location three chests
+## (plain and sturdy closed, ornate open) on a floor, with the «Чудо-кость»
+## curio and a bomb drop in the swamp (redraw-<lib>.png); the cave rooms of
+## the bridge and Koschei with their own set dressing (cave-<lib>.png).
+func _redraw_shots() -> void:
+	for tier in [1, 2, 3, 4, 5]:
+		var lib := String((Tune.table("locations").get(str(tier), {}) as Dictionary).get("lib", "?"))
+		await _enter(tier)
+		var at := _room_floor(_most_dressed(true))
+		await _put(at)
+		var made: Array[Node] = []
+		var grades := [ChestLoot.PLAIN, ChestLoot.STURDY, ChestLoot.ORNATE]
+		for k in 3:
+			var ch := Chest.new()
+			ch.world = _w
+			ch.land = lib
+			ch.grade = grades[k]
+			ch.position = Vector2(at.x - 300.0 + k * 150.0, Chest.floor_y(at + Vector2(-300.0 + k * 150.0, 0), _w.level_room))
+			_w.add_child(ch)
+			made.append(ch)
+			_check(not Chest.frames_of(ch.frames_key()).is_empty(), "chest %s has its frames" % ch.frames_key())
+		var opened := made[2] as Chest
+		opened.is_open = true
+		opened.looted = true
+		opened.open_t = 30.0
+		if tier == 1:
+			var cp := CurioProp.new()
+			cp.world = _w
+			cp.row = RoomMutators.curio_row(Tune.table(RoomMutators.TABLE), "chudo_kost")
+			cp.position = Vector2(at.x + 200.0, Chest.floor_y(at + Vector2(200.0, 0), _w.level_room))
+			_w.add_child(cp)
+			made.append(cp)
+			var d := WeaponDrop.new()
+			d.weapon = Weapon.make("bomb", Weapon.SUB, 2)
+			d.world = _w
+			d.pop_from = Vector2.ZERO
+			d.pop_t = 9.0
+			d.position = at + Vector2(380.0, -10.0)
+			_w.add_child(d)
+			made.append(d)
+		_w.player.position = at + Vector2(-480.0, 0)
+		await _frames(30)
+		await _shot("redraw-%s.png" % lib)
+		for n in made:
+			n.queue_free()
+		if tier >= 4:
+			var ci := _most_dressed(false)
+			if ci >= 0:
+				await _put(_room_floor(ci))
+				await _shot("cave-%s.png" % lib)
+			else:
+				_note("no dressed cave room in %s" % lib)
 
 ## Bug 14: enemies killed by a Perun discharge leave no bar and no bolt line.
 func _discharge_check() -> void:

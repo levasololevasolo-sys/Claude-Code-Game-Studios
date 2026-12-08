@@ -2149,7 +2149,7 @@
 "mutators.json:curios/list[kamennaya_baba]/name","Каменная баба","Stone Idol","mutators.json:curios/list[kamennaya_baba]/name"
 "mutators.json:curios/list[kamennaya_baba]/line","Баба каменная глядит на восход. Тронешь — теплее станет.","The stone idol gazes at the sunrise. Touch it and you'll feel warmer.","mutators.json:curios/list[kamennaya_baba]/line"
 "mutators.json:curios/list[chudo_kost]/name","Чудо-кость","Wonder Bone","mutators.json:curios/list[chudo_kost]/name"
-"mutators.json:curios/list[chudo_kost]/line","Ребро великана, вросшее в землю. Под ним — горсть углей.","A giant's rib, grown into the earth. Under it, a handful of embers.","mutators.json:curios/list[chudo_kost]/line"
+"mutators.json:curios/list[chudo_kost]/line","Рёбра великана, вросшие в землю. Под ними — горсть углей.","A giant's ribs, grown into the earth. Under them, a handful of embers.","mutators.json:curios/list[chudo_kost]/line"
 "mutators.json:curios/list[veschiy_cherep]/name","Вещий череп","Prophetic Skull","mutators.json:curios/list[veschiy_cherep]/name"
 "mutators.json:curios/list[veschiy_cherep]/line","«Кто идёт вниз — тот не вернётся прежним», — щёлкает череп.","«Who goes down will not come back the same,» the skull clacks.","mutators.json:curios/list[veschiy_cherep]/line"
 "mutators.json:curios/list[zhar_pero]/line","Перо горит не обжигая. Свет от него долго не гаснет.","The feather burns without scorching. Its light lasts long.","mutators.json:curios/list[zhar_pero]/line"

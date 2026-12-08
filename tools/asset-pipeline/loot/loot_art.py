@@ -8,6 +8,7 @@ id in assets/art/props/loot/<id>.webp and the map loot_art.json:
   - the approved weapon sheets (assets/art/navart/weapons/, art drop 091-094:
     three tiers of each kind, plain / iron / glowing), the tier picked by the
     weapon's rarity (c -> 0, r -> 1, e / l -> 2);
+  - Midjourney renders keyed off their flat background (MJ map: the bomb);
   - the framed subweapon icons (assets/art/icons/weapons/sub_*.webp) for the
     kinds the sheets do not hold: the frame is cut off and the dark plate
     behind the object is keyed out (flood fill from the border).
@@ -44,7 +45,10 @@ SHEET = {
     "javelin": ("weapons_main_2", 6), "sling": ("weapons_secondary_2", 7),
 }
 # weapon id -> framed icon (the plate keyed out)
-ICON = {k: "sub_%s.webp" % k for k in ["bomb", "beartrap", "totem", "boltwand", "windflute", "navbell"]}
+ICON = {k: "sub_%s.webp" % k for k in ["beartrap", "totem", "boltwand", "windflute", "navbell"]}
+# weapon id -> Midjourney render on a flat key colour (assets/art/incoming/mj/,
+# owner 2026-12-08: the bomb read as a set-dressing pot), keyed by mj/mj_key.py
+MJ = {"bomb": "bomb.png"}
 # icons whose plate also shows through holes in the object
 HOLES = {"beartrap"}
 # The sickles keep the drawn body the hero holds (weapons_drawn/sickles.png).
@@ -112,6 +116,14 @@ def main():
         out[wid] = "res://assets/art/props/loot/%s.webp" % wid
     for wid, f in sorted(ICON.items()):
         im = key_icon(os.path.join(ICONS, f), wid in HOLES)
+        im.save(os.path.join(OUT, "%s.webp" % wid), lossless=False, quality=92)
+        out[wid] = "res://assets/art/props/loot/%s.webp" % wid
+    import sys
+    sys.path.insert(0, os.path.join(ROOT, "tools/asset-pipeline/mj"))
+    import mj_key
+    for wid, f in sorted(MJ.items()):
+        rgba = mj_key.trim(mj_key.key(Image.open(os.path.join(ROOT, "assets/art/incoming/mj", f)), min_blob=30))
+        im = mj_key.fit(rgba, 160, 120)
         im.save(os.path.join(OUT, "%s.webp" % wid), lossless=False, quality=92)
         out[wid] = "res://assets/art/props/loot/%s.webp" % wid
     with open(os.path.join(OUT, "loot_art.json"), "w", encoding="utf-8") as fh:

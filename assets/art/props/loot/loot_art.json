@@ -27,8 +27,8 @@
  "velesspear": "res://assets/art/props/loot/velesspear.webp",
  "beartrap": "res://assets/art/props/loot/beartrap.webp",
  "boltwand": "res://assets/art/props/loot/boltwand.webp",
- "bomb": "res://assets/art/props/loot/bomb.webp",
  "navbell": "res://assets/art/props/loot/navbell.webp",
  "totem": "res://assets/art/props/loot/totem.webp",
- "windflute": "res://assets/art/props/loot/windflute.webp"
+ "windflute": "res://assets/art/props/loot/windflute.webp",
+ "bomb": "res://assets/art/props/loot/bomb.webp"
 }
