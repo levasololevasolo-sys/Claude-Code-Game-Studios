@@ -118,6 +118,32 @@ static func floor_cells(level: Dictionary, ri: int) -> Array[Vector2i]:
 				out.append(Vector2i(x, y))
 	return out
 
+## floor_cells() of room `ri` with room for a prop `half` cells each side:
+## flat open floor under the whole width (no pit, water or platform under any
+## of its cells) and no rock step in its row within `half + step` cells, where
+## a ramp (LevelRoom.find_ramps, up to 4 cells long) could slope over it.
+## Location bugs 2026-12-08, bug 7: a curio stood in a one-cell pit against a
+## wall, its bones sticking out of the rock. Pure (tested).
+static func clear_floor_cells(level: Dictionary, ri: int, half: int, step: int = 4) -> Array[Vector2i]:
+	var grid: PackedStringArray = level.get("grid", PackedStringArray())
+	var out: Array[Vector2i] = []
+	for c: Vector2i in floor_cells(level, ri):
+		var ok := true
+		for dx in range(-half - step, half + step + 1):
+			var x := c.x + dx
+			if x < 0 or x >= grid[c.y].length():
+				ok = false
+				break
+			if grid[c.y][x] == "#":
+				ok = false
+				break
+			if absi(dx) <= half and (grid[c.y - 1][x] != "." or grid[c.y + 1][x] != "#" or grid[c.y][x] != "."):
+				ok = false
+				break
+		if ok:
+			out.append(c)
+	return out
+
 ## Диковины: [{room, id, c (floor cell)}], min..max (+ omen curio_add), each in
 ## a different room of curios.kinds without an encounter, on the floor cell
 ## nearest the room's bottom centre; no id twice.
@@ -141,7 +167,7 @@ static func curios(level: Dictionary, tbl: Dictionary, lseed: int, omen: Diction
 	for room: Dictionary in rooms:
 		if res.size() >= want:
 			break
-		var cells := floor_cells(level, int(room.i))
+		var cells := clear_floor_cells(level, int(room.i), int(cfg.get("clear_half", 2)))
 		if cells.is_empty():
 			continue
 		var mid := Vector2((int(room.x) + int(room.w) * 0.5) * int(level.module_w), (int(room.y) + int(room.h)) * int(level.module_h))

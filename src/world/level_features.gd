@@ -120,7 +120,11 @@ func _build_art() -> void:
 				for k in n:
 					var x := _rng.randf_range(rc.position.x + cell * 2, rc.end.x - cell * 2)
 					var top := _ceiling_at(x, rc)
-					(item.pts as Array).append(Vector3(x, top, _rng.randf_range(0.4, 1.0)))
+					var vl := _rng.randf_range(0.4, 1.0)
+					# Bug 16 (location bugs 2026-12-08): no vine hangs from the open
+					# sky of a room without a rock ceiling over that column.
+					if lr.solid(Vector2i(int(x / cell), int(top / cell) - 1)):
+						(item.pts as Array).append(Vector3(x, top, vl))
 				var floor_pts: Array = []
 				for k in mini(8, fl.size()):
 					floor_pts.append(fl[_rng.randi_range(0, fl.size() - 1)])
@@ -136,6 +140,18 @@ func _runs(cells: Array[Vector2i]) -> Array:
 		else:
 			out.append([c, c])
 	return out
+
+## True when the hero at `p` (room `ri`) is out of the wind and snow of a
+## biome event: inside an izba, or in an underground room (bug 17, location
+## bugs 2026-12-08: the blizzard pushed the hero inside a house).
+func sheltered(p: Vector2, ri: int) -> bool:
+	if ri >= 0 and int((level.rooms[ri] as Dictionary).get("band", 0)) > 0:
+		return true
+	for n in get_tree().get_nodes_in_group(&"izba_house"):
+		var iz := n as IzbaHouse
+		if iz and iz.is_inside(p):
+			return true
+	return false
 
 ## World y of the ceiling over x inside room rect `rc` (first solid cell above
 ## the room's middle, scanning up).
@@ -169,6 +185,7 @@ func _spawn() -> void:
 		cp.world = world
 		cp.row = RoomMutators.curio_row(mtbl, String(cu.id))
 		cp.position = lr.cell_floor(cu.c)
+		cp.add_to_group(World.LEVEL_SCOPED)
 		world.add_child(cp)
 	# Secrets: connect the pockets and seals, swap in the заклятый клад.
 	for ch in world.get_children():
@@ -248,7 +265,7 @@ func _physics_process(dt: float) -> void:
 		if _drop_cd <= 0.0:
 			_drop_cd = float(event.get("drop_every", 0.6))
 			_add_fall(p, ri, { "near_x": event.get("near_x", 400), "warn": float(event.get("drop_warn", 0.5)), "dmg": event.get("drop_dmg", 6), "radius": event.get("drop_r", 22), "fall_speed": 1100 }, "fire")
-	if ev_on and float(event.get("push_x", 0.0)) != 0.0 and not p.dead and not p.scripted:
+	if ev_on and float(event.get("push_x", 0.0)) != 0.0 and not p.dead and not p.scripted and not sheltered(p.position, ri):
 		var dx := float(event.push_x) * dt * BiomeEventRules.strength(event, ev_state)
 		if not p.test_move(p.global_transform, Vector2(dx, 0)):
 			p.position.x += dx

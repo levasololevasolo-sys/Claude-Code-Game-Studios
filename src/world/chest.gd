@@ -173,7 +173,7 @@ func frames_key() -> String:
 	var lib := land
 	if lib == "":
 		var tier := world.director.run.tier if world and world.director and world.director.run else 1
-		lib = String((Tune.table("locations").get(str(tier), {}) as Dictionary).get("lib", "swamp"))
+		lib = String(RunRoute.row(tier).get("lib", "swamp"))  # bug 3: the route's location, not tier N
 	return "%s_%s" % [lib, ChestLoot.ORNATE if lk == "cache" else lk]
 
 static var _frames: Dictionary = {}

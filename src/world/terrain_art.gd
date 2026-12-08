@@ -93,6 +93,39 @@ func _ready() -> void:
 func _c(key: String, def: String) -> Color:
 	return Color(String(t.get(key, def)))
 
+## True when this look hangs icicles, not roots, under its edges.
+func icy() -> bool:
+	return bool(t.get("icicles", false))
+
+## One thing hanging from an edge at `top`, `ln` px long, its tip `lean` px
+## aside, `w` px wide at the root: an icicle (`ice`: a tapering spike with an
+## ink edge and a light streak) or a root (a curved strand tapering to a
+## point). One look for every hanging strand of the levels (location bugs
+## 2026-12-08, bug 13: the frost «icicles» were straight blue lines).
+func _strand(top: Vector2, ln: float, lean: float, w: float, col: Color, ice: bool) -> void:
+	if ln <= 1.0:
+		return
+	if ice:
+		var tip := top + Vector2(lean, ln)
+		var body := PackedVector2Array([top + Vector2(-w, 0.0), top + Vector2(w, 0.0), top.lerp(tip, 0.55) + Vector2(w * 0.35, 0.0), tip])
+		draw_colored_polygon(body, Color(col, 0.92))
+		draw_polyline(PackedVector2Array([top + Vector2(-w, 0.0), tip, top + Vector2(w, 0.0)]), Color(0.08, 0.12, 0.2, 0.55), 1.0, true)
+		draw_line(top + Vector2(-w * 0.35, 1.0), top.lerp(tip, 0.7) + Vector2(-w * 0.1, 0.0), Color(1, 1, 1, 0.7), 1.0, true)
+		return
+	var n := 6
+	var left := PackedVector2Array()
+	var right := PackedVector2Array()
+	for i in n + 1:
+		var u := float(i) / n
+		var c := top + Vector2(lean * u * u + sin(u * PI) * lean * 0.35, ln * u)
+		var hw := w * (1.0 - u) + 0.3
+		left.append(c - Vector2(hw, 0.0))
+		right.append(c + Vector2(hw, 0.0))
+	right.reverse()
+	var poly := left + right
+	draw_colored_polygon(poly, Color(col, 0.9))
+	draw_polyline(left, Color(col.darkened(0.45), 0.6), 1.0, true)
+
 func _h(i: int, salt: int) -> float:
 	return Room._h(i, salt)
 
@@ -191,7 +224,7 @@ func _plat(p: Vector3, k: int) -> void:
 		var hl := (10.0 + _h(k * 31 + i, 6) * 26.0) * (0.6 if ice else 1.0)
 		if _h(k * 31 + i, 7) < (0.7 if ice else 0.45):
 			var sway := 0.0 if ice else (_h(i, k) - 0.5) * 8.0
-			draw_colored_polygon(PackedVector2Array([Vector2(hx - 3.0, hy - 4.0), Vector2(hx + sway, hy + hl), Vector2(hx + 3.0, hy - 4.0)]), Color(hang, 0.9))
+			_strand(Vector2(hx, hy - 4.0), hl + 4.0, sway, 3.0, hang, ice)
 	_rim(x0 - 2.0, x1 + 2.0, y, k * 17 + 3)
 
 ## Painted rim: the location's top.webp tiled along [x0, x1], its surface line

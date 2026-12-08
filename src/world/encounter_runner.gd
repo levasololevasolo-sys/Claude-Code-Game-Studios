@@ -174,11 +174,12 @@ func done() -> bool:
 # ------------------------------------------------------------- level helpers
 
 ## Location id (locations.json key: 1 swamp, 2 forest, 3 frost, 4 bridge,
-## 5 koschei) played at route position `tier`. The route is linear today, so
-## the id is the tier; a route-order system swaps it here only (encounters
-## "loc" lists location ids). Pure.
+## 5 koschei) played at route position `tier` on the active route
+## (RunRoute.key; locations 2 and 3 swap places on a chosen route). Pure given
+## RunRoute.active.
 static func location_id(tier: int) -> int:
-	return tier
+	var k := RunRoute.key(tier)
+	return int(k) if k.is_valid_int() else tier
 
 ## The land (locations.json "land") of location id `lid`; "" when unknown.
 static func land_of(lid: int) -> String:

@@ -38,6 +38,10 @@ func _ready() -> void:
 		_tag.draw.connect(_draw_tag)
 		add_child(_tag)
 	_beam = Tune.table("loot").get("beam", {})
+	# Bug 5: a drop laid where its source stood (a boss in the air, an enemy
+	# half in a wall) rests on the floor under that point, out of the rock.
+	if world and world.level_room:
+		position = world.level_room.rest_point(position)
 	if is_nan(pop_from.x):
 		var dx := float(_beam.get("pop_dx", 46))
 		pop_from = Vector2(-dx if (get_instance_id() % 2 == 0) else dx, 0)
@@ -61,12 +65,24 @@ func _physics_process(dt: float) -> void:
 	_t += dt
 	pop_t += dt
 	var p := world.player if world else null
-	near = p != null and is_instance_valid(p) and not p.dead and absf(p.position.x - position.x) < Tune.f("drop_reach") * RodRunes.reach_mult(p.build)  # Тяга добычи
+	near = p != null and is_instance_valid(p) and not p.dead and in_reach(p.position - position, Tune.f("drop_reach") * RodRunes.reach_mult(p.build))  # Тяга добычи
 	if near and not p.scripted and Input.is_action_just_pressed(&"interact"):
 		take()
 	queue_redraw()
 	if _tag:
 		_tag.queue_redraw()
+
+## Nested columns of the light beam (soft sides).
+const BEAM_LAYERS: int = 4
+
+## Height a hero may stand above or below the drop and still take it, px.
+const REACH_Y: float = 90.0
+
+## True when a hero at offset `d` from the drop can take it: within `reach`
+## sideways and REACH_Y up or down (bug 5, location bugs 2026-12-08: only x
+## was checked, so a drop was taken from the floor above or below). Pure (tested).
+static func in_reach(d: Vector2, reach: float) -> bool:
+	return absf(d.x) < reach and absf(d.y) < REACH_Y
 
 ## The weapon in the hero's hand in this drop's slot (null if empty).
 func held() -> Weapon:
@@ -123,10 +139,16 @@ func _draw() -> void:
 	draw_set_transform(off, 0.0 if landed else pop_t * 14.0, Vector2.ONE)
 	PaintFx.circle(self, Vector2(0, y), 30.0, Color(col, 0.16))
 	PaintFx.circle(self, Vector2(0, y), 18.0, Color(col, 0.18))
-	# TA-07 (visual-audit 2026-12-02): the weapon's own painted sprite (the
-	# one the hero holds), laid at a slant; the old ink stick as fallback.
-	var art := Player.weapon_art("stick" if weapon.id == "stick" else weapon.body_id())
-	if not art.is_empty():
+	# Bug 13 (location bugs 2026-12-08): the drop's own painted floor art
+	# (loot_art.json, one per weapon id); without it the body the hero holds
+	# at a slant (TA-07), the old ink stick as the last fallback.
+	var loot := loot_art(weapon.id)
+	var art := {} if loot else Player.weapon_art("stick" if weapon.id == "stick" else weapon.body_id())
+	if loot:
+		var sz := loot_size(loot.get_size(), LOOT_W, LOOT_H)
+		draw_set_transform(off + Vector2(0, y + 10), (0.0 if landed else pop_t * 14.0) - 0.12, Vector2.ONE)
+		draw_texture_rect(loot, Rect2(-sz * 0.5 - Vector2(0, sz.y * 0.5 - 6.0), sz), false)
+	elif not art.is_empty():
 		var tex := art.tex as Texture2D
 		var k := 56.0 / maxf(float(art.tip), 1.0)
 		var dir := Vector2(1, -0.5).normalized()
@@ -185,14 +207,45 @@ func _draw_beam(col: Color, landed: bool) -> void:
 	if h <= 0.0 or not landed:
 		return
 	h *= grow
-	var cols := PackedColorArray([Color(col, 0.0), Color(col, 0.0), Color(col, 0.42 * pulse), Color(col, 0.42 * pulse)])
-	draw_polygon(PackedVector2Array([Vector2(-w * 0.6, -h), Vector2(w * 0.6, -h), Vector2(w, 0), Vector2(-w, 0)]), cols)
+	# Soft sides (bug 15, location bugs 2026-12-08: one flat trapezoid read as
+	# a pale unfinished box): BEAM_LAYERS nested columns, each narrower and
+	# brighter, so the light fades out sideways as well as upward.
+	for li in BEAM_LAYERS:
+		var f := 1.0 - float(li) / BEAM_LAYERS
+		var la := 0.42 * pulse / BEAM_LAYERS * 1.6
+		var cols := PackedColorArray([Color(col, 0.0), Color(col, 0.0), Color(col, la), Color(col, la)])
+		draw_polygon(PackedVector2Array([Vector2(-w * 0.6 * f, -h), Vector2(w * 0.6 * f, -h), Vector2(w * f, 0), Vector2(-w * f, 0)]), cols)
 	var core := PackedColorArray([Color(1, 1, 1, 0.0), Color(1, 1, 1, 0.0), Color(col.lightened(0.6), 0.75), Color(col.lightened(0.6), 0.75)])
 	draw_polygon(PackedVector2Array([Vector2(-2, -h * 0.9), Vector2(2, -h * 0.9), Vector2(3, 0), Vector2(-3, 0)]), core)
 	for i in int(b.get("sparks", 0)):
 		var ph := fmod(_t * 0.6 + i * 0.41, 1.0)
 		var x := sin(i * 1.9 + _t * 1.3) * w * 0.7
 		PaintFx.circle(self, Vector2(x, -ph * h), 2.4 * (1.0 - ph) + 0.8, Color(col.lightened(0.4), 0.9 * (1.0 - ph)))
+
+## Floor art of the drops (tools/asset-pipeline/loot/loot_art.py).
+const LOOT_JSON: String = "res://assets/art/props/loot/loot_art.json"
+## Largest size of the floor art, px: a long piece LOOT_W wide, a tall one LOOT_H tall.
+const LOOT_W: float = 92.0
+const LOOT_H: float = 60.0
+static var _loot: Dictionary = {}
+static var _loot_tex: Dictionary = {}
+
+## The painted floor art of weapon `id`; null when it has none.
+static func loot_art(id: String) -> Texture2D:
+	if _loot.is_empty():
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(LOOT_JSON)) if FileAccess.file_exists(LOOT_JSON) else null
+		_loot = d if d is Dictionary else { "_": "" }
+	if not _loot_tex.has(id):
+		var path := String(_loot.get(id, ""))
+		_loot_tex[id] = load(path) as Texture2D if path != "" and ResourceLoader.exists(path) else null
+	return _loot_tex[id]
+
+## Drawn size of floor art `tex_sz`: kept in proportion, at most `w` wide and
+## `h` tall. Pure (tested).
+static func loot_size(tex_sz: Vector2, w: float, h: float) -> Vector2:
+	if tex_sz.x <= 0.0 or tex_sz.y <= 0.0:
+		return Vector2.ZERO
+	return tex_sz * minf(w / tex_sz.x, h / tex_sz.y)
 
 static var _item_lines: Dictionary = {}
 

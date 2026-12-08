@@ -66,16 +66,33 @@ func _draw_floats(n: Node2D) -> void:
 			continue
 		var over := 6.0
 		var w := r.size.x * lr.cell + over * 2.0
-		# side by side at about the ground's scale: one stretched island
-		# blew its stones up on a wide slab
-		var k := maxi(1, int(round(w / (tw * float(earth.get("earth_tex_scale", 0.6))))))
-		var cw := w / k
-		var h := minf((th - s0) * cw / tw, air * lr.cell - 4.0)
-		for j in k:
+		var x0 := r.position.x * lr.cell - over
+		var pieces := float_pieces(w, tw * float(earth.get("earth_tex_scale", 0.6)))
+		for j in pieces.size():
+			var pc: Vector2 = pieces[j]
 			var flip := _hh(r.position.x + j, r.position.y) < 0.5
-			var x := r.position.x * lr.cell - over + cw * j
-			var dst := Rect2(x + (cw if flip else 0.0), r.end.y * lr.cell - 6.0, -cw if flip else cw, h + 6.0)
+			# Bug 12 (location bugs 2026-12-08): the copies overlap into one
+			# rocky underside, no deeper than float_max_h (squashed, not cut),
+			# so no row of separate stones hangs under a long ledge.
+			var h := minf(minf((th - s0) * pc.y / tw, air * lr.cell - 4.0), float(earth.get("float_max_h", 64.0)))
+			var x := x0 + pc.x
+			var dst := Rect2(x + (pc.y if flip else 0.0), r.end.y * lr.cell - 6.0, -pc.y if flip else pc.y, h + 6.0)
 			n.draw_texture_rect_region(_float_tex, dst, Rect2(0, s0, tw, th - s0))
+
+## Pieces of island art under a floating shape `w` px wide, art about `unit`
+## px wide at the ground's scale: Vector2(x from the shape's left, width) per
+## piece, as many as fit by width, each 35 % wider than its share and spread so
+## the first starts at 0 and the last ends at `w` (neighbours overlap). Pure (tested).
+static func float_pieces(w: float, unit: float) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	var k := maxi(1, int(round(w / maxf(unit, 1.0))))
+	if k == 1:
+		out.append(Vector2(0.0, w))
+		return out
+	var pw := minf(w, w / k * 1.35)
+	for j in k:
+		out.append(Vector2((w - pw) * j / (k - 1), pw))
+	return out
 
 ## Cells counted by void_depth(); deeper rock is all void colour.
 const VOID_CAP: int = 8
@@ -418,7 +435,7 @@ func _cliff_dress(f: Dictionary, c: float, s: int) -> void:
 		for i in 2 + int(_h(s, 32) * 3.0):
 			var hx := fx + side * (1.0 + _h(s + i, 33) * 7.0)
 			var hl := 10.0 + pow(_h(s + i, 34), 1.4) * minf(60.0, tall * c * 0.6)
-			draw_line(Vector2(hx, ty + 4.0), Vector2(hx + side * (2.0 + _h(s + i, 35) * 5.0), ty + 4.0 + hl), Color(hang, 0.85), 1.5 + _h(s + i, 36) * 2.0)
+			_strand(Vector2(hx, ty + 4.0), hl * (0.6 if icy() else 1.0), side * (2.0 + _h(s + i, 35) * 5.0), 1.2 + _h(s + i, 36) * 1.6, hang, icy())
 	var foot := Vector2i(int(f.x) + side, int(f.y1))
 	if tall >= 2 and lr.solid(foot) and not lr.solid(foot - Vector2i(0, 1)):
 		var fy := int(f.y1) * c
@@ -440,7 +457,7 @@ func _lip(x0: float, x1: float, y: float, s: int) -> void:
 		if _h(s + i, 11) < 0.45:
 			var hx := x0 + 10.0 + i * 26.0 + _h(s + i, 12) * 10.0
 			var hl := 10.0 + pow(_h(s + i, 13), 1.5) * 46.0
-			draw_line(Vector2(hx, y - 2.0), Vector2(hx + (_h(s + i, 14) - 0.5) * 8.0, y + hl), Color(hang, 0.85), 2.0 + _h(s + i, 15) * 2.0)
+			_strand(Vector2(hx, y - 2.0), hl * (0.6 if icy() else 1.0), 0.0 if icy() else (_h(s + i, 14) - 0.5) * 8.0, 1.5 + _h(s + i, 15) * 1.5, hang, icy())
 
 ## Standing water in a hollow `r` (its top at the rim, a few px under the
 ## banks): owner 2026-12-01, the old near-black fill read as an empty dip.

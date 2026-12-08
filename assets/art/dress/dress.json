@@ -176,12 +176,14 @@
    {
     "file": "res://assets/art/dress/swamp/cave_00.webp",
     "w": 360,
-    "h": 145
+    "h": 145,
+    "place": "ceiling"
    },
    {
     "file": "res://assets/art/dress/swamp/cave_01.webp",
     "w": 351,
-    "h": 335
+    "h": 335,
+    "place": "none"
    },
    {
     "file": "res://assets/art/dress/swamp/cave_02.webp",
@@ -196,12 +198,14 @@
    {
     "file": "res://assets/art/dress/swamp/cave_04.webp",
     "w": 360,
-    "h": 148
+    "h": 148,
+    "place": "none"
    },
    {
     "file": "res://assets/art/dress/swamp/cave_05.webp",
     "w": 173,
-    "h": 360
+    "h": 360,
+    "place": "ceiling"
    },
    {
     "file": "res://assets/art/dress/swamp/cave_06.webp",
@@ -216,7 +220,8 @@
    {
     "file": "res://assets/art/dress/swamp/cave_08.webp",
     "w": 360,
-    "h": 111
+    "h": 111,
+    "place": "none"
    }
   ]
  },
@@ -240,7 +245,8 @@
    {
     "file": "res://assets/art/dress/forest/surface_03.webp",
     "w": 247,
-    "h": 144
+    "h": 144,
+    "place": "none"
    },
    {
     "file": "res://assets/art/dress/forest/surface_04.webp",
@@ -422,7 +428,8 @@
    {
     "file": "res://assets/art/dress/forest/cave_00.webp",
     "w": 360,
-    "h": 194
+    "h": 194,
+    "place": "ceiling"
    },
    {
     "file": "res://assets/art/dress/forest/cave_01.webp",
@@ -467,7 +474,8 @@
    {
     "file": "res://assets/art/dress/forest/cave_09.webp",
     "w": 324,
-    "h": 241
+    "h": 241,
+    "place": "none"
    }
   ]
  },
@@ -581,17 +589,20 @@
    {
     "file": "res://assets/art/dress/frost/surface_21.webp",
     "w": 308,
-    "h": 193
+    "h": 193,
+    "place": "none"
    },
    {
     "file": "res://assets/art/dress/frost/surface_22.webp",
     "w": 360,
-    "h": 128
+    "h": 128,
+    "place": "none"
    },
    {
     "file": "res://assets/art/dress/frost/surface_23.webp",
     "w": 310,
-    "h": 198
+    "h": 198,
+    "place": "none"
    },
    {
     "file": "res://assets/art/dress/frost/surface_24.webp",
@@ -601,7 +612,8 @@
    {
     "file": "res://assets/art/dress/frost/surface_25.webp",
     "w": 270,
-    "h": 360
+    "h": 360,
+    "place": "none"
    },
    {
     "file": "res://assets/art/dress/frost/surface_26.webp",
@@ -616,12 +628,14 @@
    {
     "file": "res://assets/art/dress/frost/surface_28.webp",
     "w": 218,
-    "h": 360
+    "h": 360,
+    "place": "none"
    },
    {
     "file": "res://assets/art/dress/frost/surface_29.webp",
     "w": 360,
-    "h": 160
+    "h": 160,
+    "place": "none"
    },
    {
     "file": "res://assets/art/dress/frost/surface_30.webp",
@@ -653,7 +667,8 @@
    {
     "file": "res://assets/art/dress/frost/cave_04.webp",
     "w": 360,
-    "h": 157
+    "h": 157,
+    "place": "none"
    },
    {
     "file": "res://assets/art/dress/frost/cave_05.webp",
@@ -668,7 +683,8 @@
    {
     "file": "res://assets/art/dress/frost/cave_07.webp",
     "w": 253,
-    "h": 360
+    "h": 360,
+    "place": "none"
    },
    {
     "file": "res://assets/art/dress/frost/cave_08.webp",
@@ -887,7 +903,8 @@
    {
     "file": "res://assets/art/dress/hub/surface_40.webp",
     "w": 285,
-    "h": 360
+    "h": 360,
+    "place": "none"
    },
    {
     "file": "res://assets/art/dress/hub/surface_41.webp",
@@ -978,7 +995,7 @@
    }
   ]
  },
- "_note": "Set dressing (tools/asset-pipeline/navart/dress.py): per location, pieces for surface and cave rooms; w/h in px. Owner 2026-12-01 (no reeds, nothing over-busy, every piece where it makes sense): swamp surface drops the cattails (surface_28, 37) and the pieces that belong on water (boat 02, candle raft 12, candle boat 13, lily pads 33, 41) or read as loot (pot of gold 14); the files stay.",
+ "_note": "Set dressing (tools/asset-pipeline/navart/dress.py): per location, pieces for surface and cave rooms; w/h in px. Owner 2026-12-01 (no reeds, nothing over-busy, every piece where it makes sense): swamp surface drops the cattails (surface_28, 37) and the pieces that belong on water (boat 02, candle raft 12, candle boat 13, lily pads 33, 41) or read as loot (pot of gold 14); the files stay. Location bugs 2026-12-08: a row may carry \"place\": \"floor\" (default, stands on a floor run), \"ceiling\" (hangs under rock, cave rooms) or \"none\" (never laid: painted in water, floating, a door or house that reads as enterable, loot or a trap). LevelDecor.place_of.",
  "bridge": {
   "surface": [
    {
@@ -1205,7 +1222,8 @@
    {
     "file": "res://assets/art/dress/koschei/surface_13.webp",
     "w": 280,
-    "h": 161
+    "h": 161,
+    "place": "none"
    },
    {
     "file": "res://assets/art/dress/koschei/surface_14.webp",
@@ -1287,7 +1305,8 @@
    {
     "file": "res://assets/art/dress/koschei/cave_13.webp",
     "w": 280,
-    "h": 161
+    "h": 161,
+    "place": "none"
    },
    {
     "file": "res://assets/art/dress/koschei/cave_14.webp",

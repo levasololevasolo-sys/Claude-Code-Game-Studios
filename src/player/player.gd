@@ -1883,7 +1883,10 @@ func _draw_far_weapon() -> void:
 ## Grip point and angle of a weapon slung across the back (local): the grip
 ## low behind the hip, the weapon up and back over the shoulder.
 func _back_pose() -> Array:
-	return [Vector2(-12.0 * face, -26.0), -2.05]
+	var at := Vector2(-12.0 * face, -34.0)
+	if visual != null and visual.has_method("body_shift"):
+		at += visual.call("body_shift") as Vector2
+	return [at, -2.05]
 
 ## One main weapon `w` drawn on canvas `ci`: its grip at `at`, at angle `a`
 ## (the _blade_angle convention), `length_k` of its length, alpha `alpha`.

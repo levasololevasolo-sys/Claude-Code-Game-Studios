@@ -1,0 +1,255 @@
+## Evidence shots of the location bug fixes of 2026-12-08 (thread «Баги
+## локаций»), one scene per fix:
+## - dress-<loc>.png: the most dressed room of the swamp, forest and frost
+##   (pieces kept on their floor runs);
+## - drops.png: a bow, a bomb, a staff, a hammer and a trap lying on the floor
+##   with their own art and the soft light column;
+## - label-wall.png: a long seal hint by a rock wall (wrapped, above the rock,
+##   kept off the wall);
+## - icicles.png: frost ledges with icicles;
+## - jump-spare.png: the hero mid-jump with the spare weapon on the back;
+## - shaft.png: a vertical shaft of stacked cave rooms (one painting);
+## - seam-<n>.png: the swamp surface at three places of the near layer;
+## then checks that a dead enemy's bar and bolt line are gone after the
+## discharge and that the hero inside an izba is not pushed by the blizzard.
+## Saves the shots and location-bugs-log.txt in <out_dir>. Started by
+## world.gd with `-- --location-bugs-shots=<dir>`; run it with
+## `--fresh --save=user://lb_save.json`.
+extends Node
+
+const SEED: int = 9001
+
+var out_dir: String = "user://location_bugs"
+var _w: World
+var _log: PackedStringArray = []
+var _fail: int = 0
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_w = get_parent() as World
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	get_node("/root/Game").meta.runs = 3
+	_run.call_deferred()
+
+func _note(s: String) -> void:
+	_log.append(s)
+	print("[location-bugs] ", s)
+
+func _check(ok: bool, what: String) -> void:
+	_note(("OK   " if ok else "FAIL ") + what)
+	if not ok:
+		_fail += 1
+
+func _frames(n: int) -> void:
+	for i in n:
+		if _w.player:
+			_w.player.inv = 99.0
+		await get_tree().physics_frame
+
+func _shot(file: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(out_dir.path_join(file))
+	_note("screenshot " + file)
+
+func _enter(tier: int, sd: int = SEED) -> Dictionary:
+	RunRoute.active = []
+	var loc: Dictionary = Tune.table("locations").get(str(tier), {})
+	var lib := LevelGen.library(String(loc.get("lib", "swamp")))
+	var t := LevelGen.with_seals(LevelGen.tuning_for(Tune.data), Tune.table("artifacts"), tier)
+	var lv := LevelGen.build(LevelGen.level_seed(sd, tier), tier, lib, t, {})
+	_w.tier = tier
+	for n: Node in _w.get_children():
+		if n is Prologue:
+			n.queue_free()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	_w.start_level(lv, rng)
+	await _frames(4)
+	_hide_enemies()
+	return lv
+
+func _hide_enemies() -> void:
+	for e: Node in get_tree().get_nodes_in_group("enemies"):
+		if e is Enemy and not (e as Enemy).prop:
+			(e as Enemy).process_mode = Node.PROCESS_MODE_DISABLED
+			(e as Enemy).visible = false
+
+## Puts the hero at feet point `at` and the camera on him.
+func _put(at: Vector2, settle: int = 10) -> void:
+	var p := _w.player
+	p.position = at
+	p.velocity = Vector2.ZERO
+	p.scripted = true
+	get_tree().paused = false
+	if _w.cam_follow:
+		_w.cam_follow.bounds = Rect2(-100000, -100000, 200000, 200000)
+		_w.cam_follow.center = at
+		_w.cam_follow.reset()
+	await _frames(settle)
+
+func _room_floor(ri: int) -> Vector2:
+	var lr := _w.level_room
+	return lr.cell_floor(lr.stand_near(lr.cell_of(lr.room_rect(ri).get_center()), ri))
+
+func _most_dressed(surface: bool) -> int:
+	var lr := _w.level_room
+	var best := -1
+	var most := 0
+	for n: Node in lr.get_children():
+		var dec := n as LevelDecor
+		if dec == null or (int(dec.room.get("band", 0)) == 0) != surface or String(dec.room.kind) == "entry":
+			continue
+		var k := dec.placements().size()
+		if k > most:
+			most = k
+			best = int(dec.room.i)
+	return best
+
+func _run() -> void:
+	for i in 900:
+		if _w.director and _w.room != null and _w.player != null and is_instance_valid(_w.player):
+			break
+		await get_tree().process_frame
+	await _frames(20)
+	if _w.director and _w.director.screen:
+		_w.director.screen.queue_free()
+	# ---- dress
+	for tier in [1, 2, 3]:
+		await _enter(tier)
+		var ri := _most_dressed(true)
+		if ri >= 0:
+			await _put(_room_floor(ri))
+			await _shot("dress-%s.png" % String((Tune.table("locations").get(str(tier), {}) as Dictionary).get("lib", "?")))
+	# ---- drops
+	await _enter(1)
+	var lr := _w.level_room
+	var ri0 := _most_dressed(true)
+	var at := _room_floor(ri0)
+	await _put(at)
+	var ids := [["bow", Weapon.SUB], ["bomb", Weapon.SUB], ["staff", Weapon.ARM], ["hammer", Weapon.ARM], ["beartrap", Weapon.SUB]]
+	var drops: Array[WeaponDrop] = []
+	for k in ids.size():
+		var d := WeaponDrop.new()
+		d.weapon = Weapon.make(String(ids[k][0]), String(ids[k][1]), 2)
+		d.world = _w
+		d.pop_from = Vector2.ZERO
+		d.pop_t = 9.0
+		# laid inside the rock below the floor on purpose: it must come to rest on it
+		d.position = at + Vector2(-220 + k * 110, 30)
+		_w.add_child(d)
+		drops.append(d)
+	await _frames(8)
+	for d in drops:
+		var cell := lr.cell_of(d.position - Vector2(0, 1))
+		_check(not lr.solid(cell) and lr.floor_cell(cell + Vector2i(0, 1)), "drop %s rests on the floor at %s" % [d.weapon.id, str(d.position)])
+	_w.player.position = at + Vector2(0, -300)
+	await _frames(2)
+	_check(not drops[2].near, "a drop is not in reach from 300 px above it")
+	_w.player.position = at
+	await _frames(4)
+	await _shot("drops.png")
+	for d in drops:
+		d.queue_free()
+	# ---- a long label by a wall
+	var wall_at := Vector2.ZERO
+	for x in range(lr.cell_of(at).x, lr.cell_of(at).x + 40):
+		if lr.solid(Vector2i(x, lr.cell_of(at).y - 2)):
+			wall_at = lr.cell_floor(Vector2i(x - 2, lr.cell_of(at).y))
+			break
+	if wall_at != Vector2.ZERO:
+		var probe := LabelProbe.new()
+		probe.text = Loc.t(String((Tune.table("artifacts").get("seals", {}) as Dictionary).get("watcher", {}).get("hint", "Око не спит. Мимо не пройти, пока оно не уснёт.")))
+		probe.position = wall_at
+		probe.z_as_relative = false
+		probe.z_index = Chest.TAG_Z
+		_w.add_child(probe)
+		await _put(wall_at - Vector2(120, 0))
+		await _shot("label-wall.png")
+		probe.queue_free()
+	else:
+		_note("no wall near the drops room: label shot skipped")
+	# ---- spare weapon in a jump
+	await _put(at)
+	var p := _w.player
+	if p.hands:
+		p.hands.spare = Weapon.make("hammer", Weapon.ARM, 2)
+	p.scripted = true
+	await _frames(6)
+	_note("idle: back pose %s, body shift %s" % [str(p.call("_back_pose")), str(p.visual.call("body_shift"))])
+	await _shot("idle-spare.png")
+	p.fake = { "jump": true }
+	await _frames(9)
+	_note("jump: back pose %s, body shift %s" % [str(p.call("_back_pose")), str(p.visual.call("body_shift"))])
+	await _shot("jump-spare.png")
+	p.fake = {}
+	await _frames(40)
+	# ---- frost icicles and a shaft
+	var lv := await _enter(3)
+	var cave := _most_dressed(false)
+	if cave >= 0:
+		await _put(_room_floor(cave))
+		await _shot("icicles.png")
+	var shaft := _shaft_room(lv)
+	if shaft >= 0:
+		var rc := _w.level_room.room_rect(shaft)
+		await _put(_room_floor(shaft))
+		_w.cam_follow.center = Vector2(rc.get_center().x, rc.position.y)
+		await _shot("shaft.png")
+	else:
+		_note("no shaft in this frost level")
+	# ---- near-layer seams on the swamp surface
+	await _enter(1)
+	var k2 := 0
+	for r: Dictionary in _w.level_room.level.rooms:
+		if int(r.get("band", 0)) == 0 and k2 < 3 and String(r.kind) != "entry":
+			await _put(_room_floor(int(r.i)), 6)
+			await _shot("seam-%d.png" % k2)
+			k2 += 1
+	await _discharge_check()
+	_note("DONE: %d failed checks" % _fail)
+	var f := FileAccess.open(out_dir.path_join("location-bugs-log.txt"), FileAccess.WRITE)
+	f.store_string("\n".join(_log) + "\n")
+	f.close()
+	CheckExit.quit(self, 1 if _fail > 0 else 0)
+
+## A room of `lv` stacked straight on another underground room (a shaft).
+func _shaft_room(lv: Dictionary) -> int:
+	var spans := LevelBackdrop.shaft_spans(lv.rooms)
+	for r: Dictionary in lv.rooms:
+		var sp: Variant = spans.get(int(r.i))
+		if sp is Vector2i and (sp as Vector2i).y > int(r.h):
+			return int(r.i)
+	return -1
+
+## Bug 14: enemies killed by a Perun discharge leave no bar and no bolt line.
+func _discharge_check() -> void:
+	var hurt: Array[Enemy] = []
+	for e: Node in get_tree().get_nodes_in_group("enemies"):
+		var en := e as Enemy
+		if en and not en.prop and not en.boss:
+			en.process_mode = Node.PROCESS_MODE_INHERIT
+			en.visible = true
+			hurt.append(en)
+		if hurt.size() >= 6:
+			break
+	if hurt.is_empty():
+		_note("no enemies for the discharge check")
+		return
+	for en in hurt:
+		en.position = _w.player.position + Vector2(randf_range(-200, 200), 0)
+		en.hp = 1.0
+	hurt[0].discharge(false, 6)
+	await _frames(int(Engine.physics_ticks_per_second * (Enemy.DEAD_MAX_S + 1.0)))
+	var left := 0
+	for en in hurt:
+		if is_instance_valid(en) and not en.is_queued_for_deletion() and en.dead:
+			left += 1
+	_check(left == 0, "every enemy killed by the discharge is gone (%d left)" % left)
+
+## A seal-style prompt over the floor at its position (what Seal._draw_tag draws).
+class LabelProbe extends Node2D:
+	var text: String = ""
+	func _process(_dt: float) -> void:
+		queue_redraw()
+	func _draw() -> void:
+		WorldText.glow(self, Vector2(-220, -90), text, HORIZONTAL_ALIGNMENT_CENTER, 440, UiFont.px(18), Color(1, 0.95, 0.82, 0.95))

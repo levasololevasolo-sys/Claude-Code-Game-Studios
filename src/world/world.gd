@@ -436,6 +436,14 @@ func _ready() -> void:
 			var rfc: Node = (load("res://tests/integration/run/room_frame_check_driver.gd") as GDScript).new()
 			rfc.set("out_dir", a.trim_prefix("--room-frame-check="))
 			add_child(rfc)
+		elif a.begins_with("--location-bugs-shots="):  # evidence of the location bug fixes 2026-12-08
+			var lbs: Node = (load("res://tests/integration/world/location_bugs_shot_driver.gd") as GDScript).new()
+			lbs.set("out_dir", a.trim_prefix("--location-bugs-shots="))
+			add_child(lbs)
+		elif a.begins_with("--decor-check="):  # location bugs 2026-12-08: dress, idols, curios, drops, labels in place
+			var dcc: Node = (load("res://tests/integration/world/decor_check_driver.gd") as GDScript).new()
+			dcc.set("out_dir", a.trim_prefix("--decor-check="))
+			add_child(dcc)
 		elif a.begins_with("--arrival-check="):  # owner bugs 2026-12-02: hero out of a gate inside the Хозяин, chests in the air / over houses
 			var arr: Node = (load("res://tests/integration/run/arrival_check_driver.gd") as GDScript).new()
 			arr.set("out_dir", a.trim_prefix("--arrival-check="))
@@ -822,6 +830,7 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 	add_child(nav_light)
 	light_aura = LightAura.new()
 	light_aura.world = self
+	light_aura.add_to_group(LEVEL_SCOPED)  # one per room: it piled up level after level (FPS, bug 14)
 	add_child(light_aura)
 	atmosphere = Atmosphere.new()
 	atmosphere.world = self
@@ -835,6 +844,11 @@ func _add_hero(loc: Dictionary, vis: Dictionary, at: Vector2, lim: Rect2i) -> vo
 		cm.color = Color(String(vis.ambient))
 		atmosphere.add_child(cm)
 
+## Group of world children that belong to one level and go with it
+## (location bugs 2026-12-08: a curio of the last level stood on in the rock
+## of the next one).
+const LEVEL_SCOPED: StringName = &"level_scoped"
+
 ## Frees everything of the current room (room, hero, enemies, props, HUD layers).
 func _clear_room() -> void:
 	wanderers.clear()
@@ -845,7 +859,7 @@ func _clear_room() -> void:
 				or c is Flare or c is Ward or c is Door or c is RewardOrb or c is WeaponDrop or c is HeroShot \
 				or c is Chest or c is Trap or c is FireTrail or c is KnightReward or c is Atmosphere or c is ArtSlice \
 				or c is LevelFlow or c is Seal or c is BreakableWall or c is NavLight or c is Brazier or c is NaviRun \
-				or c.is_in_group(LateHazards.GROUP):
+				or c.is_in_group(LateHazards.GROUP) or c.is_in_group(LEVEL_SCOPED):
 			if c is Enemy:
 				c.remove_from_group("enemies")
 			c.queue_free()
@@ -928,6 +942,7 @@ func _spawn_lore(level: Dictionary, lr: LevelRoom, meta: MetaState, lseed: int) 
 		lp.world = self
 		lp.line = pool[j]
 		lp.position = lr.cell_floor(c)
+		lp.add_to_group(LEVEL_SCOPED)  # went on standing in the next level's rock
 		add_child(lp)
 		# LD-7: the minimap shows the letter once its room is open.
 		level["lore"] = (level.get("lore", []) as Array) + [{ "room": ri, "c": c }]

@@ -134,15 +134,53 @@ static func ground_at(surf: Array, x: float, y: float, keep: float) -> float:
 ## Room grid texture for the cave shader: one texel per module, r = depth band,
 ## g = room top y (px), b = room id, a = room height in modules inside a room
 ## (0 outside), so the painted cave spans a tall room floor to vault (LR-35).
+## Rooms of a vertical shaft (underground rooms stacked straight on top of
+## each other, the same x and width) are painted as one: g and a give the
+## shaft's top and full height, so the cave art runs on down the climb
+## instead of starting over at every room (location bugs 2026-12-08, bug 8).
 static func room_image(level: Dictionary, gw: int, gh: int, mh: int, cell: float) -> Image:
 	var img := Image.create(maxi(gw, 1), maxi(gh, 1), false, Image.FORMAT_RGBAF)
 	img.fill(Color(0, 0, 0, 0))
+	var spans := shaft_spans(level.get("rooms", []))
 	for r: Dictionary in level.get("rooms", []):
+		var sp: Vector2i = spans.get(int(r.get("i", 0)), Vector2i(int(r.y), int(r.h)))
 		for y in range(int(r.y), int(r.y) + int(r.h)):
 			for x in range(int(r.x), int(r.x) + int(r.w)):
 				if x >= 0 and y >= 0 and x < gw and y < gh:
-					img.set_pixel(x, y, Color(float(int(r.get("band", 0))), float(r.y) * mh * cell, float(int(r.get("i", 0))) * 0.37, maxf(float(r.get("h", 1)), 1.0)))
+					img.set_pixel(x, y, Color(float(int(r.get("band", 0))), float(sp.x) * mh * cell, float(int(r.get("i", 0))) * 0.37, maxf(float(sp.y), 1.0)))
 	return img
+
+## Room id -> Vector2i(top module row, height in modules) of the shaft it
+## belongs to: underground rooms (band > 0) joined while one sits straight on
+## another with the same x and width. A room alone keeps its own. Pure (tested).
+static func shaft_spans(rooms: Array) -> Dictionary:
+	var out := {}
+	for r: Dictionary in rooms:
+		if int(r.get("band", 0)) <= 0:
+			continue
+		var top := int(r.y)
+		var bottom := int(r.y) + int(r.h)
+		var t2 := top
+		var found := true
+		while found:
+			found = false
+			for q: Dictionary in rooms:
+				if int(q.get("band", 0)) > 0 and int(q.x) == int(r.x) and int(q.w) == int(r.w) and int(q.y) + int(q.h) == t2:
+					t2 = int(q.y)
+					found = true
+					break
+		top = t2
+		var b2 := bottom
+		found = true
+		while found:
+			found = false
+			for q: Dictionary in rooms:
+				if int(q.get("band", 0)) > 0 and int(q.x) == int(r.x) and int(q.w) == int(r.w) and int(q.y) == b2:
+					b2 = int(q.y) + int(q.h)
+					found = true
+					break
+		out[int(r.get("i", 0))] = Vector2i(top, b2 - top)
+	return out
 
 func _build_cave() -> void:
 	var gw := ceili(float(lr.cols) / lr.mw)

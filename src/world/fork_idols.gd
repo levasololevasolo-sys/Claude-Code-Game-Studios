@@ -36,6 +36,11 @@ static func attach(lr: LevelRoom) -> ForkIdols:
 		for m: Dictionary in lr.level.get("marks", []):
 			if int(m.room) == ri and String(m.ch) == "H":
 				c = m.c
+		# Bug 21 (location bugs 2026-12-08): without an H mark the idol took a
+		# fixed cell of the room, often air over a lower floor; it now stands
+		# on the nearest standable floor.
+		if not lr.standable(c):
+			c = lr.stand_near(c, ri)
 		var k := kind_for(fi, s)
 		var e: Dictionary = d.get(k, {})
 		var p := String(e.get("tex", ""))

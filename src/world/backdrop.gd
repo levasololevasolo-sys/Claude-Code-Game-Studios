@@ -44,6 +44,7 @@ func build(vis: Dictionary, ground: float, top: float) -> void:
 	sky_body = String(vis.get("sky_body", sky_body))
 	var fog := Color(String(vis.get("fog", "#3e5878")))
 	var layers: Array = vis.get("layers", [])
+	_sky_scale = sky_scale(layers)
 	for i in layers.size():
 		var spec: Dictionary = layers[i]
 		var s := float(spec.get("scale", 0.5))
@@ -321,7 +322,7 @@ const TILE_SHADER: String = "res://assets/shaders/backdrop_tile.gdshader"
 
 ## Material of one tile look: the А-2 grade plus mirroring with the feathered
 ## seam kept on the left (backdrop_tile.gdshader). Null when the shader is missing.
-func _tile_mat(flip: bool, feather: float, scroll: float = 0.5, spec: Dictionary = {}) -> ShaderMaterial:
+func _tile_mat(flip: bool, feather: float, scroll: float = 0.5, spec: Dictionary = {}, fade_right: float = 0.0) -> ShaderMaterial:
 	if not ResourceLoader.exists(TILE_SHADER):
 		return null
 	var m := ShaderMaterial.new()
@@ -334,6 +335,7 @@ func _tile_mat(flip: bool, feather: float, scroll: float = 0.5, spec: Dictionary
 	_haze(m, g, scroll)
 	m.set_shader_parameter("flip", flip)
 	m.set_shader_parameter("feather", feather)
+	m.set_shader_parameter("fade_right", fade_right)
 	return m
 
 ## A layer made of several painted images (AI art "tex_list"): laid edge to edge
@@ -364,8 +366,12 @@ func _variants(par: Parallax2D, holder: Node2D, spec: Dictionary, paths: Array, 
 	var looks := tile_looks(texs.size(), count, layer_i + 3, mirror)
 	var feather := float(spec.get("tex_overlap", 0.0)) / maxf(float((texs[0] as Texture2D).get_width()), 1.0)
 	var mats: Array = [null, null]
-	if mirror:
-		mats = [_tile_mat(false, feather, par.scroll_scale.x, spec), _tile_mat(true, feather, par.scroll_scale.x, spec)]
+	# Bug 19 (location bugs 2026-12-08): a layer with see-through parts fades
+	# its tiles' right edges too, so a trunk cut by the art's border never ends
+	# in a hard line where the next tile is clear. Opaque sky layers keep theirs.
+	var fade_r := right_fade(spec, feather)
+	if mirror or fade_r > 0.0:
+		mats = [_tile_mat(false, feather, par.scroll_scale.x, spec, fade_r), _tile_mat(true, feather, par.scroll_scale.x, spec, fade_r)]
 	var x := -ov - tw
 	for j in count:
 		var tex: Texture2D = texs[looks[j].x]
@@ -380,6 +386,14 @@ func _variants(par: Parallax2D, holder: Node2D, spec: Dictionary, paths: Array, 
 		holder.add_child(spr)
 		_caps(holder, spr, spec)
 		x += float(tex.get_width()) * k - ov
+
+## Share of a tile's width its right edge fades over (backdrop_tile.gdshader
+## fade_right): the layer's "fade_right" when set, else its left feather for a
+## layer with see-through parts, 0 for the opaque "sky" layer. Pure (tested).
+static func right_fade(spec: Dictionary, feather: float) -> float:
+	if spec.has("fade_right"):
+		return clampf(float(spec.fade_right), 0.0, 0.5)
+	return 0.0 if String(spec.get("kind", "")) == "sky" else clampf(feather, 0.0, 0.5)
 
 ## Width of a level the layers must cover (set before build; 0 = one room).
 var level_width: float = 0.0
@@ -433,15 +447,33 @@ static func sky_body_spec(spec: Dictionary, body: String, sun_defaults: Dictiona
 			return out
 	return spec
 
+## Horizontal scroll of the "sky" layer the moon hangs in (set by build).
+var _sky_scale: float = 0.12
+
+## Scroll of the first "sky" layer of `layers`, else the slowest painted one
+## (0.12 without any). Pure (tested).
+static func sky_scale(layers: Array) -> float:
+	var slow := INF
+	for l: Variant in layers:
+		if not (l is Dictionary):
+			continue
+		var d: Dictionary = l
+		if String(d.get("kind", "")) == "sky":
+			return float(d.get("scale", 0.12))
+		if String(d.get("kind", "")) != "moon":
+			slow = minf(slow, float(d.get("scale", 0.5)))
+	return 0.12 if slow == INF else slow
+
 func _moon(par: Parallax2D, holder: Node2D, spec: Dictionary, ground: float) -> bool:
 	spec = sky_body_spec(spec, sky_body, Tune.table("visuals").get("sun", {}))
 	var path := String(spec.get("tex", ""))
 	if path == "" or not ResourceLoader.exists(path):
 		return false
 	par.repeat_size = Vector2.ZERO
-	# The moon holds its place on screen up and down too (no softened vertical
-	# parallax), so a high or low camera never loses it.
-	par.scroll_scale.y = par.scroll_scale.x
+	# Bug 2 (location bugs 2026-12-08): the moon / sun moves up and down with
+	# the sky painting behind it. Held still on screen (the old scroll y = x)
+	# it slid against the clouds at every jump, as if it jumped with the hero.
+	par.scroll_scale.y = lerpf(_sky_scale, 1.0, Y_SOFT)
 	var cref := Vector2(HALF_VIEW.x, ground + CAM_REF_DY)
 	holder.position = -(cref - HALF_VIEW) * (Vector2.ONE - par.scroll_scale)
 	var tex := load(path) as Texture2D

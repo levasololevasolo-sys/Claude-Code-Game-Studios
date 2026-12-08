@@ -52,11 +52,22 @@ var _mark_tex: Texture2D
 var _hook_tex: Texture2D
 var _bar: StaticBody2D
 var _bridge: StaticBody2D
+## The prompt over the seal, drawn above the terrain (Chest.TAG_Z): the seal
+## itself sits behind the rock (z -2), and its prompt used to vanish into the
+## wall next to it (bug 6, location bugs 2026-12-08).
+var _tag: Node2D
 var _pull_from: Vector2 = Vector2.ZERO
 var _built: int = 0
 
 func _ready() -> void:
 	z_index = -2
+	if _tag == null:
+		_tag = Node2D.new()
+		_tag.name = "Tag"
+		_tag.z_as_relative = false
+		_tag.z_index = Chest.TAG_Z
+		_tag.draw.connect(_draw_tag)
+		add_child(_tag)
 	for k: String in ["up", "down"]:  # loaded here, not in _draw (would stay blank)
 		var pth := LEVER_ART % k
 		if ResourceLoader.exists(pth):
@@ -279,10 +290,17 @@ func _draw() -> void:
 		draw_texture_rect(_mark_tex, Rect2(s - Vector2(16, 16), Vector2(32, 32)), false, Color(1, 1, 1, clampf(a * 1.3, 0.0, 1.0) * (0.7 + 0.3 * pulse)))
 	else:
 		PaintFx.colored_polygon(self, PackedVector2Array([s + Vector2(0, -14), s + Vector2(10, 0), s + Vector2(0, 14), s + Vector2(-10, 0)]), Color(c, a * (0.6 + 0.4 * pulse)))
-	if near:
-		var txt := prompt()
-		if txt != "":
-			WorldText.glow(self, Vector2(-220, -90), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 440, UiFont.px(18), Color(1, 0.95, 0.82, 0.95))
+	if _tag:
+		_tag.queue_redraw()
+
+## The prompt (on _tag, over the terrain). WorldText.glow wraps a long one
+## upward instead of cutting it (bug 4).
+func _draw_tag() -> void:
+	if not near:
+		return
+	var txt := prompt()
+	if txt != "":
+		WorldText.glow(_tag, Vector2(-220, -90), Loc.t(txt), HORIZONTAL_ALIGNMENT_CENTER, 440, UiFont.px(18), Color(1, 0.95, 0.82, 0.95))
 
 ## The barrier as vertical runs of X cells (local px rects), one per column run.
 func bar_columns() -> Array[Rect2]:

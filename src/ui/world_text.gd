@@ -82,9 +82,67 @@ const HALO_A: Array[float] = [0.07, 0.10, 0.16]
 ## Light text with an ink outline and a warm halo at baseline `pos` (the same
 ## arguments as CanvasItem.draw_string; `fs` is the final px size, UiFont.px).
 ## `a` fades the whole label; `halo` scales the warm glow (0 = outline only).
+## A text wider than `width` (> 0) is wrapped at word breaks instead of cut
+## (bug 4, location bugs 2026-12-08: «Око не спит» lost its end): the extra
+## lines stack upward, so the last line keeps baseline `pos` and the label
+## never reaches down into the floor it stands over. A centred label in a
+## level also keeps inside the open air of its row (bug 6: «Зарок…» ran on
+## over the rock wall): it is narrowed to the gap and slid off the walls.
 static func glow(ci: CanvasItem, pos: Vector2, text: String, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT, width: float = -1.0, fs: int = 16, fill: Color = FILL, a: float = 1.0, halo: float = 1.0) -> void:
 	if text == "" or a <= 0.0:
 		return
+	if width > 0.0 and align == HORIZONTAL_ALIGNMENT_CENTER:
+		var fit := fit_in_room(ci, pos, width, size_of(text, fs).x)
+		pos = Vector2(fit.x, pos.y)
+		width = fit.y
+	if width > 0.0:
+		var lines := wrap_lines(text, width, func(t: String) -> float: return size_of(t, fs).x)
+		if lines.size() > 1:
+			var lh := font().get_height(fs)
+			for i in lines.size():
+				_glow_line(ci, pos - Vector2(0, lh * (lines.size() - 1 - i)), lines[i], align, -1.0 if align == HORIZONTAL_ALIGNMENT_LEFT else width, fs, fill, a, halo)
+			return
+	_glow_line(ci, pos, text, align, width, fs, fill, a, halo)
+
+## Edge margin kept between a label and the rock, px.
+const ROOM_MARGIN: float = 14.0
+## A gap narrower than this is no place for a label: it is left as it is.
+const ROOM_MIN_W: float = 160.0
+
+## [pos.x, width] of a centred label (box pos.x .. pos.x + width, text
+## `text_w` px wide) moved inside the open span of its row in the live level
+## (LevelRoom.open_span). Unchanged outside a level or in a narrow gap.
+static func fit_in_room(ci: CanvasItem, pos: Vector2, width: float, text_w: float) -> Vector2:
+	if ci == null or not ci.is_inside_tree():
+		return Vector2(pos.x, width)
+	var lr := ci.get_tree().get_first_node_in_group(LevelRoom.GROUP) as LevelRoom
+	if lr == null:
+		return Vector2(pos.x, width)
+	var xf := lr.get_global_transform().affine_inverse() * ci.get_global_transform()
+	var k := absf(xf.get_scale().x)
+	if k <= 0.0:
+		return Vector2(pos.x, width)
+	var mid := xf * (pos + Vector2(width * 0.5, 0.0))
+	var span := lr.open_span(mid)
+	var box := fit_box(mid.x, width * k, minf(text_w, width) * k, span, ROOM_MARGIN, ROOM_MIN_W)
+	return Vector2(pos.x + (box.x - mid.x) / k - (box.y / k - width) * 0.5, box.y / k)
+
+## Centre and width (level px) of a centred label box: centre `cx`, box `w`
+## wide, the text in it `tw` wide, kept inside `span` (x0, x1) less `margin` a
+## side. The box narrows to the gap (its text then wraps), the centre slides
+## so the text clears both walls. A span narrower than `min_w` (or ZERO)
+## leaves it. Pure (tested).
+static func fit_box(cx: float, w: float, tw: float, span: Vector2, margin: float, min_w: float) -> Vector2:
+	var x0 := span.x + margin
+	var x1 := span.y - margin
+	if x1 - x0 < min_w:
+		return Vector2(cx, w)
+	var nw := minf(w, x1 - x0)
+	var half := minf(tw, nw) * 0.5
+	return Vector2(clampf(cx, x0 + half, x1 - half), nw)
+
+## One line of glow() (no wrap, no fit).
+static func _glow_line(ci: CanvasItem, pos: Vector2, text: String, align: HorizontalAlignment, width: float, fs: int, fill: Color, a: float, halo: float) -> void:
 	var f := font()
 	var o := OUTLINES
 	var fa := fill.a * a
@@ -93,6 +151,23 @@ static func glow(ci: CanvasItem, pos: Vector2, text: String, align: HorizontalAl
 			ci.draw_string_outline(f, pos, text, align, width, fs, o[k], Color(GLOW, HALO_A[k] * halo * fa))
 	ci.draw_string_outline(f, pos, text, align, width, fs, o[3], Color(INK, fa))
 	ci.draw_string(f, pos, text, align, width, fs, Color(fill, fa))
+
+## Lines of `text` (split at spaces; explicit newlines kept) each no wider
+## than `width` by `measure` (text -> px), a single word wider than that alone
+## on its line. Pure (tested).
+static func wrap_lines(text: String, width: float, measure: Callable) -> PackedStringArray:
+	var out := PackedStringArray()
+	for para: String in text.split("\n"):
+		var line := ""
+		for word: String in para.split(" ", false):
+			var cand := word if line == "" else line + " " + word
+			if line != "" and float(measure.call(cand)) > width:
+				out.append(line)
+				line = word
+			else:
+				line = cand
+		out.append(line)
+	return out
 
 ## Multi-line glow() of `text` wrapped to `width` (top line baseline at `pos`).
 static func glow_multiline(ci: CanvasItem, pos: Vector2, text: String, align: HorizontalAlignment, width: float, fs: int, fill: Color = FILL, a: float = 1.0, halo: float = 1.0) -> void:

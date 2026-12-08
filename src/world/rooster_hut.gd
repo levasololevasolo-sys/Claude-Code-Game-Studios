@@ -177,7 +177,7 @@ static func door_dx_of(w: float, door: float) -> float:
 func _load_facade() -> void:
 	_vane = load(VANE_ART) as Texture2D if ResourceLoader.exists(VANE_ART) else null
 	var tier := world.tier if world else 1
-	var lib := String((Tune.table("locations").get(str(tier), {}) as Dictionary).get("lib", "swamp"))
+	var lib := String(RunRoute.row(tier).get("lib", "swamp"))  # bug 3: the route's location, not tier N
 	var d := IzbaHouse.load_data()
 	var key := String(((d.get("look", {}) as Dictionary).get("loc_art", {}) as Dictionary).get(lib.substr(0, 2), "swamp/facade"))
 	_facade_row = d.get(key, {})
