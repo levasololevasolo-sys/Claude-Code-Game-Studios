@@ -58,7 +58,8 @@ func build_level(l: Dictionary) -> void:
 		for c: Vector2i in (ramps[i] as Dictionary).cells:
 			ramp_cells[c] = i
 	layout = { "w": cols * cell, "h": rows * cell, "plats": plats, "packs": [], "solids": solids, "top": 0.0, "portal": false, "level": true,
-		"surfaces": off_ramps(surfaces(grid), ramp_cells, cell) }
+		"surfaces": off_ramps(surfaces(grid), ramp_cells, cell),
+		"ground": off_ramps(surfaces(grid, cell, true), ramp_cells, cell) }
 	var body := StaticBody2D.new()
 	body.collision_layer = 1
 	for r: Rect2 in solids:
@@ -282,7 +283,11 @@ func merged_rects(chars: String) -> Array:
 ## world px for each run of `#` or one-way cells whose cell above is open air
 ## (not solid, not a platform, not bog water or thorns). The VFX grass and lamps
 ## stand only on these, so they never float or sit inside rock. Pure (tested).
-static func surfaces(g: PackedStringArray, c: float = 40.0) -> Array:
+##
+## `ground_only`: only ground a thing can grow from (VFX lamps and grass): `#`
+## cells under open air, never a one-way plank, an izba roof (`r`) or a house's
+## floor (owner bug 2026-12-08: a glowing stump grew on an izba's ridge).
+static func surfaces(g: PackedStringArray, c: float = 40.0, ground_only: bool = false) -> Array:
 	var out: Array = []
 	for y in range(1, g.size()):
 		var line := g[y]
@@ -290,16 +295,18 @@ static func surfaces(g: PackedStringArray, c: float = 40.0) -> Array:
 		var x := 0
 		var n := mini(line.length(), up.length())
 		while x < n:
-			if _floor_cell(line[x], up[x]):
+			if _floor_cell(line[x], up[x], ground_only):
 				var x0 := x
-				while x < n and _floor_cell(line[x], up[x]):
+				while x < n and _floor_cell(line[x], up[x], ground_only):
 					x += 1
 				out.append(Vector3(x0 * c, x * c, y * c))
 			else:
 				x += 1
 	return out
 
-static func _floor_cell(ch: String, above: String) -> bool:
+static func _floor_cell(ch: String, above: String, ground_only: bool = false) -> bool:
+	if ground_only and (ch != "#" or above == "h" or above == "d"):
+		return false
 	return (ch == "#" or _oneway(ch)) and not (above == "#" or _oneway(above) or above == "~" or above == "^" or above == "f" or above == "R" or above == "Q")
 
 static func _oneway(ch: String) -> bool:
