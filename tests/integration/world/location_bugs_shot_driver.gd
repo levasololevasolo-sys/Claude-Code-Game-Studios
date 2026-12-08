@@ -321,6 +321,13 @@ func _outdoor_shot(tier: int, lib: String, ch: Chest, hs: Array) -> void:
 			stand = q
 			break
 	_check(stand != ch.position, "%s: floor for the hero beside the chest" % lib)
+	# nothing stands over the chest: no glow lamp, no bush, no hint prop
+	var vf: Vfx = _w.atmosphere.vfx if _w.atmosphere else null
+	_check(vf != null and vf.lamps != null, "%s: the location's lamps are built" % lib)
+	if vf != null and vf.lamps != null:
+		for la: Vector2 in vf.lamps.at:
+			_check(not (absf(la.y - ch.position.y) <= 20.0 and absf(la.x - ch.position.x) < VfxLamps.KEEP_OFF),
+				"%s: no lamp at %s over the chest" % [lib, str(la)])
 	await _put(stand)
 	await _frames(30)
 	await _shot("redraw-%s.png" % lib)

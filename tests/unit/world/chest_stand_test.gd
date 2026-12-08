@@ -85,3 +85,38 @@ func test_a_ledge_end_a_porch_and_an_unbound_house_spot_are_refused() -> void:
 		if found.overhang and found.not_in_house:
 			break
 	assert_bool(found.overhang and found.not_in_house).is_true()
+
+## Owner bug 2026-12-08 (2): in a cave the chest seemed to hang over the
+## ground: its halo lit the floor's top under it. Every glow is cut at the
+## floor line.
+func test_a_chest_glow_stops_at_the_floor_line() -> void:
+	# a halo centred over the chest, big enough to reach under the floor
+	var pts := Chest.dome_points(Vector2(0, -26), 60.0)
+	assert_int(pts.size()).is_greater(3)
+	var lowest := -INF
+	for q: Vector2 in pts:
+		lowest = maxf(lowest, q.y)
+	assert_float(lowest).is_equal(0.0)
+	# a disc wholly under the floor draws nothing
+	assert_int(Chest.dome_points(Vector2(0, 50), 20.0).size()).is_equal(0)
+
+## Owner bug 2026-12-08 (2): a berry bush and a hint stump stood over a chest.
+## No floor prop of the room features (hints, curios, an overgrown room's
+## floor) lands within two cells of a chest, over 40 levels.
+func test_no_floor_prop_stands_on_a_chest() -> void:
+	var tbl := Tune.table(RoomMutators.TABLE)
+	var props := 0
+	for tier in range(1, 6):
+		for s in SEEDS:
+			var l := _level(tier, s)
+			var lseed := int(l.get("seed", s))
+			var spots: Array = []
+			for h: Dictionary in RoomMutators.hints(l, tbl, lseed, {"hint_all": true}):
+				spots.append(h.c)
+			for cu: Dictionary in RoomMutators.curios(l, tbl, lseed):
+				spots.append(cu.c)
+			for c: Variant in spots:
+				props += 1
+				assert_bool(RoomMutators.near_chest(l, c as Vector2i)) \
+					.override_failure_message("tier %d seed %d: a floor prop at %s by a chest" % [tier, s, str(c)]).is_false()
+	assert_int(props).is_greater(20)

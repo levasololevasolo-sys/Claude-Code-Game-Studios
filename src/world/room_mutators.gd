@@ -167,7 +167,8 @@ static func curios(level: Dictionary, tbl: Dictionary, lseed: int, omen: Diction
 	for room: Dictionary in rooms:
 		if res.size() >= want:
 			break
-		var cells := clear_floor_cells(level, int(room.i), int(cfg.get("clear_half", 2)))
+		var cells := clear_floor_cells(level, int(room.i), int(cfg.get("clear_half", 2))).filter(
+			func(c: Vector2i) -> bool: return not near_chest(level, c, int(cfg.get("clear_half", 2)) + 2))
 		if cells.is_empty():
 			continue
 		var mid := Vector2((int(room.x) + int(room.w) * 0.5) * int(level.module_w), (int(room.y) + int(room.h)) * int(level.module_h))
@@ -229,8 +230,27 @@ static func hints(level: Dictionary, tbl: Dictionary, lseed: int, omen: Dictiona
 		var c := Vector2i(c1.x + side * off, c1.y)
 		if c.x < 0 or c.x >= grid[c.y].length() or grid[c.y][c.x] != ".":
 			c = Vector2i(c1.x + side, c1.y)
+		# a hint never stands on a chest: a cell or two farther out, else none
+		var k := off + 1
+		while near_chest(level, c) and k <= off + 3:
+			var n := Vector2i(c1.x + side * k, c1.y)
+			if n.x >= 0 and n.x < grid[n.y].length() and grid[n.y][n.x] == "." and n.y + 1 < grid.size() and grid[n.y + 1][n.x] != ".":
+				c = n
+			k += 1
+		if near_chest(level, c):
+			continue
 		res.append({ "wall": wi, "kind": kind, "c": c, "side": side })
 	return res
+
+## True when floor cell `c` stands within `cells` cells of a chest of `level`
+## on the same floor row (owner bug 2026-12-08: a berry bush and a hint stump
+## stood right over a chest). Floor props keep off a chest. Pure (tested).
+static func near_chest(level: Dictionary, c: Vector2i, cells: int = 2) -> bool:
+	for ch: Dictionary in level.get("chests", []):
+		var cc: Vector2i = ch.c
+		if cc.y == c.y and absi(cc.x - c.x) <= cells:
+			return true
+	return false
 
 ## Tier 2: index in level.chests of the заклятый клад, -1 when none: a plain
 ## (not rich, not vault) chest of a nook room first, else any plain chest;
