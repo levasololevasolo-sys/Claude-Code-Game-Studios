@@ -271,12 +271,14 @@ func _draw() -> void:
 	var col := Color(String(look().get("glow", "#ffffff")))
 	# Chains across the lid while it is shut (guard: until the guard dies).
 	if state in ["", "guarded", "running"]:
+		draw_set_transform(Vector2(0, sink(_fk, h)))  # on the sunk lid (frame_rect)
 		var ink := Color(0.05, 0.04, 0.04, 0.95)
 		for s in [-1.0, 1.0]:
 			var a := Vector2(-w * 0.55, -h * (0.75 if s < 0 else 0.35))
 			var b := Vector2(w * 0.55, -h * (0.35 if s < 0 else 0.75))
 			draw_line(a, b, ink, 6.0)
 			draw_line(a, b, Color(col, 0.9) if kind == TRIAL else Color("#9a8a7a"), 3.0)
+		draw_set_transform(Vector2.ZERO)
 	# The mark over the lid: a skull lock (guard) or Мара's sickle (trial).
 	var c := Vector2(0, -h - 26.0 + sin(_gt * 2.0) * 3.0)
 	draw_circle(c, 15.0, Color(0.03, 0.03, 0.04, 0.85))

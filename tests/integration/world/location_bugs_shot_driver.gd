@@ -238,6 +238,7 @@ func _redraw_shots() -> void:
 		var lib := String((Tune.table("locations").get(str(tier), {}) as Dictionary).get("lib", "?"))
 		var housed: Chest = null
 		var outdoor: Chest = null
+		var caved := false
 		for sd in range(SEED, SEED + 12):
 			await _enter(tier, sd)
 			var lr := _w.level_room
@@ -260,8 +261,12 @@ func _redraw_shots() -> void:
 					outdoor = ch
 			if outdoor != null and sd == SEED:
 				await _outdoor_shot(tier, lib, outdoor, hs)
-			if housed != null:
+			if not caved:
+				caved = await _cave_chest_shot(lib, chests)
+			if housed != null and caved:
 				break
+		if not caved:
+			_note("%s: no cave chest in seeds %d..%d" % [lib, SEED, SEED + 11])
 		if housed == null:
 			_note("%s: no house chest in seeds %d..%d" % [lib, SEED, SEED + 11])
 		else:
@@ -282,6 +287,27 @@ func _redraw_shots() -> void:
 				await _shot("cave-%s.png" % lib)
 			else:
 				_note("no dressed cave room in %s" % lib)
+
+## Owner bug 2026-12-08 (twice): a cave chest touched the ground with one
+## corner. A real chest of an underground room (band != 0), the hero beside it
+## (cave-chest-<lib>.png); false when the level has none.
+func _cave_chest_shot(lib: String, chests: Array[Chest]) -> bool:
+	var lr := _w.level_room
+	for ch in chests:
+		if ch is ChallengeChest or ch.frames_key() == "" or ch.house != null:
+			continue
+		var ri := lr.room_at(ch.position - Vector2(0, 8))
+		if ri < 0 or int((lr.level.rooms[ri] as Dictionary).get("band", 0)) == 0:
+			continue
+		var r := Chest.frame_rect(ch.frames_key(), Tune.f("chest_art_h"))
+		_check(r.end.y > 0.0, "%s: the cave chest is drawn into the floor (%.1f px)" % [lib, r.end.y])
+		ch.queue_redraw()
+		await _put(ch.position + Vector2(-150, -4))
+		_w.cam_follow.center = ch.position + Vector2(-60, -80) if _w.cam_follow else Vector2.ZERO
+		await _frames(6)
+		await _shot("cave-chest-%s.png" % lib)
+		return true
+	return false
 
 ## A real outdoor chest of the level, the hero beside it; in the forest also
 ## the curio and a bomb on spots that pass Chest.stand_problem.
