@@ -335,14 +335,16 @@ func _draw() -> void:
 			sz = tex.get_size() * (closed.get_width() * (h / closed.get_height()) / tex.get_width())
 	var pulse := 0.5 + 0.5 * sin(_gt * 2.6)
 	# Glow under the chest: closed = a soft pulsing halo in the grade colour.
+	# Owner bug 2026-12-08: in a cave the chest seemed to hang over the ground.
+	# Its halo and a light disc under it painted over the floor's top, so the
+	# dark ground line showed a hand lower. Every glow now stops at the floor
+	# line (_dome), and the chest sits on a dark contact shadow.
+	_contact_shadow(sz.x)
 	if not looted:
 		# a soft falloff: stacked discs, faint at the rim
 		for i in 5:
 			var rk := 1.0 - i * 0.17
-			draw_circle(Vector2(0, -sz.y * 0.42), sz.x * (0.82 + 0.06 * pulse) * rk, Color(glow, 0.06 + 0.03 * pulse))
-		draw_set_transform(Vector2(0, -1), 0.0, Vector2(1.0, 0.25))
-		draw_circle(Vector2.ZERO, sz.x * 0.7, Color(glow, 0.32 + 0.12 * pulse))
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			_dome(Vector2(0, -sz.y * 0.42), sz.x * (0.82 + 0.06 * pulse) * rk, Color(glow, 0.06 + 0.03 * pulse))
 		_sparks(sz, glow, int(lk.get("rays", 6)) / 2)
 	else:
 		_flash(sz, glow, int(lk.get("rays", 6)))
@@ -397,6 +399,33 @@ func _squash() -> Vector2:
 	return Vector2(1.0 - 0.12 * k, 1.0 + 0.16 * k)
 
 ## Closed chest: a few sparks rising off the lid.
+## A disc at `c` of radius `r` cut at the floor line (local y 0): a glow
+## never lightens the ground the chest stands on.
+func _dome(c: Vector2, r: float, col: Color) -> void:
+	var pts := dome_points(c, r)
+	if pts.size() >= 3:
+		draw_colored_polygon(pts, col)
+
+## Outline of a disc at `c`, radius `r`, with every point under the floor line
+## (y > 0) raised onto it; [] when the disc lies under the floor. Pure (tested).
+static func dome_points(c: Vector2, r: float, n: int = 40) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	if c.y - r >= 0.0:
+		return out
+	for i in n:
+		var a := TAU * i / n
+		var q := c + Vector2(cos(a), sin(a)) * r
+		out.append(Vector2(q.x, minf(q.y, 0.0)))
+	return out
+
+## A dark soft shadow where the chest meets the floor, `w` px wide.
+func _contact_shadow(w: float) -> void:
+	for i in 3:
+		var k := 1.0 - i * 0.25
+		draw_set_transform(Vector2(0, 1), 0.0, Vector2(1.0, 0.18))
+		draw_circle(Vector2.ZERO, w * 0.5 * k, Color(0, 0, 0, 0.16))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
 func _sparks(sz: Vector2, col: Color, n: int) -> void:
 	for i in maxi(n, 2):
 		var ph := fmod(_gt * 0.55 + i * 0.37, 1.0)
@@ -420,10 +449,10 @@ func _flash(sz: Vector2, col: Color, rays: int) -> void:
 			var nrm := Vector2(-d.y, d.x) * (7.0 + 5.0 * k)
 			draw_polygon(PackedVector2Array([c0, c0 + d * l + nrm, c0 + d * l - nrm]),
 				PackedColorArray([Color(col.lightened(0.5), 0.55 * k), Color(col, 0.0), Color(col, 0.0)]))
-		draw_circle(c0, 34.0 + 60.0 * (1.0 - k), Color(col.lightened(0.4), 0.45 * k))
-		draw_circle(c0, 16.0 + 10.0 * k, Color(1, 1, 0.92, 0.8 * k))
+		_dome(c0, 34.0 + 60.0 * (1.0 - k), Color(col.lightened(0.4), 0.45 * k))
+		_dome(c0, 16.0 + 10.0 * k, Color(1, 1, 0.92, 0.8 * k))
 	var go := float(_anim.get("glow_open_t", 2.5))
 	if ft < go:
-		draw_circle(c0, sz.x * 0.55, Color(col, 0.18 * (1.0 - ft / go) + 0.06))
+		_dome(c0, sz.x * 0.55, Color(col, 0.18 * (1.0 - ft / go) + 0.06))
 	else:
-		draw_circle(c0, sz.x * 0.5, Color(col, 0.06))
+		_dome(c0, sz.x * 0.5, Color(col, 0.06))

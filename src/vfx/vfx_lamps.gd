@@ -29,6 +29,10 @@ var view: Rect2 = Rect2(-1e6, -1e6, 2e6, 2e6)
 var lamp_far: float = 1800.0
 ## Lamp feet positions.
 var at: Array[Vector2] = []
+## Feet of the level's chests: a lamp keeps KEEP_OFF px off them (owner bug
+## 2026-12-08: a glow stump stood right over a cave chest).
+var keep_off: Array[Vector2] = []
+const KEEP_OFF: float = 110.0
 var _t: float = 0.0
 var _glow: Node2D
 ## The painted lamp of this kind and its flame / glow sheet (null = drawn).
@@ -91,9 +95,29 @@ func _build_on_surfaces(surfaces: Array) -> void:
 		if walked >= every:
 			walked = 0.0
 			k += 1
-			var px := lerpf(sf.x + 60.0, sf.y - 60.0, Room._h(k, 31))
+			var px := clear_x(lerpf(sf.x + 60.0, sf.y - 60.0, Room._h(k, 31)), sf, keep_off)
 			if px > SPAWN_CLEAR:
 				at.append(Vector2(px, sf.z))
+
+## Lamp x `px` on floor top `sf` (x0, x1, y) moved KEEP_OFF px clear of every
+## chest foot in `chests` on that floor, to whichever side still fits the
+## floor; -1 when neither does. Pure (tested).
+static func clear_x(px: float, sf: Vector3, chests: Array[Vector2]) -> float:
+	if _free_x(px, sf, chests):
+		return px
+	# the nearest spot of the floor clear of every chest, KEEP_OFF steps out
+	for k in range(1, 6):
+		for side: float in [-1.0, 1.0]:
+			var nx := px + side * KEEP_OFF * 0.5 * k
+			if nx >= sf.x + 40.0 and nx <= sf.y - 40.0 and _free_x(nx, sf, chests):
+				return nx
+	return -1.0
+
+static func _free_x(px: float, sf: Vector3, chests: Array[Vector2]) -> bool:
+	for c: Vector2 in chests:
+		if absf(c.y - sf.z) <= 20.0 and absf(c.x - px) < KEEP_OFF:
+			return false
+	return true
 
 ## Flicker factor of lamp i at time t, around 1.
 func flick(i: int) -> float:

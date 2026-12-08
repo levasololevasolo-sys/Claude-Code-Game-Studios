@@ -108,6 +108,12 @@ func _ready() -> void:
 		if w.has("lamps"):
 			lamps = VfxLamps.new()
 			lamps.spec = w.lamps
+			if world.room is LevelRoom:
+				var lr := world.room as LevelRoom
+				for ch: Dictionary in lr.level.get("chests", []):
+					var cf := lr.cell_floor(ch.c)
+					cf.y = Chest.floor_y(cf, lr)
+					lamps.keep_off.append(cf)
 			lamps.build(layout, Tune.f("ground_y"))
 			add_child(lamps)
 	_make_vignette()

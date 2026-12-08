@@ -115,7 +115,8 @@ func _build_art() -> void:
 					lr.grid[c.y] = row.substr(0, c.x) + "~" + row.substr(c.x + 1)
 				item.runs = _runs(cells)
 			"overgrown", "collapse":
-				var fl := RoomMutators.floor_cells(level, ri)
+				# no bush or tuft over a chest (owner bug 2026-12-08)
+				var fl := RoomMutators.floor_cells(level, ri).filter(func(c: Vector2i) -> bool: return not RoomMutators.near_chest(level, c))
 				var n := int(_mut(id).get("vines", 7)) if id == "overgrown" else 6
 				for k in n:
 					var x := _rng.randf_range(rc.position.x + cell * 2, rc.end.x - cell * 2)
