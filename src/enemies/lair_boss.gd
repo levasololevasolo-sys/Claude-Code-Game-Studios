@@ -81,6 +81,8 @@ var cache: FinisherCache
 var weak_from: int = 0
 var trophy_name: String = ""
 var trophy_colour: Color = Color.WHITE
+## mini_bosses.json trophy.icon of the trophy above (its painted badge).
+var trophy_icon: String = ""
 ## БС-2: the phase arena behind the fight (BossArena), null without "phases".
 var arena: BossArena
 var _fx: Node2D
@@ -1157,7 +1159,7 @@ func bar_info() -> Dictionary:
 	# CD-5 / SD-02: the «Слабость:» line is gone (glyphs in light instead).
 	var weak := ""
 	return { "name": ttl, "weak": weak, "colour": bar_c, "marks": stats.get("phase_marks", []),
-		"hp_k": maxf(hp, 0.0) / maxf(max_hp, 1.0), "trophy": trophy_name, "trophy_colour": trophy_colour, "art": "boss" }
+		"hp_k": maxf(hp, 0.0) / maxf(max_hp, 1.0), "trophy": trophy_name, "trophy_colour": trophy_colour, "trophy_icon": trophy_icon, "art": "boss" }
 
 ## World point the line bubble points at: just over the head.
 func bubble_anchor() -> Vector2:

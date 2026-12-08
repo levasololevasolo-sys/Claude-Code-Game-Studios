@@ -436,6 +436,10 @@ func _ready() -> void:
 			var rfc: Node = (load("res://tests/integration/run/room_frame_check_driver.gd") as GDScript).new()
 			rfc.set("out_dir", a.trim_prefix("--room-frame-check="))
 			add_child(rfc)
+		elif a.begins_with("--texture-audit-shots="):  # texture audit 2026-12-08: Midjourney art for the stand-ins
+			var tas: Node = (load("res://tests/integration/world/texture_audit_shot_driver.gd") as GDScript).new()
+			tas.set("out_dir", a.trim_prefix("--texture-audit-shots="))
+			add_child(tas)
 		elif a.begins_with("--location-bugs-shots="):  # evidence of the location bug fixes 2026-12-08
 			var lbs: Node = (load("res://tests/integration/world/location_bugs_shot_driver.gd") as GDScript).new()
 			lbs.set("out_dir", a.trim_prefix("--location-bugs-shots="))

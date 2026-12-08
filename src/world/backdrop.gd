@@ -260,17 +260,56 @@ func _caps(holder: Node2D, spr: Sprite2D, spec: Dictionary) -> void:
 		if ext <= 0.0:
 			continue
 		var cap := Sprite2D.new()
-		cap.texture = tex
 		cap.centered = false
-		cap.region_enabled = true
-		var ry := 0.0 if side == 0 else float(tex.get_height()) - 2.0
-		cap.region_rect = Rect2(0.0, ry, tex.get_width(), 2.0)
-		cap.scale = Vector2(k, ext / 2.0)
+		if side == 1:
+			# texture audit 2026-12-08: the bottom row stretched 900 px down read as
+			# bright vertical streaks under raised floors (Калинов мост, Бор). The
+			# body below the image is now that row's mean colour going darker.
+			cap.texture = _below_fill(tex)
+			cap.scale = Vector2(k * tex.get_width() / 4.0, ext / 64.0)
+		else:
+			cap.texture = tex
+			cap.region_enabled = true
+			cap.region_rect = Rect2(0.0, 0.0, tex.get_width(), 2.0)
+			cap.scale = Vector2(k, ext / 2.0)
 		cap.texture_filter = spr.texture_filter
 		cap.modulate = spr.modulate
 		cap.material = spr.material
 		cap.position = spr.position - Vector2(0.0, ext) if side == 0 else spr.position + Vector2(0.0, tex.get_height() * k)
 		holder.add_child(cap)
+
+static var _fills: Dictionary = {}
+
+## 4x64 vertical gradient below `tex`: the mean colour (and alpha) of its
+## bottom 4 rows at the top, 35 % darker at the bottom. Cached per texture.
+static func _below_fill(tex: Texture2D) -> Texture2D:
+	if _fills.has(tex):
+		return _fills[tex]
+	var img := tex.get_image()
+	var col := Color(0, 0, 0, 0)
+	if img != null:
+		if img.is_compressed():
+			img.decompress()
+		var n := 0
+		var acc := Color(0, 0, 0, 0)
+		for y in range(maxi(img.get_height() - 4, 0), img.get_height()):
+			for x in range(0, img.get_width(), 4):
+				var c := img.get_pixel(x, y)
+				acc += Color(c.r * c.a, c.g * c.a, c.b * c.a, c.a)
+				n += 1
+		if n > 0 and acc.a > 0.0:
+			col = Color(acc.r / acc.a, acc.g / acc.a, acc.b / acc.a, acc.a / n)
+	var g := Gradient.new()
+	g.set_color(0, col)
+	g.set_color(1, Color(col.darkened(0.35), col.a))
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.width = 4
+	gt.height = 64
+	gt.fill_from = Vector2(0, 0)
+	gt.fill_to = Vector2(0, 1)
+	_fills[tex] = gt
+	return gt
 
 ## Paths of `list` that exist as resources.
 static func _existing(list: Variant) -> Array:

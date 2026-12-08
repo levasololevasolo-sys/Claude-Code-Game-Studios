@@ -18,6 +18,9 @@ var earth: Dictionary = {}
 
 
 func _ready() -> void:
+	if mode == "room":
+		_scree_pick(0)  # loaded here: first loaded inside _draw() a texture stays blank
+		_water_tex()
 	if edge.is_empty() and not earth.is_empty():
 		edge = edge_set(earth)
 	super._ready()
@@ -439,6 +442,15 @@ func _cliff_dress(f: Dictionary, c: float, s: int) -> void:
 	var foot := Vector2i(int(f.x) + side, int(f.y1))
 	if tall >= 2 and lr.solid(foot) and not lr.solid(foot - Vector2i(0, 1)):
 		var fy := int(f.y1) * c
+		var scree := _scree_pick(s)
+		if scree != null:
+			# texture audit 2026-12-08: the grey discs read as a stub; a painted
+			# heap of the location's stones (level_backdrop.json scree_tex)
+			var sw := (40.0 + minf(tall, 5) * 14.0) * float(earth.get("scree_scale", 1.0))
+			var sh := sw * scree.get_height() / float(scree.get_width())
+			var x0 := fx - side * sw * 0.12
+			draw_texture_rect(scree, Rect2(Vector2(x0, fy - sh + 3.0), Vector2(sw * side, sh)), false)
+			return
 		var stone := _c("solid", "#2a3530").lightened(0.18)
 		var w := 26.0 + minf(tall, 5) * 8.0
 		var hgt := 8.0 + minf(tall, 5) * 4.0
@@ -447,6 +459,32 @@ func _cliff_dress(f: Dictionary, c: float, s: int) -> void:
 			var px := fx + side * (4.0 + _h(s + i, 41) * w * 0.85)
 			var r := 3.0 + _h(s + i, 42) * 5.0
 			draw_circle(Vector2(px, fy - r * 0.6), r, stone.lerp(Color(0.5, 0.5, 0.45), _h(s + i, 43) * 0.3))
+
+var _screes: Array[Texture2D] = []
+var _screes_read: bool = false
+
+## One painted scree heap of this location (level_backdrop.json "scree_tex"),
+## picked by seed `s`; null when the location has none (the drawn discs).
+func _scree_pick(s: int) -> Texture2D:
+	if not _screes_read:
+		_screes_read = true
+		for p: Variant in earth.get("scree_tex", []):
+			var t := _load_tex(String(p))
+			if t != null:
+				_screes.append(t)
+	if _screes.is_empty():
+		return null
+	return _screes[absi(s * 7 + 3) % _screes.size()]
+
+var _wt: Texture2D
+var _wt_read: bool = false
+
+## The painted water of this location (level_backdrop.json "water_tex"), null = drawn.
+func _water_tex() -> Texture2D:
+	if not _wt_read:
+		_wt_read = true
+		_wt = _load_tex(String(earth.get("water_tex", "")))
+	return _wt
 
 ## Dark lip and hanging roots under an overhang at height y.
 func _lip(x0: float, x1: float, y: float, s: int) -> void:
@@ -462,6 +500,21 @@ func _lip(x0: float, x1: float, y: float, s: int) -> void:
 ## Standing water in a hollow `r` (its top at the rim, a few px under the
 ## banks): owner 2026-12-01, the old near-black fill read as an empty dip.
 func _water(r: Rect2, s: int) -> void:
+	var wt := _water_tex()
+	if wt != null:
+		# texture audit 2026-12-08: painted bog water (level_backdrop.json
+		# water_tex, tinted by water_mod) instead of the flat teal box
+		var k := r.size.y / float(wt.get_height())
+		var tw := wt.get_width() * k
+		var mod := Color(String(earth.get("water_mod", "#ffffff")))
+		var x := r.position.x - fposmod(r.position.x, tw)
+		while x < r.end.x:
+			var x0 := maxf(x, r.position.x)
+			var x1 := minf(x + tw, r.end.x)
+			draw_texture_rect_region(wt, Rect2(x0, r.position.y - 4.0, x1 - x0, r.size.y + 4.0),
+				Rect2((x0 - x) / k, 0.0, (x1 - x0) / k, wt.get_height()), mod)
+			x += tw
+		return
 	draw_rect(r, Color("#1f5a52", 0.78))
 	draw_rect(Rect2(r.position + Vector2(0, r.size.y * 0.55), Vector2(r.size.x, r.size.y * 0.45)), Color("#0f2e2a", 0.5))
 	draw_rect(Rect2(r.position, Vector2(r.size.x, 3.0)), Color("#9fd6c0", 0.75))
