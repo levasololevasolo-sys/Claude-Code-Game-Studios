@@ -64,7 +64,8 @@ func _ready() -> void:
 ## not at the hero spawn and not at the room's far edge.
 func build(layout: Dictionary, ground: float) -> void:
 	if layout.has("surfaces"):
-		_build_on_surfaces(layout.surfaces)
+		# growing things (the rotlight stump) and lamps stand on ground only
+		_build_on_surfaces(layout.get("ground", layout.surfaces))
 		return
 	var w := float(layout.get("w", 2000.0))
 	var every := float(spec.get("every", 1000.0))

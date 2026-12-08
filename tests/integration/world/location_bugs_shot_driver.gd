@@ -382,6 +382,19 @@ func _roof_checks() -> void:
 			continue
 		var line := h.roof_line
 		var p := _w.player
+		# owner bug 2026-12-08: a glowing stump grew on an izba ridge. Nothing
+		# that grows (lamps, grass) stands on the house, its roof or its floor.
+		var box := h.facade_rect().grow(-6.0)
+		var vf: Vfx = _w.atmosphere.vfx if _w.atmosphere else null
+		if vf != null and vf.lamps != null:
+			for la: Vector2 in vf.lamps.at:
+				_check(not box.has_point(la - Vector2(0, 2)), "%s: no lamp at %s grows on the izba" % [lib, str(la)])
+		if vf != null and vf.grass != null:
+			var on := 0
+			for i in vf.grass.x.size():
+				if box.has_point(Vector2(vf.grass.x[i], vf.grass.y[i] - 3.0)):
+					on += 1
+			_check(on == 0, "%s: no grass grows on the izba (%d tufts)" % [lib, on])
 		# 1. dropped over the left slope, a third of the way up
 		var a := line[0]
 		var b := line[1]

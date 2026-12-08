@@ -73,7 +73,8 @@ func build(layout: Dictionary, ground: float) -> void:
 	var cuts: Array = []
 	if layout.has("surfaces"):
 		# A whole level (LevelRoom): only the open floor tops, no ground line.
-		for sf: Vector3 in layout.surfaces:
+		# grass grows on ground only: no roof, plank or house floor
+		for sf: Vector3 in layout.get("ground", layout.surfaces):
 			spans.append(Vector3(sf.x + 4.0, sf.y - 4.0, sf.z))
 		ground = -1e9
 	for r: Rect2 in ([] if layout.has("surfaces") else layout.get("solids", [])):
