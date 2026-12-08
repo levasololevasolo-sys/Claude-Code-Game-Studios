@@ -45,6 +45,7 @@ func take(i: int) -> void:
 
 func _ready() -> void:
 	add_to_group(UiState.HINT_GROUP)
+	trophy_art(String(_row().get("icon", "")))
 
 func _physics_process(dt: float) -> void:
 	_t += dt
@@ -55,6 +56,21 @@ func _physics_process(dt: float) -> void:
 			take(i)
 	queue_redraw()
 
+## Painted trophy of a host (mini_bosses.json trophy.icon), drawn ART_H px
+## tall: assets/art/props/trophy_<icon>.webp, null when missing.
+const ART_PATH: String = "res://assets/art/props/trophy_%s.webp"
+const ART_H: float = 64.0
+
+static var _arts: Dictionary = {}
+
+## Loaded once and kept: a texture first loaded inside _draw() stays blank
+## (white) under the compatibility renderer, so callers warm it in _ready().
+static func trophy_art(icon: String) -> Texture2D:
+	if not _arts.has(icon):
+		var p := ART_PATH % icon
+		_arts[icon] = load(p) as Texture2D if icon != "" and ResourceLoader.exists(p) else null
+	return _arts[icon]
+
 func _draw() -> void:
 	var r := _row()
 	var col := Color(String(r.get("colour", "#ffffff")))
@@ -63,12 +79,20 @@ func _draw() -> void:
 		var c := Vector2(slot_x(i) - position.x, -46.0 + sin(_t * 2.6 + i) * 5.0)
 		for k in 4:
 			draw_circle(c, 46.0 - k * 8.0, Color(col, 0.06 * (k + 1)))
-		var pts := PackedVector2Array([c + Vector2(0, -22), c + Vector2(17, -6), c + Vector2(11, 18), c + Vector2(-11, 18), c + Vector2(-17, -6)])
-		draw_colored_polygon(pts, col if i == 0 else col.lerp(Color("#ff5a3a"), 0.45))
-		var closed := pts.duplicate()
-		closed.append(pts[0])
-		draw_polyline(closed, INK, 4.0)
-		draw_circle(c + Vector2(-4, -6), 4.0, Color(1, 1, 1, 0.6))
+		var art := trophy_art(String(r.get("icon", "")))
+		if art != null:
+			# texture audit 2026-12-08: the painted trophy (trophy_<icon>.webp)
+			# instead of a flat pentagon; the «заветный» one burns red
+			var ah := ART_H
+			var aw := ah * art.get_width() / float(art.get_height())
+			draw_texture_rect(art, Rect2(c - Vector2(aw, ah) * 0.5, Vector2(aw, ah)), false, Color.WHITE if i == 0 else Color(1.0, 0.62, 0.5))
+		else:
+			var pts := PackedVector2Array([c + Vector2(0, -22), c + Vector2(17, -6), c + Vector2(11, 18), c + Vector2(-11, 18), c + Vector2(-17, -6)])
+			draw_colored_polygon(pts, col if i == 0 else col.lerp(Color("#ff5a3a"), 0.45))
+			var closed := pts.duplicate()
+			closed.append(pts[0])
+			draw_polyline(closed, INK, 4.0)
+			draw_circle(c + Vector2(-4, -6), 4.0, Color(1, 1, 1, 0.6))
 		if UiState.modal_open:
 			continue  # UX-8: no world hint under a modal screen
 		var label := String(r.get("name", "Трофей")) + ("" if i == 0 else " — заветный")

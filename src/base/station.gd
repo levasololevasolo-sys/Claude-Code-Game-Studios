@@ -32,10 +32,16 @@ var sprite: NpcSprite
 
 ## Painted gate (props.py gate_door), null = the drawn shapes.
 var _gate_art: Texture2D
+## Painted Родовое древо (texture audit 2026-12-08, Midjourney), null = the
+## drawn oak.
+const OAK_ART: String = "res://assets/art/outpost/rodovoe_drevo.webp"
+var _oak_art: Texture2D
 
 func _ready() -> void:
 	if row.get("kind", "") == "gate" and ResourceLoader.exists(GATE_ART):
 		_gate_art = load(GATE_ART) as Texture2D  # not in _draw (would stay blank)
+	if row.get("kind", "") == "legacy" and ResourceLoader.exists(OAK_ART):
+		_oak_art = load(OAK_ART) as Texture2D
 	if row.get("kind", "") != "gate" and NpcSprite.has_art(id()):
 		sprite = NpcSprite.new()
 		sprite.npc = id()
@@ -180,6 +186,10 @@ func _draw() -> void:
 			draw_line(Vector2(0, -h + 30), Vector2(0, 0), Color("#7A5232"), 3.0)
 			for k in 5:
 				draw_colored_polygon(PackedVector2Array([Vector2(-90 + k * 45, -h - 26), Vector2(-68 + k * 45, -h - 52), Vector2(-46 + k * 45, -h - 26)]), trim)
+		"legacy" when _oak_art != null:
+			var oh := top_h() + 30.0
+			var ow := _oak_art.get_width() * oh / _oak_art.get_height()
+			draw_texture_rect(_oak_art, Rect2(-ow * 0.5, -oh + 8.0, ow, oh), false)
 		"legacy":
 			_draw_oak(float(row.get("h", 160)), body, trim)
 		"kapishe":

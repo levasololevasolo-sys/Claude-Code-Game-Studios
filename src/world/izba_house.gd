@@ -67,6 +67,11 @@ var _fade_in: bool = false
 ## Prompt over the door the hero stands at ("" = none).
 var prompt: String = ""
 var _walls: Array = []
+## The front ledges the hero climbs by (window sills and frame tops): one-way,
+## off while he is inside (they belong to the facade, not the room).
+var _ledges: Array = []
+## The walkable roof: one-way segments on the facade's painted roof line.
+var roof_line: PackedVector2Array = PackedVector2Array()
 var _prompt_at: Vector2 = Vector2.ZERO
 
 ## Houses of a level grid: [{house: Rect2i, roof: Rect2i, doors: [x]}] for every
@@ -186,6 +191,57 @@ func clear_spot(p: Vector2, lr: LevelRoom) -> Vector2:
 		return not lr.solid(c) and lr.floor_cell(c + Vector2i(0, 1))
 	return Vector2(clear_of_door(p.x, door_x(), hb.position.x + cell, hb.end.x - cell, clear, free), p.y)
 
+## World points of a roof line `line` ([[x, y]] fractions of the facade art,
+## izba_art.json `roof`) on the facade drawn in `fr`. Pure (tested).
+static func roof_points(line: Array, fr: Rect2) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for q: Variant in line:
+		var a := q as Array
+		if a == null or a.size() < 2:
+			continue
+		out.append(fr.position + Vector2(float(a[0]) * fr.size.x, float(a[1]) * fr.size.y))
+	return out
+
+## The ledges the hero climbs to the roof by (owner 2026-12-08: up by the
+## windows): per window [cx, cy, w, h] (fractions of the art drawn in `fr`) its
+## sill and the top of its frame, `look` ledge_w times the window wide at
+## ledge_sill / ledge_top window heights from its centre. Pure (tested).
+static func climb_rects(windows: Array, fr: Rect2, look: Dictionary) -> Array:
+	var out: Array = []
+	var kw := float(look.get("ledge_w", 1.6))
+	for w: Variant in windows:
+		var a := w as Array
+		if a == null or a.size() < 4:
+			continue
+		var cx := fr.position.x + float(a[0]) * fr.size.x
+		var cy := fr.position.y + float(a[1]) * fr.size.y
+		var ww := float(a[2]) * fr.size.x * kw
+		var wh := float(a[3]) * fr.size.y
+		for k: float in [float(look.get("ledge_sill", 0.6)), float(look.get("ledge_top", -0.75))]:
+			out.append(Rect2(cx - ww * 0.5, cy + wh * k, ww, 10.0))
+	return out
+
+## Cells of the `r` roofs of grid `g` that carry a painted facade roof (a house
+## at least `min_rows` tall): LevelRoom lays no flat plank there, IzbaHouse
+## lays the roof line instead. Pure (tested).
+static func walk_in_roof_cells(g: PackedStringArray, min_rows: int) -> Dictionary:
+	var out := {}
+	for reg: Dictionary in regions(g):
+		var b: Rect2i = reg.house
+		var r: Rect2i = reg.roof
+		if b.size.y < min_rows or r.size.x <= 0:
+			continue
+		for y in range(r.position.y, r.end.y):
+			for x in range(r.position.x, r.end.x):
+				if g[y][x] == "r":
+					out[Vector2i(x, y)] = true
+	return out
+
+## True when the hero with feet at `feet` covers a window glow at `c` of
+## radius `r` (his body is about 100 px tall, 50 wide). Pure (tested).
+static func glow_hidden_by(feet: Vector2, c: Vector2, r: float) -> bool:
+	return Rect2(feet - Vector2(25.0, 100.0), Vector2(50.0, 100.0)).grow(r * 0.5).has_point(c)
+
 ## Builds one IzbaHouse per house of LevelRoom `lr` and adds them to it.
 static func attach(lr: LevelRoom) -> Array:
 	var out: Array = []
@@ -261,6 +317,7 @@ func _ready() -> void:
 		body.add_child(sh)
 		_walls.append(sh)
 	add_child(body)
+	_build_roof()
 	# The dimmed world around the room while the hero is inside, the door
 	# prompt, over the actors and under the night.
 	_dim = Node2D.new()
@@ -276,6 +333,48 @@ func _ready() -> void:
 	_fade_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_fade_layer.add_child(_fade_rect)
 	add_child(_fade_layer)
+
+## The roof the hero walks on, on the facade's painted roof line, and the
+## window ledges he climbs to it by; one-way (layer 2, like the planks: he
+## jumps up through them and drops down through them).
+func _build_roof() -> void:
+	var art: Dictionary = data.get(_facade_key, {})
+	var fr := facade_rect()
+	var pb := StaticBody2D.new()
+	pb.collision_layer = 2
+	roof_line = roof_points(art.get("roof", []), fr)
+	for i in roof_line.size() - 1:
+		var sh := CollisionShape2D.new()
+		var seg := SegmentShape2D.new()
+		seg.a = roof_line[i]
+		seg.b = roof_line[i + 1]
+		sh.shape = seg
+		sh.one_way_collision = true
+		sh.one_way_collision_margin = 8.0
+		pb.add_child(sh)
+	# hand-set steps of the facade (izba_art.json `ledges`: a porch roof)
+	for ln: Variant in art.get("ledges", []):
+		var pts := roof_points(ln as Array, fr)
+		for i in pts.size() - 1:
+			var sh := CollisionShape2D.new()
+			var seg := SegmentShape2D.new()
+			seg.a = pts[i]
+			seg.b = pts[i + 1]
+			sh.shape = seg
+			sh.one_way_collision = true
+			sh.one_way_collision_margin = 8.0
+			pb.add_child(sh)
+			_ledges.append(sh)
+	for r: Rect2 in climb_rects(art.get("windows", []), fr, _look()):
+		var sh := CollisionShape2D.new()
+		var rs := RectangleShape2D.new()
+		rs.size = r.size
+		sh.shape = rs
+		sh.position = r.get_center()
+		sh.one_way_collision = true
+		pb.add_child(sh)
+		_ledges.append(sh)
+	add_child(pb)
 
 func _tex(k: String) -> Texture2D:
 	var e: Dictionary = data.get(k, {})
@@ -364,6 +463,8 @@ func _step_fade(dt: float, fade_s: float, _pl: Node2D) -> void:
 			inside = _fade_in
 			for sh: CollisionShape2D in _walls:
 				sh.set_deferred("disabled", not inside)
+			for sh: CollisionShape2D in _ledges:
+				sh.set_deferred("disabled", inside)
 			_alpha = 0.0 if inside else 1.0
 			queue_redraw()
 			_dim.queue_redraw()
@@ -454,10 +555,15 @@ func _draw_glow() -> void:
 	var flick := 0.9 + 0.1 * sin(_t * 3.1 + house.position.x) * sin(_t * 1.7)
 	if _facade != null and _alpha > 0.05:
 		var fr := facade_rect()
+		var pl: Node2D = get_player.call() if get_player.is_valid() else null
 		for w: Array in (data.get(_facade_key, {}) as Dictionary).get("windows", []):
 			var c := fr.position + Vector2(float(w[0]) * fr.size.x, float(w[1]) * fr.size.y)
 			var r := maxf(float(w[2]) * fr.size.x, float(w[3]) * fr.size.y) * 0.5
 			var a := ga * _alpha * flick
+			# the hero climbing by the window stands in front of it: its glow
+			# is drawn over the actors, so it fades off him
+			if pl != null and glow_hidden_by(pl.global_position, c, r):
+				a *= 0.2
 			for i in 8:
 				_glow.draw_circle(c, r * (3.0 - i * 0.3), Color(rim, a * 0.035 * (i + 1) * 0.5))
 			_glow.draw_rect(Rect2(c - Vector2(float(w[2]) * fr.size.x, float(w[3]) * fr.size.y) * 0.35,

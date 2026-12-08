@@ -28,6 +28,7 @@ var ramp_cells: Dictionary = {}
 ## Builds collision and art for `l` (LevelGen.build output).
 func build_level(l: Dictionary) -> void:
 	level = l
+	add_to_group(GROUP)
 	cell = float(l.get("cell", 40))
 	cols = int(l.cols)
 	rows = int(l.rows)
@@ -36,13 +37,17 @@ func build_level(l: Dictionary) -> void:
 	grid = l.grid
 	var solids := merged_rects("#")
 	var plats: Array = []
+	# A walk-in izba's roof is its painted roof line (IzbaHouse), not a flat
+	# plank over the slopes (owner 2026-12-08: the hero ran on air there).
+	var izba_look: Dictionary = IzbaHouse.load_data().get("look", {})
+	var roofed := IzbaHouse.walk_in_roof_cells(grid, int(izba_look.get("min_rows", 3)))
 	for y in rows:
 		var line := grid[y]
 		var x := 0
 		while x < cols:
-			if _oneway(line[x]):
+			if _oneway(line[x]) and not roofed.has(Vector2i(x, y)):
 				var x0 := x
-				while x < cols and _oneway(line[x]):
+				while x < cols and _oneway(line[x]) and not roofed.has(Vector2i(x, y)):
 					x += 1
 				plats.append(Vector3(x0 * cell, y * cell, (x - x0) * cell))
 			else:
@@ -309,6 +314,50 @@ func at(c: Vector2i) -> String:
 ## Cell of a world point.
 func cell_of(p: Vector2) -> Vector2i:
 	return Vector2i(floori(p.x / cell), floori(p.y / cell))
+
+## Where a thing dropped at world point `p` comes to rest: lifted out of the
+## rock (up to `climb` cells up, else the nearest open column within `climb`
+## cells sideways) and laid on the first floor below. `p` itself when no open
+## cell is near or no floor lies under it. One rule for every loose thing in a
+## level (weapon drops, idols, curios: location bugs 2026-12-08, bugs 5, 21).
+func rest_point(p: Vector2, climb: int = 6) -> Vector2:
+	var c := cell_of(p - Vector2(0, 1))
+	var open := Vector2i(-1, -1)
+	for d in climb + 1:
+		if not solid(c + Vector2i(0, -d)):
+			open = c + Vector2i(0, -d)
+			break
+	if open.x < 0:
+		for d in range(1, climb + 1):
+			for sx: int in [-1, 1]:
+				if open.x < 0 and not solid(c + Vector2i(sx * d, 0)):
+					open = c + Vector2i(sx * d, 0)
+		if open.x < 0:
+			return p
+	var x := p.x if open.x == c.x else (open.x + 0.5) * cell
+	var y := floor_below(Vector2(x, (open.y + 1) * cell - 1.0))
+	if y >= rows * cell:
+		return p
+	return Vector2(x, y)
+
+## Group of the live level (WorldText finds the open span round a label).
+const GROUP: StringName = &"level_room"
+
+## The open air round world point `p` along its row: Vector2(x0, x1) in world
+## px between the nearest solid cells left and right (at most `reach` cells
+## each way); Vector2.ZERO when `p` itself is inside rock. World labels keep
+## inside it (WorldText.glow, bug 6 of the location bugs 2026-12-08).
+func open_span(p: Vector2, reach: int = 40) -> Vector2:
+	var c := cell_of(p)
+	if solid(c):
+		return Vector2.ZERO
+	var l := c.x
+	while l > c.x - reach and not solid(Vector2i(l - 1, c.y)):
+		l -= 1
+	var r := c.x
+	while r < c.x + reach and not solid(Vector2i(r + 1, c.y)):
+		r += 1
+	return Vector2(l * cell, (r + 1) * cell)
 
 ## True when the cell blocks (solid earth or an unbroken breakable wall cell).
 func solid(c: Vector2i) -> bool:

@@ -174,13 +174,16 @@ func _karachun() -> void:
 	e.slam_cd = 0.0
 	_label("Карачун: посох вверх, лёд по полу", Vector2(HERO_X - 60.0, _g() - 260.0))
 	var wound := await _until(func() -> bool: return e.st == "slam_wind", 200)
+	# Physics frames, not loop turns: the screenshot below spans several
+	# frames, and on a loaded machine the loop count came out short (0.78 s).
+	var f0 := Engine.get_physics_frames()
 	var n := 0
 	while e.st == "slam_wind" and n < 200:
 		n += 1
 		if n == 40:
 			await _shot("frost-karachun.png")
 		await _tick()
-	var wind_s := n / float(Engine.physics_ticks_per_second)
+	var wind_s := (Engine.get_physics_frames() - f0) / float(Engine.physics_ticks_per_second)
 	_ok(wound and absf(wind_s - e.stat("slam_wind")) < 0.1, "Карачун slam wind-up %.2f s (want %.2f)" % [wind_s, e.stat("slam_wind")])
 	_ok(e.last_waves.size() == 2, "the slam sent %d waves (both ways)" % e.last_waves.size())
 	var hp0 := _w.player.hp

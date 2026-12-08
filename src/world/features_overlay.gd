@@ -143,6 +143,10 @@ func _draw_event(sz: Vector2) -> void:
 			var open := k * PhaseFx.eye_open(1.0, _t)
 			PhaseFx.draw_evil_eye(self, c2, 200.0, open, Vector2(sin(_t * 0.7), 0.25 * sin(_t * 0.43)), k, Color("#ff5a2a"))
 		"blizzard":
+			# Bug 17: under a roof or underground only a little snow drifts by.
+			var pl: Player = features.world.player if features.world else null
+			if pl and is_instance_valid(pl) and features.sheltered(pl.position, features.lr.room_at(pl.position)):
+				k *= 0.2
 			PaintFx.rect(self, Rect2(Vector2.ZERO, sz), Color(0.85, 0.9, 1.0, 0.1 * k))
 			for j in 90:
 				var x := fmod(j * 137.0 - _t * 900.0, sz.x + 200.0)

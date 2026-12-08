@@ -14,6 +14,16 @@ extends Chest
 
 const GUARD: String = "guard"
 const TRIAL: String = "trial"
+const CHAIN_TEX: String = "res://assets/art/props/challenge_chain.webp"
+const LOCK_TEX: String = "res://assets/art/props/challenge_lock.webp"
+const SICKLE_TEX: String = "res://assets/art/props/challenge_sickle.webp"
+static var _texs: Dictionary = {}
+
+## A painted piece of the chest at `path`, null when it is missing.
+static func _tex(path: String) -> Texture2D:
+	if not _texs.has(path):
+		_texs[path] = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	return _texs[path]
 
 ## "guard" or "trial".
 var kind: String = GUARD
@@ -83,6 +93,8 @@ func prompt_text() -> String:
 	return "E — удерживать, открыть"
 
 func _enter_tree() -> void:
+	for p: String in [CHAIN_TEX, LOCK_TEX, SICKLE_TEX]:
+		_tex(p)  # loaded here: first loaded inside _draw() a texture stays blank
 	grade = ChestLoot.PLAIN  # no grade roll: the challenge is its own look
 	super._enter_tree()
 	_cfg = Tune.table("loot").get("challenge", {})
@@ -270,24 +282,49 @@ func _draw() -> void:
 	var w := tex.get_width() * (h / tex.get_height()) if tex else 52.0
 	var col := Color(String(look().get("glow", "#ffffff")))
 	# Chains across the lid while it is shut (guard: until the guard dies).
+	# texture audit 2026-12-08: painted chain links and a painted lock / sickle
+	# (assets/art/props/challenge_*.webp); the drawn lines stay as the fallback.
+	var chain := _tex(CHAIN_TEX)
 	if state in ["", "guarded", "running"]:
+		draw_set_transform(Vector2(0, sink(_fk, h)))  # on the sunk lid (frame_rect)
 		var ink := Color(0.05, 0.04, 0.04, 0.95)
 		for s in [-1.0, 1.0]:
 			var a := Vector2(-w * 0.55, -h * (0.75 if s < 0 else 0.35))
 			var b := Vector2(w * 0.55, -h * (0.35 if s < 0 else 0.75))
-			draw_line(a, b, ink, 6.0)
-			draw_line(a, b, Color(col, 0.9) if kind == TRIAL else Color("#9a8a7a"), 3.0)
+			if chain != null:
+				var ln := a.distance_to(b)
+				var ch := 16.0
+				var cw := ch * chain.get_width() / float(chain.get_height())
+				draw_set_transform(a + Vector2(0, sink(_fk, h)), (b - a).angle(), Vector2.ONE)
+				var x := 0.0
+				while x < ln:
+					var seg := minf(cw, ln - x)
+					draw_texture_rect_region(chain, Rect2(x, -ch * 0.5, seg, ch), Rect2(0, 0, chain.get_width() * seg / cw, chain.get_height()),
+						Color(col.lightened(0.4), 1.0) if kind == TRIAL else Color.WHITE)
+					x += cw
+				draw_set_transform(Vector2(0, sink(_fk, h)))
+			else:
+				draw_line(a, b, ink, 6.0)
+				draw_line(a, b, Color(col, 0.9) if kind == TRIAL else Color("#9a8a7a"), 3.0)
+		draw_set_transform(Vector2.ZERO)
 	# The mark over the lid: a skull lock (guard) or Мара's sickle (trial).
 	var c := Vector2(0, -h - 26.0 + sin(_gt * 2.0) * 3.0)
-	draw_circle(c, 15.0, Color(0.03, 0.03, 0.04, 0.85))
-	if kind == GUARD:
-		draw_circle(c + Vector2(0, -2), 8.0, col)
-		draw_circle(c + Vector2(-3, -3), 2.2, Color(0.05, 0.04, 0.04))
-		draw_circle(c + Vector2(3, -3), 2.2, Color(0.05, 0.04, 0.04))
-		draw_rect(Rect2(c + Vector2(-4, 4), Vector2(8, 5)), col)
+	var mark := _tex(LOCK_TEX if kind == GUARD else SICKLE_TEX)
+	if mark != null:
+		var mh := 40.0
+		var mw := mh * mark.get_width() / float(mark.get_height())
+		draw_circle(c, 22.0, Color(col, 0.18))
+		draw_texture_rect(mark, Rect2(c - Vector2(mw, mh) * 0.5, Vector2(mw, mh)), false)
 	else:
-		draw_arc(c + Vector2(2, 0), 9.0, PI * 0.55, PI * 1.75, 16, col, 3.0)
-		draw_line(c + Vector2(-3, 6), c + Vector2(4, 12), col, 2.5)
+		draw_circle(c, 15.0, Color(0.03, 0.03, 0.04, 0.85))
+		if kind == GUARD:
+			draw_circle(c + Vector2(0, -2), 8.0, col)
+			draw_circle(c + Vector2(-3, -3), 2.2, Color(0.05, 0.04, 0.04))
+			draw_circle(c + Vector2(3, -3), 2.2, Color(0.05, 0.04, 0.04))
+			draw_rect(Rect2(c + Vector2(-4, 4), Vector2(8, 5)), col)
+		else:
+			draw_arc(c + Vector2(2, 0), 9.0, PI * 0.55, PI * 1.75, 16, col, 3.0)
+			draw_line(c + Vector2(-3, 6), c + Vector2(4, 12), col, 2.5)
 	# The hold ring: fills while E is held.
 	if hold > 0.0 and not is_open:
 		var k := clampf(hold / float(_cfg.get("hold_open_t", 0.8)), 0.0, 1.0)

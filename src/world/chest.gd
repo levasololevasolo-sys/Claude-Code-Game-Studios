@@ -60,6 +60,60 @@ static func floor_y(p: Vector2, lr: LevelRoom) -> float:
 		return p.y
 	return lr.floor_below(p - Vector2(0.0, lr.cell * 0.5))
 
+## Why a chest (or another standing prop) `half_w` px wide each side cannot
+## stand with its feet at `p`, "" when it can (owner bug 2026-12-08: chests
+## hung over a ledge end and stood on an izba's porch in front of its door).
+## "air": no floor under the feet; "overhang": no floor under one edge at the
+## feet's height; "porch": over a walk-in izba's painted facade, in front of
+## the house; "not_in_house": in the house box but not bound to the house
+## (`home`), so it is painted over the facade while the hero is outside. A
+## chest of a house stands inside it, bound to it (spawn_spot).
+## `houses`: the level's IzbaHouse nodes. Pure over `lr` (tested).
+static func stand_problem(p: Vector2, half_w: float, lr: LevelRoom, houses: Array, home: IzbaHouse = null) -> String:
+	if lr == null:
+		return ""
+	var feet := lr.cell_of(p + Vector2(0.0, 4.0))
+	if not lr.floor_cell(feet) or lr.floor_cell(feet + Vector2i(0, -1)):
+		return "air"
+	for dx: float in [-half_w, half_w]:
+		var c := lr.cell_of(Vector2(p.x + dx, p.y + 4.0))
+		if not lr.floor_cell(c) or lr.floor_cell(c + Vector2i(0, -1)):
+			return "overhang"
+	for h: Variant in houses:
+		var ih := h as IzbaHouse
+		if ih == null or not ih.has_facade():
+			continue
+		if ih.is_inside(p):
+			if ih != home:
+				return "not_in_house"
+		elif ih.facade_rect().grow(-4.0).has_point(p - Vector2(0.0, 8.0)):
+			return "porch"
+	return ""
+
+## Where a chest of level chest cell `c` stands: {pos, house}. In an izba's
+## house box it moves clear of the door and stays in the house (house = that
+## IzbaHouse: it shows only while the hero is inside); then onto the floor.
+static func spawn_spot(c: Vector2i, lr: LevelRoom, houses: Array) -> Dictionary:
+	var pos := lr.cell_floor(c)
+	var home: IzbaHouse = null
+	for h: Variant in houses:
+		var ih := h as IzbaHouse
+		if ih == null:
+			continue
+		pos = ih.clear_spot(pos, lr)
+		if ih.is_inside(pos):
+			home = ih  # inside the izba, not painted over its facade
+	pos.y = floor_y(pos, lr)
+	return { "pos": pos, "house": home }
+
+## Half the drawn width of the closed chest (px), for stand_problem.
+func half_w() -> float:
+	var h := Tune.f("chest_art_h")
+	var bx := frames_box(frames_key()) if frames_key() != "" else {}
+	if bx.is_empty():
+		return h * 0.6
+	return h * float(bx.get("closed_w", 166)) / maxf(float(bx.get("closed_h", 150)), 1.0) * 0.5
+
 ## The look key of this chest: "vault", "cache" (a rich chest) or its grade.
 func look_key() -> String:
 	if vault:
@@ -173,7 +227,7 @@ func frames_key() -> String:
 	var lib := land
 	if lib == "":
 		var tier := world.director.run.tier if world and world.director and world.director.run else 1
-		lib = String((Tune.table("locations").get(str(tier), {}) as Dictionary).get("lib", "swamp"))
+		lib = String(RunRoute.row(tier).get("lib", "swamp"))  # bug 3: the route's location, not tier N
 	return "%s_%s" % [lib, ChestLoot.ORNATE if lk == "cache" else lk]
 
 static var _frames: Dictionary = {}
@@ -202,6 +256,23 @@ static func frames_box(key: String) -> Dictionary:
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(p)) if FileAccess.file_exists(p) else null
 		_frames_index = d if d is Dictionary else { "_": {} }
 	return _frames_index.get(key, {})
+
+## Where the frames of `key` are drawn (local px, floor line at y 0) for a
+## closed chest `h` px tall. Pure (tested).
+## Owner bug 2026-12-08: «все так же летает, он касается земли только одним
+## краешком». The frames are in 3/4 view, the front corner lowest; the chest
+## now sinks by the index's `base` so its right edge meets the floor and the
+## front corner goes a little into the ground.
+static func frame_rect(key: String, h: float) -> Rect2:
+	var bx := frames_box(key)
+	var k := h / maxf(float(bx.get("closed_h", 150)), 1.0)
+	var fsz := Vector2(float(bx.get("w", 166)), float(bx.get("h", 150))) * k
+	return Rect2(Vector2(-fsz.x * 0.5, -fsz.y + 2.0 + sink(key, h)), fsz)
+
+## How far the chest of `key`, `h` px tall, is drawn into the floor (local px).
+static func sink(key: String, h: float) -> float:
+	var bx := frames_box(key)
+	return float(bx.get("base", 0)) * h / maxf(float(bx.get("closed_h", 150)), 1.0)
 
 ## Which of the 5 frames (0-based) shows at `open_t` (-1 = closed), by
 ## chest_anim: the lid rattles up in the second half of the shake, pops to 45°
@@ -267,12 +338,10 @@ func _draw() -> void:
 	var closed := _art.get("res://assets/art/props/chest_%s_closed.webp" % String(lk.get("art", "plain"))) as Texture2D
 	var sz := Vector2(52, 42)
 	# Location chest frames: one box for all 5, the closed chest chest_art_h tall.
-	var fsz := Vector2.ZERO
 	if _fk != "":
 		var bx := frames_box(_fk)
 		var k := h / maxf(float(bx.get("closed_h", 150)), 1.0)
 		sz = Vector2(float(bx.get("closed_w", 166)), float(bx.get("closed_h", 150))) * k
-		fsz = Vector2(float(bx.get("w", 166)), float(bx.get("h", 150))) * k
 		tex = frames_of(_fk)[frame_at(open_t, _anim)]
 	elif tex:
 		sz = tex.get_size() * (h / tex.get_height())
@@ -281,14 +350,16 @@ func _draw() -> void:
 			sz = tex.get_size() * (closed.get_width() * (h / closed.get_height()) / tex.get_width())
 	var pulse := 0.5 + 0.5 * sin(_gt * 2.6)
 	# Glow under the chest: closed = a soft pulsing halo in the grade colour.
+	# Owner bug 2026-12-08: in a cave the chest seemed to hang over the ground.
+	# Its halo and a light disc under it painted over the floor's top, so the
+	# dark ground line showed a hand lower. Every glow now stops at the floor
+	# line (_dome), and the chest sits on a dark contact shadow.
+	_contact_shadow(sz.x)
 	if not looted:
 		# a soft falloff: stacked discs, faint at the rim
 		for i in 5:
 			var rk := 1.0 - i * 0.17
-			draw_circle(Vector2(0, -sz.y * 0.42), sz.x * (0.82 + 0.06 * pulse) * rk, Color(glow, 0.06 + 0.03 * pulse))
-		draw_set_transform(Vector2(0, -1), 0.0, Vector2(1.0, 0.25))
-		draw_circle(Vector2.ZERO, sz.x * 0.7, Color(glow, 0.32 + 0.12 * pulse))
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			_dome(Vector2(0, -sz.y * 0.42), sz.x * (0.82 + 0.06 * pulse) * rk, Color(glow, 0.06 + 0.03 * pulse))
 		_sparks(sz, glow, int(lk.get("rays", 6)) / 2)
 	else:
 		_flash(sz, glow, int(lk.get("rays", 6)))
@@ -296,7 +367,7 @@ func _draw() -> void:
 	var sq := _squash()
 	draw_set_transform(Vector2(sh.x, sh.y), deg_to_rad(sh.z), sq)
 	if _fk != "":
-		draw_texture_rect(tex, Rect2(Vector2(-fsz.x * 0.5, -fsz.y + 2.0), fsz), false)
+		draw_texture_rect(tex, frame_rect(_fk, h), false)
 	elif tex:
 		draw_texture_rect(tex, Rect2(Vector2(-sz.x * 0.5, -sz.y + 2.0), sz), false)
 		if look_key() == ChestLoot.STURDY:
@@ -343,6 +414,33 @@ func _squash() -> Vector2:
 	return Vector2(1.0 - 0.12 * k, 1.0 + 0.16 * k)
 
 ## Closed chest: a few sparks rising off the lid.
+## A disc at `c` of radius `r` cut at the floor line (local y 0): a glow
+## never lightens the ground the chest stands on.
+func _dome(c: Vector2, r: float, col: Color) -> void:
+	var pts := dome_points(c, r)
+	if pts.size() >= 3:
+		draw_colored_polygon(pts, col)
+
+## Outline of a disc at `c`, radius `r`, with every point under the floor line
+## (y > 0) raised onto it; [] when the disc lies under the floor. Pure (tested).
+static func dome_points(c: Vector2, r: float, n: int = 40) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	if c.y - r >= 0.0:
+		return out
+	for i in n:
+		var a := TAU * i / n
+		var q := c + Vector2(cos(a), sin(a)) * r
+		out.append(Vector2(q.x, minf(q.y, 0.0)))
+	return out
+
+## A dark soft shadow where the chest meets the floor, `w` px wide.
+func _contact_shadow(w: float) -> void:
+	for i in 3:
+		var k := 1.0 - i * 0.25
+		draw_set_transform(Vector2(0, 1), 0.0, Vector2(1.0, 0.18))
+		draw_circle(Vector2.ZERO, w * 0.5 * k, Color(0, 0, 0, 0.16))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
 func _sparks(sz: Vector2, col: Color, n: int) -> void:
 	for i in maxi(n, 2):
 		var ph := fmod(_gt * 0.55 + i * 0.37, 1.0)
@@ -366,10 +464,10 @@ func _flash(sz: Vector2, col: Color, rays: int) -> void:
 			var nrm := Vector2(-d.y, d.x) * (7.0 + 5.0 * k)
 			draw_polygon(PackedVector2Array([c0, c0 + d * l + nrm, c0 + d * l - nrm]),
 				PackedColorArray([Color(col.lightened(0.5), 0.55 * k), Color(col, 0.0), Color(col, 0.0)]))
-		draw_circle(c0, 34.0 + 60.0 * (1.0 - k), Color(col.lightened(0.4), 0.45 * k))
-		draw_circle(c0, 16.0 + 10.0 * k, Color(1, 1, 0.92, 0.8 * k))
+		_dome(c0, 34.0 + 60.0 * (1.0 - k), Color(col.lightened(0.4), 0.45 * k))
+		_dome(c0, 16.0 + 10.0 * k, Color(1, 1, 0.92, 0.8 * k))
 	var go := float(_anim.get("glow_open_t", 2.5))
 	if ft < go:
-		draw_circle(c0, sz.x * 0.55, Color(col, 0.18 * (1.0 - ft / go) + 0.06))
+		_dome(c0, sz.x * 0.55, Color(col, 0.18 * (1.0 - ft / go) + 0.06))
 	else:
-		draw_circle(c0, sz.x * 0.5, Color(col, 0.06))
+		_dome(c0, sz.x * 0.5, Color(col, 0.06))

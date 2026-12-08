@@ -60,6 +60,13 @@ group_uniforms tile;
 uniform bool flip = false;
 // Share of the texture width the art's left seam is feathered over (overlap px / width px).
 uniform float feather : hint_range(0.0, 0.5) = 0.0;
+// Share of the width over which the tile's right edge fades out (bug 19,
+// location bugs 2026-12-08): art with see-through parts (mid / near layers)
+// has trunks and ruins cut by its right border; where the next tile is clear
+// at its left, that cut showed as a hard vertical line down the screen. The
+// fade is 1 - t*t, so where both tiles are opaque the cross-fade loses at most
+// ~13% alpha. 0 = off (opaque sky layers).
+uniform float fade_right : hint_range(0.0, 0.5) = 0.0;
 
 void fragment() {
 	vec2 uv = UV;
@@ -81,6 +88,10 @@ void fragment() {
 		c.a *= new_ramp * old_ramp;
 	} else {
 		c = texture(TEXTURE, uv);
+		if (fade_right > 0.0) {
+			float t = smoothstep(1.0 - fade_right, 1.0, UV.x);
+			c.a *= 1.0 - t * t;
+		}
 	}
 	c *= COLOR;
 	c.rgb = band_shift(c.rgb);

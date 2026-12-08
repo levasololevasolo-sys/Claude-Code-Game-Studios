@@ -380,6 +380,11 @@ func _dead_tick(dt: float) -> void:
 	if dissolve_t >= dur:
 		queue_free()
 
+## Seconds since death (the dead branch of _physics_process).
+var dead_t: float = 0.0
+## No dead body lingers longer than this, whatever its timers (bug 14).
+const DEAD_MAX_S: float = 8.0
+
 const DISSOLVE_SHADER: String = "res://assets/shaders/death_dissolve.gdshader"
 ## Seconds since the death dissolve began; < 0 = not started.
 var dissolve_t: float = -1.0
@@ -979,6 +984,16 @@ func _physics_process(dt: float) -> void:
 		n.t -= dt
 	numbers.assign(numbers.filter(func(n: Dictionary) -> bool: return n.t > 0.0))
 	if dead:
+		# Bug 14: the short status effects (the discharge's bolt lines) fade on
+		# a dead body too (they were ticked only while alive), and a body no
+		# timer frees is freed after DEAD_MAX_S anyway.
+		for f: Dictionary in status.fx:
+			f.t = float(f.t) - dt
+		status.fx.assign(status.fx.filter(func(f: Dictionary) -> bool: return float(f.t) > 0.0))
+		dead_t += dt
+		if dead_t > DEAD_MAX_S and not boss and not prop:
+			queue_free()
+			return
 		if has_mark("blast") and mark_blast_t >= 0.0:
 			mark_blast_t += dt
 			if mark_blast_t < Tune.f("death_blast_delay"):
@@ -1185,6 +1200,12 @@ func draw_hp_bar(fill_w: float, cy: float, colour: Color = Color("#d8402e")) -> 
 		PaintFx.rect(self, Rect2(fill.position, Vector2(fill.size.x * hp_frac(), fill.size.y)), colour)
 	return fill
 
+## True when the world hp bar shows: a living, visible enemy that lost health
+## (or whose ghost bar still trails). Location bugs 2026-12-08, bug 14: after a
+## Perun discharge the empty bars of the killed stayed over the room. Pure (tested).
+static func bar_shown(hp_now: float, hp_max: float, ghost: float, is_dead: bool, hidden: bool) -> bool:
+	return not is_dead and not hidden and (hp_now < hp_max or ghost < 0.999)
+
 ## Draws the hp bar, the "!" sign, the state name and the damage numbers.
 ## Call from _draw() with the transform reset.
 func _draw_overlay() -> void:
@@ -1192,7 +1213,7 @@ func _draw_overlay() -> void:
 	var font: Font = UiFont.get_font()
 	if _navi_sign:
 		_navi_sign.queue_redraw()
-	if (hp < max_hp or bar_ghost < 0.999) and mark == "" and shows_world_bar():
+	if bar_shown(hp, max_hp, bar_ghost, dead, navi_hidden) and mark == "" and shows_world_bar():
 		draw_hp_bar(Tune.f("hp_bar_w"), -h - 20.0)
 	if _brk and not dead and (_brk.fill > 0.0 or _brk.broken()):
 		_draw_break_bar()
@@ -1471,7 +1492,7 @@ func _bolt(first: Enemy, from: Vector2, jumps: int, ctx: Dictionary, fed: bool, 
 		var pts: Array[Vector2] = []
 		for n in get_tree().get_nodes_in_group("enemies"):
 			var o := n as Enemy
-			if o and o != first and not o.dead and not o in skip:
+			if o and o != first and not o.dead and not o.navi_hidden and not o in skip:
 				others.append(o)
 				pts.append(o.center())
 		for i in StatusSet.chain(from, pts, jumps, Tune.f("shock_jump_r")):

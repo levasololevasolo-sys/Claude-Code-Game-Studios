@@ -389,6 +389,24 @@
 			"owner_feature": "owner bugs 2026-12-02: arrival clear of the Хозяин, chests on the floor and in the izba",
 			"est_s": 120
 		},
+		"decor": {
+			"flag": "--decor-check",
+			"args": [],
+			"owner_feature": "location bugs 2026-12-08: dress pieces, idols, curios, weapon drops and world labels stay on floors and out of the rock in every location",
+			"est_s": 150
+		},
+		"texture-audit": {
+			"flag": "--texture-audit-shots",
+			"args": [],
+			"owner_feature": "texture audit 2026-12-08: painted scree, water, Koschei tiles, challenge chest and trophies from Midjourney instead of code stand-ins",
+			"est_s": 120
+		},
+		"location-bugs": {
+			"flag": "--location-bugs-shots",
+			"args": [],
+			"owner_feature": "location bugs 2026-12-08: evidence shots of the dress, drops, labels, icicles, spare weapon, shaft and seams; dead enemies leave after a discharge",
+			"est_s": 120
+		},
 		"mbrun": {
 			"flag": "--mbrun-check",
 			"args": [],

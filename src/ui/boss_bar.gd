@@ -206,7 +206,7 @@ func _draw_bar(lay: Dictionary, k: float, font: Font) -> void:
 		draw_string_outline(font, Vector2(wx, base_y), weak, HORIZONTAL_ALIGNMENT_LEFT, nr.end.x - wx, UiFont.px(wfs), int(5 * k), Color.BLACK)
 		draw_string(font, Vector2(wx, base_y), weak, HORIZONTAL_ALIGNMENT_LEFT, nr.end.x - wx, UiFont.px(wfs), wcol)
 	if String(info.trophy) != "":
-		TrophyRules.draw_badge(self, Vector2(frame.position.x - 22.0 * k, bar.get_center().y), String(info.trophy), info.trophy_colour)
+		TrophyRules.draw_badge(self, Vector2(frame.position.x - 22.0 * k, bar.get_center().y), String(info.trophy), info.trophy_colour, String(info.get("trophy_icon", "")))
 
 func _draw_bubble(lay: Dictionary, k: float, font: Font) -> void:
 	if boss.line == "" or boss.line_t <= 0.0:

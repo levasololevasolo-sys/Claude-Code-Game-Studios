@@ -89,12 +89,19 @@ static func passive_of(trophies: Array, table: Dictionary, pid: String) -> Dicti
 
 ## The trophy badge on a boss bar: a small inked medallion in the trophy's
 ## colour at `at` (its centre) and the name to its left, right-aligned.
-static func draw_badge(ci: CanvasItem, at: Vector2, name: String, col: Color) -> void:
+static func draw_badge(ci: CanvasItem, at: Vector2, name: String, col: Color, icon: String = "") -> void:
 	var ink := Color("#0e0a08")
-	ci.draw_circle(at, 13.0, ink)
-	ci.draw_circle(at, 10.0, col)
-	ci.draw_circle(at + Vector2(-3, -3), 3.5, Color(1, 1, 1, 0.55))
-	ci.draw_line(at + Vector2(-5, 4), at + Vector2(5, 4), ink, 2.0)
+	var art := TrophyPickup.trophy_art(icon)
+	if art != null:
+		# texture audit 2026-12-08: the painted trophy instead of a coloured disc
+		var h := 34.0
+		var w := h * art.get_width() / float(art.get_height())
+		ci.draw_texture_rect(art, Rect2(at - Vector2(w, h) * 0.5, Vector2(w, h)), false)
+	else:
+		ci.draw_circle(at, 13.0, ink)
+		ci.draw_circle(at, 10.0, col)
+		ci.draw_circle(at + Vector2(-3, -3), 3.5, Color(1, 1, 1, 0.55))
+		ci.draw_line(at + Vector2(-5, 4), at + Vector2(5, 4), ink, 2.0)
 	var font: Font = UiFont.get_font()
 	var tp := at + Vector2(-300.0, 5.0)
 	ci.draw_string_outline(font, tp, Loc.t(name), HORIZONTAL_ALIGNMENT_RIGHT, 282.0, UiFont.px(18), 4, ink)
@@ -140,6 +147,8 @@ static func arm_boss(b: LairBoss, trophies: Array) -> String:
 	b.weak_from = weak_phase(true, b.last_phase())
 	b.trophy_name = String(tr.get("name", "")) + (" (заветный)" if mult > 1.0 else "")
 	b.trophy_colour = Color(String(tr.get("colour", "#ffffff")))
+	b.trophy_icon = String(tr.get("icon", ""))
+	TrophyPickup.trophy_art(b.trophy_icon)  # loaded here, not first in the bar's _draw
 	var bm := b.break_meter()
 	if bm:
 		bm.fill = maxf(bm.fill, break_start(true, cfg))

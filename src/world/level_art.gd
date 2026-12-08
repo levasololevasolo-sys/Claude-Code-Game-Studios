@@ -18,6 +18,9 @@ var earth: Dictionary = {}
 
 
 func _ready() -> void:
+	if mode == "room":
+		_scree_pick(0)  # loaded here: first loaded inside _draw() a texture stays blank
+		_water_tex()
 	if edge.is_empty() and not earth.is_empty():
 		edge = edge_set(earth)
 	super._ready()
@@ -66,16 +69,33 @@ func _draw_floats(n: Node2D) -> void:
 			continue
 		var over := 6.0
 		var w := r.size.x * lr.cell + over * 2.0
-		# side by side at about the ground's scale: one stretched island
-		# blew its stones up on a wide slab
-		var k := maxi(1, int(round(w / (tw * float(earth.get("earth_tex_scale", 0.6))))))
-		var cw := w / k
-		var h := minf((th - s0) * cw / tw, air * lr.cell - 4.0)
-		for j in k:
+		var x0 := r.position.x * lr.cell - over
+		var pieces := float_pieces(w, tw * float(earth.get("earth_tex_scale", 0.6)))
+		for j in pieces.size():
+			var pc: Vector2 = pieces[j]
 			var flip := _hh(r.position.x + j, r.position.y) < 0.5
-			var x := r.position.x * lr.cell - over + cw * j
-			var dst := Rect2(x + (cw if flip else 0.0), r.end.y * lr.cell - 6.0, -cw if flip else cw, h + 6.0)
+			# Bug 12 (location bugs 2026-12-08): the copies overlap into one
+			# rocky underside, no deeper than float_max_h (squashed, not cut),
+			# so no row of separate stones hangs under a long ledge.
+			var h := minf(minf((th - s0) * pc.y / tw, air * lr.cell - 4.0), float(earth.get("float_max_h", 64.0)))
+			var x := x0 + pc.x
+			var dst := Rect2(x + (pc.y if flip else 0.0), r.end.y * lr.cell - 6.0, -pc.y if flip else pc.y, h + 6.0)
 			n.draw_texture_rect_region(_float_tex, dst, Rect2(0, s0, tw, th - s0))
+
+## Pieces of island art under a floating shape `w` px wide, art about `unit`
+## px wide at the ground's scale: Vector2(x from the shape's left, width) per
+## piece, as many as fit by width, each 35 % wider than its share and spread so
+## the first starts at 0 and the last ends at `w` (neighbours overlap). Pure (tested).
+static func float_pieces(w: float, unit: float) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	var k := maxi(1, int(round(w / maxf(unit, 1.0))))
+	if k == 1:
+		out.append(Vector2(0.0, w))
+		return out
+	var pw := minf(w, w / k * 1.35)
+	for j in k:
+		out.append(Vector2((w - pw) * j / (k - 1), pw))
+	return out
 
 ## Cells counted by void_depth(); deeper rock is all void colour.
 const VOID_CAP: int = 8
@@ -418,10 +438,19 @@ func _cliff_dress(f: Dictionary, c: float, s: int) -> void:
 		for i in 2 + int(_h(s, 32) * 3.0):
 			var hx := fx + side * (1.0 + _h(s + i, 33) * 7.0)
 			var hl := 10.0 + pow(_h(s + i, 34), 1.4) * minf(60.0, tall * c * 0.6)
-			draw_line(Vector2(hx, ty + 4.0), Vector2(hx + side * (2.0 + _h(s + i, 35) * 5.0), ty + 4.0 + hl), Color(hang, 0.85), 1.5 + _h(s + i, 36) * 2.0)
+			_strand(Vector2(hx, ty + 4.0), hl * (0.6 if icy() else 1.0), side * (2.0 + _h(s + i, 35) * 5.0), 1.2 + _h(s + i, 36) * 1.6, hang, icy())
 	var foot := Vector2i(int(f.x) + side, int(f.y1))
 	if tall >= 2 and lr.solid(foot) and not lr.solid(foot - Vector2i(0, 1)):
 		var fy := int(f.y1) * c
+		var scree := _scree_pick(s)
+		if scree != null:
+			# texture audit 2026-12-08: the grey discs read as a stub; a painted
+			# heap of the location's stones (level_backdrop.json scree_tex)
+			var sw := (40.0 + minf(tall, 5) * 14.0) * float(earth.get("scree_scale", 1.0))
+			var sh := sw * scree.get_height() / float(scree.get_width())
+			var x0 := fx - side * sw * 0.12
+			draw_texture_rect(scree, Rect2(Vector2(x0, fy - sh + 3.0), Vector2(sw * side, sh)), false)
+			return
 		var stone := _c("solid", "#2a3530").lightened(0.18)
 		var w := 26.0 + minf(tall, 5) * 8.0
 		var hgt := 8.0 + minf(tall, 5) * 4.0
@@ -430,6 +459,32 @@ func _cliff_dress(f: Dictionary, c: float, s: int) -> void:
 			var px := fx + side * (4.0 + _h(s + i, 41) * w * 0.85)
 			var r := 3.0 + _h(s + i, 42) * 5.0
 			draw_circle(Vector2(px, fy - r * 0.6), r, stone.lerp(Color(0.5, 0.5, 0.45), _h(s + i, 43) * 0.3))
+
+var _screes: Array[Texture2D] = []
+var _screes_read: bool = false
+
+## One painted scree heap of this location (level_backdrop.json "scree_tex"),
+## picked by seed `s`; null when the location has none (the drawn discs).
+func _scree_pick(s: int) -> Texture2D:
+	if not _screes_read:
+		_screes_read = true
+		for p: Variant in earth.get("scree_tex", []):
+			var t := _load_tex(String(p))
+			if t != null:
+				_screes.append(t)
+	if _screes.is_empty():
+		return null
+	return _screes[absi(s * 7 + 3) % _screes.size()]
+
+var _wt: Texture2D
+var _wt_read: bool = false
+
+## The painted water of this location (level_backdrop.json "water_tex"), null = drawn.
+func _water_tex() -> Texture2D:
+	if not _wt_read:
+		_wt_read = true
+		_wt = _load_tex(String(earth.get("water_tex", "")))
+	return _wt
 
 ## Dark lip and hanging roots under an overhang at height y.
 func _lip(x0: float, x1: float, y: float, s: int) -> void:
@@ -440,11 +495,26 @@ func _lip(x0: float, x1: float, y: float, s: int) -> void:
 		if _h(s + i, 11) < 0.45:
 			var hx := x0 + 10.0 + i * 26.0 + _h(s + i, 12) * 10.0
 			var hl := 10.0 + pow(_h(s + i, 13), 1.5) * 46.0
-			draw_line(Vector2(hx, y - 2.0), Vector2(hx + (_h(s + i, 14) - 0.5) * 8.0, y + hl), Color(hang, 0.85), 2.0 + _h(s + i, 15) * 2.0)
+			_strand(Vector2(hx, y - 2.0), hl * (0.6 if icy() else 1.0), 0.0 if icy() else (_h(s + i, 14) - 0.5) * 8.0, 1.5 + _h(s + i, 15) * 1.5, hang, icy())
 
 ## Standing water in a hollow `r` (its top at the rim, a few px under the
 ## banks): owner 2026-12-01, the old near-black fill read as an empty dip.
 func _water(r: Rect2, s: int) -> void:
+	var wt := _water_tex()
+	if wt != null:
+		# texture audit 2026-12-08: painted bog water (level_backdrop.json
+		# water_tex, tinted by water_mod) instead of the flat teal box
+		var k := r.size.y / float(wt.get_height())
+		var tw := wt.get_width() * k
+		var mod := Color(String(earth.get("water_mod", "#ffffff")))
+		var x := r.position.x - fposmod(r.position.x, tw)
+		while x < r.end.x:
+			var x0 := maxf(x, r.position.x)
+			var x1 := minf(x + tw, r.end.x)
+			draw_texture_rect_region(wt, Rect2(x0, r.position.y - 4.0, x1 - x0, r.size.y + 4.0),
+				Rect2((x0 - x) / k, 0.0, (x1 - x0) / k, wt.get_height()), mod)
+			x += tw
+		return
 	draw_rect(r, Color("#1f5a52", 0.78))
 	draw_rect(Rect2(r.position + Vector2(0, r.size.y * 0.55), Vector2(r.size.x, r.size.y * 0.45)), Color("#0f2e2a", 0.5))
 	draw_rect(Rect2(r.position, Vector2(r.size.x, 3.0)), Color("#9fd6c0", 0.75))

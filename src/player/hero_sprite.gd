@@ -304,6 +304,65 @@ func hand_point() -> Vector2:
 	return transform * ((Vector2(float(hp[0]), float(hp[1])) - _origin) * _scale)
 
 
+## How far the hips have moved from the idle stance in the shown frame, in
+## the Player's local space: the hip line of this frame's drawn body (HIP_K up
+## its opaque height, frame_box) less that of idle frame 0. Gear worn on the
+## body (the spare weapon on the back) follows it (bug 22, location bugs
+## 2026-12-08: in a jump the legs tuck up and the spare hung under the heel).
+## Vector2.ZERO without a sprite.
+func body_shift() -> Vector2:
+	_sync_progress()
+	if _sprite == null or _sprite.texture == null or _cur == "":
+		return Vector2.ZERO
+	var now := frame_box(_sprite.texture, _sprite.hframes, _sprite.vframes, _sprite.frame)
+	var idle_tex := _texture("idle") if _meta.anims.has("idle") else null
+	if idle_tex == null or now.size.y <= 0.0:
+		return Vector2.ZERO
+	var ia: Dictionary = _meta.anims.idle
+	var idle := frame_box(idle_tex, int(ia.cols), int(ia.rows), 0)
+	var dy := hip_y(now, HIP_K) - hip_y(idle, HIP_K)
+	return transform.basis_xform(Vector2(0.0, dy) * _scale)
+
+## Share of the drawn body's height, from its lowest opaque pixel up, where
+## the hips are.
+const HIP_K: float = 0.38
+static var _boxes: Dictionary = {}
+## Sheet images read for frame_box (texture rid id -> Image), read once.
+static var _sheet_img: Dictionary = {}
+
+## Opaque box (sheet px, inside its cell) of frame `i` of sheet `tex` cut in
+## `cols` x `rows`; cached. An empty Rect2 when the image cannot be read.
+static func frame_box(tex: Texture2D, cols: int, rows: int, i: int) -> Rect2:
+	if tex is CanvasTexture:
+		tex = (tex as CanvasTexture).diffuse_texture
+	if tex == null:
+		return Rect2()
+	var key := "%d:%d" % [tex.get_rid().get_id(), i]
+	if _boxes.has(key):
+		return _boxes[key]
+	var out := Rect2()
+	var ik := tex.get_rid().get_id()
+	if not _sheet_img.has(ik):
+		var im := tex.get_image()
+		if im != null and im.is_compressed():
+			im.decompress()
+		_sheet_img[ik] = im
+	var img: Image = _sheet_img[ik]
+	if img != null and cols > 0 and rows > 0:
+		var cw := img.get_width() / cols
+		var ch := img.get_height() / rows
+		var cell := img.get_region(Rect2i((i % cols) * cw, (i / cols) * ch, cw, ch))
+		out = Rect2(cell.get_used_rect())
+	_boxes[key] = out
+	return out
+
+## Hip height (sheet px, y down) of an opaque box: `k` of its height up from
+## its bottom. Pure (tested).
+static func hip_y(box: Rect2, k: float) -> float:
+	return box.end.y - box.size.y * k
+
+
+
 ## The far fist (the second hand on the handle, or the second sickle's hand)
 ## in the Player's local space for the shown frame; hand_point() without data.
 func far_hand_point() -> Vector2:
