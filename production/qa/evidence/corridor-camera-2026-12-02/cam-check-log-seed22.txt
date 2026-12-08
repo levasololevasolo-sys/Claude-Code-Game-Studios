@@ -1,0 +1,43 @@
+level 17280 x 8280 px, view (914.2858, 514.2858); tallest room 8 [P: (8960.0, 1080.0), S: (640.0, 1080.0)], widest room 10 [P: (8320.0, 2520.0), S: (2560.0, 360.0)]
+fall column x 109 cells 10..26
+fall step 0 hero (4380.0, 481.0) vel (0.0, 38.0) frame 4.22, 0.32
+fall step 20 hero (4380.0, 628.0) vel (0.0, 805.0) frame 0.35, 0.73
+screenshot cam-fall-20.png
+fall step 40 hero (4380.0, 978.0) vel (0.0, 1100.0) frame 0.35, 0.74
+screenshot cam-fall-45.png
+fall step 60 hero (4380.0, 1040.0) vel (0.0, 0.0) frame 0.35, 0.71
+screenshot cam-fall-70.png
+fall step 80 hero (4380.0, 1040.0) vel (0.0, 0.0) frame 0.35, 0.71
+fall step 100 hero (4380.0, 1040.0) vel (0.0, 0.0) frame 0.35, 0.71
+screenshot cam-fall-100.png
+OK   fall frame x 0.35..0.35 y 0.71..0.74
+run step 0 hero (8542.0, 2840.0) vel (96.0, 0.0) frame 0.72, 0.71
+run step 20 hero (8650.0, 2840.0) vel (359.0, 0.0) frame 0.72, 0.71
+screenshot cam-run-30.png
+run step 40 hero (8762.0, 2812.0) vel (360.0, 0.0) frame 0.72, 0.70
+run step 60 hero (8870.0, 2758.0) vel (360.0, 0.0) frame 0.72, 0.70
+run step 80 hero (8989.0, 2760.0) vel (360.0, 0.0) frame 0.72, 0.71
+screenshot cam-run-90.png
+run step 100 hero (9104.0, 2785.0) vel (360.0, 0.0) frame 0.72, 0.71
+run step 120 hero (9212.0, 2839.0) vel (360.0, 0.0) frame 0.72, 0.71
+run step 140 hero (9332.0, 2840.0) vel (360.0, 0.0) frame 0.72, 0.71
+run step 160 hero (9452.0, 2840.0) vel (360.0, 0.0) frame 0.72, 0.71
+screenshot cam-run-160.png
+run step 180 hero (9572.0, 2840.0) vel (360.0, 0.0) frame 0.72, 0.71
+OK   run frame x 0.72..0.72 y 0.70..0.72
+rise step 0 hero (4380.0, 988.0) frame 0.28, 0.43
+rise step 20 hero (4380.0, 755.0) frame 0.28, 0.43
+screenshot cam-rise-22.png
+rise step 40 hero (4380.0, 522.0) frame 0.28, 0.43
+screenshot cam-rise-43.png
+OK   rise frame y 0.41..0.43
+corridor: no passage in this level, a side seam instead
+corridor: rooms [1], modules [P: (3.0, 1.0), S: (5.0, 1.0)], px [P: (1920.0, 360.0), S: (3200.0, 360.0)]
+screenshot corridor-seam-4.png
+screenshot corridor-seam-5.png
+screenshot corridor-seam-6.png
+screenshot corridor-seam-7.png
+screenshot corridor-end.png
+corridor minimap: 4 rooms visited, 4 drawn as rooms
+OK   corridor worst frame move beyond the hero 13.6 px (gate 30)
+screenshot fog-wave.png

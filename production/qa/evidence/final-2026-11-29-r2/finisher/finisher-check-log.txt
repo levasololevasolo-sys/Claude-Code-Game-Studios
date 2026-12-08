@@ -1,0 +1,142 @@
+--- kikimora
+OK   kikimora: last phase 3 (hp 76/510)
+OK   kikimora: weakness hint over the hero
+screenshot fin-kikimora-hint.png
+OK   kikimora: kneels (not gone) at 0 hp
+OK   kikimora: lair not cleared while kneeling
+OK   kikimora: far hero, no prompt, waits
+OK   kikimora: still kneels after 3 s with a real hero away
+OK   kikimora: the weapon waits in its cache at x 330
+OK   kikimora: no weapon, no finisher («Нужен куриный бог: он висит на камыше»)
+screenshot fin-kikimora-need.png
+OK   kikimora: prompt «[E] Снять куриный бог» at the cache
+screenshot fin-kikimora-cache.png
+OK   kikimora: the hero takes the weapon
+screenshot fin-kikimora-take.png
+OK   kikimora: prompt «[E] Добить» near her
+screenshot fin-kikimora-kneel.png
+OK   kikimora: interact starts the scene, hero held
+screenshot fin-kikimora-prop.png
+screenshot fin-kikimora-strike.png
+screenshot fin-kikimora-burst.png
+screenshot fin-kikimora-end.png
+OK   kikimora: the scene ends
+OK   kikimora: control back to the player
+OK   kikimora: the hero lets go of the prop, sword back
+OK   kikimora: the finisher's Добивание reward (i-frames 0.55 s)
+OK   kikimora: boss body gone
+OK   kikimora: no finisher left busy
+--- likho
+OK   likho: last phase 3 (hp 121/810)
+OK   likho: weakness hint over the hero
+screenshot fin-likho-hint.png
+OK   likho: full Надлом in the last phase kneels her (hp 0)
+OK   likho: kneels (not gone) at 0 hp
+OK   likho: lair not cleared while kneeling
+OK   likho: far hero, no prompt, waits
+OK   likho: still kneels after 3 s with a real hero away
+OK   likho: the weapon waits in its cache at x 330
+OK   likho: no weapon, no finisher («Нужен калёный кол: он в костре»)
+screenshot fin-likho-need.png
+OK   likho: prompt «[E] Вынуть кол из углей» at the cache
+screenshot fin-likho-cache.png
+OK   likho: the hero takes the weapon
+screenshot fin-likho-take.png
+OK   likho: prompt «[E] Добить» near her
+screenshot fin-likho-kneel.png
+OK   likho: interact starts the scene, hero held
+screenshot fin-likho-prop.png
+screenshot fin-likho-strike.png
+screenshot fin-likho-burst.png
+screenshot fin-likho-end.png
+OK   likho: the scene ends
+OK   likho: control back to the player
+OK   likho: the hero lets go of the prop, sword back
+OK   likho: the finisher's Добивание reward (i-frames 0.55 s)
+OK   likho: boss body gone
+OK   likho: no finisher left busy
+--- morena
+OK   morena: last phase 3 (hp 122/816)
+OK   morena: weakness hint over the hero
+screenshot fin-morena-hint.png
+OK   morena: kneels (not gone) at 0 hp
+OK   morena: lair not cleared while kneeling
+OK   morena: far hero, no prompt, waits
+OK   morena: still kneels after 3 s with a real hero away
+OK   morena: the weapon waits in its cache at x 330
+OK   morena: no weapon, no finisher («Нужно чучело Марены и огонь: они у костра»)
+screenshot fin-morena-need.png
+OK   morena: prompt «[E] Взять чучело и головню» at the cache
+screenshot fin-morena-cache.png
+OK   morena: the hero takes the weapon
+screenshot fin-morena-take.png
+OK   morena: prompt «[E] Добить» near her
+screenshot fin-morena-kneel.png
+OK   morena: interact starts the scene, hero held
+screenshot fin-morena-prop.png
+screenshot fin-morena-strike.png
+screenshot fin-morena-burst.png
+screenshot fin-morena-end.png
+OK   morena: the scene ends
+OK   morena: control back to the player
+OK   morena: the hero lets go of the prop, sword back
+OK   morena: the finisher's Добивание reward (i-frames 0.55 s)
+OK   morena: boss body gone
+OK   morena: no finisher left busy
+--- gorynych
+OK   gorynych: last phase 3 (hp 179/1199)
+OK   gorynych: weakness hint over the hero
+screenshot fin-gorynych-hint.png
+OK   gorynych: kneels (not gone) at 0 hp
+OK   gorynych: lair not cleared while kneeling
+OK   gorynych: far hero, no prompt, waits
+OK   gorynych: still kneels after 3 s with a real hero away
+OK   gorynych: the weapon waits in its cache at x 330
+OK   gorynych: no weapon, no finisher («Нужен факел: он в костре»)
+screenshot fin-gorynych-need.png
+OK   gorynych: prompt «[E] Взять факел» at the cache
+screenshot fin-gorynych-cache.png
+OK   gorynych: the hero takes the weapon
+screenshot fin-gorynych-take.png
+OK   gorynych: prompt «[E] Добить» near her
+screenshot fin-gorynych-kneel.png
+OK   gorynych: interact starts the scene, hero held
+screenshot fin-gorynych-prop.png
+screenshot fin-gorynych-strike.png
+screenshot fin-gorynych-burst.png
+screenshot fin-gorynych-end.png
+OK   gorynych: the scene ends
+OK   gorynych: control back to the player
+OK   gorynych: the hero lets go of the prop, sword back
+OK   gorynych: the finisher's Добивание reward (i-frames 0.55 s)
+OK   gorynych: boss body gone
+OK   gorynych: no finisher left busy
+--- koschei
+OK   koschei: last phase 3 (hp 232/1548)
+OK   koschei: weakness hint over the hero
+screenshot fin-koschei-hint.png
+OK   koschei: kneels (not gone) at 0 hp
+OK   koschei: lair not cleared while kneeling
+OK   koschei: far hero, no prompt, waits
+OK   koschei: still kneels after 3 s with a real hero away
+OK   koschei: the weapon waits in its cache at x 330
+OK   koschei: no weapon, no finisher («Нужно яйцо: оно в железном сундуке»)
+screenshot fin-koschei-need.png
+OK   koschei: prompt «[E] Открыть сундук» at the cache
+screenshot fin-koschei-cache.png
+OK   koschei: the hero takes the weapon
+screenshot fin-koschei-take.png
+OK   koschei: prompt «[E] Добить» near her
+screenshot fin-koschei-kneel.png
+OK   koschei: interact starts the scene, hero held
+screenshot fin-koschei-prop.png
+screenshot fin-koschei-strike.png
+screenshot fin-koschei-burst.png
+screenshot fin-koschei-end.png
+OK   koschei: the scene ends
+OK   koschei: control back to the player
+OK   koschei: the hero lets go of the prop, sword back
+OK   koschei: the finisher's Добивание reward (i-frames 0.55 s)
+OK   koschei: boss body gone
+OK   koschei: no finisher left busy
+DONE: 0 failed checks

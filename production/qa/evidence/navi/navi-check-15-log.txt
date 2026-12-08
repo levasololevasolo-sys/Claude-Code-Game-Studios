@@ -1,0 +1,19 @@
+виток 15 (Navi.level), save pick 0
+OK   the Swamp is one graph level
+OK   the NaviRun node is in the level
+omen state: t -1.00 { "boss": "koschei", "room": 1, "at": (2560.0, 680.0), "glyph": "needle", "colour": (0.1647, 0.1176, 0.1882, 1.0), "line": "Сломаешь иглу — сломаешь меня. Если поймаешь." }
+OK   omen post of koschei stands in room 1: «Сломаешь иглу — сломаешь меня. Если поймаешь.»
+omen t 1.32 at (2560.0, 680.0), hero (2340.0, 679.9983), cam (2578.253, 420.0), z 51 vis true
+screenshot run-15-omen.png
+OK   first combat room 1 holds an elite: ["crawler fire+call"]
+OK   HUD tag «Виток 15»
+elite at (2497.0, 680.0), hero at (2601.0, 680.0), room 1 rect [P: (1920.0, 360.0), S: (1280.0, 360.0)], cam (2461.0, 420.0)
+screenshot run-15-first-room.png
+OK   a room with ≥ 3 enemies: 1
+OK   reinforcements called when one is left in room 1
+dust at [1960.0, 2880.0] y 680 t 0.27, cam (2300.0, 420.0)
+screenshot run-15-dust.png
+OK   2 reinforcements walked in: ["crawler", "bloat"]
+screenshot run-15-reinforce.png
+OK   only once per room
+DONE: 0 failed checks

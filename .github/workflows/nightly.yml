@@ -1,0 +1,76 @@
+name: Nightly
+
+# QA-06 (qa-lead ТЗ 29.11): the long runs that do not fit a PR — the honest
+# live run (QA-01, qa_play_driver --qa-honest, 5 seeds) and the soak
+# (QA-02, base -> run -> death -> base x10). A step whose driver is not in
+# the tree yet says so and is skipped, it does not pass silently as green.
+on:
+  schedule:
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+
+jobs:
+  nightly:
+    name: Honest run and soak
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [1, 2, 3, 4, 5]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          lfs: true
+
+      - name: Install Godot (checksum verified, tools/ci/toolchain.env) and xvfb
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1 libglu1-mesa mesa-utils
+          tools/ci/install_godot.sh
+
+      - name: Import assets
+        run: tools/ci/check_import.sh import.log
+
+      - name: Honest live run (QA-01)
+        timeout-minutes: 25
+        run: |
+          mkdir -p out/live
+          if ! grep -q -- "--qa-honest" tests/integration/qa/qa_play_driver.gd 2>/dev/null; then
+            echo "::warning::qa_play_driver has no --qa-honest yet (QA-01): skipped"; exit 0
+          fi
+          timeout 1400 xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . \
+            --rendering-driver opengl3 --rendering-method gl_compatibility --fixed-fps 60 \
+            res://tests/integration/qa/qa_play.tscn -- \
+            --qa-out=out/live --qa-honest --qa-nav --seed=${{ matrix.seed }} --qa-seconds=1200 \
+            --save=user://nightly_live_${{ matrix.seed }}.json --fresh > out/live/stdout.txt 2>&1
+          code=$?
+          ! grep -E "SCRIPT ERROR|ObjectDB instances (were )?leaked|resources still in use at exit" out/live/stdout.txt
+          ! grep -h -E "FAIL|TEST_OVERRIDE|ASSIST_NEEDED" out/live/*.txt out/live/*.jsonl 2>/dev/null
+          exit $code
+
+      - name: Soak base -> run -> base x10 (QA-02)
+        if: matrix.seed == 1
+        timeout-minutes: 30
+        run: |
+          mkdir -p out/soak
+          if [ ! -f tests/integration/soak/soak_check_driver.gd ]; then
+            echo "::warning::tests/integration/soak/soak_check_driver.gd not in the tree yet (QA-02): skipped"; exit 0
+          fi
+          timeout 1700 xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . \
+            --rendering-driver opengl3 --rendering-method gl_compatibility -- \
+            --soak-check=out/soak --soak-runs=10 --qa-honest \
+            --save=user://nightly_soak.json --fresh > out/soak/stdout.txt 2>&1
+          code=$?
+          ! grep -E "SCRIPT ERROR|ObjectDB instances (were )?leaked|resources still in use at exit" out/soak/stdout.txt
+          ! grep -h "FAIL" out/soak/*-log.txt
+          exit $code
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nightly-${{ matrix.seed }}
+          path: out/
+          retention-days: 14

@@ -1,0 +1,28 @@
+screenshot fight-gorynych-poster.png
+OK   poster of gorynych shown and gone (91 frames)
+OK   gorynych runs gorynych_boss.gd, hp 1199
+screenshot fight-gorynych-start.png
+screenshot fight-gorynych-p1-arena.png
+screenshot fight-gorynych-p1-warn.png
+screenshot fight-gorynych-p1-open.png
+phase 1 attacks: ["bite", "slam", "bite"]
+-> phase 2 at hp 852 (line «Змей Горыныч в ярости»)
+screenshot fight-gorynych-p2-roar.png
+screenshot fight-gorynych-p2-arena.png
+screenshot fight-gorynych-p2-warn.png
+screenshot fight-gorynych-p2-open.png
+screenshot fight-gorynych-p2-attack.png
+phase 2 attacks: ["slam", "cross", "breath", "bite", "slam"]
+-> phase 3 at hp 476 (line «Горыныч: «Все три головы — на тебя!»»)
+screenshot fight-gorynych-p3-roar.png
+screenshot fight-gorynych-p3-arena.png
+screenshot fight-gorynych-p3-warn.png
+screenshot fight-gorynych-p3-open.png
+phase 3 attacks: ["triple", "bite", "bite", "slam", "rain", "bite"]
+OK   gorynych beaten in 2224 frames, all 3 phases (reached 3)
+OK   three phases reached
+OK   phase 2 brings new attacks ["cross", "breath"] (phase 1 had ["bite", "slam"])
+OK   phase 3 brings new attacks ["triple", "rain"] (phase 2 had ["slam", "cross", "breath", "bite"])
+screenshot fight-gorynych-dead.png
+hero hp lost (kept topped up): 121
+DONE: 0 failed checks

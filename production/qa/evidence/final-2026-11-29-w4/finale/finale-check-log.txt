@@ -1,0 +1,22 @@
+OK   a run started
+OK   a needle win after 4 wins stages the Finale (bridge_whole)
+t 0 stage chamber souls 0.00 paused true cur @Control@744:<Control#318901325179>
+screenshot finale-chamber.png
+screenshot finale-bridge.png
+screenshot finale-mid.png
+screenshot finale-miron.png
+t 300 stage souls souls 0.13 paused false cur <null>
+screenshot finale-souls.png
+t 600 stage souls souls 0.76 paused false cur <null>
+screenshot finale-choice.png
+screenshot finale-epilogue.png
+OK   the hero stopped at the mark in the middle
+OK   Мирон was let through and the souls walked
+OK   «Перейти мост» set ending_crossed
+OK   only one ending flag
+OK   finale_seen and epilogue_seen set
+OK   the summary follows the finale
+bylina: Через все пять земель прошёл Ждан, до самой скупой. / Сундук открыл, зайца поймал, утку сбил, яйцо разбил. А в яйце игла. / И сломал он иглу. Кощей лёг. Застава в тот вечер не спала. Я тоже.
+OK   Баюн's былина has 3 lines
+screenshot finale-summary.png
+DONE: 0 failed checks

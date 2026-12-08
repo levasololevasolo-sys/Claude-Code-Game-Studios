@@ -1,0 +1,25 @@
+OK   LevelFeatures attached (omen roditelskaya, 2 mutators, 3 curios, 2 hints, cursed 3, secrets 4)
+screenshot omen-banner.png
+OK   one room for each mutator: { 1: "flooded", 2: "overgrown", 5: "dark", 8: "collapse" }
+OK   hero stands in the flooded room 1
+screenshot mutator-flooded.png
+OK   hero stands in the overgrown room 2
+screenshot mutator-overgrown.png
+OK   hero stands in the dark room 5
+screenshot mutator-dark.png
+OK   hero stands in the collapse room 8
+screenshot mutator-collapse.png
+screenshot curio-zhar_pero.png
+OK   hints by 2 pocket walls
+screenshot secret-hint-gnilushka.png
+OK   a заклятый клад stands (chest 3)
+screenshot secret-cursed-chest-closed.png
+screenshot secret-cursed-chest-vow.png
+OK   secret counter Секреты 1/4
+screenshot secret-counter.png
+screenshot event-fog_wave.png
+screenshot event-likho_eye.png
+screenshot event-blizzard.png
+screenshot event-fire_rain.png
+screenshot event-chains.png
+done, 0 failures

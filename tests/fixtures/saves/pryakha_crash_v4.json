@@ -1,0 +1,275 @@
+{
+	"meta": {
+		"armor": {
+			"arms": 0,
+			"cloak": 0,
+			"head": 0,
+			"legs": 0,
+			"torso": 0
+		},
+		"armor_pick": {},
+		"artifacts": {},
+		"bestRooms": 17,
+		"bosses": {
+			"kikimora": 1,
+			"likho": 1
+		},
+		"difficulty": "bylina",
+		"econ": {
+			"last_banked": [
+				759
+			],
+			"pack": "",
+			"paid": 0
+		},
+		"embers": 1140,
+		"gods_off": [],
+		"grudge": {
+			"age": 0,
+			"embers": 163,
+			"kind": "",
+			"loc": 3,
+			"name": "",
+			"section": 1
+		},
+		"hosts": [
+			"vodyanoy"
+		],
+		"kudel": {
+			"ash_body": {},
+			"claimed": {
+				"host_vodyanoy": true
+			},
+			"done": {
+				"boss_kikimora_1": true,
+				"boss_likho_1": true,
+				"duo_1": true,
+				"host_vodyanoy": true,
+				"lore_1": true,
+				"lore_3": true
+			},
+			"rushnik": []
+		},
+		"lantern": "ring",
+		"lanterns": {
+			"ring": true
+		},
+		"legacy": {
+			"clears": {},
+			"fern": 0,
+			"heir": [],
+			"off": {},
+			"ranks": {}
+		},
+		"lore_kills": {
+			"besy": 36,
+			"churki": 63,
+			"drowned": 41,
+			"mark_fire": 2,
+			"mark_ward": 1,
+			"rusalki": 4,
+			"stuzha": 31,
+			"upyr": 8,
+			"vityazi": 2,
+			"zver": 6
+		},
+		"lore_level": {
+			"besy": 3,
+			"churki": 3,
+			"drowned": 3,
+			"mark_fire": 1,
+			"mark_ward": 1,
+			"rusalki": 1,
+			"stuzha": 3,
+			"upyr": 1,
+			"vityazi": 1,
+			"zver": 1
+		},
+		"navi": {
+			"max": 0,
+			"pick": 0
+		},
+		"pity": {
+			"e": 13,
+			"l": 13
+		},
+		"res": {
+			"bronze": 79,
+			"cinder": 0,
+			"cores": 2,
+			"gears": 117,
+			"gold": 0,
+			"pearls": 38
+		},
+		"runs": 4,
+		"story": {
+			"ambient_recent": [
+				"dolya_amb_8",
+				"dolya_amb_9"
+			],
+			"arms_found": {
+				"arrowspear": 1,
+				"axes": 1,
+				"batog": 1,
+				"javelin": 2,
+				"jumphammer": 1,
+				"koromyslo": 2,
+				"ringsword": 1,
+				"sling": 1,
+				"spikes": 1
+			},
+			"ash": 0.0,
+			"ash_best": 0.0,
+			"death_streak": 0,
+			"deaths": 1,
+			"deaths_by": {},
+			"duos_seen": {
+				"duo_firestorm": true
+			},
+			"embers_spent": 0,
+			"embers_spent_total": 0,
+			"flags": {
+				"boss_freed_kikimora": true,
+				"boss_freed_likho": true,
+				"hint_rooster": true,
+				"host_vodyanoy": true,
+				"lesson_dash": true,
+				"lesson_flare": true,
+				"lesson_jump": true,
+				"lesson_parry": true,
+				"lesson_strike": true,
+				"lesson_sub": true,
+				"mastered_dash": true,
+				"mastered_flare": true,
+				"mastered_jump": true,
+				"mastered_strike": true,
+				"prologue_seen": true,
+				"told_duos": true,
+				"told_parry": true,
+				"told_sever": true,
+				"told_sub": true
+			},
+			"fresh": [],
+			"god_recent": [
+				"svarog_11",
+				"perun_9",
+				"kupala_1"
+			],
+			"god_seen": {
+				"kupala": 6,
+				"perun": 3,
+				"rod": 2,
+				"svarog": 2
+			},
+			"gods_seen": {
+				"kupala": true,
+				"perun": true,
+				"rod": true
+			},
+			"history": [
+				{
+					"events": [
+						"death",
+						"first_death",
+						"boss_beaten",
+						"boss_beaten",
+						"rune_first",
+						"rune_first",
+						"duo_first",
+						"weapon_found",
+						"weapon_found",
+						"weapon_found",
+						"weapon_found",
+						"weapon_found",
+						"weapon_found",
+						"weapon_found",
+						"weapon_found",
+						"weapon_found",
+						"weapon_found",
+						"weapon_found"
+					],
+					"killer": "",
+					"outcome": "dead",
+					"run": 4,
+					"tier": 3,
+					"wins": 0
+				}
+			],
+			"killed_by_count": {},
+			"koschei_fled": 0,
+			"last": {
+				"dolya_amb_8": 0.0,
+				"dolya_amb_9": 1
+			},
+			"met": {
+				"balvan": 21,
+				"bat": 6,
+				"bloat": 15,
+				"bognitsa": 3,
+				"crawler": 26,
+				"jelly": 4,
+				"karachun": 13,
+				"kikimora": 1,
+				"knight": 2,
+				"lesavka": 1,
+				"likho": 1,
+				"ringer": 12,
+				"rootling": 21,
+				"sentry": 7,
+				"shishiga": 36,
+				"snezhnitsa": 7,
+				"suchkovik": 9,
+				"thrower": 1,
+				"vodyanoy": 1.0,
+				"wolf": 7
+			},
+			"mokosh_asked": 0,
+			"needles": 0,
+			"paid_threads": {},
+			"pending": [],
+			"places": {
+				"forest": true,
+				"realm": true,
+				"swamp": true
+			},
+			"said": {
+				"bayun_first": true,
+				"bayun_host_vodyanoy": true,
+				"chur_first": true,
+				"kik_intro_1": true,
+				"likho_intro_1": true,
+				"lore_forest_basket": true,
+				"lore_forest_pine": true,
+				"lore_swamp_boat": true,
+				"lore_swamp_wheel": true,
+				"potap_dont_ask": true,
+				"potap_first": true,
+				"sova_pace_1": true
+			},
+			"threads": {
+				"realm": 1
+			},
+			"threads_k": {},
+			"visits": 3,
+			"vows": {},
+			"weapons_found": 13
+		},
+		"sub": "",
+		"subs": {},
+		"svarog_dry": 0,
+		"up": {
+			"offer": 0,
+			"purse": 0,
+			"reroll": 0,
+			"second": 0,
+			"wide": 0
+		},
+		"weapon": "stick",
+		"weapons": {
+			"stick": true
+		},
+		"wins": 0
+	},
+	"run": null,
+	"version": 5
+}

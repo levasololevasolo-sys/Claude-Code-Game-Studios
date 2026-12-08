@@ -1,0 +1,1495 @@
+{
+  "_note": "Presentation of each location style (design/art/visual-upgrade-plan.md §2, art-bible §4.2, §6). Keyed by locations.json look.props ('ruins' = swamp) plus 'base'. Visual only: nothing here touches collision or gameplay. layers = Parallax2D background layers back to front: scale = scroll_scale.x (vertical parallax is softer), kind = procedural placeholder painter, col = base colour, fog = 0..1 mix toward the fog colour (atmospheric perspective), tex = optional res:// image that replaces the placeholder (kind stays as the fallback if the file is missing; tex_scale = its scale, it repeats every width x tex_scale px; tex_y = its top relative to ground_y; tex_mod = tint). The swamp uses the Blender renders of tools/asset-pipeline/blender/build_swamp_bg.py (rendered at 1.5x, so tex_scale 0.6667). enemy_rim = the outline / back light drawn on pre-rendered enemies over the room so they read against busy backdrops. terrain = ground and platform colours; post = vignette / grading / glow / grain, hero_glow = alpha of the warm additive light around the hero; particles = ambient CPUParticles2D around the camera; camera = look-ahead and vertical dead zone. tex_up = px of the image's top rows stretched upward (no visible top edge). ambient = optional CanvasModulate colour (the light level 2D lights add to). Тёмный бор, Царство Морены and the base Застава use build_location_bg.py renders (WebP); the base draws its old procedural yard only when its images are missing (src/base/base.gd). The approved art drop (tools/asset-pipeline/navart: prepare.py keys and cuts it, layout.py makes the layers) fills far / mid / near with tex_list variants (1672x941, tex_scale 0.85, left edges feathered over tex_overlap px). terrain.tiles = a location of assets/art/backgrounds/tiles.json (tools/asset-pipeline/navart/tiles.py): painted rims (top.webp at tiles_top_scale) and one-way platforms (plat.webp at tiles_plat_scale) replace the procedural ones.",
+  "skylight": {
+    "_note": "LR-36 / LR-37 (level-review-2026-11-30): seam_feather = px over which an underground room's cave fades into a neighbouring open-sky room (no hard line where the surface meets the cave). An underground room right under an open-sky room gets a moonlight shaft (cave_backdrop.gdshader: shaft_a strength, shaft_w width as a module share, shaft_lean x px per y px, colour = the location's moon glow, else col) and a light spot through the darkness (light_r px, light_a, light_drop px under the room top; LevelBackdrop.SkyLights).",
+    "seam_feather": 90,
+    "shaft_a": 0.22,
+    "shaft_w": 0.32,
+    "shaft_lean": 0.22,
+    "col": "#d8e0ff",
+    "light_r": 220,
+    "light_a": 0.45,
+    "light_drop": 160
+  },
+  "sun": {
+    "_note": "Time of day: what the moon layer shows when Backdrop.sky_body is \"sun\" (day locations). Same keys as a moon layer (tex = assets/art/backgrounds/sun.webp from tools/asset-pipeline/navart/sun_disc.py, size px across, glow = halo colour, halo_k ring alpha multiplier, bright disc multiplier); x, y and scale come from the location's moon layer, and a moon layer's own \"sun\" object overrides any of these.",
+    "tex": "res://assets/art/backgrounds/sun.webp",
+    "size": 110,
+    "glow": "#fff0c0",
+    "halo_k": 1.3,
+    "bright": 1.0
+  },
+  "moon_halo": {
+    "_note": "LR-30: the one moon of a location is a layer of kind moon (Backdrop._moon: tex = <loc>/moon.webp cut by tools/asset-pipeline/navart/moon_layer.py, which also painted the moons out of the far layers; scale = scroll, size = px across, x = screen share at the level start, y = px above the floor, glow = halo colour, optional bright = disc brightness multiplier and halo_k = ring alpha multiplier). rings = additive halo [size × moon radius, alpha]; light_k × moon radius, light_a: the light spot round the moon (LevelBackdrop.MoonLights; unused while the darkness is off).",
+    "light_k": 4.0,
+    "light_a": 0.85,
+    "rings": [[1.0, 0.42], [2.2, 0.24], [5.5, 0.14]]
+  },
+  "layer_grade": {
+    "_note": "А-2 quiet background, loud fighters: painted backdrop layers (Backdrop._grade, layer_grade.gdshader): sat 1 = as painted, contrast 1 = as painted, toward pivot grey. Owner 2026-11-28: the swamp must look like the master style image (moonlit blue-violet, readable), so the grade was eased from sat 0.7 / contrast 0.6. Color pass 2026-11-30 (owner: the frame is dull next to the master image): sat 1.0 (the background keeps its hue), quieter by contrast 0.8 toward pivot 0.25 instead, so the fighters stand out by value, not by a grey background.",
+    "sat": 1.0,
+    "contrast": 0.8,
+    "pivot": 0.25
+  },
+  "looks": {
+    "_note": "Whole-game look presets (src/world/visual_look.gd), picked by --look=<name> or the project setting navi/art/look. moon = the default look since 2026-11-30 (owner: juicy picture like the master image): a brighter, more saturated backdrop everywhere; the haze and colour of each time of day are in time_of_day (the darkness was removed 2026-11-30).",
+    "moon": {
+      "grade": { "sat": 1.2, "contrast": 0.95, "pivot": 0.3, "bright": 1.2 },
+      "post": { "sat": 1.08, "tone": 0.06, "vignette": 0.22, "grain": 0.015 }
+    }
+  },
+  "time_of_day": {
+    "_note": "Owner 2026-11-30: no darkness, a juicy picture, day and night locations (src/world/time_of_day.gd). locations.json \"time\" picks the row (base = the Застава's own time). Each row: sky_body = the light in the sky (moon / sun / none; Backdrop's moon layer), grade = the painted backdrop grade laid over layer_grade and the look (sat, contrast, pivot, bright, tint = colour multiply, hue_from / hue_w / hue_shift = one hue band moved (night-blue foliage to day green until day art lands), haze / haze_col = air toward the far layers), post = PostFx defaults the location's own post goes over, ambient = CanvasModulate colour, rays = sun shafts over the far layers (SunRays: col, a, origin [x, y] in view uv, count, sharp, reach, drift, over_scale, fade; open-sky rooms only). A style key with a _<time> twin (tex_list_day, top_day, particles_day, post_day...) takes the twin at that time.",
+    "base": "dusk",
+    "day": {
+      "sky_body": "sun",
+      "grade": { "sat": 1.15, "contrast": 0.95, "pivot": 0.3, "bright": 1.38, "tint": "#fff2dc", "haze": 0.3, "haze_col": "#d6ecff" },
+      "post": { "tone": 0.08, "vignette": 0.12, "vignette_col": "#24365a", "shadow": "#34508c", "light": "#fff2c8", "sat": 1.12, "glow_thr": 0.9, "glow": 0.3, "grain": 0.012, "hero_glow": 0.04 },
+      "ambient": "#ffffff"
+    },
+    "dusk": {
+      "sky_body": "sun",
+      "grade": { "sat": 1.08, "contrast": 0.95, "pivot": 0.3, "bright": 1.15, "tint": "#ffe6d6", "haze": 0.3, "haze_col": "#c27a9c" },
+      "post": { "tone": 0.1, "vignette": 0.2, "vignette_col": "#220c1c", "shadow": "#3a1c44", "light": "#ffc27a", "sat": 1.05, "glow_thr": 0.78, "glow": 0.55, "grain": 0.015, "hero_glow": 0.08 },
+      "ambient": "#fff0e6"
+    },
+    "night": {
+      "sky_body": "moon",
+      "grade": { "bright": 1.28, "haze": 0.42, "haze_col": "#8c8ed8" },
+      "post": { "tone": 0.08, "vignette": 0.22, "vignette_col": "#0a0a1e", "shadow": "#24205e", "light": "#f0e8ff", "sat": 1.12, "glow_thr": 0.7, "glow": 0.8, "grain": 0.02, "hero_glow": 0.1 }
+    }
+  },
+  "mist": { "_note": "Owner 2026-12-01 approved the visual mock-up (production/qa/evidence/visual-uplift-2026-12-01/): a veil of the style fog colour rises from each room floor in front of the painted layers and behind the room (Backdrop._mist), so the backdrop recedes and the terrain and fighters read in front. h = veil height px, a = alpha at the floor, lift = px the veil bottom sits below the floor. A style may override with its own mist.", "h": 560, "a": 0.58, "lift": 30 },
+  "camera": {
+    "_note": "Camera follow (src/world/camera_follow.gd, owner 2026-11-30: the camera must follow the hero on both axes). World px. rise = how far the view centre sits above the hero's feet; look_ahead = lead in the facing direction, eased over look_time s; fall_lead = extra lead down while falling faster than fall_speed px/s, eased over fall_lead_time s; dead_x / dead_up / dead_down = dead zone round the centre (x half-width, above, below; halved in shafts); rate_x / rate_y = smoothing per s (1 - exp(-rate dt)), rate_fall while falling; lag_comp = share of the run speed fed forward (vel.x / rate_x) so the x smoothing lag does not eat the look-ahead (and vel.y / rate_fall in a fast fall, so the hero is not dragged to the bottom edge); pad_x / pad_top / pad_bottom = the hero's feet never come closer than this to the view edges (beats the smoothing lag and a stale room); bound_slack = while the hero is inside its room the view shows at most this many px past the room rect (so a room exactly the view height keeps its floor in frame and the hero clear of the edge); snap_dist = a hero jump this far in one frame (teleport) snaps the camera; bounds_rate = how fast per s the room bounds ease to the next room's (1 - exp(-rate dt)), each edge at most bounds_speed px/s, so a room change never snaps the view (owner 2026-12-02).",
+    "rise": 170,
+    "look_ahead": 140,
+    "look_time": 0.4,
+    "fall_lead": 140,
+    "fall_speed": 600,
+    "fall_lead_time": 0.25,
+    "dead_x": 40,
+    "dead_up": 80,
+    "dead_down": 40,
+    "rate_x": 6.0,
+    "rate_y": 6.0,
+    "rate_fall": 14.0,
+    "lag_comp": 1.0,
+    "pad_x": 260,
+    "pad_top": 220,
+    "pad_bottom": 150,
+    "bound_slack": 120,
+    "bounds_rate": 5.0,
+    "bounds_speed": 600,
+    "snap_dist": 400
+  },
+  "hit_react": {
+    "_note": "А-3 lite: drawn enemy body on a landed blow (DrawnEnemyVisual._on_hit_react, EnemyFeel.hit_react): squash = share the body flattens at the hit (it then overshoots into a small stretch), push = px the sprite recoils along the blow and eases back (the hit box does not move: real knockback stays in DamageRules), time s. heavy_mult for finishers and crits, boss_mult for bosses. Visual only.",
+    "time": 0.2,
+    "squash": 0.2,
+    "push": 9.0,
+    "heavy_mult": 1.5,
+    "boss_mult": 0.35
+  },
+  "build_tint": {
+    "_note": "А-6: the swing trails (WeaponSmear, the rig's smear) and the hero's amulet glow and Flare breath ring take the colour of the dominant god of the run build (BuildTint.dominant: most runes held, ties to the latest taken, Rod never). min_runes = runes of that god before the tint shows; *_mix = share of the god colour (gods.json colour) mixed in.",
+    "min_runes": 1,
+    "smear_mix": 0.6,
+    "glow_mix": 0.55,
+    "light_mix": 0.22
+  },
+  "backdrop_vary": {
+    "_note": "А-5 lite: painted tex_list layers (Backdrop._variants) break their visible repeat: each laid tile is a seeded (variant, mirror) look never equal to either of the two before it, mirrored tiles keep the feathered seam on their left (backdrop_tile.gdshader), and each tile sits jitter_y px up or down (the stretched caps hide the edge). mirror also flips each x repeat of the fitted underground cave art by a seeded hash (cave_backdrop.gdshader vary_mirror).",
+    "mirror": true,
+    "jitter_y": 34
+  },
+  "foreground": {
+    "_note": "А-5 lite: procedural foreground band at the bottom of the screen (src/world/foreground_band.gd), in front of the room and under the HUD: dark ink reeds / grass / stumps and a fog veil, parallax par x the camera. h = band height px (1080p screen), reeds per 1000 screen px, reed_h [min, max] px, fog_a = veil alpha at the bottom edge, ink = silhouette colour, fog = veil colour per level_backdrop.json dress key (missing = the style fog); <key>_day / <key>_dusk twins apply at that time of day (TimeOfDay.pick); kinds per dress key: reed, cattail, tuft, stump, snag (missing = tuft, stump). Painted pieces (owner 2026-11-30: no procedural reeds on every location): sprites = {dress: [res paths]} cut by tools/asset-pipeline/navart/fg_pieces.py, one every sprite_step screen px (sprite_gap = share of empty slots), sprite_h [min, max] px tall, sunk sprite_sink of their height below the screen edge, tinted almost to a silhouette by sprite_mod (owner 2026-12-01: the foreground stays dark and out of the way, like Rogue Legacy), tinted sprite_mod; a dress with sprites draws them instead of the silhouettes, and procedural false draws no silhouettes at all (only the fog veil). Blades (review r4 ТЗ-GG-01): blade_steps segments each, edges on the centre line normal, half width × (1 − height share × tip_taper).",
+    "kinds": {"swamp": ["reed", "reed", "cattail", "tuft"], "forest": ["tuft", "tuft", "stump", "snag"], "frost": ["tuft", "snag", "stump"], "bridge": ["reed", "tuft", "snag"], "koschei": ["snag", "tuft", "stump"]},
+    "tip_taper": 0.9,
+    "blade_steps": 6,
+    "procedural": false,
+    "sprites": {
+      "swamp": ["res://assets/art/backgrounds/swamp/fg_3.webp", "res://assets/art/backgrounds/swamp/fg_5.webp", "res://assets/art/backgrounds/swamp/fg_6.webp"],
+      "forest": ["res://assets/art/backgrounds/forest/fg_1.webp", "res://assets/art/backgrounds/forest/fg_2.webp", "res://assets/art/backgrounds/forest/fg_3.webp", "res://assets/art/backgrounds/forest/fg_4.webp", "res://assets/art/backgrounds/forest/fg_5.webp"],
+      "frost": ["res://assets/art/backgrounds/frost/fg_1.webp", "res://assets/art/backgrounds/frost/fg_2.webp", "res://assets/art/backgrounds/frost/fg_4.webp", "res://assets/art/backgrounds/frost/fg_5.webp", "res://assets/art/backgrounds/frost/fg_6.webp", "res://assets/art/backgrounds/frost/fg_7.webp", "res://assets/art/backgrounds/frost/fg_8.webp"],
+      "bridge": ["res://assets/art/backgrounds/bridge/fg_1.webp", "res://assets/art/backgrounds/bridge/fg_2.webp", "res://assets/art/backgrounds/bridge/fg_3.webp", "res://assets/art/backgrounds/bridge/fg_4.webp", "res://assets/art/backgrounds/bridge/fg_5.webp"],
+      "koschei": ["res://assets/art/backgrounds/koschei/fg_1.webp", "res://assets/art/backgrounds/koschei/fg_2.webp", "res://assets/art/backgrounds/koschei/fg_3.webp", "res://assets/art/backgrounds/koschei/fg_4.webp", "res://assets/art/backgrounds/koschei/fg_5.webp", "res://assets/art/backgrounds/koschei/fg_6.webp", "res://assets/art/backgrounds/koschei/fg_7.webp"]
+    },
+    "sprite_step": 300,
+    "sprite_h": [110, 190],
+    "sprite_gap": 0.5,
+    "sprite_sink": 0.18,
+    "sprite_mod": "#1c1e2a",
+    "sprite_mod_day": "#26302a",
+    "sprite_mod_dusk": "#2a1c22",
+    "h": 130,
+    "par": 1.25,
+    "reeds": 22,
+    "reed_h": [40, 120],
+    "fog_a": 0.55,
+    "ink": "#0e0a08",
+    "ink_a": 0.92,
+    "rim": "#6f7fb8",
+    "rim_a": 0.35,
+    "fog": {
+      "swamp": "#4a5a7a",
+      "forest": "#3e4a6a",
+      "frost": "#7a8ab8",
+      "bridge": "#4a4a6a",
+      "koschei": "#3a3050"
+    },
+    "fog_day": { "swamp": "#9fb8c8", "forest": "#a8d0b4", "frost": "#d4e2f4", "bridge": "#c89070", "koschei": "#8a7aa8" },
+    "fog_dusk": { "swamp": "#8a6a8a", "forest": "#9a7a6a", "frost": "#b8a8c8", "bridge": "#8a3a40", "koschei": "#5a3a5a" },
+    "fog_a_day": 0.35,
+    "ink_day": "#1c2418",
+    "ink_a_day": 0.85,
+    "rim_day": "#fff0c0",
+    "ink_dusk": "#1c0e12",
+    "rim_dusk": "#ffb070"
+  },
+  "ink_ring": {
+    "_note": "Inked painterly rings (src/vfx/ink_stroke.gd) for the Flare ring and the execution rings and thorns: wobble = share of the radius the brush line wanders, pressure = how much the stroke width swells and thins along the ring (0..1), gaps = dry-brush breaks per ring, ink_k = ink underlay width over the colour stroke, splat = ink flecks thrown outside the ring.",
+    "wobble": 0.035,
+    "pressure": 0.55,
+    "gaps": 3,
+    "ink_k": 2.0,
+    "splat": 9
+  },
+  "parry_wave": {
+    "_note": "Parry shock wave in the post layer (src/world/post_fx.gd shockwave, post_fx.gdshader): dur s (real time), radius and width as shares of the screen height, amp = how far the ring bends the picture (screen uv).",
+    "dur": 0.35,
+    "radius": 0.32,
+    "width": 0.05,
+    "amp": 0.018
+  },
+  "smear": {
+    "_note": "WeaponSmear (src/vfx/weapon_smear.gd): light arc behind a swinging weapon (blend mix or add), above the room layer; lead = alpha share on the weapon itself so it reads through. samples along the last span (0..1) of the swing; alpha at the weapon, fading to 0 at the tail; col mixed into the weapon colour by col_mix; inner = where the ribbon starts, share of the drawn reach per weapon body.",
+    "samples": 12,
+    "span": 0.55,
+    "alpha": 0.85,
+    "col_mix": 0.8,
+    "col": "#fff2cc",
+    "blend": "mix",
+    "lead": 0.35,
+    "inner": {
+      "blade": 0.45,
+      "hammer": 0.55,
+      "spear": 0.6,
+      "staff": 0.2,
+      "sickles": 0.35
+    }
+  },
+  "hero_rim": {
+    "_note": "art review 2026-11-28: the warm back light read as a pale sticker halo; the master style has a dark ink outline only",
+    "col": "#0e0a08",
+    "alpha": 0.95,
+    "width": 4.0,
+    "back_alpha": 0.0
+  },
+  "hero_light": {
+    "_note": "Color pass 2026-11-30 (owner: at 0% Flare the hero glowed like a firefly). The amulet PointLight2D (HeroSprite) and the warm additive glow around the hero (Atmosphere, post.hero_glow) follow the amulet charge fill 0..1.5: at 0% the amulet is a faint cool lantern (col_empty) and the warm glow is off; both turn gold (col_full) and grow toward 100%: warm light means charge. The ward (src/amulet/ward.gd, 210 px at 0%) is not this. energy = (energy_base + energy_per_fill × fill) × light_k; glow alpha = post.hero_glow × min(fill, 1) × glow_per_fill.",
+    "energy_base": 0.8,
+    "energy_per_fill": 0.9,
+    "col_empty": "#dfe6ff",
+    "col_full": "#ffc94a",
+    "scale_base": 2.2,
+    "scale_per_fill": 1.2,
+    "glow_per_fill": 1.0
+  },
+  "enemy_rim": {
+    "col": "#120d12",
+    "alpha": 0.8,
+    "width": 6.0,
+    "back": "#c9d2ff",
+    "back_alpha": 0.5,
+    "emit": 1.0,
+    "_note": "final review 2026-11-29: enemies sank into dark rooms; a cool moonlit top edge (master image moonlight) lifts them without a halo; color pass 2026-11-30: enemies still sank into the swamp, so the outline is 6 (≈1.8 screen px) and the moon edge 0.5"
+  },
+  "forest": {
+    "_time_day": "Тёмный бор by day (owner 2026-11-30): until the painted day far layers land (tex_list_day, art order time-of-day/ORDER.md) the sky is the procedural day gradient with the sun; the night-painted middle layers are warmed by the day grade; sun shafts over the far layers.",
+    "fog_day": "#cfe3d4",
+    "clear_day": "#6fb2f2",
+    "post_day": { "vignette": 0.12, "vignette_col": "#24365a", "grain": 0.012, "light": "#fff3c0", "shadow": "#2e5a6a", "sat": 1.18, "hero_glow": 0.04 },
+    "grade_day": { "tint": "#f8ffe8", "bright": 1.4, "haze": 0.3, "haze_col": "#d8f0d0", "hue_from": 0.64, "hue_w": 0.14, "hue_shift": -0.3 },
+    "rays_day": { "col": "#fff2b0", "a": 0.32, "origin": [0.28, -0.3], "count": 9.0, "sharp": 2.4, "reach": 1.0, "drift": 0.22, "over_scale": 0.4, "fade": 1.0 },
+    "particles_day": [{ "kind": "spore", "amount": 40, "life": 6.0, "col": "#fff6c0", "size": [0.03, 0.06], "vel": [4, 14], "gravity": [2, -3], "add": true }, { "kind": "leaf", "amount": 10, "life": 7.0, "col": "#8fb04a", "size": [0.06, 0.1], "vel": [10, 30], "gravity": [6, 14] }],
+    "ambient_day": "#ffffff",
+    "fog": "#3e5878",
+    "layers": [
+      {
+        "kind": "sky",
+        "top_day": "#6fb2f2",
+        "bottom_day": "#e6f4dc",
+        "moon_day": false,
+        "sun_day": true,
+        "stars_day": 0,
+        "scale": 0.12,
+        "top": "#1e2e48",
+        "bottom": "#2e4466",
+        "moon": true,
+        "stars": 50,
+        "tex_scale": 0.8,
+        "tex_y": -551,
+        "tex_mod": "#ffffff",
+        "tex_up": 1600,
+        "tex_list": [
+          "res://assets/art/backgrounds/forest/far_1.webp",
+          "res://assets/art/backgrounds/forest/far_2.webp"
+        ],
+        "tex_list_day": [
+          "res://assets/art/backgrounds/forest/far_day_1.webp",
+          "res://assets/art/backgrounds/forest/far_day_2.webp"
+        ],
+        "grade_day": { "bright": 1.05, "tint": "#ffffff", "hue_shift": 0.0 },
+        "grade_moon_day": {},
+        "tex_overlap": 160,
+        "grade_moon": {
+          "haze_layer": 0.34,
+          "haze_col": "#a8a4d0",
+          "bright": 2.4,
+          "sat": 0.6,
+          "tint": [
+            1.6,
+            1.5,
+            1.0
+          ]
+        }
+      },
+      {
+        "kind": "moon",
+        "scale": 0.02,
+        "tex": "res://assets/art/backgrounds/forest/moon.webp",
+        "size": 120,
+        "x": 0.7,
+        "y": -330,
+        "glow": "#a8d0cc"
+      },
+      {
+        "kind": "fog",
+        "col_day": "#d8ecd8",
+        "scale": 0.25,
+        "col": "#8fa8c8",
+        "alpha": 0.22,
+        "bands": [
+          [
+            -150,
+            60
+          ]
+        ]
+      },
+      {
+        "kind": "spruce",
+        "scale": 0.35,
+        "col": "#16233a",
+        "fog": 0.32,
+        "gap": 240,
+        "h": [
+          380,
+          600
+        ],
+        "trunk": true,
+        "eyes": "#ff8a3d",
+        "tex_scale": 0.55,
+        "tex_y": -381,
+        "tex_mod": "#ffffff",
+        "tex_up": 1600,
+        "tex_list": [
+          "res://assets/art/backgrounds/forest/mid_1.webp",
+          "res://assets/art/backgrounds/forest/mid_2.webp",
+          "res://assets/art/backgrounds/forest/mid_3.webp"
+        ],
+        "tex_list_day": [
+          "res://assets/art/backgrounds/forest/mid_day_1.webp",
+          "res://assets/art/backgrounds/forest/mid_day_2.webp",
+          "res://assets/art/backgrounds/forest/mid_day_3.webp"
+        ],
+        "grade_day": { "bright": 1.05, "tint": "#ffffff", "hue_shift": 0.0 },
+        "grade_moon_day": {},
+        "tex_overlap": 160,
+        "grade_moon": {
+          "haze_layer": 0.26,
+          "haze_col": "#a8a4d0",
+          "bright": 2.2,
+          "sat": 0.7,
+          "tint": [
+            1.6,
+            1.5,
+            1.0
+          ]
+        }
+      },
+      {
+        "kind": "fog",
+        "col_day": "#d8ecd8",
+        "scale": 0.5,
+        "col": "#8fa8c8",
+        "alpha": 0.16,
+        "bands": [
+          [
+            -70,
+            50
+          ]
+        ]
+      },
+      {
+        "kind": "trunks",
+        "scale": 0.6,
+        "col": "#0f1626",
+        "fog": 0.15,
+        "gap": 520,
+        "rim": "#5a6e92",
+        "tex_scale": 0.85,
+        "tex_y": -760,
+        "tex_mod": "#ffffff",
+        "tex_up": 1600,
+        "tex_list": [
+          "res://assets/art/backgrounds/forest/near_1.webp",
+          "res://assets/art/backgrounds/forest/near_2.webp",
+          "res://assets/art/backgrounds/forest/near_3.webp"
+        ],
+        "tex_overlap": 160,
+        "grade_moon": {
+          "haze_layer": 0.05,
+          "haze_col": "#8fb0c8",
+          "bright": 1.8,
+          "sat": 1.0,
+          "tint": [
+            1.36,
+            1.3,
+            1.0
+          ]
+        }
+      }
+    ],
+    "terrain": {
+      "body": "#2c2530",
+      "body_bottom": "#120f18",
+      "rim": "#5f6b3c",
+      "rim_light": "#8a9a52",
+      "plat": "#5a4a3a",
+      "plat_bottom": "#2a2028",
+      "plat_rim": "#7d8a48",
+      "hang": "#3a4a2c",
+      "solid": "#3a2e30",
+      "grain": 0.22,
+      "streak": 0.6,
+      "tiles": "forest",
+      "tiles_top_scale": 0.6,
+      "tiles_plat_scale": 0.6
+    },
+    "post": {
+      "tone": 0.1,
+      "vignette": 0.32,
+      "vignette_col": "#070a14",
+      "shadow": "#1a2a50",
+      "light": "#ffd8a0",
+      "sat": 1.1,
+      "glow_thr": 0.7,
+      "glow": 0.75,
+      "grain": 0.025,
+      "hero_glow": 0.12
+    },
+    "particles": [
+      {
+        "kind": "firefly",
+        "amount": 22,
+        "life": 6.5,
+        "col": "#ffe08a",
+        "size": [
+          0.06,
+          0.12
+        ],
+        "vel": [
+          6,
+          22
+        ],
+        "gravity": [
+          0,
+          -4
+        ],
+        "add": true
+      },
+      {
+        "kind": "leaf",
+        "amount": 9,
+        "life": 8.0,
+        "col": "#a08560",
+        "size": [
+          0.07,
+          0.11
+        ],
+        "vel": [
+          10,
+          30
+        ],
+        "gravity": [
+          6,
+          14
+        ],
+        "spin": 90
+      },
+      {
+        "kind": "mist",
+        "amount": 8,
+        "life": 10.0,
+        "col": "#5a7aa0",
+        "alpha": 0.1,
+        "size": [
+          3.0,
+          5.0
+        ],
+        "vel": [
+          4,
+          10
+        ],
+        "gravity": [
+          3,
+          0
+        ],
+        "low": true
+      }
+    ],
+    "ambient": "#e8edf6"
+  },
+  "ruins": {
+    "fog": "#7c80b8",
+    "layers": [
+      {
+        "kind": "sky",
+        "scale": 0.12,
+        "top": "#1a1d4a",
+        "bottom": "#3d4486",
+        "moon": true,
+        "stars": 20,
+        "tex_scale": 0.8,
+        "tex_y": -551,
+        "tex_mod": "#ffffff",
+        "tex_up": 1600,
+        "tex_list": [
+          "res://assets/art/backgrounds/swamp/far_1.webp",
+          "res://assets/art/backgrounds/swamp/far_2.webp"
+        ],
+        "tex_overlap": 160,
+        "grade_moon": {
+          "haze_layer": 0.25,
+          "haze_col": "#9da6cc",
+          "bright": 2.4,
+          "sat": 0.8,
+          "tint": [
+            1.75,
+            1.85,
+            0.82
+          ]
+        }
+      },
+      {
+        "kind": "moon",
+        "scale": 0.02,
+        "tex": "res://assets/art/backgrounds/swamp/moon.webp",
+        "size": 140,
+        "x": 0.63,
+        "y": -330,
+        "glow": "#f2e6cf"
+      },
+      {
+        "kind": "fog",
+        "scale": 0.25,
+        "col": "#b8b4e0",
+        "alpha": 0.22,
+        "bands": [
+          [
+            -150,
+            60
+          ]
+        ]
+      },
+      {
+        "kind": "dead",
+        "scale": 0.35,
+        "col": "#1a2b23",
+        "fog": 0.3,
+        "gap": 300,
+        "h": [
+          380,
+          620
+        ],
+        "reeds": true,
+        "tex_scale": 0.55,
+        "tex_y": -381,
+        "tex_mod": "#ffffff",
+        "tex_up": 1600,
+        "tex_list": [
+          "res://assets/art/backgrounds/swamp/mid_1.webp",
+          "res://assets/art/backgrounds/swamp/mid_2.webp",
+          "res://assets/art/backgrounds/swamp/mid_3.webp"
+        ],
+        "tex_overlap": 160,
+        "grade_moon": {
+          "haze_layer": 0.2,
+          "haze_col": "#9da6cc",
+          "bright": 2.2,
+          "sat": 0.95,
+          "tint": [
+            1.75,
+            1.85,
+            0.82
+          ]
+        }
+      },
+      {
+        "kind": "rays",
+        "scale": 0.4,
+        "col": "#d8d4ff",
+        "alpha": 0.07,
+        "n": 2
+      },
+      {
+        "kind": "fog",
+        "scale": 0.5,
+        "col": "#b8b4e0",
+        "alpha": 0.3,
+        "bands": [
+          [
+            -60,
+            110
+          ]
+        ]
+      },
+      {
+        "kind": "trunks",
+        "scale": 0.6,
+        "col": "#121e19",
+        "fog": 0.15,
+        "gap": 620,
+        "rim": "#6e8a78",
+        "crooked": true,
+        "tex_scale": 0.85,
+        "tex_y": -760,
+        "tex_mod": "#ffffff",
+        "tex_up": 1600,
+        "tex_list": [
+          "res://assets/art/backgrounds/swamp/near_1.webp",
+          "res://assets/art/backgrounds/swamp/near_2.webp",
+          "res://assets/art/backgrounds/swamp/near_3.webp"
+        ],
+        "tex_overlap": 160,
+        "grade_moon": {
+          "haze_layer": 0.05,
+          "haze_col": "#9da6cc",
+          "bright": 1.8,
+          "sat": 1.0,
+          "tint": [
+            1.45,
+            1.51,
+            0.892
+          ]
+        }
+      }
+    ],
+    "terrain": {
+      "body": "#262a40",
+      "body_bottom": "#0f1124",
+      "rim": "#4d5f3a",
+      "rim_light": "#7d9a5a",
+      "plat": "#4a4652",
+      "plat_bottom": "#1c1b2a",
+      "plat_rim": "#6d8a4a",
+      "hang": "#3f5a32",
+      "solid": "#2a2d44",
+      "grain": 0.24,
+      "streak": 0.2,
+      "tiles": "swamp",
+      "tiles_top_scale": 0.6,
+      "tiles_plat_scale": 0.6
+    },
+    "post": {
+      "tone": 0.1,
+      "vignette": 0.2,
+      "vignette_col": "#0a0a1e",
+      "shadow": "#24205e",
+      "light": "#f0e8ff",
+      "sat": 1.12,
+      "glow_thr": 0.7,
+      "glow": 0.8,
+      "grain": 0.025,
+      "hero_glow": 0.1
+    },
+    "particles": [
+      {
+        "kind": "firefly",
+        "amount": 14,
+        "life": 6.0,
+        "col": "#b6e36b",
+        "size": [
+          0.05,
+          0.1
+        ],
+        "vel": [
+          6,
+          20
+        ],
+        "gravity": [
+          0,
+          -4
+        ],
+        "add": true
+      },
+      {
+        "kind": "spore",
+        "amount": 50,
+        "life": 5.0,
+        "col": "#b6e36b",
+        "size": [
+          0.04,
+          0.09
+        ],
+        "vel": [
+          4,
+          16
+        ],
+        "gravity": [
+          0,
+          -6
+        ],
+        "add": true
+      },
+      {
+        "kind": "mist",
+        "amount": 10,
+        "life": 11.0,
+        "col": "#7a7ad0",
+        "alpha": 0.1,
+        "size": [
+          3.5,
+          6.0
+        ],
+        "vel": [
+          4,
+          10
+        ],
+        "gravity": [
+          3,
+          0
+        ],
+        "low": true
+      }
+    ],
+    "ambient": "#e0dcff"
+  },
+  "frost": {
+    "_time_day": "Царство Морены on a clear winter day (owner 2026-11-30): until the painted day far layers land (tex_list_day) the sky is the procedural winter gradient with the sun; the middle and near layers are recoloured by the day grade (cooler tint).",
+    "post_day": { "light": "#fff8e6", "shadow": "#3a5cae", "sat": 1.12, "glow_thr": 0.9, "glow": 0.35, "hero_glow": 0.0 },
+    "clear_day": "#5ea4ee",
+    "grade_day": { "tint": "#f2f8ff", "bright": 1.3, "haze": 0.3, "haze_col": "#e6f2ff" },
+    "ambient_day": "#ffffff",
+    "fog": "#e6eef5",
+    "layers": [
+      {
+        "kind": "sky",
+        "top_day": "#5ea4ee",
+        "bottom_day": "#e2f0ff",
+        "stars_day": 0,
+        "scale": 0.12,
+        "top": "#9fb4ca",
+        "bottom": "#c9d8e6",
+        "sun": true,
+        "stars": 0,
+        "tex_scale": 0.8,
+        "tex_y": -551,
+        "tex_mod": "#ffffff",
+        "tex_up": 1600,
+        "tex_list": [
+          "res://assets/art/backgrounds/frost/far_1.webp",
+          "res://assets/art/backgrounds/frost/far_2.webp"
+        ],
+        "tex_list_day": [
+          "res://assets/art/backgrounds/frost/far_day_1.webp",
+          "res://assets/art/backgrounds/frost/far_day_2.webp"
+        ],
+        "grade_day": { "bright": 1.05, "tint": "#ffffff", "hue_shift": 0.0 },
+        "grade_moon_day": {},
+        "tex_overlap": 160,
+        "grade_moon": {
+          "haze_layer": 0.25,
+          "haze_col": "#c0cce8",
+          "bright": 2.4,
+          "sat": 0.95,
+          "tint": [
+            1.4,
+            1.4,
+            1.0
+          ]
+        }
+      },
+      {
+        "kind": "moon",
+        "scale": 0.02,
+        "tex": "res://assets/art/backgrounds/frost/moon.webp",
+        "size": 65,
+        "x": 0.42,
+        "y": -330,
+        "glow": "#8fd3f5",
+        "bright": 1.6,
+        "halo_k": 3.0
+      },
+      {
+        "kind": "fog",
+        "scale": 0.25,
+        "col": "#e6eef5",
+        "alpha": 0.22,
+        "bands": [
+          [
+            -150,
+            60
+          ]
+        ]
+      },
+      {
+        "kind": "spruce",
+        "scale": 0.35,
+        "col": "#7c93ad",
+        "fog": 0.25,
+        "gap": 260,
+        "h": [
+          360,
+          580
+        ],
+        "trunk": true,
+        "snow": "#dde8f0",
+        "tex_scale": 0.55,
+        "tex_y": -381,
+        "tex_mod": "#ffffff",
+        "tex_up": 1600,
+        "tex_list": [
+          "res://assets/art/backgrounds/frost/mid_1.webp",
+          "res://assets/art/backgrounds/frost/mid_2.webp",
+          "res://assets/art/backgrounds/frost/mid_3.webp"
+        ],
+        "tex_overlap": 160,
+        "grade_moon": {
+          "haze_layer": 0.2,
+          "haze_col": "#c0cce8",
+          "bright": 2.2,
+          "sat": 0.95,
+          "tint": [
+            1.4,
+            1.4,
+            1.0
+          ]
+        }
+      },
+      {
+        "kind": "fog",
+        "scale": 0.5,
+        "col": "#e6eef5",
+        "alpha": 0.16,
+        "bands": [
+          [
+            -70,
+            50
+          ]
+        ]
+      },
+      {
+        "kind": "trunks",
+        "scale": 0.6,
+        "col": "#2c3b52",
+        "fog": 0.1,
+        "gap": 600,
+        "rim": "#dde8f0",
+        "snow": "#dde8f0",
+        "tex_scale": 0.85,
+        "tex_y": -760,
+        "tex_mod": "#ffffff",
+        "tex_up": 1600,
+        "tex_list": [
+          "res://assets/art/backgrounds/frost/near_1.webp",
+          "res://assets/art/backgrounds/frost/near_2.webp",
+          "res://assets/art/backgrounds/frost/near_3.webp"
+        ],
+        "tex_overlap": 160,
+        "grade_moon": {
+          "haze_layer": 0.05,
+          "haze_col": "#c0cce8",
+          "bright": 1.8,
+          "sat": 1.0,
+          "tint": [
+            1.24,
+            1.24,
+            1.0
+          ]
+        }
+      }
+    ],
+    "terrain": {
+      "body": "#8aa0b8",
+      "body_bottom": "#3a4a62",
+      "rim": "#dde8f0",
+      "rim_light": "#ffffff",
+      "plat": "#9fc6dc",
+      "plat_bottom": "#4a6a88",
+      "plat_rim": "#eef4f8",
+      "hang": "#8fd3f5",
+      "solid": "#6f88a6",
+      "grain": 0.16,
+      "streak": 0.0,
+      "icicles": true,
+      "tiles": "frost",
+      "tiles_top_scale": 0.6,
+      "tiles_plat_scale": 0.6
+    },
+    "post": {
+      "tone": 0.1,
+      "vignette": 0.25,
+      "vignette_col": "#2a3a58",
+      "shadow": "#304878",
+      "light": "#ffffff",
+      "sat": 1.0,
+      "glow_thr": 0.93,
+      "glow": 0.3,
+      "grain": 0.03,
+      "hero_glow": 0.0
+    },
+    "particles": [
+      {
+        "kind": "snow",
+        "amount": 120,
+        "life": 9.0,
+        "col": "#ffffff",
+        "size": [
+          0.04,
+          0.08
+        ],
+        "vel": [
+          20,
+          40
+        ],
+        "gravity": [
+          10,
+          26
+        ]
+      },
+      {
+        "kind": "snow",
+        "amount": 60,
+        "life": 7.0,
+        "col": "#ffffff",
+        "size": [
+          0.09,
+          0.14
+        ],
+        "vel": [
+          30,
+          60
+        ],
+        "gravity": [
+          16,
+          40
+        ],
+        "front": true
+      },
+      {
+        "kind": "spore",
+        "amount": 20,
+        "life": 4.0,
+        "col": "#8fd3f5",
+        "size": [
+          0.03,
+          0.06
+        ],
+        "vel": [
+          4,
+          12
+        ],
+        "gravity": [
+          0,
+          -3
+        ],
+        "add": true
+      }
+    ],
+    "ambient": "#c8d0dc"
+  },
+  "base": {
+    "_time_dusk": "Застава at golden sunset (owner 2026-11-30): the painted hub sky already is a sunset; a warm, calm haven.",
+    "post_dusk": { "light": "#ffc070", "shadow": "#2c2a58", "sat": 1.15, "hero_glow": 0.06 },
+    "ambient_dusk": "#fff2e4",
+    "fog": "#2a3248",
+    "layers": [
+      {
+        "kind": "sky",
+        "scale": 0.12,
+        "top": "#0b0f1a",
+        "bottom": "#26304a",
+        "moon": true,
+        "stars": 80,
+        "tex_scale": 0.85,
+        "tex_y": -760,
+        "tex_mod": "#ffffff",
+        "tex_up": 1600,
+        "tex_list": ["res://assets/art/backgrounds/hub/far_1.webp"],
+        "tex_list_day": ["res://assets/art/backgrounds/hub/far_day_1.webp"],
+        "grade_day": { "bright": 1.05, "tint": "#ffffff", "hue_shift": 0.0 },
+        "tex_list_dusk": ["res://assets/art/backgrounds/hub/far_day_1.webp"],
+        "grade_dusk": { "bright": 1.05, "tint": "#ffffff", "hue_shift": 0.0 },
+        "tex_overlap": 160,
+        "jitter_y": 0
+      },
+      {
+        "kind": "fog",
+        "scale": 0.25,
+        "col": "#2a3248",
+        "alpha": 0.1,
+        "bands": [
+          [
+            -60,
+            80
+          ]
+        ]
+      },
+      {
+        "kind": "hills",
+        "scale": 0.35,
+        "col": "#1a2236",
+        "fog": 0.4,
+        "bridge": true,
+        "tex_scale": 0.85,
+        "tex_y": -705,
+        "tex_mod": "#ffffff",
+        "tex_up": 1600,
+        "tex_list": ["res://assets/art/backgrounds/hub/mid_1.webp"],
+        "tex_list_day": ["res://assets/art/backgrounds/hub/mid_day_1.webp"],
+        "grade_day": { "bright": 1.05, "tint": "#ffffff", "hue_shift": 0.0 },
+        "tex_list_dusk": ["res://assets/art/backgrounds/hub/mid_day_1.webp"],
+        "grade_dusk": { "bright": 1.05, "tint": "#ffffff", "hue_shift": 0.0 },
+        "tex_overlap": 160,
+        "jitter_y": 0
+      },
+      {
+        "kind": "trunks",
+        "scale": 1.0,
+        "col": "#2a1a12",
+        "fog": 0.1,
+        "gap": 900,
+        "rim": "#ffb070",
+        "tex_scale": 0.85,
+        "tex_y": -722,
+        "tex_mod": "#ffffff",
+        "tex_up": 1600,
+        "tex_list": ["res://assets/art/backgrounds/hub/near_1.webp"],
+        "tex_overlap": 160,
+        "jitter_y": 0
+      }
+    ],
+    "terrain": {},
+    "post": {
+      "tone": 0.1,
+      "vignette": 0.3,
+      "vignette_col": "#0a0a14",
+      "shadow": "#1d2a48",
+      "light": "#ffc070",
+      "sat": 1.08,
+      "glow_thr": 0.7,
+      "glow": 0.7,
+      "grain": 0.03,
+      "hero_glow": 0.08
+    },
+    "particles": [
+      {
+        "kind": "ember",
+        "amount": 24,
+        "life": 2.6,
+        "col": "#ff9a3c",
+        "size": [
+          0.04,
+          0.08
+        ],
+        "vel": [
+          20,
+          50
+        ],
+        "gravity": [
+          4,
+          -30
+        ],
+        "add": true
+      },
+      {
+        "kind": "firefly",
+        "amount": 12,
+        "life": 6.0,
+        "col": "#ffe08a",
+        "size": [
+          0.05,
+          0.1
+        ],
+        "vel": [
+          6,
+          18
+        ],
+        "gravity": [
+          0,
+          -4
+        ],
+        "add": true
+      }
+    ],
+    "ambient": "#e4d8c8"
+  },
+  "bridge": {
+    "_time_dusk": "Калинов мост at sunset over the fire river (owner 2026-11-30): the painted red sky already is a sunset; the dusk grade warms it.",
+    "post_dusk": { "vignette": 0.2, "vignette_col": "#220c1c", "light": "#ffb070", "shadow": "#3a1630", "sat": 1.04, "glow": 0.6 },
+    "fog": "#7a4a3e",
+    "layers": [
+      {
+        "kind": "sky",
+        "scale": 0.12,
+        "top": "#2b4034",
+        "bottom": "#3e5a4a",
+        "moon": false,
+        "stars": 20,
+        "tex_scale": 0.8,
+        "tex_y": -551,
+        "tex_mod": "#ffffff",
+        "tex_up": 1600,
+        "tex_list": [
+          "res://assets/art/backgrounds/bridge/far_1.webp",
+          "res://assets/art/backgrounds/bridge/far_2.webp"
+        ],
+        "tex_list_dusk": [
+          "res://assets/art/backgrounds/bridge/far_dusk_1.webp",
+          "res://assets/art/backgrounds/bridge/far_dusk_2.webp"
+        ],
+        "grade_dusk": { "bright": 1.0, "sat": 0.92, "tint": "#ffffff", "hue_shift": 0.0 },
+        "grade_moon_dusk": {},
+        "tex_overlap": 160,
+        "grade_moon": {
+          "haze_layer": 0.25,
+          "haze_col": "#b88a96",
+          "bright": 2.4,
+          "sat": 0.95,
+          "tint": [
+            1.2,
+            1.5,
+            1.1
+          ]
+        }
+      },
+      {
+        "kind": "moon",
+        "scale": 0.02,
+        "tex": "res://assets/art/backgrounds/bridge/moon.webp",
+        "size": 130,
+        "x": 0.7,
+        "y": -330,
+        "glow": "#ff8a7a"
+      },
+      {
+        "kind": "fog",
+        "scale": 0.25,
+        "col": "#c07060",
+        "alpha": 0.22,
+        "bands": [
+          [
+            -150,
+            60
+          ]
+        ]
+      },
+      {
+        "kind": "dead",
+        "scale": 0.35,
+        "col": "#1a2b23",
+        "fog": 0.3,
+        "gap": 300,
+        "h": [
+          380,
+          620
+        ],
+        "reeds": true,
+        "tex_scale": 0.55,
+        "tex_y": -381,
+        "tex_mod": "#ffffff",
+        "tex_up": 1600,
+        "tex_list": [
+          "res://assets/art/backgrounds/bridge/mid_1.webp",
+          "res://assets/art/backgrounds/bridge/mid_2.webp"
+        ],
+        "tex_overlap": 160,
+        "grade_moon": {
+          "haze_layer": 0.2,
+          "haze_col": "#b88a96",
+          "bright": 2.2,
+          "sat": 0.95,
+          "tint": [
+            1.2,
+            1.5,
+            1.1
+          ]
+        }
+      },
+      {
+        "kind": "rays",
+        "scale": 0.4,
+        "col": "#c8e0a0",
+        "alpha": 0.07,
+        "n": 2
+      },
+      {
+        "kind": "fog",
+        "scale": 0.5,
+        "col": "#c07060",
+        "alpha": 0.16,
+        "bands": [
+          [
+            -70,
+            50
+          ]
+        ]
+      },
+      {
+        "kind": "trunks",
+        "scale": 0.6,
+        "col": "#121e19",
+        "fog": 0.15,
+        "gap": 620,
+        "rim": "#6e8a78",
+        "crooked": true,
+        "tex_scale": 0.85,
+        "tex_y": -760,
+        "tex_mod": "#ffffff",
+        "tex_up": 1600,
+        "tex_list": [
+          "res://assets/art/backgrounds/bridge/near_1.webp",
+          "res://assets/art/backgrounds/bridge/near_2.webp"
+        ],
+        "tex_overlap": 160,
+        "grade_moon": {
+          "haze_layer": 0.05,
+          "haze_col": "#b88a96",
+          "bright": 1.8,
+          "sat": 1.0,
+          "tint": [
+            1.12,
+            1.3,
+            1.06
+          ]
+        }
+      }
+    ],
+    "terrain": {
+      "body": "#26302a",
+      "body_bottom": "#0e1512",
+      "rim": "#5a4a3a",
+      "rim_light": "#b08a5a",
+      "plat": "#4a4a38",
+      "plat_bottom": "#1e231c",
+      "plat_rim": "#6d8a4a",
+      "hang": "#4a3a2a",
+      "solid": "#2a3530",
+      "grain": 0.24,
+      "streak": 0.2,
+      "tiles": "bridge",
+      "tiles_top_scale": 0.6,
+      "tiles_plat_scale": 0.6
+    },
+    "post": {
+      "tone": 0.1,
+      "vignette": 0.3,
+      "vignette_col": "#08120d",
+      "shadow": "#3a1a14",
+      "light": "#ffc890",
+      "sat": 1.1,
+      "glow_thr": 0.7,
+      "glow": 0.8,
+      "grain": 0.025,
+      "hero_glow": 0.1
+    },
+    "particles": [
+      {
+        "kind": "firefly",
+        "amount": 14,
+        "life": 6.0,
+        "col": "#ff9a3c",
+        "size": [
+          0.05,
+          0.1
+        ],
+        "vel": [
+          6,
+          20
+        ],
+        "gravity": [
+          0,
+          -4
+        ],
+        "add": true
+      },
+      {
+        "kind": "spore",
+        "amount": 50,
+        "life": 5.0,
+        "col": "#ff9a3c",
+        "size": [
+          0.04,
+          0.09
+        ],
+        "vel": [
+          4,
+          16
+        ],
+        "gravity": [
+          0,
+          -6
+        ],
+        "add": true
+      },
+      {
+        "kind": "mist",
+        "amount": 10,
+        "life": 11.0,
+        "col": "#7a5048",
+        "alpha": 0.13,
+        "size": [
+          3.5,
+          6.0
+        ],
+        "vel": [
+          4,
+          10
+        ],
+        "gravity": [
+          3,
+          0
+        ],
+        "low": true
+      }
+    ],
+    "ambient": "#e8dcd6"
+  },
+  "koschei": {
+    "fog": "#4a3e6a",
+    "layers": [
+      {
+        "kind": "sky",
+        "scale": 0.12,
+        "top": "#2b4034",
+        "bottom": "#3e5a4a",
+        "moon": false,
+        "stars": 20,
+        "tex_scale": 0.8,
+        "tex_y": -551,
+        "tex_mod": "#ffffff",
+        "tex_up": 1600,
+        "tex_list": [
+          "res://assets/art/backgrounds/koschei/far_1.webp",
+          "res://assets/art/backgrounds/koschei/far_2.webp",
+          "res://assets/art/backgrounds/koschei/far_3.webp"
+        ],
+        "tex_overlap": 160,
+        "grade_moon": {
+          "haze_layer": 0.25,
+          "haze_col": "#a49cc8",
+          "bright": 2.6,
+          "sat": 0.95,
+          "tint": [
+            1.75,
+            1.7,
+            0.9
+          ]
+        }
+      },
+      {
+        "kind": "moon",
+        "scale": 0.02,
+        "tex": "res://assets/art/backgrounds/koschei/moon.webp",
+        "size": 130,
+        "x": 0.5,
+        "y": -330,
+        "glow": "#c9c2ff"
+      },
+      {
+        "kind": "fog",
+        "scale": 0.25,
+        "col": "#9a8cc8",
+        "alpha": 0.22,
+        "bands": [
+          [
+            -150,
+            60
+          ]
+        ]
+      },
+      {
+        "kind": "dead",
+        "scale": 0.35,
+        "col": "#1a2b23",
+        "fog": 0.3,
+        "gap": 300,
+        "h": [
+          380,
+          620
+        ],
+        "reeds": true,
+        "tex_scale": 0.55,
+        "tex_y": -381,
+        "tex_mod": "#ffffff",
+        "tex_up": 1600,
+        "tex_list": [
+          "res://assets/art/backgrounds/koschei/mid_1.webp",
+          "res://assets/art/backgrounds/koschei/mid_2.webp"
+        ],
+        "tex_overlap": 160,
+        "grade_moon": {
+          "haze_layer": 0.2,
+          "haze_col": "#a49cc8",
+          "bright": 2.5,
+          "sat": 0.95,
+          "tint": [
+            1.75,
+            1.7,
+            0.9
+          ]
+        }
+      },
+      {
+        "kind": "rays",
+        "scale": 0.4,
+        "col": "#c8e0a0",
+        "alpha": 0.07,
+        "n": 2
+      },
+      {
+        "kind": "fog",
+        "scale": 0.5,
+        "col": "#9a8cc8",
+        "alpha": 0.16,
+        "bands": [
+          [
+            -70,
+            50
+          ]
+        ]
+      },
+      {
+        "kind": "trunks",
+        "scale": 0.6,
+        "col": "#121e19",
+        "fog": 0.15,
+        "gap": 620,
+        "rim": "#6e8a78",
+        "crooked": true,
+        "tex_scale": 0.85,
+        "tex_y": -760,
+        "tex_mod": "#ffffff",
+        "tex_up": 1600,
+        "tex_list": [
+          "res://assets/art/backgrounds/koschei/near_1.webp",
+          "res://assets/art/backgrounds/koschei/near_2.webp"
+        ],
+        "tex_overlap": 160,
+        "grade_moon": {
+          "haze_layer": 0.05,
+          "haze_col": "#a49cc8",
+          "bright": 2.0,
+          "sat": 1.0,
+          "tint": [
+            1.45,
+            1.42,
+            0.94
+          ]
+        }
+      }
+    ],
+    "terrain": {
+      "body": "#26302a",
+      "body_bottom": "#0e1512",
+      "rim": "#4a3a5a",
+      "rim_light": "#8a7aaa",
+      "plat": "#4a4a38",
+      "plat_bottom": "#1e231c",
+      "plat_rim": "#6d8a4a",
+      "hang": "#3a2a4a",
+      "solid": "#2a3530",
+      "grain": 0.24,
+      "streak": 0.2,
+      "tiles": "koschei",
+      "tiles_top_scale": 0.6,
+      "tiles_plat_scale": 0.6
+    },
+    "post": {
+      "tone": 0.1,
+      "vignette": 0.22,
+      "vignette_col": "#08120d",
+      "shadow": "#1a1230",
+      "light": "#c8a0ff",
+      "sat": 1.1,
+      "glow_thr": 0.7,
+      "glow": 0.8,
+      "grain": 0.025,
+      "hero_glow": 0.1
+    },
+    "particles": [
+      {
+        "kind": "firefly",
+        "amount": 14,
+        "life": 6.0,
+        "col": "#9fe36b",
+        "size": [
+          0.05,
+          0.1
+        ],
+        "vel": [
+          6,
+          20
+        ],
+        "gravity": [
+          0,
+          -4
+        ],
+        "add": true
+      },
+      {
+        "kind": "spore",
+        "amount": 50,
+        "life": 5.0,
+        "col": "#9fe36b",
+        "size": [
+          0.04,
+          0.09
+        ],
+        "vel": [
+          4,
+          16
+        ],
+        "gravity": [
+          0,
+          -6
+        ],
+        "add": true
+      },
+      {
+        "kind": "mist",
+        "amount": 10,
+        "life": 11.0,
+        "col": "#5a4a7a",
+        "alpha": 0.13,
+        "size": [
+          3.5,
+          6.0
+        ],
+        "vel": [
+          4,
+          10
+        ],
+        "gravity": [
+          3,
+          0
+        ],
+        "low": true
+      }
+    ],
+    "ambient": "#d6d0e6"
+  }
+}

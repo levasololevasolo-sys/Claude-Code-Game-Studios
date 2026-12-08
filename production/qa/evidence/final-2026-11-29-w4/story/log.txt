@@ -1,0 +1,40 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_server.cpp:258)
+
+[story-check] OK   a new save starts with the prologue
+[story-check] screenshot story-prologue-1.png
+[story-check] screenshot story-prologue-pass.png
+[run] new run seed 1928697933, finished runs 0, gods open ["kupala"], door types ["god", "loot", "heal"]
+[run] enter level tier 1 seed 455338709: 42 rooms, 2 forks (2,2 trails), 15 packs, 5 chests, attempts 5, reward 1 { "type": "heal", "god": "" }
+[run] start offer: kupala
+[run] god voice kupala: Огонь и вода не враги. Они просто встретились.
+[story-check]   line Потап, с башни: Младший! Не спишь? Змей сопит — значит, тихо.
+[story-check]   line Страж: Не сплю.
+[story-check]   line Старик: Сынок... Помирать иду. Пусти на ту сторону, до середины дойду.
+[story-check]   line Потап, с башни: Твой пост, младший. Тебе решать.
+[story-check]   line Старик: Спасибо. Я доброту помню.
+[story-check]   line Потап, с башни: Цепь ушла! Держись, младший!
+[story-check] OK   prologue finished after 7 confirmed boxes/cards
+[story-check] OK   beats played: ["meet", "meet", "ask", "pass", "fall", "fall", "after"]
+[story-check] OK   prologue screenshots taken
+[story-check] OK   the guard answers Потап with his hero line
+[story-check] OK   prologue_seen flag set
+[story-check] OK   save v4 holds prologue_seen
+[story-check] OK   the Навь start: the run begins with a rune offer
+[story-check] OK   god line over the cards (kupala, first offer = its first line): «Огонь и вода не враги. Они просто встретились.»
+[story-check] screenshot story-god-line.png
+[story-check] DONE: 0 failed checks

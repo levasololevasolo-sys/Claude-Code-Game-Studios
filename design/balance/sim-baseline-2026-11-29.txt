@@ -1,0 +1,120 @@
+
+LEVEL tier 1 kills 42.2 chests 5.9 fight rooms 7.8
+LEVEL tier 2 kills 59.0 chests 7.5 fight rooms 8.6
+LEVEL tier 3 kills 66.0 chests 6.4 fight rooms 8.2
+LEVEL tier 4 kills 74.2 chests 6.1 fight rooms 8.2
+LEVEL tier 5 kills 87.5 chests 6.6 fight rooms 8.8
+DPS tier 1 boss p10 29.3 med 35.6 p90 45.7 | room med 36.0
+DPS tier 2 boss p10 29.3 med 38.8 p90 53.1 | room med 39.3
+DPS tier 3 boss p10 31.9 med 42.1 p90 60.6 | room med 43.3
+DPS tier 4 boss p10 31.9 med 46.9 p90 70.6 | room med 47.9
+DPS tier 5 boss p10 31.9 med 47.9 p90 72.4 | room med 49.1
+BOSS skazka/ash0/1 kikimora hp 701 TTK p10 38 med 49 p90 60 (trophy med 43)
+BOSS skazka/ash0/2 likho hp 819 TTK p10 39 med 54 p90 69 (trophy med 47)
+BOSS skazka/ash0/3 morena hp 1075 TTK p10 42 med 60 p90 84 (trophy med 52)
+BOSS skazka/ash0/4 gorynych hp 1199 TTK p10 42 med 65 p90 94 (trophy med 57)
+BOSS skazka/ash0/5 koschei hp 1404 TTK p10 47 med 72 p90 102 (trophy med 63)
+BOSS bylina/ash0/1 kikimora hp 935 TTK p10 50 med 66 p90 80 (trophy med 57)
+BOSS bylina/ash0/2 likho hp 1092 TTK p10 52 med 72 p90 92 (trophy med 63)
+BOSS bylina/ash0/3 morena hp 1434 TTK p10 56 med 79 p90 112 (trophy med 70)
+BOSS bylina/ash0/4 gorynych hp 1599 TTK p10 57 med 87 p90 125 (trophy med 75)
+BOSS bylina/ash0/5 koschei hp 1872 TTK p10 62 med 96 p90 135 (trophy med 85)
+BOSS bylina/ash6/1 kikimora hp 1309 TTK p10 70 med 92 p90 112 (trophy med 80)
+BOSS bylina/ash6/2 likho hp 1529 TTK p10 72 med 101 p90 129 (trophy med 88)
+BOSS bylina/ash6/3 morena hp 2007 TTK p10 79 med 111 p90 157 (trophy med 98)
+BOSS bylina/ash6/4 gorynych hp 2238 TTK p10 79 med 122 p90 175 (trophy med 106)
+BOSS bylina/ash6/5 koschei hp 2621 TTK p10 87 med 134 p90 190 (trophy med 118)
+BOSS bylina/ash12/1 kikimora hp 1870 TTK p10 101 med 132 p90 161 (trophy med 115)
+BOSS bylina/ash12/2 likho hp 2184 TTK p10 103 med 144 p90 184 (trophy med 125)
+BOSS bylina/ash12/3 morena hp 2867 TTK p10 113 med 159 p90 225 (trophy med 140)
+BOSS bylina/ash12/4 gorynych hp 3198 TTK p10 113 med 174 p90 250 (trophy med 151)
+BOSS bylina/ash12/5 koschei hp 3745 TTK p10 124 med 192 p90 271 (trophy med 169)
+BOSS bylina/ash24/1 kikimora hp 1870 TTK p10 101 med 132 p90 161 (trophy med 115)
+BOSS bylina/ash24/2 likho hp 2184 TTK p10 103 med 144 p90 184 (trophy med 125)
+BOSS bylina/ash24/3 morena hp 2867 TTK p10 113 med 159 p90 225 (trophy med 140)
+BOSS bylina/ash24/4 gorynych hp 3198 TTK p10 113 med 174 p90 250 (trophy med 151)
+BOSS bylina/ash24/5 koschei hp 3745 TTK p10 124 med 192 p90 271 (trophy med 169)
+BOSS nav/ash0/1 kikimora hp 1169 TTK p10 63 med 82 p90 100 (trophy med 72)
+BOSS nav/ash0/2 likho hp 1365 TTK p10 65 med 90 p90 115 (trophy med 78)
+BOSS nav/ash0/3 morena hp 1792 TTK p10 70 med 99 p90 140 (trophy med 87)
+BOSS nav/ash0/4 gorynych hp 1999 TTK p10 71 med 109 p90 157 (trophy med 94)
+BOSS nav/ash0/5 koschei hp 2340 TTK p10 78 med 120 p90 169 (trophy med 106)
+MINI vodyanoy skazka tier 1 hp 513 TTK p10 28 med 36 p90 44
+MINI vodyanoy bylina tier 1 hp 684 TTK p10 38 med 48 p90 59
+MINI vodyanoy nav tier 1 hp 855 TTK p10 47 med 60 p90 73
+MINI leshy skazka tier 2 hp 604 TTK p10 29 med 39 p90 52
+MINI leshy bylina tier 2 hp 806 TTK p10 38 med 52 p90 69
+MINI leshy nav tier 2 hp 1007 TTK p10 48 med 65 p90 86
+MINI metelitsa skazka tier 3 hp 696 TTK p10 29 med 41 p90 55
+MINI metelitsa bylina tier 3 hp 928 TTK p10 38 med 55 p90 73
+MINI metelitsa nav tier 3 hp 1161 TTK p10 48 med 69 p90 91
+MINI solovey skazka tier 4 hp 828 TTK p10 29 med 44 p90 65
+MINI solovey bylina tier 4 hp 1104 TTK p10 39 med 59 p90 87
+MINI solovey nav tier 4 hp 1381 TTK p10 49 med 74 p90 108
+MINI viy skazka tier 5 hp 926 TTK p10 32 med 48 p90 73
+MINI viy bylina tier 5 hp 1235 TTK p10 43 med 65 p90 97
+MINI viy nav tier 5 hp 1544 TTK p10 53 med 81 p90 121
+UPLIFT perun_s/epic x1.36
+UPLIFT chernobog_d/epic x1.34
+UPLIFT chernobog_s/epic x1.32
+UPLIFT khors_s/epic x1.31
+UPLIFT veles_f/epic x1.30
+UPLIFT veles_f/simple x1.30
+UPLIFT legend/kupala_leg x1.28
+UPLIFT perun_d/epic x1.25
+UPLIFT veles_d/epic x1.25
+UPLIFT veles_d/simple x1.25
+UPLIFT legend/perun_leg x1.22
+UPLIFT stribog_p/epic x1.20
+UPLIFT chernobog_d/simple x1.19
+UPLIFT perun_s/simple x1.18
+UPLIFT semargl_s/epic x1.17
+UPLIFT semargl_s/simple x1.17
+UPLIFT chernobog_s/simple x1.16
+UPLIFT chernobog_f/epic x1.16
+UPLIFT trophy/viy x1.15
+UPLIFT trophy/solovey x1.15
+UPLIFT trophy/leshy x1.15
+UPLIFT trophy/vodyanoy x1.15
+UPLIFT kindling/epic x1.15
+UPLIFT trophy/metelitsa x1.14
+UPLIFT perun_d/simple x1.14
+UPLIFT kupala_f/epic x1.12
+UPLIFT kupala_f/simple x1.12
+UPLIFT stribog_p/simple x1.12
+UPLIFT swift/epic x1.10
+UPLIFT chernobog_f/simple x1.09
+DAMAGE skazka tier 1 pack 5.5 fight 5.7 s hp lost a location 34 (hero 100)
+DAMAGE skazka tier 2 pack 6.8 fight 8.3 s hp lost a location 90 (hero 100)
+DAMAGE skazka tier 3 pack 8.0 fight 9.5 s hp lost a location 103 (hero 100)
+DAMAGE skazka tier 4 pack 9.0 fight 10.2 s hp lost a location 146 (hero 100)
+DAMAGE skazka tier 5 pack 10.0 fight 11.4 s hp lost a location 205 (hero 100)
+DAMAGE bylina tier 1 pack 5.5 fight 7.6 s hp lost a location 76 (hero 100)
+DAMAGE bylina tier 2 pack 6.8 fight 11.0 s hp lost a location 200 (hero 100)
+DAMAGE bylina tier 3 pack 8.0 fight 12.7 s hp lost a location 229 (hero 100)
+DAMAGE bylina tier 4 pack 9.0 fight 13.6 s hp lost a location 323 (hero 100)
+DAMAGE bylina tier 5 pack 10.0 fight 15.2 s hp lost a location 455 (hero 100)
+DAMAGE nav tier 1 pack 5.5 fight 9.5 s hp lost a location 124 (hero 100)
+DAMAGE nav tier 2 pack 6.8 fight 13.8 s hp lost a location 325 (hero 100)
+DAMAGE nav tier 3 pack 8.0 fight 15.9 s hp lost a location 372 (hero 100)
+DAMAGE nav tier 4 pack 9.0 fight 17.0 s hp lost a location 526 (hero 100)
+DAMAGE nav tier 5 pack 10.0 fight 19.1 s hp lost a location 740 (hero 100)
+EMBERS bylina plain diff 1.00 ash 1.00 mods 1.00 (raw 1.00) uncapped x1.00 total x1.00
+EMBERS nav plain diff 1.20 ash 1.00 mods 1.00 (raw 1.00) uncapped x1.20 total x1.20
+EMBERS bylina sirota diff 1.00 ash 1.00 mods 1.38 (raw 1.38) uncapped x1.38 total x1.38
+EMBERS bylina durak diff 1.00 ash 1.00 mods 1.43 (raw 1.43) uncapped x1.43 total x1.43
+EMBERS bylina gifts diff 1.00 ash 1.00 mods 1.44 (raw 1.44) uncapped x1.44 total x1.44
+EMBERS bylina all diff 1.00 ash 1.00 mods 1.50 (raw 1.99) uncapped x1.99 total x1.50
+EMBERS nav all diff 1.20 ash 1.00 mods 1.50 (raw 1.99) uncapped x2.38 total x1.80
+EMBERS nav ash12 all diff 1.20 ash 2.20 mods 1.50 (raw 1.99) uncapped x5.25 total x3.00
+EMBERS nav ash24 all diff 1.20 ash 3.50 mods 1.50 (raw 1.99) uncapped x8.35 total x3.00
+EMBERS bylina ash24 diff 1.00 ash 3.50 mods 1.00 (raw 1.00) uncapped x3.50 total x3.00
+ARMOR full set { "embers": 22500, "res": { "gears": 456, "pearls": 672, "cores": 15, "bronze": 672 } }
+CAREER skazka full armor at run 30 (embers at 30, res at 19; with the Капище sinks 31); banked run10 517 run20 967 run30 967
+CAREER bylina full armor at run 30 (embers at 30, res at 19; with the Капище sinks 31); banked run10 517 run20 967 run30 967
+CAREER nav full armor at run 27 (embers at 27, res at 19; with the Капище sinks 28); banked run10 620 run20 1161 run30 1161
+PEDDLER tier 1 location embers 321 carried at the Привал 321 prices { "live_water": 30, "dead_water": 40, "whetstone": 60, "candle": 20, "bundle": 45, "fortune": 70, "cheap_charm": 35 }
+PEDDLER tier 2 location embers 420 carried at the Привал 781 prices { "live_water": 42, "dead_water": 56, "whetstone": 84, "candle": 28, "bundle": 63, "fortune": 98, "cheap_charm": 49 }
+PEDDLER tier 3 location embers 467 carried at the Привал 1288 prices { "live_water": 54, "dead_water": 72, "whetstone": 108, "candle": 36, "bundle": 81, "fortune": 126, "cheap_charm": 63 }
+PEDDLER tier 4 location embers 397 carried at the Привал 1724 prices { "live_water": 66, "dead_water": 88, "whetstone": 132, "candle": 44, "bundle": 99, "fortune": 154, "cheap_charm": 77 }
+PEDDLER tier 5 location embers 543 carried at the Привал 2307 prices { "live_water": 78, "dead_water": 104, "whetstone": 156, "candle": 52, "bundle": 117, "fortune": 182, "cheap_charm": 91 }

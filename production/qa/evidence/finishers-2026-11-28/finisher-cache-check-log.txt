@@ -1,0 +1,96 @@
+[finisher-check] --- gorynych
+[finisher-check] OK   gorynych: last phase 3 (hp 179/1199)
+[finisher-check] OK   gorynych: weakness hint over the hero
+[finisher-check] OK   gorynych: kneels (not gone) at 0 hp
+[finisher-check] OK   gorynych: lair not cleared while kneeling
+[finisher-check] OK   gorynych: far hero, no prompt, waits
+[finisher-check] OK   gorynych: still kneels after 3 s with a real hero away
+[finisher-check] OK   gorynych: the weapon waits in its cache at x 330
+[finisher-check] OK   gorynych: no weapon, no finisher («Нужен факел: он в костре»)
+[finisher-check] OK   gorynych: prompt «[E] Взять факел» at the cache
+[finisher-check] OK   gorynych: the hero takes the weapon
+[finisher-check] OK   gorynych: prompt «[E] Добить» near her
+[finisher-check] OK   gorynych: interact starts the scene, hero held
+[finisher-check] OK   gorynych: the scene ends
+[finisher-check] OK   gorynych: control back to the player
+[finisher-check] OK   gorynych: the finisher's Добивание reward (i-frames 0.55 s)
+[finisher-check] OK   gorynych: boss body gone
+[finisher-check] OK   gorynych: no finisher left busy
+[finisher-check] DONE: 0 failed checks
+[finisher-check] --- kikimora
+[finisher-check] OK   kikimora: last phase 3 (hp 76/510)
+[finisher-check] OK   kikimora: weakness hint over the hero
+[finisher-check] OK   kikimora: kneels (not gone) at 0 hp
+[finisher-check] OK   kikimora: lair not cleared while kneeling
+[finisher-check] OK   kikimora: far hero, no prompt, waits
+[finisher-check] OK   kikimora: still kneels after 3 s with a real hero away
+[finisher-check] OK   kikimora: the weapon waits in its cache at x 330
+[finisher-check] OK   kikimora: no weapon, no finisher («Нужен куриный бог: он висит на камыше»)
+[finisher-check] OK   kikimora: prompt «[E] Снять куриный бог» at the cache
+[finisher-check] OK   kikimora: the hero takes the weapon
+[finisher-check] OK   kikimora: prompt «[E] Добить» near her
+[finisher-check] OK   kikimora: interact starts the scene, hero held
+[finisher-check] OK   kikimora: the scene ends
+[finisher-check] OK   kikimora: control back to the player
+[finisher-check] OK   kikimora: the finisher's Добивание reward (i-frames 0.55 s)
+[finisher-check] OK   kikimora: boss body gone
+[finisher-check] OK   kikimora: no finisher left busy
+[finisher-check] DONE: 0 failed checks
+[finisher-check] --- koschei
+[finisher-check] OK   koschei: last phase 3 (hp 232/1548)
+[finisher-check] OK   koschei: weakness hint over the hero
+[finisher-check] OK   koschei: kneels (not gone) at 0 hp
+[finisher-check] OK   koschei: lair not cleared while kneeling
+[finisher-check] OK   koschei: far hero, no prompt, waits
+[finisher-check] OK   koschei: still kneels after 3 s with a real hero away
+[finisher-check] OK   koschei: the weapon waits in its cache at x 330
+[finisher-check] OK   koschei: no weapon, no finisher («Нужно яйцо: оно в железном сундуке»)
+[finisher-check] OK   koschei: prompt «[E] Открыть сундук» at the cache
+[finisher-check] OK   koschei: the hero takes the weapon
+[finisher-check] OK   koschei: prompt «[E] Добить» near her
+[finisher-check] OK   koschei: interact starts the scene, hero held
+[finisher-check] OK   koschei: the scene ends
+[finisher-check] OK   koschei: control back to the player
+[finisher-check] OK   koschei: the finisher's Добивание reward (i-frames 0.55 s)
+[finisher-check] OK   koschei: boss body gone
+[finisher-check] OK   koschei: no finisher left busy
+[finisher-check] DONE: 0 failed checks
+[finisher-check] --- likho
+[finisher-check] OK   likho: last phase 3 (hp 95/634)
+[finisher-check] OK   likho: weakness hint over the hero
+[finisher-check] OK   likho: full Надлом in the last phase kneels her (hp 0)
+[finisher-check] OK   likho: kneels (not gone) at 0 hp
+[finisher-check] OK   likho: lair not cleared while kneeling
+[finisher-check] OK   likho: far hero, no prompt, waits
+[finisher-check] OK   likho: still kneels after 3 s with a real hero away
+[finisher-check] OK   likho: the weapon waits in its cache at x 330
+[finisher-check] OK   likho: no weapon, no finisher («Нужен калёный кол: он в костре»)
+[finisher-check] OK   likho: prompt «[E] Вынуть кол из углей» at the cache
+[finisher-check] OK   likho: the hero takes the weapon
+[finisher-check] OK   likho: prompt «[E] Добить» near her
+[finisher-check] OK   likho: interact starts the scene, hero held
+[finisher-check] OK   likho: the scene ends
+[finisher-check] OK   likho: control back to the player
+[finisher-check] OK   likho: the finisher's Добивание reward (i-frames 0.55 s)
+[finisher-check] OK   likho: boss body gone
+[finisher-check] OK   likho: no finisher left busy
+[finisher-check] DONE: 0 failed checks
+[finisher-check] --- morena
+[finisher-check] OK   morena: last phase 3 (hp 122/816)
+[finisher-check] OK   morena: weakness hint over the hero
+[finisher-check] OK   morena: kneels (not gone) at 0 hp
+[finisher-check] OK   morena: lair not cleared while kneeling
+[finisher-check] OK   morena: far hero, no prompt, waits
+[finisher-check] OK   morena: still kneels after 3 s with a real hero away
+[finisher-check] OK   morena: the weapon waits in its cache at x 330
+[finisher-check] OK   morena: no weapon, no finisher («Нужно чучело Марены: оно стоит в снегу»)
+[finisher-check] OK   morena: prompt «[E] Взять чучело» at the cache
+[finisher-check] OK   morena: the hero takes the weapon
+[finisher-check] OK   morena: prompt «[E] Добить» near her
+[finisher-check] OK   morena: interact starts the scene, hero held
+[finisher-check] OK   morena: the scene ends
+[finisher-check] OK   morena: control back to the player
+[finisher-check] OK   morena: the finisher's Добивание reward (i-frames 0.55 s)
+[finisher-check] OK   morena: boss body gone
+[finisher-check] OK   morena: no finisher left busy
+[finisher-check] DONE: 0 failed checks

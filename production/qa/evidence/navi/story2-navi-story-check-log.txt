@@ -1,0 +1,73 @@
+OK   the base visit on win 6 plays a navi scene
+OK   it is «Не сейчас» (nv_s06_ne_seichas)
+  caption «Ночь. Застава тихая. Горн у Потапа едва тлеет. Потап сидит у кузни спиной ко всем.» at (360.0, 801.5) size (1200.0, 117.0) alpha 1.00
+screenshot story-s06-cue.png
+  Потап: Сядь. Не к печи. Ко мне. Сегодня я скажу, а ты не перебивай.   [hero (160.0, 640.0), paused true]
+screenshot story-s06-potap.png
+  Потап: Имя твоё я забыл, как ты упал. Пряха вернула, и остальное вспомнилось. Слушай.   [hero (160.0, 640.0), paused true]
+  Потап: Ты был маленький. Мать твоя пошла к мосту. Лихорадка, срок пришёл. Морена её вела.   [hero (160.0, 640.0), paused true]
+  Потап: А ты побежал следом. Босой. Я с башни видел. Ты уже на мосту был, у самого края.   [hero (160.0, 640.0), paused true]
+  Морена: Не сейчас. Тебя ждут.   [hero (160.0, 640.0), paused true]
+screenshot story-s06-morena.png
+  Потап: Она тебя повернула. А я донёс. Ты лягался. Кричал: пусти. Пусти к мамке.   [hero (160.0, 640.0), paused true]
+  Ждан: ...Пусти.   [hero (160.0, 640.0), paused true]
+  Потап: Вот. Потому ты деда и пустил. Ты помнил, как это, когда не пускают.   [hero (160.0, 640.0), paused true]
+  Потап: Тогда я тебя донёс. В ту ночь бросил. Два раза ты у меня на мосту был.   [hero (160.0, 640.0), paused true]
+  Ждан: Донёс. Запомню это. Остальное потом.   [hero (160.0, 640.0), paused true]
+  card Не сейчас   [hero (160.0, 640.0), paused true]
+screenshot story-s06-card.png
+screenshot story-s06-after.png
+OK   scene flags set
+OK   scene marked seen
+OK   the base is free to talk again
+OK   the potap_forgiven branch is skipped without the flag
+OK   the save holds the seen scene
+OK   one scene per visit: the next is not s06/s07 ()
+OK   the 20th clear on виток 19 with the flags gives «Деды» (nv_true_dedy)
+  card Деды   [hero (160.0, 640.0), paused true]
+screenshot story-dedy-card.png
+  caption «Ночь. У моста длинный стол, лучины, пар над котлом. Вся застава в сборе, перила светятся.» at (360.0, 541.5) size (1200.0, 117.0) alpha 1.00
+screenshot storyfix-cue-dedy.png
+  Потап: Кутья. Мёд, зерно. Ложек мало, моей нет. Ничего: мёртвым пар, как нам хлеб.   [hero (160.0, 640.0), paused true]
+  Чур: Деды, деды, ходите к нам вечерять. Что есть, тем и рады. Чур не стена, порог. Входите.   [hero (160.0, 640.0), paused true]
+  prompt Пропустить   [hero (160.0, 640.0), paused true]
+OK   «Деды» waits on [E] Посмотреть вниз
+OK   the prompt still waits after 60 frames
+OK   the press moves the scene on
+  Ждан: Мёртвых пускаю. Сегодня всех.   [hero (160.0, 640.0), paused true]
+  caption «По мосту идут гости: Мирон, те, кто спал под Чуром, огоньки. Морена идёт последней.» at (360.0, 541.5) size (1200.0, 117.0) alpha 1.00
+screenshot storyfix-cue-caption.png
+  Мирон: Тулуп мой нашёлся. А в рукаве ложка, не моя. Медвежья, с зарубкой. Твоя, что ли, косолапый?   [hero (160.0, 640.0), paused true]
+screenshot story-dedy-spoon.png
+  Потап: ...Моя. С той осени. Ну всё. Лапой больше не мешаю.   [hero (160.0, 640.0), paused true]
+  Сова: Читаю. Пастух из-под Топи. Хозяйка с ложкой. Мальчишка с уточкой. Кого назову, садись.   [hero (160.0, 640.0), paused true]
+  Баба Яга: Позвали-таки бабку. Налей. Я ненадолго: изба у ворот топчется.   [hero (160.0, 640.0), paused true]
+screenshot story-dedy-yaga.png
+  Потап: Иди на середину. За пояс держу. В этот раз держу.   [hero (160.0, 640.0), paused true]
+  prompt Посмотреть вниз   [hero (160.0, 640.0), paused true]
+screenshot story-dedy-prompt.png
+  Морена: Смотри. Теперь можно. На них смотрели и отворачивались. Ты первый, кто не отвернулся.   [hero (160.0, 640.0), paused true]
+  Ждан: Мамы здесь нет.   [hero (160.0, 640.0), paused true]
+  Морена: Её здесь нет. Её помнили. Медведь помнил, как она пела.   [hero (160.0, 640.0), paused true]
+  Ждан: Кощей. Записан. Выходи.   [hero (160.0, 640.0), paused true]
+  Морена: Второй раз беру его за руку. Теперь доведу.   [hero (160.0, 640.0), paused true]
+  card Смородина гаснет.   [hero (160.0, 640.0), paused true]
+  Офеня: Вот, с ярмарки. Долго вёз. И ложку держи, детскую: из сундука к тебе прыгала. Хляем, дочка.   [hero (160.0, 640.0), paused true]
+screenshot story-dedy-girl.png
+  Сова: Последняя строка пустая. Пусть. Я видела ваши лица на свету. Хватит.   [hero (160.0, 640.0), paused true]
+  Пророк: Повязку сниму. ...Вижу. Боги встали, и глаза вернулись. Лица у вас хорошие.   [hero (160.0, 640.0), paused true]
+  Ждан: Спасибо, Недоля.   [hero (160.0, 640.0), paused true]
+  Пряха: ...Скажи ещё раз. Нет. Не надо. Запомню так.   [hero (160.0, 640.0), paused true]
+  Кот Баюн: Сказке конец. А кто слушал, молодец. И кто бился, тоже. Сплю. Первый раз с той ночи.   [hero (160.0, 640.0), paused true]
+  card Каша остыла. Пар ушёл к тем, кому он нужен.   [hero (160.0, 640.0), paused true]
+screenshot story-dedy-end.png
+OK   the rest of «Деды» played 6 cue captions
+  tap check: caption 5.3 s, scene alive true after 1115 ms
+OK   a tap of [E] ends a 5.3 s caption early (1518 ms)
+OK   the Змей's choice is due after win 4 (gor_choice)
+OK   the choice shows two buttons
+  choice: С: Цепь снова в мосту. Чую. Л: Порви. Или добей. Нам всё равно больно. П: Домой хочу. В реку. / Порвать цепь, Добить
+screenshot storyfix-gor-choice.png
+OK   «Порвать цепь» sets gorynych_freed
+OK   the choice is not offered again
+DONE: 0 failed checks

@@ -1,0 +1,151 @@
+--- vodyanoy
+OK   vodyanoy: about 2x the drawn hero (200 px vs 106)
+OK   vodyanoy: name «Водяной», nick «дед омутовый, хозяин мельничной запруды»
+OK   vodyanoy p1 pull (pull): telegraph showing (state pull_w, hazards 0)
+screenshot mb-vodyanoy-p1-pull.png
+OK   vodyanoy: pull ends back in idle
+OK   vodyanoy p1 spout (zone): telegraph showing (state idle, hazards 1)
+screenshot mb-vodyanoy-p1-spout.png
+OK   vodyanoy: spout ends back in idle
+OK   vodyanoy p1 drowners (summon): telegraph showing (state summon_w, hazards 0)
+screenshot mb-vodyanoy-p1-drowners.png
+OK   vodyanoy: drowners ends back in idle
+OK   vodyanoy: phase 2 below 0.50 (line «Поднимайтесь, утопленнички!»)
+OK   vodyanoy p2 pull (pull): telegraph showing (state pull_w, hazards 0)
+screenshot mb-vodyanoy-p2-pull.png
+OK   vodyanoy: pull ends back in idle
+OK   vodyanoy p2 spouts (zone): telegraph showing (state idle, hazards 3)
+screenshot mb-vodyanoy-p2-spouts.png
+OK   vodyanoy: spouts ends back in idle
+OK   vodyanoy p2 wave (line): telegraph showing (state idle, hazards 2)
+screenshot mb-vodyanoy-p2-wave.png
+OK   vodyanoy: wave ends back in idle
+OK   vodyanoy p2 drowners (summon): telegraph showing (state summon_w, hazards 0)
+screenshot mb-vodyanoy-p2-drowners.png
+OK   vodyanoy: drowners ends back in idle
+OK   vodyanoy: kneels at 0 hp (finisher waits)
+screenshot mb-vodyanoy-kneel.png
+OK   vodyanoy: the finisher scene ends
+OK   vodyanoy: body gone
+OK   vodyanoy: no finisher left busy
+--- leshy
+OK   leshy: about 2x the drawn hero (220 px vs 106)
+OK   leshy: name «Леший», nick «хозяин тёмного бора, водитель по кругу»
+OK   leshy p1 swap (swap): telegraph showing (state swap_w, hazards 0)
+screenshot mb-leshy-p1-swap.png
+OK   leshy: swap ends back in idle
+OK   leshy p1 roots (line): telegraph showing (state idle, hazards 1)
+screenshot mb-leshy-p1-roots.png
+OK   leshy: roots ends back in idle
+OK   leshy p1 decoys (zone): telegraph showing (state zone_w, hazards 2)
+screenshot mb-leshy-p1-decoys.png
+OK   leshy: decoys ends back in idle
+OK   leshy: phase 2 below 0.50 (line «Весь лес на тебя встанет!»)
+OK   leshy p2 swap (swap): telegraph showing (state swap_w, hazards 0)
+screenshot mb-leshy-p2-swap.png
+OK   leshy: swap ends back in idle
+OK   leshy p2 roots2 (line): telegraph showing (state idle, hazards 2)
+screenshot mb-leshy-p2-roots2.png
+OK   leshy: roots2 ends back in idle
+OK   leshy p2 decoys3 (zone): telegraph showing (state charge_w, hazards 3)
+screenshot mb-leshy-p2-decoys3.png
+OK   leshy: decoys3 ends back in idle
+OK   leshy p2 rush (charge): telegraph showing (state charge_w, hazards 0)
+screenshot mb-leshy-p2-rush.png
+OK   leshy: rush ends back in idle
+OK   leshy: kneels at 0 hp (finisher waits)
+screenshot mb-leshy-kneel.png
+OK   leshy: the finisher scene ends
+OK   leshy: body gone
+OK   leshy: no finisher left busy
+--- metelitsa
+OK   metelitsa: about 2x the drawn hero (200 px vs 106)
+OK   metelitsa: name «Метелица», nick «вьюжная дева, сестрица Морозова»
+OK   metelitsa p1 veil (veil): telegraph showing (state veil_w, hazards 0)
+screenshot mb-metelitsa-p1-veil.png
+OK   metelitsa: veil ends back in idle
+OK   metelitsa p1 spikes (zone): telegraph showing (state idle, hazards 5)
+screenshot mb-metelitsa-p1-spikes.png
+OK   metelitsa: spikes ends back in idle
+OK   metelitsa p1 shards (volley): telegraph showing (state volley_w, hazards 0)
+screenshot mb-metelitsa-p1-shards.png
+OK   metelitsa: shards ends back in idle
+OK   metelitsa: phase 2 below 0.50 (line «Вьюга, вставай стеной!»)
+OK   metelitsa p2 veil (veil): telegraph showing (state veil_w, hazards 0)
+screenshot mb-metelitsa-p2-veil.png
+OK   metelitsa: veil ends back in idle
+OK   metelitsa p2 spikes (zone): telegraph showing (state idle, hazards 5)
+screenshot mb-metelitsa-p2-spikes.png
+OK   metelitsa: spikes ends back in idle
+OK   metelitsa p2 shards (volley): telegraph showing (state volley_w, hazards 0)
+screenshot mb-metelitsa-p2-shards.png
+OK   metelitsa: shards ends back in idle
+OK   metelitsa p2 drift (line): telegraph showing (state idle, hazards 2)
+screenshot mb-metelitsa-p2-drift.png
+OK   metelitsa: drift ends back in idle
+OK   metelitsa: kneels at 0 hp (finisher waits)
+screenshot mb-metelitsa-kneel.png
+OK   metelitsa: the finisher scene ends
+OK   metelitsa: body gone
+OK   metelitsa: no finisher left busy
+--- solovey
+OK   solovey: about 2x the drawn hero (200 px vs 106)
+OK   solovey: name «Соловей-разбойник», nick «свистун с девяти дубов, сторож Калинова моста»
+OK   solovey p1 whistle (cone): telegraph showing (state cone_w, hazards 0)
+screenshot mb-solovey-p1-whistle.png
+OK   solovey: whistle ends back in idle
+OK   solovey p1 dive (dive): telegraph showing (state dive_hang, hazards 0)
+screenshot mb-solovey-p1-dive.png
+OK   solovey: dive ends back in idle
+OK   solovey p1 flail (charge): telegraph showing (state charge_w, hazards 0)
+screenshot mb-solovey-p1-flail.png
+OK   solovey: flail ends back in idle
+OK   solovey: phase 2 below 0.50 (line «А ну, по-змеиному!»)
+OK   solovey p2 whistle2 (cone): telegraph showing (state cone_w, hazards 0)
+screenshot mb-solovey-p2-whistle2.png
+OK   solovey: whistle2 ends back in idle
+OK   solovey p2 dive (dive): telegraph showing (state dive_hang, hazards 0)
+screenshot mb-solovey-p2-dive.png
+OK   solovey: dive ends back in idle
+OK   solovey p2 flail (charge): telegraph showing (state charge_w, hazards 0)
+screenshot mb-solovey-p2-flail.png
+OK   solovey: flail ends back in idle
+OK   solovey p2 feathers (volley): telegraph showing (state volley_w, hazards 0)
+screenshot mb-solovey-p2-feathers.png
+OK   solovey: feathers ends back in idle
+OK   solovey: kneels at 0 hp (finisher waits)
+screenshot mb-solovey-kneel.png
+OK   solovey: the finisher scene ends
+OK   solovey: body gone
+OK   solovey: no finisher left busy
+--- viy
+OK   viy: about 2x the drawn hero (210 px vs 106)
+OK   viy: name «Вий», nick «железный старик, начальник гномов»
+OK   viy p1 gaze (beam): telegraph showing (state beam_w, hazards 0)
+screenshot mb-viy-p1-gaze.png
+OK   viy: gaze ends back in idle
+OK   viy p1 slam (zone): telegraph showing (state idle, hazards 2)
+screenshot mb-viy-p1-slam.png
+OK   viy: slam ends back in idle
+OK   viy p1 servants (summon): telegraph showing (state summon_w, hazards 0)
+screenshot mb-viy-p1-servants.png
+OK   viy: servants ends back in idle
+OK   viy: phase 2 below 0.50 (line «Выше веки! Выше!»)
+OK   viy p2 gaze2 (beam): telegraph showing (state beam_w, hazards 0)
+screenshot mb-viy-p2-gaze2.png
+OK   viy: gaze2 ends back in idle
+OK   viy p2 slam (zone): telegraph showing (state idle, hazards 2)
+screenshot mb-viy-p2-slam.png
+OK   viy: slam ends back in idle
+OK   viy p2 servants (summon): telegraph showing (state summon_w, hazards 0)
+screenshot mb-viy-p2-servants.png
+OK   viy: servants ends back in idle
+OK   viy p2 quake (line): telegraph showing (state idle, hazards 2)
+screenshot mb-viy-p2-quake.png
+OK   viy: quake ends back in idle
+OK   viy: kneels at 0 hp (finisher waits)
+screenshot mb-viy-kneel.png
+OK   viy: the finisher scene ends
+OK   viy: body gone
+OK   viy: no finisher left busy
+DONE: 0 failed checks

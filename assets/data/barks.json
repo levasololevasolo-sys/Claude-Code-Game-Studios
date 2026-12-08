@@ -1,0 +1,56 @@
+{
+  "_note": "Н-5 голос героя (redesign-plan Н-5; src/story/bark_rules.gd, said by RunDirector._bark through HeroBark). cooldown_s = seconds between two barks (on top of tuning hero_line_cooldown, HeroBark refuses during a fight); recent_keep = lines remembered so they do not repeat; chance = roll per moment (_default for the rest). Moments: loc_enter (a location starts), lair (the lair door is taken), boss_down (a Хозяин fell), clear_low (a fight won under low_hp of max hp), rune (a god rune taken), curse (a Перекрёсток or meeting curse laid), meet (a meeting ended), spring (the spring before the lair). Lines with named: true wait for the hero_named flag (first win: Нитка becomes Ждан).",
+  "cooldown_s": 40.0,
+  "recent_keep": 6,
+  "low_hp": 0.3,
+  "chance": { "_default": 0.6, "loc_enter": 0.9, "boss_down": 1.0, "lair": 0.8, "clear_low": 0.8 },
+  "lines": {
+    "loc_enter": [
+      "Тихо. Не люблю, когда тихо.",
+      "Дальше. Пост сам себя не сторожит.",
+      "Навь гуще. Значит, верно иду.",
+      "Холодом тянет. Мост где-то там.",
+      "Опять туман. Ладно.",
+      { "ru": "Ждан пришёл. Встречайте.", "named": true },
+      { "ru": "Меня зовут Ждан. Запомните, нечисть.", "named": true }
+    ],
+    "lair": [
+      "Хозяин дома. Постучу.",
+      "Сюда. Он ждёт.",
+      "Чую его. Большой.",
+      "Ну, здравствуй, хозяин."
+    ],
+    "boss_down": [
+      "Лежи. Не вставай.",
+      "Отпускаю тебя. Иди.",
+      "Один. Дальше.",
+      "Не держи зла, хозяин.",
+      { "ru": "Ждан не спит на посту.", "named": true }
+    ],
+    "clear_low": [
+      "Ещё стою.",
+      "Больно. Потом.",
+      "Чуть не лёг рядом с ними.",
+      "Надо бы к роднику."
+    ],
+    "rune": [
+      "Беру. Спасибо, боги.",
+      "Сила чужая, а руки мои.",
+      "Пригодится."
+    ],
+    "curse": [
+      "Нить дёрнуло. Чую, к худу.",
+      "Недоля. Переживу.",
+      "Ну и сделка."
+    ],
+    "meet": [
+      "Странные тут люди. И нелюди.",
+      "Добрый человек? В Нави?",
+      "Пошёл дальше."
+    ],
+    "spring": [
+      "Живая вода. Пей, пока даёт.",
+      "Полегчало."
+    ]
+  }
+}

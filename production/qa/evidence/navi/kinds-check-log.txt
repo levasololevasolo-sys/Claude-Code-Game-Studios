@@ -1,0 +1,10 @@
+Navi.level = 12
+screenshot kinds-lineup.png ([P: (525, 389), S: (739, 270)])
+screenshot kinds-telegraphs.png ([P: (505, 389), S: (739, 270)])
+OK   bagnik shows charge_leap at виток 12
+OK   yrka shows behind_hop at виток 12
+OK   vyuzhnitsa shows fan_needles at виток 12
+OK   blud shows double_call at виток 12
+OK   veshtitsa shows swoop_spit at виток 12
+OK   znamenosets shows shield_wall at виток 12
+DONE: 0 failed checks

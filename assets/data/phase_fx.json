@@ -1,0 +1,15 @@
+{
+  "_note": "Phase change look of each boss and mini-boss (user request 2026-11-30: «каждую стадию сделай переход когда босс неуязвим и добавь эффект перехода»). The immunity itself, its length and the ward ring are LairBoss._begin_shift/_draw_shift (balance thread, do not change the length here). This table only picks the boss's own motif drawn over the ring (src/enemies/phase_fx.gd): style = one of PhaseFx.STYLES, colour/colour2 = its two colours (colour also tints the ring), n = how many pieces, spin = turns per second of the motif, burst_s = seconds of the opening burst, size = motif size in ward radii.",
+  "defaults": { "style": "ring", "colour": "", "colour2": "#fff3d0", "n": 8, "spin": 0.3, "burst_s": 0.6, "size": 1.0 },
+  "kikimora": { "style": "swamp", "colour": "#8fcf4e", "colour2": "#3e5e2a", "n": 12, "spin": 0.0 },
+  "likho": { "style": "eye", "colour": "#ff5a2a", "colour2": "#ffe08a", "n": 14, "spin": 0.15 },
+  "morena": { "style": "frost", "colour": "#bfe8ff", "colour2": "#ffffff", "n": 12, "spin": 0.08 },
+  "gorynych": { "style": "fire", "colour": "#ff7a1a", "colour2": "#ffd84a", "n": 16, "spin": 0.0 },
+  "koschei": { "style": "bones", "colour": "#7dff9a", "colour2": "#efe6cf", "n": 7, "spin": 0.45 },
+  "yaga": { "style": "crows", "colour": "#ff8a3d", "colour2": "#1a1420", "n": 7, "spin": 0.35, "size": 1.5 },
+  "vodyanoy": { "style": "water", "colour": "#5ec8e6", "colour2": "#d8f6ff", "n": 4, "spin": 0.0 },
+  "leshy": { "style": "leaves", "colour": "#9bd04a", "colour2": "#b5652a", "n": 14, "spin": 0.4 },
+  "metelitsa": { "style": "blizzard", "colour": "#e8f6ff", "colour2": "#9fd2ff", "n": 22, "spin": 0.6 },
+  "solovey": { "style": "whistle", "colour": "#f0c878", "colour2": "#8a5a46", "n": 4, "spin": 0.0 },
+  "viy": { "style": "lids", "colour": "#ff4a2a", "colour2": "#76707e", "n": 10, "spin": 0.0 }
+}

@@ -1,0 +1,27 @@
+[seams] new tier 1: worst frame move 13 px, jumps > 30 px: 0
+[seams] new tier 2: worst frame move 13 px, jumps > 30 px: 0
+[seams] new tier 3: worst frame move 13 px, jumps > 30 px: 0
+[seams] new tier 4: worst frame move 13 px, jumps > 30 px: 0
+[seams] new tier 5: worst frame move 13 px, jumps > 30 px: 0
+[seams] new: 2770 seams, 0 jumps, worst 13 px, 288 rooms glued into passages
+[seams]   jump 428 px: entry 2x1 @1,1 -R0-> corr 2x1 @3,1
+[seams]   jump 428 px: corr 2x1 @3,1 -L0-> entry 2x1 @1,1
+[seams]   jump 428 px: corr 2x1 @3,1 -R0-> yard 4x2 @5,1
+[seams] old tier 1: worst frame move 430 px, jumps > 30 px: 560
+[seams]   jump 428 px: entry 2x1 @1,1 -R0-> corr 2x1 @3,1
+[seams]   jump 428 px: corr 2x1 @3,1 -L0-> entry 2x1 @1,1
+[seams]   jump 428 px: corr 2x1 @3,1 -R0-> yard 4x2 @5,1
+[seams] old tier 2: worst frame move 430 px, jumps > 30 px: 564
+[seams]   jump 428 px: entry 2x1 @1,1 -R0-> corr 3x1 @3,1
+[seams]   jump 428 px: corr 3x1 @3,1 -L0-> entry 2x1 @1,1
+[seams]   jump 428 px: corr 3x1 @3,1 -R0-> yard 3x2 @6,1
+[seams] old tier 3: worst frame move 430 px, jumps > 30 px: 546
+[seams]   jump 428 px: entry 2x1 @1,1 -R0-> corr 3x1 @3,1
+[seams]   jump 428 px: corr 3x1 @3,1 -L0-> entry 2x1 @1,1
+[seams]   jump 428 px: corr 3x1 @3,1 -R0-> yard 4x2 @6,1
+[seams] old tier 4: worst frame move 430 px, jumps > 30 px: 552
+[seams]   jump 428 px: entry 2x1 @1,1 -R0-> corr 3x1 @3,1
+[seams]   jump 428 px: corr 3x1 @3,1 -L0-> entry 2x1 @1,1
+[seams]   jump 428 px: corr 3x1 @3,1 -R0-> corr 2x1 @6,1
+[seams] old tier 5: worst frame move 430 px, jumps > 30 px: 548
+[seams] old: 2770 seams, 2770 jumps, worst 430 px

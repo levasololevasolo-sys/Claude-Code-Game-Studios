@@ -1,0 +1,36 @@
+  rune taken: kupala_p (offer ["kupala_p", "kupala_f", "kupala_s"])
+OK   the Swamp is one graph level
+OK   a dangerous door is planned: fork 2 gate 2
+  dangerous door: fork 2 gate 2 -> vodyanoy
+  fork 2 gates: heal , miniboss 
+OK   fork 2 shows one dangerous door «Опасно: Водяной»
+OK   no Перекрёсток door in the same fork
+OK   the door is spent for this location
+  mini-boss vodyanoy waits in room 23
+  gate 2 of fork 2 entered: { "type": "miniboss", "god": "", "id": "vodyanoy" }, others closed by roots
+screenshot mbrun-door.png
+OK   Водяной waits behind the door
+OK   he wakes with his intro (poster true)
+screenshot mbrun-boss.png
+  mini-boss vodyanoy killed (first: sealed): trophy laid
+OK   he kneels at 0 hp
+OK   the Печать is on the save at the kill
+OK   the trophy lies where he fell (no choice before all five)
+screenshot mbrun-trophy.png
+  trophy taken: vodyanoy
+OK   Ждан holds «Ключ-родник» ([{ "id": "vodyanoy", "zavet": false }])
+  shrine 5 reached: reward { "type": "miniboss", "god": "", "id": "vodyanoy", "first": true }
+  mini-boss share: +60 embers, +6 res
+OK   Хозяйская доля: +60 embers (want 60, first kill)
+  lair door entered
+  boss kikimora weakness mult 1.09
+  trophy vodyanoy arms the lair boss kikimora
+  enter lair tier 1 room 3 (w 2200, packs 0), reward {  }, hp 100
+OK   the lair boss shows the trophy «Ключ-родник» on her bar
+OK   weakness label from phase 1
+OK   Надлом starts at 0.35
+OK   Ключ-родник: her water slows 0.85, no dps
+OK   the grab warning is longer (1.10)
+  bark lair: Чую его. Большой.
+screenshot mbrun-lair.png
+DONE: 0 failed checks

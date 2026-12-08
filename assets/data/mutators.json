@@ -1,0 +1,50 @@
+{
+  "_note": "Мутаторы заготовок, диковины и секреты в три уровня (redesign plan У-13, У-10). RoomMutators.assign rolls one mutator for a room template instance: chance_by_tier[tier-1] (+ omen mut_add), then a weighted pick among the mutators whose kinds hold the room's kind (weights × omen mut_w), at most max_per_level, never in the entry, fork, altar, junction, lairgate, link or seal rooms (skip_kinds). A template may opt out with \"mutators\": [] or list the ones it allows (tools/level/validate_templates.py checks the ids).",
+  "chance_by_tier": [0.22, 0.26, 0.3, 0.32, 0.34],
+  "max_per_level": 7,
+  "skip_kinds": ["entry", "fork", "altar", "junction", "lairgate", "link", "seal", "secret"],
+  "mutators": {
+    "flooded": {
+      "name": "Затоплено", "weight": 1.0, "kinds": ["arena", "hall", "corr", "bridge", "nook", "gauntlet"],
+      "_effect": "the lowest floor run of the room holds standing water: the bog rule (level.bog_speed_mult, bog_jump_cells) applies in it",
+      "min_run_cells": 4, "water_h": 0.9
+    },
+    "overgrown": {
+      "name": "Заросло", "weight": 1.0, "kinds": ["arena", "hall", "corr", "nook", "climb", "gauntlet"],
+      "_effect": "roots hang from the ceiling and berry bushes grow on the floor: a bush hit once drops its berries, healing heal_pct of max hp",
+      "bushes": 2, "heal_pct": 0.08, "vines": 7
+    },
+    "collapse": {
+      "name": "Обвал", "weight": 0.8, "kinds": ["arena", "hall", "corr", "shaft", "gauntlet"],
+      "_effect": "rubble on the floor; while the hero is inside a stone falls every interval s near him after warn s of dust, dmg to whoever stands under it",
+      "interval": [3.2, 5.0], "warn": 1.0, "dmg": 9, "_tune": "interval [2.6, 4.2] -> [3.2, 5.0], warn 0.8 -> 1.0 (R5.2: falling stones were 30 a level of L4 damage on 4 god seeds)", "radius": 34, "fall_speed": 900, "near_x": 260
+    }
+  },
+  "curios": {
+    "_note": "Диковина (У-13): min..max per level (+ omen curio_add), in fight or transit rooms of kinds, on a floor cell near the room centre. E by it: a line and its gift once (heal_pct of max hp, embers). Painted art: assets/art/props/curio_<id>.webp, drawn sprite_h px tall (optional per row, default 120), a soft glow of colour glow behind it (optional), art = another painted file to use instead (optional; the PC art is cut by navart/props_cut.py); without it CurioProp draws its procedural stand-in.",
+    "min": 1, "max": 2, "kinds": ["arena", "hall", "corr", "bridge"],
+    "list": [
+      { "id": "kamennaya_baba", "name": "Каменная баба", "line": "Баба каменная глядит на восход. Тронешь — теплее станет.", "heal_pct": 0.15, "embers": 0, "weight": 1.0, "sprite_h": 130 },
+      { "id": "chudo_kost", "name": "Чудо-кость", "line": "Рёбра великана, вросшие в землю. Под ними — горсть углей.", "heal_pct": 0.0, "embers": 25, "weight": 1.0, "sprite_h": 86, "glow": "#ff9a3a" },
+      { "id": "veschiy_cherep", "name": "Вещий череп", "line": "«Кто идёт вниз — тот не вернётся прежним», — щёлкает череп.", "heal_pct": 0.05, "embers": 10, "weight": 0.8, "sprite_h": 130, "glow": "#9fdcff" },
+      { "id": "zhar_pero", "name": "Перо Жар-птицы", "line": "Перо горит не обжигая. Свет от него долго не гаснет.", "heal_pct": 0.1, "embers": 15, "weight": 0.6, "sprite_h": 130, "glow": "#ff9a3a" },
+      { "id": "idol_dub", "name": "Дуб-кумир", "line": "Резной лик на дубе. Кору гладили тысячи рук.", "heal_pct": 0.1, "embers": 10, "weight": 0.8, "sprite_h": 150, "art": "res://assets/art/rooms/swamp/idol_veles_cut.webp" }
+    ]
+  },
+  "secrets": {
+    "_note": "Секреты в три уровня (У-10). Tier 1: a world hint by every secret pocket wall with hint_chance (omen hint_all = 1): зарубки, сорока, гнилушка. Tier 2: one заклятый клад under blue fire with cursed_chance (omen cursed_force = 1) — a nook chest; opening it takes a зарок for vow_time s: kept, +bonus_embers; broken, the blue fire burns fail_hp_pct of max hp. Tier 3: the location's key secret (its seal vaults, artifacts-and-secrets). The counter «Секреты n/m» counts pockets, the клад and the key secret.",
+    "hint_chance": 0.7,
+    "hints": { "zarubki": 1.0, "soroka": 1.0, "gnilushka": 1.0 },
+    "hint_off_cells": 2,
+    "cursed_chance": 0.6,
+    "vow_time": 40.0,
+    "bonus_embers": 40,
+    "fail_hp_pct": 0.2,
+    "vows": [
+      { "id": "no_hit", "line": "Зарок: не дать себя ранить, пока горит синий огонь." },
+      { "id": "no_flare", "line": "Зарок: не жечь Вспышку, пока горит синий огонь." }
+    ],
+    "key_names": { "1": "Печать Топи", "2": "Печать Бора", "3": "Печать Морены", "4": "Печать Моста", "5": "Игла Кощея" },
+    "counter_show": 3.5
+  }
+}

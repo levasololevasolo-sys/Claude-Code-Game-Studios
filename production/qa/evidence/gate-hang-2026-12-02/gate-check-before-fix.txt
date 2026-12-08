@@ -1,0 +1,32 @@
+[gate-check] OK   the owner's save is loaded: runs 4
+[gate-check] OK   round 0: the base opens after a death
+[gate-check] OK   round 0: the gate leads into Навь in 6466 ms (phase level, screen @Control@1814:<Control#528968847090>)
+[gate-check] FAIL round 0: no frame from the gate to the first screen took over 3000 ms (longest 6467 ms)
+[gate-check] round 0: screens ["FateScreen", "RuneOfferScreen"]
+[gate-check] OK   round 0: the first room plays after the picks (screen <null>, paused false)
+[gate-check] OK   round 1: the base opens after a death
+[gate-check] OK   round 1: the gate leads into Навь in 6542 ms (phase level, screen @Control@2827:<Control#647751536831>)
+[gate-check] FAIL round 1: no frame from the gate to the first screen took over 3000 ms (longest 6542 ms)
+[gate-check] round 1: screens ["FateScreen", "RuneOfferScreen"]
+[gate-check] OK   round 1: the first room plays after the picks (screen <null>, paused false)
+[gate-check] OK   round 2: the base opens after a death
+[gate-check] OK   round 2: the gate leads into Навь in 6378 ms (phase level, screen @Control@3784:<Control#751367623232>)
+[gate-check] FAIL round 2: no frame from the gate to the first screen took over 3000 ms (longest 6378 ms)
+[gate-check] round 2: screens ["FateScreen", "RuneOfferScreen"]
+[gate-check] OK   round 2: the first room plays after the picks (screen <null>, paused false)
+[gate-check] OK   round 3: the base opens after a death
+[gate-check] OK   round 3: the gate leads into Навь in 6173 ms (phase level, screen @Control@4748:<Control#859245120077>)
+[gate-check] FAIL round 3: no frame from the gate to the first screen took over 3000 ms (longest 6173 ms)
+[gate-check] round 3: screens ["FateScreen", "RuneOfferScreen"]
+[gate-check] OK   round 3: the first room plays after the picks (screen <null>, paused false)
+[gate-check] OK   round 4: the base opens after a death
+[gate-check] OK   round 4: the gate leads into Навь in 4603 ms (phase level, screen @Control@5732:<Control#965126132053>)
+[gate-check] FAIL round 4: no frame from the gate to the first screen took over 3000 ms (longest 4603 ms)
+[gate-check] round 4: screens ["FateScreen", "RuneOfferScreen"]
+[gate-check] OK   round 4: the first room plays after the picks (screen <null>, paused false)
+[gate-check] OK   round 5: the base opens after a death
+[gate-check] OK   round 5: the gate leads into Навь in 4522 ms (phase level, screen @Control@6642:<Control#1060907257082>)
+[gate-check] FAIL round 5: no frame from the gate to the first screen took over 3000 ms (longest 4522 ms)
+[gate-check] round 5: screens ["FateScreen", "RuneOfferScreen"]
+[gate-check] OK   round 5: the first room plays after the picks (screen <null>, paused false)
+[gate-check] DONE: 6 FAIL

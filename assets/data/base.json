@@ -1,0 +1,61 @@
+{
+  "_note": "The base «Застава» (GDD economy-and-meta §3.4, §3.6; living-world §1.3). x: station position, world px; reach: how close the hero must stand for E. order: who picks a line first (one-event rule). amulets: Сова's prices (cost per resource id; empty = free). kapishe: Капище Рода rules, prices per level, all x up_cost_scale (purse.keep: the death_keep share per level). kind trade: Офеня's barter (trade). gone_flags: the station and all its lines leave the yard once every flag is set (Офеня after «Деды» with his daughter found, story-layers §6.1).",
+  "width": 2700, "floor_art_lip": 78, "_floor_art_lip": "px below ground_y where the painted cobbles of the near hub layer end (review r2 D21); dark earth starts there. Lobby fix 2026-11-30: 78 = the near layer image bottom now that the layer is locked to the floor (visuals.json base near layer: scale 1, tex_y -722)", "_npc_scale": "Lobby fix 2026-11-30: size factor of a drawn NPC figure (Station.npc_scale; the sheets were cut at different sizes, Пряха read as a child next to the hero)", "npc_scale": { "dolya": 1.2, "sova": 1.1 }, "reach": 120, "up_cost_scale": 1.0,
+  "order": ["dolya", "potap", "sova", "bayun", "chur", "ofenya", "prorok", "morena"],
+  "npc_lit": 0.55,
+  "stations": [
+    { "id": "dolya", "name": "Пряха", "kind": "talk", "menu": "threads", "x": 560, "body": "#EDE6F2", "trim": "#B3262E", "h": 150 },
+    { "id": "bayun", "name": "Кот Баюн", "kind": "talk", "x": 770, "body": "#3A3440", "trim": "#FFC94A", "h": 95 },
+    { "id": "chur", "name": "Капище", "kind": "kapishe", "x": 980, "body": "#7A5232", "trim": "#C8902E", "h": 190 },
+    { "id": "morena", "name": "Морена", "kind": "talk", "x": 1190, "body": "#C8D8F0", "trim": "#5A8AD8", "h": 170, "needs": "freed:morena", "gone_flags": ["finale_seen"], "_note": "БС-5: comes to the Застава after her first defeat (story flag boss_freed_morena) and sits by the fire until the finale, where she leads Кощей into the Навь; afterwards she only comes as a guest in the layer scenes (story-layers §9). Placeholder shapes until her art exists." },
+    { "id": "sova", "name": "Ведунья Сова", "kind": "amulet", "x": 1400, "body": "#6B5A7A", "trim": "#FFC94A", "h": 140 },
+    { "id": "potap", "name": "Кузнец Потап", "kind": "armor", "x": 1850, "body": "#5B3A24", "trim": "#FF9A3C", "h": 175 },
+    { "id": "ofenya", "name": "Офеня", "kind": "trade", "x": 2230, "body": "#3E4A5A", "trim": "#B3262E", "h": 150, "needs": "boss", "gone_flags": ["nv_true_end", "nv_girl_found"] },
+    { "id": "prorok", "name": "Пророк", "kind": "prophet", "x": 2040, "body": "#D8D0C0", "trim": "#5A4A8A", "h": 165, "needs": "boss" },
+    { "id": "gate", "name": "В Навь", "kind": "gate", "x": 2500, "body": "#2A1A12", "trim": "#E9DFC9", "h": 230 }
+  ],
+  "amulets": {
+    "ring": {},
+    "beam": { "gears": 14, "cores": 1 },
+    "knot": { "pearls": 14, "cores": 1 },
+    "wave": { "bronze": 14, "cores": 1 }
+  },
+  "kapishe": {
+    "reroll": { "name": "Второй взгляд", "text": "переброс выбора рун: 1 за забег, на 2-м уровне 2", "prices": [60, 250] },
+    "second": { "name": "Крепкий узелок", "text": "раз за забег при смерти встаёт с 35% здоровья", "prices": [150], "_hp_frac": "share of max hp the token stands up with (Legacy.revive_plan; navi_legacy root_thread adds revive_hp)", "hp_frac": 0.35, "line": "Крепкий узелок удержал тебя на этом свете" },
+    "wide":   { "name": "Широкий выбор", "text": "в первом выборе рун локации 4 варианта", "prices": [400] },
+    "purse":  { "name": "Крепкая сума", "text": "при гибели и уходе остаётся больше углей: 70% → 78% → 85%", "prices": [200, 500], "keep": [0.78, 0.85] }
+  },
+  "_treba": "Сердечная треба (ТЗ-ED-03, economy-designer 2026-11-30 r4, /mnt/project-files/last-lumen/honest-review/2026-11-30-r4/eco/hearts-sink.md): the endless hearts (cores) sink after the first win (same gate as road_pack). Up to max_lit trebas for the next ordinary run; the step price of the next one is b + s × m (m = already lit), so m lit cost m×b + s×m(m−1)/2 = 1/3/6/10 hearts; unlighting any one refunds the last step. Effects are Legacy fx keys added to run.legacy at run start (after road_pack), then spent; a «Нить дня» run neither uses nor spends them. Sized to absorb ~3.4 of the ~5 hearts/run of the виток phase. Each item ≈ one tree rank: boss = «На хозяина», haven = «Тёплый привал», hunger = 2/3 «Голодного огня», seer = «Третий взгляд». Knob: if players light ~4 every run, s 1 -> 2 (1/4/9/16).",
+  "treba": { "name": "Сердечная треба", "res": "cores", "b": 1, "s": 1, "max_lit": 4,
+    "items": {
+      "boss":   { "name": "Месть хозяину", "text": "урон по хозяевам +10%", "fx": { "boss_dmg": 0.10 } },
+      "haven":  { "name": "Тёплое сердце", "text": "привал лечит на 10% больше", "fx": { "haven_heal": 0.10 } },
+      "hunger": { "name": "Голодное сердце", "text": "+2 заряда оберега за убийство", "fx": { "kill_charge": 2 } },
+      "seer":   { "name": "Вещее сердце", "text": "+1 переброс выбора рун", "fx": { "rerolls": 1 } }
+    } },
+  "_offering": "Подношение Роду (fix-plan P1-6, endless ember sink): price = embers × grow^n for the n-th offering (n from meta.up.offer); each one adds bonus to the embers a run banks, up to bonus_cap (0.25 -> 0.10 by ТЗ-ED-01: ten offerings, then the row reads `full` and is closed; the endless embers sink is the road_pack). alt (economy review 2026-11-30, the endless sink of the late resources): the same offering may be paid alt[res] × grow^n of cinder or gold instead; one ladder, one counter.",
+  "_road_pack": "Узелок в дорогу (ТЗ-ED-01, economy-designer 2026-11-30 r4): the endless embers sink after the first win (meta.extra.legacy.clears not empty). One bundle for the next ordinary run: price = clamp(round(k × E5), p_min, p_max), E5 = mean embers banked by the last `window` ordinary runs (meta.extra.econ.last_banked; 0 runs -> p_min). Swapping refunds the old bundle in full; the effect is added to the run's fx at run start and the bundle is spent; a «Нить дня» run neither uses nor spends it. items[id].fx: Legacy effect keys added for one run; fx_cap caps the summed key (start_rune_level 2 = the first rune at level 3, the rune_level_dmg ceiling). k 0.30: ~40% of the ~1 250 embers/run surplus of the виток phase (bank ~1 700). p_min 150 = «Крепкий узелок». p_max 1 500 only cuts outliers (Пепел 24 win ≈ 4 600 -> 1 380). flint +40 = 1.6 steps of «Тлеющий уголь»; amulet +20 ≈ one torso tier; whet = «Старая сила» for one run.",
+  "road_pack": { "name": "Узелок в дорогу", "k": 0.30, "p_min": 150, "p_max": 1500, "window": 5,
+    "items": {
+      "flint":  { "name": "Огниво", "text": "Вспышка входит в каждую землю с зарядом +40", "fx": { "flare_charge_start": 40 } },
+      "amulet": { "name": "Ладанка", "text": "+20 к здоровью", "fx": { "hero_hp": 20 } },
+      "whet":   { "name": "Оселок", "text": "первая руна на уровень выше", "fx": { "start_rune_level": 1 }, "fx_cap": { "start_rune_level": 2 } }
+    } },
+  "offering": { "name": "Подношение Роду", "embers": 500, "grow": 1.15, "bonus": 0.01, "bonus_cap": 0.10, "full": "Род доволен", "alt": { "cinder": 40, "gold": 40 } },
+  "_trade": "Офеня's barter (fix-plan P1-6): give `give` of one resource and `embers` embers, take 1 of another. ids: the resources he trades.",
+  "trade": { "give": 3, "embers": 60, "ids": ["gears", "bronze", "pearls"] },
+  "_late_trade": "LD-5: Офеня takes the resources of locations 4-5 (cinder, gold) `give` for one (economy review 2026-11-30: 1:1 made them a universal currency), for `embers` embers, into any of trade.ids; nothing is traded into them. The rows show only while the bank holds some.",
+  "late_trade": { "give": 2, "embers": 25, "ids": ["cinder", "gold"] },
+  "_forge": "late-weapons-prices.md: Potap's Перековка. start_q_max = highest start quality of a weapon bought by late_price (★ = 1); need_found = drops of the kind seen in runs before it may be forged (story.arms_found); req[rar] = boss id and wins needed, name = boss name shown in the rack; sort_w = weight of each currency in the rack's price sort (other keys weigh 1). Never drop late_price from a sold row without a migration.",
+  "forge": {
+    "start_q_max": 1,
+    "need_found": 1,
+    "req": {
+      "r": {},
+      "e": { "boss": "gorynych", "n": 1, "name": "Змей Горыныч" },
+      "l": { "boss": "koschei", "n": 1, "name": "Кощей Бессмертный" }
+    },
+    "sort_w": { "cores": 10, "cinder": 2, "gold": 3 }
+  }
+}

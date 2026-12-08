@@ -1,0 +1,77 @@
+{
+ "anim": "charge",
+ "frames": 4,
+ "cell": 512,
+ "hero_px": 360,
+ "ground_y": 470,
+ "root_x": 220,
+ "fps": 10,
+ "loop": true,
+ "durations": null,
+ "rows": [
+  {
+   "near": [
+    212.8,
+    210.8
+   ],
+   "far": [
+    248.6,
+    227.7
+   ],
+   "angle": -2.7,
+   "far_angle": -2.7,
+   "layer": "back",
+   "weapon": true,
+   "two_hand": true,
+   "note": "charging: wide stance, club far back (loop, tremble)"
+  },
+  {
+   "near": [
+    212.8,
+    213.0
+   ],
+   "far": [
+    248.1,
+    231.0
+   ],
+   "angle": -2.67,
+   "far_angle": -2.67,
+   "layer": "back",
+   "weapon": true,
+   "two_hand": true,
+   "note": "charging: wide stance, club far back (loop, tremble)"
+  },
+  {
+   "near": [
+    212.8,
+    210.8
+   ],
+   "far": [
+    248.6,
+    227.7
+   ],
+   "angle": -2.7,
+   "far_angle": -2.7,
+   "layer": "back",
+   "weapon": true,
+   "two_hand": true,
+   "note": "charging: wide stance, club far back (loop, tremble)"
+  },
+  {
+   "near": [
+    212.8,
+    208.6
+   ],
+   "far": [
+    249.1,
+    224.5
+   ],
+   "angle": -2.73,
+   "far_angle": -2.73,
+   "layer": "back",
+   "weapon": true,
+   "two_hand": true,
+   "note": "charging: wide stance, club far back (loop, tremble)"
+  }
+ ]
+}

@@ -1,0 +1,208 @@
+[
+  {
+    "boss": "kikimora",
+    "boss_s": 49.85,
+    "died": false,
+    "dmg": 237.0,
+    "dmg_out": {
+      "FLARE": 429.74,
+      "PROJECTILE": 38.64,
+      "STATUS:steam": 110.4,
+      "STRIKE:stick": 1321.608,
+      "TICK": 121.75,
+      "WALL": 38.9
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 315.616666666667,
+    "levels": {
+      "aura": 1,
+      "flare": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 0,
+    "t_in": 4.03333333333333,
+    "t_out": 369.5,
+    "tier": 1,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 0.85,
+      "id": "stick",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  },
+  {
+    "boss": "likho",
+    "boss_s": 76.45,
+    "died": false,
+    "dmg": 689.784012794495,
+    "dmg_out": {
+      "DASH": 528.0,
+      "FLARE": 1026.9825,
+      "SLAM": 46.95,
+      "STATUS:steam": 1013.87,
+      "STRIKE:stick": 2260.3583,
+      "TICK": 319.15,
+      "WALL": 33.6
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 224.45,
+    "levels": {
+      "aura": 2,
+      "dash": 1,
+      "flare": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 1,
+    "t_in": 396.1,
+    "t_out": 697.0,
+    "tier": 2,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 0.85,
+      "id": "stick",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  },
+  {
+    "boss": "morena",
+    "boss_s": 67.1666666666667,
+    "died": false,
+    "dmg": 1407.72799921036,
+    "dmg_out": {
+      "DASH": 689.668,
+      "FLARE": 1371.26,
+      "STATUS:steam": 1379.852,
+      "STRIKE:batog": 3798.37572000005,
+      "TICK": 490.683500000001,
+      "WALL": 8.4
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 354.4,
+    "levels": {
+      "aura": 2,
+      "dash": 1,
+      "flare": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 1,
+    "t_in": 722.95,
+    "t_out": 1144.51666666667,
+    "tier": 3,
+    "weapon": {
+      "affix": "a_svarog",
+      "dmg_mult": 1.17,
+      "id": "batog",
+      "q": 3,
+      "quality_mult": 1.3
+    }
+  },
+  {
+    "boss": "gorynych",
+    "boss_s": 86.3166666666667,
+    "died": false,
+    "dmg": 874.704006195068,
+    "dmg_out": {
+      "DASH": 439.6816,
+      "FLARE": 1805.9755,
+      "SLAM": 52.73,
+      "STATUS:steam": 1506.08398,
+      "STRIKE:batog": 5040.95416,
+      "TICK": 649.000799999997,
+      "WALL": 146.97
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 291.783333333333,
+    "levels": {
+      "aura": 2,
+      "dash": 1,
+      "flare": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 1,
+    "t_in": 1167.38333333333,
+    "t_out": 1545.48333333333,
+    "tier": 4,
+    "weapon": {
+      "affix": "a_svarog",
+      "dmg_mult": 1.17,
+      "id": "batog",
+      "q": 3,
+      "quality_mult": 1.3
+    }
+  },
+  {
+    "boss": "koschei",
+    "boss_s": 102.4,
+    "died": true,
+    "dmg": 1487.41597557068,
+    "dmg_out": {
+      "DASH": 753.192,
+      "FLARE": 1649.50799932861,
+      "STATUS:steam": 2112.11000067139,
+      "STRIKE:batog": 4831.85841,
+      "TICK": 720.759699999999,
+      "WALL": 0.0399999999999991
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 221.783333333333,
+    "levels": {
+      "aura": 2,
+      "dash": 1,
+      "flare": 1,
+      "strike": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 0,
+    "t_in": 1565.4,
+    "t_out": 1889.58333333333,
+    "tier": 5,
+    "weapon": {
+      "affix": "a_svarog",
+      "dmg_mult": 1.17,
+      "id": "batog",
+      "q": 3,
+      "quality_mult": 1.3
+    }
+  },
+  {
+    "boss": "kikimora",
+    "boss_s": 300.016666666667,
+    "died": false,
+    "dmg": 119.563197135925,
+    "dmg_out": {
+      "FLARE": 221.598,
+      "PROJECTILE": 312.3935,
+      "STRIKE:sickles": 2618.04,
+      "WALL": 93.024
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 302.883333333333,
+    "levels": {},
+    "max_lair": 100.0,
+    "run": 2,
+    "surica": 0,
+    "t_in": 1916.43333333333,
+    "t_out": 2519.33333333333,
+    "tier": 1,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 1.0,
+      "id": "sickles",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  }
+]

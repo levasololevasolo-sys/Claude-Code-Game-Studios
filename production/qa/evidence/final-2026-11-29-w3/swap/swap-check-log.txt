@@ -1,0 +1,10 @@
+OK   finisher window open after the 3rd swing (combo 3)
+OK   hands traded (spear / blade)
+OK   the spear plays its swap strike
+OK   «свежая рука» runs (2.90 s)
+OK   the tap spent 30 charge (40.0 left after the strike refilled some)
+OK   a small Flare released
+screenshot swap-shot.png
+OK   the hammer crits the stunned crawler (hp 4908 -> 4887)
+screenshot crit-shot.png
+DONE: 0 failed checks

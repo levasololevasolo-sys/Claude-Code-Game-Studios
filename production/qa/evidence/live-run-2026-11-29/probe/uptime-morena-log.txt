@@ -1,0 +1,6 @@
+reference crawler accept 1.000
+morena hp 1824, blow 10.1 every 12 frames
+phase 1: 13.8 s, reach 0.97, accept 1.07, uptime 1.043
+phase 2: 11.8 s, reach 0.90, accept 1.09, uptime 0.983
+phase 3: 12.0 s, reach 0.83, accept 1.01, uptime 0.842
+morena: beaten in 37.6 s, reach 0.90, accept 1.06, uptime 0.960

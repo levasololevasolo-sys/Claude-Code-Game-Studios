@@ -1,0 +1,68 @@
+{
+  "_note": "Door look and text, GDD room-generation-and-doors §3.8-3.9. label = line under 'за следующей комнатой:'; %s = god name. colour = placeholder sign colour.",
+  "god": {
+    "label": "Руна: %s",
+    "colour": ""
+  },
+  "svarog": {
+    "label": "Горн Сварога: перековка",
+    "colour": "#ff8a3a"
+  },
+  "meet": {
+    "label": "Встреча на тропе",
+    "colour": "#a8b8ff"
+  },
+  "rod": {
+    "label": "Руна Рода",
+    "colour": "#e0c080"
+  },
+  "surica": {
+    "label": "Сурица: поднять руну",
+    "colour": "#f2c94c"
+  },
+  "loot": {
+    "label": "Добыча: угли и ресурс",
+    "colour": "#d9a35a"
+  },
+  "heal": {
+    "label": "Живой родник",
+    "colour": "#6fd6c8"
+  },
+  "arms": {
+    "label": "Оружие",
+    "colour": "#b8c4cc"
+  },
+  "lair": {
+    "label": "Логово: %s",
+    "colour": "#c0392b"
+  },
+  "haven": {
+    "label": "Привал",
+    "colour": "#ffb35c"
+  },
+  "next_loc": {
+    "label": "Дальше: %s",
+    "colour": "#8fd3ff"
+  },
+  "next_dark": {
+    "label": "Тёмная тропа",
+    "colour": "#8a6ad8",
+    "lines": ["Темнее, нечисть злее", "Руны лучше, 2 Сурицы"]
+  },
+  "miniboss": {
+    "label": "Опасно: %s",
+    "colour": "#d8322a"
+  },
+  "crossroads": {
+    "label": "Перекрёсток Недоли",
+    "colour": "#9a6fd0"
+  },
+  "oak": {
+    "label": "Дубовая тропа",
+    "colour": "#8a6a3a"
+  },
+  "base": {
+    "label": "На заставу с добычей (E дважды)",
+    "colour": "#e0c080"
+  }
+}

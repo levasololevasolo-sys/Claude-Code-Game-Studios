@@ -1,0 +1,10 @@
+OK   level has a first заслон: { "room": 2, "id": "ambush_kapishche", "kind": "ambush", "stage": "zaslon", "k": 1, "marks": [(103, 34), (86, 43), (105, 43)] }
+OK   ambush started (state active, 4 enemies)
+screenshot encounter-ambush.png
+OK   defend started (state active, 4 enemies)
+screenshot encounter-defend.png
+OK   bombard started (state active, 7 enemies)
+screenshot encounter-bombard.png
+OK   nest started (state active, 4 enemies)
+screenshot encounter-nest.png
+done, 0 failures

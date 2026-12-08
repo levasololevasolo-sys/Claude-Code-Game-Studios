@@ -1,0 +1,60 @@
+{
+ "_note": "Painted health bars (tools/asset-pipeline/navart/hp_bars.py): back / fill / front layers, fill_rect in px of the back texture. Read by HpBarArt (src/ui/hp_bar_art.gd).",
+ "mob": {
+  "back": "res://assets/art/ui/hpbar/mob_back.webp",
+  "front": "res://assets/art/ui/hpbar/mob_front.webp",
+  "fill": "res://assets/art/ui/hpbar/mob_fill.webp",
+  "size": [
+   288,
+   37
+  ],
+  "centre": [
+   146,
+   146
+  ],
+  "fill_rect": [
+   34.55,
+   8.97,
+   223.89,
+   17.61
+  ]
+ },
+ "mini": {
+  "back": "res://assets/art/ui/hpbar/mini_back.webp",
+  "front": "res://assets/art/ui/hpbar/mini_front.webp",
+  "fill": "res://assets/art/ui/hpbar/mini_fill.webp",
+  "size": [
+   960,
+   264
+  ],
+  "centre": [
+   350,
+   612
+  ],
+  "fill_rect": [
+   146.12,
+   96.44,
+   661.92,
+   70.14
+  ]
+ },
+ "boss": {
+  "back": "res://assets/art/ui/hpbar/boss_back.webp",
+  "front": "res://assets/art/ui/hpbar/boss_front.webp",
+  "fill": "res://assets/art/ui/hpbar/boss_fill.webp",
+  "size": [
+   1280,
+   184
+  ],
+  "centre": [
+   598,
+   682
+  ],
+  "fill_rect": [
+   160.0,
+   61.18,
+   872.94,
+   61.96
+  ]
+ }
+}

@@ -1,0 +1,8 @@
+OK   offering to Род: 500 embers, count 1
+OK   pick event: offering 500 embers ([["offering", "embers", { "embers": 500, "res": {  } }]])
+OK   offering to Род in gold: 46, count 2
+OK   Узелок submenu opens from the Капище
+OK   Огниво packed for 150 embers (bank 49240 -> 49090)
+OK   pick event: road_pack flint
+OK   swap to Ладанка refunds the Огниво in full
+OK   Сердечная треба submenu opens from the Капище

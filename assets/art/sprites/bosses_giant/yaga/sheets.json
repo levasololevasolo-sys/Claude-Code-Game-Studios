@@ -1,0 +1,165 @@
+{
+ "forms": {
+  "hut": {
+   "anims": {
+    "collapse": {
+     "fps": 8,
+     "frames": 8,
+     "loop": false
+    },
+    "idle": {
+     "fps": 6,
+     "frames": 6,
+     "loop": true
+    },
+    "kick": {
+     "fps": 8,
+     "frames": 4,
+     "loop": false
+    },
+    "kick_w": {
+     "fps": 8,
+     "frames": 6,
+     "loop": true
+    },
+    "kneel": {
+     "fps": 8,
+     "frames": 7,
+     "loop": false
+    },
+    "run": {
+     "fps": 12,
+     "frames": 8,
+     "loop": true
+    },
+    "stomp": {
+     "fps": 8,
+     "frames": 6,
+     "loop": false
+    },
+    "stomp_w": {
+     "fps": 8,
+     "frames": 7,
+     "loop": true
+    },
+    "walk": {
+     "fps": 9,
+     "frames": 8,
+     "loop": true
+    }
+   },
+   "cell_h": 428,
+   "foot": 0.97,
+   "h": 420
+  },
+  "stupa": {
+   "anims": {
+    "death": {
+     "fps": 8,
+     "frames": 10,
+     "loop": false
+    },
+    "dive": {
+     "fps": 8,
+     "frames": 4,
+     "loop": false
+    },
+    "dive_w": {
+     "fps": 8,
+     "frames": 6,
+     "loop": true
+    },
+    "fly": {
+     "fps": 8,
+     "frames": 6,
+     "loop": true
+    },
+    "grounded": {
+     "fps": 8,
+     "frames": 8,
+     "loop": true
+    },
+    "hurt": {
+     "fps": 8,
+     "frames": 3,
+     "loop": false
+    },
+    "land": {
+     "fps": 8,
+     "frames": 4,
+     "loop": false
+    },
+    "sweep": {
+     "fps": 8,
+     "frames": 6,
+     "loop": true
+    }
+   },
+   "cell_h": 294,
+   "foot": 0.92,
+   "h": 190
+  },
+  "yaga": {
+   "anims": {
+    "brew": {
+     "fps": 8,
+     "frames": 4,
+     "loop": false
+    },
+    "brew_w": {
+     "fps": 8,
+     "frames": 6,
+     "loop": true
+    },
+    "crows_w": {
+     "fps": 8,
+     "frames": 6,
+     "loop": true
+    },
+    "death": {
+     "fps": 8,
+     "frames": 10,
+     "loop": false
+    },
+    "hurt": {
+     "fps": 8,
+     "frames": 3,
+     "loop": false
+    },
+    "idle": {
+     "fps": 6,
+     "frames": 6,
+     "loop": true
+    },
+    "intro": {
+     "fps": 8,
+     "frames": 6,
+     "loop": false
+    },
+    "jump_in": {
+     "fps": 8,
+     "frames": 8,
+     "loop": false
+    },
+    "move": {
+     "fps": 9,
+     "frames": 6,
+     "loop": true
+    },
+    "pestle": {
+     "fps": 8,
+     "frames": 4,
+     "loop": false
+    },
+    "pestle_w": {
+     "fps": 8,
+     "frames": 8,
+     "loop": true
+    }
+   },
+   "cell_h": 388,
+   "foot": 0.97,
+   "h": 160
+  }
+ }
+}

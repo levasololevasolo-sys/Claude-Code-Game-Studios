@@ -1,0 +1,23 @@
+{
+  "_note": "Рушник забега on the run summary (redesign-plan И-7): an embroidered towel strip, one motif per room cleared, rune of a god taken, boss beaten, the grudge outcome and the end of the run. rect = [x, y, w, h] of the towel on the 1920x1080 screen; cols_max = most motif columns before the motifs shrink to cell_min; cell_max / cell_min in px. Colours: linen (cloth), red (embroidery), ink (outline, comic look), dark (death). legend_x = left edge of the motif key on the right. names = key labels per motif id.",
+  "rect": [150, 96, 300, 900],
+  "cols_max": 3,
+  "cell_max": 120,
+  "cell_min": 34,
+  "linen": "#e6d8ba",
+  "red": "#b8231c",
+  "ink": "#0e0a08",
+  "dark": "#3a1410",
+  "legend_x": 1500,
+  "names": {
+    "room": "комната зачищена",
+    "god": "дар бога",
+    "boss": "хозяин логова",
+    "grudge_off": "обида снята",
+    "burned": "узел сгорел",
+    "knot": "узел гибели остался",
+    "death": "гибель",
+    "home": "вернулся домой",
+    "win": "победа"
+  }
+}

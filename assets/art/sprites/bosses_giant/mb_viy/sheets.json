@@ -1,0 +1,51 @@
+{
+ "forms": {
+  "viy": {
+   "anims": {
+    "attack1": {
+     "fps": 8,
+     "frames": 8,
+     "loop": true
+    },
+    "attack2": {
+     "fps": 8,
+     "frames": 7,
+     "loop": true
+    },
+    "attack3": {
+     "fps": 8,
+     "frames": 6,
+     "loop": true
+    },
+    "death": {
+     "fps": 8,
+     "frames": 10,
+     "loop": false
+    },
+    "hurt": {
+     "fps": 8,
+     "frames": 3,
+     "loop": false
+    },
+    "idle": {
+     "fps": 6,
+     "frames": 6,
+     "loop": true
+    },
+    "kneel": {
+     "fps": 8,
+     "frames": 8,
+     "loop": false
+    },
+    "move": {
+     "fps": 9,
+     "frames": 6,
+     "loop": true
+    }
+   },
+   "cell_h": 362,
+   "foot": 0.9465,
+   "h": 210
+  }
+ }
+}

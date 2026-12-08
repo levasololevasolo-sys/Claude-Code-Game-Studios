@@ -1,0 +1,202 @@
+[
+  {
+    "boss": "kikimora",
+    "boss_s": 33.35,
+    "died": false,
+    "dmg": 144.200000762939,
+    "dmg_out": {
+      "DASH": 149.222,
+      "FLARE": 425.26,
+      "STRIKE:stick": 976.996000000001
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 165.483333333333,
+    "levels": {
+      "dash": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 0,
+    "t_in": 5.83333333333333,
+    "t_out": 204.666666666667,
+    "tier": 1,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 0.85,
+      "id": "stick",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  },
+  {
+    "boss": "likho",
+    "boss_s": 36.3666666666667,
+    "died": false,
+    "dmg": 169.924797534943,
+    "dmg_out": {
+      "DASH": 232.8,
+      "FLARE": 537.75,
+      "SLAM": 42.0,
+      "STATUS:steam": 787.675,
+      "STRIKE:batog": 1904.32,
+      "TICK": 291.975,
+      "WALL": 38.3
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 192.2,
+    "levels": {
+      "dash": 1,
+      "strike": 1
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 0,
+    "t_in": 227.25,
+    "t_out": 455.816666666667,
+    "tier": 2,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 0.9,
+      "id": "batog",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  },
+  {
+    "boss": "morena",
+    "boss_s": 60.7666666666667,
+    "died": false,
+    "dmg": 424.807998657227,
+    "dmg_out": {
+      "DASH": 639.857050000001,
+      "FLARE": 840.99,
+      "SLAM": 218.744,
+      "STATUS:steam": 1369.0338,
+      "STRIKE:jumphammer": 1497.493266,
+      "TICK": 427.357499999999,
+      "WALL": 57.0
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 106.683333333333,
+    "levels": {
+      "dash": 1,
+      "strike": 2
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 1,
+    "t_in": 479.166666666667,
+    "t_out": 646.616666666667,
+    "tier": 3,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 1.0,
+      "id": "jumphammer",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  },
+  {
+    "boss": "gorynych",
+    "boss_s": 56.0666666666667,
+    "died": false,
+    "dmg": 583.459993362427,
+    "dmg_out": {
+      "DASH": 438.292,
+      "FLARE": 1011.74,
+      "SLAM": 399.241,
+      "STATUS:steam": 1030.459,
+      "STRIKE:jumphammer": 2533.16544000007,
+      "TICK": 359.29,
+      "WALL": 28.25
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 245.35,
+    "levels": {
+      "dash": 1,
+      "strike": 3
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 1,
+    "t_in": 673.1,
+    "t_out": 974.516666666667,
+    "tier": 4,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 1.0,
+      "id": "jumphammer",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  },
+  {
+    "boss": "koschei",
+    "boss_s": 90.0166666666667,
+    "died": true,
+    "dmg": 742.51600933075,
+    "dmg_out": {
+      "DASH": 600.165,
+      "FLARE": 1296.2,
+      "PROJECTILE": 51.425,
+      "SLAM": 222.865,
+      "STATUS:steam": 1635.158,
+      "STRIKE:jumphammer": 2566.88582200002,
+      "TICK": 395.321249999999,
+      "WALL": 174.36
+    },
+    "forge": 0,
+    "hp_lair": 100.0,
+    "lair_s": 349.683333333333,
+    "levels": {
+      "dash": 1,
+      "strike": 3
+    },
+    "max_lair": 100.0,
+    "run": 1,
+    "surica": 1,
+    "t_in": 994.183333333333,
+    "t_out": 1433.88333333333,
+    "tier": 5,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 1.0,
+      "id": "jumphammer",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  },
+  {
+    "boss": "",
+    "boss_s": -1.0,
+    "died": false,
+    "dmg": 0.0,
+    "dmg_out": {
+      "DASH": 24.0,
+      "FLARE": 24.96,
+      "STRIKE:hammer": 33.36,
+      "WALL": 2.96
+    },
+    "forge": 0,
+    "hp_lair": -1.0,
+    "lair_s": -1.0,
+    "levels": {},
+    "max_lair": -1.0,
+    "run": 2,
+    "surica": 0,
+    "t_in": 1461.76666666667,
+    "t_out": -1.0,
+    "tier": 1,
+    "weapon": {
+      "affix": "",
+      "dmg_mult": 1.0,
+      "id": "hammer",
+      "q": 1,
+      "quality_mult": 1.0
+    }
+  }
+]

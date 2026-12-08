@@ -1,0 +1,115 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_server.cpp:258)
+
+[run] patrons: ["kupala", "perun", "stribog", "zhiva"] (duo pairs 6)
+[run] new run seed 864413776, finished runs 1, gods open ["kupala", "perun", "stribog", "zhiva"], door types ["god", "loot", "heal", "rod", "arms"]
+[run] enter level tier 1 seed 7007: 41 rooms, 2 forks (2,2 trails), 16 packs, 6 chests, attempts 7, reward 1 { "type": "loot", "god": "" }
+[run] start offer: kupala
+[run] god voice kupala: Огонь и вода не враги. Они просто встретились.
+[level2-check] OK   seed 7007 builds the same level twice
+[level2-check] OK   seed 9001 builds another main path (39 vs 39 rooms)
+[level2-check] OK   run starts with a rune offer
+[run] rune taken: kupala_d (offer ["kupala_d", "kupala_a", "kupala_s"])
+[level2-check] OK   the Swamp is one graph level (phase level)
+[level2-check] OK   2 forks: trails [2, 2]
+[level2-check] OK   34 enemies sleep in the level on entry
+[level2-check] OK   every walker stands on its own floor (34 of 34)
+[level2-check] screenshot level2-room-1.png
+[level2-check] OK   the lair is not on the map at the start
+[level2-check] OK   the level holds 2 lore letter(s)
+[level2-check] OK   the letter stands on a floor
+[level2-check] OK   read letter lore_swamp_wheel is said
+[level2-check] screenshot lore-letter.png
+[level2-check] OK   stands in room 0 sw_entry_01 (entry) at (1300.0, 920.0)
+[level2-check] OK   room 0 -> 1 is a level edge
+[level2-check] OK   stands in room 1 sw_corr_03 (corr) at (2580.0, 920.0)
+[level2-check] OK   room 1 -> 2 is a level edge
+[level2-check] OK   stands in room 2 sw_arena_01 (arena) at (4180.0, 800.0)
+[level2-check] OK   room 2 -> 3 is a level edge
+[level2-check] OK   stands in room 3 sw_altar_01 (altar) at (5780.0, 1000.0)
+[run] udal step 5 reached: +5 embers
+[run] shrine 1 reached: reward { "type": "loot", "god": "" }
+[run] fork 1 gates: loot , arms 
+[level2-check] OK   shrine 1 gives its reward { "type": "loot", "god": "" }
+[level2-check] OK   stands in room 4 sw_fork_02~m (fork) at (7380.0, 680.0)
+[level2-check] OK   fork 1 shows its gate signs: ["loot ", "arms "]
+[level2-check] screenshot level2-room-3.png
+[level2-check] OK   fork 1: the lair is still off the map
+[run] udal step 10 reached: +12 embers
+[run] gate 1 of fork 1 entered: { "type": "loot", "god": "" }, others closed by roots
+[level2-check] OK   fork 1: gate 1 taken, 1 other gate(s) closed by roots
+[level2-check] OK   the trail promises the gate's reward { "type": "loot", "god": "" }
+[level2-check] OK   stands in room 5 sw_hall_01~m (hall) at (7060.0, 1520.0)
+[level2-check] OK   room 5 -> 6 is a level edge
+[level2-check] OK   stands in room 6 sw_hall_01~m (hall) at (8340.0, 1520.0)
+[level2-check] OK   room 6 -> 7 is a level edge
+[run] shrine 2 reached: reward { "type": "loot", "god": "" }
+[run] dangerous door: fork 2 gate 2 -> vodyanoy
+[run] fork 2 gates: god kupala, miniboss 
+[level2-check] OK   stands in room 7 sw_altar_01 (altar) at (9620.0, 1720.0)
+[level2-check] OK   shrine 2 gives its reward { "type": "loot", "god": "" }
+[level2-check] OK   stands in room 12 link (link) at (10660.0, 1760.0)
+[level2-check] OK   room 12 -> 13 is a level edge
+[level2-check] OK   stands in room 13 link (link) at (10660.0, 2120.0)
+[level2-check] OK   stands in room 11 sw_junction_01 (junction) at (11740.0, 2480.0)
+[level2-check] OK   room 11 -> 17 is a level edge
+[level2-check] OK   stands in room 17 sw_shaft_01~m (shaft) at (11740.0, 3080.0)
+[level2-check] screenshot level2-room-2.png
+[level2-check] OK   room 17 -> 18 is a level edge
+[level2-check] OK   stands in room 18 sw_arena_01~m (arena) at (11860.0, 4040.0)
+[level2-check] screenshot level2-minimap.png
+[level2-check] OK   stands in room 19 sw_fork_01~m (fork) at (13780.0, 3920.0)
+[level2-check] OK   fork 2 shows its gate signs: ["god kupala", "miniboss "]
+[level2-check] OK   fork 2: the lair is still off the map
+[run] udal step 20 reached: +30 embers
+[run] gate 1 of fork 2 entered: { "type": "god", "god": "kupala" }, others closed by roots
+[level2-check] OK   fork 2: gate 1 taken, 1 other gate(s) closed by roots
+[level2-check] OK   the trail promises the gate's reward { "type": "god", "god": "kupala" }
+[level2-check] OK   stands in room 20 sw_hall_02 (hall) at (15380.0, 4040.0)
+[level2-check] OK   room 20 -> 21 is a level edge
+[level2-check] OK   stands in room 21 sw_bridge_01 (bridge) at (16980.0, 4280.0)
+[level2-check] OK   room 21 -> 22 is a level edge
+[run] shrine 4 reached: reward { "type": "god", "god": "kupala" }
+[run] god voice kupala: Купайся в огне. Сохнуть будешь потом.
+[level2-check] OK   stands in room 22 sw_altar_01 (altar) at (18580.0, 4240.0)
+[level2-check] OK   shrine 4 gives its reward { "type": "god", "god": "kupala" }
+[run] rune taken: kupala_p (offer ["kupala_p", "kupala_a", "kupala_s"])
+[level2-check] OK   stands in room 27 link (link) at (18900.0, 4640.0)
+[level2-check] OK   room 27 -> 28 is a level edge
+[level2-check] OK   stands in room 28 link (link) at (18340.0, 4640.0)
+[level2-check] OK   room 28 -> 29 is a level edge
+[level2-check] OK   stands in room 29 link (link) at (18340.0, 5000.0)
+[level2-check] OK   room 29 -> 30 is a level edge
+[level2-check] OK   stands in room 30 link (link) at (18340.0, 5360.0)
+[level2-check] OK   room 30 -> 31 is a level edge
+[level2-check] OK   stands in room 31 link (link) at (18340.0, 5720.0)
+[level2-check] OK   stands in room 26 sw_junction_01 (junction) at (17500.0, 6080.0)
+[level2-check] OK   room 26 -> 33 is a level edge
+[level2-check] OK   stands in room 33 sw_shaft_01 (shaft) at (17060.0, 6680.0)
+[level2-check] OK   room 33 -> 34 is a level edge
+[level2-check] OK   stands in room 34 sw_arena_01~m (arena) at (16980.0, 7640.0)
+[level2-check] OK   room 34 -> 35 is a level edge
+[level2-check] OK   stands in room 35 sw_lairgate_01 (lairgate) at (18500.0, 8000.0)
+[level2-check] OK   the lair shows on the map once the lair gate room is seen
+[level2-check] OK   the full map pauses the game
+[level2-check] screenshot level2-overview.png
+[run] lair door entered
+[run] boss kikimora weakness mult 0.88
+[run] enter lair tier 1 room 3 (w 2200, packs 0), reward {  }, hp 100
+[level2-check] OK   the lair door leads to the boss scene (stage lair)
+[level2-check] DONE: 0 failed checks
+[run] bark lair: Ну, здравствуй, хозяин.

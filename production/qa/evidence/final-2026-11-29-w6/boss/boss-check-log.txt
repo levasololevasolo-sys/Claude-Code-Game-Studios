@@ -1,0 +1,19 @@
+OK   she sleeps, hp 757 (novice x0.75)
+OK   intro line: Натоптал, натоптал! Кто тебя звал в мою воду?
+screenshot boss-kikimora-intro.png
+OK   poster of kikimora up, she waits (0.4 s left)
+screenshot boss-kikimora-poster.png
+OK   poster of kikimora gone
+screenshot boss-kikimora-attack.png
+OK   attack wind-up seen: ["lunge", "pend"]
+OK   summon at 65%: 2 minions (hp 587)
+OK   rage below 50%: phase 2, line «Кикимора: «В топь, в тину, ко дну!»»
+OK   water rose to 80 px
+screenshot boss-kikimora-phase2.png
+OK   4 different attacks: ["lunge", "pend", "lunge", "pend", "lunge", "pend", "wave", "lunge", "throw"]
+OK   second summon at 30%: summons 2
+OK   she dies
+screenshot boss-kikimora-dead.png
+OK   death line: Вода... светлеет. Иди. Забирай своих. Моих. (kneel line: Не смотри... через камень не смотри...)
+OK   minions (2 alive before) and hazards vanished: 0 enemies left
+DONE: 0 failed checks

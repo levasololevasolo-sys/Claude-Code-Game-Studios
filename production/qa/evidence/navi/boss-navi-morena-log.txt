@@ -1,0 +1,12 @@
+OK   виток 7: morena has 1 stage, hp 1454 (base 560), marks [0.69230769230769, 0.44615384615385, 0.23076923076923]
+OK   stage 1 «Зимняя Морена» entered: phase 4/4, line «Весны не будет. Я её заморозила в тебе.»
+OK   Навь tint: (0.8939, 0.9175, 1.0, 1.0)
+screenshot boss-morena-stage.png
+OK   morena_n_ice_forest «Ледяной лес»: wind-up 0.62 s, seen nv_breath
+screenshot boss-morena-ice_forest.png
+OK   morena_n_triple_mirror «Три отражения»: wind-up 0.69 s, seen nv_w
+screenshot boss-morena-triple_mirror.png
+OK   morena_n_frost_ring «Обруч стужи»: wind-up 0.69 s, seen nv_glide
+screenshot boss-morena-frost_ring.png
+OK   the break finishes her in the last stage
+DONE: 0 failed checks

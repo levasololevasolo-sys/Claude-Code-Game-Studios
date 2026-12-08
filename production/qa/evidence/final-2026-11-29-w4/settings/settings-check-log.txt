@@ -1,0 +1,38 @@
+closing start screen RuneOfferScreen
+OK   check runs at the save's level «bylina» (no choice screen under a check flag)
+OK   no difficulty choice under a check flag
+before Esc: phase level, paused false, can_pause true, focus <Object#null>
+OK   Esc opens the pause menu and pauses
+screenshot pause-menu.png
+OK   «Сборка» opens over the buttons
+screenshot pause-build.png
+OK   «Назад» returns to the buttons
+OK   loot line shows the embers
+OK   both rises pop «+N» ([{ "key": "embers", "n": 7, "t": 0.26860233333333 }, { "key": "gears", "n": 2, "t": 0.26860233333333 }])
+screenshot hud-loot-pop.png
+OK   «На заставу» asks first
+screenshot pause-quit-confirm.png
+OK   «Остаться» keeps the run
+OK   jump slot 1 is K
+OK   conflict swapped: dash got Space
+OK   InputMap: K is jump, not dash
+OK   InputMap: Space is dash, not jump
+OK   settings file holds jump = K
+screenshot settings-controls.png
+OK   Звук tab has the «Фильтр тьмы» toggle
+screenshot settings-sound.png
+screenshot settings-screen-display.png
+OK   damage numbers are off by default (И-14)
+OK   deutan threat colour and 80 % speed in force
+screenshot settings-access.png
+OK   difficulty is «Навь» in the helper and the meta
+OK   «Навь» numbers in force
+OK   save v4 holds difficulty nav
+screenshot settings-difficulty.png
+OK   closing the pause menu unpauses
+OK   choice screen preselects «Былина»
+screenshot difficulty-choice.png
+OK   choice screen: → then Enter takes «Навь»
+OK   quit ends the run and banks death_keep of its 7 embers
+OK   reset gives jump back Space
+DONE: 0 failed checks

@@ -1,0 +1,49 @@
+OK   hero hurt bled (73 -> 82 particles)
+OK   material flesh made 16 particles
+OK   material undead made 15 particles
+OK   material bone made 12 particles
+OK   material wood made 12 particles
+OK   material ice made 14 particles
+OK   material metal made 18 particles
+OK   material heavy made 28 particles
+OK   parry burst made 43 particles
+screenshot vfx-hits.png
+OK   blood left floor splats: 12
+OK   post layer is there for the parry wave
+OK   parry wave running (19.760 s left)
+screenshot vfx-parry-wave.png
+crawler dmg 6.0 material flesh
+OK   crawler hit made particles
+knight dmg 6.0 material metal
+OK   knight hit made particles
+OK   knight rings as metal (metal)
+screenshot vfx-strip.png
+OK   emerge: the riser is still coming out of the ground (scale.y 0.41)
+screenshot vfx-spawn.png
+OK   emerge finished at full size
+perf level много: VFX own CPU 0.920 ms/frame (tick + draw calls)
+  parts ms/frame: tick 0.100, grass_draw 0.050, grass_tick 0.267, layers 0.503
+perf level много: frame 109.58 ms avg, process 112.44 ms avg, peak particles 93, fps monitor 9
+perf level выкл: VFX own CPU 0.389 ms/frame (tick + draw calls)
+  parts ms/frame: tick 0.065, grass_draw 0.053, grass_tick 0.271, layers 0.001
+perf level выкл: frame 104.74 ms avg, process 107.17 ms avg, peak particles 2, fps monitor 10
+perf level узел выключен: VFX own CPU 0.000 ms/frame (tick + draw calls)
+  parts ms/frame: 
+perf level VFX узел выключен: frame 97.27 ms avg, process 103.41 ms avg, peak particles 105, fps monitor 10
+perf: VFX cost ≈ 12.31 ms/frame (много − узел выключен, software GL under xvfb)
+OK   VFX own CPU 0.920 ms/frame ≤ 2 ms budget
+OK   swamp: grass tufts 108
+OK   swamp: lamps 1
+OK   swamp: ripples / glow particles live in the bog
+OK   swamp: 2 tufts bent by the hero / wind
+screenshot vfx-world-swamp.png
+OK   forest: grass tufts 194
+OK   forest: lamps 3
+OK   forest: 1 tufts bent by the hero / wind
+screenshot vfx-world-forest.png
+OK   frost: grass tufts 130
+OK   frost: lamps 2
+OK   frost: a wind gust is blowing (0.49)
+OK   frost: 57 tufts bent by the hero / wind
+screenshot vfx-world-frost.png
+done, 0 failures

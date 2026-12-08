@@ -1,0 +1,35 @@
+{
+  "_note": "«Казнь средой» (redesign plan СВ-3, Б-11; src/combat/env_execution.gd). A broken (Надлом) non-boss enemy killed within radius px of an environment piece is executed by the nearest one (ties: the order of 'order'). Common: hitstop s, shake px, flash 0..1, title popup for title_time s, anim_time s of the body's procedural motion. thorns (Trap kinds in trap_kinds): impaled, a thorn burst of burst_r px deals burst_dmg (a WALL hit, so it fills Надлом of the others) to the other enemies. fire (Brazier; a cold one is lit by it): thrown in, a fire ring of ring_r px reveals Навь creatures for ring_time s. bog (bog water ~): drowned, the kill's embers × ember_mult.",
+  "radius": 120.0,
+  "order": ["thorns", "fire", "bog"],
+  "hitstop": 0.12,
+  "shake": 9.0,
+  "flash": 0.25,
+  "title_time": 1.4,
+  "anim_time": 0.55,
+  "types": {
+    "thorns": {
+      "title": "Насажен на терн!",
+      "sound": "trap_spikes",
+      "trap_kinds": ["thorns", "spikes"],
+      "burst_r": 160.0,
+      "burst_dmg": 18.0,
+      "lift": 22.0,
+      "color": "#c7a2ff"
+    },
+    "fire": {
+      "title": "Брошен в огонь!",
+      "sound": "fire_whoosh",
+      "ring_r": 320.0,
+      "ring_time": 5.0,
+      "color": "#ff8a3a"
+    },
+    "bog": {
+      "title": "Утоплен в трясине!",
+      "sound": "bog_plunge",
+      "ember_mult": 2.0,
+      "sink": 46.0,
+      "color": "#7fb6c9"
+    }
+  }
+}

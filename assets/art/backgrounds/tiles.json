@@ -1,0 +1,104 @@
+{
+ "swamp": {
+  "earth": [
+   428,
+   78
+  ],
+  "top": [
+   456,
+   85
+  ],
+  "top_surface": 32,
+  "plat": [
+   344,
+   96
+  ],
+  "plat_cap": 55,
+  "plat_surface": 10
+ },
+ "forest": {
+  "earth": [
+   251,
+   75
+  ],
+  "top": [
+   268,
+   83
+  ],
+  "top_surface": 16,
+  "plat": [
+   398,
+   65
+  ],
+  "plat_cap": 61,
+  "plat_surface": 7
+ },
+ "frost": {
+  "earth": [
+   603,
+   67
+  ],
+  "top": [
+   644,
+   94
+  ],
+  "top_surface": 10,
+  "plat": [
+   582,
+   121
+  ],
+  "plat_cap": 84,
+  "plat_surface": 7
+ },
+ "hub": {
+  "earth": [
+   387,
+   82
+  ],
+  "top": [
+   413,
+   94
+  ],
+  "top_surface": 55,
+  "plat": [
+   365,
+   121
+  ],
+  "plat_cap": 81,
+  "plat_surface": 28
+ },
+ "bridge": {
+  "earth": [
+   314,
+   54
+  ],
+  "top": [
+   335,
+   68
+  ],
+  "top_surface": 29,
+  "plat": [
+   352,
+   101
+  ],
+  "plat_cap": 56,
+  "plat_surface": 9
+ },
+ "koschei": {
+  "earth": [
+   246,
+   45
+  ],
+  "top": [
+   262,
+   79
+  ],
+  "top_surface": 23,
+  "plat": [
+   352,
+   101
+  ],
+  "plat_cap": 56,
+  "plat_surface": 9
+ }
+}
