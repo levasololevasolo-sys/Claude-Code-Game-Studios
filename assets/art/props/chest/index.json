@@ -4,118 +4,135 @@
     "h": 194,
     "closed_h": 150,
     "closed_w": 175,
-    "ground": 0
+    "ground": 0,
+    "base": 25
   },
   "bridge_plain": {
     "w": 186,
     "h": 187,
     "closed_h": 150,
     "closed_w": 160,
-    "ground": 0
+    "ground": 0,
+    "base": 19
   },
   "bridge_sturdy": {
     "w": 176,
     "h": 183,
     "closed_h": 150,
     "closed_w": 167,
-    "ground": 0
+    "ground": 0,
+    "base": 23
   },
   "challenge_guard": {
     "w": 160,
     "h": 176,
     "closed_h": 150,
     "closed_w": 134,
-    "ground": 1
+    "ground": 1,
+    "base": 28
   },
   "challenge_trial": {
     "w": 193,
     "h": 177,
     "closed_h": 150,
     "closed_w": 168,
-    "ground": 0
+    "ground": 0,
+    "base": 23
   },
   "forest_ornate": {
     "w": 192,
     "h": 190,
     "closed_h": 150,
     "closed_w": 179,
-    "ground": 0
+    "ground": 0,
+    "base": 30
   },
   "forest_plain": {
     "w": 193,
     "h": 179,
     "closed_h": 150,
     "closed_w": 170,
-    "ground": 0
+    "ground": 0,
+    "base": 23
   },
   "forest_sturdy": {
     "w": 184,
     "h": 180,
     "closed_h": 150,
     "closed_w": 173,
-    "ground": 0
+    "ground": 0,
+    "base": 23
   },
   "frost_ornate": {
     "w": 193,
     "h": 196,
     "closed_h": 150,
     "closed_w": 169,
-    "ground": 0
+    "ground": 0,
+    "base": 36
   },
   "frost_plain": {
     "w": 200,
     "h": 186,
     "closed_h": 150,
     "closed_w": 169,
-    "ground": 0
+    "ground": 0,
+    "base": 14
   },
   "frost_sturdy": {
     "w": 163,
     "h": 158,
     "closed_h": 150,
     "closed_w": 155,
-    "ground": 0
+    "ground": 0,
+    "base": 16
   },
   "koschei_ornate": {
     "w": 177,
     "h": 185,
     "closed_h": 150,
     "closed_w": 166,
-    "ground": 0
+    "ground": 0,
+    "base": 21
   },
   "koschei_plain": {
     "w": 209,
     "h": 183,
     "closed_h": 150,
     "closed_w": 172,
-    "ground": 0
+    "ground": 0,
+    "base": 29
   },
   "koschei_sturdy": {
     "w": 162,
     "h": 169,
     "closed_h": 150,
     "closed_w": 152,
-    "ground": 0
+    "ground": 0,
+    "base": 26
   },
   "swamp_ornate": {
     "w": 179,
     "h": 188,
     "closed_h": 150,
     "closed_w": 172,
-    "ground": 0
+    "ground": 0,
+    "base": 23
   },
   "swamp_plain": {
     "w": 177,
     "h": 180,
     "closed_h": 150,
     "closed_w": 173,
-    "ground": 0
+    "ground": 0,
+    "base": 29
   },
   "swamp_sturdy": {
     "w": 186,
     "h": 189,
     "closed_h": 150,
     "closed_w": 172,
-    "ground": 0
+    "ground": 0,
+    "base": 33
   }
 }

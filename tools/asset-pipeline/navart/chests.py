@@ -13,9 +13,11 @@ Output: assets/art/props/chest/<land>_<grade>_<1..5>.webp (RGBA). Every frame
 is cut to the same box (the union of the 5 cells' alpha, so the ground line
 and the box stay put) and scaled so the closed chest is CLOSED_H px tall.
 assets/art/props/chest/index.json then holds per key {w, h, closed_h, closed_w}
-(px of the saved frames); Chest scales them by chest_art_h / closed_h.
+(px of the saved frames) and base, the sink that sets the chest's right
+edge on the floor (base_gap); Chest scales them by chest_art_h / closed_h.
 
     python3 tools/asset-pipeline/navart/chests.py [key ...]
+    python3 tools/asset-pipeline/navart/chests.py --base   # only re-measure 'base'
 
 Deterministic; re-run after a new strip arrives.
 """
@@ -64,6 +66,32 @@ def bbox(alpha):
     return xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
 
 
+def base_gap(alpha, f=0.9):
+    """Rows from the frame box's bottom up to the chest's bottom at fraction
+    `f` of its width (median of 5 columns). The art is in 3/4 view: the front
+    corner is the lowest point and the bottom climbs to the sides, so the game
+    sinks the chest by this much and its right edge meets the floor (owner bug
+    2026-12-08: a cave chest touched the ground with one corner)."""
+    op = alpha > 127
+    cols = np.nonzero(op.any(axis=0))[0]
+    x = int(round(cols[0] + (cols[-1] - cols[0]) * f))
+    bots = []
+    for c in range(x - 2, x + 3):
+        c = min(max(c, 0), op.shape[1] - 1)
+        ys = np.nonzero(op[:, c])[0]
+        bots.append(ys.max() + 1 if len(ys) else 0)
+    return int(op.shape[0] - sorted(bots)[2])
+
+
+def add_base(index):
+    """Write 'base' (base_gap of the saved closed frame) into every key."""
+    for k, info in index.items():
+        p = os.path.join(OUT, '%s_1.webp' % k)
+        if k.startswith('_') or not os.path.exists(p):
+            continue
+        info['base'] = base_gap(np.array(Image.open(p).convert('RGBA'))[..., 3])
+
+
 def cut(path):
     im = Image.open(path)
     cw = im.width // CELLS
@@ -87,7 +115,9 @@ def main(keys):
     os.makedirs(OUT, exist_ok=True)
     idx_path = os.path.join(OUT, 'index.json')
     index = json.load(open(idx_path)) if os.path.exists(idx_path) else {}
-    if not keys:
+    if keys == ['--base']:
+        keys = []
+    elif not keys:
         keys = sorted(f[:-4] for f in os.listdir(SRC) if f.endswith('.png'))
     for k in keys:
         frames, info = cut(os.path.join(SRC, k + '.png'))
@@ -95,6 +125,7 @@ def main(keys):
             fr.save(os.path.join(OUT, '%s_%d.webp' % (k, i + 1)), 'WEBP', quality=92, method=6)
         index[k] = info
         print(k, info)
+    add_base(index)
     with open(idx_path, 'w') as f:
         json.dump(dict(sorted(index.items())), f, indent=2)
         f.write('\n')

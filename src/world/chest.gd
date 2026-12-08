@@ -257,6 +257,23 @@ static func frames_box(key: String) -> Dictionary:
 		_frames_index = d if d is Dictionary else { "_": {} }
 	return _frames_index.get(key, {})
 
+## Where the frames of `key` are drawn (local px, floor line at y 0) for a
+## closed chest `h` px tall. Pure (tested).
+## Owner bug 2026-12-08: «все так же летает, он касается земли только одним
+## краешком». The frames are in 3/4 view, the front corner lowest; the chest
+## now sinks by the index's `base` so its right edge meets the floor and the
+## front corner goes a little into the ground.
+static func frame_rect(key: String, h: float) -> Rect2:
+	var bx := frames_box(key)
+	var k := h / maxf(float(bx.get("closed_h", 150)), 1.0)
+	var fsz := Vector2(float(bx.get("w", 166)), float(bx.get("h", 150))) * k
+	return Rect2(Vector2(-fsz.x * 0.5, -fsz.y + 2.0 + sink(key, h)), fsz)
+
+## How far the chest of `key`, `h` px tall, is drawn into the floor (local px).
+static func sink(key: String, h: float) -> float:
+	var bx := frames_box(key)
+	return float(bx.get("base", 0)) * h / maxf(float(bx.get("closed_h", 150)), 1.0)
+
 ## Which of the 5 frames (0-based) shows at `open_t` (-1 = closed), by
 ## chest_anim: the lid rattles up in the second half of the shake, pops to 45°
 ## for frame3_t, stands thrown back with the light for frame4_t, then rests open.
@@ -321,12 +338,10 @@ func _draw() -> void:
 	var closed := _art.get("res://assets/art/props/chest_%s_closed.webp" % String(lk.get("art", "plain"))) as Texture2D
 	var sz := Vector2(52, 42)
 	# Location chest frames: one box for all 5, the closed chest chest_art_h tall.
-	var fsz := Vector2.ZERO
 	if _fk != "":
 		var bx := frames_box(_fk)
 		var k := h / maxf(float(bx.get("closed_h", 150)), 1.0)
 		sz = Vector2(float(bx.get("closed_w", 166)), float(bx.get("closed_h", 150))) * k
-		fsz = Vector2(float(bx.get("w", 166)), float(bx.get("h", 150))) * k
 		tex = frames_of(_fk)[frame_at(open_t, _anim)]
 	elif tex:
 		sz = tex.get_size() * (h / tex.get_height())
@@ -352,7 +367,7 @@ func _draw() -> void:
 	var sq := _squash()
 	draw_set_transform(Vector2(sh.x, sh.y), deg_to_rad(sh.z), sq)
 	if _fk != "":
-		draw_texture_rect(tex, Rect2(Vector2(-fsz.x * 0.5, -fsz.y + 2.0), fsz), false)
+		draw_texture_rect(tex, frame_rect(_fk, h), false)
 	elif tex:
 		draw_texture_rect(tex, Rect2(Vector2(-sz.x * 0.5, -sz.y + 2.0), sz), false)
 		if look_key() == ChestLoot.STURDY:

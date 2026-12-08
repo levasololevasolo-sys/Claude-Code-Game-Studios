@@ -286,6 +286,7 @@ func _draw() -> void:
 	# (assets/art/props/challenge_*.webp); the drawn lines stay as the fallback.
 	var chain := _tex(CHAIN_TEX)
 	if state in ["", "guarded", "running"]:
+		draw_set_transform(Vector2(0, sink(_fk, h)))  # on the sunk lid (frame_rect)
 		var ink := Color(0.05, 0.04, 0.04, 0.95)
 		for s in [-1.0, 1.0]:
 			var a := Vector2(-w * 0.55, -h * (0.75 if s < 0 else 0.35))
@@ -294,17 +295,18 @@ func _draw() -> void:
 				var ln := a.distance_to(b)
 				var ch := 16.0
 				var cw := ch * chain.get_width() / float(chain.get_height())
-				draw_set_transform(a, (b - a).angle(), Vector2.ONE)
+				draw_set_transform(a + Vector2(0, sink(_fk, h)), (b - a).angle(), Vector2.ONE)
 				var x := 0.0
 				while x < ln:
 					var seg := minf(cw, ln - x)
 					draw_texture_rect_region(chain, Rect2(x, -ch * 0.5, seg, ch), Rect2(0, 0, chain.get_width() * seg / cw, chain.get_height()),
 						Color(col.lightened(0.4), 1.0) if kind == TRIAL else Color.WHITE)
 					x += cw
-				draw_set_transform(Vector2.ZERO)
+				draw_set_transform(Vector2(0, sink(_fk, h)))
 			else:
 				draw_line(a, b, ink, 6.0)
 				draw_line(a, b, Color(col, 0.9) if kind == TRIAL else Color("#9a8a7a"), 3.0)
+		draw_set_transform(Vector2.ZERO)
 	# The mark over the lid: a skull lock (guard) or Мара's sickle (trial).
 	var c := Vector2(0, -h - 26.0 + sin(_gt * 2.0) * 3.0)
 	var mark := _tex(LOCK_TEX if kind == GUARD else SICKLE_TEX)
