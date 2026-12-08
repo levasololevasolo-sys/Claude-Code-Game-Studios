@@ -8,6 +8,20 @@
  "forest/facade": {
   "door": 0.495,
   "h": 579,
+  "roof": [
+   [
+    0.0,
+    0.5158
+   ],
+   [
+    0.4814,
+    0.0484
+   ],
+   [
+    0.9989,
+    0.5075
+   ]
+  ],
   "tex": "res://assets/art/rooms/forest/izba_facade_cut.webp",
   "w": 900,
   "windows": [
@@ -42,6 +56,7 @@
  },
  "look": {
   "_note": "LR-9 (level review §8.1, owner 2026-11-30: in by the door with the interact button, no vanishing roof): fade_s seconds of the fade to black and back when the hero goes in or out by a door; outside_dim how dark the world around the room is while he is inside (a cutaway framed by its walls); window/core warm window colours (#FF9A3C rim, #FFB060 core); glow_a the window glow alpha (kept ≤0.6 of the hero light); room_glow_a the warm light inside; loc_art room id prefix (sw_, fo_, fr_, br_, ko_) -> facade art key; interior the art inside; min_rows a house lower than this is an open lean-to (no door, no facade). idol_h: px tall of a crossroads idol (ForkIdols, LR-24). chest_clear: px a chest stands off a door (IzbaHouse.clear_spot), so «E — открыть» does not sit on «E — войти».",
+  "chest_clear": 160,
   "core": "#FFB060",
   "fade_s": 0.3,
   "glow_a": 0.55,
@@ -57,8 +72,7 @@
   "min_rows": 3,
   "outside_dim": 0.35,
   "room_glow_a": 0.35,
-  "window": "#FF9A3C",
-  "chest_clear": 160
+  "window": "#FF9A3C"
  },
  "morena/cutaway": {
   "h": 535,
@@ -68,6 +82,48 @@
  "morena/facade": {
   "door": 0.4,
   "h": 535,
+  "ledges": [
+   [
+    [
+     0.28,
+     0.5
+    ],
+    [
+     0.355,
+     0.405
+    ],
+    [
+     0.47,
+     0.5
+    ]
+   ]
+  ],
+  "roof": [
+   [
+    0.0133,
+    0.4467
+   ],
+   [
+    0.2633,
+    0.0131
+   ],
+   [
+    0.6044,
+    0.129
+   ],
+   [
+    0.8622,
+    0.086
+   ],
+   [
+    0.8933,
+    0.3327
+   ],
+   [
+    0.99,
+    0.4617
+   ]
+  ],
   "tex": "res://assets/art/rooms/morena/izba_facade_cut.webp",
   "w": 900,
   "windows": [
@@ -93,6 +149,20 @@
  "swamp/facade": {
   "door": 0.5,
   "h": 529,
+  "roof": [
+   [
+    0.0,
+    0.5667
+   ],
+   [
+    0.4995,
+    0.0554
+   ],
+   [
+    0.9989,
+    0.5666
+   ]
+  ],
   "tex": "res://assets/art/rooms/swamp/izba_facade_cut.webp",
   "w": 900,
   "windows": [
